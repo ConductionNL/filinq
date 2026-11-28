@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-review-runs-on-one-pdf-rendition-with-a-text-layer-and-the-link-records-it-req-ddarw-012
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-review-runs-on-one-pdf-rendition-with-a-text-layer-and-the-link-records-it-req-ddarw-012
  */
 class ReviewRenditionRepository {
 	use ReadsStoredObjectRows;
@@ -81,7 +81,7 @@ class ReviewRenditionRepository {
 	 *
 	 * @return array<string, mixed>|null The rendition, with `uuid` and `sourceFileId`.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	public function findFor(int $sourceFileId): ?array {
 		try {
@@ -120,7 +120,7 @@ class ReviewRenditionRepository {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the write.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	public function saveFor(int $sourceFileId, array $rendition): array {
 		$object = ['sourceFileId' => $sourceFileId] + $rendition;

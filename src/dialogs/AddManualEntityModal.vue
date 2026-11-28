@@ -106,7 +106,7 @@ export default {
 		 * The entity types to pick from.
 		 *
 		 * @return {Array<{label: string, value: string}>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		typeOptions() {
 			return ENTITY_TYPES.map((value) => ({ value, label: entityTypeLabel(value) }))
@@ -116,7 +116,7 @@ export default {
 		 * Whether the bases shown are the type's proposal, untouched.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		basesProposed() {
 			return !this.basesTouched && this.bases.length > 0
@@ -126,7 +126,7 @@ export default {
 		 * Whether there is enough to save.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		canSubmit() {
 			return this.value.trim() !== '' && this.type !== ''
@@ -139,7 +139,7 @@ export default {
 		 *
 		 * @param {string} text The selected text.
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		selectedText(text) {
 			this.value = text
@@ -156,7 +156,7 @@ export default {
 		 *
 		 * @param {string} type The chosen type.
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		onTypeChange(type) {
 			this.type = type || ''
@@ -170,7 +170,7 @@ export default {
 		 *
 		 * @param {Array<string>} bases The chosen grondslagen.
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		onBasesChange(bases) {
 			this.bases = Array.isArray(bases) ? bases : []
@@ -181,7 +181,7 @@ export default {
 		 * Save, then close; a selection found nowhere stays open with a notice.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		async submit() {
 			if (!this.canSubmit || this.saving) {

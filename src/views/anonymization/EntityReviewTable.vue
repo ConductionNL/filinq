@@ -291,7 +291,7 @@ export default {
 		 * The organisation's certain-from, or null when no thresholds were given.
 		 *
 		 * @return {number|null}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 		 */
 		certainFrom() {
 			const value = this.thresholds?.certainFrom
@@ -302,7 +302,7 @@ export default {
 		 * How many findings are uncertain.
 		 *
 		 * @return {number}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 		 */
 		uncertainCount() {
 			return this.entities.filter((e) => isUncertain(e, this.certainFrom)).length
@@ -382,7 +382,7 @@ export default {
 		 * @param {number} idx The row's index.
 		 * @param {Array<string>} value The chosen grondslagen.
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.3
 		 */
 		onBasesChange(idx, value) {
 			const entity = this.entities[idx]
@@ -435,7 +435,7 @@ export default {
 		 *
 		 * @param {{e: object, idx: number}} item The row.
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 		 */
 		onIncludeToggle(item) {
 			item.e._explicitDecision = true
@@ -447,7 +447,7 @@ export default {
 		 *
 		 * @param {{e: object, idx: number}} item The row.
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 		 */
 		confirmIncluded(item) {
 			item.e._explicitDecision = true
@@ -482,7 +482,7 @@ export default {
 		 * @param {boolean} skip Whether to skip it.
 		 * @param {boolean} force Release a sub-threshold prohibition match.
 		 * @return {Promise<{ok: boolean, status: number, body: object}>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 		 */
 		persistSkip(entity, skip, force) {
 			const relationIds =

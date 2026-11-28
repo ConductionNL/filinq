@@ -6,7 +6,7 @@
  * store, the review state read back from the server, the reviewed mark, and
  * the zero-match path of a manual entity.
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-4.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-4.3
  */
 
 import ReviewWorkbench from './ReviewWorkbench.vue'

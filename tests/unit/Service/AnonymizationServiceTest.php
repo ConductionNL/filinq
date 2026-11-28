@@ -221,7 +221,7 @@ class AnonymizationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	public function testExtractionPreparesTheReviewRenditionAndDetectsOnIt(): void {
 		$extractor = $this->recordingExtractor();
@@ -245,7 +245,7 @@ class AnonymizationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	public function testExtractionWithoutARenditionServiceIsUnchanged(): void {
 		$result = $this->serviceWithExtractor($this->recordingExtractor(), null)->extractAndDetectEntities(fileId: 1);

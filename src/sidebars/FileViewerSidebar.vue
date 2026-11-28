@@ -1905,7 +1905,7 @@ export default {
 		 * `zipError` rather than aborting the whole bundle.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-checked-gate-blocks-anonymize-commit-and-export-req-ddarw-008
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-checked-gate-blocks-anonymize-commit-and-export-req-ddarw-008
 		 */
 		async downloadAll() {
 			if (this.zipping) {
@@ -1972,7 +1972,7 @@ export default {
 		 * instead of opening inline. Mirrors `downloadAll` for one file.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-checked-gate-blocks-anonymize-commit-and-export-req-ddarw-008
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-checked-gate-blocks-anonymize-commit-and-export-req-ddarw-008
 		 */
 		async onExport() {
 			if (this.exporting) {
@@ -2084,7 +2084,7 @@ export default {
 		 * (back to the review list) — adding one entity completes the process.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-select-text-in-the-preview-to-create-a-manual-entity-req-ddarw-003
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-select-text-in-the-preview-to-create-a-manual-entity-req-ddarw-003
 		 */
 		async onSaveNew() {
 			if (!this.canSaveNew || !this.entry || this.savingNew) {

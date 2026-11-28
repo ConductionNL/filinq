@@ -370,7 +370,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
 	 */
 	public function testCheckedGateModeIsWritable(): void {
 		$this->mockConfig->expects($this->once())
@@ -389,7 +389,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
 	 */
 	public function testAnUnknownCheckedGateModeIsRefused(): void {
 		$this->mockConfig->expects($this->never())->method('setValueString');
@@ -449,7 +449,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function testCertainFromBelowTheFloorIsRefused(): void {
 		$this->mockConfig->expects($this->never())->method('setValueString');
@@ -468,7 +468,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function testCertainFromAtOrAboveTheFloorIsWritten(): void {
 		$this->mockConfig->expects($this->once())->method('setValueString')

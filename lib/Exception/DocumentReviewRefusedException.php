@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
  */
 class DocumentReviewRefusedException extends RuntimeException {
 
@@ -58,7 +58,7 @@ class DocumentReviewRefusedException extends RuntimeException {
 	 *
 	 * @return string The reason.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 */
 	public function getReason(): string {
 		return $this->reason;
@@ -70,7 +70,7 @@ class DocumentReviewRefusedException extends RuntimeException {
 	 *
 	 * @return array<string, mixed> The details.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function getDetails(): array {
 		return $this->details;

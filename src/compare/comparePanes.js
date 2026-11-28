@@ -30,7 +30,7 @@ export const COMPARE_SIDES = ['original', 'delivered']
  * @param {object} files `{ original, delivered }`.
  * @return {void}
  * @throws {TypeError} When a side is missing or names neither a path nor a URL.
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
  */
 export function assertCompareFiles(files) {
 	if (!files || typeof files !== 'object') {
@@ -55,7 +55,7 @@ export function assertCompareFiles(files) {
  * @param {object} file A compare file.
  * @return {{kind: (string|null), component: (string|null), props: object, downloadUrl: string}}
  *   `component` is null when no in-app viewer renders the file.
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
  */
 export function comparePane(file) {
 	const kind = detectViewer(file)

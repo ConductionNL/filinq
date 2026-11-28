@@ -18,7 +18,7 @@ import { assertCompareFiles } from './comparePanes.js'
  * @param {object} deps `{ createApp, component }`, injected by the entry so this stays testable.
  * @return {{unmount: function(): void}} The handle.
  * @throws {TypeError} When `el` is not an element or a file is unusable.
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
  */
 export function mountCompare(el, options, deps) {
 	if (!el || typeof el !== 'object' || el.nodeType !== 1) {

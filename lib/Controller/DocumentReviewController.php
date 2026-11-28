@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -45,9 +45,9 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
  */
 class DocumentReviewController extends Controller {
 
@@ -84,7 +84,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return JSONResponse The status: checked, stale, extracted, counts, the mark and the gate mode.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 *
 	 * @no-admin-idor-exempt AnonymizeRequestService::verifyFileAccess() refuses a file outside the
 	 * caller's user folder before the mark is read.
@@ -118,9 +118,9 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return JSONResponse The status after the check, or the refusal.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 *
 	 * @no-admin-idor-exempt AnonymizeRequestService::verifyFileAccess() refuses a file outside the
 	 * caller's user folder before anything is written, and the mark is saved with OpenRegister RBAC on
@@ -167,7 +167,7 @@ class DocumentReviewController extends Controller {
 	 * @return JSONResponse The status after the uncheck, with `removed`; 403 when the schema
 	 *                      does not let the caller remove the mark.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 *
 	 * @no-admin-idor-exempt AnonymizeRequestService::verifyFileAccess() refuses a file outside the
 	 * caller's user folder before the mark is removed.

@@ -7,7 +7,7 @@
  * certain-from, the default inclusion of an uncertain finding, and the explicit
  * decision the check sends; plus the rendition pane the workbench shows (REQ-DDARW-012).
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
  */
 
 import { join } from 'node:path'

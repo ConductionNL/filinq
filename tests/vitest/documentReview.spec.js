@@ -5,7 +5,7 @@
  * The review workbench helpers: the checked-mark calls, the badges, the
  * proposed-grondslag marker and the selection pre-fill.
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-4.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-4.3
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

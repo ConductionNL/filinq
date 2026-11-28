@@ -109,7 +109,7 @@ export async function fetchFileAsText(path) {
  *
  * @param {string} url Absolute or app-relative URL returning text.
  * @return {Promise<string>}
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
  */
 export async function fetchUrlAsText(url) {
 	const response = await axios.get(url, { responseType: 'text' })

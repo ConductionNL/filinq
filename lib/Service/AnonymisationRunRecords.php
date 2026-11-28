@@ -192,7 +192,7 @@ class AnonymisationRunRecords {
 	 *
 	 * @return array<string, mixed>|null The rendition.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	private function renditionOf(int $fileId): ?array {
 		$stored = $this->renditions?->findFor(sourceFileId: $fileId);

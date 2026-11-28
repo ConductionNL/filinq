@@ -71,25 +71,25 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-opens-the-workbench-for-an-extracted-document
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#anonymized-result-appears-after-a-commit
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#toggling-from-the-preview-updates-the-table
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#search-and-type-filter-operate-in-the-workbench
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-creates-a-manual-entity-from-a-selection
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#prohibited-entity-arrives-pre-included-with-a-badge
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#standing-consent-entity-arrives-pre-excluded-with-a-badge
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#admin-adds-a-grondslag-to-a-prohibition-rule
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#rule-bases-pre-fill-the-matched-entitys-grondslag
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#proposal-appears-pre-filled-for-a-detected-bsn
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-override-wins
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-marks-a-document-as-checked
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#editing-entities-invalidates-the-check
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#single-file-commit-blocked-while-unchecked
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-navigates-from-a-badge-to-the-rule-list
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#new-rule-applies-to-the-next-review
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#a-word-document-is-reviewed-as-a-pdf-and-the-link-says-so
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#an-organisation-sets-its-thresholds
-// @e2e openspec/changes/anonymization-review-workbench/specs/anonymization-entity-review/spec.md#fully-checked-batch-proceeds
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-opens-the-workbench-for-an-extracted-document
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#anonymized-result-appears-after-a-commit
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#toggling-from-the-preview-updates-the-table
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#search-and-type-filter-operate-in-the-workbench
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-creates-a-manual-entity-from-a-selection
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#prohibited-entity-arrives-pre-included-with-a-badge
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#standing-consent-entity-arrives-pre-excluded-with-a-badge
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#admin-adds-a-grondslag-to-a-prohibition-rule
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#rule-bases-pre-fill-the-matched-entitys-grondslag
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#proposal-appears-pre-filled-for-a-detected-bsn
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-override-wins
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-marks-a-document-as-checked
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#editing-entities-invalidates-the-check
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#single-file-commit-blocked-while-unchecked
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#reviewer-navigates-from-a-badge-to-the-rule-list
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#new-rule-applies-to-the-next-review
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#a-word-document-is-reviewed-as-a-pdf-and-the-link-says-so
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#an-organisation-sets-its-thresholds
+// @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-entity-review/spec.md#fully-checked-batch-proceeds
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 

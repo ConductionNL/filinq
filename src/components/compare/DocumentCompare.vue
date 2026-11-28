@@ -96,7 +96,7 @@ export default {
 		 * One entry per side, in reading order: the original first.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
 		 */
 		panes() {
 			const defaults = {

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-screen-tells-a-certain-finding-from-an-uncertain-one-by-organisation-settings-req-ddarw-013
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-screen-tells-a-certain-finding-from-an-uncertain-one-by-organisation-settings-req-ddarw-013
  */
 class ReviewSettingsRules {
 
@@ -59,7 +59,7 @@ class ReviewSettingsRules {
 	 *
 	 * @throws RuntimeException With code 400 naming what is wrong.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function assertValid(array $data): void {
 		(new CheckedGateModeRule())->assertValid(data: $data);

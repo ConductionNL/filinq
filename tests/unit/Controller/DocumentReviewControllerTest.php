@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -266,7 +266,7 @@ class DocumentReviewControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	public function testACheckOnAnotherRenditionDoesNotHold(): void {
 		$this->gateRelations[5] = [['id' => 1, 'entityId' => 10, 'skipAnonymization' => false, 'confidence' => 0.99, 'detectionMethod' => 'presidio']];
@@ -291,7 +291,7 @@ class DocumentReviewControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	public function testNoTextLayerNeedsTheByEyeConfirmation(): void {
 		$this->gateRenditions[5] = ['sourceFileId' => 5, 'fileId' => 5, 'sha256' => 'c3', 'kind' => 'ocr-text-layer', 'backend' => '', 'textLayer' => 'none'];
@@ -317,7 +317,7 @@ class DocumentReviewControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function testAnUndecidedUncertainFindingBlocksTheCheck(): void {
 		$this->gateFloor = 0.6;

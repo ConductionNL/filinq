@@ -131,7 +131,7 @@ class ProhibitionPolicyService {
 	 * @return array<int, array<string, mixed>> Entities with `prohibitionMatch` attached.
 	 *
 	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.1
 	 */
 	public function applyPolicyDecisions(array $entities, mixed $entityRelationMapper): array {
 		$policy = $this->resolvePolicyMatcher();
@@ -495,7 +495,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return array<string, mixed> The entity, with the rule's bases when they filled an empty decision.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.1
 	 */
 	private function withRuleBases(array $entity, array $match): array {
 		$ruleBases = ($match['bases'] ?? []);

@@ -178,7 +178,7 @@ export default {
 		 * The document under review.
 		 *
 		 * @return {number}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.1
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.1
 		 */
 		fileId() {
 			return Number(this.$route?.params?.fileId)
@@ -188,7 +188,7 @@ export default {
 		 * The original's pane: name, type and path from the link that opened the workbench.
 		 *
 		 * @return {{fileId: number, fileName: string, mimeType: string, path: string}}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.1
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.1
 		 */
 		original() {
 			const query = this.$route?.query || {}
@@ -204,7 +204,7 @@ export default {
 		 * The review rendition the server prepared, or null.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 		 */
 		rendition() {
 			return this.review?.rendition || null
@@ -214,7 +214,7 @@ export default {
 		 * Whether detection could not read the rendition's pages.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 		 */
 		noTextLayer() {
 			return this.rendition?.textLayer === 'none'
@@ -224,7 +224,7 @@ export default {
 		 * The detection floor and certain-from, from the review status.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 		 */
 		thresholds() {
 			return this.review?.thresholds || null
@@ -234,7 +234,7 @@ export default {
 		 * The original's pane as reviewed: the converted rendition when there is one.
 		 *
 		 * @return {object}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 		 */
 		originalPane() {
 			return renditionPane(this.original, this.rendition)
@@ -244,7 +244,7 @@ export default {
 		 * When the reviewed mark was set, as a local date and time; the stored ISO moment is not for people.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-4.5
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-4.5
 		 */
 		checkedOnText() {
 			const iso = this.review?.review?.checkedOn || ''
@@ -259,7 +259,7 @@ export default {
 		 * What the rendition line says: how the reviewed PDF was made and its text layer.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 		 */
 		renditionText() {
 			const r = this.rendition || {}
@@ -279,7 +279,7 @@ export default {
 		 * The anonymised pane's file, or null while nothing was committed.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.1
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.1
 		 */
 		anonymized() {
 			return anonymizedFileOf(this.link)
@@ -289,7 +289,7 @@ export default {
 		 * `reviewed`, `stale`, `unchecked` or `unknown`.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
 		 */
 		state() {
 			return reviewState(this.review)
@@ -299,7 +299,7 @@ export default {
 		 * What the status card says.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
 		 */
 		stateText() {
 			switch (this.state) {
@@ -330,7 +330,7 @@ export default {
 		 * Load the findings, the anonymised result, the review state and the pickers' options.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.1
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.1
 		 */
 		async load() {
 			this.loading = true
@@ -355,7 +355,7 @@ export default {
 		 * The admin's entity type → grondslag mapping; empty when unreadable.
 		 *
 		 * @return {Promise<object>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		async fetchProposalMapping() {
 			try {
@@ -370,7 +370,7 @@ export default {
 		 * Read the review state back from the server, which decides whether the mark holds.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
 		 */
 		async refreshReview() {
 			try {
@@ -385,7 +385,7 @@ export default {
 		 * Read the review state back once the decision just made has been written.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
 		 */
 		scheduleRefresh() {
 			clearTimeout(this.refreshTimer)
@@ -397,7 +397,7 @@ export default {
 		 *
 		 * @param {number} idx The finding's index in the entry.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.1
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.1
 		 */
 		async onToggle(idx) {
 			await anonymizationStore.toggleEntity(this.entry, idx)
@@ -410,7 +410,7 @@ export default {
 		 * @param {Array<number>} idxList The visible findings' indices.
 		 * @param {boolean} included The new state.
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.1
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.1
 		 */
 		onBulk(idxList, included) {
 			anonymizationStore.setVisibleEntities(this.entry, idxList, included)
@@ -421,7 +421,7 @@ export default {
 		 * Keep the text selected inside the original pane for "Add selection as entity".
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		captureSelection() {
 			const pane = this.$refs.compare?.querySelector?.('[data-testid="document-compare-original"]') || null
@@ -438,7 +438,7 @@ export default {
 		 *
 		 * @param {{value: string, type: string, bases: Array<string>}} payload The entity.
 		 * @return {Promise<number>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		async saveManualEntity(payload) {
 			const data = await anonymizationStore.addManualEntity(this.entry, payload)
@@ -455,7 +455,7 @@ export default {
 		 * the anonymise call also asks for.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
 		 */
 		async markReviewed() {
 			this.busy = true
@@ -481,7 +481,7 @@ export default {
 		 *
 		 * @param {Error} err The failure.
 		 * @return {string}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 		 */
 		refusalText(err) {
 			const data = err?.response?.data || {}
@@ -497,7 +497,7 @@ export default {
 		 * Remove the reviewed mark.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
 		 */
 		async unmarkReviewed() {
 			this.busy = true

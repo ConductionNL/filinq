@@ -9,7 +9,7 @@
  * holds: any toggle, grondslag change or manual entity after the check voids
  * it. The screen only reads that verdict back after every change.
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
  */
 
 import axios from '@nextcloud/axios'
@@ -31,7 +31,7 @@ function reviewUrl(fileId, suffix = '') {
  *
  * @param {number} fileId The document.
  * @return {Promise<object>} `{ checked, stale, extracted, entityCount, manualEntityCount, review, gateMode }`.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
  */
 export async function fetchReview(fileId) {
 	const response = await axios.get(reviewUrl(fileId))
@@ -47,8 +47,8 @@ export async function fetchReview(fileId) {
  * @param {boolean} [options.byEye] Every page was read by eye (needed without a text layer).
  * @param {Array<number>} [options.decided] Relation ids of the uncertain findings the reviewer decided.
  * @return {Promise<object>} The status after the check.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
  */
 export async function checkReview(fileId, note = '', options = {}) {
 	const body = { note }
@@ -68,7 +68,7 @@ export async function checkReview(fileId, note = '', options = {}) {
  * @param {object} entity A review row.
  * @param {number|null|undefined} certainFrom The organisation's certain-from; anything but a number means no split.
  * @return {boolean} True when uncertain.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
  */
 export function isUncertain(entity, certainFrom) {
 	if (typeof certainFrom !== 'number' || !entity) {
@@ -86,7 +86,7 @@ export function isUncertain(entity, certainFrom) {
  * @param {Array<object>} entities The review rows.
  * @param {number|null|undefined} certainFrom The organisation's certain-from.
  * @return {Array<number>} The relation ids.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
  */
 export function decidedUncertainRelationIds(entities, certainFrom) {
 	const ids = []
@@ -108,7 +108,7 @@ export function decidedUncertainRelationIds(entities, certainFrom) {
  * @param {Array<object>} entities The review rows.
  * @param {Array<{relationId: number}>} findings The undecided findings the server named.
  * @return {Array<string>} The values, in the server's order, without repeats.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
  */
 export function findingValues(entities, findings) {
 	const values = []
@@ -131,7 +131,7 @@ export function findingValues(entities, findings) {
  * @param {{fileId: number, fileName: string, mimeType: string, path: string}} original The source's pane.
  * @param {object|null} rendition The review rendition from the status.
  * @return {{fileId: number, fileName: string, mimeType: string, path: string}} The pane.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
  */
 export function renditionPane(original, rendition) {
 	if (!rendition || rendition.kind !== 'converted' || !rendition.fileName || !original?.path) {
@@ -151,7 +151,7 @@ export function renditionPane(original, rendition) {
  *
  * @param {number} fileId The document.
  * @return {Promise<object>} The status after the uncheck.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
  */
 export async function uncheckReview(fileId) {
 	const response = await axios.delete(reviewUrl(fileId, '/check'))
@@ -163,7 +163,7 @@ export async function uncheckReview(fileId) {
  *
  * @param {object|null} status The status from the server.
  * @return {'reviewed'|'stale'|'unchecked'|'unknown'} The state.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.4
  */
 export function reviewState(status) {
 	if (!status || typeof status !== 'object') {
@@ -186,7 +186,7 @@ export function reviewState(status) {
  *
  * @param {object} entity A review row.
  * @return {Array<{kind: 'prohibition'|'standingConsent', ruleId: string, ruleName: string, route: object}>} The badges.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.3
  */
 export function policyBadges(entity) {
 	const prohibition = entity?.prohibitionMatch
@@ -225,8 +225,8 @@ export function policyBadges(entity) {
  * @param {object} entity A review row.
  * @param {object|null} mapping `filinq.grondslagen.entity_type_bases`, when known.
  * @return {boolean} True while the bases are proposed.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.3
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-grondslag-auto-proposal-surfaced-and-overridable-req-ddarw-006
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-grondslag-auto-proposal-surfaced-and-overridable-req-ddarw-006
  */
 export function basesAreProposed(entity, mapping = null) {
 	if (!entity || entity._basesConfirmed === true) {
@@ -249,7 +249,7 @@ export function basesAreProposed(entity, mapping = null) {
  * @param {object|null} mapping `filinq.grondslagen.entity_type_bases`: type → slug or slugs.
  * @param {string} type The entity type.
  * @return {Array<string>} The proposed slugs, possibly empty.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
  */
 export function proposedBasesFor(mapping, type) {
 	const value = mapping && typeof mapping === 'object' ? mapping[type] : null
@@ -271,7 +271,7 @@ export function proposedBasesFor(mapping, type) {
  * @param {{toString: function(): string, anchorNode: Node|null, focusNode: Node|null}|null} selection The window selection.
  * @param {Node|null} pane The pane the selection must fall in.
  * @return {string} The selected text.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
  */
 export function selectedTextIn(selection, pane) {
 	if (!selection || !pane) {
@@ -291,7 +291,7 @@ export function selectedTextIn(selection, pane) {
  * @param {string} type The chosen entity type.
  * @param {Array<string>} bases The chosen grondslagen.
  * @return {{value: string, type: string, bases: Array<string>}} The payload for `addManualEntity`.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
  */
 export function manualEntityPayload(value, type, bases) {
 	return {
@@ -307,7 +307,7 @@ export function manualEntityPayload(value, type, bases) {
  *
  * @param {object|null} link The link object, or null.
  * @return {{fileName: string, mimeType: string, path: string}|null} The file, or null.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.1
  */
 export function anonymizedFileOf(link) {
 	if (!link || !link.anonymizedFileId) {
@@ -327,7 +327,7 @@ export function anonymizedFileOf(link) {
  *
  * @param {number} fileId The source document.
  * @return {Promise<object|null>} The link.
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.1
  */
 export async function fetchAnonymizationLink(fileId) {
 	try {
