@@ -44,6 +44,9 @@ class DownloadAgreementRepositoryReadGoldenTest extends TestCase {
 
 		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
 
 		return new DownloadAgreementRepository($resolver, $this->createMock(LoggerInterface::class));
 

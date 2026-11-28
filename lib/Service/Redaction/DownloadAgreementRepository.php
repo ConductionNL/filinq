@@ -45,6 +45,13 @@ class DownloadAgreementRepository {
 	public const SCHEMA = 'downloadAgreement';
 
 	/**
+	 * Why the gate's rows are read and written across organisations (SystemContextSeam).
+	 *
+	 * @var string
+	 */
+	private const ACROSS = 'the download gate reads its terms and records an acceptance, also for a portal subject with no organisation';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DocumentObjectServiceResolver $objectResolver Resolver for OpenRegister's ObjectService.
@@ -192,6 +199,13 @@ class DownloadAgreementRepository {
 	/**
 	 * Write one acceptance.
 	 *
+	 * Written past RBAC and, through the logged seam, past the active
+	 * organisation: the person accepting is not always a Nextcloud
+	 * user (a portal subject is `portal:<subjectRef>`, in a request without
+	 * a user), and OpenRegister refused that anonymous write, so a portal
+	 * resident could never accept and never download. Who accepted is the
+	 * `acceptedBy` the gate passes, never the request.
+	 *
 	 * @param string $document The document.
 	 * @param string $person   Who accepted.
 	 * @param string $version  Which version they accepted.
@@ -205,7 +219,7 @@ class DownloadAgreementRepository {
 	 */
 	public function recordAcceptance(string $document, string $person, string $version, string $text): array {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			$stored = $this->objectResolver->acrossOrganisations(reason: self::ACROSS, operation: fn () => $this->objectResolver->resolve()->saveObject(
 				object: [
 					'document' => $document,
 					'version' => $version,
@@ -214,8 +228,9 @@ class DownloadAgreementRepository {
 					'acceptedAt' => gmdate(format: 'c'),
 					'acceptedVersion' => $version,
 				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA))
-			);
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA)),
+				_rbac: false
+			));
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'The acceptance could not be recorded: '.$e->getMessage(),
@@ -254,11 +269,20 @@ class DownloadAgreementRepository {
 			// tell a gated document from one nobody had ever declared anything
 			// about. The document filter stays a BARE key beside the `@self`
 			// block, which is the spelling the objects path reads.
-			$results = $this->objectResolver->slugSearch()->search(
+			// 🔴 THE GATE READS AS THE SYSTEM. Terms the reader cannot see
+			// would read as "no terms" and hand over a gated file, so the
+			// rows are read past RBAC and, through the logged seam, past the
+			// active organisation. A portal request has no Nextcloud user and
+			// no organisation, and before this every gated file downloaded
+			// there unasked (seen live).
+			// The rows never leave this class: check() answers the reader's
+			// own acceptance and the terms in force, nothing else.
+			$search  = $this->objectResolver->slugSearch(_rbac: false);
+			$results = $this->objectResolver->acrossOrganisations(reason: self::ACROSS, operation: fn () => $search->search(
 				register: IntakeRepository::REGISTER,
 				schema: self::SCHEMA,
 				filters: ['document' => $document]
-			);
+			));
 		} catch (DoesNotExistException $e) {
 			// The register or the schema is not on this instance, so nothing
 			// here is gated. That is an answer, not a failure: an instance that

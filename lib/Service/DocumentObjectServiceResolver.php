@@ -74,12 +74,7 @@ class DocumentObjectServiceResolver {
 	 * @throws RuntimeException If OpenRegister is not available
 	 */
 	private function objectService(): mixed {
-		if (in_array(
-			needle: 'openregister',
-			haystack: $this->appManager->getInstalledApps(),
-			strict: true
-		) === true
-		) {
+		if (in_array(needle: 'openregister', haystack: $this->appManager->getInstalledApps(), strict: true) === true) {
 			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
 		}
 
@@ -100,6 +95,25 @@ class DocumentObjectServiceResolver {
 	public function contract(): ObjectServiceInterface {
 		return $this->objectService();
 	}//end contract()
+
+	/**
+	 * Run an operation across organisations through the logged SystemContextSeam.
+	 *
+	 * For a read or write a portal subject (no Nextcloud user, so no
+	 * organisation) must reach; the reason is a literal at the call site.
+	 * A seam that cannot be had throws, so the caller refuses rather than
+	 * reading scoped.
+	 *
+	 * @param literal-string    $reason    Why this operation may see every organisation.
+	 * @param callable(): mixed $operation The operation.
+	 *
+	 * @return mixed What the operation answered.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
+	 */
+	public function acrossOrganisations(string $reason, callable $operation): mixed {
+		return $this->container->get(SystemContextSeam::class)->run(objectService: $this->contract(), reason: $reason, operation: $operation);
+	}//end acrossOrganisations()
 
 	/**
 	 * A slug search on the resolved ObjectService, in the form the installed OpenRegister declares.

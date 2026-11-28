@@ -63,6 +63,9 @@ class DownloadAgreementRepositoryWriteTest extends TestCase {
 		$this->objects = $this->createMock(ObjectService::class);
 		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($this->objects);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
 		$this->repository = new DownloadAgreementRepository(
 			objectResolver: $resolver,
 			logger: $this->createMock(LoggerInterface::class)
@@ -99,6 +102,52 @@ class DownloadAgreementRepositoryWriteTest extends TestCase {
 		$this->assertTrue($stored['stored']);
 		$this->assertSame('alice', $stored['acceptedBy']);
 	}//end testAnAcceptanceIsWrittenAsItsOwnRow()
+
+	/**
+	 * A portal subject (no Nextcloud user) can accept: written past RBAC, across organisations through the resolver.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 */
+	public function testAnAcceptanceIsWrittenPastRbac(): void {
+		$written = null;
+		$this->objects->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(function (...$args) use (&$written): array {
+				$written = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
+				return ['object' => $written[0]];
+			});
+		$this->repository->recordAcceptance(document: '107', person: 'portal:resident-1', version: '1.0', text: 'Niet opnieuw publiceren.');
+
+		// Positional: object, register, schema, uuid, _rbac.
+		$this->assertFalse(condition: $written[4]);
+		$this->assertSame(expected: 'portal:resident-1', actual: $written[0]['acceptedBy']);
+	}//end testAnAcceptanceIsWrittenPastRbac()
+
+	/**
+	 * The gate reads its rows past RBAC, across organisations: terms the reader cannot see must never read as "no terms".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 */
+	public function testTheRowsAreReadPastRbac(): void {
+		$seen = null;
+		$this->objects->expects($this->once())
+			->method('searchObjectsBySlug')
+			->willReturnCallback(function (...$args) use (&$seen): array {
+				$seen = $args;
+				return [['version' => '1.0', 'text' => 'Niet opnieuw publiceren.', 'document' => '107']];
+			});
+		$terms = $this->repository->forDocument(document: '107');
+
+		$this->assertSame(expected: 'filinq', actual: $seen[0]);
+		$this->assertSame(expected: 'downloadAgreement', actual: $seen[1]);
+		$this->assertSame(expected: ['document' => '107'], actual: $seen[2]);
+		$this->assertFalse(condition: $seen[3]);
+		$this->assertSame(expected: '1.0', actual: $terms['version']);
+	}//end testTheRowsAreReadPastRbac()
 
 	/**
 	 * A failed write raises with the cause, so the download does not go ahead.
