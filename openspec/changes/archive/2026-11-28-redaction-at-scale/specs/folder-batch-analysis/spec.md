@@ -1,9 +1,5 @@
 # folder-batch-analysis Specification (delta)
 
----
-status: proposed
----
-
 ## Purpose
 
 Scales folder batches for municipal dossiers: the single-run
@@ -15,7 +11,7 @@ gains an optional recursive mode for dossier trees.
 ## MODIFIED Requirements
 
 ### Requirement: Background extraction via QueuedJob
-The system SHALL process folder-batch extraction in background work units under the `redaction-at-scale` coordinator (REQ-DDRAS-002): per run, at most `filinq.batch.files_per_tick` files and at most `filinq.batch.seconds_per_tick` wall seconds, processing files sequentially and calling `AnonymizationService::extractAndDetectEntities()` for each file. After each file is processed, the per-file OR child object SHALL be updated (status "extracted" or "error") before the next file begins. Between files the worker SHALL honour a pending cancellation (`redaction-at-scale` REQ-DDRAS-004). When all files have been attempted, the batch status SHALL change to "review". Individual file failures SHALL NOT abort the batch; processing SHALL continue with the remaining files.
+The system SHALL process folder-batch extraction in background work units under the `redaction-at-scale` coordinator (REQ-DDRAS-002), one file at a time, each through `AnonymizationService::extractAndDetectEntities()`. Each file's OR child object SHALL be updated (status "extracted" or "error") before the next file begins, and a pending cancellation (REQ-DDRAS-004) SHALL be honoured between files. When all files have been attempted, the batch status SHALL change to "review". A file failure SHALL NOT abort the batch.
 
 #### Scenario: Background job processes 3 files sequentially
 - **WHEN** a folder-batch work unit runs for a batch with 3 files
@@ -23,10 +19,17 @@ The system SHALL process folder-batch extraction in background work units under 
 - **AND** file 2 is extracted and its status updated before file 3 begins
 - **AND** after all 3 files are processed, the batch status changes to "review"
 
+#### Scenario: A work unit stops at its file or time budget
+- **GIVEN** `filinq.batch.files_per_tick` and `filinq.batch.seconds_per_tick`
+- **WHEN** a folder-batch work unit runs
+- **THEN** it processes at most `files_per_tick` files and at most `seconds_per_tick` wall seconds, whichever limit is reached first
+- **AND** the remaining files wait for a later work unit
+- @e2e exclude moved out of the requirement text unchanged; covered by PHPUnit (tests/unit/BackgroundJob/BatchJobCoordinatorTest.php)
+
 #### Scenario: One file fails during background extraction
 - **WHEN** extraction fails for file 2 of 3
 - **THEN** file 2's status is set to "error" with the error message
-- **AND** file 3 is still processed normally
+- **AND** file 3 is still processed normally: processing continues with the remaining files
 - **AND** the batch status still transitions to "review" when all files have been attempted
 
 #### Scenario: Batch state reflects progress during extraction
@@ -46,20 +49,18 @@ The system SHALL process folder-batch extraction in background work units under 
 ### Requirement: Optional recursive folder enumeration (REQ-DDRAS-011)
 
 `POST /api/anonymization/batch/folder` MUST accept an optional boolean
-`recursive` parameter (default `false`, preserving the existing flat-scan
-behaviour). When `recursive: true`, the system MUST enumerate file nodes
-depth-first through all subfolders of the resolved folder, still skipping
-non-file nodes, and MUST record each file's path relative to the batch
-root so the report and review views can display dossier structure. The
-applicable batch size cap (synchronous or background, per
-`redaction-at-scale` REQ-DDRAS-008) MUST be enforced against the total
+`recursive` parameter (default `false`, the existing flat scan). With
+`recursive: true` the system MUST enumerate file nodes depth-first through
+all subfolders of the resolved folder, skipping non-file nodes, and MUST
+record each file's path relative to the batch root. The applicable batch size cap
+(`redaction-at-scale` REQ-DDRAS-008) MUST be enforced against the total
 recursive file count before any processing starts.
 
 #### Scenario: Recursive dossier folder becomes one batch
 
 - GIVEN a dossier folder `/Dossiers/Woo-2025-014` with 3 subfolders containing 480 files in total
 - WHEN a folder batch is created with `recursive: true`
-- THEN the batch contains all 480 files with their relative paths recorded
+- THEN the batch contains all 480 files with their relative paths recorded, so the report and review views can show the dossier structure
 - AND the batch is routed to the background path (above the synchronous cap)
 - @e2e tests/e2e/spec-coverage/redaction-at-scale.spec.ts
 

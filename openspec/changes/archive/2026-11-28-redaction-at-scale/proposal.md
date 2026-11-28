@@ -1,5 +1,6 @@
 ---
 kind: code
+status: proposed
 tracking_issue: https://github.com/ConductionNL/filinq/issues/236
 ---
 
