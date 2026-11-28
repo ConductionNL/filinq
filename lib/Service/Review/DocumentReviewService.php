@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The complexity is the sum of small independent
  * checks of one review (findings, decisions and the checked gate).
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
  */
 class DocumentReviewService {
 
@@ -144,7 +144,7 @@ class DocumentReviewService {
 	 *
 	 * @return string `enforced` or `advisory`.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
 	 */
 	public function gateMode(): string {
 		$mode = $this->appConfig->getValueString('filinq', self::GATE_KEY, self::MODE_ENFORCED);
@@ -168,9 +168,9 @@ class DocumentReviewService {
 	 *         `checked` is true only while a mark exists, its fingerprint still matches and it
 	 *         was made on the current rendition; `stale` is true when a mark exists but no longer holds.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function status(int $fileId): array {
 		$thresholds = $this->thresholds->read();
@@ -205,7 +205,7 @@ class DocumentReviewService {
 	 *
 	 * @return bool True when the mark holds.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	private function markHolds(array|null $review, array $decisions, array|null $rendition): bool {
 		if ($review === null || $decisions['fingerprint'] === null) {
@@ -228,7 +228,7 @@ class DocumentReviewService {
 	 *
 	 * @return bool True when they match.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	private function sameRendition(array $review, ?array $rendition): bool {
 		return hash_equals((string)($rendition['sha256'] ?? ''), (string)($review['renditionSha256'] ?? ''));
@@ -255,9 +255,9 @@ class DocumentReviewService {
 	 *                                        rendition has no text layer and the by-eye confirmation
 	 *                                        is missing, or an uncertain finding is undecided.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The confirmation is the reviewer's own yes or no.
 	 */
@@ -315,8 +315,8 @@ class DocumentReviewService {
 	 *
 	 * @throws DocumentReviewRefusedException With the reason of the refusal.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The confirmation is the reviewer's own yes or no.
 	 */
@@ -343,7 +343,7 @@ class DocumentReviewService {
 	 *
 	 * @throws DocumentReviewRefusedException When it has no text layer and the confirmation is missing.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The confirmation is the reviewer's own yes or no.
 	 */
@@ -373,7 +373,7 @@ class DocumentReviewService {
 	 *
 	 * @throws DocumentReviewRefusedException When one is still undecided.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	private function assertUncertainDecided(array $undecidedUncertain, array $decided): void {
 		$decidedIds = array_map('intval', $decided);
@@ -400,7 +400,7 @@ class DocumentReviewService {
 	 *
 	 * @return bool True when a mark was removed.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 */
 	public function uncheck(int $fileId): bool {
 		$existing = $this->repository->findFor(fileId: $fileId);
@@ -421,7 +421,7 @@ class DocumentReviewService {
 	 *
 	 * @return array{passed: bool, mode: string, uncheckedFiles: list<array{fileId: int, fileName: string}>} The verdict.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
 	 */
 	public function gate(array $files): array {
 		$unchecked = [];
@@ -455,7 +455,7 @@ class DocumentReviewService {
 	 * @return array{refusal: array{status: int, body: array<string, mixed>}|null,
 	 *               report: array{passed: bool, uncheckedFiles: list<array{fileId: int, fileName: string}>}|null}
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
 	 */
 	public function commitGate(array $files, string $reason): array {
 		$verdict = $this->gate(files: $files);
@@ -490,7 +490,7 @@ class DocumentReviewService {
 	 *
 	 * @return list<array{fileId: int, fileName: string}> The files.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
 	 */
 	public function batchFiles(?array $batch): array {
 		$files = [];
@@ -514,8 +514,8 @@ class DocumentReviewService {
 	 *               undecidedUncertain: list<array{relationId: int, entityId: int, confidence: float}>}|null
 	 *         Null when the relations cannot be read.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	private function decisions(int $fileId, float $certainFrom): ?array {
 		try {
@@ -560,7 +560,7 @@ class DocumentReviewService {
 	 *
 	 * @return array{rows: list<array<int, mixed>>, manual: int, uncertain: int, undecided: list<array<string, mixed>>} The new tally.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	private function tally(array $tally, array $data, float $certainFrom): array {
 		if ((string)($data['detectionMethod'] ?? '') === self::METHOD_MANUAL) {

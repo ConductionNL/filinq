@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -604,7 +604,7 @@ class DocumentReviewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	public function testACheckHoldsOnlyForTheRenditionItWasMadeOn(): void {
 		$this->renditions[10] = ['sourceFileId' => 10, 'fileId' => 11, 'sha256' => 'a1', 'kind' => 'converted', 'textLayer' => 'native'];
@@ -631,7 +631,7 @@ class DocumentReviewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	public function testARenditionPreparedAfterTheCheckVoidsIt(): void {
 		$service = $this->service();
@@ -647,7 +647,7 @@ class DocumentReviewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	public function testNoTextLayerNeedsTheByEyeConfirmation(): void {
 		$this->renditions[30] = ['sourceFileId' => 30, 'fileId' => 30, 'sha256' => 'd4', 'kind' => 'ocr-text-layer', 'textLayer' => 'none'];
@@ -674,7 +674,7 @@ class DocumentReviewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	public function testByEyeDoesNotExcuseAReadableDocumentWithoutFindings(): void {
 		$this->renditions[99] = ['sourceFileId' => 99, 'fileId' => 99, 'sha256' => 'e5', 'kind' => 'native-pdf', 'textLayer' => 'native'];
@@ -692,7 +692,7 @@ class DocumentReviewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function testAnUndecidedUncertainFindingBlocksTheCheck(): void {
 		$this->certainFrom = '0.9';
@@ -737,7 +737,7 @@ class DocumentReviewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function testTheStatusShowsBothThresholdsAndTheUncertainFindings(): void {
 		$this->floor = 0.6;

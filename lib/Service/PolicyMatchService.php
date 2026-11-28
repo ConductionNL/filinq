@@ -578,7 +578,7 @@ class PolicyMatchService {
 	 *
 	 * @return array{ruleId: string, ruleName: string, bases: list<string>}|null The hint, or null.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.1
 	 */
 	public function matchStandingConsentHint(string $entityType, string $entityValue): ?array {
 		$result = $this->match(entityText: $entityValue, entityType: $entityType);

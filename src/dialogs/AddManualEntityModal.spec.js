@@ -5,7 +5,7 @@
  * AddManualEntityModal: pre-filled from the selection, grondslag proposed per
  * type until the reviewer picks one, zero matches answered with a notice.
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-4.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-4.3
  */
 
 import AddManualEntityModal from './AddManualEntityModal.vue'

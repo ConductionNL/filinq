@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
  */
 class DocumentReviewRepository {
 	use ReadsStoredObjectRows;
@@ -76,7 +76,7 @@ class DocumentReviewRepository {
 	 *
 	 * @return array<string, mixed>|null The mark, with `uuid`.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 */
 	public function findFor(int $fileId): ?array {
 		try {
@@ -144,7 +144,7 @@ class DocumentReviewRepository {
 	 *
 	 * @throws RuntimeException When the write fails.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 */
 	public function save(array $mark): array {
 		try {
@@ -176,7 +176,7 @@ class DocumentReviewRepository {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the delete.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 */
 	public function delete(string $uuid): void {
 		$deletion = new ObjectDeletion(
@@ -203,7 +203,7 @@ class DocumentReviewRepository {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the delete.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 */
 	public function deleteAsCaller(string $uuid): void {
 		$deletion = new ObjectDeletion(

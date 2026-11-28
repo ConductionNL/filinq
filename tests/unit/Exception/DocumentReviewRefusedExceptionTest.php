@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-4.1
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

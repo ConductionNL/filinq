@@ -4423,7 +4423,7 @@
 				"owner": "ConductionNL/filinq",
 				"evidence": "Specified in openspec/changes/anonymization-review-workbench (an open change found in the openspec pass on 2026-09-27). Before: No UI or endpoint to mark arbitrary hand-selected text as an entity to redact: PATCH api/anonymization/relations/{id} (updateRelation, lib/Controller/AnonymizationController.php:414-425) only toggles include/skip on an EXISTING detected relation via RelationSkipDecisionService; there is no POST/create-relation endpoint. Grepped src/views/anonymization for 'manual', no hits.",
 				"change": "openspec/changes/anonymization-review-workbench",
-				"requirement": "openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench :: Select text in the preview to create a manual entity (REQ-DDARW-003)"
+				"requirement": "openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench :: Select text in the preview to create a manual entity (REQ-DDARW-003)"
 			},
 			"reachedOn": "nothing reaches it",
 			"provider": "filinq",
@@ -5479,7 +5479,7 @@
 				"spec": "openspec/specs/entity-publication-policies",
 				"requirement": [
 					"openspec/specs/anonymization :: The extract endpoint response MUST include a `prohibitionMatch` field per detected entity",
-					"openspec/changes/anonymization-review-workbench/specs/anonymization-entity-review :: Consolidated entities carry `standingConsentMatch` (REQ-DDARW-010)",
+					"openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-entity-review :: Consolidated entities carry `standingConsentMatch` (REQ-DDARW-010)",
 					"openspec/specs/anonymisation-prohibition-gate :: The anonymise endpoint MUST consult the prohibition cache before forwarding the request",
 					"openspec/specs/anonymisation-prohibition-gate :: High-confidence prohibition matches MUST be present in the to-be-anonymised set"
 				],

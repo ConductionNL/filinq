@@ -497,7 +497,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @return array<string, mixed> `reviewRendition` (null when none could be made); empty when no
 	 *                              rendition service is wired.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	private function prepareRendition(int $fileId, object $textExtractor, ?array $entityTypes): array {
 		if ($this->renditions === null) {

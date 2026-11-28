@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * Found live: creating a publish-never rule with an entity type outside the
  * schema's list answered 500 with OpenRegister's own reason.
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-4.1
  */
 class ServerErrorAnswerTest extends TestCase {
 

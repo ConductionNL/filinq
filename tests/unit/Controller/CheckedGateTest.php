@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
  */
 
 declare(strict_types=1);
@@ -363,7 +363,7 @@ class CheckedGateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	public function testTheSinglePathHonoursTheRendition(): void {
 		$this->gateRelations[42] = [['id' => 1, 'entityId' => 10, 'skipAnonymization' => false, 'confidence' => 0.99, 'detectionMethod' => 'presidio']];

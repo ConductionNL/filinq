@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-screen-tells-a-certain-finding-from-an-uncertain-one-by-organisation-settings-req-ddarw-013
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-screen-tells-a-certain-finding-from-an-uncertain-one-by-organisation-settings-req-ddarw-013
  */
 class CertaintyThresholds {
 
@@ -104,7 +104,7 @@ class CertaintyThresholds {
 	 * @return array{floor: float, floorSource: string, floorConfigurable: bool, certainFrom: float, certainFromSource: string}
 	 *         `floorConfigurable` is false when OpenRegister has no such setting and the fallback is shown.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function read(): array {
 		$floor = $this->floor();
@@ -124,7 +124,7 @@ class CertaintyThresholds {
 	 *
 	 * @return float The threshold.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function certainFrom(): float {
 		$raw = trim($this->appConfig->getValueString('filinq', self::CERTAIN_FROM_KEY, (string) self::DEFAULT_CERTAIN_FROM));
@@ -148,7 +148,7 @@ class CertaintyThresholds {
 	 *
 	 * @throws RuntimeException With code 400, naming the floor when that is the reason.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function assertValid(array $data): void {
 		if (array_key_exists(self::CERTAIN_FROM_KEY, $data) === false) {
@@ -178,7 +178,7 @@ class CertaintyThresholds {
 	 *
 	 * @return bool True when uncertain.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	public function isUncertain(array $relation, float $certainFrom): bool {
 		if ((string) ($relation['detectionMethod'] ?? '') === self::METHOD_MANUAL) {

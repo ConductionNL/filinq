@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-checked-gate-blocks-anonymize-commit-and-export-req-ddarw-008
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-checked-gate-blocks-anonymize-commit-and-export-req-ddarw-008
  */
 class CheckedGateReport {
 
@@ -43,7 +43,7 @@ class CheckedGateReport {
 	 *
 	 * @return JSONResponse The answer.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
 	 */
 	public function onto(JSONResponse $response, ?array $gate): JSONResponse {
 		$data = $response->getData();
@@ -63,7 +63,7 @@ class CheckedGateReport {
 	 *
 	 * @return array<string, mixed> The result.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
 	 */
 	public function ontoArray(array $result, ?array $gate): array {
 		if (($gate['report'] ?? null) !== null) {

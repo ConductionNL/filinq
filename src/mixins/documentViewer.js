@@ -63,7 +63,7 @@ export const documentViewer = {
 		 * Reload when the host points the viewer at another URL.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
+		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-the-split-view-is-mountable-by-another-app-req-ddarw-014
 		 */
 		url() {
 			this.load()

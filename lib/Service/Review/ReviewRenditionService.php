@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-review-runs-on-one-pdf-rendition-with-a-text-layer-and-the-link-records-it-req-ddarw-012
+ * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-review-runs-on-one-pdf-rendition-with-a-text-layer-and-the-link-records-it-req-ddarw-012
  */
 class ReviewRenditionService {
 
@@ -148,7 +148,7 @@ class ReviewRenditionService {
 	 *
 	 * @throws Throwable When a conversion is needed and no backend can make it.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	public function prepare(File $source): array {
 		$mime = (string) $source->getMimeType();
@@ -191,7 +191,7 @@ class ReviewRenditionService {
 	 *
 	 * @return array<string, mixed>|null The stored rendition, or null when none could be made.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	public function record(File $source): ?array {
 		$sourceId = (int) $source->getId();
@@ -234,7 +234,7 @@ class ReviewRenditionService {
 	 *
 	 * @return array<string, mixed>|null The stored rendition, or null when the file cannot be found or none could be made.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	public function recordFor(int $fileId): ?array {
 		try {
@@ -258,7 +258,7 @@ class ReviewRenditionService {
 	 *
 	 * @return array<string, mixed>|null The rendition, or null when none was prepared.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 */
 	public function current(int $sourceFileId): ?array {
 		return $this->repository->findFor(sourceFileId: $sourceFileId);
@@ -281,7 +281,7 @@ class ReviewRenditionService {
 	 *
 	 * @return bool True when detection ran on the rendition's text.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
 	 */
 	public function detectOnRendition(int $sourceFileId, array|null $rendition, object $textExtractor, array|null $entityTypes): bool {
 		$renditionId = $this->convertedRenditionId(sourceFileId: $sourceFileId, rendition: $rendition, textExtractor: $textExtractor);

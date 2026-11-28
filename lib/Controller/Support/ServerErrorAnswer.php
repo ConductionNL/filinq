@@ -73,7 +73,7 @@ final class ServerErrorAnswer {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/entity-publication-policies/spec.md
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-4.1
 	 */
 	public function answer(string $message, Exception $exception): JSONResponse {
 		// A record OpenRegister refuses against its schema (a value outside an

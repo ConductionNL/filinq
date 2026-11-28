@@ -125,7 +125,7 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-1
 	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-2
 	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-3
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.1
 	 */
 	public function consolidateEntities(array $batch, float $minConfidence = 0.0): array {
 		$map = [];
@@ -272,7 +272,7 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 	 *
 	 * @return array{ruleId: string, ruleName: string}|null Match object or null.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.1
 	 */
 	private function computeStandingConsentMatch(array $entity, array|null $prohibitionMatch): array|null {
 		if ($prohibitionMatch !== null) {

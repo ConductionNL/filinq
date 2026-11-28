@@ -474,7 +474,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When `bases` is not a list of strings.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.2
 	 */
 	public static function withBases(array $data): array {
 		if (array_key_exists('bases', $data) === false) {
@@ -518,7 +518,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 *
 	 * @throws Exception On write failure.
 	 *
-	 * @spec openspec/changes/anonymization-review-workbench/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.2
 	 */
 	private function saveRule(string $schema, array $data, ?string $uuid = null): array {
 		$saved = $this->saveObject(register: self::REGISTER, schema: $schema, data: $data, uuid: $uuid);
