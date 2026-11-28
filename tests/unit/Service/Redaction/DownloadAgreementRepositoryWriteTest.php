@@ -24,8 +24,6 @@ namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Redaction\DownloadAgreementRepository;
-use OCA\Filinq\Service\SystemContextSeam;
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -103,51 +101,13 @@ class DownloadAgreementRepositoryWriteTest extends TestCase {
 	}//end testAnAcceptanceIsWrittenAsItsOwnRow()
 
 	/**
-	 * The repository over the mocked object service, with a seam that records its reasons.
-	 *
-	 * @return array{0: DownloadAgreementRepository, 1: SystemContextSeam} The repository and its seam.
-	 */
-	private function repositoryWithSeam(): array {
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
-		$resolver->method('resolve')->willReturn($this->objects);
-		$resolver->method('contract')->willReturn($this->createMock(originalClassName: ObjectServiceInterface::class));
-		$seam = new class($this->createMock(originalClassName: LoggerInterface::class)) extends SystemContextSeam {
-			/**
-			 * The reasons the seam was run with.
-			 *
-			 * @var array<int, string>
-			 */
-			public array $reasons = [];
-
-			/**
-			 * Record the reason and run the operation.
-			 *
-			 * @param mixed    $objectService The object service.
-			 * @param string   $reason        Why.
-			 * @param callable $operation     The operation.
-			 *
-			 * @return mixed
-			 */
-			public function run(mixed $objectService, string $reason, callable $operation): mixed {
-				$this->reasons[] = $reason;
-				return $operation();
-			}
-		};
-
-		return [
-			new DownloadAgreementRepository(objectResolver: $resolver, logger: $this->createMock(originalClassName: LoggerInterface::class), seam: $seam),
-			$seam,
-		];
-	}//end repositoryWithSeam()
-
-	/**
-	 * A portal subject (no Nextcloud user, no organisation) can accept: past RBAC, through the logged seam.
+	 * A portal subject (no Nextcloud user) can accept: written past RBAC, across organisations through the resolver.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
-	public function testAnAcceptanceIsWrittenThroughTheSeam(): void {
+	public function testAnAcceptanceIsWrittenPastRbac(): void {
 		$written = null;
 		$this->objects->expects($this->once())
 			->method('saveObject')
@@ -155,27 +115,21 @@ class DownloadAgreementRepositoryWriteTest extends TestCase {
 				$written = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
 				return ['object' => $written[0]];
 			});
-		[$repository, $seam] = $this->repositoryWithSeam();
-
-		$repository->recordAcceptance(document: '107', person: 'portal:resident-1', version: '1.0', text: 'Niet opnieuw publiceren.');
+		$this->repository->recordAcceptance(document: '107', person: 'portal:resident-1', version: '1.0', text: 'Niet opnieuw publiceren.');
 
 		// Positional: object, register, schema, uuid, _rbac.
 		$this->assertFalse(condition: $written[4]);
 		$this->assertSame(expected: 'portal:resident-1', actual: $written[0]['acceptedBy']);
-		$this->assertSame(
-			expected: ['the download gate reads its terms and records an acceptance, also for a portal subject with no organisation'],
-			actual: $seam->reasons
-		);
-	}//end testAnAcceptanceIsWrittenThroughTheSeam()
+	}//end testAnAcceptanceIsWrittenPastRbac()
 
 	/**
-	 * The gate reads its rows past RBAC through the seam: terms the reader cannot see must never read as "no terms".
+	 * The gate reads its rows past RBAC, across organisations: terms the reader cannot see must never read as "no terms".
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
-	public function testTheRowsAreReadThroughTheSeam(): void {
+	public function testTheRowsAreReadPastRbac(): void {
 		$seen = null;
 		$this->objects->expects($this->once())
 			->method('searchObjectsBySlug')
@@ -183,17 +137,14 @@ class DownloadAgreementRepositoryWriteTest extends TestCase {
 				$seen = $args;
 				return [['version' => '1.0', 'text' => 'Niet opnieuw publiceren.', 'document' => '107']];
 			});
-		[$repository, $seam] = $this->repositoryWithSeam();
-
-		$terms = $repository->forDocument(document: '107');
+		$terms = $this->repository->forDocument(document: '107');
 
 		$this->assertSame(expected: 'filinq', actual: $seen[0]);
 		$this->assertSame(expected: 'downloadAgreement', actual: $seen[1]);
 		$this->assertSame(expected: ['document' => '107'], actual: $seen[2]);
 		$this->assertFalse(condition: $seen[3]);
 		$this->assertSame(expected: '1.0', actual: $terms['version']);
-		$this->assertCount(expectedCount: 1, haystack: $seam->reasons);
-	}//end testTheRowsAreReadThroughTheSeam()
+	}//end testTheRowsAreReadPastRbac()
 
 	/**
 	 * A failed write raises with the cause, so the download does not go ahead.

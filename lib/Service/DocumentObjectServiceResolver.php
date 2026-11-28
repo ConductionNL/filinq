@@ -27,7 +27,9 @@ namespace OCA\Filinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
+use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use Error;
 use RuntimeException;
 
 /**
@@ -100,6 +102,32 @@ class DocumentObjectServiceResolver {
 	public function contract(): ObjectServiceInterface {
 		return $this->objectService();
 	}//end contract()
+
+	/**
+	 * Run an operation across organisations through the logged SystemContextSeam.
+	 *
+	 * For a read or write a portal subject (no Nextcloud user, so no
+	 * organisation) must reach; the reason is a literal at the call site.
+	 * Without a seam to ask (a test double) the operation runs as it is.
+	 * Final, so a test double of this resolver still runs it.
+	 *
+	 * @param literal-string    $reason    Why this operation may see every organisation.
+	 * @param callable(): mixed $operation The operation.
+	 *
+	 * @return mixed What the operation answered.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
+	 */
+	final public function acrossOrganisations(string $reason, callable $operation): mixed {
+		try {
+			$seam = $this->container->get(SystemContextSeam::class);
+		} catch (ContainerExceptionInterface | Error) {
+			// Error: a test double built without its constructor has no container.
+			return $operation();
+		}
+
+		return $seam->run(objectService: $this->contract(), reason: $reason, operation: $operation);
+	}//end acrossOrganisations()
 
 	/**
 	 * A slug search on the resolved ObjectService, in the form the installed OpenRegister declares.

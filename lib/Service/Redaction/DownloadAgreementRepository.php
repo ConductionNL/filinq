@@ -24,7 +24,6 @@ use OCA\Filinq\Exception\AgreementStoreUnreadableException;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeRepository;
 use OCA\Filinq\Service\ReadsStoredObjectRows;
-use OCA\Filinq\Service\SystemContextSeam;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -50,14 +49,12 @@ class DownloadAgreementRepository {
 	 *
 	 * @param DocumentObjectServiceResolver $objectResolver Resolver for OpenRegister's ObjectService.
 	 * @param LoggerInterface               $logger         Logger for diagnostics.
-	 * @param SystemContextSeam|null        $seam           Reads and writes the gate's rows across organisations, for a portal subject with no organisation.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objectResolver,
 		private readonly LoggerInterface $logger,
-		private readonly ?SystemContextSeam $seam=null,
 	) {
 
 	}//end __construct()
@@ -240,7 +237,7 @@ class DownloadAgreementRepository {
 	}//end recordAcceptance()
 
 	/**
-	 * Run a read or write of the gate's rows through the logged seam, or as it is without one.
+	 * Run a read or write of the gate's rows across organisations, through the resolver's logged seam.
 	 *
 	 * @param callable(): mixed $operation The read or write.
 	 *
@@ -249,12 +246,7 @@ class DownloadAgreementRepository {
 	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	private function acrossOrganisations(callable $operation): mixed {
-		if ($this->seam === null) {
-			return $operation();
-		}
-
-		return $this->seam->run(
-			objectService: $this->objectResolver->contract(),
+		return $this->objectResolver->acrossOrganisations(
 			reason: 'the download gate reads its terms and records an acceptance, also for a portal subject with no organisation',
 			operation: $operation
 		);

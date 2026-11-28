@@ -87,7 +87,6 @@ class DocumentReleaseService implements DocumentReleaseServiceInterface {
 	 * @param FinalDocumentRepositoryInterface       $documents      The document records.
 	 * @param IntakeAuthorizationGate       $recordGate     Whether the caller may write the record.
 	 * @param IUserSession                  $userSession    The current session.
-	 * @param SystemContextSeam|null        $seam           Reads one release by id across organisations, for a portal subject with no organisation.
 	 *
 	 * @return void
 	 */
@@ -96,7 +95,6 @@ class DocumentReleaseService implements DocumentReleaseServiceInterface {
 		private readonly FinalDocumentRepositoryInterface $documents,
 		private readonly IntakeAuthorizationGate $recordGate,
 		private readonly IUserSession $userSession,
-		private readonly ?SystemContextSeam $seam=null,
 	) {
 
 	}//end __construct()
@@ -255,14 +253,17 @@ class DocumentReleaseService implements DocumentReleaseServiceInterface {
 			return null;
 		}
 
-		$read = fn (): mixed => $this->objectResolver->resolve()->find(
+		$read = fn () => $this->objectResolver->resolve()->find(
 			id: $releaseId,
 			options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
 			_rbac: false
 		);
 
 		try {
-			$row = $this->acrossOrganisations(operation: $read);
+			$row = $this->objectResolver->acrossOrganisations(
+				reason: 'one document release is read by id, also for a portal subject who has no organisation',
+				operation: $read
+			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(message: 'Could not read the release: ' . $e->getMessage(), code: 0, previous: $e);
 		}
@@ -279,28 +280,6 @@ class DocumentReleaseService implements DocumentReleaseServiceInterface {
 		return $fields;
 
 	}//end find()
-
-	/**
-	 * Run a read through the logged seam, or as it is without one.
-	 *
-	 * @param callable(): mixed $operation The read.
-	 *
-	 * @return mixed What the read answered.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
-	 */
-	private function acrossOrganisations(callable $operation): mixed {
-		if ($this->seam === null) {
-			return $operation();
-		}
-
-		return $this->seam->run(
-			objectService: $this->objectResolver->contract(),
-			reason: 'one document release is read by id, also for a portal subject who has no organisation',
-			operation: $operation
-		);
-
-	}//end acrossOrganisations()
 
 	/**
 	 * Store a release as the system.
