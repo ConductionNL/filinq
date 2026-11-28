@@ -33,7 +33,9 @@
  *   - `FILINQ_E2E_ANONYMIZED_FILE_ID` / `FILINQ_E2E_ANONYMIZED_FILE_PATH`: a
  *     document with a committed anonymisation (an anonymizationLink).
  *   - `FILINQ_E2E_DOCX_FILE_ID` / `FILINQ_E2E_DOCX_FILE_PATH` /
- *     `FILINQ_E2E_DOCX_NAME`: an extracted `.docx` and the name detected in it.
+ *     `FILINQ_E2E_DOCX_NAME`: a `.docx` whose anonymisation is committed (the
+ *     link carries `reviewRendition` from the commit on) and a value detected
+ *     in it.
  *   - `FILINQ_E2E_THRESHOLD_FILE_ID` / `FILINQ_E2E_THRESHOLD_FILE_PATH`: an
  *     extracted document with findings both below and above 0.9 (and above
  *     0.6), such as 0.65 and 0.95.
@@ -883,11 +885,15 @@ test.describe('the workbench on prepared documents', () => {
 
 		const orRead = await request.get(OR_FILE_SETTINGS, { headers: OCS })
 		expect(orRead.status()).toBe(200)
-		const floorBefore = (await orRead.json()).anonymisation?.confidenceThreshold
+		// OpenRegister stores the whole file-settings object on every write, so a
+		// write carrying only `anonymisation` would put every other key (entity
+		// recognition among them) back to its default. Send the full object.
+		const orBefore = await orRead.json()
+		const floorBefore = orBefore.anonymisation?.confidenceThreshold
 		const certainBefore = (await readSettings(request))['filinq.review.certain_from'] ?? '0.85'
 
 		try {
-			const floor = await request.patch(OR_FILE_SETTINGS, { headers: OCS, data: { anonymisation: { confidenceThreshold: 0.6 } } })
+			const floor = await request.patch(OR_FILE_SETTINGS, { headers: OCS, data: { ...orBefore, anonymisation: { ...orBefore.anonymisation, confidenceThreshold: 0.6 } } })
 			expect(floor.ok(), `OpenRegister floor -> ${floor.status()}`).toBeTruthy()
 			await writeSettings(request, { 'filinq.review.certain_from': 0.9 })
 
@@ -912,7 +918,7 @@ test.describe('the workbench on prepared documents', () => {
 		} finally {
 			await writeSettings(request, { 'filinq.review.certain_from': certainBefore })
 			if (floorBefore !== undefined) {
-				await request.patch(OR_FILE_SETTINGS, { headers: OCS, data: { anonymisation: { confidenceThreshold: floorBefore } } })
+				await request.patch(OR_FILE_SETTINGS, { headers: OCS, data: { ...orBefore, anonymisation: { ...orBefore.anonymisation, confidenceThreshold: floorBefore } } })
 			}
 		}
 	})
