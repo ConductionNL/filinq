@@ -258,6 +258,39 @@ class DocumentReleaseServiceTest extends TestCase {
 	}//end testThePortalSeesAReleasedDocument()
 
 	/**
+	 * The portal reads a release in a request without a user or organisation, so the read is past both.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
+	 */
+	public function testThePortalReadsTheReleasePastRbacAndTheActiveOrganisation(): void {
+		$finds = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnCallback(
+			static function (...$arguments) use (&$finds): ?array {
+				$finds[] = $arguments;
+				return null;
+			}
+		);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objects);
+		$service = new DocumentReleaseService(
+			objectResolver: $resolver,
+			documents: new FinalDocumentRepository($resolver, $this->createMock(LoggerInterface::class)),
+			recordGate: $this->createMock(IntakeAuthorizationGate::class),
+			userSession: $this->createMock(IUserSession::class)
+		);
+
+		$this->assertSame(expected: [], actual: $service->portalEntries(releaseId: 'rel-1'));
+		$this->assertCount(expectedCount: 1, haystack: $finds);
+		$this->assertSame(expected: 'rel-1', actual: $finds[0][0]);
+		$this->assertFalse(condition: $finds[0][2]);
+		$this->assertFalse(condition: $finds[0][3]);
+
+	}//end testThePortalReadsTheReleasePastRbacAndTheActiveOrganisation()
+
+	/**
 	 * A withdrawn or unknown release lists nothing in the portal.
 	 *
 	 * @return void

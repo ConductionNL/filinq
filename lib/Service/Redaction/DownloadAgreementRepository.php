@@ -192,6 +192,12 @@ class DownloadAgreementRepository {
 	/**
 	 * Write one acceptance.
 	 *
+	 * Written as the system: the person accepting is not always a Nextcloud
+	 * user (a portal subject is `portal:<subjectRef>`, in a request without
+	 * a user), and OpenRegister refused that anonymous write, so a portal
+	 * resident could never accept and never download. Who accepted is the
+	 * `acceptedBy` the gate passes, never the request.
+	 *
 	 * @param string $document The document.
 	 * @param string $person   Who accepted.
 	 * @param string $version  Which version they accepted.
@@ -214,7 +220,9 @@ class DownloadAgreementRepository {
 					'acceptedAt' => gmdate(format: 'c'),
 					'acceptedVersion' => $version,
 				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA))
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA)),
+				_rbac: false,
+				_multitenancy: false
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
@@ -254,7 +262,14 @@ class DownloadAgreementRepository {
 			// tell a gated document from one nobody had ever declared anything
 			// about. The document filter stays a BARE key beside the `@self`
 			// block, which is the spelling the objects path reads.
-			$results = $this->objectResolver->slugSearch()->search(
+			// 🔴 THE GATE READS AS THE SYSTEM. Terms the reader cannot see
+			// would read as "no terms" and hand over a gated file, so the
+			// rows are read past RBAC and past the active organisation. A
+			// portal request has no Nextcloud user and no organisation, and
+			// before this read every gated file downloaded there unasked.
+			// The rows never leave this class: check() answers the reader's
+			// own acceptance and the terms in force, nothing else.
+			$results = $this->objectResolver->slugSearch(_rbac: false, _multitenancy: false)->search(
 				register: IntakeRepository::REGISTER,
 				schema: self::SCHEMA,
 				filters: ['document' => $document]

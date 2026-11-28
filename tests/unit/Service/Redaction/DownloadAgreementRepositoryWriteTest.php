@@ -101,6 +101,56 @@ class DownloadAgreementRepositoryWriteTest extends TestCase {
 	}//end testAnAcceptanceIsWrittenAsItsOwnRow()
 
 	/**
+	 * The acceptance is written as the system, so a portal subject (no Nextcloud user) can accept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 */
+	public function testAnAcceptanceIsWrittenPastRbacAndTheActiveOrganisation(): void {
+		$written = null;
+		$this->objects->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(function (...$args) use (&$written): array {
+				$written = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
+				return ['object' => $written[0]];
+			});
+
+		$this->repository->recordAcceptance(document: '107', person: 'portal:resident-1', version: '1.0', text: 'Niet opnieuw publiceren.');
+
+		// Positional: object, register, schema, uuid, _rbac, _multitenancy.
+		$this->assertFalse($written[4]);
+		$this->assertFalse($written[5]);
+		$this->assertSame('portal:resident-1', $written[0]['acceptedBy']);
+	}//end testAnAcceptanceIsWrittenPastRbacAndTheActiveOrganisation()
+
+	/**
+	 * The gate reads its rows as the system: terms the reader cannot see must never read as "no terms".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 */
+	public function testTheRowsAreReadPastRbacAndTheActiveOrganisation(): void {
+		$seen = null;
+		$this->objects->expects($this->once())
+			->method('searchObjectsBySlug')
+			->willReturnCallback(function (...$args) use (&$seen): array {
+				$seen = $args;
+				return [['version' => '1.0', 'text' => 'Niet opnieuw publiceren.', 'document' => '107']];
+			});
+
+		$terms = $this->repository->forDocument(document: '107');
+
+		$this->assertSame('filinq', $seen[0]);
+		$this->assertSame('downloadAgreement', $seen[1]);
+		$this->assertSame(['document' => '107'], $seen[2]);
+		$this->assertFalse($seen[3]);
+		$this->assertFalse($seen[4]);
+		$this->assertSame('1.0', $terms['version']);
+	}//end testTheRowsAreReadPastRbacAndTheActiveOrganisation()
+
+	/**
 	 * A failed write raises with the cause, so the download does not go ahead.
 	 *
 	 * @return void
