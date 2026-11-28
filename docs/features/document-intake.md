@@ -40,6 +40,28 @@ Select a document to see a preview of its file.
 
 The document leaves the inbox. It now names the record it was filed on, who filed it and when. When the record keeps its own folder, the file is moved into that folder.
 
+### What the base registries found
+
+When a document arrives with a KvK number (or, under the conditions below, a BSN) in it, Filinq looks the identifier up in the base registries after the document is saved, in a background job. The arrival itself never waits for a registry, and a registry that is down never stops a document from arriving.
+
+What the lookup found is shown under **What the base registries found** in **Assign to a record**. It is a suggestion: nothing is written until the clerk decides.
+
+![Assign to a record for a quotation that names KvK number 12345678: the registry suggestion shows name, address and KvK number, with Accept, Correct and Dismiss the suggestion](/screenshots/intake-registry-suggestion.png)
+
+- **Accept** writes the name, address and KvK number to the party the document is assigned with.
+- **Correct** opens the three fields to edit, then **Accept the correction** writes the corrected values.
+- **Dismiss the suggestion** keeps the suggestion as dismissed and writes nothing.
+
+Each decision stays in the document's audit trail.
+
+When a lookup could not be made, the dialog says why instead of showing a suggestion, for example when the KvK connection is not set up:
+
+![Assign to a record for an invoice: under What the base registries found the dialog says KvK lookup is not configured](/screenshots/intake-registry-lookup-note.png)
+
+**BRP is off by default.** A BSN is only looked up when an administrator has switched on `intake.brp_lookup_enabled` *and* the intake rule that matched the document declares a BRP purpose (`brpPurpose`), which is sent with the query. The BSN must pass the elfproef first, is shown masked, and never appears in a log or in the note. A BRP suggestion carries name and address only.
+
+The lookups use OpenRegister's KvK and BRP connections (`kvk`, `brp-haalcentraal`). Without them, the dialog shows the note and no suggestion.
+
 ### Rejecting a document
 
 Choose **Reject**. In **Reject this document**, give a **Reason** (for example *Not ours, no case here*) and confirm with **Reject**. A reason is required. The document leaves the inbox but is kept, with its reason, for the retention period of the document register.
