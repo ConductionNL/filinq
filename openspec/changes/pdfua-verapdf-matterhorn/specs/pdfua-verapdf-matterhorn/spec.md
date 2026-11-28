@@ -1,9 +1,5 @@
 # pdfua-verapdf-matterhorn Specification (delta)
 
----
-status: proposed
----
-
 ## Purpose
 
 Upgrade the wave-1 heuristic accessibility surface to real PDF/UA-1
@@ -19,21 +15,24 @@ AA; validated profile PDF/UA-1 (ISO 14289-1).
 
 ### Requirement: PDF/UA-1 conformance is validated through the shared veraPDF backend (REQ-DDPUM-001)
 
-The app MUST validate PDF/UA-1 conformance using the veraPDF integration
-introduced by `verapdf-validation` (`VeraPdfService`) — the SAME probed,
-admin-installed local CLI binary, the SAME `filinq.verapdf.*` app config,
-the SAME availability probe and admin-settings status row — invoked with
-veraPDF's PDF/UA (`ua1`) validation flavour. This change MUST NOT introduce a
-second validator binary, a second probe, a second config namespace, or a
-second admin status row. Document bytes MUST NOT leave the instance. When the
-veraPDF binary is absent or disabled, PDF/UA validation MUST degrade honestly
-(the heuristic floor from `pdfua-accessible-output` remains, with an explicit
-"not validated" state) and MUST NEVER fabricate a conformance verdict. The
-validation result MUST be machine-readable — `flavour` (`ua1`), `compliant`,
-`failedChecks` (Matterhorn clause/test/checkpoint references only, never
-document content), `validatorVersion` — and a validator timeout, crash, or
-unparseable output MUST raise a typed error that is NEVER recorded or reported
+The app MUST validate PDF/UA-1 conformance through the veraPDF integration of
+`verapdf-validation` (`VeraPdfService`), invoked with veraPDF's PDF/UA
+(`ua1`) flavour, and MUST NOT introduce a second validator binary, probe,
+config namespace or admin status row. Without the binary, PDF/UA validation MUST degrade honestly and
+MUST NEVER fabricate a conformance verdict. The result MUST be
+machine-readable, and a validator failure MUST NEVER be recorded or reported
 as compliant.
+
+#### Scenario: One validator, and an honest, machine-readable result
+
+- GIVEN the veraPDF integration
+- WHEN PDF/UA validation runs
+- THEN it uses the SAME probed, admin-installed local CLI binary, the SAME `filinq.verapdf.*` app config, the SAME availability probe and admin-settings status row as `verapdf-validation`
+- AND the result carries `flavour` (`ua1`), `compliant`, `failedChecks` (Matterhorn clause/test/checkpoint references only, never document content) and `validatorVersion`
+- AND a validator timeout, crash or unparseable output raises a typed error
+- AND document bytes never leave the instance
+- AND when the binary is absent or disabled, the heuristic floor from `pdfua-accessible-output` remains, with an explicit "not validated" state
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Heuristically-tagged PDF fails real Matterhorn validation
 
@@ -53,20 +52,23 @@ as compliant.
 
 ### Requirement: A persisted accessibility conformance report is stored per document and re-runnable (REQ-DDPUM-002)
 
-`POST /api/validation/accessibility/{fileId}` MUST run PDF/UA validation for a
-file resolved through the requesting user's folder (404 when not resolvable,
-without existence disclosure) and persist the result as an
+`POST /api/validation/accessibility/{fileId}` MUST run PDF/UA validation for
+a file resolved through the requesting user's folder and persist the result as an
 `accessibilityConformanceReport` object via OpenRegister, keyed by `fileId`
-(re-running updates the same object, no duplicates): `flavour` (`ua1`),
-`compliant`, `failedCheckCount`, `failedChecks` (bounded list of
-`{clause, testNumber, checkpoint}` references), `validatorVersion`,
-`validatedAt`, `trigger` (`manual` | `validation` | `generation`). This report
-MUST be SEPARATE from `verapdf-validation`'s PDF/A `conformanceReport` (a
-document may be PDF/A conformant yet PDF/UA non-conformant; one shared object
-would let each run clobber the other). The report MUST contain checkpoint and
-clause references only — no document content or personal data (AVG Art.
-5(1)(c)); it is accessibility-audit evidence. The document detail view MUST
-surface the report (flavour, verdict, failed checkpoints, guidance).
+(re-running updates the same object). This report MUST be SEPARATE from
+`verapdf-validation`'s PDF/A `conformanceReport`, MUST hold checkpoint and
+clause references only (AVG Art. 5(1)(c)), and the document detail view MUST
+surface it.
+
+#### Scenario: The report's fields and why it stands apart
+
+- GIVEN a stored `accessibilityConformanceReport`
+- WHEN it is read
+- THEN it carries `flavour` (`ua1`), `compliant`, `failedCheckCount`, `failedChecks` (a bounded list of `{clause, testNumber, checkpoint}` references), `validatorVersion`, `validatedAt` and `trigger` (`manual` | `validation` | `generation`), and no document content or personal data: it is accessibility-audit evidence
+- AND it is separate from the PDF/A `conformanceReport` because a document may be PDF/A conformant yet PDF/UA non-conformant, and one shared object would let each run clobber the other
+- AND the document detail view shows its flavour, verdict, failed checkpoints and guidance
+- AND a file not resolvable through the requesting user's folder answers 404, without disclosing whether it exists
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Accessibility conformance report is stored and shown
 
@@ -94,14 +96,19 @@ surface the report (flavour, verdict, failed checkpoints, guidance).
 ### Requirement: Remediation guidance is honest and never claims certification (REQ-DDPUM-003)
 
 The accessibility conformance report and findings MUST attach remediation
-guidance (i18n EN/NL) derived from the failure shape: a document produced by
-Filinq's own tagged/accessible output path MUST advise regenerating through
-Filinq with the accessible output option; an imported/uploaded PDF or an
-untagged-mPDF-path output MUST advise re-authoring from an accessible source
-and MUST state honestly that Filinq does not retag imported pages; per-check
-failures MUST reference the Matterhorn clause/checkpoint. The report and UI
-MUST describe a conformance verdict and MUST NOT claim PDF/UA certification.
-The app MUST NOT auto-retag or otherwise auto-remediate imported pages in v1.
+guidance (i18n EN/NL) derived from the failure shape, as the scenarios
+state; per-check failures MUST reference the Matterhorn clause/checkpoint.
+The report and UI MUST describe a conformance verdict and MUST NOT claim
+PDF/UA certification. The app MUST NOT auto-retag or otherwise
+auto-remediate imported pages in v1.
+
+#### Scenario: Guidance follows where the document came from
+
+- GIVEN a failing document
+- WHEN its guidance is attached
+- THEN a document produced by Filinq's own tagged/accessible output path is advised to be regenerated through Filinq with the accessible output option
+- AND an imported/uploaded PDF or an untagged-mPDF-path output is advised to be re-authored from an accessible source, with the honest statement that Filinq does not retag imported pages
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Imported PDF failing Matterhorn gets honest guidance
 
@@ -121,16 +128,20 @@ The app MUST NOT auto-retag or otherwise auto-remediate imported pages in v1.
 ### Requirement: Validator verdict is the authoritative conformance, heuristics remain the floor (REQ-DDPUM-004)
 
 The app MUST surface the PDF/UA (Matterhorn) validator verdict as the
-authoritative accessibility conformance state for a document whenever the
-veraPDF validator is available and its accessibility checks are enabled in the
-resolved profile. When the validator is unavailable, the wave-1 heuristic
-accessibility findings (`pdfua-accessible-output` REQ-DDPUA-003) MUST remain
-the accessibility signal and MUST be presented as heuristic ("looks tagged"),
-never as a conformance verdict. Both heuristic and validator findings MUST remain visible with their
-source labelled (heuristic vs validator-backed), consistent with how
-`verapdf-validation` distinguishes `archival` from heuristic findings. A
-heuristic pass together with a validator fail MUST surface as a fail. The
-heuristic floor MUST NOT be removed or regressed by this change.
+authoritative accessibility conformance state whenever the veraPDF validator
+is available and its accessibility checks are enabled in the resolved
+profile. Otherwise the wave-1 heuristic findings MUST remain the signal,
+presented as heuristic, never as a verdict. A heuristic
+pass with a validator fail MUST surface as a fail. The heuristic floor MUST
+NOT be removed or regressed.
+
+#### Scenario: Heuristic and validator findings side by side
+
+- GIVEN heuristic and validator-backed accessibility findings on one document
+- WHEN they are shown
+- THEN both stay visible, each labelled with its source (heuristic vs validator-backed), consistent with how `verapdf-validation` distinguishes `archival` from heuristic findings
+- AND without the validator, the wave-1 heuristic findings (`pdfua-accessible-output` REQ-DDPUA-003) read "looks tagged", not a conformance verdict
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Validator fail overrides a heuristic pass in the surfaced state
 
@@ -150,15 +161,21 @@ heuristic floor MUST NOT be removed or regressed by this change.
 ### Requirement: Every PDF attached to an OpenRegister object is checked for PDF/UA (REQ-DDPUM-006)
 
 Filinq SHALL listen to `NodeCreatedEvent` and `NodeWrittenEvent`, and for a
-file with MIME type `application/pdf` whose path lies under OpenRegister's
-`Open Registers` root it SHALL add one `PdfUaAttachCheckJob` (a `QueuedJob`)
-with the file id. The listener SHALL NOT read the file or run veraPDF on the
-request that created it. The job SHALL run the PDF/UA (`ua1`) check through
-`ConformanceService` with the trigger `attach`, store the
-`accessibilityConformanceReport`, and set exactly one of the system tags
-`pdfua-conform`, `pdfua-niet-conform` or `pdfua-niet-gecontroleerd` on the
-file, removing the other two. A check that did not produce a verdict SHALL
-tag `pdfua-niet-gecontroleerd`.
+file with MIME type `application/pdf` under OpenRegister's `Open Registers`
+root it SHALL add one `PdfUaAttachCheckJob` (a `QueuedJob`) with the file
+id. The job
+SHALL run the PDF/UA (`ua1`) check through `ConformanceService` with the
+trigger `attach`, store the `accessibilityConformanceReport`, and set exactly
+one of the PDF/UA system tags on the file, as the scenarios state.
+
+#### Scenario: Exactly one PDF/UA tag per checked file
+
+- GIVEN a PDF whose attach check has run
+- WHEN its system tags are read
+- THEN it carries exactly one of `pdfua-conform`, `pdfua-niet-conform` or `pdfua-niet-gecontroleerd`, and the job removed the other two
+- AND a check that did not produce a verdict tags `pdfua-niet-gecontroleerd`
+- AND the listener neither read the file nor ran veraPDF on the request that created it
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: a PDF attached to a publication in opencatalogi is checked
 - GIVEN veraPDF available, and an officer who attaches `besluit.pdf` to a publication in opencatalogi

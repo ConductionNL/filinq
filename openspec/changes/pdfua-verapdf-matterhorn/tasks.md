@@ -39,8 +39,9 @@
   - Every string of the card, the findings panel and the guidance is in `l10n/en.json`, `l10n/nl.json` and the browser catalogues; the new UI uses Nextcloud CSS variables only. A browser WCAG pass is part of the live run.
 - [ ] 5.4 Docs: `docs/features/pdfua-verapdf-matterhorn.md` with Playwright screenshots (conformance card, source-labelled findings, degradation) and the heuristic→validator hierarchy explainer (ADR-010)
   - Built: the page, the hierarchy explainer and a worked example from the Matterhorn-fail fixture. Open: the Playwright screenshots (need an instance).
-- [ ] 5.5 Validate: `openspec validate pdfua-verapdf-matterhorn --type change --strict` passes; hydra gates green
+- [x] 5.5 Validate: `openspec validate pdfua-verapdf-matterhorn --type change --strict` passes; hydra gates green
   - Build round 2: the amendment requirements (REQ-DDPUM-006 to 008) sat under a heading archive does not read, so they would have been dropped; they are now under `## ADDED Requirements`, and `openspec show --deltas-only` lists all eight. `openspec validate --strict` (latest CLI) still reports the long-requirement and preamble warnings every change in this repo carries. Hydra gates: 84 of 84 applicable ran; the 8 failures are all inherited from development (no lib/ change here).
+  - Done (28 Nov 2026): the long requirements are tightened with no obligation dropped (clauses moved into named scenarios), and the status front matter is removed from the delta specs (proposal.md carries it). `openspec validate pdfua-verapdf-matterhorn --type change --strict` passes and the hydra diff check is GREEN.
 
 ## Quality checklist
 

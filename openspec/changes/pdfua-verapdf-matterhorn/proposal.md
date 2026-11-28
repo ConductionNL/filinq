@@ -1,5 +1,6 @@
 ---
 kind: code
+status: proposed
 depends_on: [pdfua-accessible-output, verapdf-validation]
 ---
 

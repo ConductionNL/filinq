@@ -1,9 +1,5 @@
 # document-validation-checks Specification (delta)
 
----
-status: proposed
----
-
 ## Purpose
 
 Extend the document validation check catalogue with validator-backed PDF/UA
@@ -20,30 +16,23 @@ governs these checks too).
 ### Requirement: The check catalogue MUST include validator-backed PDF/UA accessibility checks (REQ-DDPUM-005)
 
 `DocumentValidationService` MUST implement validator-backed accessibility
-checks grouped under the existing finding `category: "accessibility"`
-(alongside the wave-1 heuristic checks, which keep their ids), riding the
-existing catalogue/profile/severity mechanism:
+checks under the existing finding `category: "accessibility"`:
+`pdfua-conformance-failed` (veraPDF finds the PDF non-compliant with
+PDF/UA-1) and `accessibility-validator-unavailable` ("not validated").
+They MUST run only for PDF files and only when the resolved profile enables
+them, MUST default to `off` in every shipped profile, and MUST carry
+checkpoint and clause references only, never document content.
 
-- `pdfua-conformance-failed` — veraPDF reports the PDF non-compliant with
-  PDF/UA-1 (`ua1` flavour); finding params carry the flavour, the
-  failed-checkpoint count and the top Matterhorn clause/test references
-  (`pdfua-verapdf-matterhorn` REQ-DDPUM-001).
-- `accessibility-validator-unavailable` — a validator-backed accessibility
-  check is enabled in the resolved profile but the veraPDF binary is absent or
-  disabled; an explicit "not validated" finding (severity `warning`,
-  non-escalatable) so absence is visible, never a silent skip.
+#### Scenario: What the two checks carry, and what stays as it was
 
-These checks MUST run only for PDF files and only when the resolved profile
-enables them (per-profile opt-in — validator invocations cost a JVM start per
-document), MUST default to `off` in every shipped profile (validator-backed
-checks are an explicit admin opt-in, per the profiles rule
-`verapdf-validation` already establishes), and MUST carry checkpoint and
-clause references only — never document content. Aggregation
-(`validationStatus`) and the 422 blocking gate apply to these findings exactly
-as to existing checks. The wave-1 heuristic accessibility checks
-(`pdf-not-tagged`, `pdf-language-missing`, `pdf-title-missing`,
-`pdfua-identifier-missing`) MUST be left unchanged — they remain the
-always-available floor.
+- GIVEN the validator-backed accessibility checks
+- WHEN they produce findings
+- THEN `pdfua-conformance-failed` params carry the flavour (`ua1`), the failed-checkpoint count and the top Matterhorn clause/test references (REQ-DDPUM-001)
+- AND `accessibility-validator-unavailable` fires when a validator-backed accessibility check is enabled in the resolved profile but the veraPDF binary is absent or disabled, with severity `warning`, non-escalatable, so absence is visible and never a silent skip
+- AND the per-profile opt-in exists because each validator invocation costs a JVM start per document, and the off-by-default follows the profiles rule `verapdf-validation` already establishes
+- AND they ride the existing catalogue/profile/severity mechanism, and aggregation (`validationStatus`) and the 422 blocking gate apply to these findings exactly as to existing checks
+- AND the wave-1 heuristic accessibility checks (`pdf-not-tagged`, `pdf-language-missing`, `pdf-title-missing`, `pdfua-identifier-missing`) keep their ids and stay unchanged, the always-available floor
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Non-conformant PDF fires the validator-backed accessibility finding
 
