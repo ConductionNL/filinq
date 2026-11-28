@@ -73,6 +73,7 @@
   - Keys in English.
   - Built: the organisation settings page's strings in `l10n/en.json` and `l10n/nl.json`, `.js` regenerated with `npm run l10n:build`; `npm run test:l10n` passes. The validation messages of `api/organisation-settings` are English server text, as the other settings endpoints'.
 
-- [ ] 6.4 Documentation `docs/features/multi-tenant.md` with Playwright MCP screenshots (ADR-010); run `openspec validate multi-tenant-hardening --strict`
+- [x] 6.4 Documentation `docs/features/multi-tenant.md` with Playwright MCP screenshots (ADR-010); run `openspec validate multi-tenant-hardening --strict`
   - Documents the OR-owned organisation boundary, the resolution order, and the backfill behaviour for upgraders.
   - 25 Nov 2026 (partly): `docs/features/multi-tenant.md` has a live screenshot of the Organisation settings page (a second organisation with a 42-day override). Left: `openspec validate multi-tenant-hardening --strict` fails on warnings (requirements over 500 characters, REQ-DDMTH-004/-006 among them) and on admin-settings' main spec (REQ-SET-12 outside the Requirements section). That needs the spec rewritten, which this PR does not do.
+  - 28 Nov 2026: done. The long requirements are tightened with no obligation dropped (clauses moved into named scenarios), the status front matter moved to proposal.md, and admin-settings' REQ-SET-12 moved into its Requirements section (REQ-SET-10's licence text tightened as well). `openspec validate multi-tenant-hardening --strict` and `openspec validate admin-settings --type spec --strict` pass.
