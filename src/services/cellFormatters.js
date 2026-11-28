@@ -46,6 +46,25 @@ export function formatJoinedList(value) {
 }
 
 /**
+ * The keys of a `titles` option that name a kind of title the cache knows,
+ * each with that kind; any other entry left out.
+ *
+ * @param {unknown} titles The column's `formatterOptions.titles`.
+ * @return {{[key: string]: 'schemas'|'registers'}} The usable entries.
+ * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
+ */
+function titledKeys(titles) {
+	if (titles === null || typeof titles !== 'object') {
+		return {}
+	}
+	return Object.fromEntries(
+		Object.entries(titles).filter(
+			([, kind]) => kind === 'schemas' || kind === 'registers',
+		),
+	)
+}
+
+/**
  * Counts grouped by a few keys as one line: each group's key values joined by
  * " / ", then its count, the groups separated by "; ".
  * `[{ schema: 12, classification: '1.1', count: 3 }]` with keys
@@ -66,10 +85,7 @@ export function formatGroupCounts(value, _row, _property, options = {}) {
 		typeof options?.countKey === 'string' && options.countKey !== ''
 			? options.countKey
 			: 'count'
-	const titled =
-		options?.titles !== null && typeof options?.titles === 'object'
-			? options.titles
-			: {}
+	const titled = titledKeys(options?.titles)
 	const declared = Array.isArray(options?.keys)
 		? options.keys.filter((key) => typeof key === 'string')
 		: null
@@ -83,9 +99,7 @@ export function formatGroupCounts(value, _row, _property, options = {}) {
 				declared ?? Object.keys(group).filter((key) => key !== countKey)
 			const name = keys
 				.map((key) =>
-					titled[key] === 'schemas' || titled[key] === 'registers'
-						? titleOf(titled[key], group[key])
-						: textOf(group[key]),
+					titled[key] ? titleOf(titled[key], group[key]) : textOf(group[key]),
 				)
 				.filter((text) => text !== '')
 				.join(' / ')
