@@ -210,7 +210,7 @@ class ScanIntakeControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
 	 */
 	public function testSplitStillWorksThroughTake(): void {
 		$file = $this->createMock(originalClassName: File::class);

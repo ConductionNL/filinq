@@ -198,7 +198,7 @@ class ScanIntakeController extends Controller {
 	 * @return JSONResponse The batch, split or failed.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-scan-intake-with-separator-sheets/specs/scan-intake/spec.md
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
 	 *
 	 * @no-admin-idor-exempt the batch file is resolved by batchFile() from the session user's own user
 	 * folder, and the segments are written with the Node API into its parent folder, which enforces create

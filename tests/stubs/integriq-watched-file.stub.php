@@ -14,7 +14,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
+ * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\EventDispatcher\Event;
  * file by mistake; it is not a security boundary against code in the same
  * process.
  *
- * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+ * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
  */
 class WatchedFileArrivedEvent extends Event {
 
@@ -57,7 +57,7 @@ class WatchedFileArrivedEvent extends Event {
 	 * @param string $path              The file's path, relative to the owner's user folder.
 	 * @param string $ownerUid          The owner of the watched folder.
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
 	 */
 	public function __construct(
 		private readonly string $synchronizationId,
@@ -75,7 +75,7 @@ class WatchedFileArrivedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
 	 */
 	public function getSynchronizationId(): string {
 		return $this->synchronizationId;
@@ -86,7 +86,7 @@ class WatchedFileArrivedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
 	 */
 	public function getSourceId(): string {
 		return $this->sourceId;
@@ -97,7 +97,7 @@ class WatchedFileArrivedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
 	 */
 	public function getIntakeApp(): string {
 		return $this->intakeApp;
@@ -108,7 +108,7 @@ class WatchedFileArrivedEvent extends Event {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
 	 */
 	public function getFileId(): int {
 		return $this->fileId;
@@ -119,7 +119,7 @@ class WatchedFileArrivedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
 	 */
 	public function getPath(): string {
 		return $this->path;
@@ -130,7 +130,7 @@ class WatchedFileArrivedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
 	 */
 	public function getOwnerUid(): string {
 		return $this->ownerUid;
@@ -144,7 +144,7 @@ class WatchedFileArrivedEvent extends Event {
 	 *
 	 * @return bool Whether the acceptance was recorded.
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
 	 */
 	public function accept(string $appId, string $reference): bool {
 		$reference = trim($reference);
@@ -161,7 +161,7 @@ class WatchedFileArrivedEvent extends Event {
 	 *
 	 * @return array{accepted: bool, intakeApp: string, reference: string|null}
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
 	 */
 	public function getResult(): array {
 		return ['accepted' => $this->reference !== null, 'intakeApp' => $this->intakeApp, 'reference' => $this->reference];

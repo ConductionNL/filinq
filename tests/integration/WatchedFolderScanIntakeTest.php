@@ -14,7 +14,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+ * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
  */
 
 declare(strict_types=1);
@@ -134,7 +134,7 @@ class WatchedFolderScanIntakeTest extends TestCase {
 	/**
 	 * The dispatcher wired by Application::register() reaches the listener, which accepts with the batch uuid.
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/tasks.md#task-2.3
 	 *
 	 * @return void
 	 */

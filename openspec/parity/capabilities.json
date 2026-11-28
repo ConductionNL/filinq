@@ -1106,15 +1106,15 @@
 				],
 				"plan": [
 					"openspec/changes/archive/2026-11-25-scan-intake-with-separator-sheets",
-					"openspec/changes/scan-intake-from-a-watched-folder"
+					"openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder"
 				]
 			},
-			"reachedOn": "nothing reaches it (no watched-folder job registered, no frontend caller)",
+			"reachedOn": "/intake (Print separator sheets, split through api/scan/batches/{fileId}/split); integriq's watched folder (WatchedFileIngestJob -> WatchedFileArrivedEvent -> lib/EventListener/WatchedFileArrivedListener.php -> ScanBatchService::take()), verified live 2026-11-28",
 			"provider": "filinq",
 			"providerHow": "read-from-code",
 			"feature": "scan-intake",
 			"featureConfidence": "high",
-			"note": "Backend cut logic is built and tested but has zero trigger path in production; live-defect candidate (orphaned surface, not merely unwired UI).",
+			"note": "Was an orphaned surface at the 2026-11-12 audit; since triggered from the intake page and from integriq's watched folder (scan-intake-from-a-watched-folder, archived 2026-11-28). The filinq grade is left for the next parity audit.",
 			"zylab": "unknown",
 			"datamask": "unknown",
 			"smartdocuments": "unknown",
