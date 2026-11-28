@@ -1,5 +1,6 @@
 ---
 kind: code
+status: proposed
 ---
 
 # Proposal: anonymization-review-workbench
@@ -193,3 +194,8 @@ OpenRegister absent: there is no detection, and the workbench is unavailable
 as today. OpenRegister present without REQ-ADI-007 (an older release): the
 floor is read as the old literal 0.5 and the screen says "floor not
 configurable in this OpenRegister version".
+
+## Amendments
+
+- 2026-10-05, Woo rows 4.25 and 14.15: REQ-DDARW-012 and REQ-DDARW-013.
+- 2026-10-10, dossiq woo-delivered-set-is-a-record 4.2, decision 156: REQ-DDARW-014.
