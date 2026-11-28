@@ -1,9 +1,5 @@
 # redaction-at-scale Specification (delta)
 
----
-status: proposed
----
-
 ## Purpose
 
 The municipal-scale batch layer over the existing batch-anonymization and
@@ -21,7 +17,7 @@ the instance. Sized for 25.000–55.000 documents/year and 50–200 users
 
 Batch and per-file processing state MUST be persisted as OpenRegister
 objects (`batchAnonymizationJob` with `batchAnonymizationFile` child
-objects, completing the direction set by REQ-BANON-00) and MUST survive a
+objects, per REQ-BANON-00) and MUST survive a
 PHP restart, cache flush or cron interruption. `ICache` MAY be used only
 as a read-through cache for status polls and MUST be invalidated on every
 state write; the OR objects are authoritative. Existing per-file wire
@@ -44,15 +40,13 @@ statuses (`pending`, `processing`, `success`, `error`) MUST be preserved.
 ### Requirement: Chunked background processing under cron (REQ-DDRAS-002)
 
 Batches on the background path MUST be processed by a cron-scheduled
-coordinator job in bounded work units: at most
-`filinq.batch.files_per_tick` files (default 25) AND at most
-`filinq.batch.seconds_per_tick` wall seconds (default 120) per run,
-whichever limit is reached first, after which the coordinator MUST yield
-and continue in a later run. Per-file state MUST be written after each
-file so the work-unit boundary is the crash-recovery boundary. Both the
-extraction phase and the anonymize phase MUST run through this work-unit
-mechanic. Files within a work unit MUST be processed sequentially (v1
-concurrency = 1).
+coordinator job in bounded work units: per run at most
+`filinq.batch.files_per_tick` files (default 25) and at most
+`filinq.batch.seconds_per_tick` wall seconds (default 120), whichever
+limit is reached first; the coordinator then MUST yield and continue in a
+later run. Per-file state MUST be written after each file. Both the
+extraction and the anonymize phase MUST run in these work units, as the
+scenarios below state.
 
 #### Scenario: Large batch is processed across multiple ticks
 
@@ -69,6 +63,14 @@ concurrency = 1).
 - THEN the coordinator finishes the current file, persists progress, and yields
 - AND the remaining files are processed in subsequent ticks
 - @e2e exclude time-budget behaviour requires clock control; covered by PHPUnit with injected clock
+
+#### Scenario: A work unit boundary is the crash-recovery boundary
+
+- GIVEN a background batch in its extraction or its anonymize phase
+- WHEN a work unit runs
+- THEN its files are processed sequentially, one at a time (v1 concurrency = 1)
+- AND each file's state is persisted before the next file starts, so a run interrupted mid-unit resumes from the last persisted file
+- @e2e exclude moved out of the requirement text unchanged; covered by PHPUnit (tests/unit/BackgroundJob/BatchJobCoordinatorTest.php)
 
 ### Requirement: Per-batch progress reporting (REQ-DDRAS-003)
 
@@ -125,20 +127,16 @@ batch owner or an admin MAY cancel.
 The system MUST provide `POST /api/anonymization/batch/{batchId}/resume`
 for batches in status `error` or `cancelled`: only files not in `success`
 are re-queued. A `completed` batch that has files in `error` MUST be
-resumable too, because per-file failures do not set the batch to `error`:
-only its files in `error` are re-queued, and every other file keeps its
-outcome. Per-file processing MUST be idempotent — the anonymize step
-MUST key on the existing `anonymizationLink.sourceFileId` linkage so a
-file that already produced its output is skipped rather than re-processed,
-and a resumed run MUST NOT duplicate anonymized output files. Resume of a
-running batch, or of a completed batch without failed files, MUST return
-HTTP 409.
+resumable too; only its files in `error` are re-queued. Per-file
+processing MUST be idempotent, keyed on `anonymizationLink.sourceFileId`,
+so a resume never duplicates output files. Resume of a running batch, or
+of a completed batch without failed files, MUST return HTTP 409.
 
 #### Scenario: Resume after a mid-batch failure
 
-- GIVEN a batch that errored, or completed, with 40 of 60 files succeeded and 20 in `error`
+- GIVEN a batch that errored, or completed, with 40 of 60 files succeeded and 20 in `error` (per-file failures do not set the batch to `error`)
 - WHEN the owner calls the resume endpoint
-- THEN only the 20 non-succeeded files are re-queued
+- THEN only the 20 non-succeeded files are re-queued, and the 40 succeeded files keep their outcome
 - AND the batch completes with 60 succeeded files and no duplicate output files
 - @e2e tests/e2e/spec-coverage/redaction-at-scale.spec.ts
 
@@ -153,7 +151,7 @@ HTTP 409.
 
 - GIVEN a resumed batch containing a file whose `anonymizationLink` already records a successful output
 - WHEN the worker reaches that file
-- THEN the file is marked `success` without re-anonymizing
+- THEN the file is marked `success` without re-anonymizing: a file that already produced its output is skipped rather than re-processed
 - @e2e exclude idempotency-key behaviour; covered by PHPUnit (tests/unit/Service/BatchAnonymizeServiceTest.php)
 
 ### Requirement: Throughput and failure reporting (REQ-DDRAS-006)
@@ -185,20 +183,18 @@ minimisation, Recital 26 — existing behaviour).
 
 On completion of a background batch's anonymize phase, the system MUST
 select a uniform random sample of `filinq.batch.qa_sample_rate` percent
-(default 5; minimum 1 file when the rate > 0 and the batch has successful
-files; rate 0 disables sampling) of successfully auto-anonymized files,
-mark them `qaSampled: true`, and route them to human review via the
-review-workbench checked gate (`documentReview`). Sample selection MUST be
-reproducible: the PRNG seed MUST be stored on the batch object. The batch
-report MUST record each sample's outcome (`pending`, `confirmed`,
-`corrected`). Sampling MUST NOT block batch completion.
+(default 5; rate 0 disables sampling) of the successfully auto-anonymized
+files, mark them `qaSampled: true`, and route them to human review via the
+review-workbench checked gate (`documentReview`), reproducibly from a PRNG
+seed stored on the batch. The batch report
+MUST record each sample's outcome. Sampling MUST NOT block batch completion.
 
 #### Scenario: Five percent of a batch is sampled
 
 - GIVEN a completed background batch with 200 succeeded files and a 5% sample rate
 - WHEN sampling runs
 - THEN 10 files are marked `qaSampled: true` and appear in the review queue
-- AND the batch report lists 10 samples with outcome `pending`
+- AND the batch report lists 10 samples with outcome `pending`; a sample's outcome is one of `pending`, `confirmed` or `corrected`
 - @e2e tests/e2e/spec-coverage/redaction-at-scale.spec.ts
 
 #### Scenario: Sample is reproducible from the stored seed
@@ -207,6 +203,13 @@ report MUST record each sample's outcome (`pending`, `confirmed`,
 - WHEN the sample selection is recomputed from the seed for audit
 - THEN the same file set is selected
 - @e2e exclude deterministic-sampling audit property; covered by PHPUnit (tests/unit/Service/BatchQaSamplerTest.php)
+
+#### Scenario: A small batch still gets one sample
+
+- GIVEN a completed background batch with 6 succeeded files and a 5% sample rate
+- WHEN sampling runs
+- THEN exactly 1 file is marked `qaSampled: true`: with a rate above 0 and at least one succeeded file, the sample is never empty
+- @e2e exclude moved out of the requirement text unchanged; covered by PHPUnit (tests/unit/Service/BatchQaSamplerTest.php)
 
 #### Scenario: Rate zero disables sampling
 
@@ -217,15 +220,13 @@ report MUST record each sample's outcome (`pending`, `confirmed`,
 
 ### Requirement: Resource guards on extract/convert backends (REQ-DDRAS-008)
 
-Background processing MUST respect the existing LibreOffice serialization
-lock (`soffice:headless:convert`): a fail-fast lock miss MUST be treated
-as a retryable per-file outcome (retried in a later tick, bounded retry
-count) rather than a file error. The coordinator MUST never process more
-than one batch work unit concurrently per instance. Background batch size
-MUST be clamped server-side to `filinq.batch.max_files_background`
-(default 1000); the synchronous path keeps its existing
-`filinq.batch.max_files_per_run` cap (default 100), and batches between
-the two caps MUST be routed to the background path instead of rejected.
+Background processing MUST respect the LibreOffice serialization lock
+(`soffice:headless:convert`): a fail-fast lock miss MUST be retried, not
+counted as a file error. At most one
+batch work unit MUST run at a time per instance. Background batch size MUST be clamped server-side to
+`filinq.batch.max_files_background` (default 1000); the synchronous path
+keeps `filinq.batch.max_files_per_run` (default 100); batches between the
+two caps MUST go to the background path, not be rejected.
 
 #### Scenario: Lock miss is retried, not failed
 

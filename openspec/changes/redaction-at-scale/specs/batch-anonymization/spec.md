@@ -1,9 +1,5 @@
 # batch-anonymization Specification (delta)
 
----
-status: proposed
----
-
 ## Purpose
 
 Scales the batch anonymize step for municipal volume: above the
@@ -15,7 +11,7 @@ unchanged.
 ## MODIFIED Requirements
 
 ### Requirement: Batch anonymization
-The system SHALL anonymize all extracted files in a batch via `POST /api/anonymization/batch/{batchId}/anonymize`. The request body SHALL include an `entities` array of entity values/types to anonymize (from the review step). The system SHALL apply the entity list to each file using OpenRegister's FileService::anonymizeDocument(). Per GDPR Article 4(5), entity replacements SHALL use unique UUID pseudonyms per entity value (consistent across all files in the batch). Batches whose file count exceeds the synchronous cap (`filinq.batch.max_files_per_run`, default 100) SHALL NOT be anonymized in-request: the endpoint SHALL persist the reviewed entity list on the batch job object, transition the batch to `anonymizing`, and return HTTP 202 with the batch progress location; the files are then processed in background work units (see `redaction-at-scale` REQ-DDRAS-002), preserving the same per-file anonymization semantics and pseudonym consistency across the whole batch. Batches at or below the cap SHALL keep the existing synchronous behaviour and response shape.
+The system SHALL anonymize all extracted files in a batch via `POST /api/anonymization/batch/{batchId}/anonymize`, with the reviewed `entities` array (entity values/types) in the body, applying it to each file through OpenRegister's FileService::anonymizeDocument() with one UUID pseudonym per entity value across all files of the batch (GDPR Article 4(5)). Batches above the synchronous cap (`filinq.batch.max_files_per_run`, default 100) SHALL NOT be anonymized in-request (see the scenarios).
 
 #### Scenario: Anonymize batch with reviewed entities
 - **WHEN** `POST /api/anonymization/batch/{batchId}/anonymize` is called with 10 selected entities
@@ -37,12 +33,12 @@ The system SHALL anonymize all extracted files in a batch via `POST /api/anonymi
 - **GIVEN** a review-status batch of 480 files (above the synchronous cap of 100)
 - **WHEN** `POST /api/anonymization/batch/{batchId}/anonymize` is called with the reviewed entity list
 - **THEN** the system returns HTTP 202 with the batch progress location
-- **AND** the reviewed entity list is persisted on the batch job object
-- **AND** the files are anonymized in background work units with the same pseudonym consistency across the batch
+- **AND** the reviewed entity list is persisted on the batch job object and the batch transitions to `anonymizing`
+- **AND** the files are anonymized in background work units (`redaction-at-scale` REQ-DDRAS-002) with the same per-file anonymization semantics and the same pseudonym consistency across the whole batch
 - @e2e tests/e2e/spec-coverage/redaction-at-scale.spec.ts
 
 #### Scenario: Small batch keeps the synchronous contract
-- **GIVEN** a review-status batch of 20 files
+- **GIVEN** a review-status batch of 20 files (at or below the synchronous cap)
 - **WHEN** the anonymize endpoint is called
-- **THEN** the files are anonymized in-request and the pre-change response shape is returned
+- **THEN** the files are anonymized in-request with the existing synchronous behaviour and the pre-change response shape is returned
 - @e2e exclude backwards-compatible API contract; covered by PHPUnit (tests/unit/Controller/BatchAnonymizationControllerTest.php) and Newman batch contracts
