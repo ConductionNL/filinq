@@ -24,6 +24,7 @@ use OCA\Filinq\Exception\AgreementStoreUnreadableException;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeRepository;
 use OCA\Filinq\Service\ReadsStoredObjectRows;
+use OCA\Filinq\Service\SystemContextSeam;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -49,12 +50,14 @@ class DownloadAgreementRepository {
 	 *
 	 * @param DocumentObjectServiceResolver $objectResolver Resolver for OpenRegister's ObjectService.
 	 * @param LoggerInterface               $logger         Logger for diagnostics.
+	 * @param SystemContextSeam|null        $seam           Reads and writes the gate's rows across organisations, for a portal subject with no organisation.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objectResolver,
 		private readonly LoggerInterface $logger,
+		private readonly ?SystemContextSeam $seam=null,
 	) {
 
 	}//end __construct()
@@ -192,7 +195,8 @@ class DownloadAgreementRepository {
 	/**
 	 * Write one acceptance.
 	 *
-	 * Written as the system: the person accepting is not always a Nextcloud
+	 * Written past RBAC and, through the logged seam, past the active
+	 * organisation: the person accepting is not always a Nextcloud
 	 * user (a portal subject is `portal:<subjectRef>`, in a request without
 	 * a user), and OpenRegister refused that anonymous write, so a portal
 	 * resident could never accept and never download. Who accepted is the
@@ -211,7 +215,7 @@ class DownloadAgreementRepository {
 	 */
 	public function recordAcceptance(string $document, string $person, string $version, string $text): array {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			$stored = $this->acrossOrganisations(operation: fn (): mixed => $this->objectResolver->resolve()->saveObject(
 				object: [
 					'document' => $document,
 					'version' => $version,
@@ -221,9 +225,8 @@ class DownloadAgreementRepository {
 					'acceptedVersion' => $version,
 				],
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA)),
-				_rbac: false,
-				_multitenancy: false
-			);
+				_rbac: false
+			));
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'The acceptance could not be recorded: '.$e->getMessage(),
@@ -235,6 +238,28 @@ class DownloadAgreementRepository {
 		return $this->storedPayload(row: $stored);
 
 	}//end recordAcceptance()
+
+	/**
+	 * Run a read or write of the gate's rows through the logged seam, or as it is without one.
+	 *
+	 * @param callable(): mixed $operation The read or write.
+	 *
+	 * @return mixed What it answered.
+	 *
+	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 */
+	private function acrossOrganisations(callable $operation): mixed {
+		if ($this->seam === null) {
+			return $operation();
+		}
+
+		return $this->seam->run(
+			objectService: $this->objectResolver->contract(),
+			reason: 'the download gate reads its terms and records an acceptance, also for a portal subject with no organisation',
+			operation: $operation
+		);
+
+	}//end acrossOrganisations()
 
 	/**
 	 * Every row about one document.
@@ -264,16 +289,17 @@ class DownloadAgreementRepository {
 			// block, which is the spelling the objects path reads.
 			// 🔴 THE GATE READS AS THE SYSTEM. Terms the reader cannot see
 			// would read as "no terms" and hand over a gated file, so the
-			// rows are read past RBAC and past the active organisation. A
-			// portal request has no Nextcloud user and no organisation, and
-			// before this read every gated file downloaded there unasked.
+			// rows are read past RBAC and, through the logged seam, past the
+			// active organisation. A portal request has no Nextcloud user and
+			// no organisation, and before this every gated file downloaded
+			// there unasked (seen live).
 			// The rows never leave this class: check() answers the reader's
 			// own acceptance and the terms in force, nothing else.
-			$results = $this->objectResolver->slugSearch(_rbac: false, _multitenancy: false)->search(
+			$results = $this->acrossOrganisations(operation: fn (): mixed => $this->objectResolver->slugSearch(_rbac: false)->search(
 				register: IntakeRepository::REGISTER,
 				schema: self::SCHEMA,
 				filters: ['document' => $document]
-			);
+			));
 		} catch (DoesNotExistException $e) {
 			// The register or the schema is not on this instance, so nothing
 			// here is gated. That is an answer, not a failure: an instance that

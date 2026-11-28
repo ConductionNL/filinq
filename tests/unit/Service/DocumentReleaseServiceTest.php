@@ -26,6 +26,8 @@ use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentReleaseService;
 use OCA\Filinq\Service\FinalDocumentRepository;
 use OCA\Filinq\Service\IntakeAuthorizationGate;
+use OCA\Filinq\Service\SystemContextSeam;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
@@ -258,13 +260,13 @@ class DocumentReleaseServiceTest extends TestCase {
 	}//end testThePortalSeesAReleasedDocument()
 
 	/**
-	 * The portal reads a release in a request without a user or organisation, so the read is past both.
+	 * The portal reads a release in a request without a user or organisation: past RBAC, through the logged seam.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
 	 */
-	public function testThePortalReadsTheReleasePastRbacAndTheActiveOrganisation(): void {
+	public function testThePortalReadsTheReleaseThroughTheSeam(): void {
 		$finds = [];
 		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
@@ -275,20 +277,47 @@ class DocumentReleaseServiceTest extends TestCase {
 		);
 		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
+		$resolver->method('contract')->willReturn($this->createMock(originalClassName: ObjectServiceInterface::class));
+		$seam = new class($this->createMock(originalClassName: LoggerInterface::class)) extends SystemContextSeam {
+			/**
+			 * The reasons the seam was run with.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $reasons = [];
+
+			/**
+			 * Record the reason and run the operation.
+			 *
+			 * @param mixed    $objectService The object service.
+			 * @param string   $reason        Why.
+			 * @param callable $operation     The operation.
+			 *
+			 * @return mixed
+			 */
+			public function run(mixed $objectService, string $reason, callable $operation): mixed {
+				$this->reasons[] = $reason;
+				return $operation();
+			}
+		};
 		$service = new DocumentReleaseService(
 			objectResolver: $resolver,
 			documents: new FinalDocumentRepository(objectResolver: $resolver, logger: $this->createMock(originalClassName: LoggerInterface::class)),
 			recordGate: $this->createMock(originalClassName: IntakeAuthorizationGate::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			seam: $seam
 		);
 
 		$this->assertSame(expected: [], actual: $service->portalEntries(releaseId: 'rel-1'));
 		$this->assertCount(expectedCount: 1, haystack: $finds);
 		$this->assertSame(expected: 'rel-1', actual: $finds[0][0]);
 		$this->assertFalse(condition: $finds[0][2]);
-		$this->assertFalse(condition: $finds[0][3]);
+		$this->assertSame(
+			expected: ['one document release is read by id, also for a portal subject who has no organisation'],
+			actual: $seam->reasons
+		);
 
-	}//end testThePortalReadsTheReleasePastRbacAndTheActiveOrganisation()
+	}//end testThePortalReadsTheReleaseThroughTheSeam()
 
 	/**
 	 * A withdrawn or unknown release lists nothing in the portal.
