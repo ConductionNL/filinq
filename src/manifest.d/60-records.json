@@ -164,7 +164,7 @@
 						"key": "groupedBySchema",
 						"label": "Per schema and selection list category",
 						"formatter": "groupCounts",
-						"formatterOptions": {"keys": ["schema", "classification"]}
+						"formatterOptions": {"keys": ["schema", "classification"], "titles": {"schema": "schemas"}}
 					},
 					{"key": "approvedBy", "label": "Approved by", "formatter": "joinedList"},
 					{"key": "selectielijstBron", "label": "Selection list", "formatter": "joinedList"},
