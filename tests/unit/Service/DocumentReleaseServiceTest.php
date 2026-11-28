@@ -93,6 +93,9 @@ class DocumentReleaseServiceTest extends TestCase {
 		);
 		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
 
 		$gate = $this->createMock(IntakeAuthorizationGate::class);
 		$gate->method('mayFileOnto')->willReturnCallback(
@@ -256,6 +259,41 @@ class DocumentReleaseServiceTest extends TestCase {
 		);
 
 	}//end testThePortalSeesAReleasedDocument()
+
+	/**
+	 * The portal reads a release in a request without a user: past RBAC, across organisations through the resolver.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
+	 */
+	public function testThePortalReadsTheReleasePastRbac(): void {
+		$finds = [];
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('find')->willReturnCallback(
+			static function (...$arguments) use (&$finds): ?array {
+				$finds[] = $arguments;
+				return null;
+			}
+		);
+		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objects);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
+		$service = new DocumentReleaseService(
+			objectResolver: $resolver,
+			documents: new FinalDocumentRepository(objectResolver: $resolver, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			recordGate: $this->createMock(originalClassName: IntakeAuthorizationGate::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class)
+		);
+
+		$this->assertSame(expected: [], actual: $service->portalEntries(releaseId: 'rel-1'));
+		$this->assertCount(expectedCount: 1, haystack: $finds);
+		$this->assertSame(expected: 'rel-1', actual: $finds[0][0]);
+		$this->assertFalse(condition: $finds[0][2]);
+
+	}//end testThePortalReadsTheReleasePastRbac()
 
 	/**
 	 * A withdrawn or unknown release lists nothing in the portal.

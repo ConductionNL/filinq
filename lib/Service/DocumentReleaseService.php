@@ -234,11 +234,19 @@ class DocumentReleaseService implements DocumentReleaseServiceInterface {
 	/**
 	 * One release by id, read as the system.
 	 *
+	 * As the system means past RBAC and, through the logged seam, past the
+	 * active organisation: the portal reads a release in a request without a
+	 * Nextcloud user, which has no organisation, so a scoped read found
+	 * nothing and the portal listed no document at all (seen live). Without a
+	 * seam the read runs as it is.
+	 *
 	 * @param string $releaseId The release.
 	 *
 	 * @return array<string, mixed>|null The release, or null when there is none.
 	 *
 	 * @throws RuntimeException When the store cannot be read.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
 	 */
 	private function find(string $releaseId): ?array {
 		if (trim($releaseId) === '') {
@@ -246,10 +254,13 @@ class DocumentReleaseService implements DocumentReleaseServiceInterface {
 		}
 
 		try {
-			$row = $this->objectResolver->resolve()->find(
-				id: $releaseId,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
-				_rbac: false
+			$row = $this->objectResolver->acrossOrganisations(
+				reason: 'one document release is read by id, also for a portal subject who has no organisation',
+				operation: fn () => $this->objectResolver->resolve()->find(
+					id: $releaseId,
+					options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
+					_rbac: false
+				)
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(message: 'Could not read the release: ' . $e->getMessage(), code: 0, previous: $e);
