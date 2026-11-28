@@ -27,9 +27,7 @@ namespace OCA\Filinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
-use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
-use Error;
 use RuntimeException;
 
 /**
@@ -76,12 +74,7 @@ class DocumentObjectServiceResolver {
 	 * @throws RuntimeException If OpenRegister is not available
 	 */
 	private function objectService(): mixed {
-		if (in_array(
-			needle: 'openregister',
-			haystack: $this->appManager->getInstalledApps(),
-			strict: true
-		) === true
-		) {
+		if (in_array(needle: 'openregister', haystack: $this->appManager->getInstalledApps(), strict: true) === true) {
 			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
 		}
 
@@ -121,7 +114,7 @@ class DocumentObjectServiceResolver {
 	final public function acrossOrganisations(string $reason, callable $operation): mixed {
 		try {
 			$seam = $this->container->get(SystemContextSeam::class);
-		} catch (ContainerExceptionInterface | Error) {
+		} catch (\Psr\Container\ContainerExceptionInterface | \Error) {
 			// Error: a test double built without its constructor has no container.
 			return $operation();
 		}
