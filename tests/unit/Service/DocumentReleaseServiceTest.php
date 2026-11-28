@@ -266,20 +266,20 @@ class DocumentReleaseServiceTest extends TestCase {
 	 */
 	public function testThePortalReadsTheReleasePastRbacAndTheActiveOrganisation(): void {
 		$finds = [];
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			static function (...$arguments) use (&$finds): ?array {
 				$finds[] = $arguments;
 				return null;
 			}
 		);
-		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
 		$service = new DocumentReleaseService(
 			objectResolver: $resolver,
-			documents: new FinalDocumentRepository($resolver, $this->createMock(LoggerInterface::class)),
-			recordGate: $this->createMock(IntakeAuthorizationGate::class),
-			userSession: $this->createMock(IUserSession::class)
+			documents: new FinalDocumentRepository(objectResolver: $resolver, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			recordGate: $this->createMock(originalClassName: IntakeAuthorizationGate::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class)
 		);
 
 		$this->assertSame(expected: [], actual: $service->portalEntries(releaseId: 'rel-1'));

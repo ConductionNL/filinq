@@ -119,9 +119,9 @@ class DownloadAgreementRepositoryWriteTest extends TestCase {
 		$this->repository->recordAcceptance(document: '107', person: 'portal:resident-1', version: '1.0', text: 'Niet opnieuw publiceren.');
 
 		// Positional: object, register, schema, uuid, _rbac, _multitenancy.
-		$this->assertFalse($written[4]);
-		$this->assertFalse($written[5]);
-		$this->assertSame('portal:resident-1', $written[0]['acceptedBy']);
+		$this->assertFalse(condition: $written[4]);
+		$this->assertFalse(condition: $written[5]);
+		$this->assertSame(expected: 'portal:resident-1', actual: $written[0]['acceptedBy']);
 	}//end testAnAcceptanceIsWrittenPastRbacAndTheActiveOrganisation()
 
 	/**
@@ -142,12 +142,12 @@ class DownloadAgreementRepositoryWriteTest extends TestCase {
 
 		$terms = $this->repository->forDocument(document: '107');
 
-		$this->assertSame('filinq', $seen[0]);
-		$this->assertSame('downloadAgreement', $seen[1]);
-		$this->assertSame(['document' => '107'], $seen[2]);
-		$this->assertFalse($seen[3]);
-		$this->assertFalse($seen[4]);
-		$this->assertSame('1.0', $terms['version']);
+		$this->assertSame(expected: 'filinq', actual: $seen[0]);
+		$this->assertSame(expected: 'downloadAgreement', actual: $seen[1]);
+		$this->assertSame(expected: ['document' => '107'], actual: $seen[2]);
+		$this->assertFalse(condition: $seen[3]);
+		$this->assertFalse(condition: $seen[4]);
+		$this->assertSame(expected: '1.0', actual: $terms['version']);
 	}//end testTheRowsAreReadPastRbacAndTheActiveOrganisation()
 
 	/**
