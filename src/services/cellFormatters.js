@@ -12,6 +12,8 @@
  * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 
+import { titleOf } from './titleCache.js'
+
 /**
  * A scalar as text; anything else as empty.
  *
@@ -47,12 +49,15 @@ export function formatJoinedList(value) {
  * Counts grouped by a few keys as one line: each group's key values joined by
  * " / ", then its count, the groups separated by "; ".
  * `[{ schema: 12, classification: '1.1', count: 3 }]` with keys
- * `['schema', 'classification']` reads "12 / 1.1: 3".
+ * `['schema', 'classification']` reads "12 / 1.1: 3". A key listed in
+ * `titles` holds the id of an OpenRegister schema or register and is written
+ * as that one's title (the id until the title is read, or when it cannot be):
+ * with `titles: { schema: 'schemas' }` the same group reads "Brief / 1.1: 3".
  *
  * @param {unknown} value The groups.
  * @param {object} [_row] The full row (unused).
  * @param {object} [_property] The schema property (unused).
- * @param {{keys?: Array<string>, countKey?: string}} [options] The column's `formatterOptions`: which keys name a group (every key but the count by default) and which holds the count (`count`).
+ * @param {{keys?: Array<string>, countKey?: string, titles?: {[key: string]: 'schemas'|'registers'}}} [options] The column's `formatterOptions`: which keys name a group (every key but the count by default), which holds the count (`count`), and which keys hold an id to write as a title.
  * @return {string} The line, or empty when there are no groups.
  * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
@@ -61,6 +66,10 @@ export function formatGroupCounts(value, _row, _property, options = {}) {
 		typeof options?.countKey === 'string' && options.countKey !== ''
 			? options.countKey
 			: 'count'
+	const titled =
+		options?.titles !== null && typeof options?.titles === 'object'
+			? options.titles
+			: {}
 	const declared = Array.isArray(options?.keys)
 		? options.keys.filter((key) => typeof key === 'string')
 		: null
@@ -73,7 +82,11 @@ export function formatGroupCounts(value, _row, _property, options = {}) {
 			const keys =
 				declared ?? Object.keys(group).filter((key) => key !== countKey)
 			const name = keys
-				.map((key) => textOf(group[key]))
+				.map((key) =>
+					titled[key] === 'schemas' || titled[key] === 'registers'
+						? titleOf(titled[key], group[key])
+						: textOf(group[key]),
+				)
 				.filter((text) => text !== '')
 				.join(' / ')
 			const count = textOf(group[countKey]) || '0'
