@@ -1,9 +1,5 @@
 # document-waarmerk-certification Specification (delta)
 
----
-status: proposed
----
-
 ## Purpose
 
 Certify processed/published documents with an organisation certificate — a
@@ -19,17 +15,21 @@ and admin-side organisation-certificate management with ADR-064 key custody.
 ### Requirement: Organisation certificate is managed in admin settings with credentialRef key custody (REQ-DDWMK-001)
 
 The app MUST provide an admin-settings section to configure the waarmerk
-organisation certificate: upload/paste the X.509 certificate (PEM, public
-material), display its subject, fingerprint, and expiry, and store a
-`credentialRef` reference to the private key. Private key material MUST
-NEVER be stored in a register schema, in plain app config, or written to
-logs (ADR-064 custody model); the key MUST be resolved through a custody
-resolver at seal time only and held only in memory. When no interim local
-custody is configured, the resolver MUST use the fleet credential broker via
-the stored `credentialRef`; an interim encrypted-at-rest local custody mode
-(Nextcloud `ICrypto`) MAY be offered behind the same resolver interface and
-MUST be visibly labelled as local custody in the admin UI. Sealing with an
+organisation certificate: upload/paste the X.509 certificate (PEM), display
+its subject, fingerprint and expiry, and store a `credentialRef` to the
+private key. Private key material MUST NEVER be stored in a register schema,
+in plain app config or in logs (ADR-064); it MUST be resolved at seal time
+only and held only in memory, as the scenarios state. Sealing with an
 expired certificate MUST be refused.
+
+#### Scenario: Key custody goes through one resolver
+
+- GIVEN a configured organisation certificate
+- WHEN a seal needs the private key
+- THEN a custody resolver resolves it at seal time only and holds it only in memory
+- AND without interim local custody configured, the resolver uses the fleet credential broker via the stored `credentialRef`
+- AND an interim encrypted-at-rest local custody mode (Nextcloud `ICrypto`) MAY be offered behind the same resolver interface, and is then visibly labelled as local custody in the admin UI
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Admin configures the organisation certificate
 
@@ -50,22 +50,23 @@ expired certificate MUST be refused.
 ### Requirement: A processed PDF can be sealed with a waarmerk (REQ-DDWMK-002)
 
 The app MUST let an authenticated user with access to a processed/published
-PDF apply a waarmerk via `POST /api/waarmerk/seal`: compose the sealed
-artifact by appending a visible stamp page (waarmerk mark, organisation
-name, `sealedAt`, verification code, and a QR encoding the public
-verification URL — QR generated locally, no external service), compute the
-sha256 over the sealed artifact (verification-code field canonicalised), and
-sign that hash as a **detached CMS (PKCS#7)** structure with the
-organisation certificate via OpenSSL. A `waarmerk` record MUST be stored via
-OpenRegister in the new `certification` register carrying the document
-references, `documentHash`, `sealType`, the CMS signature, certificate
-fingerprint and subject, a high-entropy `verificationCode`, `sealedAt`,
-`sealedBy`, and `status: active`. All evidence fields MUST be write-once:
-after creation only the revocation fields of REQ-DDWMK-005 may change. The
-stamp page MUST be appended as a final page and MUST NOT overlay or alter
-existing pages. The UI and documentation MUST describe the waarmerk as an
-organisation seal (advanced level at most) and MUST NOT claim a qualified
-seal.
+PDF apply a waarmerk via `POST /api/waarmerk/seal`: append a stamp page,
+sign the sealed artifact's sha256 as a **detached CMS (PKCS#7)** structure
+with the organisation certificate via OpenSSL, and store a `waarmerk` record
+via OpenRegister (see the scenarios). Evidence fields MUST be write-once.
+The UI and docs MUST NOT claim a qualified seal.
+
+#### Scenario: What the stamp page and the record carry
+
+- GIVEN a document sealed with a waarmerk
+- WHEN the sealed artifact and its record are read
+- THEN the stamp page shows the waarmerk mark, organisation name, `sealedAt`, the verification code and a QR encoding the public verification URL, the QR generated locally with no external service
+- AND the stamp page is appended as a final page and does not overlay or alter existing pages
+- AND the sha256 is computed over the sealed artifact with the verification-code field canonicalised
+- AND the `waarmerk` record (in the new `certification` register) carries the document references, `documentHash`, `sealType`, the CMS signature, certificate fingerprint and subject, a high-entropy `verificationCode`, `sealedAt`, `sealedBy` and `status: active`
+- AND after creation only the revocation fields of REQ-DDWMK-005 may change
+- AND the UI and documentation describe the waarmerk as an organisation seal (advanced level at most)
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: WOO officer seals an anonymized PDF
 
@@ -86,17 +87,19 @@ seal.
 ### Requirement: Anonymization runs can be certified with a sealed processing certificate (REQ-DDWMK-003)
 
 The app MUST generate an anonymization **processing certificate** as a PDF
-evidence artifact from already-recorded data only: the `anonymizationLink`
-fields (source and anonymized file name/path, `outputFormat`,
-`replacementCount`, `runCount`, `anonymizedAt`, `anonymizedBy`), the
-per-entity-type detection/redaction counts of the run, and the configured
-detection-backend identifier. The certificate MUST contain entity **types
-and counts only — never detected entity values or document text** (AVG Art.
-5(1)(c) data minimisation; Art. 5(2) accountability). The certificate PDF
-MUST itself be sealed through REQ-DDWMK-002 with `sealType:
-processing-certificate` and the `waarmerk` record MUST reference the
-`anonymizationLinkId`. Nothing SHALL be re-derived from document content at
-certificate time — the certificate attests the recorded run.
+evidence artifact from already-recorded data only, nothing re-derived from
+document content: it attests the recorded run. It
+MUST contain entity **types and counts only — never detected entity values
+or document text** (AVG Art. 5(1)(c)), and MUST be sealed through
+REQ-DDWMK-002 with `sealType: processing-certificate`, its `waarmerk` record
+referencing the `anonymizationLinkId`.
+
+#### Scenario: The certificate's recorded sources
+
+- GIVEN a completed anonymization run
+- WHEN its processing certificate is generated
+- THEN it reads, per AVG Art. 5(2) accountability, the `anonymizationLink` fields (source and anonymized file name/path, `outputFormat`, `replacementCount`, `runCount`, `anonymizedAt`, `anonymizedBy`), the per-entity-type detection/redaction counts of the run and the configured detection-backend identifier
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Processing certificate for an anonymization run
 
@@ -110,22 +113,28 @@ certificate time — the certificate attests the recorded run.
 ### Requirement: A waarmerk is publicly verifiable, fail-closed (REQ-DDWMK-004)
 
 The app MUST expose a public verification surface requiring no Nextcloud
-account: `GET /verify/{code}` (human page showing status, organisation,
-seal timestamp, and document name only) and `POST /api/waarmerk/verify`
-accepting `{code, sha256}` where the sha256 is computed by the verifier —
-the verification page MUST compute it client-side (WebCrypto) from a
-locally selected file so document bytes never leave the verifier's machine.
-The server MUST compare the submitted hash with the recorded
+account: `GET /verify/{code}` and `POST /api/waarmerk/verify` (`{code,
+sha256}`); document bytes MUST never leave the verifier's machine. The server MUST compare the hash with the recorded
 `documentHash` AND validate the stored CMS signature against the stored
 certificate, returning exactly one of `valid`, `hash-mismatch`, `revoked`,
-`unknown`. Verification MUST be fail-closed: any unverifiable state
-(unknown code, broken CMS, certificate mismatch) MUST NOT report `valid`.
-Public endpoints MUST be rate-limited against brute force; verification
-codes MUST be high-entropy and non-enumerable, and response shape for
-non-matching codes MUST NOT act as an existence oracle. The page MUST serve
-no document content and offer no file download. A seal made while the
-certificate was valid but verified after its expiry MUST report `valid`
-with a `certificateExpired: true` advisory.
+`unknown`, fail-closed.
+
+#### Scenario: The page shows little and the endpoints resist probing
+
+- GIVEN the public verification surface
+- WHEN a visitor uses it
+- THEN `GET /verify/{code}` shows status, organisation, seal timestamp and document name only, serves no document content and offers no file download
+- AND the page computes the sha256 client-side (WebCrypto) from a locally selected file
+- AND an unknown code, a broken CMS or a certificate mismatch never reports `valid`
+- AND the public endpoints are rate-limited against brute force, verification codes are high-entropy and non-enumerable, and the response for a non-matching code is no existence oracle
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
+
+#### Scenario: A seal outlives its certificate
+
+- GIVEN a document sealed while the certificate was valid
+- WHEN it is verified after the certificate expired
+- THEN the result is `valid` with a `certificateExpired: true` advisory
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Citizen verifies a sealed document via the QR
 
@@ -182,14 +191,18 @@ Revocation MUST be irreversible via the API.
 When a signing request reaches a terminal state (all signed, declined or
 cancelled), the app MUST be able to produce one evidence document (PDF/A)
 for the whole transaction from the `signingRequest`, its `signerRecord`
-objects and its `signingAuditEntry` trail: the document and its sha256
-before and after signing, each signer with name, method and assurance
-level, and the moments each step happened (sent, opened, signed or
-declined). The evidence document MUST be sealed as a waarmerk with
-`sealType: signing-evidence` (REQ-DDWMK-002). It MUST contain no document
-content beyond the title and the checksums. The signing request page
-MUST offer "Bewijsdocument downloaden (pdf)" and "Kopie naar dossier", as
-the board `filinq/FqOndertekenverzoek` draws them.
+objects and its `signingAuditEntry` trail, sealed as a waarmerk with
+`sealType: signing-evidence` (REQ-DDWMK-002), with no document content
+beyond the title and the checksums. The signing request page MUST offer it
+as the board `filinq/FqOndertekenverzoek` draws.
+
+#### Scenario: What the evidence document holds, and where it is offered
+
+- GIVEN a signing request in a terminal state
+- WHEN its evidence document is produced
+- THEN it holds the document and its sha256 before and after signing, each signer with name, method and assurance level, and the moments each step happened (sent, opened, signed or declined)
+- AND the signing request page offers "Bewijsdocument downloaden (pdf)" and "Kopie naar dossier"
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: The sender downloads the evidence document
 
