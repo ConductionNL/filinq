@@ -101,8 +101,8 @@ class DocumentObjectServiceResolver {
 	 *
 	 * For a read or write a portal subject (no Nextcloud user, so no
 	 * organisation) must reach; the reason is a literal at the call site.
-	 * Without a seam to ask (a test double) the operation runs as it is.
-	 * Final, so a test double of this resolver still runs it.
+	 * A seam that cannot be had throws, so the caller refuses rather than
+	 * reading scoped.
 	 *
 	 * @param literal-string    $reason    Why this operation may see every organisation.
 	 * @param callable(): mixed $operation The operation.
@@ -111,15 +111,8 @@ class DocumentObjectServiceResolver {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
 	 */
-	final public function acrossOrganisations(string $reason, callable $operation): mixed {
-		try {
-			$seam = $this->container->get(SystemContextSeam::class);
-		} catch (\Psr\Container\ContainerExceptionInterface | \Error) {
-			// Error: a test double built without its constructor has no container.
-			return $operation();
-		}
-
-		return $seam->run(objectService: $this->contract(), reason: $reason, operation: $operation);
+	public function acrossOrganisations(string $reason, callable $operation): mixed {
+		return $this->container->get(SystemContextSeam::class)->run(objectService: $this->contract(), reason: $reason, operation: $operation);
 	}//end acrossOrganisations()
 
 	/**

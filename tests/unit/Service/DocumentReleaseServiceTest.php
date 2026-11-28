@@ -93,6 +93,9 @@ class DocumentReleaseServiceTest extends TestCase {
 		);
 		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
 
 		$gate = $this->createMock(IntakeAuthorizationGate::class);
 		$gate->method('mayFileOnto')->willReturnCallback(
@@ -275,6 +278,9 @@ class DocumentReleaseServiceTest extends TestCase {
 		);
 		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
 		$service = new DocumentReleaseService(
 			objectResolver: $resolver,
 			documents: new FinalDocumentRepository(objectResolver: $resolver, logger: $this->createMock(originalClassName: LoggerInterface::class)),

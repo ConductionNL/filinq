@@ -63,6 +63,9 @@ class DownloadAgreementRepositoryWriteTest extends TestCase {
 		$this->objects = $this->createMock(ObjectService::class);
 		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($this->objects);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
 		$this->repository = new DownloadAgreementRepository(
 			objectResolver: $resolver,
 			logger: $this->createMock(LoggerInterface::class)

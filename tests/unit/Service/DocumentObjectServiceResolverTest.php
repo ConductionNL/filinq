@@ -129,22 +129,31 @@ class DocumentObjectServiceResolverTest extends TestCase {
 	}//end testAcrossOrganisationsRunsThroughTheSeam()
 
 	/**
-	 * Without a seam to ask (no container, or none that builds one) the operation runs as it is.
+	 * Without a seam the operation does not run scoped: the call throws, so the caller refuses.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
 	 */
-	public function testWithoutASeamTheOperationRunsAsItIs(): void {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+	public function testWithoutASeamNothingRuns(): void {
+		$ran = false;
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willThrowException(new class('none') extends \RuntimeException implements ContainerExceptionInterface {
 		});
-		$resolver = new DocumentObjectServiceResolver(container: $container, appManager: $apps);
+		$resolver = new DocumentObjectServiceResolver(container: $container, appManager: $this->createMock(originalClassName: IAppManager::class));
 
-		$this->assertSame(expected: 'read', actual: $resolver->acrossOrganisations(reason: 'a portal read', operation: static fn (): string => 'read'));
-		$double = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
-		$this->assertSame(expected: 'read', actual: $double->acrossOrganisations(reason: 'a portal read', operation: static fn (): string => 'read'));
+		try {
+			$resolver->acrossOrganisations(
+				reason: 'a portal read',
+				operation: static function () use (&$ran): string {
+					$ran = true;
+					return 'read';
+				}
+			);
+			$this->fail(message: 'Expected the missing seam to throw');
+		} catch (ContainerExceptionInterface) {
+			$this->assertFalse(condition: $ran);
+		}
 
-	}//end testWithoutASeamTheOperationRunsAsItIs()
+	}//end testWithoutASeamNothingRuns()
 }//end class

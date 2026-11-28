@@ -166,6 +166,9 @@ class RedactionOutputDownloadPathTest extends TestCase {
 
 		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objectService);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
