@@ -9,16 +9,22 @@
  */
 
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+vi.mock('@nextcloud/axios', () => ({ default: { get: () => Promise.reject(new Error('no network')) } }))
+vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
+vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 import {
 	CELL_FORMATTERS,
 	formatGroupCounts,
 	formatJoinedList,
 	formatRowField,
 } from '../../src/services/cellFormatters.js'
+import { resetTitleCache } from '../../src/services/titleCache.js'
 import { effectiveManifest } from './support/effectiveManifest.js'
 
 describe('cell formatters', () => {
+	afterEach(() => resetTitleCache())
+
 	it('writes a list on one line and leaves out what is empty', () => {
 		expect(formatJoinedList(['admin', ' archivaris ', '', null, 7])).toBe(
 			'admin, archivaris, 7',
@@ -57,6 +63,45 @@ describe('cell formatters', () => {
 				{ countKey: 'total' },
 			),
 		).toBe('a: 9')
+	})
+
+	it('writes a key declared as a schema id by the schema title once it is read', async () => {
+		const asked = []
+		resetTitleCache(async (kind, ids) => {
+			asked.push([kind, ...ids])
+			return { 12: 'Brief' }
+		})
+		const groups = [
+			{ schema: 12, classification: '1.1', count: 3 },
+			{ schema: 14, classification: '2.1', count: 1 },
+		]
+		const options = { keys: ['schema', 'classification'], titles: { schema: 'schemas' } }
+
+		expect(formatGroupCounts(groups, {}, {}, options)).toBe('12 / 1.1: 3; 14 / 2.1: 1')
+		await new Promise((resolve) => setTimeout(resolve, 0))
+
+		expect(formatGroupCounts(groups, {}, {}, options)).toBe('Brief / 1.1: 3; 14 / 2.1: 1')
+		expect(asked).toEqual([['schemas', '12'], ['schemas', '14']])
+	})
+
+	it('ignores a title kind it does not know and writes the value as it is', () => {
+		resetTitleCache(() => {
+			throw new Error('not asked')
+		})
+
+		expect(
+			formatGroupCounts([{ schema: 12, count: 1 }], {}, {}, { titles: { schema: 'objects' } }),
+		).toBe('12: 1')
+		expect(formatGroupCounts([{ schema: 12, count: 1 }], {}, {}, { titles: null })).toBe('12: 1')
+	})
+
+	it('names the schema on the certificates page by its title', () => {
+		const page = effectiveManifest().pages.find(
+			(entry) => entry.id === 'DestructionCertificates',
+		)
+		const column = page.config.columns.find((entry) => entry.formatter === 'groupCounts')
+
+		expect(column.formatterOptions.titles).toEqual({ schema: 'schemas' })
 	})
 
 	it('writes a group without a name or count as its count, zero when missing', () => {
