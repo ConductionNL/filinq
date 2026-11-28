@@ -1,9 +1,5 @@
 # anonymization-review-workbench Specification (delta)
 
----
-status: proposed
----
-
 ## Purpose
 
 The interactive human-review workbench for anonymisation: a per-document
@@ -22,17 +18,20 @@ per redaction).
 ### Requirement: Side-by-side review workbench per document (REQ-DDARW-001)
 
 The system MUST provide a review workbench view for a single document that
-renders the original document preview (reusing the existing
-`PdfViewer`/`WordViewer`/`TextViewer` components by MIME type) side-by-side
-with the anonymized result preview, and hosts the existing
-`EntityReviewTable` as the decision panel. When no anonymized result exists
-yet (no `anonymizationLink` object for the file's `sourceFileId`), the
-anonymized pane MUST show a pending placeholder stating that anonymisation
-has not been committed. The anonymized pane MUST resolve its file via the
-`anonymizationLink` OR object (`sourceFileId` → `anonymizedFileId`). For
-file types no viewer supports, the pane MUST degrade to the existing
-"cannot be previewed" message while the entity table remains fully
-functional.
+renders the original document preview side-by-side with the anonymized
+result preview, and hosts the existing `EntityReviewTable` as the decision
+panel. The anonymized pane MUST resolve its file via the `anonymizationLink`
+OR object (`sourceFileId` → `anonymizedFileId`) and show a pending
+placeholder while none exists. The previews degrade by file type as the
+scenarios below state.
+
+#### Scenario: Previews by file type
+
+- GIVEN a document in the workbench
+- WHEN its panes render
+- THEN the original preview reuses the existing `PdfViewer`/`WordViewer`/`TextViewer` components by MIME type
+- AND for a file type no viewer supports, the pane shows the existing "cannot be previewed" message while the entity table remains fully functional
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Reviewer opens the workbench for an extracted document
 
@@ -40,7 +39,7 @@ functional.
 - AND no anonymized result exists yet for the file
 - WHEN the reviewer opens the review workbench for the file
 - THEN the left pane shows the original PDF preview
-- AND the right pane shows the pending placeholder
+- AND the right pane shows the pending placeholder, stating that anonymisation has not been committed (no `anonymizationLink` object for the file's `sourceFileId`)
 - AND the entity review table lists the detected entities
 - @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 
@@ -55,12 +54,10 @@ functional.
 
 The workbench MUST use the existing `EntityReviewTable` entity state model
 (`included`, `_decisionSkip`, `_decisionBases`) as the single source of
-truth for per-entity decisions. Accept/reject/toggle actions performed from
-the preview panes (clicking a highlighted occurrence) MUST mutate the same
-model the table mutates, and MUST NOT introduce a second entity state store.
-The table's existing realtime search, entity-type filter, selected/total
-counters and bulk select/deselect of visible rows MUST remain available
-inside the workbench.
+truth for per-entity decisions. Actions from the preview panes (clicking a
+highlighted occurrence) MUST mutate the same model the table mutates, and
+MUST NOT introduce a second entity state store. The table's search, type
+filter, counters and bulk selection MUST stay available in the workbench.
 
 #### Scenario: Toggling from the preview updates the table
 
@@ -76,28 +73,25 @@ inside the workbench.
 - WHEN the reviewer types "Utrecht" in the search box and selects type ORGANIZATION
 - THEN only ORGANIZATION entities whose value contains "Utrecht" remain visible
 - AND the counter shows the filtered count out of the total
+- AND the search filters in real time, and bulk select/deselect acts on the visible rows
 - @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 
 ### Requirement: Select text in the preview to create a manual entity (REQ-DDARW-003)
 
 The system MUST let the reviewer select a text range in the original
-preview and create a manual entity from it. The selection MUST open the
-existing `AddManualEntityModal` pre-filled with the selected text, an
-entity-type picker, and a grondslag (bases) picker pre-filled from the
-grondslag auto-proposal mapping for the chosen type (see REQ-DDARW-006).
-Submission MUST go to OpenRegister's chunk-aware matcher
-(`POST /api/files/{fileId}/manual-entities`) — the client MUST NOT compute
-or transmit character offsets. Created entity occurrences MUST appear in
-the review table without a full page reload, and a zero-match outcome MUST
-be reported to the reviewer as a non-error notice (existing modal
-behaviour).
+preview and create a manual entity from it in the existing
+`AddManualEntityModal`, pre-filled with the selected text, an entity-type
+picker and a grondslag (bases) picker pre-filled from the auto-proposal for
+the chosen type (REQ-DDARW-006). Submission MUST go to OpenRegister's
+chunk-aware matcher (`POST /api/files/{fileId}/manual-entities`); the client
+MUST NOT compute or transmit character offsets.
 
 #### Scenario: Reviewer creates a manual entity from a selection
 
 - GIVEN the original pane shows extracted text containing "Pieter de Vries"
 - WHEN the reviewer selects "Pieter de Vries" and chooses "Add as entity", picks type PERSON, and submits
 - THEN the modal was pre-filled with the selected text
-- AND one review-table row appears per occurrence matched by OpenRegister
+- AND one review-table row appears per occurrence matched by OpenRegister, without a full page reload
 - AND the row carries the proposed grondslag for PERSON as its pre-filled bases
 - @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 
@@ -105,24 +99,27 @@ behaviour).
 
 - GIVEN a selection whose normalised text does not occur in the file's extracted chunks
 - WHEN the reviewer submits the manual entity
-- THEN the workbench shows the zero-match notice
+- THEN the workbench shows the zero-match notice, as a non-error notice (existing modal behaviour)
 - AND no review-table row is added
 - @e2e exclude zero-match path depends on OR matcher internals; covered by vitest store tests (tests/vitest) and the existing PoC widget contract — no stable UI fixture can force a zero-match deterministically
 
 ### Requirement: Org rule lists pre-apply during review (REQ-DDARW-004)
 
 The system MUST pre-apply the org-level rule lists to every entity in the
-review workbench: an entity matching an active `publicationProhibition`
-rule ("always anonymise") MUST be pre-set `included: true` and carry a
-warning badge naming the rule; an entity matching an active standing-consent
-`publicationConsent` rule (scope `entity`, "never anonymise") MUST be
-pre-set `included: false` and carry an info badge naming the rule. Both
-rule kinds MUST be evaluated by the existing `PolicyMatchService::match()`
-in a single pass, with prohibitions winning on conflict (existing
-behaviour). The pre-application is a default: the reviewer MAY override
-either direction, except that overriding a prohibition remains subject to
-the existing prohibition commit gate. Both badges MUST link to the matched
-rule's detail view.
+review workbench in one `PolicyMatchService::match()` pass, prohibitions
+winning on conflict: an entity matching an active
+`publicationProhibition` rule MUST be pre-set `included: true` with a
+warning badge naming the rule; one matching an active standing-consent
+`publicationConsent` rule (scope `entity`) MUST be pre-set `included: false`
+with an info badge naming the rule. The reviewer MAY override both.
+
+#### Scenario: Overriding a pre-applied rule, and its badge
+
+- GIVEN entities pre-applied from the prohibition list ("always anonymise") and from the standing-consent list ("never anonymise")
+- WHEN the reviewer overrides either default
+- THEN the override is kept, except that overriding a prohibition remains subject to the existing prohibition commit gate
+- AND both badges link to the matched rule's detail view
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Prohibited entity arrives pre-included with a badge
 
@@ -152,14 +149,18 @@ rule's detail view.
 
 The `publicationProhibition` and `publicationConsent` schemas MUST gain an
 optional `bases` array of grondslag slugs referencing `base` objects (the
-same dialect as `dossier.bases`). The policy CRUD endpoints
+dialect of `dossier.bases`), which the policy CRUD endpoints
 (`/api/policy/prohibitions`, `/api/policy/standing-consents`) MUST accept,
-persist and return `bases`; rules without `bases` MUST keep matching
-exactly as before (additive, non-breaking). When a rule with `bases`
-pre-applies to an entity whose decision bases are empty, the rule's `bases`
-MUST be pre-filled as that entity's grondslag (fill-only-when-empty,
-consistent with the existing proposal semantics). The rule category remains
-the existing `entityType` property; the enum is NOT widened by this change.
+persist and return. Rules without `bases` MUST keep matching exactly as
+before. A rule's `bases` MUST pre-fill a matched entity's grondslag only
+when that entity's decision bases are empty (the proposal semantics).
+
+#### Scenario: The rule category is unchanged
+
+- GIVEN a prohibition or standing-consent rule
+- WHEN its category is read
+- THEN it is still the existing `entityType` property, and its enum is not widened by this change
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Admin adds a grondslag to a prohibition rule
 
@@ -188,11 +189,10 @@ the existing `entityType` property; the enum is NOT widened by this change.
 
 The workbench MUST show the per-entity-type grondslag proposals that
 `GrondslagProposalService` already writes at extraction time (config key
-`filinq.grondslagen.entity_type_bases`, CB #122) as the pre-filled value
+`filinq.grondslagen.entity_type_bases`) as the pre-filled value
 of each entity row's grondslag picker, visually marked as proposed until
 the reviewer confirms or changes it. The proposal MUST also pre-fill the
-grondslag picker of the manual-entity modal based on the chosen entity
-type. Reviewer overrides MUST always win over proposals and rule `bases`.
+grondslag picker of the manual-entity modal for the chosen entity type. Reviewer overrides MUST always win over proposals and rule `bases`.
 
 #### Scenario: Proposal appears pre-filled for a detected BSN
 
@@ -212,14 +212,19 @@ type. Reviewer overrides MUST always win over proposals and rule `bases`.
 ### Requirement: Per-document checked gate (REQ-DDARW-007)
 
 The system MUST provide a per-document "reviewed" mark persisted as a
-`documentReview` OR object (`fileId` as idempotency key, `checkedOn`,
-`checkedBy`, `entityCountAtCheck`, `manualEntityCount`, optional `note`)
-via `POST /api/review/{fileId}/check` and `DELETE /api/review/{fileId}/check`
-(uncheck), readable via `GET /api/review/{fileId}`. Marking a document
-checked MUST require that extraction has completed for the file. Any
-mutation of the file's entity decisions after `checkedOn` (toggle, manual
-entity added, bases changed) MUST invalidate the check: the gate MUST treat
+`documentReview` OR object, set via `POST /api/review/{fileId}/check`,
+removed via `DELETE /api/review/{fileId}/check` and read via
+`GET /api/review/{fileId}`. Marking a document checked MUST require that
+extraction has completed for the file. Any mutation of the file's entity
+decisions after `checkedOn` MUST invalidate the check: the gate MUST treat
 the document as unchecked until re-checked.
+
+#### Scenario: The documentReview object
+
+- GIVEN a document marked as reviewed
+- WHEN its `documentReview` object is read
+- THEN it carries `fileId` (the idempotency key), `checkedOn`, `checkedBy`, `entityCountAtCheck`, `manualEntityCount` and an optional `note`
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Reviewer marks a document as checked
 
@@ -235,20 +240,25 @@ the document as unchecked until re-checked.
 - WHEN the reviewer adds a manual entity to the document
 - THEN the document reverts to unchecked
 - AND the workbench prompts for re-review
+- AND a toggled entity or a changed grondslag (bases) invalidates the check the same way
 - @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 
 ### Requirement: Checked gate blocks anonymize-commit and export (REQ-DDARW-008)
 
 The system MUST enforce the checked gate at commit time while the admin
-setting `filinq.review.checked_gate` is `enforced` (default):
-`POST /api/anonymization/anonymize/{fileId}` MUST return HTTP 409 with a
-machine-readable reason when the file has no valid `documentReview`, and
-`POST /api/anonymization/batch/{batchId}/anonymize` MUST return HTTP 409
-listing every unchecked file in the batch, committing nothing. Export/download surfaces for anonymized results produced by this
-flow MUST be blocked by the same predicate. When the setting is
-`advisory`, the operations MUST proceed but the response MUST include the
-gate verdict (`checkedGate: { passed: false, uncheckedFiles: [...] }`).
-Only admins MAY change the setting.
+setting `filinq.review.checked_gate` is `enforced` (default): the single-file
+and the batch anonymize commit MUST answer HTTP 409 with a machine-readable
+reason for unchecked files, committing nothing, and export/download surfaces
+for anonymized results of this flow MUST be blocked by the same predicate.
+In `advisory` mode the operations MUST proceed with the gate verdict in the
+response. Only admins MAY change the setting.
+
+#### Scenario: Export is blocked while unchecked
+
+- GIVEN gate mode `enforced` and an anonymized result of this flow whose document has no valid `documentReview`
+- WHEN the result is exported or downloaded
+- THEN the export/download is blocked by the same predicate as the commit
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Single-file commit blocked while unchecked
 
@@ -271,19 +281,18 @@ Only admins MAY change the setting.
 - GIVEN gate mode `advisory` and an unchecked document
 - WHEN the anonymise commit is called
 - THEN the operation succeeds
-- AND the response contains `checkedGate.passed: false`
+- AND the response contains `checkedGate: { passed: false, uncheckedFiles: [...] }`
 - @e2e exclude admin-config branch of an API contract; covered by PHPUnit (tests/unit/Controller/AnonymizationControllerTest.php)
 
 ### Requirement: Rule lists reachable and manageable from the workbench (REQ-DDARW-009)
 
 The workbench MUST link to the org rule lists (the existing
 `ProhibitionIndex` and `StandingConsentIndex` views), and those views MUST
-be reachable from the app navigation (today they are deep-link only,
-verified at HEAD). The prohibition and standing-consent form modals MUST
-include the grondslag (`bases`) picker and continue to show the rule
-category (`entityType`). Creating or updating a rule MUST invalidate the
-policy matcher cache so the next review pass uses the new rule (existing
-`PolicyMatchService::invalidateCache()` seam).
+be reachable from the app navigation (until now deep-link only). The
+prohibition and standing-consent form modals MUST include the grondslag
+(`bases`) picker and still show the rule category (`entityType`). Creating
+or updating a rule MUST invalidate the policy matcher cache (`PolicyMatchService::invalidateCache()`) so the next
+review pass uses the new rule.
 
 #### Scenario: Reviewer navigates from a badge to the rule list
 
@@ -299,22 +308,21 @@ policy matcher cache so the next review pass uses the new rule (existing
 - THEN the entity is pre-excluded with the standing-consent badge
 - @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 
-## ADDED Requirements (amendment 2026-10-05, Woo rows 4.25 and 14.15)
-
 ### Requirement: Review runs on one PDF rendition with a text layer, and the link records it (REQ-DDARW-012)
 
 Before detection and review, filinq SHALL prepare one review rendition per
-source file: the PDF itself when it has a native text layer, a conversion
-through `PdfConversionService::convertToPdfReporting()` for office, e-mail and
-HTML inputs, and an OCR text layer through `OcrService` for scans and images.
-filinq SHALL record on the file's `anonymizationLink` a `reviewRendition` with
-`fileId`, `sha256`, `kind` (`native-pdf`, `converted`, `ocr-text-layer`),
-`backend`, `textLayer` (`native`, `ocr`, `none`) and `preparedAt`, and the
-workbench SHALL show it. The `documentReview` check SHALL store the rendition's
-`sha256`. An anonymize commit SHALL be refused when the rendition's current
-`sha256` differs from the one the check stored. A rendition with `textLayer`
-`none` SHALL be shown as such, and the document SHALL only be marked checked
-with an explicit confirmation that the pages were read by eye.
+source file, by input kind, and record it on the file's `anonymizationLink` as `reviewRendition`, which the workbench SHALL
+show. The `documentReview` check SHALL store the rendition's `sha256`, and an
+anonymize commit SHALL be refused when the rendition's current `sha256`
+differs from it. A rendition with `textLayer` `none` SHALL only be marked
+checked with an explicit by-eye confirmation.
+
+#### Scenario: each input kind gets its rendition, and the link records it
+- GIVEN source files of each kind
+- WHEN their renditions are prepared
+- THEN a PDF with a native text layer is its own rendition, office, e-mail and HTML inputs are converted through `PdfConversionService::convertToPdfReporting()`, and scans and images get an OCR text layer through `OcrService`
+- AND `reviewRendition` carries `fileId`, `sha256`, `kind` (`native-pdf`, `converted`, `ocr-text-layer`), `backend`, `textLayer` (`native`, `ocr`, `none`) and `preparedAt`
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: a Word document is reviewed as a PDF and the link says so
 - GIVEN a `.docx` with a name in it
@@ -337,25 +345,24 @@ with an explicit confirmation that the pages were read by eye.
 #### Scenario: no text layer is not a clean page
 - GIVEN a scan and no OCR installed
 - WHEN the rendition is prepared
-- THEN `textLayer` is `none`, the workbench says detection could not read the pages, and "mark as reviewed" asks for the by-eye confirmation
+- THEN `textLayer` is `none`, the workbench shows it as such and says detection could not read the pages, and "mark as reviewed" asks for an explicit confirmation that the pages were read by eye
 - @e2e exclude a degradation path; covered by PHPUnit `ReviewRenditionServiceTest::testNoOcrMeansNoTextLayer`
 
 ### Requirement: The screen tells a certain finding from an uncertain one, by organisation settings (REQ-DDARW-013)
 
 filinq SHALL read OpenRegister's `anonymisation.confidenceThreshold` (the
 detection floor) and its own setting `filinq.review.certain_from` (default
-0.85). Saving `certain_from` below the floor SHALL be refused. A detected
-finding with confidence below `certain_from` SHALL be marked uncertain, a
-finding at or above it certain, and a manual entity certain. The workbench
-SHALL show both numbers and their source, a filter and a counter for
-uncertain findings, and SHALL pre-select an uncertain finding for redaction.
-A document SHALL NOT be marked checked while an uncertain finding has no
-explicit decision.
+0.85), refusing a `certain_from` below the floor. A detected
+finding below `certain_from` SHALL be marked uncertain, one at or above it
+certain. The workbench SHALL show both numbers with their source, and an
+uncertain-findings filter and counter. A document SHALL NOT be marked
+checked while an uncertain finding has no explicit decision.
 
 #### Scenario: an organisation sets its thresholds
 - GIVEN OpenRegister's floor at 0.6 and `certain_from` set to 0.9 by an administrator
 - WHEN a document with findings at 0.65 and 0.95 is opened in the workbench
 - THEN the 0.65 finding is marked uncertain and the 0.95 finding certain, and the panel reads "found from 0.6 (OpenRegister), certain from 0.9 (filinq)"
+- AND the uncertain finding is pre-selected for redaction, and a manual entity counts as certain
 - @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 
 #### Scenario: an uncertain finding blocks the check until decided
@@ -370,25 +377,30 @@ explicit decision.
 - THEN the save is refused naming the floor
 - @e2e exclude a validation; covered by PHPUnit `SettingsServiceTest::testCertainFromBelowTheFloorIsRefused`
 
-## ADDED Requirements (amendment 2026-10-10, dossiq woo-delivered-set-is-a-record 4.2, decision 156)
-
 ### Requirement: The split view is mountable by another app (REQ-DDARW-014)
 
 The original/other split view of REQ-DDARW-001 SHALL exist as one component
 (`src/components/compare/DocumentCompare.vue`) that renders each side in the
 viewer the file viewer uses for that type (`viewerRouting.js`), so the
-workbench and other apps share one split view. filinq SHALL expose it to other
-apps as `OCA.Filinq.mountCompare(el, { original, delivered, labels })` from a
-self-contained bundle `js/filinq-compare.js` (no shared chunks). A file is
-`{ fileName, mimeType, path?, url?, downloadUrl? }`: `path` is read over WebDAV
-from the user's files, `url` from a same-origin URL for a file outside them,
-and one of the two SHALL be given. `labels` optionally names the two panes.
-`mountCompare` SHALL refuse an argument that is not an element, or a side
-that is missing or names neither a path nor a URL, with a `TypeError` naming
-the side, before anything is mounted. It SHALL return a handle whose
-`unmount()` removes the view once. The component emits no events: the host
-owns its dialog and calls `unmount()` when it closes. A type no viewer renders
-SHALL show "This file type cannot be previewed." with the pane's download link.
+workbench and other apps share one split view. filinq SHALL expose it to
+other apps as `OCA.Filinq.mountCompare(el, { original, delivered, labels })`
+from a self-contained bundle `js/filinq-compare.js` (no shared chunks), with
+the argument contract the scenarios state.
+
+#### Scenario: the mount arguments
+- GIVEN a host app calling `mountCompare`
+- WHEN it describes the two files
+- THEN a file is `{ fileName, mimeType, path?, url?, downloadUrl? }`: `path` is read over WebDAV from the user's files, `url` from a same-origin URL for a file outside them, and one of the two is given
+- AND `labels` optionally names the two panes
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
+
+#### Scenario: refusal, unmount and the host's dialog
+- GIVEN a host app calling `mountCompare`
+- WHEN the argument is not an element, or a side is missing or names neither a path nor a URL
+- THEN it is refused with a `TypeError` naming the side, before anything is mounted
+- AND for a valid call it returns a handle whose `unmount()` removes the view once
+- AND the component emits no events: the host owns its dialog and calls `unmount()` when it closes
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: another app shows an original beside what it delivered
 - GIVEN the `filinq-compare` bundle is loaded on another app's page
@@ -405,5 +417,5 @@ SHALL show "This file type cannot be previewed." with the pane's download link.
 #### Scenario: a type no viewer renders
 - GIVEN a delivered file of a type no in-app viewer renders
 - WHEN the view is mounted
-- THEN that pane says the type cannot be previewed and offers the file as a download
+- THEN that pane says "This file type cannot be previewed." and offers the file through the pane's download link
 - @e2e exclude a rendering branch; covered by Jest `src/components/compare/DocumentCompare.spec.js`

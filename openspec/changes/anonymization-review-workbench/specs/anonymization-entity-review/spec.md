@@ -1,9 +1,5 @@
 # anonymization-entity-review Specification (delta)
 
----
-status: proposed
----
-
 ## Purpose
 
 Extends the consolidated batch entity review with the workbench's policy
@@ -19,19 +15,19 @@ REQ-DDARW-007/008).
 
 The endpoint `GET /api/anonymization/batch/{batchId}/entities` MUST include
 a `standingConsentMatch` field on every entity entry, the standing-consent
-sibling of the existing `prohibitionMatch` field:
+sibling of `prohibitionMatch`: `null` when no active standing-consent rule
+matches, else `{ ruleId, ruleName }`. It MUST come from the same
+`PolicyMatchService::match()` pass that produces `prohibitionMatch`, and an
+entity with a `standingConsentMatch` MUST be pre-set `included: false`. The
+change MUST be additive.
 
-- `null` — no active standing-consent rule matches the entity, OR
-- `{ ruleId, ruleName }` — an active standing-consent rule matched.
+#### Scenario: A pre-change client keeps working
 
-The matcher consulted MUST be the same `PolicyMatchService::match()` pass
-that produces `prohibitionMatch`; when both kinds match, `prohibitionMatch`
-MUST be set and `standingConsentMatch` MUST be `null` (prohibitions win on
-conflict, existing matcher behaviour). Entities with a
-`standingConsentMatch` MUST be pre-set `included: false` in the response
-(overriding WOO-profile pre-selection for that entity), mirroring the
-review pre-application. The change MUST be additive: pre-change clients
-reading only the existing fields continue to work.
+- GIVEN a client that reads only the fields the endpoint returned before this change
+- WHEN the consolidated-entities endpoint is called
+- THEN every pre-change field is present and unchanged, so the client keeps working
+- AND a standing-consent pre-exclusion overrides the WOO-profile pre-selection for that entity, mirroring the review pre-application
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Standing-consent match pre-excludes a batch entity
 
@@ -60,20 +56,24 @@ reading only the existing fields continue to work.
 
 `POST /api/anonymization/batch/{batchId}/anonymize` MUST evaluate the
 per-document checked gate (`documentReview` objects, gate mode
-`filinq.review.checked_gate`) for every non-error file in the batch
-before anonymizing anything. In `enforced` mode (default) the endpoint MUST
-return HTTP 409 with `reason: "documents_not_reviewed"` and an
-`uncheckedFiles` array (fileId + fileName) when one or more files lack a
-valid check, committing no file. In `advisory` mode the endpoint MUST
-proceed and include the `checkedGate` verdict in the response. This
-precondition runs in addition to — not instead of — the existing
-prohibition gate.
+`filinq.review.checked_gate`) for every non-error file in the batch before
+anonymizing anything, in addition to (not instead of) the existing
+prohibition gate. In `enforced` mode (default) a batch with an unchecked file
+MUST be refused, committing no file; in `advisory` mode the endpoint MUST
+proceed and include the `checkedGate` verdict in the response.
+
+#### Scenario: Advisory mode proceeds with the verdict
+
+- GIVEN gate mode `advisory` and a review-status batch with an unchecked file
+- WHEN the batch anonymize endpoint is called
+- THEN the batch is anonymized and the response includes the `checkedGate` verdict
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Batch with one unchecked file is refused atomically
 
 - GIVEN gate mode `enforced` and a review-status batch of 3 files with 2 checked and 1 unchecked
 - WHEN the batch anonymize endpoint is called with a reviewed entity list
-- THEN the system returns HTTP 409 with `reason: "documents_not_reviewed"` and the unchecked file listed
+- THEN the system returns HTTP 409 with `reason: "documents_not_reviewed"` and the unchecked file listed in an `uncheckedFiles` array (fileId + fileName)
 - AND no file in the batch is anonymized
 - @e2e exclude batch API gate contract; covered by PHPUnit (tests/unit/Controller/BatchAnonymizationControllerTest.php) and Newman batch contracts
 
