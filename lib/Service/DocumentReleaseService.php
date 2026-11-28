@@ -253,16 +253,14 @@ class DocumentReleaseService implements DocumentReleaseServiceInterface {
 			return null;
 		}
 
-		$read = fn () => $this->objectResolver->resolve()->find(
-			id: $releaseId,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
-			_rbac: false
-		);
-
 		try {
 			$row = $this->objectResolver->acrossOrganisations(
 				reason: 'one document release is read by id, also for a portal subject who has no organisation',
-				operation: $read
+				operation: fn () => $this->objectResolver->resolve()->find(
+					id: $releaseId,
+					options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
+					_rbac: false
+				)
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(message: 'Could not read the release: ' . $e->getMessage(), code: 0, previous: $e);

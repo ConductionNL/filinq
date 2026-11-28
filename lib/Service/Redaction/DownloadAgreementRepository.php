@@ -45,6 +45,13 @@ class DownloadAgreementRepository {
 	public const SCHEMA = 'downloadAgreement';
 
 	/**
+	 * Why the gate's rows are read and written across organisations (SystemContextSeam).
+	 *
+	 * @var string
+	 */
+	private const ACROSS = 'the download gate reads its terms and records an acceptance, also for a portal subject with no organisation';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DocumentObjectServiceResolver $objectResolver Resolver for OpenRegister's ObjectService.
@@ -212,7 +219,7 @@ class DownloadAgreementRepository {
 	 */
 	public function recordAcceptance(string $document, string $person, string $version, string $text): array {
 		try {
-			$stored = $this->acrossOrganisations(operation: fn (): mixed => $this->objectResolver->resolve()->saveObject(
+			$stored = $this->objectResolver->acrossOrganisations(reason: self::ACROSS, operation: fn () => $this->objectResolver->resolve()->saveObject(
 				object: [
 					'document' => $document,
 					'version' => $version,
@@ -235,23 +242,6 @@ class DownloadAgreementRepository {
 		return $this->storedPayload(row: $stored);
 
 	}//end recordAcceptance()
-
-	/**
-	 * Run a read or write of the gate's rows across organisations, through the resolver's logged seam.
-	 *
-	 * @param callable(): mixed $operation The read or write.
-	 *
-	 * @return mixed What it answered.
-	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
-	 */
-	private function acrossOrganisations(callable $operation): mixed {
-		return $this->objectResolver->acrossOrganisations(
-			reason: 'the download gate reads its terms and records an acceptance, also for a portal subject with no organisation',
-			operation: $operation
-		);
-
-	}//end acrossOrganisations()
 
 	/**
 	 * Every row about one document.
@@ -287,7 +277,8 @@ class DownloadAgreementRepository {
 			// there unasked (seen live).
 			// The rows never leave this class: check() answers the reader's
 			// own acceptance and the terms in force, nothing else.
-			$results = $this->acrossOrganisations(operation: fn (): mixed => $this->objectResolver->slugSearch(_rbac: false)->search(
+			$search  = $this->objectResolver->slugSearch(_rbac: false);
+			$results = $this->objectResolver->acrossOrganisations(reason: self::ACROSS, operation: fn () => $search->search(
 				register: IntakeRepository::REGISTER,
 				schema: self::SCHEMA,
 				filters: ['document' => $document]
