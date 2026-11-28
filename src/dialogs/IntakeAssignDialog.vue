@@ -76,6 +76,7 @@ copy of that judgement.
 				{{ suggestionError }}
 			</p>
 			<CnRegisterSchemaSelect
+				class="intake-assign__target"
 				:register="register"
 				:schema="schema"
 				:disabled="saving"
@@ -419,6 +420,13 @@ export default {
 .intake-assign__heading {
 	font-size: var(--default-font-size);
 	margin: 0 0 calc(var(--default-grid-baseline) * 2);
+}
+
+/* NcSelect's own min-width of 260px puts the register and schema selects,
+   side by side, wider than the dialog, so the schema select was cut off at
+   its right edge (seen live, 28 Nov 2026). Let both shrink to half the row. */
+.intake-assign__target :deep(.v-select.select) {
+	min-width: 0;
 }
 
 .intake-assign__records {
