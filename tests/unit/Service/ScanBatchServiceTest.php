@@ -849,7 +849,7 @@ class ScanBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
 	 */
 	public function testTakeReceivesOnceAndSplits(): void {
 		$service = $this->service(texts: ['aanvraag 1', 'aanvraag 2']);
@@ -875,7 +875,7 @@ class ScanBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
 	 */
 	public function testTakeReusesAStoredBatch(): void {
 		$this->existing = ['uuid' => 'batch-7', 'file' => 4711, 'scannerId' => 'postkamer', 'status' => 'received'];
@@ -897,7 +897,7 @@ class ScanBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
 	 */
 	public function testStoredForAnswersTheStoredBatch(): void {
 		$service = $this->service(texts: ['aanvraag 1']);
@@ -913,7 +913,7 @@ class ScanBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
 	 */
 	public function testTakeReceivesNothingWhenTheFolderCannotBeRead(): void {
 		$service = $this->service(texts: ['aanvraag 1']);

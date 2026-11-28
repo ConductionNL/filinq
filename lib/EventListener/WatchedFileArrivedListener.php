@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
+ * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
+ * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
  */
 class WatchedFileArrivedListener implements IEventListener {
 
@@ -83,8 +83,8 @@ class WatchedFileArrivedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-without-integriq-the-scan-intake-works-as-today-req-scw-003
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-without-integriq-the-scan-intake-works-as-today-req-scw-003
 	 */
 	public function handle(Event $event): void {
 		if (class_exists(self::ARRIVED_EVENT) === false || ($event instanceof WatchedFileArrivedEvent) === false) {
@@ -118,7 +118,7 @@ class WatchedFileArrivedListener implements IEventListener {
 	 *
 	 * @return string|null The batch uuid, or null when nothing was stored.
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
 	 */
 	private function batchOf(WatchedFileArrivedEvent $event): ?string {
 		try {
@@ -163,7 +163,7 @@ class WatchedFileArrivedListener implements IEventListener {
 	 *
 	 * @return File|null The file, or null for a missing node, a folder or another type.
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
 	 */
 	private function pdfOf(WatchedFileArrivedEvent $event): ?File {
 		$nodes = $this->rootFolder->getUserFolder($event->getOwnerUid())->getById($event->getFileId());
@@ -187,7 +187,7 @@ class WatchedFileArrivedListener implements IEventListener {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
 	 */
 	private function uuidOf(array $batch): ?string {
 		$uuid = trim((string)($batch['uuid'] ?? ''));

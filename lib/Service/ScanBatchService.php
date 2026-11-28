@@ -122,7 +122,7 @@ class ScanBatchService implements ScanBatchServiceInterface {
 	 *
 	 * @return array<string, mixed> The batch, `split` or `failed`.
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
 	 */
 	public function take(File $file, array $profile): array {
 		// Asked first: a node that cannot name its folder throws here, before
@@ -144,7 +144,7 @@ class ScanBatchService implements ScanBatchServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The batch, or null when the file is none.
 	 *
-	 * @spec openspec/changes/scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
+	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-accepts-only-what-it-stored-and-each-file-once-req-scw-002
 	 */
 	public function storedFor(int $fileId): ?array {
 		return $this->batches->findByFile(fileId: $fileId);
