@@ -116,6 +116,11 @@ describe('IntakeAssignDialog', () => {
 		expect(axios.get).not.toHaveBeenCalled()
 	})
 
+	it('marks the register and schema picker so both selects fit the dialog', async () => {
+		const wrapper = await mountDialog()
+		expect(picker(wrapper).class).toBe('intake-assign__target')
+	})
+
 	it('falls back to "this document" when the document has no subject', async () => {
 		const wrapper = await mountDialog({ document: {} })
 		expect(text(wrapper, 'p')).toBe('Pick the record "this document" belongs to.')
