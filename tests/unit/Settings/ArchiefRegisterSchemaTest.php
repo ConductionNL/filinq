@@ -46,6 +46,16 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	private const SELECTIELIJST_FIELDS = ['categorie', 'archiefnominatie', 'bewaartermijn', 'bron', 'selectielijstVersie'];
 
 	/**
+	 * The selectielijst the shipped rows come from.
+	 */
+	private const SELECTIELIJST_SOURCE = 'Selectielijst gemeenten en intergemeentelijke organen 2020';
+
+	/**
+	 * A result number as the VNG selectielijst prints it, such as 6.1 or 19.1.6.
+	 */
+	private const RESULT_NUMBER = '/^[1-9]\\d*(\\.[1-9]\\d*){1,2}$/';
+
+	/**
 	 * The statuses OpenRegister gives a destruction list.
 	 */
 	private const LIST_STATUSES = ['in_review', 'awaiting_second_approval', 'approved', 'rejected', 'completed', 'executing', 'executed'];
@@ -293,11 +303,13 @@ class ArchiefRegisterSchemaTest extends TestCase {
 
 	/**
 	 * The shipped register seeds the selectielijst: at least one kept and one
-	 * destroyed row, each accepted by the schema, each category a placeholder
-	 * that says so, a kept row without a term, and the category correspondence
-	 * points at present, so its retention can be stamped on a fresh install.
+	 * destroyed row, each accepted by the schema, each category a result
+	 * number of the VNG Selectielijst 2020 that cites its source row, a kept
+	 * row without a term, and the category correspondence points at present,
+	 * so its retention can be stamped on a fresh install.
 	 *
 	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.2
+	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
 	 *
 	 * @return void
 	 */
@@ -315,8 +327,11 @@ class ArchiefRegisterSchemaTest extends TestCase {
 		foreach ($rows as $row) {
 			$this->assertSame(expected: 'filinq', actual: $row['@self']['register']);
 			$this->assertStringStartsWith(prefix: 'selectielijst-2020-', string: $row['@self']['slug']);
-			$this->assertStringStartsWith(prefix: 'TODO-', string: $row['categorie']);
-			$this->assertStringContainsString(needle: 'placeholder', haystack: $row['omschrijving']);
+			$this->assertMatchesRegularExpression(pattern: self::RESULT_NUMBER, string: $row['categorie']);
+			$this->assertSame(expected: self::SELECTIELIJST_SOURCE, actual: $row['bron']);
+			$this->assertSame(expected: '2020', actual: $row['selectielijstVersie']);
+			$this->assertStringContainsString(needle: 'resultaat ' . $row['categorie'] . ' ', haystack: $row['toelichting']);
+			$this->assertStringContainsString(needle: 'https://selectielijst.openzaak.nl/api/v1/resultaten/', haystack: $row['toelichting']);
 			if ($row['archiefnominatie'] === 'bewaren') {
 				$this->assertArrayNotHasKey(key: 'bewaartermijn', array: $row);
 			}
@@ -336,6 +351,82 @@ class ArchiefRegisterSchemaTest extends TestCase {
 		);
 
 	}//end testTheShippedSelectielijstSeedsAKeptAndADestroyedRow()
+
+	/**
+	 * The seed-lint of REQ-DDARE-009: no category anywhere in the shipped
+	 * register is a TODO- placeholder, neither a selectielijst row, nor a
+	 * record schema's archive classification, nor a document type's or
+	 * document's category.
+	 *
+	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
+	 * @spec openspec/changes/document-register/tasks.md#task-2.3
+	 *
+	 * @return void
+	 */
+	public function testNoShippedCategoryIsAPlaceholder(): void {
+		$register = $this->register();
+		$found    = [];
+		foreach ($register['components']['schemas'] as $slug => $schema) {
+			$classification = (string) ($schema['archive']['classification'] ?? '');
+			if (str_starts_with($classification, 'TODO-') === true) {
+				$found[] = $slug . ' archive.classification';
+			}
+		}
+
+		foreach ($register['components']['objects'] as $object) {
+			foreach (['categorie', 'selectielijstCategory', 'retentionClass'] as $field) {
+				if (str_starts_with((string) ($object[$field] ?? ''), 'TODO-') === true) {
+					$found[] = ($object['@self']['slug'] ?? '?') . ' ' . $field;
+				}
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $found);
+
+	}//end testNoShippedCategoryIsAPlaceholder()
+
+	/**
+	 * Every category the register points at is a shipped selectielijst row,
+	 * so OpenRegister finds the row on a fresh install (its guard refuses a
+	 * category that matches no row), and a document type's retention period
+	 * is the row's term: none for a kept row.
+	 *
+	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
+	 * @spec openspec/changes/document-register/tasks.md#task-2.3
+	 *
+	 * @return void
+	 */
+	public function testEveryCategoryPointedAtIsAShippedRow(): void {
+		$register = $this->register();
+		$rows     = [];
+		foreach ($register['components']['objects'] as $object) {
+			if (($object['@self']['schema'] ?? '') === 'selectielijstEntry') {
+				$rows[$object['categorie']] = $object;
+			}
+		}
+
+		foreach ($register['components']['schemas'] as $slug => $schema) {
+			if (isset($schema['archive']['classification']) === true) {
+				$this->assertArrayHasKey(key: $schema['archive']['classification'], array: $rows, message: $slug);
+			}
+		}
+
+		foreach ($register['components']['objects'] as $object) {
+			$schema = ($object['@self']['schema'] ?? '');
+			if ($schema === 'document' && isset($object['retentionClass']) === true) {
+				$this->assertArrayHasKey(key: $object['retentionClass'], array: $rows, message: $object['@self']['slug']);
+			}
+
+			if ($schema !== 'documentType' || isset($object['selectielijstCategory']) === false) {
+				continue;
+			}
+
+			$row = ($rows[$object['selectielijstCategory']] ?? null);
+			$this->assertIsArray(actual: $row, message: $object['@self']['slug']);
+			$this->assertSame(expected: ($row['bewaartermijn'] ?? null), actual: ($object['retentionPeriod'] ?? null), message: $object['@self']['slug']);
+		}
+
+	}//end testEveryCategoryPointedAtIsAShippedRow()
 
 	/**
 	 * With an OpenRegister checkout beside the app, the import's own keys are

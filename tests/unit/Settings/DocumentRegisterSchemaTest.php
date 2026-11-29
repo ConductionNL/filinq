@@ -151,7 +151,12 @@ class DocumentRegisterSchemaTest extends TestCase {
 	}//end testRetentionIsDeclaredAndTypesAreUnique()
 
 	/**
-	 * The canonical types are seeded with an ISO 8601 retention period and a matching identifier.
+	 * The canonical types are seeded with a matching identifier and a VNG
+	 * Selectielijst 2020 result number, never a TODO- placeholder (the seed-lint
+	 * of REQ-DREG-D04); a type that is destroyed carries its ISO 8601 retention
+	 * period, a kept one (beleidsstuk, besluit) none.
+	 *
+	 * @spec openspec/changes/document-register/tasks.md#task-2.3
 	 *
 	 * @return void
 	 */
@@ -162,7 +167,17 @@ class DocumentRegisterSchemaTest extends TestCase {
 		foreach (['brief', 'besluit', 'rapport', 'factuur', 'contract', 'notulen', 'beleidsstuk'] as $slug) {
 			$this->assertArrayHasKey($slug, $types);
 			$this->assertSame($slug, $types[$slug]['identifier']);
+			$this->assertMatchesRegularExpression('/^[1-9]\\d*(\\.[1-9]\\d*){1,2}$/', $types[$slug]['selectielijstCategory'], $slug);
+			if (in_array($slug, ['besluit', 'beleidsstuk'], true) === true) {
+				$this->assertArrayNotHasKey('retentionPeriod', $types[$slug], $slug);
+				continue;
+			}
+
 			$this->assertMatchesRegularExpression($pattern, $types[$slug]['retentionPeriod'], $slug);
+		}
+
+		foreach ($types as $slug => $type) {
+			$this->assertStringStartsNotWith('TODO-', (string) ($type['selectielijstCategory'] ?? ''), (string) $slug);
 		}
 
 	}//end testTheCanonicalTypesAreSeeded()

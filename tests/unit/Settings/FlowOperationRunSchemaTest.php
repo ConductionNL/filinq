@@ -136,18 +136,24 @@ class FlowOperationRunSchemaTest extends TestCase {
 	}//end testTheLifecycleStartsQueuedAndEndsInATerminalState()
 
 	/**
-	 * Retention is the OR object shape with the P1Y placeholder that task 1.3 must replace before apply.
+	 * The register-lint of REQ-DDFLO-010: retention is the OR object shape with
+	 * the term of VNG Selectielijst 2020 result 19.1 (gegevens verwerkt), never
+	 * the P1Y authoring placeholder.
+	 *
+	 * @spec openspec/changes/flow-operations/tasks.md#task-1.3
 	 *
 	 * @return void
 	 */
-	public function testRetentionIsThePlaceholderAwaitingSignOff(): void {
+	public function testRetentionIsTheSelectielijstTerm(): void {
 		$archival = $this->runSchema()['x-openregister-archival'];
 
-		$this->assertSame(['default' => 'P1Y'], $archival['retention']);
+		$this->assertNotSame(['default' => 'P1Y'], $archival['retention']);
+		$this->assertSame(['default' => 'P5Y'], $archival['retention']);
 		$this->assertSame('destroy', $archival['action']);
-		$this->assertStringStartsWith('TODO:', $archival['category']);
+		$this->assertStringNotContainsString('TODO', $archival['category']);
+		$this->assertStringContainsString('Selectielijst gemeenten en intergemeentelijke organen 2020, resultaat 19.1 ', $archival['category']);
 
-	}//end testRetentionIsThePlaceholderAwaitingSignOff()
+	}//end testRetentionIsTheSelectielijstTerm()
 
 	/**
 	 * A failed run is reported to the file owner only, never to an outside address.
