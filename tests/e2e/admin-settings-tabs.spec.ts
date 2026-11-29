@@ -11,8 +11,8 @@
  * Not run in the change that wrote it: the live pass runs it.
  */
 
-// @e2e openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#a-fragment-opens-its-tab
-// @e2e openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#choosing-a-tab-writes-the-fragment
+// @e2e openspec/specs/admin-settings/spec.md#a-fragment-opens-its-tab
+// @e2e openspec/specs/admin-settings/spec.md#choosing-a-tab-writes-the-fragment
 
 import { expect, test } from '@playwright/test'
 import { dismissOverlays, waitForNcContentReady } from './spec-coverage/_helpers.ts'

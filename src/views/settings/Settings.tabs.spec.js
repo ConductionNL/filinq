@@ -6,7 +6,8 @@
  * tab the fragment opens, and the path under the title that names the open tab.
  */
 
-import Settings, { initialTab, settingsTabs } from './Settings.vue'
+import Settings from './Settings.vue'
+import { initialTab, settingsTabs } from '../../services/settingsTabs.js'
 
 jest.mock('@nextcloud/auth', () => ({ getRequestToken: () => 'test-token' }))
 jest.mock('@nextcloud/dialogs', () => ({
