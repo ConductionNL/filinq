@@ -38,9 +38,19 @@
 
 ## 3. Verify
 
-- [ ] 3.1 Import the register into OpenRegister on the dev instance: zero
+- [x] 3.1 Import the register into OpenRegister on the dev instance: zero
   configuration-validation errors; NC Mail's sidebar lists the three link-target schemas
   and offers create-from-email for consent and correspondence.
+  Live (29 Nov 2026, sandbox Nextcloud 34.0.6 + MariaDB, OpenRegister main, filinq development 507d1882, NC Mail 6.0.0-alpha.6 built from source, a local Dovecot IMAP mailbox): enabling filinq imported the `filinq` register (82 schemas)
+  with zero configuration-validation messages in the log (no `ConfigurationValidator`,
+  `linkedTypes` or `mailObjectTemplate` entry; the other warnings are about annotations, not
+  `configuration`). The schemas carry the 1.1 blocks: `publicationConsent` mail/calendar/deck,
+  `correspondence` mail, `signingRequest` mail/calendar, `signerRecord` contacts,
+  `generatedDocument` files, `dossier` files/deck, with `mailObjectTemplate` on consent and
+  correspondence only. In Mail, opening a message shows OpenRegister's Connections sidebar
+  with Publication Consent, Correspondence and Signing Request, and "New Publication Consent
+  from this mail" and "New correspondence from this mail"; Signing Request offers search
+  only. Screenshot: `docs/static/screenshots/leaf-integrations-mail-sidebar.png`.
 - [x] 3.2 Create-from-email produces records in their initial state only — assert no
   `publicationDecision`, no `consentStatus` advance, no generation, no send.
 - [x] 3.3 Assert the MCP surface is unchanged by this change: no tool exposes
