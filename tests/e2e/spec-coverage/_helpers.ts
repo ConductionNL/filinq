@@ -293,7 +293,10 @@ async function resolveAppBase(page: Page): Promise<string> {
 
 export async function go(page: Page, route: string): Promise<void> {
 	const base = await resolveAppBase(page)
-	const url = route ? `${base}/${route}` : base
+	// A leading slash would make `${base}//route`, which no app route matches,
+	// so the router's catch-all silently lands on the dashboard.
+	const path = route.replace(/^\/+/, '')
+	const url = path ? `${base}/${path}` : base
 	// Wait for `domcontentloaded`, not the default `load`. Nextcloud keeps
 	// long-lived connections open (notifications polling, user-status
 	// heartbeat), so on a busy instance the `load` event can be minutes late

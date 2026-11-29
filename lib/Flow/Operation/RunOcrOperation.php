@@ -19,7 +19,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use OCP\IURLGenerator;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
  */
 class RunOcrOperation extends AbstractFileOperation {
 
@@ -92,7 +92,7 @@ class RunOcrOperation extends AbstractFileOperation {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function key(): string {
 		return 'ocr';
@@ -104,7 +104,7 @@ class RunOcrOperation extends AbstractFileOperation {
 	 *
 	 * @return string The translated name.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Run OCR');
@@ -116,7 +116,7 @@ class RunOcrOperation extends AbstractFileOperation {
 	 *
 	 * @return string The translated description.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t('Recognise the text of a scanned document or image, with the OCR settings of Filinq');
@@ -135,7 +135,7 @@ class RunOcrOperation extends AbstractFileOperation {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless helper or named
 	 * constructor; an instance would add nothing.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
 	 */
 	public function execute(File $file, array $config, Folder $ownerHome): FlowOperationOutcome {
 		$result = $this->ocr->run(file: $file, trigger: self::TRIGGER);

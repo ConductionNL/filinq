@@ -152,7 +152,7 @@ class ValidationProfileResolver {
 	 *
 	 * @return array<int, string> The profile keys.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function documentTypes(): array {
 		$types = array_map('strval', array_keys($this->loadProfiles()));

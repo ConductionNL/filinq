@@ -28,6 +28,9 @@ import { resolve } from 'node:path'
 const PREVIEW = '/index.php/apps/filinq/api/templates/preview'
 const HEADERS = { 'OCS-APIRequest': 'true' }
 const API = '/index.php/apps/filinq/api'
+
+/** The OCS header: WebDAV refuses a bare session cookie for anything but GET. */
+const OCS = { 'OCS-APIRequest': 'true' }
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 // The office fixture: `${chart:bezwaren}`, `${image:logo}` and plain tags.
@@ -108,7 +111,8 @@ test.describe('template-charts: charts, tables and images in the template previe
 			},
 		)
 
-		const headers = [...html.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map(
+		// `<th(\s…)?>`, not `<th[^>]*>`: the latter also matches `<thead>`.
+		const headers = [...html.matchAll(/<th(?:\s[^>]*)?>(.*?)<\/th>/g)].map(
 			(match) => match[1],
 		)
 		expect(headers).toEqual(['Naam', 'Datum', 'Bedrag'])
@@ -125,12 +129,13 @@ test.describe('template-charts: charts, tables and images in the template previe
 		const url = `/remote.php/dav/files/admin/${name}`
 		const put = await request.put(url, {
 			data: Buffer.from(PNG_BASE64, 'base64'),
+			headers: OCS,
 		})
 		expect([201, 204]).toContain(put.status())
 
 		const found = await request.fetch(url, {
 			method: 'PROPFIND',
-			headers: { Depth: '0', 'Content-Type': 'application/xml' },
+			headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
 			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 		})
 		const fileId = (await found.text()).match(
@@ -170,11 +175,11 @@ test.describe('office-charts-and-images: native charts and images in a generated
 		// @e2e openspec/changes/archive/2026-11-24-office-charts-and-images/specs/template-charts/spec.md#readable-image-lands-in-the-docx
 		const stamp = `e2echart-${Date.now()}`
 		const logo = `/remote.php/dav/files/admin/${stamp}.png`
-		const put = await request.put(logo, { data: Buffer.from(PNG_BASE64, 'base64') })
+		const put = await request.put(logo, { data: Buffer.from(PNG_BASE64, 'base64'), headers: OCS })
 		expect([201, 204]).toContain(put.status())
 		const found = await request.fetch(logo, {
 			method: 'PROPFIND',
-			headers: { Depth: '0', 'Content-Type': 'application/xml' },
+			headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
 			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 		})
 		const fileId = Number((await found.text()).match(/<oc:fileid>(\d+)<\/oc:fileid>/)?.[1])

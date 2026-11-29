@@ -17,7 +17,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ namespace OCA\Filinq\Flow;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  */
 final class FlowOperationOutcome {
 
@@ -69,7 +69,7 @@ final class FlowOperationOutcome {
 	 *
 	 * @return self The outcome.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	public static function succeeded(array $summary=[], ?int $producedFileId=null): self {
 		return new self(status: FlowRunStatus::SUCCEEDED, resultSummary: $summary, producedFileId: $producedFileId);
@@ -85,7 +85,7 @@ final class FlowOperationOutcome {
 	 *
 	 * @return self The outcome.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	public static function failed(string $reason, string $message, array $summary=[]): self {
 		return new self(status: FlowRunStatus::FAILED, reason: $reason, resultSummary: $summary, errorMessage: $message);
@@ -99,7 +99,7 @@ final class FlowOperationOutcome {
 	 *
 	 * @return self The outcome.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	public static function skipped(string $reason): self {
 		return new self(status: FlowRunStatus::SKIPPED, reason: $reason);

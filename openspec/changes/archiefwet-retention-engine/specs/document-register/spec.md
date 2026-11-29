@@ -1,41 +1,23 @@
 # document-register Specification (delta)
 
----
-status: proposed
----
-
-## Purpose delta
-
-The document register's record schemas participate in Archiefwet retention
-via OpenRegister's records-management stack: schema-level `archive`
-configuration replaces the auto-delete annotation on record classes, while
-operational-log schemas keep annotation-driven cleanup in the shape OR HEAD
-validates.
-
 ## ADDED Requirements
 
 ### Requirement: Document-register record schemas carry Archiefwet archive configuration (REQ-DDARE-020)
 
-The document register MUST declare, on its record schemas
-`correspondence`, `generatedDocument` and `publicationRecord`, an `archive`
-configuration block in the keys OpenRegister reads
-(`enabled: true`, a placeholder selectielijst `classification` pending
-selectielijst-manager confirmation, and an `afleidingswijze` with its
-trigger field: `closureField: generatedAt` for correspondence and
-generatedDocument, `bronEigenschap: publicatiedatum` for
-publicationRecord) so that OpenRegister stamps `retention` archival
-metadata at object creation. The `archive` key MUST survive
-`ConfigurationService::importFromApp()` — a unit test MUST pin that the
-imported schema exposes the configured `archive` block, and if the import
-path drops the key an OpenRegister issue MUST be filed (the degradation
-path is manual configuration through OR's schema UI, never a Filinq-side
-retention implementation).
+The document register MUST declare on its record schemas
+`correspondence`, `generatedDocument` and `publicationRecord` an `archive`
+block in the keys OpenRegister reads, so OR stamps `retention` metadata at
+object creation. The `archive` key MUST survive
+`ConfigurationService::importFromApp()`, pinned by a unit test; if the
+import drops it an OpenRegister issue MUST be filed, the fallback being
+manual configuration in OR's schema UI, never a Filinq-side retention
+implementation.
 
 #### Scenario: Imported record schemas expose archive configuration
 
 - GIVEN a fresh install after `ConfigurationService::importFromApp()` runs
 - WHEN the `correspondence` schema is loaded from OpenRegister
-- THEN its `archive` configuration carries `enabled: true`, the placeholder `classification` and `closureField: generatedAt`
+- THEN its `archive` configuration carries `enabled: true`, the `classification` `6.1` (VNG Selectielijst 2020) and `closureField: generatedAt`
 - @e2e exclude boot-time register import with no UI surface — covered by PHPUnit import-pin tests (tests/unit/Settings/)
 
 #### Scenario: New correspondence records are stamped
@@ -45,22 +27,28 @@ retention implementation).
 - THEN OpenRegister populates its `retention` block from the selectielijst entry the `classificatie` resolves to
 - @e2e exclude backend stamping performed by OpenRegister — covered by PHPUnit on created objects
 
+#### Scenario: Each record schema names its category and trigger field
+
+- GIVEN the shipped `correspondence`, `generatedDocument` and `publicationRecord` schemas
+- WHEN their `archive` blocks are inspected
+- THEN each carries `enabled: true`, a selectielijst `classification` (a placeholder only until selectielijst-manager confirmation, REQ-DDARE-009) and an `afleidingswijze` with its trigger field
+- AND the trigger field is `closureField: generatedAt` for `correspondence` and `generatedDocument`, and `bronEigenschap: publicatiedatum` for `publicationRecord`
+- AND the keys used are the ones OpenRegister's schema import and calculator read
+- @e2e exclude declarative schema configuration with no UI surface; covered by PHPUnit (tests/unit/Settings/RecordArchiveConfigurationTest.php::testTheRecordSchemasCarryAnArchiveBlock, tests/unit/Settings/RecordArchiveConfigurationTest.php::testOpenRegisterReadsTheseKeys)
+
 ## MODIFIED Requirements
 
 ### Requirement: Correspondence Schema — Full JSON Schema with Archival (REQ-DREG-01)
 
 **Priority:** MUST
 
-The `correspondence` schema tracks individual generated documents. It
-declares full JSON Schema validation. Its 7-year Archiefwet retention
-(selectielijst zakelijke correspondentie — category placeholder pending
-selectielijst-manager confirmation) is managed by OpenRegister's
-records-management stack via the schema's `archive` configuration
-(REQ-DDARE-020): the retention term lives in the referenced selectielijst
-entry and destruction happens exclusively through an approved
-vernietigingslijst (REQ-DDARE-004). The schema MUST NOT declare the
-`x-openregister-archival` auto-delete annotation, because that sweep
-destroys rows without vernietigingslijst approval (REQ-DDARE-008).
+The `correspondence` schema tracks individual generated documents and
+declares full JSON Schema validation. Its Archiefwet retention is managed
+by OpenRegister's records-management stack via the schema's `archive`
+configuration (REQ-DDARE-020), and destruction MUST happen exclusively
+through an approved vernietigingslijst (REQ-DDARE-004). The schema MUST NOT
+declare the `x-openregister-archival` auto-delete annotation
+(REQ-DDARE-008).
 
 #### Scenario: Correspondence record validates strictly
 
@@ -70,9 +58,17 @@ destroys rows without vernietigingslijst approval (REQ-DDARE-008).
 - **AND** no record SHALL be persisted
 - @e2e exclude backend validation behaviour — covered by PHPUnit (schema validation tests)
 
+#### Scenario: Correspondence archival after 7 years
+
+- **GIVEN** the correspondence schema's `archive` configuration classifies it under VNG Selectielijst 2020 category `6.1` (zakelijke correspondentie) with default term `P5Y`, and the schema declares no `x-openregister-archival` annotation
+- **WHEN** OR's archival check runs
+- **THEN** correspondence records whose term from the referenced selectielijst entry has passed SHALL be eligible for destruction only by being proposed on a vernietigingslijst
+- **AND** OR's hourly annotation sweep SHALL NOT delete them, because that sweep destroys rows without vernietigingslijst approval
+- @e2e exclude declarative schema configuration and OR-side destruction check; covered by PHPUnit (tests/unit/Settings/RecordArchiveConfigurationTest.php::testCorrespondenceKeepsItsTermWithoutTheSweep)
+
 #### Scenario: Correspondence destruction requires an approved vernietigingslijst
 
-- **GIVEN** correspondence records older than their 7-year retention term
+- **GIVEN** correspondence records older than their retention term (`P5Y`, selectielijst 6.1)
 - **WHEN** OpenRegister's destruction check runs
 - **THEN** the expired records appear on a vernietigingslijst with status `in_review` instead of being deleted
 - **AND** deletion happens only after archivist approval, producing a verklaring van vernietiging
@@ -94,11 +90,9 @@ The `batchCorrespondenceJob` schema replaces IAppConfig-based batch-job
 tracking. Each batch dispatch creates an OR object; the job lifecycle
 (pending → processing → success|error → completed) is declared via
 `x-openregister-lifecycle`. As an operational log (not an
-Archiefwet-controlled record class) it keeps annotation-driven cleanup,
-declared in the object shape OR HEAD validates:
-`"x-openregister-archival": {"retention": {"default": "P1Y"}}` — never the
-legacy bare-string shape, which fails OR's `ArchivalAnnotationValidator`
-with a 422 on schema save.
+Archiefwet-controlled record class) it MUST keep annotation-driven cleanup
+in the object shape OR HEAD validates, never the legacy bare-string
+shape.
 
 #### Scenario: BatchCorrespondenceJob creates an OR object on dispatch
 
@@ -115,6 +109,14 @@ with a 422 on schema save.
 - **THEN** it SHALL invoke the lifecycle transition to `processing` instead
 - **AND** the resulting object on the wire SHALL serialize `"status": "processing"` unchanged
 - @e2e exclude backend lifecycle behaviour — covered by PHPUnit
+
+#### Scenario: Batch job archival after 1 year
+
+- **GIVEN** `x-openregister-archival` `{"retention": {"default": "P1Y"}}` is declared on batchCorrespondenceJob
+- **WHEN** OR's archival job runs
+- **THEN** batch job records older than 1 year SHALL be removed by auto-cleanup, without a vernietigingslijst
+- **AND** this is allowed because batchCorrespondenceJob is a processing log, not an Archiefwet-controlled record class
+- @e2e exclude backend annotation + sweep behaviour; covered by PHPUnit (tests/unit/Settings/RecordArchiveConfigurationTest.php::testEveryRemainingAnnotationHasTheObjectShape)
 
 #### Scenario: Batch job auto-cleanup after 1 year uses the validated annotation shape
 
@@ -139,3 +141,11 @@ with a 422 on schema save.
 - **THEN** the `errorRate` derived field SHALL be computed from `errorCount / recipientCount`
 - **AND** service code SHALL NOT compute this value directly
 - @e2e exclude backend calculation dialect — covered by PHPUnit
+
+#### Scenario: A bare-string annotation is refused on schema save
+
+- **GIVEN** a schema declaring `x-openregister-archival` with a legacy bare-string `retention` value
+- **WHEN** the schema is saved to OpenRegister
+- **THEN** OR's `ArchivalAnnotationValidator` SHALL refuse it with a 422
+- **AND** the shipped `batchCorrespondenceJob` annotation SHALL therefore be `"x-openregister-archival": {"retention": {"default": "P1Y"}}`
+- @e2e exclude OR-side save validation; covered by PHPUnit (tests/unit/Settings/RecordArchiveConfigurationTest.php::testEveryRemainingAnnotationHasTheObjectShape)

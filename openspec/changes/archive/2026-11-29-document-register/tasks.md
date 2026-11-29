@@ -23,8 +23,9 @@
 - [x] 2.2 Seed 3–5 realistic `document` objects referencing the seeded types (REQ-DREG-D03)
   - Distinct `status`, `confidentiality`, and `documentType` values; at least one with a `relatedCases`/`relatedObjects` reference.
 
-- [ ] 2.3 APPLY-BLOCKER — replace every `TODO-*` `selectielijstCategory` placeholder with a real VNG selectielijst category before apply/done (REQ-DREG-D04)
+- [x] 2.3 APPLY-BLOCKER — replace every `TODO-*` `selectielijstCategory` placeholder with a real VNG selectielijst category before apply/done (REQ-DREG-D04)
   - Add a PHPUnit seed-lint test that FAILS on any `TODO-` category so the gate enforces it (production-enablement gate).
+  - Built (2026-11-29, decision FINISH-ORDER.md 29 Nov option (a)): the starter set names results of the VNG Selectielijst 2020: `brief` 6.1 (`P5Y`), `besluit` 19.1.6 (kept), `rapport` 4.1 (`P10Y`), `factuur` 18.1 (`P7Y`), `contract` 16.1 (`P10Y`), `notulen` 19.1.8 (`P20Y`), `beleidsstuk` 2.1.1 (kept); a destroyed type's `retentionPeriod` is its row's term, a kept type has none. The seeded documents' `retentionClass` names the same numbers, and every number is a shipped `selectielijstEntry` row. The mock register's `voorbeeld-*` types point at its own `DEMO-1.x` rows. Seed-lint: `DocumentRegisterSchemaTest::testTheCanonicalTypesAreSeeded` and `ArchiefRegisterSchemaTest::testNoShippedCategoryIsAPlaceholder` fail on any `TODO-` category; `::testEveryCategoryPointedAtIsAShippedRow` pins type, document and row together.
 
 ## 3. Verification
 
