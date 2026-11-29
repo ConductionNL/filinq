@@ -43,7 +43,7 @@
 				"register": "filinq",
 				"schema": "digitisationProject",
 				"documentationUrl": "https://filinq.conduction.nl",
-				"actions": [
+				"headerActions": [
 					{
 						"id": "import-box-list",
 						"label": "Import box list",
@@ -148,14 +148,14 @@
 				"register": "filinq",
 				"schema": "paperOriginal",
 				"documentationUrl": "https://filinq.conduction.nl",
-				"actions": [
+				"headerActions": [
 					{
 						"id": "open-scan",
 						"label": "Open scan",
 						"icon": "FilePdfBox",
 						"type": "navigate",
 						"target": "/index.php/f/@object.document",
-						"visibleWhen": {"field": "status", "in": ["scanned", "checked"]}
+						"visibleWhen": {"field": "status", "op": "in", "value": ["scanned", "checked"]}
 					},
 					{
 						"id": "pass-scan",
@@ -167,7 +167,7 @@
 						"payload": {"result": "passed"},
 						"confirm": true,
 						"confirmMessage": "The scan matches the paper original.",
-						"visibleWhen": {"field": "status", "in": ["scanned"]},
+						"visibleWhen": {"field": "status", "op": "in", "value": ["scanned"]},
 						"successMessage": "Scan passed.",
 						"errorMessage": "The check could not be saved."
 					},
@@ -182,7 +182,7 @@
 						"formConfirmLabel": "Reject",
 						"endpoint": {"url": "/apps/filinq/api/digitisation/originals/@objectId/check?result=rejected", "method": "POST"},
 						"formProperties": {"note": {"type": "string", "title": "Note", "format": "textarea"}},
-						"visibleWhen": {"field": "status", "in": ["scanned"]},
+						"visibleWhen": {"field": "status", "op": "in", "value": ["scanned"]},
 						"successMessage": "Scan rejected; the original is back to registered."
 					}
 				],
