@@ -82,7 +82,7 @@ class DigitisationController extends Controller {
 	 *
 	 * @param string $id The digitisationProject.
 	 *
-	 * @return JSONResponse The rows, or the refusal.
+	 * @return JSONResponse `{results, total}` with one row per box, or the refusal.
 	 *
 	 * @no-admin-idor-exempt the project and its originals are read through
 	 *       OpenRegister with RBAC and multitenancy on (DigitisationWorklist::
@@ -102,7 +102,12 @@ class DigitisationController extends Controller {
 			return self::notFound();
 		}
 
-		return new JSONResponse(data: $this->worklist->boxCounts(project: $project));
+		// A list answer in the shape list widgets read (rows at `results`):
+		// the project page's Boxes widget reads this endpoint and showed "No
+		// boxes yet" for a bare array (seen live, 29 Nov 2026).
+		$rows = $this->worklist->boxCounts(project: $project);
+
+		return new JSONResponse(data: ['results' => $rows, 'total' => count($rows)]);
 
 	}//end boxes()
 

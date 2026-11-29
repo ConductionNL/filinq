@@ -69,16 +69,31 @@ async function anonymise(
 ): Promise<Record<string, unknown>> {
 	const extract = await request.post(`${API}/anonymization/extract/${fileId}`, { headers: OCS })
 	expect(extract.ok()).toBeTruthy()
+	// The reviewer's path (anonymization-review-workbench): the name is a
+	// finding added by hand (the regex backend finds no names), then the
+	// document is marked reviewed, which the anonymise gate asks for.
+	const added = await request.post(`/index.php/apps/openregister/api/files/${fileId}/manual-entities`, {
+		headers: OCS,
+		data: { value: NAME, type: 'PERSON', wholeWord: true, caseSensitive: true },
+	})
+	expect(added.ok(), `add the name by hand: ${await added.text()}`).toBeTruthy()
+	const checked = await request.post(`${API}/review/${fileId}/check`, { headers: OCS, data: { note: '' } })
+	expect(checked.ok(), `mark reviewed: ${await checked.text()}`).toBeTruthy()
+	// And the run's own review mark over exactly the entities it sends
+	// (anonymise-asks-for-the-review-mark), as the workbench's Mark reviewed does.
+	const entities = [{ type: 'PERSON', value: NAME, confidence: 1 }]
+	const marked = await request.post(`${API}/redaction/documents/${fileId}/checked`, { headers: OCS, data: { entities } })
+	expect(marked.ok(), `review mark: ${await marked.text()}`).toBeTruthy()
 	const run = await request.post(`${API}/anonymization/anonymize/${fileId}`, {
 		headers: OCS,
 		data: {
-			entities: [{ type: 'PERSON', value: NAME, confidence: 1 }],
+			entities,
 			scope: 'document',
 			outputFormat: 'preserve',
 			reversible,
 		},
 	})
-	expect(run.ok()).toBeTruthy()
+	expect(run.ok(), `anonymise: ${await run.text()}`).toBeTruthy()
 	return run.json()
 }
 

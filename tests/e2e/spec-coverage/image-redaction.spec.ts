@@ -142,7 +142,11 @@ test.describe('image redaction', () => {
 		await expect(dialog).toBeVisible()
 		await expect(dialog).toContainText('This document has 7 pages.')
 
-		await dialog.getByTestId('scope-page-range').click()
+		// NcCheckboxRadioSwitch draws its label over the native radio, so the
+		// user's click lands on the label beside it.
+		const pageRange = dialog.getByTestId('scope-page-range')
+		await pageRange.locator('xpath=../span[contains(@class, "checkbox-radio-switch__content")]').click()
+		await expect(pageRange).toBeChecked()
 		await dialog.getByTestId('scope-from-page').locator('xpath=descendant-or-self::input').fill('3')
 		await dialog.getByTestId('scope-to-page').locator('xpath=descendant-or-self::input').fill('5')
 		await dialog.getByTestId('scope-bases').click()
@@ -157,7 +161,10 @@ test.describe('image redaction', () => {
 		expect(ranges[0]).toMatchObject({ fromPage: 3, toPage: 5 })
 		expect(ranges[0].bases.length).toBeGreaterThan(0)
 
-		// The preview marks the three pages, whatever the commit did.
+		// The preview marks the three pages, whatever the commit did. Saving
+		// closes the scope dialog without the viewer on screen, so the letter
+		// is opened again to read its preview.
+		await openLetter(page)
 		const marks = page.locator('.dd-region[data-scope="pageRange"]')
 		await expect(marks).toHaveCount(3)
 		await expect(marks.first()).toHaveAttribute('aria-label', 'Pages 3 to 5 redacted')
@@ -213,7 +220,8 @@ test.describe('image redaction', () => {
 		})
 		await openLetter(page)
 
-		await expect(page.getByText('111222333')).toBeVisible()
+		// The entity card, not the PDF's own text layer (each page reads the number).
+		await expect(page.locator('.dd-entity-card__value').getByText('111222333', { exact: true })).toBeVisible()
 		await expect(page.getByTestId('image-redaction-warning')).toHaveCount(0)
 	})
 

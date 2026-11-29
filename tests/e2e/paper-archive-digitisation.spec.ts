@@ -106,7 +106,7 @@ async function boxCounts(
 		},
 	)
 	expect(response.status(), await response.text()).toBe(200)
-	return (await response.json()) as Array<Record<string, number | string>>
+	return ((await response.json()).results ?? []) as Array<Record<string, number | string>>
 }
 
 /**
