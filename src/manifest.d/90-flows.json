@@ -59,6 +59,12 @@
 					"startedAt",
 					"finishedAt"
 				],
+				"defaultSort": [
+					{
+						"field": "startedAt",
+						"order": "desc"
+					}
+				],
 				"sidebar": {
 					"enabled": true,
 					"showMetadata": true
