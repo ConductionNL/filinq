@@ -160,6 +160,10 @@ class VersionController extends Controller {
 	 * @param int $fileId The Nextcloud file id.
 	 * @param int $versionTimestamp The version timestamp to restore.
 	 *
+	 * A final document refuses with a 409 carrying the refusal sentence and the
+	 * final version's facts (who made it final, when, why), the same body
+	 * FinalDocumentFailureMapper gives the other final-document refusals.
+	 *
 	 * @return JSONResponse Success, or a localised error.
 	 *
 	 * @spec openspec/specs/document-versions/spec.md
@@ -181,7 +185,7 @@ class VersionController extends Controller {
 			return $this->errorResponse(exception: $e);
 		} catch (DocumentFinalException $e) {
 			return new JSONResponse(
-				data: ['error' => $e->getMessage(), 'reason' => 'document-final'],
+				data: ['error' => $e->getMessage(), 'reason' => 'document-final', 'version' => $e->getVersion()],
 				statusCode: Http::STATUS_CONFLICT
 			);
 		} catch (Throwable $e) {

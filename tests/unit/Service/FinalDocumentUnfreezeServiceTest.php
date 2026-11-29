@@ -58,6 +58,13 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	private array $written = [];
 
 	/**
+	 * Reasons the unfreeze gave the system seam.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $seamReasons = [];
+
+	/**
 	 * One stored final record.
 	 *
 	 * @return array<string, mixed> The record.
@@ -104,6 +111,14 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 
 		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objectService);
+		$this->seamReasons = [];
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			function (string $reason, callable $operation): mixed {
+				$this->seamReasons[] = $reason;
+
+				return $operation();
+			}
+		);
 
 		$repository = new FinalDocumentRepository($resolver, $this->createMock(LoggerInterface::class));
 
@@ -208,6 +223,11 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 		$this->assertSame('The besluit named the wrong street', $stored['unfrozenReason']);
 		$this->assertNotSame('', (string)$stored['unfrozenAt']);
 		$this->assertSame('draft', $stored['status']);
+
+		// Final has no transition out, so the unfreeze writes through the
+		// logged seam, with its reason, and only that once.
+		$this->assertCount(1, $this->seamReasons);
+		$this->assertStringContainsString('unfreezes', $this->seamReasons[0]);
 
 		// The facts that made it final are not erased by unfreezing it.
 		$this->assertSame('anna', $stored['finalisedBy']);

@@ -434,6 +434,44 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 	}//end save()
 
 	/**
+	 * Write the unfrozen record of a final version, past the lifecycle's final state.
+	 *
+	 * `final` has no transition out on purpose: nobody moves a final version
+	 * back through the API. The one way back is an administrator's unfreeze
+	 * (REQ-FDF-05), which FinalDocumentUnfreezeService admits only for the
+	 * right holder, with a reason, after marking the record unfrozen for good.
+	 * That write runs as the system through the logged seam, because
+	 * OpenRegister admits a declared-state write only there; without it every
+	 * unfreeze answered 400 "No transition allows moving status from final to
+	 * draft" (seen live, 29 Nov 2026).
+	 *
+	 * @param array<string, mixed> $record The unfrozen record.
+	 * @param string $uuid The record's uuid.
+	 *
+	 * @return array<string, mixed> The stored record.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#requirement-an-administrator-may-unfreeze-and-it-is-recorded-forever-req-fdf-05
+	 */
+	public function saveUnfrozen(array $record, string $uuid): array {
+		unset($record['uuid']);
+
+		// Write() throws when OpenRegister refuses, so the seam either stores
+		// the record or the unfreeze fails loudly.
+		$stored = [];
+		$this->objectResolver->acrossOrganisations(
+			reason: 'an administrator unfreezes a final document version with a recorded reason (REQ-FDF-05)',
+			operation: function () use ($record, $uuid, &$stored): void {
+				$stored = $this->write(record: $record, uuid: $uuid);
+			}
+		);
+
+		return $stored;
+
+	}//end saveUnfrozen()
+
+	/**
 	 * Write one finalisation record as given.
 	 *
 	 * @param array<string, mixed> $record The record to store.

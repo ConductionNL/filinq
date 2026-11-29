@@ -204,7 +204,12 @@ class VersionControllerTest extends TestCase {
 	 */
 	public function testRestoreOfFinalDocumentAnswersConflict(): void {
 		$this->service->method('restoreVersion')
-			->willThrowException(new DocumentFinalException(message: 'This document is final.'));
+			->willThrowException(
+				new DocumentFinalException(
+					message: 'This document is final.',
+					version: ['fileId' => 1234, 'status' => 'final', 'finalisedBy' => 'jan', 'finalisedAt' => '2026-11-29T21:15:38+00:00']
+				)
+			);
 
 		$response = $this->controller->restore(1234, 1700000000);
 
@@ -212,6 +217,8 @@ class VersionControllerTest extends TestCase {
 		$data = $response->getData();
 		$this->assertSame('This document is final.', $data['error']);
 		$this->assertSame('document-final', $data['reason']);
+		$this->assertSame('jan', $data['version']['finalisedBy']);
+		$this->assertSame('2026-11-29T21:15:38+00:00', $data['version']['finalisedAt']);
 
 	}//end testRestoreOfFinalDocumentAnswersConflict()
 
