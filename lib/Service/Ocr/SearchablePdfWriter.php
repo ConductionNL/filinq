@@ -61,7 +61,9 @@ class SearchablePdfWriter {
 	 * @param string $languages Tesseract language codes.
 	 * @param int    $dpi       The resolution the pages are read at.
 	 *
-	 * @return array{bytes: string, words: int} The new PDF and how many words it carries.
+	 * @return array{bytes: string, words: int, pages: int, pagesWithText: int} The new PDF, how many words it
+	 *                                                                         carries, its page count and how
+	 *                                                                         many pages got at least one word.
 	 *
 	 * @throws RuntimeException When the pages cannot be rendered, or their count differs from the PDF's.
 	 * @throws \setasign\Fpdi\PdfParser\PdfParserException When FPDI cannot read the PDF.
@@ -70,6 +72,7 @@ class SearchablePdfWriter {
 	 * output; an instance would add nothing.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#task-1.1
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
 	 */
 	public function fromPdf(string $pdfPath, string $languages, int $dpi): array {
 		$pdf   = new InvisibleTextPdf();
@@ -83,13 +86,17 @@ class SearchablePdfWriter {
 				throw new RuntimeException(sprintf('%d page images were rendered for %d pages.', count($images), $count));
 			}
 
-			$words = 0;
+			$words         = 0;
+			$pagesWithText = 0;
 			foreach ($images as $index => $image) {
 				$template = $pdf->importPage($index + 1);
 				$size     = $pdf->getTemplateSize($template);
 				$pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
 				$pdf->useTemplate($template, 0, 0, $size['width'], $size['height']);
-				$words += $pdf->addInvisibleWords(page: OcrPage::fromTsv(tsv: $this->tesseract->words(filePath: $image, languages: $languages, dpi: $dpi)));
+				$tsv            = $this->tesseract->words(filePath: $image, languages: $languages, dpi: $dpi);
+				$onPage         = $pdf->addInvisibleWords(page: OcrPage::fromTsv(tsv: $tsv));
+				$words         += $onPage;
+				$pagesWithText += (int) ($onPage > 0);
 			}
 		} finally {
 			foreach ((array) glob($directory . '/*') as $image) {
@@ -99,7 +106,7 @@ class SearchablePdfWriter {
 			rmdir($directory);
 		}
 
-		return ['bytes' => $pdf->Output('S'), 'words' => $words];
+		return ['bytes' => $pdf->Output('S'), 'words' => $words, 'pages' => $count, 'pagesWithText' => $pagesWithText];
 
 	}//end fromPdf()
 
@@ -111,7 +118,9 @@ class SearchablePdfWriter {
 	 * @param string $languages Tesseract language codes.
 	 * @param int    $dpi       The resolution the image was scanned at.
 	 *
-	 * @return array{bytes: string, words: int} The PDF and how many words it carries.
+	 * @return array{bytes: string, words: int, pages: int, pagesWithText: int} The PDF, how many words it
+	 *                                                                         carries, its one page and whether
+	 *                                                                         that page got a word.
 	 *
 	 * @throws InvalidArgumentException When the type is not one of IMAGE_TYPES, or the image has no size.
 	 *
@@ -121,6 +130,7 @@ class SearchablePdfWriter {
 	 * which is checked right after; the PHP warning it would also raise adds nothing.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#task-1.1
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
 	 */
 	public function fromImage(string $imagePath, string $mimeType, string $languages, int $dpi): array {
 		if (isset(self::IMAGE_TYPES[$mimeType]) === false) {
@@ -141,7 +151,7 @@ class SearchablePdfWriter {
 		$pdf->Image($imagePath, 0, 0, $width, $height, self::IMAGE_TYPES[$mimeType]);
 		$words = $pdf->addInvisibleWords(page: new OcrPage(width: $dimensions[0], height: $dimensions[1], words: $page->words));
 
-		return ['bytes' => $pdf->Output('S'), 'words' => $words];
+		return ['bytes' => $pdf->Output('S'), 'words' => $words, 'pages' => 1, 'pagesWithText' => (int) ($words > 0)];
 
 	}//end fromImage()
 

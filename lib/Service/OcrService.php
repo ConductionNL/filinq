@@ -36,6 +36,7 @@ namespace OCA\Filinq\Service;
 use Exception;
 use Imagick;
 use OCA\Filinq\Kernel\Contracts\OcrServiceInterface;
+use OCA\Filinq\Service\Ocr\OcrScanPositions;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -119,6 +120,7 @@ class OcrService implements OcrServiceInterface {
 	 * @param LoggerInterface $logger Logger for error reporting
 	 * @param IAppConfig $config App configuration interface
 	 * @param SessionUserFile $userFiles The signed-in user's own files
+	 * @param OcrScanPositions $positions Reads word positions and writes a text layer
 	 *
 	 * @return void
 	 */
@@ -126,6 +128,7 @@ class OcrService implements OcrServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly IAppConfig $config,
 		private readonly SessionUserFile $userFiles,
+		private readonly OcrScanPositions $positions,
 	) {
 		$this->tesseract = new TesseractCommand(logger: $logger);
 
@@ -491,11 +494,17 @@ class OcrService implements OcrServiceInterface {
 	 * Main entry point that reads OCR settings, gets the file from
 	 * Nextcloud filesystem, determines the processing path, and returns results.
 	 *
+	 * When the words could be read with their positions, the answer also carries
+	 * `words`: each word with its one-based page and a box relative to that page.
+	 * Without positions the key is absent, so a caller that redacts by position
+	 * can refuse instead of redacting blind.
+	 *
 	 * @param int $fileId The Nextcloud file ID
 	 *
-	 * @return array{text: string, confidence: float, ocrProcessed: bool} OCR results
+	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array<string, float>}>}
 	 *
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.2
 	 */
 	public function processFile(int $fileId): array {
 		if ($this->canRunOcr(fileId: $fileId) === false) {
@@ -546,9 +555,11 @@ class OcrService implements OcrServiceInterface {
 	 *
 	 * @param int $fileId The Nextcloud file id.
 	 *
-	 * @return array{text: string, confidence: float, ocrProcessed: bool} The OCR result.
+	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array<string, float>}>}
 	 *
 	 * @throws Exception When OCR fails.
+	 *
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.2
 	 */
 	private function ocrOfFile(int $fileId): array {
 		$file = $this->getFileById(fileId: $fileId);
@@ -565,13 +576,54 @@ class OcrService implements OcrServiceInterface {
 		}
 
 		$result = $this->processNode(file: $file);
-
-		return [
+		$answer = [
 			'text' => $result['text'],
 			'confidence' => $result['confidence'],
 			'ocrProcessed' => empty($result['text']) === false,
 		];
+		if ($answer['ocrProcessed'] === false) {
+			return $answer;
+		}
+
+		$words = $this->positions->words(file: $file, languages: $this->getOcrLanguages(), dpi: $this->getOcrDpi());
+		if ($words !== []) {
+			$answer['words'] = $words;
+		}
+
+		return $answer;
 	}//end ocrOfFile()
+
+	/**
+	 * Write an invisible OCR text layer onto one of the acting user's PDFs, in place.
+	 *
+	 * Meant for a redacted scan: its pages are burned images, so the layer is read
+	 * from those pixels and a redacted word, burned out, is not in it. The PDF
+	 * before the layer stays in the file's version history. A final, signed or
+	 * filinq-anonymised PDF is refused, as an edit is.
+	 *
+	 * @param int $fileId The Nextcloud file id of the PDF.
+	 *
+	 * @return array{fileId: int, pages: int, pagesWithText: int} The file, its page count and the pages that carry text now.
+	 *
+	 * @throws Exception When OCR is off or Tesseract is missing, or the file is not found; its subclasses
+	 *                   \InvalidArgumentException when the file is not a PDF and \RuntimeException when the
+	 *                   layer was not written.
+	 *
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.2
+	 */
+	public function addTextLayer(int $fileId): array {
+		if ($this->canRunOcr(fileId: $fileId) === false) {
+			throw new Exception('OCR is not available: it is switched off or Tesseract is not installed.');
+		}
+
+		$file = $this->getFileById(fileId: $fileId);
+		if ($file === null) {
+			throw new Exception(sprintf('File %d was not found.', $fileId));
+		}
+
+		return ['fileId' => $fileId] + $this->positions->textLayer(file: $file, languages: $this->getOcrLanguages(), dpi: $this->getOcrDpi());
+
+	}//end addTextLayer()
 
 	/**
 	 * Run Tesseract on one file node with the admin's languages and DPI.

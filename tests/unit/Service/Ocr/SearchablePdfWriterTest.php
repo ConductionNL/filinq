@@ -181,6 +181,7 @@ class SearchablePdfWriterTest extends TestCase {
 		$built = $this->writer(pages: 2, asked: $asked)->fromPdf(pdfPath: $source, languages: 'nld+eng', dpi: 300);
 
 		$this->assertSame(6, $built['words']);
+		$this->assertSame(expected: [2, 2], actual: [$built['pages'], $built['pagesWithText']]);
 		$this->assertSame([['page_0.png', 'nld+eng', 300], ['page_1.png', 'nld+eng', 300]], $asked);
 
 		$content = self::contentOf($built['bytes']);
@@ -218,6 +219,59 @@ class SearchablePdfWriterTest extends TestCase {
 	}//end testAWordIsPlacedInItsBox()
 
 	/**
+	 * TSV read through exec() has lost each line's trailing tab; the page size row still counts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
+	 */
+	public function testTheSizeRowCountsWithoutItsTrailingTab(): void {
+		$lines = array_map(callback: 'rtrim', array: explode(separator: "\n", string: self::tsv()));
+		$page = OcrPage::fromTsv(tsv: implode(separator: "\n", array: $lines));
+
+		$this->assertSame(expected: [2480, 3508], actual: [$page->width, $page->height]);
+		$this->assertSame(expected: ['Bezwaar', 'tegen', 'besluit'], actual: array_column(array: $page->words, column_key: 'text'));
+
+	}//end testTheSizeRowCountsWithoutItsTrailingTab()
+
+	/**
+	 * A page Tesseract reads no word on is counted as a page, not as a page with text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
+	 */
+	public function testABlankPageIsNotCountedAsAPageWithText(): void {
+		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
+		$rasterizer->method('pages')->willReturnCallback(
+			static function (string $pdfPath, int $dpi, string $directory): array {
+				$paths = [$directory . '/page_0.png', $directory . '/page_1.png', $directory . '/page_2.png'];
+				foreach ($paths as $path) {
+					file_put_contents($path, 'png');
+				}
+
+				return $paths;
+			}
+		);
+		$tesseract = $this->createMock(originalClassName: TesseractCommand::class);
+		$tesseract->method('words')->willReturnCallback(
+			static function (string $filePath): string {
+				if (basename($filePath) === 'page_1.png') {
+					return '';
+				}
+
+				return self::tsv();
+			}
+		);
+
+		$writer = new SearchablePdfWriter(tesseract: $tesseract, rasterizer: $rasterizer);
+		$built = $writer->fromPdf(pdfPath: $this->scannedPdf(pages: 3), languages: 'nld', dpi: 300);
+
+		$this->assertSame(expected: ['words' => 6, 'pages' => 3, 'pagesWithText' => 2], actual: array_diff_key($built, ['bytes' => true]));
+
+	}//end testABlankPageIsNotCountedAsAPageWithText()
+
+	/**
 	 * Fewer page images than pages is refused, and the temporary images are removed.
 	 *
 	 * @return void
@@ -250,6 +304,7 @@ class SearchablePdfWriterTest extends TestCase {
 		$built = $this->writer(pages: 0, asked: $asked)->fromImage(imagePath: $path, mimeType: 'image/jpeg', languages: 'nld', dpi: 300);
 
 		$this->assertSame(3, $built['words']);
+		$this->assertSame(expected: [1, 1], actual: [$built['pages'], $built['pagesWithText']]);
 		$this->assertSame([[basename($path), 'nld', 300]], $asked);
 		$this->assertStringStartsWith('%PDF-', $built['bytes']);
 		$this->assertStringContainsString('/Subtype /Image', $built['bytes']);

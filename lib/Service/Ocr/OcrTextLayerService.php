@@ -100,18 +100,38 @@ class OcrTextLayerService {
 	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/specs/ocr-document-scanning/spec.md#scenario-a-final-or-signed-pdf-keeps-its-bytes
 	 */
 	public function apply(File $file, string $languages, int $dpi): string {
+		return $this->write(file: $file, languages: $languages, dpi: $dpi)['status'];
+
+	}//end apply()
+
+	/**
+	 * Write the text layer for a file and say how many pages carry text now.
+	 *
+	 * Pages and pages with text are counted only when a layer was built; every
+	 * skip answers zero for both.
+	 *
+	 * @param File   $file      The file, already access-checked by the caller.
+	 * @param string $languages The Tesseract language codes to read with.
+	 * @param int    $dpi       The resolution to read at.
+	 *
+	 * @return array{status: string, pages: int, pagesWithText: int} WRITTEN, COPY_CREATED or one of the SKIP_*
+	 *                                                               reasons, with the page counts.
+	 *
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
+	 */
+	public function write(File $file, string $languages, int $dpi): array {
 		$mimeType = $file->getMimeType();
 		$isPdf    = ($mimeType === 'application/pdf');
 		if ($isPdf === false && isset(SearchablePdfWriter::IMAGE_TYPES[$mimeType]) === false) {
-			return self::SKIP_UNSUPPORTED_TYPE;
+			return $this->skipped(status: self::SKIP_UNSUPPORTED_TYPE);
 		}
 
 		if ($this->mayStore(file: $file, isPdf: $isPdf) === false) {
-			return self::SKIP_NOT_WRITABLE;
+			return $this->skipped(status: self::SKIP_NOT_WRITABLE);
 		}
 
 		if ($isPdf === true && $this->isProtected(file: $file) === true) {
-			return self::SKIP_PROTECTED;
+			return $this->skipped(status: self::SKIP_PROTECTED);
 		}
 
 		$temp = sys_get_temp_dir() . '/filinq_textlayer_' . bin2hex(random_bytes(6));
@@ -119,20 +139,36 @@ class OcrTextLayerService {
 			file_put_contents($temp, $file->getContent());
 			$built = $this->build(path: $temp, mimeType: $mimeType, languages: $languages, dpi: $dpi);
 			if ($built['words'] === 0) {
-				return self::SKIP_NO_WORDS;
+				return $this->skipped(status: self::SKIP_NO_WORDS);
 			}
 
-			return $this->store(file: $file, isPdf: $isPdf, bytes: $built['bytes']);
+			return [
+				'status' => $this->store(file: $file, isPdf: $isPdf, bytes: $built['bytes']),
+				'pages' => $built['pages'],
+				'pagesWithText' => $built['pagesWithText'],
+			];
 		} catch (Throwable $e) {
 			$this->logger->warning('The OCR text layer could not be written', ['fileId' => $file->getId(), 'exception' => $e->getMessage()]);
-			return self::SKIP_FAILED;
+			return $this->skipped(status: self::SKIP_FAILED);
 		} finally {
 			if (file_exists($temp) === true) {
 				unlink($temp);
 			}
 		}
 
-	}//end apply()
+	}//end write()
+
+	/**
+	 * The answer of a text layer that was not written.
+	 *
+	 * @param string $status One of the SKIP_* reasons.
+	 *
+	 * @return array{status: string, pages: int, pagesWithText: int} The reason, with no pages counted.
+	 */
+	private function skipped(string $status): array {
+		return ['status' => $status, 'pages' => 0, 'pagesWithText' => 0];
+
+	}//end skipped()
 
 	/**
 	 * Whether the searchable PDF may be stored: the PDF is updateable, or the image's folder takes a new file.
@@ -186,7 +222,7 @@ class OcrTextLayerService {
 	 * @param string $languages Tesseract language codes.
 	 * @param int    $dpi       The resolution.
 	 *
-	 * @return array{bytes: string, words: int}
+	 * @return array{bytes: string, words: int, pages: int, pagesWithText: int}
 	 */
 	private function build(string $path, string $mimeType, string $languages, int $dpi): array {
 		if ($mimeType === 'application/pdf') {

@@ -48,6 +48,8 @@ final class OcrPage {
 	 * The page read from Tesseract's TSV output.
 	 *
 	 * The level-1 row gives the image size; each level-5 row with text is a word.
+	 * A row read through exec() has lost its trailing tab, so a row without text
+	 * is accepted with eleven cells.
 	 *
 	 * @param string $tsv The TSV text, header line first.
 	 *
@@ -57,6 +59,7 @@ final class OcrPage {
 	 * they are independent checks of one line.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#task-1.1
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
 	 */
 	public static function fromTsv(string $tsv): self {
 		$width  = 0;
@@ -68,8 +71,9 @@ final class OcrPage {
 		}
 
 		foreach ($lines as $line) {
+			// A row without text ends in a tab that exec() strips, so the size row has 11 cells, not 12.
 			$cells = explode("\t", $line);
-			if (count($cells) < 12 || ctype_digit($cells[0]) === false) {
+			if (count($cells) < 10 || ctype_digit($cells[0]) === false) {
 				continue;
 			}
 

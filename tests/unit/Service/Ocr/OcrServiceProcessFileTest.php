@@ -86,7 +86,14 @@ class OcrServiceProcessFileTest extends TestCase {
 		$config->method('getValueString')->willReturnArgument(2);
 
 		$service = $this->getMockBuilder(OcrService::class)
-			->setConstructorArgs([new NullLogger(), $config, new SessionUserFile($root, $session)])
+			->setConstructorArgs(
+				[
+					new NullLogger(),
+					$config,
+					new SessionUserFile(rootFolder: $root, userSession: $session),
+					$this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class),
+				]
+			)
 			->onlyMethods(['isTesseractAvailable', 'extractTextFromImage', 'extractTextFromPdf'])
 			->getMock();
 		$service->method('isTesseractAvailable')->willReturn(true);

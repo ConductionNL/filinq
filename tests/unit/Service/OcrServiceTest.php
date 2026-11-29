@@ -96,7 +96,8 @@ class OcrServiceTest extends TestCase {
 		$this->ocrService = new OcrService(
 			logger: $this->mockLogger,
 			config: $this->mockConfig,
-			userFiles: new SessionUserFile(rootFolder: $this->mockRootFolder, userSession: $this->mockUserSession)
+			userFiles: new SessionUserFile(rootFolder: $this->mockRootFolder, userSession: $this->mockUserSession),
+			positions: $this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		);
 
 	}//end setUp()
