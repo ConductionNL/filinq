@@ -118,7 +118,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	 */
 	public function render(string $templateSlug, ?string $tenantId, array $data, array $options = []): array {
 		$userId = $this->resolveStorageUser(options: $options);
-		$template = $this->slugResolver->resolve(
+		$template = $this->slugResolver->resolveForRenderEndpoint(
 			namespace: self::NAMESPACE,
 			slug: $templateSlug,
 			tenantId: $tenantId
@@ -168,7 +168,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		}
 
 		$userId = $this->resolveStorageUser(options: $options);
-		$template = $this->slugResolver->resolve(
+		$template = $this->slugResolver->resolveForRenderEndpoint(
 			namespace: self::NAMESPACE,
 			slug: $templateSlug,
 			tenantId: $tenantId
