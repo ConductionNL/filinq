@@ -331,9 +331,14 @@ import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 /**
  * The consent statuses a record can be set to.
  *
+ * Named build...() so the name differs from the data key it fills: with a
+ * `<script setup>` block the template sees this file's top-level functions
+ * first, and the select would get the function instead of the list.
+ *
  * @return {Array<{label: string, value: string}>} The options, labels translated.
+ * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
  */
-function consentStatusOptions() {
+function buildConsentStatusOptions() {
 	return [
 		{ label: t('filinq', 'Pending'), value: 'pending' },
 		{ label: t('filinq', 'Consent Given'), value: 'consent_given' },
@@ -349,9 +354,14 @@ function consentStatusOptions() {
 /**
  * The notification statuses a record can be set to.
  *
+ * Named build...() so the name differs from the data key it fills: with a
+ * `<script setup>` block the template sees this file's top-level functions
+ * first, and the select would get the function instead of the list.
+ *
  * @return {Array<{label: string, value: string}>} The options, labels translated.
+ * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
  */
-function notificationStatusOptions() {
+function buildNotificationStatusOptions() {
 	return [
 		{ label: t('filinq', 'Pending'), value: 'pending' },
 		{ label: t('filinq', 'Sent'), value: 'sent' },
@@ -364,9 +374,14 @@ function notificationStatusOptions() {
 /**
  * The publication decisions a record can be set to.
  *
+ * Named build...() so the name differs from the data key it fills: with a
+ * `<script setup>` block the template sees this file's top-level functions
+ * first, and the select would get the function instead of the list.
+ *
  * @return {Array<{label: string, value: string}>} The options, labels translated.
+ * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
  */
-function publicationDecisionOptions() {
+function buildPublicationDecisionOptions() {
 	return [
 		{ label: t('filinq', 'Pending'), value: 'pending' },
 		{ label: t('filinq', 'Anonymize'), value: 'anonymize' },
@@ -437,15 +452,31 @@ export default {
 				organization: 'primary',
 			},
 
-			consentStatusOptions: consentStatusOptions(),
+			consentStatusOptions: buildConsentStatusOptions(),
 
-			notificationStatusOptions: notificationStatusOptions(),
+			notificationStatusOptions: buildNotificationStatusOptions(),
 
-			publicationDecisionOptions: publicationDecisionOptions(),
+			publicationDecisionOptions: buildPublicationDecisionOptions(),
 		}
 	},
 
 	computed: {
+		/**
+		 * The consent record on screen, read from the store.
+		 *
+		 * The watcher below follows this computed rather than the path
+		 * 'consentStore.consentItem': the store is a `<script setup>`
+		 * import, which a production build does not put on `this`, so a
+		 * path watcher read undefined, never fired, and the three selects
+		 * kept their placeholders.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
+		 */
+		consentItem() {
+			return consentStore.consentItem
+		},
+
 		toggleLocked() {
 			return this.policyMatchKind === 'prohibition'
 		},
@@ -478,7 +509,7 @@ export default {
 	},
 
 	watch: {
-		'consentStore.consentItem': {
+		consentItem: {
 			immediate: true,
 			/**
 			 * Sync the editable form fields when the selected consent record changes.
