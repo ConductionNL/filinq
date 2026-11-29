@@ -155,9 +155,12 @@ class MailArchiveImportSchemaTest extends TestCase {
 		$notices = $this->importSchema()['x-openregister-notifications'];
 
 		// An OpenRegister transition trigger: `action` names the lifecycle transition.
-		$this->assertSame(['finish', 'fail'], array_map(static fn (array $notice): string => $notice['trigger']['action'], array_values($notices)));
+		$this->assertSame(
+			expected: ['finish', 'fail'],
+			actual: array_map(static fn (array $notice): string => $notice['trigger']['action'], array_values($notices))
+		);
 		foreach ($notices as $notice) {
-			$this->assertSame('transition', $notice['trigger']['type']);
+			$this->assertSame(expected: 'transition', actual: $notice['trigger']['type']);
 			$this->assertSame([['kind' => 'field', 'field' => 'requestedBy']], $notice['recipients']);
 			$this->assertSame(['nc-notification'], $notice['channels']);
 			$this->assertArrayHasKey('nl', $notice['subject']);
