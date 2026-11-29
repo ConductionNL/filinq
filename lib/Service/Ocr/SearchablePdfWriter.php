@@ -93,7 +93,8 @@ class SearchablePdfWriter {
 				$size     = $pdf->getTemplateSize($template);
 				$pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
 				$pdf->useTemplate($template, 0, 0, $size['width'], $size['height']);
-				$onPage         = $pdf->addInvisibleWords(page: OcrPage::fromTsv(tsv: $this->tesseract->words(filePath: $image, languages: $languages, dpi: $dpi)));
+				$tsv            = $this->tesseract->words(filePath: $image, languages: $languages, dpi: $dpi);
+				$onPage         = $pdf->addInvisibleWords(page: OcrPage::fromTsv(tsv: $tsv));
 				$words         += $onPage;
 				$pagesWithText += (int) ($onPage > 0);
 			}

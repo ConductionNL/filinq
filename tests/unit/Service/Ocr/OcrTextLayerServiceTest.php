@@ -269,13 +269,23 @@ class OcrTextLayerServiceTest extends TestCase {
 			logger: new NullLogger()
 		);
 
-		$this->assertSame(expected: ['status' => OcrTextLayerService::WRITTEN, 'pages' => 3, 'pagesWithText' => 3], actual: $service->write(file: $file, languages: 'nld', dpi: 300));
+		$this->assertSame(
+			expected: ['status' => OcrTextLayerService::WRITTEN, 'pages' => 3, 'pagesWithText' => 3],
+			actual: $service->write(file: $file, languages: 'nld', dpi: 300)
+		);
 		$this->assertSame(expected: [['%PDF-1.4 scanned', 'nld', 300]], actual: $copied);
 
 		$signed = $this->file(mimeType: 'application/pdf', name: 'getekend.pdf');
 		$signed->expects($this->never())->method('putContent');
-		$guarded = new OcrTextLayerService(writer: $this->writer(result: ['bytes' => '%PDF', 'words' => 4]), guard: $this->guard(check: 'signatureRefusal'), logger: new NullLogger());
-		$this->assertSame(expected: ['status' => OcrTextLayerService::SKIP_PROTECTED, 'pages' => 0, 'pagesWithText' => 0], actual: $guarded->write(file: $signed, languages: 'nld', dpi: 300));
+		$guarded = new OcrTextLayerService(
+			writer: $this->writer(result: ['bytes' => '%PDF', 'words' => 4]),
+			guard: $this->guard(check: 'signatureRefusal'),
+			logger: new NullLogger()
+		);
+		$this->assertSame(
+			expected: ['status' => OcrTextLayerService::SKIP_PROTECTED, 'pages' => 0, 'pagesWithText' => 0],
+			actual: $guarded->write(file: $signed, languages: 'nld', dpi: 300)
+		);
 
 	}//end testWriteCountsThePagesWithText()
 }//end class

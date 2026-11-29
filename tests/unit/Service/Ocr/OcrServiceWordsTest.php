@@ -140,7 +140,8 @@ class OcrServiceWordsTest extends TestCase {
 				$words->method('read')->willReturn($outcome);
 			}
 
-			$ocr = $this->serviceFor(file: $this->ocrFile(mimeType: 'image/png'), words: $words, textLayer: $this->createMock(originalClassName: OcrTextLayerService::class));
+			$layer = $this->createMock(originalClassName: OcrTextLayerService::class);
+			$ocr = $this->serviceFor(file: $this->ocrFile(mimeType: 'image/png'), words: $words, textLayer: $layer);
 			$ocr->method('extractTextFromImage')->willReturn(['text' => 'brief', 'confidence' => 70.0]);
 
 			$this->assertSame(expected: ['text' => 'brief', 'confidence' => 70.0, 'ocrProcessed' => true], actual: $ocr->processFile(fileId: 812004));
@@ -216,8 +217,8 @@ class OcrServiceWordsTest extends TestCase {
 	public function testAddTextLayerRefusesWhatIsNotAPdf(): void {
 		$cases = [
 			[$this->ocrFile(mimeType: 'image/png'), true, InvalidArgumentException::class, 'A text layer is written onto a PDF, not onto image/png.'],
-			[null, true, RuntimeException::class, 'File 812004 was not found.'],
-			[$this->ocrFile(), false, RuntimeException::class, 'OCR is not available: it is switched off or Tesseract is not installed.'],
+			[null, true, 'Exception', 'File 812004 was not found.'],
+			[$this->ocrFile(), false, 'Exception', 'OCR is not available: it is switched off or Tesseract is not installed.'],
 		];
 		foreach ($cases as [$file, $enabled, $exception, $message]) {
 			$layer = $this->createMock(originalClassName: OcrTextLayerService::class);
@@ -227,8 +228,8 @@ class OcrServiceWordsTest extends TestCase {
 			try {
 				$ocr->addTextLayer(fileId: 812004);
 				$this->fail(message: $message . ' was not refused.');
-			} catch (RuntimeException | InvalidArgumentException $e) {
-				$this->assertInstanceOf(expected: $exception, actual: $e);
+			} catch (\Exception $e) {
+				$this->assertSame(expected: $exception, actual: $e::class);
 				$this->assertSame(expected: $message, actual: $e->getMessage());
 			}
 		}

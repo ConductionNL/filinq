@@ -108,7 +108,10 @@ class OcrWordReaderTest extends TestCase {
 
 		$this->assertSame(expected: ['Geachte', 'Jan', 'Vries'], actual: array_column($words, 'text'));
 		$this->assertSame(expected: [1, 2, 2], actual: array_column($words, 'page'));
-		$this->assertSame(expected: ['text' => 'Vries', 'page' => 2, 'box' => ['x' => 0.25, 'y' => 0.100057, 'w' => 0.1, 'h' => 0.019954]], actual: $words[2]);
+		$this->assertSame(
+			expected: ['text' => 'Vries', 'page' => 2, 'box' => ['x' => 0.25, 'y' => 0.100057, 'w' => 0.1, 'h' => 0.019954]],
+			actual: $words[2]
+		);
 		$this->assertSame(expected: [['page_0.png', 'nld+eng', 300], ['page_1.png', 'nld+eng', 300]], actual: $asked);
 		$this->assertSame(expected: $before, actual: glob(sys_get_temp_dir() . '/filinq_ocrwords_*'), message: 'The page images are removed.');
 
@@ -125,7 +128,8 @@ class OcrWordReaderTest extends TestCase {
 		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
 		$rasterizer->expects($this->never())->method('pages');
 		$tesseract = $this->createMock(originalClassName: TesseractCommand::class);
-		$tesseract->expects($this->once())->method('words')->with('/tmp/foto.jpg', 'nld', 200)->willReturn(self::tsv(words: [['Bezwaar', 1240, 1754, 620, 175]]));
+		$tesseract->expects($this->once())->method('words')->with('/tmp/foto.jpg', 'nld', 200)
+			->willReturn(self::tsv(words: [['Bezwaar', 1240, 1754, 620, 175]]));
 
 		$words = (new OcrWordReader(tesseract: $tesseract, rasterizer: $rasterizer))->read(path: '/tmp/foto.jpg', isPdf: false, languages: 'nld', dpi: 200);
 
@@ -143,7 +147,8 @@ class OcrWordReaderTest extends TestCase {
 	public function testAPageWithoutASizeAnswersNoWords(): void {
 		$reader = $this->reader(tsvByImage: []);
 
-		$this->assertSame(expected: [], actual: $reader->relative(page: new OcrPage(width: 0, height: 0, words: [['text' => 'x', 'left' => 1, 'top' => 1, 'width' => 5, 'height' => 5]]), number: 1));
+		$sizeless = new OcrPage(width: 0, height: 0, words: [['text' => 'x', 'left' => 1, 'top' => 1, 'width' => 5, 'height' => 5]]);
+		$this->assertSame(expected: [], actual: $reader->relative(page: $sizeless, number: 1));
 		$this->assertSame(expected: [], actual: $reader->read(path: '/tmp/leeg.png', isPdf: false, languages: 'nld', dpi: 300));
 
 	}//end testAPageWithoutASizeAnswersNoWords()

@@ -113,7 +113,10 @@ class OcrPdfExtractionTraceTest extends TestCase {
 		$service = new class (
 			$logger,
 			$this->createMock(IAppConfig::class),
-			new SessionUserFile(rootFolder: $this->createMock(originalClassName: IRootFolder::class), userSession: $this->createMock(originalClassName: IUserSession::class)),
+			new SessionUserFile(
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				userSession: $this->createMock(originalClassName: IUserSession::class)
+			),
 			$this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		) extends OcrService {
 			/**
@@ -189,7 +192,10 @@ class OcrPdfExtractionTraceTest extends TestCase {
 		$service = new class (
 			$logger,
 			$this->createMock(IAppConfig::class),
-			new SessionUserFile(rootFolder: $this->createMock(originalClassName: IRootFolder::class), userSession: $this->createMock(originalClassName: IUserSession::class)),
+			new SessionUserFile(
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				userSession: $this->createMock(originalClassName: IUserSession::class)
+			),
 			$this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		) extends OcrService {
 			/**

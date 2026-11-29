@@ -40,7 +40,6 @@ use OCA\Filinq\Service\Ocr\OcrScanPositions;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use thiagoalessio\TesseractOCR\TesseractOCR;
 
 /**
@@ -502,7 +501,7 @@ class OcrService implements OcrServiceInterface {
 	 *
 	 * @param int $fileId The Nextcloud file ID
 	 *
-	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}>} OCR results
+	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array<string, float>}>}
 	 *
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.2
@@ -556,7 +555,7 @@ class OcrService implements OcrServiceInterface {
 	 *
 	 * @param int $fileId The Nextcloud file id.
 	 *
-	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}>} The OCR result.
+	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array<string, float>}>}
 	 *
 	 * @throws Exception When OCR fails.
 	 *
@@ -606,19 +605,20 @@ class OcrService implements OcrServiceInterface {
 	 *
 	 * @return array{fileId: int, pages: int, pagesWithText: int} The file, its page count and the pages that carry text now.
 	 *
-	 * @throws RuntimeException          When OCR is off or Tesseract is missing, the file is not found, or the layer was not written.
-	 * @throws \InvalidArgumentException When the file is not a PDF.
+	 * @throws Exception When OCR is off or Tesseract is missing, or the file is not found; its subclasses
+	 *                   \InvalidArgumentException when the file is not a PDF and \RuntimeException when the
+	 *                   layer was not written.
 	 *
 	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.2
 	 */
 	public function addTextLayer(int $fileId): array {
 		if ($this->canRunOcr(fileId: $fileId) === false) {
-			throw new RuntimeException('OCR is not available: it is switched off or Tesseract is not installed.');
+			throw new Exception('OCR is not available: it is switched off or Tesseract is not installed.');
 		}
 
 		$file = $this->getFileById(fileId: $fileId);
 		if ($file === null) {
-			throw new RuntimeException(sprintf('File %d was not found.', $fileId));
+			throw new Exception(sprintf('File %d was not found.', $fileId));
 		}
 
 		return ['fileId' => $fileId] + $this->positions->textLayer(file: $file, languages: $this->getOcrLanguages(), dpi: $this->getOcrDpi());

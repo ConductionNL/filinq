@@ -124,7 +124,10 @@ class ShellArgReviewTest extends TestCase {
 		$service = new OcrService(
 			logger: new NullLogger(),
 			config: $this->createMock(originalClassName: IAppConfig::class),
-			userFiles: new SessionUserFile(rootFolder: $this->createMock(originalClassName: IRootFolder::class), userSession: $this->createMock(originalClassName: IUserSession::class)),
+			userFiles: new SessionUserFile(
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				userSession: $this->createMock(originalClassName: IUserSession::class)
+			),
 			positions: $this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		);
 
@@ -164,7 +167,10 @@ class ShellArgReviewTest extends TestCase {
 		$service = new OcrService(
 			logger: new NullLogger(),
 			config: $config,
-			userFiles: new SessionUserFile(rootFolder: $this->createMock(originalClassName: IRootFolder::class), userSession: $this->createMock(originalClassName: IUserSession::class)),
+			userFiles: new SessionUserFile(
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				userSession: $this->createMock(originalClassName: IUserSession::class)
+			),
 			positions: $this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		);
 		try {

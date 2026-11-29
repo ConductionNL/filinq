@@ -239,10 +239,17 @@ class SearchablePdfWriterTest extends TestCase {
 		);
 		$tesseract = $this->createMock(originalClassName: TesseractCommand::class);
 		$tesseract->method('words')->willReturnCallback(
-			static fn (string $filePath): string => (basename($filePath) === 'page_1.png') ? '' : self::tsv()
+			static function (string $filePath): string {
+				if (basename($filePath) === 'page_1.png') {
+					return '';
+				}
+
+				return self::tsv();
+			}
 		);
 
-		$built = (new SearchablePdfWriter(tesseract: $tesseract, rasterizer: $rasterizer))->fromPdf(pdfPath: $this->scannedPdf(pages: 3), languages: 'nld', dpi: 300);
+		$writer = new SearchablePdfWriter(tesseract: $tesseract, rasterizer: $rasterizer);
+		$built = $writer->fromPdf(pdfPath: $this->scannedPdf(pages: 3), languages: 'nld', dpi: 300);
 
 		$this->assertSame(expected: ['words' => 6, 'pages' => 3, 'pagesWithText' => 2], actual: array_diff_key($built, ['bytes' => true]));
 

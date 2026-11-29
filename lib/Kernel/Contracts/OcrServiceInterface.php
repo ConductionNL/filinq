@@ -132,7 +132,7 @@ interface OcrServiceInterface {
 	 *
 	 * @param int $fileId The Nextcloud file ID
 	 *
-	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}>} OCR results
+	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array<string, float>}>}
 	 *
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 */
@@ -145,8 +145,8 @@ interface OcrServiceInterface {
 	 *
 	 * @return array{fileId: int, pages: int, pagesWithText: int} The file, its page count and the pages that carry text now.
 	 *
-	 * @throws \RuntimeException         When OCR is unavailable, the file is not found, or the layer was not written.
-	 * @throws \InvalidArgumentException When the file is not a PDF.
+	 * @throws \Exception When OCR is unavailable or the file is not found; its subclasses \InvalidArgumentException
+	 *                    when the file is not a PDF and \RuntimeException when the layer was not written.
 	 *
 	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.2
 	 */
