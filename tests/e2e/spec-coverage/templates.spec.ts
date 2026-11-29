@@ -71,21 +71,26 @@ test.describe('template-management — templates list UI', () => {
 		const table = page.locator('#content table, .app-content table').first()
 		await expect(table).toBeVisible()
 
+		// src/manifest.d/50-templates.json declares `columns: ["name",
+		// "templateType","category","format","namespace","description"]`. A
+		// header's accessible name also carries its filter control ("Name Filter
+		// by Name"), so the label is matched at the start of the name.
 		for (const name of [
 			'Name',
+			'Template type',
 			'Category',
 			'Page format',
 			'Namespace',
 			'Description',
 		]) {
 			await expect(
-				page.getByRole('columnheader', { name, exact: true }),
+				page.getByRole('columnheader', { name: new RegExp(`^${name}(\\s|$)`) }),
 			).toBeVisible()
 		}
 		// Nothing claims a Status column; assert its absence so the manifest and
 		// this spec cannot drift apart silently in either direction.
 		await expect(
-			page.getByRole('columnheader', { name: 'Status', exact: true }),
+			page.getByRole('columnheader', { name: /^Status(\s|$)/ }),
 		).toHaveCount(0)
 	})
 
