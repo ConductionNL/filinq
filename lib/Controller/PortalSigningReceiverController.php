@@ -41,10 +41,10 @@ namespace OCA\Filinq\Controller;
 
 use OCA\Filinq\Controller\Support\PortalSignAct;
 use OCA\Filinq\Kernel\Contracts\OpenRegisterResolverInterface;
+use OCA\Filinq\Kernel\Contracts\PortalSignerActsInterface;
 use OCA\Filinq\Kernel\Contracts\PortalSigningDocumentResolverInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
-use OCA\Filinq\Service\PortalSignerActs;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -107,7 +107,7 @@ class PortalSigningReceiverController extends Controller {
 	 * @param string $appName App name.
 	 * @param IRequest $request Request object.
 	 * @param PortalAssertionVerifier $verifier Verifies the X-Portal-Subject assertion.
-	 * @param PortalSignerActs $signerActs The signer's acts, run across organisations once the binding holds.
+	 * @param PortalSignerActsInterface $signerActs The signer's acts, run across organisations once the binding holds.
 	 * @param SettingsServiceInterface $settingsService Settings service (resolves OR's ObjectService).
 	 * @param OpenRegisterResolverInterface $registerResolver Resolves register/schema bindings, failing closed.
 	 * @param LoggerInterface $logger Logger.
@@ -120,7 +120,7 @@ class PortalSigningReceiverController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly PortalAssertionVerifier $verifier,
-		private readonly PortalSignerActs $signerActs,
+		private readonly PortalSignerActsInterface $signerActs,
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly OpenRegisterResolverInterface $registerResolver,
 		private readonly LoggerInterface $logger,

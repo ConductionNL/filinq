@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\PortalSignerActsInterface;
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 
 /**
@@ -37,7 +38,7 @@ use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
  *
  * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
  */
-class PortalSignerActs {
+class PortalSignerActs implements PortalSignerActsInterface {
 	/**
 	 * Why these acts may see every organisation; logged with each run.
 	 */
