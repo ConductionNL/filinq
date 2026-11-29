@@ -18,10 +18,25 @@ current in OpenRegister's object screens or through OpenRegister's
 selectielijst import (`POST /api/archival/selectielijst/import`). Filinq has
 no editor of its own for them.
 
-A fresh install seeds two placeholder rows: `TODO-3.2` (business
-correspondence, `vernietigen` after `P7Y`, the category `correspondence`
-names) and `TODO-2.1` (adopting by-laws, `bewaren`, no term). Their category
-numbers are not real ones; replace them as the production checklist says.
+A fresh install seeds nine rows of the VNG *Selectielijst gemeenten en
+intergemeentelijke organen 2020*, each naming its source row in its
+explanation:
+
+| Category | Result | Appraisal | Term | Used by |
+|---|---|---|---|---|
+| 2.1.1 | Beleid en regelgeving opstellen: vastgesteld, beleid met externe werking | `bewaren` | | document type `beleidsstuk` |
+| 4.1 | Evaluatie uitvoeren: uitgevoerd | `vernietigen` | `P10Y` | document type `rapport` |
+| 6.1 | Verzoeken behandelen: ingewilligd | `vernietigen` | `P5Y` | `correspondence`, document type `brief` |
+| 16.1 | Overeenkomsten aangaan: aangegaan | `vernietigen` | `P10Y` | document type `contract` |
+| 18.1 | Betalen en innen: betaald | `vernietigen` | `P7Y` | document type `factuur` |
+| 19.1 | Gegevens verwerken: verwerkt | `vernietigen` | `P5Y` | `generatedDocument`, the Flow run log |
+| 19.1.6 | Bestuurlijke besluitvorming: agenda, verslag, besluitenlijst | `bewaren` | | document type `besluit` |
+| 19.1.8 | Ambtelijke besluitvorming: agenda, verslag, besluitenlijst | `vernietigen` | `P20Y` | document type `notulen` |
+| 20.1.2 | Informeren: online content voor externe communicatie | `bewaren` | | `publicationRecord` |
+
+They are a reviewed default, not your organisation's appraisal: your
+selectielijst manager can change any row, or point a record type at another
+category, in OpenRegister's object screens.
 
 The record types `correspondence`, `generatedDocument` and
 `publicationRecord` each name their category in their schema's `archive`
@@ -92,10 +107,9 @@ e-depot. OpenRegister refuses any change to it.
 
 Before you switch destruction on:
 
-1. Replace every `TODO-` category in filinq's register with the real VNG
-   selectielijst category, its appraisal and its retention period, as
-   approved by your selectielijst manager. The placeholders are there only
-   so the register imports.
+1. Have your selectielijst manager check the shipped categories above, and
+   the term of each, against your organisation's selectielijst; change the
+   rows that differ.
 2. Import or check the selectielijst rows those categories point to.
 3. Link the archive register on the settings page.
 4. Give the archivists their role in OpenRegister, so they can review

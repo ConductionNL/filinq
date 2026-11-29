@@ -42,15 +42,15 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#admin-builds-a-rule-from-a-filinq-operation
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#upload-returns-before-processing-runs
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#pdfa-output-does-not-loop
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#tagged-document-enters-review-not-export
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#scan-dropped-in-a-watched-folder-is-ocrd
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#decision-letter-is-archived-as-pdfa
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#upload-with-a-disallowed-format-is-flagged
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#failed-run-notifies-the-owner
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#runs-listing-shows-the-processing-log
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#admin-builds-a-rule-from-a-filinq-operation
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#upload-returns-before-processing-runs
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#pdfa-output-does-not-loop
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#tagged-document-enters-review-not-export
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#scan-dropped-in-a-watched-folder-is-ocrd
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#decision-letter-is-archived-as-pdfa
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#upload-with-a-disallowed-format-is-flagged
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#failed-run-notifies-the-owner
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#runs-listing-shows-the-processing-log
 
 import type { APIRequestContext } from '@playwright/test'
 
@@ -61,7 +61,10 @@ import { resolve } from 'node:path'
 import { occPrefix } from '../shared-instance.ts'
 import { go, waitForNcContentReady } from './_helpers.ts'
 
-/** The OCS header every call carries; it also satisfies the CSRF check. */
+/**
+ * The OCS header every call carries; it also satisfies the CSRF check. WebDAV
+ * refuses a session cookie without it for anything but GET (401).
+ */
 const OCS = { 'OCS-APIRequest': 'true' }
 
 /** The signed-in user, who owns every file the tests drop. */
@@ -219,7 +222,7 @@ function writeAppConfig(key: string, value: string | null): void {
  * @param folder The folder path.
  */
 async function makeFolder(request: APIRequestContext, folder: string): Promise<void> {
-	const res = await request.fetch(`/remote.php/dav/files/${USER}/${encodeURI(folder)}`, { method: 'MKCOL' })
+	const res = await request.fetch(`/remote.php/dav/files/${USER}/${encodeURI(folder)}`, { method: 'MKCOL', headers: OCS })
 	expect([201, 405]).toContain(res.status())
 }
 
@@ -233,7 +236,7 @@ async function makeFolder(request: APIRequestContext, folder: string): Promise<v
 async function fileIdOf(request: APIRequestContext, path: string): Promise<number> {
 	const res = await request.fetch(`/remote.php/dav/files/${USER}/${encodeURI(path)}`, {
 		method: 'PROPFIND',
-		headers: { Depth: '0', 'Content-Type': 'application/xml' },
+		headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
 		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 	})
 	expect(res.status(), `PROPFIND ${path}`).toBe(207)
@@ -252,7 +255,7 @@ async function fileIdOf(request: APIRequestContext, path: string): Promise<numbe
  * @return The file id.
  */
 async function upload(request: APIRequestContext, path: string, bytes: Buffer | string): Promise<number> {
-	const put = await request.put(`/remote.php/dav/files/${USER}/${encodeURI(path)}`, { data: bytes })
+	const put = await request.put(`/remote.php/dav/files/${USER}/${encodeURI(path)}`, { data: bytes, headers: OCS })
 	expect([201, 204], `PUT ${path}`).toContain(put.status())
 
 	return fileIdOf(request, path)
@@ -265,7 +268,7 @@ async function upload(request: APIRequestContext, path: string, bytes: Buffer | 
  * @param path The path in the user's files.
  */
 async function remove(request: APIRequestContext, path: string): Promise<void> {
-	await request.delete(`/remote.php/dav/files/${USER}/${encodeURI(path)}`).catch(() => undefined)
+	await request.delete(`/remote.php/dav/files/${USER}/${encodeURI(path)}`, { headers: OCS }).catch(() => undefined)
 }
 
 /**
@@ -330,7 +333,7 @@ function nameStartsWith(prefix: string): Check {
  */
 async function createTag(request: APIRequestContext, name: string): Promise<string> {
 	const res = await request.post('/remote.php/dav/systemtags', {
-		headers: { 'Content-Type': 'application/json' },
+		headers: { ...OCS, 'Content-Type': 'application/json' },
 		data: { name, userVisible: true, userAssignable: true, canAssign: true },
 	})
 	expect(res.status(), `create tag ${name}`).toBe(201)
@@ -348,7 +351,7 @@ async function createTag(request: APIRequestContext, name: string): Promise<stri
  * @param tagId The tag id.
  */
 async function assignTag(request: APIRequestContext, fileId: number, tagId: string): Promise<void> {
-	const res = await request.put(`/remote.php/dav/systemtags-relations/files/${fileId}/${tagId}`)
+	const res = await request.put(`/remote.php/dav/systemtags-relations/files/${fileId}/${tagId}`, { headers: OCS })
 	expect([201, 409], `assign tag ${tagId} to ${fileId}`).toContain(res.status())
 }
 
@@ -359,7 +362,7 @@ async function assignTag(request: APIRequestContext, fileId: number, tagId: stri
  * @param tagId The tag id.
  */
 async function deleteTag(request: APIRequestContext, tagId: string): Promise<void> {
-	await request.delete(`/remote.php/dav/systemtags/${tagId}`).catch(() => undefined)
+	await request.delete(`/remote.php/dav/systemtags/${tagId}`, { headers: OCS }).catch(() => undefined)
 }
 
 /**
@@ -698,7 +701,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			// The copy is in the target folder.
 			const listing = await request.fetch(`/remote.php/dav/files/${USER}/${encodeURI(archive)}`, {
 				method: 'PROPFIND',
-				headers: { Depth: '1', 'Content-Type': 'application/xml' },
+				headers: { ...OCS, Depth: '1', 'Content-Type': 'application/xml' },
 				data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 			})
 			expect(listing.status()).toBe(207)

@@ -20,7 +20,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -56,7 +56,7 @@ use Throwable;
  * registry and the run log of one Filinq operation; its value objects and exceptions count toward
  * the coupling too.
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  */
 class FlowOperationTrigger {
 
@@ -106,7 +106,7 @@ class FlowOperationTrigger {
 	 *
 	 * @return string|null The queued run's uuid, or null when nothing was queued.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	public function trigger(AbstractFileOperation $operation, string $eventName, Event $event, IRuleMatcher $ruleMatcher): ?string {
 		try {

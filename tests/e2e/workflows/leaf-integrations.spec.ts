@@ -86,14 +86,16 @@ test.describe('Leaf integrations', () => {
 			['publicationConsent', ['contactEmail', 'notes']],
 			['correspondence', ['caseReference']],
 		] as Array<[string, string[]]>) {
+			// By path: the list endpoint ignores a `slug` query parameter and
+			// answers every schema, so its first row is not this one.
 			const response = await page.request.get(
-				`/index.php/apps/openregister/api/schemas?slug=${slug}`,
+				`/index.php/apps/openregister/api/schemas/${slug}`,
 				{ headers: { Accept: 'application/json' } },
 			)
 			expect(response.status()).toBeLessThan(300)
 
-			const body = await response.json()
-			const row = (body?.results || [])[0]
+			const row = await response.json()
+			expect(row?.slug).toBe(slug)
 			expect(row, `${slug} must exist`).toBeTruthy()
 
 			const template = (row.configuration?.mailObjectTemplate || {}) as Record<
@@ -123,8 +125,15 @@ test.describe('Leaf integrations', () => {
 	}) => {
 		await page.goto('/index.php/apps/filinq/')
 
+		// Next to the main bundle the page loads: the app sits under /apps/ or
+		// /custom_apps/ depending on the instance, so the path is not hardcoded.
+		const main = await page
+			.locator('script[src*="/js/filinq-main.js"]')
+			.first()
+			.getAttribute('src')
+		expect(main, 'the page loads filinq-main.js').toBeTruthy()
 		const bundle = await page.request.get(
-			'/custom_apps/filinq/js/filinq-leaves.js',
+			(main as string).replace(/filinq-main\.js.*$/, 'filinq-leaves.js'),
 		)
 		expect(bundle.status(), 'the leaf bundle must be served').toBe(200)
 
@@ -146,11 +155,18 @@ test.describe('Leaf integrations', () => {
 		const errors: string[] = []
 		page.on('pageerror', (error) => errors.push(error.message))
 
+		// `#filinq-app` is the mount point and has no box of its own: the page
+		// counts as rendered when it is attached and its main region shows.
+		const rendered = async () => {
+			await expect(page.locator('#filinq-app')).toBeAttached()
+			await expect(page.locator('main, #app-content, .app-content, #content-vue').first()).toBeVisible()
+		}
+
 		await page.goto('/index.php/apps/filinq/signing-requests')
-		await expect(page.locator('#filinq-app')).toBeVisible()
+		await rendered()
 
 		await page.goto('/index.php/apps/filinq/consent')
-		await expect(page.locator('#filinq-app')).toBeVisible()
+		await rendered()
 
 		expect(
 			errors,

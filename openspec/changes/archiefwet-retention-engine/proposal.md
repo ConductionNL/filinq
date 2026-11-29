@@ -1,5 +1,6 @@
 ---
 kind: code
+status: proposed
 tracking_issue: https://github.com/ConductionNL/filinq/issues/231
 depends_on: []
 ---
@@ -143,3 +144,11 @@ publication pipeline and the zaaksysteem bridge.
   zaaksysteem-supplied date) with `destructionDateSource` naming the origin.
 - No Archiefwet-controlled schema carries `x-openregister-archival`;
   `composer check:strict` and the unit suite pass with zero new violations.
+
+## Purpose delta (document-register)
+
+The document register's record schemas participate in Archiefwet retention
+via OpenRegister's records-management stack: schema-level `archive`
+configuration replaces the auto-delete annotation on record classes, while
+operational-log schemas keep annotation-driven cleanup in the shape OR HEAD
+validates.
