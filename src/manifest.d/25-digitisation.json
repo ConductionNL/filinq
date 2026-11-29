@@ -43,7 +43,7 @@
 				"register": "filinq",
 				"schema": "digitisationProject",
 				"documentationUrl": "https://filinq.conduction.nl",
-				"actions": [
+				"headerActions": [
 					{
 						"id": "import-box-list",
 						"label": "Import box list",
@@ -148,7 +148,7 @@
 				"register": "filinq",
 				"schema": "paperOriginal",
 				"documentationUrl": "https://filinq.conduction.nl",
-				"actions": [
+				"headerActions": [
 					{
 						"id": "open-scan",
 						"label": "Open scan",
