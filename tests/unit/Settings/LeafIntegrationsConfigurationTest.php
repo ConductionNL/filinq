@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 
 declare(strict_types=1);
@@ -110,7 +110,7 @@ class LeafIntegrationsConfigurationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 	 */
 	public function testTheSixSchemasDeclareTheirLeaves(): void {
 		$schemas = $this->schemas();
@@ -168,7 +168,7 @@ class LeafIntegrationsConfigurationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leaf-integrations/specs/publication-consent/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/publication-consent/spec.md
 	 */
 	public function testEveryMailTemplateKeyIsAPropertyOfItsSchema(): void {
 		$withTemplate = [];
@@ -199,7 +199,7 @@ class LeafIntegrationsConfigurationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leaf-integrations/specs/publication-consent/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/publication-consent/spec.md
 	 */
 	public function testNoMailTemplateAdvancesARecord(): void {
 		$forbidden = [
@@ -229,7 +229,7 @@ class LeafIntegrationsConfigurationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leaf-integrations/tasks.md#task-3-3
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/tasks.md#task-3-3
 	 */
 	public function testTheLeavesDoNotWidenTheAgentSurface(): void {
 		$schemas = $this->schemas();
@@ -254,7 +254,7 @@ class LeafIntegrationsConfigurationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leaf-integrations/tasks.md#task-1-3
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/tasks.md#task-1-3
 	 */
 	public function testTheVersionsMovedSoTheImportRuns(): void {
 		$descriptor = $this->descriptor();

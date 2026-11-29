@@ -86,7 +86,7 @@ NO apply in this change — implementation runs through Hydra later.
 
 ### D-3. Render the comms surface on the detail page (S)
 
-- [ ] D-3.1 Render the email-leaf `CnEmailTab` (linked-message chips) on the document/signing and
+- [x] D-3.1 Render the email-leaf `CnEmailTab` (linked-message chips) on the document/signing and
   consent detail pages (ADR-001) as the notification history surface. Do NOT register a bespoke
   comms-tab system (ADR-019/ADR-022 anti-pattern).
   - **Acceptance:** Detail pages show linked notifications via the registry tab; no duplicate
@@ -103,6 +103,13 @@ NO apply in this change — implementation runs through Hydra later.
     `useRegistry`), so the Emails tab shows there wherever Mail is installed,
     with no comms tab of filinq's own. What is left is the live check, which
     needs an instance with Mail, and linked messages to show (D-1.1, D-2.1).
+  - Live (29 Nov 2026, sandbox Nextcloud 34.0.6 + MariaDB, OpenRegister main, filinq development 507d1882, NC Mail 6.0.0-alpha.6 built from source, a local Dovecot IMAP mailbox): on the consent detail page
+    (`/apps/filinq/consent/<id>`) and the signing request detail page
+    (`/apps/filinq/signing/<id>`) the object sidebar has nextcloud-vue's Emails tab, which lists
+    the linked notification as a chip ("Request for consent to publish document 119", to
+    jan.jansen@example.org; "A document is waiting for your signature: Besluit.pdf", to Carla),
+    with Link existing email and Compose in Mail. filinq registers no comms tab of its own.
+    Screenshot: `docs/static/screenshots/signer-consent-emails-tab.png`.
 
 ### D-4. i18n + tests (M)
 
@@ -114,7 +121,7 @@ NO apply in this change — implementation runs through Hydra later.
     `CnEmailTab` and carry its own strings, so filinq adds none for them. The
     strings filinq does add, the signer, initiator and consent mails and the
     consent outcomes, are in `l10n/en.json` and `l10n/nl.json`.
-- [ ] D-4.2 Integration test: trigger a signer notification and a consent notification; assert
+- [x] D-4.2 Integration test: trigger a signer notification and a consent notification; assert
   each produces an email-leaf link on the relevant OR object and appears on the comms surface;
   assert consent `notificationStatus` reflects the linked-message lifecycle.
   - **Acceptance:** Tests pass against a dev instance with filinq + OR + Mail installed;
@@ -141,3 +148,9 @@ NO apply in this change — implementation runs through Hydra later.
     cannot fetch the Mail app (GitHub release downloads answer 403 through
     the proxy). Tick when the tab is seen listing these links on an instance
     with Mail.
+  - Done (29 Nov 2026, sandbox Nextcloud 34.0.6 + MariaDB, OpenRegister main, filinq development 507d1882, NC Mail 6.0.0-alpha.6 built from source, a local Dovecot IMAP mailbox; Mail built from its git source,
+    so the release download is not needed): a consent with an address answered
+    `notificationStatus: sent` and left one `outbound` link on its object (schema
+    `publicationConsent`); a sequential signing request (Carla, then Bert) left one link to
+    Carla at creation. Both links appear in the Emails tab of their detail page (D-3.1).
+    `composer check:strict` is not affected: this change ticks tasks and adds screenshots only.

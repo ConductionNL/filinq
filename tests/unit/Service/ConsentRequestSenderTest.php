@@ -41,7 +41,7 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\ConsentRequestSender
  * @covers \OCA\Filinq\Service\ConsentService
  *
- * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+ * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
  */
 class ConsentRequestSenderTest extends TestCase {
 

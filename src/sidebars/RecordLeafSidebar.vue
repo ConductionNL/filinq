@@ -19,7 +19,7 @@
   (`hiddenLeafTabs()` in `src/services/leafAvailability.js`); the tab system
   stays the library's.
 
-  @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+  @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 -->
 <template>
 	<CnObjectSidebar
@@ -55,7 +55,7 @@ export default {
 	 * The registry snapshot and the apps enabled for the user.
 	 *
 	 * @return {object}
-	 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 	 */
 	setup() {
 		const { integrations } = useIntegrationRegistry()
@@ -76,7 +76,7 @@ export default {
 		 * The page's hidden tabs plus every leaf whose app is absent.
 		 *
 		 * @return {string[]}
-		 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 */
 		hiddenTabs() {
 			return hiddenLeafTabs(this.state.hiddenTabs, this.integrations || [], this.enabled)
@@ -86,7 +86,7 @@ export default {
 		 * Rendered only for a published record: active, with a type and an id.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 */
 		visible() {
 			return this.state.active === true && !!this.state.objectType && !!this.state.objectId

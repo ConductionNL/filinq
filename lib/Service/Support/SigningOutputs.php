@@ -53,7 +53,7 @@ final class SigningOutputs {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
 	 */
 	public function __construct(
 		public readonly SigningAuditService $auditService,

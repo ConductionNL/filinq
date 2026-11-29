@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 
 declare(strict_types=1);
@@ -90,7 +90,7 @@ class RegisterDocumentsLeafListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 	 */
 	public function testContributesTheDocumentsLeaf(): void {
 		$event = new RegisterLeafProvidersEvent();
@@ -173,7 +173,7 @@ class RegisterDocumentsLeafListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 	 */
 	public function testBothHalvesDeclareTheSameLeaf(): void {
 		$js = $this->jsHalf();
@@ -214,7 +214,7 @@ class RegisterDocumentsLeafListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leaf-integrations/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/tasks.md#task-2-1
 	 */
 	public function testTheLeafBundleIsAWebpackEntry(): void {
 		$webpack = file_get_contents(__DIR__ . '/../../../webpack.config.js');

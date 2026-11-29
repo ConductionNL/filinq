@@ -25,7 +25,7 @@ export const hostObjectLeaf = {
 		 *
 		 * @return {URLSearchParams} `register`, `schema` and `id`.
 		 *
-		 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 */
 		hostObjectQuery() {
 			return new URLSearchParams({
@@ -43,7 +43,7 @@ export const hostObjectLeaf = {
 		 * @param {object} [extra] More query parameters, after the host object.
 		 * @return {Promise<Response>} The response.
 		 *
-		 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 * @spec openspec/changes/work-content-search/tasks.md#task-2.2
 		 */
 		fetchForHostObject(path, method, extra = {}) {
@@ -70,7 +70,7 @@ export const hostObjectLeaf = {
 		 * @param {object} [extra] More query parameters, after the host object.
 		 * @return {Promise<void>} Resolves once the answer is applied.
 		 *
-		 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 * @spec openspec/changes/work-content-search/tasks.md#task-2.2
 		 */
 		async loadForHostObject(path, apply, extra = {}) {
@@ -98,7 +98,7 @@ export const hostObjectLeaf = {
 		 * @param {string} path The route.
 		 * @return {Promise<void>} Resolves once `rows` reflects the answer.
 		 *
-		 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 */
 		loadHostRows(path) {
 			return this.loadForHostObject(path, (body) => {
@@ -111,7 +111,7 @@ export const hostObjectLeaf = {
 		 *
 		 * @return {string} The token, or an empty string when there is none.
 		 *
-		 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 */
 		requestToken() {
 			const head = document.getElementsByTagName('head')[0]

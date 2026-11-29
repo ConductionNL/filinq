@@ -106,7 +106,7 @@ final class SigningTurn {
 	 *
 	 * @return list<string> The signer ids to tell.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
 	 */
 	public static function due(array $request, array $signers, ?string $after = null): array {
 		$parallel = (string)($request['signingMode'] ?? '') === self::PARALLEL;
@@ -191,7 +191,7 @@ final class SigningTurn {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
 	 */
 	public static function nameOf(string $signerId, array $signer): string {
 		foreach (['displayName', 'name', 'email'] as $key) {

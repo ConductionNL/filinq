@@ -6,7 +6,7 @@
  * 2.2): Mail, Calendar, Contacts and Deck register in the library whether or
  * not their app is enabled, so the host names the ones to hide.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 
 import { absentLeafIds, enabledApps, hiddenLeafTabs } from './leafAvailability.js'

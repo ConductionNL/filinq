@@ -10,7 +10,7 @@
  * state. CnObjectSidebar is replaced by a marker that echoes its props;
  * which leaves it lists is the library's registry, not Filinq's.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 
 import { createApp, h, nextTick, reactive } from 'vue'

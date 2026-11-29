@@ -284,7 +284,7 @@ export default {
 		 * @param {object} row One flat-list row.
 		 * @return {string} A link to the file in Files.
 		 *
-		 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 */
 		fileLink(row) {
 			return generateUrl('/f/{fileId}', { fileId: row.fileId })
@@ -480,7 +480,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves once `rows` reflects the answer.
 		 *
-		 * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 */
 		load() {
 			return this.loadHostRows('/apps/filinq/api/case-documents/files')

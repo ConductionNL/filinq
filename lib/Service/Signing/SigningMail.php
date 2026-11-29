@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+ * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use Throwable;
  * own signers. The order of signing is untouched; this only says who is told.
  * A mail that cannot go never stops the signing act it follows.
  *
- * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+ * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
  */
 class SigningMail {
 
@@ -75,7 +75,7 @@ class SigningMail {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SigningTurn is the stateless rule for whose turn it is.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
 	 */
 	public function turnStarted(array $request, array $signers, ObjectBoundMailTarget $target, ?string $after = null): array {
 		if ($this->mailsItself(request: $request) === false) {
@@ -108,7 +108,7 @@ class SigningMail {
 	 *
 	 * @return string The outcome, or '' when nobody is told.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
 	 */
 	public function declined(array $request, string $declinedBy, string $reason, ObjectBoundMailTarget $target): string {
 		$initiator = trim((string)($request['initiatorUserId'] ?? ''));

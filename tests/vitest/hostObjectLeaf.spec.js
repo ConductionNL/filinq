@@ -38,7 +38,7 @@ function answer(status, body) {
  * parameters, the page's request token, and `error` / `loading` as the
  * answer comes back.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 describe('hostObjectLeaf', () => {
 	let token

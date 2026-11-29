@@ -39,7 +39,7 @@ const DECLARED: Array<[string, string[]]> = [
 ]
 
 test.describe('Leaf integrations', () => {
-	// @e2e openspec/changes/leaf-integrations/specs/document-register/spec.md#register-imports-cleanly-with-the-leaf-declarations
+	// @e2e openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md#register-imports-cleanly-with-the-leaf-declarations
 	// @e2e openspec/specs/document-register/spec.md#register-imports-cleanly-with-the-leaf-declarations
 	test('every declared leaf survives the register import', async ({ page }) => {
 		await page.goto('/index.php/apps/filinq/')
@@ -75,7 +75,7 @@ test.describe('Leaf integrations', () => {
 		}
 	})
 
-	// @e2e openspec/changes/leaf-integrations/specs/publication-consent/spec.md#objection-email-becomes-a-consent-record
+	// @e2e openspec/changes/archive/2026-11-29-leaf-integrations/specs/publication-consent/spec.md#objection-email-becomes-a-consent-record
 	// @e2e openspec/specs/publication-consent/spec.md#objection-email-becomes-a-consent-record
 	test('the create-from-email map names real properties of its own schema', async ({
 		page,
@@ -116,7 +116,7 @@ test.describe('Leaf integrations', () => {
 		}
 	})
 
-	// @e2e openspec/changes/leaf-integrations/specs/document-register/spec.md#a-generated-documents-file-is-reachable-from-its-record
+	// @e2e openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md#a-generated-documents-file-is-reachable-from-its-record
 	// @e2e openspec/specs/document-register/spec.md#a-generated-documents-file-is-reachable-from-its-record
 	test("the documents leaf's client half is on a page, not merely registered", async ({
 		page,
@@ -138,7 +138,7 @@ test.describe('Leaf integrations', () => {
 		expect(await bundle.text()).toContain('filinq-documents')
 	})
 
-	// @e2e openspec/changes/leaf-integrations/specs/document-signing/spec.md#mail-app-absent
+	// @e2e openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-signing/spec.md#mail-app-absent
 	// @e2e openspec/specs/document-signing/spec.md#mail-app-absent
 	test('a record surface renders when the leaf apps are absent', async ({
 		page,
@@ -158,9 +158,9 @@ test.describe('Leaf integrations', () => {
 		).toEqual([])
 	})
 
-	// @e2e openspec/changes/leaf-integrations/specs/publication-consent/spec.md#agent-still-cannot-enumerate-consent-records
+	// @e2e openspec/changes/archive/2026-11-29-leaf-integrations/specs/publication-consent/spec.md#agent-still-cannot-enumerate-consent-records
 	// @e2e openspec/specs/publication-consent/spec.md#agent-still-cannot-enumerate-consent-records
-	// @e2e openspec/changes/leaf-integrations/specs/document-signing/spec.md#contacts-leaf-does-not-widen-the-agent-surface
+	// @e2e openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-signing/spec.md#contacts-leaf-does-not-widen-the-agent-surface
 	// @e2e openspec/specs/document-signing/spec.md#contacts-leaf-does-not-widen-the-agent-surface
 	test('the leaves do not put a signer or a consent record in front of an agent', async ({
 		page,
@@ -194,7 +194,7 @@ test.describe('Leaf integrations', () => {
 	// of that route is the probe worth making. A leaf that renders for a caller
 	// with no session would be a disclosure surface, not a convenience.
 	//
-	// @e2e openspec/changes/leaf-integrations/specs/document-register/spec.md#dossier-files-are-linked-on-the-dossier-record
+	// @e2e openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md#dossier-files-are-linked-on-the-dossier-record
 	// @e2e openspec/specs/document-register/spec.md#dossier-files-are-linked-on-the-dossier-record
 	test('the list the leaf reads refuses a caller with no session', async ({
 		browser,
