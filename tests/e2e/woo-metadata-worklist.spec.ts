@@ -304,7 +304,7 @@ test.describe('The Woo metadata worklist', () => {
 		const previous = String((await before.json())['woo.default_publisher'] ?? '')
 
 		try {
-			await page.goto('/index.php/settings/admin/filinq', {
+			await page.goto('/index.php/settings/admin/filinq#detection', {
 				waitUntil: 'domcontentloaded',
 			})
 			const field = page

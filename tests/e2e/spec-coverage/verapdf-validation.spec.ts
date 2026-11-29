@@ -33,7 +33,7 @@ import {
 } from '../workflows/_fixtures.ts'
 import { dismissOverlays, go, waitForNcContentReady } from './_helpers.ts'
 
-const SETTINGS = '/index.php/settings/admin/filinq'
+const SETTINGS = '/index.php/settings/admin/filinq#documents'
 const DOCS_FOLDER = 'DocuDesk'
 const PDF_FILE = `${TEST_PREFIX}-pdfa.pdf`
 const PDF_PATH = `${DOCS_FOLDER}/${PDF_FILE}`

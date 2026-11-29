@@ -37,7 +37,7 @@ async function settingsWithLibreSign(page: Page, available: boolean): Promise<vo
 			json: { ...json, libresignAvailable: available },
 		})
 	})
-	await page.goto('/index.php/settings/admin/filinq', {
+	await page.goto('/index.php/settings/admin/filinq#signing', {
 		waitUntil: 'domcontentloaded',
 	})
 	await waitForNcContentReady(page)

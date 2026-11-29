@@ -20,7 +20,7 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { dismissOverlays, waitForNcContentReady } from './_helpers.ts'
 
-const SETTINGS = '/index.php/settings/admin/filinq'
+const SETTINGS = '/index.php/settings/admin/filinq#detection'
 
 /**
  * Answer GET api/settings with the given detection state, passing the rest through.

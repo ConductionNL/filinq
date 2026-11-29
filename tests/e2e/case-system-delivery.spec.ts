@@ -110,7 +110,7 @@ async function seed(page: Page, schema: string, object: Record<string, unknown>)
  * @param page The page.
  */
 async function openCaseSystem(page: Page): Promise<void> {
-	await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/settings/admin/filinq#archiving', { waitUntil: 'domcontentloaded' })
 	await waitForNcContentReady(page)
 	await dismissOverlays(page)
 	await expect(page.getByRole('heading', { name: 'Case system', exact: true })).toBeVisible({ timeout: 20_000 })

@@ -176,7 +176,7 @@ async function scanNotifications(request: APIRequestContext): Promise<Array<{ ob
  * @param page The page.
  */
 async function openScanSection(page: Page): Promise<void> {
-	await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/settings/admin/filinq#documents', { waitUntil: 'domcontentloaded' })
 	await waitForNcContentReady(page)
 	await expect(page.getByRole('heading', { name: /Integrity scan|Integriteitscontrole/ })).toBeVisible({
 		timeout: 30_000,

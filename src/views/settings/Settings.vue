@@ -3,560 +3,23 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
+	<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqInstellingen):
+	     one shell, seven tabs, the open tab in the fragment (#detection), one tab mounted at a time.
+	     The first tab is the default slot under the version card. -->
 	<CnAdminSettingsShell
 		appId="filinq"
 		appName="Filinq"
+		look="board"
+		title="Filinq"
+		:tabs="tabs"
+		tabsVariant="underline"
+		tabInFragment
+		lazyTabs
+		:breadcrumbs="breadcrumbs"
+		:breadcrumbNote="t('filinq', 'applies to the whole organisation')"
 		docUrl="https://filinq.app"
-		:showReimport="false">
-		<!-- Anonymiser backend warning (shown when regex-only and admin has not dismissed) -->
-		<AnonymiserBackendWarning
-			v-if="isAdmin"
-			:showWarning="anonymiserBackend.showWarning"
-			:appApiInstalled="anonymiserBackend.appApiInstalled"
-			:warning="anonymiserBackend.warning"
-			:activeMethod="anonymiserBackend.activeMethod"
-			:effectiveMethod="anonymiserBackend.effectiveMethod"
-			:showActiveBackend="true"
-			@dismissed="onAnonymiserWarningDismissed" />
-
-		<NcSettingsSection
-			:name="t('filinq', 'Consent Settings')"
-			:description="
-				t('filinq', 'Configure GDPR publication consent tracking settings')
-			">
-			<div class="setting-item">
-				<div class="input-field">
-					<label for="objection-period">{{
-						t('filinq', 'Objection Period (days)')
-					}}</label>
-					<input
-						id="objection-period"
-						v-model.number="settings.publication_objection_period_days"
-						type="number"
-						min="1"
-						max="365"
-						placeholder="28" />
-				</div>
-				<span class="setting-description">
-					{{
-						t(
-							'filinq',
-							'Minimum number of days entities have to submit an objection before publication (Wet Open Overheid: minimum 4 weeks)',
-						)
-					}}
-				</span>
-			</div>
-		</NcSettingsSection>
-
-		<NcSettingsSection
-			:name="t('filinq', 'Anonymisation')"
-			:description="
-				t(
-					'filinq',
-					'Configure how anonymised documents are written back to Nextcloud',
-				)
-			">
-			<div
-				v-if="isAdmin && anonymiserBackend.warningDismissed"
-				class="setting-item">
-				<div class="setting-label">
-					{{ t('filinq', 'Show anonymiser backend warning') }}
-				</div>
-				<NcCheckboxRadioSwitch
-					:aria-label="t('filinq', 'Show anonymiser backend warning')"
-					:modelValue="false"
-					type="switch"
-					@update:modelValue="resetAnonymiserWarning" />
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'Re-enable the anonymiser backend warning banner. It was previously dismissed and will appear again on the next page load.',
-						)
-					}}
-				</div>
-			</div>
-
-			<div class="setting-item">
-				<div class="setting-label">
-					{{
-						t('filinq', 'Default output format for anonymised documents')
-					}}
-				</div>
-				<NcCheckboxRadioSwitch
-					v-for="option in outputFormatOptions"
-					:key="option.value"
-					:modelValue="
-						settings['filinq.anonymisation.default_output_format']
-					"
-					:value="option.value"
-					name="anonymisation_output_format"
-					type="radio"
-					@update:modelValue="
-						settings['filinq.anonymisation.default_output_format'] =
-							$event
-					">
-					{{ option.label }}
-				</NcCheckboxRadioSwitch>
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'Controls what the anonymise endpoints write back to Nextcloud Files by default. "PDF only" converts the result to PDF/A-3b and then deletes the native-format intermediate, so no re-editable copy of the redacted document is left behind — PDF flattens the text into a glyph stream and strips most metadata channels that would otherwise still name the original entities. "PDF and native file" also keeps the native version (DOCX, ODT, …) alongside the PDF. "Native format only" skips conversion entirely. Callers can always override per-request by sending outputFormat: "pdf-only", "pdf", or "preserve".',
-						)
-					}}
-				</div>
-				<div
-					v-if="
-						settings['filinq.anonymisation.default_output_format']
-						!== 'preserve'
-					"
-					class="setting-description">
-					<em>{{
-						t(
-							'filinq',
-							'Conversion requires either a supported Office app integration (Collabora, OnlyOffice, or Euro Office) for the best fidelity, or the bundled PhpWord + mPDF fallback for DOC/DOCX/ODT/RTF/HTML/TXT. Spreadsheet and presentation formats are not supported in the fallback tier and will return an error unless an Office app is configured.',
-						)
-					}}</em>
-				</div>
-			</div>
-
-			<div class="setting-item">
-				<div class="setting-label">
-					{{ t('filinq', 'Four eyes when anonymising') }}
-				</div>
-				<NcCheckboxRadioSwitch
-					v-for="option in fourEyesOptions"
-					:key="option.value"
-					:modelValue="settings.redaction_four_eyes"
-					:value="option.value"
-					name="redaction_four_eyes"
-					type="radio"
-					@update:modelValue="settings.redaction_four_eyes = $event">
-					{{ option.label }}
-				</NcCheckboxRadioSwitch>
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'Whether the person who checked the findings of a document may also anonymise it. With four eyes a colleague must anonymise it. A Woo case is a dossier run, or a document a case system flags as one.',
-						)
-					}}
-				</div>
-			</div>
-
-			<div class="setting-item">
-				<NcTextField
-					:modelValue="settings['anonymisation.output_subfolder_name']"
-					:label="t('filinq', 'Subfolder for anonymised copies')"
-					:error="!!outputSubfolderError"
-					:helperText="
-						outputSubfolderError
-						|| t(
-							'filinq',
-							'Use lowercase letters, digits, hyphens and underscores only.',
-						)
-					"
-					@update:modelValue="
-						settings['anonymisation.output_subfolder_name'] = $event
-					" />
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'Batch and folder anonymisation put the redacted copies in this subfolder, next to the originals.',
-						)
-					}}
-				</div>
-			</div>
-
-			<div class="setting-item">
-				<NcTextField
-					:modelValue="String(settings['filinq.review.certain_from'])"
-					type="number"
-					min="0"
-					max="1"
-					step="0.05"
-					:label="t('filinq', 'Certain from (review workbench)')"
-					:helperText="
-						t(
-							'filinq',
-							'A detected finding below this confidence is shown as uncertain and needs an explicit decision before the document can be marked as reviewed. It cannot be lower than the detection floor set in OpenRegister.',
-						)
-					"
-					data-testid="certain-from"
-					@update:modelValue="
-						settings['filinq.review.certain_from'] = $event
-					" />
-			</div>
-
-			<div class="setting-item">
-				<NcTextField
-					:modelValue="settings['woo.default_publisher']"
-					:label="t('filinq', 'Publisher (TOOI identifier)')"
-					:helperText="t('filinq', 'A new publication starts with this publisher.')"
-					data-testid="settings-woo-default-publisher"
-					@update:modelValue="settings['woo.default_publisher'] = $event" />
-			</div>
-		</NcSettingsSection>
-
-		<NcSettingsSection
-			v-if="isAdmin"
-			:name="t('filinq', 'Archiefbeheer')"
-			:description="t('filinq', 'Where OpenRegister looks up selectielijst categories and keeps its destruction lists.')">
-			<ArchivalWiringSettings :registers="availableRegisters" />
-		</NcSettingsSection>
-
-		<NcSettingsSection
-			:name="t('filinq', 'Woo refusal grounds')"
-			:description="t('filinq', 'Where the Woo refusal grounds used for redaction come from.')">
-			<RefusalGroundsSource />
-		</NcSettingsSection>
-
-		<NcSettingsSection
-			:name="t('filinq', 'Legal basis per entity type')"
-			:description="
-				t(
-					'filinq',
-					'Propose a default legal basis (grondslag) per detected entity type. After analysis, each detected entity is pre-filled with the selected basis (or bases) for its type when none has been assigned yet — operators can always override, and entity types left unmapped get no proposal.',
-				)
-			">
-			<div v-if="grondslagBaseOptions.length === 0" class="setting-item">
-				<NcNoteCard type="info">
-					{{
-						t(
-							'filinq',
-							'No legal bases (grondslagen) are available yet. Add base records to the dossier register to map them here.',
-						)
-					}}
-				</NcNoteCard>
-			</div>
-			<div v-else>
-				<div
-					v-for="entityType in grondslagEntityTypes"
-					:key="entityType"
-					class="setting-item">
-					<div class="setting-label">
-						{{ entityType }}
-					</div>
-					<NcSelect
-						:options="grondslagBaseOptions"
-						:multiple="true"
-						:closeOnSelect="false"
-						:modelValue="selectedBasesFor(entityType)"
-						:inputLabel="t('filinq', 'Proposed legal basis')"
-						:placeholder="t('filinq', 'No proposal')"
-						@update:modelValue="onBasesChange(entityType, $event)" />
-				</div>
-			</div>
-		</NcSettingsSection>
-
-		<NcSettingsSection
-			:name="t('filinq', 'Entity types to detect')"
-			:description="
-				t(
-					'filinq',
-					'Choose which entity types are detected automatically during analysis. Types left off are not detected or stored, but can still be added manually per document and will be anonymised. Leaving every type on detects all types.',
-				)
-			">
-			<EntityTypeSelector
-				v-model="enabledEntityTypes"
-				:options="grondslagEntityTypes" />
-		</NcSettingsSection>
-
-		<NcSettingsSection
-			:name="t('filinq', 'Metadata Enrichment')"
-			:description="
-				t('filinq', 'Configure automatic metadata enrichment for documents')
-			">
-			<SettingSwitchRow
-				v-model="settings.enable_language_detection"
-				:label="t('filinq', 'Language Detection')"
-				:description="
-					t('filinq', 'Automatically detect the language of documents')
-				" />
-
-			<SettingSwitchRow
-				v-model="settings.enable_keyword_extraction"
-				:label="t('filinq', 'Keyword Extraction')"
-				:description="
-					t(
-						'filinq',
-						'Automatically extract keywords from document content',
-					)
-				" />
-
-			<SettingSwitchRow
-				v-model="settings.enable_topic_classification"
-				:label="t('filinq', 'Topic Classification')"
-				:description="
-					t('filinq', 'Automatically classify documents by topic')
-				" />
-
-			<SettingSwitchRow
-				v-model="settings.enable_contract_term_extraction"
-				:label="t('filinq', 'Contract terms')"
-				:description="
-					t(
-						'filinq',
-						'Suggest dates, notice periods and values from contract documents. A suggestion changes nothing until somebody accepts it.',
-					)
-				" />
-
-			<SettingSwitchRow
-				v-model="settings.enable_inbound_classification"
-				:label="t('filinq', 'Inbound classification')"
-				:description="
-					t(
-						'filinq',
-						'Suggest a document type, a sender and a dossier for documents that come in. A suggestion changes nothing until somebody confirms it.',
-					)
-				"
-				data-testid="settings-inbound-classification" />
-
-			<!-- BRP lookup of a BSN on an arriving document (intake-base-registry-enrichment D3): off by default. -->
-			<SettingSwitchRow
-				v-model="settings['intake.brp_lookup_enabled']"
-				:label="t('filinq', 'Look up BSNs in the BRP')"
-				:description="
-					t(
-						'filinq',
-						'Ask the BRP for the name and address behind a BSN on an arriving document. Only for intake rules that state a purpose, and only as a suggestion somebody accepts.',
-					)
-				"
-				data-testid="settings-brp-lookup" />
-			<div class="setting-item">
-				<NcTextField
-					:modelValue="String(settings.extraction_unattended_threshold)"
-					type="number"
-					min="0.6"
-					max="1"
-					step="0.01"
-					:label="t('filinq', 'Confidence for unattended receipts and invoices')"
-					:error="!!unattendedThresholdError"
-					:helperText="
-						unattendedThresholdError
-						|| t(
-							'filinq',
-							'A read receipt or invoice passes without a person only when every field it needs is read at least this sure. Between 0.6 and 1.0; 0.9 by default.',
-						)
-					"
-					data-testid="settings-unattended-threshold"
-					@update:modelValue="settings.extraction_unattended_threshold = $event" />
-			</div>
-		</NcSettingsSection>
-
-		<NcSettingsSection
-			:name="t('filinq', 'OCR Document Scanning')"
-			:description="
-				t(
-					'filinq',
-					'Configure Tesseract OCR for extracting text from scanned documents and images',
-				)
-			">
-			<!-- Tesseract availability status -->
-			<div v-if="ocrStatus.tesseractAvailable" class="setting-item">
-				<NcNoteCard type="success">
-					{{
-						t('filinq', 'Tesseract OCR is installed: {version}', {
-							version: ocrStatus.tesseractVersion || 'unknown',
-						})
-					}}
-				</NcNoteCard>
-			</div>
-			<div v-else class="setting-item">
-				<NcNoteCard type="warning">
-					{{
-						t(
-							'filinq',
-							'Tesseract OCR is not installed. Install tesseract-ocr on the server to enable OCR for scanned documents.',
-						)
-					}}
-				</NcNoteCard>
-			</div>
-
-			<!-- qpdf availability: unlocking a password-protected PDF needs it (REQ-PPR-003) -->
-			<div class="setting-item" data-testid="qpdf-status">
-				<NcNoteCard :type="qpdfStatus.available ? 'success' : 'warning'">
-					{{
-						qpdfStatus.available
-							? t('filinq', 'qpdf is installed: {version}', { version: qpdfStatus.version || 'unknown' })
-							: t('filinq', 'qpdf is not installed. Install qpdf on the server to remove the password of a locked PDF.')
-					}}
-				</NcNoteCard>
-			</div>
-
-			<!-- OCR enable/disable toggle -->
-			<SettingSwitchRow
-				v-model="settings.ocr_enabled"
-				:label="t('filinq', 'Enable OCR')"
-				:description="
-					t(
-						'filinq',
-						'Automatically extract text from scanned documents and images using Tesseract OCR',
-					)
-				" />
-
-			<!-- Read arriving intake scans in the background (intake-ocr-on-arrival) -->
-			<SettingSwitchRow
-				v-model="settings.ocr_on_arrival"
-				:label="t('filinq', 'Read scans on arrival')"
-				:description="
-					t(
-						'filinq',
-						'Read the text of a scan or photo in the inbox as soon as it arrives, so it can be searched. Needs OCR on and Tesseract installed.',
-					)
-				" />
-
-			<!-- Language selection -->
-			<div class="setting-item">
-				<div class="setting-label">
-					{{ t('filinq', 'OCR Languages') }}
-				</div>
-				<div class="ocr-languages">
-					<NcCheckboxRadioSwitch
-						:modelValue="ocrLanguages.nld"
-						@update:modelValue="ocrLanguages.nld = $event">
-						{{ t('filinq', 'Dutch (nld)') }}
-					</NcCheckboxRadioSwitch>
-					<NcCheckboxRadioSwitch
-						:modelValue="ocrLanguages.eng"
-						@update:modelValue="ocrLanguages.eng = $event">
-						{{ t('filinq', 'English (eng)') }}
-					</NcCheckboxRadioSwitch>
-					<NcCheckboxRadioSwitch
-						:modelValue="ocrLanguages.deu"
-						@update:modelValue="ocrLanguages.deu = $event">
-						{{ t('filinq', 'German (deu)') }}
-					</NcCheckboxRadioSwitch>
-					<NcCheckboxRadioSwitch
-						:modelValue="ocrLanguages.fra"
-						@update:modelValue="ocrLanguages.fra = $event">
-						{{ t('filinq', 'French (fra)') }}
-					</NcCheckboxRadioSwitch>
-				</div>
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'Select languages for OCR text recognition. At least one language must be selected.',
-						)
-					}}
-				</div>
-			</div>
-
-			<!-- DPI configuration -->
-			<div class="setting-item">
-				<div class="input-field">
-					<label for="ocr-dpi">{{ t('filinq', 'OCR DPI') }}</label>
-					<input
-						id="ocr-dpi"
-						v-model.number="settings.ocr_dpi"
-						type="number"
-						min="72"
-						max="600"
-						placeholder="300" />
-				</div>
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'DPI for PDF-to-image conversion during OCR. Higher values improve accuracy but increase processing time. Default: 300.',
-						)
-					}}
-				</div>
-			</div>
-		</NcSettingsSection>
-
-		<NcSettingsSection
-			:name="t('filinq', 'PDF/A validation')"
-			:description="
-				t(
-					'filinq',
-					'Check documents against the PDF/A standard with veraPDF, installed on this server. Documents are never sent elsewhere.',
-				)
-			">
-			<div class="setting-item" data-testid="verapdf-status">
-				<NcNoteCard v-if="veraPdfStatus.available" type="success">
-					{{
-						t('filinq', 'The PDF/A validator is installed: {version}', {
-							version: veraPdfStatus.version,
-						})
-					}}
-				</NcNoteCard>
-				<NcNoteCard v-else-if="!veraPdfStatus.enabled" type="info">
-					{{
-						t(
-							'filinq',
-							'The PDF/A validator is switched off in the app config (filinq.verapdf.enabled).',
-						)
-					}}
-				</NcNoteCard>
-				<NcNoteCard v-else type="warning">
-					{{
-						t(
-							'filinq',
-							'The PDF/A validator (veraPDF) is not installed. Without it, Filinq only checks that a PDF claims to be PDF/A, not that it is.',
-						)
-					}}
-				</NcNoteCard>
-			</div>
-		</NcSettingsSection>
-
-		<!-- files-confidential-labels — read-only signal ingested from
-		     files_confidential (TSCP/BAILS system tags). No policy/enforcement
-		     of its own: the vocabulary controls which tag names are recognised,
-		     and the priority hint (off by default) only reorders batch/folder
-		     analysis. -->
-		<NcSettingsSection
-			:name="t('filinq', 'Confidentiality Labels')"
-			:description="
-				t(
-					'filinq',
-					'Consume confidentiality labels already assigned by files_confidential (TSCP/BAILS) as a read-only sensitivity signal. This never blocks, redacts or gates anything.',
-				)
-			">
-			<SettingSwitchRow
-				v-model="settings['filinq.confidentiality.prioritise_analysis']"
-				:label="
-					t(
-						'filinq',
-						'Prioritise higher-confidentiality files in batch/folder analysis',
-					)
-				"
-				:description="
-					t(
-						'filinq',
-						'Off by default. When enabled, files with a higher confidentiality label are analysed sooner — a suggestion only, it never skips, blocks or redacts files.',
-					)
-				" />
-
-			<div class="setting-item">
-				<div class="input-field">
-					<label for="confidentiality-vocabulary">{{
-						t('filinq', 'Label vocabulary (JSON)')
-					}}</label>
-					<textarea
-						id="confidentiality-vocabulary"
-						v-model="confidentialityVocabularyText"
-						rows="4"
-						class="confidentiality-vocabulary-input"
-						@blur="onConfidentialityVocabularyBlur" />
-				</div>
-				<NcNoteCard v-if="confidentialityVocabularyError" type="error">
-					{{ confidentialityVocabularyError }}
-				</NcNoteCard>
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'Maps files_confidential tag names to a normalised level (higher = more confidential). Unmatched tags are ignored. Default: Public=0, Internal=1, Confidential=2, Secret=3.',
-						)
-					}}
-				</div>
-			</div>
-		</NcSettingsSection>
-
+		:showReimport="false"
+		@tabChange="activeTab = $event">
 		<NcSettingsSection
 			:name="t('filinq', 'Data Storage')"
 			:description="
@@ -648,339 +111,904 @@
 				:name="t('filinq', 'Loading settings')" />
 		</NcSettingsSection>
 
+		<!-- files-confidential-labels — read-only signal ingested from
+		     files_confidential (TSCP/BAILS system tags). No policy/enforcement
+		     of its own: the vocabulary controls which tag names are recognised,
+		     and the priority hint (off by default) only reorders batch/folder
+		     analysis. -->
 		<NcSettingsSection
-			:name="t('filinq', 'Digital Signing')"
+			:name="t('filinq', 'Confidentiality Labels')"
 			:description="
 				t(
 					'filinq',
-					'Configure digital document signing capabilities (eIDAS SES, AdES, QES)',
+					'Consume confidentiality labels already assigned by files_confidential (TSCP/BAILS) as a read-only sensitivity signal. This never blocks, redacts or gates anything.',
 				)
 			">
 			<SettingSwitchRow
-				v-model="settings.signing_enabled"
-				:label="t('filinq', 'Enable Digital Signing')"
+				v-model="settings['filinq.confidentiality.prioritise_analysis']"
+				:label="
+					t(
+						'filinq',
+						'Prioritise higher-confidentiality files in batch/folder analysis',
+					)
+				"
 				:description="
 					t(
 						'filinq',
-						'Allow users to create and manage digital signing requests',
+						'Off by default. When enabled, files with a higher confidentiality label are analysed sooner — a suggestion only, it never skips, blocks or redacts files.',
 					)
 				" />
 
 			<div class="setting-item">
 				<div class="input-field">
-					<label for="signing-provider">{{
-						t('filinq', 'Signing Provider')
+					<label for="confidentiality-vocabulary">{{
+						t('filinq', 'Label vocabulary (JSON)')
 					}}</label>
-					<select
-						id="signing-provider"
-						v-model="settings.signing_provider"
-						style="
-							padding: 8px;
-							border: 1px solid var(--color-border);
-							border-radius: var(--border-radius);
-							background-color: var(--color-main-background);
-							color: var(--color-main-text);
-						">
-						<option value="native">
-							{{ t('filinq', 'Native (built-in SES)') }}
-						</option>
-						<option value="validsign">
-							{{ t('filinq', 'ValidSign') }}
-						</option>
-						<option v-if="libresignAvailable" value="libresign">
-							{{ t('filinq', 'LibreSign (certificate)') }}
-						</option>
-					</select>
+					<textarea
+						id="confidentiality-vocabulary"
+						v-model="confidentialityVocabularyText"
+						rows="4"
+						class="confidentiality-vocabulary-input"
+						@blur="onConfidentialityVocabularyBlur" />
 				</div>
-				<NcNoteCard
-					v-if="
-						settings.signing_provider === 'libresign'
-						&& !libresignAvailable
-					"
-					type="error">
-					{{
-						t(
-							'filinq',
-							'LibreSign is chosen but the LibreSign app is not enabled. Signing requests fail until you enable it or choose another provider.',
-						)
-					}}
+				<NcNoteCard v-if="confidentialityVocabularyError" type="error">
+					{{ confidentialityVocabularyError }}
 				</NcNoteCard>
 				<div class="setting-description">
 					{{
 						t(
 							'filinq',
-							'The signing provider to use for new signing requests',
-						)
-					}}
-				</div>
-			</div>
-
-			<SettingSwitchRow
-				v-if="settings.signing_provider === 'libresign'"
-				v-model="settings.libresign_qualified"
-				:label="t('filinq', 'LibreSign certificate is qualified')"
-				:description="
-					t(
-						'filinq',
-						'Turn this on only when LibreSign signs with a qualified certificate from a trust service provider. Only then can a request ask for a qualified signature (QES).',
-					)
-				" />
-
-			<div class="setting-item">
-				<div class="input-field">
-					<label for="signing-default-level">{{
-						t('filinq', 'Default Signature Level')
-					}}</label>
-					<select
-						id="signing-default-level"
-						v-model="settings.signing_default_level"
-						style="
-							padding: 8px;
-							border: 1px solid var(--color-border);
-							border-radius: var(--border-radius);
-							background-color: var(--color-main-background);
-							color: var(--color-main-text);
-						">
-						<option value="SES">
-							{{ t('filinq', 'SES — Simple Electronic Signature') }}
-						</option>
-						<option value="AdES">
-							{{ t('filinq', 'AdES — Advanced Electronic Signature') }}
-						</option>
-						<option value="QES">
-							{{
-								t(
-									'filinq',
-									'QES — Qualified Electronic Signature (PKIoverheid)',
-								)
-							}}
-						</option>
-					</select>
-				</div>
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'The eIDAS signature level applied to new signing requests unless overridden',
-						)
-					}}
-				</div>
-			</div>
-
-			<div class="setting-item">
-				<div class="input-field">
-					<label for="signing-expiry-days">{{
-						t('filinq', 'Default Request Expiry (days)')
-					}}</label>
-					<input
-						id="signing-expiry-days"
-						v-model.number="settings.signing_request_expiry_days"
-						type="number"
-						min="1"
-						max="365"
-						placeholder="30" />
-				</div>
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'Number of days before an unsigned signing request expires (1–365). Archiefwet requires minimum 10-year audit trail retention.',
-						)
-					}}
-				</div>
-			</div>
-
-			<div class="setting-item">
-				<div class="input-field">
-					<label for="signing-guardian-consent-age">{{
-						t('filinq', 'Guardian consent age')
-					}}</label>
-					<input
-						id="signing-guardian-consent-age"
-						v-model.number="settings.signing_guardian_consent_age"
-						type="number"
-						min="1"
-						max="21"
-						placeholder="16" />
-				</div>
-				<div class="setting-description">
-					{{
-						t(
-							'filinq',
-							'Signers under this age sign only with a parent or guardian on the request. The default is 16, the Dutch age of consent.',
+							'Maps files_confidential tag names to a normalised level (higher = more confidential). Unmatched tags are ignored. Default: Public=0, Internal=1, Confidential=2, Secret=3.',
 						)
 					}}
 				</div>
 			</div>
 		</NcSettingsSection>
-
-		<!-- Signer identity rails (signer-identity-rails): its own admin endpoint -->
-		<SignerIdentitySettings v-if="isAdmin" />
-		<SigningSourcesSettings v-if="isAdmin" />
-		<CaseSystemDeliverySettings v-if="isAdmin" />
-		<!-- Finality rules (finish-half-built-capabilities 3.2): the caller of POST /api/document-finality-rules -->
-		<DocumentFinalityRuleSettings v-if="isAdmin" />
-		<BridgeSourcesSettings v-if="isAdmin" />
-
-		<!-- Waarmerk organisation certificate (document-waarmerk-certification): its own admin endpoint -->
-		<WaarmerkSettings v-if="isAdmin" />
-		<DocumentWebhooksSection v-if="isAdmin" />
-
-		<IntegrityScanSection v-if="isAdmin" />
-
-		<EmailIngestionSettings v-if="isAdmin" />
-		<ModelFillingSettings v-if="isAdmin" />
-
-		<MailArchiveImportSettings v-if="isAdmin" />
 
 		<!-- Page layouts (documents-from-a-template REQ-DFT-01): their own endpoints -->
 		<PageLayoutSettings v-if="isAdmin" />
 
-		<!-- Entity detection provider (llm-entity-detection-provider): its own admin endpoint -->
-		<DetectionProviderSettings v-if="isAdmin" />
+		<SaveAllBar :saving="saving" @save="saveAll" />
 
-		<!-- AVG Art. 30 processing-activity register (provided by OpenRegister) -->
-		<NcSettingsSection
-			v-if="isAdmin"
-			:name="t('filinq', 'Processing Activity Register (AVG Art. 30)')"
-			:description="
-				t(
-					'filinq',
-					'Filinq\'s document-processing activities are recorded in OpenRegister\'s platform processing-activity register. The Art. 30 register, per-access logging, exports, and access control are provided by OpenRegister; Filinq contributes the four activity categories.',
-				)
-			"
-			docUrl="https://conduction.gitbook.io/filinq-nextcloud/">
-			<div v-if="!openRegisterInstalled" class="setting-item">
-				<NcNoteCard type="warning">
-					{{
-						t(
-							'filinq',
-							'OpenRegister is not installed. The processing-activity register and Art. 30 export are provided by OpenRegister and are unavailable until it is installed.',
-						)
-					}}
-				</NcNoteCard>
-			</div>
-			<template v-else>
-				<!-- Controller-identity record state + configure prompt (OR-PA-1) -->
-				<div class="setting-item">
-					<NcNoteCard type="info">
+		<template #tab-detection>
+			<!-- Anonymiser backend warning (shown when regex-only and admin has not dismissed) -->
+			<AnonymiserBackendWarning
+				v-if="isAdmin"
+				:showWarning="anonymiserBackend.showWarning"
+				:appApiInstalled="anonymiserBackend.appApiInstalled"
+				:warning="anonymiserBackend.warning"
+				:activeMethod="anonymiserBackend.activeMethod"
+				:effectiveMethod="anonymiserBackend.effectiveMethod"
+				:showActiveBackend="true"
+				@dismissed="onAnonymiserWarningDismissed" />
+
+			<NcSettingsSection
+				:name="t('filinq', 'Anonymisation')"
+				:description="
+					t(
+						'filinq',
+						'Configure how anonymised documents are written back to Nextcloud',
+					)
+				">
+				<div
+					v-if="isAdmin && anonymiserBackend.warningDismissed"
+					class="setting-item">
+					<div class="setting-label">
+						{{ t('filinq', 'Show anonymiser backend warning') }}
+					</div>
+					<NcCheckboxRadioSwitch
+						:aria-label="t('filinq', 'Show anonymiser backend warning')"
+						:modelValue="false"
+						type="switch"
+						@update:modelValue="resetAnonymiserWarning" />
+					<div class="setting-description">
 						{{
 							t(
 								'filinq',
-								'The verantwoordelijke (controller) identity for the Art. 30 register is maintained centrally in OpenRegister. If it has not been configured, the export still succeeds with identity fields rendered as "not configured". Configure it once in OpenRegister to have it appear on every export.',
+								'Re-enable the anonymiser backend warning banner. It was previously dismissed and will appear again on the next page load.',
 							)
 						}}
-					</NcNoteCard>
-					<NcButton
-						variant="secondary"
-						@click="
-							openLink(
-								'/index.php/settings/admin/openregister',
-								'_blank',
-							)
+					</div>
+				</div>
+
+				<div class="setting-item">
+					<div class="setting-label">
+						{{
+							t('filinq', 'Default output format for anonymised documents')
+						}}
+					</div>
+					<NcCheckboxRadioSwitch
+						v-for="option in outputFormatOptions"
+						:key="option.value"
+						:modelValue="
+							settings['filinq.anonymisation.default_output_format']
+						"
+						:value="option.value"
+						name="anonymisation_output_format"
+						type="radio"
+						@update:modelValue="
+							settings['filinq.anonymisation.default_output_format'] =
+								$event
 						">
-						<template #icon>
-							<OpenInNew :size="20" />
-						</template>
-						{{
-							t(
-								'filinq',
-								'Configure controller identity in OpenRegister',
-							)
-						}}
-					</NcButton>
-				</div>
-
-				<!-- Activity catalogue (the four Filinq categories) -->
-				<div class="setting-item">
-					<div class="setting-label">
-						{{ t('filinq', 'Filinq processing activities') }}
-					</div>
+						{{ option.label }}
+					</NcCheckboxRadioSwitch>
 					<div class="setting-description">
 						{{
 							t(
 								'filinq',
-								'Filinq declares four processing activities. They are seeded into OpenRegister as drafts when the Filinq register configuration is imported; activate them in OpenRegister to make Filinq processing attributable in the Art. 30 register.',
+								'Controls what the anonymise endpoints write back to Nextcloud Files by default. "PDF only" converts the result to PDF/A-3b and then deletes the native-format intermediate, so no re-editable copy of the redacted document is left behind — PDF flattens the text into a glyph stream and strips most metadata channels that would otherwise still name the original entities. "PDF and native file" also keeps the native version (DOCX, ODT, …) alongside the PDF. "Native format only" skips conversion entirely. Callers can always override per-request by sending outputFormat: "pdf-only", "pdf", or "preserve".',
 							)
 						}}
 					</div>
-					<ul class="processing-activities">
-						<li
-							v-for="activity in processingActivities"
-							:key="activity.code">
-							<strong>{{ activity.name }}</strong>
-							<span class="processing-meta">{{
-								activity.purpose
-							}}</span>
-							<span class="processing-meta">{{
-								t('filinq', 'Retention: {ref}', {
-									ref: activity.retention,
-								})
-							}}</span>
-						</li>
-					</ul>
-				</div>
-
-				<!-- Art. 30 export entry point (delegates to OpenRegister, OR-PA-7) -->
-				<div class="setting-item">
-					<div class="setting-label">
-						{{ t('filinq', 'Art. 30 export') }}
-					</div>
-					<div class="setting-description">
-						{{
-							t(
-								'filinq',
-								"The Art. 30 export and per-subject (betrokkene) inzage extract are produced by OpenRegister, scoped to Filinq's registers, and never contain literal personal data beyond what the data subject is entitled to. Access is restricted to administrators and the privacy officer (FG) group; non-admins are denied.",
-							)
-						}}
-					</div>
-					<div class="processing-export-actions">
-						<NcButton variant="primary" @click="openProcessingExport">
-							<template #icon>
-								<FileExportOutline :size="20" />
-							</template>
-							{{
-								t(
-									'filinq',
-									'Open processing-activity log in OpenRegister',
-								)
-							}}
-						</NcButton>
-						<NcButton
-							variant="secondary"
-							@click="
-								openLink(
-									'/index.php/apps/openregister/api/avg/verwerkingen/betrokkene',
-									'_blank',
-								)
-							">
-							<template #icon>
-								<AccountSearchOutline :size="20" />
-							</template>
-							{{ t('filinq', 'Per-subject (betrokkene) extract') }}
-						</NcButton>
-					</div>
-					<div class="setting-description">
+					<div
+						v-if="
+							settings['filinq.anonymisation.default_output_format']
+							!== 'preserve'
+						"
+						class="setting-description">
 						<em>{{
 							t(
 								'filinq',
-								'Note: the per-access read log and per-subject extract are available now. The aggregate Art. 30 register export to JSON/CSV/PDF is a forthcoming OpenRegister capability; until it lands, use the read-log query surface above.',
+								'Conversion requires either a supported Office app integration (Collabora, OnlyOffice, or Euro Office) for the best fidelity, or the bundled PhpWord + mPDF fallback for DOC/DOCX/ODT/RTF/HTML/TXT. Spreadsheet and presentation formats are not supported in the fallback tier and will return an error unless an Office app is configured.',
 							)
 						}}</em>
 					</div>
 				</div>
-			</template>
-		</NcSettingsSection>
 
-		<div class="button-container">
-			<NcButton variant="primary" :disabled="saving" @click="saveAll">
-				<template #icon>
-					<NcLoadingIcon v-if="saving" :size="20" />
-					<Plus v-else :size="20" />
+				<div class="setting-item">
+					<div class="setting-label">
+						{{ t('filinq', 'Four eyes when anonymising') }}
+					</div>
+					<NcCheckboxRadioSwitch
+						v-for="option in fourEyesOptions"
+						:key="option.value"
+						:modelValue="settings.redaction_four_eyes"
+						:value="option.value"
+						name="redaction_four_eyes"
+						type="radio"
+						@update:modelValue="settings.redaction_four_eyes = $event">
+						{{ option.label }}
+					</NcCheckboxRadioSwitch>
+					<div class="setting-description">
+						{{
+							t(
+								'filinq',
+								'Whether the person who checked the findings of a document may also anonymise it. With four eyes a colleague must anonymise it. A Woo case is a dossier run, or a document a case system flags as one.',
+							)
+						}}
+					</div>
+				</div>
+
+				<div class="setting-item">
+					<NcTextField
+						:modelValue="settings['anonymisation.output_subfolder_name']"
+						:label="t('filinq', 'Subfolder for anonymised copies')"
+						:error="!!outputSubfolderError"
+						:helperText="
+							outputSubfolderError
+							|| t(
+								'filinq',
+								'Use lowercase letters, digits, hyphens and underscores only.',
+							)
+						"
+						@update:modelValue="
+							settings['anonymisation.output_subfolder_name'] = $event
+						" />
+					<div class="setting-description">
+						{{
+							t(
+								'filinq',
+								'Batch and folder anonymisation put the redacted copies in this subfolder, next to the originals.',
+							)
+						}}
+					</div>
+				</div>
+
+				<div class="setting-item">
+					<NcTextField
+						:modelValue="String(settings['filinq.review.certain_from'])"
+						type="number"
+						min="0"
+						max="1"
+						step="0.05"
+						:label="t('filinq', 'Certain from (review workbench)')"
+						:helperText="
+							t(
+								'filinq',
+								'A detected finding below this confidence is shown as uncertain and needs an explicit decision before the document can be marked as reviewed. It cannot be lower than the detection floor set in OpenRegister.',
+							)
+						"
+						data-testid="certain-from"
+						@update:modelValue="
+							settings['filinq.review.certain_from'] = $event
+						" />
+				</div>
+
+				<div class="setting-item">
+					<NcTextField
+						:modelValue="settings['woo.default_publisher']"
+						:label="t('filinq', 'Publisher (TOOI identifier)')"
+						:helperText="t('filinq', 'A new publication starts with this publisher.')"
+						data-testid="settings-woo-default-publisher"
+						@update:modelValue="settings['woo.default_publisher'] = $event" />
+				</div>
+			</NcSettingsSection>
+
+			<NcSettingsSection
+				:name="t('filinq', 'Entity types to detect')"
+				:description="
+					t(
+						'filinq',
+						'Choose which entity types are detected automatically during analysis. Types left off are not detected or stored, but can still be added manually per document and will be anonymised. Leaving every type on detects all types.',
+					)
+				">
+				<EntityTypeSelector
+					v-model="enabledEntityTypes"
+					:options="grondslagEntityTypes" />
+			</NcSettingsSection>
+
+			<!-- Entity detection provider (llm-entity-detection-provider): its own admin endpoint -->
+			<DetectionProviderSettings v-if="isAdmin" />
+
+			<NcSettingsSection
+				:name="t('filinq', 'Legal basis per entity type')"
+				:description="
+					t(
+						'filinq',
+						'Propose a default legal basis (grondslag) per detected entity type. After analysis, each detected entity is pre-filled with the selected basis (or bases) for its type when none has been assigned yet — operators can always override, and entity types left unmapped get no proposal.',
+					)
+				">
+				<div v-if="grondslagBaseOptions.length === 0" class="setting-item">
+					<NcNoteCard type="info">
+						{{
+							t(
+								'filinq',
+								'No legal bases (grondslagen) are available yet. Add base records to the dossier register to map them here.',
+							)
+						}}
+					</NcNoteCard>
+				</div>
+				<div v-else>
+					<div
+						v-for="entityType in grondslagEntityTypes"
+						:key="entityType"
+						class="setting-item">
+						<div class="setting-label">
+							{{ entityType }}
+						</div>
+						<NcSelect
+							:options="grondslagBaseOptions"
+							:multiple="true"
+							:closeOnSelect="false"
+							:modelValue="selectedBasesFor(entityType)"
+							:inputLabel="t('filinq', 'Proposed legal basis')"
+							:placeholder="t('filinq', 'No proposal')"
+							@update:modelValue="onBasesChange(entityType, $event)" />
+					</div>
+				</div>
+			</NcSettingsSection>
+
+			<NcSettingsSection
+				:name="t('filinq', 'Consent Settings')"
+				:description="
+					t('filinq', 'Configure GDPR publication consent tracking settings')
+				">
+				<div class="setting-item">
+					<div class="input-field">
+						<label for="objection-period">{{
+							t('filinq', 'Objection Period (days)')
+						}}</label>
+						<input
+							id="objection-period"
+							v-model.number="settings.publication_objection_period_days"
+							type="number"
+							min="1"
+							max="365"
+							placeholder="28" />
+					</div>
+					<span class="setting-description">
+						{{
+							t(
+								'filinq',
+								'Minimum number of days entities have to submit an objection before publication (Wet Open Overheid: minimum 4 weeks)',
+							)
+						}}
+					</span>
+				</div>
+			</NcSettingsSection>
+
+			<ModelFillingSettings v-if="isAdmin" />
+
+			<SaveAllBar :saving="saving" @save="saveAll" />
+		</template>
+
+		<template #tab-documents>
+			<NcSettingsSection
+				:name="t('filinq', 'OCR Document Scanning')"
+				:description="
+					t(
+						'filinq',
+						'Configure Tesseract OCR for extracting text from scanned documents and images',
+					)
+				">
+				<!-- Tesseract availability status -->
+				<div v-if="ocrStatus.tesseractAvailable" class="setting-item">
+					<NcNoteCard type="success">
+						{{
+							t('filinq', 'Tesseract OCR is installed: {version}', {
+								version: ocrStatus.tesseractVersion || 'unknown',
+							})
+						}}
+					</NcNoteCard>
+				</div>
+				<div v-else class="setting-item">
+					<NcNoteCard type="warning">
+						{{
+							t(
+								'filinq',
+								'Tesseract OCR is not installed. Install tesseract-ocr on the server to enable OCR for scanned documents.',
+							)
+						}}
+					</NcNoteCard>
+				</div>
+
+				<!-- qpdf availability: unlocking a password-protected PDF needs it (REQ-PPR-003) -->
+				<div class="setting-item" data-testid="qpdf-status">
+					<NcNoteCard :type="qpdfStatus.available ? 'success' : 'warning'">
+						{{
+							qpdfStatus.available
+								? t('filinq', 'qpdf is installed: {version}', { version: qpdfStatus.version || 'unknown' })
+								: t('filinq', 'qpdf is not installed. Install qpdf on the server to remove the password of a locked PDF.')
+						}}
+					</NcNoteCard>
+				</div>
+
+				<!-- OCR enable/disable toggle -->
+				<SettingSwitchRow
+					v-model="settings.ocr_enabled"
+					:label="t('filinq', 'Enable OCR')"
+					:description="
+						t(
+							'filinq',
+							'Automatically extract text from scanned documents and images using Tesseract OCR',
+						)
+					" />
+
+				<!-- Read arriving intake scans in the background (intake-ocr-on-arrival) -->
+				<SettingSwitchRow
+					v-model="settings.ocr_on_arrival"
+					:label="t('filinq', 'Read scans on arrival')"
+					:description="
+						t(
+							'filinq',
+							'Read the text of a scan or photo in the inbox as soon as it arrives, so it can be searched. Needs OCR on and Tesseract installed.',
+						)
+					" />
+
+				<!-- Language selection -->
+				<div class="setting-item">
+					<div class="setting-label">
+						{{ t('filinq', 'OCR Languages') }}
+					</div>
+					<div class="ocr-languages">
+						<NcCheckboxRadioSwitch
+							:modelValue="ocrLanguages.nld"
+							@update:modelValue="ocrLanguages.nld = $event">
+							{{ t('filinq', 'Dutch (nld)') }}
+						</NcCheckboxRadioSwitch>
+						<NcCheckboxRadioSwitch
+							:modelValue="ocrLanguages.eng"
+							@update:modelValue="ocrLanguages.eng = $event">
+							{{ t('filinq', 'English (eng)') }}
+						</NcCheckboxRadioSwitch>
+						<NcCheckboxRadioSwitch
+							:modelValue="ocrLanguages.deu"
+							@update:modelValue="ocrLanguages.deu = $event">
+							{{ t('filinq', 'German (deu)') }}
+						</NcCheckboxRadioSwitch>
+						<NcCheckboxRadioSwitch
+							:modelValue="ocrLanguages.fra"
+							@update:modelValue="ocrLanguages.fra = $event">
+							{{ t('filinq', 'French (fra)') }}
+						</NcCheckboxRadioSwitch>
+					</div>
+					<div class="setting-description">
+						{{
+							t(
+								'filinq',
+								'Select languages for OCR text recognition. At least one language must be selected.',
+							)
+						}}
+					</div>
+				</div>
+
+				<!-- DPI configuration -->
+				<div class="setting-item">
+					<div class="input-field">
+						<label for="ocr-dpi">{{ t('filinq', 'OCR DPI') }}</label>
+						<input
+							id="ocr-dpi"
+							v-model.number="settings.ocr_dpi"
+							type="number"
+							min="72"
+							max="600"
+							placeholder="300" />
+					</div>
+					<div class="setting-description">
+						{{
+							t(
+								'filinq',
+								'DPI for PDF-to-image conversion during OCR. Higher values improve accuracy but increase processing time. Default: 300.',
+							)
+						}}
+					</div>
+				</div>
+			</NcSettingsSection>
+
+			<NcSettingsSection
+				:name="t('filinq', 'PDF/A validation')"
+				:description="
+					t(
+						'filinq',
+						'Check documents against the PDF/A standard with veraPDF, installed on this server. Documents are never sent elsewhere.',
+					)
+				">
+				<div class="setting-item" data-testid="verapdf-status">
+					<NcNoteCard v-if="veraPdfStatus.available" type="success">
+						{{
+							t('filinq', 'The PDF/A validator is installed: {version}', {
+								version: veraPdfStatus.version,
+							})
+						}}
+					</NcNoteCard>
+					<NcNoteCard v-else-if="!veraPdfStatus.enabled" type="info">
+						{{
+							t(
+								'filinq',
+								'The PDF/A validator is switched off in the app config (filinq.verapdf.enabled).',
+							)
+						}}
+					</NcNoteCard>
+					<NcNoteCard v-else type="warning">
+						{{
+							t(
+								'filinq',
+								'The PDF/A validator (veraPDF) is not installed. Without it, Filinq only checks that a PDF claims to be PDF/A, not that it is.',
+							)
+						}}
+					</NcNoteCard>
+				</div>
+			</NcSettingsSection>
+
+			<NcSettingsSection
+				:name="t('filinq', 'Metadata Enrichment')"
+				:description="
+					t('filinq', 'Configure automatic metadata enrichment for documents')
+				">
+				<SettingSwitchRow
+					v-model="settings.enable_language_detection"
+					:label="t('filinq', 'Language Detection')"
+					:description="
+						t('filinq', 'Automatically detect the language of documents')
+					" />
+
+				<SettingSwitchRow
+					v-model="settings.enable_keyword_extraction"
+					:label="t('filinq', 'Keyword Extraction')"
+					:description="
+						t(
+							'filinq',
+							'Automatically extract keywords from document content',
+						)
+					" />
+
+				<SettingSwitchRow
+					v-model="settings.enable_topic_classification"
+					:label="t('filinq', 'Topic Classification')"
+					:description="
+						t('filinq', 'Automatically classify documents by topic')
+					" />
+
+				<SettingSwitchRow
+					v-model="settings.enable_contract_term_extraction"
+					:label="t('filinq', 'Contract terms')"
+					:description="
+						t(
+							'filinq',
+							'Suggest dates, notice periods and values from contract documents. A suggestion changes nothing until somebody accepts it.',
+						)
+					" />
+
+				<SettingSwitchRow
+					v-model="settings.enable_inbound_classification"
+					:label="t('filinq', 'Inbound classification')"
+					:description="
+						t(
+							'filinq',
+							'Suggest a document type, a sender and a dossier for documents that come in. A suggestion changes nothing until somebody confirms it.',
+						)
+					"
+					data-testid="settings-inbound-classification" />
+
+				<!-- BRP lookup of a BSN on an arriving document (intake-base-registry-enrichment D3): off by default. -->
+				<SettingSwitchRow
+					v-model="settings['intake.brp_lookup_enabled']"
+					:label="t('filinq', 'Look up BSNs in the BRP')"
+					:description="
+						t(
+							'filinq',
+							'Ask the BRP for the name and address behind a BSN on an arriving document. Only for intake rules that state a purpose, and only as a suggestion somebody accepts.',
+						)
+					"
+					data-testid="settings-brp-lookup" />
+				<div class="setting-item">
+					<NcTextField
+						:modelValue="String(settings.extraction_unattended_threshold)"
+						type="number"
+						min="0.6"
+						max="1"
+						step="0.01"
+						:label="t('filinq', 'Confidence for unattended receipts and invoices')"
+						:error="!!unattendedThresholdError"
+						:helperText="
+							unattendedThresholdError
+							|| t(
+								'filinq',
+								'A read receipt or invoice passes without a person only when every field it needs is read at least this sure. Between 0.6 and 1.0; 0.9 by default.',
+							)
+						"
+						data-testid="settings-unattended-threshold"
+						@update:modelValue="settings.extraction_unattended_threshold = $event" />
+				</div>
+			</NcSettingsSection>
+
+			<IntegrityScanSection v-if="isAdmin" />
+
+			<!-- Finality rules (finish-half-built-capabilities 3.2): the caller of POST /api/document-finality-rules -->
+			<DocumentFinalityRuleSettings v-if="isAdmin" />
+
+			<SaveAllBar :saving="saving" @save="saveAll" />
+		</template>
+
+		<template #tab-signing>
+			<NcSettingsSection
+				:name="t('filinq', 'Digital Signing')"
+				:description="
+					t(
+						'filinq',
+						'Configure digital document signing capabilities (eIDAS SES, AdES, QES)',
+					)
+				">
+				<SettingSwitchRow
+					v-model="settings.signing_enabled"
+					:label="t('filinq', 'Enable Digital Signing')"
+					:description="
+						t(
+							'filinq',
+							'Allow users to create and manage digital signing requests',
+						)
+					" />
+
+				<div class="setting-item">
+					<div class="input-field">
+						<label for="signing-provider">{{
+							t('filinq', 'Signing Provider')
+						}}</label>
+						<select
+							id="signing-provider"
+							v-model="settings.signing_provider"
+							style="
+								padding: 8px;
+								border: 1px solid var(--color-border);
+								border-radius: var(--border-radius);
+								background-color: var(--color-main-background);
+								color: var(--color-main-text);
+							">
+							<option value="native">
+								{{ t('filinq', 'Native (built-in SES)') }}
+							</option>
+							<option value="validsign">
+								{{ t('filinq', 'ValidSign') }}
+							</option>
+							<option v-if="libresignAvailable" value="libresign">
+								{{ t('filinq', 'LibreSign (certificate)') }}
+							</option>
+						</select>
+					</div>
+					<NcNoteCard
+						v-if="
+							settings.signing_provider === 'libresign'
+							&& !libresignAvailable
+						"
+						type="error">
+						{{
+							t(
+								'filinq',
+								'LibreSign is chosen but the LibreSign app is not enabled. Signing requests fail until you enable it or choose another provider.',
+							)
+						}}
+					</NcNoteCard>
+					<div class="setting-description">
+						{{
+							t(
+								'filinq',
+								'The signing provider to use for new signing requests',
+							)
+						}}
+					</div>
+				</div>
+
+				<SettingSwitchRow
+					v-if="settings.signing_provider === 'libresign'"
+					v-model="settings.libresign_qualified"
+					:label="t('filinq', 'LibreSign certificate is qualified')"
+					:description="
+						t(
+							'filinq',
+							'Turn this on only when LibreSign signs with a qualified certificate from a trust service provider. Only then can a request ask for a qualified signature (QES).',
+						)
+					" />
+
+				<div class="setting-item">
+					<div class="input-field">
+						<label for="signing-default-level">{{
+							t('filinq', 'Default Signature Level')
+						}}</label>
+						<select
+							id="signing-default-level"
+							v-model="settings.signing_default_level"
+							style="
+								padding: 8px;
+								border: 1px solid var(--color-border);
+								border-radius: var(--border-radius);
+								background-color: var(--color-main-background);
+								color: var(--color-main-text);
+							">
+							<option value="SES">
+								{{ t('filinq', 'SES — Simple Electronic Signature') }}
+							</option>
+							<option value="AdES">
+								{{ t('filinq', 'AdES — Advanced Electronic Signature') }}
+							</option>
+							<option value="QES">
+								{{
+									t(
+										'filinq',
+										'QES — Qualified Electronic Signature (PKIoverheid)',
+									)
+								}}
+							</option>
+						</select>
+					</div>
+					<div class="setting-description">
+						{{
+							t(
+								'filinq',
+								'The eIDAS signature level applied to new signing requests unless overridden',
+							)
+						}}
+					</div>
+				</div>
+
+				<div class="setting-item">
+					<div class="input-field">
+						<label for="signing-expiry-days">{{
+							t('filinq', 'Default Request Expiry (days)')
+						}}</label>
+						<input
+							id="signing-expiry-days"
+							v-model.number="settings.signing_request_expiry_days"
+							type="number"
+							min="1"
+							max="365"
+							placeholder="30" />
+					</div>
+					<div class="setting-description">
+						{{
+							t(
+								'filinq',
+								'Number of days before an unsigned signing request expires (1–365). Archiefwet requires minimum 10-year audit trail retention.',
+							)
+						}}
+					</div>
+				</div>
+
+				<div class="setting-item">
+					<div class="input-field">
+						<label for="signing-guardian-consent-age">{{
+							t('filinq', 'Guardian consent age')
+						}}</label>
+						<input
+							id="signing-guardian-consent-age"
+							v-model.number="settings.signing_guardian_consent_age"
+							type="number"
+							min="1"
+							max="21"
+							placeholder="16" />
+					</div>
+					<div class="setting-description">
+						{{
+							t(
+								'filinq',
+								'Signers under this age sign only with a parent or guardian on the request. The default is 16, the Dutch age of consent.',
+							)
+						}}
+					</div>
+				</div>
+			</NcSettingsSection>
+
+			<!-- Waarmerk organisation certificate (document-waarmerk-certification): its own admin endpoint -->
+			<WaarmerkSettings v-if="isAdmin" />
+
+			<SigningSourcesSettings v-if="isAdmin" />
+
+			<!-- Signer identity rails (signer-identity-rails): its own admin endpoint -->
+			<SignerIdentitySettings v-if="isAdmin" />
+
+			<SaveAllBar :saving="saving" @save="saveAll" />
+		</template>
+
+		<template #tab-archiving>
+			<NcSettingsSection
+				v-if="isAdmin"
+				:name="t('filinq', 'Archiefbeheer')"
+				:description="t('filinq', 'Where OpenRegister looks up selectielijst categories and keeps its destruction lists.')">
+				<ArchivalWiringSettings :registers="availableRegisters" />
+			</NcSettingsSection>
+
+			<NcSettingsSection
+				:name="t('filinq', 'Woo refusal grounds')"
+				:description="t('filinq', 'Where the Woo refusal grounds used for redaction come from.')">
+				<RefusalGroundsSource />
+			</NcSettingsSection>
+
+			<CaseSystemDeliverySettings v-if="isAdmin" />
+
+			<BridgeSourcesSettings v-if="isAdmin" />
+		</template>
+
+		<template #tab-mail>
+			<EmailIngestionSettings v-if="isAdmin" />
+
+			<MailArchiveImportSettings v-if="isAdmin" />
+
+			<DocumentWebhooksSection v-if="isAdmin" />
+		</template>
+
+		<template #tab-privacy>
+			<!-- AVG Art. 30 processing-activity register (provided by OpenRegister) -->
+			<NcSettingsSection
+				v-if="isAdmin"
+				:name="t('filinq', 'Processing Activity Register (AVG Art. 30)')"
+				:description="
+					t(
+						'filinq',
+						'Filinq\'s document-processing activities are recorded in OpenRegister\'s platform processing-activity register. The Art. 30 register, per-access logging, exports, and access control are provided by OpenRegister; Filinq contributes the four activity categories.',
+					)
+				"
+				docUrl="https://conduction.gitbook.io/filinq-nextcloud/">
+				<div v-if="!openRegisterInstalled" class="setting-item">
+					<NcNoteCard type="warning">
+						{{
+							t(
+								'filinq',
+								'OpenRegister is not installed. The processing-activity register and Art. 30 export are provided by OpenRegister and are unavailable until it is installed.',
+							)
+						}}
+					</NcNoteCard>
+				</div>
+				<template v-else>
+					<!-- Controller-identity record state + configure prompt (OR-PA-1) -->
+					<div class="setting-item">
+						<NcNoteCard type="info">
+							{{
+								t(
+									'filinq',
+									'The verantwoordelijke (controller) identity for the Art. 30 register is maintained centrally in OpenRegister. If it has not been configured, the export still succeeds with identity fields rendered as "not configured". Configure it once in OpenRegister to have it appear on every export.',
+								)
+							}}
+						</NcNoteCard>
+						<NcButton
+							variant="secondary"
+							@click="
+								openLink(
+									'/index.php/settings/admin/openregister',
+									'_blank',
+								)
+							">
+							<template #icon>
+								<OpenInNew :size="20" />
+							</template>
+							{{
+								t(
+									'filinq',
+									'Configure controller identity in OpenRegister',
+								)
+							}}
+						</NcButton>
+					</div>
+
+					<!-- Activity catalogue (the four Filinq categories) -->
+					<div class="setting-item">
+						<div class="setting-label">
+							{{ t('filinq', 'Filinq processing activities') }}
+						</div>
+						<div class="setting-description">
+							{{
+								t(
+									'filinq',
+									'Filinq declares four processing activities. They are seeded into OpenRegister as drafts when the Filinq register configuration is imported; activate them in OpenRegister to make Filinq processing attributable in the Art. 30 register.',
+								)
+							}}
+						</div>
+						<ul class="processing-activities">
+							<li
+								v-for="activity in processingActivities"
+								:key="activity.code">
+								<strong>{{ activity.name }}</strong>
+								<span class="processing-meta">{{
+									activity.purpose
+								}}</span>
+								<span class="processing-meta">{{
+									t('filinq', 'Retention: {ref}', {
+										ref: activity.retention,
+									})
+								}}</span>
+							</li>
+						</ul>
+					</div>
+
+					<!-- Art. 30 export entry point (delegates to OpenRegister, OR-PA-7) -->
+					<div class="setting-item">
+						<div class="setting-label">
+							{{ t('filinq', 'Art. 30 export') }}
+						</div>
+						<div class="setting-description">
+							{{
+								t(
+									'filinq',
+									"The Art. 30 export and per-subject (betrokkene) inzage extract are produced by OpenRegister, scoped to Filinq's registers, and never contain literal personal data beyond what the data subject is entitled to. Access is restricted to administrators and the privacy officer (FG) group; non-admins are denied.",
+								)
+							}}
+						</div>
+						<div class="processing-export-actions">
+							<NcButton variant="primary" @click="openProcessingExport">
+								<template #icon>
+									<FileExportOutline :size="20" />
+								</template>
+								{{
+									t(
+										'filinq',
+										'Open processing-activity log in OpenRegister',
+									)
+								}}
+							</NcButton>
+							<NcButton
+								variant="secondary"
+								@click="
+									openLink(
+										'/index.php/apps/openregister/api/avg/verwerkingen/betrokkene',
+										'_blank',
+									)
+								">
+								<template #icon>
+									<AccountSearchOutline :size="20" />
+								</template>
+								{{ t('filinq', 'Per-subject (betrokkene) extract') }}
+							</NcButton>
+						</div>
+						<div class="setting-description">
+							<em>{{
+								t(
+									'filinq',
+									'Note: the per-access read log and per-subject extract are available now. The aggregate Art. 30 register export to JSON/CSV/PDF is a forthcoming OpenRegister capability; until it lands, use the read-log query surface above.',
+								)
+							}}</em>
+						</div>
+					</div>
 				</template>
-				{{ t('filinq', 'Save All Settings') }}
-			</NcButton>
-		</div>
+			</NcSettingsSection>
+		</template>
 	</CnAdminSettingsShell>
 </template>
 
@@ -988,6 +1016,8 @@
 import { CnAdminSettingsShell } from '@conduction/nextcloud-vue'
 import { getRequestToken } from '@nextcloud/auth'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -1016,6 +1046,7 @@ import MailArchiveImportSettings from './MailArchiveImportSettings.vue'
 import ModelFillingSettings from './ModelFillingSettings.vue'
 import PageLayoutSettings from './PageLayoutSettings.vue'
 import RefusalGroundsSource from './RefusalGroundsSource.vue'
+import SaveAllBar from './SaveAllBar.vue'
 import SettingSwitchRow from './SettingSwitchRow.vue'
 import SignerIdentitySettings from './SignerIdentitySettings.vue'
 import SigningSourcesSettings from './SigningSourcesSettings.vue'
@@ -1037,6 +1068,35 @@ import {
 	emptyVeraPdfStatus,
 } from '../../services/settingsDefaults.js'
 import { initialSections } from '../../services/settingsSections.js'
+
+/**
+ * The admin page's tabs, General first (board FqInstellingen).
+ *
+ * @return {Array<{id: string, label: string}>} The tabs.
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-groups-its-sections-in-tabs
+ */
+export function settingsTabs() {
+	return [
+		{ id: 'general', label: t('filinq', 'General') },
+		{ id: 'detection', label: t('filinq', 'Detection and anonymisation') },
+		{ id: 'documents', label: t('filinq', 'Documents') },
+		{ id: 'signing', label: t('filinq', 'Signing') },
+		{ id: 'archiving', label: t('filinq', 'Archiving') },
+		{ id: 'mail', label: t('filinq', 'Mail') },
+		{ id: 'privacy', label: t('filinq', 'Privacy') },
+	]
+}
+
+/**
+ * The tab the address names (`#<id>`), else General.
+ *
+ * @return {string} A tab id.
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-groups-its-sections-in-tabs
+ */
+export function initialTab() {
+	const id = (typeof window === 'undefined' ? '' : window.location.hash || '').replace(/^#/, '')
+	return settingsTabs().some((tab) => tab.id === id) ? id : 'general'
+}
 
 /** The object types whose register and schema this page binds. */
 const OBJECT_TYPES = ['publicationConsent']
@@ -1132,6 +1192,7 @@ export default {
 	name: 'Settings',
 	components: {
 		DocumentWebhooksSection,
+		SaveAllBar,
 		IntegrityScanSection,
 		RefusalGroundsSource,
 		ArchivalWiringSettings,
@@ -1166,6 +1227,8 @@ export default {
 
 	data() {
 		return {
+			// The open tab, from the fragment (#detection); the shell reports changes.
+			activeTab: initialTab(),
 			loading: false,
 			saving: false,
 			isAdmin: false,
@@ -1203,6 +1266,32 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The tab strip of board FqInstellingen (hydra admin-settings-tabs, filinq row). Tab ids are the
+		 * fragment, so they stay as they are once shipped.
+		 *
+		 * @return {Array<{id: string, label: string}>} The tabs, General first.
+		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-groups-its-sections-in-tabs
+		 */
+		tabs() {
+			return settingsTabs()
+		},
+
+		/**
+		 * The path under the title: Administration settings / Filinq / <open tab>.
+		 *
+		 * @return {Array<{label: string, href?: string}>} The crumbs, the first linking back to the server's administration settings.
+		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-groups-its-sections-in-tabs
+		 */
+		breadcrumbs() {
+			const open = this.tabs.find((tab) => tab.id === this.activeTab) || this.tabs[0]
+			return [
+				{ label: t('filinq', 'Administration settings'), href: generateUrl('/settings/admin') },
+				{ label: 'Filinq' },
+				{ label: open.label },
+			]
+		},
+
 		/**
 		 * Why the unattended confidence threshold cannot be saved, or '' when it can.
 		 *
@@ -1890,13 +1979,6 @@ export default {
 	flex-wrap: wrap;
 	gap: 8px;
 	margin: 4px 0;
-}
-
-.button-container {
-	display: flex;
-	justify-content: flex-end;
-	margin-top: 16px;
-	padding: 16px;
 }
 
 .processing-activities {

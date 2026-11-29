@@ -4889,7 +4889,13 @@
         "No files uploaded": "Geen bestanden geüpload",
         "No entities provided": "Geen entiteiten opgegeven",
         "appendBasisSummary must be a boolean": "appendBasisSummary moet een boolean zijn",
-        "unredactedEntities must be an array": "unredactedEntities moet een array zijn"
+        "unredactedEntities must be an array": "unredactedEntities moet een array zijn",
+        "General": "Algemeen",
+        "Detection and anonymisation": "Detectie en anonimiseren",
+        "Archiving": "Archiveren",
+        "Privacy": "Privacy",
+        "Administration settings": "Beheerinstellingen",
+        "applies to the whole organisation": "geldt voor de hele organisatie"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

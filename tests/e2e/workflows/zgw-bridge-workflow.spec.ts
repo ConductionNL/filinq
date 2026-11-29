@@ -224,7 +224,7 @@ test('the administrator sees the new case-system source in the bridge panel', as
 		lastSyncStatus: 'success',
 	})
 
-	await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/settings/admin/filinq#archiving', { waitUntil: 'domcontentloaded' })
 	await waitForNcContentReady(page)
 	const row = page.getByTestId('bridge-source').filter({ hasText: state.sourceName })
 	await expect(row).toBeVisible({ timeout: 30_000 })

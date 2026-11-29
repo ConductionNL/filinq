@@ -29,7 +29,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { dismissOverlays, waitForNcContentReady } from '../spec-coverage/_helpers.ts'
 
-const SETTINGS = '/index.php/settings/admin/filinq'
+const SETTINGS = '/index.php/settings/admin/filinq#mail'
 const WEBHOOKS_API = '/index.php/apps/openregister/api/webhooks'
 
 /** A receiver the instance can reach, when the run has one. */
