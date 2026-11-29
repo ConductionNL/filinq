@@ -96,6 +96,20 @@ class PolicyChangeRouterTraceTest extends TestCase {
 	}//end testProhibitionResolvingNothingLogsNothing()
 
 	/**
+	 * A prohibition whose translatable reason arrives as a language map is
+	 * still a prohibition; an empty map is no reason.
+	 *
+	 * @return void
+	 */
+	public function testAReasonAsALanguageMapCounts(): void {
+		$this->retroactive->expects($this->once())->method('applyProhibitionMutation')->willReturn(0);
+
+		$this->route(data: ['matchRules' => ['r'], 'reason' => ['nl' => 'Beschermd persoon']], reason: 'created');
+		$this->route(data: ['matchRules' => ['r'], 'reason' => ['nl' => '']], reason: 'created');
+
+	}//end testAReasonAsALanguageMapCounts()
+
+	/**
 	 * A deleted prohibition removes the rule instead.
 	 *
 	 * @return void
