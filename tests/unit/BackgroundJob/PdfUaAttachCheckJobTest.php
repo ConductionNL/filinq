@@ -201,7 +201,13 @@ class PdfUaAttachCheckJobTest extends TestCase {
 			$this->clock()
 		);
 
-		$job = new PdfUaAttachCheckJob(clock: $this->createMock(originalClassName: ITimeFactory::class), conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()), tagger: $this->tagger(), rootFolder: $root, logger: new NullLogger());
+		$job = new PdfUaAttachCheckJob(
+			clock: $this->createMock(originalClassName: ITimeFactory::class),
+			conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()),
+			tagger: $this->tagger(),
+			rootFolder: $root,
+			logger: new NullLogger()
+		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, ['fileId' => $fileId]);
 
 	}//end runJob()
@@ -280,7 +286,13 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturn(null);
 
-		$job = new PdfUaAttachCheckJob(clock: $this->createMock(originalClassName: ITimeFactory::class), conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()), tagger: $this->tagger(), rootFolder: $root, logger: new NullLogger());
+		$job = new PdfUaAttachCheckJob(
+			clock: $this->createMock(originalClassName: ITimeFactory::class),
+			conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()),
+			tagger: $this->tagger(),
+			rootFolder: $root,
+			logger: new NullLogger()
+		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, ['fileId' => 812]);
 
 		$this->assertSame([], $this->assigned);
