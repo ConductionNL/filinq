@@ -822,7 +822,10 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			await expect(row).toContainText('ocr')
 			await expect(row).toContainText(/failed|Mislukt/)
 			await expect(row).toContainText('ocr_disabled')
-			await expect(row).toContainText(String(new Date().getFullYear()))
+			// Started and Finished render through the list widget's date
+			// column, which shows a recent moment relative ("27 seconds ago")
+			// and an older one as a date: either is the timing.
+			await expect(row).toContainText(new RegExp(`\\b(ago|geleden)\\b|${new Date().getFullYear()}`))
 		} finally {
 			await remove(request, seeded.folder)
 		}
