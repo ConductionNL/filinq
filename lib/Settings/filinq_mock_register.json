@@ -8567,6 +8567,63 @@
             {
                 "@self": {
                     "register": "filinq",
+                    "schema": "template",
+                    "slug": "template-proof-of-enrolment"
+                },
+                "name": "Bewijs van inschrijving - Standaard",
+                "content": "<style>body{font-family:sans-serif;font-size:11pt}h1{font-size:16pt}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px;border-bottom:1px solid #ccc}</style><h1>{{ title }}</h1><p>Hierbij verklaren wij dat <strong>{{ learnerName }}</strong> in schooljaar {{ schoolYear }} is ingeschreven{% if cohortName %} in {{ cohortName }}{% endif %}{% if leerjaar %}, leerjaar {{ leerjaar }}{% endif %}.</p>{% if enrolledOn %}<p>Ingeschreven sinds: {{ enrolledOn }}</p>{% endif %}<p>Afgegeven op {{ issuedOn }}.</p>",
+                "namespace": "learniq",
+                "description": "Namespace-wide default for slug \"proof-of-enrolment\": the proof of enrolment a learner asks for on the portal (render-returns-the-pdf). Fields: title, learnerName, cohortName, programmeId, schoolYear, issuedOn, leerjaar, enrolledOn.",
+                "format": "A4",
+                "orientation": "P",
+                "category": "Onderwijs",
+                "tags": [
+                    "learniq",
+                    "portal"
+                ],
+                "slug": "proof-of-enrolment"
+            },
+            {
+                "@self": {
+                    "register": "filinq",
+                    "schema": "template",
+                    "slug": "template-results-overview"
+                },
+                "name": "Cijferoverzicht - Standaard",
+                "content": "<style>body{font-family:sans-serif;font-size:11pt}h1{font-size:16pt}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px;border-bottom:1px solid #ccc}</style><h1>{{ title }}</h1><p>{{ learnerName }}{% if cohortName %}, {{ cohortName }}{% endif %}, schooljaar {{ schoolYear }}</p><table><thead><tr><th>Vak</th><th>Cijfer</th><th>Resultaat</th></tr></thead><tbody>{% for line in results %}<tr><td>{{ line.subject }}</td><td>{{ line.value }}</td><td>{{ line.passedText }}</td></tr>{% endfor %}</tbody></table><p>Afgegeven op {{ issuedOn }}.</p>",
+                "namespace": "learniq",
+                "description": "Namespace-wide default for slug \"results-overview\": the overview of a learner's final grades in the current school year (render-returns-the-pdf). Fields: title, learnerName, cohortName, programmeId, schoolYear, issuedOn, results[] {subject, value, passed, passedText}.",
+                "format": "A4",
+                "orientation": "P",
+                "category": "Onderwijs",
+                "tags": [
+                    "learniq",
+                    "portal"
+                ],
+                "slug": "results-overview"
+            },
+            {
+                "@self": {
+                    "register": "filinq",
+                    "schema": "template",
+                    "slug": "template-permission-answer"
+                },
+                "name": "Antwoord op toestemmingsverzoek - Standaard",
+                "content": "<style>body{font-family:sans-serif;font-size:11pt}h1{font-size:16pt}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px;border-bottom:1px solid #ccc}</style><h1>{{ title }}</h1><p>Verzoek: <strong>{{ requestTitle }}</strong>{% if happensOn %} ({{ happensOn }}){% endif %}</p>{% if explanation %}<p>{{ explanation }}</p>{% endif %}<p>Voor: {{ learnerName }}</p><p>Antwoord: <strong>{{ answerText }}</strong></p><p>Gegeven op {{ answeredAt }}{% if assuranceLevel %}, betrouwbaarheidsniveau {{ assuranceLevel }}{% endif %}.</p>",
+                "namespace": "learniq",
+                "description": "Namespace-wide default for slug \"permission-answer\": a guardian's answer to a permission request, kept with the answer (render-returns-the-pdf). Fields: title, requestTitle, explanation, happensOn, learnerName, answer, answerText, answeredAt, assuranceLevel.",
+                "format": "A4",
+                "orientation": "P",
+                "category": "Onderwijs",
+                "tags": [
+                    "learniq",
+                    "portal"
+                ],
+                "slug": "permission-answer"
+            },
+            {
+                "@self": {
+                    "register": "filinq",
                     "schema": "textFragment",
                     "slug": "textfragment-ondertekening-burgemeester"
                 },

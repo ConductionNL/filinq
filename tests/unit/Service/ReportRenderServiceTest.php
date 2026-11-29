@@ -172,6 +172,45 @@ class ReportRenderServiceTest extends TestCase {
 	}//end testRenderReturnsDocumentRef()
 
 	/**
+	 * A caller that asks for `output: "pdf"` gets the PDF itself as base64
+	 * `content`, and the document is still stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-asks-for-the-pdf-itself
+	 */
+	public function testAskingForThePdfAddsItAsBase64Content(): void {
+		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);
+		$this->storageService->expects($this->once())
+			->method('store')
+			->willReturn(['fileId' => 7, 'path' => '/x', 'name' => 'x.pdf', 'size' => 10]);
+
+		$result = $this->service->render('proof-of-enrolment', null, [], ['userId' => 'admin', 'output' => 'pdf']);
+
+		$this->assertSame('7', $result['documentRef']);
+		$this->assertSame('%PDF-screen-bytes%', base64_decode($result['content'], true));
+
+	}//end testAskingForThePdfAddsItAsBase64Content()
+
+	/**
+	 * Without `output: "pdf"` the answer carries the reference only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-that-does-not-ask-gets-the-reference-only
+	 */
+	public function testWithoutAskingTheAnswerHasNoContent(): void {
+		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);
+		$this->storageService->method('store')
+			->willReturn(['fileId' => 7, 'path' => '/x', 'name' => 'x.pdf', 'size' => 10]);
+
+		$result = $this->service->render('report-card', null, [], ['userId' => 'admin', 'output' => 'docx']);
+
+		$this->assertArrayNotHasKey('content', $result);
+
+	}//end testWithoutAskingTheAnswerHasNoContent()
+
+	/**
 	 * outputQuality "print" routes through Pdfa3ConversionService instead
 	 * of the default mPDF path.
 	 *
