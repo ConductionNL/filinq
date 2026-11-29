@@ -132,11 +132,25 @@ interface OcrServiceInterface {
 	 *
 	 * @param int $fileId The Nextcloud file ID
 	 *
-	 * @return array{text: string, confidence: float, ocrProcessed: bool} OCR results
+	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}>} OCR results
 	 *
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 */
 	public function processFile(int $fileId): array;
+
+	/**
+	 * Write an invisible OCR text layer onto one of the acting user's PDFs, in place.
+	 *
+	 * @param int $fileId The Nextcloud file id of the PDF.
+	 *
+	 * @return array{fileId: int, pages: int, pagesWithText: int} The file, its page count and the pages that carry text now.
+	 *
+	 * @throws \RuntimeException         When OCR is unavailable, the file is not found, or the layer was not written.
+	 * @throws \InvalidArgumentException When the file is not a PDF.
+	 *
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.2
+	 */
+	public function addTextLayer(int $fileId): array;
 
 	/**
 	 * Run Tesseract on one file node with the admin's languages and DPI.
