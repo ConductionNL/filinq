@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\Filinq\Integration;
  * `filinq-generate-document` widget: id, name, format and description.
  * Nothing else of a template leaves filinq through a leaf.
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
  */
 final class TemplateLeafRow {
 
@@ -40,7 +40,7 @@ final class TemplateLeafRow {
 	 *
 	 * @return array{id: string, name: string, format: string, description: string}
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 	 */
 	public static function fromTemplate(array|object $template): array {
 		$template = (array) $template;

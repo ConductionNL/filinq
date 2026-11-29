@@ -19,7 +19,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -52,7 +52,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
  */
 class RegisterTemplatesLeafListener implements IEventListener {
 
@@ -80,7 +80,7 @@ class RegisterTemplatesLeafListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof RegisterLeafProvidersEvent === false) {

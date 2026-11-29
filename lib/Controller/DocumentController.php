@@ -131,7 +131,7 @@ class DocumentController extends Controller {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
 	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-3.1
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
 	 */
 	public function generate(): DataDownloadResponse|JSONResponse {
 		try {

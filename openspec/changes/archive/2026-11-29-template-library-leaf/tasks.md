@@ -22,4 +22,5 @@
   - Live (Nextcloud 34 + MariaDB, OpenRegister main, filinq development): 1/1 passed. Two spec fixes on the way: the fixed-position host box now scrolls (an instance with example templates lists more than a screen, so the scoped template's radio sat below the viewport), and the WebDAV PROPFIND/DELETE carry the OCS header (a session cookie alone is refused for anything but GET: 401).
 - [x] 3.3 Dutch and English strings; docs `docs/features/templates-on-an-object.md` with screenshots (ADR-010)
   - Strings done: the generate-document widget's seven strings are in `l10n/en.json` and `l10n/nl.json` (`.js` rebuilt), `npm run test:l10n` passes. The docs page `docs/features/templates-on-an-object.md` has a screenshot of the widget mounted on a dossier of a live instance after generating.
-- [ ] 3.4 Hand the leaf ids to dossiq for `documents-on-the-case` and the retirement of `DossiqMergeTemplateNode`
+- [x] 3.4 Hand the leaf ids to dossiq for `documents-on-the-case` and the retirement of `DossiqMergeTemplateNode`
+  - Handed over as ConductionNL/dossiq#7229 (29 Nov 2026): the ids `filinq-templates` (data-provider) and `filinq-generate-document` (render-surface, widget and tab), their routes, the `scope[]` to set on case templates, and `lib/Flow/DossiqMergeTemplateNode.php` to retire. The retirement is dossiq's own change (out of scope here).

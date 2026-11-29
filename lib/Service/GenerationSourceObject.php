@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/template-library-leaf/specs/template-management/spec.md#requirement-generate-from-template-is-a-render-surface-leaf-req-tmpl-15
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md#requirement-generate-from-template-is-a-render-surface-leaf-req-tmpl-15
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,7 +48,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/template-library-leaf/specs/template-management/spec.md#requirement-generate-from-template-is-a-render-surface-leaf-req-tmpl-15
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md#requirement-generate-from-template-is-a-render-surface-leaf-req-tmpl-15
  */
 class GenerationSourceObject implements GenerationSourceObjectInterface {
 
@@ -85,7 +85,7 @@ class GenerationSourceObject implements GenerationSourceObjectInterface {
 	 *
 	 * @throws Exception Code 400 when the source object is not one of the data references.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
 	 */
 	public function apply(array $dataRefs, array $options, string $userId): array {
 		if (array_key_exists('sourceObject', $options) === false) {
@@ -134,7 +134,7 @@ class GenerationSourceObject implements GenerationSourceObjectInterface {
 	 *
 	 * @throws Exception Code 400 when it names none of them.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
 	 */
 	private function matchingReference(mixed $candidate, array $dataRefs): array {
 		$wanted = self::reference(value: $candidate);
@@ -157,7 +157,7 @@ class GenerationSourceObject implements GenerationSourceObjectInterface {
 	 *
 	 * @return array{register: string, schema: string, id: string}|null The reference.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
 	 */
 	private static function reference(mixed $value): ?array {
 		if (is_array($value) === false) {
@@ -201,7 +201,7 @@ class GenerationSourceObject implements GenerationSourceObjectInterface {
 	 *
 	 * @return string|null The path, or null when the object has no folder the caller can reach.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
 	 */
 	private function hostFolderPath(array $source, string $userId): ?string {
 		if ($userId === '') {

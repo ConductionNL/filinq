@@ -64,7 +64,7 @@ interface TemplateServiceInterface {
 	 *
 	 * @throws \Exception If listing fails
 	 *
-	 * @spec openspec/changes/template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
 	 */
 	public function listForObject(string $register, string $schema, int $limit=100): array;
 

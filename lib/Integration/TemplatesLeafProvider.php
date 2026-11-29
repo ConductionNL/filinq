@@ -19,7 +19,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use OCP\IL10N;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
  */
 class TemplatesLeafProvider implements IntegrationProvider {
 
@@ -82,7 +82,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function getId(): string {
 		return self::ID;
@@ -94,7 +94,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function getLabel(): string {
 		return $this->l10n->t('Templates');
@@ -106,7 +106,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return string The icon.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function getIcon(): string {
 		return self::ICON;
@@ -118,7 +118,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return string|null The group.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function getGroup(): ?string {
 		return self::GROUP;
@@ -130,7 +130,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return string|null Filinq.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function getRequiredApp(): ?string {
 		return AppIdentity::APP_ID;
@@ -142,7 +142,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return string `app-local`.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function getStorageStrategy(): string {
 		return 'app-local';
@@ -154,7 +154,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return string|null None.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function getOpenConnectorSource(): ?string {
 		return null;
@@ -166,7 +166,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return bool Always.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function isEnabled(): bool {
 		return true;
@@ -178,7 +178,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return string|null None beyond Filinq's own template access.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function requiresPermission(): ?string {
 		return null;
@@ -190,7 +190,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return array<string, mixed> No outside credentials.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function authRequirements(): array {
 		return ['type' => 'none'];
@@ -202,7 +202,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @return array<string, mixed> Healthy: the data is local.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function health(): array {
 		return ['status' => 'ok', 'authStatus' => 'configured', 'message' => null];
@@ -221,7 +221,7 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The leaf interface passes the object id and filters; templates are scoped per schema.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function list(string $register, string $schema, string $objectId, array $filters=[]): array {
 		$rows = [];
