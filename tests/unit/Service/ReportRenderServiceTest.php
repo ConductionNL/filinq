@@ -177,7 +177,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-asks-for-the-pdf-itself
+	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-asks-for-the-pdf-itself
 	 */
 	public function testAskingForThePdfAddsItAsBase64Content(): void {
 		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);
@@ -197,7 +197,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-that-does-not-ask-gets-the-reference-only
+	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-that-does-not-ask-gets-the-reference-only
 	 */
 	public function testWithoutAskingTheAnswerHasNoContent(): void {
 		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);

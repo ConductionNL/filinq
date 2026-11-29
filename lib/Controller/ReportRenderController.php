@@ -92,7 +92,7 @@ class ReportRenderController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
-	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#requirement-the-caller-can-ask-for-the-pdf-itself-req-rra-04
+	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#requirement-the-caller-can-ask-for-the-pdf-itself-req-rra-04
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -217,7 +217,7 @@ class ReportRenderController extends Controller {
 	 *
 	 * @return array<string, mixed> The options, with `output` when asked for.
 	 *
-	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#requirement-the-caller-can-ask-for-the-pdf-itself-req-rra-04
+	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#requirement-the-caller-can-ask-for-the-pdf-itself-req-rra-04
 	 */
 	private function withRequestedOutput(array $options): array {
 		if ($this->request->getParam('output') === ReportRenderServiceInterface::OUTPUT_PDF) {
