@@ -294,7 +294,14 @@ test.describe('Deadlines and duplicates on the intake worklist', () => {
 	}) => {
 		const late = `${TEST_PREFIX}-te-laat`
 		const handled = `${TEST_PREFIX}-afgehandeld`
-		const fiveAgo = workingDaysFrom(new Date(), -5)
+		// Count back from the last working day: on a weekend the worklist counts
+		// only the working days that passed since the deadline, so a walk that
+		// starts on Saturday or Sunday lands one working day short of 5.
+		const lastWorkingDay = new Date()
+		while (lastWorkingDay.getDay() === 0 || lastWorkingDay.getDay() === 6) {
+			lastWorkingDay.setDate(lastWorkingDay.getDate() - 1)
+		}
+		const fiveAgo = workingDaysFrom(lastWorkingDay, -5)
 		seeded.push(
 			await seed(page.request, token, late, {
 				handlingDeadline: isoDay(fiveAgo),
