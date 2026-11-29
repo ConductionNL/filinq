@@ -22,12 +22,15 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
 use OCA\Filinq\Service\OpenRegisterResolver;
+use OCA\Filinq\Service\SystemContextSeam;
 use OCA\Filinq\Service\TemplateSlugResolver;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for TemplateSlugResolver::resolve() and ::assertAvailable(),
@@ -185,31 +188,104 @@ class TemplateSlugResolverTest extends TestCase {
 	}//end testResolveWithoutTenantIdSkipsTenantLookup()
 
 	/**
+	 * The render endpoint's lookup runs as the system, through the logged seam
+	 * with a literal reason, and passes no bypass flag itself.
+	 *
 	 * The render endpoint has no Nextcloud session (the shared secret admits
-	 * it), so the template search runs without RBAC and multitenancy:
-	 * under the schema's `read: authenticated` rule it found nothing.
+	 * it); under the template schema's `read: authenticated` rule the scoped
+	 * search found nothing and every render answered 404 (seen live).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
 	 */
-	public function testTheTemplateSearchRunsAsTheSystem(): void {
+	public function testTheRenderEndpointLookupRunsThroughTheSeam(): void {
+		$inSystem = false;
+		$contract = $this->createMock(ObjectServiceInterface::class);
+		$contract->expects($this->once())->method('runAsSystem')->willReturnCallback(
+			function (callable $operation) use (&$inSystem): mixed {
+				$inSystem = true;
+				$answer = $operation();
+				$inSystem = false;
+				return $answer;
+			}
+		);
+
 		$mockObjectService = $this->createMock(ObjectService::class);
 		$mockObjectService->method('buildSearchQuery')->willReturn(['q' => 'x']);
 		$mockObjectService->expects($this->once())
 			->method('searchObjectsPaginated')
-			->with(['q' => 'x'], false, false)
-			->willReturn([
-				'results' => [
-					['id' => 'results-tpl', 'namespace' => 'learniq', 'slug' => 'results-overview', 'tenantId' => null],
-				],
-				'total' => 1,
-			]);
+			->willReturnCallback(
+				function (...$args) use (&$inSystem): array {
+					$this->assertTrue($inSystem, 'The search runs inside runAsSystem()');
+					$this->assertSame([['q' => 'x'], true, true], array_slice(array_values($args), 0, 3), 'RBAC and multitenancy stay on');
+					return [
+						'results' => [
+							['id' => 'results-tpl', 'namespace' => 'learniq', 'slug' => 'results-overview', 'tenantId' => null],
+						],
+						'total' => 1,
+					];
+				}
+			);
 
-		$result = $this->buildResolver($mockObjectService)->resolve('learniq', 'results-overview');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			$this->anything(),
+			$this->callback(fn (array $context): bool => str_contains((string) $context['reason'], 'render endpoint'))
+		);
+		$seam = new SystemContextSeam(logger: $logger);
+
+		$objectServiceCalls = 0;
+		$mockContainer = $this->createMock(ContainerInterface::class);
+		$mockContainer->method('get')->willReturnCallback(
+			function (string $id) use ($seam, $contract, $mockObjectService, &$objectServiceCalls): object {
+				if ($id === SystemContextSeam::class) {
+					return $seam;
+				}
+
+				// The seam takes the contract first; the lookup then asks for the service.
+				$objectServiceCalls++;
+				if ($objectServiceCalls === 1) {
+					return $contract;
+				}
+
+				return $mockObjectService;
+			}
+		);
+		$mockAppManager = $this->createMock(IAppManager::class);
+		$mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$registerResolver = $this->createMock(OpenRegisterResolver::class);
+		$registerResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$resolver = new TemplateSlugResolver($mockContainer, $mockAppManager, $registerResolver);
+
+		$result = $resolver->resolveForRenderEndpoint('learniq', 'results-overview');
 
 		$this->assertEquals('results-tpl', $result['id']);
-	}//end testTheTemplateSearchRunsAsTheSystem()
+		$this->assertFalse($inSystem);
+	}//end testTheRenderEndpointLookupRunsThroughTheSeam()
+
+	/**
+	 * Every other caller keeps the scoped lookup: resolve() never runs as the system.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
+	 */
+	public function testResolveStaysUnderTheCascade(): void {
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturn(['q' => 'x']);
+		$mockObjectService->expects($this->once())
+			->method('searchObjectsPaginated')
+			->willReturnCallback(
+				function (...$args): array {
+					$this->assertSame([['q' => 'x'], true, true], array_slice(array_values($args), 0, 3), 'RBAC and multitenancy stay on');
+					return ['results' => [['id' => 'tpl', 'tenantId' => null]], 'total' => 1];
+				}
+			);
+
+		$this->assertEquals('tpl', $this->buildResolver($mockObjectService)->resolve('learniq', 'report-card')['id']);
+	}//end testResolveStaysUnderTheCascade()
 
 	/**
 	 * assertAvailable() rejects a slug already claimed by the same
