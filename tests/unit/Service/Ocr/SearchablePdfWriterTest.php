@@ -219,6 +219,22 @@ class SearchablePdfWriterTest extends TestCase {
 	}//end testAWordIsPlacedInItsBox()
 
 	/**
+	 * TSV read through exec() has lost each line's trailing tab; the page size row still counts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
+	 */
+	public function testTheSizeRowCountsWithoutItsTrailingTab(): void {
+		$lines = array_map(callback: 'rtrim', array: explode(separator: "\n", string: self::tsv()));
+		$page = OcrPage::fromTsv(tsv: implode(separator: "\n", array: $lines));
+
+		$this->assertSame(expected: [2480, 3508], actual: [$page->width, $page->height]);
+		$this->assertSame(expected: ['Bezwaar', 'tegen', 'besluit'], actual: array_column(array: $page->words, column_key: 'text'));
+
+	}//end testTheSizeRowCountsWithoutItsTrailingTab()
+
+	/**
 	 * A page Tesseract reads no word on is counted as a page, not as a page with text.
 	 *
 	 * @return void
