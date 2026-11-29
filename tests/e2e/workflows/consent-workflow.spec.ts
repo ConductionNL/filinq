@@ -290,6 +290,8 @@ test.describe('consent workflow — retroactive policy application', () => {
 			data: {
 				consentStatus: 'objection_received',
 				objectionReason: `${POLICY_PREFIX}-objection-note`,
+				// Recording an objection needs evidence (ConsentStatusEvents).
+				evidence: 'Letter of objection received by post',
 			},
 		})
 		expect(put.status(), 'moving an UNMATCHED record is allowed').toBe(200)
@@ -334,7 +336,8 @@ test.describe('consent workflow — retroactive policy application', () => {
 
 		const put = await req.put(`${API}/consents/${f.consentId}`, {
 			headers: jsonHeaders(token),
-			data: { consentStatus: 'objection_received' },
+			// Recording an objection needs evidence (ConsentStatusEvents).
+			data: { consentStatus: 'objection_received', evidence: 'Objection received by e-mail' },
 		})
 		expect(put.status()).toBe(200)
 		const before = await getConsent(req, token, f.consentId)

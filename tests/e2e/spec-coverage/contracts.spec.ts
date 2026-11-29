@@ -27,7 +27,8 @@ import { expect, test } from '@playwright/test'
 import { harvestToken } from '../workflows/_fixtures.ts'
 import { appUrl, dismissOverlays, waitForAppReady } from './_helpers.ts'
 
-const OBJECTS = '**/apps/openregister/api/objects/filinq/documentContract'
+// `**/` also matches the versioned path (/api/v1/objects/…) the client asks for.
+const OBJECTS = '**/apps/openregister/api/**/objects/filinq/documentContract'
 
 /**
  * A date a number of days from today, as YYYY-MM-DD.

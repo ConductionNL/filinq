@@ -114,7 +114,7 @@ class FinalDocumentUnfreezeService implements FinalDocumentUnfreezeServiceInterf
 		$updated['unfrozenAt'] = $moment;
 		$updated['unfrozenReason'] = $reason;
 
-		$stored = $this->repository->save(record: $updated, uuid: $uuid);
+		$stored = $this->repository->saveUnfrozen(record: $updated, uuid: $uuid);
 
 		$this->writeAudit(record: $stored, actor: $actor, reason: $reason, moment: $moment);
 

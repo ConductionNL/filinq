@@ -17,7 +17,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ namespace OCA\Filinq\Flow;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  */
 final class FlowRunStatus {
 

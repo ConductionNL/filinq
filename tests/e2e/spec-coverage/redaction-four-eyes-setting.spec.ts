@@ -140,7 +140,7 @@ test.describe('four eyes when anonymising', () => {
 		await openSettings(page)
 		await page.getByText(/^(Off|Uit)$/).click()
 		await page.getByRole('button', { name: /Save All Settings|Alle instellingen opslaan/ }).click()
-		await expect(page.getByText(/All settings saved successfully|Alle instellingen/)).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(/^(All settings saved successfully|Alle instellingen)/)).toBeVisible({ timeout: 30_000 })
 
 		expect(await readMode(request)).toBe('off')
 	})

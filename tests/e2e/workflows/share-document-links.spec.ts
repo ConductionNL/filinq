@@ -135,13 +135,19 @@ test.describe('Documents shared by link', () => {
 	// @e2e openspec/changes/archive/2026-11-25-share-document-links/tasks.md#3.1
 	test('three documents are shared as one bundle, and that link opens logged out', async ({ page, browser }) => {
 		await go(page, 'my-documents')
-		await page.getByRole('button', { name: 'Filter' }).first().click()
+		// The menu trigger is labelled "Options" for assistive tech in both
+		// states; "Filter" is only its visible title before bulk selection.
+		await page.locator('.my-documents-options').getByRole('button', { name: 'Options' }).click()
 		await page.getByRole('menuitem', { name: 'Bulk selection' }).click()
 		for (const stem of STEMS.slice(0, 3)) {
-			await rowOf(page, stem).getByRole('checkbox').check()
+			// NcCheckboxRadioSwitch draws its label over the native input, so
+			// the user's click lands on the label: click that, then read the box.
+			const box = rowOf(page, stem).getByRole('checkbox')
+			await rowOf(page, stem).locator('.checkbox-radio-switch__content').first().click()
+			await expect(box).toBeChecked()
 		}
 
-		await page.getByRole('button', { name: 'Options' }).first().click()
+		await page.locator('.my-documents-options').getByRole('button', { name: 'Options' }).click()
 		await page.getByTestId('documents-share-selected').click()
 
 		const dialog = page.getByTestId('share-by-link')
@@ -201,11 +207,18 @@ test.describe('Documents shared by link', () => {
 	test('a link taken back on Shared links stops opening', async ({ page, browser }) => {
 		expect(links.length, 'the first test shared a document').toBeGreaterThan(0)
 		await go(page, 'my-documents')
-		await page.getByRole('button', { name: 'Filter' }).first().click()
+		await page.locator('.my-documents-options').getByRole('button', { name: 'Options' }).click()
 		await page.getByTestId('documents-shared-links').click()
 		await expect(page).toHaveURL(/\/my-documents\/shared-links$/)
 
-		const row = page.locator('tr').filter({ hasText: STEMS[0] }).first()
+		// The bundle of the second test lists this document too: take back
+		// the row of the single-document link (kind "Document"), the one
+		// links[0] points at.
+		const row = page
+			.locator('tr')
+			.filter({ hasText: STEMS[0] })
+			.filter({ has: page.getByRole('cell', { name: 'Document', exact: true }) })
+			.first()
 		await expect(row).toBeVisible({ timeout: 30000 })
 		await row.getByTestId('shared-link-take-back').click()
 		const takenBack = page.waitForResponse(

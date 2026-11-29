@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/specs/flow-operations/spec.md
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -136,18 +136,27 @@ class FlowOperationRunSchemaTest extends TestCase {
 	}//end testTheLifecycleStartsQueuedAndEndsInATerminalState()
 
 	/**
-	 * Retention is the OR object shape with the P1Y placeholder that task 1.3 must replace before apply.
+	 * The register-lint of REQ-DDFLO-010: retention is the OR object shape with
+	 * the term of VNG Selectielijst 2020 result 19.1 (gegevens verwerkt), never
+	 * the P1Y authoring placeholder.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-1.3
 	 *
 	 * @return void
 	 */
-	public function testRetentionIsThePlaceholderAwaitingSignOff(): void {
+	public function testRetentionIsTheSelectielijstTerm(): void {
 		$archival = $this->runSchema()['x-openregister-archival'];
 
-		$this->assertSame(['default' => 'P1Y'], $archival['retention']);
-		$this->assertSame('destroy', $archival['action']);
-		$this->assertStringStartsWith('TODO:', $archival['category']);
+		$this->assertNotSame(expected: ['default' => 'P1Y'], actual: $archival['retention']);
+		$this->assertSame(expected: ['default' => 'P5Y'], actual: $archival['retention']);
+		$this->assertSame(expected: 'destroy', actual: $archival['action']);
+		$this->assertStringNotContainsString(needle: 'TODO', haystack: $archival['category']);
+		$this->assertStringContainsString(
+			needle: 'Selectielijst gemeenten en intergemeentelijke organen 2020, resultaat 19.1 ',
+			haystack: $archival['category']
+		);
 
-	}//end testRetentionIsThePlaceholderAwaitingSignOff()
+	}//end testRetentionIsTheSelectielijstTerm()
 
 	/**
 	 * A failed run is reported to the file owner only, never to an outside address.
