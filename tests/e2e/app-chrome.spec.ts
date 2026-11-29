@@ -111,9 +111,12 @@ test.describe('app chrome (ADR-114)', () => {
 			timeout: 15_000,
 		})
 
+		// Scoped to the page body: a bare page-wide text match also finds the
+		// hidden notification list ("Signing request '…' is complete") first.
+		const content = page.locator('#app-content-vue, #app-content').first()
 		for (const label of ['Signing', 'Anonymisation', 'Documents produced']) {
 			await expect(
-				page.getByText(label, { exact: false }).first(),
+				content.getByText(label, { exact: false }).filter({ visible: true }).first(),
 			).toBeVisible({ timeout: 15_000 })
 		}
 	})
