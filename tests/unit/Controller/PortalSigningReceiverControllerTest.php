@@ -166,7 +166,6 @@ class PortalSigningReceiverControllerTest extends TestCase {
 			request: $this->mockRequest,
 			verifier: new PortalAssertionVerifier(secretOverride: self::SECRET),
 			signingService: $this->mockSigningService,
-			settingsService: $this->mockSettingsService,
 			// A REAL resolver over the stubbed SettingsService, not a mock: it
 			// is the piece that turns an unset signerRecord binding into a
 			// DENY on the anti-IDOR boundary (REQ-DDPSA-004), so mocking it
@@ -181,12 +180,16 @@ class PortalSigningReceiverControllerTest extends TestCase {
 	}//end controller()
 
 	/**
-	 * A resolver whose cross-organisation run just runs the act, counting each run.
+	 * A resolver whose object service is the settings stub's and whose
+	 * cross-organisation run just runs the act, recording each reason.
 	 *
 	 * @return DocumentObjectServiceResolver The stub.
 	 */
 	private function passThroughObjects(): DocumentObjectServiceResolver {
-		$objects = $this->createMock(DocumentObjectServiceResolver::class);
+		$objects = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		// The object service still comes from the settings stub, so a test that
+		// makes it throw keeps exercising the missing-store refusal.
+		$objects->method('resolve')->willReturnCallback(fn (): mixed => $this->mockSettingsService->getObjectService());
 		$objects->method('acrossOrganisations')->willReturnCallback(
 			function (string $reason, callable $operation): mixed {
 				$this->acrossOrganisationsReasons[] = $reason;
@@ -294,7 +297,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $result->getStatus());
 		// A refused request never reaches the cross-organisation run.
-		$this->assertSame([], $this->acrossOrganisationsReasons);
+		$this->assertSame(expected: [], actual: $this->acrossOrganisationsReasons);
 
 	}//end testMissingAssertionReturns401()
 
@@ -398,7 +401,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
 		// A refused request never reaches the cross-organisation run.
-		$this->assertSame([], $this->acrossOrganisationsReasons);
+		$this->assertSame(expected: [], actual: $this->acrossOrganisationsReasons);
 
 	}//end testMissingSignerEmailClaimReturns403()
 
@@ -472,7 +475,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
 		// A refused request never reaches the cross-organisation run.
-		$this->assertSame([], $this->acrossOrganisationsReasons);
+		$this->assertSame(expected: [], actual: $this->acrossOrganisationsReasons);
 
 	}//end testCrossSignerRecordIsRejected()
 
@@ -525,7 +528,10 @@ class PortalSigningReceiverControllerTest extends TestCase {
 		$this->assertSame('SIGNED', $result->getData()['status']);
 		// The act ran once across organisations, through the logged seam (a portal
 		// signer has no organisation; scoped, the request read as missing).
-		$this->assertSame(['portal signing: the assertion-verified invited signer acts on their own signing request'], $this->acrossOrganisationsReasons);
+		$this->assertSame(
+			expected: ['portal signing: the assertion-verified invited signer acts on their own signing request'],
+			actual: $this->acrossOrganisationsReasons
+		);
 
 	}//end testSignDocumentHappyPath()
 
@@ -672,7 +678,10 @@ class PortalSigningReceiverControllerTest extends TestCase {
 		$this->assertSame('DECLINED', $result->getData()['status']);
 		// The act ran once across organisations, through the logged seam (a portal
 		// signer has no organisation; scoped, the request read as missing).
-		$this->assertSame(['portal signing: the assertion-verified invited signer acts on their own signing request'], $this->acrossOrganisationsReasons);
+		$this->assertSame(
+			expected: ['portal signing: the assertion-verified invited signer acts on their own signing request'],
+			actual: $this->acrossOrganisationsReasons
+		);
 
 	}//end testDeclineDocumentHappyPath()
 
@@ -759,7 +768,10 @@ class PortalSigningReceiverControllerTest extends TestCase {
 		$this->assertSame(base64_encode('%PDF-1.4 content'), $data['contentBase64']);
 		// The act ran once across organisations, through the logged seam (a portal
 		// signer has no organisation; scoped, the request read as missing).
-		$this->assertSame(['portal signing: the assertion-verified invited signer acts on their own signing request'], $this->acrossOrganisationsReasons);
+		$this->assertSame(
+			expected: ['portal signing: the assertion-verified invited signer acts on their own signing request'],
+			actual: $this->acrossOrganisationsReasons
+		);
 
 	}//end testViewDocumentHappyPath()
 
@@ -838,7 +850,10 @@ class PortalSigningReceiverControllerTest extends TestCase {
 		$this->assertSame(['status' => 'ACCEPTED'], $result->getData());
 		// The act ran once across organisations, through the logged seam (a portal
 		// signer has no organisation; scoped, the request read as missing).
-		$this->assertSame(['portal signing: the assertion-verified invited signer acts on their own signing request'], $this->acrossOrganisationsReasons);
+		$this->assertSame(
+			expected: ['portal signing: the assertion-verified invited signer acts on their own signing request'],
+			actual: $this->acrossOrganisationsReasons
+		);
 
 	}//end testAcceptDocumentAcceptsAsTheVerifiedRecipient()
 

@@ -42,7 +42,6 @@ namespace OCA\Filinq\Controller;
 use OCA\Filinq\Controller\Support\PortalSignAct;
 use OCA\Filinq\Kernel\Contracts\OpenRegisterResolverInterface;
 use OCA\Filinq\Kernel\Contracts\PortalSigningDocumentResolverInterface;
-use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
@@ -109,12 +108,11 @@ class PortalSigningReceiverController extends Controller {
 	 * @param IRequest $request Request object.
 	 * @param PortalAssertionVerifier $verifier Verifies the X-Portal-Subject assertion.
 	 * @param SigningServiceInterface $signingService The honest signing primitive.
-	 * @param SettingsServiceInterface $settingsService Settings service (resolves OR's ObjectService).
+	 * @param DocumentObjectServiceResolver $objects Resolves OR's ObjectService and runs the invited signer's act across organisations, through the logged seam.
 	 * @param OpenRegisterResolverInterface $registerResolver Resolves register/schema bindings, failing closed.
 	 * @param LoggerInterface $logger Logger.
 	 * @param PortalSigningDocumentResolverInterface $documentResolver Resolves the target document for viewDocument.
 	 * @param IThrottler $throttler Brute-force throttler; rejected portal assertions are registered against it.
-	 * @param DocumentObjectServiceResolver $objects Runs the invited signer's act across organisations, through the logged seam.
 	 *
 	 * @return void
 	 */
@@ -123,12 +121,11 @@ class PortalSigningReceiverController extends Controller {
 		IRequest $request,
 		private readonly PortalAssertionVerifier $verifier,
 		private readonly SigningServiceInterface $signingService,
-		private readonly SettingsServiceInterface $settingsService,
+		private readonly DocumentObjectServiceResolver $objects,
 		private readonly OpenRegisterResolverInterface $registerResolver,
 		private readonly LoggerInterface $logger,
 		private readonly PortalSigningDocumentResolverInterface $documentResolver,
 		private readonly IThrottler $throttler,
-		private readonly DocumentObjectServiceResolver $objects,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 
@@ -169,7 +166,7 @@ class PortalSigningReceiverController extends Controller {
 
 		try {
 			$signer = $this->asInvitedSigner(
-				fn () => $this->signingService->sign(
+				act: fn () => $this->signingService->sign(
 					requestId: (string)$signerRecord['signingRequestId'],
 					signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
 					verifiedActor: $verifiedActor,
@@ -241,7 +238,7 @@ class PortalSigningReceiverController extends Controller {
 
 		try {
 			$signer = $this->asInvitedSigner(
-				fn () => $this->signingService->decline(
+				act: fn () => $this->signingService->decline(
 					requestId: (string)$signerRecord['signingRequestId'],
 					signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
 					reason: $reason,
@@ -297,7 +294,7 @@ class PortalSigningReceiverController extends Controller {
 
 		try {
 			$recipient = $this->asInvitedSigner(
-				fn () => $this->signingService->accept(
+				act: fn () => $this->signingService->accept(
 					requestId: (string)$signerRecord['signingRequestId'],
 					signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
 					verifiedActor: $verifiedActor
@@ -352,7 +349,7 @@ class PortalSigningReceiverController extends Controller {
 
 		try {
 			$signingRequest = $this->asInvitedSigner(
-				fn () => $this->signingService->getRequest(requestId: (string)$signerRecord['signingRequestId'])
+				act: fn () => $this->signingService->getRequest(requestId: (string)$signerRecord['signingRequestId'])
 			);
 		} catch (Throwable $e) {
 			return $this->downstreamFailure(context: 'viewDocument', exception: $e);
@@ -502,7 +499,7 @@ class PortalSigningReceiverController extends Controller {
 	 */
 	private function resolveInvitedSigner(string $email, string $signingRequestId): ?array {
 		try {
-			$objectService = $this->settingsService->getObjectService();
+			$objectService = $this->objects->resolve();
 		} catch (Throwable $e) {
 			$objectService = null;
 		}
