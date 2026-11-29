@@ -187,8 +187,8 @@ class ReportRenderServiceTest extends TestCase {
 
 		$result = $this->service->render('proof-of-enrolment', null, [], ['userId' => 'admin', 'output' => 'pdf']);
 
-		$this->assertSame('7', $result['documentRef']);
-		$this->assertSame('%PDF-screen-bytes%', base64_decode($result['content'], true));
+		$this->assertSame(expected: '7', actual: $result['documentRef']);
+		$this->assertSame(expected: '%PDF-screen-bytes%', actual: base64_decode($result['content'], true));
 
 	}//end testAskingForThePdfAddsItAsBase64Content()
 
@@ -206,7 +206,7 @@ class ReportRenderServiceTest extends TestCase {
 
 		$result = $this->service->render('report-card', null, [], ['userId' => 'admin', 'output' => 'docx']);
 
-		$this->assertArrayNotHasKey('content', $result);
+		$this->assertArrayNotHasKey(key: 'content', array: $result);
 
 	}//end testWithoutAskingTheAnswerHasNoContent()
 

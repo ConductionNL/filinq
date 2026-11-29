@@ -132,11 +132,11 @@ class PortalDocumentTemplatesSeedTest extends TestCase {
 	 */
 	public function testThePortalDocumentHasADefaultTemplateThatShowsItsData(string $slug, array $data, array $expected): void {
 		$template = $this->defaultTemplate(slug: $slug);
-		$this->assertNotNull($template, 'no namespace-wide default template for '.$slug);
+		$this->assertNotNull(actual: $template, message: 'no namespace-wide default template for '.$slug);
 
 		$html = $this->render(template: $template, data: $data);
 		foreach ($expected as $text) {
-			$this->assertStringContainsString(htmlspecialchars($text, ENT_QUOTES), $html, $slug.' misses '.$text);
+			$this->assertStringContainsString(needle: htmlspecialchars($text, ENT_QUOTES), haystack: $html, message: $slug.' misses '.$text);
 		}
 	}//end testThePortalDocumentHasADefaultTemplateThatShowsItsData()
 
@@ -149,11 +149,12 @@ class PortalDocumentTemplatesSeedTest extends TestCase {
 	 */
 	public function testAnEmptyOptionalFieldLeavesNoLabel(): void {
 		$template = $this->defaultTemplate(slug: 'proof-of-enrolment');
-		$this->assertNotNull($template);
+		$this->assertNotNull(actual: $template);
 
-		$html = $this->render(template: $template, data: ['title' => 'T', 'learnerName' => 'Milan', 'schoolYear' => '2026-2027', 'issuedOn' => '2026-11-29']);
+		$data = ['title' => 'T', 'learnerName' => 'Milan', 'schoolYear' => '2026-2027', 'issuedOn' => '2026-11-29'];
+		$html = $this->render(template: $template, data: $data);
 
-		$this->assertStringNotContainsString('leerjaar', $html);
-		$this->assertStringNotContainsString('Ingeschreven sinds', $html);
+		$this->assertStringNotContainsString(needle: 'leerjaar', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'Ingeschreven sinds', haystack: $html);
 	}//end testAnEmptyOptionalFieldLeavesNoLabel()
 }//end class

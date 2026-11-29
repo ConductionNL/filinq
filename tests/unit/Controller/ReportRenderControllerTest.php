@@ -251,8 +251,8 @@ class ReportRenderControllerTest extends TestCase {
 
 		$result = $this->controller->render();
 
-		$this->assertSame(200, $result->getStatus());
-		$this->assertSame('%PDF-1.7', base64_decode($result->getData()['content'], true));
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(expected: '%PDF-1.7', actual: base64_decode($result->getData()['content'], true));
 
 	}//end testAskingForThePdfForwardsTheOutputOption()
 
