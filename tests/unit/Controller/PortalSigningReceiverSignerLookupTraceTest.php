@@ -28,6 +28,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\PortalSigningReceiverController;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\Signing\PortalSignerActs;
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\PortalSigningDocumentResolver;
 use OCA\Filinq\Service\SettingsService;
@@ -210,27 +211,23 @@ class PortalSigningReceiverSignerLookupTraceTest extends TestCase {
 			appName: 'filinq',
 			request: $request,
 			verifier: new PortalAssertionVerifier(secretOverride: self::SECRET),
-			signingService: $this->signing,
+			signerActs: new PortalSignerActs(signing: $this->signing, objects: $this->passThroughObjects()),
+			settingsService: $this->settings,
 			registerResolver: new OpenRegisterResolver(settingsService: $this->settings),
 			logger: $this->logger,
 			documentResolver: new PortalSigningDocumentResolver(rootFolder: $this->createMock(IRootFolder::class)),
-			throttler: $this->createMock(IThrottler::class),
-			objects: $this->passThroughObjects()
+			throttler: $this->createMock(IThrottler::class)
 		);
 
 	}//end controller()
 
 	/**
-	 * A resolver whose object service is the settings stub's and whose
-	 * cross-organisation run just runs the act, recording each reason.
+	 * A resolver whose cross-organisation run just runs the act, recording each reason.
 	 *
 	 * @return DocumentObjectServiceResolver The stub.
 	 */
 	private function passThroughObjects(): DocumentObjectServiceResolver {
 		$objects = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
-		// The object service still comes from the settings stub, so a test that
-		// makes it throw keeps exercising the missing-store refusal.
-		$objects->method('resolve')->willReturnCallback(fn (): mixed => $this->settings->getObjectService());
 		$objects->method('acrossOrganisations')->willReturnCallback(
 			function (string $reason, callable $operation): mixed {
 				$this->acrossOrganisationsReasons[] = $reason;

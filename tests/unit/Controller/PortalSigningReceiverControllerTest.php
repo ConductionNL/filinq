@@ -38,6 +38,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\PortalSigningReceiverController;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\Signing\PortalSignerActs;
 use OCA\Filinq\Exception\SigningFieldsRefusedException;
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\PortalSigningDocumentResolver;
@@ -165,7 +166,8 @@ class PortalSigningReceiverControllerTest extends TestCase {
 			appName: 'filinq',
 			request: $this->mockRequest,
 			verifier: new PortalAssertionVerifier(secretOverride: self::SECRET),
-			signingService: $this->mockSigningService,
+			signerActs: new PortalSignerActs(signing: $this->mockSigningService, objects: $this->passThroughObjects()),
+			settingsService: $this->mockSettingsService,
 			// A REAL resolver over the stubbed SettingsService, not a mock: it
 			// is the piece that turns an unset signerRecord binding into a
 			// DENY on the anti-IDOR boundary (REQ-DDPSA-004), so mocking it
@@ -173,23 +175,18 @@ class PortalSigningReceiverControllerTest extends TestCase {
 			registerResolver: new OpenRegisterResolver(settingsService: $this->mockSettingsService),
 			logger: $this->mockLogger,
 			documentResolver: new PortalSigningDocumentResolver(rootFolder: $this->mockRootFolder),
-			throttler: ($throttler ?? $this->createMock(IThrottler::class)),
-			objects: $this->passThroughObjects()
+			throttler: ($throttler ?? $this->createMock(IThrottler::class))
 		);
 
 	}//end controller()
 
 	/**
-	 * A resolver whose object service is the settings stub's and whose
-	 * cross-organisation run just runs the act, recording each reason.
+	 * A resolver whose cross-organisation run just runs the act, recording each reason.
 	 *
 	 * @return DocumentObjectServiceResolver The stub.
 	 */
 	private function passThroughObjects(): DocumentObjectServiceResolver {
 		$objects = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
-		// The object service still comes from the settings stub, so a test that
-		// makes it throw keeps exercising the missing-store refusal.
-		$objects->method('resolve')->willReturnCallback(fn (): mixed => $this->mockSettingsService->getObjectService());
 		$objects->method('acrossOrganisations')->willReturnCallback(
 			function (string $reason, callable $operation): mixed {
 				$this->acrossOrganisationsReasons[] = $reason;
