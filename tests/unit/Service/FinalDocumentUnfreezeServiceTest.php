@@ -226,8 +226,8 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 
 		// Final has no transition out, so the unfreeze writes through the
 		// logged seam, with its reason, and only that once.
-		$this->assertCount(1, $this->seamReasons);
-		$this->assertStringContainsString('unfreezes', $this->seamReasons[0]);
+		$this->assertCount(expectedCount: 1, haystack: $this->seamReasons);
+		$this->assertStringContainsString(needle: 'unfreezes', haystack: $this->seamReasons[0]);
 
 		// The facts that made it final are not erased by unfreezing it.
 		$this->assertSame('anna', $stored['finalisedBy']);

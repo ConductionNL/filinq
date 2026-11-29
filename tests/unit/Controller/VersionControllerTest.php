@@ -217,8 +217,8 @@ class VersionControllerTest extends TestCase {
 		$data = $response->getData();
 		$this->assertSame('This document is final.', $data['error']);
 		$this->assertSame('document-final', $data['reason']);
-		$this->assertSame('jan', $data['version']['finalisedBy']);
-		$this->assertSame('2026-11-29T21:15:38+00:00', $data['version']['finalisedAt']);
+		$this->assertSame(expected: 'jan', actual: $data['version']['finalisedBy']);
+		$this->assertSame(expected: '2026-11-29T21:15:38+00:00', actual: $data['version']['finalisedAt']);
 
 	}//end testRestoreOfFinalDocumentAnswersConflict()
 
