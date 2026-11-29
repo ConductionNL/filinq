@@ -32,6 +32,13 @@ import { dismissOverlays, waitForNcContentReady } from '../spec-coverage/_helper
 const SETTINGS = '/index.php/settings/admin/filinq#mail'
 const WEBHOOKS_API = '/index.php/apps/openregister/api/webhooks'
 
+/**
+ * OpenRegister's webhook collection as the browser calls it: the page asks for
+ * `/api/webhooks` and the request leaves for the versioned `/api/v1/webhooks`
+ * (seen live, 29 Nov 2026), so a request matcher accepts both.
+ */
+const WEBHOOKS_POST = /\/apps\/openregister\/api\/(v1\/)?webhooks$/
+
 /** A receiver the instance can reach, when the run has one. */
 const RECEIVER_URL = process.env.WEBHOOK_RECEIVER_URL || 'https://receiver.invalid/filinq'
 
@@ -92,7 +99,7 @@ test.describe('Document webhooks in the admin settings', () => {
 		const form = await section(page)
 		let posted = false
 		page.on('request', (req) => {
-			if (req.method() === 'POST' && req.url().endsWith('/apps/openregister/api/webhooks')) posted = true
+			if (req.method() === 'POST' && WEBHOOKS_POST.test(req.url())) posted = true
 		})
 
 		await fillForm(form, '')
@@ -113,7 +120,7 @@ test.describe('Document webhooks in the admin settings', () => {
 		).toHaveCount(0)
 
 		await fillForm(form, 'e2e-document-webhooks-secret')
-		const created = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith('/apps/openregister/api/webhooks'))
+		const created = page.waitForResponse((res) => res.request().method() === 'POST' && WEBHOOKS_POST.test(res.url()))
 		await form.getByRole('button', { name: 'Add receiver' }).click()
 		expect((await created).ok()).toBeTruthy()
 
@@ -128,7 +135,7 @@ test.describe('Document webhooks in the admin settings', () => {
 		expect(hook?.url).toBe(RECEIVER_URL)
 		expect(JSON.stringify(hook?.events ?? [])).toContain('DocumentSignedEvent')
 
-		const tested = page.waitForResponse((res) => res.request().method() === 'POST' && /\/api\/webhooks\/\d+\/test$/.test(res.url()))
+		const tested = page.waitForResponse((res) => res.request().method() === 'POST' && /\/api\/(v1\/)?webhooks\/\d+\/test$/.test(res.url()))
 		await row.getByRole('button', { name: 'Send a test' }).click()
 		const answer = await tested
 		if (process.env.WEBHOOK_RECEIVER_URL) {
