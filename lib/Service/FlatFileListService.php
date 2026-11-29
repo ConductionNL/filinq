@@ -55,7 +55,7 @@ class FlatFileListService implements FlatFileListServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function __construct(
 		private readonly FinalDocumentRepository $repository,
@@ -101,7 +101,7 @@ class FlatFileListService implements FlatFileListServiceInterface {
 	 *
 	 * @return array{available: bool, hits: array<int, array{fileId: int, rank: float, snippet: string}>, unread: array<int, int>} The answer.
 	 *
-	 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 	 */
 	public function searchFiles(string $words, array $fileIds): array {
 		$readable = [];
@@ -141,8 +141,8 @@ class FlatFileListService implements FlatFileListServiceInterface {
 	 *
 	 * @return array<string, mixed> The page: results, total, page, pages, and content as {available, unread, unreadFileIds}.
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
-	 * @spec openspec/changes/work-content-search/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.3
 	 */
 	public function searchContent(array $domain, string $search, int $page = 1, int $limit = 50): array {
 		$byName  = [];

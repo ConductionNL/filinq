@@ -254,7 +254,7 @@ class UnifiedSearchConsistencyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
 	 */
 	public function testADossierDocumentHitOpensInMyDocuments(): void {
 		$links = $this->deepLinksBySchema();

@@ -116,7 +116,7 @@ class CaseDocumentsControllerFilesTraceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testFilesInContentModeSearchesTheContent(): void {
 		$page = ['results' => [], 'total' => 0, 'page' => 1, 'pages' => 0, 'content' => ['available' => false, 'unread' => 0]];
@@ -137,7 +137,7 @@ class CaseDocumentsControllerFilesTraceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testFilesInContentModeWithoutWordsListsByName(): void {
 		$this->flatList->expects($this->never())->method(constraint: 'searchContent');
@@ -181,7 +181,7 @@ class CaseDocumentsControllerFilesTraceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 	 */
 	public function testSearchFilesAsksTheServiceAboutTheListedFiles(): void {
 		$answer = ['available' => true, 'hits' => [['fileId' => 11, 'rank' => 0.5, 'snippet' => 'x']], 'unread' => []];
@@ -202,7 +202,7 @@ class CaseDocumentsControllerFilesTraceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 	 */
 	public function testSearchFilesRefusesWhatItCannotAnswer(): void {
 		$this->flatList->expects($this->never())->method(constraint: 'searchFiles');

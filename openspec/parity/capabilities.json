@@ -3819,9 +3819,9 @@
 			"built": {
 				"state": "specified",
 				"owner": "ConductionNL/filinq",
-				"evidence": "Specified in openspec/changes/work-content-search on 2026-09-27. Before: No document-content search exists. src/services caseDocumentsService and MyDocumentsIndex's DdSearchBar only filter by file NAME (searchQuery). The unified-search-provider spec (openspec/specs/unified-search-provider/spec.md) only makes `template` and `signingRequest` OBJECT records searchable by their own fields, not by document body text. openspec/changes/entity-search/proposal.md states plainly: 'Filinq detects entities per file and reviews them per batch, but ... no cross-document search' -- confirming no search-by-content capability exists anywhere in the app.",
-				"change": "openspec/changes/work-content-search",
-				"requirement": "openspec/changes/work-content-search/specs/document-content-search :: A list finds documents by words in their content (REQ-WCS-001)"
+				"evidence": "Specified in openspec/changes/archive/2026-11-29-work-content-search on 2026-09-27. Before: No document-content search exists. src/services caseDocumentsService and MyDocumentsIndex's DdSearchBar only filter by file NAME (searchQuery). The unified-search-provider spec (openspec/specs/unified-search-provider/spec.md) only makes `template` and `signingRequest` OBJECT records searchable by their own fields, not by document body text. openspec/changes/entity-search/proposal.md states plainly: 'Filinq detects entities per file and reviews them per batch, but ... no cross-document search' -- confirming no search-by-content capability exists anywhere in the app.",
+				"change": "openspec/changes/archive/2026-11-29-work-content-search",
+				"requirement": "openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search :: A list finds documents by words in their content (REQ-WCS-001)"
 			},
 			"reachedOn": "nothing reaches it",
 			"provider": "filinq",

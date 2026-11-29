@@ -5,7 +5,7 @@
  *
  * My documents searches by name, or by name and content (work-content-search 2.1).
  *
- * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
  */
 
 import { join } from 'node:path'

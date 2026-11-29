@@ -409,7 +409,7 @@ export default {
 		 * snippet. Nothing typed shows the whole list again.
 		 *
 		 * @return {Promise<void>} Resolves once `rows` reflects the answer.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.2
 		 */
 		searchContent() {
 			const query = contentSearchQuery(this.searchWords)
@@ -433,7 +433,7 @@ export default {
 		 * search again so they can be found by content.
 		 *
 		 * @return {Promise<void>} Resolves once the search is run again.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.3
 		 */
 		async readUnread() {
 			this.reading = true
@@ -451,7 +451,7 @@ export default {
 		 * Leave the search and show every document of this record again.
 		 *
 		 * @return {Promise<void>} Resolves once `rows` reflects the answer.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.2
 		 */
 		clearSearch() {
 			this.searchWords = ''
@@ -469,7 +469,7 @@ export default {
 		 *
 		 * @param {object} row One flat-list row in content mode.
 		 * @return {Array<{text: string, marked: boolean}>} The parts.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.2
 		 */
 		snippetParts(row) {
 			return markedSnippet(row.snippet, this.searchedWords)

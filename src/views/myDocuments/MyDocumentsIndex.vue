@@ -601,7 +601,7 @@ export default {
 		 * mode the answer of the content search.
 		 *
 		 * @return {Array<object>} The documents.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		filteredDocuments() {
 			const query = this.searchQuery.trim().toLowerCase()
@@ -619,7 +619,7 @@ export default {
 		 * The two search modes, with their labels.
 		 *
 		 * @return {Array<{key: string, label: string}>} The modes.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		searchModes() {
 			return [
@@ -633,7 +633,7 @@ export default {
 		 * name matches first, then content matches; null otherwise.
 		 *
 		 * @return {{rows: Array<object>, snippets: object}|null} The matches.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		contentMatches() {
 			const words = this.searchQuery.trim()
@@ -648,7 +648,7 @@ export default {
 		 * not be asked, or how many documents have not been read yet.
 		 *
 		 * @return {string} The sentence, or empty.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		contentSearchNote() {
 			if (!this.contentMatches) {
@@ -749,7 +749,7 @@ export default {
 		/**
 		 * Search the content again, shortly after the words change.
 		 *
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		searchQuery() {
 			this.scheduleContentSearch()
@@ -758,7 +758,7 @@ export default {
 		/**
 		 * Open the document a changed `file` route parameter names.
 		 *
-		 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
 		 */
 		'$route.query.file': function() {
 			this.openFromRoute()
@@ -794,7 +794,7 @@ export default {
 	/**
 	 * Stop a pending content search and the keyboard listener.
 	 *
-	 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 	 */
 	beforeUnmount() {
 		clearTimeout(this.contentTimer)
@@ -806,7 +806,7 @@ export default {
 		 * Search the names only, or the names and the content.
 		 *
 		 * @param {string} mode `name` or `content`.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		setSearchMode(mode) {
 			this.searchMode = mode === 'content' ? 'content' : 'name'
@@ -818,7 +818,7 @@ export default {
 		 * Run the content search a moment after the last keystroke, so one
 		 * search goes out per pause, not one per letter.
 		 *
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		scheduleContentSearch() {
 			clearTimeout(this.contentTimer)
@@ -832,7 +832,7 @@ export default {
 		 * Ask which listed documents hold the words now typed.
 		 *
 		 * @return {Promise<void>} Resolves once the answer is kept.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		async runContentSearch() {
 			const words = this.searchQuery.trim()
@@ -854,7 +854,7 @@ export default {
 		 * search again so they can be found by content.
 		 *
 		 * @return {Promise<void>} Resolves once the search ran again.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		async readUnreadDocuments() {
 			this.contentReading = true
@@ -869,7 +869,7 @@ export default {
 		 *
 		 * @param {object} row One listed document.
 		 * @return {Array<{text: string, marked: boolean}>} The parts, or none for a name match.
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		snippetFor(row) {
 			const snippet = this.contentMatches ? this.contentMatches.snippets[String(row.fileId)] : undefined
@@ -882,7 +882,7 @@ export default {
 		 * hit. A file the caller has no access to is not opened.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
 		 */
 		async openFromRoute() {
 			if (await openLinkedFile(this.$route?.query, fileViewerStore) === 'missing') {
