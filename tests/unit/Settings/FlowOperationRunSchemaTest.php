@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/specs/flow-operations/spec.md
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -140,7 +140,7 @@ class FlowOperationRunSchemaTest extends TestCase {
 	 * the term of VNG Selectielijst 2020 result 19.1 (gegevens verwerkt), never
 	 * the P1Y authoring placeholder.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-1.3
 	 *
 	 * @return void
 	 */

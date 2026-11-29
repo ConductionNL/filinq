@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-register/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-document-register/specs/document-register/spec.md
  */
 
 declare(strict_types=1);
@@ -156,7 +156,7 @@ class DocumentRegisterSchemaTest extends TestCase {
 	 * of REQ-DREG-D04); a type that is destroyed carries its ISO 8601 retention
 	 * period, a kept one (beleidsstuk, besluit) none.
 	 *
-	 * @spec openspec/changes/document-register/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-document-register/tasks.md#task-2.3
 	 *
 	 * @return void
 	 */

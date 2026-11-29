@@ -359,7 +359,7 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * document's category.
 	 *
 	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
-	 * @spec openspec/changes/document-register/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-document-register/tasks.md#task-2.3
 	 *
 	 * @return void
 	 */
@@ -392,7 +392,7 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * is the row's term: none for a kept row.
 	 *
 	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
-	 * @spec openspec/changes/document-register/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-document-register/tasks.md#task-2.3
 	 *
 	 * @return void
 	 */

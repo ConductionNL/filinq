@@ -20,7 +20,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ namespace OCA\Filinq\Flow;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.4
  */
 final class FlowOutputGuard {
 
@@ -59,7 +59,7 @@ final class FlowOutputGuard {
 	 *
 	 * @template T
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.4
 	 */
 	public static function producing(callable $work): mixed {
 		self::$depth++;
@@ -76,7 +76,7 @@ final class FlowOutputGuard {
 	 *
 	 * @return bool True while producing.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.4
 	 */
 	public static function isProducing(): bool {
 		return self::$depth > 0;

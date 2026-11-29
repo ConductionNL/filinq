@@ -20,7 +20,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
  */
 class AnonymizeDocumentOperation extends AbstractFileOperation {
 
@@ -89,7 +89,7 @@ class AnonymizeDocumentOperation extends AbstractFileOperation {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function key(): string {
 		return 'anonymize';
@@ -101,7 +101,7 @@ class AnonymizeDocumentOperation extends AbstractFileOperation {
 	 *
 	 * @return string The translated name.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Anonymise document');
@@ -113,7 +113,7 @@ class AnonymizeDocumentOperation extends AbstractFileOperation {
 	 *
 	 * @return string The translated description.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t('Detect the personal data in a document and put it in the anonymisation review queue; a person decides what is redacted');
@@ -132,7 +132,7 @@ class AnonymizeDocumentOperation extends AbstractFileOperation {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless helper or named
 	 * constructor; an instance would add nothing.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
 	 */
 	public function execute(File $file, array $config, Folder $ownerHome): FlowOperationOutcome {
 		$fileId = (int) $file->getId();
