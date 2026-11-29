@@ -178,3 +178,29 @@ migration.
 - **AND** the underlying query is scoped to A's object identity (verified via query assertions, not post-hoc PHP filtering)
 - @e2e exclude query-shape assertion — covered by PHPUnit (tests/unit/Service/SigningAuditServiceTest.php)
 
+### Requirement: Immutability is a verified control, not an assumption (REQ-DDSTR-008)
+
+The test suite MUST prove, against a live OpenRegister instance, that signing
+audit entries cannot be updated or deleted through OR's API: an authenticated
+attempt to modify or remove a `filinq.signing.*` audit entry MUST be
+rejected (4xx, e.g. 403/405), and the entry's content and hash-chain integrity
+MUST be unchanged afterwards. The deployment guide MUST state that signing
+audit immutability and the ≥ 3650-day retention (Archiefwet 1995) are enforced
+by OR configuration, and the deploy check asserting that retention MUST cover
+the signing register. This closes the #289 finding that the in-app
+"reject" guards were dead code creating a false sense of enforcement.
+
+#### Scenario: API mutation of an audit entry is rejected
+
+- GIVEN an existing `filinq.signing.SIGNED` audit entry in OR
+- WHEN an authenticated PUT and DELETE are attempted on that entry via OR's audit-trail API
+- THEN both are rejected with a 4xx response
+- AND `GET /api/audit-trails?objectUuid=...` afterwards returns the entry unchanged with a passing chain-integrity check
+- @e2e exclude API-contract negative test — covered by Newman (signing audit collection) against the Postgres dev instance, no UI surface
+
+#### Scenario: Retention deploy check covers the signing register
+
+- GIVEN the documented deploy check for audit retention
+- WHEN it runs against an instance whose signing-register retention is below 3650 days
+- THEN the check fails naming the signing register and Archiefwet 1995
+- @e2e exclude deploy-time configuration assertion — covered by the retention check script + PHPUnit, not a browser flow

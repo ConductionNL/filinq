@@ -6156,7 +6156,7 @@
 				"evidence": "lib/Service/SigningVerificationService.php implements an honest tri-state verdict: 'invalid' maps to 'tampered' (lines 104-126), distinguished from 'unverifiable' (inability to check, e.g. legacy v1 assertions or unconfigured secret) so tampering is never confused with 'could not verify'. Reached via the same verify() endpoint as sig-verify.",
 				"change": "openspec/changes/archive/2026-06-14-document-signing",
 				"requirement": "openspec/specs/document-signing :: Verification reports three honest states (REQ-DDSTR-005)",
-				"plan": "openspec/changes/signing-trust-rebuild"
+				"plan": "openspec/changes/archive/2026-11-29-signing-trust-rebuild"
 			},
 			"reachedOn": "/signing/verify/:fileId (SignatureVerification.vue)",
 			"provider": "filinq",

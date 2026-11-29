@@ -45,7 +45,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/signing-trust-rebuild/specs/signing-audit-via-or/spec.md
+ * @spec openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/signing-audit-via-or/spec.md
  */
 class SigningRetentionCheck implements SigningRetentionCheckInterface {
 
@@ -76,7 +76,7 @@ class SigningRetentionCheck implements SigningRetentionCheckInterface {
 	 *
 	 * @return array{schema: string, passed: bool, source: string, duration: string|null, days: int|null, message: string}
 	 *
-	 * @spec openspec/changes/signing-trust-rebuild/specs/signing-audit-via-or/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/signing-audit-via-or/spec.md
 	 */
 	public function evaluate(string $schemaSlug, mixed $archive, mixed $configuration): array {
 		foreach ($this->candidates(archive: $archive, configuration: $configuration) as $candidate) {
