@@ -24,7 +24,8 @@ import {
 	waitForAppReady,
 } from '../spec-coverage/_helpers.ts'
 
-const OBJECTS = '**/apps/openregister/api/objects/filinq/documentContract'
+// `**/` also matches the versioned path (/api/v1/objects/…) the client asks for.
+const OBJECTS = '**/apps/openregister/api/**/objects/filinq/documentContract'
 
 const ACTIVE = {
 	id: 'c-1',
@@ -173,7 +174,7 @@ test.describe('contract lifecycle', () => {
 		const contracts: Record<string, any> = { 'c-1': { ...ACTIVE } }
 		await serve(page, contracts)
 		await page.route(
-			'**/apps/openregister/api/objects/filinq/template**',
+			'**/apps/openregister/api/**/objects/filinq/template**',
 			(route) =>
 				route.fulfill({
 					json: { results: [{ id: 'tpl-1', name: 'Raamovereenkomst' }] },
@@ -205,7 +206,9 @@ test.describe('contract lifecycle', () => {
 
 		await page.getByTestId('contract-generate').click()
 		await page.getByTestId('contract-generate-template').click()
-		await page.getByRole('option', { name: 'Raamovereenkomst' }).click()
+		// Matched on text: the select's ellipsised option splits its accessible
+		// name in two ("Raamover eenkomst").
+		await page.getByRole('option').filter({ hasText: 'Raamovereenkomst' }).click()
 		await page.getByTestId('cn-dialog-actions-submit').click()
 		await expect(page.getByTestId('contract-documents')).toContainText('File 88')
 		expect(contracts['c-1'].documents).toEqual(['88'])
