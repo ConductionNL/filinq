@@ -16,7 +16,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/document-validation-checks/spec.md#requirement-the-check-catalogue-must-include-validator-backed-pdfua-accessibility-checks-req-ddpum-005
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/document-validation-checks/spec.md#requirement-the-check-catalogue-must-include-validator-backed-pdfua-accessibility-checks-req-ddpum-005
  */
 
 declare(strict_types=1);

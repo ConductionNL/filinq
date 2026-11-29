@@ -9,7 +9,7 @@
  * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- * @spec     openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+ * @spec     openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -82,7 +82,7 @@ class AccessibilityConformanceController extends Controller {
 	 *                      when veraPDF gives no verdict, 500 when the report
 	 *                      cannot be stored.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
 	#[NoAdminRequired]
 	public function check(int $fileId): JSONResponse {
@@ -127,7 +127,7 @@ class AccessibilityConformanceController extends Controller {
 	 *                      file that is not a PDF, 404 for one the caller
 	 *                      cannot open, 500 when the report cannot be read.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
 	 */
 	#[NoAdminRequired]
 	public function show(int $fileId): JSONResponse {
@@ -176,7 +176,7 @@ class AccessibilityConformanceController extends Controller {
 	 *                      for a PDF Filinq did not generate, 503 when veraPDF
 	 *                      gives no verdict, 500 when the copy cannot be made.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 	 */
 	#[NoAdminRequired]
 	public function regenerate(int $fileId): JSONResponse {
@@ -223,7 +223,7 @@ class AccessibilityConformanceController extends Controller {
 	 *
 	 * @return File|JSONResponse The PDF, or the 404, 400, 403 or 500 answer.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 	 */
 	private function regenerablePdf(int $fileId): File|JSONResponse {
 		$file = $this->ownPdf(fileId: $fileId);
@@ -271,7 +271,7 @@ class AccessibilityConformanceController extends Controller {
 	 *
 	 * @return File|JSONResponse The PDF; 404 for a file the caller cannot open, 400 for one that is not a PDF.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
 	private function ownPdf(int $fileId): File|JSONResponse {
 		$file = $this->ownFile(fileId: $fileId);

@@ -162,7 +162,7 @@ class VeraPdfService {
 	 *
 	 * @throws VeraPdfException When no verdict could be had.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-pdfua-1-conformance-is-validated-through-the-shared-verapdf-backend-req-ddpum-001
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-pdfua-1-conformance-is-validated-through-the-shared-verapdf-backend-req-ddpum-001
 	 */
 	public function validateUa(File $file): array {
 		return $this->validate(file: $file, flavour: self::UA_FLAVOUR);
@@ -181,7 +181,7 @@ class VeraPdfService {
 	 *
 	 * @throws VeraPdfException When no PDF/UA verdict could be had.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-pdfua-1-conformance-is-validated-through-the-shared-verapdf-backend-req-ddpum-001
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-pdfua-1-conformance-is-validated-through-the-shared-verapdf-backend-req-ddpum-001
 	 */
 	public function validateUaBytes(string $bytes): array {
 		$verdict = $this->validateBytes(bytes: $bytes, flavour: self::UA_FLAVOUR);
