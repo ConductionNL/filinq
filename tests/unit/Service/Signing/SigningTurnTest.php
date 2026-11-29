@@ -64,6 +64,22 @@ final class SigningTurnTest extends TestCase {
 		self::assertStringEndsWith('and a must sign first.', (string)self::refusal(self::REQUEST, 'b', ['a' => ['status' => 'UNREADABLE'], 'b' => []]));
 	}//end testAnUnreadableEarlierSignerHoldsTheTurnByItsId()
 
+	/**
+	 * The refusal carries 409, as the accept act's order check, so callers answer a conflict.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 */
+	public function testTheRefusalCarriesAConflictCode(): void {
+		try {
+			SigningTurn::assertTurn(request: self::REQUEST, signerId: 'b', signers: ['a' => ['status' => 'PENDING'], 'b' => []]);
+			self::fail(message: 'Expected the turn refusal');
+		} catch (RuntimeException $refusal) {
+			self::assertSame(expected: 409, actual: $refusal->getCode());
+		}
+	}//end testTheRefusalCarriesAConflictCode()
+
 	public function testTheFirstSignerAndASignerAfterSignedOnesMaySign(): void {
 		self::assertNull(self::refusal(self::REQUEST, 'a', ['a' => [], 'b' => ['status' => 'PENDING']]));
 		self::assertNull(self::refusal(self::REQUEST, 'c', ['a' => ['status' => 'SIGNED'], 'b' => ['status' => 'SIGNED'], 'c' => []]));

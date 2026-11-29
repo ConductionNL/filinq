@@ -83,9 +83,12 @@ final class SigningTurn {
 		}
 
 		if ($waitingFor !== []) {
+			// 409, as the accept act's order check: the request is fine, the
+			// signer only has to wait, so callers answer a conflict, not a 500.
 			throw new RuntimeException(
 				'It is not this signer\'s turn yet: this request is signed in order, and '
-				. implode(', ', $waitingFor) . ' must sign first.'
+				. implode(', ', $waitingFor) . ' must sign first.',
+				409
 			);
 		}
 	}//end assertTurn()
