@@ -458,7 +458,7 @@ all signing entries.
 
 Immutability is OpenRegister's control: Filinq offers no way to change or remove an entry.
 A live negative test against OpenRegister's audit-trail API (update and delete refused, chain
-intact afterwards) is still open in `openspec/changes/signing-trust-rebuild` task 3.2.
+intact afterwards) is still open in `openspec/changes/archive/2026-11-29-signing-trust-rebuild` task 3.2.
 
 Signing audit events are discoverable via:
 

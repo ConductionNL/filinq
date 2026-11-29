@@ -55,7 +55,7 @@ use Throwable;
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/signing-trust-rebuild/specs/signing-audit-via-or/spec.md
+ * @spec openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/signing-audit-via-or/spec.md
  */
 class SigningRetentionCheckCommand extends Command {
 
@@ -91,7 +91,7 @@ class SigningRetentionCheckCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signing-trust-rebuild/specs/signing-audit-via-or/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/signing-audit-via-or/spec.md
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'filinq:signing:retention-check')
@@ -108,7 +108,7 @@ class SigningRetentionCheckCommand extends Command {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Command::execute() passes the input; this check takes no options.
 	 *
-	 * @spec openspec/changes/signing-trust-rebuild/specs/signing-audit-via-or/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/signing-audit-via-or/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$failed = false;

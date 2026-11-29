@@ -48,7 +48,7 @@ interface SigningRetentionCheckInterface {
 	 *
 	 * @return array{schema: string, passed: bool, source: string, duration: string|null, days: int|null, message: string}
 	 *
-	 * @spec openspec/changes/signing-trust-rebuild/specs/signing-audit-via-or/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/signing-audit-via-or/spec.md
 	 */
 	public function evaluate(string $schemaSlug, mixed $archive, mixed $configuration): array;
 }//end interface
