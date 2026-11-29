@@ -441,9 +441,12 @@ test('SigningRequestDetail renders a real request on /signing/:id', async ({
 	).toBeAttached()
 
 	// The store fetches on mount and the h2 is the document name, so this
-	// asserts the route param actually reached the component.
+	// asserts the route param actually reached the component. The service
+	// names the request after the file node it resolved in the initiator's
+	// folder (SigningService::withInitiatorDocument), not after the name the
+	// caller sent, so the heading is the uploaded file's own name.
 	await expect(
-		detail.getByRole('heading', { name: docName }),
+		detail.getByRole('heading', { name: DETAIL_FILE, exact: true }),
 		'the detail page must render the request it was routed to',
 	).toBeVisible({ timeout: 15_000 })
 	await expect(detail).toContainText('Status')
