@@ -121,7 +121,7 @@ test.describe('field placement', () => {
 		await go(page, 'signing/new')
 		await page.getByLabel('Document File ID').fill('4711')
 		await page.getByLabel('Document Name').fill('verklaring.pdf')
-		await page.getByLabel('Name').first().fill('Anna de Vries')
+		await page.getByLabel('Name', { exact: true }).first().fill('Anna de Vries')
 		await page.getByLabel('E-mail').first().fill('anna@example.invalid')
 		await page.getByText('Place fields on the document').click()
 		await expect(page.getByText('Page 1 of 3')).toBeVisible()
@@ -193,7 +193,7 @@ test.describe('envelopes', () => {
 		await go(page, 'signing/new')
 		await page.getByLabel('Document File ID').fill('11')
 		await page.getByLabel('Document Name').fill('contract.pdf')
-		await page.getByLabel('Name').first().fill('Bob')
+		await page.getByLabel('Name', { exact: true }).first().fill('Bob')
 		await page.getByLabel('Nextcloud user').first().fill('bob')
 		await page
 			.getByRole('button', { name: 'Send several documents together' })
