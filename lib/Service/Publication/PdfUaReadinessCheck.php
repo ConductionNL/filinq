@@ -17,7 +17,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -78,7 +78,7 @@ class PdfUaReadinessCheck {
 	 *
 	 * @return array{gate: string, reasons: list<string>} The gate and one reason per PDF that did not pass.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
 	 */
 	public function evaluate(array $fileIds, string $documentType): array {
 		$reasons = [];
@@ -110,7 +110,7 @@ class PdfUaReadinessCheck {
 	 *
 	 * @return bool False only for GATE_BLOCKING.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
 	 */
 	public static function lets(string $gate): bool {
 		return $gate !== self::GATE_BLOCKING;

@@ -29,13 +29,13 @@
  * skips, saying why, on an instance without the veraPDF binary.
  */
 
-// @e2e openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#heuristically-tagged-pdf-fails-real-matterhorn-validation
-// @e2e openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#accessibility-conformance-report-is-stored-and-shown
-// @e2e openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#imported-pdf-failing-matterhorn-gets-honest-guidance
-// @e2e openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#validator-fail-overrides-a-heuristic-pass-in-the-surfaced-state
-// @e2e openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#an-imported-pdf-is-never-converted
-// @e2e openspec/changes/pdfua-verapdf-matterhorn/specs/document-validation-checks/spec.md#non-conformant-pdf-fires-the-validator-backed-accessibility-finding
-// @e2e openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#a-pdf-attached-to-a-publication-in-opencatalogi-is-checked
+// @e2e openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#heuristically-tagged-pdf-fails-real-matterhorn-validation
+// @e2e openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#accessibility-conformance-report-is-stored-and-shown
+// @e2e openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#imported-pdf-failing-matterhorn-gets-honest-guidance
+// @e2e openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#validator-fail-overrides-a-heuristic-pass-in-the-surfaced-state
+// @e2e openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#an-imported-pdf-is-never-converted
+// @e2e openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/document-validation-checks/spec.md#non-conformant-pdf-fires-the-validator-backed-accessibility-finding
+// @e2e openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#a-pdf-attached-to-a-publication-in-opencatalogi-is-checked
 
 import type { APIRequestContext, Page } from '@playwright/test'
 

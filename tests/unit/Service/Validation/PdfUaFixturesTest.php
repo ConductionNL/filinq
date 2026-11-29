@@ -16,7 +16,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/pdfua-verapdf-matterhorn/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/tasks.md#task-1.2
  */
 
 declare(strict_types=1);
