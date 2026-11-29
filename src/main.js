@@ -6,6 +6,7 @@
 import {
 	buildManifest,
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	registerBuiltinDashboardWidgets,
 	registerIcons,
@@ -155,7 +156,9 @@ function routerBase() {
 }
 
 const router = createRouter({
-	history: createWebHistory(routerBase()),
+	// Lean history (nc-vue >= 2.249.0): vue-router's web history without the forced
+	// style read on every navigation (PERF-HANDOFF, launchpad#2527).
+	history: createLeanWebHistory(createWebHistory, routerBase()),
 	routes: routesFromManifest(manifest),
 })
 
