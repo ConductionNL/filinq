@@ -181,6 +181,7 @@ class SearchablePdfWriterTest extends TestCase {
 		$built = $this->writer(pages: 2, asked: $asked)->fromPdf(pdfPath: $source, languages: 'nld+eng', dpi: 300);
 
 		$this->assertSame(6, $built['words']);
+		$this->assertSame([2, 2], [$built['pages'], $built['pagesWithText']]);
 		$this->assertSame([['page_0.png', 'nld+eng', 300], ['page_1.png', 'nld+eng', 300]], $asked);
 
 		$content = self::contentOf($built['bytes']);
@@ -218,6 +219,36 @@ class SearchablePdfWriterTest extends TestCase {
 	}//end testAWordIsPlacedInItsBox()
 
 	/**
+	 * A page Tesseract reads no word on is counted as a page, not as a page with text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
+	 */
+	public function testABlankPageIsNotCountedAsAPageWithText(): void {
+		$rasterizer = $this->createMock(PdfPageRasterizer::class);
+		$rasterizer->method('pages')->willReturnCallback(
+			static function (string $pdfPath, int $dpi, string $directory): array {
+				$paths = [$directory . '/page_0.png', $directory . '/page_1.png', $directory . '/page_2.png'];
+				foreach ($paths as $path) {
+					file_put_contents($path, 'png');
+				}
+
+				return $paths;
+			}
+		);
+		$tesseract = $this->createMock(TesseractCommand::class);
+		$tesseract->method('words')->willReturnCallback(
+			static fn (string $filePath): string => (basename($filePath) === 'page_1.png') ? '' : self::tsv()
+		);
+
+		$built = (new SearchablePdfWriter(tesseract: $tesseract, rasterizer: $rasterizer))->fromPdf(pdfPath: $this->scannedPdf(pages: 3), languages: 'nld', dpi: 300);
+
+		$this->assertSame(['words' => 6, 'pages' => 3, 'pagesWithText' => 2], array_diff_key($built, ['bytes' => true]));
+
+	}//end testABlankPageIsNotCountedAsAPageWithText()
+
+	/**
 	 * Fewer page images than pages is refused, and the temporary images are removed.
 	 *
 	 * @return void
@@ -250,6 +281,7 @@ class SearchablePdfWriterTest extends TestCase {
 		$built = $this->writer(pages: 0, asked: $asked)->fromImage(imagePath: $path, mimeType: 'image/jpeg', languages: 'nld', dpi: 300);
 
 		$this->assertSame(3, $built['words']);
+		$this->assertSame([1, 1], [$built['pages'], $built['pagesWithText']]);
 		$this->assertSame([[basename($path), 'nld', 300]], $asked);
 		$this->assertStringStartsWith('%PDF-', $built['bytes']);
 		$this->assertStringContainsString('/Subtype /Image', $built['bytes']);

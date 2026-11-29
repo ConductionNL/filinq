@@ -113,7 +113,9 @@ class OcrPdfExtractionTraceTest extends TestCase {
 		$service = new class (
 			$logger,
 			$this->createMock(IAppConfig::class),
-			new SessionUserFile($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class))
+			new SessionUserFile($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
+			$this->createMock(\OCA\Filinq\Service\Ocr\OcrWordReader::class),
+			$this->createMock(\OCA\Filinq\Service\Ocr\OcrTextLayerService::class)
 		) extends OcrService {
 			/**
 			 * Whether Tesseract answers as available.
@@ -188,7 +190,9 @@ class OcrPdfExtractionTraceTest extends TestCase {
 		$service = new class (
 			$logger,
 			$this->createMock(IAppConfig::class),
-			new SessionUserFile($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class))
+			new SessionUserFile($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
+			$this->createMock(\OCA\Filinq\Service\Ocr\OcrWordReader::class),
+			$this->createMock(\OCA\Filinq\Service\Ocr\OcrTextLayerService::class)
 		) extends OcrService {
 			/**
 			 * Tesseract is absent.

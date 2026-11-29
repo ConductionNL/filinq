@@ -67,7 +67,7 @@ class OcrTextLayerServiceTest extends TestCase {
 	/**
 	 * A writer that answers the given result for a PDF and for an image.
 	 *
-	 * @param array{bytes: string, words: int}|RuntimeException $result What it builds, or throws.
+	 * @param array{bytes: string, words: int, pages?: int, pagesWithText?: int}|RuntimeException $result What it builds, or throws.
 	 * @param array|null $copied Filled with the local copy's content and the arguments of each call.
 	 *
 	 * @return SearchablePdfWriter&MockObject
@@ -81,7 +81,7 @@ class OcrTextLayerServiceTest extends TestCase {
 				throw $result;
 			}
 
-			return $result;
+			return $result + ['pages' => 1, 'pagesWithText' => (int) ($result['words'] > 0)];
 		};
 		$writer->method('fromPdf')->willReturnCallback(fn (string $pdfPath, string $languages, int $dpi): array => $answer($pdfPath, $languages, $dpi));
 		$writer->method('fromImage')->willReturnCallback(
@@ -253,4 +253,29 @@ class OcrTextLayerServiceTest extends TestCase {
 		$this->assertNull((new OcrRunService($this->ocrService(), $this->ocrResultRepository(), $time, new NullLogger()))->run(file: $file, trigger: 'manual')['textLayer']);
 
 	}//end testAnOcrRunWritesTheTextLayerWithItsSettings()
+	/**
+	 * Writing a PDF's layer answers its page count and the pages that got a word; a skip counts none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
+	 */
+	public function testWriteCountsThePagesWithText(): void {
+		$file = $this->file(mimeType: 'application/pdf', name: 'gelakt.pdf');
+		$file->expects($this->once())->method('putContent')->with('%PDF-1.3 layered');
+		$service = new OcrTextLayerService(
+			writer: $this->writer(result: ['bytes' => '%PDF-1.3 layered', 'words' => 40, 'pages' => 3, 'pagesWithText' => 3], copied: $copied),
+			guard: $this->guard(),
+			logger: new NullLogger()
+		);
+
+		$this->assertSame(['status' => OcrTextLayerService::WRITTEN, 'pages' => 3, 'pagesWithText' => 3], $service->write(file: $file, languages: 'nld', dpi: 300));
+		$this->assertSame([['%PDF-1.4 scanned', 'nld', 300]], $copied);
+
+		$signed = $this->file(mimeType: 'application/pdf', name: 'getekend.pdf');
+		$signed->expects($this->never())->method('putContent');
+		$guarded = new OcrTextLayerService(writer: $this->writer(result: ['bytes' => '%PDF', 'words' => 4]), guard: $this->guard(check: 'signatureRefusal'), logger: new NullLogger());
+		$this->assertSame(['status' => OcrTextLayerService::SKIP_PROTECTED, 'pages' => 0, 'pagesWithText' => 0], $guarded->write(file: $signed, languages: 'nld', dpi: 300));
+
+	}//end testWriteCountsThePagesWithText()
 }//end class
