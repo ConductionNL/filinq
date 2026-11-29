@@ -144,14 +144,29 @@ class ObjectResultExtractorTest extends TestCase {
 	 */
 	public function testAnEntityCarriesItsOrganisation(): void {
 		$entity = new class {
+			/**
+			 * The object payload.
+			 *
+			 * @return array<string, string>
+			 */
 			public function getObject(): array {
 				return ['title' => 'T'];
 			}
 
+			/**
+			 * The UUID.
+			 *
+			 * @return string
+			 */
 			public function getUuid(): string {
 				return 'u-3';
 			}
 
+			/**
+			 * The organisation.
+			 *
+			 * @return string|null
+			 */
 			public function getOrganisation(): ?string {
 				return 'org-1';
 			}
@@ -159,7 +174,7 @@ class ObjectResultExtractorTest extends TestCase {
 
 		$rows = $this->extractor->extractRows(result: [$entity]);
 
-		$this->assertSame([['title' => 'T', '@self' => ['id' => 'u-3', 'organisation' => 'org-1']]], $rows);
+		$this->assertSame(expected: [['title' => 'T', '@self' => ['id' => 'u-3', 'organisation' => 'org-1']]], actual: $rows);
 	}//end testAnEntityCarriesItsOrganisation()
 
 	/**
