@@ -127,13 +127,14 @@ function minimalPdf(text: string, extra: string[] = []): Buffer {
  */
 async function upload(request: APIRequestContext, name: string, bytes: Buffer): Promise<number> {
 	const url = `/remote.php/dav/files/${USER}/${encodeURIComponent(name)}`
-	const put = await request.put(url, { data: bytes, headers: { 'Content-Type': 'application/pdf' } })
+	// A session cookie alone is refused by WebDAV for anything but GET: the OCS header stands in for the CSRF token.
+	const put = await request.put(url, { data: bytes, headers: { ...OCS, 'Content-Type': 'application/pdf' } })
 	expect([201, 204], `PUT ${name}`).toContain(put.status())
 	written.push(url)
 
 	const find = await request.fetch(url, {
 		method: 'PROPFIND',
-		headers: { Depth: '0', 'Content-Type': 'application/xml' },
+		headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
 		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 	})
 	const id = Number(/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await find.text())?.[1] ?? 0)
@@ -236,7 +237,7 @@ test.describe('signing trust rebuild', () => {
 			await request.delete(`${API}/signing/requests/${id}`, { headers: OCS }).catch(() => {})
 		}
 		for (const url of written) {
-			await request.delete(url).catch(() => {})
+			await request.delete(url, { headers: OCS }).catch(() => {})
 		}
 	})
 
