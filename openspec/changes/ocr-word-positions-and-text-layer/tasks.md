@@ -24,4 +24,5 @@ boxes, as OpenRegister REQ-AIS-001 expects) and `addTextLayer(int $fileId): arra
 ## 3. Verification
 
 - [ ] 3.1 Live: on a dev instance with Tesseract and Imagick, `processFile()` on a scanned letter answers words with boxes over the name, and `addTextLayer()` on a burned copy makes `pdftotext` read every page. (live pass)
-- [ ] 3.2 Tell the OpenCatalogi lane the filinq tests to link from its contract tests (OpenCatalogi task 2.3): the test names above.
+- [x] 3.2 Tell the OpenCatalogi lane the filinq tests to link from its contract tests (OpenCatalogi task 2.3): the test names above.
+  - Done 29 Nov 2026: a line in the pipeline's builders-idle.md names this PR, the contract and the five filinq tests to link.
