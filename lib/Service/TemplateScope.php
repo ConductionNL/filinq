@@ -13,7 +13,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/template-library-leaf/specs/template-management/spec.md
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ namespace OCA\Filinq\Service;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
  */
 class TemplateScope {
 
@@ -49,7 +49,7 @@ class TemplateScope {
 	 *
 	 * @return list<array<string, mixed>> The applicable templates.
 	 *
-	 * @spec openspec/changes/template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
 	 */
 	public function applicable(array $page, string $register, string $schema): array {
 		$register = trim($register);
@@ -99,7 +99,7 @@ class TemplateScope {
 	 *
 	 * @return bool True when the template applies.
 	 *
-	 * @spec openspec/changes/template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
 	 */
 	public function appliesTo(array $template, string $register, string $schema): bool {
 		$scope = ($template['scope'] ?? []);

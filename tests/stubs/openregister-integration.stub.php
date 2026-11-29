@@ -14,7 +14,7 @@
  * declared. The signatures mirror the real interface; keep them in sync. The
  * PHPUnit runtime declaration is in tests/stubs/OpenRegisterStubs.php.
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
  */
 
 declare(strict_types=1);

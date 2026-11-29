@@ -146,7 +146,7 @@ class TemplatesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 	 *
 	 * @no-admin-idor-exempt lists templates through the template service under
 	 * OpenRegister's RBAC, exactly as `index()` does; no object id is read.

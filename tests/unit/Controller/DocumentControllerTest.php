@@ -995,7 +995,7 @@ class DocumentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
 	 */
 	public function testGenerateFilesTheDocumentOnItsSourceObject(): void {
 		$host = ['register' => 'dossiq', 'schema' => 'case', 'id' => 'c-1'];
@@ -1040,7 +1040,7 @@ class DocumentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
 	 */
 	public function testGenerateRefusesASourceObjectItDoesNotRender(): void {
 		$this->request->method('getParam')

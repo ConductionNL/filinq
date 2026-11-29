@@ -40,7 +40,7 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\Filinq\Service\TemplateScope
  * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
  *
- * @spec openspec/changes/template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
  */
 class TemplateServiceScopeTest extends TestCase {
 

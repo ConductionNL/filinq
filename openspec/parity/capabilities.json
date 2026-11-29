@@ -3172,7 +3172,7 @@
 				"owner": "ConductionNL/dossiq",
 				"evidence": "dossiq (procest) src/dialogs/BeschikkingComposerDialog.vue:21-23 renders an NcSelect bound to v-model=templateId, letting a user pick a filinq template from a case screen; on submit (line 211) it POSTs to /apps/dossiq/api/cases/{caseId}/dossier/generate -> caseDocumentGeneration#generateDocument (procest routes.php:940) -> CaseDocumentGenerationController -> BeschikkingGenerationService -> filinq's DocumentService::generateDocument().",
 				"change": "openspec/changes/archive/2026-09-28-documents-from-a-template",
-				"requirement": "openspec/changes/template-library-leaf/specs/template-management :: Generate from template is a render-surface leaf (REQ-TMPL-15)"
+				"requirement": "openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management :: Generate from template is a render-surface leaf (REQ-TMPL-15)"
 			},
 			"reachedOn": "machine consumer: dossiq (procest) case detail screen, BeschikkingComposerDialog.vue",
 			"provider": "dossiq",

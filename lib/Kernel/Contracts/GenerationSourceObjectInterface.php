@@ -49,7 +49,7 @@ interface GenerationSourceObjectInterface {
 	 *
 	 * @throws Exception Code 400 when the source object is not one of the data references.
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
 	 */
 	public function apply(array $dataRefs, array $options, string $userId): array;
 }//end interface

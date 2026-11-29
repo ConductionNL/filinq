@@ -6,7 +6,7 @@
  * object as its data, stored as a file. Kept free of Vue so the body and the
  * reading of the answer are tested without mounting anything.
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
  */
 
 /**
@@ -22,8 +22,8 @@
  *
  * @return {object} The request body.
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
  */
 export function buildGenerateRequest({ template, host }) {
 	const ref = { register: host.register, schema: host.schema, id: host.objectId }
@@ -43,7 +43,7 @@ export function buildGenerateRequest({ template, host }) {
  *
  * @return {boolean} True with a template and a complete host object.
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
  */
 export function canGenerate(template, host) {
 	return Boolean(template && template.id && host.register && host.schema && host.objectId)
@@ -56,7 +56,7 @@ export function canGenerate(template, host) {
  *
  * @return {{fileId: number, name: string}|null} The stored file.
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
  */
 export function storedFile(body) {
 	if (!body || body.fileId === null || body.fileId === undefined) {

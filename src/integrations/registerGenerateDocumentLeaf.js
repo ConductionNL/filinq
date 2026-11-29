@@ -9,7 +9,7 @@
  * A render surface on one object: the widget lists the templates that apply to
  * that object and generates a document from one with the object as its data.
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
  */
 import { translate as t } from '@nextcloud/l10n'
 import CnFilinqGenerateDocumentWidget from './CnFilinqGenerateDocumentWidget.vue'
@@ -47,7 +47,7 @@ export const generateDocumentLeafDescriptor = {
  *
  * @return {void}
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
  */
 export function registerGenerateDocumentLeaf(globalRef) {
 	const integrations = integrationRegistry(globalRef)

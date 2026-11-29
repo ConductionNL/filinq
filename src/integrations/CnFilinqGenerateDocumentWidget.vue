@@ -62,7 +62,7 @@ let instanceCount = 0
  * through Filinq's own `POST /apps/filinq/api/documents/generate`, with the
  * host object as its data. Nothing is asked of the host app.
  *
- * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
  */
 export default {
 	name: 'CnFilinqGenerateDocumentWidget',
@@ -87,7 +87,7 @@ export default {
 		 *
 		 * @return {object|null} The row, or null.
 		 *
-		 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 		 */
 		chosen() {
 			return this.rows.find((row) => row.id === this.chosenId) || null
@@ -98,7 +98,7 @@ export default {
 		 *
 		 * @return {boolean} True when Generate can run.
 		 *
-		 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 		 */
 		generatable() {
 			return canGenerate(this.chosen, this.host())
@@ -110,7 +110,7 @@ export default {
 	 *
 	 * @return {void}
 	 *
-	 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 	 */
 	mounted() {
 		this.loadHostRows('/apps/filinq/api/templates/for-object')
@@ -124,7 +124,7 @@ export default {
 		 *
 		 * @return {{register: string, schema: string, objectId: string}} The host.
 		 *
-		 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 		 */
 		host() {
 			return { register: this.register, schema: this.schema, objectId: this.objectId }
@@ -135,7 +135,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves once the outcome is shown.
 		 *
-		 * @spec openspec/changes/template-library-leaf/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 		 */
 		async submit() {
 			if (this.generatable === false || this.busy === true) {
