@@ -137,8 +137,9 @@ class DocumentProductionSchemaTest extends TestCase {
 		// once both 1.8.0 lines were; 1.10.0 once both 1.9.0 lines are on one schema;
 		// 1.11.0 since `template-engine-renders-through-a-vendor` (state pending, vendorJobId, engine);
 		// 1.12.0 since `archiefwet-retention-engine` (the archive block);
-		// 1.13.0 since `template-engine-renders-through-a-vendor` task 2.3 (outputFolder, outputName).
-		$this->assertSame(expected: '1.13.0', actual: $document['version']);
+		// 1.13.0 since `template-engine-renders-through-a-vendor` task 2.3 (outputFolder, outputName);
+		// 1.14.0 since `archiefwet-retention-engine` task 1.4 (classification 19.1).
+		$this->assertSame(expected: '1.14.0', actual: $document['version']);
 		$this->assertArrayHasKey(key: 'outputFolder', array: $document['properties']);
 		$this->assertArrayHasKey(key: 'outputName', array: $document['properties']);
 		$this->assertSame(['twig', 'office'], $document['properties']['templateType']['enum']);

@@ -19,7 +19,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use UnexpectedValueException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
  */
 abstract class AbstractFileOperation implements ISpecificOperation {
 
@@ -82,7 +82,7 @@ abstract class AbstractFileOperation implements ISpecificOperation {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	abstract public function key(): string;
 
@@ -95,7 +95,7 @@ abstract class AbstractFileOperation implements ISpecificOperation {
 	 *
 	 * @return FlowOperationOutcome What the run came to.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
 	 */
 	abstract public function execute(File $file, array $config, Folder $ownerHome): FlowOperationOutcome;
 
@@ -108,7 +108,7 @@ abstract class AbstractFileOperation implements ISpecificOperation {
 	 *
 	 * @throws UnexpectedValueException For a malformed option.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	protected function validateConfig(array $config): void {
 		if ($config !== []) {
@@ -122,7 +122,7 @@ abstract class AbstractFileOperation implements ISpecificOperation {
 	 *
 	 * @return string The file entity.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function getEntityId(): string {
 		return self::FILE_ENTITY;
@@ -134,7 +134,7 @@ abstract class AbstractFileOperation implements ISpecificOperation {
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath('filinq', 'app-dark.svg');
@@ -148,7 +148,7 @@ abstract class AbstractFileOperation implements ISpecificOperation {
 	 *
 	 * @return bool True for the admin and the personal scope.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function isAvailableForScope(int $scope): bool {
 		return $scope === IManager::SCOPE_ADMIN || $scope === IManager::SCOPE_USER;
@@ -166,7 +166,7 @@ abstract class AbstractFileOperation implements ISpecificOperation {
 	 *
 	 * @throws UnexpectedValueException When the options are malformed.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function validateOperation(string $name, array $checks, string $operation): void {
 		$this->validateConfig(config: $this->decodeConfig(operation: $operation));
@@ -182,7 +182,7 @@ abstract class AbstractFileOperation implements ISpecificOperation {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	public function onEvent(string $eventName, Event $event, IRuleMatcher $ruleMatcher): void {
 		$this->trigger->trigger(operation: $this, eventName: $eventName, event: $event, ruleMatcher: $ruleMatcher);
@@ -198,7 +198,7 @@ abstract class AbstractFileOperation implements ISpecificOperation {
 	 *
 	 * @throws UnexpectedValueException When the options are not a JSON object.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function decodeConfig(string $operation): array {
 		if (trim($operation) === '') {

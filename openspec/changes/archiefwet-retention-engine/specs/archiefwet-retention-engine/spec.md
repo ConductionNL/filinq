@@ -1,9 +1,5 @@
 # archiefwet-retention-engine Specification (delta)
 
----
-status: proposed
----
-
 ## Purpose
 
 Archiefwet 1995 retention for Filinq records, built entirely on
@@ -23,26 +19,12 @@ UI surfaces and one propagation rule.
 ### Requirement: The register hosts selectielijst and disposal-workflow homes (REQ-DDARE-001)
 
 The app MUST declare, in its one consolidated `filinq` register in
-`lib/Settings/filinq_register.json` (the app declares exactly one register,
-so there is no separate `archief` register), three schemas, all
-`hardValidation: true`, stored as OpenRegister objects (ADR-001):
-`selectielijstEntry` (`categorie` string unique, `omschrijving`,
-`bewaartermijn` ISO-8601 duration string, `archiefnominatie` enum
-`bewaren` | `vernietigen`, `bron`, `toelichting`, `selectielijstVersie`)
-holding every field OpenRegister's `lookupSelectielijstEntry()` reads and its
-selectielijst import writes, and accepting the further columns an imported
-file carries; `destructionList` and `destructionCertificate` matching the shapes
-OR's `DestructionService` writes (list: `status`, `createdAt`,
-`objectCount`, `objects[]`, `approvals[]`, `rejections[]`; certificate:
-`type`, `destructionDate`, `approvedBy[]`, per-schema and per-category
-counts, `complianceStatement`, `immutable`). Because OpenRegister stores the
-certificate of an executed list in its destruction-list schema,
-`destructionList` MUST accept the certificate's shape as well. The register version MUST be
-bumped so `ConfigurationService::importFromApp()` imports it on boot.
-Seeded `selectielijstEntry` objects MUST, before this change is applied to
-production, carry real VNG selectielijst-manager-approved category codes
-(the apply-blocker in REQ-DDARE-009): placeholder `TODO-*` codes MAY be used
-only during authoring and MUST NOT remain in the seed at apply time.
+`lib/Settings/filinq_register.json` (no separate `archief` register), three
+`hardValidation: true` schemas stored as OpenRegister objects (ADR-001):
+`selectielijstEntry`, `destructionList` and `destructionCertificate`, and
+MUST bump the register version so `ConfigurationService::importFromApp()`
+imports them on boot. Seeded `selectielijstEntry` objects MUST carry real
+approved category codes at apply time (REQ-DDARE-009).
 
 #### Scenario: Register import creates the archival schemas and seeds
 
@@ -61,18 +43,49 @@ only during authoring and MUST NOT remain in the seed at apply time.
 - AND a drift (renamed or dropped field) breaks the unit suite instead of silently emptying lookups
 - @e2e exclude declarative schema/consumer cross-check with no UI surface — covered by a PHPUnit drift-pin test (tests/unit/Settings/)
 
+#### Scenario: Selectielijst entry schema holds every field OpenRegister reads and its import writes
+
+- GIVEN the shipped `selectielijstEntry` schema
+- WHEN an entry is validated against it
+- THEN it declares `categorie` (unique string), `omschrijving`, `bewaartermijn` (ISO-8601 duration string), `archiefnominatie` (enum `bewaren` | `vernietigen`), `bron`, `toelichting` and `selectielijstVersie`
+- AND these cover every field OpenRegister's `lookupSelectielijstEntry()` reads and its selectielijst import writes
+- AND a row carrying the further columns an imported file carries still validates
+- @e2e exclude declarative schema contract with no UI surface; covered by PHPUnit (tests/unit/Settings/ArchiefRegisterSchemaTest.php::testTheSelectielijstEntryHoldsEveryFieldOpenRegisterReads, tests/unit/Settings/ArchiefRegisterSchemaTest.php::testAnImportedRowValidatesAndAProseTermDoesNot)
+
+#### Scenario: Destruction list and certificate schemas match the shapes DestructionService writes
+
+- GIVEN the shipped `destructionList` and `destructionCertificate` schemas
+- WHEN objects in the shapes OpenRegister's `DestructionService` writes are validated against them
+- THEN a list with `status`, `createdAt`, `objectCount`, `objects[]`, `approvals[]` and `rejections[]` validates against `destructionList`
+- AND a certificate with `type`, `destructionDate`, `approvedBy[]`, per-schema and per-category counts, `complianceStatement` and `immutable` validates against `destructionCertificate`
+- AND because OpenRegister stores the certificate of an executed list in its destruction-list schema, the certificate shape also validates against `destructionList`
+- @e2e exclude declarative schema contract with no UI surface; covered by PHPUnit (tests/unit/Settings/ArchiefRegisterSchemaTest.php::testAListThroughItsLifeValidates, tests/unit/Settings/ArchiefRegisterSchemaTest.php::testTheCertificateValidatesInBothHomes)
+
+#### Scenario: One hard-validated register with a bumped version
+
+- GIVEN the shipped `filinq_register.json`
+- WHEN its registers and the three archival schemas are inspected
+- THEN there is no separate `archief` register and the `filinq` register lists all three schemas
+- AND each of the three schemas declares `hardValidation: true`
+- AND the register version is bumped so `ConfigurationService::importFromApp()` imports it on boot
+- @e2e exclude declarative register content with no UI surface; covered by PHPUnit (tests/unit/Settings/ArchiefRegisterSchemaTest.php::testTheRegisterCarriesTheThreeSchemas)
+
+#### Scenario: Placeholder category codes are allowed only during authoring
+
+- GIVEN a seeded `selectielijstEntry` with a `TODO-*` `categorie`
+- WHEN the change is still being authored
+- THEN the placeholder MAY be present
+- AND at apply time no `TODO-*` placeholder remains in the seed
+- @e2e exclude apply-time seed rule with no UI surface; covered by PHPUnit (tests/unit/Settings/ArchiefRegisterSchemaTest.php::testNoShippedCategoryIsAPlaceholder)
+
 ### Requirement: OR archival settings are wired through an explicit admin action (REQ-DDARE-002)
 
 The Filinq admin settings MUST gain an Archiefbeheer section that displays
 OpenRegister's current archival settings (via OR's
 `GET /api/settings/archival`) and offers an explicit "Koppel
-archiefregister" action that sets `selectielijstRegister`,
-`selectielijstSchema`, `destructionListRegister`, `destructionListSchema`
-and `archivalRegister` to the `filinq` register's and these schemas' identifiers (via OR's
-`PUT /api/settings/archival`). The app MUST NOT rewrite these settings
-silently (no repair step, no boot hook): when the settings already point at
-a different register the panel MUST show the current owner and require the
-admin action to rewire.
+archiefregister" action that points them at the `filinq` register and its
+archival schemas (via OR's `PUT /api/settings/archival`). The app MUST NOT
+rewrite these settings silently (no repair step, no boot hook).
 
 #### Scenario: Admin wires the archival register
 
@@ -90,23 +103,36 @@ admin action to rewire.
 - AND the panel shows which register currently owns the selectielijst wiring
 - @e2e exclude negative boot-time assertion (no write occurs) — covered by PHPUnit asserting the app registers no repair step or boot hook that writes OR archival settings
 
+#### Scenario: Koppel archiefregister writes the five archival settings
+
+- GIVEN the `filinq` register with its `selectielijstEntry` and `destructionList` schemas
+- WHEN the admin runs "Koppel archiefregister"
+- THEN `selectielijstRegister`, `selectielijstSchema`, `destructionListRegister`, `destructionListSchema` and `archivalRegister` are set to the `filinq` register's and these schemas' identifiers via `PUT /api/settings/archival`
+- AND OpenRegister's other archival settings are sent back unchanged
+- @e2e exclude request-shape detail of the wiring action; covered by vitest (tests/vitest/archivalWiring.spec.js)
+
+#### Scenario: Wiring owned by another register requires the admin action
+
+- GIVEN OR's archival settings already point at a different register
+- WHEN the admin opens the Archiefbeheer panel
+- THEN the panel shows the register that currently owns the wiring
+- AND the settings change only when the admin runs the action to rewire
+- AND no server code writes OR's archival settings
+- @e2e exclude ownership-state derivation and absence of server-side writes; covered by vitest (tests/vitest/archivalWiring.spec.js) and PHPUnit (tests/unit/Architecture/RetentionArchitectureTest.php::testNoServerCodeWritesTheArchivalSettings)
+
 ### Requirement: Record schemas carry retention categories computed by OpenRegister (REQ-DDARE-003)
 
 Retention stamping and schedule computation MUST be fully delegated to
-OpenRegister: record schemas declare an `archive` configuration (`enabled:
-true`, `classificatie` referencing a selectielijst `categorie`, an
-`afleidingswijze` of `afgehandeld`, `termijn` or `eigenschap` with its
-trigger field) so that OR populates `retention.archiefnominatie`,
-`retention.classificatie`, `retention.bewaartermijn` and
-`retention.archiefactiedatum` at object creation and recalculates the date
-when the trigger field changes. Filinq MUST NOT contain any retention
-date arithmetic, eligibility scanning or destruction execution code
-(ADR-022/ADR-011); its `RetentionSurfaceService` only reads retention state
-for display and implements the propagation rule of REQ-DDARE-007.
+OpenRegister: record schemas declare an `archive` configuration so that OR
+stamps `retention` metadata at creation and recalculates
+`archiefactiedatum` when the trigger field changes. Filinq MUST NOT contain
+retention date arithmetic, eligibility scanning or destruction execution
+code (ADR-022/ADR-011); `RetentionSurfaceService` only reads retention
+state for display and implements REQ-DDARE-007.
 
 #### Scenario: Record creation stamps selectielijst-driven retention
 
-- GIVEN the `correspondence` schema carries `archive` config with a `classificatie` resolving to a seeded selectielijst entry (`vernietigen`, `P7Y`)
+- GIVEN the `correspondence` schema carries `archive` config with a `classificatie` resolving to a seeded selectielijst entry (category `6.1`, `vernietigen`, `P5Y`)
 - WHEN a correspondence record is created
 - THEN its `retention` block carries `archiefnominatie: vernietigen`, the entry's `bewaartermijn`, the `classificatie` and a computed `archiefactiedatum`
 - AND the values were computed by OpenRegister, not by Filinq code
@@ -127,18 +153,23 @@ for display and implements the propagation rule of REQ-DDARE-007.
 - THEN no class computes archiefactiedatum, scans for destruction eligibility, executes destruction or generates certificates
 - @e2e exclude static codebase property, enforced by review + a PHPUnit architecture test, not a browser flow
 
+#### Scenario: Archive configuration names the category, derivation method and trigger field
+
+- GIVEN a record schema shipped by this change
+- WHEN its `archive` configuration is inspected
+- THEN it declares `enabled: true`, a `classificatie` referencing a selectielijst `categorie`, and an `afleidingswijze` of `afgehandeld`, `termijn` or `eigenschap` with its trigger field present on the schema
+- AND from it OpenRegister populates `retention.archiefnominatie`, `retention.classificatie`, `retention.bewaartermijn` and `retention.archiefactiedatum`
+- @e2e exclude declarative schema configuration with no UI surface; covered by PHPUnit (tests/unit/Settings/RecordArchiveConfigurationTest.php::testTheRecordSchemasCarryAnArchiveBlock)
+
 ### Requirement: Vernietigingslijst review and approval surface (REQ-DDARE-004)
 
 The app MUST provide an archivist-facing Archiefbeheer UI over
-OpenRegister's destruction-workflow API: an index of vernietigingslijsten
-(status, object count, created date), a detail view listing each proposed
-object (title, schema, register, archiefactiedatum, selectielijst
-category), full approval, partial approval with a mandatory per-object
-exclusion reason, and rejection with a mandatory reason. All operations
-MUST call OR's `/api/archival/destruction-lists*` endpoints directly from
-the frontend; Filinq MUST NOT add pass-through controllers or a parallel
-approval path, and MUST rely on OR's authorization (403 for
-non-archivists) rather than UI hiding for access control.
+OpenRegister's destruction-workflow API: an index of vernietigingslijsten,
+a detail view of each proposed object, full approval, partial approval with
+a mandatory per-object exclusion reason, and rejection with a mandatory
+reason. All operations MUST call OR's `/api/archival/destruction-lists*`
+endpoints directly from the frontend; Filinq MUST NOT add pass-through
+controllers or a parallel approval path.
 
 #### Scenario: Archivist reviews and partially approves a vernietigingslijst
 
@@ -162,6 +193,23 @@ non-archivists) rather than UI hiding for access control.
 - WHEN `appinfo/routes.php` and `lib/Controller/` are inspected
 - THEN no Filinq endpoint proxies OR's destruction-list or certificate operations
 - @e2e exclude static codebase property (redundant-controller gate) — enforced by review + gates, not a browser flow
+
+#### Scenario: Index and detail views show the list and object columns
+
+- GIVEN destruction lists returned by OR's destruction-lists endpoint
+- WHEN the archivist opens the index and then a list's detail view
+- THEN the index shows each list's status, object count and created date
+- AND the detail view lists each proposed object with title, schema, register, archiefactiedatum and selectielijst category
+- AND full approval is offered when no object is excluded
+- @e2e exclude column mapping and approval-mode selection; covered by vitest (tests/vitest/destructionLists.spec.js)
+
+#### Scenario: Access control is OpenRegister's 403, not UI hiding
+
+- GIVEN a user who is not an archivist
+- WHEN they call a destruction-list operation from the Archiefbeheer UI
+- THEN OpenRegister's 403 refusal is passed on to the user
+- AND the UI does not rely on hiding controls for access control
+- @e2e exclude refusal hand-on is a request-layer behaviour; covered by vitest (tests/vitest/destructionLists.spec.js)
 
 ### Requirement: Verklaring van vernietiging is listed and permanent (REQ-DDARE-005)
 
@@ -195,11 +243,7 @@ whose `archiefactiedatum` has passed in the Archiefbeheer UI as awaiting
 overbrenging. Marking a record as transferred MUST result in
 `retention.archiefstatus = overgebracht`, after which OpenRegister rejects
 updates with 409 `OBJECT_TRANSFERRED` and the Filinq UI presents the
-record read-only with a transfer indicator. The actual e-depot packaging
-and delivery are owned by the dependent `tmlo-mdto-metadata` change; for a
-dossier as transfer unit, this engine defines the stamping semantics while
-the dossier schema's own field additions are owned by the dossier
-capability (sibling change — see design.md D4).
+record read-only with a transfer indicator.
 
 #### Scenario: Bewaren record past its actiedatum awaits overbrenging
 
@@ -216,20 +260,24 @@ capability (sibling change — see design.md D4).
 - AND a forced API write is rejected by OpenRegister with 409 `OBJECT_TRANSFERRED`
 - @e2e exclude the 409 guard is OR-side — covered by PHPUnit asserting the surfaced read-only state; UI indicator covered in tests/e2e/workflows/archiefwet-retention.spec.ts
 
+#### Scenario: E-depot delivery and dossier fields are owned by sibling changes
+
+- GIVEN a record or dossier marked for overbrenging
+- WHEN it is packaged and delivered to the e-depot
+- THEN the packaging and delivery are performed by the dependent `tmlo-mdto-metadata` change, not by this engine
+- AND for a dossier as transfer unit this engine defines the stamping semantics while the dossier schema's own field additions are owned by the dossier capability (sibling change; see design.md D4)
+- @e2e exclude ownership boundary between changes; covered by PHPUnit (tests/unit/Service/MdtoTransferServiceTest.php::testAConfirmedTransferRunsThroughOpenRegisterAndAttachesTheSidecar, tests/unit/Service/MdtoTransferServiceTest.php::testADossierSidecarAggregatesTheMembersItLists)
+
 ### Requirement: Destruction dates propagate to the publication pipeline with source precedence (REQ-DDARE-007)
 
 `RetentionSurfaceService` MUST supply
 `publicationRecord.destructionDate`/`destructionDateSource` (wave-1
-`woo-publicatie-pipeline` fields, reused verbatim) using this precedence:
-(1) a zaaksysteem-supplied vernietigingsdatum from the `zgw-document-bridge`
-staging metadata wins, with the source system named in
-`destructionDateSource`; (2) otherwise `retention.archiefactiedatum` of a
-`vernietigen` record is used with `destructionDateSource` naming the
-Archiefwet selectielijst category; (3) with neither, `destructionDate`
-stays empty and publication is NOT blocked. Every propagation MUST append a
+`woo-publicatie-pipeline` fields, reused verbatim) by source precedence: a
+zaaksysteem-supplied date first, then the engine-computed
+`retention.archiefactiedatum`, otherwise none, and an absent date MUST NOT
+block publication. Every propagation MUST append a
 `destruction_date_propagated` entry to the wave-1 `publicationLogEntry`
-trail, and downstream OpenCatalogi propagation keeps the wave-1 RET-003
-`retentionNote` behaviour unchanged.
+trail.
 
 #### Scenario: Engine-computed date fills the publication record
 
@@ -254,18 +302,37 @@ trail, and downstream OpenCatalogi propagation keeps the wave-1 RET-003
 - AND `destructionDate` remains empty
 - @e2e exclude backend propagation rule — covered by PHPUnit precedence-matrix tests
 
+#### Scenario: The zaaksysteem date comes from the bridge staging metadata
+
+- GIVEN a document staged by the `zgw-document-bridge` whose staging metadata carries a vernietigingsdatum
+- WHEN the destruction date is resolved
+- THEN that date is used and `destructionDateSource` names the source system
+- @e2e exclude backend propagation rule; covered by PHPUnit (tests/unit/Service/RetentionSurfaceServiceTest.php::testTheBridgeDocumentHoldsTheSourceDate, tests/unit/Service/RetentionSurfaceServiceTest.php::testTheZaaksysteemDateTakesPrecedence)
+
+#### Scenario: Only a vernietigen record yields an engine-computed date
+
+- GIVEN a record without a zaaksysteem-supplied date
+- WHEN its retention carries nominatie `bewaren`, or no `archiefactiedatum`
+- THEN no engine-computed `destructionDate` is supplied
+- AND when it carries `vernietigen` with an `archiefactiedatum`, that date is supplied with `destructionDateSource` naming the Archiefwet selectielijst category
+- @e2e exclude backend propagation rule; covered by PHPUnit (tests/unit/Service/RetentionSurfaceServiceTest.php::testOnlyAVernietigenRecordWithADateGivesOne)
+
+#### Scenario: OpenCatalogi propagation keeps the RET-003 retentionNote
+
+- GIVEN a publication record with a propagated destruction date
+- WHEN it is handed off to OpenCatalogi
+- THEN the platform record carries the wave-1 RET-003 `retentionNote` behaviour unchanged
+- @e2e exclude backend handoff mapping; covered by PHPUnit (tests/unit/Service/Publication/PublicationPipelineServiceTest.php::testADestructionDateReachesThePlatform)
+
 ### Requirement: No auto-delete annotation on Archiefwet-controlled schemas (REQ-DDARE-008)
 
 The app MUST NOT declare the `x-openregister-archival` annotation on any
 schema whose objects are Archiefwet-controlled records (all schemas
-carrying `archive` configuration with a selectielijst `classificatie`) —
-that annotation is unusable for records because OR's
-hourly sweep deletes annotated rows without any vernietigingslijst
-approval (verified at OR HEAD). The annotation remains permitted only for
-operational-log schemas, and any remaining annotation in
-`filinq_register.json` MUST use the object shape OR HEAD validates
-(`{"retention": {"default": "<ISO-8601>"}}`), never the legacy bare-string
-shape.
+carrying `archive` configuration with a selectielijst `classificatie`),
+because OR's hourly sweep deletes annotated rows without any
+vernietigingslijst approval. The annotation remains permitted only for
+operational-log schemas, and every remaining occurrence MUST use the object
+shape OR HEAD validates, never the legacy bare-string shape.
 
 #### Scenario: Record schemas carry no auto-delete annotation
 
@@ -282,20 +349,23 @@ shape.
 - AND no bare-string `retention` value remains
 - @e2e exclude declarative register-content rule — covered by a PHPUnit register-lint test
 
+#### Scenario: Operational-log annotations use the object shape OR HEAD validates
+
+- GIVEN an operational-log schema in `filinq_register.json` that keeps `x-openregister-archival`
+- WHEN the annotation is read
+- THEN it has the shape `{"retention": {"default": "<ISO-8601>"}}` (e.g. `batchCorrespondenceJob` with `P1Y`)
+- AND the reason record schemas carry no annotation is that OR's hourly sweep, as verified at OR HEAD, deletes annotated rows without vernietigingslijst approval
+- @e2e exclude declarative register-content rule; covered by PHPUnit (tests/unit/Settings/RecordArchiveConfigurationTest.php::testEveryRemainingAnnotationHasTheObjectShape)
+
 ### Requirement: Real selectielijst category numbers are a production-enablement apply-blocker (REQ-DDARE-009)
 
 This change MUST NOT be applied to a production instance, and MUST NOT be
 marked done, while any seeded `selectielijstEntry.categorie` remains a
-`TODO-*` placeholder. Before apply, every seeded selectielijst category
-number MUST be a real VNG selectielijst category code confirmed by the
-responsible selectielijst-manager (records-appraisal sign-off), each paired
-with its correct `archiefnominatie` (`bewaren`|`vernietigen`) and
-`bewaartermijn`. A placeholder code is a production-enablement blocker, not a
-cosmetic gap: OpenRegister computes real destruction dates from these
-numbers (REQ-DDARE-003), so a placeholder or wrong code yields a wrong or
-absent retention schedule and could drive an unlawful destruction or a
-missed one. The apply/verify gate MUST fail while any `TODO-*` categorie is
-present, and the failure MUST name the offending entries.
+`TODO-*` placeholder. Before apply, every seeded category MUST be a real
+VNG selectielijst code confirmed by the responsible selectielijst-manager,
+paired with its correct `archiefnominatie` and `bewaartermijn`. The
+apply/verify gate MUST fail while any `TODO-*` categorie is present, naming
+the offending entries.
 
 #### Scenario: Placeholder category codes block completion
 
@@ -311,3 +381,11 @@ present, and the failure MUST name the offending entries.
 - WHEN the seed-lint gate runs
 - THEN no placeholder remains and the gate passes
 - @e2e exclude apply-time enablement gate — covered by the same PHPUnit seed-lint test
+
+#### Scenario: A placeholder or wrong code is a production blocker, not a cosmetic gap
+
+- GIVEN a record schema whose `archive` classification points at a seeded selectielijst row
+- WHEN OpenRegister computes the record's destruction date from that row (REQ-DDARE-003)
+- THEN the date follows that row's `archiefnominatie` and `bewaartermijn`
+- AND therefore a placeholder or wrong code yields a wrong or absent retention schedule that could drive an unlawful or a missed destruction, so every category pointed at MUST be a shipped, real selectielijst row confirmed by the selectielijst-manager (records-appraisal sign-off)
+- @e2e exclude apply-time seed consistency rule; covered by PHPUnit (tests/unit/Settings/ArchiefRegisterSchemaTest.php::testEveryCategoryPointedAtIsAShippedRow, tests/unit/Settings/RecordArchiveConfigurationTest.php::testTheCategoriesAreSelectielijstResults)

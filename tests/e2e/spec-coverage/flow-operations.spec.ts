@@ -42,15 +42,15 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#admin-builds-a-rule-from-a-filinq-operation
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#upload-returns-before-processing-runs
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#pdfa-output-does-not-loop
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#tagged-document-enters-review-not-export
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#scan-dropped-in-a-watched-folder-is-ocrd
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#decision-letter-is-archived-as-pdfa
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#upload-with-a-disallowed-format-is-flagged
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#failed-run-notifies-the-owner
-// @e2e openspec/changes/flow-operations/specs/flow-operations/spec.md#runs-listing-shows-the-processing-log
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#admin-builds-a-rule-from-a-filinq-operation
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#upload-returns-before-processing-runs
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#pdfa-output-does-not-loop
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#tagged-document-enters-review-not-export
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#scan-dropped-in-a-watched-folder-is-ocrd
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#decision-letter-is-archived-as-pdfa
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#upload-with-a-disallowed-format-is-flagged
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#failed-run-notifies-the-owner
+// @e2e openspec/changes/archive/2026-11-29-flow-operations/specs/flow-operations/spec.md#runs-listing-shows-the-processing-log
 
 import type { APIRequestContext } from '@playwright/test'
 
