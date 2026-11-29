@@ -26,9 +26,8 @@
  * spec it is synced into at archive time. Gate 19 scans `openspec/specs/` only.
  */
 
-import { randomUUID } from 'node:crypto'
-
 import { expect, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { harvestToken, jsonHeaders, TEST_PREFIX } from './_fixtures.ts'
 
 /** The OpenRegister objects endpoint for the filinq register. */
