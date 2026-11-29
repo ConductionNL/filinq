@@ -126,7 +126,8 @@ class DigitisationControllerTest extends TestCase {
 		$response = $this->controller()->boxes(id: 'prj-1');
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
-		self::assertSame($rows, $response->getData());
+		// Rows at `results`, as the project page's list widget reads them.
+		self::assertSame(['results' => $rows, 'total' => 1], $response->getData());
 	}//end testBoxesAnswersTheCounts()
 
 	/**
