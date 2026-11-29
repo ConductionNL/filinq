@@ -63,7 +63,7 @@ test.describe('A finality rule declared on the admin settings freezes a document
 
 	// @e2e openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#3.2
 	test('the administrator declares the rule in the settings section', async ({ page }) => {
-		await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq#documents', { waitUntil: 'domcontentloaded' })
 
 		const section = page
 			.locator('.settings-section, section')

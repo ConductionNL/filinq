@@ -272,7 +272,7 @@ test.describe('Registry suggestions on an arriving document', () => {
 			'BRP lookups were switched on on this instance; the default is off',
 		).toBe(false)
 
-		await page.goto('/index.php/settings/admin/filinq', {
+		await page.goto('/index.php/settings/admin/filinq#documents', {
 			waitUntil: 'domcontentloaded',
 		})
 		await waitForNcContentReady(page)

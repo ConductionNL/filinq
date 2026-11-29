@@ -612,6 +612,30 @@ as before this change.
 - THEN PERSON and BSN entities are pre-selected for anonymisation and ORGANIZATION entities are not
 - @e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
 
+### Requirement: The admin page groups its sections in tabs (REQ-SET-13)
+
+The filinq admin page MUST be one `CnAdminSettingsShell` with the board look and an underline tab strip (board FqInstellingen): General (with the version card), Detection and anonymisation, Documents, Signing, Archiving, Mail and Privacy. Only the open tab MUST be mounted, and the open tab MUST be the address fragment (`#<id>`); a fragment that names no tab MUST open General. The path under the title MUST name the open tab. Every tab holding fields saved together MUST show the Save All Settings button, and that button MUST save the whole page.
+
+#### Scenario: A fragment opens its tab
+@e2e tests/e2e/admin-settings-tabs.spec.ts
+- GIVEN an administrator
+- WHEN they open /settings/admin/filinq#signing
+- THEN the Signing tab MUST be open with the Digital signing section
+- AND the Data storage section of General MUST NOT be mounted
+
+#### Scenario: Choosing a tab writes the fragment
+@e2e tests/e2e/admin-settings-tabs.spec.ts
+- GIVEN the admin page on General
+- WHEN the administrator chooses the Mail tab
+- THEN the address MUST end in #mail
+- AND the path under the title MUST end in Mail
+
+#### Scenario: An unknown fragment opens General
+@e2e exclude Asserted in src/views/settings/Settings.tabs.spec.js; the shell falls back the same way.
+- GIVEN the address /settings/admin/filinq#nonsense
+- WHEN the page opens
+- THEN General MUST be open
+
 ## Data Model
 
 ### Settings Configuration Keys
@@ -650,16 +674,17 @@ as before this change.
 
 ### Admin Settings Page (`Settings.vue`)
 
-The settings page is divided into four NcSettingsSection blocks:
+One `CnAdminSettingsShell` (board look, underline tab strip, the open tab in the fragment, one tab mounted at a time; board FqInstellingen, REQ-SET-13) with seven tabs:
 
-1. **Filinq header**: App name and description with documentation link
-2. **Consent Settings**: Objection period input (number, 1-365) with WOO compliance description
-3. **Metadata Enrichment**: Three toggle switches (language detection, keyword extraction, topic classification) with descriptive text
-4. **Data Storage**: OpenRegister integration configuration
-   - NcNoteCard warning when OpenRegister is not installed
-   - Install button linking to Nextcloud app store
-   - Per object type (publicationConsent): register selector, schema selector, save button
-5. **Save All Settings button**: Saves all settings (consent + enrichment + register config) in one request
+1. **General** (`#general`): version card, Data storage (register and schema per object type), Confidentiality labels, Page layouts
+2. **Detection and anonymisation** (`#detection`): anonymiser backend warning, Anonymisation, Entity types to detect, Entity detection provider, Legal basis per entity type, Consent settings (objection period), Model filling
+3. **Documents** (`#documents`): OCR document scanning, PDF/A validation, Metadata enrichment, Integrity scan, Final documents by record state
+4. **Signing** (`#signing`): Digital signing, Waarmerk, Apps that request signatures, Signer identity
+5. **Archiving** (`#archiving`): Archiefbeheer, Woo refusal grounds, Case system, Case system sources
+6. **Mail** (`#mail`): Email ingestion, Mail archive import, Document webhooks
+7. **Privacy** (`#privacy`): Processing activity register (AVG Art. 30)
+
+The Save All Settings button sits under General, Detection and anonymisation, Documents and Signing, and saves every setting of the page in one request.
 
 ## API Endpoints
 

@@ -51,7 +51,7 @@ async function answerSources(
  * @return The section locator.
  */
 async function openSection(page: Page) {
-	await page.goto('/index.php/settings/admin/filinq', {
+	await page.goto('/index.php/settings/admin/filinq#signing', {
 		waitUntil: 'domcontentloaded',
 	})
 	const section = page

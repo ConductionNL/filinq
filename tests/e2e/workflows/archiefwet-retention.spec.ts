@@ -178,7 +178,7 @@ test.describe('archiefwet retention: archivist workflow', () => {
 		test.skip(wired.length > 0, `OR archival settings are already wired (${wired.join(', ')}); this test only runs where they are unset and never overwrites them`)
 
 		try {
-			await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+			await page.goto('/index.php/settings/admin/filinq#archiving', { waitUntil: 'domcontentloaded' })
 			await waitForNcContentReady(page)
 			const section = page.locator('.settings-section', { has: page.getByRole('heading', { name: SECTION_HEADING }) }).first()
 			await expect(section).toBeVisible({ timeout: 30_000 })

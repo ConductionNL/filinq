@@ -37,7 +37,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { dismissOverlays, go, waitForNcContentReady } from './_helpers.ts'
 
-const SETTINGS = '/index.php/settings/admin/filinq'
+const SETTINGS = '/index.php/settings/admin/filinq#detection'
 const API_SETTINGS = '/index.php/apps/filinq/api/settings'
 
 interface BackendState {

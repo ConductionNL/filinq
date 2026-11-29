@@ -352,7 +352,7 @@ test.describe('Removing the password of a locked PDF', () => {
 			"this server has qpdf, so the scenario's precondition does not hold",
 		)
 
-		await page.goto('/index.php/settings/admin/filinq', {
+		await page.goto('/index.php/settings/admin/filinq#documents', {
 			waitUntil: 'domcontentloaded',
 		})
 		await waitForNcContentReady(page)

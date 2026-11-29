@@ -42,7 +42,8 @@ Acceptance criteria:
 ## 5. Verify in the situation it exists for
 
 - [ ] Test with the document OPEN in each suite that has an adapter
-- [ ] Test the no-editor path still works unchanged
+- [x] Test the no-editor path still works unchanged
+  - Live 29 Nov 2026 (live lane, own sandbox: Nextcloud 34.0.6 on PostgreSQL 16, OpenRegister main ac28fe08, filinq development c71f83f6, no office suite installed, so no editor holds any file): `DocumentAgentService` called as the signed-in user on a two-paragraph .docx. `readDocument` answered without an `editor` block (2 anchored blocks, version). `editDocument` replaced one anchored paragraph with no `delivery: editor`; the output mode was `inPlace` on the same file id, a re-read showed the new text, and Nextcloud kept 2 file versions, so the prior one can be restored. A second edit with the now stale anchor and version was refused (RuntimeException: the anchor matches no block), and nothing was written.
 - [ ] Test an unsaved-changes document: flush, edit, and confirm the user's typing survived
 
 Acceptance criteria:

@@ -29,7 +29,7 @@ import type { Page, Route } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
 const APP = '/index.php/apps/filinq'
-const SETTINGS = '/index.php/settings/admin/filinq'
+const SETTINGS = '/index.php/settings/admin/filinq#detection'
 
 /** The record the intake document is on. */
 const RECORD = { register: 'filinq', schema: 'subsidieaanvraag', id: 'e2e-subsidie-0001' }
@@ -215,7 +215,8 @@ test.describe('fields filled from a document by a model', () => {
 		const row = await openIntakeRow(page)
 
 		await row.getByRole('button').last().click()
-		await page.getByRole('button', { name: FILL }).first().click()
+		// The row's actions render as menu items, not buttons.
+		await page.getByRole('menuitem', { name: FILL }).first().click()
 
 		// The model is asked for this file on this record.
 		await expect.poll(() => asked.length).toBe(1)
