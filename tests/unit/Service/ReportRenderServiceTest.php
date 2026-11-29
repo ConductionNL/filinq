@@ -143,7 +143,7 @@ class ReportRenderServiceTest extends TestCase {
 	 */
 	public function testRenderReturnsDocumentRef(): void {
 		$this->slugResolver->expects($this->once())
-			->method('resolve')
+			->method('resolveForRenderEndpoint')
 			->with('learniq', 'report-card', 'school-a')
 			->willReturn(self::TEMPLATE);
 
@@ -180,7 +180,7 @@ class ReportRenderServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-asks-for-the-pdf-itself
 	 */
 	public function testAskingForThePdfAddsItAsBase64Content(): void {
-		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);
+		$this->slugResolver->method('resolveForRenderEndpoint')->willReturn(self::TEMPLATE);
 		$this->storageService->expects($this->once())
 			->method('store')
 			->willReturn(['fileId' => 7, 'path' => '/x', 'name' => 'x.pdf', 'size' => 10]);
@@ -200,7 +200,7 @@ class ReportRenderServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-that-does-not-ask-gets-the-reference-only
 	 */
 	public function testWithoutAskingTheAnswerHasNoContent(): void {
-		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);
+		$this->slugResolver->method('resolveForRenderEndpoint')->willReturn(self::TEMPLATE);
 		$this->storageService->method('store')
 			->willReturn(['fileId' => 7, 'path' => '/x', 'name' => 'x.pdf', 'size' => 10]);
 
@@ -219,7 +219,7 @@ class ReportRenderServiceTest extends TestCase {
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-print-quality-routes-through-pdfa-3-conversion
 	 */
 	public function testRenderWithPrintQualityUsesPdfa3Conversion(): void {
-		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);
+		$this->slugResolver->method('resolveForRenderEndpoint')->willReturn(self::TEMPLATE);
 
 		$this->pdfa3Service->expects($this->once())
 			->method('convertHtml')
@@ -273,7 +273,7 @@ class ReportRenderServiceTest extends TestCase {
 	 */
 	public function testRenderFallsBackToConfiguredStorageUser(): void {
 		$this->appConfig->method('getValueString')->willReturn('report-service-account');
-		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);
+		$this->slugResolver->method('resolveForRenderEndpoint')->willReturn(self::TEMPLATE);
 
 		$this->storageService->expects($this->once())
 			->method('store')
@@ -292,7 +292,7 @@ class ReportRenderServiceTest extends TestCase {
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-unknown-slug-returns-404
 	 */
 	public function testRenderPropagates404FromSlugResolution(): void {
-		$this->slugResolver->method('resolve')
+		$this->slugResolver->method('resolveForRenderEndpoint')
 			->willThrowException(new Exception('No template found for namespace "learniq" and slug "x".', 404));
 
 		$this->expectException(Exception::class);
@@ -310,7 +310,7 @@ class ReportRenderServiceTest extends TestCase {
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-empty-items-array-is-rejected
 	 */
 	public function testRenderBatchRejectsEmptyItems(): void {
-		$this->slugResolver->expects($this->never())->method('resolve');
+		$this->slugResolver->expects($this->never())->method('resolveForRenderEndpoint');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionCode(400);
@@ -328,7 +328,7 @@ class ReportRenderServiceTest extends TestCase {
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-batch-render-produces-one-zip
 	 */
 	public function testRenderBatchAllSuccess(): void {
-		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);
+		$this->slugResolver->method('resolveForRenderEndpoint')->willReturn(self::TEMPLATE);
 
 		$this->storageService->expects($this->once())
 			->method('store')
@@ -357,7 +357,7 @@ class ReportRenderServiceTest extends TestCase {
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-one-items-render-failure-does-not-abort-the-batch
 	 */
 	public function testRenderBatchContinuesAfterOneItemFails(): void {
-		$this->slugResolver->method('resolve')->willReturn(self::TEMPLATE);
+		$this->slugResolver->method('resolveForRenderEndpoint')->willReturn(self::TEMPLATE);
 
 		// First call succeeds, second throws, third succeeds.
 		$this->renderPipeline->method('renderWithHuisstijl')
@@ -398,7 +398,7 @@ class ReportRenderServiceTest extends TestCase {
 	 */
 	public function testRenderBatchStoresOneZipWithOnePdfPerRenderedItem(): void {
 		$this->slugResolver->expects($this->once())
-			->method('resolve')
+			->method('resolveForRenderEndpoint')
 			->with('learniq', 'report card!', 'school-a')
 			->willReturn(self::TEMPLATE);
 		$this->renderPipeline = $this->createMock(DocumentRenderPipeline::class);
