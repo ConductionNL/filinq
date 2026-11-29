@@ -614,7 +614,9 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			const fileId = await upload(
 				request,
 				fileName,
-				'Gemeente Demostad\nAan: Jan de Vries\nBurgerservicenummer: 111222333\nUw verzoek is in behandeling.\n',
+				// The e-mail address is what OpenRegister's regex backend finds
+				// (its patterns are e-mail, phone and IBAN; no BSN, no names).
+				'Gemeente Demostad\nAan: Jan de Vries\nE-mail: jan.devries@example.nl\nBurgerservicenummer: 111222333\nUw verzoek is in behandeling.\n',
 			)
 			await assignTag(request, fileId, tagId)
 			await waitForRun(request, fileId, 'anonymize', ['queued'])
