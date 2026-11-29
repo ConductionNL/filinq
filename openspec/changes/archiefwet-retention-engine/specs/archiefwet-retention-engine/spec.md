@@ -106,7 +106,7 @@ for display and implements the propagation rule of REQ-DDARE-007.
 
 #### Scenario: Record creation stamps selectielijst-driven retention
 
-- GIVEN the `correspondence` schema carries `archive` config with a `classificatie` resolving to a seeded selectielijst entry (`vernietigen`, `P7Y`)
+- GIVEN the `correspondence` schema carries `archive` config with a `classificatie` resolving to a seeded selectielijst entry (category `6.1`, `vernietigen`, `P5Y`)
 - WHEN a correspondence record is created
 - THEN its `retention` block carries `archiefnominatie: vernietigen`, the entry's `bewaartermijn`, the `classificatie` and a computed `archiefactiedatum`
 - AND the values were computed by OpenRegister, not by Filinq code
