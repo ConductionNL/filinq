@@ -28,7 +28,7 @@ export const reportModal = {
 			 * Load the report each time the modal opens.
 			 *
 			 * @param {boolean} open Whether it is open.
-			 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+			 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 			 */
 			handler(open) {
 				if (open && this.fileId) {
@@ -46,7 +46,7 @@ export const reportModal = {
 		 *
 		 * @param {string} value An ISO date-time.
 		 * @return {string} The local date and time.
-		 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+		 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 		 */
 		formatDate(value) {
 			const date = new Date(value)

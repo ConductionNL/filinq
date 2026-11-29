@@ -9,7 +9,7 @@
  * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- * @spec     openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-remediation-guidance-is-honest-and-never-claims-certification-req-ddpum-003
+ * @spec     openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-remediation-guidance-is-honest-and-never-claims-certification-req-ddpum-003
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -69,7 +69,7 @@ class AccessibilityGuidance {
 	 *
 	 * @return string One of the guidance constants.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-remediation-guidance-is-honest-and-never-claims-certification-req-ddpum-003
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-remediation-guidance-is-honest-and-never-claims-certification-req-ddpum-003
 	 */
 	public function for(array $verdict, string $bytes): string {
 		if (($verdict['compliant'] ?? false) === true) {

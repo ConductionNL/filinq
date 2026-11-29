@@ -48,6 +48,8 @@ when. **Check against PDF/UA** runs the check again; a file has one report,
 and a new check updates it. The PDF/UA report is kept apart from the PDF/A
 report, so one check never overwrites the other.
 
+![The PDF/UA report of heuristics-pass-matterhorn-fail.pdf: the validator says it does not conform, with its three failed checkpoints](/screenshots/pdfua-conformance-card.png)
+
 The advice depends on where the PDF came from:
 
 - **Made by Filinq through its accessible output**: generate it again in
@@ -59,6 +61,8 @@ The advice depends on where the PDF came from:
 
 Without veraPDF the report says the document was not checked for PDF/UA, and
 no verdict is shown.
+
+![Without veraPDF: the report says the document was not checked, and shows only what the quick check found](/screenshots/pdfua-validator-absent.png)
 
 ## Make a generated document accessible
 
@@ -111,6 +115,8 @@ severity, in the `validation.profiles` app config, keyed by document type:
 
 At `blocking` the finding stops intake the same way the other checks do.
 `accessibility-validator-unavailable` is always a warning.
+
+![Document validation: the validator finding under Accessibility checks, labelled Validator](/screenshots/pdfua-findings-source-labelled.png)
 
 ## Publication readiness
 
