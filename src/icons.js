@@ -57,6 +57,7 @@ import Magnify from 'vue-material-design-icons/Magnify.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import OfficeBuildingCog from 'vue-material-design-icons/OfficeBuildingCog.vue'
 import Palette from 'vue-material-design-icons/Palette.vue'
+import PlayCircleOutline from 'vue-material-design-icons/PlayCircleOutline.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import Printer from 'vue-material-design-icons/Printer.vue'
 import ProgressClock from 'vue-material-design-icons/ProgressClock.vue'
@@ -136,6 +137,7 @@ export default {
 	MapMarkerPath,
 	OfficeBuildingCog,
 	Palette,
+	PlayCircleOutline,
 	Plus,
 	Printer,
 	// The Batch operations menu entry (redaction-at-scale).

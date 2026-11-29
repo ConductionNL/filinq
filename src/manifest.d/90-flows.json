@@ -59,6 +59,7 @@
 					"startedAt",
 					"finishedAt"
 				],
+				"defaultOrder": "-startedAt",
 				"sidebar": {
 					"enabled": true,
 					"showMetadata": true
