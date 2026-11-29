@@ -35,6 +35,8 @@ use OCP\Files\File;
 
 /**
  * Checks one attached PDF as the system, with a logged reason.
+ *
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-every-pdf-attached-to-an-openregister-object-is-checked-for-pdfua-req-ddpum-006
  */
 class AttachedPdfUaCheck {
 
