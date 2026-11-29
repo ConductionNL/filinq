@@ -138,8 +138,9 @@ class DocumentProductionSchemaTest extends TestCase {
 		// 1.11.0 since `template-engine-renders-through-a-vendor` (state pending, vendorJobId, engine);
 		// 1.12.0 since `archiefwet-retention-engine` (the archive block);
 		// 1.13.0 since `template-engine-renders-through-a-vendor` task 2.3 (outputFolder, outputName);
-		// 1.14.0 since `archiefwet-retention-engine` task 1.4 (classification 19.1).
-		$this->assertSame(expected: '1.14.0', actual: $document['version']);
+		// 1.14.0 since `archiefwet-retention-engine` task 1.4 (classification 19.1);
+		// 1.14.1 since documentDueForReview is a scheduled rule OpenRegister runs.
+		$this->assertSame(expected: '1.14.1', actual: $document['version']);
 		$this->assertArrayHasKey(key: 'outputFolder', array: $document['properties']);
 		$this->assertArrayHasKey(key: 'outputName', array: $document['properties']);
 		$this->assertSame(['twig', 'office'], $document['properties']['templateType']['enum']);
@@ -151,6 +152,12 @@ class DocumentProductionSchemaTest extends TestCase {
 			$document['x-openregister-notifications'],
 			'A due document notifies its owner through the notification dialect, not through a bespoke mail.'
 		);
+		// A rule OpenRegister runs: scheduled on the review date, for the owner.
+		$due = $document['x-openregister-notifications']['documentDueForReview'];
+		$this->assertSame(expected: 'scheduled', actual: $due['trigger']['type']);
+		$this->assertSame(expected: ['operator' => 'before', 'value' => 'now'], actual: $due['trigger']['filter']['reviewDate']);
+		$this->assertArrayHasKey(key: 'reviewDate', array: $document['properties']);
+		$this->assertSame(expected: [['kind' => 'field', 'field' => 'owner']], actual: $due['recipients']);
 
 	}//end testAGeneratedDocumentRecordsWhatMadeItAndWhenItComesBack()
 

@@ -2121,7 +2121,8 @@
                             "intervalSec": 86400,
                             "filter": {
                                 "reviewDate": {
-                                    "before": "now"
+                                    "operator": "before",
+                                    "value": "now"
                                 }
                             }
                         },
