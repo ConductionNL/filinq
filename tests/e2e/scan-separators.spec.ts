@@ -321,7 +321,8 @@ test.describe('scan intake with separator sheets', () => {
 		const declared = page.waitForResponse((res) => res.url().includes('/api/scan/profiles') && res.request().method() === 'POST')
 		await page.getByTestId('scan-profile-add').click()
 		expect((await declared).status()).toBe(200)
-		await expect(page.getByText(/Scanner profile added|Scanprofiel toegevoegd/)).toBeVisible({ timeout: 15_000 })
+		// Anchored: the screen-reader live region repeats the toast as "Success: …".
+		await expect(page.getByText(/^(Scanner profile added|Scanprofiel toegevoegd)/)).toBeVisible({ timeout: 15_000 })
 
 		// Listed on the page with what was chosen.
 		const row = page.getByRole('row', { name: new RegExp(label) })
