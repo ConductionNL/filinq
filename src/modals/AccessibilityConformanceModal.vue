@@ -8,7 +8,7 @@ checkpoints that failed, what to do, a way to check again, and, for a PDF
 Filinq generated, a way to make it accessible. It describes a conformance
 verdict and never claims the document is certified.
 
-@spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+@spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 -->
 
 <template>
@@ -191,7 +191,7 @@ export default {
 		 * The failed Matterhorn checkpoints of the stored report.
 		 *
 		 * @return {Array<object>} The checkpoints.
-		 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+		 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 		 */
 		failedChecks() {
 			return this.report?.failedChecks || []
@@ -201,7 +201,7 @@ export default {
 		 * The advice for the stored report.
 		 *
 		 * @return {string} The advice, '' for none.
-		 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-remediation-guidance-is-honest-and-never-claims-certification-req-ddpum-003
+		 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-remediation-guidance-is-honest-and-never-claims-certification-req-ddpum-003
 		 */
 		advice() {
 			return guidanceText(this.report?.guidance || '')
@@ -211,7 +211,7 @@ export default {
 		 * Whether the card offers to make the document accessible.
 		 *
 		 * @return {boolean} True for a PDF Filinq generated that did not pass.
-		 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+		 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 		 */
 		regenerationOffered() {
 			return (
@@ -225,7 +225,7 @@ export default {
 		 *
 		 * @return {boolean} True while one runs.
 		 *
-		 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+		 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 		 */
 		busy() {
 			return this.checking || this.regenerating
@@ -239,7 +239,7 @@ export default {
 		/**
 		 * Read the stored report and the state it surfaces.
 		 *
-		 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
+		 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
 		 */
 		async load() {
 			this.loading = true
@@ -260,7 +260,7 @@ export default {
 		/**
 		 * Run the PDF/UA-1 check now and show the new state.
 		 *
-		 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+		 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 		 */
 		async check() {
 			this.checking = true
@@ -281,7 +281,7 @@ export default {
 		/**
 		 * Generate the document again as PDF/UA; it is kept only when it passes.
 		 *
-		 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+		 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 		 */
 		async regenerate() {
 			this.regenerating = true

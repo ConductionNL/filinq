@@ -14,13 +14,14 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-every-pdf-attached-to-an-openregister-object-is-checked-for-pdfua-req-ddpum-006
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-every-pdf-attached-to-an-openregister-object-is-checked-for-pdfua-req-ddpum-006
  */
 
 declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 
+use OCA\Filinq\BackgroundJob\AttachedPdfUaCheck;
 use OCA\Filinq\BackgroundJob\PdfUaAttachCheckJob;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
@@ -74,6 +75,13 @@ class PdfUaAttachCheckJobTest extends TestCase {
 	 * @var array<string, array{0: bool, 1: bool}>
 	 */
 	private array $created = [];
+
+	/**
+	 * The reasons the attach check gave the system seam, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $systemReasons = [];
 
 	protected function tearDown(): void {
 		putenv('FAKE_VERAPDF_REPORT');
@@ -151,6 +159,27 @@ class PdfUaAttachCheckJobTest extends TestCase {
 	}//end tagsOn()
 
 	/**
+	 * The object resolver over the doubles, with a seam that runs the operation and records its reason.
+	 *
+	 * @return DocumentObjectServiceResolver The resolver.
+	 */
+	private function resolverWithSeam(): DocumentObjectServiceResolver {
+		$resolver = $this->getMockBuilder(className: DocumentObjectServiceResolver::class)
+			->setConstructorArgs(arguments: [$this->container(), $this->apps()])
+			->onlyMethods(methods: ['acrossOrganisations'])
+			->getMock();
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			callback: function (string $reason, callable $operation): mixed {
+				$this->systemReasons[] = $reason;
+				return $operation();
+			}
+		);
+
+		return $resolver;
+
+	}//end resolverWithSeam()
+
+	/**
 	 * Run the job once for a file.
 	 *
 	 * @param int                                  $fileId The file id.
@@ -172,7 +201,13 @@ class PdfUaAttachCheckJobTest extends TestCase {
 			$this->clock()
 		);
 
-		$job = new PdfUaAttachCheckJob($this->createMock(ITimeFactory::class), $check, $this->tagger(), $root, new NullLogger());
+		$job = new PdfUaAttachCheckJob(
+			clock: $this->createMock(originalClassName: ITimeFactory::class),
+			conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()),
+			tagger: $this->tagger(),
+			rootFolder: $root,
+			logger: new NullLogger()
+		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, ['fileId' => $fileId]);
 
 	}//end runJob()
@@ -251,12 +286,52 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturn(null);
 
-		$job = new PdfUaAttachCheckJob($this->createMock(ITimeFactory::class), $check, $this->tagger(), $root, new NullLogger());
+		$job = new PdfUaAttachCheckJob(
+			clock: $this->createMock(originalClassName: ITimeFactory::class),
+			conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()),
+			tagger: $this->tagger(),
+			rootFolder: $root,
+			logger: new NullLogger()
+		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, ['fileId' => 812]);
 
 		$this->assertSame([], $this->assigned);
 
 	}//end testAFileThatIsGoneIsLeftAlone()
+
+	/**
+	 * From cron there is no user, so the check and its report write run through the system seam.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-every-pdf-attached-to-an-openregister-object-is-checked-for-pdfua-req-ddpum-006
+	 */
+	public function testTheCheckRunsThroughTheSystemSeam(): void {
+		putenv('FAKE_VERAPDF_REPORT=pdfua1-not-conformant.json');
+
+		$this->runJob(fileId: 812);
+
+		$this->assertCount(expectedCount: 1, haystack: $this->systemReasons, message: 'One seam use per check.');
+		$this->assertStringContainsString(needle: 'PDF/UA check of one attached file', haystack: $this->systemReasons[0]);
+		$this->assertCount(expectedCount: 1, haystack: $this->storedReports(), message: 'The report is written inside the seam.');
+
+	}//end testTheCheckRunsThroughTheSystemSeam()
+
+	/**
+	 * Without a validator nothing runs as the system.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-every-pdf-attached-to-an-openregister-object-is-checked-for-pdfua-req-ddpum-006
+	 */
+	public function testNoValidatorNeverUsesTheSeam(): void {
+		$this->config[VeraPdfService::CFG_BINARY_PATH] = '/nonexistent/verapdf';
+
+		$this->runJob(fileId: 812);
+
+		$this->assertSame(expected: [], actual: $this->systemReasons);
+
+	}//end testNoValidatorNeverUsesTheSeam()
 
 	public function testAnUnknownVerdictIsRefused(): void {
 		$this->expectException(\InvalidArgumentException::class);

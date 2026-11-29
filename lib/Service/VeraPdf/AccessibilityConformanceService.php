@@ -9,7 +9,7 @@
  * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- * @spec     openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+ * @spec     openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -72,7 +72,7 @@ class AccessibilityConformanceService {
 	 *
 	 * @return bool True when veraPDF is switched on and answers.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-pdfua-1-conformance-is-validated-through-the-shared-verapdf-backend-req-ddpum-001
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-pdfua-1-conformance-is-validated-through-the-shared-verapdf-backend-req-ddpum-001
 	 */
 	public function isAvailable(): bool {
 		return $this->veraPdf->isAvailable();
@@ -90,7 +90,7 @@ class AccessibilityConformanceService {
 	 * @throws VeraPdfException When veraPDF gives no verdict; nothing is stored then.
 	 * @throws RuntimeException When the report cannot be stored.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
 	public function checkFile(File $file, string $trigger): array {
 		try {
@@ -115,7 +115,7 @@ class AccessibilityConformanceService {
 	 *
 	 * @throws VeraPdfException When veraPDF gives no verdict.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 	 */
 	public function checkBytes(string $bytes, int $fileId, string $trigger): array {
 		$verdict = $this->veraPdf->validateUaBytes(bytes: $bytes);
@@ -143,7 +143,7 @@ class AccessibilityConformanceService {
 	 *
 	 * @throws RuntimeException When the report cannot be stored.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 	 */
 	public function store(array $report): array {
 		return $this->reports->save(report: $report);
@@ -159,7 +159,7 @@ class AccessibilityConformanceService {
 	 *
 	 * @throws RuntimeException When the register cannot be read.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
 	public function reportFor(int $fileId): ?array {
 		return $this->reports->findForFile(fileId: $fileId);
