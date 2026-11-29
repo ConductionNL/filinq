@@ -41,9 +41,9 @@ namespace OCA\Filinq\Controller;
 
 use OCA\Filinq\Controller\Support\PortalSignAct;
 use OCA\Filinq\Kernel\Contracts\OpenRegisterResolverInterface;
+use OCA\Filinq\Kernel\Contracts\PortalSignerActsInterface;
 use OCA\Filinq\Kernel\Contracts\PortalSigningDocumentResolverInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -107,7 +107,7 @@ class PortalSigningReceiverController extends Controller {
 	 * @param string $appName App name.
 	 * @param IRequest $request Request object.
 	 * @param PortalAssertionVerifier $verifier Verifies the X-Portal-Subject assertion.
-	 * @param SigningServiceInterface $signingService The honest signing primitive.
+	 * @param PortalSignerActsInterface $signerActs The signer's acts, run across organisations once the binding holds.
 	 * @param SettingsServiceInterface $settingsService Settings service (resolves OR's ObjectService).
 	 * @param OpenRegisterResolverInterface $registerResolver Resolves register/schema bindings, failing closed.
 	 * @param LoggerInterface $logger Logger.
@@ -120,7 +120,7 @@ class PortalSigningReceiverController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly PortalAssertionVerifier $verifier,
-		private readonly SigningServiceInterface $signingService,
+		private readonly PortalSignerActsInterface $signerActs,
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly OpenRegisterResolverInterface $registerResolver,
 		private readonly LoggerInterface $logger,
@@ -165,9 +165,8 @@ class PortalSigningReceiverController extends Controller {
 		$act = new PortalSignAct(request: $this->request);
 
 		try {
-			$signer = $this->signingService->sign(
-				requestId: (string)$signerRecord['signingRequestId'],
-				signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
+			$signer = $this->signerActs->sign(
+				signerRecord: $signerRecord,
 				verifiedActor: $verifiedActor,
 				signatureData: $act->signatureData,
 				fields: $act->fields
@@ -235,9 +234,8 @@ class PortalSigningReceiverController extends Controller {
 		$reason = (string)$this->request->getParam('reason', '');
 
 		try {
-			$signer = $this->signingService->decline(
-				requestId: (string)$signerRecord['signingRequestId'],
-				signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
+			$signer = $this->signerActs->decline(
+				signerRecord: $signerRecord,
 				reason: $reason,
 				verifiedActor: $verifiedActor
 			);
@@ -289,9 +287,8 @@ class PortalSigningReceiverController extends Controller {
 		[$verifiedActor, $signerRecord] = $context;
 
 		try {
-			$recipient = $this->signingService->accept(
-				requestId: (string)$signerRecord['signingRequestId'],
-				signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
+			$recipient = $this->signerActs->accept(
+				signerRecord: $signerRecord,
 				verifiedActor: $verifiedActor
 			);
 		} catch (Throwable $e) {
@@ -342,7 +339,7 @@ class PortalSigningReceiverController extends Controller {
 		[, $signerRecord] = $context;
 
 		try {
-			$signingRequest = $this->signingService->getRequest(requestId: (string)$signerRecord['signingRequestId']);
+			$signingRequest = $this->signerActs->requestOf(signerRecord: $signerRecord);
 		} catch (Throwable $e) {
 			return $this->downstreamFailure(context: 'viewDocument', exception: $e);
 		}
