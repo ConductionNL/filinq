@@ -225,7 +225,7 @@ class ReportRenderControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-asks-for-the-pdf-itself
+	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-asks-for-the-pdf-itself
 	 */
 	public function testAskingForThePdfForwardsTheOutputOption(): void {
 		$this->request->method('getParam')

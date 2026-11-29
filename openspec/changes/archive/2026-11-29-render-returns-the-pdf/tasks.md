@@ -1,6 +1,6 @@
 # Tasks: render-returns-the-pdf
 
-<!-- HYDRA CAP: max 20 unindented `- [ ]` lines. This file uses 3. -->
+<!-- HYDRA CAP: max 20 unindented `- [ ]` lines. This file uses 3 (all ticked). -->
 
 ## 1. The PDF in the answer
 

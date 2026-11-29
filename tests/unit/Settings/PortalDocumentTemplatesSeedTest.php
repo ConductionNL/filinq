@@ -12,7 +12,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#requirement-default-templates-for-the-portal-documents-req-rra-05
+ * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#requirement-default-templates-for-the-portal-documents-req-rra-05
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -128,7 +128,7 @@ class PortalDocumentTemplatesSeedTest extends TestCase {
 	 *
 	 * @dataProvider documents
 	 *
-	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#scenario-each-portal-document-has-a-default-template
+	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#scenario-each-portal-document-has-a-default-template
 	 */
 	public function testThePortalDocumentHasADefaultTemplateThatShowsItsData(string $slug, array $data, array $expected): void {
 		$template = $this->defaultTemplate(slug: $slug);
@@ -145,7 +145,7 @@ class PortalDocumentTemplatesSeedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#scenario-each-portal-document-has-a-default-template
+	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#scenario-each-portal-document-has-a-default-template
 	 */
 	public function testAnEmptyOptionalFieldLeavesNoLabel(): void {
 		$template = $this->defaultTemplate(slug: 'proof-of-enrolment');
