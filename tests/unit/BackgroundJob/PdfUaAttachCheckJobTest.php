@@ -196,7 +196,7 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$check ??= new AccessibilityConformanceService(
 			$this->veraPdf(),
 			new AccessibilityGuidance(new ConformanceGuidance()),
-			new AccessibilityConformanceReportRepository($this->resolverWithSeam()),
+			new AccessibilityConformanceReportRepository(objectResolver: $this->resolverWithSeam()),
 			$this->clock()
 		);
 
