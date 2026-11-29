@@ -8178,7 +8178,7 @@
                 "identifier": "voorbeeld-brief",
                 "category": "voorbeeld",
                 "retentionPeriod": "P7Y",
-                "selectielijstCategory": "TODO-voorbeeld-brief",
+                "selectielijstCategory": "DEMO-1.1",
                 "confidentiality": "intern",
                 "active": true
             },
@@ -8210,7 +8210,7 @@
                 "identifier": "voorbeeld-besluit",
                 "category": "voorbeeld",
                 "retentionPeriod": "P20Y",
-                "selectielijstCategory": "TODO-voorbeeld-besluit",
+                "selectielijstCategory": "DEMO-1.2",
                 "confidentiality": "intern",
                 "active": true
             },
@@ -8268,7 +8268,7 @@
                 "identifier": "voorbeeld-rapport",
                 "category": "voorbeeld",
                 "retentionPeriod": "P10Y",
-                "selectielijstCategory": "TODO-voorbeeld-rapport",
+                "selectielijstCategory": "DEMO-1.3",
                 "confidentiality": "intern",
                 "active": true
             },

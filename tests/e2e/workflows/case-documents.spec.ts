@@ -110,7 +110,7 @@ test.describe('Case documents and the flat list', () => {
 
 		const dossier = await page.request.post(
 			'/index.php/apps/openregister/api/objects/filinq/dossier',
-			{ headers: jsonHeaders(token), data: { title: `${TEST_PREFIX}-zaak` } },
+			{ headers: jsonHeaders(token), data: { name: `${TEST_PREFIX}-zaak` } },
 		)
 		expect(dossier.status()).toBeLessThan(300)
 		const body = await dossier.json()

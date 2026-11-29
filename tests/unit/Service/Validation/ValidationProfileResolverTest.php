@@ -157,7 +157,7 @@ class ValidationProfileResolverTest extends TestCase {
 	/**
 	 * The configured profile keys are the known document types, `default` always among them.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 *
 	 * @return void
 	 */

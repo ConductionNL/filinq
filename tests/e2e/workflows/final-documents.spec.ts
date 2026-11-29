@@ -240,7 +240,14 @@ test.describe('Final documents are frozen against change', () => {
 			.getByTestId('final-reason-input')
 			.locator('xpath=descendant-or-self::input')
 			.fill('De straatnaam klopte niet')
+		// The predecessor's final banner is on screen before the correction
+		// is written, so wait for the correction's own answer, not the banner.
+		const corrected = page.waitForResponse(
+			(res) => res.url().includes(`/api/documents/${fileId}/final/correction`)
+				&& res.request().method() === 'POST',
+		)
 		await page.getByTestId('cn-dialog-actions-submit').click()
+		expect((await corrected).status(), 'the correction is written').toBe(200)
 		await expect(page.getByTestId('document-final')).toBeVisible({
 			timeout: 15000,
 		})

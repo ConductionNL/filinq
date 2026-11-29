@@ -252,7 +252,7 @@ test.describe('the detection provider per organisation', () => {
 			const savedAnswer = page.waitForResponse((r) => r.url().includes('/api/detection-provider/settings') && r.request().method() === 'PUT')
 			await page.getByTestId('detection-settings-save').click()
 			expect((await savedAnswer).status()).toBe(200)
-			await expect(page.getByText('Detection settings saved')).toBeVisible()
+			await expect(page.getByText('Detection settings saved', { exact: true })).toBeVisible()
 
 			const stored = await readSettings(request)
 			expect(stored.providers[active], 'the active organisation now uses the language model').toBe('llm')
