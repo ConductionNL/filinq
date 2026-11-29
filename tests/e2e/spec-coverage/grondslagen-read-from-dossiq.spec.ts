@@ -75,7 +75,7 @@ function optionLabel(ground: any): string {
  * @param page The page.
  */
 async function openGroundsSettings(page: Page): Promise<void> {
-	await page.goto('/index.php/settings/admin/filinq', {
+	await page.goto('/index.php/settings/admin/filinq#archiving', {
 		waitUntil: 'domcontentloaded',
 	})
 	await waitForNcContentReady(page)

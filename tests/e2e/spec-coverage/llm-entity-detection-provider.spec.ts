@@ -228,7 +228,7 @@ function entityKeys(extraction: Extraction): string[] {
  * @return Resolves once the section shows.
  */
 async function openDetectionSection(page: Page): Promise<void> {
-	await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/settings/admin/filinq#detection', { waitUntil: 'domcontentloaded' })
 	await waitForNcContentReady(page)
 	await expect(page.getByRole('heading', { name: 'Entity detection provider' })).toBeVisible({ timeout: 30_000 })
 }

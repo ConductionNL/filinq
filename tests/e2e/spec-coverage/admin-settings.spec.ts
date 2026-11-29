@@ -42,10 +42,11 @@ async function dismissOverlays(page: Page): Promise<void> {
 // elsewhere: most assertions in this file only require a `<body>` and a
 // non-`/login` URL, both of which PHP's 404 page satisfies — so these specs
 // passed against it.
-async function goSettings(page: Page): Promise<void> {
+async function goSettings(page: Page, tab = ''): Promise<void> {
 	// `domcontentloaded`, not the default `load` — NC's long-lived polling
 	// connections can delay `load` past any sane timeout. See _helpers.ts.
-	await page.goto('/index.php/settings/admin/filinq', {
+	// `tab`: the admin page's tab, as its fragment (admin-settings-tabs).
+	await page.goto('/index.php/settings/admin/filinq' + (tab ? '#' + tab : ''), {
 		waitUntil: 'domcontentloaded',
 	})
 	// Wait for exactly what these specs read next: the settings content region
@@ -227,7 +228,7 @@ test.describe('admin-settings — AVG Art. 30 processing-activity register', () 
 		page,
 	}) => {
 		// @e2e openspec/specs/processing-activity-export/spec.md#admin-exports-the-register-from-filinq
-		await goSettings(page)
+		await goSettings(page, 'privacy')
 		await expect(page.locator('body')).toBeVisible()
 		await expect(page).not.toHaveURL(/\/login/)
 
@@ -255,7 +256,7 @@ test.describe('admin-settings — AVG Art. 30 processing-activity register', () 
 		page,
 	}) => {
 		// @e2e openspec/specs/processing-activity-export/spec.md#unconfigured-identity-prompts-not-blocks
-		await goSettings(page)
+		await goSettings(page, 'privacy')
 		await expect(page.locator('body')).toBeVisible()
 
 		const bodyText = await page

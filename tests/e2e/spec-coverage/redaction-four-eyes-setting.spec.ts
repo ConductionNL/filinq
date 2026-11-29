@@ -113,7 +113,7 @@ async function anonymise(request: APIRequestContext, wooCase: boolean): Promise<
  * @param page The page.
  */
 async function openSettings(page: Page): Promise<void> {
-	await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/settings/admin/filinq#detection', { waitUntil: 'domcontentloaded' })
 	await waitForNcContentReady(page)
 	await expect(page.getByText(/Four eyes when anonymising|Vier ogen bij anonimiseren/)).toBeVisible({
 		timeout: 30_000,

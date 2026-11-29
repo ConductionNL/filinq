@@ -350,7 +350,7 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 
 		const expected = new X509Certificate(CERT_PEM)
 
-		await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq#signing', { waitUntil: 'domcontentloaded' })
 		await waitForNcContentReady(page)
 		const section = page.locator('.settings-section', { hasText: /Waarmerk \(organisation seal\)|Waarmerk \(organisatiezegel\)/ }).first()
 		await expect(section).toBeVisible({ timeout: 30_000 })

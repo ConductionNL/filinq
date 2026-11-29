@@ -233,7 +233,7 @@ async function seedStaged(request: APIRequestContext, sourceId: string, fileId: 
  * @param page The page.
  */
 async function openBridgePanel(page: Page): Promise<void> {
-	await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/settings/admin/filinq#archiving', { waitUntil: 'domcontentloaded' })
 	await waitForNcContentReady(page)
 	await expect(page.getByRole('heading', { name: /^(Case system sources|Zaaksysteembronnen)$/ })).toBeVisible({
 		timeout: 30_000,

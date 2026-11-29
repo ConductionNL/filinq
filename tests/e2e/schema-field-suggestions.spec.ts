@@ -29,7 +29,7 @@ import type { Page, Route } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
 const APP = '/index.php/apps/filinq'
-const SETTINGS = '/index.php/settings/admin/filinq'
+const SETTINGS = '/index.php/settings/admin/filinq#detection'
 
 /** The record the intake document is on. */
 const RECORD = { register: 'filinq', schema: 'subsidieaanvraag', id: 'e2e-subsidie-0001' }

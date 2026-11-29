@@ -29,7 +29,7 @@ import { dismissOverlays, waitForNcContentReady } from './spec-coverage/_helpers
 const SETTINGS_API = '/index.php/apps/filinq/api/settings'
 
 /** Filinq's admin settings page. */
-const SETTINGS_PAGE = '/index.php/settings/admin/filinq'
+const SETTINGS_PAGE = '/index.php/settings/admin/filinq#documents'
 
 /** The OCS header every API call carries. */
 const OCS = { 'OCS-APIRequest': 'true' }

@@ -376,7 +376,7 @@ test.describe('page components — admin settings', () => {
 	test('EntityTypeSelector paints its detection hint on the Filinq admin settings page', async ({
 		page,
 	}) => {
-		await page.goto('/index.php/settings/admin/filinq', {
+		await page.goto('/index.php/settings/admin/filinq#detection', {
 			waitUntil: 'domcontentloaded',
 		})
 		await waitForNcContentReady(page)
