@@ -27,6 +27,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\PortalSigningReceiverController;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
+use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\PortalSigningDocumentResolver;
 use OCA\Filinq\Service\SettingsService;
@@ -61,6 +62,13 @@ class PortalSigningReceiverSignerLookupTraceTest extends TestCase {
 	private ObjectService&MockObject $objects;
 
 	private LoggerInterface&MockObject $logger;
+
+	/**
+	 * The reasons each cross-organisation run was given, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $acrossOrganisationsReasons = [];
 
 	/**
 	 * Fresh doubles.
@@ -207,10 +215,28 @@ class PortalSigningReceiverSignerLookupTraceTest extends TestCase {
 			registerResolver: new OpenRegisterResolver(settingsService: $this->settings),
 			logger: $this->logger,
 			documentResolver: new PortalSigningDocumentResolver(rootFolder: $this->createMock(IRootFolder::class)),
-			throttler: $this->createMock(IThrottler::class)
+			throttler: $this->createMock(IThrottler::class),
+			objects: $this->passThroughObjects()
 		);
 
 	}//end controller()
+
+	/**
+	 * A resolver whose cross-organisation run just runs the act, counting each run.
+	 *
+	 * @return DocumentObjectServiceResolver The stub.
+	 */
+	private function passThroughObjects(): DocumentObjectServiceResolver {
+		$objects = $this->createMock(DocumentObjectServiceResolver::class);
+		$objects->method('acrossOrganisations')->willReturnCallback(
+			function (string $reason, callable $operation): mixed {
+				$this->acrossOrganisationsReasons[] = $reason;
+				return $operation();
+			}
+		);
+
+		return $objects;
+	}//end passThroughObjects()
 
 	/**
 	 * A valid signer assertion for alice@example.com.

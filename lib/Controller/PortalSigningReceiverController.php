@@ -45,6 +45,7 @@ use OCA\Filinq\Kernel\Contracts\PortalSigningDocumentResolverInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
+use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -113,6 +114,7 @@ class PortalSigningReceiverController extends Controller {
 	 * @param LoggerInterface $logger Logger.
 	 * @param PortalSigningDocumentResolverInterface $documentResolver Resolves the target document for viewDocument.
 	 * @param IThrottler $throttler Brute-force throttler; rejected portal assertions are registered against it.
+	 * @param DocumentObjectServiceResolver $objects Runs the invited signer's act across organisations, through the logged seam.
 	 *
 	 * @return void
 	 */
@@ -126,6 +128,7 @@ class PortalSigningReceiverController extends Controller {
 		private readonly LoggerInterface $logger,
 		private readonly PortalSigningDocumentResolverInterface $documentResolver,
 		private readonly IThrottler $throttler,
+		private readonly DocumentObjectServiceResolver $objects,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 
@@ -165,12 +168,14 @@ class PortalSigningReceiverController extends Controller {
 		$act = new PortalSignAct(request: $this->request);
 
 		try {
-			$signer = $this->signingService->sign(
-				requestId: (string)$signerRecord['signingRequestId'],
-				signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
-				verifiedActor: $verifiedActor,
-				signatureData: $act->signatureData,
-				fields: $act->fields
+			$signer = $this->asInvitedSigner(
+				fn () => $this->signingService->sign(
+					requestId: (string)$signerRecord['signingRequestId'],
+					signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
+					verifiedActor: $verifiedActor,
+					signatureData: $act->signatureData,
+					fields: $act->fields
+				)
 			);
 		} catch (Throwable $e) {
 			// A value that fails its check: nothing was signed (REQ-SFV-003).
@@ -235,11 +240,13 @@ class PortalSigningReceiverController extends Controller {
 		$reason = (string)$this->request->getParam('reason', '');
 
 		try {
-			$signer = $this->signingService->decline(
-				requestId: (string)$signerRecord['signingRequestId'],
-				signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
-				reason: $reason,
-				verifiedActor: $verifiedActor
+			$signer = $this->asInvitedSigner(
+				fn () => $this->signingService->decline(
+					requestId: (string)$signerRecord['signingRequestId'],
+					signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
+					reason: $reason,
+					verifiedActor: $verifiedActor
+				)
 			);
 		} catch (Throwable $e) {
 			// The identity gate (signer-identity-rails REQ-DDSIR-003/007) refuses
@@ -289,10 +296,12 @@ class PortalSigningReceiverController extends Controller {
 		[$verifiedActor, $signerRecord] = $context;
 
 		try {
-			$recipient = $this->signingService->accept(
-				requestId: (string)$signerRecord['signingRequestId'],
-				signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
-				verifiedActor: $verifiedActor
+			$recipient = $this->asInvitedSigner(
+				fn () => $this->signingService->accept(
+					requestId: (string)$signerRecord['signingRequestId'],
+					signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
+					verifiedActor: $verifiedActor
+				)
 			);
 		} catch (Throwable $e) {
 			if ($e->getCode() === Http::STATUS_UNPROCESSABLE_ENTITY) {
@@ -342,7 +351,9 @@ class PortalSigningReceiverController extends Controller {
 		[, $signerRecord] = $context;
 
 		try {
-			$signingRequest = $this->signingService->getRequest(requestId: (string)$signerRecord['signingRequestId']);
+			$signingRequest = $this->asInvitedSigner(
+				fn () => $this->signingService->getRequest(requestId: (string)$signerRecord['signingRequestId'])
+			);
 		} catch (Throwable $e) {
 			return $this->downstreamFailure(context: 'viewDocument', exception: $e);
 		}
@@ -450,6 +461,31 @@ class PortalSigningReceiverController extends Controller {
 
 		return [$verifiedActor, $signerRecord];
 	}//end authoriseAct()
+
+	/**
+	 * Run one act of the invited signer as the system, across organisations.
+	 *
+	 * A portal signer has no Nextcloud user and no organisation, so under the
+	 * organisation filter the signing request and the signer's own record
+	 * read as missing and every act answered 502 (seen live: "not found in
+	 * any magic table"). The act runs only after authoriseAct() verified the
+	 * portaliq assertion, re-checked audience and trust, and bound the
+	 * asserted email to an invited signerRecord on the exact request; the
+	 * signing service then checks the actor against that record again. Logged
+	 * by SystemContextSeam; see docs/authorization-decisions.md.
+	 *
+	 * @param callable $act The signing service call.
+	 *
+	 * @return mixed What the act returns.
+	 *
+	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 */
+	private function asInvitedSigner(callable $act): mixed {
+		return $this->objects->acrossOrganisations(
+			reason: 'portal signing: the assertion-verified invited signer acts on their own signing request',
+			operation: $act
+		);
+	}//end asInvitedSigner()
 
 	/**
 	 * Resolve the invited signerRecord for the given email + target request.
