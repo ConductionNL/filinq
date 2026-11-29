@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -194,7 +194,7 @@ describe('destruction lists', () => {
 		expect(result).toEqual({ ok: true, data: { status: 'rejected' } })
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 	it("asks filinq's hold register about each proposed record once", async () => {
 		get.mockImplementation((url) =>
 			Promise.resolve({
@@ -216,7 +216,7 @@ describe('destruction lists', () => {
 		})
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 	it('leaves out a record whose hold status could not be read', async () => {
 		const read = vi.fn((uuid) =>
 			uuid === 'o-1'
@@ -230,7 +230,7 @@ describe('destruction lists', () => {
 		expect(await loadHolds(null, read)).toEqual({})
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 	it('reads each schema id once and names it by its title, leaving unreadable ids out', async () => {
 		const read = vi.fn((url) => {
 			if (url.endsWith('/schemas/45')) {
@@ -250,7 +250,7 @@ describe('destruction lists', () => {
 		expect(await loadTitles('registers', null, read)).toEqual({})
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 	it('reads titles through OpenRegister by default', async () => {
 		get.mockResolvedValueOnce({ data: { title: 'Filinq Register' } })
 
@@ -258,7 +258,7 @@ describe('destruction lists', () => {
 		expect(get).toHaveBeenCalledWith('/index.php/apps/openregister/api/registers/26')
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 	it('names the holding case to hold authority and only says "held" to everybody else', () => {
 		expect(holdLabel(undefined)).toBe('')
 		expect(holdLabel({ held: false, cases: [{ name: 'x' }] })).toBe('')

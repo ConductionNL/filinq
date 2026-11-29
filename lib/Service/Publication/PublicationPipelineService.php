@@ -424,7 +424,7 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 	 *
 	 * @return array<string, mixed> The record, stored again when a date was propagated.
 	 *
-	 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-destruction-dates-propagate-to-the-publication-pipeline-with-source-precedence-req-ddare-007
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-destruction-dates-propagate-to-the-publication-pipeline-with-source-precedence-req-ddare-007
 	 */
 	private function propagateDestructionDate(array $record, string $actor): array {
 		$found = $this->sources?->retention?->destructionDateFor(record: $record);
