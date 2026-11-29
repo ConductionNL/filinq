@@ -310,7 +310,8 @@ test.describe('Documents are found by the words in them', () => {
 	test('a link to a file one cannot open does not open it', async ({ page }) => {
 		await go(page, 'my-documents?file=999999999')
 		await expect(
-			page.getByText('The linked document could not be found, or you do not have access to it.'),
+			// exact: the screen-reader live region repeats the toast as "Error: …".
+			page.getByText('The linked document could not be found, or you do not have access to it.', { exact: true }),
 		).toBeVisible({ timeout: 30000 })
 		await expect(page.locator('.file-viewer-page')).toHaveCount(0)
 	})
