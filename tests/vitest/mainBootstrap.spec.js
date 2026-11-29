@@ -26,6 +26,7 @@ function recorder(name) {
 vi.mock('@conduction/nextcloud-vue', () => ({
 	buildManifest: (...args) => s.buildManifest(...args),
 	CnPageRenderer: { name: 'CnPageRenderer' },
+	createLeanWebHistory: (createWebHistory, base) => ({ ...createWebHistory(base), lean: true }),
 	get defaultPageTypes() { return { index: 'IndexPage' } },
 	registerBuiltinDashboardWidgets: () => s.calls.push(['registerBuiltinDashboardWidgets']),
 	registerIcons: (icons) => s.calls.push(['registerIcons', icons]),
@@ -150,7 +151,7 @@ describe('booting the SPA', () => {
 
 	it('routes every page through the page renderer, passes params as props, and sends the rest home', async () => {
 		await boot()
-		expect(s.routerOptions.history).toEqual({ base: '/index.php/apps/filinq' })
+		expect(s.routerOptions.history).toEqual({ base: '/index.php/apps/filinq', lean: true })
 		expect(s.routerOptions.routes).toEqual([
 			{ name: 'Dashboard', path: '/', component: { name: 'CnPageRenderer' }, props: false },
 			{ name: 'DossierDetail', path: '/dossiers/:id', component: { name: 'CnPageRenderer' }, props: true },
@@ -161,11 +162,11 @@ describe('booting the SPA', () => {
 	it('falls back to the generated app url as the base outside the app path', async () => {
 		window.location.pathname = '/somewhere/else'
 		await boot()
-		expect(s.routerOptions.history).toEqual({ base: '/index.php/apps/filinq' })
+		expect(s.routerOptions.history).toEqual({ base: '/index.php/apps/filinq', lean: true })
 		window.location.pathname = '/apps-extra/apps/filinq'
 		vi.resetModules()
 		await boot()
-		expect(s.routerOptions.history).toEqual({ base: '/apps-extra/apps/filinq' })
+		expect(s.routerOptions.history).toEqual({ base: '/apps-extra/apps/filinq', lean: true })
 	})
 
 	it('logs each boot failure and still mounts', async () => {
