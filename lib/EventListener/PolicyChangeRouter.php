@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\EventListener;
 
 use OCA\Filinq\Kernel\Contracts\PolicyRetroactiveServiceInterface;
+use OCA\Filinq\Service\Support\LanguageMapText;
 
 /**
  * Recognises prohibition and consent records by their shape and applies the matching retroactive policy step.
@@ -157,7 +158,9 @@ class PolicyChangeRouter {
 			return false;
 		}
 
-		$hasReason = isset($objectData['reason']) === true && (string)$objectData['reason'] !== '';
+		// `reason` is translatable: OpenRegister hands it over as a language
+		// map, which a string cast turns into "Array" with a warning.
+		$hasReason = (new LanguageMapText())->text(value: ($objectData['reason'] ?? null)) !== '';
 
 		return $hasReason === true || isset($objectData['legalAuthority']) === true;
 	}//end looksLikeProhibition()

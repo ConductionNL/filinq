@@ -138,6 +138,31 @@ class ObjectResultExtractorTest extends TestCase {
 	}//end testAnEntityGainsASelfEnvelope()
 
 	/**
+	 * An entity that names its organisation carries it in the envelope.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityCarriesItsOrganisation(): void {
+		$entity = new class {
+			public function getObject(): array {
+				return ['title' => 'T'];
+			}
+
+			public function getUuid(): string {
+				return 'u-3';
+			}
+
+			public function getOrganisation(): ?string {
+				return 'org-1';
+			}
+		};
+
+		$rows = $this->extractor->extractRows(result: [$entity]);
+
+		$this->assertSame([['title' => 'T', '@self' => ['id' => 'u-3', 'organisation' => 'org-1']]], $rows);
+	}//end testAnEntityCarriesItsOrganisation()
+
+	/**
 	 * An existing @self envelope is kept as is, and a null uuid adds none.
 	 *
 	 * @return void

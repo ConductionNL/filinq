@@ -183,7 +183,8 @@ class ObjectResultExtractor {
 	}//end payloadFromJsonSerializable()
 
 	/**
-	 * Ensure the payload carries an `@self.id` so update paths can address it.
+	 * Ensure the payload carries an `@self.id` so update paths can address it,
+	 * and `@self.organisation` when the candidate names one.
 	 *
 	 * Only fills the envelope when it is absent and the candidate can supply a
 	 * UUID — an existing `@self` is never overwritten.
@@ -207,7 +208,35 @@ class ObjectResultExtractor {
 			return $payload;
 		}
 
-		$payload['@self'] = ['id' => $uuid];
+		$payload['@self'] = ['id' => $uuid] + $this->organisationOf(candidate: $candidate);
 		return $payload;
 	}//end withSelfEnvelope()
+
+	/**
+	 * The candidate's organisation, as `@self.organisation`, when it has one.
+	 *
+	 * Callers that keep to one organisation compare `@self.organisation`
+	 * (PolicyRetroactiveService's sweep runs as the system and keeps to the
+	 * prohibition's own organisation). An envelope without it read as "another
+	 * organisation" for every row, so a new prohibition resolved nothing
+	 * (seen live, 29 Nov 2026).
+	 *
+	 * @param object $candidate The source object.
+	 *
+	 * @return array<string, string> `['organisation' => ...]`, or empty.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 */
+	private function organisationOf(object $candidate): array {
+		if (method_exists(object_or_class: $candidate, method: 'getOrganisation') === false) {
+			return [];
+		}
+
+		$organisation = $candidate->getOrganisation();
+		if (is_string($organisation) === false || $organisation === '') {
+			return [];
+		}
+
+		return ['organisation' => $organisation];
+	}//end organisationOf()
 }//end class
