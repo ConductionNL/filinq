@@ -32,6 +32,8 @@ use RuntimeException;
 
 /**
  * The words of an image or a PDF, each with its page and a box relative to that page.
+ *
+ * @spec openspec/specs/ocr-document-scanning/spec.md
  */
 class OcrWordReader {
 
@@ -74,22 +76,32 @@ class OcrWordReader {
 
 		$directory = sys_get_temp_dir() . '/filinq_ocrwords_' . bin2hex(random_bytes(6));
 		mkdir($directory, 0700, true);
+		$words = [];
 		try {
-			$words = [];
-			foreach ($this->rasterizer->pages(pdfPath: $path, dpi: $dpi, directory: $directory) as $index => $image) {
+			$images = $this->rasterizer->pages(pdfPath: $path, dpi: $dpi, directory: $directory);
+			foreach ($images as $index => $image) {
 				array_push($words, ...$this->ofImage(imagePath: $image, page: $index + 1, languages: $languages, dpi: $dpi));
 			}
 		} finally {
-			foreach ((array) glob($directory . '/*') as $image) {
-				unlink((string) $image);
-			}
-
-			rmdir($directory);
+			$this->remove(directory: $directory);
 		}
 
 		return $words;
 
 	}//end read()
+
+	/**
+	 * Remove a directory of page images.
+	 *
+	 * @param string $directory The directory.
+	 *
+	 * @return void
+	 */
+	private function remove(string $directory): void {
+		array_map('unlink', array_filter((array) glob($directory . '/*'), 'is_string'));
+		rmdir($directory);
+
+	}//end remove()
 
 	/**
 	 * The words of one page image, with boxes relative to the image's size.

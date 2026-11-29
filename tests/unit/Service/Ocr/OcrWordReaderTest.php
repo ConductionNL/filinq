@@ -62,7 +62,7 @@ class OcrWordReaderTest extends TestCase {
 	 */
 	private function reader(array $tsvByImage, int $pages = 0, ?array &$asked = null): OcrWordReader {
 		$asked = [];
-		$rasterizer = $this->createMock(PdfPageRasterizer::class);
+		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
 		$rasterizer->method('pages')->willReturnCallback(
 			static function (string $pdfPath, int $dpi, string $directory) use ($pages): array {
 				$paths = [];
@@ -74,7 +74,7 @@ class OcrWordReaderTest extends TestCase {
 				return $paths;
 			}
 		);
-		$tesseract = $this->createMock(TesseractCommand::class);
+		$tesseract = $this->createMock(originalClassName: TesseractCommand::class);
 		$tesseract->method('words')->willReturnCallback(
 			static function (string $filePath, string $languages, int $dpi) use ($tsvByImage, &$asked): string {
 				$asked[] = [basename($filePath), $languages, $dpi];
@@ -106,11 +106,11 @@ class OcrWordReaderTest extends TestCase {
 
 		$words = $reader->read(path: '/tmp/scan.pdf', isPdf: true, languages: 'nld+eng', dpi: 300);
 
-		$this->assertSame(['Geachte', 'Jan', 'Vries'], array_column($words, 'text'));
-		$this->assertSame([1, 2, 2], array_column($words, 'page'));
-		$this->assertSame(['text' => 'Vries', 'page' => 2, 'box' => ['x' => 0.25, 'y' => 0.100057, 'w' => 0.1, 'h' => 0.019954]], $words[2]);
-		$this->assertSame([['page_0.png', 'nld+eng', 300], ['page_1.png', 'nld+eng', 300]], $asked);
-		$this->assertSame($before, glob(sys_get_temp_dir() . '/filinq_ocrwords_*'), 'The page images are removed.');
+		$this->assertSame(expected: ['Geachte', 'Jan', 'Vries'], actual: array_column($words, 'text'));
+		$this->assertSame(expected: [1, 2, 2], actual: array_column($words, 'page'));
+		$this->assertSame(expected: ['text' => 'Vries', 'page' => 2, 'box' => ['x' => 0.25, 'y' => 0.100057, 'w' => 0.1, 'h' => 0.019954]], actual: $words[2]);
+		$this->assertSame(expected: [['page_0.png', 'nld+eng', 300], ['page_1.png', 'nld+eng', 300]], actual: $asked);
+		$this->assertSame(expected: $before, actual: glob(sys_get_temp_dir() . '/filinq_ocrwords_*'), message: 'The page images are removed.');
 
 	}//end testAWordOnTheSecondPageHasItsPageAndARelativeBox()
 
@@ -122,14 +122,14 @@ class OcrWordReaderTest extends TestCase {
 	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
 	 */
 	public function testAnImageIsPageOne(): void {
-		$rasterizer = $this->createMock(PdfPageRasterizer::class);
+		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
 		$rasterizer->expects($this->never())->method('pages');
-		$tesseract = $this->createMock(TesseractCommand::class);
+		$tesseract = $this->createMock(originalClassName: TesseractCommand::class);
 		$tesseract->expects($this->once())->method('words')->with('/tmp/foto.jpg', 'nld', 200)->willReturn(self::tsv(words: [['Bezwaar', 1240, 1754, 620, 175]]));
 
 		$words = (new OcrWordReader(tesseract: $tesseract, rasterizer: $rasterizer))->read(path: '/tmp/foto.jpg', isPdf: false, languages: 'nld', dpi: 200);
 
-		$this->assertSame([['text' => 'Bezwaar', 'page' => 1, 'box' => ['x' => 0.5, 'y' => 0.5, 'w' => 0.25, 'h' => 0.049886]]], $words);
+		$this->assertSame(expected: [['text' => 'Bezwaar', 'page' => 1, 'box' => ['x' => 0.5, 'y' => 0.5, 'w' => 0.25, 'h' => 0.049886]]], actual: $words);
 
 	}//end testAnImageIsPageOne()
 
@@ -143,8 +143,8 @@ class OcrWordReaderTest extends TestCase {
 	public function testAPageWithoutASizeAnswersNoWords(): void {
 		$reader = $this->reader(tsvByImage: []);
 
-		$this->assertSame([], $reader->relative(page: new OcrPage(width: 0, height: 0, words: [['text' => 'x', 'left' => 1, 'top' => 1, 'width' => 5, 'height' => 5]]), number: 1));
-		$this->assertSame([], $reader->read(path: '/tmp/leeg.png', isPdf: false, languages: 'nld', dpi: 300));
+		$this->assertSame(expected: [], actual: $reader->relative(page: new OcrPage(width: 0, height: 0, words: [['text' => 'x', 'left' => 1, 'top' => 1, 'width' => 5, 'height' => 5]]), number: 1));
+		$this->assertSame(expected: [], actual: $reader->read(path: '/tmp/leeg.png', isPdf: false, languages: 'nld', dpi: 300));
 
 	}//end testAPageWithoutASizeAnswersNoWords()
 
@@ -157,18 +157,18 @@ class OcrWordReaderTest extends TestCase {
 	 */
 	public function testARenderFailureThrowsAndCleansUp(): void {
 		$before = glob(sys_get_temp_dir() . '/filinq_ocrwords_*');
-		$rasterizer = $this->createMock(PdfPageRasterizer::class);
+		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
 		$rasterizer->method('pages')->willThrowException(new RuntimeException('The Imagick extension is not loaded.'));
-		$reader = new OcrWordReader(tesseract: $this->createMock(TesseractCommand::class), rasterizer: $rasterizer);
+		$reader = new OcrWordReader(tesseract: $this->createMock(originalClassName: TesseractCommand::class), rasterizer: $rasterizer);
 
 		try {
 			$reader->read(path: '/tmp/scan.pdf', isPdf: true, languages: 'nld', dpi: 300);
-			$this->fail('A render failure was not thrown.');
+			$this->fail(message: 'A render failure was not thrown.');
 		} catch (RuntimeException $e) {
-			$this->assertSame('The Imagick extension is not loaded.', $e->getMessage());
+			$this->assertSame(expected: 'The Imagick extension is not loaded.', actual: $e->getMessage());
 		}
 
-		$this->assertSame($before, glob(sys_get_temp_dir() . '/filinq_ocrwords_*'));
+		$this->assertSame(expected: $before, actual: glob(sys_get_temp_dir() . '/filinq_ocrwords_*'));
 
 	}//end testARenderFailureThrowsAndCleansUp()
 }//end class
