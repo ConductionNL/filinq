@@ -161,6 +161,15 @@ state for display and implements REQ-DDARE-007.
 - AND from it OpenRegister populates `retention.archiefnominatie`, `retention.classificatie`, `retention.bewaartermijn` and `retention.archiefactiedatum`
 - @e2e exclude declarative schema configuration with no UI surface; covered by PHPUnit (tests/unit/Settings/RecordArchiveConfigurationTest.php::testTheRecordSchemasCarryAnArchiveBlock)
 
+#### Scenario: A document takes its category from its own retention class
+
+- GIVEN the `document` schema's `archive` configuration names `classificationProperty: retentionClass` and no schema-wide category
+- AND a document whose `retentionClass` is its type's selectielijst category (a `brief` carries `6.1`)
+- WHEN the document is saved
+- THEN OpenRegister stamps the retention of that selectielijst row, dated from `creationDate`, and refuses a `retentionClass` that matches no row
+- AND a document without a `retentionClass` keeps the default `vernietigen` after `P10Y`, reached only through an approved vernietigingslijst, never the hourly sweep
+- @e2e exclude declarative schema configuration with no UI surface; covered by PHPUnit (tests/unit/Settings/RecordArchiveConfigurationTest.php::testADocumentTakesItsCategoryFromItsRetentionClass)
+
 ### Requirement: Vernietigingslijst review and approval surface (REQ-DDARE-004)
 
 The app MUST provide an archivist-facing Archiefbeheer UI over

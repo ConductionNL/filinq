@@ -136,7 +136,7 @@ class DocumentRegisterValidityTest extends TestCase {
 			$this->assertContains(needle: $move['to'], haystack: $statuses, message: 'Transition ' . $transition . ' enters an unknown state.');
 		}
 
-		$this->assertArrayHasKey(key: 'retention', array: $document['x-openregister-archival']);
+		$this->assertSame(expected: 'retentionClass', actual: $document['archive']['classificationProperty']);
 
 	}//end testTheDocumentSchemasKeepWhatTheImportReads()
 
