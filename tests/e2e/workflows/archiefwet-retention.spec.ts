@@ -4,7 +4,7 @@
  *
  * archiefwet-retention-engine, task 4.2: the archivist's Archiefbeheer flow
  * over OpenRegister's retention engine. Wire OR's archival settings to the
- * `archief` register from filinq's admin page, review and partially approve
+ * `filinq` register (it holds the archival schemas) from filinq's admin page, review and partially approve
  * a vernietigingslijst, reject one with a mandatory reason, read the
  * verklaring van vernietiging, and list a bewaren record past its actiedatum
  * for overbrenging.
@@ -186,27 +186,28 @@ test.describe('archiefwet retention: archivist workflow', () => {
 			// Opening the panel writes nothing.
 			expect(await archivalSettings(request)).toEqual(original)
 
-			const put = page.waitForResponse((r) => r.url().includes('/api/settings/archival') && ['PUT', 'PATCH'].includes(r.request().method()))
+			const put = page.waitForResponse((r) => /\/api\/(v1\/)?settings\/archival/.test(r.url()) && ['PUT', 'PATCH'].includes(r.request().method()))
 			await section.getByRole('button', { name: WIRE_BUTTON }).click()
-			const dialog = page.getByRole('dialog')
-			if (await dialog.isVisible().catch(() => false)) {
-				await dialog.getByRole('button', { name: CONFIRM_BUTTON }).click()
-			}
+			// The confirmation is asked in the section itself, not in a dialog.
+			expect(await archivalSettings(request), 'asking for the confirmation writes nothing').toEqual(original)
+			await section.getByRole('button', { name: CONFIRM_BUTTON }).click()
 			expect((await put).status()).toBe(200)
 
 			const after = await archivalSettings(request)
 			for (const key of WIRED_KEYS) {
 				expect(after[key], `${key} is set`).toBeTruthy()
 			}
-			expect(await slugOf(request, 'registers', after.selectielijstRegister)).toBe('archief')
-			expect(await slugOf(request, 'registers', after.destructionListRegister)).toBe('archief')
-			expect(await slugOf(request, 'registers', after.archivalRegister)).toBe('archief')
+			// The spec (REQ-DDARE-002): the `filinq` register, which holds the
+			// archival schemas since the registers were consolidated.
+			expect(await slugOf(request, 'registers', after.selectielijstRegister)).toBe('filinq')
+			expect(await slugOf(request, 'registers', after.destructionListRegister)).toBe('filinq')
+			expect(await slugOf(request, 'registers', after.archivalRegister)).toBe('filinq')
 			expect(await slugOf(request, 'schemas', after.selectielijstSchema)).toBe('selectielijstEntry')
 			expect(await slugOf(request, 'schemas', after.destructionListSchema)).toBe('destructionList')
 
 			// The panel reflects the wired state.
-			await expect(section).toContainText(/archief/i)
-			await expect(section).toContainText(/selectielijstEntry|selectielijst/i)
+			await expect(section.getByTestId('archival-wiring-state')).toContainText(/filinq/i)
+			await expect(section.getByTestId('archival-wiring-state')).toContainText(/selectielijst/i)
 		} finally {
 			const restore = Object.fromEntries(WIRED_KEYS.map((key) => [key, original[key] ?? null]))
 			await request.put(ARCHIVAL_SETTINGS, { headers: OCS, data: restore }).catch(() => {})
