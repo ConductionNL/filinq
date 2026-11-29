@@ -20,10 +20,19 @@ import RecordLeafSidebar from './RecordLeafSidebar.vue'
 const mockRegistry = { list: [] }
 
 jest.mock('@conduction/nextcloud-vue', () => {
-	const { h: render, computed } = require('vue')
+	const { computed } = require('vue')
 	return {
 		useIntegrationRegistry: () => ({ integrations: computed(() => mockRegistry.list) }),
-		CnObjectSidebar: {
+	}
+})
+
+// The real module loads the library sidebar asynchronously (lazyObjectSidebar.js,
+// tested on its own); here it is a marker that echoes its props.
+jest.mock('./lazyObjectSidebar.js', () => {
+	const { h: render } = require('vue')
+	return {
+		__esModule: true,
+		default: {
 			name: 'CnObjectSidebar',
 			props: ['open', 'useRegistry', 'objectType', 'objectId', 'objectData', 'register', 'schema', 'title', 'subtitle', 'hiddenTabs', 'requestedTab'],
 			emits: ['update:open'],
