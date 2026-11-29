@@ -87,6 +87,21 @@ export async function dismissOverlays(page: Page): Promise<void> {
 		await setup.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {})
 	}
 
+	// The first-use walkthrough ("Welcome to Filinq", CnWalkthrough) starts
+	// for a user who has not seen it yet, e.g. a user a test just created, and
+	// its full-screen dim swallows every click. End it through its own corner
+	// button ("Close tour"), falling back to Escape.
+	const tour = page.locator('.cn-walkthrough[role="dialog"]').first()
+	for (let i = 0; i < 3 && (await tour.isVisible().catch(() => false)); i++) {
+		const close = tour.getByRole('button', { name: /^(close tour|rondleiding sluiten)$/i }).first()
+		if (await close.isVisible().catch(() => false)) {
+			await close.click().catch(() => {})
+		} else {
+			await page.keyboard.press('Escape').catch(() => {})
+		}
+		await tour.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {})
+	}
+
 	// The manifest shell auto-mounts a library "support" dialog
 	// (data-testid-modal="cn-support-dialog") whose modal-mask overlays the
 	// whole viewport and intercepts pointer events — it swallows nav clicks.
