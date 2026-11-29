@@ -591,7 +591,7 @@ class OcrService implements OcrServiceInterface {
 			return $answer;
 		}
 
-		$words = $this->wordsOf(file: $file, languages: $result['languages'], dpi: $result['dpi']);
+		$words = $this->wordsOf(file: $file, languages: $this->getOcrLanguages(), dpi: $this->getOcrDpi());
 		if ($words !== []) {
 			$answer['words'] = $words;
 		}

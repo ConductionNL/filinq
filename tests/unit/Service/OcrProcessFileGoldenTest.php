@@ -132,7 +132,7 @@ class OcrProcessFileGoldenTest extends TestCase {
 
 		$runs = 0;
 		$service = $this->getMockBuilder(OcrService::class)
-			->setConstructorArgs([$logger, $config, new SessionUserFile($root, $session)])
+			->setConstructorArgs([$logger, $config, new SessionUserFile($root, $session), $this->createMock(\OCA\Filinq\Service\Ocr\OcrWordReader::class), $this->createMock(\OCA\Filinq\Service\Ocr\OcrTextLayerService::class)])
 			->onlyMethods(['isTesseractAvailable', 'processNode'])
 			->getMock();
 		$service->method('isTesseractAvailable')->willReturn($tesseract);
