@@ -19,7 +19,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -57,7 +57,7 @@ use Throwable;
  * registry and the run log of one Filinq operation; its value objects and exceptions count toward
  * the coupling too.
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  */
 class FlowOperationJob extends QueuedJob {
 
@@ -115,7 +115,7 @@ class FlowOperationJob extends QueuedJob {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless helper or named
 	 * constructor; an instance would add nothing.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	protected function run(mixed $argument): void {
 		$argument = (array) $argument;

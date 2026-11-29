@@ -19,7 +19,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.1
  */
 class RegisterFlowOperationsListener implements IEventListener {
 
@@ -83,7 +83,7 @@ class RegisterFlowOperationsListener implements IEventListener {
 	 * @SuppressWarnings(PHPMD.StaticAccess) \OCP\Util::addScript() is Nextcloud's only API for
 	 * adding a script to a page Filinq does not own.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.1
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof LoadSettingsScriptsEvent) {

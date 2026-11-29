@@ -81,7 +81,8 @@ test.describe('dossier-management — index', () => {
 
 		// The legal-basis slugs resolve to their labels rather than showing raw
 		// slugs, which is what the index exists to prove.
-		await expect(row.getByText(/Persoonlijke levenssfeer/)).toBeVisible()
+		// The Art. 5.1.2e label reads "Eerbiediging van de persoonlijke levenssfeer".
+		await expect(row.getByText(/persoonlijke levenssfeer/i).first()).toBeVisible()
 	})
 
 	test('creating a dossier opens its detail', async ({ page }) => {

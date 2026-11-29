@@ -19,7 +19,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
  */
 class FlowOperationRunRepository {
 	use ReadsStoredObjectRows;
@@ -83,7 +83,7 @@ class FlowOperationRunRepository {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses or is absent.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	public function save(array $run): array {
 		$uuid = (string) ($run['uuid'] ?? '');
@@ -133,7 +133,7 @@ class FlowOperationRunRepository {
 	 *
 	 * @return bool True when a run is in flight.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	public function hasRunInFlight(string $operation, int $fileId): bool {
 		foreach ($this->search(filters: ['operation' => $operation, 'fileId' => $fileId]) as $run) {
@@ -156,7 +156,7 @@ class FlowOperationRunRepository {
 	 *
 	 * @return bool True when a run records it as its produced file.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.4
 	 */
 	public function isProducedFile(int $fileId): bool {
 		if ($fileId <= 0) {
