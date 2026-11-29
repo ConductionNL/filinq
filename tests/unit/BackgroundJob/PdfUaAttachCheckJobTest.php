@@ -76,7 +76,7 @@ class PdfUaAttachCheckJobTest extends TestCase {
 	private array $created = [];
 
 	/**
-	 * The reasons the job gave the system seam, in order.
+	 * The reasons the attach check gave the system seam, in order.
 	 *
 	 * @var array<int, string>
 	 */
@@ -158,22 +158,25 @@ class PdfUaAttachCheckJobTest extends TestCase {
 	}//end tagsOn()
 
 	/**
-	 * A resolver whose seam runs the operation and records its reason.
+	 * The object resolver over the doubles, with a seam that runs the operation and records its reason.
 	 *
-	 * @return DocumentObjectServiceResolver The resolver double.
+	 * @return DocumentObjectServiceResolver The resolver.
 	 */
-	private function seam(): DocumentObjectServiceResolver {
-		$objects = $this->createMock(DocumentObjectServiceResolver::class);
-		$objects->method('acrossOrganisations')->willReturnCallback(
-			function (string $reason, callable $operation): mixed {
+	private function resolverWithSeam(): DocumentObjectServiceResolver {
+		$resolver = $this->getMockBuilder(className: DocumentObjectServiceResolver::class)
+			->setConstructorArgs(arguments: [$this->container(), $this->apps()])
+			->onlyMethods(methods: ['acrossOrganisations'])
+			->getMock();
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			callback: function (string $reason, callable $operation): mixed {
 				$this->systemReasons[] = $reason;
 				return $operation();
 			}
 		);
 
-		return $objects;
+		return $resolver;
 
-	}//end seam()
+	}//end resolverWithSeam()
 
 	/**
 	 * Run the job once for a file.
@@ -193,11 +196,11 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$check ??= new AccessibilityConformanceService(
 			$this->veraPdf(),
 			new AccessibilityGuidance(new ConformanceGuidance()),
-			new AccessibilityConformanceReportRepository(new DocumentObjectServiceResolver($this->container(), $this->apps())),
+			new AccessibilityConformanceReportRepository($this->resolverWithSeam()),
 			$this->clock()
 		);
 
-		$job = new PdfUaAttachCheckJob($this->createMock(ITimeFactory::class), $check, $this->tagger(), $root, new NullLogger(), $this->seam());
+		$job = new PdfUaAttachCheckJob($this->createMock(ITimeFactory::class), $check, $this->tagger(), $root, new NullLogger());
 		(new ReflectionMethod($job, 'run'))->invoke($job, ['fileId' => $fileId]);
 
 	}//end runJob()
@@ -276,7 +279,7 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturn(null);
 
-		$job = new PdfUaAttachCheckJob($this->createMock(ITimeFactory::class), $check, $this->tagger(), $root, new NullLogger(), $this->seam());
+		$job = new PdfUaAttachCheckJob($this->createMock(ITimeFactory::class), $check, $this->tagger(), $root, new NullLogger());
 		(new ReflectionMethod($job, 'run'))->invoke($job, ['fileId' => 812]);
 
 		$this->assertSame([], $this->assigned);
@@ -295,14 +298,14 @@ class PdfUaAttachCheckJobTest extends TestCase {
 
 		$this->runJob(fileId: 812);
 
-		$this->assertCount(1, $this->systemReasons, 'One seam use per check.');
-		$this->assertStringContainsString('PDF/UA check of one attached file', $this->systemReasons[0]);
-		$this->assertCount(1, $this->storedReports(), 'The report is written inside the seam.');
+		$this->assertCount(expectedCount: 1, haystack: $this->systemReasons, message: 'One seam use per check.');
+		$this->assertStringContainsString(needle: 'PDF/UA check of one attached file', haystack: $this->systemReasons[0]);
+		$this->assertCount(expectedCount: 1, haystack: $this->storedReports(), message: 'The report is written inside the seam.');
 
 	}//end testTheCheckRunsThroughTheSystemSeam()
 
 	/**
-	 * Without a validator nothing is elevated: no check runs, so the seam is never used.
+	 * Without a validator nothing runs as the system.
 	 *
 	 * @return void
 	 *
@@ -313,7 +316,7 @@ class PdfUaAttachCheckJobTest extends TestCase {
 
 		$this->runJob(fileId: 812);
 
-		$this->assertSame([], $this->systemReasons);
+		$this->assertSame(expected: [], actual: $this->systemReasons);
 
 	}//end testNoValidatorNeverUsesTheSeam()
 

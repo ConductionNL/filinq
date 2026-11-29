@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\BackgroundJob;
 
-use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\PdfUaVerdictTagger;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -50,7 +49,6 @@ class PdfUaAttachCheckJob extends QueuedJob {
 	 * @param PdfUaVerdictTagger              $tagger      Tags the verdict.
 	 * @param IRootFolder                     $rootFolder  The file tree.
 	 * @param LoggerInterface                 $logger      The log.
-	 * @param DocumentObjectServiceResolver   $objects     Runs the check through the logged SystemContextSeam.
 	 *
 	 * @return void
 	 */
@@ -60,7 +58,6 @@ class PdfUaAttachCheckJob extends QueuedJob {
 		private readonly PdfUaVerdictTagger $tagger,
 		private readonly IRootFolder $rootFolder,
 		private readonly LoggerInterface $logger,
-		private readonly DocumentObjectServiceResolver $objects,
 	) {
 		parent::__construct(time: $clock);
 
@@ -94,17 +91,9 @@ class PdfUaAttachCheckJob extends QueuedJob {
 	/**
 	 * The stored report of a PDF/UA check, or null when there is no verdict.
 	 *
-	 * The job runs from cron with no user, so OpenRegister refused the report
-	 * write as 'Anonymous' (seen live, 29 Nov 2026) and every attached PDF
-	 * read pdfua-niet-gecontroleerd. The check therefore runs through the
-	 * logged SystemContextSeam with a literal reason; it reads one file the
-	 * attach listener queued and writes only that file's report.
-	 *
 	 * @param File $file The PDF.
 	 *
 	 * @return array<string, mixed>|null The report.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-every-pdf-attached-to-an-openregister-object-is-checked-for-pdfua-req-ddpum-006
 	 */
 	private function check(File $file): ?array {
 		if ($this->conformance->isAvailable() === false) {
@@ -112,10 +101,7 @@ class PdfUaAttachCheckJob extends QueuedJob {
 		}
 
 		try {
-			return $this->objects->acrossOrganisations(
-				reason: 'PDF/UA check of one attached file, queued by the attach listener, run from cron with no user',
-				operation: fn (): array => $this->conformance->checkFile(file: $file, trigger: AccessibilityConformanceService::TRIGGER_ATTACH)
-			);
+			return $this->conformance->checkAttachedFile(file: $file);
 		} catch (Throwable $e) {
 			$this->logger->warning('PdfUaAttachCheckJob: no PDF/UA verdict', ['fileId' => $file->getId(), 'error' => $e->getMessage()]);
 			return null;

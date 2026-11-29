@@ -80,6 +80,32 @@ class AccessibilityConformanceService {
 	}//end isAvailable()
 
 	/**
+	 * Check a PDF attached to an OpenRegister object, from the attach job.
+	 *
+	 * The job runs from cron with no user, so OpenRegister refused the report
+	 * write as 'Anonymous' (seen live, 29 Nov 2026) and every attached PDF
+	 * read pdfua-niet-gecontroleerd. The check therefore runs through the
+	 * logged SystemContextSeam with a literal reason; it checks the one file
+	 * the attach listener queued and writes only that file's report.
+	 *
+	 * @param File $file The PDF.
+	 *
+	 * @return array<string, mixed> The stored report.
+	 *
+	 * @throws VeraPdfException When veraPDF gives no verdict; nothing is stored then.
+	 * @throws RuntimeException When the report cannot be stored.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-every-pdf-attached-to-an-openregister-object-is-checked-for-pdfua-req-ddpum-006
+	 */
+	public function checkAttachedFile(File $file): array {
+		return $this->reports->acrossOrganisations(
+			reason: 'PDF/UA check of one attached file, queued by the attach listener, run from cron with no user',
+			operation: fn (): array => $this->checkFile(file: $file, trigger: self::TRIGGER_ATTACH)
+		);
+
+	}//end checkAttachedFile()
+
+	/**
 	 * Check a stored file against PDF/UA-1 and store the report.
 	 *
 	 * @param File   $file    The PDF.
