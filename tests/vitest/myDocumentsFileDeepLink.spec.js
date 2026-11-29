@@ -7,7 +7,7 @@
  * names, on mount and when the parameter changes (work-content-search
  * REQ-WCS-004).
  *
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
  */
 
 import { join } from 'node:path'

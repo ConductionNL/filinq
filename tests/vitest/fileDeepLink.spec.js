@@ -7,7 +7,7 @@
  * names (work-content-search REQ-WCS-004): the id is read strictly and
  * resolved through a WebDAV SEARCH in the caller's own files.
  *
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

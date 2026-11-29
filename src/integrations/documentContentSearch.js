@@ -14,7 +14,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {string} words What the user typed.
  * @return {{mode: string, search: string}|null} The parameters, or null when nothing was typed.
- * @spec openspec/changes/work-content-search/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.2
  */
 export function contentSearchQuery(words) {
 	const search = String(words ?? '').trim()
@@ -32,8 +32,8 @@ export function contentSearchQuery(words) {
  * @param {string} snippet The snippet the server found.
  * @param {string} words The words searched for.
  * @return {Array<{text: string, marked: boolean}>} The parts in order.
- * @spec openspec/changes/work-content-search/tasks.md#task-2.2
- * @spec openspec/changes/work-content-search/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.3
  */
 export function markedSnippet(snippet, words) {
 	const text = String(snippet ?? '').replace(/<[^>]*>/g, '')
@@ -57,7 +57,7 @@ export function markedSnippet(snippet, words) {
  *
  * @param {object} body The answer of the flat document list in content mode.
  * @return {boolean} True when the server has no content search.
- * @spec openspec/changes/work-content-search/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.2
  */
 export function contentUnavailable(body) {
 	return Boolean(body && body.content && body.content.available === false)
@@ -68,7 +68,7 @@ export function contentUnavailable(body) {
  *
  * @param {object} body The answer of the flat document list in content mode.
  * @return {Array<number>} Their file ids.
- * @spec openspec/changes/work-content-search/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.3
  */
 export function unreadFileIds(body) {
 	const ids = body && body.content && Array.isArray(body.content.unreadFileIds)
@@ -85,7 +85,7 @@ export function unreadFileIds(body) {
  * @param {Array<number>} fileIds The files.
  * @param {string} requestToken The page's request token.
  * @return {Promise<{read: number, failed: number}>} How many were read and how many not.
- * @spec openspec/changes/work-content-search/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.3
  */
 export async function readFiles(fileIds, requestToken) {
 	let read = 0

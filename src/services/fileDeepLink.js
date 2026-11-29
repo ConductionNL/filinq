@@ -22,7 +22,7 @@ const OC_NS = 'http://owncloud.org/ns'
  *
  * @param {object|null|undefined} query The route query.
  * @return {number|null} The file id.
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
  */
 export function fileIdFromQuery(query) {
 	const raw = Array.isArray(query?.file) ? query.file[0] : query?.file
@@ -40,7 +40,7 @@ export function fileIdFromQuery(query) {
  * @param {string} uid    The user id.
  * @param {number} fileId The file id.
  * @return {string} The XML body.
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
  */
 export function fileSearchBody(uid, fileId) {
 	return `<?xml version="1.0" encoding="UTF-8"?>
@@ -119,7 +119,7 @@ function userPath(href, uid) {
  * @param {number} fileId The file id that was asked for.
  * @return {{fileId: number, fileName: string, mimeType: string, path: string}|null}
  *         The file, or null for no match, a folder or another id.
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
  */
 export function descriptorFromSearch(xml, uid, fileId) {
 	if (typeof xml !== 'string' || xml === '') {
@@ -153,7 +153,7 @@ export function descriptorFromSearch(xml, uid, fileId) {
  * @param {number} fileId The file id.
  * @return {Promise<{fileId: number, fileName: string, mimeType: string, path: string}|null>}
  *         The file, or null when the caller has no such file or the search fails.
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
  */
 export async function resolveFileById(fileId) {
 	const user = getCurrentUser()
@@ -180,7 +180,7 @@ export async function resolveFileById(fileId) {
  * @param {{currentFile: object|null, open: function(object): void}} viewer The file viewer store.
  * @return {Promise<string>} `opened`; `missing` when the caller has no such file;
  *         `none` when the query names no file or it is already open.
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
  */
 export async function openLinkedFile(query, viewer) {
 	const fileId = fileIdFromQuery(query)

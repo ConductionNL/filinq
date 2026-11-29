@@ -16,7 +16,7 @@ export const MAX_FILES = 500
  *
  * @param {Array<object>} documents The listed documents.
  * @return {Array<number>} At most MAX_FILES file ids.
- * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
  */
 export function listedFileIds(documents) {
 	const ids = []
@@ -35,7 +35,7 @@ export function listedFileIds(documents) {
  * @param {string} words The words.
  * @param {Array<object>} documents The listed documents.
  * @return {Promise<{available: boolean, failed: boolean, hits: Array<{fileId: number, snippet: string}>, unread: Array<number>}>} The answer; `failed` when the server could not be asked.
- * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
  */
 export async function searchListContent(words, documents) {
 	const fileIds = listedFileIds(documents)
@@ -66,7 +66,7 @@ export async function searchListContent(words, documents) {
  * @param {string} query The words as typed.
  * @param {Array<{fileId: number, snippet: string}>} hits The content hits, best first.
  * @return {{rows: Array<object>, snippets: Object<string, string>}} The rows, and the snippet per content match by file id.
- * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
  */
 export function nameThenContent(documents, query, hits) {
 	const needle = String(query ?? '').trim().toLowerCase()
@@ -93,7 +93,7 @@ export function nameThenContent(documents, query, hits) {
  *
  * @param {Array<number>} fileIds The files.
  * @return {Promise<{read: number, failed: number}>} How many were read and how many not.
- * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
  */
 export async function readListFiles(fileIds) {
 	let read = 0

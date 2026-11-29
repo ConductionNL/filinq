@@ -86,7 +86,7 @@ class CaseDocumentsController extends Controller {
 	 * @return JSONResponse The page of files.
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	#[NoAdminRequired]
 	public function files(
@@ -137,7 +137,7 @@ class CaseDocumentsController extends Controller {
 	 * @return JSONResponse `{available, hits: [{fileId, rank, snippet}], unread: [fileId]}`;
 	 *                      400 without words or with too many files; 401 without a session.
 	 *
-	 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 	 */
 	#[NoAdminRequired]
 	public function searchFiles(string $words = '', array $fileIds = []): JSONResponse {

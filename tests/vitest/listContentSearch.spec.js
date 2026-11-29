@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

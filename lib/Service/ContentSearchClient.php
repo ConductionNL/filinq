@@ -16,7 +16,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
  *
  * @psalm-type ContentHit = array{fileId: int, rank: float, snippet: string}
  * @psalm-type ContentAnswer = array{available: bool, hits: array<int, ContentHit>, unread: array<int, int>}
@@ -69,7 +69,7 @@ class ContentSearchClient {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function __construct(
 		private readonly OpenRegisterAccess $openRegister,
@@ -94,7 +94,7 @@ class ContentSearchClient {
 	 *
 	 * @psalm-return ContentAnswer
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function search(string $words, array $fileIds): array {
 		$query = $this->query();
@@ -123,7 +123,7 @@ class ContentSearchClient {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function isAvailable(): bool {
 		return $this->query() !== null;

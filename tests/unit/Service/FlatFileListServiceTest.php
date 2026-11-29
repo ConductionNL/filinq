@@ -430,7 +430,7 @@ class FlatFileListServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testContentModeListsNameMatchesThenContentMatchesByRank(): void {
 		[$records, $files] = $this->caseWithFourFiles();
@@ -468,7 +468,7 @@ class FlatFileListServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testAFileTheQueryLeavesOutNeverAppears(): void {
 		[$records, $files] = $this->caseWithFourFiles();
@@ -497,7 +497,7 @@ class FlatFileListServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testContentModeWithoutTheQueryKeepsTheNameSearch(): void {
 		[$records, $files] = $this->caseWithFourFiles();
@@ -517,7 +517,7 @@ class FlatFileListServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testNameModeAsksNoContentQuery(): void {
 		[$records, $files] = $this->caseWithFourFiles();
@@ -538,7 +538,7 @@ class FlatFileListServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 	 */
 	public function testSearchFilesAsksAboutTheReadableFilesOnly(): void {
 		$answer  = ['available' => true, 'hits' => [], 'unread' => [4802]];
@@ -561,7 +561,7 @@ class FlatFileListServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 	 */
 	public function testSearchFilesWithoutTheQueryIsNotAvailable(): void {
 		$service = $this->service(records: [], files: [4801 => 'a.pdf']);

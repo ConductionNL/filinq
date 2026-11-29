@@ -44,7 +44,7 @@ export const hostObjectLeaf = {
 		 * @return {Promise<Response>} The response.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.2
 		 */
 		fetchForHostObject(path, method, extra = {}) {
 			const headers = {
@@ -71,7 +71,7 @@ export const hostObjectLeaf = {
 		 * @return {Promise<void>} Resolves once the answer is applied.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
-		 * @spec openspec/changes/work-content-search/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.2
 		 */
 		async loadForHostObject(path, apply, extra = {}) {
 			if (this.objectId === '') {

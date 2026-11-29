@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+ * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -132,7 +132,7 @@ class ContentSearchClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testTheScopedQueryAnswersWithHitsByRank(): void {
 		$query = $this->query(
@@ -160,7 +160,7 @@ class ContentSearchClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testAHitOutsideTheScopeIsDropped(): void {
 		$query = $this->query(
@@ -184,7 +184,7 @@ class ContentSearchClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testAnOpenRegisterWithoutTheQueryIsNotAvailable(): void {
 		$client = $this->client(query: null);
@@ -202,7 +202,7 @@ class ContentSearchClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testNoMethodNoOpenRegisterOrNoCallerIsNotAvailable(): void {
 		$this->assertFalse(condition: $this->client(query: new stdClass())->isAvailable());
@@ -218,7 +218,7 @@ class ContentSearchClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md
 	 */
 	public function testNothingToAskOrAFailingQueryGivesNoHits(): void {
 		$query  = $this->query(answer: [['fileId' => 1, 'rank' => 1.0, 'snippet' => 'x']]);
