@@ -24,6 +24,9 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
 const API = '/index.php/apps/filinq/api'
+
+/** The OCS header: it satisfies the CSRF check, and WebDAV refuses a bare session cookie for anything but GET. */
+const OCS = { 'OCS-APIRequest': 'true' }
 const NAME = 'Jan Jansen'
 
 /**
@@ -35,13 +38,15 @@ const NAME = 'Jan Jansen'
  */
 async function putText(request: APIRequestContext, name: string): Promise<number> {
 	const url = `/remote.php/dav/files/admin/${name}`
+	// A session cookie alone is refused by WebDAV for anything but GET: the OCS header stands in for the CSRF token.
 	const put = await request.put(url, {
 		data: `Brief aan ${NAME} over de aanvraag.\n`,
+		headers: OCS,
 	})
 	expect([201, 204]).toContain(put.status())
 	const found = await request.fetch(url, {
 		method: 'PROPFIND',
-		headers: { Depth: '0', 'Content-Type': 'application/xml' },
+		headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
 		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 	})
 	const fileId = (await found.text()).match(/<oc:fileid>(\d+)<\/oc:fileid>/)?.[1]
@@ -62,9 +67,10 @@ async function anonymise(
 	fileId: number,
 	reversible: boolean,
 ): Promise<Record<string, unknown>> {
-	const extract = await request.post(`${API}/anonymization/extract/${fileId}`)
+	const extract = await request.post(`${API}/anonymization/extract/${fileId}`, { headers: OCS })
 	expect(extract.ok()).toBeTruthy()
 	const run = await request.post(`${API}/anonymization/anonymize/${fileId}`, {
+		headers: OCS,
 		data: {
 			entities: [{ type: 'PERSON', value: NAME, confidence: 1 }],
 			scope: 'document',
@@ -112,13 +118,14 @@ test.describe('reversible pseudonymisation', () => {
 		expect(anonymisedText).toMatch(/\[[A-Z]+: 1\]/)
 
 		const status = await (
-			await request.get(`${API}/pseudonymisation/status/${anonymisedId}`)
+			await request.get(`${API}/pseudonymisation/status/${anonymisedId}`, { headers: OCS })
 		).json()
 		expect(status.reversible).toBe(true)
 		expect(status.mayRestore).toBe(true)
 
 		const restored = await request.post(
 			`${API}/pseudonymisation/${status.linkId}/restore`,
+			{ headers: OCS },
 		)
 		expect(restored.ok()).toBeTruthy()
 		const result = await restored.json()
