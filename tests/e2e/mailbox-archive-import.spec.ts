@@ -249,7 +249,8 @@ test.describe('Mail archive import', () => {
 		}
 		await answerImports(page, [waiting])
 		await page.route(
-			'**/apps/openregister/api/objects/filinq/dossier**',
+			// The client asks the versioned path (/api/v1/objects/…); match both.
+			/\/apps\/openregister\/api\/(v1\/)?objects\/filinq\/dossier(\?|$)/,
 			async (route) => {
 				await route.fulfill({
 					status: 200,
