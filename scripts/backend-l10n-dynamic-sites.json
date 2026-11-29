@@ -1,0 +1,106 @@
+{
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V."
+	},
+	"sites": {
+		"lib/Controller/ConsentController.php::errorResponse::$message": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass"
+		},
+		"lib/Controller/CorrespondenceController.php::sending::$refused->getMessage()": {
+			"source": "tree",
+			"from": "the sentences of the refusal exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/ExtractionController.php::capture::$e->getMessage()": {
+			"source": "tree",
+			"from": "the sentences of the refusal exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/FieldFillController.php::answer::$refused->getMessage()": {
+			"source": "tree",
+			"from": "the sentences of the refusal exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/FormDocumentController.php::answer::$refused->getMessage()": {
+			"source": "tree",
+			"from": "the sentences of the refusal exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/PdfPasswordController.php::answer::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass"
+		},
+		"lib/Controller/SigningController.php::errorResponse::$message": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass"
+		},
+		"lib/Controller/SigningFolderController.php::errorResponse::$message": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass"
+		},
+		"lib/Controller/Support/ServerErrorAnswer.php::answer::$message . '%s'": {
+			"source": "external",
+			"from": "the 'Failed to …: ' literals PolicyController, StandingConsentController and CustomDictionaryController pass, with '%s' appended for the exception's message; the key is never one literal, so each is listed (none is in the catalogue today)",
+			"keys": [
+				"Failed to create custom dictionary: %s",
+				"Failed to create prohibition: %s",
+				"Failed to create standing consent: %s",
+				"Failed to create term: %s",
+				"Failed to delete custom dictionary: %s",
+				"Failed to delete prohibition: %s",
+				"Failed to delete standing consent: %s",
+				"Failed to delete term: %s",
+				"Failed to import terms: %s",
+				"Failed to list custom dictionaries: %s",
+				"Failed to list prohibitions: %s",
+				"Failed to list standing consents: %s",
+				"Failed to list terms: %s",
+				"Failed to load custom dictionary: %s",
+				"Failed to load prohibition: %s",
+				"Failed to load standing consent: %s",
+				"Failed to update custom dictionary: %s",
+				"Failed to update prohibition: %s",
+				"Failed to update standing consent: %s"
+			]
+		},
+		"lib/Controller/Support/TranslatedErrorAnswer.php::answer::$message": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass"
+		},
+		"lib/Portal/PortalContributionProvider.php::translate::$text": {
+			"source": "tree",
+			"from": "the labels of the portal contribution built as PHP arrays in the same class"
+		},
+		"lib/Service/Charts/ChartSvgRenderer.php::translated::$error->message": {
+			"source": "tree",
+			"from": "the ChartRenderError messages written in lib/Service/Charts where each is made"
+		},
+		"lib/Service/Charts/SvgRasterizer.php::markerText::$text": {
+			"source": "tree",
+			"from": "the marker literals in the same method"
+		},
+		"lib/Service/LegalBasesSummaryService.php::localizeEntityType::$entityType": {
+			"source": "tree",
+			"from": "the class constant LOCALIZABLE_ENTITY_TYPES (any other type is returned untranslated)"
+		},
+		"lib/Service/Office/OfficeChartFiller.php::translate::$text": {
+			"source": "tree",
+			"from": "the ChartRenderError messages written in lib/Service/Charts"
+		},
+		"lib/Service/Office/OfficeImageFiller.php::translate::$text": {
+			"source": "tree",
+			"from": "the image failure reasons written in lib/Service where each is returned"
+		},
+		"lib/Service/Redaction/DownloadAgreementGate.php::say::$message": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass"
+		},
+		"lib/Service/Redaction/RedactionReviewGate.php::say::$message": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass"
+		},
+		"lib/Service/TemplateRenderer.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass (chart and image failure sentences, written in the same class and lib/Service/Charts)"
+		}
+	}
+}
