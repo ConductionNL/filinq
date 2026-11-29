@@ -78,8 +78,9 @@ class RecordArchiveConfigurationTest extends TestCase {
 	}//end testTheRecordSchemasCarryAnArchiveBlock()
 
 	/**
-	 * Correspondence keeps its seven-year destroy term as the default, now
-	 * through a destruction list rather than the hourly sweep.
+	 * Correspondence keeps a destroy term as the default, now through a
+	 * destruction list rather than the hourly sweep: the five years of its
+	 * selectielijst row 6.1.
 	 *
 	 * @return void
 	 */
@@ -88,24 +89,30 @@ class RecordArchiveConfigurationTest extends TestCase {
 
 		$this->assertArrayNotHasKey(key: 'x-openregister-archival', array: $correspondence);
 		$this->assertSame(expected: 'vernietigen', actual: $correspondence['archive']['defaultNominatie']);
-		$this->assertSame(expected: 'P7Y', actual: $correspondence['archive']['defaultBewaartermijn']);
+		$this->assertSame(expected: 'P5Y', actual: $correspondence['archive']['defaultBewaartermijn']);
 
 	}//end testCorrespondenceKeepsItsTermWithoutTheSweep()
 
 	/**
-	 * The category names are marked placeholders until the selectielijst
-	 * manager names the real ones.
+	 * Each record schema names its VNG Selectielijst 2020 result number, not
+	 * a placeholder (REQ-DDARE-009).
+	 *
+	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
 	 *
 	 * @return void
 	 */
-	public function testTheCategoriesAreMarkedPlaceholders(): void {
+	public function testTheCategoriesAreSelectielijstResults(): void {
 		$schemas = $this->schemas();
 
-		foreach (array_keys(self::RECORDS) as $slug) {
-			$this->assertStringStartsWith(prefix: 'TODO-', string: $schemas[$slug]['archive']['classification'], message: $slug);
-		}
+		$this->assertSame(
+			expected: ['correspondence' => '6.1', 'generatedDocument' => '19.1', 'publicationRecord' => '20.1.2'],
+			actual: array_map(
+				static fn (string $slug): string => $schemas[$slug]['archive']['classification'],
+				array_combine(array_keys(self::RECORDS), array_keys(self::RECORDS))
+			)
+		);
 
-	}//end testTheCategoriesAreMarkedPlaceholders()
+	}//end testTheCategoriesAreSelectielijstResults()
 
 	/**
 	 * No schema with an archive category declares the auto-delete annotation (REQ-DDARE-008).

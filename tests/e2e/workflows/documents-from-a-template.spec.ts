@@ -29,6 +29,12 @@ const OR_LAYOUTS = '/index.php/apps/openregister/api/objects/filinq/pageLayout'
 const OR_DOCUMENTS =
 	'/index.php/apps/openregister/api/objects/filinq/generatedDocument'
 
+/**
+ * A template id for seeded documents: the generatedDocument schema requires
+ * one, and these tests read the review list, not the template.
+ */
+const SEED_TEMPLATE_ID = '00000000-0000-4000-8000-000000000e2e'
+
 test.describe('Documents from a template', () => {
 	let token = ''
 	const layoutName = `${TEST_PREFIX}-briefpapier`
@@ -112,7 +118,7 @@ test.describe('Documents from a template', () => {
 			'/index.php/apps/openregister/api/objects/filinq/dossier',
 			{
 				headers: jsonHeaders(token),
-				data: { title: `${TEST_PREFIX}-bundel` },
+				data: { name: `${TEST_PREFIX}-bundel` },
 			},
 		)
 		expect(dossier.status()).toBeLessThan(300)
@@ -171,6 +177,9 @@ test.describe('Documents from a template', () => {
 			headers: jsonHeaders(token),
 			data: {
 				templateName: `${TEST_PREFIX}-beleidsregel`,
+				// The schema requires the template's id and who generated it.
+				templateId: SEED_TEMPLATE_ID,
+				generatedBy: 'admin',
 				format: 'pdf',
 				status: 'generated',
 				generatedAt: '2025-01-01T10:00:00+00:00',
@@ -221,6 +230,12 @@ test.describe('Documents from a template', () => {
 			headers: jsonHeaders(token),
 			data: {
 				templateName: `${TEST_PREFIX}-beleidsregel-op-het-scherm`,
+				// The schema requires the template's id and who generated it.
+				templateId: SEED_TEMPLATE_ID,
+				generatedBy: 'admin',
+				// The document's owner, as the generation path records it
+				// (PeriodicDocumentService): only the owner gets Mark reviewed.
+				owner: 'admin',
 				format: 'pdf',
 				status: 'generated',
 				generatedAt: '2025-01-01T10:00:00+00:00',

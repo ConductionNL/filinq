@@ -158,11 +158,11 @@ function dav(name: string): string {
 async function signedDocument(request: APIRequestContext): Promise<Seeded> {
 	if (seeded !== null) return seeded
 
-	const put = await request.put(dav(FILE_NAME), { data: minimalPdf(FILE_NAME), headers: { 'Content-Type': 'application/pdf' } })
+	const put = await request.put(dav(FILE_NAME), { data: minimalPdf(FILE_NAME), headers: { ...OCS, 'Content-Type': 'application/pdf' } })
 	expect([201, 204]).toContain(put.status())
 	const find = await request.fetch(dav(FILE_NAME), {
 		method: 'PROPFIND',
-		headers: { Depth: '0', 'Content-Type': 'application/xml' },
+		headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
 		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 	})
 	const fileId = Number(/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await find.text())?.[1] ?? 0)
@@ -226,7 +226,9 @@ async function openPortal(context: BrowserContext, token: string): Promise<Page>
 	const res = await page.goto(portalPage(token), { waitUntil: 'domcontentloaded' })
 	expect(res?.status(), 'the portal answers 200, never 404').toBe(200)
 	await expect(page, 'a visitor without an account is not sent to the login').not.toHaveURL(/\/login/)
-	await expect(page.getByRole('heading', { level: 1, name: /Check a signed document|Een ondertekend document controleren/ })).toBeVisible({
+	// Scoped to the app: Nextcloud 34's public page also renders the header
+	// title as a visually hidden h1 with the same text.
+	await expect(page.getByTestId('public-verification').getByRole('heading', { level: 1, name: /Check a signed document|Een ondertekend document controleren/ })).toBeVisible({
 		timeout: 30_000,
 	})
 	await expect(page.getByTestId('verification-verdict')).toBeVisible({ timeout: 30_000 })
@@ -242,7 +244,7 @@ test.describe('signature verification portal (logged out)', () => {
 		if (seeded !== null) {
 			await request.delete(`${API}/signing/requests/${seeded.requestId}`, { headers: OCS }).catch(() => {})
 		}
-		await request.delete(dav(FILE_NAME)).catch(() => {})
+		await request.delete(dav(FILE_NAME), { headers: OCS }).catch(() => {})
 	})
 
 	test('signing completion mints a record with a token, the content hash and the signature summary, and no bytes', async ({ baseURL, browser, request }) => {

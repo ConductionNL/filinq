@@ -68,7 +68,8 @@ test.describe('woo publications page', () => {
 		// @e2e openspec/specs/woo-publicatie-pipeline/spec.md#missing-woo-category-blocks-handoff
 		await withRecord(page, ready)
 		await go(page, PublicationsPage)
-		await expect(page.getByText('Still missing: wooCategory')).toBeVisible()
+		// The page names the field by its label, not its DiWoo key.
+		await expect(page.getByText('Still missing: Information category')).toBeVisible()
 		await expect(
 			page.getByRole('button', { name: 'Hand off for publication' }),
 		).toBeDisabled()
@@ -79,11 +80,25 @@ test.describe('woo publications page', () => {
 	}) => {
 		// @e2e openspec/specs/woo-publicatie-pipeline/spec.md#category-is-selected-from-the-tooi-list
 		await withRecord(page, ready)
+		// The category reaches the record through Save metadata (PUT …/metadata);
+		// the hand-off reads the stored record, so the stub keeps what was saved.
+		let saved: Record<string, unknown> = {}
+		await page.route('**/apps/filinq/api/publications/pub-1/metadata', async (route) => {
+			saved = route.request().postDataJSON()
+			await route.fulfill({ json: { uuid: 'pub-1' } })
+		})
+		await page.route('**/apps/filinq/api/publications/pub-1', (route) =>
+			route.fulfill({
+				json: { uuid: 'pub-1', platformAvailable: true, ...ready, ...saved },
+			}),
+		)
 		await go(page, PublicationsPage)
 		const select = page.getByLabel('Information category')
 		await expect(select).toHaveJSProperty('tagName', 'SELECT')
 		await expect(select.locator('option')).toHaveCount(CATEGORIES.length + 1)
 		await select.selectOption('infocat009')
+		await page.getByRole('button', { name: 'Save metadata' }).click()
+		await expect.poll(() => saved.wooCategory).toBe('infocat009')
 		await expect(
 			page.getByRole('button', { name: 'Hand off for publication' }),
 		).toBeEnabled()

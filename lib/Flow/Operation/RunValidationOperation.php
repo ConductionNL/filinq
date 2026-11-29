@@ -18,7 +18,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,7 +48,7 @@ use UnexpectedValueException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
  */
 class RunValidationOperation extends AbstractFileOperation {
 
@@ -89,7 +89,7 @@ class RunValidationOperation extends AbstractFileOperation {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function key(): string {
 		return 'validate';
@@ -101,7 +101,7 @@ class RunValidationOperation extends AbstractFileOperation {
 	 *
 	 * @return string The translated name.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Run validation checks');
@@ -113,7 +113,7 @@ class RunValidationOperation extends AbstractFileOperation {
 	 *
 	 * @return string The translated description.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t('Check a document against the validation profile of a document type and record what is wrong with it');
@@ -129,7 +129,7 @@ class RunValidationOperation extends AbstractFileOperation {
 	 *
 	 * @throws UnexpectedValueException For an unknown option or document type.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.2
 	 */
 	protected function validateConfig(array $config): void {
 		if (array_diff(array_keys($config), ['documentType']) !== []) {
@@ -159,7 +159,7 @@ class RunValidationOperation extends AbstractFileOperation {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless helper or named
 	 * constructor; an instance would add nothing.
 	 *
-	 * @spec openspec/changes/flow-operations/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
 	 */
 	public function execute(File $file, array $config, Folder $ownerHome): FlowOperationOutcome {
 		$type = (string) ($config['documentType'] ?? '');

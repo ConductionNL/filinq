@@ -94,12 +94,12 @@ async function startScan(request: APIRequestContext): Promise<ScanRun> {
  */
 async function uploadFile(request: APIRequestContext, name: string): Promise<number> {
 	const url = `/remote.php/dav/files/${USER}/${encodeURIComponent(name)}`
-	const put = await request.put(url, { data: 'integrity scan seed\n' })
+	const put = await request.put(url, { data: 'integrity scan seed\n', headers: { 'OCS-APIRequest': 'true' } })
 	expect([201, 204]).toContain(put.status())
 
 	const find = await request.fetch(url, {
 		method: 'PROPFIND',
-		headers: { Depth: '0', 'Content-Type': 'application/xml' },
+		headers: { 'OCS-APIRequest': 'true', Depth: '0', 'Content-Type': 'application/xml' },
 		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 	})
 	expect(find.status()).toBe(207)
@@ -117,10 +117,10 @@ async function uploadFile(request: APIRequestContext, name: string): Promise<num
  * @param name The file name in the user's root folder.
  */
 async function deleteFile(request: APIRequestContext, name: string): Promise<void> {
-	const del = await request.delete(`/remote.php/dav/files/${USER}/${encodeURIComponent(name)}`)
+	const del = await request.delete(`/remote.php/dav/files/${USER}/${encodeURIComponent(name)}`, { headers: { 'OCS-APIRequest': 'true' } })
 	expect([204, 404]).toContain(del.status())
 	// Emptying the whole trash bin is fine on the throwaway e2e instance.
-	await request.delete(`/remote.php/dav/trashbin/${USER}/trash`)
+	await request.delete(`/remote.php/dav/trashbin/${USER}/trash`, { headers: { 'OCS-APIRequest': 'true' } })
 }
 
 /**
@@ -260,9 +260,13 @@ test.describe('whole-collection integrity scan', () => {
 		})
 		expect(made.ok(), `create user -> ${made.status()}`).toBeTruthy()
 
+		// No inherited admin session, and the credentials sent up front:
+		// Nextcloud's 401 carries no WWW-Authenticate challenge, so
+		// httpCredentials alone are never sent.
 		const asUser = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: userid, password },
+			storageState: { cookies: [], origins: [] },
+			extraHTTPHeaders: { Authorization: `Basic ${Buffer.from(`${userid}:${password}`).toString('base64')}` },
 		})
 		try {
 			const res = await asUser.post(SCAN_API, { headers: { 'OCS-APIRequest': 'true' } })

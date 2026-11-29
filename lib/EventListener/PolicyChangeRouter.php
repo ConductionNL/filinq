@@ -157,10 +157,36 @@ class PolicyChangeRouter {
 			return false;
 		}
 
-		$hasReason = isset($objectData['reason']) === true && (string)$objectData['reason'] !== '';
+		// `reason` is translatable: OpenRegister hands it over as a language
+		// map, which a string cast turns into "Array" with a warning.
+		$hasReason = $this->hasText(value: ($objectData['reason'] ?? null));
 
 		return $hasReason === true || isset($objectData['legalAuthority']) === true;
 	}//end looksLikeProhibition()
+
+	/**
+	 * Whether a value holds text: a non-empty scalar, or a language map with
+	 * at least one non-empty translation.
+	 *
+	 * @param mixed $value The raw field value.
+	 *
+	 * @return bool True when the value carries text.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 */
+	private function hasText(mixed $value): bool {
+		if (is_array($value) === true) {
+			foreach ($value as $translation) {
+				if ($this->hasText(value: $translation) === true) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		return is_scalar($value) === true && (string) $value !== '';
+	}//end hasText()
 
 	/**
 	 * Classify a consent payload by its `scope` field.

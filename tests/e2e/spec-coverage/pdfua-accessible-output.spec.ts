@@ -107,8 +107,11 @@ test('the validation result shows an accessibility group', async ({ page }) => {
 	await row.getByRole('button', { name: /actions/i }).click()
 	await page.getByRole('menuitem', { name: 'Validate' }).click()
 
+	// The group carries its "Accessibility checks" title only when the panel
+	// shows more than one group (ValidationFindingsPanel); this stub yields
+	// accessibility findings alone, so the group is found by its test id.
 	const group = page.getByTestId('findings-accessibility')
-	await expect(group).toContainText('Accessibility checks')
+	await expect(group).toBeVisible()
 	await expect(group).toContainText('No tags')
 	await expect(group).toContainText('No language')
 	await expect(page.getByText(/certified/i)).toHaveCount(0)

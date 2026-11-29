@@ -25,15 +25,28 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import { go } from '../spec-coverage/_helpers.ts'
-import { API, harvestToken, jsonHeaders, TEST_PREFIX } from './_fixtures.ts'
+import {
+	API,
+	createDavFile,
+	deleteDavPath,
+	harvestToken,
+	jsonHeaders,
+	TEST_PREFIX,
+} from './_fixtures.ts'
 
 test.describe.configure({ mode: 'serial' })
 
 /** The folder page, named after the component file it covers. */
 const SigningFolder = 'signing-folder'
 
+/** Files seeded for the requests, removed again in afterAll. */
+const seededFiles: string[] = []
+
 /**
  * Seed one signing request with the admin as its signer.
+ *
+ * A request names a real document: the app refuses a request without a file
+ * id, so the document is uploaded to the admin's Files first.
  *
  * @param req      The request context.
  * @param token    The CSRF request-token.
@@ -49,13 +62,19 @@ async function seedRequest(
 	deadline: string,
 	schema = 'besluit',
 ): Promise<string> {
+	const path = `${name}.txt`
+	const file = await createDavFile(req, token, path, `Please sign ${name}.`)
+	expect(file.status, `upload ${name}`).toBeLessThan(300)
+	expect(file.fileId, `file id of ${name}`).not.toEqual('')
+	seededFiles.push(path)
+
 	const res = await req.post(`${API}/signing/requests`, {
 		headers: jsonHeaders(token),
 		data: {
 			documentName: name,
-			documentFileId: '0',
+			documentFileId: file.fileId,
 			signatureLevel: 'SES',
-			signingMode: 'SEQUENTIAL',
+			signingMode: 'sequential',
 			provider: 'native',
 			deadline,
 			sourceApp: 'dossiq',
@@ -83,6 +102,9 @@ test.afterAll(async ({ request }) => {
 		}
 	}
 	await request.delete(`${API}/signing/mandates/dossiq/besluit`).catch(() => {})
+	for (const path of seededFiles) {
+		await deleteDavPath(request, '', path)
+	}
 })
 
 test('the folder gathers what is pending across cases, soonest deadline first', async ({

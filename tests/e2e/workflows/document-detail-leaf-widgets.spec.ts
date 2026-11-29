@@ -37,9 +37,14 @@ test.describe('Document detail leaf widgets', () => {
 	test('the registry host ships in the served bundle', async ({ page }) => {
 		await page.goto('/index.php/apps/filinq/')
 
-		const response = await page.request.get(
-			'/custom_apps/filinq/js/filinq-main.js',
-		)
+		// The bundle URL as the page loads it: the app sits under /apps/ or
+		// /custom_apps/ depending on the instance, so it is not hardcoded.
+		const src = await page
+			.locator('script[src*="/js/filinq-main.js"]')
+			.first()
+			.getAttribute('src')
+		expect(src, 'the page loads filinq-main.js').toBeTruthy()
+		const response = await page.request.get(src as string)
 		expect(
 			response.status(),
 			'the main bundle must be served, not 404',
