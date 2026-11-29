@@ -28,17 +28,19 @@
 
 ## 5. Quality
 
-- [ ] 5.1 PHPUnit for `validateUa()` parsing/degradation, the two checks, endpoint resolution + dual-report persistence, guidance classification, verdict-hierarchy — 75% coverage on new code (ADR-009)
+- [x] 5.1 PHPUnit for `validateUa()` parsing/degradation, the two checks, endpoint resolution + dual-report persistence, guidance classification, verdict-hierarchy — 75% coverage on new code (ADR-009)
   - Build round 2: the PHPUnit half is in place (`VeraPdfUaValidationTest`, `PdfUaChecksTest`, `AccessibilityConformanceControllerTest`, `AccessibilityGuidanceTest`, `AccessibilityConformanceStateTest`, and `PdfUaFixturesTest` on the two fixtures). Open: the 75% figure (no coverage driver in the build environment) and the live run on 8080.
   - Build round 2, c3: coverage measured with pcov over the unit suite (7295 tests, 0 failures): 671 of 712 statements, 94.2%, across the 20 lib files that carry this change's `@spec` tag; lowest `ResolvesOwnFile` 83.3%. The 75% figure is met; the live run below is what keeps this open.
   - Run in container: `docker exec -w /var/www/html/custom_apps/filinq nextcloud php vendor/bin/phpunit -c phpunit-unit.xml`.
   - Live-verify on Postgres (8080) with veraPDF installed: validate the heuristic-pass/Matterhorn-fail fixture → non-conformant verdict, findings + card; remove the binary → honest heuristic-floor degradation.
+  - Done (29 Nov 2026, live, sandbox NC 34 + PostgreSQL 16 + OpenRegister main + veraPDF 1.30.4): Matterhorn-fail fixture non-conformant with 7.3-1, 7.21.4.1-1, 7.1-3 while the quick check finds nothing (validator overrides); conformant fixture compliant; binary removed: 503 'not installed', heuristic floor shown, labelled. The attach job could not store its report from cron (Anonymous refused); fixed through SystemContextSeam. e2e spec 5/5 live.
 - [x] 5.2 Playwright spec `tests/e2e/spec-coverage/pdfua-verapdf-matterhorn.spec.ts` for the `@e2e`-referenced scenarios
   - Built: covers every non-excluded `@e2e` scenario of both deltas with route-handled server answers built from the recorded veraPDF reports. Linted (eslint, prettier, tsc), not run: needs an instance.
 - [x] 5.3 i18n EN + NL for all new UI + guidance strings (keys in English); nldesign theme check; new UI itself WCAG 2.1 AA (ADR-005, ADR-003)
   - Every string of the card, the findings panel and the guidance is in `l10n/en.json`, `l10n/nl.json` and the browser catalogues; the new UI uses Nextcloud CSS variables only. A browser WCAG pass is part of the live run.
-- [ ] 5.4 Docs: `docs/features/pdfua-verapdf-matterhorn.md` with Playwright screenshots (conformance card, source-labelled findings, degradation) and the heuristic→validator hierarchy explainer (ADR-010)
+- [x] 5.4 Docs: `docs/features/pdfua-verapdf-matterhorn.md` with Playwright screenshots (conformance card, source-labelled findings, degradation) and the heuristic→validator hierarchy explainer (ADR-010)
   - Built: the page, the hierarchy explainer and a worked example from the Matterhorn-fail fixture. Open: the Playwright screenshots (need an instance).
+  - Done (29 Nov 2026): three screenshots from the live run in `docs/static/screenshots/` (pdfua-conformance-card, pdfua-findings-source-labelled, pdfua-validator-absent), placed on the page.
 - [x] 5.5 Validate: `openspec validate pdfua-verapdf-matterhorn --type change --strict` passes; hydra gates green
   - Build round 2: the amendment requirements (REQ-DDPUM-006 to 008) sat under a heading archive does not read, so they would have been dropped; they are now under `## ADDED Requirements`, and `openspec show --deltas-only` lists all eight. `openspec validate --strict` (latest CLI) still reports the long-requirement and preamble warnings every change in this repo carries. Hydra gates: 84 of 84 applicable ran; the 8 failures are all inherited from development (no lib/ change here).
   - Done (28 Nov 2026): the long requirements are tightened with no obligation dropped (clauses moved into named scenarios), and the status front matter is removed from the delta specs (proposal.md carries it). `openspec validate pdfua-verapdf-matterhorn --type change --strict` passes and the hydra diff check is GREEN.
