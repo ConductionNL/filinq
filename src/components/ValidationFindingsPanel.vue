@@ -186,7 +186,7 @@ export default {
 		 *
 		 * @param {string} source The finding's source.
 		 * @return {string} The label, '' for none.
-		 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
+		 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
 		 */
 		sourceLabel(source) {
 			return sourceLabel(source || '')

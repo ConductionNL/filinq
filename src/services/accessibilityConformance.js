@@ -7,7 +7,7 @@
  * heuristics labelled as heuristic), and regenerating a PDF Filinq
  * generated as PDF/UA. No text here claims a document is certified.
  *
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
  */
 
 import axios from '@nextcloud/axios'
@@ -32,7 +32,7 @@ function route(fileId, suffix = '') {
  *
  * @param {number} fileId The file id.
  * @return {Promise<{report: object|null, conformance: object, heuristicFindings: Array<object>, regenerable: boolean}>} The state.
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
  */
 export async function fetchAccessibility(fileId) {
 	const { data } = await axios.get(route(fileId))
@@ -55,7 +55,7 @@ export async function fetchAccessibility(fileId) {
  *
  * @param {number} fileId The file id.
  * @return {Promise<object>} The stored report.
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
  */
 export async function checkAccessibility(fileId) {
 	const { data } = await axios.post(route(fileId))
@@ -68,7 +68,7 @@ export async function checkAccessibility(fileId) {
  *
  * @param {number} fileId The file id.
  * @return {Promise<{replaced: boolean, report: object}>} Whether the copy replaced the file, and its verdict.
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
  */
 export async function regenerateAccessible(fileId) {
 	const { data } = await axios.post(route(fileId, '/regenerate'))
@@ -81,7 +81,7 @@ export async function regenerateAccessible(fileId) {
  *
  * @param {object} conformance The surfaced state.
  * @return {string} The line.
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
  */
 export function stateText(conformance) {
 	switch (conformance?.state) {
@@ -107,7 +107,7 @@ export function stateText(conformance) {
  *
  * @param {string} source validator | heuristic.
  * @return {string} The label, '' for an unknown source.
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
  */
 export function sourceLabel(source) {
 	switch (source) {
@@ -127,7 +127,7 @@ export function sourceLabel(source) {
  * @param {object|null} report The stored report.
  * @param {boolean} regenerable Whether Filinq generated the PDF.
  * @return {boolean} True when the action is offered.
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
  */
 export function offersRegeneration(report, regenerable) {
 	return regenerable === true && report !== null && report?.compliant === false

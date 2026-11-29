@@ -18,7 +18,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -82,7 +82,7 @@ class AccessibleRegenerationService {
 	 *
 	 * @return array{templateId: string, templateVersion: int|null, dataRefs: array<int, mixed>}|null The provenance.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 	 */
 	public function provenanceOf(int $fileId): ?array {
 		if ($fileId <= 0) {
@@ -107,7 +107,7 @@ class AccessibleRegenerationService {
 	 *
 	 * @return array<int|string, mixed> The raw rows.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 	 */
 	private function generationRows(int $fileId): array {
 		try {
@@ -132,7 +132,7 @@ class AccessibleRegenerationService {
 	 *
 	 * @return array{templateId: string, templateVersion: int|null, dataRefs: array<int, mixed>}|null The provenance, or null.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 	 */
 	private function generatedPdfProvenance(array $entry, int $fileId): ?array {
 		if ($this->isGeneratedPdfOf(entry: $entry, fileId: $fileId) === false) {
@@ -160,7 +160,7 @@ class AccessibleRegenerationService {
 	 *
 	 * @return bool True for a generated PDF of this file with a template.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 	 */
 	private function isGeneratedPdfOf(array $entry, int $fileId): bool {
 		return (int) ($entry['fileId'] ?? 0) === $fileId
@@ -182,7 +182,7 @@ class AccessibleRegenerationService {
 	 * @throws VeraPdfException When veraPDF gives no verdict on the copy; nothing is changed then.
 	 * @throws RuntimeException When the copy cannot be rendered or stored.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-document-filinq-generated-can-be-regenerated-as-pdfua-an-imported-one-cannot-req-ddpum-008
 	 */
 	public function regenerate(File $file, string $userId): array {
 		$fileId = (int) $file->getId();

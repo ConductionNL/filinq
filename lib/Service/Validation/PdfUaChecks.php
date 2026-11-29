@@ -18,7 +18,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/document-validation-checks/spec.md#requirement-the-check-catalogue-must-include-validator-backed-pdfua-accessibility-checks-req-ddpum-005
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/document-validation-checks/spec.md#requirement-the-check-catalogue-must-include-validator-backed-pdfua-accessibility-checks-req-ddpum-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -70,7 +70,7 @@ class PdfUaChecks {
 	 *
 	 * @return array<int, array<string, mixed>> The findings.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/document-validation-checks/spec.md#requirement-the-check-catalogue-must-include-validator-backed-pdfua-accessibility-checks-req-ddpum-005
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/document-validation-checks/spec.md#requirement-the-check-catalogue-must-include-validator-backed-pdfua-accessibility-checks-req-ddpum-005
 	 */
 	public function findings(array $profile, string $mime, File $file): array {
 		$severity = (string) ($profile['severities'][DocumentValidationService::CHECK_PDFUA_CONFORMANCE] ?? DocumentValidationService::SEVERITY_OFF);
@@ -98,7 +98,7 @@ class PdfUaChecks {
 	 *
 	 * @return array<string, mixed>|null The stored report, or null.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
 	 */
 	private function validatorReport(File $file): ?array {
 		if ($this->conformance === null || $this->conformance->isAvailable() === false) {
@@ -121,7 +121,7 @@ class PdfUaChecks {
 	 *
 	 * @return array<string, mixed> The finding, with the report's guidance when it has any.
 	 *
-	 * @spec openspec/changes/pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-validator-verdict-is-the-authoritative-conformance-heuristics-remain-the-floor-req-ddpum-004
 	 */
 	private function nonConformant(array $report, string $severity): array {
 		$checkpoints = array_column(array_slice((array) ($report['failedChecks'] ?? []), 0, self::CHECKS_NAMED), 'checkpoint');
