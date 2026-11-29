@@ -26,6 +26,8 @@
  * spec it is synced into at archive time. Gate 19 scans `openspec/specs/` only.
  */
 
+import { randomUUID } from 'node:crypto'
+
 import { expect, test } from '@playwright/test'
 import { harvestToken, jsonHeaders, TEST_PREFIX } from './_fixtures.ts'
 
@@ -58,7 +60,8 @@ test.describe('the post register', () => {
 				direction: 'outbound',
 				registeredAt: new Date().toISOString(),
 				unit: `${TEST_PREFIX}-burgerzaken`,
-				document: `${TEST_PREFIX}-besluit`,
+				// The schema declares `document` as a uuid reference.
+				document: randomUUID(),
 			},
 		})
 
@@ -90,7 +93,8 @@ test.describe('the post register', () => {
 				direction: 'inbound',
 				registeredAt: new Date().toISOString(),
 				unit: `${TEST_PREFIX}-burgerzaken`,
-				document: `${TEST_PREFIX}-aanvraag`,
+				// The schema declares `document` as a uuid reference.
+				document: randomUUID(),
 				// Offered deliberately. The schema declares neither, so both
 				// must come back absent: OpenRegister drops an undeclared
 				// property without an error, and that silence is the assertion.
@@ -102,10 +106,17 @@ test.describe('the post register', () => {
 		expect(inbound.status(), await inbound.text()).toBeLessThan(300)
 
 		const inboundBody = await inbound.json()
-		const inboundEntry = inboundBody.object ?? inboundBody
 		const inboundId = String(
-			inboundBody.id ?? inboundBody.uuid ?? inboundEntry.id ?? '',
+			inboundBody.id ?? inboundBody.uuid ?? (inboundBody.object ?? inboundBody).id ?? '',
 		)
+		// Read back what was STORED: OpenRegister's create answer echoes the
+		// request, undeclared properties included, although it does not keep them.
+		const stored = await request.get(`${OR}/documentRegistration/${inboundId}`, {
+			headers: jsonHeaders(token),
+		})
+		expect(stored.status()).toBe(200)
+		const storedBody = await stored.json()
+		const inboundEntry = storedBody.object ?? storedBody
 
 		expect(
 			inboundEntry.answered,
@@ -124,7 +135,8 @@ test.describe('the post register', () => {
 				direction: 'outbound',
 				registeredAt: new Date().toISOString(),
 				unit: `${TEST_PREFIX}-burgerzaken`,
-				document: `${TEST_PREFIX}-besluit-antwoord`,
+				// The schema declares `document` as a uuid reference.
+				document: randomUUID(),
 				answers: inboundId,
 			},
 		})
