@@ -52,6 +52,13 @@ Under **Administration settings → Filinq → Model filling**:
 3. Choose **Accept**, **Change** (and type the value) or **Reject** for every
    field, then **Save decisions**.
 
+![The Fill fields from document dialog: per field the current value, the suggestion and its passage; the amount was not found in the text](/screenshots/model-filled-fields-dialog.png)
+
+The dialog's first line names the provider that read the text. In this
+screenshot that is the stub model the e2e test uses, because a test server has
+no text model; on your server it is the provider named under **Who reads the
+text**.
+
 The accepted and changed values are written to the record as you, with your
 rights: when you may not change the record, nothing is written and the dialog
 says so. A field the record already holds keeps its value unless you accept
