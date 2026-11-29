@@ -167,9 +167,9 @@ class DocumentRegisterSchemaTest extends TestCase {
 		foreach (['brief', 'besluit', 'rapport', 'factuur', 'contract', 'notulen', 'beleidsstuk'] as $slug) {
 			$this->assertArrayHasKey($slug, $types);
 			$this->assertSame($slug, $types[$slug]['identifier']);
-			$this->assertMatchesRegularExpression('/^[1-9]\\d*(\\.[1-9]\\d*){1,2}$/', $types[$slug]['selectielijstCategory'], $slug);
+			$this->assertMatchesRegularExpression(pattern: '/^[1-9]\\d*(\\.[1-9]\\d*){1,2}$/', string: $types[$slug]['selectielijstCategory'], message: $slug);
 			if (in_array($slug, ['besluit', 'beleidsstuk'], true) === true) {
-				$this->assertArrayNotHasKey('retentionPeriod', $types[$slug], $slug);
+				$this->assertArrayNotHasKey(key: 'retentionPeriod', array: $types[$slug], message: $slug);
 				continue;
 			}
 
@@ -177,7 +177,7 @@ class DocumentRegisterSchemaTest extends TestCase {
 		}
 
 		foreach ($types as $slug => $type) {
-			$this->assertStringStartsNotWith('TODO-', (string) ($type['selectielijstCategory'] ?? ''), (string) $slug);
+			$this->assertStringStartsNotWith(prefix: 'TODO-', string: (string) ($type['selectielijstCategory'] ?? ''), message: (string) $slug);
 		}
 
 	}//end testTheCanonicalTypesAreSeeded()

@@ -147,11 +147,14 @@ class FlowOperationRunSchemaTest extends TestCase {
 	public function testRetentionIsTheSelectielijstTerm(): void {
 		$archival = $this->runSchema()['x-openregister-archival'];
 
-		$this->assertNotSame(['default' => 'P1Y'], $archival['retention']);
-		$this->assertSame(['default' => 'P5Y'], $archival['retention']);
-		$this->assertSame('destroy', $archival['action']);
-		$this->assertStringNotContainsString('TODO', $archival['category']);
-		$this->assertStringContainsString('Selectielijst gemeenten en intergemeentelijke organen 2020, resultaat 19.1 ', $archival['category']);
+		$this->assertNotSame(expected: ['default' => 'P1Y'], actual: $archival['retention']);
+		$this->assertSame(expected: ['default' => 'P5Y'], actual: $archival['retention']);
+		$this->assertSame(expected: 'destroy', actual: $archival['action']);
+		$this->assertStringNotContainsString(needle: 'TODO', haystack: $archival['category']);
+		$this->assertStringContainsString(
+			needle: 'Selectielijst gemeenten en intergemeentelijke organen 2020, resultaat 19.1 ',
+			haystack: $archival['category']
+		);
 
 	}//end testRetentionIsTheSelectielijstTerm()
 
