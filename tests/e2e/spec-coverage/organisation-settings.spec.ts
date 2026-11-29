@@ -78,7 +78,7 @@ test.describe('organisation settings override the instance default', () => {
 		const period = page.getByTestId('organisation-settings-period')
 		await period.fill('42')
 		await page.getByTestId('organisation-settings-save').click()
-		await expect(page.getByText('Organisation settings saved')).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText('Organisation settings saved', { exact: true })).toBeVisible({ timeout: 20_000 })
 		await context.close()
 
 		const view = await call(tenants.adminA.api, 'GET', `${FILINQ_API}/organisation-settings`)
