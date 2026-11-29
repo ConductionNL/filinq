@@ -83,21 +83,4 @@ class AccessibilityConformanceReportRepository {
 		);
 
 	}//end save()
-	/**
-	 * Run an operation across organisations through the logged SystemContextSeam.
-	 *
-	 * For the attach check, which runs from cron with no user; the reason is
-	 * a literal at the call site.
-	 *
-	 * @param literal-string    $reason    Why this operation may run as the system.
-	 * @param callable(): mixed $operation The operation.
-	 *
-	 * @return mixed What the operation answered.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-every-pdf-attached-to-an-openregister-object-is-checked-for-pdfua-req-ddpum-006
-	 */
-	public function acrossOrganisations(string $reason, callable $operation): mixed {
-		return $this->objectResolver->acrossOrganisations(reason: $reason, operation: $operation);
-
-	}//end acrossOrganisations()
 }//end class

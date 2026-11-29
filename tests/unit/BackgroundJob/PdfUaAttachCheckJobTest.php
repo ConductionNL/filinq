@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 
+use OCA\Filinq\BackgroundJob\AttachedPdfUaCheck;
 use OCA\Filinq\BackgroundJob\PdfUaAttachCheckJob;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
@@ -196,11 +197,11 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$check ??= new AccessibilityConformanceService(
 			$this->veraPdf(),
 			new AccessibilityGuidance(new ConformanceGuidance()),
-			new AccessibilityConformanceReportRepository(objectResolver: $this->resolverWithSeam()),
+			new AccessibilityConformanceReportRepository(new DocumentObjectServiceResolver($this->container(), $this->apps())),
 			$this->clock()
 		);
 
-		$job = new PdfUaAttachCheckJob($this->createMock(ITimeFactory::class), $check, $this->tagger(), $root, new NullLogger());
+		$job = new PdfUaAttachCheckJob(clock: $this->createMock(originalClassName: ITimeFactory::class), conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()), tagger: $this->tagger(), rootFolder: $root, logger: new NullLogger());
 		(new ReflectionMethod($job, 'run'))->invoke($job, ['fileId' => $fileId]);
 
 	}//end runJob()
@@ -279,7 +280,7 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturn(null);
 
-		$job = new PdfUaAttachCheckJob($this->createMock(ITimeFactory::class), $check, $this->tagger(), $root, new NullLogger());
+		$job = new PdfUaAttachCheckJob(clock: $this->createMock(originalClassName: ITimeFactory::class), conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()), tagger: $this->tagger(), rootFolder: $root, logger: new NullLogger());
 		(new ReflectionMethod($job, 'run'))->invoke($job, ['fileId' => 812]);
 
 		$this->assertSame([], $this->assigned);

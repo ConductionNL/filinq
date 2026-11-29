@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\BackgroundJob;
 
-use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\PdfUaVerdictTagger;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -45,7 +44,7 @@ class PdfUaAttachCheckJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory                    $clock       The clock.
-	 * @param AccessibilityConformanceService $conformance The PDF/UA-1 check.
+	 * @param AttachedPdfUaCheck              $conformance The PDF/UA-1 check, run as the system.
 	 * @param PdfUaVerdictTagger              $tagger      Tags the verdict.
 	 * @param IRootFolder                     $rootFolder  The file tree.
 	 * @param LoggerInterface                 $logger      The log.
@@ -54,7 +53,7 @@ class PdfUaAttachCheckJob extends QueuedJob {
 	 */
 	public function __construct(
 		ITimeFactory $clock,
-		private readonly AccessibilityConformanceService $conformance,
+		private readonly AttachedPdfUaCheck $conformance,
 		private readonly PdfUaVerdictTagger $tagger,
 		private readonly IRootFolder $rootFolder,
 		private readonly LoggerInterface $logger,
@@ -101,7 +100,7 @@ class PdfUaAttachCheckJob extends QueuedJob {
 		}
 
 		try {
-			return $this->conformance->checkAttachedFile(file: $file);
+			return $this->conformance->check(file: $file);
 		} catch (Throwable $e) {
 			$this->logger->warning('PdfUaAttachCheckJob: no PDF/UA verdict', ['fileId' => $file->getId(), 'error' => $e->getMessage()]);
 			return null;
