@@ -220,6 +220,43 @@ class ReportRenderControllerTest extends TestCase {
 	}//end testRenderReturnsDocumentRefOnSuccess()
 
 	/**
+	 * A top-level `output: "pdf"` reaches the service as an option, and the
+	 * PDF it adds comes back in the answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#scenario-a-caller-asks-for-the-pdf-itself
+	 */
+	public function testAskingForThePdfForwardsTheOutputOption(): void {
+		$this->request->method('getParam')
+			->willReturnCallback(function (string $key, $default = null) {
+				$values = [
+					'templateSlug' => 'results-overview',
+					'output' => 'pdf',
+					'data' => ['learnerName' => 'Milan'],
+				];
+
+				return $values[$key] ?? $default;
+			});
+
+		$this->renderService->expects($this->once())
+			->method('render')
+			->with('results-overview', null, ['learnerName' => 'Milan'], ['output' => 'pdf'])
+			->willReturn([
+				'documentRef' => '9',
+				'templateSlug' => 'results-overview',
+				'renderedAt' => '2026-11-29T00:00:00+00:00',
+				'content' => base64_encode('%PDF-1.7'),
+			]);
+
+		$result = $this->controller->render();
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(expected: '%PDF-1.7', actual: base64_decode($result->getData()['content'], true));
+
+	}//end testAskingForThePdfForwardsTheOutputOption()
+
+	/**
 	 * A 404 from the service (unknown slug) is propagated as a 404 JSON error.
 	 *
 	 * @return void

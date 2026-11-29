@@ -103,9 +103,10 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	 * @param string|null $tenantId Optional tenant (e.g. school) to prefer.
 	 * @param array<string,mixed> $data Ad-hoc Twig data context.
 	 * @param array<string,mixed> $options {huisstijlId?, outputQuality?
-	 *                                     (screen|print), userId?}.
+	 *                                     (screen|print), userId?, output?
+	 *                                     ("pdf" adds the PDF itself)}.
 	 *
-	 * @return array{documentRef: string, templateSlug: string, renderedAt: string}
+	 * @return array{documentRef: string, templateSlug: string, renderedAt: string, content?: string}
 	 *
 	 * @throws Exception Code 404 if the slug cannot be resolved, 400 for a
 	 *                   missing storage user, or whatever the render/store
@@ -113,6 +114,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-print-quality-output-option-req-rra-02
+	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#requirement-the-caller-can-ask-for-the-pdf-itself-req-rra-04
 	 */
 	public function render(string $templateSlug, ?string $tenantId, array $data, array $options = []): array {
 		$userId = $this->resolveStorageUser(options: $options);
@@ -132,11 +134,16 @@ class ReportRenderService implements ReportRenderServiceInterface {
 			content: $pdfBytes
 		);
 
-		return [
+		$result = [
 			'documentRef' => (string)$stored['fileId'],
 			'templateSlug' => $templateSlug,
 			'renderedAt' => date('c'),
 		];
+		if (($options['output'] ?? null) === self::OUTPUT_PDF) {
+			$result['content'] = base64_encode($pdfBytes);
+		}
+
+		return $result;
 	}//end render()
 
 	/**

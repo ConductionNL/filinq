@@ -92,6 +92,7 @@ class ReportRenderController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
+	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#requirement-the-caller-can-ask-for-the-pdf-itself-req-rra-04
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -120,7 +121,7 @@ class ReportRenderController extends Controller {
 				templateSlug: $templateSlug,
 				tenantId: $this->resolveTenantId(),
 				data: $data,
-				options: $this->resolveOptions()
+				options: $this->withRequestedOutput(options: $this->resolveOptions())
 			);
 
 			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
@@ -204,6 +205,27 @@ class ReportRenderController extends Controller {
 
 		return $options;
 	}//end resolveOptions()
+
+	/**
+	 * Carry the request's top-level `output` into the render options.
+	 *
+	 * A caller that sends `output: "pdf"` gets the PDF itself back in the
+	 * answer as base64 `content`, beside the stored `documentRef`. Any other
+	 * value, or none, leaves the options as they are.
+	 *
+	 * @param array<string, mixed> $options The parsed `options` parameter.
+	 *
+	 * @return array<string, mixed> The options, with `output` when asked for.
+	 *
+	 * @spec openspec/changes/render-returns-the-pdf/specs/report-render-api/spec.md#requirement-the-caller-can-ask-for-the-pdf-itself-req-rra-04
+	 */
+	private function withRequestedOutput(array $options): array {
+		if ($this->request->getParam('output') === ReportRenderServiceInterface::OUTPUT_PDF) {
+			$options['output'] = ReportRenderServiceInterface::OUTPUT_PDF;
+		}
+
+		return $options;
+	}//end withRequestedOutput()
 
 	/**
 	 * Refuse a request that names whose Files receive the output.
