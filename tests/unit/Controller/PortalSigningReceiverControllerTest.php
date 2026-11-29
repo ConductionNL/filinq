@@ -38,7 +38,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\PortalSigningReceiverController;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
-use OCA\Filinq\Service\Signing\PortalSignerActs;
+use OCA\Filinq\Service\PortalSignerActs;
 use OCA\Filinq\Exception\SigningFieldsRefusedException;
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\PortalSigningDocumentResolver;

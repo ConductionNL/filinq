@@ -3,7 +3,7 @@
  * Unit tests for PortalSignerActs.
  *
  * @category  Test
- * @package   OCA\Filinq\Tests\Unit\Service\Signing
+ * @package   OCA\Filinq\Tests\Unit\Service
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -17,11 +17,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Filinq\Tests\Unit\Service\Signing;
+namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
-use OCA\Filinq\Service\Signing\PortalSignerActs;
+use OCA\Filinq\Service\PortalSignerActs;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -29,13 +29,15 @@ use RuntimeException;
 /**
  * Each portal signer act runs once across organisations, with the literal reason.
  *
- * @covers \OCA\Filinq\Service\Signing\PortalSignerActs
+ * @covers \OCA\Filinq\Service\PortalSignerActs
  */
 final class PortalSignerActsTest extends TestCase {
 
 	private const REASON = 'portal signing: the assertion-verified invited signer acts on their own signing request';
 
 	private const ACTOR = ['email' => 'carla@example.org', 'trust' => 'substantial'];
+
+	private const RECORD = ['id' => 'signer-1', 'signingRequestId' => 'req-1', 'email' => 'carla@example.org'];
 
 	/**
 	 * The signing service.
@@ -94,7 +96,7 @@ final class PortalSignerActsTest extends TestCase {
 			->with('req-1', 'signer-1', self::ACTOR, ['consent' => true], ['name' => 'Carla'])
 			->willReturnCallback(fn (): array => ['status' => 'SIGNED', 'inside' => $this->inside]);
 
-		$result = $acts->sign(requestId: 'req-1', signerId: 'signer-1', verifiedActor: self::ACTOR, signatureData: ['consent' => true], fields: ['name' => 'Carla']);
+		$result = $acts->sign(signerRecord: self::RECORD, verifiedActor: self::ACTOR, signatureData: ['consent' => true], fields: ['name' => 'Carla']);
 
 		self::assertSame(expected: ['status' => 'SIGNED', 'inside' => true], actual: $result);
 		self::assertSame(expected: [[self::REASON, true]], actual: $this->runs);
@@ -115,11 +117,11 @@ final class PortalSignerActsTest extends TestCase {
 			->willReturnCallback(fn (): array => ['status' => 'ACCEPTED', 'inside' => $this->inside]);
 		$this->signing->expects($this->once())->method('getRequest')
 			->with('req-1')
-			->willReturnCallback(fn (): ?array => ($this->inside === true ? ['id' => 'req-1'] : null));
+			->willReturnCallback(fn (): array => ['id' => 'req-1', 'inside' => $this->inside]);
 
-		self::assertTrue(condition: $acts->decline(requestId: 'req-1', signerId: 'signer-1', reason: 'Wrong name', verifiedActor: self::ACTOR)['inside']);
-		self::assertTrue(condition: $acts->accept(requestId: 'req-1', signerId: 'signer-1', verifiedActor: self::ACTOR)['inside']);
-		self::assertSame(expected: ['id' => 'req-1'], actual: $acts->getRequest(requestId: 'req-1'));
+		self::assertTrue(condition: $acts->decline(signerRecord: self::RECORD, reason: 'Wrong name', verifiedActor: self::ACTOR)['inside']);
+		self::assertTrue(condition: $acts->accept(signerRecord: self::RECORD, verifiedActor: self::ACTOR)['inside']);
+		self::assertSame(expected: ['id' => 'req-1', 'inside' => true], actual: $acts->requestOf(signerRecord: self::RECORD));
 		self::assertSame(expected: [[self::REASON, true], [self::REASON, true], [self::REASON, true]], actual: $this->runs);
 	}//end testDeclineAcceptAndReadRunAcrossOrganisations()
 
@@ -132,8 +134,8 @@ final class PortalSignerActsTest extends TestCase {
 		$acts = $this->acts();
 		$this->signing->method('sign')->willThrowException(new RuntimeException(message: "It is not this signer's turn yet"));
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage("It is not this signer's turn yet");
-		$acts->sign(requestId: 'req-1', signerId: 'signer-2', verifiedActor: self::ACTOR, signatureData: null, fields: null);
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: "It is not this signer's turn yet");
+		$acts->sign(signerRecord: ['uuid' => 'signer-2', 'signingRequestId' => 'req-1'], verifiedActor: self::ACTOR, signatureData: null, fields: null);
 	}//end testARefusalPassesThrough()
 }//end class

@@ -6,7 +6,7 @@
  * The acts of an invited signer who arrives from the portal, run across organisations.
  *
  * @category  Service
- * @package   OCA\Filinq\Service\Signing
+ * @package   OCA\Filinq\Service
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -19,10 +19,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\Filinq\Service\Signing;
+namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
-use OCA\Filinq\Service\DocumentObjectServiceResolver;
 
 /**
  * Runs the sign, decline, accept and view acts of a portal signer as the system.
@@ -59,8 +58,7 @@ class PortalSignerActs {
 	/**
 	 * Sign as the invited signer.
 	 *
-	 * @param string                    $requestId     The signing request id.
-	 * @param string                    $signerId      The invited signer record id.
+	 * @param array<string, mixed>      $signerRecord  The invited signer record the receiver bound.
 	 * @param array<string, mixed>      $verifiedActor The actor from the verified assertion.
 	 * @param array<string, mixed>|null $signatureData Consent and the optional drawn signature.
 	 * @param array<string, mixed>|null $fields        The typed field values.
@@ -69,11 +67,11 @@ class PortalSignerActs {
 	 *
 	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
 	 */
-	public function sign(string $requestId, string $signerId, array $verifiedActor, ?array $signatureData, ?array $fields): array {
+	public function sign(array $signerRecord, array $verifiedActor, ?array $signatureData, ?array $fields): array {
 		return $this->asSystem(
 			act: fn (): array => $this->signing->sign(
-				requestId: $requestId,
-				signerId: $signerId,
+				requestId: self::requestIdOf(signerRecord: $signerRecord),
+				signerId: self::signerIdOf(signerRecord: $signerRecord),
 				verifiedActor: $verifiedActor,
 				signatureData: $signatureData,
 				fields: $fields
@@ -84,8 +82,7 @@ class PortalSignerActs {
 	/**
 	 * Decline as the invited signer.
 	 *
-	 * @param string               $requestId     The signing request id.
-	 * @param string               $signerId      The invited signer record id.
+	 * @param array<string, mixed> $signerRecord  The invited signer record the receiver bound.
 	 * @param string               $reason        The signer's reason.
 	 * @param array<string, mixed> $verifiedActor The actor from the verified assertion.
 	 *
@@ -93,11 +90,11 @@ class PortalSignerActs {
 	 *
 	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
 	 */
-	public function decline(string $requestId, string $signerId, string $reason, array $verifiedActor): array {
+	public function decline(array $signerRecord, string $reason, array $verifiedActor): array {
 		return $this->asSystem(
 			act: fn (): array => $this->signing->decline(
-				requestId: $requestId,
-				signerId: $signerId,
+				requestId: self::requestIdOf(signerRecord: $signerRecord),
+				signerId: self::signerIdOf(signerRecord: $signerRecord),
 				reason: $reason,
 				verifiedActor: $verifiedActor
 			)
@@ -107,32 +104,57 @@ class PortalSignerActs {
 	/**
 	 * Accept as the invited accept-only recipient.
 	 *
-	 * @param string               $requestId     The signing request id.
-	 * @param string               $signerId      The invited recipient record id.
+	 * @param array<string, mixed> $signerRecord  The invited recipient record the receiver bound.
 	 * @param array<string, mixed> $verifiedActor The actor from the verified assertion.
 	 *
 	 * @return array<string, mixed> The recipient after the act.
 	 *
 	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
 	 */
-	public function accept(string $requestId, string $signerId, array $verifiedActor): array {
+	public function accept(array $signerRecord, array $verifiedActor): array {
 		return $this->asSystem(
-			act: fn (): array => $this->signing->accept(requestId: $requestId, signerId: $signerId, verifiedActor: $verifiedActor)
+			act: fn (): array => $this->signing->accept(
+				requestId: self::requestIdOf(signerRecord: $signerRecord),
+				signerId: self::signerIdOf(signerRecord: $signerRecord),
+				verifiedActor: $verifiedActor
+			)
 		);
 	}//end accept()
 
 	/**
 	 * Read the signing request the invited signer was bound to.
 	 *
-	 * @param string $requestId The signing request id.
+	 * @param array<string, mixed> $signerRecord The invited signer record the receiver bound.
 	 *
 	 * @return array<string, mixed>|null The request, or null.
 	 *
 	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
 	 */
-	public function getRequest(string $requestId): ?array {
-		return $this->asSystem(act: fn (): ?array => $this->signing->getRequest(requestId: $requestId));
-	}//end getRequest()
+	public function requestOf(array $signerRecord): ?array {
+		return $this->asSystem(act: fn (): ?array => $this->signing->getRequest(requestId: self::requestIdOf(signerRecord: $signerRecord)));
+	}//end requestOf()
+
+	/**
+	 * The signing request id a signer record belongs to.
+	 *
+	 * @param array<string, mixed> $signerRecord The signer record.
+	 *
+	 * @return string The request id.
+	 */
+	private static function requestIdOf(array $signerRecord): string {
+		return (string) ($signerRecord['signingRequestId'] ?? '');
+	}//end requestIdOf()
+
+	/**
+	 * The id of a signer record, from `id` or else `uuid`.
+	 *
+	 * @param array<string, mixed> $signerRecord The signer record.
+	 *
+	 * @return string The record id.
+	 */
+	private static function signerIdOf(array $signerRecord): string {
+		return (string) ($signerRecord['id'] ?? $signerRecord['uuid'] ?? '');
+	}//end signerIdOf()
 
 	/**
 	 * Run one act across organisations with the literal reason.

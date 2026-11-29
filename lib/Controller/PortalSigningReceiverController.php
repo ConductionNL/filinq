@@ -44,7 +44,7 @@ use OCA\Filinq\Kernel\Contracts\OpenRegisterResolverInterface;
 use OCA\Filinq\Kernel\Contracts\PortalSigningDocumentResolverInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
-use OCA\Filinq\Service\Signing\PortalSignerActs;
+use OCA\Filinq\Service\PortalSignerActs;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -166,8 +166,7 @@ class PortalSigningReceiverController extends Controller {
 
 		try {
 			$signer = $this->signerActs->sign(
-				requestId: (string)$signerRecord['signingRequestId'],
-				signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
+				signerRecord: $signerRecord,
 				verifiedActor: $verifiedActor,
 				signatureData: $act->signatureData,
 				fields: $act->fields
@@ -236,8 +235,7 @@ class PortalSigningReceiverController extends Controller {
 
 		try {
 			$signer = $this->signerActs->decline(
-				requestId: (string)$signerRecord['signingRequestId'],
-				signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
+				signerRecord: $signerRecord,
 				reason: $reason,
 				verifiedActor: $verifiedActor
 			);
@@ -290,8 +288,7 @@ class PortalSigningReceiverController extends Controller {
 
 		try {
 			$recipient = $this->signerActs->accept(
-				requestId: (string)$signerRecord['signingRequestId'],
-				signerId: (string)($signerRecord['id'] ?? $signerRecord['uuid'] ?? ''),
+				signerRecord: $signerRecord,
 				verifiedActor: $verifiedActor
 			);
 		} catch (Throwable $e) {
@@ -342,7 +339,7 @@ class PortalSigningReceiverController extends Controller {
 		[, $signerRecord] = $context;
 
 		try {
-			$signingRequest = $this->signerActs->getRequest(requestId: (string)$signerRecord['signingRequestId']);
+			$signingRequest = $this->signerActs->requestOf(signerRecord: $signerRecord);
 		} catch (Throwable $e) {
 			return $this->downstreamFailure(context: 'viewDocument', exception: $e);
 		}
