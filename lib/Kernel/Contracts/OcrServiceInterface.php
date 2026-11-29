@@ -148,7 +148,7 @@ interface OcrServiceInterface {
 	 * @throws \Exception When OCR is unavailable or the file is not found; its subclasses \InvalidArgumentException
 	 *                    when the file is not a PDF and \RuntimeException when the layer was not written.
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.2
 	 */
 	public function addTextLayer(int $fileId): array;
 

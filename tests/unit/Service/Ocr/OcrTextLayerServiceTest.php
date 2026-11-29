@@ -258,7 +258,7 @@ class OcrTextLayerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.1
 	 */
 	public function testWriteCountsThePagesWithText(): void {
 		$file = $this->file(mimeType: 'application/pdf', name: 'gelakt.pdf');

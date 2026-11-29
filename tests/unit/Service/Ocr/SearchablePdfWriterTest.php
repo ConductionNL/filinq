@@ -223,7 +223,7 @@ class SearchablePdfWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.1
 	 */
 	public function testTheSizeRowCountsWithoutItsTrailingTab(): void {
 		$lines = array_map(callback: 'rtrim', array: explode(separator: "\n", string: self::tsv()));
@@ -239,7 +239,7 @@ class SearchablePdfWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.1
 	 */
 	public function testABlankPageIsNotCountedAsAPageWithText(): void {
 		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);

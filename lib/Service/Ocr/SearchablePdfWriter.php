@@ -72,7 +72,7 @@ class SearchablePdfWriter {
 	 * output; an instance would add nothing.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#task-1.1
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.1
 	 */
 	public function fromPdf(string $pdfPath, string $languages, int $dpi): array {
 		$pdf   = new InvisibleTextPdf();
@@ -130,7 +130,7 @@ class SearchablePdfWriter {
 	 * which is checked right after; the PHP warning it would also raise adds nothing.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#task-1.1
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.1
 	 */
 	public function fromImage(string $imagePath, string $mimeType, string $languages, int $dpi): array {
 		if (isset(self::IMAGE_TYPES[$mimeType]) === false) {

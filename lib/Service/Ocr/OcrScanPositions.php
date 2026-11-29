@@ -17,7 +17,7 @@
  * @link      https://www.filinq.app
  *
  * @spec openspec/specs/ocr-document-scanning/spec.md
- * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -64,7 +64,7 @@ class OcrScanPositions {
 	 *
 	 * @return list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}> The words.
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.2
 	 */
 	public function words(File $file, string $languages, int $dpi): array {
 		$temp = sys_get_temp_dir() . '/filinq_ocrwords_' . bin2hex(random_bytes(6));
@@ -95,7 +95,7 @@ class OcrScanPositions {
 	 * @throws InvalidArgumentException When the file is not a PDF.
 	 * @throws RuntimeException         When the layer was not written; the message names the reason.
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.2
 	 */
 	public function textLayer(File $file, string $languages, int $dpi): array {
 		if ($file->getMimeType() !== 'application/pdf') {

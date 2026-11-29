@@ -9,7 +9,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -104,7 +104,7 @@ class OcrServiceWordsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-word-on-the-second-page-has-its-page-and-a-relative-box
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-word-on-the-second-page-has-its-page-and-a-relative-box
 	 */
 	public function testProcessFileAddsTheWords(): void {
 		$words = $this->createMock(originalClassName: OcrWordReader::class);
@@ -129,7 +129,7 @@ class OcrServiceWordsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-text-without-positions-carries-no-words
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-text-without-positions-carries-no-words
 	 */
 	public function testWithoutPositionsTheWordsKeyIsAbsent(): void {
 		foreach ([new RuntimeException('The Imagick extension is not loaded.'), []] as $outcome) {
@@ -154,7 +154,7 @@ class OcrServiceWordsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.2
 	 */
 	public function testNoTextNoWordPass(): void {
 		$words = $this->createMock(originalClassName: OcrWordReader::class);
@@ -171,7 +171,7 @@ class OcrServiceWordsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-three-page-redacted-scan-becomes-searchable
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-three-page-redacted-scan-becomes-searchable
 	 */
 	public function testAddTextLayerAnswersThePageCounts(): void {
 		$file = $this->ocrFile();
@@ -189,7 +189,7 @@ class OcrServiceWordsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-layer-that-is-not-written-is-never-an-answer
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-layer-that-is-not-written-is-never-an-answer
 	 */
 	public function testAddTextLayerThrowsWhenTheLayerIsNotWritten(): void {
 		foreach ([OcrTextLayerService::SKIP_PROTECTED, OcrTextLayerService::SKIP_NO_WORDS, OcrTextLayerService::SKIP_FAILED] as $status) {
@@ -212,7 +212,7 @@ class OcrServiceWordsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.2
 	 */
 	public function testAddTextLayerRefusesWhatIsNotAPdf(): void {
 		$cases = [
