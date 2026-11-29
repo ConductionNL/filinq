@@ -882,6 +882,29 @@ class PortalSigningReceiverControllerTest extends TestCase {
 	}//end testAcceptDocumentBySignerAnswers422()
 
 	/**
+	 * A signer or recipient whose turn has not come gets 409 not_your_turn, not
+	 * 502, without the names of who they wait for and without a throttle count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 */
+	public function testOutOfTurnSignAndAcceptAnswer409(): void {
+		$this->withInvitedSigner();
+		$this->withRequest(assertion: $this->mintAssertion(), params: ['signingRequestId' => 'request-uuid-1', 'consent' => true]);
+		$refusal = new \RuntimeException(message: "It is not this signer's turn yet: this request is signed in order, and Ann must sign first.", code: 409);
+		$this->mockSigningService->method('sign')->willThrowException($refusal);
+		$this->mockSigningService->method('accept')->willThrowException($refusal);
+		$throttler = $this->createMock(originalClassName: IThrottler::class);
+		$throttler->expects($this->never())->method('registerAttempt');
+
+		foreach ([$this->controller(throttler: $throttler)->signDocument(), $this->controller(throttler: $throttler)->acceptDocument()] as $result) {
+			$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $result->getStatus());
+			$this->assertSame(expected: ['error' => 'not_your_turn'], actual: $result->getData());
+		}
+	}//end testOutOfTurnSignAndAcceptAnswer409()
+
+	/**
 	 * An accept-only recipient who sends the sign act gets 422, not 502
 	 * (signing-accept-only-recipient D5).
 	 *

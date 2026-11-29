@@ -192,6 +192,10 @@ class PortalSigningReceiverController extends Controller {
 				return $this->wrongAct(exception: $e);
 			}
 
+			if ($e->getCode() === Http::STATUS_CONFLICT) {
+				return $this->notYourTurn();
+			}
+
 			return $this->downstreamFailure(context: 'signDocument', exception: $e);
 		}
 
@@ -299,6 +303,10 @@ class PortalSigningReceiverController extends Controller {
 			if ($e->getCode() === Http::STATUS_FORBIDDEN) {
 				$this->logger->info('Filinq: portal acceptance refused: ' . $e->getMessage());
 				return new JSONResponse(['error' => 'signing_refused'], Http::STATUS_FORBIDDEN);
+			}
+
+			if ($e->getCode() === Http::STATUS_CONFLICT) {
+				return $this->notYourTurn();
 			}
 
 			return $this->downstreamFailure(context: 'acceptDocument', exception: $e);
@@ -627,6 +635,20 @@ class PortalSigningReceiverController extends Controller {
 			);
 		}
 	}//end registerRejectedAssertion()
+
+	/**
+	 * The answer when an earlier signer or recipient still has to act: 409.
+	 * The signer is already bound to the request, so this says only that
+	 * they must wait, never who they wait for. Not a rejected assertion, so
+	 * it does not count against the brute-force throttle.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 */
+	private function notYourTurn(): JSONResponse {
+		return new JSONResponse(['error' => 'not_your_turn'], Http::STATUS_CONFLICT);
+	}//end notYourTurn()
 
 	/**
 	 * The answer to the wrong act for the recipient's role: 422 with the
