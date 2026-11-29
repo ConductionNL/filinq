@@ -57,7 +57,7 @@ class ConsentRequestSender {
 	 * @param IL10N                    $l10n            Words the email.
 	 * @param LoggerInterface          $logger          Logger.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
 	 */
 	public function __construct(
 		private readonly ObjectBoundMail $mail,
@@ -81,7 +81,7 @@ class ConsentRequestSender {
 	 *                              A record that names no channel at all is `skipped`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/specs/consent-management/spec.md
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
 	 */
 	public function send(array $record, array $context): array {
 		$email   = trim((string)($context['contactEmail'] ?? ''));
@@ -120,7 +120,7 @@ class ConsentRequestSender {
 	 *
 	 * @return array<string, mixed> The outcome.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
 	 */
 	private function sendEmail(string $email, array $record, array $context): array {
 		$subject = $this->l10n->t('Request for consent to publish document %s', [(string)($context['documentId'] ?? '')]);
@@ -157,7 +157,7 @@ class ConsentRequestSender {
 	 *
 	 * @return string The reason.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
 	 */
 	private function undeliveredReason(string $outcome): string {
 		return match ($outcome) {
@@ -237,7 +237,7 @@ class ConsentRequestSender {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
 	 */
 	private function skipped(string $reason): array {
 		return ['notificationStatus' => 'skipped'] + $this->unsent(reason: $reason);

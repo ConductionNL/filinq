@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * as named arguments OpenRegister no longer has, so every consent request that
  * was sent answered 500 after the mail had gone out.
  *
- * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+ * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
  */
 class ConsentRecordNotificationTest extends TestCase {
 

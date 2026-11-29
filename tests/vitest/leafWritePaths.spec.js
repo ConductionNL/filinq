@@ -12,9 +12,9 @@
  *   - a create-from-email template maps no mail field onto one of them;
  *   - the leaf host code names none of them, so no host code writes them.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-signing/spec.md
- * @spec openspec/changes/leaf-integrations/specs/publication-consent/spec.md
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-signing/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/publication-consent/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 
 import { readFileSync } from 'node:fs'

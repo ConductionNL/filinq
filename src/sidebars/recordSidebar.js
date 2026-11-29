@@ -8,7 +8,7 @@
  * leaves, so the sidebar never shows the leaves of a record that is no longer
  * on screen.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 
 /**
@@ -21,7 +21,7 @@
  * @param {string} [record.title] The title shown in the sidebar header.
  * @param {object} [record.object] The loaded object, for the data tab.
  * @return {boolean} True when published; false without a state or an id.
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 export function publishRecord(state, { schema, id, title = '', object = null }) {
 	if (!state || !schema || !id) {
@@ -49,7 +49,7 @@ export function publishRecord(state, { schema, id, title = '', object = null }) 
  * @param {object|null} state The injected `objectSidebarState`.
  * @param {string} id The object id the page published.
  * @return {void}
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 export function withdrawRecord(state, id) {
 	if (!state || state.objectId !== String(id)) {
@@ -82,7 +82,7 @@ export function toggleRecordSidebar(state) {
  * @param {Function} options.record Reads the loaded record from the component.
  * @param {Function} [options.title] Reads the sidebar title from the record.
  * @return {object} The mixin.
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 export function recordLeafSidebarMixin({ schema, record, title = () => '' }) {
 	return {

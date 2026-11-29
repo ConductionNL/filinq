@@ -1443,7 +1443,7 @@ class SigningService implements SigningServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
 	 */
 	private function mailTurn(array $request, ?string $after): void {
 		if ($this->outputs->mail === null) {
@@ -1488,7 +1488,7 @@ class SigningService implements SigningServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SigningTurn is the stateless rule for a signer's name.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
 	 */
 	private function mailDeclined(array $request, array $signer, string $actorName, string $reason): void {
 		if ($this->outputs->mail === null) {

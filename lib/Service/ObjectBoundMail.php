@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+ * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
  * goes, through Nextcloud's mailer and unlinked; a mail to a user answers
  * {@see OUTCOME_UNAVAILABLE}, as there is no address to send it to.
  *
- * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+ * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
  */
 class ObjectBoundMail {
 
@@ -116,7 +116,7 @@ class ObjectBoundMail {
 	 *
 	 * @throws \Throwable When Nextcloud's mailer refuses the mail sent without OpenRegister.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
 	 */
 	public function toAddress(string $address, string $displayName, ObjectBoundMessage $message): string {
 		$sender = $this->sender();
@@ -143,7 +143,7 @@ class ObjectBoundMail {
 	 *
 	 * @return string OpenRegister's outcome, or OUTCOME_UNAVAILABLE.
 	 *
-	 * @spec openspec/changes/signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
 	 */
 	public function toUser(string $uid, ObjectBoundMessage $message): string {
 		$sender = $this->sender();

@@ -8,7 +8,7 @@
  * withdraws it when the page leaves (but never another page's record), and
  * toggles the sidebar only for a published record.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

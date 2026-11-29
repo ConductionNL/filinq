@@ -39,7 +39,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use OCA\OpenRegister\Service\Integration\LeafRendering;
 /**
  * Contributes the `filinq-documents` render leaf to OpenRegister.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 class RegisterDocumentsLeafListener extends MountedLeafListener {
 
@@ -95,7 +95,7 @@ class RegisterDocumentsLeafListener extends MountedLeafListener {
 	 *
 	 * @return LeafDescriptor The leaf.
 	 *
-	 * @spec openspec/changes/leaf-integrations/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/tasks.md#task-2-1
 	 */
 	protected function descriptor(): LeafDescriptor {
 		return new LeafDescriptor(

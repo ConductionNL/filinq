@@ -17,7 +17,7 @@
  * it: hiding on "not known" would hide a leaf whose app is installed, the same
  * rule `documentLeafTabs.js` keeps for `available: null`.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 
 /**
@@ -26,7 +26,7 @@
  * @param {object} [scope] The global scope to read `OC` from (window by default).
  * @return {Set<string>|null} The enabled app ids, or null when the page does not say.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 export function enabledApps(scope = globalThis) {
 	const roots = scope?.OC?.appswebroots
@@ -43,7 +43,7 @@ export function enabledApps(scope = globalThis) {
  * @param {Set<string>|null} enabled  The enabled app ids, or null when unknown.
  * @return {boolean} True when the leaf says it is unavailable or its app is known to be absent.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 export function isAbsentLeaf(provider, enabled) {
 	if (provider.available === false) {
@@ -60,7 +60,7 @@ export function isAbsentLeaf(provider, enabled) {
  * @param {Set<string>|null} enabled   The enabled app ids, or null when unknown.
  * @return {string[]} The leaf ids to hide, in registry order.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 export function absentLeafIds(providers, enabled) {
 	return (Array.isArray(providers) ? providers : [])
@@ -77,7 +77,7 @@ export function absentLeafIds(providers, enabled) {
  * @param {Set<string>|null} enabled    The enabled app ids, or null when unknown.
  * @return {string[]} The ids to hide, each once, the page's first.
  *
- * @spec openspec/changes/leaf-integrations/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 export function hiddenLeafTabs(pageHidden, providers, enabled) {
 	const own = Array.isArray(pageHidden) ? pageHidden.filter((id) => typeof id === 'string') : []
