@@ -39,8 +39,9 @@
 </template>
 
 <script>
-import { CnObjectSidebar, useIntegrationRegistry } from '@conduction/nextcloud-vue'
+import { useIntegrationRegistry } from '@conduction/nextcloud-vue'
 import { enabledApps, hiddenLeafTabs } from '../services/leafAvailability.js'
+import CnObjectSidebar from './lazyObjectSidebar.js'
 
 export default {
 	name: 'RecordLeafSidebar',
