@@ -185,6 +185,33 @@ class TemplateSlugResolverTest extends TestCase {
 	}//end testResolveWithoutTenantIdSkipsTenantLookup()
 
 	/**
+	 * The render endpoint has no Nextcloud session (the shared secret admits
+	 * it), so the template search runs without RBAC and multitenancy:
+	 * under the schema's `read: authenticated` rule it found nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
+	 */
+	public function testTheTemplateSearchRunsAsTheSystem(): void {
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturn(['q' => 'x']);
+		$mockObjectService->expects($this->once())
+			->method('searchObjectsPaginated')
+			->with(['q' => 'x'], false, false)
+			->willReturn([
+				'results' => [
+					['id' => 'results-tpl', 'namespace' => 'learniq', 'slug' => 'results-overview', 'tenantId' => null],
+				],
+				'total' => 1,
+			]);
+
+		$result = $this->buildResolver($mockObjectService)->resolve('learniq', 'results-overview');
+
+		$this->assertEquals('results-tpl', $result['id']);
+	}//end testTheTemplateSearchRunsAsTheSystem()
+
+	/**
 	 * assertAvailable() rejects a slug already claimed by the same
 	 * (namespace, tenantId) pair.
 	 *

@@ -169,10 +169,18 @@ class TemplateSlugResolver {
 	/**
 	 * Run a filtered template search.
 	 *
+	 * Read as the system: the render endpoint is a server-to-server call
+	 * that the shared secret already admitted (REQ-RRA-00), with no
+	 * Nextcloud session behind it, so a search under the template schema's
+	 * `read: authenticated` rule found no template and every render answered
+	 * 404. The duplicate-slug guard must see every template too.
+	 *
 	 * @param array<string, mixed> $filters OpenRegister search filters.
 	 * @param int $limit Result cap.
 	 *
 	 * @return array<int, mixed> Raw result rows.
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
 	 */
 	private function query(array $filters, int $limit): array {
 		$objectService = $this->getObjectService();
@@ -188,7 +196,7 @@ class TemplateSlugResolver {
 			schema: $config['schema']
 		);
 
-		$result = $objectService->searchObjectsPaginated(query: $query);
+		$result = $objectService->searchObjectsPaginated(query: $query, _rbac: false, _multitenancy: false);
 
 		return $result['results'] ?? [];
 	}//end query()
