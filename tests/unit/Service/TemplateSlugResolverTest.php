@@ -201,7 +201,7 @@ class TemplateSlugResolverTest extends TestCase {
 	 */
 	public function testTheRenderEndpointLookupRunsThroughTheSeam(): void {
 		$inSystem = false;
-		$contract = $this->createMock(ObjectServiceInterface::class);
+		$contract = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$contract->expects($this->once())->method('runAsSystem')->willReturnCallback(
 			function (callable $operation) use (&$inSystem): mixed {
 				$inSystem = true;
@@ -211,14 +211,18 @@ class TemplateSlugResolverTest extends TestCase {
 			}
 		);
 
-		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService = $this->createMock(originalClassName: ObjectService::class);
 		$mockObjectService->method('buildSearchQuery')->willReturn(['q' => 'x']);
 		$mockObjectService->expects($this->once())
 			->method('searchObjectsPaginated')
 			->willReturnCallback(
 				function (...$args) use (&$inSystem): array {
-					$this->assertTrue($inSystem, 'The search runs inside runAsSystem()');
-					$this->assertSame([['q' => 'x'], true, true], array_slice(array_values($args), 0, 3), 'RBAC and multitenancy stay on');
+					$this->assertTrue(condition: $inSystem, message: 'The search runs inside runAsSystem()');
+					$this->assertSame(
+						expected: [['q' => 'x'], true, true],
+						actual: array_slice(array_values($args), 0, 3),
+						message: 'RBAC and multitenancy stay on'
+					);
 					return [
 						'results' => [
 							['id' => 'results-tpl', 'namespace' => 'learniq', 'slug' => 'results-overview', 'tenantId' => null],
@@ -228,15 +232,15 @@ class TemplateSlugResolverTest extends TestCase {
 				}
 			);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->anything(),
-			$this->callback(fn (array $context): bool => str_contains((string) $context['reason'], 'render endpoint'))
+			$this->callback(callback: fn (array $context): bool => str_contains((string) $context['reason'], 'render endpoint'))
 		);
 		$seam = new SystemContextSeam(logger: $logger);
 
 		$objectServiceCalls = 0;
-		$mockContainer = $this->createMock(ContainerInterface::class);
+		$mockContainer = $this->createMock(originalClassName: ContainerInterface::class);
 		$mockContainer->method('get')->willReturnCallback(
 			function (string $id) use ($seam, $contract, $mockObjectService, &$objectServiceCalls): object {
 				if ($id === SystemContextSeam::class) {
@@ -252,17 +256,17 @@ class TemplateSlugResolverTest extends TestCase {
 				return $mockObjectService;
 			}
 		);
-		$mockAppManager = $this->createMock(IAppManager::class);
+		$mockAppManager = $this->createMock(originalClassName: IAppManager::class);
 		$mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
-		$registerResolver = $this->createMock(OpenRegisterResolver::class);
+		$registerResolver = $this->createMock(originalClassName: OpenRegisterResolver::class);
 		$registerResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
 
-		$resolver = new TemplateSlugResolver($mockContainer, $mockAppManager, $registerResolver);
+		$resolver = new TemplateSlugResolver(container: $mockContainer, appManager: $mockAppManager, registerResolver: $registerResolver);
 
-		$result = $resolver->resolveForRenderEndpoint('learniq', 'results-overview');
+		$result = $resolver->resolveForRenderEndpoint(namespace: 'learniq', slug: 'results-overview');
 
-		$this->assertEquals('results-tpl', $result['id']);
-		$this->assertFalse($inSystem);
+		$this->assertEquals(expected: 'results-tpl', actual: $result['id']);
+		$this->assertFalse(condition: $inSystem);
 	}//end testTheRenderEndpointLookupRunsThroughTheSeam()
 
 	/**
@@ -273,18 +277,24 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @spec openspec/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
 	 */
 	public function testResolveStaysUnderTheCascade(): void {
-		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService = $this->createMock(originalClassName: ObjectService::class);
 		$mockObjectService->method('buildSearchQuery')->willReturn(['q' => 'x']);
 		$mockObjectService->expects($this->once())
 			->method('searchObjectsPaginated')
 			->willReturnCallback(
 				function (...$args): array {
-					$this->assertSame([['q' => 'x'], true, true], array_slice(array_values($args), 0, 3), 'RBAC and multitenancy stay on');
+					$this->assertSame(
+						expected: [['q' => 'x'], true, true],
+						actual: array_slice(array_values($args), 0, 3),
+						message: 'RBAC and multitenancy stay on'
+					);
 					return ['results' => [['id' => 'tpl', 'tenantId' => null]], 'total' => 1];
 				}
 			);
 
-		$this->assertEquals('tpl', $this->buildResolver($mockObjectService)->resolve('learniq', 'report-card')['id']);
+		$resolver = $this->buildResolver(mockObjectService: $mockObjectService);
+
+		$this->assertEquals(expected: 'tpl', actual: $resolver->resolve(namespace: 'learniq', slug: 'report-card')['id']);
 	}//end testResolveStaysUnderTheCascade()
 
 	/**
