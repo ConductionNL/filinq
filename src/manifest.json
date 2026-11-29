@@ -96,6 +96,7 @@
 			"registerSlug": "filinq",
 			"schemaSlug": "dossier",
 			"urlTemplate": "/apps/filinq/dossiers/{uuid}",
+			"fileUrlTemplate": "/apps/filinq/my-documents?file={fileId}",
 			"displayName": "Dossier"
 		},
 		{

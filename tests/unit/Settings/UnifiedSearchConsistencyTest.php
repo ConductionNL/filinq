@@ -244,4 +244,29 @@ class UnifiedSearchConsistencyTest extends TestCase {
 
 	}//end testNoBespokeSearchProviderRegistered()
 
+	/**
+	 * A word inside a dossier's document opens that document in My documents (REQ-WCS-004).
+	 *
+	 * OpenRegister's unified search answers a match inside a file attached to a
+	 * dossier as a file hit; the dossier deep link's `fileUrlTemplate` makes that
+	 * hit open `/apps/filinq/my-documents?file=<id>`, which My documents turns
+	 * into the viewer on that file. The route must name a real manifest page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+	 */
+	public function testADossierDocumentHitOpensInMyDocuments(): void {
+		$links = $this->deepLinksBySchema();
+		$this->assertArrayHasKey(key: 'dossier', array: $links, message: 'the dossier needs a deep link');
+		$this->assertSame(
+			expected: '/apps/filinq/my-documents?file={fileId}',
+			actual: ($links['dossier']['fileUrlTemplate'] ?? null),
+			message: 'a document hit on a dossier opens My documents on that file'
+		);
+
+		$routes = array_map(static fn (array $page): string => (string) ($page['route'] ?? ''), ($this->manifest['pages'] ?? []));
+		$this->assertContains(needle: '/my-documents', haystack: $routes, message: 'My documents must be a manifest page');
+	}//end testADossierDocumentHitOpensInMyDocuments()
+
 }//end class
