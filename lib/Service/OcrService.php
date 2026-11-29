@@ -504,7 +504,7 @@ class OcrService implements OcrServiceInterface {
 	 * @return array{text: string, confidence: float, ocrProcessed: bool, words?: list<array{text: string, page: int, box: array<string, float>}>}
 	 *
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.2
 	 */
 	public function processFile(int $fileId): array {
 		if ($this->canRunOcr(fileId: $fileId) === false) {
@@ -559,7 +559,7 @@ class OcrService implements OcrServiceInterface {
 	 *
 	 * @throws Exception When OCR fails.
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.2
 	 */
 	private function ocrOfFile(int $fileId): array {
 		$file = $this->getFileById(fileId: $fileId);
@@ -609,7 +609,7 @@ class OcrService implements OcrServiceInterface {
 	 *                   \InvalidArgumentException when the file is not a PDF and \RuntimeException when the
 	 *                   layer was not written.
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.2
 	 */
 	public function addTextLayer(int $fileId): array {
 		if ($this->canRunOcr(fileId: $fileId) === false) {

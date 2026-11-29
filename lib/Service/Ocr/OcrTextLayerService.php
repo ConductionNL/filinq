@@ -117,7 +117,7 @@ class OcrTextLayerService {
 	 * @return array{status: string, pages: int, pagesWithText: int} WRITTEN, COPY_CREATED or one of the SKIP_*
 	 *                                                               reasons, with the page counts.
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.1
 	 */
 	public function write(File $file, string $languages, int $dpi): array {
 		$mimeType = $file->getMimeType();

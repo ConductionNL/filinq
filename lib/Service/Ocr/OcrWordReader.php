@@ -17,7 +17,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -67,7 +67,7 @@ class OcrWordReader {
 	 *
 	 * @throws RuntimeException When the pages of a PDF cannot be rendered.
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#requirement-ocr-answers-each-word-with-its-page-and-box-req-ocr-06
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#requirement-ocr-answers-each-word-with-its-page-and-box-req-ocr-06
 	 */
 	public function read(string $path, bool $isPdf, string $languages, int $dpi): array {
 		if ($isPdf === false) {
@@ -132,7 +132,7 @@ class OcrWordReader {
 	 *
 	 * @return list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}> The words; none without a page size.
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-word-on-the-second-page-has-its-page-and-a-relative-box
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-word-on-the-second-page-has-its-page-and-a-relative-box
 	 */
 	public function relative(OcrPage $page, int $number): array {
 		if ($page->width <= 0 || $page->height <= 0) {

@@ -59,7 +59,7 @@ final class OcrPage {
 	 * they are independent checks of one line.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#task-1.1
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.1
 	 */
 	public static function fromTsv(string $tsv): self {
 		$width  = 0;

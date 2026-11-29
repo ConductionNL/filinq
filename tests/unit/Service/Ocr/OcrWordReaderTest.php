@@ -9,7 +9,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -91,7 +91,7 @@ class OcrWordReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-word-on-the-second-page-has-its-page-and-a-relative-box
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/specs/ocr-document-scanning/spec.md#scenario-a-word-on-the-second-page-has-its-page-and-a-relative-box
 	 */
 	public function testAWordOnTheSecondPageHasItsPageAndARelativeBox(): void {
 		$before = glob(sys_get_temp_dir() . '/filinq_ocrwords_*');
@@ -122,7 +122,7 @@ class OcrWordReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.1
 	 */
 	public function testAnImageIsPageOne(): void {
 		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
@@ -142,7 +142,7 @@ class OcrWordReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.1
 	 */
 	public function testAPageWithoutASizeAnswersNoWords(): void {
 		$reader = $this->reader(tsvByImage: []);
@@ -158,7 +158,7 @@ class OcrWordReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ocr-word-positions-and-text-layer/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.1
 	 */
 	public function testARenderFailureThrowsAndCleansUp(): void {
 		$before = glob(sys_get_temp_dir() . '/filinq_ocrwords_*');

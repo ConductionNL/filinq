@@ -1,6 +1,6 @@
 # Tasks: ocr-word-positions-and-text-layer
 
-<!-- HYDRA CAP: max 20 unindented `- [ ]` lines. This file uses 6. -->
+<!-- HYDRA CAP: max 20 unindented `- [ ]` lines. This file uses 6 (all ticked). -->
 
 Supports Woo rows 4.14 and 4.15 through `opencatalogi/woo-redaction-scans-and-text-layer`
 (tasks 2.1-2.3, 3.1). Decision D2, option 1. The contract is OpenCatalogi's proposal, "Dependencies":
@@ -24,7 +24,10 @@ boxes, as OpenRegister REQ-AIS-001 expects) and `addTextLayer(int $fileId): arra
 
 ## 3. Verification
 
-- [ ] 3.1 Live: on a dev instance with Tesseract and Imagick, `processFile()` on a scanned letter answers words with boxes over the name, and `addTextLayer()` on a burned copy makes `pdftotext` read every page. (live pass)
-  - Partly done 29 Nov 2026 in a sandbox without Nextcloud: the real classes (`OcrWordReader`, `PdfPageRasterizer`, `SearchablePdfWriter`, `TesseractCommand`) on Tesseract 5.3.4 + Imagick over a three-page image-only A4 PDF at 150 dpi: 21 words, e.g. `{"text":"Vries,","page":1,"box":{"x":0.407258,"y":0.123717,"w":0.08629,"h":0.022235}}`; text layer `{words: 21, pages: 3, pagesWithText: 3}` and `pdftotext` reads all three pages. With that box burned black on page 1, the new layer has 3/3 pages with text and `pdftotext` finds no "Vries". Open: the same through `processFile()`/`addTextLayer()` on a Nextcloud instance.
+- [x] 3.1 Live: on a dev instance with Tesseract and Imagick, `processFile()` on a scanned letter answers words with boxes over the name, and `addTextLayer()` on a burned copy makes `pdftotext` read every page. (live pass)
+  - Done 29 Nov 2026 on a sandbox Nextcloud 34.0.6 (MariaDB 10.11, OpenRegister main, filinq development 01b22e95, Tesseract 5.3.4, PHP 8.3 Imagick), both methods called through the app container as the acting user `admin` on files in that user's folder. Letter: an image-only three-page A4 PDF at 150 dpi (`pdftotext` reads nothing).
+  - `processFile()`: `ocrProcessed: true`, confidence 95.3, 21 words; the name has its box, `{"text":"Vries,","page":1,"box":{"x":0.339516,"y":0.167617,"w":0.075,"h":0.017104}}`, and page 3 `{"text":"Jansen","page":3,"box":{"x":0.125806,"y":0.156784,"w":0.091129,"h":0.018244}}`.
+  - That box burned black on page 1 of a copy, uploaded as a new file: `addTextLayer()` answers `{"fileId":105,"pages":3,"pagesWithText":3}`, the file has a new version (the burned copy stays in its version history), and `pdftotext` reads every page ("Gemeente Voorbeeld Geachte heer De MN Uw bezwaar is ontvangen.", "Wij behandelen het binnen zes weken.", "Met vriendelijke groet, P. Jansen"), with no "Vries" in the file.
+  - Refusals live: a JPEG throws `InvalidArgumentException` ("A text layer is written onto a PDF, not onto image/jpeg."), an unknown file id throws `Exception` ("File 99999 was not found.").
 - [x] 3.2 Tell the OpenCatalogi lane the filinq tests to link from its contract tests (OpenCatalogi task 2.3): the test names above.
   - Done 29 Nov 2026: a line in the pipeline's builders-idle.md names this PR, the contract and the five filinq tests to link.
