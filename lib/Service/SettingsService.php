@@ -85,7 +85,6 @@ class SettingsService implements SettingsServiceInterface {
 		'signing_request_expiry_days'                => ['30', 'int'],
 		'signing_guardian_consent_age'               => ['16', 'text'],
 		'filinq.anonymisation.default_output_format' => ['pdf-only', 'text'],
-		'filinq.review.checked_gate'                 => ['enforced', 'text'],
 		'filinq.review.certain_from'                 => ['0.85', 'float'],
 		'extraction_unattended_threshold'            => ['0.9', 'text'],
 		self::FOUR_EYES_KEY                          => [self::FOUR_EYES_DEFAULT, 'text'],
