@@ -813,16 +813,34 @@ class SettingsServiceTest extends TestCase {
 				$this->throwException(new RuntimeException('down'))
 			);
 
-		$listed = $this->settingsService->getAllSettings();
-		$this->assertTrue($listed['openRegisters']);
-		$this->assertSame([['id' => 1]], $listed['availableRegisters']);
+		$this->assertSame(expected: [['id' => 1]], actual: $this->settingsService->getAvailableRegisters());
 
 		$this->mockLogger->expects($this->once())->method('info');
-		$failed = $this->settingsService->getAllSettings();
-		$this->assertTrue($failed['openRegisters']);
-		$this->assertSame([], $failed['availableRegisters']);
+		$this->assertSame(expected: [], actual: $this->settingsService->getAvailableRegisters());
 
 	}//end testGetAllSettingsListsRegistersAndSurvivesADiscoveryFailure()
+
+	/**
+	 * 🔴 THE REGISTERS ARE NOT DISCOVERED UNLESS ASKED FOR. Every register with
+	 * all its schemas is ~300 KB on a fleet instance and only the admin
+	 * settings page lists them; every app page and the resolvers read the
+	 * settings too and paid for the discovery on each request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	public function testTheRegistersAreOnlyDiscoveredWhenAskedFor(): void {
+		$this->mockOpenRegister->method('isInstalled')->willReturn(true);
+		$this->mockConfig->method('getValueString')->willReturn('1');
+		$this->mockDiscoveryService->expects($this->never())->method('fetchAvailableRegisters');
+
+		$settings = $this->settingsService->getAllSettings();
+
+		$this->assertTrue(condition: $settings['openRegisters']);
+		$this->assertSame(expected: [], actual: $settings['availableRegisters']);
+
+	}//end testTheRegistersAreOnlyDiscoveredWhenAskedFor()
 
 	/**
 	 * A failure while loading the settings surfaces as a RuntimeException.
