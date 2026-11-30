@@ -268,6 +268,15 @@ test.describe('Documents are found by the words in them', () => {
 		const context = await browser.newContext({
 			storageState: { cookies: [], origins: [] },
 		})
+		// A fresh user wears the product walkthrough, whose full dim layer
+		// takes every click; global-setup marks it seen for the admin only.
+		await context.addInitScript(() => {
+			try {
+				window.localStorage.setItem('cn-walkthrough-seen:filinq', '999.0.0')
+			} catch {
+				// localStorage unavailable: the click below then reports it.
+			}
+		})
 		try {
 			const own = await context.newPage()
 			await own.goto('/index.php/login', { waitUntil: 'domcontentloaded' })
