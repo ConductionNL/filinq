@@ -5,7 +5,9 @@
  *
  * 🔴 A SCANNER THAT JAMS AT 02:00 FAILS EVERY PAGE IT FEEDS. Four hundred
  * notifications is the same silence with noise in front of it, and the
- * registrar turns the channel off. So the rule coalesces and digests.
+ * registrar turns the channel off. So the rule folds them into one daily
+ * digest. It declares no coalesce window as well: OpenRegister allows one
+ * batching mechanism per rule and ignores a rule that declares both.
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Settings
@@ -60,19 +62,44 @@ class IntakeFailureNotificationTest extends TestCase {
 	}//end testTheRuleFiresOnAFailedReading()
 
 	/**
-	 * 🔴 A STORM IS ONE MESSAGE, NOT HUNDREDS. Both halves are declared: a
-	 * coalescing window for the burst, and a daily digest for the rest.
+	 * 🔴 A STORM IS ONE MESSAGE, NOT HUNDREDS. The rule declares a daily digest
+	 * and no coalesce window: OpenRegister refuses a rule that pairs the two
+	 * (notification-digest-and-coalesce-mutually-exclusive), and a refused rule
+	 * tells nobody about a failed reading.
+	 *
+	 * @spec openspec/specs/filinq-notifications/spec.md
 	 *
 	 * @return void
 	 */
 	public function testAStormProducesOneMessageRatherThanHundreds(): void {
 		$rule = $this->rule();
 
-		$this->assertArrayHasKey('coalesce', $rule);
-		$this->assertGreaterThan(0, $rule['coalesce']['windowSeconds']);
 		$this->assertSame('daily', $rule['digest']['schedule']);
 		$this->assertSame('08:30', $rule['digest']['at']);
+		$this->assertArrayNotHasKey(key: 'coalesce', array: $rule);
 	}//end testAStormProducesOneMessageRatherThanHundreds()
+
+	/**
+	 * 🔴 NO READING-FAILED RULE PAIRS A DIGEST WITH A COALESCE WINDOW. The same
+	 * rule sits on intakeDocument, bridgeSource and externalDocument; one that
+	 * declares both is dropped at import, so every one of them keeps only the
+	 * daily digest.
+	 *
+	 * @spec openspec/specs/filinq-notifications/spec.md
+	 *
+	 * @return void
+	 */
+	public function testNoReadingFailedRuleDeclaresBothBatchingMechanisms(): void {
+		$path = dirname(__DIR__, 3).'/lib/Settings/filinq_register.json';
+		$decoded = json_decode((string)file_get_contents($path), true);
+		$this->assertIsArray(actual: $decoded);
+
+		foreach (['intakeDocument', 'bridgeSource', 'externalDocument'] as $schema) {
+			$rule = $decoded['components']['schemas'][$schema]['x-openregister-notifications']['readingFailed'];
+			$this->assertArrayHasKey(key: 'digest', array: $rule, message: $schema);
+			$this->assertArrayNotHasKey(key: 'coalesce', array: $rule, message: $schema);
+		}
+	}//end testNoReadingFailedRuleDeclaresBothBatchingMechanisms()
 
 	/**
 	 * The digest names a timezone, so 08:30 is 08:30 where the registrars are

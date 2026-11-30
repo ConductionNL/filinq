@@ -7032,10 +7032,6 @@
                                 ]
                             }
                         ],
-                        "coalesce": {
-                            "windowSeconds": 3600,
-                            "maxEvents": 50
-                        },
                         "digest": {
                             "schedule": "daily",
                             "at": "08:30",
@@ -14601,10 +14597,6 @@
                                 ]
                             }
                         ],
-                        "coalesce": {
-                            "windowSeconds": 3600,
-                            "maxEvents": 50
-                        },
                         "digest": {
                             "schedule": "daily",
                             "at": "08:30",
@@ -14803,10 +14795,6 @@
                                 ]
                             }
                         ],
-                        "coalesce": {
-                            "windowSeconds": 3600,
-                            "maxEvents": 50
-                        },
                         "digest": {
                             "schedule": "daily",
                             "at": "08:30",
