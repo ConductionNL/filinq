@@ -1,5 +1,5 @@
 {
-	"$comment": "A letter template pipelinq's letter dialog offers (PqBriefOpstellen): \"Uitnodiging gesprek vergunning\" in the pipelinq namespace. It reads the client and, when the letter is about a ticket, that ticket (pipelinq passes them as `client` and `ticket`), and names the fields it fills in `mergeFields`, so the dialog's preview lists them under Voor je ingevuld.",
+	"$comment": "A letter template pipelinq's letter dialog offers (PqComposeLetter): \"Uitnodiging gesprek vergunning\" in the pipelinq namespace. It reads the client and, when the letter is about a ticket, that ticket (pipelinq passes them as `client` and `ticket`), and names the fields it fills in `mergeFields`, so the dialog's preview lists them under Voor je ingevuld.",
 	"objects": [
 		{
 			"key": "sjabloon-pipelinq-uitnodiging-gesprek-vergunning",

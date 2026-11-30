@@ -2,7 +2,7 @@
 
 ## Why
 
-An app that makes a document from a filinq template (pipelinq's letter dialog, board PqBriefOpstellen) shows the user the letter before it is made and lists what filinq filled in for them, with a line saying whether anything is missing ("Alle 4 velden ingevuld, niets ontbreekt"). filinq's preview returns only the rendered HTML. A caller cannot tell which fields the template uses, which were filled from the record, and which stayed empty.
+An app that makes a document from a filinq template (pipelinq's letter dialog, board PqComposeLetter) shows the user the letter before it is made and lists what filinq filled in for them, with a line saying whether anything is missing ("Alle 4 velden ingevuld, niets ontbreekt"). filinq's preview returns only the rendered HTML. A caller cannot tell which fields the template uses, which were filled from the record, and which stayed empty.
 
 ## What changes
 

@@ -1,4 +1,4 @@
 # Screens
 
-- FqAfdrukvoorbeeld https://identity.conduction.nl/screens/board?id=filinq/FqAfdrukvoorbeeld
-- FqCorrespondentie https://identity.conduction.nl/screens/board?id=filinq/FqCorrespondentie
+- FqPrintPreview https://identity.conduction.nl/screens/board?id=filinq/FqPrintPreview
+- FqCorrespondence https://identity.conduction.nl/screens/board?id=filinq/FqCorrespondence

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqOfferte's Voorbeeld pdf: the quote template in the
+ * Example data for PqQuote's Voorbeeld pdf: the quote template in the
  * pipelinq namespace.
  *
  * @category Test

@@ -16,7 +16,7 @@ vi.mock('@nextcloud/l10n', () => ({
 }))
 
 /**
- * The documents leaf names the dossier a case's files sit in, as board DqZaak
+ * The documents leaf names the dossier a case's files sit in, as board DqCase
  * "Gekoppeld" draws it, and lists a file in no dossier on its own.
  *
  * @spec openspec/specs/leaves-library-card/spec.md#requirement-the-documents-leaf-reports-to-the-library-card-and-the-linked-card

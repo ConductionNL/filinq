@@ -194,7 +194,7 @@ for the whole transaction from the `signingRequest`, its `signerRecord`
 objects and its `signingAuditEntry` trail, sealed as a waarmerk with
 `sealType: signing-evidence` (REQ-DDWMK-002), with no document content
 beyond the title and the checksums. The signing request page MUST offer it
-as the board `filinq/FqOndertekenverzoek` draws.
+as the board `filinq/FqSigningRequest` draws.
 
 #### Scenario: What the evidence document holds, and where it is offered
 

@@ -1,3 +1,3 @@
 # Screens
 
-- FqMapAnalyse https://identity.conduction.nl/screens/board?id=filinq/FqMapAnalyse
+- FqFolderAnalysis https://identity.conduction.nl/screens/board?id=filinq/FqFolderAnalysis

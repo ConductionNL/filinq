@@ -1,3 +1,3 @@
 # Screens
 
-- FqClassificatie https://identity.conduction.nl/screens/board?id=filinq/FqClassificatie
+- FqClassification https://identity.conduction.nl/screens/board?id=filinq/FqClassification

@@ -2,7 +2,7 @@
 
 ## Why
 
-ADR-004 Settings (amended 29 Nov 2026, hydra change `admin-settings-tabs`, row 11) makes every fleet admin page one `CnAdminSettingsShell` with tabs: board look, underline strip, the open tab in the address fragment, one tab mounted at a time, the version card on the first tab. Filinq's admin page was 26 sections in one column under the Nextcloud look, so an administrator scrolled past signing, mail and archiving to find one setting, and the page mounted (and fetched for) every section at once. Board FqInstellingen now draws the tab strip (design-system#1242).
+ADR-004 Settings (amended 29 Nov 2026, hydra change `admin-settings-tabs`, row 11) makes every fleet admin page one `CnAdminSettingsShell` with tabs: board look, underline strip, the open tab in the address fragment, one tab mounted at a time, the version card on the first tab. Filinq's admin page was 26 sections in one column under the Nextcloud look, so an administrator scrolled past signing, mail and archiving to find one setting, and the page mounted (and fetched for) every section at once. Board FqSettings now draws the tab strip (design-system#1242).
 
 ## What changes
 

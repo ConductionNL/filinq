@@ -1,3 +1,3 @@
 # Screens
 
-- FqSjabloon https://identity.conduction.nl/screens/board?id=filinq/FqSjabloon
+- FqTemplate https://identity.conduction.nl/screens/board?id=filinq/FqTemplate

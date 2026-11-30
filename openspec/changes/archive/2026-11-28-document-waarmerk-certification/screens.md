@@ -1,4 +1,4 @@
 # Screens
 
-- FqHandtekeningControleren https://identity.conduction.nl/screens/board?id=filinq/FqHandtekeningControleren
-- FqOndertekenverzoek https://identity.conduction.nl/screens/board?id=filinq/FqOndertekenverzoek
+- FqVerifySignature https://identity.conduction.nl/screens/board?id=filinq/FqVerifySignature
+- FqSigningRequest https://identity.conduction.nl/screens/board?id=filinq/FqSigningRequest

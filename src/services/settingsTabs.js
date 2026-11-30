@@ -2,14 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin settings page's tab strip (board FqInstellingen, hydra
+ * The admin settings page's tab strip (board FqSettings, hydra
  * admin-settings-tabs): the tabs and the tab the address fragment opens.
  */
 
 import { translate as t } from '@nextcloud/l10n'
 
 /**
- * The admin page's tabs, General first (board FqInstellingen).
+ * The admin page's tabs, General first (board FqSettings).
  *
  * @return {Array<{id: string, label: string}>} The tabs.
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-groups-its-sections-in-tabs

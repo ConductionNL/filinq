@@ -1,6 +1,6 @@
 {
 	"set": "zuiddrecht",
-	"$comment": "filinq's part of the Zuiddrecht example set: the dossier 'Fietspad Lindelaan' with three documents (the advice, the council proposal and the residents' complaints list), each a document record on case 2026-0110 'Verlichting fietspad Lindelaan', which portaliq writes. DqZaak's 'Gekoppeld' card lists it as Dossier \"Fietspad Lindelaan\" (3 stukken). The dossier holds the files in its own folder; each record names its file with {{file:dossier-fietspad-lindelaan.n}}, the n-th file the dossier carries (needs OpenRegister's file placeholder, ConductionNL/openregister#4965).",
+	"$comment": "filinq's part of the Zuiddrecht example set: the dossier 'Fietspad Lindelaan' with three documents (the advice, the council proposal and the residents' complaints list), each a document record on case 2026-0110 'Verlichting fietspad Lindelaan', which portaliq writes. DqCase's 'Gekoppeld' card lists it as Dossier \"Fietspad Lindelaan\" (3 stukken). The dossier holds the files in its own folder; each record names its file with {{file:dossier-fietspad-lindelaan.n}}, the n-th file the dossier carries (needs OpenRegister's file placeholder, ConductionNL/openregister#4965).",
 	"after": [
 		"portaliq"
 	],

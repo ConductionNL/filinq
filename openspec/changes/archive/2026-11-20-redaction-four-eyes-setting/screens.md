@@ -1,5 +1,5 @@
 # Screens
 
-- FqInstellingen https://identity.conduction.nl/screens/board?id=filinq/FqInstellingen (Anonymisation section: the four-eyes choice)
-- FqAnonimiseren https://identity.conduction.nl/screens/board?id=filinq/FqAnonimiseren (review card: a colleague must anonymise)
-- FqZaakDocumenten https://identity.conduction.nl/screens/board?id=filinq/FqZaakDocumenten (case documents: the same hint from inside the case system)
+- FqSettings https://identity.conduction.nl/screens/board?id=filinq/FqSettings (Anonymisation section: the four-eyes choice)
+- FqAnonymise https://identity.conduction.nl/screens/board?id=filinq/FqAnonymise (review card: a colleague must anonymise)
+- FqCaseDocuments https://identity.conduction.nl/screens/board?id=filinq/FqCaseDocuments (case documents: the same hint from inside the case system)

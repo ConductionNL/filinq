@@ -1,3 +1,3 @@
 # Screens
 
-- FqCorrespondentie https://identity.conduction.nl/screens/board?id=filinq/FqCorrespondentie
+- FqCorrespondence https://identity.conduction.nl/screens/board?id=filinq/FqCorrespondence

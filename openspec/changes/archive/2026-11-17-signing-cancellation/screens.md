@@ -1,3 +1,3 @@
 # Screens
 
-- FqOndertekenverzoek https://identity.conduction.nl/screens/board?id=filinq/FqOndertekenverzoek
+- FqSigningRequest https://identity.conduction.nl/screens/board?id=filinq/FqSigningRequest

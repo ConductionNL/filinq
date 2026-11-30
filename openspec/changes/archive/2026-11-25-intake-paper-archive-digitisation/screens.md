@@ -1,3 +1,3 @@
 # Screens
 
-- FqInvoerkanalen https://identity.conduction.nl/screens/board?id=filinq/FqInvoerkanalen
+- FqInputChannels https://identity.conduction.nl/screens/board?id=filinq/FqInputChannels

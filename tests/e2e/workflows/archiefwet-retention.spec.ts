@@ -12,7 +12,7 @@
  * ⚠️ NOT BUILT YET. No task of this change is ticked: there is no `archief`
  * register, no Archiefbeheer admin section and no Archiefbeheer pages in
  * `src/manifest.d/`. This file is written from the spec, design.md and
- * screens.md (boards filinq/FqBewaren, filinq/FqDocument), and it WILL FAIL
+ * screens.md (boards filinq/FqRetention, filinq/FqDocument), and it WILL FAIL
  * until the code lands. The OpenRegister half is real and read from OR's
  * code: `GET/PUT /api/settings/archival`, `GET /api/archival/destruction-lists`,
  * `GET /api/archival/destruction-lists/{id}`, `POST .../approve` with

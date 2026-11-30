@@ -614,7 +614,7 @@ as before this change.
 
 ### Requirement: The admin page groups its sections in tabs (REQ-SET-13)
 
-The filinq admin page MUST be one `CnAdminSettingsShell` with the board look and an underline tab strip (board FqInstellingen): General (with the version card), Detection and anonymisation, Documents, Signing, Archiving, Mail and Privacy. Only the open tab MUST be mounted, and the open tab MUST be the address fragment (`#<id>`); a fragment that names no tab MUST open General. The path under the title MUST name the open tab. Every tab holding fields saved together MUST show the Save All Settings button, and that button MUST save the whole page.
+The filinq admin page MUST be one `CnAdminSettingsShell` with the board look and an underline tab strip (board FqSettings): General (with the version card), Detection and anonymisation, Documents, Signing, Archiving, Mail and Privacy. Only the open tab MUST be mounted, and the open tab MUST be the address fragment (`#<id>`); a fragment that names no tab MUST open General. The path under the title MUST name the open tab. Every tab holding fields saved together MUST show the Save All Settings button, and that button MUST save the whole page.
 
 #### Scenario: A fragment opens its tab
 @e2e tests/e2e/admin-settings-tabs.spec.ts
@@ -674,7 +674,7 @@ The filinq admin page MUST be one `CnAdminSettingsShell` with the board look and
 
 ### Admin Settings Page (`Settings.vue`)
 
-One `CnAdminSettingsShell` (board look, underline tab strip, the open tab in the fragment, one tab mounted at a time; board FqInstellingen, REQ-SET-13) with seven tabs:
+One `CnAdminSettingsShell` (board look, underline tab strip, the open tab in the fragment, one tab mounted at a time; board FqSettings, REQ-SET-13) with seven tabs:
 
 1. **General** (`#general`): version card, Data storage (register and schema per object type), Confidentiality labels, Page layouts
 2. **Detection and anonymisation** (`#detection`): anonymiser backend warning, Anonymisation, Entity types to detect, Entity detection provider, Legal basis per entity type, Consent settings (objection period), Model filling

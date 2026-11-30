@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqBriefOpstellen: a letter template in the pipelinq
+ * Example data for PqComposeLetter: a letter template in the pipelinq
  * namespace that names the fields it fills.
  *
  * @category Test

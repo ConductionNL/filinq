@@ -1,4 +1,4 @@
 # Screens
 
-- DqZaak https://identity.conduction.nl/screens/board?id=dossiq/DqZaak
-- FqZaakDocumenten https://identity.conduction.nl/screens/board?id=filinq/FqZaakDocumenten
+- DqCase https://identity.conduction.nl/screens/board?id=dossiq/DqCase
+- FqCaseDocuments https://identity.conduction.nl/screens/board?id=filinq/FqCaseDocuments

@@ -1,7 +1,7 @@
 {
 	"defaults": {
 		"html": [
-			"<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqInstellingen):",
+			"<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqSettings):",
 			"\t     one shell, seven tabs, the open tab in the fragment (#detection), one tab mounted at a time.",
 			"\t     The first tab is the default slot under the version card. -->",
 			"<x-cnadminsettingsshell appid=\"filinq\" appname=\"Filinq\" look=\"board\" title=\"Filinq\" data-tabs=\"[{&quot;id&quot;:&quot;general&quot;,&quot;label&quot;:&quot;General&quot;},{&quot;id&quot;:&quot;detection&quot;,&quot;label&quot;:&quot;Detection and anonymisation&quot;},{&quot;id&quot;:&quot;documents&quot;,&quot;label&quot;:&quot;Documents&quot;},{&quot;id&quot;:&quot;signing&quot;,&quot;label&quot;:&quot;Signing&quot;},{&quot;id&quot;:&quot;archiving&quot;,&quot;label&quot;:&quot;Archiving&quot;},{&quot;id&quot;:&quot;mail&quot;,&quot;label&quot;:&quot;Mail&quot;},{&quot;id&quot;:&quot;privacy&quot;,&quot;label&quot;:&quot;Privacy&quot;}]\" tabsvariant=\"underline\" tabinfragment=\"\" lazytabs=\"\" data-breadcrumbs=\"[{&quot;label&quot;:&quot;Administration settings&quot;,&quot;href&quot;:&quot;//index.php/settings/admin&quot;},{&quot;label&quot;:&quot;Filinq&quot;},{&quot;label&quot;:&quot;General&quot;}]\" breadcrumbnote=\"applies to the whole organisation\" docurl=\"https://filinq.app\" showreimport=\"false\" data-on-ontabchange=\"\">",
@@ -460,7 +460,7 @@
 	},
 	"flipped": {
 		"html": [
-			"<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqInstellingen):",
+			"<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqSettings):",
 			"\t     one shell, seven tabs, the open tab in the fragment (#detection), one tab mounted at a time.",
 			"\t     The first tab is the default slot under the version card. -->",
 			"<x-cnadminsettingsshell appid=\"filinq\" appname=\"Filinq\" look=\"board\" title=\"Filinq\" data-tabs=\"[{&quot;id&quot;:&quot;general&quot;,&quot;label&quot;:&quot;General&quot;},{&quot;id&quot;:&quot;detection&quot;,&quot;label&quot;:&quot;Detection and anonymisation&quot;},{&quot;id&quot;:&quot;documents&quot;,&quot;label&quot;:&quot;Documents&quot;},{&quot;id&quot;:&quot;signing&quot;,&quot;label&quot;:&quot;Signing&quot;},{&quot;id&quot;:&quot;archiving&quot;,&quot;label&quot;:&quot;Archiving&quot;},{&quot;id&quot;:&quot;mail&quot;,&quot;label&quot;:&quot;Mail&quot;},{&quot;id&quot;:&quot;privacy&quot;,&quot;label&quot;:&quot;Privacy&quot;}]\" tabsvariant=\"underline\" tabinfragment=\"\" lazytabs=\"\" data-breadcrumbs=\"[{&quot;label&quot;:&quot;Administration settings&quot;,&quot;href&quot;:&quot;//index.php/settings/admin&quot;},{&quot;label&quot;:&quot;Filinq&quot;},{&quot;label&quot;:&quot;General&quot;}]\" breadcrumbnote=\"applies to the whole organisation\" docurl=\"https://filinq.app\" showreimport=\"false\" data-on-ontabchange=\"\">",
@@ -1023,7 +1023,7 @@
 	},
 	"unset": {
 		"html": [
-			"<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqInstellingen):",
+			"<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqSettings):",
 			"\t     one shell, seven tabs, the open tab in the fragment (#detection), one tab mounted at a time.",
 			"\t     The first tab is the default slot under the version card. -->",
 			"<x-cnadminsettingsshell appid=\"filinq\" appname=\"Filinq\" look=\"board\" title=\"Filinq\" data-tabs=\"[{&quot;id&quot;:&quot;general&quot;,&quot;label&quot;:&quot;General&quot;},{&quot;id&quot;:&quot;detection&quot;,&quot;label&quot;:&quot;Detection and anonymisation&quot;},{&quot;id&quot;:&quot;documents&quot;,&quot;label&quot;:&quot;Documents&quot;},{&quot;id&quot;:&quot;signing&quot;,&quot;label&quot;:&quot;Signing&quot;},{&quot;id&quot;:&quot;archiving&quot;,&quot;label&quot;:&quot;Archiving&quot;},{&quot;id&quot;:&quot;mail&quot;,&quot;label&quot;:&quot;Mail&quot;},{&quot;id&quot;:&quot;privacy&quot;,&quot;label&quot;:&quot;Privacy&quot;}]\" tabsvariant=\"underline\" tabinfragment=\"\" lazytabs=\"\" data-breadcrumbs=\"[{&quot;label&quot;:&quot;Administration settings&quot;,&quot;href&quot;:&quot;//index.php/settings/admin&quot;},{&quot;label&quot;:&quot;Filinq&quot;},{&quot;label&quot;:&quot;General&quot;}]\" breadcrumbnote=\"applies to the whole organisation\" docurl=\"https://filinq.app\" showreimport=\"false\" data-on-ontabchange=\"\">",
@@ -1482,7 +1482,7 @@
 	},
 	"mixed": {
 		"html": [
-			"<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqInstellingen):",
+			"<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqSettings):",
 			"\t     one shell, seven tabs, the open tab in the fragment (#detection), one tab mounted at a time.",
 			"\t     The first tab is the default slot under the version card. -->",
 			"<x-cnadminsettingsshell appid=\"filinq\" appname=\"Filinq\" look=\"board\" title=\"Filinq\" data-tabs=\"[{&quot;id&quot;:&quot;general&quot;,&quot;label&quot;:&quot;General&quot;},{&quot;id&quot;:&quot;detection&quot;,&quot;label&quot;:&quot;Detection and anonymisation&quot;},{&quot;id&quot;:&quot;documents&quot;,&quot;label&quot;:&quot;Documents&quot;},{&quot;id&quot;:&quot;signing&quot;,&quot;label&quot;:&quot;Signing&quot;},{&quot;id&quot;:&quot;archiving&quot;,&quot;label&quot;:&quot;Archiving&quot;},{&quot;id&quot;:&quot;mail&quot;,&quot;label&quot;:&quot;Mail&quot;},{&quot;id&quot;:&quot;privacy&quot;,&quot;label&quot;:&quot;Privacy&quot;}]\" tabsvariant=\"underline\" tabinfragment=\"\" lazytabs=\"\" data-breadcrumbs=\"[{&quot;label&quot;:&quot;Administration settings&quot;,&quot;href&quot;:&quot;//index.php/settings/admin&quot;},{&quot;label&quot;:&quot;Filinq&quot;},{&quot;label&quot;:&quot;General&quot;}]\" breadcrumbnote=\"applies to the whole organisation\" docurl=\"https://filinq.app\" showreimport=\"false\" data-on-ontabchange=\"\">",

@@ -1,6 +1,6 @@
 # Tasks: admin-settings-tabs
 
-- [x] 1.1 Board FqInstellingen draws the tab strip and the General tab (design-system#1242)
+- [x] 1.1 Board FqSettings draws the tab strip and the General tab (design-system#1242)
 - [x] 1.2 Shell props `look="board"`, `tabs`, `tabsVariant="underline"`, `tabInFragment`, `lazyTabs`, path under the title; nextcloud-vue `^2.262.0`
 - [x] 1.3 The 26 sections grouped into the seven tabs; `SaveAllBar` under General, Detection and anonymisation, Documents and Signing
 - [x] 1.4 Jest `Settings.tabs.spec.js` (tab list, fragment, path); golden `settings-page.json` re-recorded (same switches, same settings written, new order)

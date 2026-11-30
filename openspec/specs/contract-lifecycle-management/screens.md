@@ -1,3 +1,3 @@
 # Screens
 
-- FqContracten https://identity.conduction.nl/screens/board?id=filinq/FqContracten
+- FqContracts https://identity.conduction.nl/screens/board?id=filinq/FqContracts
