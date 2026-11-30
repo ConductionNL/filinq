@@ -32,6 +32,8 @@ namespace OCA\Filinq\Service\Redaction;
 
 /**
  * Puts the engine's verdict in the run result.
+ *
+ * @spec openspec/changes/redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md
  */
 class RedactionVerdictRecorder {
 
@@ -101,26 +103,54 @@ class RedactionVerdictRecorder {
 			];
 		}
 
-		$verdict = (string) ($verification['verdict'] ?? '');
-		if (in_array($verdict, self::VERDICTS, true) === false) {
-			$verdict = self::UNVERIFIABLE;
-		}
-
-		$findings = [];
-		foreach ((array) ($verification['findings'] ?? []) as $finding) {
-			if (is_array($finding) === true && is_string($finding['route'] ?? null) === true) {
-				$findings[] = ['route' => $finding['route'], 'count' => (int) ($finding['count'] ?? 0)];
-			}
-		}
+		$verdict = self::verdictOf(word: ($verification['verdict'] ?? null));
 
 		return [
 			'verdict' => $verdict,
 			'outputMode' => (string) ($verification['outputMode'] ?? ''),
 			'routesChecked' => array_values(array_filter((array) ($verification['routesChecked'] ?? []), 'is_string')),
-			'findings' => $findings,
+			'findings' => self::findingsOf(findings: ($verification['findings'] ?? [])),
 			// Only a clean verdict may be published, whatever the flag says.
 			'mayBePublished' => $verdict === self::CLEAN && ($verification['mayBePublished'] ?? false) === true,
 		];
 
 	}//end normalise()
+	/**
+	 * The engine's verdict word, or `unverifiable` for one nobody declared.
+	 *
+	 * @param mixed $word The verdict OpenRegister gave.
+	 *
+	 * @return string One of VERDICTS.
+	 *
+	 * @spec exclude Reduction helper behind normalise().
+	 */
+	private static function verdictOf(mixed $word): string {
+		if (in_array($word, self::VERDICTS, true) === true) {
+			return $word;
+		}
+
+		return self::UNVERIFIABLE;
+
+	}//end verdictOf()
+
+	/**
+	 * The findings as route and count, dropping anything without a route.
+	 *
+	 * @param mixed $findings OpenRegister's findings.
+	 *
+	 * @return list<array{route: string, count: int}> The findings.
+	 *
+	 * @spec exclude Reduction helper behind normalise().
+	 */
+	private static function findingsOf(mixed $findings): array {
+		$out = [];
+		foreach ((array) $findings as $finding) {
+			if (is_string($finding['route'] ?? null) === true) {
+				$out[] = ['route' => $finding['route'], 'count' => (int) ($finding['count'] ?? 0)];
+			}
+		}
+
+		return $out;
+
+	}//end findingsOf()
 }//end class

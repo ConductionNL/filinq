@@ -215,8 +215,9 @@ class PublicationReadiness {
 	 *
 	 * Only asked when there is a redacted copy and the accessibility service is available.
 	 *
-	 * @param array<string, mixed> $record   The publication record
-	 * @param string               $redacted The redacted copy, '' when there is none
+	 * @param array<string, mixed>      $record   The publication record
+	 * @param string                    $redacted The redacted copy, '' when there is none
+	 * @param array<string, mixed>|null $link     The anonymisation link of the document
 	 *
 	 * @return array{0: array<string, mixed>, 1: list<string>} The record and the warnings.
 	 */
