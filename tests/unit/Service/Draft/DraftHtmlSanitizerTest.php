@@ -67,6 +67,29 @@ class DraftHtmlSanitizerTest extends TestCase {
 		$this->assertSame('<html><head><style>p { margin: 0 }</style></head><body><p>Hi</p></body></html>', $result);
 	}//end testAWholeDocumentKeepsItsHeadStyle()
 
+	/**
+	 * libxml 2.14 keeps the encoding hint as a bogus comment, not a processing
+	 * instruction; the serialised document drops it either way.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.3
+	 */
+	public function testTheEncodingHintNeverReachesTheDocument(): void {
+		$dom = new \DOMDocument();
+		$dom->appendChild($dom->createComment('?xml encoding="UTF-8"'));
+		$dom->appendChild($dom->createProcessingInstruction('xml', 'encoding="UTF-8"'));
+		$dom->appendChild($dom->createComment(' a real comment '));
+		$html = $dom->createElement('html');
+		$html->appendChild($dom->createElement('body', 'Hi'));
+		$dom->appendChild($html);
+
+		$method = new \ReflectionMethod(DraftHtmlSanitizer::class, 'serialiseDocument');
+		$result = $method->invoke(new DraftHtmlSanitizer(), $dom);
+
+		$this->assertSame(expected: '<!-- a real comment --><html><body>Hi</body></html>', actual: $result);
+	}//end testTheEncodingHintNeverReachesTheDocument()
+
 	public function testEmptyHtmlStaysEmpty(): void {
 		$this->assertSame('', $this->sanitize("  \n "));
 	}//end testEmptyHtmlStaysEmpty()

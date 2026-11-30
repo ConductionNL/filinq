@@ -168,7 +168,7 @@
 		<!-- Page layouts (documents-from-a-template REQ-DFT-01): their own endpoints -->
 		<PageLayoutSettings v-if="isAdmin" />
 
-		<SaveAllBar :saving="saving" @save="saveAll" />
+		<SaveAllBar :saving="saving" :loading="loading" @save="saveAll" />
 
 		<template #tab-detection>
 			<!-- Anonymiser backend warning (shown when regex-only and admin has not dismissed) -->
@@ -419,7 +419,7 @@
 
 			<ModelFillingSettings v-if="isAdmin" />
 
-			<SaveAllBar :saving="saving" @save="saveAll" />
+			<SaveAllBar :saving="saving" :loading="loading" @save="saveAll" />
 		</template>
 
 		<template #tab-documents>
@@ -667,7 +667,7 @@
 			<!-- Finality rules (finish-half-built-capabilities 3.2): the caller of POST /api/document-finality-rules -->
 			<DocumentFinalityRuleSettings v-if="isAdmin" />
 
-			<SaveAllBar :saving="saving" @save="saveAll" />
+			<SaveAllBar :saving="saving" :loading="loading" @save="saveAll" />
 		</template>
 
 		<template #tab-signing>
@@ -845,7 +845,7 @@
 			<!-- Signer identity rails (signer-identity-rails): its own admin endpoint -->
 			<SignerIdentitySettings v-if="isAdmin" />
 
-			<SaveAllBar :saving="saving" @save="saveAll" />
+			<SaveAllBar :saving="saving" :loading="loading" @save="saveAll" />
 		</template>
 
 		<template #tab-archiving>
@@ -1214,6 +1214,9 @@ export default {
 			globalSchemasOptions: {},
 			objectTypes: OBJECT_TYPES,
 			sections: initialSections(OBJECT_TYPES),
+			// True once fetchAll has read the stored register/schema bindings
+			// into `sections`. Until then the selects are empty, not cleared.
+			bindingsLoaded: false,
 			// Propose-grondslag-per-entity-type: curated entity types, the
 			// available base records, and the operator-configured mapping
 			// (entity type → base slug[]). All supplied by the settings GET.
@@ -1599,6 +1602,7 @@ export default {
 					})
 
 					this.sections = newSections
+					this.bindingsLoaded = true
 					this.loading = false
 				})
 				.catch((err) => {
@@ -1755,14 +1759,20 @@ export default {
 					this.settings['filinq.confidentiality.label_vocabulary'],
 			}
 
-			// Add register/schema configs
-			this.objectTypes.forEach((type) => {
-				payload[`${type}_register`] =
-					this.sections[type]?.selectedRegister?.value || ''
-				payload[`${type}_schema`] =
-					this.sections[type]?.selectedSchema?.value || ''
-				payload[`${type}_source`] = 'openregister'
-			})
+			// Add register/schema configs, but only once they were loaded. Before
+			// that the selects are merely empty: sending '' would wipe every
+			// stored binding (publicationConsent_register went blank when the
+			// page was saved before `?include=registers` answered, live
+			// 30 Nov 2026, and every consent write then answered 400).
+			if (this.bindingsLoaded) {
+				this.objectTypes.forEach((type) => {
+					payload[`${type}_register`] =
+						this.sections[type]?.selectedRegister?.value || ''
+					payload[`${type}_schema`] =
+						this.sections[type]?.selectedSchema?.value || ''
+					payload[`${type}_source`] = 'openregister'
+				})
+			}
 
 			fetch('/index.php/apps/filinq/api/settings', {
 				method: 'POST',

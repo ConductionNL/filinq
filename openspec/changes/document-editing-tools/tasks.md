@@ -29,6 +29,11 @@
 - [x] 3.1 Capability degrades visibly rather than silently: an unsupported format refuses **naming the editable formats**, and an instance with no lock provider still edits but reports the absent guard in `warnings[]`.
 - [x] 3.2 Conversion reports the claiming backend (asserted by test); the cascade itself is unchanged and already covered.
 - [ ] 3.3 Portability run against Euro-Office. **NOT DONE** — no Euro-Office instance available. Per the spec's own instruction the portability claim must be dropped rather than shipped unmeasured; ADR-087's claim remains unverified.
+  - 30 Nov 2026, PARTLY MEASURED (live lane sandbox): Euro-Office Document Server 9.3.8-0 (`ghcr.io/euro-office/documentserver:latest`, `WOPI_ENABLED=true`, JWT off) on Nextcloud 34. Measured on Euro-Office itself, nothing inferred from ONLYOFFICE:
+    - `occ filinq:office:probe`: `eurooffice available at /hosting/discovery` (`/healthcheck` true, discovery 200).
+    - The suite-independent edit path opens in Euro-Office: a `.docx` edited through `PackageCodec::applyEdits` ("binnen acht weken" -> "binnen zes weken"), converted to text by Euro-Office, reads the new sentence and keeps the untouched run.
+    - `AnchorRoundTripTest` passed through Euro-Office (docx -> odt -> docx; document.xml 1599 -> 2590 B, 5/5 anchors identical, ordinal included). `ChartRenderSuiteTest` passed (PDF 29,123 B without the chart, 55,770 B with it).
+    - NOT measured: the conversion path through Nextcloud's `IConversionManager` with the `eurooffice` connector app installed (the connector has no prebuilt release and was not installed in this sandbox). That is the half this task names, so it stays open.
 - [x] 3.4 Both tool ids appear in the agent detail page's Tool governance grant editor, classified **Write** / **Requires explicit grant**, default-denied. Verified in the browser: all 20 `filinq.*` tools render; `filinq.editDocument` shows "Write" + "Requires explicit grant" with a Grant button; granting through the UI persisted.
 - [x] 3.5 Concurrency + recovery, all three run live against a real file: (a) a moved version **refuses** the write and nothing lands (proven with a fresh anchor + stale version); (b) a prior version exists and was **restored**, bringing the original text back — verified by restoring, not by observing that versioning is enabled; (c) no lock is ever stolen.
 - [x] 3.6 Round-trip fidelity: a `.docx` carrying a comment, a tracked insertion, a tracked deletion, a header, a table, a text box and a PNG — every other package entry byte-identical, and the edited part still carries its comment ranges, `w:ins`/`w:delText`, `pStyle`, run formatting and `w14:paraId`.
@@ -47,7 +52,7 @@
 
 ## Not delivered
 
-- **3.3 Euro-Office portability** — untestable here; the ADR-087 claim stays unverified.
+- **3.3 Euro-Office portability** — partly measured 30 Nov 2026 (probe, edit read-back, anchors and chart on Euro-Office 9.3.8, see 3.3); the conversion path through the `eurooffice` connector is still unmeasured, so the ADR-087 conversion claim stays unverified.
 - ~~An end-to-end run driven by the chat window's LLM.~~ **DELIVERED 2026-08-16, and the blocker was worth finding.**
 
   The first attempt failed with the model reporting it had no document tools and naming its own CLI built-ins instead. Cause: `executionMode: cli` hands the CLI a governed MCP config whose URL comes from `linkToRouteAbsolute()` — the origin Nextcloud publishes to BROWSERS. On this instance that is `http://localhost:8080`, and inside the runner container `localhost` is the container itself. The CLI connected to nothing, `tools/list` never served Hermiq's tools, and the run exited 0 with an empty stderr. Fixed by setting `occ config:app:set hermiq mcp_run_base_url --value="http://nextcloud"`, the container-facing origin.

@@ -614,7 +614,7 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 
 		$singleValued = array_filter(self::FIELD_DEFAULTS, static fn (mixed $default): bool => $default === null);
 
-		return array_map(static fn (): float => 0.0, $singleValued);
+		return array_fill_keys(array_keys($singleValued), 0.0);
 	}//end storableConfidence()
 
 	/**

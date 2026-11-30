@@ -34,11 +34,14 @@ Acceptance criteria:
 
 ## 4. The measurement ADR-087 asked for
 
-- [ ] Bring up ONLYOFFICE and confirm its WOPI probe resolves available
-- [ ] Round-trip a `.docx`: save through the suite, re-read with `PackageCodec`, record which content-hash anchors still resolve
+- [x] Bring up ONLYOFFICE and confirm its WOPI probe resolves available
+  - 30 Nov 2026: `occ filinq:office:probe` -> `onlyoffice available at /hosting/discovery`; `GET /api/office/capabilities` reports onlyoffice available (design.md, Measurement).
+- [x] Round-trip a `.docx`: save through the suite, re-read with `PackageCodec`, record which content-hash anchors still resolve
+  - 30 Nov 2026: `AnchorRoundTripTest` passed against ONLYOFFICE 10.0.0-169 (docx -> odt -> docx); document.xml 1599 -> 2588 B, all 5 anchors resolve identically, ordinal included.
 - [x] Make the test report `not run` distinctly from `passed` when no suite is reachable, and verify the distinction appears in output a human reads
   - Verified 17 Nov 2026 with no suite reachable: `phpunit --display-skipped tests/unit/Service/Office/AnchorRoundTripTest.php` prints `NOT MEASURED: no office suite reachable. ... This is NOT a pass` and counts it as skipped, not passed.
-- [ ] Write the result into the change — including a negative one
+- [x] Write the result into the change — including a negative one
+  - design.md, "Measurement (30 Nov 2026, ONLYOFFICE arm)": positive for ONLYOFFICE; Euro-Office and Collabora stay UNMEASURED.
 
 Acceptance criteria:
 - With no suite reachable the test reports NOT RUN and does not pass. A skipped measurement reporting green is the failure this task exists to prevent.
