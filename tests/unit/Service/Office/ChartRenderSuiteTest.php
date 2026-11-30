@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-chart-embedding/tasks.md#4-verify-against-a-real-suite
+ * @spec openspec/changes/archive/2026-11-30-document-chart-embedding/tasks.md#4-verify-against-a-real-suite
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
@@ -82,7 +82,7 @@ class ChartRenderSuiteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-chart-embedding/tasks.md#4-verify-against-a-real-suite
+	 * @spec openspec/changes/archive/2026-11-30-document-chart-embedding/tasks.md#4-verify-against-a-real-suite
 	 */
 	public function testAnEmbeddedChartRendersAgainstAControl(): void {
 		$control = $this->fixtureBytes();
