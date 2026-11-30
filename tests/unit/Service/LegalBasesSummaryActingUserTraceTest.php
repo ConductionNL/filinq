@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Filinq\Service\DossierEntityCollector
  * @uses   \OCA\Filinq\Service\DossierEntityTally
  * @uses   \OCA\Filinq\Service\DossierPlaceholderRanker
+ * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
+ * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
  *
  * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
  */

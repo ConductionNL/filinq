@@ -41,6 +41,8 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\HuisstijlProfileSync
  * @uses   \OCA\Filinq\Service\HuisstijlProfileMapper
  * @uses   \OCA\Filinq\Service\HuisstijlWriteGate
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class HuisstijlProfileSyncTest extends TestCase {
 

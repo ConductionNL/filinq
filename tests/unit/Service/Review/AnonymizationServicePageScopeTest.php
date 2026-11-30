@@ -48,6 +48,15 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\Filinq\Service\Review\ImageRedactionService
  * @covers \OCA\Filinq\Service\Review\PageScopeBurner
  * @uses   \OCA\Filinq\Service\Review\ScopeDecisionRefusedException
+ * @uses \OCA\Filinq\Service\AnonymiserBackendStateClient
+ * @uses \OCA\Filinq\Service\AnonymizeOptions
+ * @uses \OCA\Filinq\Service\AnonymizeRun
+ * @uses \OCA\Filinq\Service\EntityDetectionService
+ * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
+ * @uses \OCA\Filinq\Service\ProhibitionGateService
+ * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
+ * @uses \OCA\Filinq\Service\ProhibitionPolicyService
+ * @uses \OCA\Filinq\Service\RelationSkipDecisionService
  */
 class AnonymizationServicePageScopeTest extends TestCase {
 

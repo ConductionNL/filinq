@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Filinq\Event\Support\IntakeArrival
  * @uses   \OCA\Filinq\Service\Support\IntakeFiling
  * @uses   \OCA\Filinq\Service\Support\IntakeRouting
+ * @uses \OCA\Filinq\Service\Support\IntakeSignals
  */
 class IntakeReceiveRegistryQueueTest extends TestCase {
 

@@ -36,6 +36,12 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Service\TemplateRenderer
  * @uses   \OCA\Filinq\Service\Charts\ChartSvgRenderer
  * @uses   \OCA\Filinq\Service\Charts\TableHtmlRenderer
+ * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\CartesianFrame
+ * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
+ * @uses \OCA\Filinq\Service\Charts\ChartLegendRenderer
+ * @uses \OCA\Filinq\Service\Charts\PieChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\TableCellFormatter
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

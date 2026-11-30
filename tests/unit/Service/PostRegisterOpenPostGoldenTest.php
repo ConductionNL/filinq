@@ -33,6 +33,8 @@ use Stringable;
  * recorded from the implementation before it was split.
  *
  * @covers \OCA\Filinq\Service\PostRegisterReader
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class PostRegisterOpenPostGoldenTest extends TestCase {
 

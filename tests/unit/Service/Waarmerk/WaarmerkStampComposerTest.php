@@ -31,6 +31,7 @@ use setasign\Fpdi\Fpdi;
  * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkStampComposer
  * @uses   \OCA\Filinq\Service\PdfService
  * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
+ * @uses \OCA\Filinq\Service\MpdfHtmlWriter
  */
 class WaarmerkStampComposerTest extends TestCase {
 

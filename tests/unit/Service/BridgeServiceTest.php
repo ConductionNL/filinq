@@ -42,6 +42,8 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\BridgeService
  * @uses   \OCA\Filinq\Service\StoredRecordFields
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class BridgeServiceTest extends TestCase {
 

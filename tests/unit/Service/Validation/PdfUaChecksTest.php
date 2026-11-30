@@ -43,6 +43,20 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\DocumentValidationService
  * @uses   \OCA\Filinq\Service\Validation\AccessibilityChecks
  * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
+ * @uses \OCA\Filinq\Exception\VeraPdfException
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeRepository
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\Validation\ArchivalChecks
+ * @uses \OCA\Filinq\Service\Validation\DocumentFileInspector
+ * @uses \OCA\Filinq\Service\Validation\ValidationProfileResolver
+ * @uses \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
+ * @uses \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
+ * @uses \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
+ * @uses \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
+ * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
+ * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
+ * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfService
  */
 class PdfUaChecksTest extends TestCase {
 	use SubjectErasureDoubles;

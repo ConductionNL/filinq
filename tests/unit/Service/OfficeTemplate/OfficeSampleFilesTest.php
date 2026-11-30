@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * The four fixture files the change names, through the guard.
  *
  * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeSourceGuard
+ * @uses \OCA\Filinq\Exception\OfficeSourceRefusedException
+ * @uses \OCA\Filinq\Service\OfficeTemplate\MergeTagReader
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

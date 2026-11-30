@@ -35,6 +35,7 @@ use Psr\Container\ContainerInterface;
  *
  * @covers \OCA\Filinq\Service\BatchReportAggregator
  * @covers \OCA\Filinq\Service\BatchReportService
+ * @uses \OCA\Filinq\Service\ReportOrganisationLabel
  */
 class BatchReportAggregatorTest extends TestCase {
 

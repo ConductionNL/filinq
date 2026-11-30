@@ -33,6 +33,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Filinq\Service\AnonymizationPersistenceService
  * @uses   \OCA\Filinq\Service\ObjectResultExtractor
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class AnonymizationLinkImageRedactionTest extends TestCase {
 

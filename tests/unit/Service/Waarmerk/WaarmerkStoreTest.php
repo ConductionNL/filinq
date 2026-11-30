@@ -37,6 +37,7 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  * @uses   \OCA\Filinq\Service\SystemContextSeam
  * @uses   \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
 class WaarmerkStoreTest extends TestCase {
 

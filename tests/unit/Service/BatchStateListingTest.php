@@ -42,6 +42,8 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\BatchStateService
  * @covers \OCA\Filinq\Service\BatchStateRepository
+ * @uses \OCA\Filinq\Service\BatchProgress
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class BatchStateListingTest extends TestCase {
 

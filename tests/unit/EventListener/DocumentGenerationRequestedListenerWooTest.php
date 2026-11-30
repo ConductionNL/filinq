@@ -79,6 +79,14 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Filinq\Service\Support\PdfRendering
  * @uses   \OCA\Filinq\Service\Support\TemplateLookup
  * @uses   \OCA\Filinq\Service\Support\TemplateSources
+ * @uses \OCA\Filinq\Service\CaseSystemDeliveryService
+ * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\CartesianFrame
+ * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
+ * @uses \OCA\Filinq\Service\Charts\ChartLegendRenderer
+ * @uses \OCA\Filinq\Service\Charts\PieChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\TableCellFormatter
+ * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
  */
 final class DocumentGenerationRequestedListenerWooTest extends TestCase {
 

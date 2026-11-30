@@ -36,6 +36,8 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Filinq\Service\DocumentReviewService
  * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class DocumentReviewServiceEdgeTest extends TestCase {
 

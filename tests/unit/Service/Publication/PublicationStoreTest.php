@@ -36,6 +36,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * read from and written to OpenRegister with rows normalised to flat fields.
  *
  * @covers \OCA\Filinq\Service\Publication\PublicationStore
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class PublicationStoreTest extends TestCase {
 

@@ -41,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\LegalBasisCatalog
  * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundLabels
  * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class LegalBasisCatalogTest extends TestCase {
 

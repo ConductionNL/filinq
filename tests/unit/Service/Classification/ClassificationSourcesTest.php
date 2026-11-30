@@ -43,6 +43,7 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\Classification\ClassificationSources
  * @uses   \OCA\Filinq\Service\FileEntityStatsService
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class ClassificationSourcesTest extends TestCase {
 

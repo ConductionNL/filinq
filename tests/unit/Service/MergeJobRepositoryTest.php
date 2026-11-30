@@ -41,6 +41,8 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  */
 #[CoversClass(MergeJobRepository::class)]
 #[UsesClass(MergeJobStoreUnreadableException::class)]
+#[UsesClass(\OCA\Filinq\Service\DocumentObjectServiceResolver::class)]
+#[UsesClass(\OCA\Filinq\Service\SlugSearch::class)]
 class MergeJobRepositoryTest extends TestCase {
 
 	/**

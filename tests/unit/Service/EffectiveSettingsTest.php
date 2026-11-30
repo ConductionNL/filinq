@@ -42,6 +42,7 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\ObjectionDeadlineChecker
  * @covers \OCA\Filinq\Service\WooProfileService
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class EffectiveSettingsTest extends TestCase {
 

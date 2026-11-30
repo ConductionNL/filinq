@@ -50,6 +50,15 @@ use ReflectionMethod;
  * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
  * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
  * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
+ * @uses \OCA\Filinq\BackgroundJob\AttachedPdfUaCheck
+ * @uses \OCA\Filinq\BackgroundJob\JobQueue
+ * @uses \OCA\Filinq\Exception\VeraPdfException
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
+ * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
+ * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
+ * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfService
  */
 class PdfUaAttachCheckJobTest extends TestCase {
 	use SubjectErasureDoubles;

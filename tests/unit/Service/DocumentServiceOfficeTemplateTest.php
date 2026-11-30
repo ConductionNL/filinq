@@ -50,6 +50,19 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Filinq\Service\DocumentService
+ * @uses \OCA\Filinq\BackgroundJob\JobQueue
+ * @uses \OCA\Filinq\Service\CaseSystemDeliveryService
+ * @uses \OCA\Filinq\Service\DocumentGenerationRecord
+ * @uses \OCA\Filinq\Service\DocumentJobStore
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\DocumentRenderPipeline
+ * @uses \OCA\Filinq\Service\GeneratedDocumentLogger
+ * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\Support\DocumentOutput
+ * @uses \OCA\Filinq\Service\Support\DocumentProduction
+ * @uses \OCA\Filinq\Service\Support\PdfRendering
+ * @uses \OCA\Filinq\Service\Support\TemplateSources
  */
 class DocumentServiceOfficeTemplateTest extends TestCase {
 

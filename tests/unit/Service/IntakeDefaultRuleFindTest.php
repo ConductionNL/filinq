@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
  * The rule a document names is found by its uuid among the rule set.
  *
  * @covers \OCA\Filinq\Service\IntakeDefaultRuleService
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class IntakeDefaultRuleFindTest extends TestCase {
 

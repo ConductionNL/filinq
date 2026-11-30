@@ -43,6 +43,8 @@ use ReflectionMethod;
  * @covers \OCA\Filinq\Controller\PublicVerificationController
  * @uses   \OCA\Filinq\Service\SignatureVerificationLinkService
  * @uses   \OCA\Filinq\Service\SigningVerificationService
+ * @uses \OCA\Filinq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Filinq\Middleware\Support\StandardProtocolPaths
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Controller

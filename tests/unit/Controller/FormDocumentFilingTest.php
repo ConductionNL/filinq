@@ -35,6 +35,7 @@ use RuntimeException;
  * A document reference is checked as the caller reads it, and a submitted form is filed from its values.
  *
  * @covers \OCA\Filinq\Controller\FormDocumentFiling
+ * @uses \OCA\Filinq\Controller\FormDocumentRefused
  */
 class FormDocumentFilingTest extends TestCase {
 
