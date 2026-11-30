@@ -986,4 +986,60 @@ class FolderBatchServiceTest extends TestCase {
 		);
 
 	}//end testTheDeferredExtractionRunsTheBatchToReview()
+
+	/**
+	 * The extraction at shutdown releases the file locks it took, after it ran and
+	 * also when it throws: Nextcloud's own release ran before this shutdown function.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-sequential-batch-extraction
+	 */
+	public function testTheExtractionAtShutdownReleasesItsFileLocks(): void {
+		$locks = $this->createMock(originalClassName: \OCP\Lock\ILockingProvider::class);
+		$locks->expects($this->exactly(count: 2))->method('releaseAll');
+		$service = new FolderBatchService(
+			logger: $this->mockLogger,
+			rootFolder: $this->mockRootFolder,
+			userSession: $this->mockUserSession,
+			queue: new BatchQueue(state: $this->mockStateService, jobs: new JobQueue(jobList: $this->mockJobList)),
+			anonService: $this->createMock(originalClassName: AnonymizationService::class),
+			enumeration: new FolderEnumerationSources(
+				layout: $this->layout,
+				confidentialityLabel: $this->mockConfidentialityLabel,
+				appConfig: $this->mockAppConfig
+			),
+			lockingProvider: $locks
+		);
+		$this->mockStateService->method('getBatch')->willReturnCallback(
+			function (string $batchId): ?array {
+				if ($batchId === 'broken') {
+					throw new \RuntimeException('state unreadable');
+				}
+
+				return null;
+			}
+		);
+
+		$extract = new \ReflectionMethod($service, 'extractAtShutdown');
+		$extract->invoke($service, 'gone');
+
+		$this->expectException(exception: \RuntimeException::class);
+		$extract->invoke($service, 'broken');
+
+	}//end testTheExtractionAtShutdownReleasesItsFileLocks()
+
+	/**
+	 * Without a locking provider (older wiring) the extraction at shutdown still runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-sequential-batch-extraction
+	 */
+	public function testTheExtractionAtShutdownRunsWithoutALockingProvider(): void {
+		$this->mockStateService->expects($this->once())->method('getBatch')->with('gone')->willReturn(null);
+
+		(new \ReflectionMethod($this->service, 'extractAtShutdown'))->invoke($this->service, 'gone');
+
+	}//end testTheExtractionAtShutdownRunsWithoutALockingProvider()
 }//end class

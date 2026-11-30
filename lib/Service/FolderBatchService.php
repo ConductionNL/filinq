@@ -35,6 +35,7 @@ use OCA\Filinq\Service\Support\FolderEnumerationSources;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use OCP\Lock\ILockingProvider;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -102,6 +103,8 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 *                                              sort key when prioritised analysis is
 	 *                                              on) and the app configuration that
 	 *                                              holds that flag
+	 * @param ILockingProvider|null $lockingProvider The file locks to release after the
+	 *                                              extraction that runs at shutdown
 	 *
 	 * @return void
 	 */
@@ -112,6 +115,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 		BatchQueue $queue,
 		private readonly AnonymizationService $anonService,
 		FolderEnumerationSources $enumeration,
+		private readonly ?ILockingProvider $lockingProvider = null,
 	) {
 		$this->stateService = $queue->state;
 		$this->jobList = $queue->jobs;
@@ -364,11 +368,34 @@ class FolderBatchService implements FolderBatchServiceInterface {
 					fastcgi_finish_request();
 				}
 
-				$this->extractBatch(batchId: $batchId);
+				$this->extractAtShutdown(batchId: $batchId);
 			}
 		);
 
 	}//end scheduleExtraction()
+
+	/**
+	 * Run the extraction of a batch at shutdown, then release the file locks it took.
+	 *
+	 * Nextcloud releases a request's file locks in a shutdown function it registers
+	 * at boot, so that one runs BEFORE this app's. The shared locks the extraction
+	 * takes while it reads the files would otherwise outlive the request until their
+	 * TTL (an hour), and a WebDAV move or delete of the folder answers 423 Locked.
+	 *
+	 * @param string $batchId The batch to extract
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-sequential-batch-extraction
+	 */
+	private function extractAtShutdown(string $batchId): void {
+		try {
+			$this->extractBatch(batchId: $batchId);
+		} finally {
+			$this->lockingProvider?->releaseAll();
+		}
+
+	}//end extractAtShutdown()
 
 	/**
 	 * Extract and detect entities in every uploaded file of a batch, then hand it to review.
