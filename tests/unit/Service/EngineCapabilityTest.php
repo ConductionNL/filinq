@@ -233,7 +233,8 @@ class EngineCapabilityTest extends TestCase {
 		$review = ['refusal' => ['body' => ['error' => 'not checked'], 'status' => 409]];
 
 		$refused = (new BatchRequestService(l10n: $l10n, engine: $this->engine(fileService: null)))->engineRefusal(reviewGate: $review);
-		$passed = (new BatchRequestService(l10n: $l10n, engine: $this->engine(fileService: self::verifyingFileService())))->engineRefusal(reviewGate: $review);
+		$verifying = $this->engine(fileService: self::verifyingFileService());
+		$passed = (new BatchRequestService(l10n: $l10n, engine: $verifying))->engineRefusal(reviewGate: $review);
 
 		$this->assertSame(expected: 503, actual: $refused['refusal']['status']);
 		$this->assertSame(expected: $review, actual: $passed);
