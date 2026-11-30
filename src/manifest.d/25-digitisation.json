@@ -75,13 +75,13 @@
 								{"key": "rejected", "label": "Rejected"},
 								{"key": "total", "label": "Total"}
 							],
-							"actions": [
+							"rowActions": [
 								{
 									"id": "print-box-separators",
 									"label": "Print separators for this box",
 									"icon": "Printer",
 									"type": "navigate",
-									"target": "/index.php/apps/filinq/api/digitisation/projects/@object.project/separators?box=@object.box"
+									"target": "/index.php/apps/filinq/api/digitisation/projects/@objectId/separators?box=@row.box"
 								}
 							],
 							"borderless": true,

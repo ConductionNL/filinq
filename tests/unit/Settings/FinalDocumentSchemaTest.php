@@ -27,10 +27,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * Asserts what the register declares about a final version.
  *
- * The lifecycle is the mechanism, not a boolean somebody sets, so the terminal
- * state and the absence of a way back are properties of the descriptor and are
- * checked there. A transition out of `final` added later fails here, which is
- * the only place it would be visible before it shipped.
+ * The lifecycle is the mechanism, not a boolean somebody sets, so the one
+ * guarded way back is a property of the descriptor and is checked there. Any
+ * other transition out of `final`, or that one without its authorization,
+ * fails here, which is the only place it would be visible before it shipped.
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Settings
@@ -73,35 +73,42 @@ class FinalDocumentSchemaTest extends TestCase {
 	}//end documentVersion()
 
 	/**
-	 * A version is draft or final, and final is terminal with no way back.
+	 * A version is draft or final, and the only way out of final is the
+	 * unfreeze transition, authorised for the unfreeze right holders alone
+	 * (decision 30 Nov 2026, REQ-FDF-01 and REQ-FDF-05).
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/specs/document-versions/spec.md
 	 */
-	public function testFinalIsATerminalLifecycleStateWithNoTransitionOut(): void {
+	public function testTheOnlyWayOutOfFinalIsTheGuardedUnfreeze(): void {
 		$lifecycle = $this->documentVersion()['x-openregister-lifecycle'];
 
-		$this->assertSame('status', $lifecycle['field']);
-		$this->assertSame('draft', $lifecycle['initial']);
-		$this->assertSame(['draft', 'final'], array_keys($lifecycle['states']));
-		$this->assertFalse($lifecycle['states']['draft']['terminal']);
-		$this->assertTrue($lifecycle['states']['final']['terminal']);
+		$this->assertSame(expected: 'status', actual: $lifecycle['field']);
+		$this->assertSame(expected: 'draft', actual: $lifecycle['initial']);
+		$this->assertSame(expected: ['draft', 'final'], actual: array_keys($lifecycle['states']));
 
+		$out = [];
 		foreach ($lifecycle['transitions'] as $name => $transition) {
 			$from = $transition['from'];
 			if (is_array($from) === false) {
 				$from = [$from];
 			}
 
-			$this->assertNotContains(
-				'final',
-				$from,
-				sprintf('Transition "%s" leaves the final state, and final has no way out.', $name)
-			);
+			if (in_array('final', $from, true) === true) {
+				$out[$name] = $transition;
+			}
 		}
 
-	}//end testFinalIsATerminalLifecycleStateWithNoTransitionOut()
+		$this->assertSame(expected: ['unfreeze'], actual: array_keys($out), message: 'final has exactly one way out');
+		$this->assertSame(expected: 'draft', actual: $out['unfreeze']['to']);
+		$this->assertSame(
+			expected: [\OCA\Filinq\Kernel\Contracts\FinalDocumentUnfreezeServiceInterface::UNFREEZE_GROUP],
+			actual: $out['unfreeze']['authorization'],
+			message: 'unfreeze is authorised for the unfreeze right holders only'
+		);
+
+	}//end testTheOnlyWayOutOfFinalIsTheGuardedUnfreeze()
 
 	/**
 	 * Reaching final records who, when, why and the file's checksum.

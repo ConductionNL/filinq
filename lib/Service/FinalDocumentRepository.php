@@ -434,16 +434,17 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 	}//end save()
 
 	/**
-	 * Write the unfrozen record of a final version, past the lifecycle's final state.
+	 * Write the unfrozen record of a final version back to draft.
 	 *
-	 * `final` has no transition out on purpose: nobody moves a final version
-	 * back through the API. The one way back is an administrator's unfreeze
-	 * (REQ-FDF-05), which FinalDocumentUnfreezeService admits only for the
-	 * right holder, with a reason, after marking the record unfrozen for good.
-	 * That write runs as the system through the logged seam, because
-	 * OpenRegister admits a declared-state write only there; without it every
-	 * unfreeze answered 400 "No transition allows moving status from final to
-	 * draft" (seen live, 29 Nov 2026).
+	 * The one way out of `final` is the declared `unfreeze` transition, which
+	 * the register authorises for the unfreeze right holders only
+	 * (`filinq-final-document-admins`; OpenRegister always admits `admin`).
+	 * FinalDocumentUnfreezeService admits the caller first, with a reason,
+	 * after marking the record unfrozen for good (REQ-FDF-05). The write goes
+	 * through the logged seam so it reaches a record another organisation
+	 * holds. Before the transition was declared, OpenRegister refused every
+	 * unfreeze with 400 "No transition allows moving status from final to
+	 * draft" (seen live 29 and 30 Nov 2026).
 	 *
 	 * @param array<string, mixed> $record The unfrozen record.
 	 * @param string $uuid The record's uuid.

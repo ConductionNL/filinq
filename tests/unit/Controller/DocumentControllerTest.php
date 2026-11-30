@@ -180,7 +180,7 @@ class DocumentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md
 	 */
 	public function testAVendorRenderAnswers202Pending(): void {
 		$this->request->method('getParam')

@@ -214,16 +214,24 @@ test.describe('Digitising a paper archive', () => {
 		await go(page, `digitisation/${projectId}`)
 		const boxRow = page.locator('tr').filter({ hasText: BOX }).first()
 		await expect(boxRow).toBeVisible({ timeout: 30000 })
-		await expect(
-			boxRow
-				.getByText('Print separators for this box')
-				.or(
-					boxRow.getByRole('button', {
-						name: 'Print separators for this box',
-					}),
-				)
-				.first(),
-		).toBeAttached()
+		// The row action is a link (CnRowActions renders a navigate action
+		// as one); its name is the label, its href the separators endpoint of
+		// this project and box, as a page of the instance, not an app route.
+		const printLink = boxRow
+			.getByRole('link', { name: 'Print separators for this box' })
+			.or(
+				boxRow.getByRole('button', {
+					name: 'Print separators for this box',
+				}),
+			)
+			.first()
+		await expect(printLink).toBeAttached()
+		if ((await printLink.getAttribute('href')) !== null) {
+			await expect(printLink).toHaveAttribute(
+				'href',
+				`/index.php/apps/filinq/api/digitisation/projects/${projectId}/separators?box=${BOX}`,
+			)
+		}
 
 		const sheets = await page.request.get(
 			`${API}/digitisation/projects/${projectId}/separators`,
@@ -231,7 +239,7 @@ test.describe('Digitising a paper archive', () => {
 				params: { box: BOX },
 			},
 		)
-		expect(sheets.status(), 'separator sheets').toBe(200)
+		expect(sheets.status(), `separator sheets: ${sheets.ok() ? '' : await sheets.text()}`).toBe(200)
 		expect(sheets.headers()['content-type']).toContain('application/pdf')
 		const pdf = (await sheets.body()).toString('latin1')
 		const pages = pdf.match(/\/Type\s*\/Page(?!s)/g) ?? []

@@ -120,6 +120,31 @@ class MergeJobSchemaTest extends TestCase {
 	}//end testDoneAndFailedAreBothTerminal()
 
 	/**
+	 * 🔴 EVERY STATUS A MERGE IS CREATED IN IS ONE OPENREGISTER ACCEPTS AT
+	 * CREATE. A small selection is merged at once, so its job is created
+	 * `running`; OpenRegister refuses a create outside the lifecycle's initial
+	 * state unless `createStates` lists it, and every merge answered 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	public function testEveryStatusAJobIsCreatedInIsAccepted(): void {
+		$lifecycle = $this->mergeJob()['x-openregister-lifecycle'];
+		$accepted  = array_merge([$lifecycle['initial']], ($lifecycle['createStates'] ?? []));
+
+		$source = (string) file_get_contents(filename: __DIR__ . '/../../../lib/Service/DocumentMergeService.php');
+		preg_match_all(pattern: "/jobs->create\\(.*\\['status' => self::(STATUS_[A-Z]+)\\]/", subject: $source, matches: $created);
+		$this->assertNotSame(expected: [], actual: $created[1]);
+		foreach (array_unique(array: $created[1]) as $constant) {
+			$status = constant(\OCA\Filinq\Service\DocumentMergeService::class . '::' . $constant);
+			$this->assertContains(needle: $status, haystack: $accepted, message: $constant . ' is not accepted at create.');
+			$this->assertArrayHasKey(key: $status, array: $lifecycle['states']);
+		}
+
+	}//end testEveryStatusAJobIsCreatedInIsAccepted()
+
+	/**
 	 * Every field the spec names is declared.
 	 *
 	 * @return void
