@@ -162,9 +162,9 @@ class QrCodeEncoder {
 		$this->drawFunctionPatterns(version: $version);
 		$this->placeData(codewords: $codewords);
 
-		$best = null;
-		$bestPenalty = PHP_INT_MAX;
-		for ($mask = 0; $mask < 8; $mask++) {
+		$best = $this->masked(mask: 0);
+		$bestPenalty = self::penalty(matrix: $best);
+		for ($mask = 1; $mask < 8; $mask++) {
 			$candidate = $this->masked(mask: $mask);
 			$penalty = self::penalty(matrix: $candidate);
 			if ($penalty < $bestPenalty) {
@@ -572,10 +572,15 @@ class QrCodeEncoder {
 	 * skipping the vertical timing column, alternately upward and downward.
 	 *
 	 * @return array<int, array{0: int, 1: int}> Row and column of each data module.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
 	private function dataPath(): array {
 		$path = [];
-		for ($right = ($this->size - 1); $right >= 1; $right -= 2) {
+		// Column pairs from the right; the pair that would hold the vertical
+		// timing column (6) shifts one to the left, and every pair after it too.
+		$right = ($this->size - 1);
+		while ($right >= 1) {
 			if ($right === 6) {
 				$right = 5;
 			}
@@ -593,6 +598,8 @@ class QrCodeEncoder {
 					}
 				}
 			}
+
+			$right -= 2;
 		}
 
 		return $path;

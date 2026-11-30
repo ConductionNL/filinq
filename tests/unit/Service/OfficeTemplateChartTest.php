@@ -185,6 +185,44 @@ class OfficeTemplateChartTest extends TestCase {
 	}
 
 	/**
+	 * A chart PhpWord cannot place leaves the "could not be placed" marker and its warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-office-charts-and-images/specs/template-charts/spec.md#REQ-DDTCH-003
+	 */
+	public function testAChartThatCannotBePlacedLeavesMarkerAndWarning(): void {
+		$processor = new class(self::FIXTURE) extends TemplateProcessor {
+			/**
+			 * Refuse every chart, as PhpWord does on a part it cannot write.
+			 *
+			 * @param string $search The placeholder.
+			 * @param mixed  $chart  The chart.
+			 *
+			 * @return void
+			 */
+			public function setChart($search, $chart): void {
+				throw new \RuntimeException('cannot place ' . $search);
+			}
+		};
+
+		$warnings = $this->filler()->fill(
+			processor: $processor,
+			charts: [
+				'bezwaren' => [
+					'type' => 'bar',
+					'data' => ['labels' => ['Q1'], 'series' => [['name' => 'Bezwaren', 'values' => [4]]]],
+				],
+			]
+		);
+
+		$this->assertSame(expected: ['chart error: the chart could not be placed'], actual: $warnings);
+		$saved = $this->savedParts(processor: $processor);
+		$this->assertSame(expected: [], actual: $this->chartParts(parts: $saved));
+		$this->assertStringContainsString(needle: '[chart error: the chart could not be placed]', haystack: $saved['word/document.xml']);
+	}
+
+	/**
 	 * Only `${chart:…}` placeholders are touched; other variables stay for the value pass.
 	 *
 	 * @return void
