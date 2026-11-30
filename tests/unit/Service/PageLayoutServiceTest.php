@@ -177,6 +177,56 @@ class PageLayoutServiceTest extends TestCase {
 	}//end testEditingALayoutWritesANewVersion()
 
 	/**
+	 * A version read back with its OpenRegister identity is written as a NEW object.
+	 *
+	 * OpenRegister rows carry `id` and `@self`; left in the new version's body,
+	 * OpenRegister updated the old object instead of creating one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	public function testANewVersionDoesNotCarryTheOldIdentity(): void {
+		$stored = $this->versionTwo();
+		unset($stored['uuid']);
+		$stored['id'] = 'layout-2';
+		$stored['@self'] = ['id' => 'layout-2', 'register' => 'filinq', 'schema' => 'pageLayout'];
+		$service = $this->service(versions: [$stored]);
+
+		$next = $service->edit(name: 'Gemeente, besluit', changes: ['footer' => 'Pagina {{page}} van {{pages}}']);
+
+		$this->assertSame('layout-2', $next['supersedes']);
+		$this->assertSame([null, 'layout-2'], $this->writtenTo);
+		foreach ($this->written as $body) {
+			$this->assertArrayNotHasKey('id', $body);
+			$this->assertArrayNotHasKey('@self', $body);
+			$this->assertArrayNotHasKey('uuid', $body);
+		}
+
+	}//end testANewVersionDoesNotCarryTheOldIdentity()
+
+	/**
+	 * Translatable texts read back as a language map become the layout's text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	public function testLanguageMapTextsReadAsText(): void {
+		$stored = $this->versionTwo();
+		$stored['footer'] = ['nl' => 'Pagina 1'];
+		$stored['header'] = ['en' => 'Municipality', 'nl' => 'Gemeente'];
+		$service = $this->service(versions: [$stored]);
+
+		$layout = $service->resolve(name: 'Gemeente, besluit');
+
+		$this->assertSame('Pagina 1', $layout['footer']);
+		$this->assertSame('Gemeente', $layout['header']);
+		$this->assertSame('Pagina 1', $service->pdfOptions(layout: $layout)['footer']);
+
+	}//end testLanguageMapTextsReadAsText()
+
+	/**
 	 * An edit cannot set the version or the supersedes itself.
 	 *
 	 * @return void
