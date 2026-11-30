@@ -32,11 +32,13 @@ require_once __DIR__ . '/RenderedEventDouble.php';
 use OCA\Filinq\EventListener\VendorRenderedListener;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentStorageService;
+use OCA\Filinq\Event\VendorRenderSettledEvent;
 use OCA\Filinq\Service\Vendor\VendorRenderOutcome;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Exception;
 use RuntimeException;
@@ -98,6 +100,13 @@ class VendorRenderOutcomeTest extends TestCase {
 	private bool $storeThrows = false;
 
 	/**
+	 * The settled renders announced.
+	 *
+	 * @var array<int, VendorRenderSettledEvent>
+	 */
+	private array $announced = [];
+
+	/**
 	 * A storage double that records what it files.
 	 *
 	 * @return DocumentStorageService
@@ -150,11 +159,87 @@ class VendorRenderOutcomeTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		if ($withStorage === true) {
-			return new VendorRenderOutcome($resolver, $this->logger, $this->storage());
+			return new VendorRenderOutcome($resolver, $this->logger, $this->storage(), $this->events());
 		}
 
-		return new VendorRenderOutcome($resolver, $this->logger);
+		return new VendorRenderOutcome($resolver, $this->logger, null, $this->events());
 	}//end outcome()
+
+	/**
+	 * A dispatcher double that records the settled renders it announces.
+	 *
+	 * @return IEventDispatcher
+	 */
+	private function events(): IEventDispatcher {
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			function (object $event): void {
+				if ($event instanceof VendorRenderSettledEvent) {
+					$this->announced[] = $event;
+				}
+			}
+		);
+
+		return $events;
+	}//end events()
+
+	/**
+	 * A filed render announces its job, file, path, case and checksum.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
+	 */
+	public function testAFiledRenderAnnouncesItsFileAndChecksum(): void {
+		$this->rows = [self::pending() + ['generatedBy' => 'behandelaar', 'caseId' => 'case-1', 'outputFolder' => 'DocuDesk/dossiq', 'outputName' => 'beschikking.pdf']];
+		$this->outcome(withStorage: true)->settle(jobId: 'job-1', status: 'rendered', error: '', document: '%PDF-1.7 rendered');
+
+		self::assertCount(1, $this->announced);
+		$event = $this->announced[0];
+		self::assertSame('job-1', $event->getJobId());
+		self::assertSame('generated', $event->getStatus());
+		self::assertSame(4711, $event->getFileId());
+		self::assertSame('/behandelaar/files/DocuDesk/dossiq/beschikking.pdf', $event->getFilePath());
+		self::assertSame('case-1', $event->getCaseId());
+		self::assertSame('vendor:smartdocuments', $event->getEngine());
+		self::assertSame(hash('sha256', '%PDF-1.7 rendered'), $event->getChecksumSha256());
+		self::assertSame('', $event->getError());
+	}//end testAFiledRenderAnnouncesItsFileAndChecksum()
+
+	/**
+	 * A failed render announces its reason and no file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
+	 */
+	public function testAFailedRenderAnnouncesItsReason(): void {
+		$this->rows = [self::pending()];
+		$this->outcome()->settle(jobId: 'job-1', status: 'failed', error: 'Xential is niet bereikbaar');
+
+		self::assertCount(1, $this->announced);
+		self::assertSame('failed', $this->announced[0]->getStatus());
+		self::assertSame('Xential is niet bereikbaar', $this->announced[0]->getError());
+		self::assertNull($this->announced[0]->getFileId());
+		self::assertNull($this->announced[0]->getChecksumSha256());
+	}//end testAFailedRenderAnnouncesItsReason()
+
+	/**
+	 * A render that stays pending, or a job filinq does not know, announces nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
+	 */
+	public function testNothingIsAnnouncedWhileARenderStaysPending(): void {
+		$this->rows = [self::pending()];
+		$this->outcome()->settle(jobId: 'job-1', status: 'rendered', error: '');
+
+		$this->rows = [];
+		$this->outcome(withStorage: true)->settle(jobId: 'job-unknown', status: 'rendered', error: '', document: '%PDF');
+
+		self::assertSame([], $this->announced);
+	}//end testNothingIsAnnouncedWhileARenderStaysPending()
 
 	/**
 	 * A pending entry recorded for job-1.

@@ -29,10 +29,12 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Vendor;
 
+use OCA\Filinq\Event\VendorRenderSettledEvent;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentStorageService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -116,11 +118,13 @@ class VendorRenderOutcome {
 	 * @param DocumentObjectServiceResolver $objects Resolves OpenRegister's ObjectService.
 	 * @param LoggerInterface               $logger  Logs what could not be settled.
 	 * @param DocumentStorageService|null   $storage Files a rendered document; without it a render stays pending.
+	 * @param IEventDispatcher|null         $events  Announces a settled render (VendorRenderSettledEvent).
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objects,
 		private readonly LoggerInterface $logger,
 		private readonly ?DocumentStorageService $storage = null,
+		private readonly ?IEventDispatcher $events = null,
 	) {
 
 	}//end __construct()
@@ -153,7 +157,9 @@ class VendorRenderOutcome {
 				return null;
 			}
 
-			return $this->apply(entry: $entry, status: $status, error: $error, document: $document);
+			$settled = $this->apply(entry: $entry, status: $status, error: $error, document: $document);
+			$this->announce(settled: $settled, document: $document);
+			return $settled;
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: 'Could not settle vendor render {jobId}: {error}',
@@ -192,6 +198,31 @@ class VendorRenderOutcome {
 		);
 
 	}//end settleEarly()
+
+	/**
+	 * Tell the fleet a vendor render settled, so the app that asked (dossiq's
+	 * beschikking holds the vendor job id) can pick up its file or its failure.
+	 * A render that stays pending announces nothing.
+	 *
+	 * @param array<string, mixed>|null $settled  The written entry, null when nothing was settled.
+	 * @param string                    $document The rendered bytes the vendor handed over.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
+	 */
+	private function announce(?array $settled, string $document): void {
+		if ($settled === null || $this->events === null) {
+			return;
+		}
+
+		$checksum = null;
+		if (($settled['status'] ?? null) === self::STATUS_GENERATED && $document !== '') {
+			$checksum = hash('sha256', $document);
+		}
+
+		$this->events->dispatchTyped(new VendorRenderSettledEvent(entry: $settled, checksumSha256: $checksum));
+	}//end announce()
 
 	/**
 	 * Keep the outcome of a job without an entry, for at most EARLY_LIMIT jobs.

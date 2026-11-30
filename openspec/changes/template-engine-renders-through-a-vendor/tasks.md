@@ -18,6 +18,9 @@
 - [x] 2.5 Unit tests for 2.1 to 2.4 with integriq stubbed at the event boundary.
   - Built for 2.1, 2.2 and 2.4 (`RenderRequestedEventDouble` stands in for integriq's command), and for 2.3 (`RenderedEventDouble` now carries `getDocument()`; `VendorRenderOutcomeTest` covers filing, the default folder and name, a filing failure, a render without a user, the early outcome and its limit).
 
+- [x] 2.6 Announce a settled vendor render, so the caller that got `pending` learns its file or its failure (needed by 3.2: dossiq's beschikking holds the vendor job id).
+  - Built: `VendorRenderOutcome::settle()` dispatches `OCA\Filinq\Event\VendorRenderSettledEvent` once it has written the entry `generated` (jobId, fileId, filePath, caseId, engine and the SHA-256 of the filed bytes) or `failed` (the reason); a render that stays pending, or a job filinq does not know, announces nothing. Found live: a vendor render settled and was filed, and nobody was told. Pinned by `VendorRenderOutcomeTest` (filed, failed, still pending).
+
 ## 3. Verification
 
 - [x] 3.1 Newman: a vendor render against integriq's mock-mode SmartDocuments source reaches `generated`.
