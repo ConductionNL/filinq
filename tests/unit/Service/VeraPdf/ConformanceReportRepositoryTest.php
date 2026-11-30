@@ -30,6 +30,8 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * @covers \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class ConformanceReportRepositoryTest extends TestCase {
 

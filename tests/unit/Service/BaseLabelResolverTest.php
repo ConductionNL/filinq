@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Service\DossierObjectRepository
  * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
  * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundLabels
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class BaseLabelResolverTest extends TestCase {
 

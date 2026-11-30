@@ -58,6 +58,10 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
  * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\Validation\ArchivalChecks
+ * @uses \OCA\Filinq\Service\Validation\DocumentFileInspector
+ * @uses \OCA\Filinq\Service\Validation\ValidationProfileResolver
  */
 class PdfUaFixturesTest extends TestCase {
 	use SubjectErasureDoubles;

@@ -30,6 +30,8 @@ use stdClass;
  * A row that is neither an array nor serialisable still counts as a signing request.
  *
  * @covers \OCA\Filinq\Service\Editing\DocumentGuard
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class DocumentGuardOpaqueRowTest extends TestCase {
 

@@ -35,6 +35,8 @@ use RuntimeException;
  * implementation before it was split.
  *
  * @covers \OCA\Filinq\Service\EntitySearch\EntityOccurrences
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class EntityOccurrencesGoldenTest extends TestCase {
 

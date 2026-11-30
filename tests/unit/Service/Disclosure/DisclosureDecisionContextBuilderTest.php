@@ -52,6 +52,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
  * @uses   \OCA\Filinq\Service\Support\TemplateLookup
  * @uses   \OCA\Filinq\Service\DocumentGenerationRequestRules
+ * @uses \OCA\Filinq\Event\DocumentGeneratedEvent
  */
 final class DisclosureDecisionContextBuilderTest extends TestCase {
 

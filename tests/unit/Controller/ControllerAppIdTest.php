@@ -44,6 +44,7 @@ use ReflectionProperty;
  * @covers \OCA\Filinq\Controller\Support\OcrServices
  * @covers \OCA\Filinq\Controller\Support\ScanSetupServices
  * @uses \OCA\Filinq\Kernel\AppIdentity
+ * @uses \OCA\Filinq\Service\Extraction\ReceiptCaptureService
  */
 final class ControllerAppIdTest extends TestCase {
 

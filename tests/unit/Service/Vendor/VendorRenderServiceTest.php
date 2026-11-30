@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -49,6 +50,10 @@ use RuntimeException;
 #[CoversClass(RenderEngine::class)]
 #[CoversClass(VendorRenderSources::class)]
 #[CoversClass(VendorRenderService::class)]
+#[UsesClass(\OCA\Filinq\Service\DocumentGenerationRecord::class)]
+#[UsesClass(\OCA\Filinq\Service\DocumentObjectServiceResolver::class)]
+#[UsesClass(\OCA\Filinq\Service\GeneratedDocumentLogger::class)]
+#[UsesClass(\OCA\Filinq\Service\SlugSearch::class)]
 class VendorRenderServiceTest extends TestCase {
 
 	/**

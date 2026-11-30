@@ -65,6 +65,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Filinq\Controller\Support\CheckedGateReport
  * @uses   \OCA\Filinq\Service\Review\DocumentReviewService
  * @uses   \OCA\Filinq\Service\Review\CertaintyThresholds
+ * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

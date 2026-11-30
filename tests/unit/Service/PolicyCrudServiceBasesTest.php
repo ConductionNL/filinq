@@ -37,6 +37,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Filinq\Service\PolicyCrudService
+ * @uses \OCA\Filinq\Service\SettingsService
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class PolicyCrudServiceBasesTest extends TestCase {
 

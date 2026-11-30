@@ -41,6 +41,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  */
 #[CoversClass(BulkSigningBatchRepository::class)]
 #[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(\OCA\Filinq\Service\SlugSearch::class)]
 class BulkSigningBatchRepositoryTest extends TestCase {
 
 	/**

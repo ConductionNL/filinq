@@ -60,6 +60,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(DocumentProduction::class)]
 #[UsesClass(PdfRendering::class)]
 #[UsesClass(TemplateSources::class)]
+#[UsesClass(\OCA\Filinq\Service\DocumentObjectServiceResolver::class)]
+#[UsesClass(\OCA\Filinq\Service\HuisstijlProfileMapper::class)]
+#[UsesClass(\OCA\Filinq\Service\SlugSearch::class)]
+#[UsesClass(\OCA\Filinq\Service\TemplateService::class)]
 class DocumentServiceCaseSystemTest extends TestCase {
 
 	/**

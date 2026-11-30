@@ -43,6 +43,8 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  * consent scope guard.
  *
  * @covers \OCA\Filinq\Service\PolicyCrudService
+ * @uses \OCA\Filinq\Service\SettingsService
+ * @uses \OCA\Filinq\Service\SlugSearch
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

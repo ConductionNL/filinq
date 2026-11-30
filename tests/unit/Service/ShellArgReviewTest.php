@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Filinq\Service\TesseractCommand
  * @covers \OCA\Filinq\Service\OcrService
+ * @uses \OCA\Filinq\Service\SessionUserFile
  */
 class ShellArgReviewTest extends TestCase {
 

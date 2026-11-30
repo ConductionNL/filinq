@@ -36,6 +36,9 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\Signing\SigningMail
  * @covers \OCA\Filinq\Service\Signing\SigningTurn
+ * @uses \OCA\Filinq\Service\ObjectBoundMailTarget
+ * @uses \OCA\Filinq\Service\ObjectBoundMessage
+ * @uses \OCA\Filinq\Service\Signing\RecipientRole
  *
  * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
  */

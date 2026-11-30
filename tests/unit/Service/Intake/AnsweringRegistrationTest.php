@@ -38,6 +38,8 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\Intake\AnsweringRegistration
  * @uses   \OCA\Filinq\Service\StoredRecordFields
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class AnsweringRegistrationTest extends TestCase {
 

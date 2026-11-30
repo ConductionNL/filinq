@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Filinq\Service\FolderReference
  * @uses   \OCA\Filinq\BackgroundJob\JobQueue
  * @uses   \OCA\Filinq\Service\Conversion\OutputLayoutResolver
+ * @uses \OCA\Filinq\Service\Support\AppConfigFlag
  */
 class FolderBatchServiceScaleTest extends TestCase {
 

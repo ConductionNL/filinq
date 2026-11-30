@@ -29,6 +29,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -36,6 +37,7 @@ use ReflectionMethod;
  * GET /api/templates/engines answers filinq and one engine per active vendor source.
  */
 #[CoversClass(TemplateEnginesController::class)]
+#[UsesClass(\OCA\Filinq\Service\Vendor\RenderEngine::class)]
 class TemplateEnginesControllerTest extends TestCase {
 
 	/**

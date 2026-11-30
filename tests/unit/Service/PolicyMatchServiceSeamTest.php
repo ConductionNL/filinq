@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Filinq\Service\PolicyRuleNormaliser
  * @uses   \OCA\Filinq\Service\PolicyMatchRule
  * @uses   \OCA\Filinq\Service\PolicyEntity
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\Support\LanguageMapText
  *
  * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
  */

@@ -37,6 +37,7 @@ use RuntimeException;
  * Each branch of design D3, a refusing indicator and a failing send.
  *
  * @covers \OCA\Filinq\Service\IntakeAcknowledgementService
+ * @uses \OCA\Filinq\Service\AcknowledgementLetterText
  */
 class IntakeAcknowledgementServiceTest extends TestCase {
 

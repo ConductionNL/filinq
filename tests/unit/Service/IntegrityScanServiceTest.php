@@ -29,6 +29,8 @@ use RuntimeException;
 /**
  * @covers \OCA\Filinq\Service\IntegrityScanService
  * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class IntegrityScanServiceTest extends TestCase {
 

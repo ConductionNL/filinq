@@ -38,6 +38,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Filinq\Service\DigitisationWorklist
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class DigitisationWorklistTest extends TestCase {
 

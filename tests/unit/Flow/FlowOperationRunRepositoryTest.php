@@ -43,6 +43,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Flow\FlowOperationRunRepository
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class FlowOperationRunRepositoryTest extends TestCase {
 

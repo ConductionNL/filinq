@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\FileRecordReferences
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class FileRecordReferencesTest extends TestCase {
 

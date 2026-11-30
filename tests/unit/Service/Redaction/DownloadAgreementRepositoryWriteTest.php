@@ -26,6 +26,7 @@ use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Redaction\DownloadAgreementRepository;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,6 +38,8 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  * download; a non-array search answer means no terms.
  */
 #[CoversClass(DownloadAgreementRepository::class)]
+#[UsesClass(\OCA\Filinq\Service\DocumentObjectServiceResolver::class)]
+#[UsesClass(\OCA\Filinq\Service\SlugSearch::class)]
 class DownloadAgreementRepositoryWriteTest extends TestCase {
 
 	/**

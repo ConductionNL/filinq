@@ -45,6 +45,8 @@ use RuntimeException;
  * `PostRegisterReader`.
  *
  * @covers \OCA\Filinq\Service\PostRegisterReader
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class PostRegisterReaderTest extends TestCase {
 

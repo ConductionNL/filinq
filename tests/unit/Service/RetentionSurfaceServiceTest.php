@@ -40,6 +40,8 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\RetentionSurfaceService
  * @uses   \OCA\Filinq\Service\StoredRecordFields
  * @uses   \OCA\Filinq\Service\BridgeRecordReader
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class RetentionSurfaceServiceTest extends TestCase {
 
