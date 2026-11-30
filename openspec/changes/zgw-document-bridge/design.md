@@ -290,3 +290,14 @@ migration. Rollback = remove routes/UI; register objects remain inert.
 - Whether `bridgeSource` should be admin-writable in Filinq UI or only via
   OpenConnector setup flow — this change ships read-only health UI; source
   CRUD stays in OpenConnector.
+
+## Requirement notes (moved out of the spec delta, 30 Nov 2026)
+
+`openspec validate --strict` refuses requirement texts over 500 characters. The
+schema property lists, the lifecycle transitions and the derivative's metadata
+moved from the requirement texts of REQ-DDZGW-001, -004 and -005 into the
+scenarios that check them, so nothing normative left the spec. Other detail:
+Filinq keeps every object in its single register (the slug equals
+`x-openregister.app`); the sync fields `bridgeSource` updates are `lastSyncAt`,
+`lastSyncStatus` and `lastSyncError`; the bridge schemas are inert without
+OpenConnector, which is why there is no `info.xml` dependency on it.

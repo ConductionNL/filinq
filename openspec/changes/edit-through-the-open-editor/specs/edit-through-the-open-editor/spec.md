@@ -29,12 +29,6 @@ for.
 The system MUST NOT write to the file, take the editor's lock, or bypass it while
 an editor session holds the document.
 
-⚠️ The existing refusal is a data-loss guard, not caution. An open editor holds the
-authoritative in-memory copy, so a write underneath it is **discarded by the
-editor's next save** — the agent reports success, the bytes are briefly correct,
-and then the change is gone. That failure mode looks exactly like success, which is
-why it must remain impossible rather than merely discouraged.
-
 #### Scenario: The file layer is not used while an editor is attached
 
 - **GIVEN** an editor session holding the document

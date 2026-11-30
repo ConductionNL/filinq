@@ -115,3 +115,13 @@ to do.
 **Suite APIs drift.** A per-suite adapter is a hostage to someone else's client
 API. Mitigated by keeping each adapter to a single operation, and by degrading to
 the refusal rather than to a wrong edit.
+
+## Requirement notes (moved out of the spec delta, 30 Nov 2026)
+
+`openspec validate --strict` refuses requirement texts over 500 characters. Why "The editor MUST remain the only writer while it is open" holds:
+
+The existing refusal is a data-loss guard, not caution. An open editor holds the
+authoritative in-memory copy, so a write underneath it is **discarded by the
+editor's next save** — the agent reports success, the bytes are briefly correct,
+and then the change is gone. That failure mode looks exactly like success, which is
+why it must remain impossible rather than merely discouraged.

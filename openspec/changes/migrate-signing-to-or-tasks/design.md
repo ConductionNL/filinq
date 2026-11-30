@@ -97,3 +97,43 @@ change does not smuggle it in. The reply path for that future rewrite is
 `TaskService::consume()` where an approval authorizes exactly one action);
 the spec delta and provider docblocks now say so, so no future reader
 re-implements against the retired names.
+
+## Requirement notes (moved out of the spec delta, 30 Nov 2026)
+
+`openspec validate --strict` refuses requirement texts over 500 characters and a
+MODIFIED block that drops scenarios the main spec still has. The three
+requirements written in the retired chain/step vocabulary are therefore REMOVED
+and their task-sequence successors ADDED (same behaviour, new vocabulary), and
+the requirement texts keep only their MUST and SHALL statements. The background
+they carried:
+
+- The delta's preamble: OpenRegister's `flow-approval-consolidation`
+  (openregister#3302) retires the approval-chain surface. A chain is a
+  `TaskSequence`, a step is a `Task` at a `sequencePosition`, step decisions are
+  `TaskService::complete()` outcomes, and the four `ApprovalStep*Event` classes
+  map to `TaskTransitionedEvent` (position enabled), `TaskTerminalEvent`
+  (decision, committed) and `TaskSequenceCompletedEvent` (final approval), per
+  OR's `docs/development/approval-events-migration.md`.
+- Sign-request creation: OpenRegister enables the next signer, and completes the
+  sequence, only on `approved`; `done`, an empty outcome or any other
+  non-rejecting outcome ends the sequence as `undecided`. The write-path rewrite
+  was deferred by the archived `migrate-signing-to-or-approval-workflow` change
+  (tasks D1.1-D1.3) and stays deferred: `SigningService` still records the
+  signingRequest/signerRecord rows. The requirement binds that future rewrite to
+  the surviving surface so it is never re-attempted against the retired one.
+- Task events: an approved completion also needs the task to name its
+  completing user; otherwise no signer event is dispatched and a warning
+  carrying only ids is logged. `TaskSequenceCompletedEvent` is re-dispatched
+  only when every position's task has outcome `approved` and a non-blank
+  completing user, because OR advances a sequence on any non-rejecting
+  completion. Cancel, moot and run termination are the ignored terminal states.
+  With the signingRequest binding unconfigured, every event is foreign.
+- Providers: the next position after an approval is enabled by OR in the same
+  request as the approving decision, so no `nextStep` payload exists or is
+  needed.
+- Provider async-flow methods: the app's signing path is synchronous and drives
+  only `produceSignedArtifact` (plus `supportsLevel`/`getIdentifier`); the
+  async-flow methods have no native caller by design and are invoked only by
+  external-provider plugins. `checkStatus` returns
+  `status`/`signers`/`completedAt`. `SigningController::showRequest` is backed
+  by an OR task sequence once the deferred write path lands.
