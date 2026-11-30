@@ -230,11 +230,21 @@ echo "[ci-seed] prime /index.php/apps/filinq/ -> ${PRIME_CODE}"
 # `ConfigurationsController::import()` is admin-only and `@NoCSRFRequired`, so
 # basic auth suffices. It accepts EXACTLY three input shapes — a multipart file
 # under the literal key `file`, a `url` key, or a `json` key — and rejects a raw
-# JSON body with 400 "Missing required keys in POST body". We use the file
-# upload. `force` is compared `=== 'true' || === true`, so the multipart string
-# "true" is accepted here.
+# JSON body with 400 "Missing required keys in POST body".
+#
+# We send the `json` key in a JSON request body, NOT a file upload. The register
+# definition is ~2.7 MB and PHP's default `upload_max_filesize` is 2 MB; the CI
+# runner's `php -S` keeps that default, so the multipart file upload answered
+# 400 "File upload error: 1" and the seed (and with it every Newman request)
+# never ran. A request body is bounded by `post_max_size` (8 MB by default)
+# instead, and the importer decodes a `json` key given as an object. `force` is
+# compared `=== 'true' || === true`, so the JSON boolean is accepted.
 IMPORT_URL="${BASE}/index.php/apps/openregister/api/configurations/import"
 echo "[ci-seed] POST ${IMPORT_URL} (force=true, appId=filinq)"
+
+IMPORT_REQUEST="$(mktemp)"
+python3 -c 'import json, sys; json.dump({"json": json.load(open(sys.argv[1])), "force": True, "appId": "filinq"}, sys.stdout)' \
+	"$REGISTER_JSON" > "$IMPORT_REQUEST"
 
 IMPORT_BODY="$(mktemp)"
 IMPORT_CODE="$(
@@ -242,11 +252,11 @@ IMPORT_CODE="$(
 		-u "${USER_NAME}:${USER_PASS}" \
 		-X POST \
 		-H 'OCS-APIRequest: true' \
-		-F "file=@${REGISTER_JSON};type=application/json" \
-		-F 'force=true' \
-		-F 'appId=filinq' \
+		-H 'Content-Type: application/json' \
+		--data-binary "@${IMPORT_REQUEST}" \
 		"$IMPORT_URL" || echo 000
 )"
+rm -f "$IMPORT_REQUEST"
 
 echo "[ci-seed] import HTTP ${IMPORT_CODE}"
 head -c 2000 "$IMPORT_BODY"; echo
