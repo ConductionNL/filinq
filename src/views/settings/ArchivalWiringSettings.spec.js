@@ -6,7 +6,7 @@
  * point, writes nothing until the admin clicks and confirms, and then points
  * them at filinq's register and schemas.
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
  */
 
 import axios from '@nextcloud/axios'

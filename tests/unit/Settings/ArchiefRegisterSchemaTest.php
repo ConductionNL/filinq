@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -308,8 +308,8 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * row without a term, and the category correspondence points at present,
 	 * so its retention can be stamped on a fresh install.
 	 *
-	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.2
-	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-1.4
 	 *
 	 * @return void
 	 */
@@ -358,7 +358,7 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * record schema's archive classification, nor a document type's or
 	 * document's category.
 	 *
-	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-1.4
 	 * @spec openspec/changes/archive/2026-11-29-document-register/tasks.md#task-2.3
 	 *
 	 * @return void
@@ -391,7 +391,7 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * category that matches no row), and a document type's retention period
 	 * is the row's term: none for a kept row.
 	 *
-	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-1.4
 	 * @spec openspec/changes/archive/2026-11-29-document-register/tasks.md#task-2.3
 	 *
 	 * @return void

@@ -6598,9 +6598,9 @@
 			"built": {
 				"state": "specified",
 				"owner": "ConductionNL/openregister",
-				"evidence": "openspec/changes/archiefwet-retention-engine/proposal.md states plainly: 'Filinq today has no retention surface at all: no selectielijst, no schedule computation, no disposal workflow, no transfer state.' (0 of 15 tasks done). What filinq schemas DO carry (lib/Settings/filinq_register.json x-openregister-archival, e.g. P7Y on correspondence) is a fixed per-schema DEFAULT duration declared by the developer, not a selectielijst a user picks and attaches per document. OpenRegister itself already ships the real engine per-object (archiefnominatie, archiefstatus, bewaartermijn, archiefactiedatum, legalHold) but filinq's own objects are not wired to it.",
-				"change": "openspec/changes/archiefwet-retention-engine",
-				"requirement": "openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine :: Record schemas carry retention categories computed by OpenRegister (REQ-DDARE-003)"
+				"evidence": "openspec/changes/archive/2026-11-29-archiefwet-retention-engine/proposal.md states plainly: 'Filinq today has no retention surface at all: no selectielijst, no schedule computation, no disposal workflow, no transfer state.' (0 of 15 tasks done). What filinq schemas DO carry (lib/Settings/filinq_register.json x-openregister-archival, e.g. P7Y on correspondence) is a fixed per-schema DEFAULT duration declared by the developer, not a selectielijst a user picks and attaches per document. OpenRegister itself already ships the real engine per-object (archiefnominatie, archiefstatus, bewaartermijn, archiefactiedatum, legalHold) but filinq's own objects are not wired to it.",
+				"change": "openspec/changes/archive/2026-11-29-archiefwet-retention-engine",
+				"requirement": "openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine :: Record schemas carry retention categories computed by OpenRegister (REQ-DDARE-003)"
 			},
 			"reachedOn": "nothing reaches it",
 			"provider": "openregister",
@@ -6633,8 +6633,8 @@
 				"state": "specified",
 				"owner": "ConductionNL/openregister",
 				"evidence": "Same source as rec-retention: archiefwet-retention-engine proposal.md describes OpenRegister's existing DestructionCheckJob -> destruction-list -> approve/reject -> DestructionExecutionJob -> certificate pipeline behind /api/archival/*, but states filinq has 'no disposal workflow' of its own and the change (0/15 tasks) that would connect filinq's documents to it is unbuilt.",
-				"change": "openspec/changes/archiefwet-retention-engine",
-				"requirement": "openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine :: Vernietigingslijst review and approval surface (REQ-DDARE-004)"
+				"change": "openspec/changes/archive/2026-11-29-archiefwet-retention-engine",
+				"requirement": "openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine :: Vernietigingslijst review and approval surface (REQ-DDARE-004)"
 			},
 			"reachedOn": "nothing reaches it",
 			"provider": "openregister",
@@ -6701,7 +6701,7 @@
 				"state": "specified",
 				"owner": "ConductionNL/openregister",
 				"evidence": "Same source: OpenRegister ships an EdepotTransferService (SIPs over configurable transports/profiles) and MdtoXmlGenerator, but per the proposal these are not populated from filinq's records ('no transfer state'), and the tmlo-mdto-metadata + archiefwet-retention-engine changes that would connect filinq documents to it are both unbuilt (0/15 tasks each).",
-				"change": "openspec/changes/archiefwet-retention-engine",
+				"change": "openspec/changes/archive/2026-11-29-archiefwet-retention-engine",
 				"requirement": "openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/specs/tmlo-mdto-metadata :: e-Depot handoff rides OpenRegister's transfer stack (REQ-DDTMM-006)"
 			},
 			"reachedOn": "nothing reaches it",

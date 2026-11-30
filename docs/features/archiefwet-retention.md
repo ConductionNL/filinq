@@ -44,6 +44,15 @@ block. OpenRegister derives each record's archive action date from it: from
 `generatedAt` for generated documents and letters, and from the publication
 date for publication records.
 
+A `document` takes its category per document instead: its schema's
+`archive` block names `retentionClass` as the field that holds it, and a
+document carries its type's selectielijst category there (a `brief` 6.1, a
+`contract` 16.1). OpenRegister refuses a value that matches no selectielijst
+row. The term is counted from the document's creation date; a document
+without a category keeps the default of destruction after ten years. Like the
+record types above, a document is destroyed only through an approved
+destruction list, never by an hourly clean-up.
+
 ## Linking the archive register (administrator)
 
 OpenRegister must know where the selectielijst and the destruction lists

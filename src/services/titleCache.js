@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 
 import { reactive } from 'vue'
@@ -27,7 +27,7 @@ let reader = loadTitles
  * @param {'schemas'|'registers'} kind Which OpenRegister collection the id is in.
  * @param {unknown} id The id, as text or a number.
  * @return {string} The title, else the id as text, else empty.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 export function titleOf(kind, id) {
 	const key =
@@ -62,7 +62,7 @@ export function titleOf(kind, id) {
  *
  * @param {(kind: string, ids: Array<string>) => Promise<object>} [read] The reader, answering titles by id; the OpenRegister read by default.
  * @return {void}
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 export function resetTitleCache(read = loadTitles) {
 	reader = read

@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
  */
 
 import axios from '@nextcloud/axios'
@@ -39,7 +39,7 @@ export const WIRING_KEYS = Object.freeze([
  * OpenRegister's archival settings.
  *
  * @return {Promise<{ok: boolean, data?: object, status?: number, error?: string}>} The settings, or the refusal.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
  */
 export function loadArchivalSettings() {
 	return answer(axios.get(generateUrl(SETTINGS)))
@@ -74,7 +74,7 @@ function schemaOf(register, slug) {
  *
  * @param {Array<object>} registers The registers the settings page lists, schemas expanded.
  * @return {object|null} The five settings, or null when filinq's register or a schema is not there.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
  */
 export function wiringFor(registers) {
 	const register = (Array.isArray(registers) ? registers : []).find((entry) => entry?.slug === ARCHIVAL_SLUGS.register)
@@ -100,7 +100,7 @@ export function wiringFor(registers) {
  * @param {object|null} settings OpenRegister's archival settings.
  * @param {object|null} wiring What the action would write.
  * @return {'unset'|'wired'|'elsewhere'} Unset when none of the five is set, wired when all match, elsewhere otherwise.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
  */
 export function wiringState(settings, wiring) {
 	const current = WIRING_KEYS.map((key) => idOf(settings?.[key]))
@@ -121,7 +121,7 @@ export function wiringState(settings, wiring) {
  * @param {object|null} settings OpenRegister's archival settings.
  * @param {Array<object>} registers The registers the settings page lists.
  * @return {string} The register's title or slug, its id when it is not listed, '' when nothing is set.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
  */
 export function currentOwner(settings, registers) {
 	const id = idOf(settings?.selectielijstRegister)
@@ -142,7 +142,7 @@ export function currentOwner(settings, registers) {
  * @param {object} settings OpenRegister's archival settings as read.
  * @param {object} wiring The five values from wiringFor().
  * @return {Promise<{ok: boolean, data?: object, status?: number, error?: string}>} The stored settings, or the refusal.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
  */
 export function wireArchivalRegister(settings, wiring) {
 	return answer(axios.put(generateUrl(SETTINGS), { ...(settings ?? {}), ...wiring }))
