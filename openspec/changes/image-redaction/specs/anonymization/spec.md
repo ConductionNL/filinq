@@ -1,9 +1,3 @@
-# anonymization Specification (delta)
-
----
-status: proposed
----
-
 ## Purpose
 
 Extend the anonymisation pipeline with image awareness: the extract response
@@ -19,14 +13,12 @@ image seam); Filinq orchestrates and reassembles.
 
 ### Requirement: The extract response carries image-origin entities with region geometry (REQ-DDIMR-007)
 
-The extract endpoint's consolidated entity entries MUST be extended,
-additively and non-breaking, with `origin` (`"text"` default | `"image"`)
-and, for image-origin entities, `boxes` (a list of normalised bounding boxes
-`{page?, x, y, w, h}` in [0..1]). Pre-change consumers that ignore the new
-fields MUST see identical behaviour for text-origin entities. Image-origin
-entities MUST flow through the SAME post-processing as text entities:
-grondslag proposals, prohibition/standing-consent matching, and risk-level
-computation (one pipeline, no image side-channel).
+The extract endpoint's consolidated entity entries MUST gain, additively,
+`origin` (`"text"` by default, or `"image"`) and, for image-origin entities,
+`boxes` (normalised `{page?, x, y, w, h}` in [0..1]). Consumers that ignore
+the new fields MUST see identical behaviour for text-origin entities.
+Image-origin entities MUST go through the same grondslag proposals,
+prohibition and standing-consent matching and risk levels as text entities.
 
 #### Scenario: Pre-change client is unaffected
 
@@ -45,17 +37,12 @@ computation (one pipeline, no image side-channel).
 
 ### Requirement: Anonymise burns accepted image regions before output conversion (REQ-DDIMR-008)
 
-The anonymise path MUST, for accepted image-origin entities, execute the
-pixel burn (via the OpenRegister image seam, `image-redaction`
-REQ-DDIMR-004) on the affected image objects/page rasters BEFORE the
-`outputFormat` PDF-conversion gate, so the conversion cascade and any
-grondslagen-summary append operate on the already-burned artifact. Text-side
-replacement via OpenRegister's `FileService::anonymizeDocument` MUST remain
-in place for text-origin entities of the same document (burn composes with
-it, never replaces it). When any accepted image region cannot be burned, the
-run MUST either fail with a structured error or complete with
-`imageRedactionPending: true` recorded on the `anonymizationLink` — it MUST
-NOT report an unqualified success while PII pixels remain readable.
+For accepted image-origin entities the anonymise path MUST burn the regions
+through OpenRegister's image seam BEFORE the `outputFormat` conversion gate.
+Text replacement through OpenRegister MUST stay in place for the text-origin
+entities of the same document. When an accepted region cannot be burned, the
+run MUST fail with a structured error or record `imageRedactionPending: true`
+on the `anonymizationLink`; it MUST NOT report an unqualified success.
 
 #### Scenario: Mixed document burns regions and replaces text in one run
 

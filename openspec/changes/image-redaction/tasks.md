@@ -41,7 +41,8 @@
 - [x] 5.3 i18n EN + NL for all new UI strings (keys in English); nldesign theme check (ADR-005, ADR-003)
   - Built (28 Nov 2026): every string of `imageRedaction.js`, `regionOverlayDom.js`, `ScopeRedactionDialog.vue` and the image parts of `FileViewerSidebar.vue` and `PdfViewer.vue` is in `l10n/en.json` and `l10n/nl.json` (`npm run test:l10n`); the server messages of `ScopeRedactionController`, `ScopeRedactionService` and `ImageRedactionService` are pinned by `ServerStringCatalogueTest`. Theme: the region overlays use `--color-error` and `--color-success` only (`.dd-region*` in `PdfViewer.vue`), which nldesign re-points; a browser pass with nldesign on belongs to the live run.
 - [ ] 5.4 Docs: `docs/features/image-redaction.md` with Playwright screenshots (overlays, SIGNATURE badge, degradation warnings, burned output) and the Filinq↔OpenRegister image division of labour (ADR-010)
-- [ ] 5.5 Validate: `openspec validate image-redaction --type change --strict` passes; hydra gates green
+- [x] 5.5 Validate: `openspec validate image-redaction --type change --strict` passes; hydra gates green
+  - 30 Nov 2026 (b-filinq): `openspec validate image-redaction --type change --strict` (@fission-ai/openspec latest) answers "Change 'image-redaction' is valid". Fixed for it: REQ-DDIMR-009 sat under a heading archive does not read (it would have been dropped), the text above the first section of both delta specs went, nine requirement texts were cut under 500 characters with every MUST and SHALL kept (the background moved to design.md, "Requirement notes"), and the main `openspec/specs/anonymization/spec.md` had REQ-DDSAN-006/007 outside its Requirements section, which made archive refuse this change's anonymization delta. Hydra diff-check green on the PR.
 
 ## Quality checklist
 

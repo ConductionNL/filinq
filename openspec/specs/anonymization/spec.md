@@ -1271,68 +1271,6 @@ The guard consults `publicationProhibition` (and, at analysis, `standingPublicat
 - **THEN** zero `publicationConsent` records are created or modified
 - **AND** `publicationProhibition` records are not modified
 
-## Data Model
-
-### File Entry (API response)
-
-| Field | Type | Description |
-|-------|------|-------------|
-| fileId | integer | Nextcloud file ID |
-| fileName | string | File name |
-| filePath | string | Full path in Nextcloud |
-| fileSize | integer | File size in bytes |
-| mimeType | string | MIME type |
-| entityCount | integer | Number of detected entities |
-| anonymizedCount | integer | Number of anonymized entities |
-| status | string | `uploaded`, `extracted`, or `anonymized` |
-| riskLevel | string | Risk level from RiskLevelService |
-| modified | integer | File modification timestamp |
-
-### Detected Entity (normalized)
-
-| Field | Type | Description |
-|-------|------|-------------|
-| type | string | Entity type (e.g., PERSON, ORGANIZATION, EMAIL, PHONE) |
-| value | string | Detected entity text |
-| confidence | float | Detection confidence score (0.0 - 1.0) |
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/anonymization/files` | List processed files |
-| POST | `/api/anonymization/upload` | Upload file (multipart/form-data) |
-| POST | `/api/anonymization/extract/{fileId}` | Extract text and detect entities |
-| POST | `/api/anonymization/anonymize/{fileId}` | Anonymize document |
-
-## Dependencies
-
-- **OpenRegister TextExtractionService**: Text extraction and entity recognition
-- **OpenRegister FileService**: File node access and document anonymization
-- **OpenRegister EntityRelationMapper**: Entity relation queries per file
-- **OpenRegister RiskLevelService**: Risk level assessment per file
-- **Nextcloud IRootFolder**: File storage in user folders
-- **Nextcloud IUserSession**: Current user identification
-- **Nextcloud IAppManager**: Checking OpenRegister installation status
-- **PSR ContainerInterface**: Lazy service resolution
-
-### Current Implementation Status
-- **Fully implemented** with file paths:
-  - `lib/Service/AnonymizationService.php` -- core pipeline orchestration
-  - `lib/Service/EntityDetectionService.php` -- entity normalization and mapping
-  - `lib/Service/AnonymizationResultParser.php` -- result parsing
-  - `lib/Service/FileListingService.php` -- file listing with entity counts
-  - `lib/Service/FileUploadService.php` -- file upload handling
-  - `lib/Controller/AnonymizationController.php` -- REST API endpoints
-  - `src/views/anonymization/AnonymizationWidget.vue` -- drag-and-drop upload UI
-  - `src/store/modules/anonymization.js` -- Pinia store with file queue
-
-### Standards & References
-- **GDPR/AVG Article 4(5)**: Pseudonymization definition; Article 89 and Recital 26 on anonymization
-- **RFC 4122**: UUID v4 generation for anonymization replacement keys
-- **WOO (Wet open overheid)**: Anonymization pipeline supports WOO document redaction
-- **NEN-ISO/IEC 27001**: Data minimization and anonymization controls
-
 <!-- Added by document-sanitization (archived 2026-11-21-document-sanitization). -->
 
 ### Requirement: Anonymisation runs surface the OpenRegister sanitization report (REQ-DDSAN-006)
@@ -1400,3 +1338,65 @@ failure contract.
 - THEN the anonymised (unsanitized) file is retained
 - AND the response carries a structured sanitization warning, not an error discarding the run
 - @e2e exclude failure-contract branch — covered by PHPUnit (tests/unit/Service/AnonymizationServiceTest.php)
+
+## Data Model
+
+### File Entry (API response)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| fileId | integer | Nextcloud file ID |
+| fileName | string | File name |
+| filePath | string | Full path in Nextcloud |
+| fileSize | integer | File size in bytes |
+| mimeType | string | MIME type |
+| entityCount | integer | Number of detected entities |
+| anonymizedCount | integer | Number of anonymized entities |
+| status | string | `uploaded`, `extracted`, or `anonymized` |
+| riskLevel | string | Risk level from RiskLevelService |
+| modified | integer | File modification timestamp |
+
+### Detected Entity (normalized)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| type | string | Entity type (e.g., PERSON, ORGANIZATION, EMAIL, PHONE) |
+| value | string | Detected entity text |
+| confidence | float | Detection confidence score (0.0 - 1.0) |
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/anonymization/files` | List processed files |
+| POST | `/api/anonymization/upload` | Upload file (multipart/form-data) |
+| POST | `/api/anonymization/extract/{fileId}` | Extract text and detect entities |
+| POST | `/api/anonymization/anonymize/{fileId}` | Anonymize document |
+
+## Dependencies
+
+- **OpenRegister TextExtractionService**: Text extraction and entity recognition
+- **OpenRegister FileService**: File node access and document anonymization
+- **OpenRegister EntityRelationMapper**: Entity relation queries per file
+- **OpenRegister RiskLevelService**: Risk level assessment per file
+- **Nextcloud IRootFolder**: File storage in user folders
+- **Nextcloud IUserSession**: Current user identification
+- **Nextcloud IAppManager**: Checking OpenRegister installation status
+- **PSR ContainerInterface**: Lazy service resolution
+
+### Current Implementation Status
+- **Fully implemented** with file paths:
+  - `lib/Service/AnonymizationService.php` -- core pipeline orchestration
+  - `lib/Service/EntityDetectionService.php` -- entity normalization and mapping
+  - `lib/Service/AnonymizationResultParser.php` -- result parsing
+  - `lib/Service/FileListingService.php` -- file listing with entity counts
+  - `lib/Service/FileUploadService.php` -- file upload handling
+  - `lib/Controller/AnonymizationController.php` -- REST API endpoints
+  - `src/views/anonymization/AnonymizationWidget.vue` -- drag-and-drop upload UI
+  - `src/store/modules/anonymization.js` -- Pinia store with file queue
+
+### Standards & References
+- **GDPR/AVG Article 4(5)**: Pseudonymization definition; Article 89 and Recital 26 on anonymization
+- **RFC 4122**: UUID v4 generation for anonymization replacement keys
+- **WOO (Wet open overheid)**: Anonymization pipeline supports WOO document redaction
+- **NEN-ISO/IEC 27001**: Data minimization and anonymization controls
