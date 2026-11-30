@@ -1,9 +1,3 @@
-# portal-signing-actions Specification (delta)
-
----
-status: proposed
----
-
 ## Purpose
 
 Filinq gives an external **signer** (a person WITHOUT a Nextcloud account) a
@@ -20,7 +14,7 @@ target request, and calls the honest `SigningService::sign()` / `decline()`
 primitive delivered by `signing-trust-rebuild`. Every path fails closed
 (401/403/502) and every act is written to the signing audit.
 
-## ADDED Requirements
+## MODIFIED Requirements
 
 ### Requirement: Signer manifest declares three substantial-gated endpoint actions (REQ-DDPSA-001)
 
@@ -53,20 +47,7 @@ action declarations.
 
 ### Requirement: Bearer-guarded receiver validates the frozen portaliq assertion (REQ-DDPSA-002)
 
-Filinq MUST ship a receiver controller for the three action endpoints, each
-route declaring `#[PublicPage]` + `#[NoCSRFRequired]` (portaliq forwards
-server-to-server without a Nextcloud session or CSRF token). A
-`PortalAssertionVerifier` MUST validate the inbound `X-Portal-Subject` header as
-portaliq's frozen A6 assertion BEFORE any other work: it MUST verify the HS256
-signature against the portaliq-managed shared signing secret; reject any token
-whose header `alg` is not exactly `HS256` (defeating `none` / alg-confusion);
-require `iss` = `portaliq`, `use` = `assertion`, and a present, unexpired `exp`;
-and require the claim set `sub`, `audience`, `organisation`, `trust`, `jti`,
-`use`, `iat`, `exp`, `iss`. A missing, malformed, wrongly-signed, expired or
-wrong-`use` assertion MUST fail closed with `401`. The verifier MUST source the
-shared secret server-side (the portaliq-managed instance secret) and MUST fail
-closed with `401` when no shared secret is configured — it MUST NEVER accept an
-unsigned or empty-secret assertion.
+Filinq MUST ship a receiver controller for the three action endpoints, each route declaring `#[PublicPage]` + `#[NoCSRFRequired]` (portaliq forwards server-to-server without a Nextcloud session or CSRF token). A `PortalAssertionVerifier` MUST validate the inbound `X-Portal-Subject` header as portaliq's frozen A6 assertion BEFORE any other work: it MUST verify the HS256 signature against the portaliq-managed shared signing secret; reject any token whose header `alg` is not exactly `HS256` (defeating `none` / alg-confusion); require `iss` = `portaliq`, `use` = `assertion`, and a present, unexpired `exp`; and require the claim set `sub`, `use`, `iat`, `exp`, `iss`. A missing, malformed, wrongly-signed, expired or wrong-`use` assertion MUST fail closed with `401`. The verifier MUST source the shared secret server-side (the portaliq-managed instance secret) and MUST fail closed with `401` when no shared secret is configured — it MUST NEVER accept an unsigned or empty-secret assertion.
 
 #### Scenario: An invalid or missing assertion is rejected 401
 
@@ -78,18 +59,7 @@ unsigned or empty-secret assertion.
 
 ### Requirement: Signer identity is derived server-side, never from the client (REQ-DDPSA-003)
 
-After signature validation the receiver MUST derive the acting signer's
-identity ONLY from the verified assertion, NEVER from the request body, query,
-or `Authorization` header. It MUST require `audience` = `signer` and re-check
-`trust` server-side to be at least `substantial` (defence in depth — portaliq
-already gates the action, but the receiver MUST NOT rely on that); any other
-audience or a lower trust MUST fail closed with `403`. The signer's scoping
-identity is the invited email carried as the assertion's resolved `signerEmail`
-scope claim (the same `claims.filinq.signerEmail` value `portal-contribution`
-scopes the signer collections by); the receiver MUST take that email from the
-verified assertion only and MUST fail closed with `403` when no
-signer-identifying claim is present. A client-supplied email, `userId`,
-`subjectRef` or `claims` value MUST NEVER influence the resolved identity.
+After signature validation the receiver MUST derive the acting signer's identity ONLY from the verified assertion, NEVER from the request body, query, or `Authorization` header. It MUST require `audience` = `signer` and re-check `trust` server-side to be at least `substantial` (defence in depth — portaliq already gates the action, but the receiver MUST NOT rely on that); any other audience or a lower trust MUST fail closed with `403`. The signer's scoping identity is the invited email carried as the assertion's resolved `signerEmail` scope claim; the receiver MUST take that email from the verified assertion only and MUST fail closed with `403` when no signer-identifying claim is present. A client-supplied email, `userId`, `subjectRef` or `claims` value MUST NEVER influence the resolved identity.
 
 #### Scenario: Identity comes from the assertion and client-supplied identity is ignored
 
