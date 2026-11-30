@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec exclude Mirror of an openregister class; its requirement is ConductionNL/openregister openspec/specs/object-lifecycle/spec.md.
  */
 
 namespace OCA\OpenRegister\Kernel\Contracts\Value;
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Value;
  *
  * No strict_types: callers pass request values through it as they did to saveObject().
  *
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec exclude Mirror of an openregister class; its requirement is ConductionNL/openregister openspec/specs/object-lifecycle/spec.md.
  */
 final class ObjectSaveOptions {
 
@@ -47,7 +47,7 @@ final class ObjectSaveOptions {
 	 * @psalm-param   array<array-key, mixed>|null $extend
 	 * @psalm-param   array<array-key, mixed>|null $uploadedFiles
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec exclude Mirror of an openregister class; its requirement is ConductionNL/openregister openspec/specs/object-lifecycle/spec.md.
 	 */
 	public function __construct(
 		public readonly ObjectFindTarget $target=new ObjectFindTarget(),

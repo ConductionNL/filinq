@@ -11,7 +11,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale
+ * @spec openspec/specs/redaction-at-scale/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Filinq\Service;
  * always selects the same files and an audit can recompute it. Rate 0 selects
  * nothing; any other rate selects at least one file when one succeeded.
  *
- * @spec openspec/changes/redaction-at-scale
+ * @spec openspec/specs/redaction-at-scale/spec.md
  */
 class BatchQaSampler {
 
