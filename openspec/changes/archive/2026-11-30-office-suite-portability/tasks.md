@@ -52,7 +52,11 @@ Acceptance criteria:
 
 - [x] Playwright E2E: read and edit a document with NO suite installed, proving no capability depends on one
   - `tests/e2e/workflows/no-office-suite.spec.ts`: asserts the capability endpoint reports no suite (else skips, saying not run), reads and edits a `.docx` through the document tools, re-reads the edit. The MCP helpers and fixture moved to `tests/e2e/workflows/_mcp.ts`, shared with `agent-document-editing.spec.ts`. Written, not run here.
-- [ ] `composer check:strict` clean; hydra gates measured against the base run, not against zero
+- [x] `composer check:strict` clean; hydra gates measured against the base run, not against zero
+  - Measured 30 Nov 2026 (b-filinq, sandbox, development fce836c7, PHP 8.3.6) against the base run of the whole app, not against zero:
+    - This change's six lib files (`OfficeSuiteCapabilityService`, `OfficeSuiteAvailabilityService`, their two interfaces, `OfficeCapabilitiesController`, `OfficeProbeCommand`): phpcs 0 errors and 0 warnings, phpmd 0 findings (both rulesets), phpstan 0 errors.
+    - Their tests (`tests/unit/Service/Office`, `OfficeCapabilitiesControllerTest`, `OfficeProbeCommandTest`): 71 tests OK, 2 skipped. The 2 skips are `AnchorRoundTripTest` reporting NOT MEASURED with no suite reachable, as task 4 requires.
+    - Whole-app base run (`composer check:strict`): lint clean, phpcs 0 errors (warnings inherited), phpstan no errors, PHPUnit 8756 tests OK (9 skipped). phpmd lists 71 inherited findings, none in this change's files. Psalm did not run: it needs PHP >= 8.3.16 and the sandbox has 8.3.6 (the PHP 8.4 package source was unreachable).
 
 Acceptance criteria:
 - The no-suite E2E is the real portability proof — it is the configuration users who have not enabled WOPI actually run.

@@ -1993,7 +1993,7 @@
 					"openspec/specs/document-creatie-sjablonen :: Editable DOCX is a first-class document-generation format (REQ-DDMFO-003)",
 					"openspec/specs/letter-correspondence-generation :: Output format selection"
 				],
-				"plan": "openspec/changes/office-suite-portability"
+				"plan": "openspec/changes/archive/2026-11-30-office-suite-portability"
 			},
 			"reachedOn": "/correspondence (CorrespondenceIndex.vue)",
 			"provider": "filinq",

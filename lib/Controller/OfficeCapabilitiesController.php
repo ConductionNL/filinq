@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/office-suite-portability
+ * @spec openspec/changes/archive/2026-11-30-office-suite-portability
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IRequest;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/office-suite-portability
+ * @spec openspec/changes/archive/2026-11-30-office-suite-portability
  */
 class OfficeCapabilitiesController extends Controller {
 
@@ -72,7 +72,7 @@ class OfficeCapabilitiesController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/office-suite-portability
+	 * @spec openspec/changes/archive/2026-11-30-office-suite-portability
 	 */
 	public function show(): JSONResponse {
 		$verdict = $this->availability->resolve();

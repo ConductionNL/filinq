@@ -3,7 +3,7 @@
 /**
  * Measures whether content-hash anchors survive a real office-suite re-serialisation.
  *
- * openspec/changes/office-suite-portability. Answers the anchor-stability known
+ * Change: openspec/changes/archive/2026-11-30-office-suite-portability. Answers the anchor-stability known
  * unknown recorded in ADR-087.
  *
  * SPDX-License-Identifier: EUPL-1.2
