@@ -76,7 +76,7 @@ class IntakeFailureNotificationTest extends TestCase {
 
 		$this->assertSame('daily', $rule['digest']['schedule']);
 		$this->assertSame('08:30', $rule['digest']['at']);
-		$this->assertArrayNotHasKey('coalesce', $rule);
+		$this->assertArrayNotHasKey(key: 'coalesce', array: $rule);
 	}//end testAStormProducesOneMessageRatherThanHundreds()
 
 	/**
@@ -92,12 +92,12 @@ class IntakeFailureNotificationTest extends TestCase {
 	public function testNoReadingFailedRuleDeclaresBothBatchingMechanisms(): void {
 		$path = dirname(__DIR__, 3).'/lib/Settings/filinq_register.json';
 		$decoded = json_decode((string)file_get_contents($path), true);
-		$this->assertIsArray($decoded);
+		$this->assertIsArray(actual: $decoded);
 
 		foreach (['intakeDocument', 'bridgeSource', 'externalDocument'] as $schema) {
 			$rule = $decoded['components']['schemas'][$schema]['x-openregister-notifications']['readingFailed'];
-			$this->assertArrayHasKey('digest', $rule, $schema);
-			$this->assertArrayNotHasKey('coalesce', $rule, $schema);
+			$this->assertArrayHasKey(key: 'digest', array: $rule, message: $schema);
+			$this->assertArrayNotHasKey(key: 'coalesce', array: $rule, message: $schema);
 		}
 	}//end testNoReadingFailedRuleDeclaresBothBatchingMechanisms()
 
