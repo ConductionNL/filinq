@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Filinq",
-        "version": "0.2.16-unstable.20261121221820",
+        "version": "0.2.40-unstable.20261129100205",
         "description": "The JSON API of Filinq, document management for Nextcloud: anonymisation of documents and folders, signing, templates, archiving and retention, legal holds, settings and the setup wizard. The documents' metadata objects are stored in OpenRegister and read and written through its API; this document covers the endpoints Filinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here; where this app documents them, openapi.standards.json does.",
         "contact": {
             "name": "Conduction B.V.",
@@ -15494,6 +15494,48 @@
                 "responses": {
                     "200": {
                         "description": "The entries and their total.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "fileId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The fileId.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            }
+        },
+        "/documents/{fileId}/text": {
+            "get": {
+                "operationId": "document-text-read",
+                "summary": "The anchored text of a document the caller may read, as the agent reads it.",
+                "description": "The anchored blocks of a Word or OpenDocument text file the caller may read, exactly as the agent's readDocument tool reads them. The editor page reads a document back here after an agent edit it could not count. A file the caller may not read, one that does not exist and one that is no editable text document answer 404 alike.",
+                "tags": [
+                    "document"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The read: name, format, version and anchored blocks.",
                         "headers": {
                             "API-Version": {
                                 "$ref": "#/components/headers/API-Version"
