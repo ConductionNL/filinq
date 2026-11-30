@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Repair;
 
+use OCA\Filinq\AppInfo\Application;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -109,7 +110,7 @@ class CarryCheckedGateToTheEngine implements IRepairStep {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function carryOver(): bool {
-		if ($this->appConfig->getValueString('filinq', self::GATE_KEY, '') === self::ADVISORY) {
+		if ($this->appConfig->getValueString(Application::APP_ID, self::GATE_KEY, '') === self::ADVISORY) {
 			return false;
 		}
 
