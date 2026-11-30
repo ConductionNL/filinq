@@ -23,6 +23,7 @@ namespace OCA\Filinq\Service\Review;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -124,6 +125,8 @@ class DocumentReviewService {
 	 * @param IL10N                      $l10n       Translator for the refusal message.
 	 * @param ReviewRenditionRepository  $renditions The current review rendition per source.
 	 * @param CertaintyThresholds        $thresholds The detection floor and certain-from.
+	 * @param WorkbenchEngineBridgeInterface|null $engine OpenRegister, which holds the review mark
+	 *                                                    and is the only gate (REQ-RWB-02).
 	 *
 	 * @return void
 	 */
@@ -135,18 +138,32 @@ class DocumentReviewService {
 		private readonly IL10N $l10n,
 		private readonly ReviewRenditionRepository $renditions,
 		private readonly CertaintyThresholds $thresholds,
+		private readonly ?WorkbenchEngineBridgeInterface $engine=null,
 	) {
 
 	}//end __construct()
 
 	/**
-	 * The gate mode; anything but `advisory` reads as `enforced`.
+	 * The gate mode: OpenRegister's `anonymisation.requireReview`, shown as `enforced` or `advisory`.
+	 *
+	 * OpenRegister is the only gate (REQ-RWB-02); filinq shows its setting. Without
+	 * the engine bridge the stored filinq value is read; anything but `advisory`
+	 * reads as `enforced`.
 	 *
 	 * @return string `enforced` or `advisory`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function gateMode(): string {
+		if ($this->engine !== null) {
+			if ($this->engine->reviewRequired() === true) {
+				return self::MODE_ENFORCED;
+			}
+
+			return self::MODE_ADVISORY;
+		}
+
 		$mode = $this->appConfig->getValueString('filinq', self::GATE_KEY, self::MODE_ENFORCED);
 		if ($mode === self::MODE_ADVISORY) {
 			return self::MODE_ADVISORY;
@@ -253,11 +270,13 @@ class DocumentReviewService {
 	 *
 	 * @throws DocumentReviewRefusedException When extraction has not completed for the file, the
 	 *                                        rendition has no text layer and the by-eye confirmation
-	 *                                        is missing, or an uncertain finding is undecided.
+	 *                                        is missing, an uncertain finding is undecided, or
+	 *                                        OpenRegister did not record the review mark.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The confirmation is the reviewer's own yes or no.
 	 */
@@ -265,6 +284,7 @@ class DocumentReviewService {
 		$rendition = $this->renditions->findFor(sourceFileId: $fileId);
 		$decisions = $this->decisions(fileId: $fileId, certainFrom: $this->thresholds->certainFrom());
 		$this->assertCheckable(rendition: $rendition, decisions: $decisions, byEye: $byEye, decided: $decided);
+		$this->markInEngine(fileId: $fileId);
 
 		$mark = [
 			'fileId' => $fileId,
@@ -299,6 +319,34 @@ class DocumentReviewService {
 		return $this->status(fileId: $fileId);
 
 	}//end check()
+
+	/**
+	 * Mark the document reviewed in OpenRegister, which holds the gate (REQ-RWB-02).
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return void
+	 *
+	 * @throws DocumentReviewRefusedException When OpenRegister did not record the mark.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function markInEngine(int $fileId): void {
+		if ($this->engine === null) {
+			return;
+		}
+
+		$answer = $this->engine->markReviewed(fileId: $fileId);
+		if ($answer['status'] >= 200 && $answer['status'] < 300) {
+			return;
+		}
+
+		throw new DocumentReviewRefusedException(
+			reason: 'engine_refused',
+			message: (string)($answer['body']['message'] ?? $this->l10n->t('The check could not be recorded, so the document is still not checked. Try again.'))
+		);
+
+	}//end markInEngine()
 
 	/**
 	 * Refuse a check that cannot hold: nothing to review, unread pages, or an undecided uncertain finding.
@@ -443,42 +491,31 @@ class DocumentReviewService {
 	}//end gate()
 
 	/**
-	 * The commit gate for a set of files: a 409 refusal, an advisory report, or neither.
+	 * The workbench's report for a commit: which files are not marked reviewed.
 	 *
-	 * Enforced and not every file checked: the refusal, and the commit must not run.
-	 * Advisory: no refusal, and the report the commit's answer carries as `checkedGate`.
-	 * Enforced and all checked: neither, so the commit's answer is unchanged.
+	 * The `documentReview` record is the workbench's, not a gate (REQ-RWB-02):
+	 * OpenRegister refuses a document nobody checked where its copy is written,
+	 * and filinq shows that refusal per document. So this never refuses; it
+	 * reports the unchecked files, or nothing when every file is checked.
 	 *
 	 * @param array<int, array{fileId: int|string, fileName?: string}> $files  The files the commit covers.
 	 * @param string                                                   $reason REASON_DOCUMENT or REASON_BATCH.
 	 *
-	 * @return array{refusal: array{status: int, body: array<string, mixed>}|null,
-	 *               report: array{passed: bool, uncheckedFiles: list<array{fileId: int, fileName: string}>}|null}
+	 * @return array{refusal: null,
+	 *               report: array{passed: bool, reason: string, uncheckedFiles: list<array{fileId: int, fileName: string}>}|null}
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function commitGate(array $files, string $reason): array {
 		$verdict = $this->gate(files: $files);
-		$report = ['passed' => $verdict['passed'], 'uncheckedFiles' => $verdict['uncheckedFiles']];
-		if ($verdict['mode'] === self::MODE_ADVISORY) {
-			return ['refusal' => null, 'report' => $report];
-		}
-
 		if ($verdict['passed'] === true) {
 			return ['refusal' => null, 'report' => null];
 		}
 
-		$message = $this->l10n->t('This document has not been marked as reviewed since its findings last changed. Review it before anonymising.');
-		if ($reason === self::REASON_BATCH) {
-			$message = $this->l10n->t('Not every document in this batch has been marked as reviewed since its findings last changed. Nothing was anonymised.');
-		}
-
 		return [
-			'refusal' => [
-				'status' => 409,
-				'body' => ['error' => $message, 'reason' => $reason, 'uncheckedFiles' => $verdict['uncheckedFiles']],
-			],
-			'report' => null,
+			'refusal' => null,
+			'report' => ['passed' => false, 'reason' => $reason, 'uncheckedFiles' => $verdict['uncheckedFiles']],
 		];
 
 	}//end commitGate()

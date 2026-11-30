@@ -34,6 +34,8 @@ namespace OCA\Filinq\Service;
 
 use Exception;
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Exception\RedactionNotReviewedException;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCA\Filinq\Service\Sanitization\FinalArtifactSanitizer;
 use OCA\Filinq\Service\Support\AnonymisationRecords;
 use OCA\Filinq\Service\Support\AnonymisedOutputs;
@@ -55,6 +57,12 @@ use Psr\Log\LoggerInterface;
  * and scope over in.
  */
 class DocumentAnonymizeRunner {
+
+	/**
+	 * OpenRegister's anonymisation request, which carries four eyes for one run.
+	 */
+	private const ENGINE_ANONYMIZATION = 'OCA\OpenRegister\Service\File\DocumentAnonymization';
+
 	/**
 	 * The EML anonymise + PDF/A-3b assembly path.
 	 *
@@ -172,11 +180,14 @@ class DocumentAnonymizeRunner {
 	 * @throws ConversionFailedException When the cascade could not convert the anonymised
 	 *                                   intermediate. The intermediate is deleted (best-effort)
 	 *                                   before the exception propagates.
+	 * @throws RedactionNotReviewedException When OpenRegister refuses: nobody checked this run,
+	 *                                       or under four eyes the checker is anonymising.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-2
 	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function run(int $fileId, array $entities, array $options): array {
 		try {
@@ -201,6 +212,13 @@ class DocumentAnonymizeRunner {
 			// API and assembled into a PDF/A-3b instead of taking the standard
 			// path below. See EmlAnonymizationService.
 			if ($this->emlAnonymizer->isEmlInput(node: $node) === true) {
+				// OpenRegister's EML API does not pass its review gate, so the gate
+				// is asked here, before the EML copy is written (REQ-RWB-02).
+				WorkbenchEngineBridge::assertEngineReview(
+					locator: $this->locator,
+					fileId: $fileId,
+					fourEyes: $this->fourEyesOf(options: $options)
+				);
 				$eml = $this->emlAnonymizer->anonymize(
 					request: new EmlAnonymizeRequest(fileId: $fileId, node: $node, mappedEntities: $mappedEntities, options: $options),
 					fileService: $fileService
@@ -218,10 +236,16 @@ class DocumentAnonymizeRunner {
 				context: $context,
 				options: $options
 			);
-		} catch (ConversionFailedException $e) {
-			// Surface unchanged so the controller can build the 422 body.
+		} catch (ConversionFailedException | RedactionNotReviewedException $e) {
+			// Surface unchanged so the controller can build the 422 or 409 body.
 			throw $e;
 		} catch (Exception $e) {
+			// OpenRegister refused the write: nobody checked this run (REQ-RWB-02).
+			$refusal = WorkbenchEngineBridge::refusalOf(error: $e, fileId: $fileId);
+			if ($refusal !== null) {
+				throw $refusal;
+			}
+
 			$this->logger->error(
 				'Failed to anonymize document: ' . $e->getMessage(),
 				['fileId' => $fileId, 'exception' => $e]
@@ -230,6 +254,53 @@ class DocumentAnonymizeRunner {
 		}//end try
 
 	}//end run()
+
+	/**
+	 * Whether this run asks OpenRegister for four eyes.
+	 *
+	 * @param array<string, mixed> $options The run options.
+	 *
+	 * @return bool|null True to require four eyes on this run; null follows OpenRegister's setting.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function fourEyesOf(array $options): ?bool {
+		if (($options['fourEyes'] ?? null) === true) {
+			return true;
+		}
+
+		return null;
+
+	}//end fourEyesOf()
+
+	/**
+	 * What OpenRegister anonymises: the entities, and four eyes when this run asks for it.
+	 *
+	 * A run that asks for four eyes hands OpenRegister its `DocumentAnonymization`, so
+	 * its review gate refuses the checker; every other run passes the entities as before.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The mapped entities.
+	 * @param array<string, mixed>             $options  The run options.
+	 *
+	 * @return mixed The entity list, or OpenRegister's DocumentAnonymization.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function anonymizationOf(array $entities, array $options): mixed {
+		$class = self::ENGINE_ANONYMIZATION;
+		if ($this->fourEyesOf(options: $options) !== true || class_exists($class) === false) {
+			return $entities;
+		}
+
+		return new $class(
+			entities: $entities,
+			scope: (string)($options['scope'] ?? 'document'),
+			fileKey: $options['dossierKey'] ?? null,
+			preserveStructure: $this->runRecords->preserveStructure(),
+			fourEyes: true
+		);
+
+	}//end anonymizationOf()
 
 	/**
 	 * Record what the run did to the file's image content on its link.
@@ -271,6 +342,7 @@ class DocumentAnonymizeRunner {
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function anonymizeStandardDocument(
 		mixed $fileService,
@@ -287,7 +359,7 @@ class DocumentAnonymizeRunner {
 		// which reads as unknown.
 		$result = $fileService->anonymizeDocument(
 			$node,
-			$mappedEntities,
+			$this->anonymizationOf(entities: $mappedEntities, options: $options),
 			$options['scope'],
 			$options['dossierKey'],
 			$this->runRecords->preserveStructure()

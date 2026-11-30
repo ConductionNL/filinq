@@ -21,11 +21,11 @@ namespace OCA\Filinq\Service\Publication;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\RedactionAccessibilityService;
-use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
 use OCA\Filinq\Service\Redaction\RedactionVerdictRecorder;
 
 /**
@@ -58,7 +58,7 @@ class PublicationReadiness {
 	 * @param ConsentService                 $consents      The consent records and their clearance
 	 * @param ConsentCrudService             $consentConfig Where consent records are kept
 	 * @param PolicyMatchService             $policies      The publication prohibitions
-	 * @param RedactionReviewMarkRepository  $marks         Who checked the detected entities
+	 * @param WorkbenchEngineBridgeInterface $marks         Who checked the detected entities, in OpenRegister
 	 * @param PublicationStore               $store         The redacted copy
 	 * @param RedactionAccessibilityService|null $accessibility Whether the redacted copy kept its accessibility,
 	 *                                                          and what that means for the hand-off
@@ -71,7 +71,7 @@ class PublicationReadiness {
 		private readonly ConsentService $consents,
 		private readonly ConsentCrudService $consentConfig,
 		private readonly PolicyMatchService $policies,
-		private readonly RedactionReviewMarkRepository $marks,
+		private readonly WorkbenchEngineBridgeInterface $marks,
 		private readonly PublicationStore $store,
 		private readonly ?RedactionAccessibilityService $accessibility = null,
 		private readonly ?PdfUaReadinessCheck $pdfUa = null,
@@ -193,6 +193,8 @@ class PublicationReadiness {
 	 * @param string $fileId The document
 	 *
 	 * @return array{0: string, 1: bool, 2: list<string>} The redacted copy, reviewed, reasons.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function reviewState(string $fileId): array {
 		$redacted = (string) $this->store->findRedactedCopy(fileId: $fileId);
@@ -201,7 +203,7 @@ class PublicationReadiness {
 			$reasons[] = 'Document ' . $fileId . ' has no redacted copy yet';
 		}
 
-		$reviewed = $this->marks->findFor(document: $fileId) !== null;
+		$reviewed = isset($this->marks->marksFor(fileIds: [(int)$fileId])[(int)$fileId]);
 		if ($reviewed === false) {
 			$reasons[] = 'Nobody has checked the detected entities of document ' . $fileId;
 		}

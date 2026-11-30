@@ -33,6 +33,8 @@ namespace OCA\Filinq\Service;
 use OCA\Filinq\Service\Support\AppConfigFlag;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Filinq\Service\Review\DocumentReviewService;
+use OCA\Filinq\Service\Review\EngineReviewSetting;
 use OCA\Filinq\Service\Review\ReviewSettingsRules;
 use OCA\Filinq\Service\Extraction\UnattendedThresholdSetting;
 use OCA\Filinq\Service\Support\RegisterSetup;
@@ -246,6 +248,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/changes/archive/2026-09-29-intake-ocr-on-arrival/tasks.md#task-1.4
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function loadFeatureToggles(): array {
 		$toggles = [];
@@ -255,6 +258,10 @@ class SettingsService implements SettingsServiceInterface {
 
 		return [
 			...$toggles,
+			// The checked gate is OpenRegister's `anonymisation.requireReview`
+			// (REQ-RWB-02): shown here, set in OpenRegister's settings.
+			DocumentReviewService::GATE_KEY => EngineReviewSetting::gateMode(config: $this->config),
+			'filinq.review.checked_gate_source' => EngineReviewSetting::SOURCE,
 			// OCR document scanning (ocr-document-scanning) and reading on
 			// arrival (intake-ocr-on-arrival).
 			...$this->loadOcrSettings(),
@@ -565,8 +572,8 @@ class SettingsService implements SettingsServiceInterface {
 		'filinq.confidentiality.label_vocabulary',
 		'filinq.confidentiality.prioritise_analysis',
 		self::SUBFOLDER_KEY,
-		// Review workbench checked gate: `enforced` (default) or `advisory`.
-		'filinq.review.checked_gate',
+		// The review workbench checked gate is not written here: it shows
+		// OpenRegister's `anonymisation.requireReview` (REQ-RWB-02).
 		// Review workbench certain-from: a detected finding below it is uncertain.
 		'filinq.review.certain_from',
 		self::FOUR_EYES_KEY,

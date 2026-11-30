@@ -147,7 +147,6 @@ use OCA\Filinq\Kernel\Contracts\PublicationListComposerInterface;
 use OCA\Filinq\Kernel\Contracts\PublicationPipelineServiceInterface;
 use OCA\Filinq\Kernel\Contracts\PublicationStoreInterface;
 use OCA\Filinq\Kernel\Contracts\ReadableFileResolverInterface;
-use OCA\Filinq\Kernel\Contracts\RedactionOutputGuardInterface;
 use OCA\Filinq\Kernel\Contracts\RefusalGroundsLegacyMapInterface;
 use OCA\Filinq\Kernel\Contracts\RefusalGroundsResolverInterface;
 use OCA\Filinq\Kernel\Contracts\ReportRenderServiceInterface;
@@ -186,6 +185,7 @@ use OCA\Filinq\Kernel\Contracts\WaarmerkSettingsInterface;
 use OCA\Filinq\Kernel\Contracts\WaarmerkVerifierInterface;
 use OCA\Filinq\Kernel\Contracts\WaitingWorkServiceInterface;
 use OCA\Filinq\Kernel\Contracts\WizardServiceInterface;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\BulkSigning\BulkSigningRunner;
 use OCA\Filinq\Service\BulkSigning\BulkSigningService;
 use OCA\Filinq\Service\Classification\ClassificationDecisionService;
@@ -226,7 +226,7 @@ use OCA\Filinq\Service\Publication\PublicationPipelineService;
 use OCA\Filinq\Service\Publication\PublicationStore;
 use OCA\Filinq\Service\Redaction\DownloadAgreementGate;
 use OCA\Filinq\Service\Redaction\PublicationListComposer;
-use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCA\Filinq\Service\Reports\PersonalDataReport;
 use OCA\Filinq\Service\Sanitization\DocumentSanitizationService;
 use OCA\Filinq\Service\Sanitization\SanitizationStatus;
@@ -390,7 +390,6 @@ final class ContractBindings {
 		PublicationPipelineServiceInterface::class     => PublicationPipelineService::class,
 		PublicationStoreInterface::class               => PublicationStore::class,
 		ReadableFileResolverInterface::class           => ReadableFileResolver::class,
-		RedactionOutputGuardInterface::class           => RedactionOutputGuard::class,
 		RefusalGroundsLegacyMapInterface::class        => RefusalGroundsLegacyMap::class,
 		RefusalGroundsResolverInterface::class         => RefusalGroundsResolver::class,
 		ReportRenderServiceInterface::class            => ReportRenderService::class,
@@ -429,6 +428,7 @@ final class ContractBindings {
 		WaarmerkVerifierInterface::class               => WaarmerkVerifier::class,
 		WaitingWorkServiceInterface::class             => WaitingWorkService::class,
 		WizardServiceInterface::class                  => WizardService::class,
+		WorkbenchEngineBridgeInterface::class          => WorkbenchEngineBridge::class,
 	];
 
 	/**

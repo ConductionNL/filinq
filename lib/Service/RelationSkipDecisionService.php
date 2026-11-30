@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -61,6 +62,7 @@ class RelationSkipDecisionService {
 	 * @param IRootFolder $rootFolder Root folder, used to resolve the acting user's own file tree.
 	 * @param ProhibitionOverrideAuthority $authority Who may release a prohibition match.
 	 * @param ProhibitionOverrideCommitter $committer Records a release in prohibitionOverrideAudit.
+	 * @param WorkbenchEngineBridgeInterface $engine Writes the include or skip as OpenRegister's decision.
 	 *
 	 * @return void
 	 */
@@ -72,6 +74,7 @@ class RelationSkipDecisionService {
 		private readonly IRootFolder $rootFolder,
 		private readonly ProhibitionOverrideAuthority $authority,
 		private readonly ProhibitionOverrideCommitter $committer,
+		private readonly WorkbenchEngineBridgeInterface $engine,
 	) {
 		$this->tier = new ProhibitionSkipTier();
 
@@ -110,6 +113,7 @@ class RelationSkipDecisionService {
 	 * @return array{status: 200|401|404|422, body: array<string, mixed>} HTTP status + response body.
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function apply(int $relationId, bool $skip, ?array $bases, bool $force): array {
 		$user = $this->userSession->getUser();
@@ -142,12 +146,9 @@ class RelationSkipDecisionService {
 			}
 		}
 
-		$fields = ['skipAnonymization' => $skip];
-		if ($bases !== null) {
-			$fields['bases'] = $bases;
-		}
-
-		$mapper->updateDecisionMetadata($relation, $fields, $user);
+		// The include or skip is OpenRegister's decision (REQ-RWB-02): `redact` or
+		// `release`, written explicitly so OpenRegister's review gate counts it.
+		$this->engine->decide(relation: $relation, skip: $skip, bases: $bases, actor: $user);
 
 		return ['status' => 200, 'body' => ['status' => 'ok', 'skipAnonymization' => $skip]];
 	}//end apply()
