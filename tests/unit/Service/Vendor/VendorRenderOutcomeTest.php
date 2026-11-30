@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2-backend
+ * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2-backend
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -188,7 +188,7 @@ class VendorRenderOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
+	 * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function testAFiledRenderAnnouncesItsFileAndChecksum(): void {
 		$this->rows = [self::pending() + ['generatedBy' => 'behandelaar', 'caseId' => 'case-1', 'outputFolder' => 'DocuDesk/dossiq', 'outputName' => 'beschikking.pdf']];
@@ -211,7 +211,7 @@ class VendorRenderOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
+	 * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function testAFailedRenderAnnouncesItsReason(): void {
 		$this->rows = [self::pending()];
@@ -229,7 +229,7 @@ class VendorRenderOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
+	 * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function testNothingIsAnnouncedWhileARenderStaysPending(): void {
 		$this->rows = [self::pending()];

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

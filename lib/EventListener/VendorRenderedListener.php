@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2-backend
+ * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2-backend
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2-backend
+ * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2-backend
  */
 class VendorRenderedListener implements IEventListener {
 
@@ -65,8 +65,8 @@ class VendorRenderedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2-backend
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-the-vendors-file-is-stored-like-a-filinq-render-req-tev-003
+	 * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2-backend
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-the-vendors-file-is-stored-like-a-filinq-render-req-tev-003
 	 */
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getJobId') === false || method_exists($event, 'getStatus') === false) {
