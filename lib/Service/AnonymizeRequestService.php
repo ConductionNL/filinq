@@ -39,7 +39,7 @@ namespace OCA\Filinq\Service;
 
 use Exception;
 use OCA\Filinq\Exception\DetectionUnavailableException;
-use OCA\Filinq\Exception\EngineVerificationMissingException;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Kernel\AnonymizeCall;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;

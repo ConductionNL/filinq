@@ -18,7 +18,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Exception\DetectionUnavailableException;
-use OCA\Filinq\Exception\EngineVerificationMissingException;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Kernel\AnonymizeCall;
 use OCA\Filinq\Service\AnonymizationService;

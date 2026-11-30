@@ -24,7 +24,6 @@ namespace OCA\Filinq\Kernel\Contracts;
 
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Exception\DetectionUnavailableException;
-use OCA\Filinq\Exception\EngineVerificationMissingException;
 use Exception;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Exception\RedactionNotReviewedException;
@@ -191,7 +190,7 @@ interface AnonymizationServiceInterface {
 	 *                                  missing or invalid overrides for high-confidence matches).
 	 * @throws RedactionNotReviewedException When nobody has checked this detection run yet.
 	 * @throws DetectionUnavailableException When no live entity detector is behind the run.
-	 * @throws EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
+	 * @throws \OCA\Filinq\Service\Redaction\EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3

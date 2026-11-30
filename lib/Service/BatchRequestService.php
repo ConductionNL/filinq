@@ -384,14 +384,16 @@ class BatchRequestService implements BatchRequestServiceInterface {
 		return $this->rules;
 	}//end rules()
 	/**
-	 * The refusal for a batch commit when OpenRegister cannot verify the copies, or null.
+	 * The refusal for a batch commit when OpenRegister cannot verify the copies, else the review gate's answer.
 	 *
-	 * @return array{refusal: array{body: array<string, string>, status: int}}|null The refusal.
+	 * @param array<string, mixed>|null $reviewGate The checked gate's answer, null without the review workbench.
+	 *
+	 * @return array<string, mixed>|null The engine refusal, or the review gate's answer.
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
-	public function engineRefusal(): ?array {
-		return $this->engine?->refusal(l10n: $this->l10n);
+	public function engineRefusal(?array $reviewGate = null): ?array {
+		return ($this->engine?->refusal(l10n: $this->l10n) ?? $reviewGate);
 
 	}//end engineRefusal()
 }//end class

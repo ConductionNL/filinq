@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use OCA\Filinq\Exception\EngineVerificationMissingException;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IL10N;

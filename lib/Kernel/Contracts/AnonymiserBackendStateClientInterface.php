@@ -111,7 +111,7 @@ interface AnonymiserBackendStateClientInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \OCA\Filinq\Exception\EngineVerificationMissingException When OpenRegister returns no `verification`.
+	 * @throws \OCA\Filinq\Service\Redaction\EngineVerificationMissingException When OpenRegister returns no `verification`.
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */

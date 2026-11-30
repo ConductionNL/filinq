@@ -454,9 +454,11 @@ class BatchAnonymizationController extends Controller {
 			// anonymised; in addition to the prohibition gate (REQ-DDARW-011).
 			// First the engine gate (REQ-RWB-01): without OpenRegister's verdict
 			// no copy is written, so the whole batch is refused before it starts.
-			$checkedGate = $this->batchRequest->engineRefusal() ?? $this->reviews?->commitGate(
-				files: $this->reviews->batchFiles(batch: $this->stateService->getBatch($batchId)),
-				reason: DocumentReviewService::REASON_BATCH
+			$checkedGate = $this->batchRequest->engineRefusal(
+				reviewGate: $this->reviews?->commitGate(
+					files: $this->reviews->batchFiles(batch: $this->stateService->getBatch($batchId)),
+					reason: DocumentReviewService::REASON_BATCH
+				)
 			);
 			if (isset($checkedGate['refusal']) === true) {
 				return new JSONResponse($checkedGate['refusal']['body'], $checkedGate['refusal']['status']);

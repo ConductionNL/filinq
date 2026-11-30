@@ -33,7 +33,7 @@ namespace OCA\Filinq\Service;
 
 use JsonSerializable;
 use OCA\Filinq\Exception\DetectionUnavailableException;
-use OCA\Filinq\Exception\EngineVerificationMissingException;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Kernel\Contracts\AnonymiserBackendStateClientInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;

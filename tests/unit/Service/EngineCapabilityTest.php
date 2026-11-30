@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Controller\BatchAnonymizationController;
-use OCA\Filinq\Exception\EngineVerificationMissingException;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchAnonymizeServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchExtractionServiceInterface;
@@ -53,7 +53,7 @@ use stdClass;
  * @covers \OCA\Filinq\Service\AnonymizationService
  * @covers \OCA\Filinq\Service\BatchRequestService
  * @covers \OCA\Filinq\Controller\BatchAnonymizationController
- * @covers \OCA\Filinq\Exception\EngineVerificationMissingException
+ * @covers \OCA\Filinq\Service\Redaction\EngineVerificationMissingException
  */
 class EngineCapabilityTest extends TestCase {
 
@@ -223,6 +223,24 @@ class EngineCapabilityTest extends TestCase {
 	}//end testTheBatchRunsWithVerification()
 
 	/**
+	 * The engine refusal comes before the review gate, and the review gate's answer passes through otherwise.
+	 *
+	 * @return void
+	 */
+	public function testTheEngineRefusalPrecedesTheReviewGate(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$review = ['refusal' => ['body' => ['error' => 'not checked'], 'status' => 409]];
+
+		$refused = (new BatchRequestService(l10n: $l10n, engine: $this->engine(fileService: null)))->engineRefusal(reviewGate: $review);
+		$passed = (new BatchRequestService(l10n: $l10n, engine: $this->engine(fileService: self::verifyingFileService())))->engineRefusal(reviewGate: $review);
+
+		$this->assertSame(expected: 503, actual: $refused['refusal']['status']);
+		$this->assertSame(expected: $review, actual: $passed);
+		$this->assertNull(actual: (new BatchRequestService(l10n: $l10n))->engineRefusal());
+	}//end testTheEngineRefusalPrecedesTheReviewGate()
+
+	/**
 	 * The batch controller over doubles that allow everything but the engine gate.
 	 *
 	 * @param bool                            $runs   Whether the batch must run.
@@ -250,7 +268,9 @@ class EngineCapabilityTest extends TestCase {
 		$requests->method('validateUnredactedEntries')->willReturn(null);
 		$requests->method('resolveScope')->willReturn('dossier');
 		$requests->method('resolveHttpStatus')->willReturn(200);
-		$requests->method('engineRefusal')->willReturn($real->engineRefusal());
+		$requests->method('engineRefusal')->willReturnCallback(
+			static fn (?array $reviewGate = null): ?array => $real->engineRefusal(reviewGate: $reviewGate)
+		);
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
 		$request = $this->createMock(originalClassName: IRequest::class);
