@@ -694,7 +694,7 @@ class PdfService implements PdfServiceInterface {
 		try {
 			$mpdf = new Mpdf(config: $config);
 			$this->applyDocumentMetadata(mpdf: $mpdf, options: $options);
-			MpdfHtmlWriter::write(mpdf: $mpdf, html: $html);
+			(new MpdfHtmlWriter())->write(mpdf: $mpdf, html: $html);
 
 			return $mpdf->Output(name: '', dest: \Mpdf\Output\Destination::STRING_RETURN);
 		} catch (MpdfException $e) {

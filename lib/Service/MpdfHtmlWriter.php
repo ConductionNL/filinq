@@ -49,7 +49,7 @@ final class MpdfHtmlWriter {
 	 *
 	 * @spec openspec/specs/pdf-generation/spec.md
 	 */
-	public static function write(Mpdf $mpdf, string $html): void {
+	public function write(Mpdf $mpdf, string $html): void {
 		$previous = ini_get(option: 'pcre.backtrack_limit');
 		$needed = self::backtrackLimitFor(htmlLength: strlen($html), current: (int)$previous);
 		if ($needed !== null) {
