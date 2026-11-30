@@ -195,12 +195,12 @@ class PageLayoutServiceTest extends TestCase {
 
 		$next = $service->edit(name: 'Gemeente, besluit', changes: ['footer' => 'Pagina {{page}} van {{pages}}']);
 
-		$this->assertSame('layout-2', $next['supersedes']);
-		$this->assertSame([null, 'layout-2'], $this->writtenTo);
+		$this->assertSame(expected: 'layout-2', actual: $next['supersedes']);
+		$this->assertSame(expected: [null, 'layout-2'], actual: $this->writtenTo);
 		foreach ($this->written as $body) {
-			$this->assertArrayNotHasKey('id', $body);
-			$this->assertArrayNotHasKey('@self', $body);
-			$this->assertArrayNotHasKey('uuid', $body);
+			$this->assertArrayNotHasKey(key: 'id', array: $body);
+			$this->assertArrayNotHasKey(key: '@self', array: $body);
+			$this->assertArrayNotHasKey(key: 'uuid', array: $body);
 		}
 
 	}//end testANewVersionDoesNotCarryTheOldIdentity()
@@ -220,9 +220,9 @@ class PageLayoutServiceTest extends TestCase {
 
 		$layout = $service->resolve(name: 'Gemeente, besluit');
 
-		$this->assertSame('Pagina 1', $layout['footer']);
-		$this->assertSame('Gemeente', $layout['header']);
-		$this->assertSame('Pagina 1', $service->pdfOptions(layout: $layout)['footer']);
+		$this->assertSame(expected: 'Pagina 1', actual: $layout['footer']);
+		$this->assertSame(expected: 'Gemeente', actual: $layout['header']);
+		$this->assertSame(expected: 'Pagina 1', actual: $service->pdfOptions(layout: $layout)['footer']);
 
 	}//end testLanguageMapTextsReadAsText()
 
