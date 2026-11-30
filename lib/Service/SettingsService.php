@@ -381,12 +381,11 @@ class SettingsService implements SettingsServiceInterface {
 	/**
 	 * Retrieve all settings
 	 *
-	 * Every register with all its schemas (`availableRegisters`, ~300 KB on a
-	 * fleet instance) is read only when asked for: the admin settings page
-	 * lists them, every other caller (each app page, the resolvers) does not
-	 * and paid for the discovery and the payload on every request.
-	 *
-	 * @param bool $withRegisters Whether to list the available registers.
+	 * `availableRegisters` stays empty here: every register with all its
+	 * schemas is ~300 KB on a fleet instance and only the admin settings page
+	 * lists them ({@see getAvailableRegisters()}); every other caller (each
+	 * app page, the resolvers) paid for the discovery and the payload on
+	 * every request.
 	 *
 	 * @return array<string, mixed> The current settings configuration
 	 *
@@ -396,7 +395,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/ocr-document-scanning/tasks.md#task-4.3
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.2
 	 */
-	public function getAllSettings(bool $withRegisters=false): array {
+	public function getAllSettings(): array {
 		$data = [
 			'objectTypes' => ['publicationConsent', 'template', 'templateVersion'],
 			'openRegisters' => false,
@@ -406,9 +405,6 @@ class SettingsService implements SettingsServiceInterface {
 		try {
 			if ($this->isOpenRegisterInstalled() === true) {
 				$data['openRegisters'] = true;
-				if ($withRegisters === true) {
-					$data['availableRegisters'] = $this->registers->discovery->fetchAvailableRegisters();
-				}
 			}
 		} catch (\RuntimeException $e) {
 			$this->logger->info(
@@ -446,6 +442,29 @@ class SettingsService implements SettingsServiceInterface {
 		}//end try
 
 	}//end getAllSettings()
+
+	/**
+	 * Every available register with its schemas, for the admin settings page.
+	 *
+	 * @return array<int, mixed> The registers, or [] when OpenRegister is absent or cannot be read.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	public function getAvailableRegisters(): array {
+		try {
+			if ($this->isOpenRegisterInstalled() === true) {
+				return $this->registers->discovery->fetchAvailableRegisters();
+			}
+		} catch (\RuntimeException $e) {
+			$this->logger->info(
+				'OpenRegister service not available',
+				['exception' => $e->getMessage()]
+			);
+		}
+
+		return [];
+
+	}//end getAvailableRegisters()
 
 	/**
 	 * A stored JSON list of strings, or [] when it is not one.

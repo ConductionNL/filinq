@@ -245,17 +245,22 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testIndexListsTheRegistersOnlyWhenIncluded(): void {
 		foreach (['registers' => true, 'registers, other' => true, '' => false, 'other' => false] as $include => $expected) {
-			$request = $this->createMock(IRequest::class);
-			$request->method('getParam')->willReturnCallback(
-				static fn (string $key, mixed $default = null): mixed => $key === 'include' ? (string) $include : $default
-			);
-			$settingsService = $this->createMock(SettingsService::class);
-			$settingsService->expects($this->once())
-				->method('getAllSettings')
-				->with($expected)
-				->willReturn([]);
+			$request = $this->createMock(originalClassName: IRequest::class);
+			$request->method('getParam')->willReturnMap([['include', '', (string) $include]]);
+			$settingsService = $this->createMock(originalClassName: SettingsService::class);
+			$settingsService->method('getAllSettings')->willReturn(['availableRegisters' => []]);
+			$calls = $this->never();
+			$want = [];
+			if ($expected === true) {
+				$calls = $this->once();
+				$want = [['id' => 7]];
+			}
 
-			$this->controller(settingsService: $settingsService, request: $request)->index();
+			$settingsService->expects($calls)->method('getAvailableRegisters')->willReturn([['id' => 7]]);
+
+			$data = $this->controller(settingsService: $settingsService, request: $request)->index()->getData();
+
+			$this->assertSame(expected: $want, actual: $data['availableRegisters'], message: (string) $include);
 		}
 
 	}//end testIndexListsTheRegistersOnlyWhenIncluded()
@@ -337,7 +342,7 @@ class SettingsControllerTest extends TestCase {
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
 
 		if ($request === null) {
-			$request = $this->createMock(IRequest::class);
+			$request = $this->createMock(originalClassName: IRequest::class);
 			$request->method('getParams')->willReturn(['grondslag' => 'AVG-6.1.c']);
 		}
 

@@ -813,14 +813,10 @@ class SettingsServiceTest extends TestCase {
 				$this->throwException(new RuntimeException('down'))
 			);
 
-		$listed = $this->settingsService->getAllSettings(withRegisters: true);
-		$this->assertTrue($listed['openRegisters']);
-		$this->assertSame([['id' => 1]], $listed['availableRegisters']);
+		$this->assertSame([['id' => 1]], $this->settingsService->getAvailableRegisters());
 
 		$this->mockLogger->expects($this->once())->method('info');
-		$failed = $this->settingsService->getAllSettings(withRegisters: true);
-		$this->assertTrue($failed['openRegisters']);
-		$this->assertSame([], $failed['availableRegisters']);
+		$this->assertSame([], $this->settingsService->getAvailableRegisters());
 
 	}//end testGetAllSettingsListsRegistersAndSurvivesADiscoveryFailure()
 

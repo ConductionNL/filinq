@@ -98,12 +98,12 @@ class SettingsController extends Controller {
 			$isAdmin = $user !== null && $this->groupManager->isAdmin($user->getUID());
 			$dismissed = $this->warningDismissed(userId: $user?->getUID());
 
-			return new JSONResponse(
-				array_merge(
-					$this->backends->settings->getAllSettings(withRegisters: $this->includes(part: 'registers')),
-					$this->environment(isAdmin: $isAdmin, dismissed: $dismissed)
-				)
-			);
+			$settings = $this->backends->settings->getAllSettings();
+			if ($this->includes(part: 'registers') === true) {
+				$settings['availableRegisters'] = $this->backends->settings->getAvailableRegisters();
+			}
+
+			return new JSONResponse(array_merge($settings, $this->environment(isAdmin: $isAdmin, dismissed: $dismissed)));
 		} catch (Exception $e) {
 			return $this->failed(message: 'Failed to retrieve settings', exception: $e);
 		}//end try

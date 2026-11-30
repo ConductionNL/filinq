@@ -94,8 +94,6 @@ interface SettingsServiceInterface {
 	/**
 	 * Retrieve all settings
 	 *
-	 * @param bool $withRegisters Whether to list the available registers (only the admin settings page needs them).
-	 *
 	 * @return array<string, mixed> The current settings configuration
 	 *
 	 * @throws RuntimeException If settings retrieval fails
@@ -104,7 +102,16 @@ interface SettingsServiceInterface {
 	 * @spec openspec/changes/ocr-document-scanning/tasks.md#task-4.3
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.2
 	 */
-	public function getAllSettings(bool $withRegisters=false): array;
+	public function getAllSettings(): array;
+
+	/**
+	 * Every available register with its schemas, for the admin settings page.
+	 *
+	 * @return array<int, mixed> The registers, or [] when OpenRegister is absent or cannot be read.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	public function getAvailableRegisters(): array;
 
 	/**
 	 * Update the settings configuration
