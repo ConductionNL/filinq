@@ -242,8 +242,15 @@ test.describe('whole-collection integrity scan', () => {
 		await expect(counts.nth(2)).toContainText(String(run.orphaned))
 		await expect(page.locator('.integrity-scan__finding a')).toHaveCount(run.findings.length)
 
-		// "Check now" runs a scan from the page and shows its result.
+		// "Check now" runs a scan from the page and shows its result. Wait for
+		// the scan's own answer: the time line is already visible from the run
+		// above, so without this the POST can still be running when the next
+		// test reads the last run (its stamp then moves under that test).
+		const started = page.waitForResponse((r) => r.request().method() === 'POST'
+			&& r.url().includes('/api/settings/integrity-scan'), { timeout: 60_000 })
 		await page.getByRole('button', { name: /Check now|Nu controleren/ }).click()
+		const answer = await started
+		expect(answer.ok(), `Check now -> ${answer.status()}`).toBeTruthy()
 		await expect(page.locator('.integrity-scan__time')).toBeVisible({ timeout: 60_000 })
 	})
 
