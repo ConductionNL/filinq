@@ -268,13 +268,15 @@ class PublicationReadinessGoldenTest extends TestCase {
 	public function testOnlyACleanEngineVerdictIsReady(): void {
 		foreach (['leaking' => 'leaking', 'unverifiable' => 'unverifiable', '' => 'unverifiable'] as $stored => $read) {
 			$this->setUp();
-			$this->wire(answers: ['redacted' => 'copy-1', 'mark' => ['by' => 'x'], 'consents' => [], 'gate' => ['clear' => true, 'warning' => null], 'verdict' => $stored]);
+			$gate = ['clear' => true, 'warning' => null];
+			$this->wire(answers: ['redacted' => 'copy-1', 'mark' => ['by' => 'x'], 'consents' => [], 'gate' => $gate, 'verdict' => $stored]);
 			$readiness = $this->readiness();
 
 			$record = $readiness->evaluate(['documentFileRef' => '7'], new DateTimeImmutable('2026-11-11T10:00:00+00:00'));
 
 			$this->assertSame(expected: $read, actual: $record['verificationVerdict'], message: (string) $stored);
-			$this->assertSame(expected: ['OpenRegister found the redacted copy of document 7 ' . $read . ', so it may not be published'], actual: $record['readinessReasons']);
+			$reason = 'OpenRegister found the redacted copy of document 7 ' . $read . ', so it may not be published';
+			$this->assertSame(expected: [$reason], actual: $record['readinessReasons']);
 			$this->assertFalse(condition: $readiness->isReady($record), message: (string) $stored);
 		}
 

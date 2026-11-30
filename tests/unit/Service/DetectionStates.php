@@ -40,7 +40,6 @@ final class DetectionStates {
 	 *
 	 * @param BackendState|null $state The state OpenRegister holds, null for a
 	 *                                 container that cannot resolve the service.
-	 *
 	 * @param OpenRegisterAvailabilityService|null $engine The engine gate, null to leave it out.
 	 *
 	 * @return AnonymiserBackendStateClient The client.
