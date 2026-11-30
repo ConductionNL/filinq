@@ -4914,7 +4914,10 @@
         "The stored signed artifact: file id, version marker and a hash prefix of the signed bytes, written when the request completes (signing-trust-rebuild).": "Het opgeslagen ondertekende artefact: bestands-id, versiemarkering en een hashvoorvoegsel van de ondertekende bytes, vastgelegd als het verzoek is afgerond (signing-trust-rebuild).",
         "Verification token": "Verificatietoken",
         "Where a vendor render is filed in the requesting user's Files once integriq hands the document over: the folder a filinq render of the same request would use.": "Waar een render van een leverancier in Bestanden van de aanvrager wordt opgeslagen zodra integriq het document doorgeeft: de map die een filinq-render van hetzelfde verzoek zou gebruiken.",
-        "startedAt as a date and time, written with the progress figures on every batch write so a list can show when the batch started.": "startedAt als datum en tijd, vastgelegd met de voortgangscijfers bij elke schrijfactie van de batch, zodat een lijst kan tonen wanneer de batch begon."
+        "startedAt as a date and time, written with the progress figures on every batch write so a list can show when the batch started.": "startedAt als datum en tijd, vastgelegd met de voortgangscijfers bij elke schrijfactie van de batch, zodat een lijst kan tonen wanneer de batch begon.",
+        "\"{name}\" is open in {suite}, but not on this page, so the change was not made. Ask again from the page with the open document.": "\"{name}\" is geopend in {suite}, maar niet op deze pagina, dus de wijziging is niet gemaakt. Vraag het opnieuw vanaf de pagina met het geopende document.",
+        "The change was made in \"{name}\". You can undo it in the editor.": "De wijziging is gemaakt in \"{name}\". U kunt die in de editor ongedaan maken.",
+        "The document could not be read back after the edit, so it is not known whether the change was made. Check the open document.": "Het document kon na de wijziging niet worden teruggelezen, dus het is niet bekend of de wijziging is gemaakt. Controleer het geopende document."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

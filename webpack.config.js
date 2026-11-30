@@ -95,6 +95,14 @@ webpackConfig.entry = {
 		import: path.join(__dirname, 'src', 'flowOperations.js'),
 		filename: appId + '-flow-operations.js',
 	},
+	// The editor relay (edit-through-the-open-editor): applies an agent edit
+	// through the office editor open on the page. Loaded by
+	// EditorRelayScriptListener on the editor apps' pages and Files, which
+	// Filinq does not own; kept out of the shared chunks like `compare`.
+	editorRelay: {
+		import: path.join(__dirname, 'src', 'editorRelay.js'),
+		filename: appId + '-editor-relay.js',
+	},
 	// The public waarmerk verification page (document-waarmerk-certification):
 	// a guest page outside the app shell, so it is one self-contained file
 	// like `compare` (see `chunks`).
@@ -241,10 +249,10 @@ webpackConfig.optimization = {
 	splitChunks: {
 		...(webpackConfig.optimization?.splitChunks || {}),
 		// Every entry shares the framework chunks except `compare`,
-		// `flowOperations` and `waarmerkVerify`: another app's page, or a guest
+		// `flowOperations`, `editorRelay` and `waarmerkVerify`: another app's page, or a guest
 		// page outside the app shell, loads those bundles and cannot know these
 		// chunk names.
-		chunks: (chunk) => chunk.name !== 'compare' && chunk.name !== 'flowOperations' && chunk.name !== 'waarmerkVerify',
+		chunks: (chunk) => chunk.name !== 'compare' && chunk.name !== 'flowOperations' && chunk.name !== 'editorRelay' && chunk.name !== 'waarmerkVerify',
 		cacheGroups: {
 			default: false,
 			defaultVendors: false,
