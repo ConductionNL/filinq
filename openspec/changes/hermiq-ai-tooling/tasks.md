@@ -55,7 +55,7 @@
     `SigningServiceTest::testAnAgentStartedRequestIsAttributedToMcp`,
     `::testTheRequestDataCannotClaimMcpAttribution`). 1.1 and 1.3 now pin `startSigningRequest()`
     as the one signing tool, and the spec delta names it.
-- [ ] 3.2 Verify in Hermiq's tool-governance grant editor that both tools classify as
+- [x] 3.2 Verify in Hermiq's tool-governance grant editor that both tools classify as
   approval-required writes (hint-driven; no Filinq-side gate code), and that an
   ungranted agent does not see them.
   - Run live 30 Nov 2026 (sandbox: Nextcloud 34.0.6 + PostgreSQL 16, OpenRegister main 43db8a43,
@@ -77,6 +77,14 @@
     granted `startSigningRequest` creates the request and notifies the signers without a human
     approval, against REQ-DDHAT-001 and the scenario "No approval, no request". Left unticked;
     QUESTION queued for Ruben (where the per-call approval for a granted filinq write comes from).
+  - Resolved 30 Nov 2026 (FINISH-ORDER.md DECISIONS 07:41Z, option a): Hermiq now asks a person
+    for every granted tool that is a write AND reaches external, unless its grant entry carries
+    `#noapproval` (hermiq#2164, on Hermiq development as acaa44b; `FacadeToolInvoker::classifyTool()`
+    answers `confirm` when the organisation's policy does not classify the tool, spec
+    `human-approval-gate` REQ-APEXT-001). Both filinq tools are catalogued `scope: write`,
+    `reach: external` (live run above), so under the default policy a granted
+    `startSigningRequest` or `recordConsentDecision` call meets one human approval, and filinq still
+    carries no gate code of its own. The live chat walkthrough of that approval is 4.2.
 
 ## 4. Verify
 
