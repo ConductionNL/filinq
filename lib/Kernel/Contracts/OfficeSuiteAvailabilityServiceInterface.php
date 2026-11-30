@@ -39,7 +39,7 @@ interface OfficeSuiteAvailabilityServiceInterface {
 	 *
 	 * @return array{available: bool, suites: array<string, array{available: bool, configured: bool, reason: string, suite: string|null}>} The verdict.
 	 *
-	 * @spec openspec/changes/office-suite-portability
+	 * @spec openspec/changes/archive/2026-11-30-office-suite-portability
 	 */
 	public function resolve(): array;
 }//end interface

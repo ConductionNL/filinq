@@ -20,7 +20,7 @@
  * The admin session of the project runs it, as agent-document-editing.spec.ts
  * does; base URL from the environment (playwright.config.ts).
  *
- * @spec openspec/changes/office-suite-portability/specs/office-suite-portability/spec.md
+ * @spec openspec/changes/archive/2026-11-30-office-suite-portability/specs/office-suite-portability/spec.md
  */
 
 import { expect, test } from '@playwright/test'

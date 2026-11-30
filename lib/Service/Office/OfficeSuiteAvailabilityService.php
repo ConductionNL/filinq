@@ -50,7 +50,7 @@ use OCP\ICacheFactory;
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/office-suite-portability
+ * @spec openspec/changes/archive/2026-11-30-office-suite-portability
  *
  * @suite-registry This class holds the list of known suites so each one can be
  *                 probed SEPARATELY, so it necessarily names their app ids. No
@@ -138,7 +138,7 @@ class OfficeSuiteAvailabilityService implements OfficeSuiteAvailabilityServiceIn
 	 *
 	 * @return array{available: bool, suites: array<string, array{available: bool, configured: bool, reason: string, suite: string|null}>} The verdict.
 	 *
-	 * @spec openspec/changes/office-suite-portability
+	 * @spec openspec/changes/archive/2026-11-30-office-suite-portability
 	 */
 	public function resolve(): array {
 		$cached = $this->cache->get(self::CACHE_KEY);

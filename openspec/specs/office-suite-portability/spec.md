@@ -43,6 +43,26 @@ serves nothing.
 - **WHEN** the capability is probed
 - **THEN** it MUST resolve available
 
+#### Scenario: A reachable endpoint returning a malformed body resolves absent
+
+- **GIVEN** the WOPI endpoint answers `200 OK` with a body that is not valid JSON
+- **WHEN** the capability is probed
+- **THEN** the capability MUST resolve absent
+- **AND** the system MUST NOT treat the 2xx status alone as success
+
+#### Scenario: A 2xx body missing required fields resolves absent
+
+- **GIVEN** the WOPI endpoint returns valid JSON lacking `BaseFileName`
+- **WHEN** the capability is probed
+- **THEN** the capability MUST resolve absent, because a `CheckFileInfo` response without the fields the protocol requires cannot support a session
+
+#### Scenario: The probe never blocks the request that triggered it
+
+- **GIVEN** a WOPI endpoint that does not answer
+- **WHEN** the capability is probed during a user-facing request
+- **THEN** the probe MUST time out within a bounded interval and resolve absent
+- **AND** MUST NOT propagate the failure as an error to the caller
+
 ### Requirement: No document capability may require a specific office suite
 
 Every capability Filinq exposes over a document MUST be reachable through the
@@ -61,6 +81,13 @@ is documentation, not a dependency.
 - **GIVEN** a translated label listing which suites give the best conversion fidelity
 - **WHEN** the conformance test runs
 - **THEN** it MUST NOT flag that label, because a check that pressures the removal of true documentation is measuring the wrong thing
+
+#### Scenario: A suite app id in executable code is rejected
+
+- **GIVEN** a source file under `lib/` or `src/` names a suite app id in executable code
+- **WHEN** the conformance test runs
+- **THEN** it MUST fail and name the file and line
+- **AND** the same identifier inside a comment MUST NOT fail, because explaining why a suite is not depended upon is not a dependency
 
 ### Requirement: Anchor stability across a suite round-trip MUST be measured, not assumed
 
@@ -83,6 +110,13 @@ When no suite is reachable the test MUST report **not run** and MUST NOT pass.
 - **WHEN** the test runs
 - **THEN** it MUST report that the measurement did not run, distinguishably from a pass
 
+#### Scenario: The round-trip is measured when a suite is present
+
+- **GIVEN** an office suite is reachable and its WOPI probe resolves available
+- **WHEN** a document is saved through that suite and re-read
+- **THEN** the test MUST record, per paragraph, whether its content-hash anchor still resolves
+- **AND** MUST fail if an anchor for unmodified content no longer resolves
+
 ### Requirement: Both supported suites MUST be reproducibly documented
 
 The repository MUST document bring-up, connection and probe-based verification for
@@ -94,6 +128,13 @@ default, and MUST start neither suite by default.
 - **GIVEN** the environment is started with no profile selected
 - **WHEN** running containers are listed
 - **THEN** neither office suite MUST be running
+
+#### Scenario: A developer can bring up either suite from the documentation alone
+
+- **GIVEN** a developer with the standard development environment
+- **WHEN** they follow the setup document for either suite
+- **THEN** they MUST reach a state where the capability probe resolves available
+- **AND** the document MUST give them a command whose output distinguishes available from absent
 
 ### Requirement: A suite MUST NOT be claimed as supported until it has been run
 
