@@ -57,6 +57,7 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
  * @uses \OCA\Filinq\Service\ProhibitionPolicyService
  * @uses \OCA\Filinq\Service\RelationSkipDecisionService
+ * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
  */
 class AnonymizationServicePageScopeTest extends TestCase {
 

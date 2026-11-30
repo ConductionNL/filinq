@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
  * @uses \OCA\Filinq\Service\ProhibitionPolicyService
  * @uses \OCA\Filinq\Service\RelationSkipDecisionService
+ * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
  */
 class AnonymizationServiceWithholdTest extends TestCase {
 
