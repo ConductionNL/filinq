@@ -117,105 +117,199 @@ namespace OCA\Filinq\Tests\Unit\Service\Ocr {
 
 namespace {
 
-	use OCA\Filinq\Tests\Unit\Service\Ocr\ImagickPdfWorld;
-
 	if (class_exists('Imagick') === false) {
 		/**
-		 * A recording stand-in for Imagick.
+		 * An empty Imagick for runners without the extension, so the
+		 * recording double below always has a parent to extend.
 		 */
 		class Imagick {
 			/**
-			 * Record the resolution.
+			 * Absent extension: does nothing; RecordingImagick records.
 			 *
-			 * @param float $x Horizontal.
-			 * @param float $y Vertical.
+			 * @param float $x_resolution Horizontal.
+			 * @param float $y_resolution Vertical.
 			 *
 			 * @return bool True.
 			 */
-			public function setResolution(float $x, float $y): bool {
-				ImagickPdfWorld::record(['setResolution', $x, $y]);
+			public function setResolution(float $x_resolution, float $y_resolution): bool {
 				return true;
 			}
 
 			/**
-			 * Record the read.
+			 * Absent extension: does nothing; RecordingImagick records.
 			 *
-			 * @param string $path The PDF.
+			 * @param string $filename The PDF.
 			 *
 			 * @return bool True.
 			 */
-			public function readImage(string $path): bool {
-				ImagickPdfWorld::record(['readImage', $path]);
+			public function readImage(string $filename): bool {
 				return true;
 			}
 
 			/**
-			 * The page count.
+			 * Absent extension: does nothing; RecordingImagick records.
 			 *
 			 * @return int The pages.
 			 */
 			public function getNumberImages(): int {
-				ImagickPdfWorld::record(['getNumberImages']);
-				return ImagickPdfWorld::$pages;
+				return 0;
 			}
 
 			/**
-			 * Record the page.
+			 * Absent extension: does nothing; RecordingImagick records.
 			 *
 			 * @param int $index The page.
 			 *
 			 * @return bool True.
 			 */
 			public function setIteratorIndex(int $index): bool {
-				ImagickPdfWorld::record(['setIteratorIndex', $index]);
 				return true;
 			}
 
 			/**
-			 * Record the format.
+			 * Absent extension: does nothing; RecordingImagick records.
 			 *
 			 * @param string $format The format.
 			 *
 			 * @return bool True.
 			 */
 			public function setImageFormat(string $format): bool {
-				ImagickPdfWorld::record(['setImageFormat', $format]);
 				return true;
 			}
 
 			/**
-			 * Write a placeholder page image.
+			 * Absent extension: does nothing; RecordingImagick records.
 			 *
-			 * @param string $path Where.
+			 * @param string|null $filename Where.
 			 *
 			 * @return bool True.
 			 */
-			public function writeImage(string $path): bool {
-				ImagickPdfWorld::record(['writeImage', $path, is_dir(dirname($path))]);
-				file_put_contents($path, 'png');
-				ImagickPdfWorld::$written[] = $path;
+			public function writeImage(?string $filename = null): bool {
 				return true;
 			}
 
 			/**
-			 * Record the clear.
+			 * Absent extension: does nothing; RecordingImagick records.
 			 *
 			 * @return bool True.
 			 */
 			public function clear(): bool {
-				ImagickPdfWorld::record(['clear']);
 				return true;
 			}
 
 			/**
-			 * Record the destroy.
+			 * Absent extension: does nothing; RecordingImagick records.
 			 *
 			 * @return bool True.
 			 */
 			public function destroy(): bool {
-				ImagickPdfWorld::record(['destroy']);
 				return true;
 			}
 		}//end class
 	}//end if
+}
+
+namespace OCA\Filinq\Tests\Unit\Service\Ocr {
+
+	/**
+	 * A recording Imagick. It extends whichever \Imagick the runner has (the
+	 * real extension on CI, the empty shell above elsewhere), and OcrService
+	 * receives it through newImagick(), so the real extension is never asked
+	 * to open the fake PDF path.
+	 */
+	class RecordingImagick extends \Imagick {
+		/**
+		 * Record the resolution.
+		 *
+		 * @param float $x_resolution Horizontal.
+		 * @param float $y_resolution Vertical.
+		 *
+		 * @return bool True.
+		 */
+		public function setResolution(float $x_resolution, float $y_resolution): bool {
+			ImagickPdfWorld::record(['setResolution', $x_resolution, $y_resolution]);
+			return true;
+		}
+
+		/**
+		 * Record the read.
+		 *
+		 * @param string $filename The PDF.
+		 *
+		 * @return bool True.
+		 */
+		public function readImage(string $filename): bool {
+			ImagickPdfWorld::record(['readImage', $filename]);
+			return true;
+		}
+
+		/**
+		 * The page count.
+		 *
+		 * @return int The pages.
+		 */
+		public function getNumberImages(): int {
+			ImagickPdfWorld::record(['getNumberImages']);
+			return ImagickPdfWorld::$pages;
+		}
+
+		/**
+		 * Record the page.
+		 *
+		 * @param int $index The page.
+		 *
+		 * @return bool True.
+		 */
+		public function setIteratorIndex(int $index): bool {
+			ImagickPdfWorld::record(['setIteratorIndex', $index]);
+			return true;
+		}
+
+		/**
+		 * Record the format.
+		 *
+		 * @param string $format The format.
+		 *
+		 * @return bool True.
+		 */
+		public function setImageFormat(string $format): bool {
+			ImagickPdfWorld::record(['setImageFormat', $format]);
+			return true;
+		}
+
+		/**
+		 * Write a placeholder page image.
+		 *
+		 * @param string|null $filename Where.
+		 *
+		 * @return bool True.
+		 */
+		public function writeImage(?string $filename = null): bool {
+			$path = (string) $filename;
+			ImagickPdfWorld::record(['writeImage', $path, is_dir(dirname($path))]);
+			file_put_contents($path, 'png');
+			ImagickPdfWorld::$written[] = $path;
+			return true;
+		}
+
+		/**
+		 * Record the clear.
+		 *
+		 * @return bool True.
+		 */
+		public function clear(): bool {
+			ImagickPdfWorld::record(['clear']);
+			return true;
+		}
+
+		/**
+		 * Record the destroy.
+		 *
+		 * @return bool True.
+		 */
+		public function destroy(): bool {
+			ImagickPdfWorld::record(['destroy']);
+			return true;
+		}
+	}//end class
 }

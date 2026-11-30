@@ -382,6 +382,17 @@ class OcrService implements OcrServiceInterface {
 	}//end skippedOcr()
 
 	/**
+	 * A new Imagick for rendering a PDF's pages; the one seam a test replaces.
+	 *
+	 * @return Imagick A fresh Imagick.
+	 *
+	 * @spec openspec/specs/ocr-document-scanning/spec.md
+	 */
+	protected function newImagick(): Imagick {
+		return new Imagick();
+	}//end newImagick()
+
+	/**
 	 * Render every page of a PDF to an image, OCR it, and clean up after;
 	 * without the Imagick extension nothing is rendered.
 	 *
@@ -397,7 +408,7 @@ class OcrService implements OcrServiceInterface {
 			return $this->skippedOcr(reason: 'Imagick extension not available, cannot convert PDF to images');
 		}
 
-		$imagick = new Imagick();
+		$imagick = $this->newImagick();
 		$imagick->setResolution($options->dpi, $options->dpi);
 		$imagick->readImage($filePath);
 
