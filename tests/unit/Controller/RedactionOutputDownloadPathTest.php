@@ -178,7 +178,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 		return new RedactionOutputController(
 			'filinq',
 			$this->createMock(IRequest::class),
-			$this->getMockBuilder(WorkbenchEngineBridge::class)
+			$this->getMockBuilder(className: WorkbenchEngineBridge::class)
 				->disableOriginalConstructor()
 				->onlyMethods(['markReviewed'])
 				->getMock(),

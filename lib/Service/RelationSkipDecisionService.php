@@ -146,7 +146,14 @@ class RelationSkipDecisionService {
 
 		// The include or skip is the engine's decision too (REQ-RWB-02): its
 		// review gate counts `decision`, not the flag.
-		$fields = WorkbenchEngineBridge::decisionFields(skip: $skip, bases: $bases);
+		$fields = ['skipAnonymization' => $skip, 'decision' => WorkbenchEngineBridge::DECISION_REDACT];
+		if ($skip === true) {
+			$fields['decision'] = WorkbenchEngineBridge::DECISION_RELEASE;
+		}
+
+		if ($bases !== null) {
+			$fields['bases'] = $bases;
+		}
 
 		$mapper->updateDecisionMetadata($relation, $fields, $user);
 

@@ -27,7 +27,6 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\DocumentReviewController;
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
-use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\Review\DocumentReviewService;
 use OCA\Filinq\Tests\Unit\Support\BuildsInMemoryReviewGate;
 use OCP\IL10N;
@@ -133,42 +132,6 @@ class DocumentReviewControllerTest extends TestCase {
 		$this->assertSame(201, $response->getStatus());
 		$this->assertSame(['fileId' => 5, 'checked' => true], $response->getData());
 	}//end testCheckSignsWithTheSession()
-
-	/**
-	 * Marking reviewed in the workbench also writes OpenRegister's review mark,
-	 * the one the engine's gate reads (REQ-RWB-02); a refused check writes none.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
-	 */
-	public function testMarkingReviewedReachesTheEngine(): void {
-		$this->access->method('verifyFileAccess')->willReturn(null);
-		$this->reviews->method('check')->willReturnOnConsecutiveCalls(
-			['fileId' => 5, 'checked' => true],
-			$this->throwException(new DocumentReviewRefusedException(reason: 'not_extracted', message: 'no findings'))
-		);
-		$engine = $this->createMock(WorkbenchEngineBridgeInterface::class);
-		$engine->expects($this->once())->method('markReviewed')
-			->with(5, $this->callback(fn ($user): bool => $user->getUID() === 'w.devries'), 'p. 4')
-			->willReturn(['checkedBy' => 'w.devries', 'checkedAt' => '2026-11-30T08:00:00+00:00', 'entityCount' => 1]);
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
-
-		$controller = new DocumentReviewController(
-			appName: 'filinq',
-			request: $this->createMock(IRequest::class),
-			reviews: $this->reviews,
-			userSession: $this->session,
-			access: $this->access,
-			l10n: $l10n,
-			logger: $this->createMock(LoggerInterface::class),
-			engine: $engine
-		);
-
-		$this->assertSame(201, $controller->check(fileId: 5, note: ' p. 4 ')->getStatus());
-		$this->assertSame(409, $controller->check(fileId: 5)->getStatus());
-	}//end testMarkingReviewedReachesTheEngine()
 
 	/**
 	 * An unextracted document is answered 409 with the reason.

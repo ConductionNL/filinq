@@ -107,6 +107,13 @@ class DocumentAnonymizeRunner {
 	private readonly AnonymisationRunRecords $runRecords;
 
 	/**
+	 * OpenRegister's anonymise call and review gate, through the workbench bridge.
+	 *
+	 * @var WorkbenchEngineBridge|null
+	 */
+	private readonly ?WorkbenchEngineBridge $engine;
+
+	/**
 	 * Constructor for DocumentAnonymizeRunner
 	 *
 	 * @param LoggerInterface $logger Logger for error reporting.
@@ -125,11 +132,11 @@ class DocumentAnonymizeRunner {
 		private readonly EntityDetectionService $entityDetection,
 		AnonymisedOutputs $outputs,
 		AnonymisationRecords $records,
-		private readonly ?WorkbenchEngineBridge $engine=null,
 	) {
 		$this->replacementVerifier = $records->verifier;
 		$this->persistence = $records->persistence;
 		$this->runRecords = $records->runs;
+		$this->engine = $records->engine;
 		$this->emlAnonymizer = $outputs->eml;
 		$this->pdfOutput = $outputs->pdf;
 		$this->summaryAttacher = $outputs->summary;
@@ -266,10 +273,12 @@ class DocumentAnonymizeRunner {
 		if ($this->engine !== null) {
 			$anonymization = $this->engine->anonymization(
 				entities: $mappedEntities,
-				scope: (string)$options['scope'],
-				fileKey: $options['dossierKey'],
-				preserveStructure: $this->runRecords->preserveStructure(),
-				fourEyes: $fourEyes
+				call: [
+					'scope' => (string)$options['scope'],
+					'fileKey' => $options['dossierKey'],
+					'preserveStructure' => $this->runRecords->preserveStructure(),
+					'fourEyes' => $fourEyes,
+				]
 			);
 		} else if ($fourEyes === true) {
 			throw new RedactionNotReviewedException(

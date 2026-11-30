@@ -245,7 +245,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 * @return WorkbenchEngineBridge&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
 	private function guard(): WorkbenchEngineBridge {
-		return $this->getMockBuilder(WorkbenchEngineBridge::class)
+		return $this->getMockBuilder(className: WorkbenchEngineBridge::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['markReviewed', 'marksFor'])
 			->getMock();
@@ -288,7 +288,7 @@ class RedactionOutputControllerTest extends TestCase {
 		$guard = $this->guard();
 		$guard->expects($this->once())
 			->method('markReviewed')
-			->with(42, $this->callback(fn ($user): bool => $user->getUID() === 'ingrid'), '')
+			->with(42, 'ingrid', '')
 			->willReturn(['checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00', 'entityCount' => 1]);
 
 		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard)

@@ -46,7 +46,7 @@ use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
 use OCP\IL10N;
-use ReflectionClass;
+use OCP\IUserManager;
 use RuntimeException;
 use Throwable;
 
@@ -91,6 +91,13 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 * @var string
 	 */
 	public const ENGINE_REFUSAL = 'OCA\OpenRegister\Exception\ReviewRequiredException';
+
+	/**
+	 * OpenRegister's anonymisation settings, which hold `requireReview`.
+	 *
+	 * @var string
+	 */
+	public const REDACTION_SETTINGS = 'OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface';
 
 	/**
 	 * OpenRegister's request object for one anonymise call.
@@ -145,6 +152,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 *
 	 * @param OpenRegisterServiceLocator    $locator OpenRegister's services.
 	 * @param RedactionReviewMarkRepository $records The workbench's own record of who checked what.
+	 * @param IUserManager                  $users   Resolves the reviewer the engine names as decider.
 	 * @param IL10N|null                    $l10n    The acting user's language, when there is one.
 	 *
 	 * @return void
@@ -152,42 +160,17 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	public function __construct(
 		private readonly OpenRegisterServiceLocator $locator,
 		private readonly RedactionReviewMarkRepository $records,
+		private readonly IUserManager $users,
 		private readonly ?IL10N $l10n = null,
 	) {
 
 	}//end __construct()
 
 	/**
-	 * The decision fields of one include or skip.
-	 *
-	 * `skipAnonymization` stays for OpenRegisters that read the flag; the
-	 * `decision` is what the engine's gate counts.
-	 *
-	 * @param bool                   $skip  True when the reviewer skips the detection.
-	 * @param array<int, mixed>|null $bases The grounds, when given.
-	 *
-	 * @return array<string, mixed> The fields for OpenRegister's relation mapper.
-	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
-	 */
-	public static function decisionFields(bool $skip, ?array $bases = null): array {
-		$fields = [
-			'skipAnonymization' => $skip,
-			'decision' => self::decisionOf(skip: $skip),
-		];
-		if ($bases !== null) {
-			$fields['bases'] = $bases;
-		}
-
-		return $fields;
-
-	}//end decisionFields()
-
-	/**
 	 * Mark a document as reviewed in OpenRegister, confirming every detection.
 	 *
 	 * @param int    $fileId The document.
-	 * @param mixed  $user   The reviewer (an IUser).
+	 * @param string $userId The reviewer, from the session.
 	 * @param string $note   What the reviewer wanted recorded.
 	 *
 	 * @return array{checkedBy: string, checkedAt: string, entityCount: int} The mark.
@@ -196,31 +179,31 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function markReviewed(int $fileId, mixed $user, string $note = ''): array {
+	public function markReviewed(int $fileId, string $userId, string $note = ''): array {
 		$this->assertEngineHasReviewMarks();
 
+		$user = $this->users->get(uid: $userId);
 		$relations = $this->locator->get(className: self::RELATION_MAPPER);
 		foreach ($relations->findByFileId($fileId) as $relation) {
 			$this->confirm(mapper: $relations, relation: $relation, user: $user);
 		}
 
 		$detections = $relations->findDetectionsForReview($fileId);
-		$fingerprint = [self::RUN_FINGERPRINT, 'of'];
+		$fingerprint = self::RUN_FINGERPRINT;
+		$runId = (string)$fingerprint::of(detections: $detections);
+
 		$class = self::MARK_ENTITY;
-
-		$runId = (string)$fingerprint(detections: $detections);
-
 		$mark = new $class();
 		$mark->setFileId($fileId);
 		$mark->setRunFingerprint($runId);
-		$mark->setCheckedBy((string)$user->getUID());
+		$mark->setCheckedBy($userId);
 		$mark->setCheckedAt(new DateTime());
 		$this->locator->get(className: self::MARK_MAPPER)->insert($mark);
 
 		$record = [
 			'document' => (string)$fileId,
 			'detectionRun' => $runId,
-			'checkedBy' => (string)$user->getUID(),
+			'checkedBy' => $userId,
 			'checkedAt' => gmdate(format: 'c'),
 			'entityCount' => count($detections),
 		];
@@ -267,39 +250,50 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	}//end marksFor()
 
 	/**
+	 * Whether OpenRegister's review gate is on, or null when it cannot say.
+	 *
+	 * @return bool|null True while `anonymisation.requireReview` is on.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function requiresReview(): ?bool {
+		try {
+			$settings = $this->locator->get(className: self::REDACTION_SETTINGS);
+		} catch (Throwable $unavailable) {
+			return null;
+		}
+
+		if (method_exists($settings, 'requireReview') === false) {
+			return null;
+		}
+
+		return ($settings->requireReview() === true);
+
+	}//end requiresReview()
+
+	/**
 	 * The second argument of OpenRegister's anonymise call.
 	 *
-	 * A run that needs four eyes asks the engine for it on this run; the
+	 * A run that needs four eyes asks the engine for them on this run; the
 	 * engine then refuses when the checker is the one anonymising. An
 	 * OpenRegister that cannot be asked writes nothing for such a run rather
 	 * than writing without the rule.
 	 *
-	 * @param array<int, mixed> $entities          The entities to replace.
-	 * @param string            $scope             The placeholder scope.
-	 * @param string|null       $fileKey           The dossier key.
-	 * @param bool|null         $preserveStructure Keep the tag structure.
-	 * @param bool              $fourEyes          Whether this run needs four eyes.
+	 * @param array<int, mixed>    $entities The entities to replace.
+	 * @param array<string, mixed> $call     `scope`, `fileKey`, `preserveStructure` and `fourEyes`.
 	 *
 	 * @return mixed A DocumentAnonymization, or the entity list for a run without four eyes.
 	 *
 	 * @throws RedactionNotReviewedException When four eyes are needed and the engine cannot be asked.
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The run either needs four eyes or does not.
 	 */
-	public function anonymization(
-		array $entities,
-		string $scope,
-		?string $fileKey,
-		?bool $preserveStructure,
-		bool $fourEyes,
-	): mixed {
-		if ($fourEyes === false) {
+	public function anonymization(array $entities, array $call): mixed {
+		if (($call['fourEyes'] ?? false) !== true) {
 			return $entities;
 		}
 
-		if ($this->engineTakesFourEyes() === false) {
+		if (property_exists(self::DOCUMENT_ANONYMIZATION, 'fourEyes') === false) {
 			throw new RedactionNotReviewedException(
 				reason: 'four-eyes-unsupported',
 				message: $this->say(
@@ -315,9 +309,9 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 
 		return new $class(
 			entities: $entities,
-			scope: $scope,
-			fileKey: $fileKey,
-			preserveStructure: $preserveStructure,
+			scope: (string)($call['scope'] ?? 'document'),
+			fileKey: ($call['fileKey'] ?? null),
+			preserveStructure: ($call['preserveStructure'] ?? null),
 			fourEyes: true
 		);
 
@@ -360,7 +354,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 *
 	 * @param mixed $mapper   OpenRegister's relation mapper.
 	 * @param mixed $relation The relation.
-	 * @param mixed $user     The reviewer.
+	 * @param mixed $user     The reviewer, as OpenRegister records the decider.
 	 *
 	 * @return void
 	 */
@@ -401,31 +395,6 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	}//end assertEngineHasReviewMarks()
 
 	/**
-	 * Whether OpenRegister's anonymise call can be asked for four eyes.
-	 *
-	 * @return bool True when its request object takes `fourEyes`.
-	 */
-	private function engineTakesFourEyes(): bool {
-		if (class_exists(self::DOCUMENT_ANONYMIZATION) === false) {
-			return false;
-		}
-
-		$constructor = (new ReflectionClass(self::DOCUMENT_ANONYMIZATION))->getConstructor();
-		if ($constructor === null) {
-			return false;
-		}
-
-		foreach ($constructor->getParameters() as $parameter) {
-			if ($parameter->getName() === 'fourEyes') {
-				return true;
-			}
-		}
-
-		return false;
-
-	}//end engineTakesFourEyes()
-
-	/**
 	 * The engine's word for an include or a skip.
 	 *
 	 * @param bool $skip True for a skip.
@@ -450,11 +419,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 * @return string The message.
 	 */
 	private function say(string $message, array $parameters = []): string {
-		if ($this->l10n === null) {
-			return vsprintf($message, $parameters);
-		}
-
-		return $this->l10n->t($message, $parameters);
+		return ($this->l10n?->t($message, $parameters) ?? vsprintf(format: $message, values: $parameters));
 
 	}//end say()
 }//end class

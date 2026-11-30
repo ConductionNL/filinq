@@ -127,7 +127,7 @@ class RedactionOutputController extends Controller {
 			// The mark is OpenRegister's, and its gate enforces it (REQ-RWB-02).
 			// It covers the document's detections as the engine holds them, so
 			// the entity list of the request is no longer what it is about.
-			$mark = $this->engine->markReviewed(fileId: $fileId, user: $user, note: $note);
+			$mark = $this->engine->markReviewed(fileId: $fileId, userId: $user->getUID(), note: $note);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'The review mark could not be recorded',

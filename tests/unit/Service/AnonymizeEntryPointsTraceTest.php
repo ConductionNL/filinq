@@ -253,7 +253,7 @@ class AnonymizeEntryPointsTraceTest extends TestCase {
 
 		// The review gate is OpenRegister's (REQ-RWB-02); filinq only asks
 		// whether the run needs four eyes, and the trace records that question.
-		$fourEyes = $this->createMock(FourEyesPolicy::class);
+		$fourEyes = $this->createMock(originalClassName: FourEyesPolicy::class);
 		$fourEyes->method('appliesTo')->willReturnCallback(
 			function (bool $wooRun): bool {
 				$this->calls[] = ['fourEyes' => compact('wooRun')];

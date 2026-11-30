@@ -31,6 +31,7 @@ use OCA\OpenRegister\Exception\ReviewRequiredException;
 use OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint;
 use OCA\OpenRegister\Service\File\DocumentAnonymization;
 use OCP\IUser;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -71,21 +72,28 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	private $records;
 
 	/**
+	 * OpenRegister's redaction settings, when a test gives them.
+	 *
+	 * @var object|null
+	 */
+	private ?object $settings = null;
+
+	/**
 	 * Set up the doubles.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->relations = $this->getMockBuilder(EntityRelationMapper::class)
+		$this->relations = $this->getMockBuilder(className: EntityRelationMapper::class)
 			->onlyMethods(['findByFileId', 'findDetectionsForReview', 'updateDecisionMetadata'])
 			->getMock();
 		$this->relations->method('findDetectionsForReview')->willReturn(self::DETECTIONS);
 
-		$this->marks = $this->getMockBuilder(RedactionReviewMarkMapper::class)
+		$this->marks = $this->getMockBuilder(className: RedactionReviewMarkMapper::class)
 			->onlyMethods(['insert'])
 			->getMock();
 
-		$this->records = $this->getMockBuilder(RedactionReviewMarkRepository::class)
+		$this->records = $this->getMockBuilder(className: RedactionReviewMarkRepository::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findFor', 'save'])
 			->getMock();
@@ -98,7 +106,7 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	 * @return WorkbenchEngineBridge
 	 */
 	private function bridge(): WorkbenchEngineBridge {
-		$locator = $this->getMockBuilder(OpenRegisterServiceLocator::class)
+		$locator = $this->getMockBuilder(className: OpenRegisterServiceLocator::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['get'])
 			->getMock();
@@ -106,11 +114,15 @@ class WorkbenchEngineBridgeTest extends TestCase {
 			fn (string $className): mixed => match ($className) {
 				WorkbenchEngineBridge::RELATION_MAPPER => $this->relations,
 				WorkbenchEngineBridge::MARK_MAPPER => $this->marks,
+				WorkbenchEngineBridge::REDACTION_SETTINGS => ($this->settings ?? throw new RuntimeException('no settings')),
 				default => throw new RuntimeException($className.' is not available.'),
 			}
 		);
 
-		return new WorkbenchEngineBridge(locator: $locator, records: $this->records);
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('get')->willReturnCallback(fn (string $uid): IUser => $this->reviewer(uid: $uid));
+
+		return new WorkbenchEngineBridge(locator: $locator, records: $this->records, users: $users);
 	}//end bridge()
 
 	/**
@@ -121,7 +133,7 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	 * @return IUser
 	 */
 	private function reviewer(string $uid): IUser {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -184,7 +196,7 @@ class WorkbenchEngineBridgeTest extends TestCase {
 		);
 		$this->records->expects($this->once())->method('save')->with(
 			$this->callback(
-				fn (array $record): bool => $record['document'] === '42'
+				callback: fn (array $record): bool => $record['document'] === '42'
 					&& $record['checkedBy'] === 'ingrid'
 					&& $record['detectionRun'] === RedactionRunFingerprint::of(detections: self::DETECTIONS)
 					&& $record['entityCount'] === 2
@@ -192,50 +204,46 @@ class WorkbenchEngineBridgeTest extends TestCase {
 			)
 		)->willReturnArgument(0);
 
-		$mark = $this->bridge()->markReviewed(fileId: 42, user: $this->reviewer(uid: 'ingrid'), note: ' all names checked ');
+		$mark = $this->bridge()->markReviewed(fileId: 42, userId: 'ingrid', note: ' all names checked ');
 
-		$this->assertInstanceOf(RedactionReviewMark::class, $inserted);
-		$this->assertSame(42, $inserted->getFileId());
-		$this->assertSame('ingrid', $inserted->getCheckedBy());
-		$this->assertSame(RedactionRunFingerprint::of(detections: self::DETECTIONS), $inserted->getRunFingerprint());
-		$this->assertNotNull($inserted->getCheckedAt());
-		$this->assertSame('ingrid', $mark['checkedBy']);
-		$this->assertSame(2, $mark['entityCount']);
+		$this->assertInstanceOf(expected: RedactionReviewMark::class, actual: $inserted);
+		$this->assertSame(expected: 42, actual: $inserted->getFileId());
+		$this->assertSame(expected: 'ingrid', actual: $inserted->getCheckedBy());
+		$this->assertSame(expected: RedactionRunFingerprint::of(detections: self::DETECTIONS), actual: $inserted->getRunFingerprint());
+		$this->assertNotNull(actual: $inserted->getCheckedAt());
+		$this->assertSame(expected: 'ingrid', actual: $mark['checkedBy']);
+		$this->assertSame(expected: 2, actual: $mark['entityCount']);
 	}//end testMarkReviewedPostsTheEngineMark()
 
 	/**
-	 * An include writes `redact` and a skip writes `release`, both through the
-	 * toggle and through the confirmation that marking reviewed is; a decision
-	 * already taken is left alone.
+	 * An include writes `redact` and a skip writes `release` through the
+	 * confirmation that marking reviewed is (the toggle writes the same through
+	 * RelationSkipDecisionService); a decision already taken is left alone.
 	 *
 	 * @return void
 	 */
 	public function testAnIncludeWritesRedactAndASkipWritesRelease(): void {
-		$this->assertSame(
-			['skipAnonymization' => false, 'decision' => 'redact'],
-			WorkbenchEngineBridge::decisionFields(skip: false)
-		);
-		$this->assertSame(
-			['skipAnonymization' => true, 'decision' => 'release', 'bases' => ['5.1.2e']],
-			WorkbenchEngineBridge::decisionFields(skip: true, bases: ['5.1.2e'])
-		);
-
 		$included = $this->relation(skip: false, decision: 'undecided');
 		$skipped = $this->relation(skip: true, decision: 'undecided');
 		$decided = $this->relation(skip: false, decision: 'release');
 		$this->relations->method('findByFileId')->willReturn([$included, $skipped, $decided]);
 
 		$written = [];
-		$this->relations->expects($this->exactly(2))->method('updateDecisionMetadata')->willReturnCallback(
+		$this->relations->expects($this->exactly(count: 2))->method('updateDecisionMetadata')->willReturnCallback(
 			function (mixed $relation, array $fields) use (&$written, $included): mixed {
-				$written[($relation === $included) ? 'included' : 'skipped'] = $fields;
+				$which = 'skipped';
+				if ($relation === $included) {
+					$which = 'included';
+				}
+
+				$written[$which] = $fields;
 				return $relation;
 			}
 		);
 
-		$this->bridge()->markReviewed(fileId: 42, user: $this->reviewer(uid: 'ingrid'));
+		$this->bridge()->markReviewed(fileId: 42, userId: 'ingrid');
 
-		$this->assertSame(['included' => ['decision' => 'redact'], 'skipped' => ['decision' => 'release']], $written);
+		$this->assertSame(expected: ['included' => ['decision' => 'redact'], 'skipped' => ['decision' => 'release']], actual: $written);
 	}//end testAnIncludeWritesRedactAndASkipWritesRelease()
 
 	/**
@@ -254,13 +262,13 @@ class WorkbenchEngineBridgeTest extends TestCase {
 			fileId: 42
 		);
 
-		$this->assertInstanceOf(RedactionNotReviewedException::class, $refusal);
-		$this->assertSame('four-eyes-same-person', $refusal->getReason());
-		$this->assertSame('You checked the detections of this document yourself.', $refusal->getMessage());
-		$this->assertSame('A colleague must anonymise this document', $refusal->getInstruction());
-		$this->assertSame('42', $refusal->getDocument());
+		$this->assertInstanceOf(expected: RedactionNotReviewedException::class, actual: $refusal);
+		$this->assertSame(expected: 'four-eyes-same-person', actual: $refusal->getReason());
+		$this->assertSame(expected: 'You checked the detections of this document yourself.', actual: $refusal->getMessage());
+		$this->assertSame(expected: 'A colleague must anonymise this document', actual: $refusal->getInstruction());
+		$this->assertSame(expected: '42', actual: $refusal->getDocument());
 
-		$this->assertNull($this->bridge()->refusalOf(error: new RuntimeException('disk full'), fileId: 42));
+		$this->assertNull(actual: $this->bridge()->refusalOf(error: new RuntimeException('disk full'), fileId: 42));
 	}//end testTheEngineRefusalBecomesFilinqs()
 
 	/**
@@ -274,21 +282,18 @@ class WorkbenchEngineBridgeTest extends TestCase {
 
 		$asked = $this->bridge()->anonymization(
 			entities: $entities,
-			scope: 'dossier',
-			fileKey: 'D-1',
-			preserveStructure: null,
-			fourEyes: true
+			call: ['scope' => 'dossier', 'fileKey' => 'D-1', 'preserveStructure' => null, 'fourEyes' => true]
 		);
 
-		$this->assertInstanceOf(DocumentAnonymization::class, $asked);
-		$this->assertTrue($asked->fourEyes);
-		$this->assertSame('dossier', $asked->scope);
-		$this->assertSame('D-1', $asked->fileKey);
-		$this->assertSame($entities, $asked->entities);
+		$this->assertInstanceOf(expected: DocumentAnonymization::class, actual: $asked);
+		$this->assertTrue(condition: $asked->fourEyes);
+		$this->assertSame(expected: 'dossier', actual: $asked->scope);
+		$this->assertSame(expected: 'D-1', actual: $asked->fileKey);
+		$this->assertSame(expected: $entities, actual: $asked->entities);
 
 		$this->assertSame(
-			$entities,
-			$this->bridge()->anonymization(entities: $entities, scope: 'document', fileKey: null, preserveStructure: null, fourEyes: false)
+			expected: $entities,
+			actual: $this->bridge()->anonymization(entities: $entities, call: ['scope' => 'document', 'fourEyes' => false])
 		);
 	}//end testFourEyesAreAskedOfTheEngineOnTheRun()
 
@@ -298,15 +303,39 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testMarksForReadsTheWorkbenchRecord(): void {
-		$this->records->method('findFor')->willReturnCallback(
-			fn (string $document): ?array => ($document === '42')
-				? ['checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00', 'entityCount' => 2]
-				: null
+		$this->records->method('findFor')->willReturnMap(
+			valueMap: [
+				['42', ['checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00', 'entityCount' => 2]],
+				['43', null],
+			]
 		);
 
 		$this->assertSame(
-			[42 => ['checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00', 'entityCount' => 2]],
-			$this->bridge()->marksFor(fileIds: [42, 43])
+			expected: [42 => ['checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00', 'entityCount' => 2]],
+			actual: $this->bridge()->marksFor(fileIds: [42, 43])
 		);
 	}//end testMarksForReadsTheWorkbenchRecord()
+	/**
+	 * The review gate setting is OpenRegister's, unknown when it cannot be read.
+	 *
+	 * @return void
+	 */
+	public function testTheReviewGateIsReadFromTheEngine(): void {
+		$this->assertNull(actual: $this->bridge()->requiresReview());
+
+		$this->settings = new class {
+			/**
+			 * Whether review is required.
+			 *
+			 * @return bool
+			 */
+			public function requireReview(): bool {
+				return true;
+			}
+		};
+		$this->assertTrue(condition: $this->bridge()->requiresReview());
+
+		$this->settings = new \stdClass();
+		$this->assertNull(actual: $this->bridge()->requiresReview());
+	}//end testTheReviewGateIsReadFromTheEngine()
 }//end class

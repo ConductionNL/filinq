@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Support;
 
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\Review\CertaintyThresholds;
 use OCA\Filinq\Service\Review\DocumentReviewRepository;
 use OCA\Filinq\Service\Review\DocumentReviewService;
@@ -190,7 +191,7 @@ trait BuildsInMemoryReviewGate {
 		return new DocumentReviewService(
 			repository: $repository,
 			locator: $locator,
-			appConfig: $config,
+			engine: $this->inMemoryEngine(),
 			logger: $logger,
 			l10n: $l10n,
 			renditions: $renditions,
@@ -198,4 +199,18 @@ trait BuildsInMemoryReviewGate {
 		);
 
 	}//end inMemoryReviewGate()
+
+	/**
+	 * OpenRegister's side of the review: its gate on and its mark accepted.
+	 *
+	 * @return WorkbenchEngineBridgeInterface The double.
+	 */
+	private function inMemoryEngine(): WorkbenchEngineBridgeInterface {
+		$engine = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
+		$engine->method('requiresReview')->willReturn(value: ($this->gateMode !== 'advisory'));
+		$engine->method('markReviewed')->willReturn(value: ['checkedBy' => '', 'checkedAt' => '', 'entityCount' => 0]);
+
+		return $engine;
+
+	}//end inMemoryEngine()
 }//end trait

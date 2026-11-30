@@ -26,6 +26,7 @@ namespace OCA\Filinq\Service\Support;
 use OCA\Filinq\Service\AnonymisationRunRecords;
 use OCA\Filinq\Service\AnonymizationPersistenceService;
 use OCA\Filinq\Service\ReplacementVerificationService;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 
 /**
  * How an anonymisation run is checked and recorded: the replacement check, the persistence and the run records.
@@ -46,6 +47,7 @@ final class AnonymisationRecords {
 	 * @param ReplacementVerificationService  $verifier    Checks every replacement landed
 	 * @param AnonymizationPersistenceService $persistence Stores the anonymisation result
 	 * @param AnonymisationRunRecords         $runs        Records each run
+	 * @param WorkbenchEngineBridge|null      $engine      OpenRegister's anonymise call and review gate (REQ-RWB-02).
 	 *
 	 * @return void
 	 *
@@ -55,6 +57,7 @@ final class AnonymisationRecords {
 		public readonly ReplacementVerificationService $verifier,
 		public readonly AnonymizationPersistenceService $persistence,
 		public readonly AnonymisationRunRecords $runs,
+		public readonly ?WorkbenchEngineBridge $engine = null,
 	) {
 
 	}//end __construct()

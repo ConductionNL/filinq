@@ -23,9 +23,8 @@ namespace OCA\Filinq\Service\Review;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
-use OCA\Filinq\Service\OpenRegisterAvailabilityService;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
-use OCP\IAppConfig;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -106,24 +105,22 @@ class DocumentReviewService {
 	 *
 	 * @param DocumentReviewRepository   $repository The `documentReview` store.
 	 * @param OpenRegisterServiceLocator $locator    Resolver for OpenRegister's relation mapper.
-	 * @param IAppConfig                 $appConfig  App config (gate mode).
+	 * @param WorkbenchEngineBridgeInterface $engine  OpenRegister's review gate and review mark (REQ-RWB-02).
 	 * @param LoggerInterface            $logger     Logger for diagnostics.
 	 * @param IL10N                      $l10n       Translator for the refusal message.
 	 * @param ReviewRenditionRepository  $renditions The current review rendition per source.
 	 * @param CertaintyThresholds        $thresholds The detection floor and certain-from.
-	 * @param OpenRegisterAvailabilityService|null $engine Reads OpenRegister's review gate setting.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DocumentReviewRepository $repository,
 		private readonly OpenRegisterServiceLocator $locator,
-		private readonly IAppConfig $appConfig,
+		private readonly WorkbenchEngineBridgeInterface $engine,
 		private readonly LoggerInterface $logger,
 		private readonly IL10N $l10n,
 		private readonly ReviewRenditionRepository $renditions,
 		private readonly CertaintyThresholds $thresholds,
-		private readonly ?OpenRegisterAvailabilityService $engine = null,
 	) {
 
 	}//end __construct()
@@ -131,10 +128,9 @@ class DocumentReviewService {
 	/**
 	 * The gate mode, as OpenRegister's review gate has it.
 	 *
-	 * The gate is the engine's (REQ-RWB-02): `enforced` while OpenRegister's
-	 * `anonymisation.requireReview` is on, `advisory` while it is off. Only when
-	 * OpenRegister cannot say does the stored filinq value answer, and then
-	 * anything but `advisory` reads as `enforced`.
+	 * The gate is the engine's (REQ-RWB-02): `advisory` only while OpenRegister's
+	 * `anonymisation.requireReview` is off; on, or when OpenRegister cannot say,
+	 * it reads as `enforced`, which is the safe side.
 	 *
 	 * @return string `enforced` or `advisory`.
 	 *
@@ -142,17 +138,7 @@ class DocumentReviewService {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function gateMode(): string {
-		$required = $this->engine?->requiresReview();
-		if ($required === true) {
-			return self::MODE_ENFORCED;
-		}
-
-		if ($required === false) {
-			return self::MODE_ADVISORY;
-		}
-
-		$mode = $this->appConfig->getValueString('filinq', self::GATE_KEY, self::MODE_ENFORCED);
-		if ($mode === self::MODE_ADVISORY) {
+		if ($this->engine->requiresReview() === false) {
 			return self::MODE_ADVISORY;
 		}
 
@@ -299,6 +285,10 @@ class DocumentReviewService {
 		if ((string)($earlier['uuid'] ?? '') !== '') {
 			$this->repository->delete(uuid: (string)$earlier['uuid']);
 		}
+
+		// The workbench's mark is its record; the mark the engine's gate reads
+		// is OpenRegister's, written with it (REQ-RWB-02).
+		$this->engine->markReviewed(fileId: $fileId, userId: $userId, note: $note);
 
 		return $this->status(fileId: $fileId);
 

@@ -28,6 +28,7 @@ use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
 use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCA\OpenRegister\Exception\ReviewRequiredException;
 use OCA\OpenRegister\Service\File\DocumentAnonymization;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -55,7 +56,7 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 	 */
 	private function runner(?WorkbenchEngineBridge $engine): DocumentAnonymizeRunner {
 		$runner = (new ReflectionClass(DocumentAnonymizeRunner::class))->newInstanceWithoutConstructor();
-		$records = $this->createMock(AnonymisationRunRecords::class);
+		$records = $this->createMock(originalClassName: AnonymisationRunRecords::class);
 		$records->method('preserveStructure')->willReturn(null);
 		(new ReflectionProperty(DocumentAnonymizeRunner::class, 'runRecords'))->setValue($runner, $records);
 		(new ReflectionProperty(DocumentAnonymizeRunner::class, 'engine'))->setValue($runner, $engine);
@@ -70,8 +71,9 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 	 */
 	private function bridge(): WorkbenchEngineBridge {
 		return new WorkbenchEngineBridge(
-			locator: $this->createMock(OpenRegisterServiceLocator::class),
-			records: $this->createMock(RedactionReviewMarkRepository::class)
+			locator: $this->createMock(originalClassName: OpenRegisterServiceLocator::class),
+			records: $this->createMock(originalClassName: RedactionReviewMarkRepository::class),
+			users: $this->createMock(originalClassName: IUserManager::class)
 		);
 	}//end bridge()
 
@@ -144,16 +146,20 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 	 */
 	public function testTheEngineRefusalComesBackAsFilinqs(): void {
 		$fileService = $this->fileService(
-			throws: new ReviewRequiredException(reason: ReviewRequiredException::UNDECIDED_ENTITIES, undecided: 2, message: '2 of its detections have no decision yet.')
+			throws: new ReviewRequiredException(
+				reason: ReviewRequiredException::UNDECIDED_ENTITIES,
+				undecided: 2,
+				message: '2 of its detections have no decision yet.'
+			)
 		);
 
 		try {
 			$this->anonymize(runner: $this->runner(engine: $this->bridge()), fileService: $fileService, fourEyes: false);
-			$this->fail('the refusal was swallowed');
+			$this->fail(message: 'the refusal was swallowed');
 		} catch (RedactionNotReviewedException $e) {
-			$this->assertSame('undecided-entities', $e->getReason());
-			$this->assertSame('2 of its detections have no decision yet.', $e->getMessage());
-			$this->assertSame('42', $e->getDocument());
+			$this->assertSame(expected: 'undecided-entities', actual: $e->getReason());
+			$this->assertSame(expected: '2 of its detections have no decision yet.', actual: $e->getMessage());
+			$this->assertSame(expected: '42', actual: $e->getDocument());
 		}
 	}//end testTheEngineRefusalComesBackAsFilinqs()
 
@@ -163,10 +169,11 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherErrorIsNotARefusal(): void {
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('disk full');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'disk full');
 
-		$this->anonymize(runner: $this->runner(engine: $this->bridge()), fileService: $this->fileService(throws: new RuntimeException('disk full')), fourEyes: false);
+		$failing = $this->fileService(throws: new RuntimeException('disk full'));
+		$this->anonymize(runner: $this->runner(engine: $this->bridge()), fileService: $failing, fourEyes: false);
 	}//end testAnotherErrorIsNotARefusal()
 
 	/**
@@ -176,13 +183,14 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 	 */
 	public function testAFourEyesRunAsksTheEngine(): void {
 		$fourEyes = $this->fileService();
-		$this->assertSame('copy', $this->anonymize(runner: $this->runner(engine: $this->bridge()), fileService: $fourEyes, fourEyes: true));
-		$this->assertInstanceOf(DocumentAnonymization::class, $fourEyes->asked);
-		$this->assertTrue($fourEyes->asked->fourEyes);
+		$copy = $this->anonymize(runner: $this->runner(engine: $this->bridge()), fileService: $fourEyes, fourEyes: true);
+		$this->assertSame(expected: 'copy', actual: $copy);
+		$this->assertInstanceOf(expected: DocumentAnonymization::class, actual: $fourEyes->asked);
+		$this->assertTrue(condition: $fourEyes->asked->fourEyes);
 
 		$plain = $this->fileService();
 		$this->anonymize(runner: $this->runner(engine: $this->bridge()), fileService: $plain, fourEyes: false);
-		$this->assertSame(self::ENTITIES, $plain->asked);
+		$this->assertSame(expected: self::ENTITIES, actual: $plain->asked);
 	}//end testAFourEyesRunAsksTheEngine()
 
 	/**
@@ -195,10 +203,10 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 
 		try {
 			$this->anonymize(runner: $this->runner(engine: null), fileService: $fileService, fourEyes: true);
-			$this->fail('a four-eyes run went through without the engine');
+			$this->fail(message: 'a four-eyes run went through without the engine');
 		} catch (RedactionNotReviewedException $e) {
-			$this->assertSame('four-eyes-unsupported', $e->getReason());
-			$this->assertNull($fileService->asked);
+			$this->assertSame(expected: 'four-eyes-unsupported', actual: $e->getReason());
+			$this->assertNull(actual: $fileService->asked);
 		}
 	}//end testWithoutTheBridgeAFourEyesRunIsRefused()
 }//end class

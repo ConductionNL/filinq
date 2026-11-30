@@ -128,9 +128,9 @@ class BatchAnonymizationControllerTest extends TestCase {
 			outcome: ['batchId' => 'b-1', 'processedFiles' => 1, 'skippedFiles' => [$refused]]
 		)->batchAnonymize(batchId: 'b-1');
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(1, $response->getData()['processedFiles']);
-		$this->assertSame([$refused], $response->getData()['skippedFiles']);
-		$this->assertArrayNotHasKey('checkedGate', $response->getData());
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: 1, actual: $response->getData()['processedFiles']);
+		$this->assertSame(expected: [$refused], actual: $response->getData()['skippedFiles']);
+		$this->assertArrayNotHasKey(key: 'checkedGate', array: $response->getData());
 	}//end testTheEngineRefusalIsShownPerDocument()
 }//end class

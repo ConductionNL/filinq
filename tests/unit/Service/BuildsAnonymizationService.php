@@ -205,7 +205,7 @@ trait BuildsAnonymizationService {
 	 * @return FourEyesPolicy The policy.
 	 */
 	private function fourEyesPolicy(string $mode): FourEyesPolicy {
-		return new FourEyesPolicy(settings: $this->createConfiguredMock(SettingsService::class, ['getFourEyesMode' => $mode]));
+		return new FourEyesPolicy(settings: $this->createConfiguredMock(originalClassName: SettingsService::class, configuration: ['getFourEyesMode' => $mode]));
 
 	}//end fourEyesPolicy()
 

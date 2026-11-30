@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
-use OCA\Filinq\Service\OpenRegisterAvailabilityService;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Review\CertaintyThresholds;
 use OCA\Filinq\Service\Review\DocumentReviewRepository;
@@ -113,13 +113,6 @@ class DocumentReviewServiceTest extends TestCase {
 	private bool $refuseSave = false;
 
 	/**
-	 * The configured gate mode.
-	 *
-	 * @var string
-	 */
-	private string $mode = 'enforced';
-
-	/**
 	 * Whether reading relations fails.
 	 *
 	 * @var bool
@@ -127,13 +120,40 @@ class DocumentReviewServiceTest extends TestCase {
 	private bool $mapperFails = false;
 
 	/**
+	 * The review marks written into OpenRegister, as [fileId, userId, note].
+	 *
+	 * @var list<array{0: int, 1: string, 2: string}>
+	 */
+	private array $engineMarks = [];
+
+	/**
+	 * An engine bridge whose review gate is on, off or unknown, and that records review marks.
+	 *
+	 * @param bool|null $required What OpenRegister's review gate says.
+	 *
+	 * @return WorkbenchEngineBridgeInterface&MockObject
+	 */
+	private function engineWith(?bool $required): WorkbenchEngineBridgeInterface&MockObject {
+		$engine = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
+		$engine->method('requiresReview')->willReturn(value: $required);
+		$engine->method('markReviewed')->willReturnCallback(
+			function (int $fileId, string $userId, string $note = ''): array {
+				$this->engineMarks[] = [$fileId, $userId, $note];
+				return ['checkedBy' => $userId, 'checkedAt' => '2026-11-30T08:00:00+00:00', 'entityCount' => 0];
+			}
+		);
+
+		return $engine;
+	}//end engineWith()
+
+	/**
 	 * Build the service over in-memory doubles.
 	 *
-	 * @param OpenRegisterAvailabilityService|null $engine OpenRegister's review gate setting, when given.
+	 * @param WorkbenchEngineBridgeInterface|null $engine OpenRegister's review gate, when given; else one that is on.
 	 *
 	 * @return DocumentReviewService The service.
 	 */
-	private function service(?OpenRegisterAvailabilityService $engine = null): DocumentReviewService {
+	private function service(?WorkbenchEngineBridgeInterface $engine = null): DocumentReviewService {
 		$test = $this;
 		$mapper = new class ($test) {
 			/**
@@ -203,27 +223,17 @@ class DocumentReviewServiceTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturnCallback(
-			function (string $app, string $key, string $default = ''): string {
-				$this->assertSame('filinq', $app);
-				$this->assertSame('filinq.review.checked_gate', $key);
-				return $this->mode;
-			}
-		);
-
 		$renditions = $this->createMock(ReviewRenditionRepository::class);
 		$renditions->method('findFor')->willReturnCallback(fn (int $sourceFileId): ?array => ($this->renditions[$sourceFileId] ?? null));
 
 		return new DocumentReviewService(
 			repository: $repository,
 			locator: $locator,
-			appConfig: $config,
+			engine: ($engine ?? $this->engineWith(required: null)),
 			logger: $this->createMock(LoggerInterface::class),
 			l10n: $this->l10n(),
 			renditions: $renditions,
-			thresholds: $this->thresholds(),
-			engine: $engine
+			thresholds: $this->thresholds()
 		);
 	}//end service()
 
@@ -472,35 +482,39 @@ class DocumentReviewServiceTest extends TestCase {
 	}//end testUncheck()
 
 	/**
-	 * Only `advisory` turns enforcement off; anything else reads as enforced.
-	 *
-	 * @return void
-	 */
-	public function testGateMode(): void {
-		$this->mode = 'advisory';
-		$this->assertSame('advisory', $this->service()->gateMode());
-		$this->mode = 'off';
-		$this->assertSame('enforced', $this->service()->gateMode());
-		$this->mode = 'enforced';
-		$this->assertSame('enforced', $this->service()->gateMode());
-	}//end testGateMode()
-
-	/**
-	 * The mode shows OpenRegister's review gate when OpenRegister can say (REQ-RWB-02).
+	 * The mode is OpenRegister's review gate; when OpenRegister cannot say it reads as enforced (REQ-RWB-02).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testTheModeIsTheEnginesReviewGate(): void {
-		$this->mode = 'advisory';
-		foreach ([[true, 'enforced'], [false, 'advisory'], [null, 'advisory']] as [$required, $mode]) {
-			$engine = $this->createMock(OpenRegisterAvailabilityService::class);
-			$engine->method('requiresReview')->willReturn($required);
-
-			$this->assertSame($mode, $this->service(engine: $engine)->gateMode());
+		foreach ([[true, 'enforced'], [false, 'advisory'], [null, 'enforced']] as [$required, $mode]) {
+			$this->assertSame(expected: $mode, actual: $this->service(engine: $this->engineWith(required: $required))->gateMode());
 		}
 	}//end testTheModeIsTheEnginesReviewGate()
+
+	/**
+	 * Marking reviewed in the workbench also writes OpenRegister's review mark,
+	 * the one the engine's gate reads; a refused check writes none (REQ-RWB-02).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function testMarkingReviewedReachesTheEngine(): void {
+		$service = $this->service();
+		$service->check(fileId: 10, userId: 'w.devries', note: 'p. 4');
+
+		$this->relations[11] = [];
+		try {
+			$service->check(fileId: 11, userId: 'w.devries');
+		} catch (\OCA\Filinq\Exception\DocumentReviewRefusedException $refused) {
+			$this->assertSame(expected: 'not_extracted', actual: $refused->getReason());
+		}
+
+		$this->assertSame(expected: [[10, 'w.devries', 'p. 4']], actual: $this->engineMarks);
+	}//end testMarkingReviewedReachesTheEngine()
 
 	/**
 	 * Relations given as serialisable objects and in snake_case are read the same way.

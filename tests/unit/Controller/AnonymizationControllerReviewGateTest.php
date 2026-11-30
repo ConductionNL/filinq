@@ -47,6 +47,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -78,7 +79,7 @@ class AnonymizationControllerReviewGateTest extends TestCase {
 		)->anonymize(fileId: 42);
 
 		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('no-mark', $response->getData()['reviewRequired']);
+		$this->assertSame(expected: 'no-mark', actual: $response->getData()['reviewRequired']);
 		$this->assertSame('Check the detected data first', $response->getData()['error']);
 		$this->assertSame('42', $response->getData()['document']);
 
@@ -95,7 +96,7 @@ class AnonymizationControllerReviewGateTest extends TestCase {
 		)->anonymize(fileId: 42);
 
 		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('stale-mark', $response->getData()['reviewRequired']);
+		$this->assertSame(expected: 'stale-mark', actual: $response->getData()['reviewRequired']);
 		$this->assertStringContainsString('changed after the check', $response->getData()['error']);
 
 	}//end testAMarkOverOtherFindingsIsAConflictToo()
@@ -129,8 +130,9 @@ class AnonymizationControllerReviewGateTest extends TestCase {
 	 */
 	private function runnerTheEngineRefuses(string $reason, string $message): DocumentAnonymizeRunner {
 		$bridge = new WorkbenchEngineBridge(
-			locator: $this->createMock(OpenRegisterServiceLocator::class),
-			records: $this->createMock(RedactionReviewMarkRepository::class)
+			locator: $this->createMock(originalClassName: OpenRegisterServiceLocator::class),
+			records: $this->createMock(originalClassName: RedactionReviewMarkRepository::class),
+			users: $this->createMock(originalClassName: IUserManager::class)
 		);
 		$refusal = $bridge->refusalOf(
 			error: new ReviewRequiredException(reason: $reason, undecided: 0, message: $message),

@@ -41,9 +41,9 @@ class EngineReviewSettingTest extends TestCase {
 	 * @return OpenRegisterAvailabilityService
 	 */
 	private function engine(bool $installed, ?object $settings): OpenRegisterAvailabilityService {
-		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getInstalledApps')->willReturn($installed === true ? ['openregister'] : []);
-		$container = $this->createMock(ContainerInterface::class);
+		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(value: array_filter(array: ['openregister'], callback: fn (): bool => $installed));
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($settings): object {
 				if ($id !== 'OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface' || $settings === null) {
@@ -91,10 +91,10 @@ class EngineReviewSettingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGateIsReadFromTheEngine(): void {
-		$this->assertTrue($this->engine(installed: true, settings: self::settings(on: true))->requiresReview());
-		$this->assertFalse($this->engine(installed: true, settings: self::settings(on: false))->requiresReview());
-		$this->assertNull($this->engine(installed: false, settings: self::settings(on: true))->requiresReview());
-		$this->assertNull($this->engine(installed: true, settings: null)->requiresReview());
-		$this->assertNull($this->engine(installed: true, settings: new stdClass())->requiresReview());
+		$this->assertTrue(condition: $this->engine(installed: true, settings: self::settings(on: true))->requiresReview());
+		$this->assertFalse(condition: $this->engine(installed: true, settings: self::settings(on: false))->requiresReview());
+		$this->assertNull(actual: $this->engine(installed: false, settings: self::settings(on: true))->requiresReview());
+		$this->assertNull(actual: $this->engine(installed: true, settings: null)->requiresReview());
+		$this->assertNull(actual: $this->engine(installed: true, settings: new stdClass())->requiresReview());
 	}//end testTheGateIsReadFromTheEngine()
 }//end class

@@ -22,7 +22,6 @@ namespace OCA\Filinq\Controller;
 
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
-use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\Review\DocumentReviewService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -62,7 +61,6 @@ class DocumentReviewController extends Controller {
 	 * @param AnonymizeRequestServiceInterface $access      The per-file access check.
 	 * @param IL10N                            $l10n        The translator.
 	 * @param LoggerInterface                  $logger      The logger.
-	 * @param WorkbenchEngineBridgeInterface|null $engine   Writes the review mark into OpenRegister.
 	 *
 	 * @return void
 	 */
@@ -74,7 +72,6 @@ class DocumentReviewController extends Controller {
 		private readonly AnonymizeRequestServiceInterface $access,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
-		private readonly ?WorkbenchEngineBridgeInterface $engine = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 
@@ -124,7 +121,6 @@ class DocumentReviewController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 *
 	 * @no-admin-idor-exempt AnonymizeRequestService::verifyFileAccess() refuses a file outside the
 	 * caller's user folder before anything is written, and the mark is saved with OpenRegister RBAC on
@@ -147,9 +143,6 @@ class DocumentReviewController extends Controller {
 				byEye: $byEye,
 				decided: array_values(array_filter($decided, 'is_numeric'))
 			);
-			// The workbench's mark is its record; the mark the engine's gate
-			// reads is OpenRegister's, written with it (REQ-RWB-02).
-			$this->engine?->markReviewed(fileId: $fileId, user: $this->userSession->getUser(), note: trim($note));
 		} catch (DocumentReviewRefusedException $e) {
 			return new JSONResponse(
 				data: [

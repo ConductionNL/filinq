@@ -239,12 +239,12 @@ class SettingsServiceTest extends TestCase {
 		$this->mockOpenRegister->method('requiresReview')->willReturnOnConsecutiveCalls(false, true, null);
 
 		$off = $this->settingsService->getAllSettings();
-		$this->assertSame('advisory', $off['filinq.review.checked_gate']);
-		$this->assertSame('anonymisation.requireReview', $off['filinq.review.checked_gate_source']['setting']);
-		$this->assertSame('openregister', $off['filinq.review.checked_gate_source']['app']);
+		$this->assertSame(expected: 'advisory', actual: $off['filinq.review.checked_gate']);
+		$this->assertSame(expected: 'anonymisation.requireReview', actual: $off['filinq.review.checked_gate_source']['setting']);
+		$this->assertSame(expected: 'openregister', actual: $off['filinq.review.checked_gate_source']['app']);
 
-		$this->assertSame('enforced', $this->settingsService->getAllSettings()['filinq.review.checked_gate']);
-		$this->assertArrayNotHasKey('filinq.review.checked_gate_source', $this->settingsService->getAllSettings());
+		$this->assertSame(expected: 'enforced', actual: $this->settingsService->getAllSettings()['filinq.review.checked_gate']);
+		$this->assertArrayNotHasKey(key: 'filinq.review.checked_gate_source', array: $this->settingsService->getAllSettings());
 
 	}//end testTheCheckedGateShowsTheEnginesReviewGate()
 
