@@ -146,6 +146,27 @@ class RelationSkipDecisionService {
 
 		// The include or skip is the engine's decision too (REQ-RWB-02): its
 		// review gate counts `decision`, not the flag.
+		$fields = $this->decisionFields(skip: $skip, bases: $bases);
+
+		$mapper->updateDecisionMetadata($relation, $fields, $user);
+
+		return ['status' => 200, 'body' => ['status' => 'ok', 'skipAnonymization' => $skip]];
+	}//end apply()
+
+	/**
+	 * The fields of one include or skip, with the engine's `decision`.
+	 *
+	 * `skipAnonymization` stays for OpenRegisters that read the flag; the
+	 * `decision` is what the engine's review gate counts (REQ-RWB-02).
+	 *
+	 * @param bool                   $skip  True when the reviewer skips the detection.
+	 * @param array<int, mixed>|null $bases The grounds, when given.
+	 *
+	 * @return array<string, mixed> The fields for OpenRegister's relation mapper.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function decisionFields(bool $skip, ?array $bases): array {
 		$fields = ['skipAnonymization' => $skip, 'decision' => WorkbenchEngineBridge::DECISION_REDACT];
 		if ($skip === true) {
 			$fields['decision'] = WorkbenchEngineBridge::DECISION_RELEASE;
@@ -155,10 +176,9 @@ class RelationSkipDecisionService {
 			$fields['bases'] = $bases;
 		}
 
-		$mapper->updateDecisionMetadata($relation, $fields, $user);
+		return $fields;
 
-		return ['status' => 200, 'body' => ['status' => 'ok', 'skipAnonymization' => $skip]];
-	}//end apply()
+	}//end decisionFields()
 
 	/**
 	 * Whether the acting user may decide on this relation.

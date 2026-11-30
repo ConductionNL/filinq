@@ -59,7 +59,20 @@ class McpGenerationToolsTest extends TestCase {
 		return $attributes[0]->newInstance();
 	}
 
-	private function statusService(FileEntityStatsService $stats, WorkbenchEngineBridgeInterface $guard, ?FileRecordReferences $records = null): FileListingService {
+	/**
+	 * The file listing service over these doubles.
+	 *
+	 * @param FileEntityStatsService         $stats   The entity statistics.
+	 * @param WorkbenchEngineBridgeInterface $guard   The review marks.
+	 * @param FileRecordReferences|null      $records The record references.
+	 *
+	 * @return FileListingService
+	 */
+	private function statusService(
+		FileEntityStatsService $stats,
+		WorkbenchEngineBridgeInterface $guard,
+		?FileRecordReferences $records = null
+	): FileListingService {
 		if ($records === null) {
 			$records = $this->createMock(FileRecordReferences::class);
 			$records->method('forFile')->willReturn(['validationStatus' => null, 'generationRecords' => [], 'signingRecords' => []]);
@@ -218,7 +231,8 @@ class McpGenerationToolsTest extends TestCase {
 			]
 		);
 
-		$status = $this->statusService(stats: $stats, guard: $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class), records: $records)->getFileStatus(9);
+		$marks = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
+		$status = $this->statusService(stats: $stats, guard: $marks, records: $records)->getFileStatus(9);
 
 		$this->assertSame('warnings', $status['validationStatus']);
 		$this->assertSame([['id' => 'gen-1', 'status' => 'completed']], $status['generationRecords']);
@@ -231,7 +245,9 @@ class McpGenerationToolsTest extends TestCase {
 		$records = $this->createMock(FileRecordReferences::class);
 		$records->expects($this->never())->method('forFile');
 
-		$status = $this->statusService(stats: $this->createMock(originalClassName: FileEntityStatsService::class), guard: $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class), records: $records)->getFileStatus(41);
+		$stats = $this->createMock(originalClassName: FileEntityStatsService::class);
+		$marks = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
+		$status = $this->statusService(stats: $stats, guard: $marks, records: $records)->getFileStatus(41);
 
 		$this->assertSame(['fileId' => 41, 'status' => 'not_found'], $status);
 	}
