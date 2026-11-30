@@ -52,7 +52,8 @@ use OCA\Filinq\Service\ProhibitionGateService;
 use OCA\Filinq\Service\ProhibitionPolicyService;
 use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
 use OCA\Filinq\Service\Redaction\RedactionVerdictRecorder;
-use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
+use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\RelationSkipDecisionService;
 use OCA\Filinq\Service\ReplacementVerificationService;
 use OCA\Filinq\Service\Support\AnonymisationRecords;
@@ -74,7 +75,7 @@ trait BuildsAnonymizationService {
 	 * Recognised `$deps` keys: logger, container, appManager, appConfig,
 	 * entityDetection, consentCrud, consentService, grondslagenSummary,
 	 * fileEntityStats, pdfConversion, emlAssembly, confidentialityLabel,
-	 * dictionaryRunner, userSession, rootFolder, reviewGuard, anonymizeRunner.
+	 * dictionaryRunner, userSession, rootFolder, fourEyes, anonymizeRunner.
 	 * Anything omitted gets a permissive mock.
 	 *
 	 * NOTE on `userSession` / `rootFolder`: the DEFAULT mocks deny — an
@@ -165,7 +166,7 @@ trait BuildsAnonymizationService {
 			confidentialityLabel: ($deps['confidentialityLabel'] ?? $this->createMock(ConfidentialityLabelService::class)),
 			prohibitionPolicy: $prohibitionPolicy,
 			anonymizeRunner: $anonymizeRunner,
-			reviewGuard: ($deps['reviewGuard'] ?? $this->reviewingGuardThatAllows()),
+			fourEyes: ($deps['fourEyes'] ?? $this->fourEyesPolicy(mode: 'off')),
 			ocrFallback: ($deps['ocrFallback'] ?? $this->ocrFallbackThatStandsAside()),
 			backendState: ($deps['backendState'] ?? DetectionStates::clientOver(
 				DetectionStates::orState(enabled: true, active: 'regex', effective: 'regex')
@@ -177,18 +178,9 @@ trait BuildsAnonymizationService {
 	}//end makeAnonymizationServiceFrom()
 
 	/**
-	 * A review guard that lets every document through.
+	 * An OCR fallback that changes nothing.
 	 *
-	 * The suites that use this trait are about the anonymise pipeline, not about
-	 * the human gate, so they say so here rather than each one growing a review
-	 * mark it does not care about. The gate's own behaviour, and the fact that
-	 * the service really asks it, are asserted in
-	 * {@see \OCA\Filinq\Tests\Unit\Service\Redaction\RedactionOutputGuardTest}
-	 * and
-	 * {@see \OCA\Filinq\Tests\Unit\Service\Redaction\AnonymizationServiceReviewGateTest},
-	 * which pass a refusing one.
-	 *
-	 * @return RedactionOutputGuard The permissive guard.
+	 * @return OcrExtractionFallback The fallback.
 	 */
 	private function ocrFallbackThatStandsAside(): OcrExtractionFallback {
 		$fallback = $this->getMockBuilder(OcrExtractionFallback::class)
@@ -201,15 +193,21 @@ trait BuildsAnonymizationService {
 
 	}//end ocrFallbackThatStandsAside()
 
-	private function reviewingGuardThatAllows(): RedactionOutputGuard {
-		$guard = $this->getMockBuilder(RedactionOutputGuard::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['assertMayWrite'])
-			->getMock();
+	/**
+	 * The four-eyes policy in one mode.
+	 *
+	 * The review gate itself is OpenRegister's (REQ-RWB-02); the suites that use
+	 * this trait are about the anonymise pipeline, so four eyes are off unless a
+	 * test asks for them.
+	 *
+	 * @param string $mode `off`, `woo` or `always`.
+	 *
+	 * @return FourEyesPolicy The policy.
+	 */
+	private function fourEyesPolicy(string $mode): FourEyesPolicy {
+		return new FourEyesPolicy(settings: $this->createConfiguredMock(SettingsService::class, ['getFourEyesMode' => $mode]));
 
-		return $guard;
-
-	}//end reviewingGuardThatAllows()
+	}//end fourEyesPolicy()
 
 	/**
 	 * An override authority that grants or refuses every user.

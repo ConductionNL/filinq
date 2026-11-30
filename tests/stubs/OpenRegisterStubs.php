@@ -1318,6 +1318,17 @@ class EntityRelationMapper {
 	}//end updateDecisionMetadata()
 
 	/**
+	 * The detections of a file as the review gate reads them.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function findDetectionsForReview(int $fileId): array {
+		return [];
+	}//end findDetectionsForReview()
+
+	/**
 	 * Find the entity relations for a file that are marked for anonymisation
 	 * (i.e. not skipped). Used by the absolute-prohibition backstop.
 	 *
