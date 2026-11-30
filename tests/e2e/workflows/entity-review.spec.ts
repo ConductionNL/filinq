@@ -106,7 +106,9 @@ async function provision(page: Page, req: APIRequestContext): Promise<Fixture> {
 		headers: jsonHeaders(token),
 	})
 	expect(settings.status(), `GET ${API}/settings must answer 200`).toBe(200)
-	const method = (await settings.json()).anonymiserBackend?.method
+	// The backend state names the detector that will run `effectiveMethod`
+	// (and the configured one `activeMethod`); it has no `method` field.
+	const method = (await settings.json()).anonymiserBackend?.effectiveMethod
 	expect(
 		method,
 		'PRECONDITION: these scenarios drive detection through the CUSTOM_DICTIONARY pass, '
@@ -660,6 +662,17 @@ test.describe('anonymization-entity-review — review table UI', () => {
 				payloads.push(r.postData() ?? '')
 			}
 		})
+		// The review workbench's checked gate (enforced by default): only files
+		// marked as checked are anonymised, so the action stays disabled until
+		// each file is checked. Mark them after the last selection change,
+		// since changing the selection asks for a new check.
+		const checkPerFile = page.getByRole('region', { name: 'Check per file' })
+		const marks = checkPerFile.getByRole('button', { name: 'Mark as checked' })
+		while (await marks.count() > 0) {
+			const before = await marks.count()
+			await marks.first().click()
+			await expect(marks).toHaveCount(before - 1)
+		}
 		await page.getByRole('button', { name: /Anonymize 1 entit/ }).click()
 		await expect
 			.poll(() => payloads.length, {
