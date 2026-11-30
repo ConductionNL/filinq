@@ -177,6 +177,56 @@ class PageLayoutServiceTest extends TestCase {
 	}//end testEditingALayoutWritesANewVersion()
 
 	/**
+	 * A version read back with its OpenRegister identity is written as a NEW object.
+	 *
+	 * OpenRegister rows carry `id` and `@self`; left in the new version's body,
+	 * OpenRegister updated the old object instead of creating one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	public function testANewVersionDoesNotCarryTheOldIdentity(): void {
+		$stored = $this->versionTwo();
+		unset($stored['uuid']);
+		$stored['id'] = 'layout-2';
+		$stored['@self'] = ['id' => 'layout-2', 'register' => 'filinq', 'schema' => 'pageLayout'];
+		$service = $this->service(versions: [$stored]);
+
+		$next = $service->edit(name: 'Gemeente, besluit', changes: ['footer' => 'Pagina {{page}} van {{pages}}']);
+
+		$this->assertSame(expected: 'layout-2', actual: $next['supersedes']);
+		$this->assertSame(expected: [null, 'layout-2'], actual: $this->writtenTo);
+		foreach ($this->written as $body) {
+			$this->assertArrayNotHasKey(key: 'id', array: $body);
+			$this->assertArrayNotHasKey(key: '@self', array: $body);
+			$this->assertArrayNotHasKey(key: 'uuid', array: $body);
+		}
+
+	}//end testANewVersionDoesNotCarryTheOldIdentity()
+
+	/**
+	 * Translatable texts read back as a language map become the layout's text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	public function testLanguageMapTextsReadAsText(): void {
+		$stored = $this->versionTwo();
+		$stored['footer'] = ['nl' => 'Pagina 1'];
+		$stored['header'] = ['en' => 'Municipality', 'nl' => 'Gemeente'];
+		$service = $this->service(versions: [$stored]);
+
+		$layout = $service->resolve(name: 'Gemeente, besluit');
+
+		$this->assertSame(expected: 'Pagina 1', actual: $layout['footer']);
+		$this->assertSame(expected: 'Gemeente', actual: $layout['header']);
+		$this->assertSame(expected: 'Pagina 1', actual: $service->pdfOptions(layout: $layout)['footer']);
+
+	}//end testLanguageMapTextsReadAsText()
+
+	/**
 	 * An edit cannot set the version or the supersedes itself.
 	 *
 	 * @return void

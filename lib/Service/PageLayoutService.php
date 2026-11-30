@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Kernel\Contracts\PageLayoutServiceInterface;
+use OCA\Filinq\Service\Support\LanguageMapText;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,13 @@ use Throwable;
  * @spec openspec/specs/document-creatie-sjablonen/spec.md
  */
 class PageLayoutService implements PageLayoutServiceInterface {
+
+	/**
+	 * The layout texts the register marks translatable.
+	 *
+	 * @var array<int, string>
+	 */
+	private const TEXT_FIELDS = ['name', 'header', 'footer', 'firstPageHeader', 'firstPageFooter'];
 
 	/**
 	 * Constructor.
@@ -385,6 +393,16 @@ class PageLayoutService implements PageLayoutServiceInterface {
 
 		$fields['uuid'] = (string)($fields['uuid'] ?? ($data['uuid'] ?? ($data['@self']['id'] ?? ($data['id'] ?? ''))));
 
+		// The register marks the texts translatable, so OpenRegister answers them
+		// as a language map ({"nl": "Pagina 1"}). A layout is one paper: the
+		// render options, the version list and the name lookup take its text.
+		$text = new LanguageMapText();
+		foreach (self::TEXT_FIELDS as $field) {
+			if (isset($fields[$field]) === true && is_array($fields[$field]) === true) {
+				$fields[$field] = $text->text(value: $fields[$field]);
+			}
+		}
+
 		return $fields;
 	}//end layoutFields()
 
@@ -401,7 +419,12 @@ class PageLayoutService implements PageLayoutServiceInterface {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	private function save(array $layout, string $uuid = ''): array {
-		unset($layout['uuid']);
+		// A layout read back from OpenRegister carries its identity as `id` and
+		// `@self` too. Left in, OpenRegister updates THAT object: a new version
+		// overwrote the old one and the retire write then turned it back into
+		// version 1, so an edit left one inactive version 1 (live, 30 Nov 2026).
+		// The uuid argument alone names the object written to.
+		unset($layout['uuid'], $layout['id'], $layout['@self']);
 
 		try {
 			$arguments = [
