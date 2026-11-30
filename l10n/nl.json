@@ -4896,7 +4896,21 @@
         "Archiving": "Archiveren",
         "Privacy": "Privacy",
         "Administration settings": "Beheerinstellingen",
-        "applies to the whole organisation": "geldt voor de hele organisatie"
+        "applies to the whole organisation": "geldt voor de hele organisatie",
+        "Dossier copy": "Kopie in het dossier",
+        "OpenRegister's irreversibility verdict on the redacted copy, read from its anonymisation link: clean, leaking or unverifiable. Only clean lets the document be handed off.": "Het oordeel van OpenRegister over de onomkeerbaarheid van de gelakte kopie, gelezen uit de anonimiseringskoppeling: clean, leaking of unverifiable. Alleen bij clean mag het document worden doorgegeven.",
+        "Output folder": "Uitvoermap",
+        "Output name": "Uitvoernaam",
+        "Redaction verdict": "Oordeel over het lakken",
+        "Signed document reference": "Verwijzing naar het ondertekende document",
+        "The 128-bit token of the public verification record the signed PDF's QR code links to, written when the request completes (signature-verification-portal REQ-DDSVP-005).": "Het 128-bits token van het openbare verificatierecord waar de QR-code van de ondertekende PDF naar verwijst, vastgelegd als het verzoek is afgerond (signature-verification-portal REQ-DDSVP-005).",
+        "The Nextcloud file id of the copy picked up into the dossier folder; its anonymisation records the result here.": "Het Nextcloud-bestands-id van de kopie die in de dossiermap is opgenomen; de anonimisering ervan legt het resultaat hier vast.",
+        "The file name a vendor render is filed under, as a filinq render of the same request would name it.": "De bestandsnaam waaronder een render van een leverancier wordt opgeslagen, zoals een filinq-render van hetzelfde verzoek hem zou noemen.",
+        "The number this registration was given, drawn from a platform sequence and reset each year. Filinq keeps no counter: two registrations made in the same second would otherwise race for one number and one would silently reuse it. Each unit numbers from 1 every year (partitionBy: unit); a registration without a unit draws from the shared series.": "Het nummer dat deze registratie kreeg, getrokken uit een reeks van het platform en elk jaar opnieuw begonnen. Filinq houdt zelf geen teller bij: twee registraties in dezelfde seconde zouden anders om één nummer strijden en één zou het ongemerkt hergebruiken. Elke eenheid nummert elk jaar vanaf 1 (partitionBy: unit); een registratie zonder eenheid trekt uit de gedeelde reeks.",
+        "The stored signed artifact: file id, version marker and a hash prefix of the signed bytes, written when the request completes (signing-trust-rebuild).": "Het opgeslagen ondertekende artefact: bestands-id, versiemarkering en een hashvoorvoegsel van de ondertekende bytes, vastgelegd als het verzoek is afgerond (signing-trust-rebuild).",
+        "Verification token": "Verificatietoken",
+        "Where a vendor render is filed in the requesting user's Files once integriq hands the document over: the folder a filinq render of the same request would use.": "Waar een render van een leverancier in Bestanden van de aanvrager wordt opgeslagen zodra integriq het document doorgeeft: de map die een filinq-render van hetzelfde verzoek zou gebruiken.",
+        "startedAt as a date and time, written with the progress figures on every batch write so a list can show when the batch started.": "startedAt als datum en tijd, vastgelegd met de voortgangscijfers bij elke schrijfactie van de batch, zodat een lijst kan tonen wanneer de batch begon."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
