@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2-backend
+ * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2-backend
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Marks the pending entry of a vendor render with the outcome integriq reports.
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2-backend
+ * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2-backend
  */
 class VendorRenderOutcome {
 
@@ -141,7 +141,7 @@ class VendorRenderOutcome {
 	 *                                   no pending entry for the job (yet), a rendered outcome
 	 *                                   without a document, or a write that failed.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-the-vendors-file-is-stored-like-a-filinq-render-req-tev-003
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-the-vendors-file-is-stored-like-a-filinq-render-req-tev-003
 	 */
 	public function settle(string $jobId, string $status, string $error, string $document = ''): ?array {
 		$jobId = trim($jobId);
@@ -179,7 +179,7 @@ class VendorRenderOutcome {
 	 *
 	 * @return array<string, mixed>|null The entry as written, or null when no outcome was waiting.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-the-vendors-file-is-stored-like-a-filinq-render-req-tev-003
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-the-vendors-file-is-stored-like-a-filinq-render-req-tev-003
 	 */
 	public function settleEarly(string $jobId): ?array {
 		$jobId = trim($jobId);
@@ -209,7 +209,7 @@ class VendorRenderOutcome {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
+	 * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	private function announce(?array $settled, string $document): void {
 		if ($settled === null || $this->events === null) {
