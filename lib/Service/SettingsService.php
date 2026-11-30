@@ -381,6 +381,13 @@ class SettingsService implements SettingsServiceInterface {
 	/**
 	 * Retrieve all settings
 	 *
+	 * Every register with all its schemas (`availableRegisters`, ~300 KB on a
+	 * fleet instance) is read only when asked for: the admin settings page
+	 * lists them, every other caller (each app page, the resolvers) does not
+	 * and paid for the discovery and the payload on every request.
+	 *
+	 * @param bool $withRegisters Whether to list the available registers.
+	 *
 	 * @return array<string, mixed> The current settings configuration
 	 *
 	 * @throws RuntimeException If settings retrieval fails
@@ -389,7 +396,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/ocr-document-scanning/tasks.md#task-4.3
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.2
 	 */
-	public function getAllSettings(): array {
+	public function getAllSettings(bool $withRegisters=false): array {
 		$data = [
 			'objectTypes' => ['publicationConsent', 'template', 'templateVersion'],
 			'openRegisters' => false,
@@ -399,7 +406,9 @@ class SettingsService implements SettingsServiceInterface {
 		try {
 			if ($this->isOpenRegisterInstalled() === true) {
 				$data['openRegisters'] = true;
-				$data['availableRegisters'] = $this->registers->discovery->fetchAvailableRegisters();
+				if ($withRegisters === true) {
+					$data['availableRegisters'] = $this->registers->discovery->fetchAvailableRegisters();
+				}
 			}
 		} catch (\RuntimeException $e) {
 			$this->logger->info(

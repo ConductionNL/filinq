@@ -1436,7 +1436,7 @@ export default {
 		 */
 		fetchAll() {
 			this.loading = true
-			fetch('/index.php/apps/filinq/api/settings', { method: 'GET' })
+			fetch('/index.php/apps/filinq/api/settings?include=registers', { method: 'GET' })
 				.then((response) => response.json())
 				.then((data) => {
 					this.openRegisterInstalled = data.openRegisters

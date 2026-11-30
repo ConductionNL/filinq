@@ -81,6 +81,10 @@ class SettingsController extends Controller {
 	/**
 	 * Retrieve the current settings
 	 *
+	 * `?include=registers` adds every available register with its schemas,
+	 * which only the admin settings page lists; without it the payload stays
+	 * small for the app pages that read the toggles on every load.
+	 *
 	 * @return JSONResponse JSON response containing the current settings
 	 *
 	 * @NoAdminRequired
@@ -95,13 +99,32 @@ class SettingsController extends Controller {
 			$dismissed = $this->warningDismissed(userId: $user?->getUID());
 
 			return new JSONResponse(
-				array_merge($this->backends->settings->getAllSettings(), $this->environment(isAdmin: $isAdmin, dismissed: $dismissed))
+				array_merge(
+					$this->backends->settings->getAllSettings(withRegisters: $this->includes(part: 'registers')),
+					$this->environment(isAdmin: $isAdmin, dismissed: $dismissed)
+				)
 			);
 		} catch (Exception $e) {
 			return $this->failed(message: 'Failed to retrieve settings', exception: $e);
 		}//end try
 
 	}//end index()
+
+	/**
+	 * Whether the request's comma-separated `include` names this part.
+	 *
+	 * @param string $part The part.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function includes(string $part): bool {
+		$include = (string) $this->request->getParam('include', '');
+
+		return in_array($part, array_map('trim', explode(',', $include)), true);
+
+	}//end includes()
 
 	/**
 	 * Whether the session user dismissed the anonymiser warning; never without a user.
