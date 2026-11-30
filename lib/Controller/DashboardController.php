@@ -43,6 +43,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
@@ -57,6 +58,11 @@ use Throwable;
  * @psalm-suppress UnusedClass
  */
 class DashboardController extends Controller {
+	/**
+	 * The walkthrough's `completionConfigKey` in `src/manifest.json`; its progress is this key plus `-progress`.
+	 */
+	public const WALKTHROUGH_KEY = 'walkthrough_completed_version';
+
 	/**
 	 * Constructor.
 	 *
@@ -111,14 +117,17 @@ class DashboardController extends Controller {
 	 *
 	 * The page gets the `GET /api/settings` payload as lazy initial state, so
 	 * the store starts without that request (ADR-124 speed budget). The state
-	 * is only computed when the template renders.
+	 * is only computed when the template renders. The two walkthrough
+	 * preferences the shell reads on every page come the same way.
 	 *
 	 * @return TemplateResponse The rendered Filinq index template.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 * @spec openspec/specs/preferences-api/spec.md
 	 */
 	protected function renderIndex(): TemplateResponse {
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsPayload());
+		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
@@ -152,4 +161,56 @@ class DashboardController extends Controller {
 
 		return $data;
 	}//end settingsPayload()
+
+	/**
+	 * The two walkthrough preferences the shell reads on every page, or null when either read fails.
+	 *
+	 * nextcloud-vue's CnAppRoot reads `walkthrough_preferences` (`{seen,
+	 * progress}`, each the stored value or null) before it asks `GET
+	 * /api/preferences/{key}` for them; carried here, those two requests leave
+	 * the page's boot burst. Read through the preferences controller, so the
+	 * key sanitising and the signed-in user are the endpoint's own. Null means
+	 * the shell asks the endpoint as before.
+	 *
+	 * @return array{seen: string|null, progress: string|null}|null The preferences, or null.
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md
+	 */
+	private function walkthroughPreferences(): ?array {
+		try {
+			$preferences = $this->container->get(PreferencesController::class);
+			$seen        = $this->preferenceValue(response: $preferences->getPreference(key: self::WALKTHROUGH_KEY));
+			$progress    = $this->preferenceValue(response: $preferences->getPreference(key: self::WALKTHROUGH_KEY . '-progress'));
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($seen === false || $progress === false) {
+			return null;
+		}
+
+		return ['seen' => $seen, 'progress' => $progress];
+	}//end walkthroughPreferences()
+
+	/**
+	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.
+	 *
+	 * @param JSONResponse $response The preferences endpoint's answer.
+	 *
+	 * @return string|null|false The value (null when unset), or false on a failed read.
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md
+	 */
+	private function preferenceValue(JSONResponse $response): string|null|false {
+		$data = $response->getData();
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false || array_key_exists('value', $data) === false) {
+			return false;
+		}
+
+		if (is_string($data['value']) === false) {
+			return null;
+		}
+
+		return $data['value'];
+	}//end preferenceValue()
 }//end class
