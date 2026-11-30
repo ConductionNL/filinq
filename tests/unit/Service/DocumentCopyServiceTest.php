@@ -55,6 +55,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(DocumentCopyService::class)]
 #[UsesClass(FinalDocumentRepository::class)]
 #[UsesClass(DomainLinkRefusedException::class)]
+#[UsesClass(\OCA\Filinq\Service\ScanBatchRepository::class)]
+#[UsesClass(\OCA\Filinq\Service\StoredRecordFields::class)]
+#[UsesClass(\OCA\Filinq\Service\Support\LanguageMapText::class)]
 class DocumentCopyServiceTest extends TestCase {
 
 	/**

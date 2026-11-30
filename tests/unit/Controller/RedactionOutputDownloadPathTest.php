@@ -62,6 +62,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Filinq\Service\Redaction\DownloadAgreementGate
  * @covers \OCA\Filinq\Service\Redaction\DownloadAgreementRepository
  * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class RedactionOutputDownloadPathTest extends TestCase {
 

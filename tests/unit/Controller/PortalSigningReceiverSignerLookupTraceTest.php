@@ -49,6 +49,8 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Portal\PortalAssertionVerifier
  * @uses   \OCA\Filinq\Service\OpenRegisterResolver
  * @uses   \OCA\Filinq\Service\PortalSigningDocumentResolver
+ * @uses \OCA\Filinq\Controller\Support\PortalSignAct
+ * @uses \OCA\Filinq\Service\PortalSignerActs
  */
 class PortalSigningReceiverSignerLookupTraceTest extends TestCase {
 

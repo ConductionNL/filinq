@@ -26,6 +26,7 @@ use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Wizard\WizardRepository;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -37,6 +38,8 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  * code.
  */
 #[CoversClass(WizardRepository::class)]
+#[UsesClass(\OCA\Filinq\Service\DocumentObjectServiceResolver::class)]
+#[UsesClass(\OCA\Filinq\Service\SlugSearch::class)]
 class WizardRepositoryTest extends TestCase {
 
 	/**

@@ -31,6 +31,7 @@ use OCA\Filinq\EventListener\DocumentFileActionListener;
 use OCA\Filinq\EventListener\ListenerRegistrar;
 use OCA\Filinq\Service\Audit\DocumentActionAudit;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,6 +40,9 @@ use RuntimeException;
  * @covers \OCA\Filinq\EventListener\DocumentFileActionListener
  */
 #[CoversClass(DocumentFileActionListener::class)]
+#[UsesClass(\OCA\Filinq\Event\Webhook\DocumentSignedEvent::class)]
+#[UsesClass(\OCA\Filinq\Event\Webhook\DocumentWebhookEvent::class)]
+#[UsesClass(\OCA\Filinq\Event\Webhook\DocumentWebhookSubject::class)]
 class DocumentFileActionListenerSignedTest extends TestCase {
 
 	/**

@@ -43,6 +43,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Filinq\Service\SessionUserFile
  * @uses   \OCA\Filinq\Service\BridgeRecordReader
  * @uses   \OCA\Filinq\Service\StoredRecordFields
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class BridgeSourceBadgesTest extends TestCase {
 

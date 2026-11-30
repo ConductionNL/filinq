@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SigningConcludedEventFactory::class)]
 #[UsesClass(SigningConcludedEvent::class)]
 #[UsesClass(SigningProvenance::class)]
+#[UsesClass(\OCA\Filinq\Service\Signing\RecipientRole::class)]
 class SigningConclusionEmitterTest extends TestCase {
 
 	/**

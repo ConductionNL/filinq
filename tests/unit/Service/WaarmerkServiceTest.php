@@ -44,6 +44,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Filinq\Service\Waarmerk\WaarmerkCertificate
  * @uses   \OCA\Filinq\Service\Waarmerk\WaarmerkCms
  * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
+ * @uses \OCA\Filinq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Filinq\Middleware\Support\StandardProtocolPaths
  */
 class WaarmerkServiceTest extends TestCase {
 

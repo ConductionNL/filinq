@@ -29,6 +29,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,6 +40,8 @@ use RuntimeException;
  * GET /api/grounds answers the resolver, to any signed-in user, read only.
  */
 #[CoversClass(GroundsController::class)]
+#[UsesClass(\OCA\Filinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Filinq\Middleware\Support\StandardProtocolPaths::class)]
 class GroundsControllerTest extends TestCase {
 
 	/**

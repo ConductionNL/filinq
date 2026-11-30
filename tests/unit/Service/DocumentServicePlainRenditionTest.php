@@ -66,6 +66,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Filinq\Service\Support\DocumentOutput
  * @uses \OCA\Filinq\Service\Support\DocumentProduction
  * @uses \OCA\Filinq\Service\Support\TemplateSources
+ * @uses \OCA\Filinq\Service\CaseSystemDeliveryService
+ * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
+ * @uses \OCA\Filinq\Service\TemplateService
  */
 class DocumentServicePlainRenditionTest extends TestCase {
 

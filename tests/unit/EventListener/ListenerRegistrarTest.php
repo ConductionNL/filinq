@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Filinq\EventListener\SigningEventRegistrar
  * @uses   \OCA\Filinq\EventListener\IntegrationLeafRegistrar
  * @uses   \OCA\Filinq\EventListener\DocumentGenerationRegistrar
+ * @uses \OCA\Filinq\EventListener\PdfUaEventRegistrar
  */
 class ListenerRegistrarTest extends TestCase {
 

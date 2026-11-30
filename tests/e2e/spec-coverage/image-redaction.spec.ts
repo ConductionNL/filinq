@@ -95,7 +95,22 @@ async function extractAnswers(page: Page, answer: Record<string, unknown>): Prom
  */
 async function openLetter(page: Page): Promise<void> {
 	await go(page, MyDocumentsIndex)
-	await page.getByRole('row').filter({ hasText: FILE_BASE }).click()
+	// Find it by name: on an instance with earlier runs the letter is not on
+	// the list's first page.
+	await page.getByRole('textbox', { name: 'Search by name' }).fill(FILE_BASE)
+	// Once a burn test above wrote `<base>_anonymized.pdf`, My documents lists
+	// that copy in the letter's place and the original sits behind the viewer's
+	// "Show original" toggle (myDocuments store, by design).
+	const copy = page.getByRole('row').filter({ hasText: `${FILE_BASE}_anonymized` })
+	const letter = page.getByRole('row').filter({ hasText: FILE_BASE })
+	await expect(letter.first()).toBeVisible()
+	if (await copy.count() === 0) {
+		await letter.first().click()
+		return
+	}
+	await copy.first().click()
+	await page.getByRole('button', { name: 'Show original' }).click()
+	await expect(page.getByRole('button', { name: 'Show anonymised' })).toBeVisible()
 }
 
 const SIGNATURE_ROW = {

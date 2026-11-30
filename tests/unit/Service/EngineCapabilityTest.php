@@ -54,6 +54,18 @@ use stdClass;
  * @covers \OCA\Filinq\Service\BatchRequestService
  * @covers \OCA\Filinq\Controller\BatchAnonymizationController
  * @covers \OCA\Filinq\Service\Redaction\EngineVerificationMissingException
+ * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
+ * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
+ * @uses \OCA\Filinq\Service\AnonymizeOptions
+ * @uses \OCA\Filinq\Service\AnonymizeRun
+ * @uses \OCA\Filinq\Service\EntityDetectionService
+ * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
+ * @uses \OCA\Filinq\Service\ProhibitionGateService
+ * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
+ * @uses \OCA\Filinq\Service\ProhibitionPolicyService
+ * @uses \OCA\Filinq\Service\RelationSkipDecisionService
+ * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
+ * @uses \OCA\Filinq\Controller\Support\CheckedGateReport
  */
 class EngineCapabilityTest extends TestCase {
 

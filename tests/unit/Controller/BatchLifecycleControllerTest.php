@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Filinq\Controller\BatchLifecycleController
  * @uses   \OCA\Filinq\Service\BatchLifecycleService
+ * @uses \OCA\Filinq\Service\BatchResumeSelection
  */
 class BatchLifecycleControllerTest extends TestCase {
 

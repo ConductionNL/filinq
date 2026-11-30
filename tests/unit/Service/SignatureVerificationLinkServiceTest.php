@@ -36,6 +36,9 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\SignatureVerificationLinkService
  * @uses   \OCA\Filinq\Service\SigningVerificationService
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\SystemContextSeam
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service

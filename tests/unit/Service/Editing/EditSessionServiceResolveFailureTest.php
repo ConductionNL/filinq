@@ -45,6 +45,12 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
  * @uses   \OCA\Filinq\Service\Editing\PresentationCodec
  * @uses   \OCA\Filinq\Service\Editing\SpreadsheetCodec
+ * @uses \OCA\Filinq\Service\Editing\BlockStyleCodec
+ * @uses \OCA\Filinq\Service\Editing\ChartCodec
+ * @uses \OCA\Filinq\Service\Editing\OdpPresentationCodec
+ * @uses \OCA\Filinq\Service\Editing\PackageMetadataCodec
+ * @uses \OCA\Filinq\Service\Editing\PptxPresentationCodec
+ * @uses \OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec
  */
 class EditSessionServiceResolveFailureTest extends TestCase {
 

@@ -24,6 +24,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { routeSettings } from '../lib/settings-route.ts'
 import { harvestToken } from '../workflows/_fixtures.ts'
 import { appUrl, dismissOverlays, waitForAppReady } from './_helpers.ts'
 
@@ -359,13 +360,10 @@ test.describe('contract detail states', () => {
 		page,
 	}) => {
 		// @e2e openspec/specs/contract-lifecycle-management/spec.md#toggle-disables-extraction-entirely
-		await page.route('**/apps/filinq/api/settings', async (route) => {
-			const response = await route.fetch()
-			const json = await response.json()
-			return route.fulfill({
-				json: { ...json, enable_contract_term_extraction: false },
-			})
-		})
+		await routeSettings(page, (settings) => ({
+			...settings,
+			enable_contract_term_extraction: false,
+		}))
 		await serve(page, { 'c-groen': GROEN })
 		await open(page, 'contracts/c-groen')
 

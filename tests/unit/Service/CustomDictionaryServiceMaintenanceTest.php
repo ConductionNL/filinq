@@ -48,6 +48,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Filinq\Service\CustomDictionaryRepository
  * @uses   \OCA\Filinq\Service\CustomDictionaryAccessGate
  * @uses   \OCA\Filinq\Service\CustomDictionaryPayloadNormaliser
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class CustomDictionaryServiceMaintenanceTest extends TestCase {
 

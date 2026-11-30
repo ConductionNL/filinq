@@ -41,6 +41,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\Review\DocumentReviewRepository
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

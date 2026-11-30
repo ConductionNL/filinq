@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * shown for its document and the batch goes on (REQ-RWB-02).
  *
  * @covers \OCA\Filinq\Controller\BatchAnonymizationController
+ * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
+ * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

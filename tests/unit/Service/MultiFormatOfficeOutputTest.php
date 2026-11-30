@@ -39,6 +39,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Filinq\Service\MultiFormatOutputProducer
  * @covers \OCA\Filinq\Service\FormatMatrixService
+ * @uses \OCA\Filinq\Service\DocumentGenerationRecord
+ * @uses \OCA\Filinq\Service\MultiFormatJob
+ * @uses \OCA\Filinq\Service\Support\DocumentOutput
+ * @uses \OCA\Filinq\Service\PdfConversionService
  */
 class MultiFormatOfficeOutputTest extends TestCase {
 
