@@ -244,7 +244,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 * @return WorkbenchEngineBridgeInterface&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
 	private function guard(): WorkbenchEngineBridgeInterface {
-		return $this->createMock(WorkbenchEngineBridgeInterface::class);
+		return $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
 	}//end guard()
 
 	/**
@@ -326,7 +326,7 @@ class RedactionOutputControllerTest extends TestCase {
 			->markChecked(fileId: 42);
 
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-		$this->assertStringNotContainsString('engine', $response->getData()['error']);
+		$this->assertStringNotContainsString(needle: 'engine', haystack: $response->getData()['error']);
 	}//end testAMarkThatCannotBeStoredSaysSo()
 
 	/**
@@ -343,9 +343,9 @@ class RedactionOutputControllerTest extends TestCase {
 		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard)
 			->markChecked(fileId: 42);
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		$this->assertSame('not_a_reviewer', $response->getData()['reason']);
-		$this->assertSame('You may not mark this document as checked.', $response->getData()['error']);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: 'not_a_reviewer', actual: $response->getData()['reason']);
+		$this->assertSame(expected: 'You may not mark this document as checked.', actual: $response->getData()['error']);
 	}//end testARefusedMarkKeepsOpenRegistersAnswer()
 
 	/**

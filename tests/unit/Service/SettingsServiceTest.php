@@ -384,9 +384,9 @@ class SettingsServiceTest extends TestCase {
 		$result = $this->settingsService->updateSettings(['filinq.review.checked_gate' => 'advisory']);
 		$shown = $this->settingsService->getFeatureToggles();
 
-		$this->assertArrayNotHasKey('filinq.review.checked_gate', $result);
-		$this->assertSame('enforced', $shown['filinq.review.checked_gate']);
-		$this->assertSame('openregister:anonymisation.requireReview', $shown['filinq.review.checked_gate_source']);
+		$this->assertArrayNotHasKey(key: 'filinq.review.checked_gate', array: $result);
+		$this->assertSame(expected: 'enforced', actual: $shown['filinq.review.checked_gate']);
+		$this->assertSame(expected: 'openregister:anonymisation.requireReview', actual: $shown['filinq.review.checked_gate_source']);
 
 	}//end testCheckedGateModeShowsOpenRegistersSetting()
 

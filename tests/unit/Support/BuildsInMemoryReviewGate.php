@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Support;
 
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Review\CertaintyThresholds;
 use OCA\Filinq\Service\Review\DocumentReviewRepository;
@@ -187,10 +188,14 @@ trait BuildsInMemoryReviewGate {
 		$l10n->method('t')->willReturnArgument(0);
 		$logger = $this->createMock(LoggerInterface::class);
 
+		$engine = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
+		$engine->method('reviewRequired')->willReturnCallback(fn (): bool => $this->gateMode !== DocumentReviewService::MODE_ADVISORY);
+		$engine->method('markReviewed')->willReturn(['status' => 201, 'body' => []]);
+
 		return new DocumentReviewService(
 			repository: $repository,
 			locator: $locator,
-			appConfig: $config,
+			engine: $engine,
 			logger: $logger,
 			l10n: $l10n,
 			renditions: $renditions,

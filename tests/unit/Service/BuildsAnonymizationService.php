@@ -202,7 +202,7 @@ trait BuildsAnonymizationService {
 	 * @return FourEyesPolicy The policy.
 	 */
 	private function fourEyesNowhere(): FourEyesPolicy {
-		$policy = $this->createMock(FourEyesPolicy::class);
+		$policy = $this->createMock(originalClassName: FourEyesPolicy::class);
 		$policy->method('appliesTo')->willReturn(false);
 
 		return $policy;

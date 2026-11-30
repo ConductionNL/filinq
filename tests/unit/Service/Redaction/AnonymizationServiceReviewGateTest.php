@@ -64,7 +64,7 @@ class AnonymizationServiceReviewGateTest extends TestCase {
 		$service->anonymizeDocument(fileId: 42, entities: self::FOUND);
 		$service->anonymizeDocumentWithBasisSummary(fileId: 42, entities: self::FOUND);
 
-		$this->assertSame([true, true], array_column($seen, 'fourEyes'));
+		$this->assertSame(expected: [true, true], actual: array_column($seen, 'fourEyes'));
 
 	}//end testARunUnderFourEyesAsksOpenRegisterForThem()
 
@@ -81,8 +81,8 @@ class AnonymizationServiceReviewGateTest extends TestCase {
 
 		$service->anonymizeDocument(fileId: 42, entities: self::FOUND, options: (new AnonymizeOptions())->withUserId(userId: 'noor'));
 
-		$this->assertArrayHasKey('fourEyes', $seen[0]);
-		$this->assertNull($seen[0]['fourEyes']);
+		$this->assertArrayHasKey(key: 'fourEyes', array: $seen[0]);
+		$this->assertNull(actual: $seen[0]['fourEyes']);
 
 	}//end testARunOutsideFourEyesLeavesOpenRegistersSetting()
 
@@ -98,7 +98,7 @@ class AnonymizationServiceReviewGateTest extends TestCase {
 			->disableOriginalConstructor()
 			->onlyMethods(['run'])
 			->getMock();
-		$runner->expects($this->exactly(2))
+		$runner->expects($this->exactly(count: 2))
 			->method('run')
 			->willThrowException(new RedactionNotReviewedException(reason: 'no-mark', message: 'This document must be checked before it is anonymised.', document: '42'));
 
@@ -107,9 +107,9 @@ class AnonymizationServiceReviewGateTest extends TestCase {
 		foreach (['anonymizeDocument', 'anonymizeDocumentWithBasisSummary'] as $entry) {
 			try {
 				$service->{$entry}(fileId: 42, entities: self::FOUND);
-				$this->fail($entry . ' wrote a copy OpenRegister refused');
+				$this->fail(message: $entry . ' wrote a copy OpenRegister refused');
 			} catch (RedactionNotReviewedException $refusal) {
-				$this->assertSame('no-mark', $refusal->getReason());
+				$this->assertSame(expected: 'no-mark', actual: $refusal->getReason());
 			}
 		}
 
@@ -147,7 +147,7 @@ class AnonymizationServiceReviewGateTest extends TestCase {
 	 * @return AnonymizationService The service.
 	 */
 	private function serviceWith(DocumentAnonymizeRunner $runner, bool $fourEyes): AnonymizationService {
-		$policy = $this->createMock(FourEyesPolicy::class);
+		$policy = $this->createMock(originalClassName: FourEyesPolicy::class);
 		$policy->method('appliesTo')->willReturn($fourEyes);
 
 		return $this->makeAnonymizationServiceFrom(['anonymizeRunner' => $runner, 'fourEyes' => $policy]);

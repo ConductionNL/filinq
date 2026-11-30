@@ -260,7 +260,7 @@ class SettingsService implements SettingsServiceInterface {
 			...$toggles,
 			// The checked gate is OpenRegister's `anonymisation.requireReview`
 			// (REQ-RWB-02): shown here, set in OpenRegister's settings.
-			DocumentReviewService::GATE_KEY => EngineReviewSetting::gateMode(config: $this->config),
+			DocumentReviewService::GATE_KEY => (new EngineReviewSetting(config: $this->config))->gateMode(),
 			'filinq.review.checked_gate_source' => EngineReviewSetting::SOURCE,
 			// OCR document scanning (ocr-document-scanning) and reading on
 			// arrival (intake-ocr-on-arrival).

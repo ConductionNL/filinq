@@ -78,7 +78,7 @@ class AnonymizationControllerReviewGateTest extends TestCase {
 			->anonymize(fileId: 42);
 
 		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('no-mark', $response->getData()['reviewRequired']);
+		$this->assertSame(expected: 'no-mark', actual: $response->getData()['reviewRequired']);
 		$this->assertSame('42', $response->getData()['document']);
 
 	}//end testAnUncheckedDocumentIsAConflictNotAServerError()
@@ -95,8 +95,8 @@ class AnonymizationControllerReviewGateTest extends TestCase {
 			->anonymize(fileId: 42);
 
 		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('four-eyes-same-person', $response->getData()['reviewRequired']);
-		$this->assertSame('OpenRegister refused: four-eyes-same-person', $response->getData()['error']);
+		$this->assertSame(expected: 'four-eyes-same-person', actual: $response->getData()['reviewRequired']);
+		$this->assertSame(expected: 'OpenRegister refused: four-eyes-same-person', actual: $response->getData()['error']);
 
 	}//end testTheCheckerUnderFourEyesIsAConflictToo()
 

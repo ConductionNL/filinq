@@ -39,7 +39,7 @@ use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\Conversion\OutputLayoutMover;
 use OCA\Filinq\Service\Review\DocumentReviewService;
-use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
+use OCA\Filinq\Service\Review\EngineReviewRefusal;
 use OCA\Filinq\Tests\Unit\Support\BuildsInMemoryReviewGate;
 use OCA\OpenRegister\Exception\ReviewRequiredException;
 use OCP\IAppConfig;
@@ -87,7 +87,7 @@ class BatchAnonymizationControllerTest extends TestCase {
 		$state = $this->createMock(BatchStateServiceInterface::class);
 		$state->method('getBatch')->with('b-1')->willReturn(self::BATCH);
 		if ($anon === null) {
-			$anon = $this->createMock(BatchAnonymizeServiceInterface::class);
+			$anon = $this->createMock(originalClassName: BatchAnonymizeServiceInterface::class);
 			$anon->expects($runs === true ? $this->once() : $this->never())->method('anonymizeBatch')
 				->willReturn(['batchId' => 'b-1', 'processedFiles' => 2]);
 		}
@@ -146,8 +146,8 @@ class BatchAnonymizationControllerTest extends TestCase {
 		$this->gateRenditions[1]['sha256'] = 'a2';
 		$response = $this->controller(reviews: $reviews, runs: true)->batchAnonymize(batchId: 'b-1');
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame([['fileId' => 1, 'fileName' => 'a.docx']], $response->getData()['checkedGate']['uncheckedFiles']);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: [['fileId' => 1, 'fileName' => 'a.docx']], actual: $response->getData()['checkedGate']['uncheckedFiles']);
 	}//end testTheBatchPathHonoursTheRendition()
 
 	/**
@@ -162,9 +162,9 @@ class BatchAnonymizationControllerTest extends TestCase {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testTheEngineRefusalIsShownPerDocument(): void {
-		$stateService = $this->createMock(BatchStateService::class);
+		$stateService = $this->createMock(originalClassName: BatchStateService::class);
 		$stateService->method('getBatch')->willReturn(['batchId' => 'b-1', 'userId' => 'noor', 'status' => 'review'] + self::BATCH);
-		$anonymizer = $this->createMock(AnonymizationService::class);
+		$anonymizer = $this->createMock(originalClassName: AnonymizationService::class);
 		$anonymizer->method('checkUnredactedProhibitions')->willReturn([]);
 		$written = [];
 		$anonymizer->method('anonymizeDocument')->willReturnCallback(
@@ -175,14 +175,14 @@ class BatchAnonymizationControllerTest extends TestCase {
 						undecided: 2,
 						message: 'This document must be checked before it is anonymised: 2 of its detections have no decision yet.'
 					);
-					throw WorkbenchEngineBridge::refusalOf(error: new \Exception('Failed to anonymize document', 0, $engine), fileId: $fileId);
+					throw (new EngineReviewRefusal())->refusalOf(error: new \Exception('Failed to anonymize document', 0, $engine), fileId: $fileId);
 				}
 
 				$written[] = $fileId;
 				return ['replacementCount' => 1, 'anonymizedFileId' => 20 + $fileId, 'anonymizedFilePath' => '/d/b.pdf'];
 			}
 		);
-		$mover = $this->createMock(OutputLayoutMover::class);
+		$mover = $this->createMock(originalClassName: OutputLayoutMover::class);
 		$mover->method('relocate')->willReturnCallback(
 			static fn (string $userId, int $fileId, string $legacyPath): array => ['path' => $legacyPath, 'warning' => null]
 		);
@@ -194,12 +194,12 @@ class BatchAnonymizationControllerTest extends TestCase {
 		)->batchAnonymize(batchId: 'b-1');
 
 		$data = $response->getData();
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame([2], $written);
-		$this->assertSame(1, $data['processedFiles']);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: [2], actual: $written);
+		$this->assertSame(expected: 1, actual: $data['processedFiles']);
 		$this->assertSame(
-			[['fileId' => 1, 'reason' => 'This document must be checked before it is anonymised: 2 of its detections have no decision yet.', 'refusal' => 'undecided-entities']],
-			$data['skippedFiles']
+			expected: [['fileId' => 1, 'reason' => 'This document must be checked before it is anonymised: 2 of its detections have no decision yet.', 'refusal' => 'undecided-entities']],
+			actual: $data['skippedFiles']
 		);
 	}//end testTheEngineRefusalIsShownPerDocument()
 }//end class

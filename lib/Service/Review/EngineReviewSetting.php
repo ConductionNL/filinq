@@ -65,16 +65,25 @@ final class EngineReviewSetting {
 	private const REQUIRE_REVIEW = 'requireReview';
 
 	/**
-	 * OpenRegister's review requirement as filinq's gate mode.
+	 * Constructor.
 	 *
-	 * @param IAppConfig $config The app config.
+	 * @param IAppConfig $config The app config of filinq and OpenRegister.
+	 */
+	public function __construct(
+		private readonly IAppConfig $config,
+	) {
+
+	}//end __construct()
+
+	/**
+	 * OpenRegister's review requirement as filinq's gate mode.
 	 *
 	 * @return string `enforced` when OpenRegister requires review, else `advisory`.
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public static function gateMode(IAppConfig $config): string {
-		if ((self::section(config: $config)[self::REQUIRE_REVIEW] ?? false) === true) {
+	public function gateMode(): string {
+		if (($this->section()[self::REQUIRE_REVIEW] ?? false) === true) {
 			return DocumentReviewService::MODE_ENFORCED;
 		}
 
@@ -91,19 +100,17 @@ final class EngineReviewSetting {
 	 * OpenRegister's review switched on: no document that was held before is
 	 * let through by the move. A choice already made in OpenRegister stays.
 	 *
-	 * @param IAppConfig $config The app config.
-	 *
 	 * @return bool True when OpenRegister's setting was written.
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public static function carryOver(IAppConfig $config): bool {
-		$filinqMode = $config->getValueString('filinq', DocumentReviewService::GATE_KEY, DocumentReviewService::MODE_ENFORCED);
+	public function carryOver(): bool {
+		$filinqMode = $this->config->getValueString('filinq', DocumentReviewService::GATE_KEY, DocumentReviewService::MODE_ENFORCED);
 		if ($filinqMode === DocumentReviewService::MODE_ADVISORY) {
 			return false;
 		}
 
-		$settings = json_decode($config->getValueString(self::ENGINE_APP, self::ENGINE_KEY, ''), true);
+		$settings = json_decode($this->config->getValueString(self::ENGINE_APP, self::ENGINE_KEY, ''), true);
 		if (is_array($settings) === false) {
 			$settings = [];
 		}
@@ -115,7 +122,7 @@ final class EngineReviewSetting {
 
 		$section[self::REQUIRE_REVIEW] = true;
 		$settings[self::SECTION] = $section;
-		$config->setValueString(self::ENGINE_APP, self::ENGINE_KEY, (string)json_encode($settings));
+		$this->config->setValueString(self::ENGINE_APP, self::ENGINE_KEY, (string)json_encode($settings));
 
 		return true;
 
@@ -124,14 +131,12 @@ final class EngineReviewSetting {
 	/**
 	 * OpenRegister's stored anonymisation settings.
 	 *
-	 * @param IAppConfig $config The app config.
-	 *
 	 * @return array<string, mixed> The section, [] when none is stored.
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	private static function section(IAppConfig $config): array {
-		$settings = json_decode($config->getValueString(self::ENGINE_APP, self::ENGINE_KEY, ''), true);
+	private function section(): array {
+		$settings = json_decode($this->config->getValueString(self::ENGINE_APP, self::ENGINE_KEY, ''), true);
 		if (is_array($settings) === false || is_array($settings[self::SECTION] ?? null) === false) {
 			return [];
 		}

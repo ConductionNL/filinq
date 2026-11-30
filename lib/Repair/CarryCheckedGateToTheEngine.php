@@ -3,7 +3,7 @@
 /**
  * Carry Checked Gate To The Engine
  *
- * filinq's own checked gate is retired: OpenRegister's `anonymisation.requireReview`
+ * The checked gate of filinq is retired: OpenRegister's `anonymisation.requireReview`
  * is the only gate. This step carries filinq's choice over once, so a document
  * that was held before the upgrade is still held after it.
  *
@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Repair;
 
 use OCA\Filinq\Service\Review\EngineReviewSetting;
-use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 
@@ -46,10 +45,10 @@ class CarryCheckedGateToTheEngine implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig $appConfig The app config of filinq and OpenRegister.
+	 * @param EngineReviewSetting $setting OpenRegister's review requirement.
 	 */
 	public function __construct(
-		private readonly IAppConfig $appConfig,
+		private readonly EngineReviewSetting $setting,
 	) {
 
 	}//end __construct()
@@ -76,7 +75,7 @@ class CarryCheckedGateToTheEngine implements IRepairStep {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function run(IOutput $output): void {
-		if (EngineReviewSetting::carryOver(config: $this->appConfig) === true) {
+		if ($this->setting->carryOver() === true) {
 			$output->info('OpenRegister now holds anonymised output until a person has checked it, as filinq did.');
 		}
 

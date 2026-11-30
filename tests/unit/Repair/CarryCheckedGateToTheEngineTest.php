@@ -49,18 +49,18 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 */
 	public function testAnEnforcedGateIsCarriedOverOnce(): void {
 		$this->stored['openregister fileManagement'] = '{"anonymisation":{"fourEyes":false},"upload":{"maxSize":5}}';
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->expects($this->once())->method('info');
-		$step = new CarryCheckedGateToTheEngine(appConfig: $this->config());
+		$step = new CarryCheckedGateToTheEngine(setting: new EngineReviewSetting(config: $this->config()));
 
 		$step->run(output: $output);
 		$after = $this->stored['openregister fileManagement'];
 		$step->run(output: $output);
 
-		$this->assertSame(['anonymisation' => ['fourEyes' => false, 'requireReview' => true], 'upload' => ['maxSize' => 5]], json_decode($after, true));
-		$this->assertSame($after, $this->stored['openregister fileManagement']);
-		$this->assertSame(DocumentReviewService::MODE_ENFORCED, EngineReviewSetting::gateMode(config: $this->config()));
-		$this->assertNotSame('', $step->getName());
+		$this->assertSame(expected: ['anonymisation' => ['fourEyes' => false, 'requireReview' => true], 'upload' => ['maxSize' => 5]], actual: json_decode($after, true));
+		$this->assertSame(expected: $after, actual: $this->stored['openregister fileManagement']);
+		$this->assertSame(expected: DocumentReviewService::MODE_ENFORCED, actual: (new EngineReviewSetting(config: $this->config()))->gateMode());
+		$this->assertNotSame(expected: '', actual: $step->getName());
 
 	}//end testAnEnforcedGateIsCarriedOverOnce()
 
@@ -73,14 +73,14 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 */
 	public function testAnAdvisoryGateOrAnEngineChoiceStays(): void {
 		$this->stored['filinq filinq.review.checked_gate'] = 'advisory';
-		$this->assertFalse(EngineReviewSetting::carryOver(config: $this->config()));
-		$this->assertArrayNotHasKey('openregister fileManagement', $this->stored);
-		$this->assertSame(DocumentReviewService::MODE_ADVISORY, EngineReviewSetting::gateMode(config: $this->config()));
+		$this->assertFalse(condition: (new EngineReviewSetting(config: $this->config()))->carryOver());
+		$this->assertArrayNotHasKey(key: 'openregister fileManagement', array: $this->stored);
+		$this->assertSame(expected: DocumentReviewService::MODE_ADVISORY, actual: (new EngineReviewSetting(config: $this->config()))->gateMode());
 
 		unset($this->stored['filinq filinq.review.checked_gate']);
 		$this->stored['openregister fileManagement'] = '{"anonymisation":{"requireReview":false}}';
-		$this->assertFalse(EngineReviewSetting::carryOver(config: $this->config()));
-		$this->assertSame('{"anonymisation":{"requireReview":false}}', $this->stored['openregister fileManagement']);
+		$this->assertFalse(condition: (new EngineReviewSetting(config: $this->config()))->carryOver());
+		$this->assertSame(expected: '{"anonymisation":{"requireReview":false}}', actual: $this->stored['openregister fileManagement']);
 
 	}//end testAnAdvisoryGateOrAnEngineChoiceStays()
 
@@ -92,8 +92,8 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testNoStoredSettingsGetReviewOn(): void {
-		$this->assertTrue(EngineReviewSetting::carryOver(config: $this->config()));
-		$this->assertSame('{"anonymisation":{"requireReview":true}}', $this->stored['openregister fileManagement']);
+		$this->assertTrue(condition: (new EngineReviewSetting(config: $this->config()))->carryOver());
+		$this->assertSame(expected: '{"anonymisation":{"requireReview":true}}', actual: $this->stored['openregister fileManagement']);
 
 	}//end testNoStoredSettingsGetReviewOn()
 
@@ -103,7 +103,7 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 * @return IAppConfig The config.
 	 */
 	private function config(): IAppConfig {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->stored[$app . ' ' . $key] ?? $default)
 		);

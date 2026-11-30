@@ -4,9 +4,10 @@
  * Workbench Engine Bridge
  *
  * The review workbench writes into OpenRegister, the engine that enforces it:
- * an include or a skip becomes OpenRegister's decision on the detection, and
  * "mark as reviewed" becomes OpenRegister's review mark for the current
- * detection run. filinq keeps no gate of its own.
+ * detection run, and the marks and the review requirement are read from it.
+ * An include or a skip is OpenRegister's decision (EngineDecision). filinq
+ * keeps no gate of its own.
  *
  * @category  Service
  * @package   OCA\Filinq\Service\Review
@@ -26,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Review;
 
-use OCA\Filinq\Exception\RedactionNotReviewedException;
 use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\ConsentOfficers;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Writes the workbench's decisions and review marks into OpenRegister.
+ * Writes the workbench's review marks into OpenRegister and reads them back.
  *
  * @category Service
  * @package  OCA\Filinq\Service\Review
@@ -49,26 +49,6 @@ use Throwable;
 class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 
 	/**
-	 * OpenRegister's decision for a detection that is blacked out.
-	 */
-	public const DECISION_REDACT = 'redact';
-
-	/**
-	 * OpenRegister's decision for a detection that is left in.
-	 */
-	public const DECISION_RELEASE = 'release';
-
-	/**
-	 * OpenRegister's refusal when a document has not been checked (REQ-RRS-002).
-	 */
-	public const ENGINE_REFUSAL = 'OCA\OpenRegister\Exception\ReviewRequiredException';
-
-	/**
-	 * OpenRegister's review gate, asked directly on a path its own write does not pass.
-	 */
-	public const ENGINE_GATE = 'OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate';
-
-	/**
 	 * The endpoint behind POST /api/files/{fileId}/anonymisation/review-mark.
 	 */
 	private const MARK_ENDPOINT = 'OCA\OpenRegister\Controller\RedactionReviewMarkController';
@@ -77,11 +57,6 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 * OpenRegister's review marks.
 	 */
 	private const MARK_MAPPER = 'OCA\OpenRegister\Db\RedactionReviewMarkMapper';
-
-	/**
-	 * OpenRegister's detections and their decisions.
-	 */
-	private const RELATION_MAPPER = 'OCA\OpenRegister\Db\EntityRelationMapper';
 
 	/**
 	 * OpenRegister's file settings, which hold `anonymisation.requireReview`.
@@ -104,52 +79,6 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	) {
 
 	}//end __construct()
-
-	/**
-	 * OpenRegister's decision word for an include or a skip.
-	 *
-	 * @param bool $skip True for a skip.
-	 *
-	 * @return string `release` for a skip, `redact` for an include.
-	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
-	 */
-	public static function decisionOf(bool $skip): string {
-		if ($skip === true) {
-			return self::DECISION_RELEASE;
-		}
-
-		return self::DECISION_REDACT;
-
-	}//end decisionOf()
-
-	/**
-	 * Write an include or a skip as OpenRegister's decision on one detection.
-	 *
-	 * The decision is written explicitly, so an include on a detection that was
-	 * never skipped still leaves `undecided`: OpenRegister's gate counts it decided.
-	 *
-	 * @param object                  $relation The OpenRegister entity relation.
-	 * @param bool                    $skip     True for a skip (`release`), false for an include (`redact`).
-	 * @param array<int, string>|null $bases    The grounds to store with it, null to leave them.
-	 * @param object|null             $actor    The person deciding.
-	 *
-	 * @return object The relation as OpenRegister stored it.
-	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
-	 */
-	public function decide(object $relation, bool $skip, ?array $bases = null, ?object $actor = null): object {
-		$fields = [
-			'skipAnonymization' => $skip,
-			'decision' => self::decisionOf(skip: $skip),
-		];
-		if ($bases !== null) {
-			$fields['bases'] = $bases;
-		}
-
-		return $this->locator->get(className: self::RELATION_MAPPER)->updateDecisionMetadata($relation, $fields, $actor);
-
-	}//end decide()
 
 	/**
 	 * Mark a document reviewed in OpenRegister, for its current detection run.
@@ -268,69 +197,4 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 		}
 
 	}//end reviewRequired()
-
-	/**
-	 * Ask OpenRegister's review gate directly, for a write path that does not pass it.
-	 *
-	 * OpenRegister's EML API writes no copy through `FileService::anonymizeDocument()`,
-	 * so the EML path asks the same gate before it, and meets the same refusal.
-	 *
-	 * @param OpenRegisterServiceLocator $locator  Resolver for OpenRegister services.
-	 * @param int                        $fileId   The document about to be written.
-	 * @param bool|null                  $fourEyes True to require four eyes on this run.
-	 *
-	 * @return void
-	 *
-	 * @throws RedactionNotReviewedException When OpenRegister refuses.
-	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
-	 */
-	public static function assertEngineReview(OpenRegisterServiceLocator $locator, int $fileId, ?bool $fourEyes = null): void {
-		try {
-			$locator->get(className: self::ENGINE_GATE)->assertMayAnonymise($fileId, $fourEyes);
-		} catch (Throwable $e) {
-			$refusal = self::refusalOf(error: $e, fileId: $fileId);
-			if ($refusal !== null) {
-				throw $refusal;
-			}
-
-			throw $e;
-		}
-
-	}//end assertEngineReview()
-
-	/**
-	 * OpenRegister's review refusal as filinq's, so every path answers it the same way.
-	 *
-	 * @param Throwable $error  What OpenRegister threw.
-	 * @param int       $fileId The document it refused.
-	 *
-	 * @return RedactionNotReviewedException|null The refusal, or null when it is another error.
-	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
-	 */
-	public static function refusalOf(Throwable $error, int $fileId): ?RedactionNotReviewedException {
-		if ($error instanceof RedactionNotReviewedException) {
-			return $error;
-		}
-
-		if (is_a($error, self::ENGINE_REFUSAL) === false || method_exists($error, 'toRefusal') === false) {
-			$previous = $error->getPrevious();
-			if ($previous === null) {
-				return null;
-			}
-
-			return self::refusalOf(error: $previous, fileId: $fileId);
-		}
-
-		$refusal = $error->toRefusal();
-
-		return new RedactionNotReviewedException(
-			reason: (string)($refusal['reason'] ?? 'review-required'),
-			message: (string)($refusal['message'] ?? $error->getMessage()),
-			document: (string)$fileId,
-			instruction: (string)($refusal['message'] ?? $error->getMessage())
-		);
-
-	}//end refusalOf()
 }//end class

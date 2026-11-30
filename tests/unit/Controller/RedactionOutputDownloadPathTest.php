@@ -177,7 +177,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 		return new RedactionOutputController(
 			'filinq',
 			$this->createMock(IRequest::class),
-			$this->createMock(\OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
+			$this->createMock(originalClassName: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
 			$this->getMockBuilder(PublicationListComposer::class)
 				->disableOriginalConstructor()
 				->onlyMethods(['compose'])

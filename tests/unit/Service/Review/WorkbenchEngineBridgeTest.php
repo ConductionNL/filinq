@@ -21,6 +21,8 @@ namespace OCA\Filinq\Tests\Unit\Service\Review;
 
 use OCA\Filinq\Exception\RedactionNotReviewedException;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\Review\EngineDecision;
+use OCA\Filinq\Service\Review\EngineReviewRefusal;
 use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCA\OpenRegister\Exception\ReviewRequiredException;
 use OCP\App\IAppManager;
@@ -93,9 +95,9 @@ class WorkbenchEngineBridgeTest extends TestCase {
 
 		$answer = $this->bridge()->markReviewed(fileId: 42);
 
-		$this->assertSame([42], $posted);
-		$this->assertSame(201, $answer['status']);
-		$this->assertSame('noor', $answer['body']['checkedBy']);
+		$this->assertSame(expected: [42], actual: $posted);
+		$this->assertSame(expected: 201, actual: $answer['status']);
+		$this->assertSame(expected: 'noor', actual: $answer['body']['checkedBy']);
 
 	}//end testMarkReviewedPostsTheEngineMark()
 
@@ -111,8 +113,8 @@ class WorkbenchEngineBridgeTest extends TestCase {
 
 		$answer = $this->bridge()->markReviewed(fileId: 42);
 
-		$this->assertSame(403, $answer['status']);
-		$this->assertSame('not_a_reviewer', $answer['body']['reason']);
+		$this->assertSame(expected: 403, actual: $answer['status']);
+		$this->assertSame(expected: 'not_a_reviewer', actual: $answer['body']['reason']);
 
 	}//end testOnlyAReviewerMayMark()
 
@@ -126,7 +128,7 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	public function testAnUnreachableEngineIsNotAMark(): void {
 		$answer = $this->bridge()->markReviewed(fileId: 42);
 
-		$this->assertSame(503, $answer['status']);
+		$this->assertSame(expected: 503, actual: $answer['status']);
 
 	}//end testAnUnreachableEngineIsNotAMark()
 
@@ -138,43 +140,13 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testAnIncludeWritesRedactAndASkipWritesRelease(): void {
-		$written = [];
-		$relation = new \stdClass();
-		$mapper = new class($written) {
-			/**
-			 * Constructor.
-			 *
-			 * @param array<int, array<string, mixed>> $written The fields written, by reference.
-			 */
-			public function __construct(private array &$written) {
-			}
-
-			/**
-			 * OpenRegister's decision write.
-			 *
-			 * @param object      $relation The relation.
-			 * @param array       $fields   The fields.
-			 * @param object|null $actor    The person deciding.
-			 *
-			 * @return object The relation.
-			 */
-			public function updateDecisionMetadata(object $relation, array $fields, ?object $actor=null): object {
-				$this->written[] = $fields;
-				return $relation;
-			}
-		};
-		$this->engine['OCA\OpenRegister\Db\EntityRelationMapper'] = $mapper;
-
-		$bridge = $this->bridge();
-		$bridge->decide(relation: $relation, skip: false);
-		$bridge->decide(relation: $relation, skip: true, bases: ['art-5-1-2-e']);
-
 		$this->assertSame(
-			[
-				['skipAnonymization' => false, 'decision' => 'redact'],
-				['skipAnonymization' => true, 'decision' => 'release', 'bases' => ['art-5-1-2-e']],
-			],
-			$written
+			expected: ['skipAnonymization' => false, 'decision' => 'redact'],
+			actual: (new EngineDecision(skip: false))->fields()
+		);
+		$this->assertSame(
+			expected: ['skipAnonymization' => true, 'decision' => 'release', 'bases' => ['art-5-1-2-e']],
+			actual: (new EngineDecision(skip: true, bases: ['art-5-1-2-e']))->fields()
 		);
 
 	}//end testAnIncludeWritesRedactAndASkipWritesRelease()
@@ -197,15 +169,15 @@ class WorkbenchEngineBridgeTest extends TestCase {
 				return ['id' => 1, 'fileId' => 7, 'runFingerprint' => 'f', 'checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00'];
 			}
 		};
-		$mapper = $this->getMockBuilder(\stdClass::class)->addMethods(['findLatestForFile'])->getMock();
+		$mapper = $this->getMockBuilder(className: \stdClass::class)->addMethods(['findLatestForFile'])->getMock();
 		$mapper->method('findLatestForFile')->willReturnCallback(static fn (int $fileId): ?object => $fileId === 7 ? $mark : null);
 		$this->engine['OCA\OpenRegister\Db\RedactionReviewMarkMapper'] = $mapper;
 
 		$this->assertSame(
-			[7 => ['checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00']],
-			$this->bridge()->marksFor(fileIds: [7, 8])
+			expected: [7 => ['checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00']],
+			actual: $this->bridge()->marksFor(fileIds: [7, 8])
 		);
-		$this->assertSame([], $this->bridge()->marksFor(fileIds: []));
+		$this->assertSame(expected: [], actual: $this->bridge()->marksFor(fileIds: []));
 
 	}//end testTheMarksAreOpenRegisters()
 
@@ -217,13 +189,13 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testTheRequirementIsOpenRegistersSetting(): void {
-		$this->assertFalse($this->bridge()->reviewRequired());
+		$this->assertFalse(condition: $this->bridge()->reviewRequired());
 
-		$settings = $this->getMockBuilder(\stdClass::class)->addMethods(['requireReview'])->getMock();
+		$settings = $this->getMockBuilder(className: \stdClass::class)->addMethods(['requireReview'])->getMock();
 		$settings->method('requireReview')->willReturn(true);
 		$this->engine['OCA\OpenRegister\Service\Settings\FileSettingsHandler'] = $settings;
 
-		$this->assertTrue($this->bridge()->reviewRequired());
+		$this->assertTrue(condition: $this->bridge()->reviewRequired());
 
 	}//end testTheRequirementIsOpenRegistersSetting()
 
@@ -237,14 +209,14 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	public function testTheEngineRefusalBecomesFilinqs(): void {
 		$engine = new ReviewRequiredException(reason: 'four-eyes-same-person', undecided: 0, message: 'A colleague must anonymise it.');
 
-		$direct = WorkbenchEngineBridge::refusalOf(error: $engine, fileId: 42);
-		$wrapped = WorkbenchEngineBridge::refusalOf(error: new \Exception('Failed to anonymize document', 0, $engine), fileId: 42);
+		$direct = (new EngineReviewRefusal())->refusalOf(error: $engine, fileId: 42);
+		$wrapped = (new EngineReviewRefusal())->refusalOf(error: new \Exception('Failed to anonymize document', 0, $engine), fileId: 42);
 
-		$this->assertSame('four-eyes-same-person', $direct?->getReason());
-		$this->assertSame('42', $direct?->getDocument());
-		$this->assertSame('A colleague must anonymise it.', $direct?->getInstruction());
-		$this->assertSame('four-eyes-same-person', $wrapped?->getReason());
-		$this->assertNull(WorkbenchEngineBridge::refusalOf(error: new RuntimeException('disk full'), fileId: 42));
+		$this->assertSame(expected: 'four-eyes-same-person', actual: $direct?->getReason());
+		$this->assertSame(expected: '42', actual: $direct?->getDocument());
+		$this->assertSame(expected: 'A colleague must anonymise it.', actual: $direct?->getInstruction());
+		$this->assertSame(expected: 'four-eyes-same-person', actual: $wrapped?->getReason());
+		$this->assertNull(actual: (new EngineReviewRefusal())->refusalOf(error: new RuntimeException('disk full'), fileId: 42));
 
 	}//end testTheEngineRefusalBecomesFilinqs()
 
@@ -256,18 +228,18 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testAnUngatedPathAsksTheEngineGate(): void {
-		$gate = $this->getMockBuilder(\stdClass::class)->addMethods(['assertMayAnonymise'])->getMock();
+		$gate = $this->getMockBuilder(className: \stdClass::class)->addMethods(['assertMayAnonymise'])->getMock();
 		$gate->expects($this->once())
 			->method('assertMayAnonymise')
 			->with(42, true)
 			->willThrowException(new ReviewRequiredException(reason: 'no-mark', undecided: 0, message: 'Mark it as checked.'));
-		$this->engine[WorkbenchEngineBridge::ENGINE_GATE] = $gate;
+		$this->engine[EngineReviewRefusal::ENGINE_GATE] = $gate;
 
 		try {
-			WorkbenchEngineBridge::assertEngineReview(locator: $this->locator(), fileId: 42, fourEyes: true);
-			$this->fail('an unchecked EML copy was let through');
+			(new EngineReviewRefusal())->assertReviewed(locator: $this->locator(), fileId: 42, fourEyes: true);
+			$this->fail(message: 'an unchecked EML copy was let through');
 		} catch (RedactionNotReviewedException $refusal) {
-			$this->assertSame('no-mark', $refusal->getReason());
+			$this->assertSame(expected: 'no-mark', actual: $refusal->getReason());
 		}
 
 	}//end testAnUngatedPathAsksTheEngineGate()
@@ -278,11 +250,11 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	 * @return WorkbenchEngineBridge The bridge.
 	 */
 	private function bridge(): WorkbenchEngineBridge {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('noor');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(fn (string $uid, string $group): bool => in_array($group, $this->groups, true));
 
 		return new WorkbenchEngineBridge(locator: $this->locator(), logger: new NullLogger(), userSession: $session, groups: $groups);
@@ -295,9 +267,9 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	 * @return OpenRegisterServiceLocator The locator.
 	 */
 	private function locator(): OpenRegisterServiceLocator {
-		$apps = $this->createMock(IAppManager::class);
+		$apps = $this->createMock(originalClassName: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $className): object {
 				if (isset($this->engine[$className]) === false) {

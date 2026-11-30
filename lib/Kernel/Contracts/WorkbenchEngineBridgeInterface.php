@@ -35,20 +35,6 @@ namespace OCA\Filinq\Kernel\Contracts;
  */
 interface WorkbenchEngineBridgeInterface {
 	/**
-	 * Write an include or a skip as OpenRegister's decision on one detection.
-	 *
-	 * @param object                 $relation The OpenRegister entity relation.
-	 * @param bool                   $skip     True for a skip (`release`), false for an include (`redact`).
-	 * @param array<int, string>|null $bases   The grounds to store with it, null to leave them.
-	 * @param object|null            $actor    The person deciding.
-	 *
-	 * @return object The relation as OpenRegister stored it.
-	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
-	 */
-	public function decide(object $relation, bool $skip, ?array $bases = null, ?object $actor = null): object;
-
-	/**
 	 * Mark a document reviewed in OpenRegister, for its current detection run.
 	 *
 	 * @param int $fileId The document.

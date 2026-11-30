@@ -125,7 +125,7 @@ class PublicationReadinessTest extends TestCase {
 		$consents->method('getConsentsByDocument')->willReturn([]);
 		$consentConfig = $this->createMock(ConsentCrudService::class);
 		$consentConfig->method('getConsentConfig')->willReturn(['register' => 'filinq', 'schema' => 'consent']);
-		$marks = $this->createMock(WorkbenchEngineBridgeInterface::class);
+		$marks = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
 		$marks->method('marksFor')->willReturnCallback(fn (array $fileIds): array => array_fill_keys($fileIds, ['checkedBy' => 'petra', 'checkedAt' => '']));
 		$store = $this->createMock(PublicationStore::class);
 		$store->method('findRedactedCopy')->willReturn(self::COPY);

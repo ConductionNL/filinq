@@ -35,7 +35,7 @@ namespace OCA\Filinq\Service;
 use Exception;
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Exception\RedactionNotReviewedException;
-use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
+use OCA\Filinq\Service\Review\EngineReviewRefusal;
 use OCA\Filinq\Service\Sanitization\FinalArtifactSanitizer;
 use OCA\Filinq\Service\Support\AnonymisationRecords;
 use OCA\Filinq\Service\Support\AnonymisedOutputs;
@@ -214,7 +214,7 @@ class DocumentAnonymizeRunner {
 			if ($this->emlAnonymizer->isEmlInput(node: $node) === true) {
 				// OpenRegister's EML API does not pass its review gate, so the gate
 				// is asked here, before the EML copy is written (REQ-RWB-02).
-				WorkbenchEngineBridge::assertEngineReview(
+				(new EngineReviewRefusal())->assertReviewed(
 					locator: $this->locator,
 					fileId: $fileId,
 					fourEyes: $this->fourEyesOf(options: $options)
@@ -241,7 +241,7 @@ class DocumentAnonymizeRunner {
 			throw $e;
 		} catch (Exception $e) {
 			// OpenRegister refused the write: nobody checked this run (REQ-RWB-02).
-			$refusal = WorkbenchEngineBridge::refusalOf(error: $e, fileId: $fileId);
+			$refusal = (new EngineReviewRefusal())->refusalOf(error: $e, fileId: $fileId);
 			if ($refusal !== null) {
 				throw $refusal;
 			}

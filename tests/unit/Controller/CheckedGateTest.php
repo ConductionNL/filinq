@@ -37,6 +37,7 @@ use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchUploadServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EntityConsolidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FolderBatchServiceInterface;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\FileListingService;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
@@ -153,7 +154,7 @@ class CheckedGateTest extends TestCase {
 				[
 					$this->createMock(DocumentReviewRepository::class),
 					$this->createMock(OpenRegisterServiceLocator::class),
-					$this->createMock(IAppConfig::class),
+					$this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class),
 					$this->createMock(LoggerInterface::class),
 					$l10n,
 					$this->createMock(ReviewRenditionRepository::class),
@@ -181,8 +182,8 @@ class CheckedGateTest extends TestCase {
 			runs: true
 		)->anonymize(fileId: 42);
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked], actual: $response->getData()['checkedGate']);
 	}//end testAnUncheckedDocumentIsReportedNotRefused()
 
 	/**
@@ -214,7 +215,7 @@ class CheckedGateTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(99, $response->getData()['anonymizedFileId']);
-		$this->assertSame(['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
+		$this->assertSame(expected: ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked], actual: $response->getData()['checkedGate']);
 	}//end testAdvisoryModeProceedsWithTheVerdict()
 
 	/**
@@ -293,8 +294,8 @@ class CheckedGateTest extends TestCase {
 
 		$response = $this->batch(reviews: $gate, batch: self::BATCH, runs: true)->batchAnonymize(batchId: 'b-1');
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked], actual: $response->getData()['checkedGate']);
 	}//end testAnUncheckedFileDoesNotStopTheBatch()
 
 	/**
@@ -326,7 +327,7 @@ class CheckedGateTest extends TestCase {
 		$response = $this->batch(reviews: $gate, batch: self::BATCH, runs: true)->batchAnonymize(batchId: 'b-1');
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
+		$this->assertSame(expected: ['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked], actual: $response->getData()['checkedGate']);
 	}//end testAnAdvisoryBatchReportsTheVerdict()
 
 	/**
@@ -361,7 +362,7 @@ class CheckedGateTest extends TestCase {
 		$this->gateRenditions[42]['sha256'] = 'a2';
 		$response = $this->single(reviews: $reviews, runs: true)->anonymize(fileId: 42);
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame('document_not_reviewed', $response->getData()['checkedGate']['reason']);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: 'document_not_reviewed', actual: $response->getData()['checkedGate']['reason']);
 	}//end testTheSinglePathHonoursTheRendition()
 }//end class

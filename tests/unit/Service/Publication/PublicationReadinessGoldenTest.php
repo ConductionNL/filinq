@@ -104,7 +104,7 @@ class PublicationReadinessGoldenTest extends TestCase {
 		$this->consents = $this->createMock(ConsentService::class);
 		$this->consentConfig = $this->createMock(ConsentCrudService::class);
 		$this->policies = $this->createMock(PolicyMatchService::class);
-		$this->marks = $this->createMock(WorkbenchEngineBridgeInterface::class);
+		$this->marks = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
 		$this->store = $this->createMock(PublicationStore::class);
 		$this->accessibility = $this->createMock(RedactionAccessibilityService::class);
 

@@ -25,7 +25,6 @@ use DateTimeInterface;
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
 use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
-use OCP\IAppConfig;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -120,25 +119,23 @@ class DocumentReviewService {
 	 *
 	 * @param DocumentReviewRepository   $repository The `documentReview` store.
 	 * @param OpenRegisterServiceLocator $locator    Resolver for OpenRegister's relation mapper.
-	 * @param IAppConfig                 $appConfig  App config (gate mode).
+	 * @param WorkbenchEngineBridgeInterface $engine OpenRegister, which holds the review mark and is the
+	 *                                               only gate (REQ-RWB-02); its setting is the gate mode.
 	 * @param LoggerInterface            $logger     Logger for diagnostics.
 	 * @param IL10N                      $l10n       Translator for the refusal message.
 	 * @param ReviewRenditionRepository  $renditions The current review rendition per source.
 	 * @param CertaintyThresholds        $thresholds The detection floor and certain-from.
-	 * @param WorkbenchEngineBridgeInterface|null $engine OpenRegister, which holds the review mark
-	 *                                                    and is the only gate (REQ-RWB-02).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DocumentReviewRepository $repository,
 		private readonly OpenRegisterServiceLocator $locator,
-		private readonly IAppConfig $appConfig,
+		private readonly WorkbenchEngineBridgeInterface $engine,
 		private readonly LoggerInterface $logger,
 		private readonly IL10N $l10n,
 		private readonly ReviewRenditionRepository $renditions,
 		private readonly CertaintyThresholds $thresholds,
-		private readonly ?WorkbenchEngineBridgeInterface $engine=null,
 	) {
 
 	}//end __construct()
@@ -146,9 +143,7 @@ class DocumentReviewService {
 	/**
 	 * The gate mode: OpenRegister's `anonymisation.requireReview`, shown as `enforced` or `advisory`.
 	 *
-	 * OpenRegister is the only gate (REQ-RWB-02); filinq shows its setting. Without
-	 * the engine bridge the stored filinq value is read; anything but `advisory`
-	 * reads as `enforced`.
+	 * OpenRegister is the only gate (REQ-RWB-02); filinq shows its setting.
 	 *
 	 * @return string `enforced` or `advisory`.
 	 *
@@ -156,20 +151,11 @@ class DocumentReviewService {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function gateMode(): string {
-		if ($this->engine !== null) {
-			if ($this->engine->reviewRequired() === true) {
-				return self::MODE_ENFORCED;
-			}
-
-			return self::MODE_ADVISORY;
+		if ($this->engine->reviewRequired() === true) {
+			return self::MODE_ENFORCED;
 		}
 
-		$mode = $this->appConfig->getValueString('filinq', self::GATE_KEY, self::MODE_ENFORCED);
-		if ($mode === self::MODE_ADVISORY) {
-			return self::MODE_ADVISORY;
-		}
-
-		return self::MODE_ENFORCED;
+		return self::MODE_ADVISORY;
 
 	}//end gateMode()
 
@@ -332,10 +318,6 @@ class DocumentReviewService {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function markInEngine(int $fileId): void {
-		if ($this->engine === null) {
-			return;
-		}
-
 		$answer = $this->engine->markReviewed(fileId: $fileId);
 		if ($answer['status'] >= 200 && $answer['status'] < 300) {
 			return;
