@@ -221,7 +221,7 @@
             "exec": [
               "pm.test('200', () => pm.response.to.have.status(200));",
               "const b = pm.response.json();",
-              "pm.test('it names the longest expiry and a default day', () => { pm.expect(b.maxDays).to.be.a('number'); pm.expect(b.defaultExpiresAt).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); });",
+              "pm.test('it names the longest expiry and a default day', () => { pm.expect(b.maxDays === null || typeof b.maxDays === 'number', 'maxDays is a number, or null when Nextcloud enforces no maximum').to.eql(true); pm.expect(b.defaultExpiresAt).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); });",
               "pm.test('one document is no bundle', () => pm.expect(b.bundle).to.eql(null));",
               "pm.collectionVariables.set('expiresOn', b.defaultExpiresAt);"
             ]
@@ -329,7 +329,10 @@
             ]
           }
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "another user cannot take the link back",
@@ -369,7 +372,10 @@
             ]
           }
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "the link still opens after the refused take-back",
@@ -400,7 +406,10 @@
             ]
           }
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "the sharer takes the link back",
@@ -456,7 +465,10 @@
             ]
           }
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "taking it back twice is a conflict",
