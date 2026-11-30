@@ -859,10 +859,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// Pages the reviewer decided are burned into this run's output below;
 		// when they cannot be, the run is refused here, before anything is
 		// written (REQ-DDIMR-009).
-		$source = $this->sourceFile(fileId: $fileId);
-		if ($source !== null) {
-			$this->images?->assertPageScopesBurnable(source: $source);
-		}
+		$this->images?->assertPageScopesBurnable(source: $this->sourceFile(fileId: $fileId));
 
 		// Prohibition gate — runs BEFORE any OR interaction.
 		// Throws ProhibitionGateException when gate fires; passes through otherwise.
@@ -938,18 +935,10 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
 	 */
 	private function burnDecidedPages(int $fileId, array $result): int {
-		if ($this->images === null) {
-			return 0;
-		}
-
-		$outputId = (int) ($result['anonymizedFileId'] ?? 0);
-		$output = null;
-		if ($outputId > 0) {
-			$output = $this->sourceFile(fileId: $outputId);
-		}
+		$output = $this->sourceFile(fileId: (int) ($result['anonymizedFileId'] ?? 0));
 
 		try {
-			return $this->images->burnPageScopes(sourceFileId: $fileId, output: $output);
+			return ($this->images?->burnPageScopes(sourceFileId: $fileId, output: $output) ?? 0);
 		} catch (ScopeDecisionRefusedException $e) {
 			$this->anonymizeRunner->recordImageRedaction(fileId: $fileId, fields: ['imageRedactionPending' => true]);
 			throw $e;
@@ -974,10 +963,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			return [];
 		}
 
-		$fields = $this->images->anonymizeFields(file: $file);
-		if ($burnedPages > 0) {
-			$fields['burnedRegionCount'] = ((int) ($fields['burnedRegionCount'] ?? 0) + $burnedPages);
-		}
+		$fields = $this->images->anonymizeFields(file: $file, burnedPages: $burnedPages);
 		if ($fields !== []) {
 			$this->anonymizeRunner->recordImageRedaction(fileId: $fileId, fields: $fields);
 		}
