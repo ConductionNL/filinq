@@ -178,8 +178,9 @@ class DashboardControllerTest extends TestCase {
 		$preferences->method('getPreference')->willReturnCallback(
 			function (string $key) use (&$asked): JSONResponse {
 				$asked[] = $key;
+				$stored  = ['walkthrough_completed_version' => '0.2.40'];
 
-				return new JSONResponse(['value' => ($key === 'walkthrough_completed_version' ? '0.2.40' : null)]);
+				return new JSONResponse(['value' => ($stored[$key] ?? null)]);
 			}
 		);
 		$this->container->method('get')->with(PreferencesController::class)->willReturn($preferences);

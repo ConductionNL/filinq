@@ -165,7 +165,7 @@ class DashboardController extends Controller {
 	/**
 	 * The two walkthrough preferences the shell reads on every page, or null when either read fails.
 	 *
-	 * nextcloud-vue's CnAppRoot reads `walkthrough_preferences` (`{seen,
+	 * The CnAppRoot of nextcloud-vue reads `walkthrough_preferences` (`{seen,
 	 * progress}`, each the stored value or null) before it asks `GET
 	 * /api/preferences/{key}` for them; carried here, those two requests leave
 	 * the page's boot burst. Read through the preferences controller, so the
