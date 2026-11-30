@@ -138,8 +138,6 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *                                           and attaches found regions to the entity rows.
 	 * @param ReviewRenditionService|null $renditions The review rendition detection runs on;
 	 *                                                null leaves detection on the source only.
-	 * @param OpenRegisterAvailabilityService|null $engine Whether OpenRegister verifies the copy it
-	 *                                                writes; a run is refused when it does not.
 	 *
 	 * @return void
 	 *
@@ -161,7 +159,6 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		private readonly ?DetectionProviderResolver $detectionResolver=null,
 		private readonly ?ImageRedactionService $images=null,
 		private readonly ?ReviewRenditionService $renditions=null,
-		private readonly ?OpenRegisterAvailabilityService $engine=null,
 	) {
 
 	}//end __construct()
@@ -902,7 +899,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// THE ENGINE GATE (REQ-RWB-01). The verdict on the copy is OpenRegister's;
 		// an OpenRegister that gives none is refused here, before anything is
 		// written, rather than worked around with a verifier of filinq's own.
-		$this->engine?->assertEngineVerifies();
+		$this->backendState->assertEngineVerifies();
 
 		$result = $this->anonymizeRunner->run(
 			fileId: $fileId,

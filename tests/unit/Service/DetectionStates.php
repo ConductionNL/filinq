@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymiserBackendStateClient;
+use OCA\Filinq\Service\OpenRegisterAvailabilityService;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use Psr\Container\ContainerInterface;
@@ -40,9 +41,11 @@ final class DetectionStates {
 	 * @param BackendState|null $state The state OpenRegister holds, null for a
 	 *                                 container that cannot resolve the service.
 	 *
+	 * @param OpenRegisterAvailabilityService|null $engine The engine gate, null to leave it out.
+	 *
 	 * @return AnonymiserBackendStateClient The client.
 	 */
-	public static function clientOver(?BackendState $state): AnonymiserBackendStateClient {
+	public static function clientOver(?BackendState $state, ?OpenRegisterAvailabilityService $engine = null): AnonymiserBackendStateClient {
 		$container = new class($state) implements ContainerInterface {
 			public function __construct(
 				private readonly ?BackendState $state,
@@ -71,7 +74,7 @@ final class DetectionStates {
 			}
 		};
 
-		return new AnonymiserBackendStateClient(container: $container, logger: new NullLogger());
+		return new AnonymiserBackendStateClient(container: $container, logger: new NullLogger(), engine: $engine);
 
 	}//end clientOver()
 

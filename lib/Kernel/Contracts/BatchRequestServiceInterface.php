@@ -135,4 +135,12 @@ interface BatchRequestServiceInterface {
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-creation-via-multi-file-upload
 	 */
 	public function resolveFolderParams(mixed $rawFolderId, mixed $rawFolderPath): array;
+	/**
+	 * The refusal for a batch commit when OpenRegister cannot verify the copies, or null.
+	 *
+	 * @return array{refusal: array{body: array<string, string>, status: int}}|null The refusal.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	public function engineRefusal(): ?array;
 }//end interface

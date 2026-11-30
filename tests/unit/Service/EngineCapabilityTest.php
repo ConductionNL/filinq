@@ -30,6 +30,7 @@ use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchUploadServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EntityConsolidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FolderBatchServiceInterface;
+use OCA\Filinq\Service\BatchRequestService;
 use OCA\Filinq\Service\DocumentAnonymizeRunner;
 use OCA\Filinq\Service\OpenRegisterAvailabilityService;
 use OCP\App\IAppManager;
@@ -41,12 +42,16 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
+use stdClass;
 
 /**
  * The engine gate on AnonymizationService and the batch commit.
  *
  * @covers \OCA\Filinq\Service\OpenRegisterAvailabilityService
+ * @covers \OCA\Filinq\Service\AnonymiserBackendStateClient
  * @covers \OCA\Filinq\Service\AnonymizationService
+ * @covers \OCA\Filinq\Service\BatchRequestService
  * @covers \OCA\Filinq\Controller\BatchAnonymizationController
  * @covers \OCA\Filinq\Exception\EngineVerificationMissingException
  */
@@ -66,13 +71,18 @@ class EngineCapabilityTest extends TestCase {
 	 * @return OpenRegisterAvailabilityService The service.
 	 */
 	private function engine(?object $fileService): OpenRegisterAvailabilityService {
-		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getInstalledApps')->willReturn($fileService === null ? [] : ['openregister']);
-		$container = $this->createMock(ContainerInterface::class);
+		$installed = [];
+		if ($fileService !== null) {
+			$installed = ['openregister'];
+		}
+
+		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn($installed);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($fileService): object {
 				if ($id !== OpenRegisterAvailabilityService::FILE_SERVICE || $fileService === null) {
-					throw new \RuntimeException('not found: ' . $id);
+					throw new RuntimeException(message: 'not found: ' . $id);
 				}
 
 				return $fileService;
@@ -90,6 +100,8 @@ class EngineCapabilityTest extends TestCase {
 	private static function verifyingFileService(): object {
 		return new class {
 			/**
+			 * The last verification.
+			 *
 			 * @return array<string, mixed>|null
 			 */
 			public function getLastVerification(): ?array {
@@ -99,22 +111,46 @@ class EngineCapabilityTest extends TestCase {
 	}//end verifyingFileService()
 
 	/**
-	 * A runner double.
+	 * A runner double that must or must not run.
 	 *
 	 * @param bool $runs Whether it must run.
 	 *
 	 * @return DocumentAnonymizeRunner The runner.
 	 */
 	private function runner(bool $runs): DocumentAnonymizeRunner {
-		$runner = $this->getMockBuilder(DocumentAnonymizeRunner::class)
+		$expected = $this->never();
+		if ($runs === true) {
+			$expected = $this->once();
+		}
+
+		$runner = $this->getMockBuilder(className: DocumentAnonymizeRunner::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['run'])
 			->getMock();
-		$runner->expects($runs === true ? $this->once() : $this->never())->method('run')
-			->willReturn(['anonymizedFileId' => 99, 'replacementCount' => 1]);
+		$runner->expects($expected)->method('run')->willReturn(['anonymizedFileId' => 99, 'replacementCount' => 1]);
 
 		return $runner;
 	}//end runner()
+
+	/**
+	 * The service under test, with a live detector and this engine.
+	 *
+	 * @param bool                            $runs   Whether the runner must run.
+	 * @param OpenRegisterAvailabilityService $engine The engine gate.
+	 *
+	 * @return \OCA\Filinq\Service\AnonymizationService The service.
+	 */
+	private function service(bool $runs, OpenRegisterAvailabilityService $engine): \OCA\Filinq\Service\AnonymizationService {
+		return $this->makeAnonymizationServiceFrom(
+			deps: [
+				'anonymizeRunner' => $this->runner(runs: $runs),
+				'backendState' => DetectionStates::clientOver(
+					state: DetectionStates::orState(enabled: true, active: 'regex', effective: 'regex'),
+					engine: $engine
+				),
+			]
+		);
+	}//end service()
 
 	/**
 	 * GIVEN an OpenRegister without `verification` WHEN a commit runs THEN nothing is written and the message names the release.
@@ -122,17 +158,15 @@ class EngineCapabilityTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutVerificationNothingIsWritten(): void {
-		$service = $this->makeAnonymizationServiceFrom(
-			deps: ['anonymizeRunner' => $this->runner(runs: false), 'engine' => $this->engine(fileService: new \stdClass())]
-		);
+		$service = $this->service(runs: false, engine: $this->engine(fileService: new stdClass()));
 
 		try {
 			$service->anonymizeDocument(fileId: 42, entities: self::ENTITIES);
-			$this->fail('A run through an OpenRegister without verification was not refused.');
+			$this->fail(message: 'A run through an OpenRegister without verification was not refused.');
 		} catch (EngineVerificationMissingException $e) {
-			$this->assertSame(OpenRegisterAvailabilityService::VERIFICATION_RELEASE, $e->getRelease());
-			$this->assertStringContainsString('OpenRegister ' . OpenRegisterAvailabilityService::VERIFICATION_RELEASE, $e->getMessage());
-			$this->assertStringContainsString('No file was written', $e->getMessage());
+			$this->assertSame(expected: OpenRegisterAvailabilityService::VERIFICATION_RELEASE, actual: $e->getRelease());
+			$this->assertStringContainsString(needle: 'OpenRegister ' . OpenRegisterAvailabilityService::VERIFICATION_RELEASE, haystack: $e->getMessage());
+			$this->assertStringContainsString(needle: 'No file was written', haystack: $e->getMessage());
 		}
 	}//end testWithoutVerificationNothingIsWritten()
 
@@ -142,13 +176,11 @@ class EngineCapabilityTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithVerificationTheCommitProceeds(): void {
-		$service = $this->makeAnonymizationServiceFrom(
-			deps: ['anonymizeRunner' => $this->runner(runs: true), 'engine' => $this->engine(fileService: self::verifyingFileService())]
-		);
+		$service = $this->service(runs: true, engine: $this->engine(fileService: self::verifyingFileService()));
 
 		$result = $service->anonymizeDocumentWithBasisSummary(fileId: 42, entities: self::ENTITIES);
 
-		$this->assertSame(99, $result['anonymizedFileId']);
+		$this->assertSame(expected: 99, actual: $result['anonymizedFileId']);
 	}//end testWithVerificationTheCommitProceeds()
 
 	/**
@@ -157,85 +189,89 @@ class EngineCapabilityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCapabilityIsTheEngineVerification(): void {
-		$this->assertFalse($this->engine(fileService: null)->supportsVerification());
-		$this->assertFalse($this->engine(fileService: new \stdClass())->supportsVerification());
-		$this->assertTrue($this->engine(fileService: self::verifyingFileService())->supportsVerification());
+		$this->assertFalse(condition: $this->engine(fileService: null)->supportsVerification());
+		$this->assertFalse(condition: $this->engine(fileService: new stdClass())->supportsVerification());
+		$this->assertTrue(condition: $this->engine(fileService: self::verifyingFileService())->supportsVerification());
 
 		$this->engine(fileService: self::verifyingFileService())->assertEngineVerifies();
-		$this->expectException(EngineVerificationMissingException::class);
+		$this->expectException(exception: EngineVerificationMissingException::class);
 		$this->engine(fileService: null)->assertEngineVerifies();
 	}//end testTheCapabilityIsTheEngineVerification()
 
 	/**
-	 * The batch commit is refused as a whole, before any document, and names the release.
+	 * Without verification the batch commit is refused as a whole, before any document, naming the release.
 	 *
 	 * @return void
 	 */
 	public function testTheBatchIsRefusedBeforeItStarts(): void {
-		foreach ([false, true] as $verifies) {
-			$anon = $this->createMock(BatchAnonymizeServiceInterface::class);
-			$anon->expects($verifies === true ? $this->once() : $this->never())->method('anonymizeBatch')
-				->willReturn(['batchId' => 'b-1', 'processedFiles' => 1]);
-			$fileService = new \stdClass();
-			if ($verifies === true) {
-				$fileService = self::verifyingFileService();
-			}
+		$response = $this->batchController(runs: false, engine: $this->engine(fileService: new stdClass()))->batchAnonymize(batchId: 'b-1');
 
-			$response = $this->batchController(anon: $anon, engine: $this->engine(fileService: $fileService))->batchAnonymize(batchId: 'b-1');
-
-			if ($verifies === false) {
-				$this->assertSame(503, $response->getStatus());
-				$this->assertSame(OpenRegisterAvailabilityService::VERIFICATION_RELEASE, $response->getData()['engineRelease']);
-				continue;
-			}
-
-			$this->assertSame(200, $response->getStatus());
-		}
+		$this->assertSame(expected: 503, actual: $response->getStatus());
+		$this->assertSame(expected: OpenRegisterAvailabilityService::VERIFICATION_RELEASE, actual: $response->getData()['engineRelease']);
+		$this->assertStringContainsString(needle: 'No file was written', haystack: $response->getData()['error']);
 	}//end testTheBatchIsRefusedBeforeItStarts()
+
+	/**
+	 * With verification the batch commit runs.
+	 *
+	 * @return void
+	 */
+	public function testTheBatchRunsWithVerification(): void {
+		$response = $this->batchController(runs: true, engine: $this->engine(fileService: self::verifyingFileService()))->batchAnonymize(batchId: 'b-1');
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+	}//end testTheBatchRunsWithVerification()
 
 	/**
 	 * The batch controller over doubles that allow everything but the engine gate.
 	 *
-	 * @param BatchAnonymizeServiceInterface  $anon   The batch service.
+	 * @param bool                            $runs   Whether the batch must run.
 	 * @param OpenRegisterAvailabilityService $engine The engine gate.
 	 *
 	 * @return BatchAnonymizationController The controller.
 	 */
-	private function batchController(BatchAnonymizeServiceInterface $anon, OpenRegisterAvailabilityService $engine): BatchAnonymizationController {
-		$state = $this->createMock(BatchStateServiceInterface::class);
+	private function batchController(bool $runs, OpenRegisterAvailabilityService $engine): BatchAnonymizationController {
+		$expected = $this->never();
+		if ($runs === true) {
+			$expected = $this->once();
+		}
+
+		$anon = $this->createMock(originalClassName: BatchAnonymizeServiceInterface::class);
+		$anon->expects($expected)->method('anonymizeBatch')->willReturn(['batchId' => 'b-1', 'processedFiles' => 1]);
+		$state = $this->createMock(originalClassName: BatchStateServiceInterface::class);
 		$state->method('getBatch')->willReturn(['files' => [['fileId' => 1, 'fileName' => 'a.docx', 'status' => 'extracted']]]);
-		$requests = $this->createMock(BatchRequestServiceInterface::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$real = new BatchRequestService(l10n: $l10n, engine: $engine);
+		$requests = $this->createMock(originalClassName: BatchRequestServiceInterface::class);
 		$requests->method('validateBody')->willReturn(
 			['error' => null, 'request' => ['entities' => [], 'unredactedEntities' => [], 'appendBasisSummary' => false, 'hasStrayBases' => false]]
 		);
 		$requests->method('validateUnredactedEntries')->willReturn(null);
 		$requests->method('resolveScope')->willReturn('dossier');
 		$requests->method('resolveHttpStatus')->willReturn(200);
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
-		$request = $this->createMock(IRequest::class);
+		$requests->method('engineRefusal')->willReturn($real->engineRefusal());
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn(['outputFormat' => 'pdf-only']);
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
 
 		return new BatchAnonymizationController(
 			appName: 'filinq',
 			request: $request,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			stateService: $state,
-			uploadService: $this->createMock(BatchUploadServiceInterface::class),
-			extractService: $this->createMock(BatchExtractionServiceInterface::class),
+			uploadService: $this->createMock(originalClassName: BatchUploadServiceInterface::class),
+			extractService: $this->createMock(originalClassName: BatchExtractionServiceInterface::class),
 			anonService: $anon,
-			reportService: $this->createMock(BatchReportServiceInterface::class),
-			entityService: $this->createMock(EntityConsolidationServiceInterface::class),
-			profileService: $this->createMock(AnonymizationProfileServiceInterface::class),
-			folderBatchService: $this->createMock(FolderBatchServiceInterface::class),
+			reportService: $this->createMock(originalClassName: BatchReportServiceInterface::class),
+			entityService: $this->createMock(originalClassName: EntityConsolidationServiceInterface::class),
+			profileService: $this->createMock(originalClassName: AnonymizationProfileServiceInterface::class),
+			folderBatchService: $this->createMock(originalClassName: FolderBatchServiceInterface::class),
 			l10n: $l10n,
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			userSession: $session,
-			batchRequest: $requests,
-			reviews: null,
-			engine: $engine
+			batchRequest: $requests
 		);
 	}//end batchController()
 }//end class

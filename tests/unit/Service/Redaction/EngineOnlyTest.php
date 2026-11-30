@@ -37,7 +37,7 @@ class EngineOnlyTest extends TestCase {
 	 */
 	public function testFilinqHasNoVerifierOfItsOwn(): void {
 		$lib = dirname(__DIR__, 4) . '/lib';
-		$this->assertDirectoryExists($lib);
+		$this->assertDirectoryExists(directory: $lib);
 
 		$found = [];
 		$files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($lib, RecursiveDirectoryIterator::SKIP_DOTS));
@@ -52,7 +52,7 @@ class EngineOnlyTest extends TestCase {
 			}
 		}
 
-		$this->assertSame([], $found);
-		$this->assertFalse(method_exists(\OCA\Filinq\Service\Redaction\RedactionOutputModes::class, 'isVerified'));
+		$this->assertSame(expected: [], actual: $found);
+		$this->assertFalse(condition: method_exists(\OCA\Filinq\Service\Redaction\RedactionOutputModes::class, 'isVerified'));
 	}//end testFilinqHasNoVerifierOfItsOwn()
 }//end class

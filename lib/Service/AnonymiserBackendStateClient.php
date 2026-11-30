@@ -33,6 +33,7 @@ namespace OCA\Filinq\Service;
 
 use JsonSerializable;
 use OCA\Filinq\Exception\DetectionUnavailableException;
+use OCA\Filinq\Exception\EngineVerificationMissingException;
 use OCA\Filinq\Kernel\Contracts\AnonymiserBackendStateClientInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -55,10 +56,14 @@ class AnonymiserBackendStateClient implements AnonymiserBackendStateClientInterf
 	 *
 	 * @param ContainerInterface $container DI container used for lazy service resolution.
 	 * @param LoggerInterface $logger Logger for debug/warning output.
+	 * @param OpenRegisterAvailabilityService|null $engine Whether OpenRegister verifies the copies it writes.
+	 *                                                     The container always supplies it; null only where
+	 *                                                     a test builds the client without it.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?OpenRegisterAvailabilityService $engine = null,
 	) {
 	}//end __construct()
 
@@ -187,4 +192,16 @@ class AnonymiserBackendStateClient implements AnonymiserBackendStateClientInterf
 		];
 
 	}//end unknownState()
+	/**
+	 * Refuse a run when the installed OpenRegister does not verify the copy it writes.
+	 *
+	 * @return void
+	 *
+	 * @throws EngineVerificationMissingException When OpenRegister returns no `verification`.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	public function assertEngineVerifies(): void {
+		$this->engine?->assertEngineVerifies();
+	}//end assertEngineVerifies()
 }//end class

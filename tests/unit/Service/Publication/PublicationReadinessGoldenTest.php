@@ -273,9 +273,9 @@ class PublicationReadinessGoldenTest extends TestCase {
 
 			$record = $readiness->evaluate(['documentFileRef' => '7'], new DateTimeImmutable('2026-11-11T10:00:00+00:00'));
 
-			$this->assertSame($read, $record['verificationVerdict'], (string) $stored);
-			$this->assertSame(['OpenRegister found the redacted copy of document 7 ' . $read . ', so it may not be published'], $record['readinessReasons']);
-			$this->assertFalse($readiness->isReady($record), (string) $stored);
+			$this->assertSame(expected: $read, actual: $record['verificationVerdict'], message: (string) $stored);
+			$this->assertSame(expected: ['OpenRegister found the redacted copy of document 7 ' . $read . ', so it may not be published'], actual: $record['readinessReasons']);
+			$this->assertFalse(condition: $readiness->isReady($record), message: (string) $stored);
 		}
 
 	}//end testOnlyACleanEngineVerdictIsReady()

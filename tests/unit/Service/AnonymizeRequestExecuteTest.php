@@ -262,10 +262,10 @@ class AnonymizeRequestExecuteTest extends TestCase {
 		$response = $this->service(throws: $refusal)
 			->executeAnonymize(call: new AnonymizeCall(fileId: 8, params: [], request: self::REQUEST, outputFormat: 'preserve'), userId: 'u');
 
-		$this->assertSame(503, $response['status']);
-		$this->assertSame('2.2.0', $response['body']['engineRelease']);
-		$this->assertStringContainsString('No file was written', $response['body']['error']);
-		$this->assertSame(['log warning', $refusal->getMessage(), ['fileId' => 8, 'release' => '2.2.0']], $this->calls[2]);
+		$this->assertSame(expected: 503, actual: $response['status']);
+		$this->assertSame(expected: '2.2.0', actual: $response['body']['engineRelease']);
+		$this->assertStringContainsString(needle: 'No file was written', haystack: $response['body']['error']);
+		$this->assertSame(expected: ['log warning', $refusal->getMessage(), ['fileId' => 8, 'release' => '2.2.0']], actual: $this->calls[2]);
 
 	}//end testAnEngineWithoutVerificationAnswers503()
 }//end class

@@ -46,7 +46,6 @@ use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchUploadServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EntityConsolidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FolderBatchServiceInterface;
-use OCA\Filinq\Service\OpenRegisterAvailabilityService;
 use OCA\Filinq\Service\Review\DocumentReviewService;
 use OCA\Filinq\Settings\FilinqAdmin;
 use OCP\AppFramework\Controller;
@@ -118,8 +117,6 @@ class BatchAnonymizationController extends Controller {
 	 * @param DocumentReviewService|null $reviews The per-document checked gate. The container always
 	 *                                            supplies it; null only where a test builds the
 	 *                                            controller without the review workbench.
-	 * @param OpenRegisterAvailabilityService|null $engine Whether OpenRegister verifies the copies it
-	 *                                                     writes; a batch is refused when it does not.
 	 *
 	 * @return void
 	 */
@@ -140,7 +137,6 @@ class BatchAnonymizationController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly BatchRequestServiceInterface $batchRequest,
 		private readonly ?DocumentReviewService $reviews = null,
-		private readonly ?OpenRegisterAvailabilityService $engine = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 
@@ -458,7 +454,7 @@ class BatchAnonymizationController extends Controller {
 			// anonymised; in addition to the prohibition gate (REQ-DDARW-011).
 			// First the engine gate (REQ-RWB-01): without OpenRegister's verdict
 			// no copy is written, so the whole batch is refused before it starts.
-			$checkedGate = $this->engine?->refusal(l10n: $this->l10n) ?? $this->reviews?->commitGate(
+			$checkedGate = $this->batchRequest->engineRefusal() ?? $this->reviews?->commitGate(
 				files: $this->reviews->batchFiles(batch: $this->stateService->getBatch($batchId)),
 				reason: DocumentReviewService::REASON_BATCH
 			);

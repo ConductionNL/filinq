@@ -64,14 +64,14 @@ class EngineVerdictRecorderTest extends TestCase {
 	 */
 	private function linkInputFor(mixed $verification): array {
 		$captured = [];
-		$persistence = $this->createMock(AnonymizationPersistenceService::class);
+		$persistence = $this->createMock(originalClassName: AnonymizationPersistenceService::class);
 		$persistence->expects($this->once())->method('recordAnonymizationLink')->willReturnCallback(
 			static function (int $fileId, mixed $sourceNode, array $resultInfo) use (&$captured): array {
 				$captured = $resultInfo;
 				return $resultInfo;
 			}
 		);
-		$keys = $this->createMock(PseudonymMapRecorder::class);
+		$keys = $this->createMock(originalClassName: PseudonymMapRecorder::class);
 		$keys->method('record')->willReturnArgument(0);
 
 		$records = new AnonymisationRunRecords(verdicts: new RedactionVerdictRecorder(), persistence: $persistence, keys: $keys);
@@ -91,11 +91,11 @@ class EngineVerdictRecorderTest extends TestCase {
 	public function testTheEngineVerdictIsStored(): void {
 		$verification = $this->linkInputFor(verification: self::leaking())['redactionVerification'];
 
-		$this->assertSame('leaking', $verification['verdict']);
-		$this->assertFalse($verification['mayBePublished']);
-		$this->assertSame('pdf', $verification['outputMode']);
-		$this->assertSame([['route' => 'incremental_update', 'count' => 1]], $verification['findings']);
-		$this->assertContains('incremental_update', $verification['routesChecked']);
+		$this->assertSame(expected: 'leaking', actual: $verification['verdict']);
+		$this->assertFalse(condition: $verification['mayBePublished']);
+		$this->assertSame(expected: 'pdf', actual: $verification['outputMode']);
+		$this->assertSame(expected: [['route' => 'incremental_update', 'count' => 1]], actual: $verification['findings']);
+		$this->assertContains(needle: 'incremental_update', haystack: $verification['routesChecked']);
 	}//end testTheEngineVerdictIsStored()
 
 	/**
@@ -106,9 +106,9 @@ class EngineVerdictRecorderTest extends TestCase {
 	public function testAMissingVerificationIsUnverifiable(): void {
 		$verification = $this->linkInputFor(verification: null)['redactionVerification'];
 
-		$this->assertSame('unverifiable', $verification['verdict']);
-		$this->assertFalse($verification['mayBePublished']);
-		$this->assertSame([], $verification['routesChecked']);
+		$this->assertSame(expected: 'unverifiable', actual: $verification['verdict']);
+		$this->assertFalse(condition: $verification['mayBePublished']);
+		$this->assertSame(expected: [], actual: $verification['routesChecked']);
 	}//end testAMissingVerificationIsUnverifiable()
 
 	/**
@@ -119,11 +119,13 @@ class EngineVerdictRecorderTest extends TestCase {
 	public function testAnUnknownVerdictIsUnverifiableAndOnlyCleanMayBePublished(): void {
 		$recorder = new RedactionVerdictRecorder();
 
-		$this->assertSame('unverifiable', $recorder->normalise(verification: ['verdict' => 'probably-fine', 'mayBePublished' => true])['verdict']);
-		$this->assertFalse($recorder->normalise(verification: ['verdict' => 'probably-fine', 'mayBePublished' => true])['mayBePublished']);
-		$this->assertFalse($recorder->normalise(verification: ['verdict' => 'leaking', 'mayBePublished' => true])['mayBePublished']);
-		$this->assertTrue($recorder->normalise(verification: ['verdict' => 'clean', 'mayBePublished' => true])['mayBePublished']);
-		$this->assertFalse($recorder->normalise(verification: ['verdict' => 'clean'])['mayBePublished']);
+		$unknown = $recorder->normalise(verification: ['verdict' => 'probably-fine', 'mayBePublished' => true]);
+
+		$this->assertSame(expected: 'unverifiable', actual: $unknown['verdict']);
+		$this->assertFalse(condition: $unknown['mayBePublished']);
+		$this->assertFalse(condition: $recorder->normalise(verification: ['verdict' => 'leaking', 'mayBePublished' => true])['mayBePublished']);
+		$this->assertTrue(condition: $recorder->normalise(verification: ['verdict' => 'clean', 'mayBePublished' => true])['mayBePublished']);
+		$this->assertFalse(condition: $recorder->normalise(verification: ['verdict' => 'clean'])['mayBePublished']);
 	}//end testAnUnknownVerdictIsUnverifiableAndOnlyCleanMayBePublished()
 
 	/**
@@ -133,8 +135,8 @@ class EngineVerdictRecorderTest extends TestCase {
 	 */
 	public function testTheLocatorReadsTheEngineVerification(): void {
 		$locator = new OpenRegisterServiceLocator(
-			appManager: $this->createMock(IAppManager::class),
-			container: $this->createMock(ContainerInterface::class)
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			container: $this->createMock(originalClassName: ContainerInterface::class)
 		);
 		$engine = new class(self::leaking()) {
 			/**
@@ -151,8 +153,8 @@ class EngineVerdictRecorderTest extends TestCase {
 			}
 		};
 
-		$this->assertSame(self::leaking(), $locator->lastVerification(fileService: $engine));
-		$this->assertNull($locator->lastVerification(fileService: new \stdClass()));
-		$this->assertNull($locator->lastVerification(fileService: null));
+		$this->assertSame(expected: self::leaking(), actual: $locator->lastVerification(fileService: $engine));
+		$this->assertNull(actual: $locator->lastVerification(fileService: new \stdClass()));
+		$this->assertNull(actual: $locator->lastVerification(fileService: null));
 	}//end testTheLocatorReadsTheEngineVerification()
 }//end class
