@@ -13,6 +13,9 @@
 // Must stay first: sets __webpack_public_path__ / __webpack_nonce__ — see setPublicPath.js.
 // The widgets module is a chunk loaded from that path.
 import './setPublicPath.js'
+// The brand font's @font-face rules (a few hundred bytes of CSS) stay with the entry, as
+// before: loading them with the widgets would swap the Dashboard's font when one appears.
+import './assets/fonts.css'
 
 let widgets = null
 

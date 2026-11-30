@@ -181,6 +181,8 @@ describe('the dashboard widgets', () => {
 		const source = readFileSync(resolve(__dirname, '../../src/dashboard.js'), 'utf8')
 		expect(source).not.toMatch(/^import .* from '(vue|pinia|@nextcloud\/vue|@conduction\/nextcloud-vue|@nextcloud\/l10n)'/m)
 		expect(source).not.toMatch(/^import .*\.vue'/m)
+		// The brand font's @font-face rules stay with the entry, so the Dashboard's font does not swap when a widget appears.
+		expect(source).toMatch(/^import '\.\/assets\/fonts\.css'$/m)
 		const php = readFileSync(resolve(__dirname, '../../lib/Dashboard/FilinqDashboardWidget.php'), 'utf8')
 		expect(php.slice(php.indexOf('public function load()'))).not.toMatch(/shared-nc-vue|shared-vendor/)
 	})

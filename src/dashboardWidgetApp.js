@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The async half of the Nextcloud Dashboard widgets (see dashboard.js): Vue,
- * pinia, the widget components (with nextcloud-vue) and the fonts, loaded only
+ * pinia and the widget components (with nextcloud-vue), loaded only
  * when the Dashboard draws a filinq widget.
  *
  * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
@@ -14,7 +14,6 @@ import AnonymizationWidget from './views/anonymization/AnonymizationWidget.vue'
 import FileEntitiesDashboardWidget from './views/widgets/FileEntitiesDashboardWidget.vue'
 import pinia from './pinia.js'
 
-import './assets/fonts.css'
 
 /**
  * Mount one Nextcloud dashboard widget into the element the Dashboard app
