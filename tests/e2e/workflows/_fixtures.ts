@@ -408,6 +408,7 @@ export interface PolicyMatchedConsent {
  * @param token The CSRF request-token from {@see harvestToken}.
  * @param kind  Which policy layer to seed ahead of the consent.
  * @param label Short discriminator so several fixtures in one spec stay unique.
+ * @param extra Further consent fields (e.g. `contactAddress`), sent with the POST.
  * @return The seeded identifiers plus the consent POST's body and status.
  */
 export async function seedPolicyMatchedConsent(
@@ -415,6 +416,7 @@ export async function seedPolicyMatchedConsent(
 	token: string,
 	kind: 'prohibition' | 'standing_consent' | 'none',
 	label: string,
+	extra: Record<string, unknown> = {},
 ): Promise<PolicyMatchedConsent> {
 	const entityText = `${POLICY_PREFIX}-${label}`
 	const documentId = `${entityText}-doc`
@@ -464,6 +466,7 @@ export async function seedPolicyMatchedConsent(
 			entityText,
 			entityType: 'PERSON',
 			scope: 'document',
+			...extra,
 		},
 	})
 	const consentStatusCode = res.status()
