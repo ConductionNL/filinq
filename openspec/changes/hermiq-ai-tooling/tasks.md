@@ -58,6 +58,25 @@
 - [ ] 3.2 Verify in Hermiq's tool-governance grant editor that both tools classify as
   approval-required writes (hint-driven; no Filinq-side gate code), and that an
   ungranted agent does not see them.
+  - Run live 30 Nov 2026 (sandbox: Nextcloud 34.0.6 + PostgreSQL 16, OpenRegister main 43db8a43,
+    filinq development eb84bbb0, Hermiq development a3b0413; no filinq-side gate code involved).
+    HOLDS: both tools classify from their hints alone. Hermiq's tool catalog
+    (`GET /api/agents/{id}/tool-catalog`, the grant editor's source) lists `filinq.startSigningRequest`
+    and `filinq.recordConsentDecision` with `scope: write`, `destructiveHint: true`, `reach: external`.
+    For an agent with the default grants (`hermiq.searchTools`, `listAvailableTools`,
+    `requestToolAccess`) both show `granted: false` and `requiresExplicitGrant: true`, and the
+    resolved set the model is offered holds 3 tools, neither of them: an ungranted agent does not
+    see them. After `PUT /tool-grants` with both ids: `granted: true`, `requiresExplicitGrant: false`,
+    resolved set 5. In the grant editor (agent page, Tool grants, filter "filinq") the consent tool
+    sits under consentDecision/UPDATE with the DEL (write/destructive) badge, ticked once granted.
+    DOES NOT HOLD: "approval-required" once granted. Hermiq sends a call through the approval gate
+    only while the tool is NOT granted (`FacadeToolInvoker::requiresApprovalGate()` returns false for
+    a granted id). A granted call meets a person only when the organisation's guardrail policy
+    classifies the tool `confirm`. The default policy (`GuardrailPolicyService::fallbackPolicy()`)
+    has an empty `toolPolicy`, so it classifies everything `auto`. So under the defaults, an agent
+    granted `startSigningRequest` creates the request and notifies the signers without a human
+    approval, against REQ-DDHAT-001 and the scenario "No approval, no request". Left unticked;
+    QUESTION queued for Ruben (where the per-call approval for a granted filinq write comes from).
 
 ## 4. Verify
 
