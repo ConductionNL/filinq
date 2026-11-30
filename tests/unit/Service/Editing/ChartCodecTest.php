@@ -3,7 +3,7 @@
 /**
  * Unit tests for ChartCodec.
  *
- * openspec/changes/archive/2026-11-30-document-chart-embedding.
+ * Change: openspec/changes/archive/2026-11-30-document-chart-embedding.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
