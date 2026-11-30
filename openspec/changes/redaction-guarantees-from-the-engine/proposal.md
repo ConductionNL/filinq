@@ -126,3 +126,21 @@ response shape.
   `redaction-output-guarantee` does not exist yet. That change archives first;
   until then this change's MODIFIED delta validates but cannot archive.
 - Wave 3. Implements decision D2 for filinq.
+
+## Requirement notes (moved out of the spec delta, 30 Nov 2026)
+
+`openspec validate --strict` refuses requirement texts over 500 characters and a
+MODIFIED block that drops scenarios the main spec still has. The MODIFIED
+REQ-RWB-01 and REQ-RWB-02 now carry the main spec's scenarios, restated as the
+engine's guarantee; the term-list requirement is numbered REQ-RWB-10 because the
+main spec already has a REQ-RWB-05 ("A refused anonymise says what to do"). The
+detail the requirement texts carried:
+
+- REQ-RWB-01: the verdict is stored on the `anonymizationLink` as
+  `verificationVerdict`, `verificationOutputMode`, `verificationRoutes`,
+  `verificationLeakRoutes` and `verifiedAt`.
+- REQ-RWB-02: the decision is written through
+  `PATCH /api/entity-relations/{id}`, the review mark through
+  `POST /api/files/{fileId}/anonymisation/review-mark`.
+- REQ-RWB-10: the lists are OpenRegister's `redaction-policy-as-data`; the
+  scope kept is the organisation or one request.

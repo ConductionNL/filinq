@@ -1,9 +1,3 @@
-# redaction-output-guarantee Specification (delta)
-
----
-status: proposed
----
-
 ## Purpose
 
 filinq consumes OpenRegister's redaction guarantees and retires its own
@@ -14,13 +8,11 @@ copies, keeping its review workbench on top. Decision D2. Supports Woo rows
 
 ### Requirement: The written copy cannot be read back (REQ-RWB-01)
 
-filinq SHALL NOT verify a redacted copy itself. Every redacted copy filinq asks
-for SHALL be written by OpenRegister's `FileService::anonymizeDocument()`,
-whose `verification` (REQ-RRS-001) filinq SHALL store on the file's
-`anonymizationLink` as `verificationVerdict`, `verificationOutputMode`,
-`verificationRoutes`, `verificationLeakRoutes` and `verifiedAt`. A missing
-`verification` SHALL be stored as `unverifiable`. Publication readiness SHALL
-accept only `clean`. When the installed OpenRegister does not return
+filinq SHALL NOT verify a redacted copy itself: every redacted copy SHALL be
+written by OpenRegister's `FileService::anonymizeDocument()`, and filinq SHALL
+store its `verification` (REQ-RRS-001) on the file's `anonymizationLink`. A
+missing `verification` SHALL be stored as `unverifiable`, and publication
+readiness SHALL accept only `clean`. When the installed OpenRegister returns no
 `verification`, filinq SHALL refuse to write a redacted copy and name the
 OpenRegister release it needs.
 
@@ -36,6 +28,30 @@ OpenRegister release it needs.
 - THEN no redacted copy is written, and the message names the OpenRegister release needed
 - @e2e exclude needs an older OpenRegister; covered by PHPUnit `EngineCapabilityTest::testWithoutVerificationNothingIsWritten`
 
+#### Scenario: No live text under the mark
+- GIVEN a document with a name redacted
+- WHEN the written copy's text is extracted
+- THEN the name does not appear, and OpenRegister's verdict on the link reads `clean`
+- @e2e exclude the engine writes and verifies the copy (REQ-RRS-001); filinq stores the verdict, covered by PHPUnit `EngineVerdictRecorderTest::testTheEngineVerdictIsStored`
+
+#### Scenario: The thumbnail does not betray the page
+- GIVEN a redacted PDF carrying an embedded preview
+- WHEN the copy is written
+- THEN the preview is absent or is regenerated from the redacted page, as OpenRegister's verification reports
+- @e2e exclude the check reads the produced bytes in OpenRegister (REQ-RRS-001), covered there with fixtures per output mode
+
+#### Scenario: An accessibility rewrite does not restore the text
+- GIVEN the PDF/UA output mode
+- WHEN a redacted document is produced through it
+- THEN OpenRegister's verification of those bytes passes on every route, and filinq stores that verdict
+- @e2e exclude verification of the produced bytes is OpenRegister's (REQ-RRS-001)
+
+#### Scenario: A new output mode cannot pass by omission
+- GIVEN an output mode for which OpenRegister returns no `verification`
+- WHEN filinq stores the run
+- THEN the link reads `unverifiable` and the record is not ready for publication
+- @e2e exclude covered by PHPUnit `EngineVerdictRecorderTest::testAMissingVerificationIsUnverifiable` and `PublicationReadinessGoldenTest::testOnlyACleanEngineVerdictIsReady`
+
 #### Scenario: filinq's own verifier is gone
 - GIVEN the source tree
 - WHEN the test suite runs
@@ -45,13 +61,11 @@ OpenRegister release it needs.
 ### Requirement: Nothing is written until a person has checked it (REQ-RWB-02)
 
 filinq SHALL write every include or skip in the workbench as OpenRegister's
-`decision` (`redact` or `release`) through `PATCH /api/entity-relations/{id}`,
-and "mark as reviewed" as OpenRegister's review mark through
-`POST /api/files/{fileId}/anonymisation/review-mark`. OpenRegister SHALL be the
-only enforcement (REQ-RRS-002). filinq's `documentReview` SHALL remain the
-workbench's record and SHALL NOT be a gate. filinq SHALL surface
-OpenRegister's 409 refusal with its message on the single and the batch path.
-filinq's setting `filinq.review.checked_gate` SHALL show and link to
+`decision` (`redact` or `release`) and "mark as reviewed" as OpenRegister's
+review mark. OpenRegister SHALL be the only enforcement (REQ-RRS-002);
+filinq's `documentReview` SHALL be the workbench's record, not a gate. filinq
+SHALL surface OpenRegister's 409 refusal with its message on the single and
+the batch path, and `filinq.review.checked_gate` SHALL show and link to
 OpenRegister's `anonymisation.requireReview`.
 
 #### Scenario: an unchecked document is refused by the engine, and filinq says why
@@ -66,19 +80,35 @@ OpenRegister's `anonymisation.requireReview`.
 - THEN OpenRegister holds a review mark naming the reviewer for the current detection run
 - @e2e exclude a cross-app write; covered by PHPUnit `WorkbenchEngineBridgeTest::testMarkReviewedPostsTheEngineMark`
 
+#### Scenario: The screen path is gated
+- GIVEN `anonymisation.requireReview` on and a document whose entities have been detected and not reviewed
+- WHEN an operator asks for the anonymised output
+- THEN OpenRegister refuses it, and filinq's message says the document must be checked first
+- @e2e exclude covered by PHPUnit `DocumentAnonymizeRunnerEngineTest::testTheEngineRefusalComesBackAsFilinqs`
+
+#### Scenario: A batch of fifty-five thousand is gated too
+- GIVEN a batch run over unreviewed documents
+- WHEN the batch is started
+- THEN OpenRegister refuses the unreviewed documents by the same rule, and the batch reports them per document
+- @e2e exclude batch path; covered by PHPUnit `BatchAnonymizationControllerTest::testTheEngineRefusalIsShownPerDocument`
+
+#### Scenario: Re-detecting clears the check
+- GIVEN a document marked checked
+- WHEN detection is re-run on it
+- THEN OpenRegister's review mark no longer matches the current detection run, and output is refused again, saying why
+- @e2e exclude the mark is fingerprinted to the detection run by OpenRegister (REQ-RRS-002); covered there
+
 ## ADDED Requirements
 
-### Requirement: Term lists and the Woo profile live in the engine (REQ-RWB-05)
+### Requirement: Term lists and the Woo profile live in the engine (REQ-RWB-10)
 
-A repair step SHALL move every filinq prohibition and standing consent that
-is a term rule into OpenRegister's always-redact and never-redact lists
-(`openregister/redaction-policy-as-data`), keeping its scope (organisation or
-one request), and SHALL report every rule it cannot express there. A rule it
-cannot move SHALL stay in filinq and stay enforced. After the repair,
-`PolicyMatchService` SHALL read OpenRegister's lists for term rules. filinq's
-stored Woo profile SHALL be created once as an OpenRegister named policy
-profile, and `WooProfileService` SHALL read that profile. The repair SHALL be
-idempotent.
+A repair step SHALL move every filinq prohibition and standing consent that is
+a term rule into OpenRegister's always-redact and never-redact lists, keeping
+its scope, and SHALL report every rule it cannot express there; such a rule
+SHALL stay in filinq and stay enforced. `PolicyMatchService` SHALL then read
+OpenRegister's lists for term rules, and `WooProfileService` SHALL read the Woo
+profile created once as an OpenRegister named policy profile. The repair SHALL
+be idempotent.
 
 #### Scenario: an always-redact term moves to the engine
 - GIVEN a filinq prohibition "always redact Demostad Vastgoed BV" for the organisation
