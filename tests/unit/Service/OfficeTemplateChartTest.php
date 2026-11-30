@@ -216,10 +216,10 @@ class OfficeTemplateChartTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(['chart error: the chart could not be placed'], $warnings);
+		$this->assertSame(expected: ['chart error: the chart could not be placed'], actual: $warnings);
 		$saved = $this->savedParts(processor: $processor);
-		$this->assertSame([], $this->chartParts(parts: $saved));
-		$this->assertStringContainsString('[chart error: the chart could not be placed]', $saved['word/document.xml']);
+		$this->assertSame(expected: [], actual: $this->chartParts(parts: $saved));
+		$this->assertStringContainsString(needle: '[chart error: the chart could not be placed]', haystack: $saved['word/document.xml']);
 	}
 
 	/**
