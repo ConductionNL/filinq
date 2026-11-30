@@ -90,6 +90,13 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	private readonly ?BatchRouting $routing;
 
 	/**
+	 * The file locks the extraction at shutdown releases, or null.
+	 *
+	 * @var ILockingProvider|null
+	 */
+	private readonly ?ILockingProvider $locks;
+
+	/**
 	 * Constructor for FolderBatchService
 	 *
 	 * @param LoggerInterface $logger Logger for error reporting
@@ -103,8 +110,6 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 *                                              sort key when prioritised analysis is
 	 *                                              on) and the app configuration that
 	 *                                              holds that flag
-	 * @param ILockingProvider|null $lockingProvider The file locks to release after the
-	 *                                              extraction that runs at shutdown
 	 *
 	 * @return void
 	 */
@@ -115,11 +120,11 @@ class FolderBatchService implements FolderBatchServiceInterface {
 		BatchQueue $queue,
 		private readonly AnonymizationService $anonService,
 		FolderEnumerationSources $enumeration,
-		private readonly ?ILockingProvider $lockingProvider = null,
 	) {
 		$this->stateService = $queue->state;
 		$this->jobList = $queue->jobs;
 		$this->routing = $queue->routing;
+		$this->locks = $queue->locks;
 		$this->enumerator = new FolderFileEnumerator(
 			layout: $enumeration->layout,
 			confidentialityLabel: $enumeration->confidentialityLabel,
@@ -392,7 +397,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 		try {
 			$this->extractBatch(batchId: $batchId);
 		} finally {
-			$this->lockingProvider?->releaseAll();
+			$this->locks?->releaseAll();
 		}
 
 	}//end extractAtShutdown()

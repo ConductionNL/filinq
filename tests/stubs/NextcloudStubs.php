@@ -2027,6 +2027,12 @@ interface ILockingProvider {
 	public function releaseLock(string $path, int $type): void;
 	public function changeLock(string $path, int $targetType): void;
 	public function isLocked(string $path, int $type): bool;
+
+	/**
+	 * Release every lock this provider holds.
+	 *
+	 * @return void
+	 */
 	public function releaseAll(): void;
 }//end interface
 

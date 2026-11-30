@@ -1002,14 +1002,13 @@ class FolderBatchServiceTest extends TestCase {
 			logger: $this->mockLogger,
 			rootFolder: $this->mockRootFolder,
 			userSession: $this->mockUserSession,
-			queue: new BatchQueue(state: $this->mockStateService, jobs: new JobQueue(jobList: $this->mockJobList)),
+			queue: new BatchQueue(state: $this->mockStateService, jobs: new JobQueue(jobList: $this->mockJobList), locks: $locks),
 			anonService: $this->createMock(originalClassName: AnonymizationService::class),
 			enumeration: new FolderEnumerationSources(
 				layout: $this->layout,
 				confidentialityLabel: $this->mockConfidentialityLabel,
 				appConfig: $this->mockAppConfig
-			),
-			lockingProvider: $locks
+			)
 		);
 		$this->mockStateService->method('getBatch')->willReturnCallback(
 			function (string $batchId): ?array {
