@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+import { loadState } from '@nextcloud/initial-state'
 import { defineStore } from 'pinia'
 
 /**
@@ -118,6 +119,35 @@ export const useSettingsStore = defineStore('settings', {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Take the settings the page was rendered with (the `settings`
+		 * initial state, the same payload as GET api/settings), so the app
+		 * starts without that request (ADR-124 speed budget).
+		 *
+		 * @return {boolean} True when the page carried the settings; false means fetch them.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+		 */
+		adoptInitialSettings() {
+			let data
+			try {
+				data = loadState('filinq', 'settings', null)
+			} catch {
+				data = null
+			}
+			if (data === null || typeof data !== 'object') {
+				return false
+			}
+
+			const settings = settingsFromResponse(data)
+			this.config = settings.config
+			this.openRegisters = settings.openRegisters
+			this.isAdmin = settings.isAdmin
+			this.error = null
+			this.initialized = true
+
+			return true
 		},
 	},
 })

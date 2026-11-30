@@ -23,10 +23,16 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\DashboardController;
+use OCA\Filinq\Controller\SettingsController;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use RuntimeException;
 
 /**
  * Tests for the SPA host endpoints.
@@ -49,6 +55,20 @@ class DashboardControllerTest extends TestCase {
 	private DashboardController $controller;
 
 	/**
+	 * Initial state service.
+	 *
+	 * @var IInitialState&MockObject
+	 */
+	private IInitialState&MockObject $initialState;
+
+	/**
+	 * Container the settings controller is resolved from.
+	 *
+	 * @var ContainerInterface&MockObject
+	 */
+	private ContainerInterface&MockObject $container;
+
+	/**
 	 * Set up the controller.
 	 *
 	 * @return void
@@ -56,9 +76,82 @@ class DashboardControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->controller = new DashboardController($this->createMock(IRequest::class));
+		$this->initialState = $this->createMock(IInitialState::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$this->initialState,
+			$this->container
+		);
 
 	}//end setUp()
+
+	/**
+	 * Render the page and return the lazy `settings` initial state's value.
+	 *
+	 * @return mixed What the lazy closure answers.
+	 */
+	private function renderedSettingsState(): mixed {
+		$closure = null;
+		$this->initialState->expects($this->once())
+			->method('provideLazyInitialState')
+			->with('settings', $this->isInstanceOf(\Closure::class))
+			->willReturnCallback(function (string $key, \Closure $fn) use (&$closure): void {
+				$closure = $fn;
+			});
+
+		$this->controller->page();
+
+		return $closure();
+
+	}//end renderedSettingsState()
+
+	/**
+	 * The page hands the SPA the api/settings payload, so the store skips the request.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 *
+	 * @return void
+	 */
+	public function testPageProvidesTheSettingsPayloadAsInitialState(): void {
+		$payload = ['enable_contract_term_extraction' => true, 'isAdmin' => false, 'openRegisters' => true];
+		$settings = $this->createMock(SettingsController::class);
+		$settings->method('index')->willReturn(new JSONResponse($payload));
+		$this->container->method('get')->with(SettingsController::class)->willReturn($settings);
+
+		$this->assertSame($payload, $this->renderedSettingsState());
+
+	}//end testPageProvidesTheSettingsPayloadAsInitialState()
+
+	/**
+	 * A failed settings read leaves the state null, so the page falls back to the request.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 *
+	 * @return void
+	 */
+	public function testFailedSettingsReadGivesNullState(): void {
+		$settings = $this->createMock(SettingsController::class);
+		$settings->method('index')->willReturn(new JSONResponse(['error' => 'x'], Http::STATUS_INTERNAL_SERVER_ERROR));
+		$this->container->method('get')->willReturn($settings);
+
+		$this->assertNull($this->renderedSettingsState());
+
+	}//end testFailedSettingsReadGivesNullState()
+
+	/**
+	 * A settings controller that cannot be built (OpenRegister missing) never breaks the page.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 *
+	 * @return void
+	 */
+	public function testUnresolvableSettingsControllerGivesNullState(): void {
+		$this->container->method('get')->willThrowException(new RuntimeException('no openregister'));
+
+		$this->assertNull($this->renderedSettingsState());
+
+	}//end testUnresolvableSettingsControllerGivesNullState()
 
 	/**
 	 * `dashboard#page` renders the filinq `index` template with HTTP 200.
