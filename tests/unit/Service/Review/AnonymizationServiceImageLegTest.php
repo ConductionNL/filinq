@@ -71,6 +71,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
  * @uses \OCA\Filinq\Service\TesseractCommand
  * @uses \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
+ * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
  */
 class AnonymizationServiceImageLegTest extends TestCase {
 

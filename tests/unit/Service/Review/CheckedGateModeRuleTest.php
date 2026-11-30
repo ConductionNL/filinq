@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for CheckedGateModeRule and CheckedGateReport.
+ * Unit tests for CheckedGateModeRule.
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service\Review
@@ -24,9 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
-use OCA\Filinq\Controller\Support\CheckedGateReport;
 use OCA\Filinq\Service\Review\CheckedGateModeRule;
-use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -34,7 +32,6 @@ use RuntimeException;
  * The gate-mode setting rule and the advisory report helper.
  *
  * @covers \OCA\Filinq\Service\Review\CheckedGateModeRule
- * @covers \OCA\Filinq\Controller\Support\CheckedGateReport
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
@@ -68,21 +65,4 @@ class CheckedGateModeRuleTest extends TestCase {
 			}
 		}
 	}//end testAnythingElseIsRefused()
-
-	/**
-	 * The report goes on a successful array answer only.
-	 *
-	 * @return void
-	 */
-	public function testTheReportGoesOnASuccessfulAnswerOnly(): void {
-		$report = new CheckedGateReport();
-		$gate = ['refusal' => null, 'report' => ['passed' => false, 'uncheckedFiles' => [['fileId' => 1, 'fileName' => '']]]];
-
-		$this->assertSame(['ok' => 1, 'checkedGate' => $gate['report']], $report->onto(response: new JSONResponse(['ok' => 1]), gate: $gate)->getData());
-		$this->assertSame(['ok' => 1], $report->onto(response: new JSONResponse(['ok' => 1], 422), gate: $gate)->getData());
-		$this->assertSame(['ok' => 1], $report->onto(response: new JSONResponse(['ok' => 1]), gate: null)->getData());
-		$this->assertSame(['ok' => 1], $report->onto(response: new JSONResponse(['ok' => 1]), gate: ['refusal' => null, 'report' => null])->getData());
-		$this->assertSame(['ok' => 1, 'checkedGate' => $gate['report']], $report->ontoArray(result: ['ok' => 1], gate: $gate));
-		$this->assertSame(['ok' => 1], $report->ontoArray(result: ['ok' => 1], gate: null));
-	}//end testTheReportGoesOnASuccessfulAnswerOnly()
 }//end class

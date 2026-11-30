@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -110,6 +111,7 @@ class RelationSkipDecisionService {
 	 * @return array{status: 200|401|404|422, body: array<string, mixed>} HTTP status + response body.
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function apply(int $relationId, bool $skip, ?array $bases, bool $force): array {
 		$user = $this->userSession->getUser();
@@ -142,15 +144,41 @@ class RelationSkipDecisionService {
 			}
 		}
 
-		$fields = ['skipAnonymization' => $skip];
-		if ($bases !== null) {
-			$fields['bases'] = $bases;
-		}
+		// The include or skip is the engine's decision too (REQ-RWB-02): its
+		// review gate counts `decision`, not the flag.
+		$fields = $this->decisionFields(skip: $skip, bases: $bases);
 
 		$mapper->updateDecisionMetadata($relation, $fields, $user);
 
 		return ['status' => 200, 'body' => ['status' => 'ok', 'skipAnonymization' => $skip]];
 	}//end apply()
+
+	/**
+	 * The fields of one include or skip, with the engine's `decision`.
+	 *
+	 * `skipAnonymization` stays for OpenRegisters that read the flag; the
+	 * `decision` is what the engine's review gate counts (REQ-RWB-02).
+	 *
+	 * @param bool                   $skip  True when the reviewer skips the detection.
+	 * @param array<int, mixed>|null $bases The grounds, when given.
+	 *
+	 * @return array<string, mixed> The fields for OpenRegister's relation mapper.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function decisionFields(bool $skip, ?array $bases): array {
+		$fields = ['skipAnonymization' => $skip, 'decision' => WorkbenchEngineBridge::DECISION_REDACT];
+		if ($skip === true) {
+			$fields['decision'] = WorkbenchEngineBridge::DECISION_RELEASE;
+		}
+
+		if ($bases !== null) {
+			$fields['bases'] = $bases;
+		}
+
+		return $fields;
+
+	}//end decisionFields()
 
 	/**
 	 * Whether the acting user may decide on this relation.

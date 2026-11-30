@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Mcp;
 
-use OCA\Filinq\Kernel\Contracts\RedactionOutputGuardInterface;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Mcp\FilinqScannableServices;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\FileEntityStatsService;
@@ -59,7 +59,20 @@ class McpGenerationToolsTest extends TestCase {
 		return $attributes[0]->newInstance();
 	}
 
-	private function statusService(FileEntityStatsService $stats, RedactionOutputGuardInterface $guard, ?FileRecordReferences $records = null): FileListingService {
+	/**
+	 * The file listing service over these doubles.
+	 *
+	 * @param FileEntityStatsService         $stats   The entity statistics.
+	 * @param WorkbenchEngineBridgeInterface $guard   The review marks.
+	 * @param FileRecordReferences|null      $records The record references.
+	 *
+	 * @return FileListingService
+	 */
+	private function statusService(
+		FileEntityStatsService $stats,
+		WorkbenchEngineBridgeInterface $guard,
+		?FileRecordReferences $records = null
+	): FileListingService {
 		if ($records === null) {
 			$records = $this->createMock(FileRecordReferences::class);
 			$records->method('forFile')->willReturn(['validationStatus' => null, 'generationRecords' => [], 'signingRecords' => []]);
@@ -158,7 +171,7 @@ class McpGenerationToolsTest extends TestCase {
 		$this->files->method('node')->willReturn(null);
 		$stats = $this->createMock(FileEntityStatsService::class);
 		$stats->expects($this->never())->method('getEntityStats');
-		$service = $this->statusService($stats, $this->createMock(RedactionOutputGuardInterface::class));
+		$service = $this->statusService(stats: $stats, guard: $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class));
 
 		$this->assertSame(['fileId' => 41, 'status' => 'not_found'], $service->getFileStatus(41));
 	}
@@ -175,7 +188,7 @@ class McpGenerationToolsTest extends TestCase {
 		$stats->method('getEntityStats')->willReturn(['entityCount' => 3, 'anonymizedCount' => 0, 'status' => 'extracted']);
 		$stats->method('getFileRiskLevel')->willReturn('high');
 		$stats->method('entityCountsByType')->willReturn(['BSN' => 1, 'PERSON' => 2]);
-		$guard = $this->createMock(RedactionOutputGuardInterface::class);
+		$guard = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
 		$guard->method('marksFor')->with([7])->willReturn([]);
 
 		$status = $this->statusService($stats, $guard)->getFileStatus(7);
@@ -218,7 +231,8 @@ class McpGenerationToolsTest extends TestCase {
 			]
 		);
 
-		$status = $this->statusService($stats, $this->createMock(RedactionOutputGuardInterface::class), $records)->getFileStatus(9);
+		$marks = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
+		$status = $this->statusService(stats: $stats, guard: $marks, records: $records)->getFileStatus(9);
 
 		$this->assertSame('warnings', $status['validationStatus']);
 		$this->assertSame([['id' => 'gen-1', 'status' => 'completed']], $status['generationRecords']);
@@ -231,7 +245,9 @@ class McpGenerationToolsTest extends TestCase {
 		$records = $this->createMock(FileRecordReferences::class);
 		$records->expects($this->never())->method('forFile');
 
-		$status = $this->statusService($this->createMock(FileEntityStatsService::class), $this->createMock(RedactionOutputGuardInterface::class), $records)->getFileStatus(41);
+		$stats = $this->createMock(originalClassName: FileEntityStatsService::class);
+		$marks = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
+		$status = $this->statusService(stats: $stats, guard: $marks, records: $records)->getFileStatus(41);
 
 		$this->assertSame(['fileId' => 41, 'status' => 'not_found'], $status);
 	}
@@ -244,13 +260,13 @@ class McpGenerationToolsTest extends TestCase {
 		$stats = $this->createMock(FileEntityStatsService::class);
 		$stats->method('getEntityStats')->willReturn(['entityCount' => 1, 'anonymizedCount' => 1, 'status' => 'anonymized']);
 
-		$guard = $this->createMock(RedactionOutputGuardInterface::class);
+		$guard = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
 		$guard->method('marksFor')->willReturn([8 => ['checkedBy' => 'bob', 'checkedAt' => '2026-11-01T10:00:00+00:00', 'entityCount' => 1]]);
 		$checked = $this->statusService($stats, $guard)->getFileStatus(8);
 		$this->assertSame([true, '2026-11-01T10:00:00+00:00'], [$checked['reviewChecked'], $checked['reviewCheckedAt']]);
 		$this->assertArrayNotHasKey('checkedBy', $checked);
 
-		$broken = $this->createMock(RedactionOutputGuardInterface::class);
+		$broken = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
 		$broken->method('marksFor')->willThrowException(new RuntimeException('store down'));
 		$this->logger->expects($this->once())->method('warning')->with('The review mark could not be read', ['fileId' => 8, 'exception' => 'store down']);
 		$this->assertFalse($this->statusService($stats, $broken)->getFileStatus(8)['reviewChecked']);

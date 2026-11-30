@@ -23,8 +23,8 @@ namespace OCA\Filinq\Service\Review;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
-use OCP\IAppConfig;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -72,20 +72,6 @@ class DocumentReviewService {
 	public const MODE_ADVISORY = 'advisory';
 
 	/**
-	 * The refusal reason of a single-file commit.
-	 *
-	 * @var string
-	 */
-	public const REASON_DOCUMENT = 'document_not_reviewed';
-
-	/**
-	 * The refusal reason of a batch commit.
-	 *
-	 * @var string
-	 */
-	public const REASON_BATCH = 'documents_not_reviewed';
-
-	/**
 	 * The detection method OpenRegister records on a manual entity.
 	 *
 	 * @var string
@@ -119,7 +105,7 @@ class DocumentReviewService {
 	 *
 	 * @param DocumentReviewRepository   $repository The `documentReview` store.
 	 * @param OpenRegisterServiceLocator $locator    Resolver for OpenRegister's relation mapper.
-	 * @param IAppConfig                 $appConfig  App config (gate mode).
+	 * @param WorkbenchEngineBridgeInterface $engine  OpenRegister's review gate and review mark (REQ-RWB-02).
 	 * @param LoggerInterface            $logger     Logger for diagnostics.
 	 * @param IL10N                      $l10n       Translator for the refusal message.
 	 * @param ReviewRenditionRepository  $renditions The current review rendition per source.
@@ -130,7 +116,7 @@ class DocumentReviewService {
 	public function __construct(
 		private readonly DocumentReviewRepository $repository,
 		private readonly OpenRegisterServiceLocator $locator,
-		private readonly IAppConfig $appConfig,
+		private readonly WorkbenchEngineBridgeInterface $engine,
 		private readonly LoggerInterface $logger,
 		private readonly IL10N $l10n,
 		private readonly ReviewRenditionRepository $renditions,
@@ -140,15 +126,19 @@ class DocumentReviewService {
 	}//end __construct()
 
 	/**
-	 * The gate mode; anything but `advisory` reads as `enforced`.
+	 * The gate mode, as OpenRegister's review gate has it.
+	 *
+	 * The gate is the engine's (REQ-RWB-02): `advisory` only while OpenRegister's
+	 * `anonymisation.requireReview` is off; on, or when OpenRegister cannot say,
+	 * it reads as `enforced`, which is the safe side.
 	 *
 	 * @return string `enforced` or `advisory`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function gateMode(): string {
-		$mode = $this->appConfig->getValueString('filinq', self::GATE_KEY, self::MODE_ENFORCED);
-		if ($mode === self::MODE_ADVISORY) {
+		if ($this->engine->requiresReview() === false) {
 			return self::MODE_ADVISORY;
 		}
 
@@ -296,6 +286,10 @@ class DocumentReviewService {
 			$this->repository->delete(uuid: (string)$earlier['uuid']);
 		}
 
+		// The workbench's mark is its record; the mark the engine's gate reads
+		// is OpenRegister's, written with it (REQ-RWB-02).
+		$this->engine->markReviewed(fileId: $fileId, userId: $userId, note: $note);
+
 		return $this->status(fileId: $fileId);
 
 	}//end check()
@@ -413,96 +407,6 @@ class DocumentReviewService {
 		return true;
 
 	}//end uncheck()
-
-	/**
-	 * The checked-gate verdict for a set of files.
-	 *
-	 * @param array<int, array{fileId: int|string, fileName?: string}> $files The files a commit covers.
-	 *
-	 * @return array{passed: bool, mode: string, uncheckedFiles: list<array{fileId: int, fileName: string}>} The verdict.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
-	 */
-	public function gate(array $files): array {
-		$unchecked = [];
-		foreach ($files as $file) {
-			$fileId = (int)$file['fileId'];
-			if ($this->status(fileId: $fileId)['checked'] === true) {
-				continue;
-			}
-
-			$unchecked[] = ['fileId' => $fileId, 'fileName' => (string)($file['fileName'] ?? '')];
-		}
-
-		return [
-			'passed' => ($unchecked === []),
-			'mode' => $this->gateMode(),
-			'uncheckedFiles' => $unchecked,
-		];
-
-	}//end gate()
-
-	/**
-	 * The commit gate for a set of files: a 409 refusal, an advisory report, or neither.
-	 *
-	 * Enforced and not every file checked: the refusal, and the commit must not run.
-	 * Advisory: no refusal, and the report the commit's answer carries as `checkedGate`.
-	 * Enforced and all checked: neither, so the commit's answer is unchanged.
-	 *
-	 * @param array<int, array{fileId: int|string, fileName?: string}> $files  The files the commit covers.
-	 * @param string                                                   $reason REASON_DOCUMENT or REASON_BATCH.
-	 *
-	 * @return array{refusal: array{status: int, body: array<string, mixed>}|null,
-	 *               report: array{passed: bool, uncheckedFiles: list<array{fileId: int, fileName: string}>}|null}
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
-	 */
-	public function commitGate(array $files, string $reason): array {
-		$verdict = $this->gate(files: $files);
-		$report = ['passed' => $verdict['passed'], 'uncheckedFiles' => $verdict['uncheckedFiles']];
-		if ($verdict['mode'] === self::MODE_ADVISORY) {
-			return ['refusal' => null, 'report' => $report];
-		}
-
-		if ($verdict['passed'] === true) {
-			return ['refusal' => null, 'report' => null];
-		}
-
-		$message = $this->l10n->t('This document has not been marked as reviewed since its findings last changed. Review it before anonymising.');
-		if ($reason === self::REASON_BATCH) {
-			$message = $this->l10n->t('Not every document in this batch has been marked as reviewed since its findings last changed. Nothing was anonymised.');
-		}
-
-		return [
-			'refusal' => [
-				'status' => 409,
-				'body' => ['error' => $message, 'reason' => $reason, 'uncheckedFiles' => $verdict['uncheckedFiles']],
-			],
-			'report' => null,
-		];
-
-	}//end commitGate()
-
-	/**
-	 * The files of a batch the gate judges: every file not in error.
-	 *
-	 * @param array<string, mixed>|null $batch The batch record, or null when it is unknown.
-	 *
-	 * @return list<array{fileId: int, fileName: string}> The files.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
-	 */
-	public function batchFiles(?array $batch): array {
-		$files = [];
-		foreach ((array)($batch['files'] ?? []) as $file) {
-			if (($file['status'] ?? '') !== 'error' && isset($file['fileId']) === true) {
-				$files[] = ['fileId' => (int)$file['fileId'], 'fileName' => (string)($file['fileName'] ?? '')];
-			}
-		}
-
-		return $files;
-
-	}//end batchFiles()
 
 	/**
 	 * The file's entity decisions: their count, manual count, fingerprint and uncertain findings.

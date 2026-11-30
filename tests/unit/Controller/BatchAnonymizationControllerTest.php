@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for the batch commit path against the review rendition.
+ * Unit tests for the batch commit path: the review gate is the engine's.
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Controller
@@ -18,6 +18,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
+ * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -34,8 +35,6 @@ use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchUploadServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EntityConsolidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FolderBatchServiceInterface;
-use OCA\Filinq\Service\Review\DocumentReviewService;
-use OCA\Filinq\Tests\Unit\Support\BuildsInMemoryReviewGate;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -45,20 +44,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * The batch commit refuses a batch whose check was made on another rendition, through the real gate.
+ * The batch commit leaves the review gate to OpenRegister: an engine refusal is
+ * shown for its document and the batch goes on (REQ-RWB-02).
  *
  * @covers \OCA\Filinq\Controller\BatchAnonymizationController
- * @uses   \OCA\Filinq\Controller\Support\CheckedGateReport
- * @uses   \OCA\Filinq\Service\Review\DocumentReviewService
- * @uses   \OCA\Filinq\Service\Review\CertaintyThresholds
  * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
  * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
 class BatchAnonymizationControllerTest extends TestCase {
-	use BuildsInMemoryReviewGate;
-
 	/**
 	 * Two extracted files.
 	 *
@@ -74,17 +69,15 @@ class BatchAnonymizationControllerTest extends TestCase {
 	/**
 	 * The batch controller over doubles that allow everything but the gate.
 	 *
-	 * @param DocumentReviewService $reviews The gate.
-	 * @param bool                  $runs    Whether the batch must run.
+	 * @param array<string, mixed> $outcome What the batch service reports.
 	 *
 	 * @return BatchAnonymizationController The controller.
 	 */
-	private function controller(DocumentReviewService $reviews, bool $runs): BatchAnonymizationController {
+	private function controller(array $outcome): BatchAnonymizationController {
 		$state = $this->createMock(BatchStateServiceInterface::class);
 		$state->method('getBatch')->with('b-1')->willReturn(self::BATCH);
 		$anon = $this->createMock(BatchAnonymizeServiceInterface::class);
-		$anon->expects($runs === true ? $this->once() : $this->never())->method('anonymizeBatch')
-			->willReturn(['batchId' => 'b-1', 'processedFiles' => 2]);
+		$anon->expects($this->once())->method('anonymizeBatch')->willReturn($outcome);
 		$requests = $this->createMock(BatchRequestServiceInterface::class);
 		$requests->method('engineRefusal')->willReturnArgument(0);
 		$requests->method('validateBody')->willReturn(
@@ -115,32 +108,31 @@ class BatchAnonymizationControllerTest extends TestCase {
 			$l10n,
 			$this->createMock(IAppConfig::class),
 			$session,
-			$requests,
-			$reviews
+			$requests
 		);
 	}//end controller()
 
 	/**
-	 * Both files checked on their renditions run; a new rendition for one refuses the whole batch.
+	 * OpenRegister refuses one document of the batch: filinq shows the engine's
+	 * message for that document and continues with the next; no filinq gate
+	 * refuses the whole batch first.
 	 *
 	 * @return void
 	 */
-	public function testTheBatchPathHonoursTheRendition(): void {
-		$this->gateRelations[1] = [['id' => 11, 'entityId' => 101, 'skipAnonymization' => false, 'confidence' => 0.99, 'detectionMethod' => 'presidio']];
-		$this->gateRelations[2] = [['id' => 12, 'entityId' => 102, 'skipAnonymization' => false, 'confidence' => 0.99, 'detectionMethod' => 'presidio']];
-		$this->gateRenditions[1] = ['sourceFileId' => 1, 'fileId' => 5, 'sha256' => 'a1', 'kind' => 'converted', 'textLayer' => 'native'];
-		$this->gateRenditions[2] = ['sourceFileId' => 2, 'fileId' => 2, 'sha256' => 'b1', 'kind' => 'native-pdf', 'textLayer' => 'native'];
-		$reviews = $this->inMemoryReviewGate();
-		$reviews->check(fileId: 1, userId: 'w.devries');
-		$reviews->check(fileId: 2, userId: 'w.devries');
+	public function testTheEngineRefusalIsShownPerDocument(): void {
+		$refused = [
+			'fileId' => 1,
+			'reason' => 'This document must be checked before it is anonymised: mark it as checked once every detection is decided.',
+			'refusal' => 'no-mark',
+		];
 
-		$this->assertSame(200, $this->controller(reviews: $reviews, runs: true)->batchAnonymize(batchId: 'b-1')->getStatus());
+		$response = $this->controller(
+			outcome: ['batchId' => 'b-1', 'processedFiles' => 1, 'skippedFiles' => [$refused]]
+		)->batchAnonymize(batchId: 'b-1');
 
-		$this->gateRenditions[1]['sha256'] = 'a2';
-		$response = $this->controller(reviews: $reviews, runs: false)->batchAnonymize(batchId: 'b-1');
-
-		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('documents_not_reviewed', $response->getData()['reason']);
-		$this->assertSame([['fileId' => 1, 'fileName' => 'a.docx']], $response->getData()['uncheckedFiles']);
-	}//end testTheBatchPathHonoursTheRendition()
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: 1, actual: $response->getData()['processedFiles']);
+		$this->assertSame(expected: [$refused], actual: $response->getData()['skippedFiles']);
+		$this->assertArrayNotHasKey(key: 'checkedGate', array: $response->getData());
+	}//end testTheEngineRefusalIsShownPerDocument()
 }//end class

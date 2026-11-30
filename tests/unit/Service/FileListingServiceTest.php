@@ -82,7 +82,7 @@ class FileListingServiceTest extends TestCase {
 			$this->ocrResultRepository(),
 			$this->ocrRunService($this->ocrService()),
 			$this->createMock(\OCA\Filinq\Service\ReadableFileResolver::class),
-			$this->createMock(\OCA\Filinq\Kernel\Contracts\RedactionOutputGuardInterface::class),
+			$this->createMock(originalClassName: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
 			$this->createMock(\OCA\Filinq\Service\FileRecordReferences::class)
 		);
 
@@ -169,7 +169,7 @@ class FileListingServiceTest extends TestCase {
 			$this->ocrResultRepository(),
 			$this->ocrRunService($this->ocrService()),
 			$this->createMock(\OCA\Filinq\Service\ReadableFileResolver::class),
-			$this->createMock(\OCA\Filinq\Kernel\Contracts\RedactionOutputGuardInterface::class),
+			$this->createMock(originalClassName: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
 			$this->createMock(\OCA\Filinq\Service\FileRecordReferences::class)
 		);
 

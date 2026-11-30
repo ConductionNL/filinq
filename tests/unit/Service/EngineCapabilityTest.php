@@ -65,7 +65,7 @@ use stdClass;
  * @uses \OCA\Filinq\Service\ProhibitionPolicyService
  * @uses \OCA\Filinq\Service\RelationSkipDecisionService
  * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
- * @uses \OCA\Filinq\Controller\Support\CheckedGateReport
+ * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
  */
 class EngineCapabilityTest extends TestCase {
 

@@ -29,7 +29,7 @@ namespace OCA\Filinq\Service;
 
 use Exception;
 use OCA\Filinq\Kernel\Contracts\FileListingServiceInterface;
-use OCA\Filinq\Kernel\Contracts\RedactionOutputGuardInterface;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\Ocr\OcrResultRepository;
 use OCA\Filinq\Service\Ocr\OcrRunService;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
@@ -61,7 +61,7 @@ class FileListingService implements FileListingServiceInterface {
 	 * @param OcrResultRepository $ocrResults The ocrResult rows, for the real OCR status
 	 * @param OcrRunService $ocrRuns Which MIME types OCR reads
 	 * @param ReadableFileResolver $readableFiles The file behind an id, as the current user may read it
-	 * @param RedactionOutputGuardInterface $reviewGuard The review marks of documents
+	 * @param WorkbenchEngineBridgeInterface $reviewGuard The review marks of documents
 	 * @param FileRecordReferences $records The generation and signing records of a file, and its validation verdict
 	 *
 	 * @return void
@@ -73,7 +73,7 @@ class FileListingService implements FileListingServiceInterface {
 		private readonly OcrResultRepository $ocrResults,
 		private readonly OcrRunService $ocrRuns,
 		private readonly ReadableFileResolver $readableFiles,
-		private readonly RedactionOutputGuardInterface $reviewGuard,
+		private readonly WorkbenchEngineBridgeInterface $reviewGuard,
 		private readonly FileRecordReferences $records,
 	) {
 

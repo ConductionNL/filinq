@@ -407,6 +407,9 @@ class SettingsService implements SettingsServiceInterface {
 				$data['objectTypes']
 			);
 			$data = array_merge($data, $this->loadFeatureToggles());
+			// The checked gate is OpenRegister's `anonymisation.requireReview`
+			// (REQ-RWB-02): shown here, changed in OpenRegister's settings.
+			$data = array_merge($data, $this->checkedGateFromTheEngine());
 			$data['ocrStatus'] = $this->getOcrStatus();
 			$data['qpdfStatus'] = $this->getQpdfStatus();
 			// Where batch and folder anonymisation put redacted copies.
@@ -431,6 +434,38 @@ class SettingsService implements SettingsServiceInterface {
 		}//end try
 
 	}//end getAllSettings()
+
+	/**
+	 * The checked gate as OpenRegister has it, and where to change it.
+	 *
+	 * `enforced` when the engine requires a review, `advisory` when it does not;
+	 * when OpenRegister cannot say, the stored filinq value is left as it reads.
+	 *
+	 * @return array<string, mixed> `filinq.review.checked_gate` and its source.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function checkedGateFromTheEngine(): array {
+		$required = $this->openRegister->requiresReview();
+		if ($required === null) {
+			return [];
+		}
+
+		$mode = 'advisory';
+		if ($required === true) {
+			$mode = 'enforced';
+		}
+
+		return [
+			'filinq.review.checked_gate' => $mode,
+			'filinq.review.checked_gate_source' => [
+				'app' => 'openregister',
+				'setting' => 'anonymisation.requireReview',
+				'url' => '/settings/admin/openregister',
+			],
+		];
+
+	}//end checkedGateFromTheEngine()
 
 	/**
 	 * Every available register with its schemas, for the admin settings page.
@@ -565,8 +600,8 @@ class SettingsService implements SettingsServiceInterface {
 		'filinq.confidentiality.label_vocabulary',
 		'filinq.confidentiality.prioritise_analysis',
 		self::SUBFOLDER_KEY,
-		// Review workbench checked gate: `enforced` (default) or `advisory`.
-		'filinq.review.checked_gate',
+		// The review workbench's checked gate is not written here: it is
+		// OpenRegister's `anonymisation.requireReview` (REQ-RWB-02).
 		// Review workbench certain-from: a detected finding below it is uncertain.
 		'filinq.review.certain_from',
 		self::FOUR_EYES_KEY,

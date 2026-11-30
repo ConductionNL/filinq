@@ -7,11 +7,11 @@
         "double DocumentAnonymizeRunner",
         "double EntityDetectionService",
         "double FileEntityStatsService",
+        "double FourEyesPolicy",
         "double LoggerInterface",
         "double OcrExtractionFallback",
         "double OpenRegisterServiceLocator",
         "double ProhibitionPolicyService",
-        "double RedactionOutputGuard",
         null,
         null,
         null,
@@ -28,12 +28,12 @@
         "double DocumentAnonymizeRunner",
         "double EntityDetectionService",
         "double FileEntityStatsService",
+        "double FourEyesPolicy",
         "double ImageRedactionService",
         "double LoggerInterface",
         "double OcrExtractionFallback",
         "double OpenRegisterServiceLocator",
         "double ProhibitionPolicyService",
-        "double RedactionOutputGuard",
         "double ReviewRenditionService",
         {
             "distinct objects built by the class": 0
@@ -102,6 +102,7 @@
         "double OpenRegisterServiceLocator",
         "double ReplacementVerificationService",
         null,
+        null,
         {
             "distinct objects built by the class": 0
         }
@@ -117,6 +118,7 @@
         "double LoggerInterface",
         "double OpenRegisterServiceLocator",
         "double ReplacementVerificationService",
+        "double WorkbenchEngineBridge",
         {
             "distinct objects built by the class": 0
         }

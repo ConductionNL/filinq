@@ -34,6 +34,8 @@ namespace OCA\Filinq\Service;
 
 use Exception;
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Exception\RedactionNotReviewedException;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCA\Filinq\Service\Sanitization\FinalArtifactSanitizer;
 use OCA\Filinq\Service\Support\AnonymisationRecords;
 use OCA\Filinq\Service\Support\AnonymisedOutputs;
@@ -105,6 +107,13 @@ class DocumentAnonymizeRunner {
 	private readonly AnonymisationRunRecords $runRecords;
 
 	/**
+	 * OpenRegister's anonymise call and review gate, through the workbench bridge.
+	 *
+	 * @var WorkbenchEngineBridge|null
+	 */
+	private readonly ?WorkbenchEngineBridge $engine;
+
+	/**
 	 * Constructor for DocumentAnonymizeRunner
 	 *
 	 * @param LoggerInterface $logger Logger for error reporting.
@@ -127,6 +136,7 @@ class DocumentAnonymizeRunner {
 		$this->replacementVerifier = $records->verifier;
 		$this->persistence = $records->persistence;
 		$this->runRecords = $records->runs;
+		$this->engine = $records->engine;
 		$this->emlAnonymizer = $outputs->eml;
 		$this->pdfOutput = $outputs->pdf;
 		$this->summaryAttacher = $outputs->summary;
@@ -221,6 +231,9 @@ class DocumentAnonymizeRunner {
 		} catch (ConversionFailedException $e) {
 			// Surface unchanged so the controller can build the 422 body.
 			throw $e;
+		} catch (RedactionNotReviewedException $e) {
+			// The engine's review refusal: the controllers answer it with 409.
+			throw $e;
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Failed to anonymize document: ' . $e->getMessage(),
@@ -230,6 +243,71 @@ class DocumentAnonymizeRunner {
 		}//end try
 
 	}//end run()
+
+	/**
+	 * OpenRegister's anonymise call, which enforces the review gate (REQ-RWB-02).
+	 *
+	 * A run under four eyes asks the engine for them on this run. The engine's
+	 * refusal comes back as filinq's, so the single path answers 409 with the
+	 * engine's message and the batch path shows it for the document and goes on.
+	 *
+	 * @param mixed                $fileService    OpenRegister's FileService.
+	 * @param mixed                $node           The source node.
+	 * @param array<int, mixed>    $mappedEntities The entities to replace.
+	 * @param array<string, mixed> $options        The run options, with `fileId` and `fourEyes`.
+	 *
+	 * @return mixed The anonymised node.
+	 *
+	 * @throws RedactionNotReviewedException When the engine refuses: nobody checked, or four eyes.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function anonymizeThroughTheEngine(
+		mixed $fileService,
+		mixed $node,
+		array $mappedEntities,
+		array $options,
+	): mixed {
+		$fourEyes = (($options['fourEyes'] ?? false) === true);
+		$anonymization = $mappedEntities;
+		if ($this->engine !== null) {
+			$anonymization = $this->engine->anonymization(
+				entities: $mappedEntities,
+				call: [
+					'scope' => (string)$options['scope'],
+					'fileKey' => $options['dossierKey'],
+					'preserveStructure' => $this->runRecords->preserveStructure(),
+					'fourEyes' => $fourEyes,
+				]
+			);
+		} else if ($fourEyes === true) {
+			throw new RedactionNotReviewedException(
+				reason: 'four-eyes-unsupported',
+				message: 'Four eyes are required for this document, and nothing here can enforce them.'
+			);
+		}
+
+		try {
+			// The fifth argument asks OpenRegister to keep the tag structure; an
+			// OpenRegister without it ignores the extra argument and reports nothing,
+			// which reads as unknown.
+			return $fileService->anonymizeDocument(
+				$node,
+				$anonymization,
+				$options['scope'],
+				$options['dossierKey'],
+				$this->runRecords->preserveStructure()
+			);
+		} catch (Exception $e) {
+			$refusal = $this->engine?->refusalOf(error: $e, fileId: (int)($options['fileId'] ?? 0));
+			if ($refusal !== null) {
+				throw $refusal;
+			}
+
+			throw $e;
+		}
+
+	}//end anonymizeThroughTheEngine()
 
 	/**
 	 * Record what the run did to the file's image content on its link.
@@ -282,15 +360,11 @@ class DocumentAnonymizeRunner {
 		$fileId = $context['fileId'];
 		$originalText = $this->replacementVerifier->readNodeText(node: $node);
 
-		// The fifth argument asks OpenRegister to keep the tag structure; an
-		// OpenRegister without it ignores the extra argument and reports nothing,
-		// which reads as unknown.
-		$result = $fileService->anonymizeDocument(
-			$node,
-			$mappedEntities,
-			$options['scope'],
-			$options['dossierKey'],
-			$this->runRecords->preserveStructure()
+		$result = $this->anonymizeThroughTheEngine(
+			fileService: $fileService,
+			node: $node,
+			mappedEntities: $mappedEntities,
+			options: $options + ['fileId' => $fileId]
 		);
 		$context['structureReport'] = $this->locator->lastStructurePreservation(fileService: $fileService);
 		$context['sanitizationReport'] = $this->locator->lastSanitizationReport(fileService: $fileService);

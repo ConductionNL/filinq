@@ -24,14 +24,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 44,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON"
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -51,7 +45,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -82,14 +77,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 44,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON"
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -109,7 +98,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             },
@@ -127,14 +117,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 44,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON"
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -154,7 +138,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -185,14 +170,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 57,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON"
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": true
                 }
             },
             {
@@ -212,7 +191,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -243,14 +223,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 57,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON"
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -274,7 +248,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -305,14 +280,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 57,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON"
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": true
                 }
             },
             {
@@ -332,7 +301,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -363,14 +333,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 57,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON"
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -394,7 +358,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -431,15 +396,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 31,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON",
-                            "confidence": 0.9
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -464,7 +422,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "carol",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -501,20 +460,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 31,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON",
-                            "confidence": 0.9
-                        },
-                        {
-                            "text": "Utrecht",
-                            "type": "LOCATION",
-                            "confidence": 0.4
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -540,7 +487,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "alice",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -572,15 +520,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 31,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON",
-                            "confidence": 0.9
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": true
                 }
             },
             {
@@ -601,7 +542,8 @@
                         "dossierKey": "folder-7",
                         "reversible": true,
                         "userId": "bob",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -638,20 +580,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 31,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON",
-                            "confidence": 0.9
-                        },
-                        {
-                            "text": "Utrecht",
-                            "type": "LOCATION",
-                            "confidence": 0.4
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -677,7 +607,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "grace",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -714,20 +645,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 31,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON",
-                            "confidence": 0.9
-                        },
-                        {
-                            "text": "Utrecht",
-                            "type": "LOCATION",
-                            "confidence": 0.4
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -753,7 +672,8 @@
                         "dossierKey": "12",
                         "reversible": false,
                         "userId": "dave",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -790,20 +710,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 31,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON",
-                            "confidence": 0.9
-                        },
-                        {
-                            "text": "Utrecht",
-                            "type": "LOCATION",
-                            "confidence": 0.4
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -829,7 +737,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "erin",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -872,20 +781,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 31,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON",
-                            "confidence": 0.9
-                        },
-                        {
-                            "text": "Utrecht",
-                            "type": "LOCATION",
-                            "confidence": 0.4
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": true
                 }
             },
             {
@@ -915,7 +812,8 @@
                         "dossierKey": "folder-9",
                         "reversible": true,
                         "userId": "frank",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }
@@ -952,20 +850,8 @@
                 }
             },
             {
-                "guard": {
-                    "fileId": 31,
-                    "entities": [
-                        {
-                            "text": "Jan",
-                            "type": "PERSON",
-                            "confidence": 0.9
-                        },
-                        {
-                            "text": "Utrecht",
-                            "type": "LOCATION",
-                            "confidence": 0.4
-                        }
-                    ]
+                "fourEyes": {
+                    "wooRun": false
                 }
             },
             {
@@ -991,7 +877,8 @@
                         "dossierKey": null,
                         "reversible": false,
                         "userId": "heidi",
-                        "wooCase": false
+                        "wooCase": false,
+                        "fourEyes": false
                     }
                 }
             }

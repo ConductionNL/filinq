@@ -503,7 +503,7 @@
 							"// Two marks gate the write today. The review workbench's check (anonymization-review-workbench)",
 							"// gates the batch and every document; a document cannot be marked there while an uncertain",
 							"// finding is undecided, so a check that names undecided findings is sent again deciding them.",
-							"// The redaction mark (RedactionOutputGuard, set by the folder view's 'checked' button) gates",
+							"// The review mark (OpenRegister's review gate, set by the folder view's 'checked' button) gates",
 							"// each copy, over exactly the entities the anonymise call sends.",
 							"const ids = JSON.parse(pm.collectionVariables.get('layoutFileIds') || '[]');",
 							"pm.collectionVariables.set('layoutReviewFileId', String(ids[0] || 0));",

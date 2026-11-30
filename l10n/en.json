@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Four eyes are required for this document, and the installed OpenRegister cannot enforce them. Update to %s or later.": "Four eyes are required for this document, and the installed OpenRegister cannot enforce them. Update to %s or later.",
+        "Update OpenRegister to anonymise this document": "Update OpenRegister to anonymise this document",
+        "The installed OpenRegister keeps no review marks. Update to %s or later to mark documents as reviewed.": "The installed OpenRegister keeps no review marks. Update to %s or later to mark documents as reviewed.",
+        "Decide every detected item first": "Decide every detected item first",
         "A document reference needs the id of a document record.": "A document reference needs the id of a document record.",
         "A submitted form needs a templateId, the record and its values.": "A submitted form needs a templateId, the record and its values.",
         "A submitted form is filed as pdf, docx, odf or html.": "A submitted form is filed as pdf, docx, odf or html.",

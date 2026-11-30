@@ -33,7 +33,7 @@ use OCA\Filinq\Service\FileEntityStatsService;
 use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\ProhibitionPolicyService;
-use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
+use OCA\Filinq\Service\Redaction\FourEyesPolicy;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUserSession;
@@ -239,7 +239,7 @@ class AnonymizeEntryPointsTraceTest extends TestCase {
 	}//end assertTrace()
 
 	/**
-	 * The real anonymiser over recording gate, guard, detector state and runner.
+	 * The real anonymiser over recording gate, four-eyes policy, detector state and runner.
 	 *
 	 * @return AnonymizationService
 	 */
@@ -251,10 +251,13 @@ class AnonymizeEntryPointsTraceTest extends TestCase {
 			}
 		);
 
-		$guard = $this->createMock(RedactionOutputGuard::class);
-		$guard->method('assertMayWrite')->willReturnCallback(
-			function (int $fileId, array $entities): void {
-				$this->calls[] = ['guard' => compact('fileId', 'entities')];
+		// The review gate is OpenRegister's (REQ-RWB-02); filinq only asks
+		// whether the run needs four eyes, and the trace records that question.
+		$fourEyes = $this->createMock(originalClassName: FourEyesPolicy::class);
+		$fourEyes->method('appliesTo')->willReturnCallback(
+			function (bool $wooRun): bool {
+				$this->calls[] = ['fourEyes' => compact('wooRun')];
+				return false;
 			}
 		);
 
@@ -280,7 +283,7 @@ class AnonymizeEntryPointsTraceTest extends TestCase {
 			$this->createMock(ConfidentialityLabelService::class),
 			$gate,
 			$runner,
-			$guard,
+			$fourEyes,
 			$state,
 			$this->createMock(OcrExtractionFallback::class)
 		);

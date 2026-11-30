@@ -28,7 +28,7 @@ namespace OCA\Filinq\Controller;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DownloadAgreementGateInterface;
 use OCA\Filinq\Kernel\Contracts\PublicationListComposerInterface;
-use OCA\Filinq\Kernel\Contracts\RedactionOutputGuardInterface;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -63,7 +63,7 @@ class RedactionOutputController extends Controller {
 	 *
 	 * @param string                  $appName     The app name.
 	 * @param IRequest                $request     The request.
-	 * @param RedactionOutputGuardInterface    $guard       The human review gate.
+	 * @param WorkbenchEngineBridgeInterface   $engine      Writes the review mark into OpenRegister.
 	 * @param PublicationListComposerInterface $composer    The publication list.
 	 * @param DownloadAgreementGateInterface   $agreements  The download conditions.
 	 * @param IUserSession            $userSession The current session.
@@ -76,7 +76,7 @@ class RedactionOutputController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly RedactionOutputGuardInterface $guard,
+		private readonly WorkbenchEngineBridgeInterface $engine,
 		private readonly PublicationListComposerInterface $composer,
 		private readonly DownloadAgreementGateInterface $agreements,
 		private readonly IUserSession $userSession,
@@ -96,20 +96,20 @@ class RedactionOutputController extends Controller {
 	 * which turns the accountability record into the opposite of one.
 	 *
 	 * @param int                              $fileId   The document.
-	 * @param array<int, array<string, mixed>> $entities The entities this run found.
 	 * @param string                           $note     What the checker wants recorded.
 	 *
 	 * @return JSONResponse The stored mark, or the refusal.
 	 *
 	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 * @spec openspec/changes/archive/2026-10-30-anonymise-asks-for-the-review-mark/tasks.md#task-2
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 *
 	 * @no-admin-idor-exempt AnonymizeRequestService::verifyFileAccess() refuses a file outside the
 	 * caller's user folder before anything is written, and the mark is saved with OpenRegister RBAC on
 	 * (redactionReviewMark create: filinq-woo-officers, filinq-policy-admins).
 	 */
 	#[NoAdminRequired]
-	public function markChecked(int $fileId, array $entities = [], string $note = ''): JSONResponse {
+	public function markChecked(int $fileId, string $note = ''): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(
@@ -124,12 +124,10 @@ class RedactionOutputController extends Controller {
 		}
 
 		try {
-			$mark = $this->guard->markChecked(
-				fileId: $fileId,
-				entities: $entities,
-				checkedBy: $user->getUID(),
-				note: $note
-			);
+			// The mark is OpenRegister's, and its gate enforces it (REQ-RWB-02).
+			// It covers the document's detections as the engine holds them, so
+			// the entity list of the request is no longer what it is about.
+			$mark = $this->engine->markReviewed(fileId: $fileId, userId: $user->getUID(), note: $note);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'The review mark could not be recorded',
@@ -181,7 +179,7 @@ class RedactionOutputController extends Controller {
 			)
 		);
 
-		return new JSONResponse(data: ['marks' => $this->guard->marksFor(fileIds: $readable)]);
+		return new JSONResponse(data: ['marks' => $this->engine->marksFor(fileIds: $readable)]);
 
 	}//end checkedStatus()
 
