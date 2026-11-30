@@ -107,6 +107,39 @@ Docker-on-WSL has silently emptied bind mounts here before — the arm is record
 unmeasured. ADR-087's own instruction for an unverified portability claim is to drop
 the claim, not to ship it.
 
+## Measurement (30 Nov 2026, ONLYOFFICE arm)
+
+ONLYOFFICE only; nothing here is evidence about Euro-Office or Collabora, which stay
+UNMEASURED.
+
+Stack: onlyoffice/documentserver `latest` (package 10.0.0-169) as a container with
+`WOPI_ENABLED=true` and JWT off (development settings, as in `docker-compose.office.yml`),
+Nextcloud 34 with OpenRegister main and filinq development.
+
+| Check | Result |
+|---|---|
+| `GET /healthcheck` | `true` |
+| `GET /hosting/discovery`, `/hosting/capabilities` | 200, 200 |
+| `occ filinq:office:probe` | `onlyoffice available at /hosting/discovery` |
+| `GET /api/office/capabilities` | `onlyoffice: {available: true, configured: true}` |
+| `AnchorRoundTripTest` (docx -> odt -> docx through `/ConvertService.ashx`) | **passed**, 1 test, 10 assertions |
+| `word/document.xml` before / after the round-trip | 1599 B / 2588 B (the suite really re-serialised it) |
+| content-hash anchors before / after | 5 / 5, identical in order, the duplicated paragraph's ordinal included |
+
+Finding: `PackageCodec`'s content-hash anchors survive a genuine ONLYOFFICE
+re-serialisation. Two things are not proven by this: a save through the editor UI
+with a user's edit (the conversion API re-serialises the same engine path, but no
+user typed anything), and any other suite.
+
+Two notes for whoever repeats this:
+- Nextcloud refuses a document server on a local address unless
+  `allow_local_remote_servers` is true. Until then the probe reports `absent (probe
+  could not complete: Host "localhost" violates local access rules)`, which is correct
+  fail-closed behaviour, not a suite fault.
+- The verdict is cached for 5 minutes, so `GET /api/office/capabilities` keeps an
+  earlier `absent` for up to 5 minutes after the server becomes reachable. `occ
+  filinq:office:probe` probes fresh.
+
 ## Seed Data (ADR-001)
 
 **None.** This change introduces and modifies no OpenRegister schemas. Its fixtures
