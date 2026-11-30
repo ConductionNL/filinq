@@ -427,21 +427,6 @@ class BatchAnonymizationController extends Controller {
 				return $this->notAuthenticated(message: $this->l10n->t('Not authenticated'));
 			}
 
-			// The engine gate (REQ-RWB-01): without OpenRegister's verdict no
-			// copy is written, so the whole batch is refused before it starts.
-			if ($this->engine !== null && $this->engine->supportsVerification() === false) {
-				return new JSONResponse(
-					[
-						'error' => $this->l10n->t(
-							'Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.',
-							[OpenRegisterAvailabilityService::VERIFICATION_RELEASE]
-						),
-						'engineRelease' => OpenRegisterAvailabilityService::VERIFICATION_RELEASE,
-					],
-					Http::STATUS_SERVICE_UNAVAILABLE
-				);
-			}
-
 			$params = $this->request->getParams();
 			$validated = $this->batchRequest->validateBody(params: $params);
 			if ($validated['error'] !== null) {
@@ -471,7 +456,9 @@ class BatchAnonymizationController extends Controller {
 
 			// Every non-error file must hold a checked mark before anything is
 			// anonymised; in addition to the prohibition gate (REQ-DDARW-011).
-			$checkedGate = $this->reviews?->commitGate(
+			// First the engine gate (REQ-RWB-01): without OpenRegister's verdict
+			// no copy is written, so the whole batch is refused before it starts.
+			$checkedGate = $this->engine?->refusal(l10n: $this->l10n) ?? $this->reviews?->commitGate(
 				files: $this->reviews->batchFiles(batch: $this->stateService->getBatch($batchId)),
 				reason: DocumentReviewService::REASON_BATCH
 			);

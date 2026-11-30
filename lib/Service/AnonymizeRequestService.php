@@ -284,6 +284,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 * @throws \OCA\Filinq\Exception\ProhibitionGateException When the prohibition gate fires.
 	 * @throws \OCA\Filinq\Exception\ConversionFailedException When the PDF cascade is exhausted.
 	 * @throws DetectionUnavailableException When no live entity detector is behind the run.
+	 * @throws EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-1

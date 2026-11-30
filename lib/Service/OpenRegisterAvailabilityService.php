@@ -28,6 +28,8 @@ namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Exception\EngineVerificationMissingException;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
@@ -242,4 +244,31 @@ class OpenRegisterAvailabilityService {
 			throw new EngineVerificationMissingException(release: self::VERIFICATION_RELEASE);
 		}
 	}//end assertEngineVerifies()
+	/**
+	 * The refusal a caller answers with when OpenRegister cannot verify, or null when it can.
+	 *
+	 * @param IL10N $l10n Translator for the message.
+	 *
+	 * @return array{refusal: array{body: array<string, string>, status: int}}|null The refusal.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	public function refusal(IL10N $l10n): ?array {
+		if ($this->supportsVerification() === true) {
+			return null;
+		}
+
+		return [
+			'refusal' => [
+				'body' => [
+					'error' => $l10n->t(
+						'Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.',
+						[self::VERIFICATION_RELEASE]
+					),
+					'engineRelease' => self::VERIFICATION_RELEASE,
+				],
+				'status' => Http::STATUS_SERVICE_UNAVAILABLE,
+			],
+		];
+	}//end refusal()
 }//end class
