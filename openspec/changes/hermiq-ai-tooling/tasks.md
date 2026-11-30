@@ -72,7 +72,7 @@
     generatedDocument, huisstijl, signingRequest, base, dossier, batchCorrespondenceJob) and 15
     curated tools, exactly the `#[McpTool]` attributes in lib/. Besides the eight named here, the other
     seven come from later changes (readSpreadsheet, editSpreadsheet, readPresentation,
-    editPresentation from document editing; addDocumentChart from document-chart-embedding;
+    editPresentation on `DocumentAgentService`; addDocumentChart from document-chart-embedding;
     readDocumentMetadata and setDocumentMetadata from document-rich-editing). No tool name ends in a
     create/update/delete verb, and no tool's input schema or description names publicationConsent,
     signerRecord, signingSession, signingAuditEntry, publicationProhibition, anonymizationLink or
