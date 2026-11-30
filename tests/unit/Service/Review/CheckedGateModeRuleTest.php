@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for CheckedGateModeRule and CheckedGateReport.
+ * Unit tests for CheckedGateModeRule.
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service\Review
@@ -32,7 +32,6 @@ use RuntimeException;
  * The gate-mode setting rule and the advisory report helper.
  *
  * @covers \OCA\Filinq\Service\Review\CheckedGateModeRule
- * @covers \OCA\Filinq\Controller\Support\CheckedGateReport
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
