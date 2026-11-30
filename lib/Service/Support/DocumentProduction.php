@@ -50,7 +50,7 @@ final class DocumentProduction {
 	 * @return void
 	 *
 	 * @spec openspec/changes/document-creatie-sjablonen/tasks.md#task-1
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
 	 */
 	public function __construct(
 		public readonly DocumentRenderPipeline $pipeline,

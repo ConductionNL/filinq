@@ -178,7 +178,7 @@ class DocumentService implements DocumentServiceInterface {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
 	 */
 	public function generateDocument(
 		string $templateId,
@@ -246,7 +246,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *
 	 * @throws Exception 400 naming the value when it is no engine this instance can render with.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
 	 */
 	private function vendorSlugOf(array $options): ?string {
 		$engine = ($options['engine'] ?? null);
@@ -276,7 +276,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *
 	 * @throws Exception The vendor refusal; nothing is rendered by filinq's engine.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
 	 */
 	private function renderThroughVendor(string $slug, array $run): array {
 		$resolved = $this->resolveTemplateData(run: $run);
