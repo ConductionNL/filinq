@@ -33,7 +33,7 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
 
 **Support:** For support, contact support@conduction.nl. For a Service Level Agreement (SLA), contact sales@conduction.nl.
     ]]></description>
-    <version>0.2.40-unstable.20261130041717</version>
+    <version>0.2.40-unstable.20261130083627</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Filinq</namespace>
@@ -245,6 +245,8 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
             <step>OCA\Filinq\Repair\MigratePrintJobsOutOfAppConfig</step>
             <!-- grondslagen-read-from-dossiq: re-points stored Woo `base` slugs to dossiq's codes; post-migration only, idempotent, deletes nothing. -->
             <step>OCA\Filinq\Repair\RepointRefusalGrounds</step>
+            <!-- redaction-guarantees-from-the-engine 3: OpenRegister's requireReview is the only gate; filinq's enforced gate is carried over once. -->
+            <step>OCA\Filinq\Repair\CarryCheckedGateToTheEngine</step>
         </post-migration>
         <install>
             <step>OCA\Filinq\Repair\MigrateAppConfigKeys</step>
@@ -261,6 +263,8 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
             <step>OCA\Filinq\Repair\ConsolidateRegisters</step>
             <!-- Hands rows of the server-only evidence schemas to the system identity; idempotent, deletes nothing. -->
             <step>OCA\Filinq\Repair\UnownEvidenceRecords</step>
+            <!-- Same step as in <post-migration>: OpenRegister's requireReview is the only gate. -->
+            <step>OCA\Filinq\Repair\CarryCheckedGateToTheEngine</step>
         </install>
     </repair-steps>
     <commands>
