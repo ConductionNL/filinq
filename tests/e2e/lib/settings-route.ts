@@ -22,7 +22,8 @@ const INITIAL_STATE = /(id="initial-state-filinq-settings" value=")([^"]*)(")/
  * @param transform Returns the settings the page should see
  */
 export async function routeSettings(page: Page, transform: SettingsTransform): Promise<void> {
-	await page.route('**/apps/filinq/api/settings', async (route) => {
+	// A path predicate: a glob would miss `api/settings?include=registers`.
+	await page.route((url) => url.pathname.endsWith('/apps/filinq/api/settings'), async (route) => {
 		if (route.request().method() !== 'GET') {
 			await route.fallback()
 			return
