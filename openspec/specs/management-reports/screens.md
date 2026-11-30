@@ -1,3 +1,3 @@
 # Screens
 
-- FqRapportages https://identity.conduction.nl/screens/board?id=filinq/FqRapportages
+- FqReports https://identity.conduction.nl/screens/board?id=filinq/FqReports

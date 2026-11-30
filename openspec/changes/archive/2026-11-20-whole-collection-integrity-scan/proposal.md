@@ -31,4 +31,4 @@ A document management system that loses or silently changes a file must say so b
 
 ## Screens
 
-There is no drawn board for the admin section yet. FqVersies shows the per-document warning that already exists; the admin section follows FqInstellingen's layout until a board is drawn.
+There is no drawn board for the admin section yet. FqVersions shows the per-document warning that already exists; the admin section follows FqSettings's layout until a board is drawn.

@@ -36,7 +36,7 @@ import { NcButton } from '@nextcloud/vue'
 import { copyEvidence, evidenceUrl, TERMINAL_SIGNING_STATUSES } from '../../services/waarmerk.js'
 
 // The evidence card of the signing request page (document-waarmerk-certification
-// REQ-DDWMK-006), as the board filinq/FqOndertekenverzoek draws it.
+// REQ-DDWMK-006), as the board filinq/FqSigningRequest draws it.
 export default {
 	name: 'SigningEvidenceCard',
 	components: { NcButton },

@@ -2,7 +2,7 @@
 
 ## Why
 
-The documents leaf drew no card of its own on a case, and DqZaak lists a case's documents inside the "Gekoppeld" side
+The documents leaf drew no card of its own on a case, and DqCase lists a case's documents inside the "Gekoppeld" side
 card. nextcloud-vue now hosts a leaf in the library card (integration-leaf-card, `chrome: "card"` + `onHeader`) and lists
 leaves in a `linked` card (linked-integrations-card, `onSummary`).
 

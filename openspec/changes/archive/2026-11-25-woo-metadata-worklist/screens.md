@@ -1,3 +1,3 @@
 # Screens
 
-- FqPublicaties https://identity.conduction.nl/screens/board?id=filinq/FqPublicaties
+- FqPublications https://identity.conduction.nl/screens/board?id=filinq/FqPublications

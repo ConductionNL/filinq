@@ -1126,7 +1126,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInvoerkanalen"
+				"board": "FqInputChannels"
 			}
 		},
 		{
@@ -1159,7 +1159,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInvoerkanalen"
+				"board": "FqInputChannels"
 			}
 		},
 		{
@@ -1198,7 +1198,7 @@
 			"note": "corrections round 9 (2026-09-28): carried by openspec/changes/email-ingestion (open, 0 of 11 tasks), which specifies the emailDocument record for an ingested email with its attachments, the PDF/A derivative and filing into a dossier.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInvoerkanalen"
+				"board": "FqInputChannels"
 			}
 		},
 		{
@@ -1232,7 +1232,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqClassificatie"
+				"board": "FqClassification"
 			}
 		},
 		{
@@ -1270,7 +1270,7 @@
 			"note": "Built 2026-10-02 by inbound-auto-classification: a suggested type, sender and dossier that a person confirms, corrects or rejects; nothing is applied without a confirmation.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqClassificatie"
+				"board": "FqClassification"
 			}
 		},
 		{
@@ -1305,7 +1305,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqClassificatie"
+				"board": "FqClassification"
 			}
 		},
 		{
@@ -1550,7 +1550,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMijnDocumenten"
+				"board": "FqMyDocuments"
 			}
 		},
 		{
@@ -1591,7 +1591,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMijnDocumenten"
+				"board": "FqMyDocuments"
 			}
 		},
 		{
@@ -1659,7 +1659,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMijnDocumenten"
+				"board": "FqMyDocuments"
 			}
 		},
 		{
@@ -1696,7 +1696,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInvoerkanalen"
+				"board": "FqInputChannels"
 			}
 		},
 		{
@@ -1761,7 +1761,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInvoerkanalen"
+				"board": "FqInputChannels"
 			}
 		},
 		{
@@ -1867,7 +1867,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqClassificatie"
+				"board": "FqClassification"
 			}
 		},
 		{
@@ -1903,7 +1903,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -1940,7 +1940,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -1973,7 +1973,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAfdrukvoorbeeld"
+				"board": "FqPrintPreview"
 			}
 		},
 		{
@@ -2012,7 +2012,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -2046,7 +2046,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -2080,7 +2080,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAfdrukvoorbeeld"
+				"board": "FqPrintPreview"
 			}
 		},
 		{
@@ -2115,7 +2115,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -2150,7 +2150,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -2185,7 +2185,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -2221,7 +2221,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqZaakDocumenten"
+				"board": "FqCaseDocuments"
 			}
 		},
 		{
@@ -2255,7 +2255,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -2289,7 +2289,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -2323,7 +2323,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -2358,7 +2358,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -2391,7 +2391,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -2427,7 +2427,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -2461,7 +2461,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -2495,7 +2495,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -2528,7 +2528,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -2561,7 +2561,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -2663,7 +2663,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqZaakDocumenten"
+				"board": "FqCaseDocuments"
 			}
 		},
 		{
@@ -2696,7 +2696,7 @@
 			"note": "The archive is written since 072f15b1 (filinq#1231): the bundle call writes the zip, and a job says completed only when it did (verify pass 2026-11-12).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqZaakDocumenten"
+				"board": "FqCaseDocuments"
 			}
 		},
 		{
@@ -2733,7 +2733,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -2767,7 +2767,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjablonen"
+				"board": "FqTemplates"
 			}
 		},
 		{
@@ -2856,7 +2856,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -2915,7 +2915,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -2947,7 +2947,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjablonen"
+				"board": "FqTemplates"
 			}
 		},
 		{
@@ -2986,7 +2986,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -3076,7 +3076,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInstellingen"
+				"board": "FqSettings"
 			}
 		},
 		{
@@ -3191,7 +3191,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqZaakDocumenten"
+				"board": "FqCaseDocuments"
 			}
 		},
 		{
@@ -3294,7 +3294,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqVersies"
+				"board": "FqVersions"
 			}
 		},
 		{
@@ -3331,7 +3331,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqVersies"
+				"board": "FqVersions"
 			}
 		},
 		{
@@ -3368,7 +3368,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqVersies"
+				"board": "FqVersions"
 			}
 		},
 		{
@@ -3402,7 +3402,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqVersies"
+				"board": "FqVersions"
 			}
 		},
 		{
@@ -3436,7 +3436,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMijnDocumenten"
+				"board": "FqMyDocuments"
 			}
 		},
 		{
@@ -3537,7 +3537,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAfdrukvoorbeeld"
+				"board": "FqPrintPreview"
 			}
 		},
 		{
@@ -3633,7 +3633,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAfdrukvoorbeeld"
+				"board": "FqPrintPreview"
 			}
 		},
 		{
@@ -3669,7 +3669,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqClassificatie"
+				"board": "FqClassification"
 			}
 		},
 		{
@@ -3738,7 +3738,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqZaakDocumenten"
+				"board": "FqCaseDocuments"
 			}
 		},
 		{
@@ -3772,7 +3772,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMijnDocumenten"
+				"board": "FqMyDocuments"
 			}
 		},
 		{
@@ -3841,7 +3841,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMijnDocumenten"
+				"board": "FqMyDocuments"
 			}
 		},
 		{
@@ -3878,7 +3878,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqZoeken"
+				"board": "FqSearch"
 			}
 		},
 		{
@@ -3915,7 +3915,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -3950,7 +3950,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -3988,7 +3988,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4024,7 +4024,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4059,7 +4059,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4100,7 +4100,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4216,7 +4216,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4305,7 +4305,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqRapportages"
+				"board": "FqReports"
 			}
 		},
 		{
@@ -4369,7 +4369,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4409,7 +4409,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4444,7 +4444,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4483,7 +4483,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4517,7 +4517,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4554,7 +4554,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4661,7 +4661,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMijnDocumenten"
+				"board": "FqMyDocuments"
 			}
 		},
 		{
@@ -4700,7 +4700,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMapAnalyse"
+				"board": "FqFolderAnalysis"
 			}
 		},
 		{
@@ -4773,7 +4773,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMapAnalyse"
+				"board": "FqFolderAnalysis"
 			}
 		},
 		{
@@ -4806,7 +4806,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqHandtekeningControleren"
+				"board": "FqVerifySignature"
 			}
 		},
 		{
@@ -4882,7 +4882,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqZaakDocumenten"
+				"board": "FqCaseDocuments"
 			}
 		},
 		{
@@ -4922,7 +4922,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -4958,7 +4958,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -5023,7 +5023,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMapAnalyse"
+				"board": "FqFolderAnalysis"
 			}
 		},
 		{
@@ -5089,7 +5089,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -5158,7 +5158,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -5200,8 +5200,8 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "dossiq/DqZaakBesluiten",
-				"note": "was filinq/FqWooVerzoek; the screen is dossiq's case page since decision 392"
+				"board": "dossiq/DqCaseDecisions",
+				"note": "was filinq/FqWooRequest; the screen is dossiq's case page since decision 392"
 			}
 		},
 		{
@@ -5239,8 +5239,8 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "dossiq/DqZaakDocumenten",
-				"note": "was filinq/FqWooVerzoek; the screen is dossiq's case page since decision 392"
+				"board": "dossiq/DqCaseDocuments",
+				"note": "was filinq/FqWooRequest; the screen is dossiq's case page since decision 392"
 			}
 		},
 		{
@@ -5278,8 +5278,8 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "dossiq/DqZaakDocumenten",
-				"note": "was filinq/FqWooVerzoek; the screen is dossiq's case page since decision 392"
+				"board": "dossiq/DqCaseDocuments",
+				"note": "was filinq/FqWooRequest; the screen is dossiq's case page since decision 392"
 			}
 		},
 		{
@@ -5317,8 +5317,8 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "dossiq/DqZaakTermijn",
-				"note": "was filinq/FqWooVerzoek; the screen is dossiq's case page since decision 392"
+				"board": "dossiq/DqCaseDeadline",
+				"note": "was filinq/FqWooRequest; the screen is dossiq's case page since decision 392"
 			}
 		},
 		{
@@ -5357,7 +5357,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqZienswijze"
+				"board": "FqFormalResponse"
 			}
 		},
 		{
@@ -5392,7 +5392,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInstellingen"
+				"board": "FqSettings"
 			}
 		},
 		{
@@ -5428,7 +5428,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicatiebeleid"
+				"board": "FqPublicationPolicy"
 			}
 		},
 		{
@@ -5463,7 +5463,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicatiebeleid"
+				"board": "FqPublicationPolicy"
 			}
 		},
 		{
@@ -5501,7 +5501,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAnonimiseren"
+				"board": "FqAnonymise"
 			}
 		},
 		{
@@ -5535,7 +5535,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicaties"
+				"board": "FqPublications"
 			}
 		},
 		{
@@ -5573,7 +5573,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicaties"
+				"board": "FqPublications"
 			}
 		},
 		{
@@ -5608,7 +5608,7 @@
 			"note": "Missing: write wooCategory on the hand-off, in OpenCatalogi's code. Specified in woo-hand-off-files-its-category (7 Oct 2026). Previously linked the archived woo-publicatie-pipeline, which delivered the hand-off but not the category.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicaties"
+				"board": "FqPublications"
 			}
 		},
 		{
@@ -5644,7 +5644,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicaties"
+				"board": "FqPublications"
 			}
 		},
 		{
@@ -5706,7 +5706,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicaties"
+				"board": "FqPublications"
 			}
 		},
 		{
@@ -5772,7 +5772,7 @@
 			"note": "The form at /signing/new names signers again (signer rows with name, e-mail or Nextcloud user, since 9ac48d7c and de91689a); filinq#1209 is fixed (verify pass 2026-11-12).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -5808,7 +5808,7 @@
 			"note": "Own rating yes to no (corrections round 8, 2026-09-28): the form cannot add signers to order, filinq#1209, and neither sign() nor the notifications read signingMode or order, so signers always sign in parallel whatever is chosen.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -5842,7 +5842,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -5908,7 +5908,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -5942,7 +5942,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -5976,7 +5976,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPortaal"
+				"board": "FqPortal"
 			}
 		},
 		{
@@ -6010,7 +6010,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqOndertekenverzoek"
+				"board": "FqSigningRequest"
 			}
 		},
 		{
@@ -6044,7 +6044,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqOndertekenverzoek"
+				"board": "FqSigningRequest"
 			}
 		},
 		{
@@ -6078,7 +6078,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqOndertekenverzoek"
+				"board": "FqSigningRequest"
 			}
 		},
 		{
@@ -6113,7 +6113,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqHandtekeningControleren"
+				"board": "FqVerifySignature"
 			}
 		},
 		{
@@ -6175,7 +6175,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqHandtekeningControleren"
+				"board": "FqVerifySignature"
 			}
 		},
 		{
@@ -6210,7 +6210,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqOndertekenmap"
+				"board": "FqSigningFolder"
 			}
 		},
 		{
@@ -6243,7 +6243,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqOndertekenmap"
+				"board": "FqSigningFolder"
 			}
 		},
 		{
@@ -6279,7 +6279,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqOndertekenmap"
+				"board": "FqSigningFolder"
 			}
 		},
 		{
@@ -6314,7 +6314,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -6349,7 +6349,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -6415,7 +6415,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqOndertekenverzoek"
+				"board": "FqSigningRequest"
 			}
 		},
 		{
@@ -6455,7 +6455,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInstellingen"
+				"board": "FqSettings"
 			}
 		},
 		{
@@ -6489,7 +6489,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqHandtekeningControleren"
+				"board": "FqVerifySignature"
 			}
 		},
 		{
@@ -6551,7 +6551,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMijnDocumenten"
+				"board": "FqMyDocuments"
 			}
 		},
 		{
@@ -6653,7 +6653,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqBewaren"
+				"board": "FqRetention"
 			}
 		},
 		{
@@ -6687,7 +6687,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqBewaren"
+				"board": "FqRetention"
 			}
 		},
 		{
@@ -6721,7 +6721,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqBewaren"
+				"board": "FqRetention"
 			}
 		},
 		{
@@ -6758,7 +6758,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqAfdrukvoorbeeld"
+				"board": "FqPrintPreview"
 			}
 		},
 		{
@@ -6825,7 +6825,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqWisverzoeken"
+				"board": "FqErasureRequests"
 			}
 		},
 		{
@@ -6860,7 +6860,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInstellingen"
+				"board": "FqSettings"
 			}
 		},
 		{
@@ -7086,7 +7086,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqContracten"
+				"board": "FqContracts"
 			}
 		},
 		{
@@ -7124,7 +7124,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqDelen"
+				"board": "FqShare"
 			}
 		},
 		{
@@ -7167,7 +7167,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		},
 		{
@@ -7265,7 +7265,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqDelen"
+				"board": "FqShare"
 			}
 		},
 		{
@@ -7298,7 +7298,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqDelen"
+				"board": "FqShare"
 			}
 		},
 		{
@@ -7334,7 +7334,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPortaal"
+				"board": "FqPortal"
 			}
 		},
 		{
@@ -7656,7 +7656,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqZaakDocumenten"
+				"board": "FqCaseDocuments"
 			}
 		},
 		{
@@ -7866,7 +7866,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInstellingen"
+				"board": "FqSettings"
 			}
 		},
 		{
@@ -7899,7 +7899,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqInstellingen"
+				"board": "FqSettings"
 			}
 		},
 		{
@@ -7969,7 +7969,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqRapportages"
+				"board": "FqReports"
 			}
 		},
 		{
@@ -8326,7 +8326,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicaties"
+				"board": "FqPublications"
 			}
 		},
 		{
@@ -8367,7 +8367,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicaties"
+				"board": "FqPublications"
 			}
 		},
 		{
@@ -8405,7 +8405,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqPublicaties"
+				"board": "FqPublications"
 			}
 		},
 		{
@@ -8444,7 +8444,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqClassificatie"
+				"board": "FqClassification"
 			}
 		},
 		{
@@ -8624,7 +8624,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqDelen"
+				"board": "FqShare"
 			}
 		},
 		{
@@ -8659,7 +8659,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMijnDocumenten"
+				"board": "FqMyDocuments"
 			}
 		},
 		{
@@ -8696,7 +8696,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -8735,7 +8735,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -8898,7 +8898,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqVersies"
+				"board": "FqVersions"
 			}
 		},
 		{
@@ -8933,7 +8933,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqNieuwOndertekenverzoek"
+				"board": "FqNewSigningRequest"
 			}
 		},
 		{
@@ -9052,7 +9052,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqMapAnalyse"
+				"board": "FqFolderAnalysis"
 			}
 		},
 		{
@@ -9088,7 +9088,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqSjabloon"
+				"board": "FqTemplate"
 			}
 		},
 		{
@@ -9123,7 +9123,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "FqCorrespondentie"
+				"board": "FqCorrespondence"
 			}
 		}
 	],
@@ -9411,12 +9411,12 @@
 		"accessible-redaction-output": {
 			"board": [
 				"FqDocument",
-				"FqAnonimiseren"
+				"FqAnonymise"
 			]
 		},
 		"admin-settings": {
 			"board": [
-				"FqInstellingen"
+				"FqSettings"
 			]
 		},
 		"adopt-apphost": {
@@ -9429,22 +9429,22 @@
 		},
 		"anonymisation-detector-honesty": {
 			"board": [
-				"FqAnonimiseren"
+				"FqAnonymise"
 			]
 		},
 		"anonymisation-prohibition-gate": {
 			"board": [
-				"FqPublicatiebeleid"
+				"FqPublicationPolicy"
 			]
 		},
 		"anonymization": {
 			"board": [
-				"FqAnonimiseren"
+				"FqAnonymise"
 			]
 		},
 		"batch-anonymization": {
 			"board": [
-				"FqMapAnalyse"
+				"FqFolderAnalysis"
 			]
 		},
 		"beta-alignment": {
@@ -9453,27 +9453,27 @@
 		},
 		"bulk-signing-field-builder": {
 			"board": [
-				"FqNieuwOndertekenverzoek"
+				"FqNewSigningRequest"
 			]
 		},
 		"consent-endpoint-hardening": {
 			"board": [
-				"FqZienswijze"
+				"FqFormalResponse"
 			]
 		},
 		"consent-management": {
 			"board": [
-				"FqZienswijze"
+				"FqFormalResponse"
 			]
 		},
 		"contract-lifecycle-management": {
 			"board": [
-				"FqContracten"
+				"FqContracts"
 			]
 		},
 		"custom-dictionary-recognition": {
 			"board": [
-				"FqAnonimiseren"
+				"FqAnonymise"
 			]
 		},
 		"dashboard": {
@@ -9483,12 +9483,12 @@
 		},
 		"document-comparison": {
 			"board": [
-				"FqVersies"
+				"FqVersions"
 			]
 		},
 		"document-merge": {
 			"board": [
-				"FqZaakDocumenten"
+				"FqCaseDocuments"
 			]
 		},
 		"document-preview": {
@@ -9503,12 +9503,12 @@
 		},
 		"document-validation-checks": {
 			"board": [
-				"FqMijnDocumenten"
+				"FqMyDocuments"
 			]
 		},
 		"document-versions": {
 			"board": [
-				"FqVersies"
+				"FqVersions"
 			]
 		},
 		"dossier-register": {
@@ -9518,27 +9518,27 @@
 		},
 		"e-discovery-legal-hold": {
 			"board": [
-				"FqBewaren"
+				"FqRetention"
 			]
 		},
 		"email-ingestion": {
 			"board": [
-				"FqInvoerkanalen"
+				"FqInputChannels"
 			]
 		},
 		"entity-publication-policies": {
 			"board": [
-				"FqPublicatiebeleid"
+				"FqPublicationPolicy"
 			]
 		},
 		"entity-search": {
 			"board": [
-				"FqZoeken"
+				"FqSearch"
 			]
 		},
 		"files-confidential-labels": {
 			"board": [
-				"FqAnonimiseren"
+				"FqAnonymise"
 			]
 		},
 		"filinq-mcp-surface": {
@@ -9563,7 +9563,7 @@
 		},
 		"first-time-setup": {
 			"board": [
-				"FqInstellingen"
+				"FqSettings"
 			]
 		},
 		"flow-document-generation": {
@@ -9573,12 +9573,12 @@
 		},
 		"folder-analysis-anonymization": {
 			"board": [
-				"FqMapAnalyse"
+				"FqFolderAnalysis"
 			]
 		},
 		"folder-batch-analysis": {
 			"board": [
-				"FqMapAnalyse"
+				"FqFolderAnalysis"
 			]
 		},
 		"getting-started-tour": {
@@ -9588,7 +9588,7 @@
 		},
 		"guided-document-wizard": {
 			"board": [
-				"FqSjabloon"
+				"FqTemplate"
 			]
 		},
 		"intake-ocr-on-arrival": {
@@ -9598,32 +9598,32 @@
 		},
 		"letter-correspondence-generation": {
 			"board": [
-				"FqCorrespondentie"
+				"FqCorrespondence"
 			]
 		},
 		"libresign-signing-provider": {
 			"board": [
-				"FqInstellingen"
+				"FqSettings"
 			]
 		},
 		"management-reports": {
 			"board": [
-				"FqRapportages"
+				"FqReports"
 			]
 		},
 		"metadata-enrichment": {
 			"board": [
-				"FqClassificatie"
+				"FqClassification"
 			]
 		},
 		"multi-format-output": {
 			"board": [
-				"FqCorrespondentie"
+				"FqCorrespondence"
 			]
 		},
 		"ocr-trigger-surface": {
 			"board": [
-				"FqMijnDocumenten"
+				"FqMyDocuments"
 			]
 		},
 		"office-suite-portability": {
@@ -9637,57 +9637,57 @@
 		},
 		"pdf-conversion": {
 			"board": [
-				"FqAfdrukvoorbeeld"
+				"FqPrintPreview"
 			]
 		},
 		"pdfa3-conversion": {
 			"board": [
-				"FqAfdrukvoorbeeld"
+				"FqPrintPreview"
 			]
 		},
 		"pdfua-accessible-output": {
 			"board": [
-				"FqCorrespondentie"
+				"FqCorrespondence"
 			]
 		},
 		"portal-contribution": {
 			"board": [
-				"FqPortaal"
+				"FqPortal"
 			]
 		},
 		"portal-signing-actions": {
 			"board": [
-				"FqPortaal"
+				"FqPortal"
 			]
 		},
 		"portal-signing-surface": {
 			"board": [
-				"FqPortaal"
+				"FqPortal"
 			]
 		},
 		"print-preview": {
 			"board": [
-				"FqAfdrukvoorbeeld"
+				"FqPrintPreview"
 			]
 		},
 		"processing-activity-export": {
 			"board": [
-				"FqInstellingen"
+				"FqSettings"
 			]
 		},
 		"publication-consent": {
 			"board": [
-				"FqZienswijze"
+				"FqFormalResponse"
 			]
 		},
 		"redaction-output-guarantee": {
 			"board": [
-				"FqAnonimiseren"
+				"FqAnonymise"
 			]
 		},
 		"register-i18n": {
 			"board": [
-				"FqSjablonen"
+				"FqTemplates"
 			]
 		},
 		"report-render-api": {
@@ -9701,23 +9701,23 @@
 		},
 		"signing-audit-via-or": {
 			"board": [
-				"FqOndertekenverzoek"
+				"FqSigningRequest"
 			]
 		},
 		"signing-via-or-approval-with-provider-plugins": {
 			"board": [
-				"FqNieuwOndertekenverzoek",
-				"FqInstellingen"
+				"FqNewSigningRequest",
+				"FqSettings"
 			]
 		},
 		"template-charts": {
 			"board": [
-				"FqSjabloon"
+				"FqTemplate"
 			]
 		},
 		"template-management": {
 			"board": [
-				"FqSjablonen"
+				"FqTemplates"
 			]
 		},
 		"unified-search-provider": {
@@ -9726,7 +9726,7 @@
 		},
 		"upload-dropzone-keyboard-access": {
 			"board": [
-				"FqMijnDocumenten"
+				"FqMyDocuments"
 			]
 		},
 		"verapdf-validation": {
@@ -9736,7 +9736,7 @@
 		},
 		"woo-publicatie-pipeline": {
 			"board": [
-				"FqPublicaties"
+				"FqPublications"
 			]
 		}
 	}

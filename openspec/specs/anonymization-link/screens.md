@@ -1,4 +1,4 @@
 # Screens
 
-- FqWisverzoeken https://identity.conduction.nl/screens/board?id=filinq/FqWisverzoeken
-- FqAnonimiseren https://identity.conduction.nl/screens/board?id=filinq/FqAnonimiseren
+- FqErasureRequests https://identity.conduction.nl/screens/board?id=filinq/FqErasureRequests
+- FqAnonymise https://identity.conduction.nl/screens/board?id=filinq/FqAnonymise

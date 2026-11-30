@@ -1,3 +1,3 @@
 # Screens
 
-- FqVersies https://identity.conduction.nl/screens/board?id=filinq/FqVersies
+- FqVersions https://identity.conduction.nl/screens/board?id=filinq/FqVersions

@@ -1,4 +1,4 @@
 # Screens
 
-- FqPublicatiebeleid https://identity.conduction.nl/screens/board?id=filinq/FqPublicatiebeleid
-- FqAnonimiseren https://identity.conduction.nl/screens/board?id=filinq/FqAnonimiseren
+- FqPublicationPolicy https://identity.conduction.nl/screens/board?id=filinq/FqPublicationPolicy
+- FqAnonymise https://identity.conduction.nl/screens/board?id=filinq/FqAnonymise

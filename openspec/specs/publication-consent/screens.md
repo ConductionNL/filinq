@@ -1,4 +1,4 @@
 # Screens
 
-- FqPublicaties https://identity.conduction.nl/screens/board?id=filinq/FqPublicaties
-- FqZienswijze https://identity.conduction.nl/screens/board?id=filinq/FqZienswijze
+- FqPublications https://identity.conduction.nl/screens/board?id=filinq/FqPublications
+- FqFormalResponse https://identity.conduction.nl/screens/board?id=filinq/FqFormalResponse

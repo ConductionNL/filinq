@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaak Gekoppeld: the Lindelaan dossier's documents find
+ * Example data for DqCase Gekoppeld: the Lindelaan dossier's documents find
  * case 2026-0110 and not the closed Woo request with the same title.
  *
  * @category Test

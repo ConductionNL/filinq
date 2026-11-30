@@ -27,7 +27,7 @@ Without this the anonymise feature does not work at all for a person using the s
 - `lib/Controller/RedactionOutputController.php`: `markChecked` checks that the caller can open the file before it records anything, and no longer leaks an exception message; new `checkedStatus` (`GET /api/redaction/documents/checked?fileIds=`) returns the latest mark of each file the caller can open.
 - `lib/Service/Redaction/RedactionOutputGuard.php`: `marksFor()` reads who checked and when.
 - `src/services/reviewMark.js`: one payload builder for the mark and the anonymise call, so the two always describe the same detection run.
-- `src/components/ReviewMarkCard.vue`, `src/sidebars/FileViewerSidebar.vue`: the check card from board FqAnonimiseren ("Tweede controle"); the anonymise button waits for it; the dossier batch runs over checked files only and lists the rest.
+- `src/components/ReviewMarkCard.vue`, `src/sidebars/FileViewerSidebar.vue`: the check card from board FqAnonymise ("Tweede controle"); the anonymise button waits for it; the dossier batch runs over checked files only and lists the rest.
 - `src/store/modules/folderAnonymization.js`, `src/views/anonymization/FolderAnonymizationView.vue`: a check per file; unchecked files are skipped and named.
 - `src/views/myDocuments/MyDocumentsIndex.vue`: the Status column (Gecontroleerd / Niet gecontroleerd) returns.
 

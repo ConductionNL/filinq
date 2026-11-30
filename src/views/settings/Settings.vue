@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqInstellingen):
+	<!-- Fleet admin page (hydra admin-settings-tabs, ADR-004 Settings; board FqSettings):
 	     one shell, seven tabs, the open tab in the fragment (#detection), one tab mounted at a time.
 	     The first tab is the default slot under the version card. -->
 	<CnAdminSettingsShell
@@ -1242,7 +1242,7 @@ export default {
 
 	computed: {
 		/**
-		 * The tab strip of board FqInstellingen (hydra admin-settings-tabs, filinq row). Tab ids are the
+		 * The tab strip of board FqSettings (hydra admin-settings-tabs, filinq row). Tab ids are the
 		 * fragment, so they stay as they are once shipped.
 		 *
 		 * @return {Array<{id: string, label: string}>} The tabs, General first.

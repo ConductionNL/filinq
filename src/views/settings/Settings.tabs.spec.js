@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * admin-settings-tabs: the admin page's tab strip (board FqInstellingen), the
+ * admin-settings-tabs: the admin page's tab strip (board FqSettings), the
  * tab the fragment opens, and the path under the title that names the open tab.
  */
 

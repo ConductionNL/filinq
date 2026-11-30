@@ -1,5 +1,5 @@
 {
-	"$comment": "The quote template pipelinq's Voorbeeld pdf renders (PqOfferte): \"Offerte\" in the pipelinq namespace with the stable slug \"offerte\", so pipelinq's record_document_templates can name it without knowing this install's uuid. It reads the quote as `salesQuote` (its dataRef) and the lines as `lines` (each printed under its name, `line.name` of salesQuoteLine 1.1.0, else its product's name), a listRef on salesQuoteLine by quote that pipelinq passes with the render.",
+	"$comment": "The quote template pipelinq's Voorbeeld pdf renders (PqQuote): \"Offerte\" in the pipelinq namespace with the stable slug \"offerte\", so pipelinq's record_document_templates can name it without knowing this install's uuid. It reads the quote as `salesQuote` (its dataRef) and the lines as `lines` (each printed under its name, `line.name` of salesQuoteLine 1.1.0, else its product's name), a listRef on salesQuoteLine by quote that pipelinq passes with the render.",
 	"objects": [
 		{
 			"key": "sjabloon-pipelinq-offerte",

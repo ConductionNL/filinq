@@ -19,7 +19,7 @@ document type must carry, and the scanner profile per source.
   declares its required metadata as a register schema (REQ-DREG-06).
 - The open change `scan-intake-with-separator-sheets` gains REQ-SCI-05
   (a saved scanner profile per source) and a task to show the profiles on
-  the intake channels page, as the board `filinq/FqInvoerkanalen` draws it.
+  the intake channels page, as the board `filinq/FqInputChannels` draws it.
 - The open change `document-waarmerk-certification` gains REQ-DDWMK-006
   (one sealed evidence summary per completed signing transaction) and the
   tasks to build it.

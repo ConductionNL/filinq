@@ -1,3 +1,3 @@
 # Screens
 
-- FqAfdrukvoorbeeld https://identity.conduction.nl/screens/board?id=filinq/FqAfdrukvoorbeeld
+- FqPrintPreview https://identity.conduction.nl/screens/board?id=filinq/FqPrintPreview

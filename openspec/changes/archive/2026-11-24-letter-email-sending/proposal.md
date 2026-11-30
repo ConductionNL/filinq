@@ -13,7 +13,7 @@ Filinq composes a letter from an approved template and can render it as an email
 - A new endpoint `POST /api/correspondence/send` composes the letter with `format: email` and sends it to the recipient's email address through Nextcloud's mailer (`OCP\Mail\IMailer`), with the PDF of the same letter attached when the officer asks for it.
 - The correspondence register entry gets `status: sent`, `sentAt`, `sentTo` and `sentBy`. A failed send records `status: failed` with the reason, as generation already does.
 - When the recipient has no email address, or the instance has no mail server, the send is refused with a message that says which, and nothing is recorded as sent.
-- The Correspondence page (FqCorrespondentie) gets a "Versturen per e-mail" button next to the download, with a preview of the recipient address and the subject.
+- The Correspondence page (FqCorrespondence) gets a "Versturen per e-mail" button next to the download, with a preview of the recipient address and the subject.
 - When OpenRegister's email integration leaf is installed, the sent message is linked to the correspondence object through it (ADR-019, ADR-022), as change `signer-consent-notifications-to-email-leaf` does for signer notifications.
 
 ## Why

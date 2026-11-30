@@ -7,7 +7,7 @@ import { generateUrl } from '@nextcloud/router'
 /**
  * The rows the documents leaf reports to a "linked" card: one row per dossier
  * the object's files sit in ('Dossier "Fietspad Lindelaan" (3 documents)',
- * board DqZaak "Gekoppeld"), and one row per file that is in no dossier.
+ * board DqCase "Gekoppeld"), and one row per file that is in no dossier.
  *
  * @param {Array<object>} rows The flat-list rows; `dossier` is `{ id, name }` or null.
  * @return {Array<{label: string, href: string, icon: string}>} The rows, dossiers first.

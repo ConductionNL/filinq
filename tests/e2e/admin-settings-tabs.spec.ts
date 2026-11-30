@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * admin-settings-tabs (hydra fleet change, board FqInstellingen): the admin
+ * admin-settings-tabs (hydra fleet change, board FqSettings): the admin
  * page is one shell with seven tabs, the open tab in the fragment, one tab
  * mounted at a time.
  *

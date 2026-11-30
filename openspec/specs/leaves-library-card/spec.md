@@ -3,7 +3,7 @@
 ## Purpose
 How filinq's documents leaf sits inside a host app's case page: it reports
 its count and empty state to nextcloud-vue's library card and lists a case's
-documents in the linked card, as dossiq's DqZaak board draws them. Created by
+documents in the linked card, as dossiq's DqCase board draws them. Created by
 archiving the change `leaves-library-card` (30 October 2026); it holds one
 requirement, the documents leaf reporting to both cards.
 

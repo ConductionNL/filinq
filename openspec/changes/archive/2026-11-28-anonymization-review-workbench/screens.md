@@ -1,6 +1,6 @@
 # Screens
 
-- FqAnonimiseren https://identity.conduction.nl/screens/board?id=filinq/FqAnonimiseren
+- FqAnonymise https://identity.conduction.nl/screens/board?id=filinq/FqAnonymise
 - FqDossier https://identity.conduction.nl/screens/board?id=filinq/FqDossier
-- FqMapAnalyse https://identity.conduction.nl/screens/board?id=filinq/FqMapAnalyse
-- FqZaakDocumenten https://identity.conduction.nl/screens/board?id=filinq/FqZaakDocumenten
+- FqFolderAnalysis https://identity.conduction.nl/screens/board?id=filinq/FqFolderAnalysis
+- FqCaseDocuments https://identity.conduction.nl/screens/board?id=filinq/FqCaseDocuments

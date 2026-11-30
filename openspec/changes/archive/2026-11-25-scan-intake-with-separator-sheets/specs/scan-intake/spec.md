@@ -96,7 +96,7 @@ watched folder, the resolution and colour mode, and the separator mode
 (`qr`, `blankPage`, or `none` for one document per batch). A batch MUST take the
 settings of the profile whose folder it arrived in. The intake channels
 page MUST list the profiles and let an administrator add one, as the board
-`filinq/FqInvoerkanalen` draws it ("Scanprofielen", "Scanprofiel
+`filinq/FqInputChannels` draws it ("Scanprofielen", "Scanprofiel
 toevoegen").
 
 #### Scenario: An administrator adds a scanner profile
