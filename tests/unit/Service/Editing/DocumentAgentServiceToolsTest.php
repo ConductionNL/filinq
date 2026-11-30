@@ -299,7 +299,7 @@ class DocumentAgentServiceToolsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-chart-embedding/tasks.md#3-agent-surface
+	 * @spec openspec/changes/archive/2026-11-30-document-chart-embedding/tasks.md#3-agent-surface
 	 */
 	public function testAddDocumentChartDescriptionNamesTheMissingWorkbook(): void {
 		$method     = new \ReflectionMethod(DocumentAgentService::class, 'addDocumentChart');

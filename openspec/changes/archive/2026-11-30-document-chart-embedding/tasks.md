@@ -32,8 +32,10 @@ Acceptance criteria:
 
 ## 4. Verify against a real suite
 
-- [ ] Render the same document through ONLYOFFICE with and WITHOUT the chart and compare
-- [ ] Treat a suite error as a hard failure, not a warning
+- [x] Render the same document through ONLYOFFICE with and WITHOUT the chart and compare
+  - 30 Nov 2026, ONLYOFFICE 10.0.0-169: `tests/unit/Service/Office/ChartRenderSuiteTest.php` renders one docx to PDF without (control) and with the chart: 26,557 B without, 55,697 B with; passed (1 test, 13 assertions). Without `FILINQ_OFFICE_CONVERT_URL` it skips saying NOT MEASURED.
+- [x] Treat a suite error as a hard failure, not a warning
+  - Verified: with the fixture URL pointing at nothing the suite answers `{"error":-4}` and the test FAILS (`the suite refused the control run`), it does not skip or warn.
 
 Acceptance criteria:
 - The control run is mandatory. A conversion returning success is not evidence — a suite that skips an unparseable part still emits a PDF.
