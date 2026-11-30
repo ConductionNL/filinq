@@ -15,6 +15,7 @@
         null,
         null,
         null,
+        null,
         {
             "distinct objects built by the class": 0
         }
@@ -31,6 +32,7 @@
         "double ImageRedactionService",
         "double LoggerInterface",
         "double OcrExtractionFallback",
+        "double OpenRegisterAvailabilityService",
         "double OpenRegisterServiceLocator",
         "double ProhibitionPolicyService",
         "double RedactionOutputGuard",
