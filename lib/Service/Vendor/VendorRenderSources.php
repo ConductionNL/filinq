@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-the-engines-an-instance-offers-are-listed-req-tev-004
+ * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-the-engines-an-instance-offers-are-listed-req-tev-004
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Lists integriq's document generation sources.
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-the-engines-an-instance-offers-are-listed-req-tev-004
+ * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-the-engines-an-instance-offers-are-listed-req-tev-004
  */
 class VendorRenderSources {
 
@@ -85,7 +85,7 @@ class VendorRenderSources {
 	 *
 	 * @return bool True when integriq can take a render.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
 	 */
 	public function isAvailable(): bool {
 		return $this->appManager->isEnabledForAnyone(self::APP);
@@ -97,7 +97,7 @@ class VendorRenderSources {
 	 *
 	 * @return list<array{id: string, slug: string, name: string}> The sources.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-the-engines-an-instance-offers-are-listed-req-tev-004
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-the-engines-an-instance-offers-are-listed-req-tev-004
 	 */
 	public function active(): array {
 		if ($this->isAvailable() === false) {
@@ -123,7 +123,7 @@ class VendorRenderSources {
 	 *
 	 * @return array{id: string, slug: string, name: string}|null The source.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
 	 */
 	public function bySlug(string $slug): ?array {
 		foreach ($this->active() as $source) {

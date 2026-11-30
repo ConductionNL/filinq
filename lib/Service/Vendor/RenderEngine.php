@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
+ * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Exception;
 /**
  * The engine a render names.
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
+ * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
  */
 final class RenderEngine {
 
@@ -57,7 +57,7 @@ final class RenderEngine {
 	 *
 	 * @throws Exception 400 naming the value when it is no engine.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
 	 */
 	public function vendorSlug(mixed $engine): ?string {
 		if ($engine === null || $engine === '' || $engine === self::FILINQ) {
@@ -90,7 +90,7 @@ final class RenderEngine {
 	 *
 	 * @return string `vendor:<slug>`.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-the-engines-an-instance-offers-are-listed-req-tev-004
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-the-engines-an-instance-offers-are-listed-req-tev-004
 	 */
 	public function forVendor(string $slug): string {
 		return self::VENDOR_PREFIX . $slug;

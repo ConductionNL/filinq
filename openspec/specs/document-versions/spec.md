@@ -97,9 +97,13 @@ other list endpoints.
 ### Requirement: Final is a declared lifecycle state (REQ-FDF-01)
 
 A document version MUST carry a declared lifecycle with `draft` and a
-terminal `final` state. Reaching `final` MUST record who made it final,
+`final` state. Reaching `final` MUST record who made it final,
 when, and the reason or the act that did so, and MUST record the file's
-checksum at that moment. `final` MUST have no transition out.
+checksum at that moment. `final` MUST have exactly one transition out,
+`unfreeze` back to `draft`, and that transition MUST be authorised only
+for the unfreeze right holders (the `filinq-final-document-admins` group;
+OpenRegister always admits `admin`). It is the declared form of REQ-FDF-05
+(decision 30 Nov 2026: a guarded transition, no OpenRegister change).
 
 #### Scenario: A besluit becomes final
 
@@ -110,7 +114,7 @@ checksum at that moment. `final` MUST have no transition out.
 #### Scenario: There is no way back
 
 - GIVEN a final version
-- WHEN a transition to `draft` is attempted through the objects API
+- WHEN a caller without the unfreeze right attempts a transition to `draft` through the objects API
 - THEN it is refused
 - @e2e exclude lifecycle enforcement; covered by PHPUnit against the objects API
 

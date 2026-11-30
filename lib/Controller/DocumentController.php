@@ -496,7 +496,7 @@ class DocumentController extends Controller {
 	 * @return DataDownloadResponse|JSONResponse The formatted response
 	 *
 	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-001
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
 	 */
 	private function buildDocumentResponse(
 		array $result,
@@ -533,7 +533,7 @@ class DocumentController extends Controller {
 	 *
 	 * @return JSONResponse 202 with status, engine, vendorJobId, metadata and warnings.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
 	 */
 	private function pendingResponse(array $result): JSONResponse {
 		$fields = ['status' => 'pending', 'engine' => null, 'vendorJobId' => null, 'format' => null, 'metadata' => [], 'warnings' => []];
