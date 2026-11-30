@@ -137,7 +137,8 @@ class PageScopeBurner {
 	 *
 	 * @return int The pages burned, 0 when none were decided.
 	 *
-	 * @throws ScopeDecisionRefusedException When the output is missing, no PDF, or the seam refuses; the output is removed.
+	 * @throws ScopeDecisionRefusedException When the output is missing, no PDF, or the seam refuses; the output is
+	 *                                       removed and the link marked `imageRedactionPending`.
 	 *
 	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
 	 */
@@ -164,6 +165,7 @@ class PageScopeBurner {
 			$output->putContent($this->seam->burnPdfBytes(pdf: $output, regions: $regions, bases: $decided['bases']));
 		} catch (Throwable $e) {
 			self::remove(output: $output);
+			$this->scopes->markPending(fileId: $sourceFileId);
 			throw new ScopeDecisionRefusedException(
 				message: 'The decided pages could not be burned, so the anonymised copy was removed: ' . $e->getMessage(),
 				previous: $e
@@ -185,8 +187,8 @@ class PageScopeBurner {
 		try {
 			$output->delete();
 		} catch (Throwable) {
-			// The refusal that follows names the burn failure; the caller marks
-			// the link pending, so a copy that could not be removed is not
+			// The refusal that follows names the burn failure and the link is
+			// marked pending, so a copy that could not be removed is not
 			// reported as redacted.
 			return;
 		}

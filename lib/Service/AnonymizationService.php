@@ -38,7 +38,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Service\Review\ImageRedactionService;
-use OCA\Filinq\Service\Review\ScopeDecisionRefusedException;
 use OCP\Files\File;
 use Exception;
 use OCA\Filinq\Exception\ConversionFailedException;
@@ -911,40 +910,18 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			'outcome' => $outcome,
 		];
 
-		$burnedPages = $this->burnDecidedPages(fileId: $fileId, result: $result);
+		// The reviewer's page scopes are blanked in the output just written; a
+		// failed burn removes it and marks the link pending (REQ-DDIMR-009).
+		$burnedPages = ($this->images?->burnPageScopes(
+			sourceFileId: $fileId,
+			output: $this->sourceFile(fileId: (int) ($result['anonymizedFileId'] ?? 0))
+		) ?? 0);
 
 		// Image content the seam did not burn is never a clean success
 		// (image-redaction REQ-DDIMR-002/006): the run and its link say so.
 		return array_merge($result, $this->imageRedactionFields(fileId: $fileId, burnedPages: $burnedPages));
 
 	}//end runAnonymize()
-
-	/**
-	 * Burn the reviewer's stored page scopes into the output the run just wrote.
-	 *
-	 * When the burn fails the output is gone and the link is marked pending, so
-	 * no copy showing the decided pages is reported as redacted.
-	 *
-	 * @param int                  $fileId The source file.
-	 * @param array<string, mixed> $result The runner's result.
-	 *
-	 * @return int The pages burned.
-	 *
-	 * @throws ScopeDecisionRefusedException When the pages could not be burned.
-	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
-	 */
-	private function burnDecidedPages(int $fileId, array $result): int {
-		$output = $this->sourceFile(fileId: (int) ($result['anonymizedFileId'] ?? 0));
-
-		try {
-			return ($this->images?->burnPageScopes(sourceFileId: $fileId, output: $output) ?? 0);
-		} catch (ScopeDecisionRefusedException $e) {
-			$this->anonymizeRunner->recordImageRedaction(fileId: $fileId, fields: ['imageRedactionPending' => true]);
-			throw $e;
-		}
-
-	}//end burnDecidedPages()
 
 	/**
 	 * The image fields of an anonymise run, recorded on its link.

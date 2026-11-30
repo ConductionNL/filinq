@@ -178,8 +178,10 @@ class AnonymizationServicePageScopeTest extends TestCase {
 		$seam->method('burnPdfBytes')->willThrowException($refusal);
 		$this->output->expects($this->never())->method('putContent');
 		$this->output->expects($this->once())->method('delete');
+		$scopes = $this->scopesWith(decisions: [self::RANGE]);
+		$scopes->expects($this->once())->method('markPending')->with(self::SOURCE);
 		$runner = $this->runner();
-		$runner->expects($this->once())->method('recordImageRedaction')->with(self::SOURCE, ['imageRedactionPending' => true]);
+		$runner->expects($this->never())->method('recordImageRedaction');
 
 		$this->expectException(exception: ScopeDecisionRefusedException::class);
 		$this->expectExceptionMessage(
@@ -187,8 +189,7 @@ class AnonymizationServicePageScopeTest extends TestCase {
 				. 'OpenRegister could not burn these pages: page 9 does not exist.'
 		);
 
-		$this->service(seam: $seam, scopes: $this->scopesWith(decisions: [self::RANGE]), runner: $runner)
-			->anonymizeDocument(fileId: self::SOURCE, entities: []);
+		$this->service(seam: $seam, scopes: $scopes, runner: $runner)->anonymizeDocument(fileId: self::SOURCE, entities: []);
 
 	}//end testAFailedBurnRemovesTheOutputAndMarksTheLinkPending()
 
