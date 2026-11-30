@@ -184,15 +184,6 @@ class OfficeChartFiller {
 	}//end chartVariables()
 
 	/**
-	 * Build the chart for one placeholder key, or the reason it cannot be.
-	 *
-	 * @param array  $charts The `charts` context entry.
-	 * @param string $key    The placeholder key.
-	 * @param int    $count  The 1-based position of this chart in the document.
-	 *
-	 * @return Chart|ChartRenderError The element or the error.
-	 */
-	/**
 	 * Place one chart on its placeholder.
 	 *
 	 * @param TemplateProcessor $processor The office template being filled.
@@ -212,6 +203,15 @@ class OfficeChartFiller {
 		}
 	}//end place()
 
+	/**
+	 * Build the chart for one placeholder key, or the reason it cannot be.
+	 *
+	 * @param array  $charts The `charts` context entry.
+	 * @param string $key    The placeholder key.
+	 * @param int    $count  The 1-based position of this chart in the document.
+	 *
+	 * @return Chart|ChartRenderError The element or the error.
+	 */
 	private function buildForKey(array $charts, string $key, int $count): Chart|ChartRenderError {
 		if ($count > self::MAX_CHARTS_PER_DOCUMENT) {
 			return new ChartRenderError(
