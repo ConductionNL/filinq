@@ -41,13 +41,14 @@ class DocumentTextControllerTest extends TestCase {
 	 */
 	public function testAReadableDocumentAnswersTheAgentsRead(): void {
 		$read = ['name' => 'brief.docx', 'version' => 'v1', 'blocks' => [['anchor' => 'a1', 'text' => 'binnen zes weken']]];
-		$documents = $this->createMock(DocumentAgentService::class);
+		$documents = $this->createMock(originalClassName: DocumentAgentService::class);
 		$documents->expects(self::once())->method('readDocument')->with(42)->willReturn($read);
 
-		$response = (new DocumentTextController('filinq', $this->createMock(IRequest::class), $documents))->read(fileId: 42);
+		$controller = new DocumentTextController(appName: 'filinq', request: $this->createMock(originalClassName: IRequest::class), documents: $documents);
+		$response = $controller->read(fileId: 42);
 
-		self::assertSame(200, $response->getStatus());
-		self::assertSame($read, $response->getData());
+		self::assertSame(expected: 200, actual: $response->getStatus());
+		self::assertSame(expected: $read, actual: $response->getData());
 
 	}//end testAReadableDocumentAnswersTheAgentsRead()
 
@@ -57,13 +58,14 @@ class DocumentTextControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableDocumentIsAUniformNotFound(): void {
-		$documents = $this->createMock(DocumentAgentService::class);
+		$documents = $this->createMock(originalClassName: DocumentAgentService::class);
 		$documents->method('readDocument')->willThrowException(new RuntimeException('File 7 is not shared with you'));
 
-		$response = (new DocumentTextController('filinq', $this->createMock(IRequest::class), $documents))->read(fileId: 7);
+		$controller = new DocumentTextController(appName: 'filinq', request: $this->createMock(originalClassName: IRequest::class), documents: $documents);
+		$response = $controller->read(fileId: 7);
 
-		self::assertSame(404, $response->getStatus());
-		self::assertSame(['error' => 'Document not found'], $response->getData());
+		self::assertSame(expected: 404, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => 'Document not found'], actual: $response->getData());
 
 	}//end testAnUnreadableDocumentIsAUniformNotFound()
 }//end class

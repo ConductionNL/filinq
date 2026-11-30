@@ -45,7 +45,7 @@ class EditorRelayScriptListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		if (property_exists(Util::class, 'recordedScripts') === false) {
-			$this->markTestSkipped('A real OCP\Util is loaded; the recording stub is not in use.');
+			$this->markTestSkipped(message: 'A real OCP\Util is loaded; the recording stub is not in use.');
 		}
 
 		Util::$recordedScripts = [];
@@ -85,7 +85,7 @@ class EditorRelayScriptListenerTest extends TestCase {
 	 * @return BeforeTemplateRenderedEvent
 	 */
 	private function page(string $app, bool $loggedIn=true): BeforeTemplateRenderedEvent {
-		$response = $this->createMock(TemplateResponse::class);
+		$response = $this->createMock(originalClassName: TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
 
 		return new BeforeTemplateRenderedEvent($loggedIn, $response);
@@ -99,13 +99,13 @@ class EditorRelayScriptListenerTest extends TestCase {
 	 */
 	public function testEditorAppsAndFilesLoadTheRelay(): void {
 		$apps = array_merge((new EditorDeliveryRegistry())->owners(), ['files']);
-		self::assertContains('onlyoffice', $apps);
+		self::assertContains(needle: 'onlyoffice', haystack: $apps);
 
 		foreach ($apps as $app) {
 			Util::$recordedScripts = [];
 			$this->listener()->handle($this->page(app: strtoupper($app)));
 
-			self::assertSame([['filinq', EditorRelayScriptListener::SCRIPT, 'core', false]], Util::$recordedScripts, $app);
+			self::assertSame(expected: [['filinq', EditorRelayScriptListener::SCRIPT, 'core', false]], actual: Util::$recordedScripts, message: $app);
 		}
 
 	}//end testEditorAppsAndFilesLoadTheRelay()
@@ -124,7 +124,7 @@ class EditorRelayScriptListenerTest extends TestCase {
 		$listener->handle($this->page(app: 'onlyoffice', loggedIn: false));
 		$listener->handle(new Event());
 
-		self::assertSame([], Util::$recordedScripts);
+		self::assertSame(expected: [], actual: Util::$recordedScripts);
 
 	}//end testOtherPagesLoadNothing()
 
@@ -136,8 +136,8 @@ class EditorRelayScriptListenerTest extends TestCase {
 	public function testWithoutARegistryOnlyFilesHostsAnEditor(): void {
 		$listener = new EditorRelayScriptListener(editors: new EditorDeliveryRegistry(path: '/nonexistent/editor-delivery.json'));
 
-		self::assertTrue($listener->hostsAnEditor(app: ' Files '));
-		self::assertFalse($listener->hostsAnEditor(app: 'onlyoffice'));
+		self::assertTrue(condition: $listener->hostsAnEditor(app: ' Files '));
+		self::assertFalse(condition: $listener->hostsAnEditor(app: 'onlyoffice'));
 
 	}//end testWithoutARegistryOnlyFilesHostsAnEditor()
 }//end class

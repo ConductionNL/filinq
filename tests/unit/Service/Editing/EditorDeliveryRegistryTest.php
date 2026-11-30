@@ -134,7 +134,7 @@ class EditorDeliveryRegistryTest extends TestCase {
 	public function testOwnersAreTheDeclaredEditors(): void {
 		$registry = new EditorDeliveryRegistry(
 			path: $this->file(
-				(string)json_encode(
+				content: (string)json_encode(
 					[
 						'editors' => [
 							'MyEditor' => ['suite' => 'My Editor', 'adapter' => 'connector'],
@@ -146,11 +146,12 @@ class EditorDeliveryRegistryTest extends TestCase {
 			)
 		);
 
-		self::assertSame(['myeditor', 'other'], $registry->owners());
-		self::assertSame([], (new EditorDeliveryRegistry(path: '/nonexistent/editor-delivery.json'))->owners());
+		self::assertSame(expected: ['myeditor', 'other'], actual: $registry->owners());
+		self::assertSame(expected: [], actual: (new EditorDeliveryRegistry(path: '/nonexistent/editor-delivery.json'))->owners());
+		$shipped = json_decode(json: (string)file_get_contents(filename: EditorDeliveryRegistry::DEFAULT_PATH), associative: true);
 		self::assertSame(
-			array_map('strtolower', array_keys(json_decode((string)file_get_contents(EditorDeliveryRegistry::DEFAULT_PATH), true)['editors'])),
-			(new EditorDeliveryRegistry())->owners()
+			expected: array_map(callback: 'strtolower', array: array_keys(array: $shipped['editors'])),
+			actual: (new EditorDeliveryRegistry())->owners()
 		);
 	}//end testOwnersAreTheDeclaredEditors()
 }//end class

@@ -106,39 +106,50 @@ export function isFilinqTool(toolId, name) {
  * @return {object|null}
  */
 export function resultOf(result, depth = 0) {
-	if (depth > 4 || result === null || result === undefined) {
+	if (depth > 4) {
 		return null
 	}
-	if (typeof result === 'string') {
-		try {
-			return resultOf(JSON.parse(result), depth + 1)
-		} catch {
-			return null
-		}
-	}
-	if (typeof result !== 'object' || Array.isArray(result)) {
+	const value = typeof result === 'string' ? parseJson(result) : result
+	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		return null
 	}
-	if (typeof result.delivery === 'string') {
-		return result
-	}
-	if (result.structuredContent) {
-		return resultOf(result.structuredContent, depth + 1)
-	}
-	if (Array.isArray(result.content)) {
-		for (const item of result.content) {
-			const found = item?.type === 'text' ? resultOf(item.text, depth + 1) : null
-			if (found !== null) {
-				return found
-			}
-		}
-		return null
-	}
-	if (result.result !== undefined) {
-		return resultOf(result.result, depth + 1)
+	if (typeof value.delivery === 'string') {
+		return value
 	}
 
-	return null
+	return innerAnswersOf(value).reduce((found, inner) => found ?? resultOf(inner, depth + 1), null)
+}
+
+/**
+ * JSON text as a value, or null when it is not JSON.
+ *
+ * @param {string} text The text.
+ * @return {unknown}
+ */
+function parseJson(text) {
+	try {
+		return JSON.parse(text)
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Where an envelope keeps the answer: MCP's `structuredContent`, its text
+ * `content` items, or a `{ result }` wrapper.
+ *
+ * @param {object} envelope The envelope.
+ * @return {Array<unknown>}
+ */
+function innerAnswersOf(envelope) {
+	if (envelope.structuredContent) {
+		return [envelope.structuredContent]
+	}
+	if (Array.isArray(envelope.content)) {
+		return envelope.content.filter((item) => item?.type === 'text').map((item) => item.text)
+	}
+
+	return envelope.result !== undefined ? [envelope.result] : []
 }
 
 /**
