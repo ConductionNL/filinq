@@ -26,6 +26,7 @@ namespace OCA\Filinq\Service\Support;
 use OCA\Filinq\Kernel\JobQueueInterface;
 use OCA\Filinq\Service\BatchRouting;
 use OCA\Filinq\Service\BatchStateService;
+use OCP\Lock\ILockingProvider;
 
 /**
  * Where a batch keeps its state and how its jobs are queued.
@@ -47,6 +48,8 @@ final class BatchQueue {
 	 * @param JobQueueInterface $jobs  Queues the batch jobs
 	 * @param BatchRouting|null $routing  Picks the in-request or background path by batch size; null
 	 *                                    keeps the synchronous cap as the only cap
+	 * @param ILockingProvider|null $locks The file locks deferred work releases once it ran
+	 *                                     after the response; null releases nothing
 	 *
 	 * @return void
 	 *
@@ -56,6 +59,7 @@ final class BatchQueue {
 		public readonly BatchStateService $state,
 		public readonly JobQueueInterface $jobs,
 		public readonly ?BatchRouting $routing=null,
+		public readonly ?ILockingProvider $locks=null,
 	) {
 
 	}//end __construct()
