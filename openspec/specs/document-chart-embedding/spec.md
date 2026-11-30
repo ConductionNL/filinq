@@ -17,7 +17,7 @@ relationship id in the relationships part and in the drawing MUST be identical.
 
 None of these is optional and none degrades gracefully. A missing content-type
 override, a dangling relationship or a mismatched id produces a document the suite
-**refuses to open** — not a document with a missing chart.
+**refuses to open**, not a document with a missing chart.
 
 #### Scenario: The relationship id matches between the rels and the drawing
 
@@ -36,7 +36,7 @@ override, a dangling relationship or a mismatched id produces a document the sui
 
 The relationship id MUST be derived by scanning the existing relationships and
 taking the next free one. A fixed id works on a freshly generated document and
-silently REPLACES a real relationship — an image, a hyperlink, a header — on a
+silently REPLACES a real relationship (an image, a hyperlink, a header) on a
 document that already has several.
 
 #### Scenario: A document with six relationships gets the seventh
@@ -62,7 +62,7 @@ Padding a short series would draw a chart the caller did not describe; truncatin
 the categories would drop data. Neither is a safe guess, and the caller is a
 language model.
 
-A pie chart MUST refuse a second series and MUST NOT emit axis elements — a pie with
+A pie chart MUST refuse a second series and MUST NOT emit axis elements: a pie with
 axes opens with a repair prompt.
 
 #### Scenario: A short series is refused
