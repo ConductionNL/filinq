@@ -177,6 +177,27 @@ describe('the dashboard widgets', () => {
 		expect(rec.apps.every((a) => a.plugins[0].id === 'pinia' && Object.keys(a.mixins[0].methods).join() === 't,n')).toBe(true)
 	})
 
+	it('starts loading the widgets at once when the user\'s Dashboard layout shows one', async () => {
+		const loaded = vi.fn()
+		vi.doMock('@nextcloud/initial-state', () => ({ loadState: (app, key) => (app === 'dashboard' && key === 'layout' ? ['recommendations', 'docudesk-file-entities'] : null) }))
+		vi.doMock('../../src/dashboardWidgetApp.js', () => { loaded(); return { mountDashboardWidget: vi.fn() } })
+		await import('../../src/dashboard.js')
+		await vi.waitFor(() => expect(loaded).toHaveBeenCalledTimes(1))
+		vi.doUnmock('@nextcloud/initial-state')
+		vi.doUnmock('../../src/dashboardWidgetApp.js')
+	})
+
+	it('waits for a drawn widget when the layout shows none of filinq\'s', async () => {
+		const loaded = vi.fn()
+		vi.doMock('@nextcloud/initial-state', () => ({ loadState: () => ['recommendations'] }))
+		vi.doMock('../../src/dashboardWidgetApp.js', () => { loaded(); return { mountDashboardWidget: vi.fn() } })
+		await import('../../src/dashboard.js')
+		await new Promise((resolve) => setTimeout(resolve, 20))
+		expect(loaded).not.toHaveBeenCalled()
+		vi.doUnmock('@nextcloud/initial-state')
+		vi.doUnmock('../../src/dashboardWidgetApp.js')
+	})
+
 	it('keeps the entry free of Vue, pinia and the widgets, which load on demand (dashboard-widgets-on-demand)', () => {
 		const source = readFileSync(resolve(__dirname, '../../src/dashboard.js'), 'utf8')
 		expect(source).not.toMatch(/^import .* from '(vue|pinia|@nextcloud\/vue|@conduction\/nextcloud-vue|@nextcloud\/l10n)'/m)

@@ -10,7 +10,9 @@
  * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
  */
 
-// Must stay first: sets __webpack_public_path__ / __webpack_nonce__ — see setPublicPath.js.
+import { loadState } from '@nextcloud/initial-state'
+
+// Must come before the font CSS and any chunk load: sets __webpack_public_path__ / __webpack_nonce__ — see setPublicPath.js.
 // The widgets module is a chunk loaded from that path.
 import './setPublicPath.js'
 // The brand font's @font-face rules (a few hundred bytes of CSS) stay with the entry, as
@@ -37,7 +39,20 @@ function loadWidgets() {
    error. They are frozen because the Dashboard app persists the chosen ids
    in each user's own layout: renaming them silently drops the widget from
    every dashboard that already has it. */
-for (const id of ['docudesk-anonymization', 'docudesk-file-entities']) {
+const WIDGET_IDS = ['docudesk-anonymization', 'docudesk-file-entities']
+
+// When the user's Dashboard shows a filinq widget, start loading the widgets now,
+// beside the page's own scripts, instead of when the Dashboard draws the panel.
+try {
+	const layout = loadState('dashboard', 'layout', [])
+	if (Array.isArray(layout) && layout.some((id) => WIDGET_IDS.includes(id))) {
+		loadWidgets().catch(() => {})
+	}
+} catch {
+	// No Dashboard layout on this page: load on the first drawn widget.
+}
+
+for (const id of WIDGET_IDS) {
 	OCA.Dashboard.register(id, (el, { widget }) => loadWidgets()
 		.then((module) => module.mountDashboardWidget(id, el, widget.title))
 		.catch((error) => {
