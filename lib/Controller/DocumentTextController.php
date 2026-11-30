@@ -26,7 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Kernel\Contracts\DocumentTextReaderInterface;
+use OCA\Filinq\Kernel\Contracts\EditorPageSupportInterface;
+use OCA\Filinq\Kernel\Contracts\ReadableFileResolverInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -44,16 +45,18 @@ class DocumentTextController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                      $appName   App name.
-	 * @param IRequest                    $request   Request object.
-	 * @param DocumentTextReaderInterface $documents Reads a document as the signed-in user.
+	 * @param string                        $appName   App name.
+	 * @param IRequest                      $request   Request object.
+	 * @param EditorPageSupportInterface    $documents Reads a document as the signed-in user, as the agent does.
+	 * @param ReadableFileResolverInterface $files     The file behind an id, as the reader may read it.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly DocumentTextReaderInterface $documents,
+		private readonly EditorPageSupportInterface $documents,
+		private readonly ReadableFileResolverInterface $files,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 
@@ -74,13 +77,45 @@ class DocumentTextController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function read(int $fileId): JSONResponse {
+		if ($this->mayAccessFile(fileId: $fileId) === false) {
+			return $this->notFound();
+		}
+
 		try {
 			$read = $this->documents->readDocument(fileId: $fileId);
 		} catch (RuntimeException) {
-			return new JSONResponse(data: ['error' => 'Document not found'], statusCode: Http::STATUS_NOT_FOUND);
+			return $this->notFound();
 		}
 
 		return new JSONResponse(data: $read, statusCode: Http::STATUS_OK);
 
 	}//end read()
+
+	/**
+	 * Whether the caller may read the file: the resolver opens it only through
+	 * the caller's own access, so a file they may not read and one that does
+	 * not exist answer alike.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return bool True when the caller may read the file.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	private function mayAccessFile(int $fileId): bool {
+		return $this->files->node(fileId: $fileId) !== null;
+
+	}//end mayAccessFile()
+
+	/**
+	 * The one answer for every document the caller cannot have.
+	 *
+	 * @return JSONResponse 404.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	private function notFound(): JSONResponse {
+		return new JSONResponse(data: ['error' => 'Document not found'], statusCode: Http::STATUS_NOT_FOUND);
+
+	}//end notFound()
 }//end class

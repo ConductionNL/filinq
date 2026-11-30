@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Editing;
 
-use OCA\Filinq\Kernel\Contracts\DocumentTextReaderInterface;
 use OCA\Filinq\Service\DocumentGenerationRecord;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
 use OCA\Filinq\Service\PdfConversionService;
@@ -56,7 +55,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
-class DocumentAgentService implements DocumentTextReaderInterface {
+class DocumentAgentService {
 
 	/**
 	 * The PDF conversion cascade.

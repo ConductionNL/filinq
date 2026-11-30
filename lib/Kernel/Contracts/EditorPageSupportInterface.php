@@ -1,10 +1,11 @@
 <?php
 
 /**
- * Contract of DocumentAgentService
+ * Contract of EditorPageSupport
  *
- * The part of the DocumentAgentService service that callers in other components use,
- * so they depend on this contract instead of the implementation.
+ * What the pages that host an office editor need from the server when an
+ * agent edit is delivered there, so callers in other components depend on
+ * this contract instead of the editing implementation.
  *
  * @category  Kernel
  * @package   OCA\Filinq\Kernel\Contracts
@@ -23,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Kernel\Contracts;
 
 /**
- * Contract of DocumentAgentService.
+ * Contract of EditorPageSupport.
  *
  * @category Kernel
  * @package  OCA\Filinq\Kernel\Contracts
@@ -33,7 +34,16 @@ namespace OCA\Filinq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface DocumentTextReaderInterface {
+interface EditorPageSupportInterface {
+	/**
+	 * The app ids whose pages host an office editor that can take an agent edit.
+	 *
+	 * @return list<string> The lock owners of the declared editors, lowercase.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	public function hostApps(): array;
+
 	/**
 	 * The anchored text of a Word or OpenDocument text file, as the signed-in user may read it.
 	 *

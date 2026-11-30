@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\EventListener;
 
 use OCA\Filinq\Kernel\AppIdentity;
-use OCA\Filinq\Kernel\Contracts\EditorHostAppsInterface;
+use OCA\Filinq\Kernel\Contracts\EditorPageSupportInterface;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -62,12 +62,12 @@ class EditorRelayScriptListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param EditorHostAppsInterface $editors The declared editors; their lock owners are their app ids.
+	 * @param EditorPageSupportInterface $editors Names the apps whose pages host a declared editor.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly EditorHostAppsInterface $editors,
+		private readonly EditorPageSupportInterface $editors,
 	) {
 	}//end __construct()
 
@@ -111,7 +111,7 @@ class EditorRelayScriptListener implements IEventListener {
 			return false;
 		}
 
-		return $app === self::FILES_APP || in_array($app, $this->editors->owners(), true);
+		return $app === self::FILES_APP || in_array($app, $this->editors->hostApps(), true);
 
 	}//end hostsAnEditor()
 }//end class

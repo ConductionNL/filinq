@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 require_once __DIR__ . '/../Dashboard/Stubs/RecordingOcpUtil.php';
 
 use OCA\Filinq\EventListener\EditorRelayScriptListener;
+use OCA\Filinq\Kernel\Contracts\EditorPageSupportInterface;
 use OCA\Filinq\Service\Editing\EditorDeliveryRegistry;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -67,12 +68,21 @@ class EditorRelayScriptListenerTest extends TestCase {
 	}//end tearDown()
 
 	/**
-	 * A listener over the shipped registry.
+	 * A listener over the shipped registry, or over these host apps.
+	 *
+	 * @param list<string> $apps The host apps; none means the shipped registry's.
 	 *
 	 * @return EditorRelayScriptListener
 	 */
-	private function listener(): EditorRelayScriptListener {
-		return new EditorRelayScriptListener(editors: new EditorDeliveryRegistry());
+	private function listener(array $apps=[]): EditorRelayScriptListener {
+		$editors = $this->createMock(originalClassName: EditorPageSupportInterface::class);
+		if ($apps === []) {
+			$apps = (new EditorDeliveryRegistry())->owners();
+		}
+
+		$editors->method('hostApps')->willReturn($apps);
+
+		return new EditorRelayScriptListener(editors: $editors);
 
 	}//end listener()
 
@@ -129,12 +139,12 @@ class EditorRelayScriptListenerTest extends TestCase {
 	}//end testOtherPagesLoadNothing()
 
 	/**
-	 * Without a readable registry only Files hosts an editor.
+	 * With no declared editor app only Files hosts an editor.
 	 *
 	 * @return void
 	 */
 	public function testWithoutARegistryOnlyFilesHostsAnEditor(): void {
-		$listener = new EditorRelayScriptListener(editors: new EditorDeliveryRegistry(path: '/nonexistent/editor-delivery.json'));
+		$listener = $this->listener(apps: ['   ']);
 
 		self::assertTrue(condition: $listener->hostsAnEditor(app: ' Files '));
 		self::assertFalse(condition: $listener->hostsAnEditor(app: 'onlyoffice'));

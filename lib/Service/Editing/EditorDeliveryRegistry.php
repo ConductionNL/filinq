@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Editing;
 
 use JsonException;
-use OCA\Filinq\Kernel\Contracts\EditorHostAppsInterface;
 
 /**
  * Reads the declared editors and their delivery adapters.
@@ -39,7 +38,7 @@ use OCA\Filinq\Kernel\Contracts\EditorHostAppsInterface;
  *
  * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
  */
-class EditorDeliveryRegistry implements EditorHostAppsInterface {
+class EditorDeliveryRegistry {
 
 	/**
 	 * The shipped registry file.
