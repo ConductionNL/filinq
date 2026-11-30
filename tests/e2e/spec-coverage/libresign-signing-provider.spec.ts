@@ -25,7 +25,9 @@ import { waitForNcContentReady } from './_helpers.ts'
  * @param available What the server should say about LibreSign
  */
 async function settingsWithLibreSign(page: Page, available: boolean): Promise<void> {
-	await page.route('**/apps/filinq/api/settings', async (route) => {
+	// A predicate on the path, not a glob: the admin page asks for
+	// `api/settings?include=registers`, and a glob does not match the query.
+	await page.route((url) => url.pathname.endsWith('/apps/filinq/api/settings'), async (route) => {
 		if (route.request().method() !== 'GET') {
 			await route.continue()
 			return
