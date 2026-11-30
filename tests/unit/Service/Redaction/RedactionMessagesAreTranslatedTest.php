@@ -32,7 +32,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests that the redaction gates' messages are in the catalogues.
+ * Tests that the download gate's messages are in the catalogues.
  */
 class RedactionMessagesAreTranslatedTest extends TestCase {
 
@@ -42,7 +42,6 @@ class RedactionMessagesAreTranslatedTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const SOURCES = [
-		'lib/Service/Redaction/RedactionReviewGate.php',
 		'lib/Service/Redaction/DownloadAgreementGate.php',
 	];
 

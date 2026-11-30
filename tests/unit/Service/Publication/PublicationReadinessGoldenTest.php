@@ -25,12 +25,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Publication;
 
 use DateTimeImmutable;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\Publication\PublicationReadiness;
 use OCA\Filinq\Service\Publication\PublicationStore;
-use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
 use OCA\Filinq\Service\RedactionAccessibilityService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -68,9 +68,9 @@ class PublicationReadinessGoldenTest extends TestCase {
 	/**
 	 * The review mark double.
 	 *
-	 * @var RedactionReviewMarkRepository&MockObject
+	 * @var WorkbenchEngineBridgeInterface&MockObject
 	 */
-	private RedactionReviewMarkRepository&MockObject $marks;
+	private WorkbenchEngineBridgeInterface&MockObject $marks;
 
 	/**
 	 * The store double.
@@ -104,7 +104,7 @@ class PublicationReadinessGoldenTest extends TestCase {
 		$this->consents = $this->createMock(ConsentService::class);
 		$this->consentConfig = $this->createMock(ConsentCrudService::class);
 		$this->policies = $this->createMock(PolicyMatchService::class);
-		$this->marks = $this->createMock(RedactionReviewMarkRepository::class);
+		$this->marks = $this->createMock(WorkbenchEngineBridgeInterface::class);
 		$this->store = $this->createMock(PublicationStore::class);
 		$this->accessibility = $this->createMock(RedactionAccessibilityService::class);
 
@@ -302,9 +302,13 @@ class PublicationReadinessGoldenTest extends TestCase {
 			$this->calls[] = 'copy:' . $fileId;
 			return $redacted;
 		});
-		$this->marks->method('findFor')->willReturnCallback(function (string $document) use ($mark): ?array {
-			$this->calls[] = 'mark:' . $document;
-			return $mark;
+		$this->marks->method('marksFor')->willReturnCallback(function (array $fileIds) use ($mark): array {
+			$this->calls[] = 'mark:' . implode(',', $fileIds);
+			if ($mark === null) {
+				return [];
+			}
+
+			return array_fill_keys($fileIds, $mark);
 		});
 		$this->consentConfig->method('getConsentConfig')->willReturnCallback(function (): array {
 			$this->calls[] = 'config';

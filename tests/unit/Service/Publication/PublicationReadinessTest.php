@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Publication;
 
 use DateTimeImmutable;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
@@ -32,7 +33,6 @@ use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\Publication\PdfUaReadinessCheck;
 use OCA\Filinq\Service\Publication\PublicationReadiness;
 use OCA\Filinq\Service\Publication\PublicationStore;
-use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\AccessibilityGuidance;
@@ -125,8 +125,8 @@ class PublicationReadinessTest extends TestCase {
 		$consents->method('getConsentsByDocument')->willReturn([]);
 		$consentConfig = $this->createMock(ConsentCrudService::class);
 		$consentConfig->method('getConsentConfig')->willReturn(['register' => 'filinq', 'schema' => 'consent']);
-		$marks = $this->createMock(RedactionReviewMarkRepository::class);
-		$marks->method('findFor')->willReturn(['by' => 'petra']);
+		$marks = $this->createMock(WorkbenchEngineBridgeInterface::class);
+		$marks->method('marksFor')->willReturnCallback(fn (array $fileIds): array => array_fill_keys($fileIds, ['checkedBy' => 'petra', 'checkedAt' => '']));
 		$store = $this->createMock(PublicationStore::class);
 		$store->method('findRedactedCopy')->willReturn(self::COPY);
 		$store->method('findWithheldLink')->willReturn($withheld);

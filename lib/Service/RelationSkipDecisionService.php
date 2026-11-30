@@ -27,6 +27,7 @@ namespace OCA\Filinq\Service;
 
 use Exception;
 use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -62,7 +63,8 @@ class RelationSkipDecisionService {
 	 * @param IRootFolder $rootFolder Root folder, used to resolve the acting user's own file tree.
 	 * @param ProhibitionOverrideAuthority $authority Who may release a prohibition match.
 	 * @param ProhibitionOverrideCommitter $committer Records a release in prohibitionOverrideAudit.
-	 * @param WorkbenchEngineBridgeInterface $engine Writes the include or skip as OpenRegister's decision.
+	 * @param WorkbenchEngineBridgeInterface|null $engine Writes the include or skip as OpenRegister's decision;
+	 *                                                  null writes the same fields through the mapper.
 	 *
 	 * @return void
 	 */
@@ -74,7 +76,7 @@ class RelationSkipDecisionService {
 		private readonly IRootFolder $rootFolder,
 		private readonly ProhibitionOverrideAuthority $authority,
 		private readonly ProhibitionOverrideCommitter $committer,
-		private readonly WorkbenchEngineBridgeInterface $engine,
+		private readonly ?WorkbenchEngineBridgeInterface $engine=null,
 	) {
 		$this->tier = new ProhibitionSkipTier();
 
@@ -148,7 +150,16 @@ class RelationSkipDecisionService {
 
 		// The include or skip is OpenRegister's decision (REQ-RWB-02): `redact` or
 		// `release`, written explicitly so OpenRegister's review gate counts it.
-		$this->engine->decide(relation: $relation, skip: $skip, bases: $bases, actor: $user);
+		if ($this->engine !== null) {
+			$this->engine->decide(relation: $relation, skip: $skip, bases: $bases, actor: $user);
+		} else {
+			$fields = ['skipAnonymization' => $skip, 'decision' => WorkbenchEngineBridge::decisionOf(skip: $skip)];
+			if ($bases !== null) {
+				$fields['bases'] = $bases;
+			}
+
+			$mapper->updateDecisionMetadata($relation, $fields, $user);
+		}
 
 		return ['status' => 200, 'body' => ['status' => 'ok', 'skipAnonymization' => $skip]];
 	}//end apply()

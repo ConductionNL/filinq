@@ -1,20 +1,14 @@
 <?php
 
 /**
- * The anonymise path really asks the gate, and a refusal writes nothing.
+ * The anonymise path hands the review to OpenRegister, and its refusal stops the run.
  *
- * 🔴 THE FAILURE THIS FILE EXISTS FOR IS A GATE THAT PASSES ITS OWN TESTS AND
- * IS NEVER CALLED. `RedactionReviewGate` shipped with eleven green cases and
- * no call site: every output path ran past it, and the suite said so nowhere.
- * So these assertions are not about the gate's answer. They are about the
- * runner: when the gate refuses, `DocumentAnonymizeRunner::run()` must not
- * happen at all, because a document that reaches the runner gets a file
- * written for it and that file is the thing that leaves the building.
- *
- * 🔴 AND IT IS ASSERTED ON BOTH PUBLIC ENTRY POINTS. `anonymizeDocument()` and
- * `anonymizeDocumentWithBasisSummary()` are the two doors the API, the batch
- * path and the folder job come through. A guard on one of them is a guard with
- * a way around it.
+ * filinq has no review gate of its own any more (REQ-RWB-02): OpenRegister
+ * refuses a copy nobody checked where the copy is written. What filinq still
+ * owes is two things, asserted here on both public entry points: a Woo run
+ * asks OpenRegister for four eyes (REQ-RWB-09), and OpenRegister's refusal
+ * reaches the caller as filinq's RedactionNotReviewedException, with nothing
+ * done after it.
  *
  * @category  Test
  * @package   OCA\Filinq\Tests\Unit\Service\Redaction
@@ -25,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -34,168 +28,129 @@ namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 
 use OCA\Filinq\Exception\RedactionNotReviewedException;
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\AnonymizeOptions;
 use OCA\Filinq\Service\DocumentAnonymizeRunner;
-use OCA\Filinq\Service\Redaction\DetectionRunIdentity;
 use OCA\Filinq\Service\Redaction\FourEyesPolicy;
-use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
-use OCA\Filinq\Service\Redaction\RedactionReviewGate;
-use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
-use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Tests\Unit\Service\BuildsAnonymizationService;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests that AnonymizationService enforces the review gate.
+ * Four eyes and OpenRegister's refusal on the anonymise entry points.
+ *
+ * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 class AnonymizationServiceReviewGateTest extends TestCase {
 
 	use BuildsAnonymizationService;
 
 	/**
-	 * What one detection run found.
-	 *
-	 * @var array<int, array<string, mixed>>
+	 * One detection the run would black out.
 	 */
 	private const FOUND = [
 		['entityType' => 'PERSON', 'text' => 'Fatima El-Amrani', 'start' => 120, 'end' => 136],
 	];
 
 	/**
-	 * An unreviewed document produces no file through the ordinary door.
+	 * A run the four-eyes policy covers asks OpenRegister for four eyes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function testAnUnreviewedDocumentNeverReachesTheRunner(): void {
-		$runner = $this->runnerThatMustNotRun();
-		$service = $this->serviceWith(runner: $runner, mark: null);
-
-		$this->expectException(RedactionNotReviewedException::class);
+	public function testARunUnderFourEyesAsksOpenRegisterForThem(): void {
+		$seen = [];
+		$service = $this->serviceWith(runner: $this->recordingRunner(seen: $seen), fourEyes: true);
 
 		$service->anonymizeDocument(fileId: 42, entities: self::FOUND);
-
-	}//end testAnUnreviewedDocumentNeverReachesTheRunner()
-
-	/**
-	 * Nor through the grondslagen door.
-	 *
-	 * @return void
-	 */
-	public function testTheSummaryEntryPointIsGatedToo(): void {
-		$runner = $this->runnerThatMustNotRun();
-		$service = $this->serviceWith(runner: $runner, mark: null);
-
-		$this->expectException(RedactionNotReviewedException::class);
-
 		$service->anonymizeDocumentWithBasisSummary(fileId: 42, entities: self::FOUND);
 
-	}//end testTheSummaryEntryPointIsGatedToo()
+		$this->assertSame([true, true], array_column($seen, 'fourEyes'));
+
+	}//end testARunUnderFourEyesAsksOpenRegisterForThem()
 
 	/**
-	 * A mark from an earlier detection run does not open the door.
+	 * A run outside the policy leaves four eyes to OpenRegister's own setting.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function testAStaleMarkDoesNotOpenTheDoor(): void {
-		$runs = new DetectionRunIdentity();
-		$runner = $this->runnerThatMustNotRun();
-		$service = $this->serviceWith(
-			runner: $runner,
-			mark: [
-				'document' => '42',
-				'detectionRun' => $runs->of(fileId: 42, entities: []),
-				'checkedBy' => 'noor',
-				'checkedAt' => '2026-09-18T09:00:00+00:00',
-			]
-		);
+	public function testARunOutsideFourEyesLeavesOpenRegistersSetting(): void {
+		$seen = [];
+		$service = $this->serviceWith(runner: $this->recordingRunner(seen: $seen), fourEyes: false);
 
-		$this->expectException(RedactionNotReviewedException::class);
+		$service->anonymizeDocument(fileId: 42, entities: self::FOUND, options: (new AnonymizeOptions())->withUserId(userId: 'noor'));
 
-		$service->anonymizeDocument(fileId: 42, entities: self::FOUND);
+		$this->assertArrayHasKey('fourEyes', $seen[0]);
+		$this->assertNull($seen[0]['fourEyes']);
 
-	}//end testAStaleMarkDoesNotOpenTheDoor()
+	}//end testARunOutsideFourEyesLeavesOpenRegistersSetting()
 
 	/**
-	 * A checked document does reach the runner, so the gate is a gate and not a wall.
+	 * OpenRegister's refusal reaches the caller on both entry points.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function testACheckedDocumentReachesTheRunner(): void {
-		$runs = new DetectionRunIdentity();
-
+	public function testOpenRegistersRefusalReachesTheCaller(): void {
 		$runner = $this->getMockBuilder(DocumentAnonymizeRunner::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['run'])
 			->getMock();
-		$runner->expects($this->once())
+		$runner->expects($this->exactly(2))
 			->method('run')
-			->willReturn(['anonymizedFileId' => 99]);
+			->willThrowException(new RedactionNotReviewedException(reason: 'no-mark', message: 'This document must be checked before it is anonymised.', document: '42'));
 
-		$service = $this->serviceWith(
-			runner: $runner,
-			mark: [
-				'document' => '42',
-				'detectionRun' => $runs->of(fileId: 42, entities: self::FOUND),
-				'checkedBy' => 'noor',
-				'checkedAt' => '2026-09-18T09:00:00+00:00',
-			]
-		);
+		$service = $this->serviceWith(runner: $runner, fourEyes: false);
 
-		$result = $service->anonymizeDocument(fileId: 42, entities: self::FOUND);
+		foreach (['anonymizeDocument', 'anonymizeDocumentWithBasisSummary'] as $entry) {
+			try {
+				$service->{$entry}(fileId: 42, entities: self::FOUND);
+				$this->fail($entry . ' wrote a copy OpenRegister refused');
+			} catch (RedactionNotReviewedException $refusal) {
+				$this->assertSame('no-mark', $refusal->getReason());
+			}
+		}
 
-		$this->assertSame(99, $result['anonymizedFileId']);
-
-	}//end testACheckedDocumentReachesTheRunner()
+	}//end testOpenRegistersRefusalReachesTheCaller()
 
 	/**
-	 * A runner that fails the test if anything calls it.
+	 * A runner that records the options of every run.
 	 *
-	 * @return DocumentAnonymizeRunner&MockObject The runner.
+	 * @param array<int, array<string, mixed>> $seen The options seen, by reference.
+	 *
+	 * @return DocumentAnonymizeRunner The runner.
 	 */
-	private function runnerThatMustNotRun(): DocumentAnonymizeRunner {
+	private function recordingRunner(array &$seen): DocumentAnonymizeRunner {
 		$runner = $this->getMockBuilder(DocumentAnonymizeRunner::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['run'])
 			->getMock();
-
-		$runner->expects($this->never())->method('run');
+		$runner->method('run')->willReturnCallback(
+			function (int $fileId, array $entities, array $options) use (&$seen): array {
+				$seen[] = $options;
+				return ['anonymizedFileId' => 99];
+			}
+		);
 
 		return $runner;
 
-	}//end runnerThatMustNotRun()
+	}//end recordingRunner()
 
 	/**
-	 * The real service, over a real guard, over the given mark.
+	 * The service with this runner and a four-eyes policy that applies or not.
 	 *
-	 * The guard is REAL here. A guard double would assert that the service
-	 * calls something, which is weaker than asserting that an unreviewed
-	 * document produces no file.
-	 *
-	 * @param DocumentAnonymizeRunner   $runner The runner.
-	 * @param array<string, mixed>|null $mark   The mark the store holds.
+	 * @param DocumentAnonymizeRunner $runner   The runner.
+	 * @param bool                    $fourEyes Whether the policy applies.
 	 *
 	 * @return AnonymizationService The service.
 	 */
-	private function serviceWith(DocumentAnonymizeRunner $runner, ?array $mark): AnonymizationService {
-		$marks = $this->getMockBuilder(RedactionReviewMarkRepository::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['findFor', 'save'])
-			->getMock();
-		$marks->method('findFor')->willReturn($mark);
+	private function serviceWith(DocumentAnonymizeRunner $runner, bool $fourEyes): AnonymizationService {
+		$policy = $this->createMock(FourEyesPolicy::class);
+		$policy->method('appliesTo')->willReturn($fourEyes);
 
-		$guard = new RedactionOutputGuard(
-			gate: new RedactionReviewGate(),
-			marks: $marks,
-			runs: new DetectionRunIdentity(),
-			fourEyes: new FourEyesPolicy(settings: $this->createConfiguredMock(SettingsService::class, ['getFourEyesMode' => 'off']))
-		);
-
-		return $this->makeAnonymizationServiceFrom(
-			deps: [
-				'anonymizeRunner' => $runner,
-				'reviewGuard' => $guard,
-			]
-		);
+		return $this->makeAnonymizationServiceFrom(['anonymizeRunner' => $runner, 'fourEyes' => $policy]);
 
 	}//end serviceWith()
 }//end class

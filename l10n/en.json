@@ -2905,6 +2905,7 @@
         "The check does not say who did it. Check the detected data again before anonymising.": "The check does not say who did it. Check the detected data again before anonymising.",
         "A check is signed by a person, and this request has none.": "A check is signed by a person, and this request has none.",
         "The check could not be recorded, so the document is still not checked. Try again.": "The check could not be recorded, so the document is still not checked. Try again.",
+        "You may not mark this document as checked.": "You may not mark this document as checked.",
         "Ask about at most %s documents at a time.": "Ask about at most %s documents at a time.",
         "%n files still need a check before they can be anonymised:": "%n files still need a check before they can be anonymised:",
         "The checked files are anonymised. %n files were not checked and were left alone:": "The checked files are anonymised. %n files were not checked and were left alone:",

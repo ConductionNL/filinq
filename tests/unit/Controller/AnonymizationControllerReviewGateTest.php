@@ -31,15 +31,10 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\AnonymizationController;
 use OCA\Filinq\Controller\Support\AnonymizationServices;
+use OCA\Filinq\Exception\RedactionNotReviewedException;
 use OCA\Filinq\Service\AnonymizeRequestService;
 use OCA\Filinq\Service\DocumentAnonymizeRunner;
 use OCA\Filinq\Service\FileListingService;
-use OCA\Filinq\Service\Redaction\DetectionRunIdentity;
-use OCA\Filinq\Service\Redaction\FourEyesPolicy;
-use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
-use OCA\Filinq\Service\Redaction\RedactionReviewGate;
-use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
-use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Tests\Unit\Service\BuildsAnonymizationService;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -55,14 +50,16 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * AnonymizationController::anonymize() over the human review gate.
+ * The single anonymise path answers OpenRegister's review refusal with 409.
+ *
+ * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 class AnonymizationControllerReviewGateTest extends TestCase {
 
 	use BuildsAnonymizationService;
 
 	/**
-	 * The entities as the review screen sends them.
+	 * The entities the reviewer sends.
 	 */
 	private const SENT = [
 		['type' => 'PERSON', 'value' => 'Jan de Wit', 'confidence' => 0.92],
@@ -70,125 +67,72 @@ class AnonymizationControllerReviewGateTest extends TestCase {
 	];
 
 	/**
-	 * No mark: 409, the reason by name, the message to translate, and no file.
+	 * OpenRegister refusing an unchecked document is a conflict with its reason, not a server error.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testAnUncheckedDocumentIsAConflictNotAServerError(): void {
-		$response = $this->controllerOver(mark: null, runner: $this->runnerThatMustNotRun())
+		$response = $this->controllerOver(runner: $this->runnerRefusedBy(reason: 'no-mark'))
 			->anonymize(fileId: 42);
 
 		$this->assertSame(409, $response->getStatus());
-		$this->assertSame(RedactionReviewGate::NEVER_CHECKED, $response->getData()['reviewRequired']);
-		$this->assertSame('Check the detected data first', $response->getData()['error']);
+		$this->assertSame('no-mark', $response->getData()['reviewRequired']);
 		$this->assertSame('42', $response->getData()['document']);
 
 	}//end testAnUncheckedDocumentIsAConflictNotAServerError()
 
 	/**
-	 * A mark over different findings: 409 with its own instruction.
+	 * Under four eyes the checker is refused the same way, with OpenRegister's words.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function testAMarkOverOtherFindingsIsAConflictToo(): void {
-		$stale = $this->guardOver(marks: $this->storeThatEchoes())
-			->markChecked(fileId: 42, entities: [self::SENT[0]], checkedBy: 'ingrid');
-
-		$response = $this->controllerOver(mark: $stale, runner: $this->runnerThatMustNotRun())
+	public function testTheCheckerUnderFourEyesIsAConflictToo(): void {
+		$response = $this->controllerOver(runner: $this->runnerRefusedBy(reason: 'four-eyes-same-person'))
 			->anonymize(fileId: 42);
 
 		$this->assertSame(409, $response->getStatus());
-		$this->assertSame(RedactionReviewGate::CHECKED_AN_OLDER_RUN, $response->getData()['reviewRequired']);
-		$this->assertStringContainsString('changed after the check', $response->getData()['error']);
+		$this->assertSame('four-eyes-same-person', $response->getData()['reviewRequired']);
+		$this->assertSame('OpenRegister refused: four-eyes-same-person', $response->getData()['error']);
 
-	}//end testAMarkOverOtherFindingsIsAConflictToo()
+	}//end testTheCheckerUnderFourEyesIsAConflictToo()
 
 	/**
-	 * Control: the mark the review endpoint records over the sent entities opens the door.
+	 * A runner that meets OpenRegister's refusal, as the real one turns it into filinq's.
 	 *
-	 * @return void
+	 * @param string $reason OpenRegister's reason.
+	 *
+	 * @return DocumentAnonymizeRunner The runner.
 	 */
-	public function testAMarkOverTheSentEntitiesLetsTheRunThrough(): void {
-		$mark = $this->guardOver(marks: $this->storeThatEchoes())
-			->markChecked(fileId: 42, entities: array_reverse(self::SENT), checkedBy: 'ingrid');
-
+	private function runnerRefusedBy(string $reason): DocumentAnonymizeRunner {
 		$runner = $this->getMockBuilder(DocumentAnonymizeRunner::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['run'])
 			->getMock();
-		$runner->expects($this->once())->method('run')->willReturn(['anonymizedFileId' => 99]);
-
-		$response = $this->controllerOver(mark: $mark, runner: $runner)->anonymize(fileId: 42);
-
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(99, $response->getData()['anonymizedFileId']);
-
-	}//end testAMarkOverTheSentEntitiesLetsTheRunThrough()
-
-	/**
-	 * A real guard over the given mark store.
-	 *
-	 * @param RedactionReviewMarkRepository $marks The store.
-	 *
-	 * @return RedactionOutputGuard The guard.
-	 */
-	private function guardOver(RedactionReviewMarkRepository $marks): RedactionOutputGuard {
-		return new RedactionOutputGuard(
-			gate: new RedactionReviewGate(),
-			marks: $marks,
-			runs: new DetectionRunIdentity(),
-			fourEyes: new FourEyesPolicy(settings: $this->createConfiguredMock(SettingsService::class, ['getFourEyesMode' => 'off']))
+		$runner->method('run')->willThrowException(
+			new RedactionNotReviewedException(
+				reason: $reason,
+				message: 'OpenRegister refused: ' . $reason,
+				document: '42',
+				instruction: 'OpenRegister refused: ' . $reason
+			)
 		);
-
-	}//end guardOver()
-
-	/**
-	 * A mark store that hands back what it was given.
-	 *
-	 * @return RedactionReviewMarkRepository The double.
-	 */
-	private function storeThatEchoes(): RedactionReviewMarkRepository {
-		$marks = $this->getMockBuilder(RedactionReviewMarkRepository::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['findFor', 'save'])
-			->getMock();
-		$marks->method('save')->willReturnArgument(0);
-
-		return $marks;
-
-	}//end storeThatEchoes()
-
-	/**
-	 * A runner that fails the test when it is reached.
-	 *
-	 * @return DocumentAnonymizeRunner The double.
-	 */
-	private function runnerThatMustNotRun(): DocumentAnonymizeRunner {
-		$runner = $this->getMockBuilder(DocumentAnonymizeRunner::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['run'])
-			->getMock();
-		$runner->expects($this->never())->method('run');
 
 		return $runner;
 
-	}//end runnerThatMustNotRun()
+	}//end runnerRefusedBy()
 
 	/**
-	 * The controller over a real service graph whose guard finds the given mark.
+	 * The controller over the real anonymiser and this runner.
 	 *
-	 * @param array<string, mixed>|null $mark   The stored mark, or none.
-	 * @param DocumentAnonymizeRunner   $runner The runner.
+	 * @param DocumentAnonymizeRunner $runner The runner.
 	 *
 	 * @return AnonymizationController The controller.
 	 */
-	private function controllerOver(?array $mark, DocumentAnonymizeRunner $runner): AnonymizationController {
-		$marks = $this->getMockBuilder(RedactionReviewMarkRepository::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['findFor', 'save'])
-			->getMock();
-		$marks->method('findFor')->willReturn($mark);
-
+	private function controllerOver(DocumentAnonymizeRunner $runner): AnonymizationController {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
@@ -213,7 +157,6 @@ class AnonymizationControllerReviewGateTest extends TestCase {
 			deps: [
 				'container' => $container,
 				'anonymizeRunner' => $runner,
-				'reviewGuard' => $this->guardOver(marks: $marks),
 			]
 		);
 

@@ -25,6 +25,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Publication;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
@@ -40,7 +41,6 @@ use OCA\Filinq\Service\Publication\PublicationPipelineSources;
 use OCA\Filinq\Service\RetentionSurfaceService;
 use OCA\Filinq\Service\Publication\PublicationReadiness;
 use OCA\Filinq\Service\Publication\PublicationStore;
-use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
@@ -312,8 +312,8 @@ class PublicationPipelineServiceTest extends TestCase {
 		$policies->method('matchProhibition')->willReturnCallback(
 			static fn (string $entityText): ?array => ($entityText === 'Verboden Persoon') ? ['uuid' => 'prohibition-7', 'kind' => 'prohibition', 'entityType' => 'PERSON', 'primaryName' => 'x'] : null
 		);
-		$marks = $this->createMock(RedactionReviewMarkRepository::class);
-		$marks->method('findFor')->willReturnCallback(fn (): ?array => $this->reviewed ? ['detectionRun' => 'run-1'] : null);
+		$marks = $this->createMock(WorkbenchEngineBridgeInterface::class);
+		$marks->method('marksFor')->willReturnCallback(fn (array $fileIds): array => $this->reviewed ? array_fill_keys($fileIds, ['checkedBy' => 'noor', 'checkedAt' => '2026-11-30T08:00:00+00:00']) : []);
 
 		$copy = $this->createMock(File::class);
 		$copy->method('getName')->willReturn('besluit-geanonimiseerd.pdf');

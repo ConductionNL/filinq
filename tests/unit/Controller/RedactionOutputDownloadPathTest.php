@@ -43,7 +43,6 @@ use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Redaction\DownloadAgreementGate;
 use OCA\Filinq\Service\Redaction\DownloadAgreementRepository;
 use OCA\Filinq\Service\Redaction\PublicationListComposer;
-use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -178,10 +177,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 		return new RedactionOutputController(
 			'filinq',
 			$this->createMock(IRequest::class),
-			$this->getMockBuilder(RedactionOutputGuard::class)
-				->disableOriginalConstructor()
-				->onlyMethods(['markChecked'])
-				->getMock(),
+			$this->createMock(\OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
 			$this->getMockBuilder(PublicationListComposer::class)
 				->disableOriginalConstructor()
 				->onlyMethods(['compose'])

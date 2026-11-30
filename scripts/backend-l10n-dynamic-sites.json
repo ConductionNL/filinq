@@ -94,10 +94,6 @@
 			"source": "tree",
 			"from": "the literal sentences its callers pass"
 		},
-		"lib/Service/Redaction/RedactionReviewGate.php::say::$message": {
-			"source": "tree",
-			"from": "the literal sentences its callers pass"
-		},
 		"lib/Service/TemplateRenderer.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal sentences its callers pass (chart and image failure sentences, written in the same class and lib/Service/Charts)"

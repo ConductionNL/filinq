@@ -31,10 +31,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\RedactionOutputController;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\AnonymizeRequestService;
 use OCA\Filinq\Service\Redaction\DownloadAgreementGate;
 use OCA\Filinq\Service\Redaction\PublicationListComposer;
-use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -42,7 +42,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use RuntimeException;
 
 /**
  * `RedactionOutputController`.
@@ -85,7 +84,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 * @param PublicationListComposer      $composer   The composer.
 	 * @param DownloadAgreementGate        $agreements The agreement gate.
 	 * @param string                       $uid        Who is asking, or '' for nobody.
-	 * @param RedactionOutputGuard|null    $guard      The review guard, or a silent double.
+	 * @param WorkbenchEngineBridgeInterface|null $guard OpenRegister's review marks, or a silent double.
 	 * @param AnonymizeRequestService|null $access     The file access check, or one that grants.
 	 *
 	 * @return RedactionOutputController The controller.
@@ -94,7 +93,7 @@ class RedactionOutputControllerTest extends TestCase {
 		PublicationListComposer $composer,
 		DownloadAgreementGate $agreements,
 		string $uid = 'beheerder',
-		?RedactionOutputGuard $guard = null,
+		?WorkbenchEngineBridgeInterface $guard = null,
 		?AnonymizeRequestService $access = null,
 	): RedactionOutputController {
 		$session = $this->createMock(IUserSession::class);
@@ -240,15 +239,12 @@ class RedactionOutputControllerTest extends TestCase {
 	}//end testWithNoSessionTheAcceptanceNamesNobody()
 
 	/**
-	 * A review guard double that can only do what the real one can.
+	 * A double of the bridge to OpenRegister's review marks.
 	 *
-	 * @return RedactionOutputGuard&\PHPUnit\Framework\MockObject\MockObject The double.
+	 * @return WorkbenchEngineBridgeInterface&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
-	private function guard(): RedactionOutputGuard {
-		return $this->getMockBuilder(RedactionOutputGuard::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['markChecked', 'marksFor'])
-			->getMock();
+	private function guard(): WorkbenchEngineBridgeInterface {
+		return $this->createMock(WorkbenchEngineBridgeInterface::class);
 	}//end guard()
 
 	/**
@@ -277,22 +273,22 @@ class RedactionOutputControllerTest extends TestCase {
 	}//end access()
 
 	/**
-	 * A check is recorded for the session user, over the entities sent.
+	 * A check is recorded as OpenRegister's review mark, which names the session user.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-anonymise-asks-for-the-review-mark/tasks.md#task-2
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testACheckIsSignedByTheSessionUser(): void {
-		$entities = [['type' => 'PERSON', 'value' => 'Jan de Wit']];
 		$guard = $this->guard();
 		$guard->expects($this->once())
-			->method('markChecked')
-			->with(42, $entities, 'ingrid', '', '')
-			->willReturn(['document' => '42', 'checkedBy' => 'ingrid']);
+			->method('markReviewed')
+			->with(42)
+			->willReturn(['status' => Http::STATUS_CREATED, 'body' => ['fileId' => 42, 'checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00']]);
 
 		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard)
-			->markChecked(fileId: 42, entities: $entities);
+			->markChecked(fileId: 42);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('ingrid', $response->getData()['checkedBy']);
@@ -307,10 +303,10 @@ class RedactionOutputControllerTest extends TestCase {
 	 */
 	public function testAFileTheCallerCannotOpenIsNotMarked(): void {
 		$guard = $this->guard();
-		$guard->expects($this->never())->method('markChecked');
+		$guard->expects($this->never())->method('markReviewed');
 
 		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard, $this->access(denied: [42]))
-			->markChecked(fileId: 42, entities: []);
+			->markChecked(fileId: 42);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testAFileTheCallerCannotOpenIsNotMarked()
@@ -324,14 +320,33 @@ class RedactionOutputControllerTest extends TestCase {
 	 */
 	public function testAMarkThatCannotBeStoredSaysSo(): void {
 		$guard = $this->guard();
-		$guard->method('markChecked')->willThrowException(new RuntimeException('database password in here'));
+		$guard->method('markReviewed')->willReturn(['status' => 503, 'body' => ['error' => 'engine_unavailable']]);
 
 		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard)
-			->markChecked(fileId: 42, entities: []);
+			->markChecked(fileId: 42);
 
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-		$this->assertStringNotContainsString('password', $response->getData()['error']);
+		$this->assertStringNotContainsString('engine', $response->getData()['error']);
 	}//end testAMarkThatCannotBeStoredSaysSo()
+
+	/**
+	 * OpenRegister's refusal of the mark keeps its status and its reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function testARefusedMarkKeepsOpenRegistersAnswer(): void {
+		$guard = $this->guard();
+		$guard->method('markReviewed')->willReturn(['status' => Http::STATUS_FORBIDDEN, 'body' => ['error' => 'forbidden', 'reason' => 'not_a_reviewer']]);
+
+		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard)
+			->markChecked(fileId: 42);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame('not_a_reviewer', $response->getData()['reason']);
+		$this->assertSame('You may not mark this document as checked.', $response->getData()['error']);
+	}//end testARefusedMarkKeepsOpenRegistersAnswer()
 
 	/**
 	 * The status read answers only for the files the caller can open.
