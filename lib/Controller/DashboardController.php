@@ -40,13 +40,19 @@ namespace OCA\Filinq\Controller;
 
 use OCA\Filinq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
+use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Controller for the main Filinq SPA page.
+ *
+ * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
  *
  * @psalm-suppress UnusedClass
  */
@@ -55,11 +61,17 @@ class DashboardController extends Controller {
 	 * Constructor.
 	 *
 	 * Supplies the filinq app id so Nextcloud's DI can auto-wire this
-	 * controller from `IRequest` alone.
+	 * controller.
 	 *
-	 * @param IRequest $request HTTP request.
+	 * @param IRequest           $request      HTTP request.
+	 * @param IInitialState      $initialState Hands the page the settings it would otherwise fetch.
+	 * @param ContainerInterface $container    Resolves the settings controller only when the page renders.
 	 */
-	public function __construct(IRequest $request) {
+	public function __construct(
+		IRequest $request,
+		private readonly IInitialState $initialState,
+		private readonly ContainerInterface $container,
+	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
@@ -97,9 +109,47 @@ class DashboardController extends Controller {
 	/**
 	 * Build the `index` TemplateResponse.
 	 *
+	 * The page gets the `GET /api/settings` payload as lazy initial state, so
+	 * the store starts without that request (ADR-124 speed budget). The state
+	 * is only computed when the template renders.
+	 *
 	 * @return TemplateResponse The rendered Filinq index template.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
 	 */
 	protected function renderIndex(): TemplateResponse {
+		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsPayload());
+
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
+
+	/**
+	 * The payload `GET /api/settings` answers this user, or null when it fails.
+	 *
+	 * Resolved through the container at render time: the settings controller
+	 * needs services this SPA host must not depend on to construct (see the
+	 * class doc). Null means the page falls back to the request.
+	 *
+	 * @return array<string, mixed>|null The settings payload, or null.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 */
+	private function settingsPayload(): ?array {
+		try {
+			$response = $this->container->get(SettingsController::class)->index();
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($response->getStatus() !== Http::STATUS_OK) {
+			return null;
+		}
+
+		$data = $response->getData();
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end settingsPayload()
 }//end class

@@ -100,7 +100,10 @@ async function initializeStores() {
 	}
 
 	const settingsStore = useSettingsStore(pinia)
-	await settingsStore.fetchSettings()
+	// The page carries the settings as initial state; fetch only without it.
+	if (settingsStore.adoptInitialSettings() === false) {
+		await settingsStore.fetchSettings()
+	}
 
 	objectStore.configure({
 		baseUrl: generateUrl('/apps/openregister/api/objects'),
