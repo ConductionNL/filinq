@@ -199,7 +199,7 @@ test.describe('Inbound documents and the worklist', () => {
 		expect(body.file).toBe(888888)
 	})
 
-	// @e2e openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md#detaching-without-a-reason
+	// @e2e openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md#a-document-removed-from-the-wrong-case
 	// @e2e openspec/specs/inbound-auto-classification/spec.md#a-document-removed-from-the-wrong-case
 	test('detaching without a reason is refused', async ({ page }) => {
 		const refused = await page.request.post(`${API}/intake/documents/detach`, {
