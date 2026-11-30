@@ -4765,7 +4765,21 @@
         "Archiving": "Archiving",
         "Privacy": "Privacy",
         "Administration settings": "Administration settings",
-        "applies to the whole organisation": "applies to the whole organisation"
+        "applies to the whole organisation": "applies to the whole organisation",
+        "Dossier copy": "Dossier copy",
+        "OpenRegister's irreversibility verdict on the redacted copy, read from its anonymisation link: clean, leaking or unverifiable. Only clean lets the document be handed off.": "OpenRegister's irreversibility verdict on the redacted copy, read from its anonymisation link: clean, leaking or unverifiable. Only clean lets the document be handed off.",
+        "Output folder": "Output folder",
+        "Output name": "Output name",
+        "Redaction verdict": "Redaction verdict",
+        "Signed document reference": "Signed document reference",
+        "The 128-bit token of the public verification record the signed PDF's QR code links to, written when the request completes (signature-verification-portal REQ-DDSVP-005).": "The 128-bit token of the public verification record the signed PDF's QR code links to, written when the request completes (signature-verification-portal REQ-DDSVP-005).",
+        "The Nextcloud file id of the copy picked up into the dossier folder; its anonymisation records the result here.": "The Nextcloud file id of the copy picked up into the dossier folder; its anonymisation records the result here.",
+        "The file name a vendor render is filed under, as a filinq render of the same request would name it.": "The file name a vendor render is filed under, as a filinq render of the same request would name it.",
+        "The number this registration was given, drawn from a platform sequence and reset each year. Filinq keeps no counter: two registrations made in the same second would otherwise race for one number and one would silently reuse it. Each unit numbers from 1 every year (partitionBy: unit); a registration without a unit draws from the shared series.": "The number this registration was given, drawn from a platform sequence and reset each year. Filinq keeps no counter: two registrations made in the same second would otherwise race for one number and one would silently reuse it. Each unit numbers from 1 every year (partitionBy: unit); a registration without a unit draws from the shared series.",
+        "The stored signed artifact: file id, version marker and a hash prefix of the signed bytes, written when the request completes (signing-trust-rebuild).": "The stored signed artifact: file id, version marker and a hash prefix of the signed bytes, written when the request completes (signing-trust-rebuild).",
+        "Verification token": "Verification token",
+        "Where a vendor render is filed in the requesting user's Files once integriq hands the document over: the folder a filinq render of the same request would use.": "Where a vendor render is filed in the requesting user's Files once integriq hands the document over: the folder a filinq render of the same request would use.",
+        "startedAt as a date and time, written with the progress figures on every batch write so a list can show when the batch started.": "startedAt as a date and time, written with the progress figures on every batch write so a list can show when the batch started."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
