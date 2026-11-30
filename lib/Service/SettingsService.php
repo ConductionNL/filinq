@@ -398,20 +398,9 @@ class SettingsService implements SettingsServiceInterface {
 	public function getAllSettings(): array {
 		$data = [
 			'objectTypes' => ['publicationConsent', 'template', 'templateVersion'],
-			'openRegisters' => false,
+			'openRegisters' => $this->isOpenRegisterInstalled(),
 			'availableRegisters' => [],
 		];
-
-		try {
-			if ($this->isOpenRegisterInstalled() === true) {
-				$data['openRegisters'] = true;
-			}
-		} catch (\RuntimeException $e) {
-			$this->logger->info(
-				'OpenRegister service not available',
-				['exception' => $e->getMessage()]
-			);
-		}//end try
 
 		try {
 			$data['configuration'] = $this->registers->discovery->loadObjectTypeConfiguration(
