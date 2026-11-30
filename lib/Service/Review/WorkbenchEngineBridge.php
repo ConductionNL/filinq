@@ -178,6 +178,9 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 * @throws RuntimeException When the installed OpenRegister has no review mark.
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 *
+	 * @psalm-suppress UndefinedClass OpenRegister's review mark entity lives in the openregister app, which
+	 * psalm does not scan; assertEngineHasReviewMarks() has checked it exists before it is built.
 	 */
 	public function markReviewed(int $fileId, string $userId, string $note = ''): array {
 		$this->assertEngineHasReviewMarks();
@@ -287,6 +290,9 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 * @throws RedactionNotReviewedException When four eyes are needed and the engine cannot be asked.
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 *
+	 * @psalm-suppress UndefinedClass OpenRegister's request object lives in the openregister app, which
+	 * psalm does not scan; property_exists() has checked it takes `fourEyes` before it is built.
 	 */
 	public function anonymization(array $entities, array $call): mixed {
 		if (($call['fourEyes'] ?? false) !== true) {
@@ -335,10 +341,8 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 			return null;
 		}
 
-		$reason = '';
-		if (property_exists($error, 'reason') === true) {
-			$reason = (string)$error->reason;
-		}
+		// The engine's reason is a public property of its exception.
+		$reason = (string)(get_object_vars($error)['reason'] ?? '');
 
 		return new RedactionNotReviewedException(
 			reason: $reason,
