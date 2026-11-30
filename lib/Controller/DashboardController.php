@@ -52,6 +52,8 @@ use Throwable;
 /**
  * Controller for the main Filinq SPA page.
  *
+ * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+ *
  * @psalm-suppress UnusedClass
  */
 class DashboardController extends Controller {
@@ -144,7 +146,10 @@ class DashboardController extends Controller {
 		}
 
 		$data = $response->getData();
+		if (is_array($data) === false) {
+			return null;
+		}
 
-		return is_array($data) === true ? $data : null;
+		return $data;
 	}//end settingsPayload()
 }//end class
