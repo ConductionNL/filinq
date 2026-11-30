@@ -40,6 +40,37 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\Filinq\Service\AnonymizationService
  * @uses   \OCA\Filinq\Service\Review\ImageRedactionService
+ * @uses \OCA\Filinq\Service\AnonymisationRunRecords
+ * @uses \OCA\Filinq\Service\AnonymisedPdfOutputService
+ * @uses \OCA\Filinq\Service\AnonymiserBackendStateClient
+ * @uses \OCA\Filinq\Service\AnonymizationPersistenceService
+ * @uses \OCA\Filinq\Service\AnonymizeOptions
+ * @uses \OCA\Filinq\Service\AnonymizeRun
+ * @uses \OCA\Filinq\Service\Detection\DetectionRequest
+ * @uses \OCA\Filinq\Service\DocumentAnonymizeRunner
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\EffectiveSettings
+ * @uses \OCA\Filinq\Service\EmlAnonymizationService
+ * @uses \OCA\Filinq\Service\EntityDetectionService
+ * @uses \OCA\Filinq\Service\GrondslagenSummaryAttacher
+ * @uses \OCA\Filinq\Service\OcrService
+ * @uses \OCA\Filinq\Service\Ocr\OcrExtractionFallback
+ * @uses \OCA\Filinq\Service\Ocr\OcrResultRepository
+ * @uses \OCA\Filinq\Service\Ocr\OcrRunService
+ * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
+ * @uses \OCA\Filinq\Service\OpenRegisterTextExtractionCall
+ * @uses \OCA\Filinq\Service\ProhibitionGateService
+ * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
+ * @uses \OCA\Filinq\Service\ProhibitionPolicyService
+ * @uses \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder
+ * @uses \OCA\Filinq\Service\RelationSkipDecisionService
+ * @uses \OCA\Filinq\Service\ReplacementVerificationService
+ * @uses \OCA\Filinq\Service\SessionUserFile
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\Support\AnonymisationRecords
+ * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
+ * @uses \OCA\Filinq\Service\TesseractCommand
+ * @uses \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
  */
 class AnonymizationServiceImageLegTest extends TestCase {
 

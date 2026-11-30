@@ -54,6 +54,16 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState
  * @uses   \OCA\Filinq\Service\Validation\AccessibilityChecks
  * @uses   \OCA\Filinq\Exception\AccessibleRegenerationRefused
+ * @uses \OCA\Filinq\Exception\VeraPdfException
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
+ * @uses \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
+ * @uses \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
+ * @uses \OCA\Filinq\Service\VeraPdf\ConformanceService
+ * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
+ * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
+ * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfService
  */
 class AccessibilityConformanceControllerTest extends TestCase {
 	use SubjectErasureDoubles;

@@ -33,6 +33,8 @@ use Stringable;
  * the implementation before search() was split.
  *
  * @covers \OCA\Filinq\Service\PageLayoutService
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class PageLayoutSearchGoldenTest extends TestCase {
 

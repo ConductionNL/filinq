@@ -63,6 +63,10 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Kernel\SigningAuditActor
  * @uses   \OCA\Filinq\Kernel\SigningAuditEvent
  * @uses   \OCA\Filinq\Kernel\SigningAuditSubject
+ * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
+ * @uses \OCA\Filinq\Service\Signing\RecipientRole
+ * @uses \OCA\Filinq\Service\Signing\SigningAttribution
+ * @uses \OCA\Filinq\Service\Signing\SigningTurn
  *
  * @spec openspec/specs/document-signing/spec.md
  */

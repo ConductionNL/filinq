@@ -11,7 +11,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale
+ * @spec openspec/specs/redaction-at-scale/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,7 +27,7 @@ namespace OCA\Filinq\Service;
  * values are never read. A figure whose inputs were not recorded is null
  * rather than guessed.
  *
- * @spec openspec/changes/redaction-at-scale
+ * @spec openspec/specs/redaction-at-scale/spec.md
  */
 class BatchReportAggregator {
 

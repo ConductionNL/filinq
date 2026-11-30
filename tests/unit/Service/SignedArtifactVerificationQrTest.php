@@ -42,6 +42,7 @@ use RuntimeException;
  * the code is part of the signed bytes; nothing else changes the signing.
  *
  * @covers \OCA\Filinq\Service\SignedArtifactProducer
+ * @uses \OCA\Filinq\Service\Signing\RecipientRole
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service

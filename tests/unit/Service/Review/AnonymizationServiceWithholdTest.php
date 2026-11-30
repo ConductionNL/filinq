@@ -40,6 +40,15 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Filinq\Service\AnonymizationService
  * @covers \OCA\Filinq\Service\Review\ImageRedactionService
+ * @uses \OCA\Filinq\Service\AnonymiserBackendStateClient
+ * @uses \OCA\Filinq\Service\AnonymizeOptions
+ * @uses \OCA\Filinq\Service\AnonymizeRun
+ * @uses \OCA\Filinq\Service\EntityDetectionService
+ * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
+ * @uses \OCA\Filinq\Service\ProhibitionGateService
+ * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
+ * @uses \OCA\Filinq\Service\ProhibitionPolicyService
+ * @uses \OCA\Filinq\Service\RelationSkipDecisionService
  */
 class AnonymizationServiceWithholdTest extends TestCase {
 

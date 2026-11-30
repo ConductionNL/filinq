@@ -31,6 +31,8 @@ use RuntimeException;
  * Each rule says when its documents count as handled; `assigned` unless it says `answered`.
  *
  * @covers \OCA\Filinq\Service\IntakeDefaultRuleService
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class IntakeDefaultRuleHandledWhenTest extends TestCase {
 

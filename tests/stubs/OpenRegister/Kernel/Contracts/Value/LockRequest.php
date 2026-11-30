@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/object-interactions/spec.md
+ * @spec exclude Mirror of an openregister class; its requirement is ConductionNL/openregister openspec/specs/object-interactions/spec.md.
  */
 
 declare(strict_types=1);

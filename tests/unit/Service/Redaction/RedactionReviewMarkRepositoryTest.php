@@ -37,6 +37,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class RedactionReviewMarkRepositoryTest extends TestCase {
 

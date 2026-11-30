@@ -37,6 +37,7 @@ use OCA\Filinq\Service\Vendor\VendorRenderOutcome;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
@@ -48,6 +49,7 @@ use RuntimeException;
  */
 #[CoversClass(VendorRenderOutcome::class)]
 #[CoversClass(VendorRenderedListener::class)]
+#[UsesClass(\OCA\Filinq\Event\VendorRenderSettledEvent::class)]
 class VendorRenderOutcomeTest extends TestCase {
 
 	/**

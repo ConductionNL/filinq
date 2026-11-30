@@ -40,6 +40,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Filinq\Service\ScanBatchRepository
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class ScanBatchRepositoryTest extends TestCase {
 

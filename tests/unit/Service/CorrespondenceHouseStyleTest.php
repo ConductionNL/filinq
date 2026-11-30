@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Filinq\Service\Support\PdfRendering
  * @uses   \OCA\Filinq\Service\Support\TemplateSources
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\CorrespondenceRequest
  */
 class CorrespondenceHouseStyleTest extends TestCase {
 

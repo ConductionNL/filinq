@@ -74,6 +74,10 @@ use ReflectionParameter;
  * @uses \OCA\Filinq\Service\Support\SigningGuards
  * @uses \OCA\Filinq\Service\Support\SigningOutputs
  * @uses \OCA\Filinq\Service\Support\ConsentRecordRules
+ * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
+ * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
+ * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
+ * @uses \OCA\Filinq\Service\Support\IntakeSignals
  */
 class ConstructorWiringGoldenTest extends TestCase {
 

@@ -40,6 +40,8 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\ConsentRequestSender
  * @covers \OCA\Filinq\Service\ConsentService
+ * @uses \OCA\Filinq\Service\ObjectBoundMailTarget
+ * @uses \OCA\Filinq\Service\ObjectBoundMessage
  *
  * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
  */

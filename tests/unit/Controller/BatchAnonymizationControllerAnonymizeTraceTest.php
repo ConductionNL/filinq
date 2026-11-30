@@ -50,6 +50,7 @@ use RuntimeException;
  * @covers \OCA\Filinq\Controller\BatchAnonymizationController
  * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
  * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
+ * @uses \OCA\Filinq\Controller\Support\CheckedGateReport
  */
 class BatchAnonymizationControllerAnonymizeTraceTest extends TestCase {
 

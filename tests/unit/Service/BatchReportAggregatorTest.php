@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale
+ * @spec openspec/specs/redaction-at-scale/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,6 +35,7 @@ use Psr\Container\ContainerInterface;
  *
  * @covers \OCA\Filinq\Service\BatchReportAggregator
  * @covers \OCA\Filinq\Service\BatchReportService
+ * @uses \OCA\Filinq\Service\ReportOrganisationLabel
  */
 class BatchReportAggregatorTest extends TestCase {
 

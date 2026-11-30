@@ -45,6 +45,8 @@ use ReflectionProperty;
  * @covers \OCA\Filinq\Controller\Support\SettingsBackends
  * @covers \OCA\Filinq\Controller\Support\SigningServices
  * @uses \OCA\Filinq\Kernel\AppIdentity
+ * @uses \OCA\Filinq\Service\Audit\DocumentDownloadLog
+ * @uses \OCA\Filinq\Service\Review\DocumentReviewService
  */
 final class GuardedControllerAppIdTest extends TestCase {
 

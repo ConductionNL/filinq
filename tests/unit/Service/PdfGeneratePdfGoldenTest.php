@@ -32,6 +32,7 @@ use Stringable;
  *
  * @covers \OCA\Filinq\Service\PdfService
  * @uses   \OCA\Filinq\Exception\ConversionFailedException
+ * @uses \OCA\Filinq\Service\MpdfHtmlWriter
  */
 class PdfGeneratePdfGoldenTest extends TestCase {
 

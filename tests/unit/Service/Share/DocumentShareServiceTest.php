@@ -137,6 +137,7 @@ class InMemoryLinkShares implements LinkShareGateway {
 
 /**
  * @covers \OCA\Filinq\Service\Share\DocumentShareService
+ * @uses \OCA\Filinq\Service\ConfidentialityLabel
  */
 class DocumentShareServiceTest extends TestCase {
 

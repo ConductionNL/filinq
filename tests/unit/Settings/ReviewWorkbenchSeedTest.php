@@ -41,6 +41,8 @@ use ReflectionProperty;
  * @uses   \OCA\Filinq\Service\PolicyMatchRule
  * @uses   \OCA\Filinq\Service\TextNormaliser
  * @uses   \OCA\Filinq\Service\ObjectResultExtractor
+ * @uses \OCA\Filinq\Service\Support\LanguageMapText
+ * @uses \OCA\Filinq\Service\SystemContextSeam
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

@@ -30,6 +30,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Filinq\Service\Review\ScopeDecisionStore
  * @uses   \OCA\Filinq\Service\ObjectResultExtractor
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class ScopeDecisionStoreTest extends TestCase {
 

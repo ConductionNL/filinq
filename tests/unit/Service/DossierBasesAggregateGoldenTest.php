@@ -39,6 +39,8 @@ use ReflectionMethod;
  * @uses   \OCA\Filinq\Service\DossierEntityCollector
  * @uses   \OCA\Filinq\Service\DossierObjectRepository
  * @uses   \OCA\Filinq\Service\DossierPlaceholderRanker
+ * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
+ * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
  */
 class DossierBasesAggregateGoldenTest extends TestCase {
 

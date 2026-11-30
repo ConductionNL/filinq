@@ -28,6 +28,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class AccessibilityConformanceReportRepositoryTest extends TestCase {
 

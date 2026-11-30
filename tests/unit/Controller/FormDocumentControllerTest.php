@@ -34,6 +34,7 @@ use RuntimeException;
  * The form routes answer the service's result, its refusal or a 500.
  *
  * @covers \OCA\Filinq\Controller\FormDocumentController
+ * @uses \OCA\Filinq\Controller\FormDocumentRefused
  */
 class FormDocumentControllerTest extends TestCase {
 
