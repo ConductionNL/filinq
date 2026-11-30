@@ -105,11 +105,9 @@ class OfficeChartFiller {
 
 			$chart = $this->buildForKey(charts: $charts, key: $key, count: $count);
 			if ($chart instanceof ChartRenderError === false) {
-				try {
-					$processor->setChart($variable, $chart);
+				$chart = $this->place(processor: $processor, variable: $variable, chart: $chart);
+				if ($chart === null) {
 					continue;
-				} catch (Throwable) {
-					$chart = new ChartRenderError(message: 'chart error: the chart could not be placed');
 				}
 			}
 
@@ -184,6 +182,26 @@ class OfficeChartFiller {
 		return $variables;
 
 	}//end chartVariables()
+
+	/**
+	 * Place one chart on its placeholder.
+	 *
+	 * @param TemplateProcessor $processor The office template being filled.
+	 * @param string            $variable  The placeholder variable.
+	 * @param Chart             $chart     The chart to place.
+	 *
+	 * @return ChartRenderError|null Null when the chart was placed, the marker error when it could not be.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-office-charts-and-images/specs/template-charts/spec.md#REQ-DDTCH-003
+	 */
+	private function place(TemplateProcessor $processor, string $variable, Chart $chart): ?ChartRenderError {
+		try {
+			$processor->setChart($variable, $chart);
+			return null;
+		} catch (Throwable) {
+			return new ChartRenderError(message: 'chart error: the chart could not be placed');
+		}
+	}//end place()
 
 	/**
 	 * Build the chart for one placeholder key, or the reason it cannot be.

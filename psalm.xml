@@ -41,7 +41,34 @@
             Shared, not vendored per app: decidiq and planninq adopted the same
             route table and carry the same call.
         -->
-        <file name="vendor/conduction/hydra-gates/hydra-gates/stubs/openregister-apphost-bootstrap.stub.php" />
+        <!--
+            The shared hydra-gates stub above still declares the pre-#9078
+            aliasStoreController(context, appId, controllerNs). filinq calls
+            the openregister main form (a LeafAdoption), which that stub
+            reports as TooFewArguments + InvalidNamedArgument. This local stub
+            mirrors main until the shared one is updated.
+        -->
+        <file name="tests/stubs/openregister-apphost-bootstrap-main.stub.php" />
+        <!--
+            OpenRegister main's object-API value objects (ObjectFindTarget,
+            ObjectSaveOptions, SaveActor, ObjectDeletion, ...). filinq has
+            called the main object API through them since 15 Nov; without
+            these stubs every call site was an UndefinedClass (266 of 276
+            psalm errors on development).
+        -->
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/BulkBatchDefaults.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/BulkSaveOptions.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/LockRequest.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/LockRunStep.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectDeletion.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectFindOptions.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectFindTarget.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectPatch.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectSaveOptions.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/SaveActor.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/SavePolicy.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/UnlockRequest.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/WordReplacementRequest.php" />
         <!--
             OpenRegister's flow-node contract (IFlowNode and its optional
             companions, RegisterFlowNodesEvent). Filinq's GenerateDocumentNode
@@ -51,6 +78,11 @@
             suppressing every reference to it.
         -->
         <file name="tests/stubs/openregister-flow.stub.php" />
+        <!-- The transition event, the mail value objects and the image-seam region the
+             test suite already mirrors from openregister main; psalm reads the same files. -->
+        <file name="tests/stubs/openregister-surface/object-transitioned.php" />
+        <file name="tests/stubs/OpenRegisterMailStubs.php" />
+        <file name="tests/stubs/OpenRegisterImageSeamStubs.php" />
         <file name="tests/stubs/openregister-integration.stub.php" />
         <!-- integriq's watched-folder hand-over event, read by WatchedFileArrivedListener. -->
         <file name="tests/stubs/integriq-watched-file.stub.php" />
@@ -138,6 +170,14 @@
                   constructs one when openregister is not installed.
                 -->
                 <referencedClass name="OCA\OpenRegister\Service\Integration\LeafDescriptor"/>
+                <!-- The descriptor's identity, availability and rendering parts: same package, same absence. -->
+                <referencedClass name="OCA\OpenRegister\Service\Integration\LeafIdentity"/>
+                <referencedClass name="OCA\OpenRegister\Service\Integration\LeafAvailability"/>
+                <referencedClass name="OCA\OpenRegister\Service\Integration\LeafRendering"/>
+                <!-- SenderReach builds it by FQCN string behind class_exists(), so filinq loads without it. -->
+                <referencedClass name="OCA\OpenRegister\Notifications\Service\Party\PartyMessage"/>
+                <!-- ext-imagick is optional: PhotoNormaliser::readsHeic() gates every use and answers 415 without it. -->
+                <referencedClass name="Imagick"/>
                 <referencedClass name="OCA\OpenRegister\Service\ObjectService"/>
                 <!--
                   ADR-084's published contract. Services type-hint this interface
@@ -255,6 +295,23 @@
                 <referencedClass name="OCA\OpenRegister\Service\Object\SavePolicy"/>
             </errorLevel>
         </UndefinedClass>
+        <!--
+            Twig 3.29 marked SandboxExtension @internal in favour of
+            Twig\Sandbox\Sandbox. That class demands a strict SecurityPolicy,
+            which changes what a template may do, so the move is its own
+            change with its own render tests; until then the documented
+            pre-3.29 wiring in TemplateRenderer::renderTemplate() stays.
+        -->
+        <InternalClass>
+            <errorLevel type="suppress">
+                <referencedClass name="Twig\Extension\SandboxExtension"/>
+            </errorLevel>
+        </InternalClass>
+        <InternalMethod>
+            <errorLevel type="suppress">
+                <referencedMethod name="Twig\Extension\SandboxExtension::__construct"/>
+            </errorLevel>
+        </InternalMethod>
         <!--
           `#[McpTool]` is OpenRegister's attribute (ADR-063 chain 3/3). PHP only
           resolves an attribute class when something reflects it, so an absent
