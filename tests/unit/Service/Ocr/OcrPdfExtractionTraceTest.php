@@ -120,6 +120,15 @@ class OcrPdfExtractionTraceTest extends TestCase {
 			$this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		) extends OcrService {
 			/**
+			 * The recording double instead of the real extension.
+			 *
+			 * @return \Imagick The double.
+			 */
+			protected function newImagick(): \Imagick {
+				return new RecordingImagick();
+			}
+
+			/**
 			 * Whether Tesseract answers as available.
 			 *
 			 * @var bool
