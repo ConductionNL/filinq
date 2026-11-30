@@ -364,7 +364,8 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 */
 	private function confirm(mixed $mapper, mixed $relation, mixed $user): void {
 		$decision = self::DECISION_UNDECIDED;
-		if (method_exists($relation, 'getRedactionDecision') === true) {
+		// EntityRelation serves its getters through Entity::__call: method_exists() is false for them.
+		if (is_callable([$relation, 'getRedactionDecision']) === true) {
 			$decision = (string)$relation->getRedactionDecision();
 		}
 

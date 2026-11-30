@@ -250,7 +250,8 @@ class DossierCheckedOnListener implements IEventListener {
 			return false;
 		}
 
-		if (method_exists(object_or_class: $candidate, method: 'getSlug') === false) {
+		// Register and Schema serve getSlug() through Entity::__call: method_exists() is false for it.
+		if (is_callable(value: [$candidate, 'getSlug']) === false) {
 			return false;
 		}
 

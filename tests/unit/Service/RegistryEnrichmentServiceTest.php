@@ -26,7 +26,6 @@ use OCA\Filinq\Service\FileEntityStatsService;
 use OCA\Filinq\Service\IntakeDefaultRuleService;
 use OCA\Filinq\Service\RegistryEnrichmentService;
 use OCA\OpenRegister\Db\EntityRelationMapper;
-use OCA\OpenRegister\Db\GdprEntity;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -77,19 +76,18 @@ class RegistryEnrichmentServiceTest extends TestCase {
 	private array $logged = [];
 
 	/**
-	 * A detected entity.
+	 * One detected entity, as OpenRegister's EntityRelationMapper::findEntitiesForFile() returns it.
+	 *
+	 * The mapper answers joined database rows (fetchAll), not entities, so the
+	 * double is the row: relation id, entity type and value.
 	 *
 	 * @param string $type  The entity type.
 	 * @param string $value Its text.
 	 *
-	 * @return GdprEntity The double.
+	 * @return array<string, mixed> The row.
 	 */
-	private function entity(string $type, string $value): GdprEntity {
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('getType')->willReturn($type);
-		$entity->method('getValue')->willReturn($value);
-
-		return $entity;
+	private function entity(string $type, string $value): array {
+		return ['relation_id' => 1, 'entity_id' => 1, 'entity_type' => $type, 'entity_value' => $value, 'category' => null];
 
 	}//end entity()
 
@@ -219,7 +217,7 @@ class RegistryEnrichmentServiceTest extends TestCase {
 	/**
 	 * The service over the given entities, container classes, switch and rule.
 	 *
-	 * @param array<int, GdprEntity>   $entities  What entity detection found.
+	 * @param array<int, array<string, mixed>> $entities What entity detection found.
 	 * @param array<string, object>    $classes   The OpenRegister classes the container has.
 	 * @param bool                     $brpOn     Whether the admin switched BRP lookups on.
 	 * @param array<string, mixed>|null $rule     The stamped rule, or null when it is gone.
