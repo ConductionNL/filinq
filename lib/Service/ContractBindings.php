@@ -66,6 +66,7 @@ use OCA\Filinq\Kernel\Contracts\DocumentReleaseServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentReviewServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentSanitizationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
+use OCA\Filinq\Kernel\Contracts\DocumentTextReaderInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentValidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentVersionServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DomainFolderReconcilerInterface;
@@ -73,6 +74,7 @@ use OCA\Filinq\Kernel\Contracts\DomainFolderServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DossierManagementServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DossierObjectReaderInterface;
 use OCA\Filinq\Kernel\Contracts\DownloadAgreementGateInterface;
+use OCA\Filinq\Kernel\Contracts\EditorHostAppsInterface;
 use OCA\Filinq\Kernel\Contracts\EmailDocumentRepositoryInterface;
 use OCA\Filinq\Kernel\Contracts\EmailIngestionServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EmailIngestionSettingsInterface;
@@ -200,6 +202,8 @@ use OCA\Filinq\Service\Conversion\OutputLayoutResolver;
 use OCA\Filinq\Service\Detection\DetectionProviderConfig;
 use OCA\Filinq\Service\Detection\LlmDetectionProvider;
 use OCA\Filinq\Service\DossierObjectReader;
+use OCA\Filinq\Service\Editing\DocumentAgentService;
+use OCA\Filinq\Service\Editing\EditorDeliveryRegistry;
 use OCA\Filinq\Service\EmailIngestion\EmailDocumentRepository;
 use OCA\Filinq\Service\EmailIngestion\EmailIngestionService;
 use OCA\Filinq\Service\EmailIngestion\EmailIngestionSettings;
@@ -309,6 +313,7 @@ final class ContractBindings {
 		DocumentReviewServiceInterface::class          => DocumentReviewService::class,
 		DocumentSanitizationServiceInterface::class    => DocumentSanitizationService::class,
 		DocumentServiceInterface::class                => DocumentService::class,
+		DocumentTextReaderInterface::class             => DocumentAgentService::class,
 		DocumentValidationServiceInterface::class      => DocumentValidationService::class,
 		DocumentVersionServiceInterface::class         => DocumentVersionService::class,
 		DomainFolderReconcilerInterface::class         => DomainFolderReconciler::class,
@@ -316,6 +321,7 @@ final class ContractBindings {
 		DossierManagementServiceInterface::class       => DossierManagementService::class,
 		DossierObjectReaderInterface::class            => DossierObjectReader::class,
 		DownloadAgreementGateInterface::class          => DownloadAgreementGate::class,
+		EditorHostAppsInterface::class                 => EditorDeliveryRegistry::class,
 		EmailDocumentRepositoryInterface::class        => EmailDocumentRepository::class,
 		EmailIngestionServiceInterface::class          => EmailIngestionService::class,
 		EmailIngestionSettingsInterface::class         => EmailIngestionSettings::class,

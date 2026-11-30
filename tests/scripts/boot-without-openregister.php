@@ -180,6 +180,7 @@ $expectedGeneration = [
 	'OCA\\Filinq\\Event\\DocumentStampRequestedEvent',
 	'OCP\\WorkflowEngine\\Events\\RegisterOperationsEvent',
 	'OCP\\WorkflowEngine\\Events\\LoadSettingsScriptsEvent',
+	'OCP\\AppFramework\\Http\\Events\\BeforeTemplateRenderedEvent',
 	'OCA\\Integriq\\Event\\DocumentRenderedEvent',
 	'OCA\\Integriq\\Event\\WatchedFileArrivedEvent',
 ];

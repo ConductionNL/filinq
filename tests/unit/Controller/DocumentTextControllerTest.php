@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\DocumentTextController;
-use OCA\Filinq\Service\Editing\DocumentAgentService;
+use OCA\Filinq\Kernel\Contracts\DocumentTextReaderInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -41,7 +41,7 @@ class DocumentTextControllerTest extends TestCase {
 	 */
 	public function testAReadableDocumentAnswersTheAgentsRead(): void {
 		$read = ['name' => 'brief.docx', 'version' => 'v1', 'blocks' => [['anchor' => 'a1', 'text' => 'binnen zes weken']]];
-		$documents = $this->createMock(originalClassName: DocumentAgentService::class);
+		$documents = $this->createMock(originalClassName: DocumentTextReaderInterface::class);
 		$documents->expects(self::once())->method('readDocument')->with(42)->willReturn($read);
 
 		$controller = new DocumentTextController(appName: 'filinq', request: $this->createMock(originalClassName: IRequest::class), documents: $documents);
@@ -58,7 +58,7 @@ class DocumentTextControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableDocumentIsAUniformNotFound(): void {
-		$documents = $this->createMock(originalClassName: DocumentAgentService::class);
+		$documents = $this->createMock(originalClassName: DocumentTextReaderInterface::class);
 		$documents->method('readDocument')->willThrowException(new RuntimeException('File 7 is not shared with you'));
 
 		$controller = new DocumentTextController(appName: 'filinq', request: $this->createMock(originalClassName: IRequest::class), documents: $documents);

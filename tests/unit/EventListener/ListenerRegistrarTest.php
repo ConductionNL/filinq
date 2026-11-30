@@ -24,6 +24,7 @@ use OCA\Filinq\EventListener\DocumentStampRequestedListener;
 use OCA\Filinq\Event\DocumentStampRequestedEvent;
 use OCA\Filinq\EventListener\DocumentSigningRequestedListener;
 use OCA\Filinq\EventListener\DossierCheckedOnListener;
+use OCA\Filinq\EventListener\EditorRelayScriptListener;
 use OCA\Filinq\EventListener\IntegrationLeafRegistrar;
 use OCA\Filinq\EventListener\ListenerRegistrar;
 use OCA\Filinq\EventListener\PdfUaAttachListener;
@@ -33,6 +34,7 @@ use OCA\Filinq\EventListener\VendorRenderedListener;
 use OCA\Filinq\EventListener\WatchedFileArrivedListener;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\Filinq\Flow\RegisterFlowOperationsListener;
 use OCP\WorkflowEngine\Events\LoadSettingsScriptsEvent;
@@ -96,7 +98,7 @@ class ListenerRegistrarTest extends TestCase {
 
 		(new ListenerRegistrar())->register($context);
 
-		self::assertCount(expectedCount: 39, haystack: $registered);
+		self::assertCount(expectedCount: 40, haystack: $registered);
 		self::assertSame(['OCA\Filinq\Event\IntakeDocumentReceivedEvent', 'OCA\Filinq\EventListener\IntakeDocumentReceivedListener'], $registered[0]);
 		self::assertSame(
 			[
@@ -118,17 +120,18 @@ class ListenerRegistrarTest extends TestCase {
 				[DocumentStampRequestedEvent::class, DocumentStampRequestedListener::class],
 				[RegisterOperationsEvent::class, RegisterFlowOperationsListener::class],
 				[LoadSettingsScriptsEvent::class, RegisterFlowOperationsListener::class],
+				[BeforeTemplateRenderedEvent::class, EditorRelayScriptListener::class],
 				['OCA\Integriq\Event\DocumentRenderedEvent', VendorRenderedListener::class],
 				['OCA\Integriq\Event\WatchedFileArrivedEvent', WatchedFileArrivedListener::class],
 			],
-			array_slice($registered, 24, 7)
+			array_slice($registered, 24, 8)
 		);
 		self::assertSame(
 			[
 				['OCP\Files\Events\Node\NodeCreatedEvent', PdfUaAttachListener::class],
 				['OCP\Files\Events\Node\NodeWrittenEvent', PdfUaAttachListener::class],
 			],
-			array_slice($registered, 31, 2)
+			array_slice($registered, 32, 2)
 		);
 		self::assertSame(
 			[
@@ -139,7 +142,7 @@ class ListenerRegistrarTest extends TestCase {
 				['OCP\Files\Events\BeforeDirectFileDownloadEvent', 'OCA\Filinq\EventListener\DocumentDownloadedListener'],
 				['OCA\Filinq\Event\Webhook\DocumentAnonymisedEvent', 'OCA\Filinq\EventListener\BridgeResultListener'],
 			],
-			array_slice($registered, 33)
+			array_slice($registered, 34)
 		);
 	}//end testRegisterDelegatesToEveryAreaInOrder()
 

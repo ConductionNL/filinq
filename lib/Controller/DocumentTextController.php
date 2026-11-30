@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Service\Editing\DocumentAgentService;
+use OCA\Filinq\Kernel\Contracts\DocumentTextReaderInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -44,16 +44,16 @@ class DocumentTextController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string               $appName   App name.
-	 * @param IRequest             $request   Request object.
-	 * @param DocumentAgentService $documents Reads a document as the signed-in user.
+	 * @param string                      $appName   App name.
+	 * @param IRequest                    $request   Request object.
+	 * @param DocumentTextReaderInterface $documents Reads a document as the signed-in user.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly DocumentAgentService $documents,
+		private readonly DocumentTextReaderInterface $documents,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 

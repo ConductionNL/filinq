@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\EventListener;
 
 use OCA\Filinq\Kernel\AppIdentity;
-use OCA\Filinq\Service\Editing\EditorDeliveryRegistry;
+use OCA\Filinq\Kernel\Contracts\EditorHostAppsInterface;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -62,12 +62,12 @@ class EditorRelayScriptListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param EditorDeliveryRegistry $editors The declared editors; their lock owners are their app ids.
+	 * @param EditorHostAppsInterface $editors The declared editors; their lock owners are their app ids.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly EditorDeliveryRegistry $editors,
+		private readonly EditorHostAppsInterface $editors,
 	) {
 	}//end __construct()
 
