@@ -62,10 +62,10 @@ class AccessiblePdfRendererRefusalsTest extends TestCase {
 	 */
 	private function renderer(string $fixture = 'tagged-pdfua.pdf'): AccessiblePdfRenderer {
 		$this->runner = new DiskLikeSofficeRunner((string) file_get_contents(self::FIXTURES . $fixture));
-		// soffice "installed" as /bin/sh, as in AccessiblePdfRendererTest: the
+		// The soffice binary "installed" as /bin/sh, as in AccessiblePdfRendererTest: the
 		// runner fakes the export, but isAvailable() still checks the binary on
 		// disk, and a CI runner has no LibreOffice.
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'filinq.conversion.libreoffice_binary_path' => '/bin/sh',

@@ -126,12 +126,12 @@ namespace {
 			/**
 			 * Absent extension: does nothing; RecordingImagick records.
 			 *
-			 * @param float $x_resolution Horizontal.
-			 * @param float $y_resolution Vertical.
+			 * @param float $xResolution Horizontal.
+			 * @param float $yResolution Vertical.
 			 *
 			 * @return bool True.
 			 */
-			public function setResolution(float $x_resolution, float $y_resolution): bool {
+			public function setResolution(float $xResolution, float $yResolution): bool {
 				return true;
 			}
 
@@ -221,13 +221,13 @@ namespace OCA\Filinq\Tests\Unit\Service\Ocr {
 		/**
 		 * Record the resolution.
 		 *
-		 * @param float $x_resolution Horizontal.
-		 * @param float $y_resolution Vertical.
+		 * @param float $xResolution Horizontal.
+		 * @param float $yResolution Vertical.
 		 *
 		 * @return bool True.
 		 */
-		public function setResolution(float $x_resolution, float $y_resolution): bool {
-			ImagickPdfWorld::record(['setResolution', $x_resolution, $y_resolution]);
+		public function setResolution(float $xResolution, float $yResolution): bool {
+			ImagickPdfWorld::record(['setResolution', $xResolution, $yResolution]);
 			return true;
 		}
 
