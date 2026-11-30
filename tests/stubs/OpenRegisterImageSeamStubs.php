@@ -180,5 +180,27 @@ if (class_exists(ImageRedactionService::class) === false) {
 
 			return in_array(needle: $mimeType, haystack: $types, strict: true);
 		}
+
+		/**
+		 * Burn the regions into a document's bytes, as on openregister main.
+		 *
+		 * The double prefixes the bytes with the burned pages, so a test can see
+		 * which bytes came back; an `answer` throwable is thrown instead.
+		 *
+		 * @param string            $bytes    The document.
+		 * @param string            $mimeType Its type.
+		 * @param list<ImageRegion> $regions  The regions.
+		 * @param string            $fileName The name, for the refusal.
+		 *
+		 * @return string The burned bytes.
+		 */
+		public function burnEmbeddedImages(string $bytes, string $mimeType, array $regions, string $fileName): string {
+			$this->burned = $regions;
+			if ($this->answer instanceof \Throwable) {
+				throw $this->answer;
+			}
+
+			return 'burned:' . implode(',', array_map(static fn (ImageRegion $r): string => (string) $r->page, $regions)) . ':' . $bytes;
+		}
 	}
 }

@@ -30,6 +30,7 @@ use OCA\Filinq\Kernel\Contracts\MergeJobRepositoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -124,6 +125,10 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 					schema: DocumentMergeService::SCHEMA
 				)
 			);
+		} catch (DoesNotExistException $e) {
+			// OpenRegister answers an id it has no object for by throwing,
+			// not with null: that IS "no such merge".
+			return null;
 		} catch (Throwable $e) {
 			// 🔴 A FAILED READ IS NOT "NO SUCH MERGE". Returning null here is
 			// what told a polling caller their queued merge did not exist:

@@ -855,6 +855,11 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			return $withheld;
 		}
 
+		// Pages the reviewer decided are burned into this run's output below;
+		// when they cannot be, the run is refused here, before anything is
+		// written (REQ-DDIMR-009).
+		$this->images?->assertPageScopesBurnable(source: $this->sourceFile(fileId: $fileId));
+
 		// Prohibition gate — runs BEFORE any OR interaction.
 		// Throws ProhibitionGateException when gate fires; passes through otherwise.
 		$this->runProhibitionGate(
@@ -905,28 +910,37 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			'outcome' => $outcome,
 		];
 
+		// The reviewer's page scopes are blanked in the output just written; a
+		// failed burn removes it and marks the link pending (REQ-DDIMR-009).
+		$burnedPages = ($this->images?->burnPageScopes(
+			sourceFileId: $fileId,
+			output: $this->sourceFile(fileId: (int) ($result['anonymizedFileId'] ?? 0))
+		) ?? 0);
+
 		// Image content the seam did not burn is never a clean success
 		// (image-redaction REQ-DDIMR-002/006): the run and its link say so.
-		return array_merge($result, $this->imageRedactionFields(fileId: $fileId));
+		return array_merge($result, $this->imageRedactionFields(fileId: $fileId, burnedPages: $burnedPages));
 
 	}//end runAnonymize()
 
 	/**
 	 * The image fields of an anonymise run, recorded on its link.
 	 *
-	 * @param int $fileId The source file.
+	 * @param int $fileId      The source file.
+	 * @param int $burnedPages The decided pages burned into the output, counted as burned regions.
 	 *
 	 * @return array<string, mixed> `imageRedactionPending` and `burnedRegionCount`, or none.
 	 *
 	 * @spec openspec/changes/image-redaction/tasks.md#task-3.3
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
 	 */
-	private function imageRedactionFields(int $fileId): array {
+	private function imageRedactionFields(int $fileId, int $burnedPages = 0): array {
 		$file = $this->sourceFile(fileId: $fileId);
 		if ($this->images === null || $file === null) {
 			return [];
 		}
 
-		$fields = $this->images->anonymizeFields(file: $file);
+		$fields = $this->images->anonymizeFields(file: $file, burnedPages: $burnedPages);
 		if ($fields !== []) {
 			$this->anonymizeRunner->recordImageRedaction(fileId: $fileId, fields: $fields);
 		}

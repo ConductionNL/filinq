@@ -176,6 +176,25 @@ class ScopeDecisionStore {
 	}//end recordBurn()
 
 	/**
+	 * Mark the document's link pending: its image or page redaction did not complete.
+	 *
+	 * @param int $fileId The document.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the link cannot be written.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 */
+	public function markPending(int $fileId): void {
+		$link = $this->linkFor(fileId: $fileId);
+		$link['imageRedactionPending'] = true;
+
+		$this->save(schema: self::LINK_SCHEMA, object: $link, system: true);
+
+	}//end markPending()
+
+	/**
 	 * The stored link of a document, or a new one.
 	 *
 	 * @param int $fileId The document.

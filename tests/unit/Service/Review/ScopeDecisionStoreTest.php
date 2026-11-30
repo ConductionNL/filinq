@@ -171,6 +171,25 @@ class ScopeDecisionStoreTest extends TestCase {
 
 	}//end testABurnRecordsTheOutputAndTheBurnedRegions()
 
+	/**
+	 * A page burn that did not complete marks the link pending and leaves the rest as it was.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 *
+	 * @return void
+	 */
+	public function testAFailedPageBurnMarksTheLinkPending(): void {
+		$this->rows['anonymizationLink'] = [['sourceFileId' => 812005, 'anonymizedFileId' => 812441, 'runCount' => 1]];
+
+		$this->store()->markPending(fileId: 812005);
+
+		$object = $this->saves[0]['object'];
+		$this->assertSame(expected: 'anonymizationLink', actual: $this->saves[0]['schema']);
+		$this->assertTrue(condition: $object['imageRedactionPending']);
+		$this->assertSame(expected: 1, actual: $object['runCount']);
+
+	}//end testAFailedPageBurnMarksTheLinkPending()
+
 	public function testAFailedWriteIsNeverReportedAsDone(): void {
 		$this->failSave = true;
 
