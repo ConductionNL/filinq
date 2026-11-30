@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\DashboardController;
+use OCA\Filinq\Controller\PreferencesController;
 use OCA\Filinq\Controller\SettingsController;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -92,19 +93,31 @@ class DashboardControllerTest extends TestCase {
 	 * @return mixed What the lazy closure answers.
 	 */
 	private function renderedSettingsState(): mixed {
-		$closure = null;
-		$this->initialState->expects($this->once())
-			->method('provideLazyInitialState')
-			->with('settings', $this->isInstanceOf(className: \Closure::class))
-			->willReturnCallback(function (string $key, \Closure $fn) use (&$closure): void {
-				$closure = $fn;
+		return $this->renderedState(key: 'settings');
+
+	}//end renderedSettingsState()
+
+	/**
+	 * Render the page and evaluate the lazy initial state it provides under one key.
+	 *
+	 * @param string $key The initial-state key.
+	 *
+	 * @return mixed The value the page hands the SPA under that key.
+	 */
+	private function renderedState(string $key): mixed {
+		$closures = [];
+		$this->initialState->method('provideLazyInitialState')
+			->willReturnCallback(function (string $name, \Closure $fn) use (&$closures): void {
+				$closures[$name] = $fn;
 			});
 
 		$this->controller->page();
 
-		return $closure();
+		$this->assertSame(expected: ['settings', 'walkthrough_preferences'], actual: array_keys($closures));
 
-	}//end renderedSettingsState()
+		return $closures[$key]();
+
+	}//end renderedState()
 
 	/**
 	 * The page hands the SPA the api/settings payload, so the store skips the request.
@@ -152,6 +165,68 @@ class DashboardControllerTest extends TestCase {
 		$this->assertNull(actual: $this->renderedSettingsState());
 
 	}//end testUnresolvableSettingsControllerGivesNullState()
+
+	/**
+	 * The page carries the two walkthrough preferences the shell reads, read
+	 * through the preferences endpoint under the manifest's completion key.
+	 *
+	 * @return void
+	 */
+	public function testPageProvidesTheWalkthroughPreferencesAsInitialState(): void {
+		$asked = [];
+		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences->method('getPreference')->willReturnCallback(
+			function (string $key) use (&$asked): JSONResponse {
+				$asked[] = $key;
+				$stored  = ['walkthrough_completed_version' => '0.2.40'];
+
+				return new JSONResponse(['value' => ($stored[$key] ?? null)]);
+			}
+		);
+		$this->container->method('get')->with(PreferencesController::class)->willReturn($preferences);
+
+		$this->assertSame(expected: ['seen' => '0.2.40', 'progress' => null], actual: $this->renderedState(key: 'walkthrough_preferences'));
+		$this->assertSame(expected: ['walkthrough_completed_version', 'walkthrough_completed_version-progress'], actual: $asked);
+
+	}//end testPageProvidesTheWalkthroughPreferencesAsInitialState()
+
+	/**
+	 * A failed preference read carries nothing, so the shell asks the endpoint as before.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPreferenceReadCarriesNoWalkthroughState(): void {
+		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences->method('getPreference')->willReturn(new JSONResponse(['message' => 'Not logged in'], Http::STATUS_UNAUTHORIZED));
+		$this->container->method('get')->willReturn($preferences);
+
+		$this->assertNull(actual: $this->renderedState(key: 'walkthrough_preferences'));
+
+	}//end testAFailedPreferenceReadCarriesNoWalkthroughState()
+
+	/**
+	 * An unresolvable preferences controller carries nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnresolvablePreferencesControllerCarriesNoWalkthroughState(): void {
+		$this->container->method('get')->willThrowException(new RuntimeException('no container'));
+
+		$this->assertNull(actual: $this->renderedState(key: 'walkthrough_preferences'));
+
+	}//end testUnresolvablePreferencesControllerCarriesNoWalkthroughState()
+
+	/**
+	 * The key the page reads is the walkthrough's completion key in the manifest.
+	 *
+	 * @return void
+	 */
+	public function testTheWalkthroughKeyIsTheManifestsCompletionKey(): void {
+		$manifest = json_decode((string) file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
+
+		$this->assertSame(expected: DashboardController::WALKTHROUGH_KEY, actual: $manifest['walkthrough']['completionConfigKey'] ?? null);
+
+	}//end testTheWalkthroughKeyIsTheManifestsCompletionKey()
 
 	/**
 	 * `dashboard#page` renders the filinq `index` template with HTTP 200.
