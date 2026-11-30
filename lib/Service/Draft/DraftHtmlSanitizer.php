@@ -181,14 +181,24 @@ final class DraftHtmlSanitizer {
 	/**
 	 * Serialise a whole document without the encoding hint.
 	 *
+	 * Older libxml keeps the `<?xml encoding?>` hint as a processing
+	 * instruction; libxml 2.14's HTML5-style parser keeps it as a bogus
+	 * comment (`<!--?xml encoding="UTF-8"-->`). Neither belongs in the draft.
+	 *
 	 * @param DOMDocument $dom The document.
 	 *
 	 * @return string The HTML.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.3
 	 */
 	private function serialiseDocument(DOMDocument $dom): string {
 		$html = '';
 		foreach ($dom->childNodes as $child) {
 			if ($child->nodeType === XML_PI_NODE) {
+				continue;
+			}
+
+			if ($child->nodeType === XML_COMMENT_NODE && str_starts_with((string) $child->nodeValue, '?xml') === true) {
 				continue;
 			}
 
