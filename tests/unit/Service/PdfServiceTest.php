@@ -340,8 +340,8 @@ class PdfServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBacktrackLimitIsOnlyRaisedWhenNeeded(): void {
-		$this->assertNull(actual: PdfService::backtrackLimitFor(htmlLength: 999, current: 1000000));
-		$this->assertSame(expected: 3000000, actual: PdfService::backtrackLimitFor(htmlLength: 1500000, current: 1000000));
+		$this->assertNull(actual: \OCA\Filinq\Service\MpdfHtmlWriter::backtrackLimitFor(htmlLength: 999, current: 1000000));
+		$this->assertSame(expected: 3000000, actual: \OCA\Filinq\Service\MpdfHtmlWriter::backtrackLimitFor(htmlLength: 1500000, current: 1000000));
 
 	}//end testTheBacktrackLimitIsOnlyRaisedWhenNeeded()
 

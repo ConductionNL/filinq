@@ -694,7 +694,7 @@ class PdfService implements PdfServiceInterface {
 		try {
 			$mpdf = new Mpdf(config: $config);
 			$this->applyDocumentMetadata(mpdf: $mpdf, options: $options);
-			$this->writeHtml(mpdf: $mpdf, html: $html);
+			MpdfHtmlWriter::write(mpdf: $mpdf, html: $html);
 
 			return $mpdf->Output(name: '', dest: \Mpdf\Output\Destination::STRING_RETURN);
 		} catch (MpdfException $e) {
@@ -710,61 +710,6 @@ class PdfService implements PdfServiceInterface {
 		}//end try
 
 	}//end generatePdf()
-
-	/**
-	 * Hand the HTML to mPDF, whatever its size.
-	 *
-	 * mPDF refuses HTML longer than `pcre.backtrack_limit` (1,000,000 by
-	 * default) because its regular expressions could silently stop matching
-	 * past it. Forty separator sheets are already longer than that, so the
-	 * limit is raised to fit this document for the duration of the call and
-	 * put back afterwards.
-	 *
-	 * @param Mpdf   $mpdf The document being written.
-	 * @param string $html The HTML.
-	 *
-	 * @return void
-	 *
-	 * @throws MpdfException When mPDF cannot write the HTML.
-	 *
-	 * @spec openspec/specs/pdf-generation/spec.md
-	 */
-	private function writeHtml(Mpdf $mpdf, string $html): void {
-		$previous = ini_get(option: 'pcre.backtrack_limit');
-		$needed = self::backtrackLimitFor(htmlLength: strlen($html), current: (int)$previous);
-		if ($needed !== null) {
-			ini_set(option: 'pcre.backtrack_limit', value: (string)$needed);
-		}
-
-		try {
-			$mpdf->WriteHTML(html: $html);
-		} finally {
-			if ($needed !== null && $previous !== false) {
-				ini_set(option: 'pcre.backtrack_limit', value: $previous);
-			}
-		}
-
-	}//end writeHtml()
-
-	/**
-	 * The backtrack limit an HTML of this length needs, or null when the
-	 * current one is already enough.
-	 *
-	 * @param int $htmlLength The HTML's length in bytes.
-	 * @param int $current    The current `pcre.backtrack_limit`.
-	 *
-	 * @return int|null Twice the length, or null to leave the limit as it is.
-	 *
-	 * @spec openspec/specs/pdf-generation/spec.md
-	 */
-	public static function backtrackLimitFor(int $htmlLength, int $current): ?int {
-		if ($htmlLength < $current) {
-			return null;
-		}
-
-		return ($htmlLength * 2);
-
-	}//end backtrackLimitFor()
 
 	/**
 	 * Set the title, author and, for PDF/A, the creator, keywords and subject.
