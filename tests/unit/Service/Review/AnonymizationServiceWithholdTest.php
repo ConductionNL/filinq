@@ -46,7 +46,7 @@ class AnonymizationServiceWithholdTest extends TestCase {
 	use BuildsAnonymizationService;
 
 	/**
-	 * A page decision, the kind that does not withhold.
+	 * A page decision, the kind that does not withhold; AnonymizationServicePageScopeTest shows it burned.
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -93,24 +93,6 @@ class AnonymizationServiceWithholdTest extends TestCase {
 		$this->assertSame(expected: ['5.1.2.e', '7'], actual: $result['withheldBases']);
 
 	}//end testTheLatestDocumentDecisionGivesTheGrounds()
-
-	/**
-	 * Page decisions do not withhold: the run goes on and writes its output.
-	 *
-	 * @return void
-	 */
-	public function testPageDecisionsLeaveTheRunAsItWas(): void {
-		$scopes = $this->scopesWith(decisions: [self::PAGES]);
-		$scopes->expects($this->never())->method('withhold');
-		$runner = $this->createMock(originalClassName: DocumentAnonymizeRunner::class);
-		$runner->expects($this->once())->method('run')->willReturn(['anonymizedFileId' => 812441, 'replacementCount' => 2]);
-
-		$result = $this->service(scopes: $scopes, runner: $runner)->anonymizeDocument(fileId: 812004, entities: []);
-
-		$this->assertArrayNotHasKey(key: 'withheld', array: $result);
-		$this->assertSame(expected: 812441, actual: $result['anonymizedFileId']);
-
-	}//end testPageDecisionsLeaveTheRunAsItWas()
 
 	/**
 	 * Without the store nothing is read and nothing is withheld.

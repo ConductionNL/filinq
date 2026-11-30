@@ -234,6 +234,65 @@ class ImageSeamGatewayTest extends TestCase {
 
 	}//end testAnOlderOrFailingSeamDoesNotBurnInsideTheAnonymise()
 
+	/**
+	 * A seam with `burnEmbeddedImages()` burns PDF pages; none without OpenRegister or on an older seam.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 *
+	 * @return void
+	 */
+	public function testTheSeamBurnsPdfPagesWhenItCan(): void {
+		$this->assertTrue(condition: $this->gateway()->burnsPdfPages());
+		$this->assertFalse(condition: $this->gateway(installed: false)->burnsPdfPages());
+
+		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator->method('get')->willReturn(new class {
+		});
+		$this->assertFalse(condition: (new ImageSeamGateway(locator: $locator))->burnsPdfPages());
+
+	}//end testTheSeamBurnsPdfPagesWhenItCan()
+
+	/**
+	 * Full-page regions reach `burnEmbeddedImages()` with the PDF's bytes, and the burned bytes come back.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 *
+	 * @return void
+	 */
+	public function testPdfPagesAreBurnedIntoTheBytes(): void {
+		$pdf = $this->file(mime: 'application/pdf');
+		$pdf->method('getContent')->willReturn('%PDF');
+		$box = ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0];
+
+		$bytes = $this->gateway()->burnPdfBytes(pdf: $pdf, regions: [['page' => 3, 'box' => $box], ['page' => 5, 'box' => $box]], bases: ['5.1.2.e']);
+
+		$this->assertSame('burned:3,5:%PDF', $bytes);
+		$this->assertSame('filinq-scope:5.1.2.e', $this->seam->burned[0]->source);
+
+	}//end testPdfPagesAreBurnedIntoTheBytes()
+
+	/**
+	 * A refused page burn, or a seam that cannot burn PDF pages, refuses.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 *
+	 * @return void
+	 */
+	public function testARefusedPdfPageBurnRefuses(): void {
+		$this->seam->answer = new RuntimeException('page 9 does not exist.');
+
+		try {
+			$this->gateway()->burnPdfBytes(pdf: $this->file(mime: 'application/pdf'), regions: [['page' => 9, 'box' => \OCA\Filinq\Service\Review\ScopeRedactionService::FULL_PAGE]], bases: ['5.1.2.e']);
+			$this->fail('A refused burn must refuse.');
+		} catch (ScopeDecisionRefusedException $e) {
+			$this->assertSame('OpenRegister could not burn these pages: page 9 does not exist.', $e->getMessage());
+		}
+
+		$this->expectException(ScopeDecisionRefusedException::class);
+		$this->gateway(installed: false)->burnPdfBytes(pdf: $this->file(mime: 'application/pdf'), regions: [], bases: []);
+
+	}//end testARefusedPdfPageBurnRefuses()
+
 	public function testWithTheSeamInstalledItIsAvailable(): void {
 		$this->assertTrue($this->gateway()->available());
 

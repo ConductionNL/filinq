@@ -350,6 +350,55 @@ class ImageRedactionService {
 	}//end withheldOutcome()
 
 	/**
+	 * Refuse an anonymise run before anything is written when its stored page scopes cannot be burned.
+	 *
+	 * Without the store no page scope is read and nothing is refused.
+	 *
+	 * @param File $source The source document.
+	 *
+	 * @return void
+	 *
+	 * @throws ScopeDecisionRefusedException When pages are decided but cannot be burned.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 */
+	public function assertPageScopesBurnable(File $source): void {
+		$this->pageScopes()?->assertBurnable(source: $source);
+
+	}//end assertPageScopesBurnable()
+
+	/**
+	 * Burn a document's stored page scopes into the output its anonymise run wrote.
+	 *
+	 * @param int       $sourceFileId The source document.
+	 * @param File|null $output       The run's output, null when it wrote none.
+	 *
+	 * @return int The pages burned; 0 without the store or without page scopes.
+	 *
+	 * @throws ScopeDecisionRefusedException When the pages could not be burned; the output is removed.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 */
+	public function burnPageScopes(int $sourceFileId, ?File $output): int {
+		return ($this->pageScopes()?->burnInto(sourceFileId: $sourceFileId, output: $output) ?? 0);
+
+	}//end burnPageScopes()
+
+	/**
+	 * The page-scope burner over the seam and the store, or null without the store.
+	 *
+	 * @return PageScopeBurner|null The burner.
+	 */
+	private function pageScopes(): ?PageScopeBurner {
+		if ($this->scopes === null) {
+			return null;
+		}
+
+		return new PageScopeBurner(seam: $this->seam, scopes: $this->scopes);
+
+	}//end pageScopes()
+
+	/**
 	 * Whether a file carries image content an anonymise run must account for.
 	 *
 	 * @param File                 $file       The source file.
