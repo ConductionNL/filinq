@@ -42,7 +42,7 @@ class RedactionMessagesAreTranslatedTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const SOURCES = [
-		'lib/Service/Redaction/RedactionReviewGate.php',
+		'lib/Service/Review/WorkbenchEngineBridge.php',
 		'lib/Service/Redaction/DownloadAgreementGate.php',
 	];
 

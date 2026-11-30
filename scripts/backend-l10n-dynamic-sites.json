@@ -94,7 +94,7 @@
 			"source": "tree",
 			"from": "the literal sentences its callers pass"
 		},
-		"lib/Service/Redaction/RedactionReviewGate.php::say::$message": {
+		"lib/Service/Review/WorkbenchEngineBridge.php::say::$message": {
 			"source": "tree",
 			"from": "the literal sentences its callers pass"
 		},
