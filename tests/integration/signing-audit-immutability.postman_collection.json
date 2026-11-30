@@ -296,7 +296,15 @@
               "const v = pm.response.json();",
               "// A row is sealed by OpenRegister's AuditSealJob sweep, not on insert: a fresh entry may",
               "// be skipped as unsealed, which is a smaller claim, never a broken chain.",
-              "pm.test('the chain is valid and unbroken', () => { pm.expect(v.valid).to.eql(true); pm.expect(v.brokenAt).to.eql(null); });"
+              "// OpenRegister answers valid:false with unsealedAfterCutover:1 until that sweep has run (CI runs no",
+              "// cron between requests). Then the claim is the smaller one: nothing in the range is broken and the",
+              "// entry is the one row waiting for its seal. Once sealed, the full claim holds: valid and unbroken.",
+              "pm.test('the chain is unbroken', () => { pm.expect(v.brokenAt).to.eql(null); pm.expect(v.keyBoundaryIntact).to.eql(true); });",
+              "pm.test('the entry verifies, or is the one row waiting for the seal sweep', () => {",
+              "    if (v.valid === true) { pm.expect(v.entriesVerified).to.eql(1); return; }",
+              "    pm.expect(v.entriesVerified).to.eql(0);",
+              "    pm.expect(v.unsealedAfterCutover).to.eql(1);",
+              "});"
             ]
           }
         }
