@@ -5,7 +5,7 @@ or_adoption_change: docudesk-adopt-or-abstractions
 
 # Document Register
 
-@e2e exclude Backend data-model spec for the document-domain schemas of the consolidated `filinq` register: schema strict-validation, archival retention (P7Y/P1Y), BatchCorrespondenceJob OR-object lifecycle + notifications, derived calculations (risk/error-count), OR file-attachment report storage, tenant-scope/i18n reads — no browser surface. Covered by PHPUnit (schema/lifecycle/calculation) and Newman (correspondence API).
+@e2e exclude Backend data-model spec for the document-domain schemas of the consolidated `filinq` register: schema strict-validation, archival retention (P7Y/P1Y), BatchCorrespondenceJob OR-object lifecycle + notifications, derived calculations (risk/error-count), OR file-attachment report storage, tenant-scope/i18n reads: no browser surface. Covered by PHPUnit (schema/lifecycle/calculation) and Newman (correspondence API).
 
 ## Purpose
 
@@ -49,7 +49,7 @@ declare the `x-openregister-archival` auto-delete annotation
 - **WHEN** a controller writes a record with an unknown field (e.g., `foo: "bar"`)
 - **THEN** OR's validator SHALL reject the write with a validation error
 - **AND** no record SHALL be persisted
-- @e2e exclude backend validation behaviour — covered by PHPUnit (schema validation tests)
+- @e2e exclude backend validation behaviour: covered by PHPUnit (schema validation tests)
 
 #### Scenario: Correspondence archival after 7 years
 
@@ -65,7 +65,7 @@ declare the `x-openregister-archival` auto-delete annotation
 - **WHEN** OpenRegister's destruction check runs
 - **THEN** the expired records appear on a vernietigingslijst with status `in_review` instead of being deleted
 - **AND** deletion happens only after archivist approval, producing a verklaring van vernietiging
-- @e2e exclude destruction pipeline is OR-side — covered by PHPUnit fixture tests on the Archiefbeheer surface; archivist flow covered in tests/e2e/workflows/archiefwet-retention.spec.ts
+- @e2e exclude destruction pipeline is OR-side: covered by PHPUnit fixture tests on the Archiefbeheer surface; archivist flow covered in tests/e2e/workflows/archiefwet-retention.spec.ts
 
 #### Scenario: Generated correspondence lifecycle
 
@@ -73,7 +73,7 @@ declare the `x-openregister-archival` auto-delete annotation
 - **WHEN** the record is queried
 - **THEN** the status field SHALL equal `generated` (terminal success state)
 - **AND** no further status transitions are expected for individual correspondence records
-- @e2e exclude backend data-model property — covered by PHPUnit
+- @e2e exclude backend data-model property: covered by PHPUnit
 
 ### Requirement: Batch Correspondence Job Schema — Lifecycle-Backed Status (REQ-DREG-02)
 
@@ -93,7 +93,7 @@ shape.
 - **WHEN** the job is queued
 - **THEN** a `batchCorrespondenceJob` object SHALL be created in the `document` register with status `pending`
 - **AND** the OR object UUID SHALL replace the current `$jobId` IAppConfig key
-- @e2e exclude backend job dispatch — covered by PHPUnit
+- @e2e exclude backend job dispatch: covered by PHPUnit
 
 #### Scenario: Job lifecycle transitions replace inline status writes
 
@@ -101,7 +101,7 @@ shape.
 - **WHEN** the job previously wrote `'status' => 'processing'` to IAppConfig
 - **THEN** it SHALL invoke the lifecycle transition to `processing` instead
 - **AND** the resulting object on the wire SHALL serialize `"status": "processing"` unchanged
-- @e2e exclude backend lifecycle behaviour — covered by PHPUnit
+- @e2e exclude backend lifecycle behaviour: covered by PHPUnit
 
 #### Scenario: Batch job archival after 1 year
 
@@ -117,7 +117,7 @@ shape.
 - **WHEN** the schema is saved and OR's archival sweep runs
 - **THEN** the annotation passes OR's `ArchivalAnnotationValidator`
 - **AND** job records older than 1 year are deleted by the sweep with an audit-trail entry
-- @e2e exclude backend annotation + sweep behaviour — covered by PHPUnit register-lint and OR's own sweep suite
+- @e2e exclude backend annotation + sweep behaviour: covered by PHPUnit register-lint and OR's own sweep suite
 
 #### Scenario: Batch completed notification fires on lifecycle transition
 
@@ -125,7 +125,7 @@ shape.
 - **WHEN** the job transitions to `completed`
 - **THEN** the notification SHALL fire automatically to the `initiatedBy` user
 - **AND** no direct `notificationManager->notify()` call SHALL exist in `BatchCorrespondenceJob`
-- @e2e exclude backend notification dialect — covered by PHPUnit
+- @e2e exclude backend notification dialect: covered by PHPUnit
 
 #### Scenario: Error count is a calculation, not an ad-hoc write
 
@@ -133,7 +133,7 @@ shape.
 - **WHEN** the job finishes
 - **THEN** the `errorRate` derived field SHALL be computed from `errorCount / recipientCount`
 - **AND** service code SHALL NOT compute this value directly
-- @e2e exclude backend calculation dialect — covered by PHPUnit
+- @e2e exclude backend calculation dialect: covered by PHPUnit
 
 #### Scenario: A bare-string annotation is refused on schema save
 
@@ -256,7 +256,7 @@ bumped for boot import.
 - GIVEN a fresh installation after `ConfigurationService::importFromApp()` runs
 - WHEN the document register's schemas are listed via `objectService->getSchemas(register: 'document')`
 - THEN `legalHoldCase` is included with `hardValidation: true` and the declared lifecycle
-- @e2e exclude boot-time register import with no UI surface — covered by PHPUnit register-import assertions (tests/unit/Settings/)
+- @e2e exclude boot-time register import with no UI surface: covered by PHPUnit register-import assertions (tests/unit/Settings/)
 
 #### Scenario: Hold cases are bewaren records
 
@@ -264,7 +264,7 @@ bumped for boot import.
 - WHEN its archive configuration and annotations are inspected after import
 - THEN it declares `defaultNominatie: bewaren` and no `x-openregister-archival` annotation
 - AND its objects are never eligible for OpenRegister's destruction scan
-- @e2e exclude declarative register-content rule — covered by a PHPUnit register-lint test
+- @e2e exclude declarative register-content rule: covered by a PHPUnit register-lint test
 
 ### Requirement: Document Detail Renders Integration Leaf Tabs
 
@@ -551,7 +551,7 @@ own sweep. The register version MUST be bumped.
 - GIVEN a fresh installation after `ConfigurationService::importFromApp()` runs
 - WHEN the document register's schemas are listed via `objectService->getSchemas(register: 'document')`
 - THEN `mdtoSupplement` is included with `hardValidation: true`
-- @e2e exclude boot-time register import with no UI surface — covered by PHPUnit register-import assertions (tests/unit/Settings/)
+- @e2e exclude boot-time register import with no UI surface: covered by PHPUnit register-import assertions (tests/unit/Settings/)
 
 #### Scenario: Supplement carries no retention-owned attribute
 
@@ -559,7 +559,7 @@ own sweep. The register version MUST be bumped.
 - WHEN its properties are checked against the retention-owned core attribute names
 - THEN none of waardering/bewaartermijn/archiefactiedatum/archiefstatus/classificatie appears as a schema property
 - AND the schema declares no `x-openregister-archival` annotation
-- @e2e exclude declarative register-content rule — covered by a PHPUnit register-lint test
+- @e2e exclude declarative register-content rule: covered by a PHPUnit register-lint test
 
 ### Requirement: A registered document carries a direction, a unit and a number (REQ-DIO-01)
 
@@ -872,14 +872,14 @@ implementation.
 - GIVEN a fresh install after `ConfigurationService::importFromApp()` runs
 - WHEN the `correspondence` schema is loaded from OpenRegister
 - THEN its `archive` configuration carries `enabled: true`, the `classification` `6.1` (VNG Selectielijst 2020) and `closureField: generatedAt`
-- @e2e exclude boot-time register import with no UI surface — covered by PHPUnit import-pin tests (tests/unit/Settings/)
+- @e2e exclude boot-time register import with no UI surface: covered by PHPUnit import-pin tests (tests/unit/Settings/)
 
 #### Scenario: New correspondence records are stamped
 
 - GIVEN the imported `correspondence` schema with archive configuration
 - WHEN a correspondence record is created
 - THEN OpenRegister populates its `retention` block from the selectielijst entry the `classificatie` resolves to
-- @e2e exclude backend stamping performed by OpenRegister — covered by PHPUnit on created objects
+- @e2e exclude backend stamping performed by OpenRegister: covered by PHPUnit on created objects
 
 #### Scenario: Each record schema names its category and trigger field
 
