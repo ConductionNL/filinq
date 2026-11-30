@@ -73,6 +73,7 @@ use OCA\Filinq\Kernel\Contracts\DomainFolderServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DossierManagementServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DossierObjectReaderInterface;
 use OCA\Filinq\Kernel\Contracts\DownloadAgreementGateInterface;
+use OCA\Filinq\Kernel\Contracts\EditorPageSupportInterface;
 use OCA\Filinq\Kernel\Contracts\EmailDocumentRepositoryInterface;
 use OCA\Filinq\Kernel\Contracts\EmailIngestionServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EmailIngestionSettingsInterface;
@@ -200,6 +201,7 @@ use OCA\Filinq\Service\Conversion\OutputLayoutResolver;
 use OCA\Filinq\Service\Detection\DetectionProviderConfig;
 use OCA\Filinq\Service\Detection\LlmDetectionProvider;
 use OCA\Filinq\Service\DossierObjectReader;
+use OCA\Filinq\Service\Editing\EditorPageSupport;
 use OCA\Filinq\Service\EmailIngestion\EmailDocumentRepository;
 use OCA\Filinq\Service\EmailIngestion\EmailIngestionService;
 use OCA\Filinq\Service\EmailIngestion\EmailIngestionSettings;
@@ -316,6 +318,7 @@ final class ContractBindings {
 		DossierManagementServiceInterface::class       => DossierManagementService::class,
 		DossierObjectReaderInterface::class            => DossierObjectReader::class,
 		DownloadAgreementGateInterface::class          => DownloadAgreementGate::class,
+		EditorPageSupportInterface::class              => EditorPageSupport::class,
 		EmailDocumentRepositoryInterface::class        => EmailDocumentRepository::class,
 		EmailIngestionServiceInterface::class          => EmailIngestionService::class,
 		EmailIngestionSettingsInterface::class         => EmailIngestionSettings::class,

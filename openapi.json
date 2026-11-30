@@ -15525,6 +15525,48 @@
                 ]
             }
         },
+        "/documents/{fileId}/text": {
+            "get": {
+                "operationId": "document-text-read",
+                "summary": "The anchored text of a document the caller may read, as the agent reads it.",
+                "description": "The anchored blocks of a Word or OpenDocument text file the caller may read, exactly as the agent's readDocument tool reads them. The editor page reads a document back here after an agent edit it could not count. A file the caller may not read, one that does not exist and one that is no editable text document answer 404 alike.",
+                "tags": [
+                    "document"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The read: name, format, version and anchored blocks.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "fileId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The fileId.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            }
+        },
         "/documents/{fileId}/opened": {
             "post": {
                 "operationId": "document-audit-opened",

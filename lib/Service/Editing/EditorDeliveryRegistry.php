@@ -67,6 +67,22 @@ class EditorDeliveryRegistry {
 	}//end __construct()
 
 	/**
+	 * The lock owners of every declared editor: the app ids whose pages host an editor.
+	 *
+	 * The editor page's relay script is loaded on exactly these apps' pages
+	 * (and the Files app, whose viewer opens them), so the list stays the
+	 * registry's and no app id is named in code.
+	 *
+	 * @return list<string> The lock owners, lowercase.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	public function owners(): array {
+		return array_keys($this->editors());
+
+	}//end owners()
+
+	/**
 	 * The declared editor holding a lock under this owner, or null when none is declared.
 	 *
 	 * @param string $owner The lock owner.

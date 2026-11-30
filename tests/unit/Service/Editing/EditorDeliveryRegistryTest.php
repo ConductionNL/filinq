@@ -125,4 +125,33 @@ class EditorDeliveryRegistryTest extends TestCase {
 		self::assertNull((new EditorDeliveryRegistry(path: $this->file('{not json')))->forLockOwner(owner: 'anything'));
 		self::assertNull((new EditorDeliveryRegistry(path: $this->file('{"editors": 5}')))->forLockOwner(owner: 'anything'));
 	}//end testAnUnreadableRegistryDeclaresNothing()
+
+	/**
+	 * The owners are the declared, complete entries, lowercase; a broken file has none.
+	 *
+	 * @return void
+	 */
+	public function testOwnersAreTheDeclaredEditors(): void {
+		$registry = new EditorDeliveryRegistry(
+			path: $this->file(
+				content: (string)json_encode(
+					[
+						'editors' => [
+							'MyEditor' => ['suite' => 'My Editor', 'adapter' => 'connector'],
+							'other' => ['suite' => 'Other', 'adapter' => 'postMessage'],
+							'nosuite' => ['adapter' => 'connector'],
+						],
+					]
+				)
+			)
+		);
+
+		self::assertSame(expected: ['myeditor', 'other'], actual: $registry->owners());
+		self::assertSame(expected: [], actual: (new EditorDeliveryRegistry(path: '/nonexistent/editor-delivery.json'))->owners());
+		$shipped = json_decode(json: (string)file_get_contents(filename: EditorDeliveryRegistry::DEFAULT_PATH), associative: true);
+		self::assertSame(
+			expected: array_map(callback: 'strtolower', array: array_keys(array: $shipped['editors'])),
+			actual: (new EditorDeliveryRegistry())->owners()
+		);
+	}//end testOwnersAreTheDeclaredEditors()
 }//end class

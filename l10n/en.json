@@ -4783,7 +4783,10 @@
         "The stored signed artifact: file id, version marker and a hash prefix of the signed bytes, written when the request completes (signing-trust-rebuild).": "The stored signed artifact: file id, version marker and a hash prefix of the signed bytes, written when the request completes (signing-trust-rebuild).",
         "Verification token": "Verification token",
         "Where a vendor render is filed in the requesting user's Files once integriq hands the document over: the folder a filinq render of the same request would use.": "Where a vendor render is filed in the requesting user's Files once integriq hands the document over: the folder a filinq render of the same request would use.",
-        "startedAt as a date and time, written with the progress figures on every batch write so a list can show when the batch started.": "startedAt as a date and time, written with the progress figures on every batch write so a list can show when the batch started."
+        "startedAt as a date and time, written with the progress figures on every batch write so a list can show when the batch started.": "startedAt as a date and time, written with the progress figures on every batch write so a list can show when the batch started.",
+        "\"{name}\" is open in {suite}, but not on this page, so the change was not made. Ask again from the page with the open document.": "\"{name}\" is open in {suite}, but not on this page, so the change was not made. Ask again from the page with the open document.",
+        "The change was made in \"{name}\". You can undo it in the editor.": "The change was made in \"{name}\". You can undo it in the editor.",
+        "The document could not be read back after the edit, so it is not known whether the change was made. Check the open document.": "The document could not be read back after the edit, so it is not known whether the change was made. Check the open document."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
