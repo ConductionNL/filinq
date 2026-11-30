@@ -39,6 +39,7 @@ namespace OCA\Filinq\Service;
 
 use Exception;
 use OCA\Filinq\Exception\DetectionUnavailableException;
+use OCA\Filinq\Exception\EngineVerificationMissingException;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Kernel\AnonymizeCall;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
@@ -231,6 +232,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-11
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	public function executeAnonymize(AnonymizeCall $call, string $userId): array {
 		// Defence-in-depth backstop (Robert): refuse if an absolute-tier
@@ -257,6 +259,8 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 			return $this->prohibitionGateResponse(gateError: $e, fileId: $call->fileId);
 		} catch (DetectionUnavailableException $e) {
 			return $this->detectionUnavailableResponse(refusal: $e, fileId: $call->fileId);
+		} catch (EngineVerificationMissingException $e) {
+			return $this->engineMissingResponse(refusal: $e, fileId: $call->fileId);
 		}
 
 		if ($call->request['hasStrayBases'] === true) {
@@ -405,6 +409,35 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 		];
 
 	}//end detectionUnavailableResponse()
+
+	/**
+	 * Map the engine gate's refusal onto its response payload.
+	 *
+	 * 503: the instance cannot anonymise until an admin installs the
+	 * OpenRegister release that verifies redacted copies. No file was written.
+	 *
+	 * @param EngineVerificationMissingException $refusal The refusal.
+	 * @param int                                $fileId  The Nextcloud file ID (for the log context).
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The response payload.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	private function engineMissingResponse(EngineVerificationMissingException $refusal, int $fileId): array {
+		$this->logger->warning($refusal->getMessage(), ['fileId' => $fileId, 'release' => $refusal->getRelease()]);
+
+		return [
+			'status' => Http::STATUS_SERVICE_UNAVAILABLE,
+			'body' => [
+				'error' => $this->l10n->t(
+					'Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.',
+					[$refusal->getRelease()]
+				),
+				'engineRelease' => $refusal->getRelease(),
+			],
+		];
+
+	}//end engineMissingResponse()
 
 	/**
 	 * Map a ProhibitionGateException onto its response payload.

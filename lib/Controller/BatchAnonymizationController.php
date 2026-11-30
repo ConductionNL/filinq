@@ -46,6 +46,7 @@ use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchUploadServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EntityConsolidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FolderBatchServiceInterface;
+use OCA\Filinq\Service\OpenRegisterAvailabilityService;
 use OCA\Filinq\Service\Review\DocumentReviewService;
 use OCA\Filinq\Settings\FilinqAdmin;
 use OCP\AppFramework\Controller;
@@ -117,6 +118,8 @@ class BatchAnonymizationController extends Controller {
 	 * @param DocumentReviewService|null $reviews The per-document checked gate. The container always
 	 *                                            supplies it; null only where a test builds the
 	 *                                            controller without the review workbench.
+	 * @param OpenRegisterAvailabilityService|null $engine Whether OpenRegister verifies the copies it
+	 *                                                     writes; a batch is refused when it does not.
 	 *
 	 * @return void
 	 */
@@ -137,6 +140,7 @@ class BatchAnonymizationController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly BatchRequestServiceInterface $batchRequest,
 		private readonly ?DocumentReviewService $reviews = null,
+		private readonly ?OpenRegisterAvailabilityService $engine = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 
@@ -407,6 +411,7 @@ class BatchAnonymizationController extends Controller {
 	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-1
 	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-1
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
 	 *
 	 * @no-admin-idor-exempt ownership is enforced one layer down.
 	 * Every path here loads the batch through BatchStateService::getBatch(),
@@ -420,6 +425,21 @@ class BatchAnonymizationController extends Controller {
 		try {
 			if ($this->userSession->getUser() === null) {
 				return $this->notAuthenticated(message: $this->l10n->t('Not authenticated'));
+			}
+
+			// The engine gate (REQ-RWB-01): without OpenRegister's verdict no
+			// copy is written, so the whole batch is refused before it starts.
+			if ($this->engine !== null && $this->engine->supportsVerification() === false) {
+				return new JSONResponse(
+					[
+						'error' => $this->l10n->t(
+							'Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.',
+							[OpenRegisterAvailabilityService::VERIFICATION_RELEASE]
+						),
+						'engineRelease' => OpenRegisterAvailabilityService::VERIFICATION_RELEASE,
+					],
+					Http::STATUS_SERVICE_UNAVAILABLE
+				);
 			}
 
 			$params = $this->request->getParams();

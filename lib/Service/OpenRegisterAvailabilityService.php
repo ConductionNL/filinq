@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Exception\EngineVerificationMissingException;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -54,6 +55,16 @@ class OpenRegisterAvailabilityService {
 	 * OpenRegister's lifecycle transition engine, by class name.
 	 */
 	public const TRANSITION_ENGINE = 'OCA\\OpenRegister\\Service\\Lifecycle\\TransitionEngine';
+
+	/**
+	 * OpenRegister's file service, which writes and verifies a redacted copy.
+	 */
+	public const FILE_SERVICE = 'OCA\\OpenRegister\\Service\\FileService';
+
+	/**
+	 * The first OpenRegister release whose anonymise result carries `verification` (REQ-RRS-001).
+	 */
+	public const VERIFICATION_RELEASE = '2.2.0';
 
 	/**
 	 * Fallback minimum OpenRegister version if the manifest cannot be read.
@@ -192,4 +203,43 @@ class OpenRegisterAvailabilityService {
 
 		return $engine;
 	}//end getTransitionEngine()
+	/**
+	 * Whether the installed OpenRegister verifies the redacted copies it writes.
+	 *
+	 * The capability is OpenRegister's `FileService::getLastVerification()`
+	 * (openregister redaction-release-safeguards, REQ-RRS-001). Not installed,
+	 * not resolvable or without the method all answer false.
+	 *
+	 * @return bool True when OpenRegister returns `verification`.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	public function supportsVerification(): bool {
+		if (in_array(self::OPENREGISTER_APP_ID, $this->appManager->getInstalledApps(), true) === false) {
+			return false;
+		}
+
+		try {
+			$fileService = $this->container->get(self::FILE_SERVICE);
+		} catch (\Throwable $e) {
+			return false;
+		}
+
+		return is_object($fileService) === true && method_exists($fileService, 'getLastVerification') === true;
+	}//end supportsVerification()
+
+	/**
+	 * Refuse a redacted copy when OpenRegister cannot verify it.
+	 *
+	 * @return void
+	 *
+	 * @throws EngineVerificationMissingException When the installed OpenRegister returns no `verification`.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	public function assertEngineVerifies(): void {
+		if ($this->supportsVerification() === false) {
+			throw new EngineVerificationMissingException(release: self::VERIFICATION_RELEASE);
+		}
+	}//end assertEngineVerifies()
 }//end class

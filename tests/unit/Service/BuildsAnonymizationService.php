@@ -171,7 +171,8 @@ trait BuildsAnonymizationService {
 				DetectionStates::orState(enabled: true, active: 'regex', effective: 'regex')
 			)),
 			images: ($deps['images'] ?? null),
-			renditions: ($deps['renditions'] ?? null)
+			renditions: ($deps['renditions'] ?? null),
+			engine: ($deps['engine'] ?? null)
 		);
 
 	}//end makeAnonymizationServiceFrom()

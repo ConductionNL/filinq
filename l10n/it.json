@@ -975,6 +975,7 @@
         "Filinq cannot read which entity detector OpenRegister uses. Filinq refuses to anonymise until it can.": "Filinq non riesce a leggere quale rilevatore di entità usa OpenRegister. Filinq rifiuta di anonimizzare finché non ci riesce.",
         "Entity detector in use: {method}": "Rilevatore di entità in uso: {method}",
         "Anonymisation refused: entity detection is disabled on this instance, so nothing would be found. No file was written.": "Anonimizzazione rifiutata: il riconoscimento delle entità è disattivato su questa istanza, quindi non verrebbe trovato nulla. Nessun file è stato scritto.",
+        "Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.": "Anonimizzazione rifiutata: filinq richiede OpenRegister %s o successivo, che verifica ogni copia oscurata. Nessun file è stato scritto.",
         "Anonymisation refused: the entity detector %s is unavailable. No file was written.": "Anonimizzazione rifiutata: il rilevatore di entità %s non è disponibile. Nessun file è stato scritto.",
         "Anonymisation refused: filinq could not read which entity detector is live. No file was written.": "Anonimizzazione rifiutata: filinq non è riuscito a leggere quale rilevatore di entità è attivo. Nessun file è stato scritto.",
         "Resolve this": "Risolvi",

@@ -973,6 +973,7 @@ OC.L10N.register(
         "Filinq cannot read which entity detector OpenRegister uses. Filinq refuses to anonymise until it can.": "Filinq no puede leer qué detector de entidades usa OpenRegister. Filinq se niega a anonimizar hasta que pueda.",
         "Entity detector in use: {method}": "Detector de entidades en uso: {method}",
         "Anonymisation refused: entity detection is disabled on this instance, so nothing would be found. No file was written.": "Anonimización rechazada: la detección de entidades está desactivada en esta instancia, así que no se encontraría nada. No se ha escrito ningún archivo.",
+        "Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.": "Anonimización rechazada: filinq necesita OpenRegister %s o posterior, que verifica cada copia anonimizada. No se ha escrito ningún archivo.",
         "Anonymisation refused: the entity detector %s is unavailable. No file was written.": "Anonimización rechazada: el detector de entidades %s no está disponible. No se ha escrito ningún archivo.",
         "Anonymisation refused: filinq could not read which entity detector is live. No file was written.": "Anonimización rechazada: filinq no pudo leer qué detector de entidades está activo. No se ha escrito ningún archivo.",
         "Resolve this": "Resolver",
