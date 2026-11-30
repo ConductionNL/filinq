@@ -76,12 +76,12 @@ class DashboardControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->initialState = $this->createMock(IInitialState::class);
-		$this->container = $this->createMock(ContainerInterface::class);
+		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
+		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
 		$this->controller = new DashboardController(
-			$this->createMock(IRequest::class),
-			$this->initialState,
-			$this->container
+			request: $this->createMock(originalClassName: IRequest::class),
+			initialState: $this->initialState,
+			container: $this->container
 		);
 
 	}//end setUp()
@@ -95,7 +95,7 @@ class DashboardControllerTest extends TestCase {
 		$closure = null;
 		$this->initialState->expects($this->once())
 			->method('provideLazyInitialState')
-			->with('settings', $this->isInstanceOf(\Closure::class))
+			->with('settings', $this->isInstanceOf(className: \Closure::class))
 			->willReturnCallback(function (string $key, \Closure $fn) use (&$closure): void {
 				$closure = $fn;
 			});
@@ -115,11 +115,11 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testPageProvidesTheSettingsPayloadAsInitialState(): void {
 		$payload = ['enable_contract_term_extraction' => true, 'isAdmin' => false, 'openRegisters' => true];
-		$settings = $this->createMock(SettingsController::class);
+		$settings = $this->createMock(originalClassName: SettingsController::class);
 		$settings->method('index')->willReturn(new JSONResponse($payload));
 		$this->container->method('get')->with(SettingsController::class)->willReturn($settings);
 
-		$this->assertSame($payload, $this->renderedSettingsState());
+		$this->assertSame(expected: $payload, actual: $this->renderedSettingsState());
 
 	}//end testPageProvidesTheSettingsPayloadAsInitialState()
 
@@ -131,11 +131,11 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailedSettingsReadGivesNullState(): void {
-		$settings = $this->createMock(SettingsController::class);
+		$settings = $this->createMock(originalClassName: SettingsController::class);
 		$settings->method('index')->willReturn(new JSONResponse(['error' => 'x'], Http::STATUS_INTERNAL_SERVER_ERROR));
 		$this->container->method('get')->willReturn($settings);
 
-		$this->assertNull($this->renderedSettingsState());
+		$this->assertNull(actual: $this->renderedSettingsState());
 
 	}//end testFailedSettingsReadGivesNullState()
 
@@ -149,7 +149,7 @@ class DashboardControllerTest extends TestCase {
 	public function testUnresolvableSettingsControllerGivesNullState(): void {
 		$this->container->method('get')->willThrowException(new RuntimeException('no openregister'));
 
-		$this->assertNull($this->renderedSettingsState());
+		$this->assertNull(actual: $this->renderedSettingsState());
 
 	}//end testUnresolvableSettingsControllerGivesNullState()
 
