@@ -32,6 +32,7 @@ use OCA\Filinq\Event\DocumentStampRequestedEvent;
 use OCA\Filinq\Flow\FilinqFlowNodeListener;
 use OCA\Filinq\Flow\RegisterFlowOperationsListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\WorkflowEngine\Events\LoadSettingsScriptsEvent;
 use OCP\WorkflowEngine\Events\RegisterOperationsEvent;
 
@@ -71,6 +72,7 @@ class DocumentGenerationRegistrar {
 	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-filinq-registers-its-node-and-still-boots-without-openregister
 	 * @spec openspec/changes/archive/2026-11-30-template-engine-renders-through-a-vendor/tasks.md#2-backend
 	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md#requirement-filinq-takes-a-scanned-batch-that-integriqs-watched-folder-hands-over-req-scw-001
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerEventListener(
@@ -100,6 +102,13 @@ class DocumentGenerationRegistrar {
 		$context->registerEventListener(
 			event: LoadSettingsScriptsEvent::class,
 			listener: RegisterFlowOperationsListener::class
+		);
+
+		// Agent edits to an open document (edit-through-the-open-editor): the
+		// relay that applies them through the editor, on the editor's pages.
+		$context->registerEventListener(
+			event: BeforeTemplateRenderedEvent::class,
+			listener: EditorRelayScriptListener::class
 		);
 
 		// Vendor renders (template-engine-renders-through-a-vendor): integriq

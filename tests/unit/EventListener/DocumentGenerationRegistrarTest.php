@@ -23,9 +23,11 @@ use OCA\Filinq\EventListener\VendorRenderedListener;
 use OCA\Filinq\EventListener\WatchedFileArrivedListener;
 use OCA\Filinq\EventListener\DocumentGenerationRequestedListener;
 use OCA\Filinq\EventListener\DocumentStampRequestedListener;
+use OCA\Filinq\EventListener\EditorRelayScriptListener;
 use OCA\Filinq\Event\DocumentStampRequestedEvent;
 use OCA\Filinq\Flow\FilinqFlowNodeListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCA\Filinq\Flow\RegisterFlowOperationsListener;
 use OCP\WorkflowEngine\Events\LoadSettingsScriptsEvent;
 use OCP\WorkflowEngine\Events\RegisterOperationsEvent;
@@ -46,7 +48,7 @@ class DocumentGenerationRegistrarTest extends TestCase {
 	public function testRegisterWiresTheFlowNodeAndGenerationListenersInOrder(): void {
 		$registered = [];
 		$context = $this->createMock(IRegistrationContext::class);
-		$context->expects(self::exactly(count: 7))->method('registerEventListener')->willReturnCallback(
+		$context->expects(self::exactly(count: 8))->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];
 			}
@@ -61,6 +63,7 @@ class DocumentGenerationRegistrarTest extends TestCase {
 				[DocumentStampRequestedEvent::class, DocumentStampRequestedListener::class],
 				[RegisterOperationsEvent::class, RegisterFlowOperationsListener::class],
 				[LoadSettingsScriptsEvent::class, RegisterFlowOperationsListener::class],
+				[BeforeTemplateRenderedEvent::class, EditorRelayScriptListener::class],
 				['OCA\Integriq\Event\DocumentRenderedEvent', VendorRenderedListener::class],
 				['OCA\Integriq\Event\WatchedFileArrivedEvent', WatchedFileArrivedListener::class],
 			],
