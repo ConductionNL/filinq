@@ -130,6 +130,7 @@ class PublicationReadinessTest extends TestCase {
 		$store = $this->createMock(PublicationStore::class);
 		$store->method('findRedactedCopy')->willReturn(self::COPY);
 		$store->method('findWithheldLink')->willReturn($withheld);
+		$store->method('findRedactionLink')->willReturn(['anonymizedFileId' => self::COPY, 'verificationVerdict' => 'clean']);
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturnCallback(
 			function (int $id): ?File {
@@ -273,7 +274,7 @@ class PublicationReadinessTest extends TestCase {
 	}//end testAReportThatCannotBeReadCountsAsNotPassed()
 
 	public function testWithoutTheCheckTheRecordIsNotHeldOnPdfUa(): void {
-		$record = ['entitiesReviewed' => true, 'consentClear' => true, 'prohibitionsClear' => true];
+		$record = ['entitiesReviewed' => true, 'consentClear' => true, 'prohibitionsClear' => true, 'verificationVerdict' => 'clean'];
 
 		$this->assertTrue(PdfUaReadinessCheck::lets(gate: PdfUaReadinessCheck::GATE_WARNING));
 		$this->assertFalse(PdfUaReadinessCheck::lets(gate: PdfUaReadinessCheck::GATE_BLOCKING));

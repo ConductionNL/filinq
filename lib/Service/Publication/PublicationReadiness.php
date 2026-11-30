@@ -26,6 +26,7 @@ use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\RedactionAccessibilityService;
 use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
+use OCA\Filinq\Service\Redaction\RedactionVerdictRecorder;
 
 /**
  * The three checks a document passes before it may be handed off.
@@ -91,13 +92,16 @@ class PublicationReadiness {
 	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.2
 	 * @spec openspec/changes/archive/2026-09-29-accessible-redaction-output/tasks.md#task-2.3
 	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function evaluate(array $record, DateTimeImmutable $now): array {
 		$fileId = (string) ($record['documentFileRef'] ?? '');
 
 		[$redacted, $reviewed, $reasons] = $this->reviewState(fileId: $fileId);
 		[$consentClear, $prohibitionsClear, $more] = $this->consentAndProhibitions(fileId: $fileId, now: $now);
-		[$record, $warnings] = $this->withAccessibility(record: $record, redacted: $redacted);
+		$link = $this->linkOf(fileId: $fileId, redacted: $redacted);
+		[$record, $warnings] = $this->withAccessibility(record: $record, redacted: $redacted, link: $link);
+		[$record, $verdictReasons] = $this->withVerdict(record: $record, redacted: $redacted, link: $link);
 		[$record, $pdfUaReasons] = $this->withPdfUa(record: $record, fileIds: [$redacted, $fileId]);
 		[$record, $withheld] = $this->withWithheld(record: $record, fileId: $fileId);
 
@@ -105,7 +109,7 @@ class PublicationReadiness {
 		$record['entitiesReviewed'] = $redacted !== '' && $reviewed === true;
 		$record['consentClear'] = $consentClear;
 		$record['prohibitionsClear'] = $prohibitionsClear;
-		$record['readinessReasons'] = array_merge($withheld, $reasons, $warnings, $pdfUaReasons, $more);
+		$record['readinessReasons'] = array_merge($withheld, $reasons, $warnings, $verdictReasons, $pdfUaReasons, $more);
 		$record['readinessEvaluatedAt'] = $now->format(DateTimeInterface::ATOM);
 
 		return $record;
@@ -122,12 +126,14 @@ class PublicationReadiness {
 	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.2
 	 * @spec openspec/changes/archive/2026-09-29-accessible-redaction-output/tasks.md#task-2.3
 	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function isReady(array $record): bool {
 		$accessible = $this->isAccessible(record: $record);
 
 		return ($record['withheld'] ?? false) !== true
 			&& self::checksPassed(record: $record) === true
+			&& ($record['verificationVerdict'] ?? '') === RedactionVerdictRecorder::CLEAN
 			&& $accessible === true
 			&& PdfUaReadinessCheck::lets(gate: (string) ($record['pdfUaGate'] ?? PdfUaReadinessCheck::GATE_CLEAR)) === true;
 
@@ -214,12 +220,11 @@ class PublicationReadiness {
 	 *
 	 * @return array{0: array<string, mixed>, 1: list<string>} The record and the warnings.
 	 */
-	private function withAccessibility(array $record, string $redacted): array {
+	private function withAccessibility(array $record, string $redacted, ?array $link): array {
 		if ($redacted === '' || $this->accessibility === null) {
 			return [$record, []];
 		}
 
-		$link = $this->store->findRedactionLink(fileId: (string) ($record['documentFileRef'] ?? ''));
 		$record['accessibilityState'] = (string) ($link['structurePreservation']['state'] ?? 'unknown');
 		$gate = $this->accessibility->gate(
 			state: $record['accessibilityState'],
@@ -232,6 +237,59 @@ class PublicationReadiness {
 		return [$record, []];
 
 	}//end withAccessibility()
+
+	/**
+	 * The document's anonymisation link, read once, only when there is a redacted copy.
+	 *
+	 * @param string $fileId   The document
+	 * @param string $redacted The redacted copy, '' when there is none
+	 *
+	 * @return array<string, mixed>|null The link.
+	 */
+	private function linkOf(string $fileId, string $redacted): ?array {
+		if ($redacted === '') {
+			return null;
+		}
+
+		return $this->store->findRedactionLink(fileId: $fileId);
+
+	}//end linkOf()
+
+	/**
+	 * Record OpenRegister's verdict on the redacted copy, and the reason when it is not `clean`.
+	 *
+	 * Only `clean` lets the document through (REQ-RWB-01). A link without a
+	 * verdict counts as `unverifiable`: nobody checked that copy.
+	 *
+	 * @param array<string, mixed>      $record   The publication record
+	 * @param string                    $redacted The redacted copy, '' when there is none
+	 * @param array<string, mixed>|null $link     The anonymisation link of the document
+	 *
+	 * @return array{0: array<string, mixed>, 1: list<string>} The record and the reason.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 */
+	private function withVerdict(array $record, string $redacted, ?array $link): array {
+		unset($record['verificationVerdict']);
+		if ($redacted === '') {
+			return [$record, []];
+		}
+
+		$verdict = (string) ($link['verificationVerdict'] ?? '');
+		if (in_array($verdict, RedactionVerdictRecorder::VERDICTS, true) === false) {
+			$verdict = RedactionVerdictRecorder::UNVERIFIABLE;
+		}
+
+		$record['verificationVerdict'] = $verdict;
+		if ($verdict === RedactionVerdictRecorder::CLEAN) {
+			return [$record, []];
+		}
+
+		$fileId = (string) ($record['documentFileRef'] ?? '');
+
+		return [$record, ['OpenRegister found the redacted copy of document ' . $fileId . ' ' . $verdict . ', so it may not be published']];
+
+	}//end withVerdict()
 
 	/**
 	 * Mark a document withheld in full, with the reason it is then not for publication.
