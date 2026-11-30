@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-4.1
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Filinq\Service\BridgeRecordReader
  * @uses   \OCA\Filinq\Service\StoredRecordFields
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-destruction-dates-propagate-to-the-publication-pipeline-with-source-precedence-req-ddare-007
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-destruction-dates-propagate-to-the-publication-pipeline-with-source-precedence-req-ddare-007
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

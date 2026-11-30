@@ -5,7 +5,7 @@
  * The required-reason dialog: an empty reason is refused before anything is
  * sent, a refused submit keeps the dialog open, and an accepted one closes it.
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))

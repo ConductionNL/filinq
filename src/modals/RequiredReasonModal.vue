@@ -6,7 +6,7 @@ Ask for a reason that cannot be left empty, then hand it to the caller's
 submit. The dialog stays open with the error when the submit is refused,
 so the reason typed is not lost.
 
-@spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+@spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 -->
 
 <template>
@@ -30,7 +30,7 @@ import { translate as t } from '@nextcloud/l10n'
  * @param {string} label The field's label.
  * @param {string} description What the reason is for.
  * @return {object} The schema.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function reasonFormSchema(label, description) {
 	return {
@@ -53,7 +53,7 @@ export function reasonFormSchema(label, description) {
  *
  * @param {object} formData The form values.
  * @return {string} The reason, empty when none was given.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function reasonOf(formData) {
 	return typeof formData?.reason === 'string' ? formData.reason.trim() : ''
@@ -82,7 +82,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object} The form schema.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		schema() {
 			return reasonFormSchema(this.label, this.description)
@@ -96,7 +96,7 @@ export default {
 		 * Close without a reason.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		close() {
 			this.$emit('close')
@@ -107,7 +107,7 @@ export default {
 		 *
 		 * @param {object} formData The form values.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		async submitReason(formData) {
 			const reason = reasonOf(formData)

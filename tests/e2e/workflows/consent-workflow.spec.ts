@@ -193,10 +193,15 @@ test.describe('consent workflow — operator advancement', () => {
 		page,
 	}) => {
 		// @e2e consent-management::operator-advances-notification-status-manually
-		const f = await seedPolicyMatchedConsent(req, token, 'none', 'advance')
+		// GIVEN a record whose notification failed: a postal address and no
+		// consent letter template configured, so the create's send answers
+		// "failed" (a record with no contact is "skipped", which has no move
+		// out, and a record no longer stays "pending" since the email leaf).
+		const f = await seedPolicyMatchedConsent(req, token, 'none', 'advance', {
+			contactAddress: 'Postbus 1, 1000 AA Amsterdam',
+		})
 		expect(f.consentStatusCode).toBe(201)
-		// Precondition: an unmatched entity follows the WOO flow.
-		expect(f.consent.notificationStatus).toBe('pending')
+		expect(f.consent.notificationStatus).toBe('failed')
 
 		await go(page, `consent/${f.consentId}`)
 		await waitForAppReady(page)

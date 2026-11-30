@@ -143,7 +143,7 @@ describe('proposals', () => {
 })
 
 describe('isTransferred', () => {
-	// @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
 	it('reads overgebracht, in either spelling OpenRegister accepts, as transferred', () => {
 		expect(isTransferred({ archiefstatus: 'overgebracht' })).toBe(true)
 		expect(isTransferred({ archiefstatus: ' Transferred ' })).toBe(true)

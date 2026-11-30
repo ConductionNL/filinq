@@ -13,7 +13,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-1.3
  */
 
 declare(strict_types=1);
@@ -94,10 +94,37 @@ class RecordArchiveConfigurationTest extends TestCase {
 	}//end testCorrespondenceKeepsItsTermWithoutTheSweep()
 
 	/**
+	 * A document takes its category per record: the archive block names
+	 * `retentionClass` as the override OpenRegister reads (`ClassificationOverride`),
+	 * declares no schema-wide category, dates from a field the schema has, and
+	 * keeps the old ten-year destroy term as the default for a document without
+	 * one, now through a destruction list (REQ-DDARE-008).
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-2.2
+	 *
+	 * @return void
+	 */
+	public function testADocumentTakesItsCategoryFromItsRetentionClass(): void {
+		$document = $this->schemas()['document'];
+		$archive = $document['archive'];
+
+		$this->assertArrayNotHasKey(key: 'x-openregister-archival', array: $document);
+		$this->assertTrue(condition: $archive['enabled']);
+		$this->assertSame(expected: 'retentionClass', actual: $archive['classificationProperty']);
+		$this->assertSame(expected: 'string', actual: $document['properties']['retentionClass']['type']);
+		$this->assertArrayNotHasKey(key: 'classification', array: $archive);
+		$this->assertSame(expected: 'eigenschap', actual: $archive['afleidingswijze']);
+		$this->assertArrayHasKey(key: $archive['bronEigenschap'], array: $document['properties']);
+		$this->assertSame(expected: 'vernietigen', actual: $archive['defaultNominatie']);
+		$this->assertSame(expected: 'P10Y', actual: $archive['defaultBewaartermijn']);
+
+	}//end testADocumentTakesItsCategoryFromItsRetentionClass()
+
+	/**
 	 * Each record schema names its VNG Selectielijst 2020 result number, not
 	 * a placeholder (REQ-DDARE-009).
 	 *
-	 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-1.4
 	 *
 	 * @return void
 	 */
@@ -115,14 +142,16 @@ class RecordArchiveConfigurationTest extends TestCase {
 	}//end testTheCategoriesAreSelectielijstResults()
 
 	/**
-	 * No schema with an archive category declares the auto-delete annotation (REQ-DDARE-008).
+	 * No schema with an archive category, fixed or per record, declares the
+	 * auto-delete annotation (REQ-DDARE-008).
 	 *
 	 * @return void
 	 */
 	public function testNoArchivedSchemaCarriesTheSweepAnnotation(): void {
 		$both = [];
 		foreach ($this->schemas() as $slug => $schema) {
-			$classified = (is_array($schema['archive'] ?? null) === true && isset($schema['archive']['classification']) === true);
+			$archive = $schema['archive'] ?? null;
+			$classified = (is_array($archive) === true && (isset($archive['classification']) === true || isset($archive['classificationProperty']) === true));
 			if ($classified === true && array_key_exists(key: 'x-openregister-archival', array: $schema) === true) {
 				$both[] = $slug;
 			}

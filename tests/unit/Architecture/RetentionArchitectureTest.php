@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-record-schemas-carry-retention-categories-computed-by-openregister-req-ddare-003
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-record-schemas-carry-retention-categories-computed-by-openregister-req-ddare-003
  */
 
 declare(strict_types=1);
@@ -103,7 +103,7 @@ class RetentionArchitectureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
 	 */
 	public function testNoServerCodeWritesTheArchivalSettings(): void {
 		$writes = '/updateArchivalSettings|settings\/archival|setValue\w*\(\s*[\'"]openregister[\'"]\s*,\s*[\'"]archival[\'"]/';

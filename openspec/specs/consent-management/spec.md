@@ -538,10 +538,12 @@ This reaffirms existing requirement CONS-049 from the canonical `consent-managem
 
 #### Scenario: Operator advances notification status manually
 
-- **GIVEN** a pending publicationConsent record
+- **GIVEN** a publicationConsent record whose notification failed (`notificationStatus: "failed"`, e.g. a postal address and no consent letter template configured)
 - **WHEN** the operator PUTs `{notificationStatus: "sent", notificationSentAt: "<ISO timestamp>"}` to `/api/consents/{id}`
-- **THEN** the record is updated per existing CONS-002 transitions
+- **THEN** the record is updated per existing CONS-002 transitions (`failed` -> `sent` is allowed)
 - **AND** the WOO workflow proceeds normally from that point
+
+Since a create sends the request at once through the email leaf, a record no longer stays `pending`; one with no contact is `skipped`, which has no move out, so the manual advance starts from `failed` (decision 29 Nov 2026).
 
 ### Requirement: The change MUST be additive and non-breaking
 

@@ -77,16 +77,20 @@ version MUST be bumped, or `SettingsInitializer` never imports the rule.
 
 ### Requirement: A storm is one message, not hundreds (REQ-IFR-02)
 
-The rule MUST declare a coalescing window and a daily digest, and the
-digest MUST name a timezone. The message MUST say that the documents are
+The rule MUST declare a daily digest, and the digest MUST name a
+timezone. The rule MUST NOT also declare a coalescing window: OpenRegister
+allows one batching mechanism per rule and ignores a rule that declares
+both (decision 29 Nov 2026: keep the daily digest at 08:30
+Europe/Amsterdam). The same holds for the readingFailed rules on
+`bridgeSource` and `externalDocument`. The message MUST say that the documents are
 still in the inbox and still assignable by hand.
 
 #### Scenario: Four hundred failures at two in the morning
 
 - GIVEN a scanner that jams and fails every page it holds
 - WHEN the rule fires
-- THEN the failures inside the window are folded into one message
-- AND the rest arrive as one digest at the declared local time
+- THEN the failures are folded into one digest
+- AND it arrives at the declared local time
 
 #### Scenario: The registrar can still work
 

@@ -10,7 +10,7 @@ approves the rest, or rejects it with a reason.
 Every call is OpenRegister's own `api/archival/destruction-lists*`; who may
 review is OpenRegister's archivist check, so a 403 is shown as it comes.
 
-@spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+@spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 -->
 
 <template>
@@ -130,7 +130,7 @@ import {
  *
  * @param {string} status The status.
  * @return {string} The label.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function destructionStatusLabel(status) {
 	const labels = {
@@ -150,7 +150,7 @@ export function destructionStatusLabel(status) {
  *
  * @param {string} value An ISO date or date-time.
  * @return {string} The date, or empty.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function localDate(value) {
 	const date = value ? new Date(value) : null
@@ -190,7 +190,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The uuid of the list under review.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		listId() {
 			return this.objectId || this.$route?.params?.id || ''
@@ -198,8 +198,8 @@ export default {
 
 		/**
 		 * @return {Array<object>} The columns of the proposed records.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
-		 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 		 */
 		entryColumns() {
 			return [
@@ -218,7 +218,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The proposed records, the action date in the user's locale.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		entries() {
 			return entryRows(this.list).map((row) => ({
@@ -231,7 +231,7 @@ export default {
 
 		/**
 		 * @return {string} The status of the list.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		status() {
 			return listStatus(this.list)
@@ -239,7 +239,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the list still waits for a decision.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		decidable() {
 			return isDecidable(this.status)
@@ -247,7 +247,7 @@ export default {
 
 		/**
 		 * @return {string} "Approve list", or "Approve the rest" once a record is kept.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		approveLabel() {
 			return Object.keys(this.exclusions).length > 0
@@ -261,7 +261,7 @@ export default {
 		 * Read the list again when the page moves to another one.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		listId() {
 			this.load()
@@ -280,8 +280,8 @@ export default {
 		 * Read the list under review.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
-		 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 		 */
 		async load() {
 			this.loading = true
@@ -306,7 +306,7 @@ export default {
 		 * name by id, for the list that was read.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		async loadTitles() {
 			const list = this.list
@@ -327,7 +327,7 @@ export default {
 		 * away from in the meantime does not overwrite the new one's holds.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 		 */
 		async loadHolds() {
 			const list = this.list
@@ -342,7 +342,7 @@ export default {
 		 *
 		 * @param {string} uuid The record's uuid.
 		 * @return {string} The holding cases by name for hold authority, "Under a legal hold" for everybody else, or empty.
-		 * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 		 */
 		holdText(uuid) {
 			return holdLabel(this.holds[uuid])
@@ -354,7 +354,7 @@ export default {
 		 *
 		 * @param {string} reason Why the record is kept.
 		 * @return {Promise<{ok: boolean}>} Always ok: the dialog requires the reason.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		async exclude(reason) {
 			this.exclusions = { ...this.exclusions, [this.excluding.uuid]: reason }
@@ -366,7 +366,7 @@ export default {
 		 *
 		 * @param {string} uuid The record's uuid.
 		 * @return {void}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		include(uuid) {
 			const rest = { ...this.exclusions }
@@ -378,7 +378,7 @@ export default {
 		 * Approve the list: in full, or the rest with the kept records and their reasons.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		async approve() {
 			this.saving = true
@@ -408,7 +408,7 @@ export default {
 		 *
 		 * @param {string} reason Why the list is rejected.
 		 * @return {Promise<object>} OpenRegister's answer, for the dialog.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
 		 */
 		async reject(reason) {
 			const result = await rejectDestructionList(this.listId, reason)

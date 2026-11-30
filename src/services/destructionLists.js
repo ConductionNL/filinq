@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 
 import axios from '@nextcloud/axios'
@@ -51,7 +51,7 @@ function listUrl(id = '', action = '') {
  *
  * @param {string} id The list's uuid.
  * @return {Promise<{ok: boolean, data?: object, status?: number, error?: string}>} The list, or the refusal.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function loadDestructionList(id) {
 	return answer(axios.get(listUrl(id)))
@@ -62,7 +62,7 @@ export function loadDestructionList(id) {
  *
  * @param {object} list The answer of loadDestructionList().
  * @return {Array<{uuid: string, title: string, schema: string, register: string, archiefactiedatum: string, classification: string}>} One row per object.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function entryRows(list) {
 	const entries = Array.isArray(list?.objects) ? list.objects : []
@@ -90,7 +90,7 @@ export function entryRows(list) {
  *
  * @param {object} list A list detail or an approve/reject answer; both carry the list's data at the top level.
  * @return {string} The status, or empty.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function listStatus(list) {
 	return typeof list?.status === 'string' ? list.status : ''
@@ -101,7 +101,7 @@ export function listStatus(list) {
  *
  * @param {string} status The list's status.
  * @return {boolean} True while the list waits for a decision.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function isDecidable(status) {
 	return DECIDABLE_STATUSES.includes(status)
@@ -113,7 +113,7 @@ export function isDecidable(status) {
  * @param {Array<string>} excluded The uuids taken off the list.
  * @param {object} reasons The reason per uuid.
  * @return {Array<string>} The uuids without a reason.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function exclusionsWithoutReason(excluded, reasons) {
 	const given = reasons !== null && typeof reasons === 'object' ? reasons : {}
@@ -130,7 +130,7 @@ export function exclusionsWithoutReason(excluded, reasons) {
  * @param {object} reasons The reason per uuid.
  * @return {{action: string, excluded: Array<string>, exclusionReasons: object}} The body.
  * @throws {Error} When an excluded object has no reason; nothing is sent then.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function approvalBody(excluded, reasons) {
 	const uuids = [...new Set(Array.isArray(excluded) ? excluded : [])]
@@ -159,7 +159,7 @@ export function approvalBody(excluded, reasons) {
  * @param {Array<string>} [excluded] The uuids taken off the list.
  * @param {object} [reasons] The reason per excluded uuid.
  * @return {Promise<{ok: boolean, data?: object, status?: number, error?: string, missingReasons?: Array<string>}>} The updated list, or the refusal.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function approveDestructionList(id, excluded = [], reasons = {}) {
 	let body
@@ -182,7 +182,7 @@ export function approveDestructionList(id, excluded = [], reasons = {}) {
  * @param {string} id The list's uuid.
  * @param {string} reason Why the list is rejected.
  * @return {Promise<{ok: boolean, data?: object, status?: number, error?: string, missingReason?: boolean}>} The updated list, or the refusal.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export function rejectDestructionList(id, reason) {
 	const text = typeof reason === 'string' ? reason.trim() : ''
@@ -205,7 +205,7 @@ export function rejectDestructionList(id, reason) {
  * @param {Array<string>} uuids The uuids of the proposed records.
  * @param {(uuid: string) => Promise<object|null>} [read] The status read; filinq's hold register by default.
  * @return {Promise<object>} The status per uuid; a record whose status could not be read is left out.
- * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
  */
 export async function loadHolds(uuids, read = holdStatus) {
 	const unique = [
@@ -238,7 +238,7 @@ export async function loadHolds(uuids, read = holdStatus) {
  * @param {Array<string>} ids The ids, duplicates allowed.
  * @param {function(string): Promise<object>} read Reads one URL and answers its body (injectable for tests).
  * @return {Promise<Object<string, string>>} Title per id.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 export async function loadTitles(kind, ids, read = (url) => axios.get(url).then((response) => response.data)) {
 	const unique = [
@@ -264,7 +264,7 @@ export async function loadTitles(kind, ids, read = (url) => axios.get(url).then(
  *
  * @param {object|null|undefined} status The record's hold status.
  * @return {string} The label, or empty.
- * @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
  */
 export function holdLabel(status) {
 	if (status?.held !== true) {

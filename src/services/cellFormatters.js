@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 
 import { titleOf } from './titleCache.js'
@@ -35,7 +35,7 @@ function textOf(value) {
  *
  * @param {unknown} value The list.
  * @return {string} The line.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 export function formatJoinedList(value) {
 	const entries = Array.isArray(value) ? value : [value]
@@ -51,7 +51,7 @@ export function formatJoinedList(value) {
  *
  * @param {unknown} titles The column's `formatterOptions.titles`.
  * @return {{[key: string]: 'schemas'|'registers'}} The usable entries.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 function titledKeys(titles) {
 	if (titles === null || typeof titles !== 'object') {
@@ -78,7 +78,7 @@ function titledKeys(titles) {
  * @param {object} [_property] The schema property (unused).
  * @param {{keys?: Array<string>, countKey?: string, titles?: {[key: string]: 'schemas'|'registers'}}} [options] The column's `formatterOptions`: which keys name a group (every key but the count by default), which holds the count (`count`), and which keys hold an id to write as a title.
  * @return {string} The line, or empty when there are no groups.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 export function formatGroupCounts(value, _row, _property, options = {}) {
 	const countKey =
@@ -119,7 +119,7 @@ export function formatGroupCounts(value, _row, _property, options = {}) {
  * @param {object} [_property] The schema property (unused).
  * @param {{path?: string}} [options] The column's `formatterOptions`: the dotted path to read.
  * @return {string} The text, or empty when the path leads nowhere or to no scalar.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
  */
 export function formatRowField(_value, row, _property, options = {}) {
 	const path = typeof options?.path === 'string' ? options.path : ''

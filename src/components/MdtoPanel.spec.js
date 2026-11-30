@@ -187,7 +187,7 @@ describe('MdtoPanel', () => {
 		expect(rendered.html()).toContain('The record cannot be read.')
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
 	it('shows a transferred record read only and tells the parent', async () => {
 		const onTransferred = jest.fn()
 		const answer = status({
@@ -206,7 +206,7 @@ describe('MdtoPanel', () => {
 		expect(onTransferred).toHaveBeenLastCalledWith(true)
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
 	it('leaves a record that is not transferred editable', async () => {
 		const onTransferred = jest.fn()
 		fetchMdtoStatus.mockResolvedValue({ ok: true, data: status() })

@@ -86,7 +86,7 @@ export default {
 		 * What the action would write, or null when filinq's schemas are not there.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
 		 */
 		wiring() {
 			return wiringFor(this.registers)
@@ -96,7 +96,7 @@ export default {
 		 * Where the settings point now.
 		 *
 		 * @return {string} unset, wired or elsewhere.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
 		 */
 		state() {
 			return wiringState(this.settings, this.wiring)
@@ -106,7 +106,7 @@ export default {
 		 * The register that owns the selectielijst wiring now.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
 		 */
 		owner() {
 			return currentOwner(this.settings, this.registers)
@@ -117,7 +117,7 @@ export default {
 	 * Reads OpenRegister's archival settings once; reading writes nothing.
 	 *
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
 	 */
 	async mounted() {
 		const read = await loadArchivalSettings()
@@ -135,7 +135,7 @@ export default {
 		 * Write the wiring the admin confirmed, and show what OpenRegister stored.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
 		 */
 		async wire() {
 			if (this.wiring === null) {
