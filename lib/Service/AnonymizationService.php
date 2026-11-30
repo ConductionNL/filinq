@@ -42,6 +42,7 @@ use OCP\Files\File;
 use Exception;
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Exception\DetectionUnavailableException;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Exception\RedactionNotReviewedException;
 use OCA\Filinq\Kernel\Contracts\AnonymizationServiceInterface;
@@ -752,6 +753,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *                                  missing or invalid overrides for high-confidence matches).
 	 * @throws RedactionNotReviewedException When nobody has checked this detection run yet.
 	 * @throws DetectionUnavailableException When no live entity detector is behind the run.
+	 * @throws EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
@@ -810,6 +812,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @throws ProhibitionGateException When the prohibition gate fires.
 	 * @throws RedactionNotReviewedException When nobody has checked this detection run yet.
 	 * @throws DetectionUnavailableException When no live entity detector is behind the run.
+	 * @throws EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
 	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-2
 	 * @spec openspec/specs/anonymization/spec.md
@@ -835,6 +838,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @throws ProhibitionGateException When the prohibition gate fires.
 	 * @throws RedactionNotReviewedException When nobody has checked this detection run yet.
 	 * @throws DetectionUnavailableException When no live entity detector is behind the run.
+	 * @throws EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
@@ -842,6 +846,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-2
 	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	private function runAnonymize(AnonymizeRun $run): array {
 		$fileId = $run->fileId;
@@ -890,6 +895,11 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// copy of the input as the anonymised document. So the state is read
 		// once, here, and a run without a live detector writes nothing.
 		$backend = $this->requireLiveDetector();
+
+		// THE ENGINE GATE (REQ-RWB-01). The verdict on the copy is OpenRegister's;
+		// an OpenRegister that gives none is refused here, before anything is
+		// written, rather than worked around with a verifier of filinq's own.
+		$this->backendState->assertEngineVerifies();
 
 		$result = $this->anonymizeRunner->run(
 			fileId: $fileId,

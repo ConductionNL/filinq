@@ -131,6 +131,7 @@ class PublicationReadinessGoldenTest extends TestCase {
 				'documentFileRef' => 7,
 				'accessibilityOverrideReason' => 'ok',
 				'accessibilityState' => 'preserved',
+				'verificationVerdict' => 'clean',
 				'redactedFileRef' => 'copy-1',
 				'entitiesReviewed' => true,
 				'consentClear' => true,
@@ -240,7 +241,7 @@ class PublicationReadinessGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsReadyNeedsEveryFlagAndTheGate(): void {
-		$ready = ['entitiesReviewed' => true, 'consentClear' => true, 'prohibitionsClear' => true];
+		$ready = ['entitiesReviewed' => true, 'consentClear' => true, 'prohibitionsClear' => true, 'verificationVerdict' => 'clean'];
 		$readiness = $this->readiness();
 		$this->assertTrue($readiness->isReady($ready));
 		foreach (array_keys($ready) as $flag) {
@@ -260,10 +261,33 @@ class PublicationReadinessGoldenTest extends TestCase {
 	}//end testIsReadyNeedsEveryFlagAndTheGate()
 
 	/**
+	 * GIVEN `leaking` from the engine THEN readiness fails and says so; a link without a verdict is unverifiable.
+	 *
+	 * @return void
+	 */
+	public function testOnlyACleanEngineVerdictIsReady(): void {
+		foreach (['leaking' => 'leaking', 'unverifiable' => 'unverifiable', '' => 'unverifiable'] as $stored => $read) {
+			$this->setUp();
+			$gate = ['clear' => true, 'warning' => null];
+			$this->wire(answers: ['redacted' => 'copy-1', 'mark' => ['by' => 'x'], 'consents' => [], 'gate' => $gate, 'verdict' => $stored]);
+			$readiness = $this->readiness();
+
+			$record = $readiness->evaluate(['documentFileRef' => '7'], new DateTimeImmutable('2026-11-11T10:00:00+00:00'));
+
+			$this->assertSame(expected: $read, actual: $record['verificationVerdict'], message: (string) $stored);
+			$reason = 'OpenRegister found the redacted copy of document 7 ' . $read . ', so it may not be published';
+			$this->assertSame(expected: [$reason], actual: $record['readinessReasons']);
+			$this->assertFalse(condition: $readiness->isReady($record), message: (string) $stored);
+		}
+
+	}//end testOnlyACleanEngineVerdictIsReady()
+
+	/**
 	 * Wire the doubles to answer for any document and record their calls.
 	 *
 	 * @param array<string, mixed> $answers The redacted copy, review mark, consent records,
 	 *                                      accessibility gate and, optionally, the consent clearance
+	 *                                      and OpenRegister's verdict on the copy
 	 *
 	 * @return void
 	 */
@@ -273,6 +297,7 @@ class PublicationReadinessGoldenTest extends TestCase {
 		$consents = $answers['consents'];
 		$gate = $answers['gate'];
 		$clearance = ($answers['clearance'] ?? ['clear' => true, 'reasons' => []]);
+		$verdict = ($answers['verdict'] ?? 'clean');
 		$this->store->method('findRedactedCopy')->willReturnCallback(function (string $fileId) use ($redacted): ?string {
 			$this->calls[] = 'copy:' . $fileId;
 			return $redacted;
@@ -293,9 +318,9 @@ class PublicationReadinessGoldenTest extends TestCase {
 			$this->calls[] = 'consents:' . $documentId;
 			return $consents;
 		});
-		$this->store->method('findRedactionLink')->willReturnCallback(function (string $fileId): array {
+		$this->store->method('findRedactionLink')->willReturnCallback(function (string $fileId) use ($verdict): array {
 			$this->calls[] = 'link:' . $fileId;
-			return ['structurePreservation' => ['state' => 'preserved']];
+			return ['structurePreservation' => ['state' => 'preserved'], 'verificationVerdict' => $verdict];
 		});
 		$this->accessibility->method('gate')->willReturnCallback(function (?string $state, string $overrideReason = '') use ($gate): array {
 			$this->calls[] = 'gate:' . $state . ':' . $overrideReason;

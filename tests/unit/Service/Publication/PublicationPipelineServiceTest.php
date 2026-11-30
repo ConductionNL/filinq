@@ -191,7 +191,7 @@ class PublicationPipelineServiceTest extends TestCase {
 				)
 			)
 		);
-		$this->rows['anonymizationLink']['link-1'] = ['sourceFileId' => '42', 'anonymizedFileId' => '43'];
+		$this->rows['anonymizationLink']['link-1'] = ['sourceFileId' => '42', 'anonymizedFileId' => '43', 'verificationVerdict' => 'clean'];
 
 		$fileService = new class ($this) {
 			/**

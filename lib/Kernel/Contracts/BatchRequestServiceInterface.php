@@ -135,4 +135,14 @@ interface BatchRequestServiceInterface {
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-creation-via-multi-file-upload
 	 */
 	public function resolveFolderParams(mixed $rawFolderId, mixed $rawFolderPath): array;
+	/**
+	 * The refusal for a batch commit when OpenRegister cannot verify the copies, else the review gate's answer.
+	 *
+	 * @param array<string, mixed>|null $reviewGate The checked gate's answer, null without the review workbench.
+	 *
+	 * @return array<string, mixed>|null The engine refusal, or the review gate's answer.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	public function engineRefusal(?array $reviewGate = null): ?array;
 }//end interface

@@ -194,4 +194,29 @@ class OpenRegisterServiceLocator {
 
 		return $report;
 	}//end lastSanitizationReport()
+	/**
+	 * Read OpenRegister's irreversibility verdict on the copy its last anonymise run wrote.
+	 *
+	 * `verification` (REQ-RRS-001): verdict, mayBePublished, outputMode,
+	 * routesChecked and findings. Null when this OpenRegister has no verifier
+	 * or verified nothing; the caller records that as unverifiable.
+	 *
+	 * @param mixed $fileService OpenRegister FileService (resolved reflectively).
+	 *
+	 * @return array<string, mixed>|null The verification, or null.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 */
+	public function lastVerification(mixed $fileService): ?array {
+		if (is_object($fileService) === false || method_exists($fileService, 'getLastVerification') === false) {
+			return null;
+		}
+
+		$verification = $fileService->getLastVerification();
+		if (is_array($verification) === false) {
+			return null;
+		}
+
+		return $verification;
+	}//end lastVerification()
 }//end class

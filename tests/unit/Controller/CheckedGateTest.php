@@ -231,6 +231,7 @@ class CheckedGateTest extends TestCase {
 		$anon->expects($runs === true ? $this->once() : $this->never())->method('anonymizeBatch')
 			->willReturn(['batchId' => 'b-1', 'processedFiles' => 2]);
 		$requests = $this->createMock(BatchRequestServiceInterface::class);
+		$requests->method('engineRefusal')->willReturnArgument(0);
 		$requests->method('validateBody')->willReturn(
 			['error' => null, 'request' => ['entities' => [], 'unredactedEntities' => [], 'appendBasisSummary' => false, 'hasStrayBases' => false]]
 		);

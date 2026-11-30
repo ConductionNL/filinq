@@ -1,25 +1,17 @@
 <?php
 
 /**
- * The verifier's verdict, written where a published copy can be asked about it.
+ * OpenRegister's irreversibility verdict, written where a published copy can be asked about it.
  *
- * 🔴 A VERIFICATION NOBODY RECORDED CANNOT BE PRODUCED WHEN IT IS ASKED FOR.
- * The verifier reads the produced bytes and answers clean, leaking or
- * unverifiable, and until now that answer lived for the length of one request.
- * Six months later, when somebody asks whether the copy that was published was
- * ever checked, the only honest answer is "probably". So the verdict goes onto
- * the `anonymizationLink`, which is the row that already pairs the original
- * with the copy, and which is facetable.
+ * 🔴 FILINQ DOES NOT VERIFY A REDACTED COPY ITSELF (decision D2). OpenRegister's
+ * `FileService::anonymizeDocument()` verifies the copy it wrote and returns the
+ * verdict as `verification` (REQ-RRS-001). Two verifiers that can disagree are
+ * worse than one, so filinq stores the engine's answer and nothing of its own.
  *
- * 🔴 IT IS RUN ON THE BYTES THAT WERE ACTUALLY WRITTEN, LAST. The grondslagen
- * summary appends a page after the redaction, and a PDF/A or PDF/UA rewrite
- * re-lays the text. Verifying before either of those would record a verdict
- * about a file that no longer exists, which is worse than recording none: it
- * carries the authority of a check.
- *
- * 🔴 A NODE IT CANNOT READ IS `unverifiable`, NEVER ABSENT. An empty field and
+ * 🔴 A MISSING VERIFICATION IS `unverifiable`, NEVER ABSENT. An empty field and
  * a clean verdict look the same to anything that filters on "was it checked",
- * and one of them means nobody looked.
+ * and one of them means nobody looked. An unknown verdict word is also
+ * `unverifiable`: a word nobody declared is not a clean bill.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,139 +23,134 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Redaction;
 
-use Psr\Log\LoggerInterface;
-use Throwable;
-
 /**
- * Verifies the written copy and puts the verdict in the run result.
+ * Puts the engine's verdict in the run result.
+ *
+ * @spec openspec/changes/redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md
  */
 class RedactionVerdictRecorder {
 
 	/**
-	 * Constructor.
+	 * The copy cannot be read back.
 	 *
-	 * @param RedactionIrreversibilityVerifier $verifier The recovery routes.
-	 * @param LoggerInterface                  $logger   Logger for diagnostics.
-	 *
-	 * @return void
+	 * @var string
 	 */
-	public function __construct(
-		private readonly RedactionIrreversibilityVerifier $verifier,
-		private readonly LoggerInterface $logger,
-	) {
-
-	}//end __construct()
+	public const CLEAN = 'clean';
 
 	/**
-	 * Verify the produced copy and record the verdict on the run result.
+	 * A redacted value can still be recovered from the copy.
 	 *
-	 * @param array<string, mixed> $resultInfo     The run result so far.
-	 * @param mixed                $anonymisedNode The file as it was written.
-	 * @param array<int, mixed>    $redactedValues The values that must not be recoverable.
-	 * @param string               $outputMode     The mode that produced it.
+	 * @var string
+	 */
+	public const LEAKING = 'leaking';
+
+	/**
+	 * Nobody could tell.
+	 *
+	 * @var string
+	 */
+	public const UNVERIFIABLE = 'unverifiable';
+
+	/**
+	 * The verdicts OpenRegister answers with (REQ-RRS-001).
+	 *
+	 * @var string[]
+	 */
+	public const VERDICTS = [self::CLEAN, self::LEAKING, self::UNVERIFIABLE];
+
+	/**
+	 * Record OpenRegister's verification of the written copy on the run result.
+	 *
+	 * @param array<string, mixed> $resultInfo   The run result so far.
+	 * @param mixed                $verification OpenRegister's `verification` for this run, null when it gave none.
 	 *
 	 * @return array<string, mixed> The result, carrying `redactionVerification`.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
-	public function record(
-		array $resultInfo,
-		mixed $anonymisedNode,
-		array $redactedValues,
-		string $outputMode = '',
-	): array {
-		$bytes = $this->bytesOf(node: $anonymisedNode);
-		if ($bytes === null) {
-			$resultInfo['redactionVerification'] = [
-				'verdict' => RedactionIrreversibilityVerifier::UNVERIFIABLE,
-				'outputMode' => $outputMode,
-				'routesChecked' => [],
-				'findings' => [],
-				'mayBePublished' => false,
-				'why' => 'the written copy could not be read back, so nothing was examined',
-			];
-
-			return $resultInfo;
-		}
-
-		$resultInfo['redactionVerification'] = $this->verifier->verify(
-			bytes: $bytes,
-			redactedValues: $this->valuesOf(entities: $redactedValues),
-			outputMode: $outputMode
-		);
+	public function record(array $resultInfo, mixed $verification): array {
+		$resultInfo['redactionVerification'] = $this->normalise(verification: $verification);
 
 		return $resultInfo;
 
 	}//end record()
 
 	/**
-	 * The bytes of the written copy, or null when they cannot be read.
+	 * The engine's verification in the shape the link stores, or `unverifiable`.
 	 *
-	 * @param mixed $node The file node.
+	 * @param mixed $verification OpenRegister's `verification`.
 	 *
-	 * @return string|null The bytes.
+	 * @return array<string, mixed> Verdict, mayBePublished, outputMode, routesChecked, findings and, when unverifiable, why.
 	 *
-	 * @spec exclude Read helper behind record().
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
-	private function bytesOf(mixed $node): ?string {
-		if (is_object($node) === false || method_exists(object_or_class: $node, method: 'getContent') === false) {
-			return null;
+	public function normalise(mixed $verification): array {
+		if (is_array($verification) === false) {
+			return [
+				'verdict' => self::UNVERIFIABLE,
+				'outputMode' => '',
+				'routesChecked' => [],
+				'findings' => [],
+				'mayBePublished' => false,
+				'why' => 'OpenRegister returned no verification for this copy, so nobody checked it',
+			];
 		}
 
-		try {
-			$content = $node->getContent();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[RedactionVerdictRecorder] the written copy could not be read back for verification',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+		$verdict = self::verdictOf(word: ($verification['verdict'] ?? null));
 
-			return null;
+		return [
+			'verdict' => $verdict,
+			'outputMode' => (string) ($verification['outputMode'] ?? ''),
+			'routesChecked' => array_values(array_filter((array) ($verification['routesChecked'] ?? []), 'is_string')),
+			'findings' => self::findingsOf(findings: ($verification['findings'] ?? [])),
+			// Only a clean verdict may be published, whatever the flag says.
+			'mayBePublished' => $verdict === self::CLEAN && ($verification['mayBePublished'] ?? false) === true,
+		];
+
+	}//end normalise()
+	/**
+	 * The engine's verdict word, or `unverifiable` for one nobody declared.
+	 *
+	 * @param mixed $word The verdict OpenRegister gave.
+	 *
+	 * @return string One of VERDICTS.
+	 *
+	 * @spec exclude Reduction helper behind normalise().
+	 */
+	private static function verdictOf(mixed $word): string {
+		if (in_array($word, self::VERDICTS, true) === true) {
+			return $word;
 		}
 
-		if (is_string($content) === false) {
-			return null;
-		}
+		return self::UNVERIFIABLE;
 
-		return $content;
-
-	}//end bytesOf()
+	}//end verdictOf()
 
 	/**
-	 * The values a set of entities says must not be recoverable.
+	 * The findings as route and count, dropping anything without a route.
 	 *
-	 * @param array<int, mixed> $entities The mapped entities.
+	 * @param mixed $findings OpenRegister's findings.
 	 *
-	 * @return array<int, string> The values.
+	 * @return list<array{route: string, count: int}> The findings.
 	 *
-	 * @spec exclude Reduction helper behind record().
+	 * @spec exclude Reduction helper behind normalise().
 	 */
-	private function valuesOf(array $entities): array {
-		$values = [];
-		foreach ($entities as $entity) {
-			if (is_string($entity) === true) {
-				$values[] = $entity;
-				continue;
-			}
-
-			if (is_array($entity) === false) {
-				continue;
-			}
-
-			$value = (string)($entity['text'] ?? ($entity['value'] ?? ''));
-			if (trim($value) !== '') {
-				$values[] = $value;
+	private static function findingsOf(mixed $findings): array {
+		$out = [];
+		foreach ((array) $findings as $finding) {
+			if (is_string($finding['route'] ?? null) === true) {
+				$out[] = ['route' => $finding['route'], 'count' => (int) ($finding['count'] ?? 0)];
 			}
 		}
 
-		return array_values(array_unique($values));
+		return $out;
 
-	}//end valuesOf()
+	}//end findingsOf()
 }//end class
