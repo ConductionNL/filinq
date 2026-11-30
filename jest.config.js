@@ -17,7 +17,9 @@ module.exports = {
 	// dependencies (nostics, perfect-debounce, … as .mjs). Jest's CJS runtime
 	// needs those transformed like the app's own sources, so node_modules
 	// stays untransformed only for its .js/.cjs files outside pinia.
-	transformIgnorePatterns: ['/node_modules/(?!pinia/).+\\.c?js$'],
+	// @nextcloud/initial-state 3 is ESM in a .js file too; the settings
+	// store imports it to adopt the settings the page was rendered with.
+	transformIgnorePatterns: ['/node_modules/(?!pinia/|@nextcloud/initial-state/).+\\.c?js$'],
 	moduleFileExtensions: ['js', 'json', 'vue', 'ts'],
 	testEnvironment: 'jest-environment-jsdom',
 	setupFiles: ['<rootDir>/tests/jest/setup.js'],
