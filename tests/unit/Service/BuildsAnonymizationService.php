@@ -51,7 +51,6 @@ use OCA\Filinq\Service\PdfConversionService;
 use OCA\Filinq\Service\ProhibitionGateService;
 use OCA\Filinq\Service\ProhibitionPolicyService;
 use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
-use OCA\Filinq\Service\Redaction\RedactionIrreversibilityVerifier;
 use OCA\Filinq\Service\Redaction\RedactionVerdictRecorder;
 use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
 use OCA\Filinq\Service\RelationSkipDecisionService;
@@ -129,10 +128,7 @@ trait BuildsAnonymizationService {
 			);
 			$anonymizeRunner = new DocumentAnonymizeRunner(
 				records: new AnonymisationRecords(verifier: new ReplacementVerificationService(logger: $logger), persistence: $persistence, runs: new AnonymisationRunRecords(
-					verdicts: new RedactionVerdictRecorder(
-						verifier: new RedactionIrreversibilityVerifier(),
-						logger: $logger
-					),
+					verdicts: new RedactionVerdictRecorder(),
 					persistence: $persistence,
 					keys: new \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder(
 						pairs: new \OCA\Filinq\Service\Pseudonymisation\PseudonymPairs(),

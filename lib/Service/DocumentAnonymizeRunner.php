@@ -270,6 +270,7 @@ class DocumentAnonymizeRunner {
 	 * @throws ConversionFailedException When the PDF cascade is exhausted.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	private function anonymizeStandardDocument(
 		mixed $fileService,
@@ -293,6 +294,8 @@ class DocumentAnonymizeRunner {
 		);
 		$context['structureReport'] = $this->locator->lastStructurePreservation(fileService: $fileService);
 		$context['sanitizationReport'] = $this->locator->lastSanitizationReport(fileService: $fileService);
+		// The engine's verdict on the copy it wrote (REQ-RWB-01); filinq has no verifier of its own.
+		$context['engineVerification'] = $this->locator->lastVerification(fileService: $fileService);
 
 		$residualEntities = $this->locator->lastResidualEntities(fileService: $fileService);
 		$context['placeholderMap'] = $this->locator->lastPlaceholderMap(fileService: $fileService);
