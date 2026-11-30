@@ -1348,7 +1348,9 @@
                   "pm.test('policyMatch is null', function () { pm.expect(json.policyMatch).to.satisfy(function (v) { return v === null || v === undefined; }); });",
                   "pm.test('consentStatus = pending', function () { pm.expect(json.consentStatus).to.equal('pending'); });",
                   "pm.test('publicationDecision = pending', function () { pm.expect(json.publicationDecision).to.equal('pending'); });",
-                  "pm.test('notificationStatus = pending', function () { pm.expect(json.notificationStatus).to.equal('pending'); });"
+                  "// consent-management spec (decision 29 Nov 2026): a create sends the request at once through the",
+                  "// email leaf, so a record no longer stays pending; this one names no contact, so it is skipped.",
+                  "pm.test('notificationStatus = skipped (no contact channel)', function () { pm.expect(json.notificationStatus).to.equal('skipped'); });"
                 ]
               }
             }
