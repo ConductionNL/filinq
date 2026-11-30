@@ -323,9 +323,10 @@ class DocumentReviewService {
 			return;
 		}
 
+		$fallback = $this->l10n->t('The check could not be recorded, so the document is still not checked. Try again.');
 		throw new DocumentReviewRefusedException(
 			reason: 'engine_refused',
-			message: (string)($answer['body']['message'] ?? $this->l10n->t('The check could not be recorded, so the document is still not checked. Try again.'))
+			message: (string)($answer['body']['message'] ?? $fallback)
 		);
 
 	}//end markInEngine()

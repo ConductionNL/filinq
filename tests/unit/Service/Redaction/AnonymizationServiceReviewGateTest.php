@@ -3,7 +3,7 @@
 /**
  * The anonymise path hands the review to OpenRegister, and its refusal stops the run.
  *
- * filinq has no review gate of its own any more (REQ-RWB-02): OpenRegister
+ * There is no review gate in filinq any more (REQ-RWB-02): OpenRegister
  * refuses a copy nobody checked where the copy is written. What filinq still
  * owes is two things, asserted here on both public entry points: a Woo run
  * asks OpenRegister for four eyes (REQ-RWB-09), and OpenRegister's refusal
@@ -100,7 +100,9 @@ class AnonymizationServiceReviewGateTest extends TestCase {
 			->getMock();
 		$runner->expects($this->exactly(count: 2))
 			->method('run')
-			->willThrowException(new RedactionNotReviewedException(reason: 'no-mark', message: 'This document must be checked before it is anonymised.', document: '42'));
+			->willThrowException(
+				new RedactionNotReviewedException(reason: 'no-mark', message: 'This document must be checked before it is anonymised.', document: '42')
+			);
 
 		$service = $this->serviceWith(runner: $runner, fourEyes: false);
 
@@ -150,7 +152,7 @@ class AnonymizationServiceReviewGateTest extends TestCase {
 		$policy = $this->createMock(originalClassName: FourEyesPolicy::class);
 		$policy->method('appliesTo')->willReturn($fourEyes);
 
-		return $this->makeAnonymizationServiceFrom(['anonymizeRunner' => $runner, 'fourEyes' => $policy]);
+		return $this->makeAnonymizationServiceFrom(deps: ['anonymizeRunner' => $runner, 'fourEyes' => $policy]);
 
 	}//end serviceWith()
 }//end class

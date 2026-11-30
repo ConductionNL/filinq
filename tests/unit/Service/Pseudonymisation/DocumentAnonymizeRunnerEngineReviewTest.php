@@ -113,7 +113,8 @@ class DocumentAnonymizeRunnerEngineReviewTest extends TestCase {
 	 */
 	public function testOpenRegistersRefusalComesOutAsFilinqs(): void {
 		$this->entityRows = ['Jan Jansen' => ['id' => 41, 'type' => 'PERSON']];
-		$runner = $this->runner(refusal: new ReviewRequiredException(reason: 'stale-mark', undecided: 0, message: 'This document must be checked again.'), eml: false);
+		$refusal = new ReviewRequiredException(reason: 'stale-mark', undecided: 0, message: 'This document must be checked again.');
+		$runner = $this->runner(refusal: $refusal, eml: false);
 
 		try {
 			$runner->run(fileId: 812200, entities: [['value' => 'Jan Jansen', 'type' => 'PERSON']], options: $this->options(fourEyes: null));
@@ -154,7 +155,15 @@ class DocumentAnonymizeRunnerEngineReviewTest extends TestCase {
 	 * @return array<string, mixed> The options.
 	 */
 	private function options(?bool $fourEyes): array {
-		return ['appendBasisSummary' => false, 'outputFormat' => 'preserve', 'unredactedEntities' => [], 'scope' => 'document', 'dossierKey' => null, 'userId' => 'alice', 'fourEyes' => $fourEyes];
+		return [
+			'appendBasisSummary' => false,
+			'outputFormat' => 'preserve',
+			'unredactedEntities' => [],
+			'scope' => 'document',
+			'dossierKey' => null,
+			'userId' => 'alice',
+			'fourEyes' => $fourEyes,
+		];
 	}//end options()
 
 	/**
@@ -268,8 +277,13 @@ class DocumentAnonymizeRunnerEngineReviewTest extends TestCase {
 		);
 
 		$logger = new NullLogger();
-		$locator = new OpenRegisterServiceLocator($this->apps(), $container);
-		$persistence = new AnonymizationPersistenceService($logger, $locator, $this->createMock(originalClassName: ConsentCrudService::class), $this->createMock(originalClassName: ConsentService::class));
+		$locator = new OpenRegisterServiceLocator(appManager: $this->apps(), container: $container);
+		$persistence = new AnonymizationPersistenceService(
+			logger: $logger,
+			locator: $locator,
+			consentCrud: $this->createMock(originalClassName: ConsentCrudService::class),
+			consentService: $this->createMock(originalClassName: ConsentService::class)
+		);
 		$pdf = $this->createMock(originalClassName: AnonymisedPdfOutputService::class);
 		$pdf->method('convertResultToPdf')->willReturnArgument(0);
 		$emlService = $this->createMock(originalClassName: EmlAnonymizationService::class);
@@ -279,15 +293,25 @@ class DocumentAnonymizeRunnerEngineReviewTest extends TestCase {
 		$verdicts->method('record')->willReturnArgument(0);
 
 		return new DocumentAnonymizeRunner(
-			records: new AnonymisationRecords(verifier: new ReplacementVerificationService(logger: $logger), persistence: $persistence, runs: new AnonymisationRunRecords(
-				verdicts: $verdicts,
+			records: new AnonymisationRecords(
+				verifier: new ReplacementVerificationService(logger: $logger),
 				persistence: $persistence,
-				keys: new PseudonymMapRecorder(new PseudonymPairs(), $this->mapService(container: $container), $persistence, $locator, $logger)
-			)),
+				runs: new AnonymisationRunRecords(
+					verdicts: $verdicts,
+					persistence: $persistence,
+					keys: new PseudonymMapRecorder(
+						pairs: new PseudonymPairs(),
+						maps: $this->mapService(container: $container),
+						persistence: $persistence,
+						locator: $locator,
+						logger: $logger
+					)
+				)
+			),
 			outputs: new AnonymisedOutputs(eml: $emlService, pdf: $pdf, summary: $this->createMock(originalClassName: GrondslagenSummaryAttacher::class)),
 			logger: $logger,
 			locator: $locator,
-			entityDetection: new EntityDetectionService(new AnonymizationResultParser())
+			entityDetection: new EntityDetectionService(resultParser: new AnonymizationResultParser())
 		);
 
 	}//end runner()

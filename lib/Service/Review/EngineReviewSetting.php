@@ -3,8 +3,7 @@
 /**
  * Engine Review Setting
  *
- * OpenRegister's `anonymisation.requireReview`, read for filinq's settings page
- * and carried over once from filinq's own checked gate.
+ * OpenRegister's `anonymisation.requireReview`, read for filinq's settings page.
  *
  * @category  Service
  * @package   OCA\Filinq\Service\Review
@@ -27,7 +26,7 @@ namespace OCA\Filinq\Service\Review;
 use OCP\IAppConfig;
 
 /**
- * Reads and carries over OpenRegister's review requirement.
+ * Reads OpenRegister's review requirement.
  *
  * @category Service
  * @package  OCA\Filinq\Service\Review
@@ -90,43 +89,6 @@ final class EngineReviewSetting {
 		return DocumentReviewService::MODE_ADVISORY;
 
 	}//end gateMode()
-
-	/**
-	 * Carry filinq's own checked gate over to OpenRegister, once.
-	 *
-	 * Before this change filinq's gate was `enforced` unless an administrator
-	 * chose `advisory`; OpenRegister's review is off unless switched on. So an
-	 * instance where nobody chose in OpenRegister and filinq enforced gets
-	 * OpenRegister's review switched on: no document that was held before is
-	 * let through by the move. A choice already made in OpenRegister stays.
-	 *
-	 * @return bool True when OpenRegister's setting was written.
-	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
-	 */
-	public function carryOver(): bool {
-		$filinqMode = $this->config->getValueString('filinq', DocumentReviewService::GATE_KEY, DocumentReviewService::MODE_ENFORCED);
-		if ($filinqMode === DocumentReviewService::MODE_ADVISORY) {
-			return false;
-		}
-
-		$settings = json_decode($this->config->getValueString(self::ENGINE_APP, self::ENGINE_KEY, ''), true);
-		if (is_array($settings) === false) {
-			$settings = [];
-		}
-
-		$section = $settings[self::SECTION] ?? [];
-		if (is_array($section) === false || array_key_exists(self::REQUIRE_REVIEW, $section) === true) {
-			return false;
-		}
-
-		$section[self::REQUIRE_REVIEW] = true;
-		$settings[self::SECTION] = $section;
-		$this->config->setValueString(self::ENGINE_APP, self::ENGINE_KEY, (string)json_encode($settings));
-
-		return true;
-
-	}//end carryOver()
 
 	/**
 	 * OpenRegister's stored anonymisation settings.

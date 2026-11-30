@@ -89,7 +89,8 @@ class WorkbenchEngineBridgeTest extends TestCase {
 			 */
 			public function create(int $fileId): JSONResponse {
 				$this->posted[] = $fileId;
-				return new JSONResponse(['id' => 3, 'fileId' => $fileId, 'runFingerprint' => 'f1', 'checkedBy' => 'noor', 'checkedAt' => '2026-11-30T08:00:00+00:00'], 201);
+				$mark = ['id' => 3, 'fileId' => $fileId, 'runFingerprint' => 'f1', 'checkedBy' => 'noor', 'checkedAt' => '2026-11-30T08:00:00+00:00'];
+				return new JSONResponse($mark, 201);
 			}
 		};
 
@@ -170,7 +171,7 @@ class WorkbenchEngineBridgeTest extends TestCase {
 			}
 		};
 		$mapper = $this->getMockBuilder(className: \stdClass::class)->addMethods(['findLatestForFile'])->getMock();
-		$mapper->method('findLatestForFile')->willReturnCallback(static fn (int $fileId): ?object => $fileId === 7 ? $mark : null);
+		$mapper->method('findLatestForFile')->willReturnMap([[7, $mark], [8, null]]);
 		$this->engine['OCA\OpenRegister\Db\RedactionReviewMarkMapper'] = $mapper;
 
 		$this->assertSame(
@@ -280,7 +281,7 @@ class WorkbenchEngineBridgeTest extends TestCase {
 			}
 		);
 
-		return new OpenRegisterServiceLocator($apps, $container);
+		return new OpenRegisterServiceLocator(appManager: $apps, container: $container);
 
 	}//end locator()
 }//end class

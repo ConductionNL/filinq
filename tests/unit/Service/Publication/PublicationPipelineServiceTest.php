@@ -313,7 +313,15 @@ class PublicationPipelineServiceTest extends TestCase {
 			static fn (string $entityText): ?array => ($entityText === 'Verboden Persoon') ? ['uuid' => 'prohibition-7', 'kind' => 'prohibition', 'entityType' => 'PERSON', 'primaryName' => 'x'] : null
 		);
 		$marks = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
-		$marks->method('marksFor')->willReturnCallback(fn (array $fileIds): array => $this->reviewed ? array_fill_keys($fileIds, ['checkedBy' => 'noor', 'checkedAt' => '2026-11-30T08:00:00+00:00']) : []);
+		$marks->method('marksFor')->willReturnCallback(
+			function (array $fileIds): array {
+				if ($this->reviewed !== true) {
+					return [];
+				}
+
+				return array_fill_keys($fileIds, ['checkedBy' => 'noor', 'checkedAt' => '2026-11-30T08:00:00+00:00']);
+			}
+		);
 
 		$copy = $this->createMock(File::class);
 		$copy->method('getName')->willReturn('besluit-geanonimiseerd.pdf');

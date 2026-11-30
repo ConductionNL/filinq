@@ -88,7 +88,12 @@ class BatchAnonymizationControllerTest extends TestCase {
 		$state->method('getBatch')->with('b-1')->willReturn(self::BATCH);
 		if ($anon === null) {
 			$anon = $this->createMock(originalClassName: BatchAnonymizeServiceInterface::class);
-			$anon->expects($runs === true ? $this->once() : $this->never())->method('anonymizeBatch')
+			$calls = $this->never();
+			if ($runs === true) {
+				$calls = $this->once();
+			}
+
+			$anon->expects($calls)->method('anonymizeBatch')
 				->willReturn(['batchId' => 'b-1', 'processedFiles' => 2]);
 		}
 
@@ -190,7 +195,7 @@ class BatchAnonymizationControllerTest extends TestCase {
 		$response = $this->controller(
 			reviews: $this->inMemoryReviewGate(),
 			runs: true,
-			anon: new BatchAnonymizeService($anonymizer, $stateService, $mover)
+			anon: new BatchAnonymizeService(anonService: $anonymizer, stateService: $stateService, layoutMover: $mover)
 		)->batchAnonymize(batchId: 'b-1');
 
 		$data = $response->getData();
@@ -198,7 +203,13 @@ class BatchAnonymizationControllerTest extends TestCase {
 		$this->assertSame(expected: [2], actual: $written);
 		$this->assertSame(expected: 1, actual: $data['processedFiles']);
 		$this->assertSame(
-			expected: [['fileId' => 1, 'reason' => 'This document must be checked before it is anonymised: 2 of its detections have no decision yet.', 'refusal' => 'undecided-entities']],
+			expected: [
+				[
+					'fileId' => 1,
+					'reason' => 'This document must be checked before it is anonymised: 2 of its detections have no decision yet.',
+					'refusal' => 'undecided-entities',
+				],
+			],
 			actual: $data['skippedFiles']
 		);
 	}//end testTheEngineRefusalIsShownPerDocument()

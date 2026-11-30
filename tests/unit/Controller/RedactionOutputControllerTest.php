@@ -340,7 +340,7 @@ class RedactionOutputControllerTest extends TestCase {
 		$guard = $this->guard();
 		$guard->method('markReviewed')->willReturn(['status' => Http::STATUS_FORBIDDEN, 'body' => ['error' => 'forbidden', 'reason' => 'not_a_reviewer']]);
 
-		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard)
+		$response = $this->controller(composer: $this->composer(), agreements: $this->agreements(), uid: 'ingrid', guard: $guard)
 			->markChecked(fileId: 42);
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());

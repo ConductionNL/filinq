@@ -183,7 +183,10 @@ class CheckedGateTest extends TestCase {
 		)->anonymize(fileId: 42);
 
 		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked], actual: $response->getData()['checkedGate']);
+		$this->assertSame(
+			expected: ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked],
+			actual: $response->getData()['checkedGate']
+		);
 	}//end testAnUncheckedDocumentIsReportedNotRefused()
 
 	/**
@@ -215,7 +218,10 @@ class CheckedGateTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(99, $response->getData()['anonymizedFileId']);
-		$this->assertSame(expected: ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked], actual: $response->getData()['checkedGate']);
+		$this->assertSame(
+			expected: ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked],
+			actual: $response->getData()['checkedGate']
+		);
 	}//end testAdvisoryModeProceedsWithTheVerdict()
 
 	/**
@@ -295,7 +301,10 @@ class CheckedGateTest extends TestCase {
 		$response = $this->batch(reviews: $gate, batch: self::BATCH, runs: true)->batchAnonymize(batchId: 'b-1');
 
 		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: ['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked], actual: $response->getData()['checkedGate']);
+		$this->assertSame(
+			expected: ['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked],
+			actual: $response->getData()['checkedGate']
+		);
 	}//end testAnUncheckedFileDoesNotStopTheBatch()
 
 	/**
@@ -327,7 +336,10 @@ class CheckedGateTest extends TestCase {
 		$response = $this->batch(reviews: $gate, batch: self::BATCH, runs: true)->batchAnonymize(batchId: 'b-1');
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(expected: ['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked], actual: $response->getData()['checkedGate']);
+		$this->assertSame(
+			expected: ['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked],
+			actual: $response->getData()['checkedGate']
+		);
 	}//end testAnAdvisoryBatchReportsTheVerdict()
 
 	/**

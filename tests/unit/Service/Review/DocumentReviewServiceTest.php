@@ -560,7 +560,10 @@ class DocumentReviewServiceTest extends TestCase {
 
 		$this->assertNull(actual: $single['refusal']);
 		$this->assertNull(actual: $batch['refusal']);
-		$this->assertSame(expected: ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => [['fileId' => 10, 'fileName' => '']]], actual: $single['report']);
+		$this->assertSame(
+			expected: ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => [['fileId' => 10, 'fileName' => '']]],
+			actual: $single['report']
+		);
 		$this->assertSame(expected: 'documents_not_reviewed', actual: $batch['report']['reason']);
 	}//end testCommitGateReportsAndNeverRefuses()
 
@@ -585,7 +588,10 @@ class DocumentReviewServiceTest extends TestCase {
 		$this->mode = 'advisory';
 
 		$this->assertSame(
-			['refusal' => null, 'report' => ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => [['fileId' => 10, 'fileName' => '']]]],
+			[
+				'refusal' => null,
+				'report' => ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => [['fileId' => 10, 'fileName' => '']]],
+			],
 			$this->service()->commitGate(files: [['fileId' => 10]], reason: DocumentReviewService::REASON_DOCUMENT)
 		);
 	}//end testCommitGateReportsWhenAdvisory()
