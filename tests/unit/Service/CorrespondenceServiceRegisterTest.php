@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Service\Support\OpenRegisterAccess
  * @uses   \OCA\Filinq\BackgroundJob\JobQueue
  * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Cancel and resume outcomes, and what each writes.
  *
  * @covers \OCA\Filinq\Service\BatchLifecycleService
+ * @uses \OCA\Filinq\Service\BatchResumeSelection
  */
 class BatchLifecycleServiceTest extends TestCase {
 

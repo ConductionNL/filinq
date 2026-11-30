@@ -43,6 +43,8 @@ use Psr\Log\LoggerInterface;
  * The watched folder decides the profile for a split without a named one.
  *
  * @covers \OCA\Filinq\Controller\ScanIntakeController
+ * @uses \OCA\Filinq\Controller\Support\ScanSetupServices
+ * @uses \OCA\Filinq\Service\ScanProfileService
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

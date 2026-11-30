@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * kept in the user's own Files under Receipts/<yyyy>/<mm>/, then read.
  *
  * @covers \OCA\Filinq\Service\Extraction\ReceiptCaptureService
+ * @uses \OCA\Filinq\Exception\UploadRefusedException
  */
 class ReceiptCaptureServiceTest extends TestCase {
 

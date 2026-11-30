@@ -47,6 +47,7 @@ use ZipArchive;
  * @uses   \OCA\Filinq\Service\Office\OfficeImageFiller
  * @uses   \OCA\Filinq\Service\Charts\ChartDataNormalizer
  * @uses   \OCA\Filinq\Service\Charts\TemplateImageResolver
+ * @uses \OCA\Filinq\Service\Charts\ChartRenderError
  */
 class OfficeTemplateFillerChartsTest extends TestCase {
 

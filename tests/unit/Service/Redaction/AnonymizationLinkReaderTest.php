@@ -33,6 +33,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\Redaction\AnonymizationLinkReader
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class AnonymizationLinkReaderTest extends TestCase {
 

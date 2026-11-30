@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Filinq\Service\OpenRegisterServiceLocator
  * @uses \OCA\Filinq\Service\SavedObjectReader
  * @uses \OCA\Filinq\Service\ObjectResultExtractor
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class AnonymizationLinkObjectGoldenTest extends TestCase {
 

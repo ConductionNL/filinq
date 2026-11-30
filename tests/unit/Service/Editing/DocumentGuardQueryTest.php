@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
  * Absent schemas, odd result shapes and the delegated final-version refusal.
  *
  * @covers \OCA\Filinq\Service\Editing\DocumentGuard
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class DocumentGuardQueryTest extends TestCase {
 

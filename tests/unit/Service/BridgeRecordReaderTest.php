@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Filinq\Service\BridgeRecordReader
  * @uses   \OCA\Filinq\Service\StoredRecordFields
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  *
  * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-destruction-dates-propagate-to-the-publication-pipeline-with-source-precedence-req-ddare-007
  *

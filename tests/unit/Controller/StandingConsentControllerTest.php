@@ -49,6 +49,7 @@ use RuntimeException;
  * @link     https://www.filinq.app
  *
  * @covers \OCA\Filinq\Controller\StandingConsentController
+ * @uses \OCA\Filinq\Controller\Support\ServerErrorAnswer
  *
  * @psalm-suppress                              PropertyNotSetInConstructor
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)

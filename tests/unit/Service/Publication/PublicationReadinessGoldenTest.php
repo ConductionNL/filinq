@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * Allowed and refused outcomes of PublicationReadiness.
  *
  * @covers \OCA\Filinq\Service\Publication\PublicationReadiness
+ * @uses \OCA\Filinq\Service\Publication\PdfUaReadinessCheck
  */
 class PublicationReadinessGoldenTest extends TestCase {
 

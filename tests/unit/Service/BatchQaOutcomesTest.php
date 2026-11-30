@@ -40,6 +40,9 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\BatchQaOutcomes
  * @covers \OCA\Filinq\Service\BatchReportService
  * @uses   \OCA\Filinq\Service\BatchReportAggregator
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\ReportOrganisationLabel
  */
 class BatchQaOutcomesTest extends TestCase {
 

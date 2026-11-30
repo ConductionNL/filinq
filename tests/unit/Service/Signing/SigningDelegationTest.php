@@ -51,6 +51,27 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\Signing\SigningDelegationService
  * @covers \OCA\Filinq\Service\SigningFolderService
  * @covers \OCA\Filinq\Service\SigningService
+ * @uses \OCA\Filinq\Service\SignerAuth\BrokerCredentialResolver
+ * @uses \OCA\Filinq\Service\SignerAuth\IdentityEvidenceStore
+ * @uses \OCA\Filinq\Service\SignerAuth\NextcloudSessionProvider
+ * @uses \OCA\Filinq\Service\SignerAuth\OidcBrokerProvider
+ * @uses \OCA\Filinq\Service\SignerAuth\OidcPendingAuthentications
+ * @uses \OCA\Filinq\Service\SignerAuth\OidcTokenExchange
+ * @uses \OCA\Filinq\Service\SignerAuth\SignerAuthProviderFactory
+ * @uses \OCA\Filinq\Service\SignerAuth\SignerAuthSettings
+ * @uses \OCA\Filinq\Service\SignerAuth\SigningAssuranceGate
+ * @uses \OCA\Filinq\Service\SignerAuth\SubjectPseudonymiser
+ * @uses \OCA\Filinq\Service\SigningActorResolver
+ * @uses \OCA\Filinq\Service\SigningMandateService
+ * @uses \OCA\Filinq\Service\Signing\ConsentBasisBuilder
+ * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
+ * @uses \OCA\Filinq\Service\Signing\GuardianAgePolicy
+ * @uses \OCA\Filinq\Service\Signing\GuardianConsentGuard
+ * @uses \OCA\Filinq\Service\Signing\GuardianEntryPreparer
+ * @uses \OCA\Filinq\Service\Signing\RecipientRole
+ * @uses \OCA\Filinq\Service\Signing\SigningAct
+ * @uses \OCA\Filinq\Service\Support\SigningGuards
+ * @uses \OCA\Filinq\Service\Support\SigningOutputs
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

@@ -30,6 +30,8 @@ use RuntimeException;
 /**
  * @covers \OCA\Filinq\Service\Share\DocumentShareStore
  * @covers \OCA\Filinq\Controller\DocumentShareController
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class DocumentShareStoreAndControllerTest extends TestCase {
 

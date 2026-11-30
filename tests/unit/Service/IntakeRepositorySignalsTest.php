@@ -33,6 +33,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Service\IntakeRepository
  * @uses   \OCA\Filinq\Service\StoredRecordFields
  * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class IntakeRepositorySignalsTest extends TestCase {
 

@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\Sanitization\SealLookup
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class SealLookupTest extends TestCase {
 

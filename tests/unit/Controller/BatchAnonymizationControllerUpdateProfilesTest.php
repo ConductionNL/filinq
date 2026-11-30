@@ -48,6 +48,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Controller\BatchAnonymizationController
  * @uses   \OCA\Filinq\Service\BatchRequestService
+ * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
  */
 class BatchAnonymizationControllerUpdateProfilesTest extends TestCase {
 

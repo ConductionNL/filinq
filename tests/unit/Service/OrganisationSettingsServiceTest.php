@@ -44,6 +44,8 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\OrganisationSettingsService
  * @uses   \OCA\Filinq\Service\OrganisationSettingsInput
  * @uses   \OCA\Filinq\Exception\OrganisationSettingsDeniedException
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  *
  * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */

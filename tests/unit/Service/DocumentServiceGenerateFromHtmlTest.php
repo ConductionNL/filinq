@@ -69,6 +69,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Filinq\Service\Wizard\WizardRepository
  * @uses   \OCA\Filinq\Service\Wizard\WizardAnswers
  * @uses   \OCA\Filinq\Service\Wizard\WizardConditions
+ * @uses \OCA\Filinq\Exception\WizardRefused
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class DocumentServiceGenerateFromHtmlTest extends TestCase {
 
