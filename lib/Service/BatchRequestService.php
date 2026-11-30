@@ -67,11 +67,15 @@ class BatchRequestService implements BatchRequestServiceInterface {
 	 * Constructor for BatchRequestService
 	 *
 	 * @param IL10N $l10n Translator for the user-facing validation messages.
+	 * @param OpenRegisterAvailabilityService|null $engine Whether OpenRegister verifies the copies it writes.
+	 *                                                     The container always supplies it; null only where
+	 *                                                     a test builds the service without it.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
+		private readonly ?OpenRegisterAvailabilityService $engine = null,
 	) {
 		$this->unredactedValidator = new UnredactedEntitiesValidator($l10n);
 
@@ -379,4 +383,17 @@ class BatchRequestService implements BatchRequestServiceInterface {
 		$this->rules ??= new AnonymizeRequestRules();
 		return $this->rules;
 	}//end rules()
+	/**
+	 * The refusal for a batch commit when OpenRegister cannot verify the copies, else the review gate's answer.
+	 *
+	 * @param array<string, mixed>|null $reviewGate The checked gate's answer, null without the review workbench.
+	 *
+	 * @return array<string, mixed>|null The engine refusal, or the review gate's answer.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	public function engineRefusal(?array $reviewGate = null): ?array {
+		return ($this->engine?->refusal(l10n: $this->l10n) ?? $reviewGate);
+
+	}//end engineRefusal()
 }//end class

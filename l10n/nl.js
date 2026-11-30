@@ -1020,6 +1020,7 @@ OC.L10N.register(
         "Filinq cannot read which entity detector OpenRegister uses. Filinq refuses to anonymise until it can.": "Filinq kan niet lezen welke entiteitdetector OpenRegister gebruikt. Filinq weigert te anonimiseren tot dat wel kan.",
         "Entity detector in use: {method}": "Entiteitdetector in gebruik: {method}",
         "Anonymisation refused: entity detection is disabled on this instance, so nothing would be found. No file was written.": "Anonimisering geweigerd: entiteitherkenning staat uit op deze omgeving, dus er zou niets gevonden worden. Er is geen bestand geschreven.",
+        "Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.": "Anonimisering geweigerd: filinq heeft OpenRegister %s of nieuwer nodig, dat elke geanonimiseerde kopie controleert. Er is geen bestand geschreven.",
         "Anonymisation refused: the entity detector %s is unavailable. No file was written.": "Anonimisering geweigerd: de entiteitdetector %s is niet beschikbaar. Er is geen bestand geschreven.",
         "Anonymisation refused: filinq could not read which entity detector is live. No file was written.": "Anonimisering geweigerd: filinq kon niet lezen welke entiteitdetector actief is. Er is geen bestand geschreven.",
         "Resolve this": "Oplossen",

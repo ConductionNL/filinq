@@ -1039,6 +1039,7 @@
         "Filinq cannot read which entity detector OpenRegister uses. Filinq refuses to anonymise until it can.": "Filinq cannot read which entity detector OpenRegister uses. Filinq refuses to anonymise until it can.",
         "Entity detector in use: {method}": "Entity detector in use: {method}",
         "Anonymisation refused: entity detection is disabled on this instance, so nothing would be found. No file was written.": "Anonymisation refused: entity detection is disabled on this instance, so nothing would be found. No file was written.",
+        "Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.": "Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.",
         "Anonymisation refused: the entity detector %s is unavailable. No file was written.": "Anonymisation refused: the entity detector %s is unavailable. No file was written.",
         "Anonymisation refused: filinq could not read which entity detector is live. No file was written.": "Anonymisation refused: filinq could not read which entity detector is live. No file was written.",
         "Resolve this": "Resolve this",

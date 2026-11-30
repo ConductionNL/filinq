@@ -36,7 +36,7 @@ class AnonymisationRunRecords {
 	/**
 	 * Constructor.
 	 *
-	 * @param RedactionVerdictRecorder        $verdicts    Verifies the bytes that were actually written.
+	 * @param RedactionVerdictRecorder        $verdicts    Records OpenRegister's verdict on the written copy.
 	 * @param AnonymizationPersistenceService $persistence Writes the anonymisation link.
 	 * @param PseudonymMapRecorder            $keys        Keeps the key of a reversible run, and removes
 	 *                                                     the key of an earlier run when this one is
@@ -71,20 +71,18 @@ class AnonymisationRunRecords {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 * @spec openspec/changes/archive/2026-09-29-accessible-redaction-output/tasks.md#task-2.2
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function record(array $resultInfo, array $context): array {
 		// On the bytes actually written, like the verdict: the summary page is already on.
 		$resultInfo = $this->withStructurePreservation(resultInfo: $resultInfo, context: $context);
 
-		// 🔴 ON THE BYTES THAT WERE ACTUALLY WRITTEN. The grondslagen summary
-		// appends a page after the redaction, so the caller runs this after it:
-		// verifying any earlier would record a verdict about a file that no
-		// longer exists.
+		// 🔴 OPENREGISTER'S VERDICT, NOT FILINQ'S (decision D2). The engine
+		// verified the copy it wrote; a run without its verification is
+		// recorded as unverifiable, never as absent.
 		$resultInfo = $this->verdicts->record(
 			resultInfo: $resultInfo,
-			anonymisedNode: $context['anonymisedNode'],
-			redactedValues: ($context['redactedValues'] ?? []),
-			outputMode: (string) ($context['outputMode'] ?? '')
+			verification: ($context['engineVerification'] ?? null)
 		);
 
 		if (empty($resultInfo['anonymizedFileId']) === true) {

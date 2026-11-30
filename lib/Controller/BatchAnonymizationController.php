@@ -407,6 +407,7 @@ class BatchAnonymizationController extends Controller {
 	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-1
 	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-1
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
 	 *
 	 * @no-admin-idor-exempt ownership is enforced one layer down.
 	 * Every path here loads the batch through BatchStateService::getBatch(),
@@ -451,9 +452,13 @@ class BatchAnonymizationController extends Controller {
 
 			// Every non-error file must hold a checked mark before anything is
 			// anonymised; in addition to the prohibition gate (REQ-DDARW-011).
-			$checkedGate = $this->reviews?->commitGate(
-				files: $this->reviews->batchFiles(batch: $this->stateService->getBatch($batchId)),
-				reason: DocumentReviewService::REASON_BATCH
+			// First the engine gate (REQ-RWB-01): without OpenRegister's verdict
+			// no copy is written, so the whole batch is refused before it starts.
+			$checkedGate = $this->batchRequest->engineRefusal(
+				reviewGate: $this->reviews?->commitGate(
+					files: $this->reviews->batchFiles(batch: $this->stateService->getBatch($batchId)),
+					reason: DocumentReviewService::REASON_BATCH
+				)
 			);
 			if (isset($checkedGate['refusal']) === true) {
 				return new JSONResponse($checkedGate['refusal']['body'], $checkedGate['refusal']['status']);

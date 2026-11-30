@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Exception\DetectionUnavailableException;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Kernel\AnonymizeCall;
 use OCA\Filinq\Service\AnonymizationService;
@@ -248,4 +249,23 @@ class AnonymizeRequestExecuteTest extends TestCase {
 		$this->assertSame(['log warning', 'presidio gone', ['fileId' => 8, 'reason' => DetectionUnavailableException::REASON_UNAVAILABLE]], $this->calls[2]);
 
 	}//end testNoLiveDetectorAnswers503()
+
+	/**
+	 * An OpenRegister that does not verify answers 503, names the release and writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	public function testAnEngineWithoutVerificationAnswers503(): void {
+		$refusal = new EngineVerificationMissingException(release: '2.2.0');
+		$response = $this->service(throws: $refusal)
+			->executeAnonymize(call: new AnonymizeCall(fileId: 8, params: [], request: self::REQUEST, outputFormat: 'preserve'), userId: 'u');
+
+		$this->assertSame(expected: 503, actual: $response['status']);
+		$this->assertSame(expected: '2.2.0', actual: $response['body']['engineRelease']);
+		$this->assertStringContainsString(needle: 'No file was written', haystack: $response['body']['error']);
+		$this->assertSame(expected: ['log warning', $refusal->getMessage(), ['fileId' => 8, 'release' => '2.2.0']], actual: $this->calls[2]);
+
+	}//end testAnEngineWithoutVerificationAnswers503()
 }//end class

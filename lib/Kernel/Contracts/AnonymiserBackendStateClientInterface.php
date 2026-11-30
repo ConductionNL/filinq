@@ -106,4 +106,14 @@ interface AnonymiserBackendStateClientInterface {
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-4
 	 */
 	public function warningFor(array $state): ?string;
+	/**
+	 * Refuse a run when the installed OpenRegister does not verify the copy it writes.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\Filinq\Service\Redaction\EngineVerificationMissingException When OpenRegister returns no `verification`.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 */
+	public function assertEngineVerifies(): void;
 }//end interface
