@@ -59,6 +59,12 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Filinq\Service\Review\CertaintyThresholds
  * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
  * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
+ * @uses \OCA\Filinq\Exception\RedactionNotReviewedException
+ * @uses \OCA\Filinq\Service\AnonymizeOptions
+ * @uses \OCA\Filinq\Service\BatchAnonymizeRequest
+ * @uses \OCA\Filinq\Service\BatchAnonymizeRun
+ * @uses \OCA\Filinq\Service\BatchAnonymizeService
+ * @uses \OCA\Filinq\Service\Review\EngineReviewRefusal
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
