@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
+use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Review\CertaintyThresholds;
 use OCA\Filinq\Service\Review\DocumentReviewRepository;
@@ -117,6 +118,13 @@ class DocumentReviewServiceTest extends TestCase {
 	 * @var string
 	 */
 	private string $mode = 'enforced';
+
+	/**
+	 * OpenRegister's side of the review, or none.
+	 *
+	 * @var WorkbenchEngineBridgeInterface|null
+	 */
+	private ?WorkbenchEngineBridgeInterface $engine = null;
 
 	/**
 	 * Whether reading relations fails.
@@ -219,7 +227,8 @@ class DocumentReviewServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			l10n: $this->l10n(),
 			renditions: $renditions,
-			thresholds: $this->thresholds()
+			thresholds: $this->thresholds(),
+			engine: $this->engine
 		);
 	}//end service()
 
@@ -530,24 +539,23 @@ class DocumentReviewServiceTest extends TestCase {
 	}//end testRelationShapes()
 
 	/**
-	 * Enforced and unchecked: a 409 refusal with the reason and the files, no report.
+	 * The workbench record is not a gate (REQ-RWB-02): unchecked is reported, never refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function testCommitGateRefusesWhenEnforced(): void {
+	public function testCommitGateReportsAndNeverRefuses(): void {
 		$service = $this->service();
 
 		$single = $service->commitGate(files: [['fileId' => 10]], reason: DocumentReviewService::REASON_DOCUMENT);
 		$batch = $service->commitGate(files: [['fileId' => 10, 'fileName' => 'a.pdf']], reason: DocumentReviewService::REASON_BATCH);
 
-		$this->assertNull($single['report']);
-		$this->assertSame(409, $single['refusal']['status']);
-		$this->assertSame('document_not_reviewed', $single['refusal']['body']['reason']);
-		$this->assertSame([['fileId' => 10, 'fileName' => '']], $single['refusal']['body']['uncheckedFiles']);
-		$this->assertStringContainsString('Review it before anonymising.', $single['refusal']['body']['error']);
-		$this->assertSame('documents_not_reviewed', $batch['refusal']['body']['reason']);
-		$this->assertStringContainsString('Nothing was anonymised.', $batch['refusal']['body']['error']);
-	}//end testCommitGateRefusesWhenEnforced()
+		$this->assertNull($single['refusal']);
+		$this->assertNull($batch['refusal']);
+		$this->assertSame(['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => [['fileId' => 10, 'fileName' => '']]], $single['report']);
+		$this->assertSame('documents_not_reviewed', $batch['report']['reason']);
+	}//end testCommitGateReportsAndNeverRefuses()
 
 	/**
 	 * Enforced and checked: neither a refusal nor a report.
@@ -570,7 +578,7 @@ class DocumentReviewServiceTest extends TestCase {
 		$this->mode = 'advisory';
 
 		$this->assertSame(
-			['refusal' => null, 'report' => ['passed' => false, 'uncheckedFiles' => [['fileId' => 10, 'fileName' => '']]]],
+			['refusal' => null, 'report' => ['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => [['fileId' => 10, 'fileName' => '']]]],
 			$this->service()->commitGate(files: [['fileId' => 10]], reason: DocumentReviewService::REASON_DOCUMENT)
 		);
 	}//end testCommitGateReportsWhenAdvisory()
@@ -622,8 +630,8 @@ class DocumentReviewServiceTest extends TestCase {
 		$this->assertTrue($status['stale']);
 
 		$gate = $service->commitGate(files: [['fileId' => 10]], reason: DocumentReviewService::REASON_DOCUMENT);
-		$this->assertSame(409, $gate['refusal']['status']);
-		$this->assertSame([['fileId' => 10, 'fileName' => '']], $gate['refusal']['body']['uncheckedFiles']);
+		$this->assertNull($gate['refusal']);
+		$this->assertSame([['fileId' => 10, 'fileName' => '']], $gate['report']['uncheckedFiles']);
 	}//end testACheckHoldsOnlyForTheRenditionItWasMadeOn()
 
 	/**
@@ -758,4 +766,61 @@ class DocumentReviewServiceTest extends TestCase {
 		$this->assertSame([['relationId' => 6, 'entityId' => 69, 'confidence' => 0.7]], $status['undecidedUncertain']);
 		$this->assertNull($status['rendition']);
 	}//end testTheStatusShowsBothThresholdsAndTheUncertainFindings()
+
+	/**
+	 * Marking a document reviewed posts OpenRegister's mark before the workbench record.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function testACheckIsMarkedInTheEngine(): void {
+		$this->engine = $this->createMock(WorkbenchEngineBridgeInterface::class);
+		$this->engine->expects($this->once())->method('markReviewed')->with(10)
+			->willReturn(['status' => 201, 'body' => ['fileId' => 10, 'checkedBy' => 'u']]);
+
+		$status = $this->service()->check(fileId: 10, userId: 'u');
+
+		$this->assertTrue($status['checked']);
+		$this->assertCount(1, $this->saved);
+	}//end testACheckIsMarkedInTheEngine()
+
+	/**
+	 * When OpenRegister does not record the mark, the document stays unchecked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function testAnEngineRefusalLeavesTheDocumentUnchecked(): void {
+		$this->engine = $this->createMock(WorkbenchEngineBridgeInterface::class);
+		$this->engine->method('markReviewed')->willReturn(['status' => 403, 'body' => ['error' => 'forbidden', 'reason' => 'not_a_reviewer']]);
+
+		try {
+			$this->service()->check(fileId: 10, userId: 'u');
+			$this->fail('a check OpenRegister did not record was kept');
+		} catch (DocumentReviewRefusedException $refusal) {
+			$this->assertSame('engine_refused', $refusal->getReason());
+			$this->assertSame('The check could not be recorded, so the document is still not checked. Try again.', $refusal->getMessage());
+		}
+
+		$this->assertSame([], $this->saved);
+	}//end testAnEngineRefusalLeavesTheDocumentUnchecked()
+
+	/**
+	 * The gate mode shows OpenRegister's `anonymisation.requireReview`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function testTheGateModeIsOpenRegisters(): void {
+		$this->mode = 'advisory';
+		$this->engine = $this->createMock(WorkbenchEngineBridgeInterface::class);
+		$this->engine->method('reviewRequired')->willReturnOnConsecutiveCalls(true, false);
+		$service = $this->service();
+
+		$this->assertSame(DocumentReviewService::MODE_ENFORCED, $service->gateMode());
+		$this->assertSame(DocumentReviewService::MODE_ADVISORY, $service->gateMode());
+	}//end testTheGateModeIsOpenRegisters()
 }//end class

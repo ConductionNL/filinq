@@ -287,7 +287,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 */
 	public static function assertEngineReview(OpenRegisterServiceLocator $locator, int $fileId, ?bool $fourEyes = null): void {
 		try {
-			$locator->get(className: self::ENGINE_GATE)->assertMayAnonymise(fileId: $fileId, fourEyes: $fourEyes);
+			$locator->get(className: self::ENGINE_GATE)->assertMayAnonymise($fileId, $fourEyes);
 		} catch (Throwable $e) {
 			$refusal = self::refusalOf(error: $e, fileId: $fileId);
 			if ($refusal !== null) {

@@ -167,21 +167,23 @@ class CheckedGateTest extends TestCase {
 	}//end gate()
 
 	/**
-	 * Enforced and unchecked: 409 `document_not_reviewed`, and no run.
+	 * The workbench record is not a gate (REQ-RWB-02): an unchecked document goes on to
+	 * the run, where OpenRegister decides, and the answer carries the record's report.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function testAnUncheckedDocumentIsRefused(): void {
+	public function testAnUncheckedDocumentIsReportedNotRefused(): void {
 		$unchecked = [['fileId' => 42, 'fileName' => '']];
 		$response = $this->single(
 			reviews: $this->gate(verdict: self::verdict(passed: false, mode: 'enforced', unchecked: $unchecked), files: [['fileId' => 42]]),
-			runs: false
+			runs: true
 		)->anonymize(fileId: 42);
 
-		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('document_not_reviewed', $response->getData()['reason']);
-		$this->assertSame($unchecked, $response->getData()['uncheckedFiles']);
-	}//end testAnUncheckedDocumentIsRefused()
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
+	}//end testAnUncheckedDocumentIsReportedNotRefused()
 
 	/**
 	 * Enforced and checked: the run proceeds and its answer is unchanged.
@@ -212,7 +214,7 @@ class CheckedGateTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(99, $response->getData()['anonymizedFileId']);
-		$this->assertSame(['passed' => false, 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
+		$this->assertSame(['passed' => false, 'reason' => 'document_not_reviewed', 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
 	}//end testAdvisoryModeProceedsWithTheVerdict()
 
 	/**
@@ -275,23 +277,25 @@ class CheckedGateTest extends TestCase {
 	];
 
 	/**
-	 * Enforced with one unchecked file: 409 listing it, and nothing runs.
+	 * One unchecked file does not stop the batch: OpenRegister refuses that document
+	 * in the run, and the answer carries the workbench record's report.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function testTheBatchIsRefusedAtomically(): void {
+	public function testAnUncheckedFileDoesNotStopTheBatch(): void {
 		$unchecked = [['fileId' => 2, 'fileName' => 'b.pdf']];
 		$gate = $this->gate(
 			verdict: self::verdict(passed: false, mode: 'enforced', unchecked: $unchecked),
 			files: [['fileId' => 1, 'fileName' => 'a.pdf'], ['fileId' => 2, 'fileName' => 'b.pdf']]
 		);
 
-		$response = $this->batch(reviews: $gate, batch: self::BATCH, runs: false)->batchAnonymize(batchId: 'b-1');
+		$response = $this->batch(reviews: $gate, batch: self::BATCH, runs: true)->batchAnonymize(batchId: 'b-1');
 
-		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('documents_not_reviewed', $response->getData()['reason']);
-		$this->assertSame($unchecked, $response->getData()['uncheckedFiles']);
-	}//end testTheBatchIsRefusedAtomically()
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
+	}//end testAnUncheckedFileDoesNotStopTheBatch()
 
 	/**
 	 * Enforced and all checked: the batch runs as before, without a verdict in the answer.
@@ -322,7 +326,7 @@ class CheckedGateTest extends TestCase {
 		$response = $this->batch(reviews: $gate, batch: self::BATCH, runs: true)->batchAnonymize(batchId: 'b-1');
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['passed' => false, 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
+		$this->assertSame(['passed' => false, 'reason' => 'documents_not_reviewed', 'uncheckedFiles' => $unchecked], $response->getData()['checkedGate']);
 	}//end testAnAdvisoryBatchReportsTheVerdict()
 
 	/**
@@ -340,27 +344,7 @@ class CheckedGateTest extends TestCase {
 	}//end testAnUnknownBatchIsLeftToTheRun()
 
 	/**
-	 * The refusal names the problem in the reviewer's words.
-	 *
-	 * @return void
-	 */
-	public function testTheRefusalsCarryTheirMessages(): void {
-		$single = $this->single(
-			reviews: $this->gate(verdict: self::verdict(passed: false, mode: 'enforced', unchecked: [['fileId' => 42, 'fileName' => '']]), files: [['fileId' => 42]]),
-			runs: false
-		)->anonymize(fileId: 42);
-		$batch = $this->batch(
-			reviews: $this->gate(verdict: self::verdict(passed: false, mode: 'enforced', unchecked: [['fileId' => 1, 'fileName' => 'a.pdf']]), files: [['fileId' => 1, 'fileName' => 'a.pdf'], ['fileId' => 2, 'fileName' => 'b.pdf']]),
-			batch: self::BATCH,
-			runs: false
-		)->batchAnonymize(batchId: 'b-1');
-
-		$this->assertStringContainsString('has not been marked as reviewed', $single->getData()['error']);
-		$this->assertStringContainsString('Nothing was anonymised.', $batch->getData()['error']);
-	}//end testTheRefusalsCarryTheirMessages()
-
-	/**
-	 * The single-file commit runs on the rendition the check was made on and is refused on another.
+	 * The single-file commit reports a check made on another rendition as not checked.
 	 *
 	 * @return void
 	 *
@@ -375,9 +359,9 @@ class CheckedGateTest extends TestCase {
 		$this->assertSame(200, $this->single(reviews: $reviews, runs: true)->anonymize(fileId: 42)->getStatus());
 
 		$this->gateRenditions[42]['sha256'] = 'a2';
-		$response = $this->single(reviews: $reviews, runs: false)->anonymize(fileId: 42);
+		$response = $this->single(reviews: $reviews, runs: true)->anonymize(fileId: 42);
 
-		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('document_not_reviewed', $response->getData()['reason']);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('document_not_reviewed', $response->getData()['checkedGate']['reason']);
 	}//end testTheSinglePathHonoursTheRendition()
 }//end class

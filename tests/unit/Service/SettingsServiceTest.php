@@ -366,23 +366,29 @@ class SettingsServiceTest extends TestCase {
 	}//end testOutputSubfolderNameIsWritable()
 
 	/**
-	 * The review gate mode is writable as `enforced` or `advisory`.
+	 * The review gate mode shows OpenRegister's `anonymisation.requireReview` and is not written here.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function testCheckedGateModeIsWritable(): void {
-		$this->mockConfig->expects($this->once())
-			->method('setValueString')
-			->with('filinq', 'filinq.review.checked_gate', 'advisory');
-		$this->mockConfig->method('getValueString')->willReturn('advisory');
+	public function testCheckedGateModeShowsOpenRegistersSetting(): void {
+		$this->mockConfig->expects($this->never())->method('setValueString');
+		$this->mockConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => match ([$app, $key]) {
+				['openregister', 'fileManagement'] => '{"anonymisation":{"requireReview":true}}',
+				default => $default,
+			}
+		);
 
 		$result = $this->settingsService->updateSettings(['filinq.review.checked_gate' => 'advisory']);
+		$shown = $this->settingsService->getFeatureToggles();
 
-		$this->assertSame('advisory', $result['filinq.review.checked_gate']);
+		$this->assertArrayNotHasKey('filinq.review.checked_gate', $result);
+		$this->assertSame('enforced', $shown['filinq.review.checked_gate']);
+		$this->assertSame('openregister:anonymisation.requireReview', $shown['filinq.review.checked_gate_source']);
 
-	}//end testCheckedGateModeIsWritable()
+	}//end testCheckedGateModeShowsOpenRegistersSetting()
 
 	/**
 	 * Any other review gate mode is refused before anything is written.

@@ -34,8 +34,14 @@ use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchUploadServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EntityConsolidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FolderBatchServiceInterface;
+use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\BatchAnonymizeService;
+use OCA\Filinq\Service\BatchStateService;
+use OCA\Filinq\Service\Conversion\OutputLayoutMover;
 use OCA\Filinq\Service\Review\DocumentReviewService;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCA\Filinq\Tests\Unit\Support\BuildsInMemoryReviewGate;
+use OCA\OpenRegister\Exception\ReviewRequiredException;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -77,12 +83,15 @@ class BatchAnonymizationControllerTest extends TestCase {
 	 *
 	 * @return BatchAnonymizationController The controller.
 	 */
-	private function controller(DocumentReviewService $reviews, bool $runs): BatchAnonymizationController {
+	private function controller(DocumentReviewService $reviews, bool $runs, ?BatchAnonymizeServiceInterface $anon=null): BatchAnonymizationController {
 		$state = $this->createMock(BatchStateServiceInterface::class);
 		$state->method('getBatch')->with('b-1')->willReturn(self::BATCH);
-		$anon = $this->createMock(BatchAnonymizeServiceInterface::class);
-		$anon->expects($runs === true ? $this->once() : $this->never())->method('anonymizeBatch')
-			->willReturn(['batchId' => 'b-1', 'processedFiles' => 2]);
+		if ($anon === null) {
+			$anon = $this->createMock(BatchAnonymizeServiceInterface::class);
+			$anon->expects($runs === true ? $this->once() : $this->never())->method('anonymizeBatch')
+				->willReturn(['batchId' => 'b-1', 'processedFiles' => 2]);
+		}
+
 		$requests = $this->createMock(BatchRequestServiceInterface::class);
 		$requests->method('engineRefusal')->willReturnArgument(0);
 		$requests->method('validateBody')->willReturn(
@@ -119,7 +128,7 @@ class BatchAnonymizationControllerTest extends TestCase {
 	}//end controller()
 
 	/**
-	 * Both files checked on their renditions run; a new rendition for one refuses the whole batch.
+	 * Both files checked on their renditions run; a new rendition for one is reported, and the run goes on to OpenRegister.
 	 *
 	 * @return void
 	 */
@@ -135,10 +144,62 @@ class BatchAnonymizationControllerTest extends TestCase {
 		$this->assertSame(200, $this->controller(reviews: $reviews, runs: true)->batchAnonymize(batchId: 'b-1')->getStatus());
 
 		$this->gateRenditions[1]['sha256'] = 'a2';
-		$response = $this->controller(reviews: $reviews, runs: false)->batchAnonymize(batchId: 'b-1');
+		$response = $this->controller(reviews: $reviews, runs: true)->batchAnonymize(batchId: 'b-1');
 
-		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('documents_not_reviewed', $response->getData()['reason']);
-		$this->assertSame([['fileId' => 1, 'fileName' => 'a.docx']], $response->getData()['uncheckedFiles']);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([['fileId' => 1, 'fileName' => 'a.docx']], $response->getData()['checkedGate']['uncheckedFiles']);
 	}//end testTheBatchPathHonoursTheRendition()
+
+	/**
+	 * OpenRegister's 409 on one document is shown for that document, and the batch goes on.
+	 *
+	 * The real BatchAnonymizeService runs under the controller; the anonymiser below
+	 * it meets OpenRegister's refusal for file 1 the way the runner turns it into
+	 * filinq's, and writes file 2. This is the caller-side wiring proof.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function testTheEngineRefusalIsShownPerDocument(): void {
+		$stateService = $this->createMock(BatchStateService::class);
+		$stateService->method('getBatch')->willReturn(['batchId' => 'b-1', 'userId' => 'noor', 'status' => 'review'] + self::BATCH);
+		$anonymizer = $this->createMock(AnonymizationService::class);
+		$anonymizer->method('checkUnredactedProhibitions')->willReturn([]);
+		$written = [];
+		$anonymizer->method('anonymizeDocument')->willReturnCallback(
+			function (int $fileId) use (&$written): array {
+				if ($fileId === 1) {
+					$engine = new ReviewRequiredException(
+						reason: 'undecided-entities',
+						undecided: 2,
+						message: 'This document must be checked before it is anonymised: 2 of its detections have no decision yet.'
+					);
+					throw WorkbenchEngineBridge::refusalOf(error: new \Exception('Failed to anonymize document', 0, $engine), fileId: $fileId);
+				}
+
+				$written[] = $fileId;
+				return ['replacementCount' => 1, 'anonymizedFileId' => 20 + $fileId, 'anonymizedFilePath' => '/d/b.pdf'];
+			}
+		);
+		$mover = $this->createMock(OutputLayoutMover::class);
+		$mover->method('relocate')->willReturnCallback(
+			static fn (string $userId, int $fileId, string $legacyPath): array => ['path' => $legacyPath, 'warning' => null]
+		);
+
+		$response = $this->controller(
+			reviews: $this->inMemoryReviewGate(),
+			runs: true,
+			anon: new BatchAnonymizeService($anonymizer, $stateService, $mover)
+		)->batchAnonymize(batchId: 'b-1');
+
+		$data = $response->getData();
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([2], $written);
+		$this->assertSame(1, $data['processedFiles']);
+		$this->assertSame(
+			[['fileId' => 1, 'reason' => 'This document must be checked before it is anonymised: 2 of its detections have no decision yet.', 'refusal' => 'undecided-entities']],
+			$data['skippedFiles']
+		);
+	}//end testTheEngineRefusalIsShownPerDocument()
 }//end class
