@@ -395,6 +395,7 @@
         "double JobQueueInterface",
         "double LoggerInterface",
         null,
+        null,
         {
             "built OCA\\Filinq\\Service\\FolderFileEnumerator": [
                 "double ConfidentialityLabelService",
@@ -411,6 +412,7 @@
         "double AnonymizationService",
         "double BatchRouting",
         "double BatchStateService",
+        "double ILockingProvider",
         "double IRootFolder",
         "double IUserSession",
         "double JobQueueInterface",
