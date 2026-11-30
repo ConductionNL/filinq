@@ -132,10 +132,12 @@ import {
 import { NcEmptyContent } from '@nextcloud/vue'
 import AnonymiserBackendWarning from '../../components/AnonymiserBackendWarning.vue'
 import AnonymizationWidget from '../anonymization/AnonymizationWidget.vue'
+import pinia from '../../pinia.js'
 import {
 	backendStateFromSettings,
 	emptyBackendState,
 } from '../../services/anonymiserBackendState.js'
+import { useSettingsStore } from '../../store/modules/settings.js'
 
 /**
  * Where each dashboard widget sits on the grid when the page opens. Copied
@@ -269,13 +271,11 @@ export default {
 		 */
 		async fetchAnonymiserBackendState() {
 			try {
-				const response = await fetch('/index.php/apps/filinq/api/settings', {
-					method: 'GET',
-				})
-				if (response.ok === false) {
+				// The settings the store already loads for this page, not a second request.
+				const data = await useSettingsStore(pinia).ensureSettings()
+				if (!data) {
 					return
 				}
-				const data = await response.json()
 				this.isAdmin = data.isAdmin ?? false
 				if (data.anonymiserBackend) {
 					this.anonymiserBackend = backendStateFromSettings(

@@ -41,9 +41,7 @@
 								}
 							]
 						},
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/filinq/api/templates/engines"
-						}
+						"url": "{{baseUrl}}/index.php/apps/filinq/api/templates/engines"
 					},
 					"event": [
 						{
@@ -93,9 +91,7 @@
 								}
 							]
 						},
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/filinq/api/templates"
-						},
+						"url": "{{baseUrl}}/index.php/apps/filinq/api/templates",
 						"body": {
 							"mode": "raw",
 							"raw": "{\"name\": \"Newman vendor render\", \"description\": \"Created by the vendor-render live collection; removed in teardown.\", \"content\": \"<h1>{{ onderwerp }}</h1>\", \"namespace\": \"filinqnewman\", \"format\": \"A4\", \"orientation\": \"P\", \"vendorTemplateId\": \"sd-besluit\"}",
@@ -156,9 +152,7 @@
 								}
 							]
 						},
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/filinq/api/templates/{{vendorTemplateUuid}}/publish"
-						},
+						"url": "{{baseUrl}}/index.php/apps/filinq/api/templates/{{vendorTemplateUuid}}/publish",
 						"body": {
 							"mode": "raw",
 							"raw": "{}",
@@ -214,9 +208,7 @@
 								}
 							]
 						},
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/filinq/api/documents/generate"
-						},
+						"url": "{{baseUrl}}/index.php/apps/filinq/api/documents/generate",
 						"body": {
 							"mode": "raw",
 							"raw": "{\"templateId\": \"{{vendorTemplateUuid}}\", \"dataRefs\": [], \"filename\": \"newman-vendor-render\", \"options\": {\"engine\": \"vendor:smartdocuments\", \"format\": \"pdf\"}}",
@@ -282,9 +274,7 @@
 								}
 							]
 						},
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/filinq/generatedDocument?vendorJobId={{vendorJobId}}"
-						}
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/filinq/generatedDocument?vendorJobId={{vendorJobId}}"
 					},
 					"event": [
 						{
@@ -337,9 +327,7 @@
 								}
 							]
 						},
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/filinq/api/templates/{{vendorTemplateUuid}}"
-						}
+						"url": "{{baseUrl}}/index.php/apps/filinq/api/templates/{{vendorTemplateUuid}}"
 					},
 					"event": [
 						{
