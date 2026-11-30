@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -110,6 +111,7 @@ class RelationSkipDecisionService {
 	 * @return array{status: 200|401|404|422, body: array<string, mixed>} HTTP status + response body.
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function apply(int $relationId, bool $skip, ?array $bases, bool $force): array {
 		$user = $this->userSession->getUser();
@@ -142,10 +144,9 @@ class RelationSkipDecisionService {
 			}
 		}
 
-		$fields = ['skipAnonymization' => $skip];
-		if ($bases !== null) {
-			$fields['bases'] = $bases;
-		}
+		// The include or skip is the engine's decision too (REQ-RWB-02): its
+		// review gate counts `decision`, not the flag.
+		$fields = WorkbenchEngineBridge::decisionFields(skip: $skip, bases: $bases);
 
 		$mapper->updateDecisionMetadata($relation, $fields, $user);
 

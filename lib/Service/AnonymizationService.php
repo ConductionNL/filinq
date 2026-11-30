@@ -49,7 +49,7 @@ use OCA\Filinq\Kernel\Contracts\AnonymizationServiceInterface;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
-use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
+use OCA\Filinq\Service\Redaction\FourEyesPolicy;
 use OCA\Filinq\Service\Review\ReviewRenditionService;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
@@ -71,10 +71,9 @@ use Throwable;
  * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The collaborator that took this
- * over the line is RedactionOutputGuard: nothing may be written until a person
- * has checked the detection run. The guard is asked here because this is the
- * class that writes; asking it anywhere else would leave a write path that does
- * not ask.
+ * over the line was the review gate; that gate is OpenRegister's now
+ * (REQ-RWB-02), and the four-eyes policy it left behind is asked here because
+ * this is the class that starts the write.
  *
  * @SuppressWarnings(PHPMD.ExcessiveParameterList) Same collaborator, same
  * constructor. Every parameter is an injected service, and grouping them behind
@@ -122,10 +121,8 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *                                                    entities and skip requests, plus the
 	 *                                                    pre-anonymise prohibition gate.
 	 * @param DocumentAnonymizeRunner $anonymizeRunner The per-document anonymise pipeline.
-	 * @param RedactionOutputGuard $reviewGuard The human review gate. It sits in the service
-	 *                                          rather than on the screen, so the API, the batch
-	 *                                          path and the folder job all reach the same
-	 *                                          refusal.
+	 * @param FourEyesPolicy $fourEyes Whether a run needs four eyes; the engine enforces them,
+	 *                                 and the review gate itself (REQ-RWB-02).
 	 * @param AnonymiserBackendStateClient $backendState OpenRegister's detection state, read
 	 *                                                   once per run: no live detector, no file.
 	 * @param OcrExtractionFallback $ocrFallback Runs OCR on a scan OpenRegister extracted no
@@ -153,7 +150,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		private readonly ConfidentialityLabelService $confidentialityLabel,
 		private readonly ProhibitionPolicyService $prohibitionPolicy,
 		private readonly DocumentAnonymizeRunner $anonymizeRunner,
-		private readonly RedactionOutputGuard $reviewGuard,
+		private readonly FourEyesPolicy $fourEyes,
 		private readonly AnonymiserBackendStateClient $backendState,
 		private readonly OcrExtractionFallback $ocrFallback,
 		private readonly ?DetectionProviderResolver $detectionResolver=null,
@@ -847,6 +844,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-2
 	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function runAnonymize(AnonymizeRun $run): array {
 		$fileId = $run->fileId;
@@ -874,21 +872,14 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			userId: $run->userId()
 		);
 
-		// 🔴 THE HUMAN GATE, IN THE SERVICE RATHER THAN ON THE SCREEN. Both
-		// public entry points come through here, and so do the API, the batch
-		// path and the folder job behind them, so a copy is written only after
-		// somebody has looked at THIS detection run and said so. It throws
-		// before the runner, which means a refused document produces no file
-		// at all rather than one nobody checked.
-		//
-		// Under the four-eyes rule the person anonymising must not be the one
-		// who checked (REQ-RWB-09); the guard asks that of the same mark.
-		$this->reviewGuard->assertMayWrite(
-			fileId: $fileId,
-			entities: $entities,
-			actor: $run->userId(),
-			wooRun: $run->isWooRun()
-		);
+		// 🔴 THE HUMAN GATE IS THE ENGINE'S (REQ-RWB-02). OpenRegister's anonymise
+		// call refuses a document nobody checked for its current detections, so
+		// the API, the batch path, the folder job and every other app meet the
+		// same refusal; the runner hands it back as filinq's with the engine's
+		// message. Four eyes (REQ-RWB-09) are asked of the engine on this run
+		// when filinq's setting applies them to it.
+		$options = $run->options;
+		$options['fourEyes'] = $this->fourEyes->appliesTo(wooRun: $run->isWooRun());
 
 		// THE DETECTOR GATE. Zero detections from no detector look exactly like
 		// zero detections from a clean document, and the runner would file a
@@ -904,7 +895,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		$result = $this->anonymizeRunner->run(
 			fileId: $fileId,
 			entities: $entities,
-			options: $run->options
+			options: $options
 		);
 
 		$redacted = count($entities);

@@ -64,6 +64,13 @@ class OpenRegisterAvailabilityService {
 	public const FILE_SERVICE = 'OCA\\OpenRegister\\Service\\FileService';
 
 	/**
+	 * OpenRegister's anonymisation settings, which hold `requireReview`.
+	 *
+	 * @var string
+	 */
+	private const REDACTION_SETTINGS = 'OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface';
+
+	/**
 	 * The first OpenRegister release whose anonymise result carries `verification` (REQ-RRS-001).
 	 */
 	public const VERIFICATION_RELEASE = '2.2.0';
@@ -229,6 +236,35 @@ class OpenRegisterAvailabilityService {
 
 		return is_object($fileService) === true && method_exists($fileService, 'getLastVerification') === true;
 	}//end supportsVerification()
+
+	/**
+	 * Whether OpenRegister's review gate is on (`anonymisation.requireReview`).
+	 *
+	 * The gate is the engine's (REQ-RWB-02), so filinq's checked gate setting
+	 * shows this value rather than a value of its own. Null when OpenRegister is
+	 * absent or keeps no such setting.
+	 *
+	 * @return bool|null True when the engine requires a review, null when unknown.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function requiresReview(): ?bool {
+		if (in_array(self::OPENREGISTER_APP_ID, $this->appManager->getInstalledApps(), true) === false) {
+			return null;
+		}
+
+		try {
+			$settings = $this->container->get(self::REDACTION_SETTINGS);
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		if (is_object($settings) === false || method_exists($settings, 'requireReview') === false) {
+			return null;
+		}
+
+		return ($settings->requireReview() === true);
+	}//end requiresReview()
 
 	/**
 	 * Refuse a redacted copy when OpenRegister cannot verify it.
