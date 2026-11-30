@@ -84,6 +84,11 @@ class AnonymizationServicePageScopeTest extends TestCase {
 	 */
 	private File&MockObject $output;
 
+	/**
+	 * A source and an output PDF.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
 		$this->source = $this->file(id: self::SOURCE, mime: 'application/pdf');
@@ -101,14 +106,20 @@ class AnonymizationServicePageScopeTest extends TestCase {
 		$seam->expects($this->once())->method('burnPdfBytes')
 			->with(
 				$this->output,
-				$this->callback(static fn (array $regions): bool => array_column($regions, 'page') === [3, 4, 5, 7]
+				$this->callback(callback: static fn (array $regions): bool => array_column($regions, 'page') === [3, 4, 5, 7]
 					&& $regions[0]['box'] === ScopeRedactionService::FULL_PAGE),
 				['5.1.2.e', '5.1.1.c']
 			)
 			->willReturn('BURNED');
 		$this->output->expects($this->once())->method('putContent')->with('BURNED');
 		$this->output->expects($this->never())->method('delete');
-		$scopes = $this->scopesWith(decisions: [self::RANGE, ['scope' => 'page', 'fromPage' => 5, 'toPage' => 5, 'bases' => ['5.1.2.e']], ['scope' => 'page', 'fromPage' => 7, 'toPage' => 7, 'bases' => ['5.1.1.c']]]);
+		$scopes = $this->scopesWith(
+			decisions: [
+				self::RANGE,
+				['scope' => 'page', 'fromPage' => 5, 'toPage' => 5, 'bases' => ['5.1.2.e']],
+				['scope' => 'page', 'fromPage' => 7, 'toPage' => 7, 'bases' => ['5.1.1.c']],
+			]
+		);
 		$scopes->expects($this->never())->method('withhold');
 		$runner = $this->runner();
 		$runner->expects($this->once())->method('recordImageRedaction')->with(self::SOURCE, ['burnedRegionCount' => 4]);
@@ -130,8 +141,8 @@ class AnonymizationServicePageScopeTest extends TestCase {
 		$runner = $this->runner();
 		$runner->expects($this->never())->method('run');
 
-		$this->expectException(ScopeDecisionRefusedException::class);
-		$this->expectExceptionMessage(ScopeRedactionService::NO_SEAM);
+		$this->expectException(exception: ScopeDecisionRefusedException::class);
+		$this->expectExceptionMessage(message: ScopeRedactionService::NO_SEAM);
 
 		$this->service(seam: $this->seam(burns: false), scopes: $this->scopesWith(decisions: [self::RANGE]), runner: $runner)
 			->anonymizeDocument(fileId: self::SOURCE, entities: []);
@@ -148,8 +159,8 @@ class AnonymizationServicePageScopeTest extends TestCase {
 		$runner = $this->runner();
 		$runner->expects($this->never())->method('run');
 
-		$this->expectException(ScopeDecisionRefusedException::class);
-		$this->expectExceptionMessage(PageScopeBurner::NOT_A_PDF);
+		$this->expectException(exception: ScopeDecisionRefusedException::class);
+		$this->expectExceptionMessage(message: PageScopeBurner::NOT_A_PDF);
 
 		$this->service(seam: $this->seam(burns: true), scopes: $this->scopesWith(decisions: [self::RANGE]), runner: $runner)
 			->anonymizeDocument(fileId: self::SOURCE, entities: []);
@@ -163,14 +174,18 @@ class AnonymizationServicePageScopeTest extends TestCase {
 	 */
 	public function testAFailedBurnRemovesTheOutputAndMarksTheLinkPending(): void {
 		$seam = $this->seam(burns: true);
-		$seam->method('burnPdfBytes')->willThrowException(new ScopeDecisionRefusedException(message: 'OpenRegister could not burn these pages: page 9 does not exist.'));
+		$refusal = new ScopeDecisionRefusedException(message: 'OpenRegister could not burn these pages: page 9 does not exist.');
+		$seam->method('burnPdfBytes')->willThrowException($refusal);
 		$this->output->expects($this->never())->method('putContent');
 		$this->output->expects($this->once())->method('delete');
 		$runner = $this->runner();
 		$runner->expects($this->once())->method('recordImageRedaction')->with(self::SOURCE, ['imageRedactionPending' => true]);
 
-		$this->expectException(ScopeDecisionRefusedException::class);
-		$this->expectExceptionMessage('The decided pages could not be burned, so the anonymised copy was removed: OpenRegister could not burn these pages: page 9 does not exist.');
+		$this->expectException(exception: ScopeDecisionRefusedException::class);
+		$this->expectExceptionMessage(
+			message: 'The decided pages could not be burned, so the anonymised copy was removed: '
+				. 'OpenRegister could not burn these pages: page 9 does not exist.'
+		);
 
 		$this->service(seam: $seam, scopes: $this->scopesWith(decisions: [self::RANGE]), runner: $runner)
 			->anonymizeDocument(fileId: self::SOURCE, entities: []);
@@ -188,8 +203,8 @@ class AnonymizationServicePageScopeTest extends TestCase {
 		$seam = $this->seam(burns: true);
 		$seam->expects($this->never())->method('burnPdfBytes');
 
-		$this->expectException(ScopeDecisionRefusedException::class);
-		$this->expectExceptionMessage('the output of this run is not a PDF.');
+		$this->expectException(exception: ScopeDecisionRefusedException::class);
+		$this->expectExceptionMessage(message: 'the output of this run is not a PDF.');
 
 		$this->service(seam: $seam, scopes: $this->scopesWith(decisions: [self::RANGE]), runner: $this->runner())
 			->anonymizeDocument(fileId: self::SOURCE, entities: []);
@@ -246,8 +261,8 @@ class AnonymizationServicePageScopeTest extends TestCase {
 	public function testARunWithoutOutputIsRefused(): void {
 		$burner = new PageScopeBurner(seam: $this->seam(burns: true), scopes: $this->scopesWith(decisions: [self::RANGE]));
 
-		$this->expectException(ScopeDecisionRefusedException::class);
-		$this->expectExceptionMessage('the run wrote no output');
+		$this->expectException(exception: ScopeDecisionRefusedException::class);
+		$this->expectExceptionMessage(message: 'the run wrote no output');
 
 		$burner->burnInto(sourceFileId: self::SOURCE, output: null);
 

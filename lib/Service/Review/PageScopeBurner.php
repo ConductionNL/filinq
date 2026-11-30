@@ -50,7 +50,8 @@ class PageScopeBurner {
 	/**
 	 * The refusal for a stored page scope on a document that is not a PDF.
 	 */
-	public const NOT_A_PDF = 'Pages of this document were decided for redaction, but only the pages of a PDF can be burned in an anonymise run, so nothing was written. Commit the decision on the document itself.';
+	public const NOT_A_PDF = 'Pages of this document were decided for redaction, but only the pages of a PDF can be burned '
+		. 'in an anonymise run, so nothing was written. Commit the decision on the document itself.';
 
 	/**
 	 * Constructor.
