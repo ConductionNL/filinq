@@ -281,15 +281,37 @@ class ImageRedactionService {
 	 * document without decided regions, and every image-bearing file without
 	 * the seam are pending.
 	 *
-	 * @param File                 $file      The source file.
-	 * @param array<string, mixed> $ocrFields What the OCR fallback reported, when known.
+	 * Pages the run burned for the reviewer's page scopes count as burned regions.
+	 *
+	 * @param File                 $file        The source file.
+	 * @param array<string, mixed> $ocrFields   What the OCR fallback reported, when known.
+	 * @param int                  $burnedPages The decided pages burned into the output.
 	 *
 	 * @return array{imageRedactionPending?: bool, burnedRegionCount?: int} The fields; none for a file without image content.
 	 *
 	 * @spec openspec/changes/image-redaction/tasks.md#task-3.3
 	 * @spec openspec/changes/image-redaction/tasks.md#task-3.4
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
 	 */
-	public function anonymizeFields(File $file, array $ocrFields = []): array {
+	public function anonymizeFields(File $file, array $ocrFields = [], int $burnedPages = 0): array {
+		$fields = $this->imageFields(file: $file, ocrFields: $ocrFields);
+		if ($burnedPages > 0) {
+			$fields['burnedRegionCount'] = ((int) ($fields['burnedRegionCount'] ?? 0) + $burnedPages);
+		}
+
+		return $fields;
+
+	}//end anonymizeFields()
+
+	/**
+	 * The anonymise fields of the file's own image content.
+	 *
+	 * @param File                 $file      The source file.
+	 * @param array<string, mixed> $ocrFields What the OCR fallback reported, when known.
+	 *
+	 * @return array{imageRedactionPending?: bool, burnedRegionCount?: int} The fields.
+	 */
+	private function imageFields(File $file, array $ocrFields): array {
 		$decided = $this->seam->decidedRegionCount(file: $file);
 		$standalone = in_array((string) $file->getMimeType(), DocumentPageCounter::IMAGE_TYPES, true);
 		if ($this->hasImageContent(file: $file, standalone: $standalone, decided: $decided, ocrFields: $ocrFields) === false) {
@@ -303,7 +325,7 @@ class ImageRedactionService {
 
 		return ['imageRedactionPending' => true, 'burnedRegionCount' => 0];
 
-	}//end anonymizeFields()
+	}//end imageFields()
 
 	/**
 	 * Commit a whole-document scope decision: record the withhold and write nothing.
@@ -348,6 +370,59 @@ class ImageRedactionService {
 		];
 
 	}//end withheldOutcome()
+
+	/**
+	 * Refuse an anonymise run before anything is written when its stored page scopes cannot be burned.
+	 *
+	 * Without the store no page scope is read and nothing is refused.
+	 *
+	 * @param File|null $source The source document; null when it cannot be read, and the run fails on its own.
+	 *
+	 * @return void
+	 *
+	 * @throws ScopeDecisionRefusedException When pages are decided but cannot be burned.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 */
+	public function assertPageScopesBurnable(?File $source): void {
+		if ($source === null) {
+			return;
+		}
+
+		$this->pageScopes()?->assertBurnable(source: $source);
+
+	}//end assertPageScopesBurnable()
+
+	/**
+	 * Burn a document's stored page scopes into the output its anonymise run wrote.
+	 *
+	 * @param int       $sourceFileId The source document.
+	 * @param File|null $output       The run's output, null when it wrote none.
+	 *
+	 * @return int The pages burned; 0 without the store or without page scopes.
+	 *
+	 * @throws ScopeDecisionRefusedException When the pages could not be burned; the output is removed.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 */
+	public function burnPageScopes(int $sourceFileId, ?File $output): int {
+		return ($this->pageScopes()?->burnInto(sourceFileId: $sourceFileId, output: $output) ?? 0);
+
+	}//end burnPageScopes()
+
+	/**
+	 * The page-scope burner over the seam and the store, or null without the store.
+	 *
+	 * @return PageScopeBurner|null The burner.
+	 */
+	private function pageScopes(): ?PageScopeBurner {
+		if ($this->scopes === null) {
+			return null;
+		}
+
+		return new PageScopeBurner(seam: $this->seam, scopes: $this->scopes);
+
+	}//end pageScopes()
 
 	/**
 	 * Whether a file carries image content an anonymise run must account for.

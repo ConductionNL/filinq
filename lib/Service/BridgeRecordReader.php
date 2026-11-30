@@ -56,7 +56,7 @@ class BridgeRecordReader {
 	 * @return array<int, array<string, mixed>> The rows as flat fields.
 	 *
 	 * @spec openspec/changes/zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
-	 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-destruction-dates-propagate-to-the-publication-pipeline-with-source-precedence-req-ddare-007
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-destruction-dates-propagate-to-the-publication-pipeline-with-source-precedence-req-ddare-007
 	 */
 	public function rows(string $schema, array $filters): array {
 		$results = $this->objectResolver->slugSearch(_rbac: false)->search(

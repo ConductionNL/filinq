@@ -197,7 +197,7 @@ export const TRANSFERRED_STATUSES = Object.freeze(['overgebracht', 'transferred'
  *
  * @param {object|null|undefined} retention The record's retention block.
  * @return {boolean} True once the archival status is `overgebracht`.
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
  */
 export function isTransferred(retention) {
 	const archiefstatus = retention?.archiefstatus

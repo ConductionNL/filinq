@@ -61,9 +61,23 @@
 
 ## 4. Verify
 
-- [ ] 4.1 MCP surface probe: the surface is exactly the derived read tools plus the eight
+- [x] 4.1 MCP surface probe: the surface is exactly the derived read tools plus the eight
   curated tools; no tool name ends in `.create`/`.update`/`.delete`; no tool exposes
   `publicationConsent`, `signerRecord`, `signingSession`, or `signingAuditEntry`.
+  - Verified live 2026-11-30 (sandbox: Nextcloud 34.0.6, sqlite, Redis as distributed cache so MCP
+    sessions persist, OpenRegister main 12774b4c, filinq development 3c85396, seeded with
+    `tests/e2e/ci-seed.sh`): `tests/integration/Mcp/McpSurfaceTest.php` against the live
+    `/api/mcp` endpoint, OK (6 tests, 179 assertions). `tools/list` answers 38 tools: 7 OpenRegister
+    core tools, the 16 derived read tools (`_search`/`_get` on template, correspondence,
+    generatedDocument, huisstijl, signingRequest, base, dossier, batchCorrespondenceJob) and 15
+    curated tools, exactly the `#[McpTool]` attributes in lib/. Besides the eight named here, the other
+    seven come from later changes (readSpreadsheet, editSpreadsheet, readPresentation,
+    editPresentation on `DocumentAgentService`; addDocumentChart from document-chart-embedding;
+    readDocumentMetadata and setDocumentMetadata from document-rich-editing). No tool name ends in a
+    create/update/delete verb, and no tool's input schema or description names publicationConsent,
+    signerRecord, signingSession, signingAuditEntry, publicationProhibition, anonymizationLink or
+    financialExtraction. (`generatedDocument_search` has a `templateVersion` integer property, the
+    version number, not the templateVersion schema.)
 - [ ] 4.2 Live chat walkthrough on the dev instance: "generate the contract from the
   template and send it for signing" completes with exactly one human approval; rejecting
   the approval leaves no `signingRequest` object and no notification.

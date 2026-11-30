@@ -135,16 +135,20 @@ class DocumentRegisterSchemaTest extends TestCase {
 	}//end testTheLifecycleIsOneOpenRegisterAccepts()
 
 	/**
-	 * Retention is declared on the document; a type's identifier is unique.
+	 * Retention is declared on the document through its archive block, not the
+	 * hourly auto-delete annotation; a type's identifier is unique.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-2.2
 	 *
 	 * @return void
 	 */
 	public function testRetentionIsDeclaredAndTypesAreUnique(): void {
 		$schemas = $this->register()['components']['schemas'];
-		$archival = $schemas['document']['x-openregister-archival'];
+		$archive = $schemas['document']['archive'];
 
-		$this->assertSame('P10Y', $archival['retention']['default']);
-		$this->assertSame('destroy', $archival['action']);
+		$this->assertArrayNotHasKey(key: 'x-openregister-archival', array: $schemas['document']);
+		$this->assertSame(expected: 'P10Y', actual: $archive['defaultBewaartermijn']);
+		$this->assertSame(expected: 'vernietigen', actual: $archive['defaultNominatie']);
 		$this->assertSame([['identifier']], $schemas['documentType']['x-openregister-unique']);
 		$this->assertTrue($schemas['documentType']['properties']['active']['default']);
 

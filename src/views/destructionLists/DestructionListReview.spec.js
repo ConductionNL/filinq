@@ -6,7 +6,7 @@
  * keeping records with a reason, the partial approval that carries them, and
  * the rejection.
  *
- * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
+ * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
 
 import axios from '@nextcloud/axios'
@@ -268,7 +268,7 @@ describe('DestructionListReview', () => {
 		expect(rendered.vm.status).toBe('in_review')
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 	it('shows which proposed records a legal hold keeps, naming the case when the server does', async () => {
 		axios.get.mockImplementation((url) => {
 			if (url === LIST_URL) {
@@ -296,7 +296,7 @@ describe('DestructionListReview', () => {
 		expect(rendered.vm.holdText('o-2')).toBe('')
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 	it('says "Under a legal hold" without a name to somebody without hold authority', async () => {
 		axios.get.mockImplementation((url) =>
 			Promise.resolve({
@@ -309,7 +309,7 @@ describe('DestructionListReview', () => {
 		expect(rendered.vm.holdText('o-2')).toBe('Under a legal hold')
 	})
 
-	// @spec openspec/changes/archiefwet-retention-engine/tasks.md#task-5.1
+	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1
 	it('keeps the holds of the list on screen when an older read answers late', async () => {
 		axios.get.mockResolvedValue({ data: LIST })
 		await mountReview()

@@ -206,6 +206,24 @@ class MergeJobRepositoryTest extends TestCase {
 	}//end testFindOfAMissingJobIsNull()
 
 	/**
+	 * 🔴 OPENREGISTER'S "NO SUCH OBJECT" IS A MISSING JOB, NOT A FAILED READ.
+	 * Its find throws DoesNotExistException for an id it has no object for;
+	 * read as a failure, an id nobody queued answered 503 instead of 404.
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnIdOpenRegisterDoesNotKnowIsAMissingJob(): void {
+		$this->objects->method('find')->willThrowException(
+			new \OCP\AppFramework\Db\DoesNotExistException(msg: 'Object not found in magic table')
+		);
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertNull(actual: $this->repository->find(uuid: 'bestaat-niet'));
+	}//end testAnIdOpenRegisterDoesNotKnowIsAMissingJob()
+
+	/**
 	 * A failed read raises the unreadable-store exception and logs a warning.
 	 *
 	 * @return void

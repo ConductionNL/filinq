@@ -57,6 +57,11 @@ class ImageSeamGateway {
 	public const ENTITY_TYPE = 'WITHHELD';
 
 	/**
+	 * The type whose pages a scope burns.
+	 */
+	public const PDF_TYPE = 'application/pdf';
+
+	/**
 	 * The source recorded on a scope region.
 	 */
 	public const SOURCE = 'filinq-scope';
@@ -214,6 +219,73 @@ class ImageSeamGateway {
 		return $output;
 
 	}//end burn()
+
+	/**
+	 * Whether the seam can burn full-page regions into the bytes of a PDF.
+	 *
+	 * An OpenRegister with `burnEmbeddedImages()` blanks a page a full-page
+	 * region covers, whatever the page holds (openregister#11441); an older
+	 * one has no such method.
+	 *
+	 * @return bool True when PDF pages can be burned into an existing output.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 */
+	public function burnsPdfPages(): bool {
+		if ($this->available() === false) {
+			return false;
+		}
+
+		$seam = $this->locator->get(className: self::SEAM_CLASS);
+		if (method_exists($seam, 'burnEmbeddedImages') === false || method_exists($seam, 'burnsEmbeddedImages') === false) {
+			return false;
+		}
+
+		try {
+			return $seam->burnsEmbeddedImages(mimeType: self::PDF_TYPE) === true;
+		} catch (Throwable) {
+			return false;
+		}
+
+	}//end burnsPdfPages()
+
+	/**
+	 * Burn full-page regions into a PDF's bytes through the seam.
+	 *
+	 * Nothing is written here: the caller writes the bytes back, so it decides
+	 * what happens to its file when the seam refuses.
+	 *
+	 * @param File                                                                    $pdf     The PDF whose pages are burned.
+	 * @param list<array{page: int, box: array{x: float, y: float, w: float, h: float}}> $regions The regions.
+	 * @param list<string>                                                            $bases   The grounds, recorded as the source.
+	 *
+	 * @return string The burned PDF.
+	 *
+	 * @throws ScopeDecisionRefusedException When the seam cannot burn PDF pages or refuses a region.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 */
+	public function burnPdfBytes(File $pdf, array $regions, array $bases): string {
+		if ($this->burnsPdfPages() === false) {
+			throw new ScopeDecisionRefusedException(message: ScopeRedactionService::NO_SEAM);
+		}
+
+		$seam = $this->locator->get(className: self::SEAM_CLASS);
+		try {
+			return (string) $seam->burnEmbeddedImages(
+				bytes: (string) $pdf->getContent(),
+				mimeType: self::PDF_TYPE,
+				regions: $this->regionValues(file: $pdf, regions: $regions, bases: $bases),
+				fileName: $pdf->getName()
+			);
+		} catch (Throwable $e) {
+			throw new ScopeDecisionRefusedException(
+				message: 'OpenRegister could not burn these pages: ' . $e->getMessage(),
+				previous: $e
+			);
+		}
+
+	}//end burnPdfBytes()
 
 	/**
 	 * The seam's region values for the regions to burn.

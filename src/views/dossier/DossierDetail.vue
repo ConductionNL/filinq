@@ -523,7 +523,7 @@ export default {
 		 * Start renaming, unless the dossier was transferred to the e-depot.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
 		 */
 		startRename() {
 			if (this.transferred) {
@@ -538,7 +538,7 @@ export default {
 		 * Why removing a document is switched off, or empty when it is not.
 		 *
 		 * @return {string} The reason, shown as the action's title.
-		 * @spec openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
+		 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-transfer-to-archive-state-for-permanent-records-req-ddare-006
 		 */
 		removeTitle() {
 			if (this.transferred) {

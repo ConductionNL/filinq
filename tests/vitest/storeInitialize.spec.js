@@ -16,7 +16,7 @@ const lib = vi.hoisted(() => ({
 	createObjectStore: null,
 	useObjectStore: null,
 }))
-const settings = vi.hoisted(() => ({ fetchSettings: null, useSettingsStore: null }))
+const settings = vi.hoisted(() => ({ fetchSettings: null, adoptInitialSettings: null, useSettingsStore: null }))
 const made = vi.hoisted(() => [])
 
 vi.mock('@conduction/nextcloud-vue', () => ({ createObjectStore: (...args) => lib.createObjectStore(...args) }))
@@ -50,7 +50,11 @@ beforeEach(() => {
 	lib.useObjectStore = vi.fn(() => lib.objectStore)
 	lib.createObjectStore = vi.fn(() => lib.useObjectStore)
 	settings.fetchSettings = vi.fn(async () => {})
-	settings.useSettingsStore = vi.fn(() => ({ fetchSettings: settings.fetchSettings }))
+	settings.adoptInitialSettings = vi.fn(() => false)
+	settings.useSettingsStore = vi.fn(() => ({
+		fetchSettings: (...args) => settings.fetchSettings(...args),
+		adoptInitialSettings: (...args) => settings.adoptInitialSettings(...args),
+	}))
 })
 
 /**
@@ -110,6 +114,18 @@ describe('the store barrel', () => {
 		const again = await initializeStores()
 		expect(again).toBe(lib.objectStore)
 		expect(settings.fetchSettings).toHaveBeenCalledTimes(1)
+		expect(lib.objectStore.configure).toHaveBeenCalledTimes(1)
+		expect(lib.objectStore.registerObjectType).toHaveBeenCalledTimes(7)
+	})
+
+	it('takes the settings the page carried and skips the fetch (ADR-124)', async () => {
+		settings.adoptInitialSettings = vi.fn(() => true)
+		const { initializeStores } = await barrel()
+
+		await expect(initializeStores()).resolves.toBe(lib.objectStore)
+
+		expect(settings.adoptInitialSettings).toHaveBeenCalledTimes(1)
+		expect(settings.fetchSettings).not.toHaveBeenCalled()
 		expect(lib.objectStore.configure).toHaveBeenCalledTimes(1)
 		expect(lib.objectStore.registerObjectType).toHaveBeenCalledTimes(7)
 	})

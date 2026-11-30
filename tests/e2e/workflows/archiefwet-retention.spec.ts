@@ -65,11 +65,11 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#admin-wires-the-archief-register
-// @e2e openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#archivist-reviews-and-partially-approves-a-vernietigingslijst
-// @e2e openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#rejection-requires-a-reason
-// @e2e openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#certificate-appears-after-execution
-// @e2e openspec/changes/archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#bewaren-record-past-its-actiedatum-awaits-overbrenging
+// @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#admin-wires-the-archief-register
+// @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#archivist-reviews-and-partially-approves-a-vernietigingslijst
+// @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#rejection-requires-a-reason
+// @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#certificate-appears-after-execution
+// @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#bewaren-record-past-its-actiedatum-awaits-overbrenging
 
 import type { APIRequestContext, Page } from '@playwright/test'
 

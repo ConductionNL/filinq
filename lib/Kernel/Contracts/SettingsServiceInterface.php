@@ -105,6 +105,15 @@ interface SettingsServiceInterface {
 	public function getAllSettings(): array;
 
 	/**
+	 * Every available register with its schemas, for the admin settings page.
+	 *
+	 * @return array<int, mixed> The registers, or [] when OpenRegister is absent or cannot be read.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	public function getAvailableRegisters(): array;
+
+	/**
 	 * Update the settings configuration
 	 *
 	 * Only keys present in WRITABLE_KEYS may be written; all other keys are

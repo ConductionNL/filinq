@@ -381,6 +381,12 @@ class SettingsService implements SettingsServiceInterface {
 	/**
 	 * Retrieve all settings
 	 *
+	 * `availableRegisters` stays empty here: every register with all its
+	 * schemas is ~300 KB on a fleet instance and only the admin settings page
+	 * lists them ({@see getAvailableRegisters()}); every other caller (each
+	 * app page, the resolvers) paid for the discovery and the payload on
+	 * every request.
+	 *
 	 * @return array<string, mixed> The current settings configuration
 	 *
 	 * @throws RuntimeException If settings retrieval fails
@@ -392,21 +398,9 @@ class SettingsService implements SettingsServiceInterface {
 	public function getAllSettings(): array {
 		$data = [
 			'objectTypes' => ['publicationConsent', 'template', 'templateVersion'],
-			'openRegisters' => false,
+			'openRegisters' => $this->isOpenRegisterInstalled(),
 			'availableRegisters' => [],
 		];
-
-		try {
-			if ($this->isOpenRegisterInstalled() === true) {
-				$data['openRegisters'] = true;
-				$data['availableRegisters'] = $this->registers->discovery->fetchAvailableRegisters();
-			}
-		} catch (\RuntimeException $e) {
-			$this->logger->info(
-				'OpenRegister service not available',
-				['exception' => $e->getMessage()]
-			);
-		}//end try
 
 		try {
 			$data['configuration'] = $this->registers->discovery->loadObjectTypeConfiguration(
@@ -437,6 +431,29 @@ class SettingsService implements SettingsServiceInterface {
 		}//end try
 
 	}//end getAllSettings()
+
+	/**
+	 * Every available register with its schemas, for the admin settings page.
+	 *
+	 * @return array<int, mixed> The registers, or [] when OpenRegister is absent or cannot be read.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	public function getAvailableRegisters(): array {
+		try {
+			if ($this->isOpenRegisterInstalled() === true) {
+				return $this->registers->discovery->fetchAvailableRegisters();
+			}
+		} catch (\RuntimeException $e) {
+			$this->logger->info(
+				'OpenRegister service not available',
+				['exception' => $e->getMessage()]
+			);
+		}
+
+		return [];
+
+	}//end getAvailableRegisters()
 
 	/**
 	 * A stored JSON list of strings, or [] when it is not one.
