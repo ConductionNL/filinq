@@ -227,6 +227,28 @@ class SettingsServiceTest extends TestCase {
 	}//end testGetAllSettingsReturnsExpectedStructure()
 
 	/**
+	 * The checked gate reads OpenRegister's review gate and names where it is changed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function testTheCheckedGateShowsTheEnginesReviewGate(): void {
+		$this->mockDiscoveryService->method('loadObjectTypeConfiguration')->willReturn([]);
+		$this->mockConfig->method('getValueString')->willReturn('enforced');
+		$this->mockOpenRegister->method('requiresReview')->willReturnOnConsecutiveCalls(false, true, null);
+
+		$off = $this->settingsService->getAllSettings();
+		$this->assertSame('advisory', $off['filinq.review.checked_gate']);
+		$this->assertSame('anonymisation.requireReview', $off['filinq.review.checked_gate_source']['setting']);
+		$this->assertSame('openregister', $off['filinq.review.checked_gate_source']['app']);
+
+		$this->assertSame('enforced', $this->settingsService->getAllSettings()['filinq.review.checked_gate']);
+		$this->assertArrayNotHasKey('filinq.review.checked_gate_source', $this->settingsService->getAllSettings());
+
+	}//end testTheCheckedGateShowsTheEnginesReviewGate()
+
+	/**
 	 * Test getOcrStatus returns Tesseract availability from OcrService
 	 *
 	 * @return void
@@ -366,23 +388,20 @@ class SettingsServiceTest extends TestCase {
 	}//end testOutputSubfolderNameIsWritable()
 
 	/**
-	 * The review gate mode is writable as `enforced` or `advisory`.
+	 * The review gate mode is OpenRegister's now, so a save does not write it.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	public function testCheckedGateModeIsWritable(): void {
-		$this->mockConfig->expects($this->once())
+	public function testCheckedGateModeIsNotWrittenByFilinq(): void {
+		$this->mockConfig->expects($this->never())
 			->method('setValueString')
-			->with('filinq', 'filinq.review.checked_gate', 'advisory');
-		$this->mockConfig->method('getValueString')->willReturn('advisory');
+			->with('filinq', 'filinq.review.checked_gate', $this->anything());
 
-		$result = $this->settingsService->updateSettings(['filinq.review.checked_gate' => 'advisory']);
+		$this->settingsService->updateSettings(['filinq.review.checked_gate' => 'advisory']);
 
-		$this->assertSame('advisory', $result['filinq.review.checked_gate']);
-
-	}//end testCheckedGateModeIsWritable()
+	}//end testCheckedGateModeIsNotWrittenByFilinq()
 
 	/**
 	 * Any other review gate mode is refused before anything is written.

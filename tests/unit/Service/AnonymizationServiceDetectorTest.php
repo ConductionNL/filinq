@@ -207,6 +207,7 @@ class AnonymizationServiceDetectorTest extends TestCase {
 						'userId' => 'alice',
 
 						'wooCase' => false,
+						'fourEyes' => false,
 					],
 				],
 				[
@@ -222,6 +223,7 @@ class AnonymizationServiceDetectorTest extends TestCase {
 						'userId' => 'bob',
 
 						'wooCase' => false,
+						'fourEyes' => false,
 					],
 				],
 			],

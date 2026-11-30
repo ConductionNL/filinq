@@ -34,7 +34,7 @@ use OCA\Filinq\Controller\RedactionOutputController;
 use OCA\Filinq\Service\AnonymizeRequestService;
 use OCA\Filinq\Service\Redaction\DownloadAgreementGate;
 use OCA\Filinq\Service\Redaction\PublicationListComposer;
-use OCA\Filinq\Service\Redaction\RedactionOutputGuard;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -85,7 +85,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 * @param PublicationListComposer      $composer   The composer.
 	 * @param DownloadAgreementGate        $agreements The agreement gate.
 	 * @param string                       $uid        Who is asking, or '' for nobody.
-	 * @param RedactionOutputGuard|null    $guard      The review guard, or a silent double.
+	 * @param WorkbenchEngineBridge|null    $guard      The review guard, or a silent double.
 	 * @param AnonymizeRequestService|null $access     The file access check, or one that grants.
 	 *
 	 * @return RedactionOutputController The controller.
@@ -94,7 +94,7 @@ class RedactionOutputControllerTest extends TestCase {
 		PublicationListComposer $composer,
 		DownloadAgreementGate $agreements,
 		string $uid = 'beheerder',
-		?RedactionOutputGuard $guard = null,
+		?WorkbenchEngineBridge $guard = null,
 		?AnonymizeRequestService $access = null,
 	): RedactionOutputController {
 		$session = $this->createMock(IUserSession::class);
@@ -242,12 +242,12 @@ class RedactionOutputControllerTest extends TestCase {
 	/**
 	 * A review guard double that can only do what the real one can.
 	 *
-	 * @return RedactionOutputGuard&\PHPUnit\Framework\MockObject\MockObject The double.
+	 * @return WorkbenchEngineBridge&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
-	private function guard(): RedactionOutputGuard {
-		return $this->getMockBuilder(RedactionOutputGuard::class)
+	private function guard(): WorkbenchEngineBridge {
+		return $this->getMockBuilder(WorkbenchEngineBridge::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['markChecked', 'marksFor'])
+			->onlyMethods(['markReviewed', 'marksFor'])
 			->getMock();
 	}//end guard()
 
@@ -277,22 +277,22 @@ class RedactionOutputControllerTest extends TestCase {
 	}//end access()
 
 	/**
-	 * A check is recorded for the session user, over the entities sent.
+	 * A check is recorded for the session user, in OpenRegister (REQ-RWB-02).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-anonymise-asks-for-the-review-mark/tasks.md#task-2
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testACheckIsSignedByTheSessionUser(): void {
-		$entities = [['type' => 'PERSON', 'value' => 'Jan de Wit']];
 		$guard = $this->guard();
 		$guard->expects($this->once())
-			->method('markChecked')
-			->with(42, $entities, 'ingrid', '', '')
-			->willReturn(['document' => '42', 'checkedBy' => 'ingrid']);
+			->method('markReviewed')
+			->with(42, $this->callback(fn ($user): bool => $user->getUID() === 'ingrid'), '')
+			->willReturn(['checkedBy' => 'ingrid', 'checkedAt' => '2026-11-30T08:00:00+00:00', 'entityCount' => 1]);
 
 		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard)
-			->markChecked(fileId: 42, entities: $entities);
+			->markChecked(fileId: 42);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('ingrid', $response->getData()['checkedBy']);
@@ -307,10 +307,10 @@ class RedactionOutputControllerTest extends TestCase {
 	 */
 	public function testAFileTheCallerCannotOpenIsNotMarked(): void {
 		$guard = $this->guard();
-		$guard->expects($this->never())->method('markChecked');
+		$guard->expects($this->never())->method('markReviewed');
 
 		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard, $this->access(denied: [42]))
-			->markChecked(fileId: 42, entities: []);
+			->markChecked(fileId: 42);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testAFileTheCallerCannotOpenIsNotMarked()
@@ -324,10 +324,10 @@ class RedactionOutputControllerTest extends TestCase {
 	 */
 	public function testAMarkThatCannotBeStoredSaysSo(): void {
 		$guard = $this->guard();
-		$guard->method('markChecked')->willThrowException(new RuntimeException('database password in here'));
+		$guard->method('markReviewed')->willThrowException(new RuntimeException('database password in here'));
 
 		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard)
-			->markChecked(fileId: 42, entities: []);
+			->markChecked(fileId: 42);
 
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		$this->assertStringNotContainsString('password', $response->getData()['error']);

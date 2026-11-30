@@ -656,7 +656,7 @@ class AnonymizationServiceTest extends TestCase {
 
 		$mapper = $this->mapperWithProhibitedRelation(0.62);
 		$mapper->expects($this->once())->method('updateDecisionMetadata')
-			->with($this->anything(), ['skipAnonymization' => true], $this->anything());
+			->with($this->anything(), ['skipAnonymization' => true, 'decision' => 'release'], $this->anything());
 		$allowed = $this->makeServiceWithMatcher($this->prohibitionMatcher(), $mapper)
 			->applyRelationSkipDecision(relationId: 7, skip: true, bases: null, force: true);
 		$this->assertSame(200, $allowed['status']);
@@ -830,7 +830,7 @@ class AnonymizationServiceTest extends TestCase {
 		// The acting user is forwarded as the audit actor: OpenRegister records
 		// every decision flip, and an entry with no actor is an audit gap.
 		$mapper->expects($this->once())->method('updateDecisionMetadata')
-			->with($relation, ['skipAnonymization' => false], $this->anything());
+			->with($relation, ['skipAnonymization' => false, 'decision' => 'redact'], $this->anything());
 
 		$result = $this->makeServiceWithMatcher($this->prohibitionMatcher(), $mapper)
 			->applyRelationSkipDecision(relationId: 7, skip: false, bases: null, force: false);

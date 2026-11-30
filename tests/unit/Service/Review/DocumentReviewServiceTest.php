@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
+use OCA\Filinq\Service\OpenRegisterAvailabilityService;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Review\CertaintyThresholds;
 use OCA\Filinq\Service\Review\DocumentReviewRepository;
@@ -128,9 +129,11 @@ class DocumentReviewServiceTest extends TestCase {
 	/**
 	 * Build the service over in-memory doubles.
 	 *
+	 * @param OpenRegisterAvailabilityService|null $engine OpenRegister's review gate setting, when given.
+	 *
 	 * @return DocumentReviewService The service.
 	 */
-	private function service(): DocumentReviewService {
+	private function service(?OpenRegisterAvailabilityService $engine = null): DocumentReviewService {
 		$test = $this;
 		$mapper = new class ($test) {
 			/**
@@ -219,7 +222,8 @@ class DocumentReviewServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			l10n: $this->l10n(),
 			renditions: $renditions,
-			thresholds: $this->thresholds()
+			thresholds: $this->thresholds(),
+			engine: $engine
 		);
 	}//end service()
 
@@ -468,27 +472,6 @@ class DocumentReviewServiceTest extends TestCase {
 	}//end testUncheck()
 
 	/**
-	 * The gate lists every file whose mark does not hold, with its name.
-	 *
-	 * @return void
-	 */
-	public function testTheGateListsUncheckedFiles(): void {
-		$this->relations[11] = [['id' => 5, 'entityId' => 6]];
-		$service = $this->service();
-		$service->check(fileId: 10, userId: 'u');
-
-		$this->assertSame(
-			[
-				'passed' => false,
-				'mode' => 'enforced',
-				'uncheckedFiles' => [['fileId' => 11, 'fileName' => 'b.pdf'], ['fileId' => 12, 'fileName' => '']],
-			],
-			$service->gate(files: [['fileId' => '10', 'fileName' => 'a.pdf'], ['fileId' => 11, 'fileName' => 'b.pdf'], ['fileId' => 12]])
-		);
-		$this->assertSame(['passed' => true, 'mode' => 'enforced', 'uncheckedFiles' => []], $service->gate(files: [['fileId' => 10]]));
-	}//end testTheGateListsUncheckedFiles()
-
-	/**
 	 * Only `advisory` turns enforcement off; anything else reads as enforced.
 	 *
 	 * @return void
@@ -501,6 +484,23 @@ class DocumentReviewServiceTest extends TestCase {
 		$this->mode = 'enforced';
 		$this->assertSame('enforced', $this->service()->gateMode());
 	}//end testGateMode()
+
+	/**
+	 * The mode shows OpenRegister's review gate when OpenRegister can say (REQ-RWB-02).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	public function testTheModeIsTheEnginesReviewGate(): void {
+		$this->mode = 'advisory';
+		foreach ([[true, 'enforced'], [false, 'advisory'], [null, 'advisory']] as [$required, $mode]) {
+			$engine = $this->createMock(OpenRegisterAvailabilityService::class);
+			$engine->method('requiresReview')->willReturn($required);
+
+			$this->assertSame($mode, $this->service(engine: $engine)->gateMode());
+		}
+	}//end testTheModeIsTheEnginesReviewGate()
 
 	/**
 	 * Relations given as serialisable objects and in snake_case are read the same way.
@@ -530,76 +530,6 @@ class DocumentReviewServiceTest extends TestCase {
 	}//end testRelationShapes()
 
 	/**
-	 * Enforced and unchecked: a 409 refusal with the reason and the files, no report.
-	 *
-	 * @return void
-	 */
-	public function testCommitGateRefusesWhenEnforced(): void {
-		$service = $this->service();
-
-		$single = $service->commitGate(files: [['fileId' => 10]], reason: DocumentReviewService::REASON_DOCUMENT);
-		$batch = $service->commitGate(files: [['fileId' => 10, 'fileName' => 'a.pdf']], reason: DocumentReviewService::REASON_BATCH);
-
-		$this->assertNull($single['report']);
-		$this->assertSame(409, $single['refusal']['status']);
-		$this->assertSame('document_not_reviewed', $single['refusal']['body']['reason']);
-		$this->assertSame([['fileId' => 10, 'fileName' => '']], $single['refusal']['body']['uncheckedFiles']);
-		$this->assertStringContainsString('Review it before anonymising.', $single['refusal']['body']['error']);
-		$this->assertSame('documents_not_reviewed', $batch['refusal']['body']['reason']);
-		$this->assertStringContainsString('Nothing was anonymised.', $batch['refusal']['body']['error']);
-	}//end testCommitGateRefusesWhenEnforced()
-
-	/**
-	 * Enforced and checked: neither a refusal nor a report.
-	 *
-	 * @return void
-	 */
-	public function testCommitGatePassesSilentlyWhenChecked(): void {
-		$service = $this->service();
-		$service->check(fileId: 10, userId: 'u');
-
-		$this->assertSame(['refusal' => null, 'report' => null], $service->commitGate(files: [['fileId' => 10]], reason: DocumentReviewService::REASON_DOCUMENT));
-	}//end testCommitGatePassesSilentlyWhenChecked()
-
-	/**
-	 * Advisory: never a refusal, always the report.
-	 *
-	 * @return void
-	 */
-	public function testCommitGateReportsWhenAdvisory(): void {
-		$this->mode = 'advisory';
-
-		$this->assertSame(
-			['refusal' => null, 'report' => ['passed' => false, 'uncheckedFiles' => [['fileId' => 10, 'fileName' => '']]]],
-			$this->service()->commitGate(files: [['fileId' => 10]], reason: DocumentReviewService::REASON_DOCUMENT)
-		);
-	}//end testCommitGateReportsWhenAdvisory()
-
-	/**
-	 * A batch's non-error files are judged; an unknown batch has none.
-	 *
-	 * @return void
-	 */
-	public function testBatchFiles(): void {
-		$service = $this->service();
-
-		$this->assertSame(
-			[['fileId' => 1, 'fileName' => 'a.pdf'], ['fileId' => 2, 'fileName' => '']],
-			$service->batchFiles(
-				batch: [
-					'files' => [
-						['fileId' => '1', 'fileName' => 'a.pdf', 'status' => 'extracted'],
-						['fileId' => 2, 'status' => 'uploaded'],
-						['fileId' => 3, 'fileName' => 'c.pdf', 'status' => 'error'],
-						['fileName' => 'no-id.pdf', 'status' => 'extracted'],
-					],
-				]
-			)
-		);
-		$this->assertSame([], $service->batchFiles(batch: null));
-	}//end testBatchFiles()
-
-	/**
 	 * A check stores the rendition's sha256 and holds only while that rendition is current.
 	 *
 	 * @return void
@@ -620,10 +550,6 @@ class DocumentReviewServiceTest extends TestCase {
 		$status = $service->status(fileId: 10);
 		$this->assertFalse($status['checked']);
 		$this->assertTrue($status['stale']);
-
-		$gate = $service->commitGate(files: [['fileId' => 10]], reason: DocumentReviewService::REASON_DOCUMENT);
-		$this->assertSame(409, $gate['refusal']['status']);
-		$this->assertSame([['fileId' => 10, 'fileName' => '']], $gate['refusal']['body']['uncheckedFiles']);
 	}//end testACheckHoldsOnlyForTheRenditionItWasMadeOn()
 
 	/**
