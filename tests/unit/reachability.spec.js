@@ -164,6 +164,11 @@ function extractRelativeImportSpecifiers(text) {
 	while ((match = re.exec(text)) !== null) {
 		specifiers.push(match[1])
 	}
+	// A dynamic `import('./x')` (with an optional webpack magic comment) reaches its file too.
+	const dynamic = /\bimport\(\s*(?:\/\*[\s\S]*?\*\/\s*)?['"](\.[^'"]+)['"]\s*\)/g
+	while ((match = dynamic.exec(text)) !== null) {
+		specifiers.push(match[1])
+	}
 	return specifiers
 }
 

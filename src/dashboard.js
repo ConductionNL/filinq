@@ -1,38 +1,31 @@
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The dashboard entry. Nextcloud runs every enabled widget's load() on every
+ * Dashboard, shown or not, so this entry only registers filinq's widgets with
+ * OCA.Dashboard; Vue, pinia, the widget components and nextcloud-vue load
+ * (dashboardWidgetApp.js) when the Dashboard draws a filinq widget.
+ *
+ * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
  */
-import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { createApp, h } from 'vue'
-import AnonymizationWidget from './views/anonymization/AnonymizationWidget.vue'
-import FileEntitiesDashboardWidget from './views/widgets/FileEntitiesDashboardWidget.vue'
-import pinia from './pinia.js'
 
 // Must stay first: sets __webpack_public_path__ / __webpack_nonce__ — see setPublicPath.js.
+// The widgets module is a chunk loaded from that path.
 import './setPublicPath.js'
-import './assets/fonts.css'
+
+let widgets = null
 
 /**
- * Mount one Nextcloud dashboard widget into the element the Dashboard app
- * hands us.
+ * Load the widgets module once.
  *
- * Vue 3 has no `Vue.extend()` + `new View({ propsData }).$mount(el)` path:
- * `createApp` takes the props directly and plugins are registered per app
- * instance rather than globally. Registering `t`/`n` and pinia per widget is
- * therefore required — there is no global `Vue.mixin` left to leak them in.
- *
- * @param {object} component The widget SFC to render.
- * @param {HTMLElement} el The element supplied by OCA.Dashboard.
- * @param {string} title The widget title from the Dashboard registration.
- * @return {void}
+ * @return {Promise<object>} The module.
  */
-function mountWidget(component, el, title) {
-	const app = createApp({
-		render: () => h(component, { title }),
-	})
-	app.mixin({ methods: { t, n } })
-	app.use(pinia)
-	app.mount(el)
+function loadWidgets() {
+	if (widgets === null) {
+		widgets = import(/* webpackChunkName: "dashboard-widget-app" */ './dashboardWidgetApp.js')
+	}
+	return widgets
 }
 
 /* These ids stay on the OLD app id, and MUST match the strings returned by
@@ -41,10 +34,11 @@ function mountWidget(component, el, title) {
    error. They are frozen because the Dashboard app persists the chosen ids
    in each user's own layout: renaming them silently drops the widget from
    every dashboard that already has it. */
-OCA.Dashboard.register('docudesk-anonymization', (el, { widget }) =>
-	mountWidget(AnonymizationWidget, el, widget.title),
-)
-
-OCA.Dashboard.register('docudesk-file-entities', (el, { widget }) =>
-	mountWidget(FileEntitiesDashboardWidget, el, widget.title),
-)
+for (const id of ['docudesk-anonymization', 'docudesk-file-entities']) {
+	OCA.Dashboard.register(id, (el, { widget }) => loadWidgets()
+		.then((module) => module.mountDashboardWidget(id, el, widget.title))
+		.catch((error) => {
+			// eslint-disable-next-line no-console
+			console.error('[filinq] dashboard widget failed to load', id, error)
+		}))
+}

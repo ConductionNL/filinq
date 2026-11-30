@@ -10,6 +10,8 @@
  * @spec openspec/specs/filinq-store-migration/spec.md
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const rec = vi.hoisted(() => ({ calls: [], apps: [], translations: null }))
@@ -156,7 +158,7 @@ describe('the admin settings mount', () => {
 })
 
 describe('the dashboard widgets', () => {
-	it('registers both widgets under their frozen ids', async () => {
+	it('registers both widgets under their frozen ids without loading them', async () => {
 		await import('../../src/dashboard.js')
 		expect(Object.keys(dashboardRegistrations)).toEqual(['docudesk-anonymization', 'docudesk-file-entities'])
 		expect(rec.apps).toHaveLength(0)
@@ -166,12 +168,20 @@ describe('the dashboard widgets', () => {
 		await import('../../src/dashboard.js')
 		const first = { id: 'el-1' }
 		const second = { id: 'el-2' }
-		dashboardRegistrations['docudesk-anonymization'](first, { widget: { title: 'Anonymisation' } })
-		dashboardRegistrations['docudesk-file-entities'](second, { widget: { title: 'Entities' } })
+		await dashboardRegistrations['docudesk-anonymization'](first, { widget: { title: 'Anonymisation' } })
+		await dashboardRegistrations['docudesk-file-entities'](second, { widget: { title: 'Entities' } })
 		expect(rec.apps.map((a) => [a.root.render(), a.mountedOn])).toEqual([
 			[{ rendered: { name: 'AnonymizationWidget' }, props: { title: 'Anonymisation' } }, first],
 			[{ rendered: { name: 'FileEntitiesDashboardWidget' }, props: { title: 'Entities' } }, second],
 		])
 		expect(rec.apps.every((a) => a.plugins[0].id === 'pinia' && Object.keys(a.mixins[0].methods).join() === 't,n')).toBe(true)
+	})
+
+	it('keeps the entry free of Vue, pinia and the widgets, which load on demand (dashboard-widgets-on-demand)', () => {
+		const source = readFileSync(resolve(__dirname, '../../src/dashboard.js'), 'utf8')
+		expect(source).not.toMatch(/^import .* from '(vue|pinia|@nextcloud\/vue|@conduction\/nextcloud-vue|@nextcloud\/l10n)'/m)
+		expect(source).not.toMatch(/^import .*\.vue'/m)
+		const php = readFileSync(resolve(__dirname, '../../lib/Dashboard/FilinqDashboardWidget.php'), 'utf8')
+		expect(php.slice(php.indexOf('public function load()'))).not.toMatch(/shared-nc-vue|shared-vendor/)
 	})
 })
