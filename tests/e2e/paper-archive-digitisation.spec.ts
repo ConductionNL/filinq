@@ -239,7 +239,7 @@ test.describe('Digitising a paper archive', () => {
 				params: { box: BOX },
 			},
 		)
-		expect(sheets.status(), 'separator sheets').toBe(200)
+		expect(sheets.status(), `separator sheets: ${sheets.ok() ? '' : await sheets.text()}`).toBe(200)
 		expect(sheets.headers()['content-type']).toContain('application/pdf')
 		const pdf = (await sheets.body()).toString('latin1')
 		const pages = pdf.match(/\/Type\s*\/Page(?!s)/g) ?? []

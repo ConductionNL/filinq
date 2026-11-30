@@ -304,4 +304,45 @@ class PdfServiceTest extends TestCase {
 
 	}//end testRenderPdfWithHouseStyleAssetsGeneratesAPdf()
 
+	/**
+	 * 🔴 AN HTML LONGER THAN THE BACKTRACK LIMIT STILL RENDERS. Forty
+	 * separator sheets are more than 1,000,000 bytes of HTML, which mPDF
+	 * refuses under the default `pcre.backtrack_limit`; the limit is raised
+	 * for the call and put back after it.
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnHtmlLongerThanTheBacktrackLimitStillRenders(): void {
+		$previous = ini_get(option: 'pcre.backtrack_limit');
+		ini_set(option: 'pcre.backtrack_limit', value: '100000');
+		try {
+			$page = '<p>'.str_repeat(string: 'Separator sheet for box 117. ', times: 400).'</p>';
+			$html = implode(separator: '<pagebreak />', array: array_fill(start_index: 0, count: 12, value: $page));
+			$this->assertGreaterThan(expected: 100000, actual: strlen($html));
+
+			$pdf = $this->service->generatePdfFromHtml(html: $html);
+
+			$this->assertStringStartsWith(prefix: '%PDF', string: $pdf);
+			$this->assertSame(expected: '100000', actual: ini_get(option: 'pcre.backtrack_limit'));
+		} finally {
+			ini_set(option: 'pcre.backtrack_limit', value: (string)$previous);
+		}
+
+	}//end testAnHtmlLongerThanTheBacktrackLimitStillRenders()
+
+	/**
+	 * The limit is only raised when the HTML needs it, and then to twice its length.
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheBacktrackLimitIsOnlyRaisedWhenNeeded(): void {
+		$this->assertNull(actual: PdfService::backtrackLimitFor(htmlLength: 999, current: 1000000));
+		$this->assertSame(expected: 3000000, actual: PdfService::backtrackLimitFor(htmlLength: 1500000, current: 1000000));
+
+	}//end testTheBacktrackLimitIsOnlyRaisedWhenNeeded()
+
 }//end class
