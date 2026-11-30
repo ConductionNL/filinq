@@ -119,8 +119,21 @@ class RedactionAnnotatorTest extends TestCase {
 				return $this->value;
 			}
 
-			public function getSkipAnonymization(): mixed {
-				return $this->skip;
+			/**
+			 * OpenRegister's EntityRelation serves getSkipAnonymization() through
+			 * Entity::__call, not as a declared method; the double does the same.
+			 *
+			 * @param string            $name      The method.
+			 * @param array<int, mixed> $arguments The arguments.
+			 *
+			 * @return mixed
+			 */
+			public function __call(string $name, array $arguments): mixed {
+				if ($name === 'getSkipAnonymization') {
+					return $this->skip;
+				}
+
+				throw new \BadMethodCallException($name);
 			}
 		};
 	}

@@ -240,7 +240,8 @@ class RedactionAnnotator {
 	 * @return bool True when skip-flagged.
 	 */
 	private function isSkipFlagged(mixed $relation): bool {
-		if (method_exists($relation, 'getSkipAnonymization') === true) {
+		// EntityRelation serves its getters through Entity::__call: method_exists() is false for them.
+		if (is_callable([$relation, 'getSkipAnonymization']) === true) {
 			return ($relation->getSkipAnonymization() === true);
 		}
 

@@ -152,28 +152,28 @@ class WorkbenchEngineBridgeTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param bool   $skip     The skip flag.
-			 * @param string $decision The decision.
+			 * @param bool   $skipAnonymization The skip flag.
+			 * @param string $redactionDecision The decision.
 			 */
-			public function __construct(private bool $skip, private string $decision) {
+			public function __construct(protected bool $skipAnonymization, protected string $redactionDecision) {
 			}
 
 			/**
-			 * The skip flag.
+			 * Serve getX() for a declared property, as OpenRegister's Entity::__call does:
+			 * EntityRelation declares neither getter.
 			 *
-			 * @return bool
+			 * @param string            $name      The method.
+			 * @param array<int, mixed> $arguments The arguments.
+			 *
+			 * @return mixed
 			 */
-			public function getSkipAnonymization(): bool {
-				return $this->skip;
-			}
+			public function __call(string $name, array $arguments): mixed {
+				$property = lcfirst(substr($name, 3));
+				if (str_starts_with($name, 'get') === true && property_exists($this, $property) === true) {
+					return $this->$property;
+				}
 
-			/**
-			 * The decision.
-			 *
-			 * @return string
-			 */
-			public function getRedactionDecision(): string {
-				return $this->decision;
+				throw new \BadMethodCallException($name);
 			}
 		};
 	}//end relation()

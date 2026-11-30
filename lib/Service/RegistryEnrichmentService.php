@@ -232,15 +232,10 @@ class RegistryEnrichmentService {
 		}
 
 		foreach ($relations as $relation) {
-			$type = '';
-			$value = '';
-			if (method_exists($relation, 'getType') === true) {
-				$type = strtoupper((string)$relation->getType());
-			}
-
-			if (method_exists($relation, 'getValue') === true) {
-				$value = (string)preg_replace('/\D/', '', (string)$relation->getValue());
-			}
+			// OpenRegister answers findEntitiesForFile() with rows, not entities: method_exists() on one threw.
+			$row   = new DetectedEntityRow();
+			$type  = $row->type(row: $relation);
+			$value = (string)preg_replace('/\D/', '', $row->value(row: $relation));
 
 			if ($type === 'KVK' && strlen($value) === 8) {
 				$found['kvk'][$value] = $value;

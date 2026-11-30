@@ -193,7 +193,8 @@ class BaseRefusalGroundGuard implements IEventListener {
 		}
 
 		$slug = ($payload['slug'] ?? $payload['@self']['slug'] ?? null);
-		if (is_string($slug) === false && method_exists($object, 'getSlug') === true) {
+		// OpenRegister entities serve getSlug() through Entity::__call: method_exists() is false for it.
+		if (is_string($slug) === false && is_callable([$object, 'getSlug']) === true) {
 			$slug = $object->getSlug();
 		}
 

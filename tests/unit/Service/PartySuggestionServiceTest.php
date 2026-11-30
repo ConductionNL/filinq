@@ -25,7 +25,6 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\FileEntityStatsService;
 use OCA\Filinq\Service\PartySuggestionService;
-use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
@@ -63,26 +62,25 @@ class PartySuggestionServiceTest extends TestCase {
 	private array $writtenTo = [];
 
 	/**
-	 * One detected entity.
+	 * One detected entity, as OpenRegister's EntityRelationMapper::findEntitiesForFile() returns it.
 	 *
-	 * @param string $type The entity type.
+	 * The mapper answers joined database rows (fetchAll), not entities, so the
+	 * double is the row: relation id, entity type and value.
+	 *
+	 * @param string $type  The entity type.
 	 * @param string $value Its text.
 	 *
-	 * @return GdprEntity The double.
+	 * @return array<string, mixed> The row.
 	 */
-	private function entity(string $type, string $value): GdprEntity {
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('getType')->willReturn($type);
-		$entity->method('getValue')->willReturn($value);
-
-		return $entity;
+	private function entity(string $type, string $value): array {
+		return ['relation_id' => 1, 'entity_id' => 1, 'entity_type' => $type, 'entity_value' => $value, 'category' => null];
 
 	}//end entity()
 
 	/**
 	 * Build the service over a file carrying the given entities.
 	 *
-	 * @param array<int, GdprEntity>|null $entities The detected entities, or null for no mapper at all.
+	 * @param array<int, array<string, mixed>>|null $entities The detected entities, or null for no mapper at all.
 	 *
 	 * @return PartySuggestionService The service under test.
 	 */

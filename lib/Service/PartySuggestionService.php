@@ -185,15 +185,10 @@ class PartySuggestionService implements PartySuggestionServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
 	 */
 	private function fieldOf(mixed $relation): ?array {
-		$type = '';
-		if (method_exists($relation, 'getType') === true) {
-			$type = strtoupper((string)$relation->getType());
-		}
-
-		$value = '';
-		if (method_exists($relation, 'getValue') === true) {
-			$value = trim((string)$relation->getValue());
-		}
+		// OpenRegister answers findEntitiesForFile() with rows, not entities: method_exists() on one threw.
+		$row   = new DetectedEntityRow();
+		$type  = $row->type(row: $relation);
+		$value = trim($row->value(row: $relation));
 
 		if (isset(self::FIELDS[$type]) === false || $value === '') {
 			return null;
