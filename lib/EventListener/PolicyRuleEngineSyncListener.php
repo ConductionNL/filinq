@@ -122,8 +122,8 @@ class PolicyRuleEngineSyncListener implements IEventListener {
 	private static function objectOf(Event $event): ?object {
 		$getter = self::GETTERS[self::eventIndex(event: $event)] ?? '';
 		$object = null;
-		if ($getter !== '') {
-			$object = $event->$getter();
+		if ($getter !== '' && is_callable([$event, $getter]) === true) {
+			$object = call_user_func([$event, $getter]);
 		}
 
 		if (is_object($object) === false || method_exists($object, 'getSchema') === false) {

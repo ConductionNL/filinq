@@ -88,7 +88,7 @@ class PolicyMatchServiceScopeTest extends TestCase {
 	 * @return PolicyMatchService
 	 */
 	private function matcher(?string $organisation, bool $withScope = true): PolicyMatchService {
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objectService->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$objectService->method('searchObjectsBySlug')->willReturnCallback(
 			function (string $registerSlug, string $schemaSlug, ?array $filters = null): array {
@@ -117,13 +117,13 @@ class PolicyMatchServiceScopeTest extends TestCase {
 
 		$scope = null;
 		if ($withScope === true) {
-			$scope = $this->createMock(PolicyRuleScope::class);
+			$scope = $this->createMock(originalClassName: PolicyRuleScope::class);
 			$scope->method('organisation')->willReturn($organisation);
 		}
 
 		return new PolicyMatchService(
 			logger: new NullLogger(),
-			config: $this->createMock(IAppConfig::class),
+			config: $this->createMock(originalClassName: IAppConfig::class),
 			objectService: $objectService,
 			scope: $scope
 		);
@@ -161,9 +161,9 @@ class PolicyMatchServiceScopeTest extends TestCase {
 	public function testAUserGetsOnlyTheirOrganisationsRules(): void {
 		$matcher = $this->matcher(organisation: 'org-a');
 
-		self::assertSame(['ruleId' => 'p-a', 'ruleName' => 'Pieter de Vries'], $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Pieter de Vries'));
-		self::assertNull($matcher->match(entityText: 'Jan Jansen', entityType: 'PERSON'));
-		self::assertNull($matcher->match(entityText: 'Karel Klaassen', entityType: 'PERSON'), 'A rule without an organisation belongs to none.');
+		self::assertSame(expected: ['ruleId' => 'p-a', 'ruleName' => 'Pieter de Vries'], actual: $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Pieter de Vries'));
+		self::assertNull(actual: $matcher->match(entityText: 'Jan Jansen', entityType: 'PERSON'));
+		self::assertNull(actual: $matcher->match(entityText: 'Karel Klaassen', entityType: 'PERSON'), message: 'A rule without an organisation belongs to none.');
 	}//end testAUserGetsOnlyTheirOrganisationsRules()
 
 	/**
@@ -174,8 +174,8 @@ class PolicyMatchServiceScopeTest extends TestCase {
 	public function testAnotherOrganisationsUserGetsTheirOwnRules(): void {
 		$matcher = $this->matcher(organisation: 'org-b');
 
-		self::assertSame('p-b', $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Jan Jansen')['ruleId'] ?? null);
-		self::assertSame(PolicyMatchService::KIND_STANDING_CONSENT, $matcher->match(entityText: 'Pieter de Vries', entityType: 'PERSON')['kind'] ?? null);
+		self::assertSame(expected: 'p-b', actual: $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Jan Jansen')['ruleId'] ?? null);
+		self::assertSame(expected: PolicyMatchService::KIND_STANDING_CONSENT, actual: $matcher->match(entityText: 'Pieter de Vries', entityType: 'PERSON')['kind'] ?? null);
 	}//end testAnotherOrganisationsUserGetsTheirOwnRules()
 
 	/**
@@ -187,10 +187,14 @@ class PolicyMatchServiceScopeTest extends TestCase {
 	public function testAUserWithoutAnOrganisationGetsEveryProhibitionAndNoConsent(): void {
 		$matcher = $this->matcher(organisation: '');
 
-		self::assertSame('p-b', $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Jan Jansen')['ruleId'] ?? null);
-		self::assertSame('p-none', $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Karel Klaassen')['ruleId'] ?? null);
-		self::assertSame(PolicyMatchService::KIND_PROHIBITION, $matcher->match(entityText: 'Pieter de Vries', entityType: 'PERSON')['kind'] ?? null);
-		self::assertSame(['publicationProhibition', 'termRule'], $this->schemasSearched, 'Standing consents are not loaded for a user without an organisation.');
+		self::assertSame(expected: 'p-b', actual: $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Jan Jansen')['ruleId'] ?? null);
+		self::assertSame(expected: 'p-none', actual: $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Karel Klaassen')['ruleId'] ?? null);
+		self::assertSame(expected: PolicyMatchService::KIND_PROHIBITION, actual: $matcher->match(entityText: 'Pieter de Vries', entityType: 'PERSON')['kind'] ?? null);
+		self::assertSame(
+			expected: ['publicationProhibition', 'termRule'],
+			actual: $this->schemasSearched,
+			message: 'Standing consents are not loaded for a user without an organisation.'
+		);
 	}//end testAUserWithoutAnOrganisationGetsEveryProhibitionAndNoConsent()
 
 	/**
@@ -201,7 +205,7 @@ class PolicyMatchServiceScopeTest extends TestCase {
 	public function testABackgroundRunAppliesEveryOrganisationsRules(): void {
 		$matcher = $this->matcher(organisation: null);
 
-		self::assertSame('p-b', $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Jan Jansen')['ruleId'] ?? null);
-		self::assertSame('p-none', $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Karel Klaassen')['ruleId'] ?? null);
+		self::assertSame(expected: 'p-b', actual: $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Jan Jansen')['ruleId'] ?? null);
+		self::assertSame(expected: 'p-none', actual: $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Karel Klaassen')['ruleId'] ?? null);
 	}//end testABackgroundRunAppliesEveryOrganisationsRules()
 }//end class
