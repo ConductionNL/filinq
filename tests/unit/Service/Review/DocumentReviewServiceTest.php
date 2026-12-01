@@ -486,7 +486,7 @@ class DocumentReviewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testTheModeIsTheEnginesReviewGate(): void {
 		foreach ([[true, 'enforced'], [false, 'advisory'], [null, 'enforced']] as [$required, $mode]) {
@@ -500,7 +500,7 @@ class DocumentReviewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testMarkingReviewedReachesTheEngine(): void {
 		$service = $this->service();

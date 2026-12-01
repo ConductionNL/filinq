@@ -33,7 +33,7 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
 
 **Support:** For support, contact support@conduction.nl. For a Service Level Agreement (SLA), contact sales@conduction.nl.
     ]]></description>
-    <version>0.2.40-unstable.20261130083627</version>
+    <version>0.2.40-unstable.20261201051339</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Filinq</namespace>
@@ -247,6 +247,8 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
             <step>OCA\Filinq\Repair\RepointRefusalGrounds</step>
             <!-- redaction-guarantees-from-the-engine 3: OpenRegister's requireReview is the only gate; filinq's enforced gate is carried over once. -->
             <step>OCA\Filinq\Repair\CarryCheckedGateToTheEngine</step>
+            <!-- redaction-guarantees-from-the-engine 4: the term lists and the Woo profile move to OpenRegister; idempotent, deletes nothing. -->
+            <step>OCA\Filinq\Repair\MovePoliciesToTheEngine</step>
         </post-migration>
         <install>
             <step>OCA\Filinq\Repair\MigrateAppConfigKeys</step>

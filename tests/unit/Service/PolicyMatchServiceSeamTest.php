@@ -138,7 +138,7 @@ class PolicyMatchServiceSeamTest extends TestCase {
 	}//end matcher()
 
 	/**
-	 * Both rule sources load inside one system run, with OpenRegister's enforcing defaults on every call.
+	 * filinq's rules and OpenRegister's term lists load inside one system run, with OpenRegister's enforcing defaults on every call.
 	 *
 	 * @return void
 	 */
@@ -151,6 +151,7 @@ class PolicyMatchServiceSeamTest extends TestCase {
 			[
 				['publicationProhibition', true, true, true],
 				['publicationConsent', true, true, true],
+				['termRule', true, true, true],
 			],
 			$this->calls
 		);

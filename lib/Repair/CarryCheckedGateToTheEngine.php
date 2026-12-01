@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\Migration\IRepairStep;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 class CarryCheckedGateToTheEngine implements IRepairStep {
 
@@ -74,7 +74,7 @@ class CarryCheckedGateToTheEngine implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function getName(): string {
 		return 'Carry the review requirement over to OpenRegister';
@@ -88,7 +88,7 @@ class CarryCheckedGateToTheEngine implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function run(IOutput $output): void {
 		if ($this->carryOver() === true) {
@@ -107,7 +107,7 @@ class CarryCheckedGateToTheEngine implements IRepairStep {
 	 *
 	 * @return bool True when OpenRegister's setting was written.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function carryOver(): bool {
 		if ($this->appConfig->getValueString(Application::APP_ID, self::GATE_KEY, '') === self::ADVISORY) {

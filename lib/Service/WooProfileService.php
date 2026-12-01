@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
+use OCA\Filinq\Service\Redaction\EngineRedactionProfile;
 use OCP\IAppConfig;
 
 /**
@@ -54,12 +55,14 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	 *
 	 * @param IAppConfig $appConfig App config store backing the persisted profile.
 	 * @param EffectiveSettings|null $effective The active organisation's own profile (REQ-DDMTH-008).
+	 * @param EngineRedactionProfile|null $engine The Woo profile as OpenRegister holds it (REQ-RWB-10).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ?EffectiveSettings $effective = null,
+		private readonly ?EngineRedactionProfile $engine = null,
 	) {
 
 	}//end __construct()
@@ -71,6 +74,7 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-woo-entity-category-profiles
 	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function getProfile(): array {
 		// The active organisation's own profile first (REQ-DDMTH-008); it is
@@ -85,6 +89,26 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 			}
 		}
 
+		// The Woo profile lives in the engine once the repair step moved it
+		// there (REQ-RWB-10); filinq's stored copy is what it was moved from.
+		$inTheEngine = $this->engine?->read();
+		if ($inTheEngine !== null) {
+			return $inTheEngine;
+		}
+
+		return $this->storedProfile();
+	}//end getProfile()
+
+	/**
+	 * The profile filinq itself stores, or the default profile when it stores none.
+	 *
+	 * The repair step moves this one into OpenRegister.
+	 *
+	 * @return array{anonymize: array<string>, keep: array<string>} The profile.
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
+	 */
+	public function storedProfile(): array {
 		$stored = $this->appConfig->getValueString('filinq', 'filinq_woo_entity_profiles', '');
 		if ($stored !== '') {
 			$profile = $this->normalised(candidate: json_decode($stored, true));
@@ -94,7 +118,7 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 		}
 
 		return ['anonymize' => self::DEFAULT_ANONYMIZE, 'keep' => self::DEFAULT_KEEP];
-	}//end getProfile()
+	}//end storedProfile()
 
 	/**
 	 * The profile a review of a document of this type starts from.
@@ -224,9 +248,17 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-woo-entity-category-profiles
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function saveProfile(array $profile): void {
 		$this->appConfig->setValueString('filinq', 'filinq_woo_entity_profiles', json_encode($profile));
+
+		// Once the profile lives in the engine, a save writes it there: the
+		// profile filinq shows is the profile OpenRegister applies (REQ-RWB-10).
+		$normalised = $this->normalised(candidate: $profile);
+		if ($normalised !== null && $this->engine !== null && $this->engine->uuid() !== '') {
+			$this->engine->write(profile: $normalised);
+		}
 
 	}//end saveProfile()
 

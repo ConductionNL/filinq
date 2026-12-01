@@ -142,7 +142,7 @@ interface BatchRequestServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The engine refusal, or the review gate's answer.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	public function engineRefusal(?array $reviewGate = null): ?array;
 }//end interface

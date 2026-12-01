@@ -102,7 +102,7 @@ class RedactionOutputController extends Controller {
 	 *
 	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 * @spec openspec/changes/archive/2026-10-30-anonymise-asks-for-the-review-mark/tasks.md#task-2
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 *
 	 * @no-admin-idor-exempt AnonymizeRequestService::verifyFileAccess() refuses a file outside the
 	 * caller's user folder before anything is written, and the mark is saved with OpenRegister RBAC on

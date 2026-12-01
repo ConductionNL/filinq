@@ -43,7 +43,7 @@ interface WorkbenchEngineBridgeInterface {
 	 *
 	 * @return array{checkedBy: string, checkedAt: string, entityCount: int} The mark.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function markReviewed(int $fileId, string $userId, string $note = ''): array;
 
@@ -52,7 +52,7 @@ interface WorkbenchEngineBridgeInterface {
 	 *
 	 * @return bool|null True while `anonymisation.requireReview` is on.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function requiresReview(): ?bool;
 
@@ -63,7 +63,7 @@ interface WorkbenchEngineBridgeInterface {
 	 *
 	 * @return array<int, array{checkedBy: string, checkedAt: string, entityCount: int}> The records found.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function marksFor(array $fileIds): array;
 }//end interface

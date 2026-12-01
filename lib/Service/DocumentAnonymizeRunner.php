@@ -260,7 +260,7 @@ class DocumentAnonymizeRunner {
 	 *
 	 * @throws RedactionNotReviewedException When the engine refuses: nobody checked, or four eyes.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function anonymizeThroughTheEngine(
 		mixed $fileService,
@@ -348,7 +348,7 @@ class DocumentAnonymizeRunner {
 	 * @throws ConversionFailedException When the PDF cascade is exhausted.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	private function anonymizeStandardDocument(
 		mixed $fileService,

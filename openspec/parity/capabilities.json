@@ -4460,7 +4460,7 @@
 				"evidence": "The mechanism is built: src/services/anonymizationUpload.js docblock describes true byte-level removal per format (PHPWord for docx, OpenRegister's in-place XML surgery for odt, byte-level replace for txt, the SAPP byte-replace pipeline for pdf), and lib/Service/Redaction/RedactionIrreversibilityVerifier.php verifies the produced bytes for every known leak route rather than trusting the claim. It runs inside DocumentAnonymizeRunner after the RedactionOutputGuard review gate. Re-read 2026-11-12: the review mark has a caller since 3c0c9d67 (16 Oct, change anonymise-asks-for-the-review-mark): src/components/ReviewMarkCard.vue in the file viewer and the folder run (src/store/modules/folderAnonymization.js) call markChecked() (POST api/redaction/documents/{fileId}/checked, routes.php:135), so RedactionOutputGuard lets a reviewed document through and an unreviewed one answers 409 reviewRequired. filinq#1178 is fixed.",
 				"change": "openspec/changes/archive/2026-03-21-anonymization",
 				"requirement": "openspec/specs/redaction-output-guarantee :: The written copy cannot be read back (REQ-RWB-01)",
-				"plan": "openspec/changes/redaction-guarantees-from-the-engine"
+				"plan": "openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine"
 			},
 			"reachedOn": "/anonymization (AnonymizationIndex.vue); blocked before the write",
 			"provider": "openregister",

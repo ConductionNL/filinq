@@ -5,62 +5,88 @@
 A black rectangle over live text is the commonest Woo failure. The page looks
 redacted. Select the text underneath, and the name is still there.
 
-Filinq answers that in three parts. A person checks the result before anything
-is written. The copy that is written is verified against the routes a name can
-come back through. What gets published references the copy and never the
-original.
+Filinq answers that in three parts, and none of them is filinq's alone.
+OpenRegister is the engine every Conduction app redacts through, filinq and
+opencatalogi alike, and the guarantees live there: a person checks the result
+before anything is written, the copy that is written is verified against the
+routes a name can come back through, and the always-redact and never-redact
+lists apply on every path. Filinq is the workbench where a handler reviews,
+decides and marks a document checked. What gets published references the copy
+and never the original.
+
+## The engine is the guarantee
+
+Two gates that can disagree are worse than one. So filinq no longer verifies or
+gates anything of its own: it asks OpenRegister, and stores OpenRegister's
+answer.
+
+The administrator sets the guarantees in OpenRegister's settings
+(**Administration settings → OpenRegister**). Filinq's settings page links
+there, under Anonymisation. What filinq still shows, it reads from the engine,
+with the engine named as its source.
+
+An OpenRegister too old to return a verification is refused outright: nothing
+is written, and the message names the release that is needed.
 
 ## A person checks it first
 
 Detection is a machine's opinion about where the names are. It is a good
 opinion. It is not a decision.
 
-Filinq refuses to write a redacted copy until somebody has marked the document
-checked. The refusal lives in the service, not on the screen, so it holds for
-the API and for a batch run just as it does for a person clicking. A batch of
-fifty-five thousand documents is exactly where a screen-only gate stops being a
-gate.
+When OpenRegister requires review, it refuses to write a redacted copy until
+somebody has marked the document checked. The refusal lives in the engine, not
+on the screen, so it holds for the API, for a batch run and for every other app
+just as it does for a person clicking. A batch of fifty-five thousand documents
+is exactly where a screen-only gate stops being a gate. In a batch, the refusal
+is shown per document and the batch goes on with the next one.
 
-The check names a person and a moment, and it covers one detection run. Run the
-detection again and the earlier check no longer applies: it was about a
-different set of findings. Filinq says so in the refusal rather than silently
-asking again.
+The handler's include and skip decisions in the workbench are written to the
+engine as `redact` and `release`, and "mark as reviewed" is the engine's review
+mark. The mark covers one detection run: run the detection again and the
+earlier check no longer applies, because it was about a different set of
+findings.
 
-**The message a Dutch reader sees:**
-
-> Dit document is gecontroleerd, maar de detectie is daarna opnieuw uitgevoerd.
-> Die controle ging over andere bevindingen en geldt dus niet voor deze.
+An installation that upgrades keeps its review: where filinq enforced its own
+check before, the upgrade switches OpenRegister's review requirement on, unless
+an administrator already chose otherwise there.
 
 A check that does not say who made it is refused too. Nobody can be asked about
 an unsigned approval.
 
 ## The copy is verified, not merely claimed
 
-A claim that a redaction is irreversible is worth what verifies it. Filinq
-checks the bytes it wrote, on every route a removed value can come back
-through:
+A claim that a redaction is irreversible is worth what verifies it.
+OpenRegister checks the bytes it wrote, on every route a removed value can come
+back through: the text under the mark, embedded thumbnails and previews,
+document properties, earlier revisions, annotations and form fields, and files
+attached inside the PDF.
 
-| Route | What is checked |
-|-------|-----------------|
-| Text under the mark | The value does not appear in the extracted text |
-| Embedded thumbnail or preview | Absent, or regenerated from the redacted page |
-| XMP, EXIF and document properties | Stripped or rewritten |
-| Incremental update or prior revision | One revision, no incremental section |
-| Annotations and form fields | Removed, not hidden |
-| Files attached inside the PDF | Removed, or redacted themselves |
+Filinq records the engine's verdict on the `anonymizationLink`, the row that
+pairs the original with its copy. Ask six months later whether a published copy
+was checked, and there is an answer: `clean`, `leaking` or `unverifiable`.
 
-The check runs on the bytes that were actually written, last. A grondslagen
-summary appends a page after the redaction, and a PDF/UA rewrite re-lays the
-text. Verifying before either would answer about a file that no longer exists.
+`unverifiable` is recorded too, also when the engine gave no verdict at all. An
+empty field and a clean verdict look the same to anyone filtering on "was this
+checked", and one of them means nobody looked. Only a `clean` copy can be
+published.
 
-The verdict is recorded on the `anonymizationLink`, the row that pairs the
-original with its copy. Ask six months later whether a published copy was
-checked, and there is an answer: `clean`, `leaking` or `unverifiable`, with the
-output mode it holds for and the routes that were walked.
+## The term lists and the Woo profile live in the engine
 
-`unverifiable` is recorded too. An empty field and a clean verdict look the
-same to anyone filtering on "was this checked", and one of them means nobody
-looked.
+An always-redact entry that only filinq knows protects only what filinq
+redacts. So filinq's publication prohibitions and standing consents move to
+OpenRegister's always-redact and never-redact lists, and the Woo profile (which
+entity types are redacted and which stay visible) becomes the OpenRegister
+profile "Woo (filinq)". The move runs once, as part of the upgrade, and a
+second run moves nothing.
+
+Nothing is deleted from filinq. Each engine rule remembers the filinq rule it
+came from. A rule the engine's lists cannot express stays in filinq, filinq
+keeps applying it, and the upgrade names it. A rule an officer saves in filinq
+afterwards is copied to the engine straight away; a rule deleted in filinq is
+switched off there.
+
+The review workbench shows what the engine will do: a filinq rule is matched as
+the engine holds it, and the engine's own list entries apply as well.
 
 ## The publication list references copies
 
@@ -102,7 +128,8 @@ caller can sign in somebody else's name.
 
 ## What lives elsewhere
 
-Detecting entities is OpenRegister's. Publishing the result is opencatalogi's.
+Detecting entities, verifying copies, the review requirement and the term
+lists are OpenRegister's. Publishing the result is opencatalogi's.
 The screen where a handler adds and removes markings is the anonymisation
 review workbench. Recovering an original is the reversible pseudonymisation
 path, which is gated and audited and is the only place recovery is allowed at

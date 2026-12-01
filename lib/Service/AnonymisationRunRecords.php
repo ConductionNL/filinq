@@ -71,7 +71,7 @@ class AnonymisationRunRecords {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 * @spec openspec/changes/archive/2026-09-29-accessible-redaction-output/tasks.md#task-2.2
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function record(array $resultInfo, array $context): array {
 		// On the bytes actually written, like the verdict: the summary page is already on.
