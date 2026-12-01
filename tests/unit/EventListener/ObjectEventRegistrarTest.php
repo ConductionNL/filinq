@@ -110,7 +110,10 @@ class ObjectEventRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootFallsBackToAnUnfilteredListenerAndWarns(): void {
-		self::assertFalse(condition: class_exists('OCA\OpenRegister\Event\ObjectEventSubscription'), message: 'This test needs the subscription class absent.');
+		self::assertFalse(
+			condition: class_exists('OCA\OpenRegister\Event\ObjectEventSubscription'),
+			message: 'This test needs the subscription class absent.'
+		);
 
 		$translator = 'OCA\Filinq\EventListener\DocumentEventTranslator';
 		$transitioned = 'OCA\OpenRegister\Event\ObjectTransitionedEvent';
@@ -219,7 +222,10 @@ class ObjectEventRegistrarTest extends TestCase {
 			],
 			actual: array_column($calls, 1)
 		);
-		self::assertSame(expected: ['Document signed', 'Document anonymised', 'Document generated', 'Document registered'], actual: array_column($calls, 2));
+		self::assertSame(
+			expected: ['Document signed', 'Document anonymised', 'Document generated', 'Document registered'],
+			actual: array_column($calls, 2)
+		);
 		foreach ($calls as $call) {
 			self::assertSame(expected: $dispatcher, actual: $call[0]);
 			self::assertSame(expected: 'Filinq', actual: $call[4]);
