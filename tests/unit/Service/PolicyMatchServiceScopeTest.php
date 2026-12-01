@@ -190,7 +190,7 @@ class PolicyMatchServiceScopeTest extends TestCase {
 		self::assertSame('p-b', $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Jan Jansen')['ruleId'] ?? null);
 		self::assertSame('p-none', $matcher->matchProhibitionHint(entityType: 'PERSON', entityValue: 'Karel Klaassen')['ruleId'] ?? null);
 		self::assertSame(PolicyMatchService::KIND_PROHIBITION, $matcher->match(entityText: 'Pieter de Vries', entityType: 'PERSON')['kind'] ?? null);
-		self::assertSame(['publicationProhibition'], $this->schemasSearched, 'Standing consents are not loaded for a user without an organisation.');
+		self::assertSame(['publicationProhibition', 'termRule'], $this->schemasSearched, 'Standing consents are not loaded for a user without an organisation.');
 	}//end testAUserWithoutAnOrganisationGetsEveryProhibitionAndNoConsent()
 
 	/**

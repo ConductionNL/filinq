@@ -34,6 +34,7 @@ namespace OCA\Filinq\Service;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\PolicyCrudServiceInterface;
+use OCA\Filinq\Service\Redaction\EngineTermSync;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -67,6 +68,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @param IUserSession $userSession Current-user lookup.
 	 * @param LoggerInterface $logger Structured logger.
 	 * @param PolicyMatchService|null $matcher The rule matcher whose cache a rule write drops.
+	 * @param EngineTermSync|null $engineTerms Keeps OpenRegister's always and never lists in step (REQ-RWB-10).
 	 *
 	 * @return void
 	 */
@@ -77,6 +79,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly ?PolicyMatchService $matcher = null,
+		private readonly ?EngineTermSync $engineTerms = null,
 	) {
 
 	}//end __construct()
@@ -236,6 +239,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 *                   absent during static analysis, OpenRegister is a runtime sibling).
 	 *
 	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function deleteProhibition(string $uuid): void {
 		$this->assertProhibitionPermission(action: 'delete');
@@ -247,6 +251,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA_PROHIBITION)
 			)
 		);
+		$this->engineTerms?->retire(uuid: $uuid);
 		$this->matcher?->invalidateCache();
 
 	}//end deleteProhibition()
@@ -325,6 +330,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @throws Exception On deletion failure.
 	 *
 	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function deleteStandingConsent(string $uuid): void {
 		$this->assertStandingConsentPermission(action: 'delete');
@@ -341,6 +347,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA_CONSENT)
 			)
 		);
+		$this->engineTerms?->retire(uuid: $uuid);
 		$this->matcher?->invalidateCache();
 
 	}//end deleteStandingConsent()
@@ -519,9 +526,11 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @throws Exception On write failure.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.2
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	private function saveRule(string $schema, array $data, ?string $uuid = null): array {
 		$saved = $this->saveObject(register: self::REGISTER, schema: $schema, data: $data, uuid: $uuid);
+		$this->engineTerms?->afterSave();
 		$this->matcher?->invalidateCache();
 
 		return $saved;
