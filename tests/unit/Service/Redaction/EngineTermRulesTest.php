@@ -73,12 +73,12 @@ class EngineTermRulesTest extends TestCase {
 			withConsents: true
 		);
 
-		self::assertCount(1, $rules);
-		self::assertSame('p-1', $rules[0]['uuid']);
-		self::assertSame('Demostad Vastgoed BV', $rules[0]['primaryName']);
-		self::assertSame(PolicyMatchService::KIND_PROHIBITION, $rules[0]['kind']);
-		self::assertSame([['type' => 'normalized', 'value' => 'demostad vastgoed']], $rules[0]['matchRules']);
-		self::assertSame(['5.1.2e'], $rules[0]['bases'], 'The filinq grounds stay when the engine copy carries none.');
+		self::assertCount(expectedCount: 1, haystack: $rules);
+		self::assertSame(expected: 'p-1', actual: $rules[0]['uuid']);
+		self::assertSame(expected: 'Demostad Vastgoed BV', actual: $rules[0]['primaryName']);
+		self::assertSame(expected: PolicyMatchService::KIND_PROHIBITION, actual: $rules[0]['kind']);
+		self::assertSame(expected: [['type' => 'normalized', 'value' => 'demostad vastgoed']], actual: $rules[0]['matchRules']);
+		self::assertSame(expected: ['5.1.2e'], actual: $rules[0]['bases'], message: 'The filinq grounds stay when the engine copy carries none.');
 	}//end testACopyInTheEngineIsMatchedAsTheEngineHoldsIt()
 
 	/**
@@ -95,7 +95,7 @@ class EngineTermRulesTest extends TestCase {
 			withConsents: true
 		);
 
-		self::assertSame([], $rules);
+		self::assertSame(expected: [], actual: $rules);
 	}//end testACopySwitchedOffInTheEngineDoesNotApply()
 
 	/**
@@ -108,7 +108,7 @@ class EngineTermRulesTest extends TestCase {
 
 		$rules = (new EngineTermRules())->fold(filinqRules: [$rule], engineRows: [], withConsents: true);
 
-		self::assertSame([$rule], $rules);
+		self::assertSame(expected: [$rule], actual: $rules);
 	}//end testARuleWithoutACopyStays()
 
 	/**
@@ -126,9 +126,12 @@ class EngineTermRulesTest extends TestCase {
 		$withConsents = (new EngineTermRules())->fold(filinqRules: [], engineRows: $own, withConsents: true);
 		$withoutConsents = (new EngineTermRules())->fold(filinqRules: [], engineRows: $own, withConsents: false);
 
-		self::assertSame(['tr-a', 'tr-n'], array_column($withConsents, 'uuid'));
-		self::assertSame([PolicyMatchService::KIND_PROHIBITION, PolicyMatchService::KIND_STANDING_CONSENT], array_column($withConsents, 'kind'));
-		self::assertSame('Gemeente Demostad', $withConsents[1]['primaryName']);
-		self::assertSame(['tr-a'], array_column($withoutConsents, 'uuid'));
+		self::assertSame(expected: ['tr-a', 'tr-n'], actual: array_column($withConsents, 'uuid'));
+		self::assertSame(
+			expected: [PolicyMatchService::KIND_PROHIBITION, PolicyMatchService::KIND_STANDING_CONSENT],
+			actual: array_column($withConsents, 'kind')
+		);
+		self::assertSame(expected: 'Gemeente Demostad', actual: $withConsents[1]['primaryName']);
+		self::assertSame(expected: ['tr-a'], actual: array_column($withoutConsents, 'uuid'));
 	}//end testTheEnginesOwnRulesApply()
 }//end class

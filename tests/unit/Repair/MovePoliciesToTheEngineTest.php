@@ -91,11 +91,11 @@ class MovePoliciesToTheEngineTest extends TestCase {
 		$this->step()->run(output: $this->repairOutput());
 
 		$rules = array_values($this->engine['termRule']);
-		self::assertCount(1, $rules);
-		self::assertSame('always', $rules[0]['list']);
-		self::assertSame('p-1', $rules[0]['source']);
-		self::assertSame([['type' => 'exact', 'value' => 'Demostad Vastgoed BV']], $rules[0]['matchRules']);
-		self::assertContains("1 rules moved to OpenRegister's always and never lists, 0 updated there.", $this->said);
+		self::assertCount(expectedCount: 1, haystack: $rules);
+		self::assertSame(expected: 'always', actual: $rules[0]['list']);
+		self::assertSame(expected: 'p-1', actual: $rules[0]['source']);
+		self::assertSame(expected: [['type' => 'exact', 'value' => 'Demostad Vastgoed BV']], actual: $rules[0]['matchRules']);
+		self::assertContains(needle: "1 rules moved to OpenRegister's always and never lists, 0 updated there.", haystack: $this->said);
 	}//end testAnOrganisationTermIsMoved()
 
 	/**
@@ -109,11 +109,11 @@ class MovePoliciesToTheEngineTest extends TestCase {
 
 		$this->step()->run(output: $this->repairOutput());
 
-		self::assertSame([], $this->engine['termRule']);
-		self::assertSame($before, $this->filinq, 'Nothing is deleted from filinq.');
+		self::assertSame(expected: [], actual: $this->engine['termRule']);
+		self::assertSame(expected: $before, actual: $this->filinq, message: 'Nothing is deleted from filinq.');
 		self::assertContains(
-			'Rule p-odd has no match rule OpenRegister can hold; it stays in filinq and filinq keeps applying it.',
-			$this->said
+			needle: 'Rule p-odd has no match rule OpenRegister can hold; it stays in filinq and filinq keeps applying it.',
+			haystack: $this->said
 		);
 	}//end testAnInexpressibleRuleStays()
 
@@ -137,12 +137,12 @@ class MovePoliciesToTheEngineTest extends TestCase {
 		$this->said = [];
 		$step->run(output: $this->repairOutput());
 
-		self::assertSame($afterFirst, $this->engine);
-		self::assertCount(1, $this->engine['termRule']);
-		self::assertSame('never', array_values($this->engine['termRule'])[0]['list']);
-		self::assertCount(1, $this->engine['redactionProfile']);
-		self::assertSame([], $this->said, 'A second run has nothing to say.');
-		self::assertNotSame('', $step->getName());
+		self::assertSame(expected: $afterFirst, actual: $this->engine);
+		self::assertCount(expectedCount: 1, haystack: $this->engine['termRule']);
+		self::assertSame(expected: 'never', actual: array_values($this->engine['termRule'])[0]['list']);
+		self::assertCount(expectedCount: 1, haystack: $this->engine['redactionProfile']);
+		self::assertSame(expected: [], actual: $this->said, message: 'A second run has nothing to say.');
+		self::assertNotSame(expected: '', actual: $step->getName());
 	}//end testTheRepairIsIdempotent()
 
 	/**
@@ -156,17 +156,17 @@ class MovePoliciesToTheEngineTest extends TestCase {
 		$this->step()->run(output: $this->repairOutput());
 
 		$profiles = array_values($this->engine['redactionProfile']);
-		self::assertCount(1, $profiles);
-		self::assertSame(EngineRedactionProfile::NAME, $profiles[0]['name']);
-		self::assertSame(['PERSON', 'IBAN'], $profiles[0]['redact']);
-		self::assertSame(['ORGANIZATION'], $profiles[0]['keep']);
-		self::assertSame(array_key_first($this->engine['redactionProfile']), $this->config[EngineRedactionProfile::UUID_KEY]);
+		self::assertCount(expectedCount: 1, haystack: $profiles);
+		self::assertSame(expected: EngineRedactionProfile::NAME, actual: $profiles[0]['name']);
+		self::assertSame(expected: ['PERSON', 'IBAN'], actual: $profiles[0]['redact']);
+		self::assertSame(expected: ['ORGANIZATION'], actual: $profiles[0]['keep']);
+		self::assertSame(expected: array_key_first($this->engine['redactionProfile']), actual: $this->config[EngineRedactionProfile::UUID_KEY]);
 
 		// Changed in OpenRegister: filinq follows the engine, not its own copy.
 		$this->engine['redactionProfile'][$this->config[EngineRedactionProfile::UUID_KEY]]['redact'] = ['PERSON', 'IBAN', 'EMAIL'];
 		$woo = new WooProfileService(appConfig: $this->appConfig(), engine: $this->engineProfile());
-		self::assertTrue($woo->shouldAnonymize(entityType: 'EMAIL'));
-		self::assertFalse($woo->shouldAnonymize(entityType: 'BSN'));
+		self::assertTrue(condition: $woo->shouldAnonymize(entityType: 'EMAIL'));
+		self::assertFalse(condition: $woo->shouldAnonymize(entityType: 'BSN'));
 	}//end testTheWooProfileBecomesAnEngineProfile()
 
 	/**
@@ -175,9 +175,9 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheEngineEverythingStays(): void {
-		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willThrowException(new RuntimeException('not available'));
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$step = new MovePoliciesToTheEngine(
 			move: new EnginePolicyMove(
 				terms: new EngineTermSync(locator: $locator, logger: $logger),
@@ -188,8 +188,8 @@ class MovePoliciesToTheEngineTest extends TestCase {
 
 		$step->run(output: $this->repairOutput());
 
-		self::assertCount(2, $this->said);
-		self::assertArrayNotHasKey(EngineRedactionProfile::UUID_KEY, $this->config);
+		self::assertCount(expectedCount: 2, haystack: $this->said);
+		self::assertArrayNotHasKey(key: EngineRedactionProfile::UUID_KEY, array: $this->config);
 	}//end testWithoutTheEngineEverythingStays()
 
 	/**
@@ -198,7 +198,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return MovePoliciesToTheEngine
 	 */
 	private function step(): MovePoliciesToTheEngine {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		return new MovePoliciesToTheEngine(
 			move: new EnginePolicyMove(
@@ -218,7 +218,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 		return new EngineRedactionProfile(
 			appConfig: $this->appConfig(),
 			locator: $this->locator(),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end engineProfile()
 
@@ -244,12 +244,17 @@ class MovePoliciesToTheEngineTest extends TestCase {
 			public function import(): array {
 				$result = ['filinq' => true, 'created' => 0, 'updated' => 0, 'unchanged' => 0, 'skipped' => []];
 				foreach ($this->test->filinq as $row) {
-					$list = ($row['kind'] === 'publicationProhibition') ? 'always' : 'never';
+					$list = 'never';
+					if ($row['kind'] === 'publicationProhibition') {
+						$list = 'always';
+					}
 					if ($list === 'never' && ($row['scope'] ?? null) !== 'entity') {
 						continue;
 					}
 
-					$match = array_values(array_filter($row['matchRules'], static fn (array $r): bool => in_array($r['type'], ['exact', 'normalized', 'bsn', 'kvk'], true)));
+					$match = array_values(
+						array_filter($row['matchRules'], static fn (array $r): bool => in_array($r['type'], ['exact', 'normalized', 'bsn', 'kvk'], true))
+					);
 					if ($match === []) {
 						$result['skipped'][] = $row['@self']['id'];
 						continue;
@@ -259,7 +264,11 @@ class MovePoliciesToTheEngineTest extends TestCase {
 					$key = 'tr-' . $row['@self']['id'];
 					$outcome = 'created';
 					if (isset($this->test->engine['termRule'][$key]) === true) {
-						$outcome = ($this->test->engine['termRule'][$key] === $rule) ? 'unchanged' : 'updated';
+						$outcome = 'updated';
+					}
+
+					if (($this->test->engine['termRule'][$key] ?? null) === $rule) {
+						$outcome = 'unchanged';
 					}
 
 					$this->test->engine['termRule'][$key] = $rule;
@@ -270,7 +279,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 			}
 		};
 
-		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturnCallback(
 			fn (string $className): object => match ($className) {
 				ObjectServiceInterface::class => $this->objects(),
@@ -287,12 +296,16 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return ObjectServiceInterface
 	 */
 	private function objects(): ObjectServiceInterface {
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntityInterface {
 				$row = ($this->engine[(string)$options?->schema][(string)$id] ?? null);
-				return ($row === null) ? null : $this->entity(uuid: (string)$id, row: $row);
+				if ($row === null) {
+					return null;
+				}
+
+				return $this->entity(uuid: (string)$id, row: $row);
 			}
 		);
 		$objects->method('saveObject')->willReturnCallback(
@@ -316,7 +329,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(string $uuid, array $row): ObjectEntityInterface {
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
 		$entity->method('getUuid')->willReturn($uuid);
 		$entity->method('getObject')->willReturn($row);
 		return $entity;
@@ -328,7 +341,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(): IAppConfig {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -347,7 +360,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function repairOutput(): IOutput {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createMock(originalClassName: IOutput::class);
 		$record = function (string $message): void {
 			$this->said[] = $message;
 		};

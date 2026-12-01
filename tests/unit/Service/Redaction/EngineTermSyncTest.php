@@ -42,7 +42,7 @@ class EngineTermSyncTest extends TestCase {
 	 */
 	public function testADeletedRuleIsSwitchedOffInTheEngine(): void {
 		$saved = [];
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
 			static fn (string $registerSlug, string $schemaSlug, array $filters = []): array => [
@@ -53,16 +53,16 @@ class EngineTermSyncTest extends TestCase {
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options) use (&$saved): ObjectEntityInterface {
 				$saved[(string)$options->uuid] = $object;
-				return $this->createMock(ObjectEntityInterface::class);
+				return $this->createMock(originalClassName: ObjectEntityInterface::class);
 			}
 		);
 
-		$this->assertTrue($this->sync(objects: $objects)->retire(uuid: 'p-1'));
-		$this->assertSame(['tr-1'], array_keys($saved), 'Only the copy of the deleted rule is touched.');
-		$this->assertFalse($saved['tr-1']['active']);
-		$this->assertSame('p-1', $saved['tr-1']['source']);
-		$this->assertArrayNotHasKey('@self', $saved['tr-1']);
-		$this->assertFalse($this->sync(objects: $objects)->retire(uuid: ''));
+		$this->assertTrue(condition: $this->sync(objects: $objects)->retire(uuid: 'p-1'));
+		$this->assertSame(expected: ['tr-1'], actual: array_keys($saved), message: 'Only the copy of the deleted rule is touched.');
+		$this->assertFalse(condition: $saved['tr-1']['active']);
+		$this->assertSame(expected: 'p-1', actual: $saved['tr-1']['source']);
+		$this->assertArrayNotHasKey(key: '@self', array: $saved['tr-1']);
+		$this->assertFalse(condition: $this->sync(objects: $objects)->retire(uuid: ''));
 	}//end testADeletedRuleIsSwitchedOffInTheEngine()
 
 	/**
@@ -71,12 +71,12 @@ class EngineTermSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheEngineNothingBreaks(): void {
-		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willThrowException(new RuntimeException('not available'));
-		$sync = new EngineTermSync(locator: $locator, logger: $this->createMock(LoggerInterface::class));
+		$sync = new EngineTermSync(locator: $locator, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
-		$this->assertNull($sync->import());
-		$this->assertFalse($sync->retire(uuid: 'p-1'));
+		$this->assertNull(actual: $sync->import());
+		$this->assertFalse(condition: $sync->retire(uuid: 'p-1'));
 		$sync->afterSave();
 	}//end testWithoutTheEngineNothingBreaks()
 
@@ -94,9 +94,9 @@ class EngineTermSyncTest extends TestCase {
 				throw new RuntimeException('database gone');
 			}
 		};
-		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($importer);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		(new EngineTermSync(locator: $locator, logger: $logger))->afterSave();
@@ -110,8 +110,8 @@ class EngineTermSyncTest extends TestCase {
 	 * @return EngineTermSync
 	 */
 	private function sync(ObjectServiceInterface $objects): EngineTermSync {
-		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($objects);
-		return new EngineTermSync(locator: $locator, logger: $this->createMock(LoggerInterface::class));
+		return new EngineTermSync(locator: $locator, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end sync()
 }//end class
