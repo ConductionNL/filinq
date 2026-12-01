@@ -23,7 +23,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
  */
 class PolicyRuleEngineSyncListener implements IEventListener {
 
@@ -95,7 +95,7 @@ class PolicyRuleEngineSyncListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function handle(Event $event): void {
 		$object = self::objectOf(event: $event);

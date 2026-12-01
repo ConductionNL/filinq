@@ -255,7 +255,7 @@ class AnonymizeRequestExecuteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	public function testAnEngineWithoutVerificationAnswers503(): void {
 		$refusal = new EngineVerificationMissingException(release: '2.2.0');

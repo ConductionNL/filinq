@@ -33,7 +33,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Writes the workbench's decisions and review marks into OpenRegister.
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 
@@ -177,7 +177,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 *
 	 * @throws RuntimeException When the installed OpenRegister has no review mark.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 *
 	 * @psalm-suppress UndefinedClass OpenRegister's review mark entity lives in the openregister app, which
 	 * psalm does not scan; assertEngineHasReviewMarks() has checked it exists before it is built.
@@ -231,7 +231,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 *
 	 * @return array<int, array{checkedBy: string, checkedAt: string, entityCount: int}> The records found.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function marksFor(array $fileIds): array {
 		$marks = [];
@@ -257,7 +257,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 *
 	 * @return bool|null True while `anonymisation.requireReview` is on.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function requiresReview(): ?bool {
 		try {
@@ -289,7 +289,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 *
 	 * @throws RedactionNotReviewedException When four eyes are needed and the engine cannot be asked.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 *
 	 * @psalm-suppress UndefinedClass OpenRegister's request object lives in the openregister app, which
 	 * psalm does not scan; property_exists() has checked it takes `fourEyes` before it is built.
@@ -334,7 +334,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 *
 	 * @return RedactionNotReviewedException|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function refusalOf(Throwable $error, int $fileId): ?RedactionNotReviewedException {
 		if (is_a($error, self::ENGINE_REFUSAL) === false) {

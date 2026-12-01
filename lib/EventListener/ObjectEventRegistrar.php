@@ -201,7 +201,7 @@ class ObjectEventRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	private function registerEngineSync(IRegistrationContext $context): void {
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $objectEvent) {

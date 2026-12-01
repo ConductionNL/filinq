@@ -17,7 +17,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Filinq\Service\WooProfileService;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
  */
 class EnginePolicyMove {
 
@@ -75,7 +75,7 @@ class EnginePolicyMove {
 	 * @return array{created: int, updated: int, unchanged: int, skipped: array<int, string>}|null
 	 *     The counts and the rules that stay in filinq; null when OpenRegister has no lists.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function moveTerms(): ?array {
 		return $this->terms->import();
@@ -90,7 +90,7 @@ class EnginePolicyMove {
 	 *
 	 * @return string One of the PROFILE_* constants.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function moveProfile(): string {
 		if ($this->profile->uuid() !== '') {
@@ -110,7 +110,7 @@ class EnginePolicyMove {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function ruleWritten(): void {
 		$this->terms->afterSave();
@@ -124,7 +124,7 @@ class EnginePolicyMove {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function ruleDeleted(string $uuid): void {
 		$this->terms->retire(uuid: $uuid);

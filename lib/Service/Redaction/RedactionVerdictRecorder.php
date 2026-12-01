@@ -23,7 +23,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Filinq\Service\Redaction;
 /**
  * Puts the engine's verdict in the run result.
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md
  */
 class RedactionVerdictRecorder {
 
@@ -73,7 +73,7 @@ class RedactionVerdictRecorder {
 	 *
 	 * @return array<string, mixed> The result, carrying `redactionVerification`.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function record(array $resultInfo, mixed $verification): array {
 		$resultInfo['redactionVerification'] = $this->normalise(verification: $verification);
@@ -89,7 +89,7 @@ class RedactionVerdictRecorder {
 	 *
 	 * @return array<string, mixed> Verdict, mayBePublished, outputMode, routesChecked, findings and, when unverifiable, why.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function normalise(mixed $verification): array {
 		if (is_array($verification) === false) {

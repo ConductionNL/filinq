@@ -410,7 +410,7 @@ class PolicyMatchService {
 	 *
 	 * @return array<int, array<string, mixed>> The `termRule` objects.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	private function loadEngineTermRules(): array {
 		return (new EngineTermRules(normaliser: $this->ruleNormaliser))->load(

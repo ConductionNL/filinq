@@ -152,7 +152,7 @@ class WooProfileServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function testTheEngineProfileIsReadAndWrittenThrough(): void {
 		$engine = $this->createMock(originalClassName: EngineRedactionProfile::class);
@@ -177,7 +177,7 @@ class WooProfileServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function testBeforeTheMoveASaveStaysInFilinq(): void {
 		$engine = $this->createMock(originalClassName: EngineRedactionProfile::class);

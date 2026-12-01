@@ -92,7 +92,7 @@ class PublicationReadiness {
 	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.2
 	 * @spec openspec/changes/archive/2026-09-29-accessible-redaction-output/tasks.md#task-2.3
 	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function evaluate(array $record, DateTimeImmutable $now): array {
 		$fileId = (string) ($record['documentFileRef'] ?? '');
@@ -126,7 +126,7 @@ class PublicationReadiness {
 	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.2
 	 * @spec openspec/changes/archive/2026-09-29-accessible-redaction-output/tasks.md#task-2.3
 	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-publication-readiness-counts-a-pdfua-verdict-that-did-not-pass-req-ddpum-007
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function isReady(array $record): bool {
 		$accessible = $this->isAccessible(record: $record);
@@ -268,7 +268,7 @@ class PublicationReadiness {
 	 *
 	 * @return array{0: array<string, mixed>, 1: list<string>} The record and the reason.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	private function withVerdict(array $record, string $redacted, ?array $link): array {
 		unset($record['verificationVerdict']);

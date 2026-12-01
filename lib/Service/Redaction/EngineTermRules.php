@@ -28,7 +28,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
  */
 final class EngineTermRules {
 
@@ -84,7 +84,7 @@ final class EngineTermRules {
 	 *
 	 * @return array<int, array<string, mixed>> The rules to match with.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function fold(array $filinqRules, array $engineRows, bool $withConsents): array {
 		[$copies, $own] = self::split(engineRows: $engineRows);
@@ -104,7 +104,7 @@ final class EngineTermRules {
 	 *
 	 * @return array<int, array<string, mixed>> The `termRule` objects.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function load(object $objects, ObjectResultExtractor $extractor): array {
 		try {

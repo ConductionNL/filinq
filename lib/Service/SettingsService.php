@@ -443,7 +443,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> `filinq.review.checked_gate` and its source.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function checkedGateFromTheEngine(): array {
 		$required = $this->openRegister->requiresReview();

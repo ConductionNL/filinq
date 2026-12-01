@@ -74,7 +74,7 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-woo-entity-category-profiles
 	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function getProfile(): array {
 		// The active organisation's own profile first (REQ-DDMTH-008); it is
@@ -106,7 +106,7 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	 *
 	 * @return array{anonymize: array<string>, keep: array<string>} The profile.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function storedProfile(): array {
 		$stored = $this->appConfig->getValueString('filinq', 'filinq_woo_entity_profiles', '');
@@ -248,7 +248,7 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-woo-entity-category-profiles
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function saveProfile(array $profile): void {
 		$this->appConfig->setValueString('filinq', 'filinq_woo_entity_profiles', json_encode($profile));

@@ -221,7 +221,7 @@ class OpenRegisterAvailabilityService {
 	 *
 	 * @return bool True when OpenRegister returns `verification`.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	public function supportsVerification(): bool {
 		if (in_array(self::OPENREGISTER_APP_ID, $this->appManager->getInstalledApps(), true) === false) {
@@ -246,7 +246,7 @@ class OpenRegisterAvailabilityService {
 	 *
 	 * @return bool|null True when the engine requires a review, null when unknown.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function requiresReview(): ?bool {
 		if (in_array(self::OPENREGISTER_APP_ID, $this->appManager->getInstalledApps(), true) === false) {
@@ -273,7 +273,7 @@ class OpenRegisterAvailabilityService {
 	 *
 	 * @throws EngineVerificationMissingException When the installed OpenRegister returns no `verification`.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	public function assertEngineVerifies(): void {
 		if ($this->supportsVerification() === false) {
@@ -287,7 +287,7 @@ class OpenRegisterAvailabilityService {
 	 *
 	 * @return array{refusal: array{body: array<string, string>, status: int}}|null The refusal.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	public function refusal(IL10N $l10n): ?array {
 		if ($this->supportsVerification() === true) {

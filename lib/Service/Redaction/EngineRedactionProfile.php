@@ -22,7 +22,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
  */
 class EngineRedactionProfile {
 
@@ -102,7 +102,7 @@ class EngineRedactionProfile {
 	 *
 	 * @return string The uuid.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function uuid(): string {
 		return $this->appConfig->getValueString(Application::APP_ID, self::UUID_KEY, '');
@@ -114,7 +114,7 @@ class EngineRedactionProfile {
 	 *
 	 * @return array{anonymize: array<string>, keep: array<string>}|null The profile.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function read(): ?array {
 		if ($this->wasRead === false) {
@@ -163,7 +163,7 @@ class EngineRedactionProfile {
 	 *
 	 * @return bool True when OpenRegister holds the profile afterwards.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function write(array $profile): bool {
 		$objects = $this->objects();

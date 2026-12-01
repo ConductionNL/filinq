@@ -231,7 +231,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testTheCheckedGateShowsTheEnginesReviewGate(): void {
 		$this->mockDiscoveryService->method('loadObjectTypeConfiguration')->willReturn([]);
@@ -392,7 +392,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testCheckedGateModeIsNotWrittenByFilinq(): void {
 		$this->mockConfig->expects($this->never())
