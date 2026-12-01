@@ -72,7 +72,7 @@ class ObjectEventRegistrarTest extends TestCase {
 	public function testRegisterWiresEveryListener(): void {
 		$registered = [];
 		$context = $this->createMock(IRegistrationContext::class);
-		$context->expects(self::exactly(13))->method('registerEventListener')->willReturnCallback(
+		$context->expects(self::exactly(16))->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];
 			}
@@ -94,6 +94,9 @@ class ObjectEventRegistrarTest extends TestCase {
 				[ObjectDeletedEvent::class, FilinqEventListener::class],
 				[ObjectDeletedEvent::class, 'OCA\Filinq\EventListener\PseudonymMapLinkDeletedListener'],
 				[ObjectDeletedEvent::class, 'OCA\Filinq\EventListener\PublicationSourceDestroyedListener'],
+				[ObjectCreatedEvent::class, 'OCA\Filinq\EventListener\PolicyRuleEngineSyncListener'],
+				[ObjectUpdatedEvent::class, 'OCA\Filinq\EventListener\PolicyRuleEngineSyncListener'],
+				[ObjectDeletedEvent::class, 'OCA\Filinq\EventListener\PolicyRuleEngineSyncListener'],
 				['OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent', 'OCA\Filinq\EventListener\EntityRelationDecisionListener'],
 			],
 			$registered

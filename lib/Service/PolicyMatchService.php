@@ -48,7 +48,6 @@ use OCA\Filinq\Service\Redaction\EngineTermRules;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Detection-time policy matcher.
@@ -112,7 +111,6 @@ class PolicyMatchService {
 	 * @param SystemContextSeam|null $seam The one place Filinq relaxes OpenRegister enforcement; built from the logger when absent.
 	 * @param PolicyRuleScope|null $scope Whose rules apply: the user's active organisation, or every organisation's without a
 	 *                                    user session. Null applies every organisation's, as on a non-user path.
-	 * @param EngineTermRules $engineRules Folds OpenRegister's always and never lists into the rules (REQ-RWB-10).
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -123,7 +121,6 @@ class PolicyMatchService {
 		private readonly PolicyRuleNormaliser $ruleNormaliser = new PolicyRuleNormaliser(),
 		?SystemContextSeam $seam = null,
 		private readonly ?PolicyRuleScope $scope = null,
-		private readonly EngineTermRules $engineRules = new EngineTermRules(),
 	) {
 		$this->seam = ($seam ?? new SystemContextSeam(logger: $logger));
 
@@ -382,7 +379,7 @@ class PolicyMatchService {
 			$loaded = $this->seam->run(
 				objectService: $this->objectService,
 				reason: 'anonymisation applies every prohibition and standing consent, whatever the user may read',
-				operation: fn (): array => $this->engineRules->fold(
+				operation: fn (): array => (new EngineTermRules(normaliser: $this->ruleNormaliser))->fold(
 					filinqRules: array_merge(
 						$this->loadProhibitions(organisation: $organisation),
 						$this->consentsIf(load: $withConsents, organisation: $organisation)
@@ -416,24 +413,10 @@ class PolicyMatchService {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	private function loadEngineTermRules(): array {
-		try {
-			$result = (new SlugSearch(objects: $this->objectService))->search(
-				register: EngineTermRules::REGISTER,
-				schema: EngineTermRules::SCHEMA
-			);
-		} catch (Throwable $e) {
-			$this->logger->info(
-				'PolicyMatchService: OpenRegister holds no term lists; filinq\'s own rules apply',
-				['error' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		if (is_int($result) === true) {
-			return [];
-		}
-
-		return $this->resultExtractor->extractRows(result: $result);
+		return (new EngineTermRules(normaliser: $this->ruleNormaliser))->load(
+			objects: $this->objectService,
+			extractor: $this->resultExtractor
+		);
 	}//end loadEngineTermRules()
 
 	/**

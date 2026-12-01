@@ -25,9 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Repair;
 
-use OCA\Filinq\Service\Redaction\EngineTermSync;
-use OCA\Filinq\Service\Redaction\EngineWooProfile;
-use OCA\Filinq\Service\WooProfileService;
+use OCA\Filinq\Service\Redaction\EnginePolicyMove;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Throwable;
@@ -48,14 +46,10 @@ class MovePoliciesToTheEngine implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param EngineTermSync    $terms        Imports the term lists into OpenRegister.
-	 * @param EngineWooProfile  $engineWoo    The Woo profile in OpenRegister.
-	 * @param WooProfileService $wooProfiles  The Woo profile filinq stores.
+	 * @param EnginePolicyMove $move Moves the lists and the profile.
 	 */
 	public function __construct(
-		private readonly EngineTermSync $terms,
-		private readonly EngineWooProfile $engineWoo,
-		private readonly WooProfileService $wooProfiles,
+		private readonly EnginePolicyMove $move,
 	) {
 
 	}//end __construct()
@@ -83,26 +77,31 @@ class MovePoliciesToTheEngine implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		try {
-			$this->moveTerms(output: $output);
+			$this->reportTerms(output: $output, result: $this->move->moveTerms());
 		} catch (Throwable $e) {
 			$output->warning('The term lists were not moved to OpenRegister: ' . $e->getMessage() . '. filinq keeps applying them.');
 		}
 
-		$this->moveWooProfile(output: $output);
+		$profile = $this->move->moveProfile();
+		if ($profile === EnginePolicyMove::PROFILE_CREATED) {
+			$output->info('The Woo profile is now the OpenRegister profile "Woo (filinq)".');
+		} else if ($profile === EnginePolicyMove::PROFILE_FAILED) {
+			$output->warning('The Woo profile was not created in OpenRegister; filinq keeps applying its own.');
+		}
 
 	}//end run()
 
 	/**
-	 * Import the always and never lists, and name every rule that stays in filinq.
+	 * Say what moved, and name every rule that stays in filinq.
 	 *
-	 * @param IOutput $output The repair output.
+	 * @param IOutput                                                                             $output The repair output.
+	 * @param array{created: int, updated: int, unchanged: int, skipped: array<int, string>}|null $result The import's result.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
-	private function moveTerms(IOutput $output): void {
-		$result = $this->terms->import();
+	private function reportTerms(IOutput $output, ?array $result): void {
 		if ($result === null) {
 			$output->warning('This OpenRegister holds no term lists yet; filinq keeps applying its prohibitions and standing consents.');
 			return;
@@ -127,30 +126,5 @@ class MovePoliciesToTheEngine implements IRepairStep {
 			);
 		}
 
-	}//end moveTerms()
-
-	/**
-	 * Create the Woo profile in OpenRegister from the one filinq stores, once.
-	 *
-	 * @param IOutput $output The repair output.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
-	 */
-	private function moveWooProfile(IOutput $output): void {
-		// Once created, the profile is OpenRegister's to keep: an administrator
-		// who changes or switches it off there is not overruled by an upgrade.
-		if ($this->engineWoo->uuid() !== '') {
-			return;
-		}
-
-		if ($this->engineWoo->write(profile: $this->wooProfiles->storedProfile()) === false) {
-			$output->warning('The Woo profile was not created in OpenRegister; filinq keeps applying its own.');
-			return;
-		}
-
-		$output->info('The Woo profile is now the OpenRegister profile "' . EngineWooProfile::NAME . '".');
-
-	}//end moveWooProfile()
+	}//end reportTerms()
 }//end class

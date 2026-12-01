@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\WooProfileService;
-use OCA\Filinq\Service\Redaction\EngineWooProfile;
+use OCA\Filinq\Service\Redaction\EngineRedactionProfile;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -155,7 +155,7 @@ class WooProfileServiceTest extends TestCase {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function testTheEngineProfileIsReadAndWrittenThrough(): void {
-		$engine = $this->createMock(EngineWooProfile::class);
+		$engine = $this->createMock(EngineRedactionProfile::class);
 		$engine->method('read')->willReturn(['anonymize' => ['EMAIL'], 'keep' => ['DATE']]);
 		$engine->method('uuid')->willReturn('rp-1');
 		$engine->expects($this->once())->method('write')
@@ -180,7 +180,7 @@ class WooProfileServiceTest extends TestCase {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function testBeforeTheMoveASaveStaysInFilinq(): void {
-		$engine = $this->createMock(EngineWooProfile::class);
+		$engine = $this->createMock(EngineRedactionProfile::class);
 		$engine->method('uuid')->willReturn('');
 		$engine->method('read')->willReturn(null);
 		$engine->expects($this->never())->method('write');

@@ -35,8 +35,11 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Redaction;
 
+use OCA\Filinq\Service\ObjectResultExtractor;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\PolicyRuleNormaliser;
+use OCA\Filinq\Service\SlugSearch;
+use Throwable;
 
 /**
  * Folds OpenRegister's term rules into filinq's normalised rules.
@@ -84,39 +87,102 @@ final class EngineTermRules {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function fold(array $filinqRules, array $engineRows, bool $withConsents): array {
+		[$copies, $own] = self::split(engineRows: $engineRows);
+
+		return array_merge(
+			$this->asHeld(filinqRules: $filinqRules, copies: $copies),
+			$this->ownRules(own: $own, withConsents: $withConsents)
+		);
+
+	}//end fold()
+
+	/**
+	 * OpenRegister's term rules, read with the given object service; none when it holds no lists.
+	 *
+	 * @param object          $objects   OpenRegister's object service (searchObjectsBySlug).
+	 * @param ObjectResultExtractor $extractor Coerces OpenRegister's result to rows.
+	 *
+	 * @return array<int, array<string, mixed>> The `termRule` objects.
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 */
+	public function load(object $objects, ObjectResultExtractor $extractor): array {
+		try {
+			$result = (new SlugSearch(objects: $objects))->search(register: self::REGISTER, schema: self::SCHEMA);
+		} catch (Throwable) {
+			return [];
+		}
+
+		if (is_int($result) === true) {
+			return [];
+		}
+
+		return $extractor->extractRows(result: $result);
+
+	}//end load()
+
+	/**
+	 * The engine rows split into copies of filinq rules (by filinq uuid) and the engine's own rules.
+	 *
+	 * @param array<int, mixed> $engineRows The `termRule` objects.
+	 *
+	 * @return array{0: array<string, array<string, mixed>>, 1: array<int, array<string, mixed>>} Copies and own rules.
+	 */
+	private static function split(array $engineRows): array {
 		$copies = [];
 		$own    = [];
-		foreach ($engineRows as $row) {
-			if (is_array($row) === false) {
+		foreach (array_filter($engineRows, 'is_array') as $row) {
+			$source = (string)($row['source'] ?? '');
+			if ($source === '') {
+				$own[] = $row;
 				continue;
 			}
 
-			$source = ($row['source'] ?? null);
-			if (is_string($source) === true && $source !== '') {
-				$copies[$source] = $row;
-				continue;
-			}
-
-			$own[] = $row;
+			$copies[$source] = $row;
 		}
 
+		return [$copies, $own];
+
+	}//end split()
+
+	/**
+	 * filinq's rules, each as the engine holds it where the engine has a copy.
+	 *
+	 * @param array<int, array<string, mixed>>    $filinqRules filinq's normalised rules.
+	 * @param array<string, array<string, mixed>> $copies      The engine's copies, by filinq uuid.
+	 *
+	 * @return array<int, array<string, mixed>> The rules that apply.
+	 */
+	private function asHeld(array $filinqRules, array $copies): array {
 		$rules = [];
 		foreach ($filinqRules as $rule) {
-			$uuid = (string)($rule['uuid'] ?? '');
-			if (isset($copies[$uuid]) === false) {
-				$rules[] = $rule;
-				continue;
+			$copy = ($copies[(string)($rule['uuid'] ?? '')] ?? null);
+			if ($copy !== null) {
+				$rule = $this->asTheEngineHoldsIt(rule: $rule, copy: $copy);
 			}
 
-			$asTheEngineHoldsIt = $this->asTheEngineHoldsIt(rule: $rule, copy: $copies[$uuid]);
-			if ($asTheEngineHoldsIt !== null) {
-				$rules[] = $asTheEngineHoldsIt;
+			if ($rule !== null) {
+				$rules[] = $rule;
 			}
 		}
 
+		return $rules;
+
+	}//end asHeld()
+
+	/**
+	 * The engine's own rules that apply: always rules always, never rules where consents apply.
+	 *
+	 * @param array<int, array<string, mixed>> $own          The engine's own rules.
+	 * @param bool                             $withConsents Whether never rules apply.
+	 *
+	 * @return array<int, array<string, mixed>> The rules, normalised.
+	 */
+	private function ownRules(array $own, bool $withConsents): array {
+		$rules = [];
 		foreach ($own as $row) {
 			$kind = self::kindOf(row: $row);
-			if ($kind === null || ($kind === PolicyMatchService::KIND_STANDING_CONSENT && $withConsents === false)) {
+			if (self::applies(kind: $kind, withConsents: $withConsents) === false) {
 				continue;
 			}
 
@@ -128,7 +194,7 @@ final class EngineTermRules {
 
 		return $rules;
 
-	}//end fold()
+	}//end ownRules()
 
 	/**
 	 * A filinq rule as the engine holds it, or null when the engine has it off.
@@ -155,6 +221,19 @@ final class EngineTermRules {
 		return $normalised;
 
 	}//end asTheEngineHoldsIt()
+
+	/**
+	 * Whether an engine rule of this kind applies: always rules always, never rules where consents apply.
+	 *
+	 * @param string|null $kind         The matcher's kind, null for an unknown list.
+	 * @param bool        $withConsents Whether never rules apply.
+	 *
+	 * @return bool True when it applies.
+	 */
+	private static function applies(?string $kind, bool $withConsents): bool {
+		return $kind !== null && ($kind !== PolicyMatchService::KIND_STANDING_CONSENT || $withConsents === true);
+
+	}//end applies()
 
 	/**
 	 * The matcher's kind for an engine list, or null for an unknown list.

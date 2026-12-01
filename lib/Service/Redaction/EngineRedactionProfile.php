@@ -51,7 +51,7 @@ use Throwable;
  *
  * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
  */
-class EngineWooProfile {
+class EngineRedactionProfile {
 
 	/**
 	 * The app config key holding the uuid of the profile in OpenRegister.
@@ -148,7 +148,7 @@ class EngineWooProfile {
 				)
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning('EngineWooProfile: the profile could not be read', ['error' => $e->getMessage()]);
+			$this->logger->warning('EngineRedactionProfile: the profile could not be read', ['error' => $e->getMessage()]);
 			return null;
 		}
 
@@ -171,38 +171,8 @@ class EngineWooProfile {
 			return false;
 		}
 
-		$uuid = $this->uuid();
-		$data = [
-			'name' => self::NAME,
-			'redact' => array_values($profile['anonymize']),
-			'keep' => array_values($profile['keep']),
-			'method' => 'placeholder',
-			'active' => true,
-			'layer' => 'local',
-		];
-
-		try {
-			$saved = $this->asSystem(
-				objects: $objects,
-				reason: 'filinq keeps its Woo profile in the redaction policy',
-				operation: static fn (): mixed => $objects->saveObject(
-					object: $data,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: EngineTermRules::REGISTER, schema: self::SCHEMA),
-						uuid: ($uuid === '' ? null : $uuid)
-					)
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('EngineWooProfile: the profile could not be written', ['error' => $e->getMessage()]);
-			return false;
-		}
-
-		$savedUuid = $uuid;
-		if (is_object($saved) === true && method_exists($saved, 'getUuid') === true) {
-			$savedUuid = (string)($saved->getUuid() ?? $uuid);
-		}
-
+		$data = self::dataOf(profile: $profile);
+		$savedUuid = $this->save(objects: $objects, data: $data, uuid: $this->uuid());
 		if ($savedUuid === '') {
 			return false;
 		}
@@ -213,6 +183,59 @@ class EngineWooProfile {
 		return true;
 
 	}//end write()
+
+	/**
+	 * Save the profile as the system.
+	 *
+	 * @param ObjectServiceInterface $objects The object service.
+	 * @param array<string, mixed>   $data    The profile object.
+	 * @param string                 $uuid    The uuid it has in OpenRegister, '' for a new one.
+	 *
+	 * @return string The uuid OpenRegister holds it under, '' when the save failed.
+	 */
+	private function save(ObjectServiceInterface $objects, array $data, string $uuid): string {
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: EngineTermRules::REGISTER, schema: self::SCHEMA));
+		if ($uuid !== '') {
+			$options = new ObjectSaveOptions(target: $options->target, uuid: $uuid);
+		}
+
+		try {
+			$saved = $this->asSystem(
+				objects: $objects,
+				reason: 'filinq keeps its Woo profile in the redaction policy',
+				operation: static fn (): mixed => $objects->saveObject(object: $data, options: $options)
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('EngineRedactionProfile: the profile could not be written', ['error' => $e->getMessage()]);
+			return '';
+		}
+
+		if (is_object($saved) === true && method_exists($saved, 'getUuid') === true) {
+			$uuid = (string)($saved->getUuid() ?? $uuid);
+		}
+
+		return $uuid;
+
+	}//end save()
+
+	/**
+	 * The `redactionProfile` object a filinq profile becomes.
+	 *
+	 * @param array{anonymize: array<string>, keep: array<string>} $profile The profile.
+	 *
+	 * @return array{name: string, redact: array<int, string>, keep: array<int, string>, method: string, active: bool, layer: string}
+	 */
+	private static function dataOf(array $profile): array {
+		return [
+			'name' => self::NAME,
+			'redact' => array_values($profile['anonymize']),
+			'keep' => array_values($profile['keep']),
+			'method' => 'placeholder',
+			'active' => true,
+			'layer' => 'local',
+		];
+
+	}//end dataOf()
 
 	/**
 	 * OpenRegister's object service, or null when OpenRegister is not there.
@@ -253,17 +276,15 @@ class EngineWooProfile {
 	}//end asSystem()
 
 	/**
-	 * An OpenRegister object as an array.
+	 * An OpenRegister object's data as an array.
 	 *
 	 * @param mixed $object What OpenRegister returned.
 	 *
-	 * @return array<string, mixed> The row; [] for nothing.
+	 * @return array<string, mixed> The data; [] for nothing.
 	 */
 	private static function rowOf(mixed $object): array {
 		if (is_object($object) === true && method_exists($object, 'getObject') === true) {
 			$object = $object->getObject();
-		} else if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-			$object = $object->jsonSerialize();
 		}
 
 		if (is_array($object) === false) {
@@ -282,11 +303,7 @@ class EngineWooProfile {
 	 * @return array{anonymize: array<string>, keep: array<string>}|null The profile.
 	 */
 	private static function profileOf(array $row): ?array {
-		if ($row === []
-			|| ($row['active'] ?? true) === false
-			|| is_array($row['redact'] ?? null) === false
-			|| is_array($row['keep'] ?? null) === false
-		) {
+		if (self::isLiveProfile(row: $row) === false) {
 			return null;
 		}
 
@@ -296,4 +313,16 @@ class EngineWooProfile {
 		];
 
 	}//end profileOf()
+
+	/**
+	 * Whether a stored profile is switched on and carries both lists.
+	 *
+	 * @param array<string, mixed> $row The stored profile.
+	 *
+	 * @return bool True for a usable profile.
+	 */
+	private static function isLiveProfile(array $row): bool {
+		return ($row['active'] ?? true) !== false && is_array($row['redact'] ?? null) === true && is_array($row['keep'] ?? null) === true;
+
+	}//end isLiveProfile()
 }//end class

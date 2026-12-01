@@ -26,7 +26,8 @@ namespace OCA\Filinq\Tests\Unit\Repair;
 use OCA\Filinq\Repair\MovePoliciesToTheEngine;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Redaction\EngineTermSync;
-use OCA\Filinq\Service\Redaction\EngineWooProfile;
+use OCA\Filinq\Service\Redaction\EnginePolicyMove;
+use OCA\Filinq\Service\Redaction\EngineRedactionProfile;
 use OCA\Filinq\Service\WooProfileService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -156,14 +157,14 @@ class MovePoliciesToTheEngineTest extends TestCase {
 
 		$profiles = array_values($this->engine['redactionProfile']);
 		self::assertCount(1, $profiles);
-		self::assertSame(EngineWooProfile::NAME, $profiles[0]['name']);
+		self::assertSame(EngineRedactionProfile::NAME, $profiles[0]['name']);
 		self::assertSame(['PERSON', 'IBAN'], $profiles[0]['redact']);
 		self::assertSame(['ORGANIZATION'], $profiles[0]['keep']);
-		self::assertSame(array_key_first($this->engine['redactionProfile']), $this->config[EngineWooProfile::UUID_KEY]);
+		self::assertSame(array_key_first($this->engine['redactionProfile']), $this->config[EngineRedactionProfile::UUID_KEY]);
 
 		// Changed in OpenRegister: filinq follows the engine, not its own copy.
-		$this->engine['redactionProfile'][$this->config[EngineWooProfile::UUID_KEY]]['redact'] = ['PERSON', 'IBAN', 'EMAIL'];
-		$woo = new WooProfileService(appConfig: $this->appConfig(), engine: $this->engineWoo());
+		$this->engine['redactionProfile'][$this->config[EngineRedactionProfile::UUID_KEY]]['redact'] = ['PERSON', 'IBAN', 'EMAIL'];
+		$woo = new WooProfileService(appConfig: $this->appConfig(), engine: $this->engineProfile());
 		self::assertTrue($woo->shouldAnonymize(entityType: 'EMAIL'));
 		self::assertFalse($woo->shouldAnonymize(entityType: 'BSN'));
 	}//end testTheWooProfileBecomesAnEngineProfile()
@@ -178,15 +179,17 @@ class MovePoliciesToTheEngineTest extends TestCase {
 		$locator->method('get')->willThrowException(new RuntimeException('not available'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$step = new MovePoliciesToTheEngine(
-			terms: new EngineTermSync(locator: $locator, logger: $logger),
-			engineWoo: new EngineWooProfile(appConfig: $this->appConfig(), locator: $locator, logger: $logger),
-			wooProfiles: new WooProfileService(appConfig: $this->appConfig())
+			move: new EnginePolicyMove(
+				terms: new EngineTermSync(locator: $locator, logger: $logger),
+				profile: new EngineRedactionProfile(appConfig: $this->appConfig(), locator: $locator, logger: $logger),
+				wooProfiles: new WooProfileService(appConfig: $this->appConfig())
+			)
 		);
 
 		$step->run(output: $this->repairOutput());
 
 		self::assertCount(2, $this->said);
-		self::assertArrayNotHasKey(EngineWooProfile::UUID_KEY, $this->config);
+		self::assertArrayNotHasKey(EngineRedactionProfile::UUID_KEY, $this->config);
 	}//end testWithoutTheEngineEverythingStays()
 
 	/**
@@ -198,24 +201,26 @@ class MovePoliciesToTheEngineTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		return new MovePoliciesToTheEngine(
-			terms: new EngineTermSync(locator: $this->locator(), logger: $logger),
-			engineWoo: $this->engineWoo(),
-			wooProfiles: new WooProfileService(appConfig: $this->appConfig())
+			move: new EnginePolicyMove(
+				terms: new EngineTermSync(locator: $this->locator(), logger: $logger),
+				profile: $this->engineProfile(),
+				wooProfiles: new WooProfileService(appConfig: $this->appConfig())
+			)
 		);
 	}//end step()
 
 	/**
 	 * The engine's Woo profile, wired to the in-memory OpenRegister.
 	 *
-	 * @return EngineWooProfile
+	 * @return EngineRedactionProfile
 	 */
-	private function engineWoo(): EngineWooProfile {
-		return new EngineWooProfile(
+	private function engineProfile(): EngineRedactionProfile {
+		return new EngineRedactionProfile(
 			appConfig: $this->appConfig(),
 			locator: $this->locator(),
 			logger: $this->createMock(LoggerInterface::class)
 		);
-	}//end engineWoo()
+	}//end engineProfile()
 
 	/**
 	 * A locator that hands out the in-memory object service and importer.

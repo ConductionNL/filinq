@@ -165,6 +165,8 @@ class ObjectEventRegistrar {
 			'OCA\Filinq\EventListener\PublicationSourceDestroyedListener'
 		);
 
+		$this->registerEngineSync(context: $context);
+
 		// REGISTERED BY STRING, NOT BY `::class`. `EntityRelationDecisionUpdatedEvent`
 		// belongs to OpenRegister, which is an OPTIONAL peer — a `use` plus
 		// `::class` would resolve the class at registration time and make this
@@ -189,6 +191,24 @@ class ObjectEventRegistrar {
 		);
 
 	}//end register()
+
+	/**
+	 * A prohibition or standing consent written or deleted in filinq is kept in
+	 * OpenRegister's always and never lists (redaction-guarantees-from-the-engine 4,
+	 * REQ-RWB-10). Named by string, like the listeners above, to keep this class's coupling.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 */
+	private function registerEngineSync(IRegistrationContext $context): void {
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $objectEvent) {
+			$context->registerEventListener($objectEvent, 'OCA\\Filinq\\EventListener\\PolicyRuleEngineSyncListener');
+		}
+
+	}//end registerEngineSync()
 
 	/**
 	 * Declare the register/schema-filtered listeners: the dossier listener and

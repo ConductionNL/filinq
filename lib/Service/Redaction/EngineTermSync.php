@@ -81,6 +81,21 @@ class EngineTermSync {
 	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function import(): ?array {
+		$importer = $this->importer();
+		if ($importer === null) {
+			return null;
+		}
+
+		return self::countsOf(result: $importer->import());
+
+	}//end import()
+
+	/**
+	 * OpenRegister's importer, or null when this OpenRegister has none.
+	 *
+	 * @return object|null The importer.
+	 */
+	private function importer(): ?object {
 		try {
 			$importer = $this->locator->get(className: self::IMPORTER);
 		} catch (Throwable $e) {
@@ -92,26 +107,30 @@ class EngineTermSync {
 			return null;
 		}
 
-		$result = $importer->import();
+		return $importer;
+
+	}//end importer()
+
+	/**
+	 * The import's counts and the uuids it skipped, or null for an answer that is not one.
+	 *
+	 * @param mixed $result What OpenRegister's import returned.
+	 *
+	 * @return array{created: int, updated: int, unchanged: int, skipped: array<int, string>}|null The result.
+	 */
+	private static function countsOf(mixed $result): ?array {
 		if (is_array($result) === false) {
 			return null;
 		}
-
-		$skipped = array_values(
-			array_filter(
-				(array)($result['skipped'] ?? []),
-				static fn (mixed $uuid): bool => is_string($uuid) === true && $uuid !== ''
-			)
-		);
 
 		return [
 			'created' => (int)($result['created'] ?? 0),
 			'updated' => (int)($result['updated'] ?? 0),
 			'unchanged' => (int)($result['unchanged'] ?? 0),
-			'skipped' => $skipped,
+			'skipped' => array_values(array_filter((array)($result['skipped'] ?? []), 'is_string')),
 		];
 
-	}//end import()
+	}//end countsOf()
 
 	/**
 	 * Bring a rule an officer just saved in filinq into the engine; a failure is logged, never thrown.
@@ -181,34 +200,58 @@ class EngineTermSync {
 			schema: EngineTermRules::SCHEMA,
 			filters: ['source' => $uuid]
 		);
-		if (is_array($result) === false) {
-			return false;
+
+		$copies = self::liveCopies(result: $result, uuid: $uuid);
+		$target = new ObjectFindTarget(register: EngineTermRules::REGISTER, schema: EngineTermRules::SCHEMA);
+		foreach ($copies as $copyUuid => $copy) {
+			$copy['active'] = false;
+			$objects->saveObject(object: $copy, options: new ObjectSaveOptions(target: $target, uuid: $copyUuid));
 		}
 
-		$switched = false;
-		foreach ($result as $copy) {
-			if (is_object($copy) === true && method_exists($copy, 'jsonSerialize') === true) {
-				$copy = $copy->jsonSerialize();
-			}
-
-			if (is_array($copy) === false || ($copy['source'] ?? null) !== $uuid || ($copy['active'] ?? true) === false) {
-				continue;
-			}
-
-			$copyUuid = (string)($copy['@self']['id'] ?? $copy['id'] ?? '');
-			unset($copy['@self'], $copy['id']);
-			$copy['active'] = false;
-			$objects->saveObject(
-				object: $copy,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: EngineTermRules::REGISTER, schema: EngineTermRules::SCHEMA),
-					uuid: ($copyUuid === '' ? null : $copyUuid)
-				)
-			);
-			$switched = true;
-		}//end foreach
-
-		return $switched;
+		return $copies !== [];
 
 	}//end switchOff()
+
+	/**
+	 * The engine copies of one filinq rule that are still on, by their own uuid, without `@self`.
+	 *
+	 * @param mixed  $result What the search returned.
+	 * @param string $uuid   The filinq rule's uuid.
+	 *
+	 * @return array<string, array<string, mixed>> The copies.
+	 */
+	private static function liveCopies(mixed $result, string $uuid): array {
+		$copies = [];
+		foreach ((array)$result as $copy) {
+			$copy = self::rowOf(object: $copy);
+			if (($copy['source'] ?? null) === $uuid && ($copy['active'] ?? true) !== false) {
+				$copyUuid = (string)($copy['@self']['id'] ?? $copy['id'] ?? '');
+				unset($copy['@self'], $copy['id']);
+				$copies[$copyUuid] = $copy;
+			}
+		}
+
+		return $copies;
+
+	}//end liveCopies()
+
+	/**
+	 * An OpenRegister object as an array with its `@self`.
+	 *
+	 * @param mixed $object What OpenRegister returned.
+	 *
+	 * @return array<string, mixed> The row; [] for nothing.
+	 */
+	private static function rowOf(mixed $object): array {
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			$object = $object->jsonSerialize();
+		}
+
+		if (is_array($object) === false) {
+			return [];
+		}
+
+		return $object;
+
+	}//end rowOf()
 }//end class

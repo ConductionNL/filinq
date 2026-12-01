@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
-use OCA\Filinq\Service\Redaction\EngineWooProfile;
+use OCA\Filinq\Service\Redaction\EngineRedactionProfile;
 use OCP\IAppConfig;
 
 /**
@@ -55,14 +55,14 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	 *
 	 * @param IAppConfig $appConfig App config store backing the persisted profile.
 	 * @param EffectiveSettings|null $effective The active organisation's own profile (REQ-DDMTH-008).
-	 * @param EngineWooProfile|null $engine The Woo profile as OpenRegister holds it (REQ-RWB-10).
+	 * @param EngineRedactionProfile|null $engine The Woo profile as OpenRegister holds it (REQ-RWB-10).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ?EffectiveSettings $effective = null,
-		private readonly ?EngineWooProfile $engine = null,
+		private readonly ?EngineRedactionProfile $engine = null,
 	) {
 
 	}//end __construct()
