@@ -1,0 +1,117 @@
+<?php
+
+/**
+ * A rule deleted in filinq is switched off in OpenRegister; a failed sync never breaks the officer's save.
+ *
+ * @category  Test
+ * @package   OCA\Filinq\Tests\Unit\Service\Redaction
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Filinq\Tests\Unit\Service\Redaction;
+
+use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\Redaction\EngineTermSync;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * Tests for EngineTermSync.
+ *
+ * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+ */
+class EngineTermSyncTest extends TestCase {
+
+	/**
+	 * The engine's copy of a deleted filinq rule is saved with `active: false`, under its own uuid.
+	 *
+	 * @return void
+	 */
+	public function testADeletedRuleIsSwitchedOffInTheEngine(): void {
+		$saved = [];
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+		$objects->method('searchObjectsBySlug')->willReturnCallback(
+			static fn (string $registerSlug, string $schemaSlug, array $filters = []): array => [
+				['@self' => ['id' => 'tr-1'], 'list' => 'always', 'source' => 'p-1', 'matchRules' => [['type' => 'exact', 'value' => 'X']], 'active' => true],
+				['@self' => ['id' => 'tr-2'], 'list' => 'always', 'source' => 'p-other', 'active' => true],
+			]
+		);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options) use (&$saved): ObjectEntityInterface {
+				$saved[(string)$options->uuid] = $object;
+				return $this->createMock(ObjectEntityInterface::class);
+			}
+		);
+
+		$this->assertTrue($this->sync(objects: $objects)->retire(uuid: 'p-1'));
+		$this->assertSame(['tr-1'], array_keys($saved), 'Only the copy of the deleted rule is touched.');
+		$this->assertFalse($saved['tr-1']['active']);
+		$this->assertSame('p-1', $saved['tr-1']['source']);
+		$this->assertArrayNotHasKey('@self', $saved['tr-1']);
+		$this->assertFalse($this->sync(objects: $objects)->retire(uuid: ''));
+	}//end testADeletedRuleIsSwitchedOffInTheEngine()
+
+	/**
+	 * Without OpenRegister nothing is imported or retired, and a save is not broken by it.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheEngineNothingBreaks(): void {
+		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator->method('get')->willThrowException(new RuntimeException('not available'));
+		$sync = new EngineTermSync(locator: $locator, logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertNull($sync->import());
+		$this->assertFalse($sync->retire(uuid: 'p-1'));
+		$sync->afterSave();
+	}//end testWithoutTheEngineNothingBreaks()
+
+	/**
+	 * A failing import after a save is logged, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailingImportAfterASaveIsLogged(): void {
+		$importer = new class() {
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function import(): array {
+				throw new RuntimeException('database gone');
+			}
+		};
+		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator->method('get')->willReturn($importer);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+
+		(new EngineTermSync(locator: $locator, logger: $logger))->afterSave();
+	}//end testAFailingImportAfterASaveIsLogged()
+
+	/**
+	 * The sync over one object service.
+	 *
+	 * @param ObjectServiceInterface $objects The object service.
+	 *
+	 * @return EngineTermSync
+	 */
+	private function sync(ObjectServiceInterface $objects): EngineTermSync {
+		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator->method('get')->willReturn($objects);
+		return new EngineTermSync(locator: $locator, logger: $this->createMock(LoggerInterface::class));
+	}//end sync()
+}//end class

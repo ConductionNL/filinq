@@ -23,6 +23,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\PolicyCrudService;
+use OCA\Filinq\Service\Redaction\EngineTermSync;
 use OCA\Filinq\Service\SettingsService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
@@ -60,10 +61,11 @@ class PolicyCrudServiceDeleteTest extends TestCase {
 	 * Build a PolicyCrudService whose ObjectService records deleteObject calls.
 	 *
 	 * @param ObjectService $objectService Fake object service to hand back.
+	 * @param EngineTermSync|null $engineTerms The engine sync, when the test watches it.
 	 *
 	 * @return PolicyCrudService
 	 */
-	private function buildService(ObjectService $objectService): PolicyCrudService {
+	private function buildService(ObjectService $objectService, ?EngineTermSync $engineTerms = null): PolicyCrudService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 
@@ -84,7 +86,9 @@ class PolicyCrudServiceDeleteTest extends TestCase {
 			$this->createMock(ConsentService::class),
 			$groups,
 			$session,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			null,
+			$engineTerms
 		);
 
 	}//end buildService()
@@ -123,5 +127,22 @@ class PolicyCrudServiceDeleteTest extends TestCase {
 		);
 
 	}//end testDeleteProhibitionPassesTheUuidByItsRealParameterName()
+
+	/**
+	 * A prohibition deleted in filinq is switched off in OpenRegister's always list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-4
+	 */
+	public function testADeletedProhibitionIsRetiredInTheEngine(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('deleteObject')->willReturn(true);
+		$engineTerms = $this->createMock(EngineTermSync::class);
+		$engineTerms->expects($this->once())->method('retire')->with('p-1')->willReturn(true);
+
+		$this->buildService($objectService, $engineTerms)->deleteProhibition('p-1');
+
+	}//end testADeletedProhibitionIsRetiredInTheEngine()
 
 }//end class

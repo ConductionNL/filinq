@@ -198,8 +198,11 @@ class EngineWooProfile {
 			return false;
 		}
 
-		$row = self::rowOf(object: $saved);
-		$savedUuid = (string)($row['@self']['id'] ?? $row['@self']['uuid'] ?? $row['id'] ?? $row['uuid'] ?? $uuid);
+		$savedUuid = $uuid;
+		if (is_object($saved) === true && method_exists($saved, 'getUuid') === true) {
+			$savedUuid = (string)($saved->getUuid() ?? $uuid);
+		}
+
 		if ($savedUuid === '') {
 			return false;
 		}
@@ -257,7 +260,9 @@ class EngineWooProfile {
 	 * @return array<string, mixed> The row; [] for nothing.
 	 */
 	private static function rowOf(mixed $object): array {
-		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+		if (is_object($object) === true && method_exists($object, 'getObject') === true) {
+			$object = $object->getObject();
+		} else if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
 			$object = $object->jsonSerialize();
 		}
 
