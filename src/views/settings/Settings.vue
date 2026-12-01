@@ -190,6 +190,31 @@
 						'Configure how anonymised documents are written back to Nextcloud',
 					)
 				">
+				<!-- redaction-guarantees-from-the-engine 5: the guarantees live in OpenRegister -->
+				<div class="setting-item" data-testid="engine-guarantees">
+					<NcNoteCard type="info">
+						{{
+							t(
+								'filinq',
+								'What leaves the building is guaranteed by OpenRegister, the engine every app redacts through: it verifies every anonymised copy, holds it until it is reviewed when review is required, and applies the always-redact and never-redact lists and the Woo profile. Filinq is the workbench where you review and decide. Change the guarantees in OpenRegister.',
+							)
+						}}
+					</NcNoteCard>
+					<NcButton
+						variant="secondary"
+						@click="
+							openLink(
+								'/index.php/settings/admin/openregister',
+								'_blank',
+							)
+						">
+						<template #icon>
+							<OpenInNew :size="20" />
+						</template>
+						{{ t('filinq', 'Open the redaction settings in OpenRegister') }}
+					</NcButton>
+				</div>
+
 				<div
 					v-if="isAdmin && anonymiserBackend.warningDismissed"
 					class="setting-item">
