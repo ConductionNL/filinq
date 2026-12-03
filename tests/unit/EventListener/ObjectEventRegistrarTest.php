@@ -71,8 +71,8 @@ class ObjectEventRegistrarTest extends TestCase {
 	 */
 	public function testRegisterWiresEveryListener(): void {
 		$registered = [];
-		$context = $this->createMock(IRegistrationContext::class);
-		$context->expects(self::exactly(13))->method('registerEventListener')->willReturnCallback(
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->expects(self::exactly(count: 16))->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];
 			}
@@ -81,7 +81,7 @@ class ObjectEventRegistrarTest extends TestCase {
 		(new ObjectEventRegistrar())->register($context);
 
 		self::assertSame(
-			[
+			expected: [
 				['OCA\Filinq\Event\IntakeDocumentReceivedEvent', 'OCA\Filinq\EventListener\IntakeDocumentReceivedListener'],
 				[ObjectCreatedEvent::class, FilinqEventListener::class],
 				[ObjectUpdatedEvent::class, FilinqEventListener::class],
@@ -94,9 +94,12 @@ class ObjectEventRegistrarTest extends TestCase {
 				[ObjectDeletedEvent::class, FilinqEventListener::class],
 				[ObjectDeletedEvent::class, 'OCA\Filinq\EventListener\PseudonymMapLinkDeletedListener'],
 				[ObjectDeletedEvent::class, 'OCA\Filinq\EventListener\PublicationSourceDestroyedListener'],
+				[ObjectCreatedEvent::class, 'OCA\Filinq\EventListener\PolicyRuleEngineSyncListener'],
+				[ObjectUpdatedEvent::class, 'OCA\Filinq\EventListener\PolicyRuleEngineSyncListener'],
+				[ObjectDeletedEvent::class, 'OCA\Filinq\EventListener\PolicyRuleEngineSyncListener'],
 				['OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent', 'OCA\Filinq\EventListener\EntityRelationDecisionListener'],
 			],
-			$registered
+			actual: $registered
 		);
 	}//end testRegisterWiresEveryListener()
 
@@ -107,7 +110,10 @@ class ObjectEventRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootFallsBackToAnUnfilteredListenerAndWarns(): void {
-		self::assertFalse(class_exists('OCA\OpenRegister\Event\ObjectEventSubscription'), 'This test needs the subscription class absent.');
+		self::assertFalse(
+			condition: class_exists('OCA\OpenRegister\Event\ObjectEventSubscription'),
+			message: 'This test needs the subscription class absent.'
+		);
 
 		$translator = 'OCA\Filinq\EventListener\DocumentEventTranslator';
 		$transitioned = 'OCA\OpenRegister\Event\ObjectTransitionedEvent';
@@ -118,14 +124,14 @@ class ObjectEventRegistrarTest extends TestCase {
 		];
 
 		$added = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
-		$dispatcher->expects(self::exactly(3))->method('addServiceListener')
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->expects(self::exactly(count: 3))->method('addServiceListener')
 			->willReturnCallback(static function (string $event, string $listener) use (&$added): void {
 				$added[] = [$event, $listener];
 			});
 		$warnings = [];
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects(self::exactly(3))->method('warning')
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects(self::exactly(count: 3))->method('warning')
 			->willReturnCallback(static function (string $message, array $context) use (&$warnings): void {
 				$warnings[] = [$message, $context];
 			});
@@ -138,7 +144,7 @@ class ObjectEventRegistrarTest extends TestCase {
 
 		(new ObjectEventRegistrar())->boot($container, 'filinq');
 
-		self::assertSame($expected, $added);
+		self::assertSame(expected: $expected, actual: $added);
 		$expectedWarnings = array_map(
 			static fn (array $pair): array => [
 				'OpenRegister ObjectEventSubscription unavailable: ' . $pair[1]
@@ -148,7 +154,7 @@ class ObjectEventRegistrarTest extends TestCase {
 			],
 			$expected
 		);
-		self::assertSame($expectedWarnings, $warnings);
+		self::assertSame(expected: $expectedWarnings, actual: $warnings);
 	}//end testBootFallsBackToAnUnfilteredListenerAndWarns()
 
 	/**
@@ -163,9 +169,9 @@ class ObjectEventRegistrarTest extends TestCase {
 	public function testBootSubscribesFilteredWhenOpenRegisterOffersIt(): void {
 		require_once __DIR__ . '/../../fixtures/openregister/ObjectEventSubscription.php';
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->expects(self::never())->method('addServiceListener');
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[[IEventDispatcher::class, $dispatcher], [LoggerInterface::class, $this->createMock(originalClassName: LoggerInterface::class)]]
 		);
@@ -175,12 +181,12 @@ class ObjectEventRegistrarTest extends TestCase {
 
 		$translator = 'OCA\Filinq\EventListener\DocumentEventTranslator';
 		self::assertSame(
-			[
+			expected: [
 				[$dispatcher, ObjectUpdatedEvent::class, DossierCheckedOnListener::class, ['filinq'], ['dossier']],
 				[$dispatcher, 'OCA\OpenRegister\Event\ObjectTransitionedEvent', $translator, ['filinq'], ['signingRequest']],
 				[$dispatcher, ObjectCreatedEvent::class, $translator, ['filinq'], ['anonymizationLink', 'generatedDocument', 'documentRegistration']],
 			],
-			\OCA\OpenRegister\Event\ObjectEventSubscription::$calls
+			actual: \OCA\OpenRegister\Event\ObjectEventSubscription::$calls
 		);
 	}//end testBootSubscribesFilteredWhenOpenRegisterOffersIt()
 
@@ -197,8 +203,8 @@ class ObjectEventRegistrarTest extends TestCase {
 		require_once __DIR__ . '/../../fixtures/openregister/ObjectEventSubscription.php';
 		require_once __DIR__ . '/../../fixtures/openregister/AppWebhookEvents.php';
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
-		$container = $this->createMock(ContainerInterface::class);
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[[IEventDispatcher::class, $dispatcher], [LoggerInterface::class, $this->createMock(originalClassName: LoggerInterface::class)]]
 		);
@@ -208,20 +214,23 @@ class ObjectEventRegistrarTest extends TestCase {
 
 		$calls = \OCA\OpenRegister\Event\AppWebhookEvents::$calls;
 		self::assertSame(
-			[
+			expected: [
 				'OCA\Filinq\Event\Webhook\DocumentSignedEvent',
 				'OCA\Filinq\Event\Webhook\DocumentAnonymisedEvent',
 				'OCA\Filinq\Event\Webhook\DocumentGeneratedEvent',
 				'OCA\Filinq\Event\Webhook\DocumentRegisteredEvent',
 			],
-			array_column($calls, 1)
+			actual: array_column($calls, 1)
 		);
-		self::assertSame(['Document signed', 'Document anonymised', 'Document generated', 'Document registered'], array_column($calls, 2));
+		self::assertSame(
+			expected: ['Document signed', 'Document anonymised', 'Document generated', 'Document registered'],
+			actual: array_column($calls, 2)
+		);
 		foreach ($calls as $call) {
-			self::assertSame($dispatcher, $call[0]);
-			self::assertSame('Filinq', $call[4]);
-			self::assertSame('getPayload', $call[5]);
-			self::assertTrue(method_exists($call[1], 'getPayload'), $call[1] . ' has no getPayload()');
+			self::assertSame(expected: $dispatcher, actual: $call[0]);
+			self::assertSame(expected: 'Filinq', actual: $call[4]);
+			self::assertSame(expected: 'getPayload', actual: $call[5]);
+			self::assertTrue(condition: method_exists($call[1], 'getPayload'), message: $call[1] . ' has no getPayload()');
 		}
 	}//end testBootDeclaresTheFourDocumentEventsForWebhooks()
 }//end class

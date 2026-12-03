@@ -18,7 +18,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.2
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 
 declare(strict_types=1);

@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Service\Redaction\EngineTermRules;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -378,9 +379,13 @@ class PolicyMatchService {
 			$loaded = $this->seam->run(
 				objectService: $this->objectService,
 				reason: 'anonymisation applies every prohibition and standing consent, whatever the user may read',
-				operation: fn (): array => array_merge(
-					$this->loadProhibitions(organisation: $organisation),
-					$this->consentsIf(load: $withConsents, organisation: $organisation)
+				operation: fn (): array => (new EngineTermRules(normaliser: $this->ruleNormaliser))->fold(
+					filinqRules: array_merge(
+						$this->loadProhibitions(organisation: $organisation),
+						$this->consentsIf(load: $withConsents, organisation: $organisation)
+					),
+					engineRows: $this->loadEngineTermRules(),
+					withConsents: $withConsents
 				)
 			);
 			if (is_array($loaded) === true) {
@@ -396,6 +401,23 @@ class PolicyMatchService {
 		$this->rulesCache = $rules;
 		return $rules;
 	}//end loadRules()
+
+	/**
+	 * OpenRegister's term rules, the always and never lists every path redacts by (REQ-RWB-10).
+	 *
+	 * An OpenRegister without the redaction-policy register has no lists; filinq's
+	 * own rules then apply as they are.
+	 *
+	 * @return array<int, array<string, mixed>> The `termRule` objects.
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
+	 */
+	private function loadEngineTermRules(): array {
+		return (new EngineTermRules(normaliser: $this->ruleNormaliser))->load(
+			objects: $this->objectService,
+			extractor: $this->resultExtractor
+		);
+	}//end loadEngineTermRules()
 
 	/**
 	 * Load active prohibition records.

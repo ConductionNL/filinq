@@ -232,7 +232,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-11
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	public function executeAnonymize(AnonymizeCall $call, string $userId): array {
 		// Defence-in-depth backstop (Robert): refuse if an absolute-tier
@@ -422,7 +422,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The response payload.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	private function engineMissingResponse(EngineVerificationMissingException $refusal, int $fileId): array {
 		$this->logger->warning($refusal->getMessage(), ['fileId' => $fileId, 'release' => $refusal->getRelease()]);

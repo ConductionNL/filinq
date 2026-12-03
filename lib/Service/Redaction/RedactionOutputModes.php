@@ -16,7 +16,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md
  */
 
 declare(strict_types=1);

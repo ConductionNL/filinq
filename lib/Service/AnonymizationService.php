@@ -843,8 +843,8 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-2
 	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function runAnonymize(AnonymizeRun $run): array {
 		$fileId = $run->fileId;

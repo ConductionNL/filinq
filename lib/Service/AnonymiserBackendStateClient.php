@@ -199,7 +199,7 @@ class AnonymiserBackendStateClient implements AnonymiserBackendStateClientInterf
 	 *
 	 * @throws EngineVerificationMissingException When OpenRegister returns no `verification`.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
 	public function assertEngineVerifies(): void {
 		$this->engine?->assertEngineVerifies();

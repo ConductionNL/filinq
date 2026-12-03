@@ -111,7 +111,7 @@ class RelationSkipDecisionService {
 	 * @return array{status: 200|401|404|422, body: array<string, mixed>} HTTP status + response body.
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function apply(int $relationId, bool $skip, ?array $bases, bool $force): array {
 		$user = $this->userSession->getUser();
@@ -164,7 +164,7 @@ class RelationSkipDecisionService {
 	 *
 	 * @return array<string, mixed> The fields for OpenRegister's relation mapper.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function decisionFields(bool $skip, ?array $bases): array {
 		$fields = ['skipAnonymization' => $skip, 'decision' => WorkbenchEngineBridge::DECISION_REDACT];

@@ -135,7 +135,7 @@ class DocumentReviewService {
 	 * @return string `enforced` or `advisory`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.4
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function gateMode(): string {
 		if ($this->engine->requiresReview() === false) {

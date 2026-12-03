@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for CarryCheckedGateToTheEngine.
  *
- * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
  */
 class CarryCheckedGateToTheEngineTest extends TestCase {
 
@@ -43,7 +43,7 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testAnEnforcedGateIsCarriedOverOnce(): void {
 		$this->stored['openregister fileManagement'] = '{"anonymisation":{"fourEyes":false},"upload":{"maxSize":5}}';
@@ -69,7 +69,7 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testAnAdvisoryGateOrAnEngineChoiceStays(): void {
 		$this->stored['filinq filinq.review.checked_gate'] = 'advisory';
@@ -88,7 +88,7 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function testNoStoredSettingsGetReviewOn(): void {
 		$this->assertTrue(condition: $this->carried());

@@ -205,7 +205,7 @@ class OpenRegisterServiceLocator {
 	 *
 	 * @return array<string, mixed>|null The verification, or null.
 	 *
-	 * @spec openspec/changes/redaction-guarantees-from-the-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function lastVerification(mixed $fileService): ?array {
 		if (is_object($fileService) === false || method_exists($fileService, 'getLastVerification') === false) {

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What leaves the building is guaranteed by OpenRegister, the engine every app redacts through: it verifies every anonymised copy, holds it until it is reviewed when review is required, and applies the always-redact and never-redact lists and the Woo profile. Filinq is the workbench where you review and decide. Change the guarantees in OpenRegister.": "What leaves the building is guaranteed by OpenRegister, the engine every app redacts through: it verifies every anonymised copy, holds it until it is reviewed when review is required, and applies the always-redact and never-redact lists and the Woo profile. Filinq is the workbench where you review and decide. Change the guarantees in OpenRegister.",
+        "Open the redaction settings in OpenRegister": "Open the redaction settings in OpenRegister",
         "Four eyes are required for this document, and the installed OpenRegister cannot enforce them. Update to %s or later.": "Four eyes are required for this document, and the installed OpenRegister cannot enforce them. Update to %s or later.",
         "Update OpenRegister to anonymise this document": "Update OpenRegister to anonymise this document",
         "The installed OpenRegister keeps no review marks. Update to %s or later to mark documents as reviewed.": "The installed OpenRegister keeps no review marks. Update to %s or later to mark documents as reviewed.",
