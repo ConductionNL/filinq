@@ -98,12 +98,15 @@ abstract class FilinqDashboardWidget implements IWidget, IIconWidget {
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
+	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
 	 */
 	public function load(): void {
-		// Shared vendor chunks emitted by webpack splitChunks (see webpack.config.js).
-		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-shared-vendor');
-		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-shared-nc-vue');
-		Util::addScript(AppIdentity::APP_ID, 'filinq-dashboard');
+		// Only the registrar: Nextcloud runs load() for every enabled widget on every
+		// Dashboard, shown or not. The widgets, the shared chunks and filinq's
+		// translations load when the Dashboard draws a filinq widget (src/dashboard.js).
+		// The "l10n" in the file name keeps core from adding filinq's whole catalogue
+		// (Util::addScript skips a file named so).
+		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-dashboard-l10nOnDemand');
 
 	}//end load()
 }//end class

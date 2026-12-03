@@ -1,8 +1,8 @@
 <?php
 
 /**
- * The shared dashboard widget base: loading a widget asks for the shared
- * vendor chunks first and the dashboard bundle last, all for this app.
+ * The shared dashboard widget base: loading a widget asks only for the
+ * dashboard registrar, under a file name that keeps core's catalogue out.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -66,24 +66,30 @@ class FilinqDashboardWidgetTest extends TestCase {
 	}//end tearDown()
 
 	/**
-	 * Loading a widget asks for the two shared chunks, then the dashboard
-	 * bundle, each for this app and after core.
+	 * Loading a widget asks only for the registrar, for this app and after
+	 * core: the shared chunks load when the Dashboard draws a filinq widget.
+	 * Its file name holds "l10n", so Util::addScript adds no catalogue.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
 	 */
-	public function testLoadAsksForTheSharedChunksThenTheDashboardBundle(): void {
+	public function testLoadAsksOnlyForTheRegistrar(): void {
 		(new AnonymizationWidget($this->createMock(IURLGenerator::class)))->load();
 
 		$this->assertSame(
 			[
-				['filinq', 'filinq-shared-vendor', 'core', false],
-				['filinq', 'filinq-shared-nc-vue', 'core', false],
-				['filinq', 'filinq-dashboard', 'core', false],
+				['filinq', 'filinq-dashboard-l10nOnDemand', 'core', false],
 			],
 			Util::$recordedScripts
 		);
+		$this->assertStringContainsString('l10n', Util::$recordedScripts[0][1]);
+		$this->assertStringContainsString(
+			"filename: appId + '-dashboard-l10nOnDemand.js'",
+			(string)file_get_contents(dirname(__DIR__, 3) . '/webpack.config.js')
+		);
 
-	}//end testLoadAsksForTheSharedChunksThenTheDashboardBundle()
+	}//end testLoadAsksOnlyForTheRegistrar()
 
 	/**
 	 * Every filinq widget loads the same bundle, so two widgets on one
@@ -99,7 +105,7 @@ class FilinqDashboardWidgetTest extends TestCase {
 		(new FileEntitiesWidget($urls))->load();
 
 		$this->assertSame($first, Util::$recordedScripts);
-		$this->assertCount(3, $first);
+		$this->assertCount(1, $first);
 
 	}//end testEveryWidgetLoadsTheSameBundle()
 

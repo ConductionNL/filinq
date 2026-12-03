@@ -61,7 +61,9 @@ webpackConfig.entry = {
 	},
 	dashboard: {
 		import: path.join(__dirname, 'src', 'dashboard.js'),
-		filename: appId + '-dashboard.js',
+		// "l10n" in the name: Nextcloud then adds no catalogue with it (the
+		// entry loads it, with the widgets, when a filinq widget is drawn).
+		filename: appId + '-dashboard-l10nOnDemand.js',
 	},
 	// The CLIENT half of this app's OpenRegister leaves, as its own entry.
 	//
