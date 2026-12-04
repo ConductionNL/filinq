@@ -131,6 +131,23 @@ final class InitializationGate {
 			$cache = null;
 		}
 
+		$version = $this->decodeShippedVersion();
+		if ($version === null) {
+			return null;
+		}
+
+		$cache?->set($key, $version, 86400);
+		return $version;
+	}//end shippedVersion()
+
+	/**
+	 * Read and decode the shipped register file for its info.version.
+	 *
+	 * @return string|null The version, or null when the file holds none.
+	 *
+	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 */
+	private function decodeShippedVersion(): ?string {
 		$content = file_get_contents($this->settingsFile);
 		if ($content === false) {
 			return null;
@@ -142,7 +159,6 @@ final class InitializationGate {
 			return null;
 		}
 
-		$cache?->set($key, $version, 86400);
 		return $version;
-	}//end shippedVersion()
+	}//end decodeShippedVersion()
 }//end class
