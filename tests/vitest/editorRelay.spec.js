@@ -335,3 +335,26 @@ describe('readStoredDocument', () => {
 		expect(fetchMock.mock.calls[0][1].headers.requesttoken).toBe('')
 	})
 })
+
+describe('the relay words its outcomes after loading filinq\'s catalogue', () => {
+	it('waits for the catalogue before it tells the user', async () => {
+		let loaded = null
+		const translations = vi.fn(() => new Promise((resolve) => { loaded = resolve }))
+		const notify = vi.fn()
+		const relay = createEditorRelay({ root: window, notify, translations })
+		const outcome = relay.onToolResult({ toolId: 'filinq.editDocument', result: JSON.stringify({ delivery: 'editor', fileId: 7, name: 'Brief.docx', suite: 'Collabora', adapter: 'none' }) })
+		await Promise.resolve()
+		expect(translations).toHaveBeenCalledTimes(1)
+		expect(notify).not.toHaveBeenCalled()
+		loaded()
+		await outcome
+		expect(notify).toHaveBeenCalledTimes(1)
+	})
+
+	it('loads no catalogue for an answer that is not for the editor', async () => {
+		const translations = vi.fn(() => Promise.resolve())
+		await createEditorRelay({ root: window, notify: vi.fn(), translations }).onToolResult({ toolId: 'other.tool', result: '{}' })
+		expect(translations).not.toHaveBeenCalled()
+	})
+})
+
