@@ -37,6 +37,7 @@ use OCA\OpenRegister\AppHost\LeafAdoption;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Runs every registration and boot step Filinq needs.
@@ -158,11 +159,22 @@ class RegistrationBootstrap {
 	 * @param string $appName The filinq app id.
 	 *
 	 * @return void
+	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	public function boot(ContainerInterface $container, string $appName): void {
 		(new ListenerRegistrar())->boot(container: $container, appName: $appName);
 
-		// Initialize OpenRegister configuration on boot.
+		// Initialize OpenRegister configuration on boot, which is every request:
+		// the gate answers "already done" without building SettingsService or
+		// decoding the 2.7 MB register file (~15 ms per request).
+		try {
+			if ($container->get(InitializationGate::class)->upToDate() === true) {
+				return;
+			}
+		} catch (Throwable) {
+			// No answer from the gate: initialize as before.
+		}
+
 		try {
 			$settingsService = $container->get(SettingsServiceInterface::class);
 			$settingsService->initialize();

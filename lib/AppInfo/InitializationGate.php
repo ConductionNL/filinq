@@ -1,0 +1,164 @@
+<?php
+
+/**
+ * Filinq InitializationGate.
+ *
+ * Whether the configuration Application::boot() initializes on EVERY request
+ * is already in place, answered without OpenRegister and without reading the
+ * shipped register file.
+ *
+ * WHY THIS EXISTS. SettingsInitializer::initialize() runs from boot(), so on
+ * every request to the whole instance. Even when nothing is to be done it
+ * built SettingsService (and with it OpenRegister's configuration service
+ * graph, ~3 ms) and read and json_decode()d lib/Settings/filinq_register.json
+ * (2.7 MB, ~9-12 ms) only to compare its info.version with the stored one:
+ * ~15 ms of every Nextcloud request with filinq enabled. The gate answers the
+ * same question from the stored markers and the shipped version, which it
+ * remembers per file (path, mtime, size) in the local cache.
+ *
+ * @category  AppInfo
+ * @package   OCA\Filinq\AppInfo
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://www.filinq.app
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Filinq\AppInfo;
+
+use OCP\IAppConfig;
+use OCP\ICacheFactory;
+use Throwable;
+
+/**
+ * Answers "is the boot-time settings import already done?" cheaply.
+ *
+ * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+ */
+final class InitializationGate {
+
+	/**
+	 * The app whose markers are read.
+	 */
+	private const APP = 'filinq';
+
+	/**
+	 * The shipped register file whose info.version the import compares.
+	 */
+	public const SETTINGS_FILE = __DIR__.'/../Settings/filinq_register.json';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig    $config       The stored markers.
+	 * @param ICacheFactory $cacheFactory The local cache for the shipped version.
+	 * @param string        $settingsFile The shipped register file (tests pass their own).
+	 *
+	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 */
+	public function __construct(
+		private readonly IAppConfig $config,
+		private readonly ICacheFactory $cacheFactory,
+		private readonly string $settingsFile=self::SETTINGS_FILE,
+	) {
+	}//end __construct()
+
+	/**
+	 * Whether everything SettingsInitializer::initialize() would do is done:
+	 * the stored configuration version is at least the shipped one, the
+	 * templateVersion register and schema are set, and the object type
+	 * bindings were provisioned for the shipped version. Any doubt answers
+	 * false, so initialize() runs as before.
+	 *
+	 * @return bool True when initialize() would change nothing.
+	 *
+	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 */
+	public function upToDate(): bool {
+		$shipped = $this->shippedVersion();
+		if ($shipped === null) {
+			return false;
+		}
+
+		$stored = $this->config->getValueString(self::APP, 'configuration_version', '0.0.0');
+		if (version_compare($shipped, $stored, '>') === true) {
+			return false;
+		}
+
+		if ($this->config->getValueString(self::APP, 'templateVersion_register', '') === ''
+			|| $this->config->getValueString(self::APP, 'templateVersion_schema', '') === ''
+		) {
+			return false;
+		}
+
+		return $this->config->getValueString(self::APP, 'object_type_bindings_version', '') === $shipped;
+	}//end upToDate()
+
+	/**
+	 * The info.version of the shipped register file, decoded once per file
+	 * version (path, mtime, size) and kept in the local cache.
+	 *
+	 * @return string|null The version, or null when the file cannot be read.
+	 *
+	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 */
+	public function shippedVersion(): ?string {
+		if (is_file($this->settingsFile) === false || is_readable($this->settingsFile) === false) {
+			return null;
+		}
+
+		$stat = stat($this->settingsFile);
+		if ($stat === false) {
+			return null;
+		}
+
+		$key   = 'shipped-version-'.md5($this->settingsFile.'|'.$stat['mtime'].'|'.$stat['size']);
+		$cache = null;
+		try {
+			$cache = $this->cacheFactory->createLocal('filinq-settings');
+			$known = $cache->get($key);
+			if (is_string($known) === true && $known !== '') {
+				return $known;
+			}
+		} catch (Throwable) {
+			$cache = null;
+		}
+
+		$version = $this->decodeShippedVersion();
+		if ($version === null) {
+			return null;
+		}
+
+		$cache?->set($key, $version, 86400);
+		return $version;
+	}//end shippedVersion()
+
+	/**
+	 * Read and decode the shipped register file for its info.version.
+	 *
+	 * @return string|null The version, or null when the file holds none.
+	 *
+	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 */
+	private function decodeShippedVersion(): ?string {
+		$content = file_get_contents($this->settingsFile);
+		if ($content === false) {
+			return null;
+		}
+
+		$decoded = json_decode($content, true);
+		$version = $decoded['info']['version'] ?? null;
+		if (is_string($version) === false || $version === '') {
+			return null;
+		}
+
+		return $version;
+	}//end decodeShippedVersion()
+}//end class
