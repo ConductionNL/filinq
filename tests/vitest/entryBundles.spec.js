@@ -156,22 +156,88 @@ describe('the admin settings mount', () => {
 })
 
 describe('the dashboard widgets', () => {
-	it('registers both widgets under their frozen ids', async () => {
+	it('registers both widgets under their frozen ids, and loads none of them', async () => {
 		await import('../../src/dashboard.js')
 		expect(Object.keys(dashboardRegistrations)).toEqual(['docudesk-anonymization', 'docudesk-file-entities'])
 		expect(rec.apps).toHaveLength(0)
+		expect(globalThis.__webpack_public_path__).toBe('/apps-extra/filinq/js/')
 	})
 
 	it('mounts each widget into the element it is given, with its title, t, n and pinia', async () => {
 		await import('../../src/dashboard.js')
 		const first = { id: 'el-1' }
 		const second = { id: 'el-2' }
-		dashboardRegistrations['docudesk-anonymization'](first, { widget: { title: 'Anonymisation' } })
-		dashboardRegistrations['docudesk-file-entities'](second, { widget: { title: 'Entities' } })
+		await dashboardRegistrations['docudesk-anonymization'](first, { widget: { title: 'Anonymisation' } })
+		await dashboardRegistrations['docudesk-file-entities'](second, { widget: { title: 'Entities' } })
 		expect(rec.apps.map((a) => [a.root.render(), a.mountedOn])).toEqual([
 			[{ rendered: { name: 'AnonymizationWidget' }, props: { title: 'Anonymisation' } }, first],
 			[{ rendered: { name: 'FileEntitiesDashboardWidget' }, props: { title: 'Entities' } }, second],
 		])
 		expect(rec.apps.every((a) => a.plugins[0].id === 'pinia' && Object.keys(a.mixins[0].methods).join() === 't,n')).toBe(true)
+	})
+
+	it('imports nothing from Vue, pinia or the library, so a Dashboard without filinq widgets loads none of it', async () => {
+		const { readFileSync } = await import('node:fs')
+		const { resolve } = await import('node:path')
+		const source = readFileSync(resolve(__dirname, '../../src/dashboard.js'), 'utf8')
+		expect(source).not.toMatch(/^import .* from '(vue|pinia|@nextcloud\/vue|@conduction\/nextcloud-vue|@nextcloud\/l10n)'/m)
+		expect(source).not.toMatch(/^import .*'\.\/(pinia|dashboardWidgetsApp)\.js'/m)
+	})
+
+	it('reads the catalogue next to its own script, in the page language, with its cache key', async () => {
+		const { catalogueUrl } = await import('../../src/dashboard.js')
+		const own = { src: 'http://localhost/custom_apps/filinq/js/filinq-dashboard-l10nOnDemand.js?v=abc123' }
+		expect(catalogueUrl(own, 'nl')).toMatch(/^http:\/\/localhost\/custom_apps\/filinq\/l10n\/nl\.js/)
+		expect(catalogueUrl(own, 'de-DE')).toMatch(/\/l10n\/de_DE\.js/)
+		expect(catalogueUrl(own, '')).toBeNull()
+		expect(catalogueUrl(null, 'nl')).toBeNull()
+	})
+})
+
+describe('the dashboard widgets: the catalogue in a page', () => {
+	let doc
+
+	beforeEach(() => {
+		const appended = []
+		doc = {
+			appended,
+			currentScript: { src: 'http://localhost/custom_apps/filinq/js/filinq-dashboard-l10nOnDemand.js?v=abc123', nonce: 'n0nce' },
+			documentElement: { getAttribute: (name) => (name === 'lang' ? 'nl' : null) },
+			head: { appendChild: (tag) => appended.push(tag) },
+			createElement: () => ({}),
+		}
+		vi.stubGlobal('document', doc)
+	})
+
+	it('asks the catalogue once, when the first widget is drawn, and mounts after it', async () => {
+		await import('../../src/dashboard.js')
+		expect(doc.appended).toHaveLength(0)
+		const drawnA = dashboardRegistrations['docudesk-anonymization']({ id: 'a' }, { widget: { title: 'A' } })
+		const drawnB = dashboardRegistrations['docudesk-file-entities']({ id: 'b' }, { widget: { title: 'B' } })
+		await vi.waitFor(() => expect(doc.appended).toHaveLength(1))
+		expect(doc.appended[0].src).toBe('http://localhost/custom_apps/filinq/l10n/nl.js?v=abc123')
+		expect(doc.appended[0].nonce).toBe('n0nce')
+		await new Promise((resolve) => setTimeout(resolve, 20))
+		expect(rec.apps).toHaveLength(0)
+		doc.appended[0].onload()
+		await Promise.all([drawnA, drawnB])
+		expect(rec.apps).toHaveLength(2)
+	})
+
+	it('mounts in English when the catalogue does not load', async () => {
+		await import('../../src/dashboard.js')
+		const drawn = dashboardRegistrations['docudesk-anonymization']({ id: 'a' }, { widget: { title: 'A' } })
+		await vi.waitFor(() => expect(doc.appended).toHaveLength(1))
+		doc.appended[0].onerror()
+		await drawn
+		expect(rec.apps).toHaveLength(1)
+	})
+
+	it('asks no catalogue the page already holds', async () => {
+		vi.stubGlobal('window', { _oc_l10n_registry_translations: { filinq: { Files: 'Bestanden' } } })
+		await import('../../src/dashboard.js')
+		await dashboardRegistrations['docudesk-anonymization']({ id: 'a' }, { widget: { title: 'A' } })
+		expect(doc.appended).toHaveLength(0)
+		expect(rec.apps).toHaveLength(1)
 	})
 })
