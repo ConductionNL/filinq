@@ -19,6 +19,7 @@
 
 // No side effects: setPublicPath.js below still runs before anything loads a chunk.
 import { onDemandCatalogue } from './l10nOnDemand.js'
+
 // Must stay first among the side effects: sets __webpack_public_path__ / __webpack_nonce__ — see setPublicPath.js.
 import './setPublicPath.js'
 
