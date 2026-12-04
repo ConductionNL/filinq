@@ -16,8 +16,8 @@
  * same question from the stored markers and the shipped version, which it
  * remembers per file (path, mtime, size) in the local cache.
  *
- * @category  Service
- * @package   OCA\Filinq\Service
+ * @category  AppInfo
+ * @package   OCA\Filinq\AppInfo
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Filinq\Service;
+namespace OCA\Filinq\AppInfo;
 
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
@@ -110,7 +110,11 @@ final class InitializationGate {
 	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	public function shippedVersion(): ?string {
-		$stat = @stat($this->settingsFile);
+		if (is_file($this->settingsFile) === false || is_readable($this->settingsFile) === false) {
+			return null;
+		}
+
+		$stat = stat($this->settingsFile);
 		if ($stat === false) {
 			return null;
 		}
@@ -127,7 +131,7 @@ final class InitializationGate {
 			$cache = null;
 		}
 
-		$content = @file_get_contents($this->settingsFile);
+		$content = file_get_contents($this->settingsFile);
 		if ($content === false) {
 			return null;
 		}
