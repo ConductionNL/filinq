@@ -384,10 +384,10 @@
       ]
     },
     {
-      "bom-ref": "opis/json-schema-2.6.2.0",
+      "bom-ref": "opis/json-schema-2.6.3.0",
       "type": "library",
       "name": "json-schema",
-      "version": "2.6.2",
+      "version": "2.6.3",
       "group": "opis",
       "description": "Json Schema Validator for PHP",
       "author": "Sorin Sarca, Marius Sarca",
@@ -398,17 +398,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/json-schema@2.6.2",
+      "purl": "pkg:composer/opis/json-schema@2.6.3",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/json-schema/zipball/b87b424da3fbeaab09567910fda48dc88d9dcbd8",
-          "comment": "dist reference: b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "url": "https://api.github.com/repos/opis/json-schema/zipball/fa37275e1604aee00d2868a22c432302e4455751",
+          "comment": "dist reference: fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/json-schema.git",
-          "comment": "source reference: b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "comment": "source reference: fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "type": "website",
@@ -422,18 +422,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/json-schema/tree/2.6.2",
+          "url": "https://github.com/opis/json-schema/tree/2.6.3",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "value": "fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "value": "fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "name": "cdx:composer:package:type",
@@ -442,10 +442,10 @@
       ]
     },
     {
-      "bom-ref": "opis/string-2.1.0.0",
+      "bom-ref": "opis/string-2.2.0.0",
       "type": "library",
       "name": "string",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "group": "opis",
       "description": "Multibyte strings as objects",
       "author": "Marius Sarca, Sorin Sarca",
@@ -456,17 +456,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/string@2.1.0",
+      "purl": "pkg:composer/opis/string@2.2.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/string/zipball/3e4d2aaff518ac518530b89bb26ed40f4503635e",
-          "comment": "dist reference: 3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "url": "https://api.github.com/repos/opis/string/zipball/56523d2610f4bf77b7400644b4cadf578b157a11",
+          "comment": "dist reference: 56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/string.git",
-          "comment": "source reference: 3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "comment": "source reference: 56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "type": "website",
@@ -480,18 +480,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/string/tree/2.1.0",
+          "url": "https://github.com/opis/string/tree/2.2.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "value": "56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "value": "56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "name": "cdx:composer:package:type",
@@ -500,10 +500,10 @@
       ]
     },
     {
-      "bom-ref": "opis/uri-1.1.0.0",
+      "bom-ref": "opis/uri-1.2.0.0",
       "type": "library",
       "name": "uri",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "group": "opis",
       "description": "Build, parse and validate URIs and URI-templates",
       "author": "Marius Sarca, Sorin Sarca",
@@ -514,17 +514,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/uri@1.1.0",
+      "purl": "pkg:composer/opis/uri@1.2.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/uri/zipball/0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a",
-          "comment": "dist reference: 0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "url": "https://api.github.com/repos/opis/uri/zipball/d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47",
+          "comment": "dist reference: d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/uri.git",
-          "comment": "source reference: 0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "comment": "source reference: d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "type": "website",
@@ -538,18 +538,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/uri/tree/1.1.0",
+          "url": "https://github.com/opis/uri/tree/1.2.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "value": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "value": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1267,10 +1267,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-barcode-2.17.6.0",
+      "bom-ref": "tecnickcom/tc-lib-barcode-2.17.7.0",
       "type": "library",
       "name": "tc-lib-barcode",
-      "version": "2.17.6",
+      "version": "2.17.7",
       "group": "tecnickcom",
       "description": "PHP library to generate 73 types of linear, 2D and postal barcodes as SVG, PNG, HTML or GD images",
       "author": "Nicola Asuni",
@@ -1281,17 +1281,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-barcode@2.17.6",
+      "purl": "pkg:composer/tecnickcom/tc-lib-barcode@2.17.7",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-barcode/zipball/30a761b1b71f0d676483ede32afbb16626e915b0",
-          "comment": "dist reference: 30a761b1b71f0d676483ede32afbb16626e915b0"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-barcode/zipball/99e2f74c13ee39338fffd0b49964f31f426f49ef",
+          "comment": "dist reference: 99e2f74c13ee39338fffd0b49964f31f426f49ef"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-barcode.git",
-          "comment": "source reference: 30a761b1b71f0d676483ede32afbb16626e915b0"
+          "comment": "source reference: 99e2f74c13ee39338fffd0b49964f31f426f49ef"
         },
         {
           "type": "website",
@@ -1312,11 +1312,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "30a761b1b71f0d676483ede32afbb16626e915b0"
+          "value": "99e2f74c13ee39338fffd0b49964f31f426f49ef"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "30a761b1b71f0d676483ede32afbb16626e915b0"
+          "value": "99e2f74c13ee39338fffd0b49964f31f426f49ef"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1325,10 +1325,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-color-3.1.1.0",
+      "bom-ref": "tecnickcom/tc-lib-color-3.2.1.0",
       "type": "library",
       "name": "tc-lib-color",
-      "version": "3.1.1",
+      "version": "3.2.1",
       "group": "tecnickcom",
       "description": "PHP library to manipulate various color representations",
       "author": "Nicola Asuni",
@@ -1339,17 +1339,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-color@3.1.1",
+      "purl": "pkg:composer/tecnickcom/tc-lib-color@3.2.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-color/zipball/eaab4b89011d941e27ee2c7a5cd54efadddabc59",
-          "comment": "dist reference: eaab4b89011d941e27ee2c7a5cd54efadddabc59"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-color/zipball/c9f37d39c9326449522c9da79985b524be09f577",
+          "comment": "dist reference: c9f37d39c9326449522c9da79985b524be09f577"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-color.git",
-          "comment": "source reference: eaab4b89011d941e27ee2c7a5cd54efadddabc59"
+          "comment": "source reference: c9f37d39c9326449522c9da79985b524be09f577"
         },
         {
           "type": "website",
@@ -1370,11 +1370,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "eaab4b89011d941e27ee2c7a5cd54efadddabc59"
+          "value": "c9f37d39c9326449522c9da79985b524be09f577"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "eaab4b89011d941e27ee2c7a5cd54efadddabc59"
+          "value": "c9f37d39c9326449522c9da79985b524be09f577"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1383,10 +1383,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-file-3.9.13.0",
+      "bom-ref": "tecnickcom/tc-lib-file-3.9.14.0",
       "type": "library",
       "name": "tc-lib-file",
-      "version": "3.9.13",
+      "version": "3.9.14",
       "group": "tecnickcom",
       "description": "PHP library for safe low-level file access: byte-level reads, path allowlisting, file caching and directory lookup",
       "author": "Nicola Asuni",
@@ -1397,17 +1397,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-file@3.9.13",
+      "purl": "pkg:composer/tecnickcom/tc-lib-file@3.9.14",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-file/zipball/fea34b0038b0154e33cddfda49e9afd8549cbd1a",
-          "comment": "dist reference: fea34b0038b0154e33cddfda49e9afd8549cbd1a"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-file/zipball/55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0",
+          "comment": "dist reference: 55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-file.git",
-          "comment": "source reference: fea34b0038b0154e33cddfda49e9afd8549cbd1a"
+          "comment": "source reference: 55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
         },
         {
           "type": "website",
@@ -1428,11 +1428,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "fea34b0038b0154e33cddfda49e9afd8549cbd1a"
+          "value": "55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "fea34b0038b0154e33cddfda49e9afd8549cbd1a"
+          "value": "55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1441,10 +1441,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0",
       "type": "library",
       "name": "tc-lib-pdf-encrypt",
-      "version": "2.12.4",
+      "version": "2.12.5",
       "group": "tecnickcom",
       "description": "PHP library to encrypt and decrypt PDF data",
       "author": "Nicola Asuni",
@@ -1455,17 +1455,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-encrypt@2.12.4",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-encrypt@2.12.5",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-encrypt/zipball/d3fea61d6d14c5f162f4407ecd63e3c4629d82ce",
-          "comment": "dist reference: d3fea61d6d14c5f162f4407ecd63e3c4629d82ce"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-encrypt/zipball/b2d7d099e828c6e4f29b2726b297b2744527ac34",
+          "comment": "dist reference: b2d7d099e828c6e4f29b2726b297b2744527ac34"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-encrypt.git",
-          "comment": "source reference: d3fea61d6d14c5f162f4407ecd63e3c4629d82ce"
+          "comment": "source reference: b2d7d099e828c6e4f29b2726b297b2744527ac34"
         },
         {
           "type": "website",
@@ -1486,11 +1486,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "d3fea61d6d14c5f162f4407ecd63e3c4629d82ce"
+          "value": "b2d7d099e828c6e4f29b2726b297b2744527ac34"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "d3fea61d6d14c5f162f4407ecd63e3c4629d82ce"
+          "value": "b2d7d099e828c6e4f29b2726b297b2744527ac34"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1499,10 +1499,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-filter-2.11.12.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-filter-2.11.13.0",
       "type": "library",
       "name": "tc-lib-pdf-filter",
-      "version": "2.11.12",
+      "version": "2.11.13",
       "group": "tecnickcom",
       "description": "PHP library to decode PDF compression and encryption filters",
       "author": "Nicola Asuni",
@@ -1513,17 +1513,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-filter@2.11.12",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-filter@2.11.13",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-filter/zipball/90455dab65482c947523448dfcd2fa7c0cd61766",
-          "comment": "dist reference: 90455dab65482c947523448dfcd2fa7c0cd61766"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-filter/zipball/aad6d56c36781a9120ca0aefdd13e3774818bd78",
+          "comment": "dist reference: aad6d56c36781a9120ca0aefdd13e3774818bd78"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-filter.git",
-          "comment": "source reference: 90455dab65482c947523448dfcd2fa7c0cd61766"
+          "comment": "source reference: aad6d56c36781a9120ca0aefdd13e3774818bd78"
         },
         {
           "type": "website",
@@ -1544,11 +1544,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "90455dab65482c947523448dfcd2fa7c0cd61766"
+          "value": "aad6d56c36781a9120ca0aefdd13e3774818bd78"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "90455dab65482c947523448dfcd2fa7c0cd61766"
+          "value": "aad6d56c36781a9120ca0aefdd13e3774818bd78"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1557,10 +1557,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-font-4.9.3.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-font-4.10.1.0",
       "type": "library",
       "name": "tc-lib-pdf-font",
-      "version": "4.9.3",
+      "version": "4.10.1",
       "group": "tecnickcom",
       "description": "PHP library containing PDF font methods and utilities",
       "author": "Nicola Asuni",
@@ -1571,17 +1571,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-font@4.9.3",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-font@4.10.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-font/zipball/7401f6bf6a525965060d6daf308eb350266d54c6",
-          "comment": "dist reference: 7401f6bf6a525965060d6daf308eb350266d54c6"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-font/zipball/e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9",
+          "comment": "dist reference: e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-font.git",
-          "comment": "source reference: 7401f6bf6a525965060d6daf308eb350266d54c6"
+          "comment": "source reference: e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
         },
         {
           "type": "website",
@@ -1602,11 +1602,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "7401f6bf6a525965060d6daf308eb350266d54c6"
+          "value": "e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "7401f6bf6a525965060d6daf308eb350266d54c6"
+          "value": "e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1615,10 +1615,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-graph-2.18.9.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-graph-2.18.10.0",
       "type": "library",
       "name": "tc-lib-pdf-graph",
-      "version": "2.18.9",
+      "version": "2.18.10",
       "group": "tecnickcom",
       "description": "PHP library containing PDF graphic and geometric methods",
       "author": "Nicola Asuni",
@@ -1629,17 +1629,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-graph@2.18.9",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-graph@2.18.10",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-graph/zipball/f108beac09b337c15f82d790395a79a52b08eecd",
-          "comment": "dist reference: f108beac09b337c15f82d790395a79a52b08eecd"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-graph/zipball/dd2d1a932d519107f0772bc50554acf3dd817469",
+          "comment": "dist reference: dd2d1a932d519107f0772bc50554acf3dd817469"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-graph.git",
-          "comment": "source reference: f108beac09b337c15f82d790395a79a52b08eecd"
+          "comment": "source reference: dd2d1a932d519107f0772bc50554acf3dd817469"
         },
         {
           "type": "website",
@@ -1660,11 +1660,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "f108beac09b337c15f82d790395a79a52b08eecd"
+          "value": "dd2d1a932d519107f0772bc50554acf3dd817469"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "f108beac09b337c15f82d790395a79a52b08eecd"
+          "value": "dd2d1a932d519107f0772bc50554acf3dd817469"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1673,10 +1673,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-image-3.15.5.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-image-3.15.6.0",
       "type": "library",
       "name": "tc-lib-pdf-image",
-      "version": "3.15.5",
+      "version": "3.15.6",
       "group": "tecnickcom",
       "description": "PHP library containing PDF Image methods",
       "author": "Nicola Asuni",
@@ -1687,17 +1687,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-image@3.15.5",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-image@3.15.6",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-image/zipball/3f230ba06612fa9696c1361702a85004e950510f",
-          "comment": "dist reference: 3f230ba06612fa9696c1361702a85004e950510f"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-image/zipball/e801d3dbd853065097e82b5a5d7751768dff94f5",
+          "comment": "dist reference: e801d3dbd853065097e82b5a5d7751768dff94f5"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-image.git",
-          "comment": "source reference: 3f230ba06612fa9696c1361702a85004e950510f"
+          "comment": "source reference: e801d3dbd853065097e82b5a5d7751768dff94f5"
         },
         {
           "type": "website",
@@ -1718,11 +1718,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "3f230ba06612fa9696c1361702a85004e950510f"
+          "value": "e801d3dbd853065097e82b5a5d7751768dff94f5"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "3f230ba06612fa9696c1361702a85004e950510f"
+          "value": "e801d3dbd853065097e82b5a5d7751768dff94f5"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1731,10 +1731,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-page-4.18.3.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-page-4.19.1.0",
       "type": "library",
       "name": "tc-lib-pdf-page",
-      "version": "4.18.3",
+      "version": "4.19.1",
       "group": "tecnickcom",
       "description": "PHP library containing PDF page formats and definitions",
       "author": "Nicola Asuni",
@@ -1745,17 +1745,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-page@4.18.3",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-page@4.19.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-page/zipball/87bb94f0ee6bf51aa764d384c43adf9f9300bc2e",
-          "comment": "dist reference: 87bb94f0ee6bf51aa764d384c43adf9f9300bc2e"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-page/zipball/50bb4a60ae87fb7182d5609987d6dce7b8ab8674",
+          "comment": "dist reference: 50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-page.git",
-          "comment": "source reference: 87bb94f0ee6bf51aa764d384c43adf9f9300bc2e"
+          "comment": "source reference: 50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
         },
         {
           "type": "website",
@@ -1776,11 +1776,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "87bb94f0ee6bf51aa764d384c43adf9f9300bc2e"
+          "value": "50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "87bb94f0ee6bf51aa764d384c43adf9f9300bc2e"
+          "value": "50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1789,10 +1789,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-parser-3.16.10.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-parser-3.16.11.0",
       "type": "library",
       "name": "tc-lib-pdf-parser",
-      "version": "3.16.10",
+      "version": "3.16.11",
       "group": "tecnickcom",
       "description": "PHP library to parse PDF documents",
       "author": "Nicola Asuni",
@@ -1803,17 +1803,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-parser@3.16.10",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-parser@3.16.11",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-parser/zipball/f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52",
-          "comment": "dist reference: f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-parser/zipball/4ec7fffd62f95151239535570001af65862834b0",
+          "comment": "dist reference: 4ec7fffd62f95151239535570001af65862834b0"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-parser.git",
-          "comment": "source reference: f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52"
+          "comment": "source reference: 4ec7fffd62f95151239535570001af65862834b0"
         },
         {
           "type": "website",
@@ -1834,11 +1834,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52"
+          "value": "4ec7fffd62f95151239535570001af65862834b0"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52"
+          "value": "4ec7fffd62f95151239535570001af65862834b0"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1847,10 +1847,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-sign-2.0.13.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-sign-2.0.14.0",
       "type": "library",
       "name": "tc-lib-pdf-sign",
-      "version": "2.0.13",
+      "version": "2.0.14",
       "group": "tecnickcom",
       "description": "PHP library to create and embed digital signatures (PKCS#7 / CAdES / PAdES) in PDF documents",
       "author": "Nicola Asuni",
@@ -1861,17 +1861,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-sign@2.0.13",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-sign@2.0.14",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-sign/zipball/56bf69b90e9a370a4c7e73358040dd0494cb5f98",
-          "comment": "dist reference: 56bf69b90e9a370a4c7e73358040dd0494cb5f98"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-sign/zipball/c7d3cee149818479d4e47b0537443f76e80b4142",
+          "comment": "dist reference: c7d3cee149818479d4e47b0537443f76e80b4142"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-sign.git",
-          "comment": "source reference: 56bf69b90e9a370a4c7e73358040dd0494cb5f98"
+          "comment": "source reference: c7d3cee149818479d4e47b0537443f76e80b4142"
         },
         {
           "type": "website",
@@ -1892,11 +1892,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "56bf69b90e9a370a4c7e73358040dd0494cb5f98"
+          "value": "c7d3cee149818479d4e47b0537443f76e80b4142"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "56bf69b90e9a370a4c7e73358040dd0494cb5f98"
+          "value": "c7d3cee149818479d4e47b0537443f76e80b4142"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1905,10 +1905,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-8.85.1.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-8.88.0.0",
       "type": "library",
       "name": "tc-lib-pdf",
-      "version": "8.85.1",
+      "version": "8.88.0",
       "group": "tecnickcom",
       "description": "PHP PDF Library",
       "author": "Nicola Asuni",
@@ -1919,17 +1919,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf@8.85.1",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf@8.88.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf/zipball/5cd68566d746db818dad4bb83abd8b444fcd419d",
-          "comment": "dist reference: 5cd68566d746db818dad4bb83abd8b444fcd419d"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf/zipball/f848c70379c24e746573729398d182e1435f5c2d",
+          "comment": "dist reference: f848c70379c24e746573729398d182e1435f5c2d"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf.git",
-          "comment": "source reference: 5cd68566d746db818dad4bb83abd8b444fcd419d"
+          "comment": "source reference: f848c70379c24e746573729398d182e1435f5c2d"
         },
         {
           "type": "website",
@@ -1950,11 +1950,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "5cd68566d746db818dad4bb83abd8b444fcd419d"
+          "value": "f848c70379c24e746573729398d182e1435f5c2d"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "5cd68566d746db818dad4bb83abd8b444fcd419d"
+          "value": "f848c70379c24e746573729398d182e1435f5c2d"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1963,10 +1963,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-unicode-data-3.1.5.0",
+      "bom-ref": "tecnickcom/tc-lib-unicode-data-3.1.6.0",
       "type": "library",
       "name": "tc-lib-unicode-data",
-      "version": "3.1.5",
+      "version": "3.1.6",
       "group": "tecnickcom",
       "description": "PHP library containing Unicode definitions",
       "author": "Nicola Asuni",
@@ -1977,17 +1977,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-unicode-data@3.1.5",
+      "purl": "pkg:composer/tecnickcom/tc-lib-unicode-data@3.1.6",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode-data/zipball/a656f2124a1a00903193218dfd5afcd5e0c7ac43",
-          "comment": "dist reference: a656f2124a1a00903193218dfd5afcd5e0c7ac43"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode-data/zipball/4c4f5c7bdcf84a75eec2656643becbdbecf25c69",
+          "comment": "dist reference: 4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-unicode-data.git",
-          "comment": "source reference: a656f2124a1a00903193218dfd5afcd5e0c7ac43"
+          "comment": "source reference: 4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
         },
         {
           "type": "website",
@@ -2008,11 +2008,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "a656f2124a1a00903193218dfd5afcd5e0c7ac43"
+          "value": "4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "a656f2124a1a00903193218dfd5afcd5e0c7ac43"
+          "value": "4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
         },
         {
           "name": "cdx:composer:package:type",
@@ -2021,10 +2021,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-unicode-3.3.1.0",
+      "bom-ref": "tecnickcom/tc-lib-unicode-3.3.2.0",
       "type": "library",
       "name": "tc-lib-unicode",
-      "version": "3.3.1",
+      "version": "3.3.2",
       "group": "tecnickcom",
       "description": "PHP library to process UTF-8 and Unicode text",
       "author": "Nicola Asuni",
@@ -2035,17 +2035,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-unicode@3.3.1",
+      "purl": "pkg:composer/tecnickcom/tc-lib-unicode@3.3.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode/zipball/79f3795aa80c2c2c4971961d8dfc767b2d39ab17",
-          "comment": "dist reference: 79f3795aa80c2c2c4971961d8dfc767b2d39ab17"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode/zipball/a712c9b91ed2d479a2d4f39bdbb92749deacb0c6",
+          "comment": "dist reference: a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-unicode.git",
-          "comment": "source reference: 79f3795aa80c2c2c4971961d8dfc767b2d39ab17"
+          "comment": "source reference: a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
         },
         {
           "type": "website",
@@ -2066,11 +2066,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "79f3795aa80c2c2c4971961d8dfc767b2d39ab17"
+          "value": "a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "79f3795aa80c2c2c4971961d8dfc767b2d39ab17"
+          "value": "a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
         },
         {
           "name": "cdx:composer:package:type",
@@ -9127,8 +9127,8 @@
       "type": "library",
       "name": "node",
       "group": "@types",
-      "version": "26.6.6",
-      "bom-ref": "filinq@1.0.0|@types/node@26.6.6",
+      "version": "26.6.11",
+      "bom-ref": "filinq@1.0.0|@types/node@26.6.11",
       "licenses": [
         {
           "license": {
@@ -9136,15 +9136,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40types/node@26.6.6",
+      "purl": "pkg:npm/%40types/node@26.6.11",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@types/node/-/node-26.6.6.tgz",
+          "url": "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "333423fbc2b1dd7238d0e994004e90a21e7c64c36cb4d34cc27da77dddea5ac7deee70cd4aa24dcdeb389e3873e801f0ad21ce7df48bc1753ac9be3be10e1aa2"
+              "content": "b94c90d972c4cfe117877e25992dc684aae4aa7ffc154eca522291a64df8ec0b766e69cc556b2ce39cb3f1be051bfb54b66575b55ffe4d59084c8b4f44ec9e79"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9370,8 +9370,8 @@
       "type": "library",
       "name": "parser",
       "group": "@typescript-eslint",
-      "version": "8.72.2",
-      "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.72.2",
+      "version": "8.74.0",
+      "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0",
       "licenses": [
         {
           "license": {
@@ -9379,15 +9379,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40typescript-eslint/parser@8.72.2",
+      "purl": "pkg:npm/%40typescript-eslint/parser@8.74.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.72.2.tgz",
+          "url": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.74.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "9653fe4f562e24e2e5c447223fa3b2406b73e52331ca7fbd2c0d81bd9c394664e81956b5cb86de1035502fa1a37bb4f9585621d7d5911230c237d12fe209b900"
+              "content": "79cafc01876283b6af564c5a1dd42fc479c827f98eca588ee06bffb9617cabaf6f05ec3fcf7b1ec6a0701d4657e55aa5f8db34c38b07ea004b9080866cebc990"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9402,119 +9402,346 @@
           "name": "cdx:npm:package:path",
           "value": "node_modules/@typescript-eslint/parser"
         }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "project-service",
-      "group": "@typescript-eslint",
-      "version": "8.72.2",
-      "bom-ref": "filinq@1.0.0|@typescript-eslint/project-service@8.72.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
       ],
-      "purl": "pkg:npm/%40typescript-eslint/project-service@8.72.2",
-      "externalReferences": [
+      "components": [
         {
-          "url": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.72.2.tgz",
-          "type": "distribution",
-          "hashes": [
+          "type": "library",
+          "name": "scope-manager",
+          "group": "@typescript-eslint",
+          "version": "8.74.0",
+          "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0|@typescript-eslint/scope-manager@8.74.0",
+          "licenses": [
             {
-              "alg": "SHA-512",
-              "content": "eb2e5d2d365d1e123c121df2210fdb7d08512b09f97be4e9263eb8a35f029e0734896fc10ab56faebeb3198a973e7607df5bba617018885874faac57e66c9b27"
+              "license": {
+                "id": "MIT"
+              }
             }
           ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@typescript-eslint/project-service"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "scope-manager",
-      "group": "@typescript-eslint",
-      "version": "8.72.2",
-      "bom-ref": "filinq@1.0.0|@typescript-eslint/scope-manager@8.72.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40typescript-eslint/scope-manager@8.72.2",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.72.2.tgz",
-          "type": "distribution",
-          "hashes": [
+          "purl": "pkg:npm/%40typescript-eslint/scope-manager@8.74.0",
+          "externalReferences": [
             {
-              "alg": "SHA-512",
-              "content": "888a0c27affc735fd0a453721635347756333dca3832c663430d24dd5faf7f33560059949af865c8ca181286180d065773e27a1a2d57e577319735b6b5a20819"
+              "url": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.74.0.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "92939da6ee02a56379537f28c777fbdbb0f059106d500561c9426da930587b981fdb0628c5a73b3e028fd78b71af137b20256d72394b7738ea7d18294a70cabd"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
             }
           ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/scope-manager"
+            }
+          ]
         },
         {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@typescript-eslint/scope-manager"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "tsconfig-utils",
-      "group": "@typescript-eslint",
-      "version": "8.72.2",
-      "bom-ref": "filinq@1.0.0|@typescript-eslint/tsconfig-utils@8.72.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40typescript-eslint/tsconfig-utils@8.72.2",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.72.2.tgz",
-          "type": "distribution",
-          "hashes": [
+          "type": "library",
+          "name": "types",
+          "group": "@typescript-eslint",
+          "version": "8.74.0",
+          "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0|@typescript-eslint/types@8.74.0",
+          "licenses": [
             {
-              "alg": "SHA-512",
-              "content": "fa1de20a0657b9336da0b5dc9e78cfd766541cb32aa147081cf7d0ac51174d4aaf6fd745f102bd6f99efe55b52a397cb91d1ee92cf1e85b4f3663deb226026f7"
+              "license": {
+                "id": "MIT"
+              }
             }
           ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
+          "purl": "pkg:npm/%40typescript-eslint/types@8.74.0",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.74.0.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "3299ccac90953693f58952fc3621e4419810a883011f97b00c650f061d69a905f016d3058ec975334dd07183d79afeacb42284885d0f37b0866d4d596d717310"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/types"
+            }
+          ]
         },
         {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@typescript-eslint/tsconfig-utils"
+          "type": "library",
+          "name": "typescript-estree",
+          "group": "@typescript-eslint",
+          "version": "8.74.0",
+          "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0|@typescript-eslint/typescript-estree@8.74.0",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40typescript-eslint/typescript-estree@8.74.0",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.74.0.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "c0bdf8f24ea5f760cd1be90f3f9ad5a4ac0d068cfb6b7c51672dd33ca735bb2990b6d77bbbb81c32fdde10d99cba1e028c2e263b71533340d8b2d1573320cbbb"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/typescript-estree"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "visitor-keys",
+          "group": "@typescript-eslint",
+          "version": "8.74.0",
+          "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0|@typescript-eslint/visitor-keys@8.74.0",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40typescript-eslint/visitor-keys@8.74.0",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.74.0.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "5d26663ad3146d608120cfb604ad77e05c8c1719a5975996da63cb93f3d2c18418cc620f320240a8bf76f54e2a5d58b32efed7ab96fbaf8d7fa3b3a66eec24d2"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/visitor-keys"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "project-service",
+          "group": "@typescript-eslint",
+          "version": "8.74.0",
+          "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0|@typescript-eslint/project-service@8.74.0",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40typescript-eslint/project-service@8.74.0",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.74.0.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "cff9b29ae13e26511e48522fdcca3bd04be01b5673ef81e5d080df1317d7bad01100ff37e1bb7e329a530fb9950309993b419dc5d3808b48db4da9bbe3d787ea"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/project-service"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "tsconfig-utils",
+          "group": "@typescript-eslint",
+          "version": "8.74.0",
+          "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0|@typescript-eslint/tsconfig-utils@8.74.0",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40typescript-eslint/tsconfig-utils@8.74.0",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.74.0.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "a74ef002e692e818c26203925ca262e1886f4e701fedf886dfb7bd4c77299d869012dd908934d86562b05053607918b2c2232e75ace1ce075d022ad9d06807b5"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/tsconfig-utils"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "minimatch",
+          "version": "11.0.10",
+          "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0|minimatch@11.0.10",
+          "licenses": [
+            {
+              "license": {
+                "id": "BlueOak-1.0.0"
+              }
+            }
+          ],
+          "purl": "pkg:npm/minimatch@11.0.10",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "2f7fdc8e143913a95fb74542a7fda63b721cef8467bad2b2debcfb886c29ffac3584a70edbada0dab6df69c172c3a7818a0e4e748d27bb93e9b80d3f590b3d4f"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@typescript-eslint/parser/node_modules/minimatch"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "semver",
+          "version": "7.8.6",
+          "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0|semver@7.8.6",
+          "licenses": [
+            {
+              "license": {
+                "id": "ISC"
+              }
+            }
+          ],
+          "purl": "pkg:npm/semver@7.8.6",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@typescript-eslint/parser/node_modules/semver"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "eslint-visitor-keys",
+          "version": "5.0.1",
+          "bom-ref": "filinq@1.0.0|@typescript-eslint/parser@8.74.0|eslint-visitor-keys@5.0.1",
+          "licenses": [
+            {
+              "license": {
+                "id": "Apache-2.0"
+              }
+            }
+          ],
+          "purl": "pkg:npm/eslint-visitor-keys@5.0.1",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-5.0.1.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "b43e34787c40df98743c421935e223907a034786238c9a77e1b88cd260efa6505efff981f881c2a870c657ba7117eecc9254ef8a085c08f3d90bbca75b28dd4c"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@typescript-eslint/parser/node_modules/eslint-visitor-keys"
+            }
+          ]
         }
       ]
     },
@@ -9553,160 +9780,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@typescript-eslint/types"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "typescript-estree",
-      "group": "@typescript-eslint",
-      "version": "8.72.2",
-      "bom-ref": "filinq@1.0.0|@typescript-eslint/typescript-estree@8.72.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40typescript-eslint/typescript-estree@8.72.2",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.72.2.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "a50106a882bf72a12f2a2bd559a14b6297bb5d87a31717ee00e8b89aed6801616f228dfa6911c8f5eb11153531708cbfcfc378f36449c87f8ba5907464853b3b"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@typescript-eslint/typescript-estree"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "semver",
-          "version": "7.8.6",
-          "bom-ref": "filinq@1.0.0|@typescript-eslint/typescript-estree@8.72.2|semver@7.8.6",
-          "licenses": [
-            {
-              "license": {
-                "id": "ISC"
-              }
-            }
-          ],
-          "purl": "pkg:npm/semver@7.8.6",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@typescript-eslint/typescript-estree/node_modules/semver"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "visitor-keys",
-      "group": "@typescript-eslint",
-      "version": "8.72.2",
-      "bom-ref": "filinq@1.0.0|@typescript-eslint/visitor-keys@8.72.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40typescript-eslint/visitor-keys@8.72.2",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.72.2.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "3401ab8e7d0f8ad8eaceafc6920302e240589b6df73d0f067dfc90f7e913037025350604cce7f6e4420cd360401d9bf9151252a47a4993e386531564381f7719"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@typescript-eslint/visitor-keys"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "eslint-visitor-keys",
-          "version": "5.0.1",
-          "bom-ref": "filinq@1.0.0|@typescript-eslint/visitor-keys@8.72.2|eslint-visitor-keys@5.0.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "Apache-2.0"
-              }
-            }
-          ],
-          "purl": "pkg:npm/eslint-visitor-keys@5.0.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-5.0.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "b43e34787c40df98743c421935e223907a034786238c9a77e1b88cd260efa6505efff981f881c2a870c657ba7117eecc9254ef8a085c08f3d90bbca75b28dd4c"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@typescript-eslint/visitor-keys/node_modules/eslint-visitor-keys"
-            }
-          ]
         }
       ]
     },
@@ -10124,8 +10197,8 @@
       "type": "library",
       "name": "compiler-core",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|@vue/compiler-core@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|@vue/compiler-core@3.5.47",
       "licenses": [
         {
           "license": {
@@ -10133,15 +10206,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-core@3.5.45",
+      "purl": "pkg:npm/%40vue/compiler-core@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-core/-/compiler-core-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-core/-/compiler-core-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5c61c9acceae7d901101cff0fadc8eb304adc3db5d2a2a8228149c23880668dc43f9a686bbf1d05a0289f8922d8d12cfa9e9d0ee213b1bc0090bb4f97b0d69fa"
+              "content": "c5b50a5ed3f1f71338f2076919ab68cf133276ac300b1c1adcddc7447d9bb03c25c20c153cf018e4e7fb6639fdb51b9fd5b422f48acd114bdfae203bc5800b84"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10158,7 +10231,7 @@
           "type": "library",
           "name": "entities",
           "version": "7.0.1",
-          "bom-ref": "filinq@1.0.0|@vue/compiler-core@3.5.45|entities@7.0.1",
+          "bom-ref": "filinq@1.0.0|@vue/compiler-core@3.5.47|entities@7.0.1",
           "licenses": [
             {
               "license": {
@@ -10191,7 +10264,7 @@
           "type": "library",
           "name": "estree-walker",
           "version": "2.0.2",
-          "bom-ref": "filinq@1.0.0|@vue/compiler-core@3.5.45|estree-walker@2.0.2",
+          "bom-ref": "filinq@1.0.0|@vue/compiler-core@3.5.47|estree-walker@2.0.2",
           "licenses": [
             {
               "license": {
@@ -10226,8 +10299,8 @@
       "type": "library",
       "name": "compiler-dom",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|@vue/compiler-dom@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|@vue/compiler-dom@3.5.47",
       "licenses": [
         {
           "license": {
@@ -10235,15 +10308,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-dom@3.5.45",
+      "purl": "pkg:npm/%40vue/compiler-dom@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-dom/-/compiler-dom-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-dom/-/compiler-dom-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2db3f6775f4648e6063e6bcc04109525596fed32ad8ccd427decaeddc6226bbdb4a649d93fed5c2d7ec7e4c55ab6faee4fa32e26188fb8d6d0056fcc0e7fc4c0"
+              "content": "152472317908a3ea9f60d0141693e2a52bd7cec6c7eee43670870d224e3f929712c28cb6a2c208ad5cae3cd1b5bd6e809ef7fa914f0e89bfa262cda1051a2290"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10260,8 +10333,8 @@
       "type": "library",
       "name": "compiler-sfc",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|@vue/compiler-sfc@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|@vue/compiler-sfc@3.5.47",
       "licenses": [
         {
           "license": {
@@ -10269,15 +10342,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-sfc@3.5.45",
+      "purl": "pkg:npm/%40vue/compiler-sfc@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-sfc/-/compiler-sfc-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-sfc/-/compiler-sfc-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "30a1636f6517d0cfe5fe385fcea30bac8f15338a5fbc5286de9a8566449914744bb4d95dfcee11b543d91564b086ba3fd78a8ff3c5101245b31f1019010d2db3"
+              "content": "4f60d18bb26d7e070772bb3c027c779d1d380d798dbf243adc7eb30160a0292c9ba99245947f94d40ead3306a916bc492d90bb7e494b0cff02f41c48b8b9c72d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10294,7 +10367,7 @@
           "type": "library",
           "name": "estree-walker",
           "version": "2.0.2",
-          "bom-ref": "filinq@1.0.0|@vue/compiler-sfc@3.5.45|estree-walker@2.0.2",
+          "bom-ref": "filinq@1.0.0|@vue/compiler-sfc@3.5.47|estree-walker@2.0.2",
           "licenses": [
             {
               "license": {
@@ -10327,7 +10400,7 @@
           "type": "library",
           "name": "magic-string",
           "version": "0.30.21",
-          "bom-ref": "filinq@1.0.0|@vue/compiler-sfc@3.5.45|magic-string@0.30.21",
+          "bom-ref": "filinq@1.0.0|@vue/compiler-sfc@3.5.47|magic-string@0.30.21",
           "licenses": [
             {
               "license": {
@@ -10362,8 +10435,8 @@
       "type": "library",
       "name": "compiler-ssr",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|@vue/compiler-ssr@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|@vue/compiler-ssr@3.5.47",
       "licenses": [
         {
           "license": {
@@ -10371,15 +10444,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-ssr@3.5.45",
+      "purl": "pkg:npm/%40vue/compiler-ssr@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-ssr/-/compiler-ssr-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-ssr/-/compiler-ssr-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "445e6c6d939f633e402b4d2d389527d8fc055d1d9f4b5bb61d5cc8f03f5517dac6005c6e181aa0d9b075909dd91cca6ba9296d5e74fd31913522caa348cf287b"
+              "content": "ec293ed9e2247ed082c3fd3b19a18984fa07e5407618b98fe17433e418f2572b8bd0210ac34590bcb55bd224dd84cb1275cbdc59f2930befd37ff34918e6b6ef"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10498,8 +10571,8 @@
       "type": "library",
       "name": "reactivity",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|@vue/reactivity@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|@vue/reactivity@3.5.47",
       "licenses": [
         {
           "license": {
@@ -10507,15 +10580,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/reactivity@3.5.45",
+      "purl": "pkg:npm/%40vue/reactivity@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/reactivity/-/reactivity-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/reactivity/-/reactivity-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5aa932b9b356a48e0e6013a2a52ae322cb0c7493bc2b58bd66db3f5a6f04af5d3fd26b0e1300b25965af667008ed65b7910b13a2783a0c9a7c09b6febdde1c3c"
+              "content": "ea2baca473b29fdc9e9ea87010b42239e05af895f76e92d569dc20f1cc0d92c96a70e2591ee494b1b17b114c3dda757889f2a367317bf044272d3847c0e9df00"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10532,8 +10605,8 @@
       "type": "library",
       "name": "runtime-core",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|@vue/runtime-core@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|@vue/runtime-core@3.5.47",
       "licenses": [
         {
           "license": {
@@ -10541,15 +10614,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/runtime-core@3.5.45",
+      "purl": "pkg:npm/%40vue/runtime-core@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/runtime-core/-/runtime-core-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/runtime-core/-/runtime-core-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "6f320edfe140063a63f39b8829273e4278f7ebfb310cd237b5c1fd8bac3ac4a03593a7b47a3bf41b48cc09f78906f2b7c862f95db2770cc663f8296ac821c563"
+              "content": "85de688e2ff4625075e1de242ef99af278fdab496d62e58b4bd3a2ec804d76a84d4cf371ce63118b88917c8e97ec8eae7fa6bb1ad0fb3d961d1996fff5fbe2c7"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10566,8 +10639,8 @@
       "type": "library",
       "name": "runtime-dom",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|@vue/runtime-dom@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|@vue/runtime-dom@3.5.47",
       "licenses": [
         {
           "license": {
@@ -10575,15 +10648,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/runtime-dom@3.5.45",
+      "purl": "pkg:npm/%40vue/runtime-dom@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/runtime-dom/-/runtime-dom-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/runtime-dom/-/runtime-dom-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "66f45314c0e07ea4c3616bc97e8569413271d5137933a97b3f277ac1f758d8d697cdb3d0561f5ecde41815b34f3fa6c8711567d92a92491db937f8d25baf4117"
+              "content": "b8449096c825016178d25912b8ef589ada3e3426a058fd436cba59a4cbd734257e0000eac6e1f969ac49aeecbffd8bb2d15b76b61ff6e4f61c11ac0f97762707"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10600,8 +10673,8 @@
       "type": "library",
       "name": "server-renderer",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|@vue/server-renderer@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|@vue/server-renderer@3.5.47",
       "licenses": [
         {
           "license": {
@@ -10609,15 +10682,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/server-renderer@3.5.45",
+      "purl": "pkg:npm/%40vue/server-renderer@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/server-renderer/-/server-renderer-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/server-renderer/-/server-renderer-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "d5f357507861b167f81152f85e2c5b18153998a76221724007cd9f787453c8f3e8e99504616209b8479497799557a403069e741c9397e286cb87161796b8ebcc"
+              "content": "5a81ed3888b49acbd693ce75e744dc08459d29f78470f3b6c28f324349568b551688d8e25568bee5929884ee201dee03e4d6f4b81541cd924eb497d2f8902cb4"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10634,8 +10707,8 @@
       "type": "library",
       "name": "shared",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|@vue/shared@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|@vue/shared@3.5.47",
       "licenses": [
         {
           "license": {
@@ -10643,15 +10716,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/shared@3.5.45",
+      "purl": "pkg:npm/%40vue/shared@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/shared/-/shared-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/shared/-/shared-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "b9ef5f80799534f94fee25b7f9cc68057fc29e5c39ddd1e5552c3424a198eb3d6539b83ca47a23f76f0cda7cc6e3fc95b0c67735a459dacdb3eb5b82d7a343c1"
+              "content": "32b201880a163c4b3d3418366449538216943037e954bf996e8830df5b1a63dbe61d74a106770e014cee62401501245607702c0e1802727f0bf4b0c6ecb7b3d9"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -13636,8 +13709,8 @@
     {
       "type": "library",
       "name": "csstype",
-      "version": "3.2.3",
-      "bom-ref": "filinq@1.0.0|csstype@3.2.3",
+      "version": "3.2.4",
+      "bom-ref": "filinq@1.0.0|csstype@3.2.4",
       "licenses": [
         {
           "license": {
@@ -13645,15 +13718,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/csstype@3.2.3",
+      "purl": "pkg:npm/csstype@3.2.4",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/csstype/-/csstype-3.2.3.tgz",
+          "url": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "cf51c629c632db103c00641fc2b9f43c0cbe3c1ed7fc64a3dd45495bda8aca7e37c566be825e675e6538aaa2cc4735952c50bc2aeb145fc4ffd240a2398a4021"
+              "content": "3e829aa0fcd06a99c4a2a5129c7c75bba5ba92ef0254480ab27a669b35379b59f09227693c143c57f66adbe6d636bb0e2a828bc1319d6f1eb117b0573f5ccb55"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -18715,8 +18788,8 @@
     {
       "type": "library",
       "name": "marked",
-      "version": "18.2.0",
-      "bom-ref": "filinq@1.0.0|marked@18.2.0",
+      "version": "18.3.0",
+      "bom-ref": "filinq@1.0.0|marked@18.3.0",
       "licenses": [
         {
           "license": {
@@ -18724,15 +18797,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/marked@18.2.0",
+      "purl": "pkg:npm/marked@18.3.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/marked/-/marked-18.2.0.tgz",
+          "url": "https://registry.npmjs.org/marked/-/marked-18.3.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "29a78bfad01bb6f23ddf4abb1c4d8f3799585d8753f048929b11e537a177aec7dbe7bc1de66a795b94cb6b3a5d8f88a74d00497608d8c1bb38d16ff4554194f9"
+              "content": "79df3398f5e505bdd47c65cde621cc43232116976a2e0a15e6e9945f1fd0d51f855b7abc569aa9ca8294c2510d2fd6a9a68d9432f34b5110d5693dc030eaf218"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23147,8 +23220,8 @@
     {
       "type": "library",
       "name": "source-map-js",
-      "version": "1.2.2",
-      "bom-ref": "filinq@1.0.0|source-map-js@1.2.2",
+      "version": "1.3.0",
+      "bom-ref": "filinq@1.0.0|source-map-js@1.3.0",
       "licenses": [
         {
           "license": {
@@ -23156,15 +23229,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/source-map-js@1.2.2",
+      "purl": "pkg:npm/source-map-js@1.3.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz",
+          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2868fff18e37c77e5a6550edb7e27898ad61a0b18750b3187d290e0c93508cd0c2de85b53ea3e8c4cc28d292d4b1633f5041b338dfcdc5e1f2c047cd5cd3f757"
+              "content": "a5d5157c859c2b490280af37d626ea9190dc2fb23dce58e33aed134059c0f9f890eb2d4262a601ed19133871cee39146320e4ffccbe4ffee13a10ee001800be5"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -25592,8 +25665,8 @@
     {
       "type": "library",
       "name": "vue",
-      "version": "3.5.45",
-      "bom-ref": "filinq@1.0.0|vue@3.5.45",
+      "version": "3.5.47",
+      "bom-ref": "filinq@1.0.0|vue@3.5.47",
       "licenses": [
         {
           "license": {
@@ -25601,15 +25674,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue@3.5.45",
+      "purl": "pkg:npm/vue@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vue/-/vue-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/vue/-/vue-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ddcbec89bf26f5cd2f076e3e3032ac81c5b8f836b8c5a065f59ff94db9b6a66488b113f172297871d5e35e556c989da0eb85c9a3987e21177baec7464fda596b"
+              "content": "79bd965f6f18f3de6ef704955435ebe69be2a476f753cc12bd8aa84f9514a86e627663634f5ebd0439e18a039f9043fecc8ea70d59e11ea660ac446927dd0cd3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -26252,19 +26325,19 @@
       "ref": "myclabs/deep-copy-1.13.4.0"
     },
     {
-      "ref": "opis/json-schema-2.6.2.0",
+      "ref": "opis/json-schema-2.6.3.0",
       "dependsOn": [
-        "opis/string-2.1.0.0",
-        "opis/uri-1.1.0.0"
+        "opis/string-2.2.0.0",
+        "opis/uri-1.2.0.0"
       ]
     },
     {
-      "ref": "opis/string-2.1.0.0"
+      "ref": "opis/string-2.2.0.0"
     },
     {
-      "ref": "opis/uri-1.1.0.0",
+      "ref": "opis/uri-1.2.0.0",
       "dependsOn": [
-        "opis/string-2.1.0.0"
+        "opis/string-2.2.0.0"
       ]
     },
     {
@@ -26317,86 +26390,86 @@
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-barcode-2.17.6.0",
+      "ref": "tecnickcom/tc-lib-barcode-2.17.7.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-color-3.1.1.0"
+        "tecnickcom/tc-lib-color-3.2.1.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-color-3.1.1.0"
+      "ref": "tecnickcom/tc-lib-color-3.2.1.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-file-3.9.13.0"
+      "ref": "tecnickcom/tc-lib-file-3.9.14.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-8.85.1.0",
+      "ref": "tecnickcom/tc-lib-pdf-8.88.0.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-barcode-2.17.6.0",
-        "tecnickcom/tc-lib-color-3.1.1.0",
-        "tecnickcom/tc-lib-file-3.9.13.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0",
-        "tecnickcom/tc-lib-pdf-font-4.9.3.0",
-        "tecnickcom/tc-lib-pdf-graph-2.18.9.0",
-        "tecnickcom/tc-lib-pdf-image-3.15.5.0",
-        "tecnickcom/tc-lib-pdf-page-4.18.3.0",
-        "tecnickcom/tc-lib-pdf-parser-3.16.10.0",
-        "tecnickcom/tc-lib-pdf-sign-2.0.13.0",
-        "tecnickcom/tc-lib-unicode-3.3.1.0",
-        "tecnickcom/tc-lib-unicode-data-3.1.5.0"
+        "tecnickcom/tc-lib-barcode-2.17.7.0",
+        "tecnickcom/tc-lib-color-3.2.1.0",
+        "tecnickcom/tc-lib-file-3.9.14.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0",
+        "tecnickcom/tc-lib-pdf-font-4.10.1.0",
+        "tecnickcom/tc-lib-pdf-graph-2.18.10.0",
+        "tecnickcom/tc-lib-pdf-image-3.15.6.0",
+        "tecnickcom/tc-lib-pdf-page-4.19.1.0",
+        "tecnickcom/tc-lib-pdf-parser-3.16.11.0",
+        "tecnickcom/tc-lib-pdf-sign-2.0.14.0",
+        "tecnickcom/tc-lib-unicode-3.3.2.0",
+        "tecnickcom/tc-lib-unicode-data-3.1.6.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0"
+      "ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-filter-2.11.12.0"
+      "ref": "tecnickcom/tc-lib-pdf-filter-2.11.13.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-font-4.9.3.0",
+      "ref": "tecnickcom/tc-lib-pdf-font-4.10.1.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-file-3.9.13.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0",
-        "tecnickcom/tc-lib-unicode-data-3.1.5.0"
+        "tecnickcom/tc-lib-file-3.9.14.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0",
+        "tecnickcom/tc-lib-unicode-data-3.1.6.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-graph-2.18.9.0",
+      "ref": "tecnickcom/tc-lib-pdf-graph-2.18.10.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-color-3.1.1.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0"
+        "tecnickcom/tc-lib-color-3.2.1.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-image-3.15.5.0",
+      "ref": "tecnickcom/tc-lib-pdf-image-3.15.6.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-file-3.9.13.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0"
+        "tecnickcom/tc-lib-file-3.9.14.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-page-4.18.3.0",
+      "ref": "tecnickcom/tc-lib-pdf-page-4.19.1.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-color-3.1.1.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0"
+        "tecnickcom/tc-lib-color-3.2.1.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-parser-3.16.10.0",
+      "ref": "tecnickcom/tc-lib-pdf-parser-3.16.11.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-pdf-filter-2.11.12.0"
+        "tecnickcom/tc-lib-pdf-filter-2.11.13.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-sign-2.0.13.0"
+      "ref": "tecnickcom/tc-lib-pdf-sign-2.0.14.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-unicode-3.3.1.0",
+      "ref": "tecnickcom/tc-lib-unicode-3.3.2.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-unicode-data-3.1.5.0"
+        "tecnickcom/tc-lib-unicode-data-3.1.6.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-unicode-data-3.1.5.0"
+      "ref": "tecnickcom/tc-lib-unicode-data-3.1.6.0"
     },
     {
       "ref": "thiagoalessio/tesseract_ocr-2.13.0.0"
@@ -26414,13 +26487,13 @@
       "dependsOn": [
         "adbario/php-dot-notation-3.6.0.0",
         "mpdf/mpdf-8.3.1.0",
-        "opis/json-schema-2.6.2.0",
+        "opis/json-schema-2.6.3.0",
         "phpoffice/phpword-1.4.0.0",
         "psr/log-3.0.2.0",
         "setasign/fpdf-1.9.0.0",
         "symfony/uid-6.4.32.0",
         "symfony/yaml-6.4.50.0",
-        "tecnickcom/tc-lib-pdf-8.85.1.0",
+        "tecnickcom/tc-lib-pdf-8.88.0.0",
         "thiagoalessio/tesseract_ocr-2.13.0.0",
         "twig/twig-3.31.1.0"
       ]
