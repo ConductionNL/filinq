@@ -50,9 +50,11 @@ use OCP\Util;
 class EditorRelayScriptListener implements IEventListener {
 
 	/**
-	 * The relay script, a webpack entry of its own.
+	 * The relay script, a webpack entry of its own. Its name holds "l10n", so
+	 * Util::addScript adds no filinq catalogue to the other app's page; the
+	 * relay loads it when it reports an outcome (src/l10nOnDemand.js).
 	 */
-	public const SCRIPT = 'filinq-editor-relay';
+	public const SCRIPT = 'filinq-editor-relay-l10nOnDemand';
 
 	/**
 	 * The Files app: its viewer opens the editors in a frame of the Files page.
