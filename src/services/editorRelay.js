@@ -338,11 +338,12 @@ function toast(kind, message) {
  * @param {function(object, object, object): Promise<{applied: number}>} [options.deliver] Applies a delivery through a handle (editorDelivery's `deliverEdit`).
  * @param {function(object, object): Promise<void>} [options.flush] Saves the open editor (editorDelivery's `flushOpenEditor`).
  * @param {function(number): Promise<object>} [options.readText] Reads the stored document back by file id.
+ * @param {function(): Promise<void>} [options.translations] Loads filinq's catalogue before an outcome is worded (the relay's script carries none).
  * @param {function(string, string): void} [options.notify] Tells the user: `(kind, message)`.
  * @return {EditorRelay}
  * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
-export function createEditorRelay({ root, deliver = deliverEdit, flush = flushOpenEditor, readText = readStoredDocument, notify = toast }) {
+export function createEditorRelay({ root, deliver = deliverEdit, flush = flushOpenEditor, readText = readStoredDocument, notify = toast, translations = () => Promise.resolve() }) {
 	/**
 	 * Report an outcome to the page and the user.
 	 *
@@ -405,6 +406,8 @@ export function createEditorRelay({ root, deliver = deliverEdit, flush = flushOp
 				return null
 			}
 
+			// Every outcome below is worded for the user: filinq's catalogue first.
+			await translations()
 			const fileId = delivery.fileId ?? null
 			const name = String(delivery.name ?? '')
 			const suite = String(delivery.suite ?? '')

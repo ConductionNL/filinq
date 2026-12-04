@@ -147,7 +147,8 @@ function resolveRelativeImport(fromDir, specifier) {
 
 /**
  * Extract every relative (`.`-prefixed) import specifier referenced by an
- * `import ... from '<specifier>'` statement in raw source text. Deliberately
+ * `import ... from '<specifier>'` statement or a dynamic `import('<specifier>')`
+ * in raw source text. Deliberately
  * bounded (not per-line) so a brace-wrapped import spanning multiple lines
  * (`import {\n  Foo,\n} from '../x.js'`) is still found — the guard's whole
  * purpose is to survive incidental reformatting, not just today's style.
@@ -162,6 +163,13 @@ function extractRelativeImportSpecifiers(text) {
 	const re = /\bimport\b[\s\S]{0,400}?\bfrom\s+['"](\.[^'"]+)['"]/g
 	let match
 	while ((match = re.exec(text)) !== null) {
+		specifiers.push(match[1])
+	}
+	// A dynamic `import('./x.js')` (with or without a webpackChunkName comment)
+	// reaches its target as surely as a static import: an entry may defer a
+	// module until it is needed (src/dashboard.js loads the widgets this way).
+	const dynamicRe = /\bimport\s*\(\s*(?:\/\*[\s\S]*?\*\/\s*)?['"](\.[^'"]+)['"]\s*\)/g
+	while ((match = dynamicRe.exec(text)) !== null) {
 		specifiers.push(match[1])
 	}
 	return specifiers
