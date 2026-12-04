@@ -150,4 +150,19 @@ class EditorRelayScriptListenerTest extends TestCase {
 		self::assertFalse(condition: $listener->hostsAnEditor(app: 'onlyoffice'));
 
 	}//end testWithoutARegistryOnlyFilesHostsAnEditor()
+	/**
+	 * The relay's file name keeps core from adding filinq's catalogue, and is the file webpack writes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+	 */
+	public function testTheRelayIsAddedWithoutTheCatalogue(): void {
+		self::assertStringContainsString(needle: 'l10n', haystack: EditorRelayScriptListener::SCRIPT);
+		self::assertStringContainsString(
+			needle: "filename: appId + '-editor-relay-l10nOnDemand.js'",
+			haystack: (string)file_get_contents(dirname(__DIR__, 3).'/webpack.config.js')
+		);
+		self::assertSame(expected: 'filinq-editor-relay-l10nOnDemand', actual: EditorRelayScriptListener::SCRIPT);
+	}//end testTheRelayIsAddedWithoutTheCatalogue()
 }//end class

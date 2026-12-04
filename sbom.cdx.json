@@ -384,10 +384,10 @@
       ]
     },
     {
-      "bom-ref": "opis/json-schema-2.6.2.0",
+      "bom-ref": "opis/json-schema-2.6.3.0",
       "type": "library",
       "name": "json-schema",
-      "version": "2.6.2",
+      "version": "2.6.3",
       "group": "opis",
       "description": "Json Schema Validator for PHP",
       "author": "Sorin Sarca, Marius Sarca",
@@ -398,17 +398,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/json-schema@2.6.2",
+      "purl": "pkg:composer/opis/json-schema@2.6.3",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/json-schema/zipball/b87b424da3fbeaab09567910fda48dc88d9dcbd8",
-          "comment": "dist reference: b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "url": "https://api.github.com/repos/opis/json-schema/zipball/fa37275e1604aee00d2868a22c432302e4455751",
+          "comment": "dist reference: fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/json-schema.git",
-          "comment": "source reference: b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "comment": "source reference: fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "type": "website",
@@ -422,18 +422,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/json-schema/tree/2.6.2",
+          "url": "https://github.com/opis/json-schema/tree/2.6.3",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "value": "fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "value": "fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "name": "cdx:composer:package:type",
@@ -442,10 +442,10 @@
       ]
     },
     {
-      "bom-ref": "opis/string-2.1.0.0",
+      "bom-ref": "opis/string-2.2.0.0",
       "type": "library",
       "name": "string",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "group": "opis",
       "description": "Multibyte strings as objects",
       "author": "Marius Sarca, Sorin Sarca",
@@ -456,17 +456,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/string@2.1.0",
+      "purl": "pkg:composer/opis/string@2.2.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/string/zipball/3e4d2aaff518ac518530b89bb26ed40f4503635e",
-          "comment": "dist reference: 3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "url": "https://api.github.com/repos/opis/string/zipball/56523d2610f4bf77b7400644b4cadf578b157a11",
+          "comment": "dist reference: 56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/string.git",
-          "comment": "source reference: 3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "comment": "source reference: 56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "type": "website",
@@ -480,18 +480,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/string/tree/2.1.0",
+          "url": "https://github.com/opis/string/tree/2.2.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "value": "56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "value": "56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "name": "cdx:composer:package:type",
@@ -500,10 +500,10 @@
       ]
     },
     {
-      "bom-ref": "opis/uri-1.1.0.0",
+      "bom-ref": "opis/uri-1.2.0.0",
       "type": "library",
       "name": "uri",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "group": "opis",
       "description": "Build, parse and validate URIs and URI-templates",
       "author": "Marius Sarca, Sorin Sarca",
@@ -514,17 +514,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/uri@1.1.0",
+      "purl": "pkg:composer/opis/uri@1.2.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/uri/zipball/0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a",
-          "comment": "dist reference: 0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "url": "https://api.github.com/repos/opis/uri/zipball/d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47",
+          "comment": "dist reference: d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/uri.git",
-          "comment": "source reference: 0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "comment": "source reference: d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "type": "website",
@@ -538,18 +538,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/uri/tree/1.1.0",
+          "url": "https://github.com/opis/uri/tree/1.2.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "value": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "value": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1267,10 +1267,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-barcode-2.17.6.0",
+      "bom-ref": "tecnickcom/tc-lib-barcode-2.17.7.0",
       "type": "library",
       "name": "tc-lib-barcode",
-      "version": "2.17.6",
+      "version": "2.17.7",
       "group": "tecnickcom",
       "description": "PHP library to generate 73 types of linear, 2D and postal barcodes as SVG, PNG, HTML or GD images",
       "author": "Nicola Asuni",
@@ -1281,17 +1281,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-barcode@2.17.6",
+      "purl": "pkg:composer/tecnickcom/tc-lib-barcode@2.17.7",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-barcode/zipball/30a761b1b71f0d676483ede32afbb16626e915b0",
-          "comment": "dist reference: 30a761b1b71f0d676483ede32afbb16626e915b0"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-barcode/zipball/99e2f74c13ee39338fffd0b49964f31f426f49ef",
+          "comment": "dist reference: 99e2f74c13ee39338fffd0b49964f31f426f49ef"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-barcode.git",
-          "comment": "source reference: 30a761b1b71f0d676483ede32afbb16626e915b0"
+          "comment": "source reference: 99e2f74c13ee39338fffd0b49964f31f426f49ef"
         },
         {
           "type": "website",
@@ -1312,11 +1312,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "30a761b1b71f0d676483ede32afbb16626e915b0"
+          "value": "99e2f74c13ee39338fffd0b49964f31f426f49ef"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "30a761b1b71f0d676483ede32afbb16626e915b0"
+          "value": "99e2f74c13ee39338fffd0b49964f31f426f49ef"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1325,10 +1325,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-color-3.1.1.0",
+      "bom-ref": "tecnickcom/tc-lib-color-3.2.1.0",
       "type": "library",
       "name": "tc-lib-color",
-      "version": "3.1.1",
+      "version": "3.2.1",
       "group": "tecnickcom",
       "description": "PHP library to manipulate various color representations",
       "author": "Nicola Asuni",
@@ -1339,17 +1339,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-color@3.1.1",
+      "purl": "pkg:composer/tecnickcom/tc-lib-color@3.2.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-color/zipball/eaab4b89011d941e27ee2c7a5cd54efadddabc59",
-          "comment": "dist reference: eaab4b89011d941e27ee2c7a5cd54efadddabc59"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-color/zipball/c9f37d39c9326449522c9da79985b524be09f577",
+          "comment": "dist reference: c9f37d39c9326449522c9da79985b524be09f577"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-color.git",
-          "comment": "source reference: eaab4b89011d941e27ee2c7a5cd54efadddabc59"
+          "comment": "source reference: c9f37d39c9326449522c9da79985b524be09f577"
         },
         {
           "type": "website",
@@ -1370,11 +1370,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "eaab4b89011d941e27ee2c7a5cd54efadddabc59"
+          "value": "c9f37d39c9326449522c9da79985b524be09f577"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "eaab4b89011d941e27ee2c7a5cd54efadddabc59"
+          "value": "c9f37d39c9326449522c9da79985b524be09f577"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1383,10 +1383,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-file-3.9.13.0",
+      "bom-ref": "tecnickcom/tc-lib-file-3.9.14.0",
       "type": "library",
       "name": "tc-lib-file",
-      "version": "3.9.13",
+      "version": "3.9.14",
       "group": "tecnickcom",
       "description": "PHP library for safe low-level file access: byte-level reads, path allowlisting, file caching and directory lookup",
       "author": "Nicola Asuni",
@@ -1397,17 +1397,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-file@3.9.13",
+      "purl": "pkg:composer/tecnickcom/tc-lib-file@3.9.14",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-file/zipball/fea34b0038b0154e33cddfda49e9afd8549cbd1a",
-          "comment": "dist reference: fea34b0038b0154e33cddfda49e9afd8549cbd1a"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-file/zipball/55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0",
+          "comment": "dist reference: 55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-file.git",
-          "comment": "source reference: fea34b0038b0154e33cddfda49e9afd8549cbd1a"
+          "comment": "source reference: 55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
         },
         {
           "type": "website",
@@ -1428,11 +1428,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "fea34b0038b0154e33cddfda49e9afd8549cbd1a"
+          "value": "55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "fea34b0038b0154e33cddfda49e9afd8549cbd1a"
+          "value": "55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1441,10 +1441,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0",
       "type": "library",
       "name": "tc-lib-pdf-encrypt",
-      "version": "2.12.4",
+      "version": "2.12.5",
       "group": "tecnickcom",
       "description": "PHP library to encrypt and decrypt PDF data",
       "author": "Nicola Asuni",
@@ -1455,17 +1455,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-encrypt@2.12.4",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-encrypt@2.12.5",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-encrypt/zipball/d3fea61d6d14c5f162f4407ecd63e3c4629d82ce",
-          "comment": "dist reference: d3fea61d6d14c5f162f4407ecd63e3c4629d82ce"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-encrypt/zipball/b2d7d099e828c6e4f29b2726b297b2744527ac34",
+          "comment": "dist reference: b2d7d099e828c6e4f29b2726b297b2744527ac34"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-encrypt.git",
-          "comment": "source reference: d3fea61d6d14c5f162f4407ecd63e3c4629d82ce"
+          "comment": "source reference: b2d7d099e828c6e4f29b2726b297b2744527ac34"
         },
         {
           "type": "website",
@@ -1486,11 +1486,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "d3fea61d6d14c5f162f4407ecd63e3c4629d82ce"
+          "value": "b2d7d099e828c6e4f29b2726b297b2744527ac34"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "d3fea61d6d14c5f162f4407ecd63e3c4629d82ce"
+          "value": "b2d7d099e828c6e4f29b2726b297b2744527ac34"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1499,10 +1499,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-filter-2.11.12.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-filter-2.11.13.0",
       "type": "library",
       "name": "tc-lib-pdf-filter",
-      "version": "2.11.12",
+      "version": "2.11.13",
       "group": "tecnickcom",
       "description": "PHP library to decode PDF compression and encryption filters",
       "author": "Nicola Asuni",
@@ -1513,17 +1513,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-filter@2.11.12",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-filter@2.11.13",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-filter/zipball/90455dab65482c947523448dfcd2fa7c0cd61766",
-          "comment": "dist reference: 90455dab65482c947523448dfcd2fa7c0cd61766"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-filter/zipball/aad6d56c36781a9120ca0aefdd13e3774818bd78",
+          "comment": "dist reference: aad6d56c36781a9120ca0aefdd13e3774818bd78"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-filter.git",
-          "comment": "source reference: 90455dab65482c947523448dfcd2fa7c0cd61766"
+          "comment": "source reference: aad6d56c36781a9120ca0aefdd13e3774818bd78"
         },
         {
           "type": "website",
@@ -1544,11 +1544,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "90455dab65482c947523448dfcd2fa7c0cd61766"
+          "value": "aad6d56c36781a9120ca0aefdd13e3774818bd78"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "90455dab65482c947523448dfcd2fa7c0cd61766"
+          "value": "aad6d56c36781a9120ca0aefdd13e3774818bd78"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1557,10 +1557,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-font-4.9.3.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-font-4.10.1.0",
       "type": "library",
       "name": "tc-lib-pdf-font",
-      "version": "4.9.3",
+      "version": "4.10.1",
       "group": "tecnickcom",
       "description": "PHP library containing PDF font methods and utilities",
       "author": "Nicola Asuni",
@@ -1571,17 +1571,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-font@4.9.3",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-font@4.10.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-font/zipball/7401f6bf6a525965060d6daf308eb350266d54c6",
-          "comment": "dist reference: 7401f6bf6a525965060d6daf308eb350266d54c6"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-font/zipball/e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9",
+          "comment": "dist reference: e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-font.git",
-          "comment": "source reference: 7401f6bf6a525965060d6daf308eb350266d54c6"
+          "comment": "source reference: e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
         },
         {
           "type": "website",
@@ -1602,11 +1602,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "7401f6bf6a525965060d6daf308eb350266d54c6"
+          "value": "e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "7401f6bf6a525965060d6daf308eb350266d54c6"
+          "value": "e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1615,10 +1615,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-graph-2.18.9.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-graph-2.18.10.0",
       "type": "library",
       "name": "tc-lib-pdf-graph",
-      "version": "2.18.9",
+      "version": "2.18.10",
       "group": "tecnickcom",
       "description": "PHP library containing PDF graphic and geometric methods",
       "author": "Nicola Asuni",
@@ -1629,17 +1629,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-graph@2.18.9",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-graph@2.18.10",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-graph/zipball/f108beac09b337c15f82d790395a79a52b08eecd",
-          "comment": "dist reference: f108beac09b337c15f82d790395a79a52b08eecd"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-graph/zipball/dd2d1a932d519107f0772bc50554acf3dd817469",
+          "comment": "dist reference: dd2d1a932d519107f0772bc50554acf3dd817469"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-graph.git",
-          "comment": "source reference: f108beac09b337c15f82d790395a79a52b08eecd"
+          "comment": "source reference: dd2d1a932d519107f0772bc50554acf3dd817469"
         },
         {
           "type": "website",
@@ -1660,11 +1660,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "f108beac09b337c15f82d790395a79a52b08eecd"
+          "value": "dd2d1a932d519107f0772bc50554acf3dd817469"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "f108beac09b337c15f82d790395a79a52b08eecd"
+          "value": "dd2d1a932d519107f0772bc50554acf3dd817469"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1673,10 +1673,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-image-3.15.5.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-image-3.15.6.0",
       "type": "library",
       "name": "tc-lib-pdf-image",
-      "version": "3.15.5",
+      "version": "3.15.6",
       "group": "tecnickcom",
       "description": "PHP library containing PDF Image methods",
       "author": "Nicola Asuni",
@@ -1687,17 +1687,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-image@3.15.5",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-image@3.15.6",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-image/zipball/3f230ba06612fa9696c1361702a85004e950510f",
-          "comment": "dist reference: 3f230ba06612fa9696c1361702a85004e950510f"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-image/zipball/e801d3dbd853065097e82b5a5d7751768dff94f5",
+          "comment": "dist reference: e801d3dbd853065097e82b5a5d7751768dff94f5"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-image.git",
-          "comment": "source reference: 3f230ba06612fa9696c1361702a85004e950510f"
+          "comment": "source reference: e801d3dbd853065097e82b5a5d7751768dff94f5"
         },
         {
           "type": "website",
@@ -1718,11 +1718,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "3f230ba06612fa9696c1361702a85004e950510f"
+          "value": "e801d3dbd853065097e82b5a5d7751768dff94f5"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "3f230ba06612fa9696c1361702a85004e950510f"
+          "value": "e801d3dbd853065097e82b5a5d7751768dff94f5"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1731,10 +1731,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-page-4.18.3.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-page-4.19.1.0",
       "type": "library",
       "name": "tc-lib-pdf-page",
-      "version": "4.18.3",
+      "version": "4.19.1",
       "group": "tecnickcom",
       "description": "PHP library containing PDF page formats and definitions",
       "author": "Nicola Asuni",
@@ -1745,17 +1745,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-page@4.18.3",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-page@4.19.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-page/zipball/87bb94f0ee6bf51aa764d384c43adf9f9300bc2e",
-          "comment": "dist reference: 87bb94f0ee6bf51aa764d384c43adf9f9300bc2e"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-page/zipball/50bb4a60ae87fb7182d5609987d6dce7b8ab8674",
+          "comment": "dist reference: 50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-page.git",
-          "comment": "source reference: 87bb94f0ee6bf51aa764d384c43adf9f9300bc2e"
+          "comment": "source reference: 50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
         },
         {
           "type": "website",
@@ -1776,11 +1776,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "87bb94f0ee6bf51aa764d384c43adf9f9300bc2e"
+          "value": "50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "87bb94f0ee6bf51aa764d384c43adf9f9300bc2e"
+          "value": "50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1789,10 +1789,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-parser-3.16.10.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-parser-3.16.11.0",
       "type": "library",
       "name": "tc-lib-pdf-parser",
-      "version": "3.16.10",
+      "version": "3.16.11",
       "group": "tecnickcom",
       "description": "PHP library to parse PDF documents",
       "author": "Nicola Asuni",
@@ -1803,17 +1803,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-parser@3.16.10",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-parser@3.16.11",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-parser/zipball/f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52",
-          "comment": "dist reference: f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-parser/zipball/4ec7fffd62f95151239535570001af65862834b0",
+          "comment": "dist reference: 4ec7fffd62f95151239535570001af65862834b0"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-parser.git",
-          "comment": "source reference: f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52"
+          "comment": "source reference: 4ec7fffd62f95151239535570001af65862834b0"
         },
         {
           "type": "website",
@@ -1834,11 +1834,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52"
+          "value": "4ec7fffd62f95151239535570001af65862834b0"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "f4bb999d19d1a4dbabc04e7b42eacbf45dfecb52"
+          "value": "4ec7fffd62f95151239535570001af65862834b0"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1847,10 +1847,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-sign-2.0.13.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-sign-2.0.14.0",
       "type": "library",
       "name": "tc-lib-pdf-sign",
-      "version": "2.0.13",
+      "version": "2.0.14",
       "group": "tecnickcom",
       "description": "PHP library to create and embed digital signatures (PKCS#7 / CAdES / PAdES) in PDF documents",
       "author": "Nicola Asuni",
@@ -1861,17 +1861,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-sign@2.0.13",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-sign@2.0.14",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-sign/zipball/56bf69b90e9a370a4c7e73358040dd0494cb5f98",
-          "comment": "dist reference: 56bf69b90e9a370a4c7e73358040dd0494cb5f98"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-sign/zipball/c7d3cee149818479d4e47b0537443f76e80b4142",
+          "comment": "dist reference: c7d3cee149818479d4e47b0537443f76e80b4142"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-sign.git",
-          "comment": "source reference: 56bf69b90e9a370a4c7e73358040dd0494cb5f98"
+          "comment": "source reference: c7d3cee149818479d4e47b0537443f76e80b4142"
         },
         {
           "type": "website",
@@ -1892,11 +1892,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "56bf69b90e9a370a4c7e73358040dd0494cb5f98"
+          "value": "c7d3cee149818479d4e47b0537443f76e80b4142"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "56bf69b90e9a370a4c7e73358040dd0494cb5f98"
+          "value": "c7d3cee149818479d4e47b0537443f76e80b4142"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1905,10 +1905,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-8.85.1.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-8.88.0.0",
       "type": "library",
       "name": "tc-lib-pdf",
-      "version": "8.85.1",
+      "version": "8.88.0",
       "group": "tecnickcom",
       "description": "PHP PDF Library",
       "author": "Nicola Asuni",
@@ -1919,17 +1919,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf@8.85.1",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf@8.88.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf/zipball/5cd68566d746db818dad4bb83abd8b444fcd419d",
-          "comment": "dist reference: 5cd68566d746db818dad4bb83abd8b444fcd419d"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf/zipball/f848c70379c24e746573729398d182e1435f5c2d",
+          "comment": "dist reference: f848c70379c24e746573729398d182e1435f5c2d"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf.git",
-          "comment": "source reference: 5cd68566d746db818dad4bb83abd8b444fcd419d"
+          "comment": "source reference: f848c70379c24e746573729398d182e1435f5c2d"
         },
         {
           "type": "website",
@@ -1950,11 +1950,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "5cd68566d746db818dad4bb83abd8b444fcd419d"
+          "value": "f848c70379c24e746573729398d182e1435f5c2d"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "5cd68566d746db818dad4bb83abd8b444fcd419d"
+          "value": "f848c70379c24e746573729398d182e1435f5c2d"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1963,10 +1963,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-unicode-data-3.1.5.0",
+      "bom-ref": "tecnickcom/tc-lib-unicode-data-3.1.6.0",
       "type": "library",
       "name": "tc-lib-unicode-data",
-      "version": "3.1.5",
+      "version": "3.1.6",
       "group": "tecnickcom",
       "description": "PHP library containing Unicode definitions",
       "author": "Nicola Asuni",
@@ -1977,17 +1977,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-unicode-data@3.1.5",
+      "purl": "pkg:composer/tecnickcom/tc-lib-unicode-data@3.1.6",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode-data/zipball/a656f2124a1a00903193218dfd5afcd5e0c7ac43",
-          "comment": "dist reference: a656f2124a1a00903193218dfd5afcd5e0c7ac43"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode-data/zipball/4c4f5c7bdcf84a75eec2656643becbdbecf25c69",
+          "comment": "dist reference: 4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-unicode-data.git",
-          "comment": "source reference: a656f2124a1a00903193218dfd5afcd5e0c7ac43"
+          "comment": "source reference: 4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
         },
         {
           "type": "website",
@@ -2008,11 +2008,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "a656f2124a1a00903193218dfd5afcd5e0c7ac43"
+          "value": "4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "a656f2124a1a00903193218dfd5afcd5e0c7ac43"
+          "value": "4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
         },
         {
           "name": "cdx:composer:package:type",
@@ -2021,10 +2021,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-unicode-3.3.1.0",
+      "bom-ref": "tecnickcom/tc-lib-unicode-3.3.2.0",
       "type": "library",
       "name": "tc-lib-unicode",
-      "version": "3.3.1",
+      "version": "3.3.2",
       "group": "tecnickcom",
       "description": "PHP library to process UTF-8 and Unicode text",
       "author": "Nicola Asuni",
@@ -2035,17 +2035,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-unicode@3.3.1",
+      "purl": "pkg:composer/tecnickcom/tc-lib-unicode@3.3.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode/zipball/79f3795aa80c2c2c4971961d8dfc767b2d39ab17",
-          "comment": "dist reference: 79f3795aa80c2c2c4971961d8dfc767b2d39ab17"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode/zipball/a712c9b91ed2d479a2d4f39bdbb92749deacb0c6",
+          "comment": "dist reference: a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-unicode.git",
-          "comment": "source reference: 79f3795aa80c2c2c4971961d8dfc767b2d39ab17"
+          "comment": "source reference: a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
         },
         {
           "type": "website",
@@ -2066,11 +2066,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "79f3795aa80c2c2c4971961d8dfc767b2d39ab17"
+          "value": "a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "79f3795aa80c2c2c4971961d8dfc767b2d39ab17"
+          "value": "a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
         },
         {
           "name": "cdx:composer:package:type",
@@ -3312,10 +3312,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/aix-ppc64"
         }
@@ -3350,10 +3346,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm64"
@@ -3390,10 +3382,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm"
         }
@@ -3428,10 +3416,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-x64"
@@ -3468,10 +3452,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-arm64"
         }
@@ -3506,10 +3486,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-x64"
@@ -3546,10 +3522,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-arm64"
         }
@@ -3584,10 +3556,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-x64"
@@ -3624,10 +3592,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm64"
         }
@@ -3662,10 +3626,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm"
@@ -3702,10 +3662,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ia32"
         }
@@ -3740,10 +3696,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-loong64"
@@ -3780,10 +3732,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-mips64el"
         }
@@ -3818,10 +3766,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ppc64"
@@ -3858,10 +3802,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-riscv64"
         }
@@ -3896,10 +3836,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-s390x"
@@ -3936,10 +3872,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-x64"
         }
@@ -3974,10 +3906,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-arm64"
@@ -4014,10 +3942,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-x64"
         }
@@ -4052,10 +3976,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-arm64"
@@ -4092,10 +4012,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-x64"
         }
@@ -4130,10 +4046,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openharmony-arm64"
@@ -4170,10 +4082,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/sunos-x64"
         }
@@ -4208,10 +4116,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-arm64"
@@ -4248,10 +4152,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-ia32"
         }
@@ -4286,10 +4186,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-x64"
@@ -5649,10 +5545,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-android-arm64"
         }
@@ -5687,10 +5579,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-darwin-arm64"
@@ -5727,10 +5615,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-darwin-x64"
         }
@@ -5765,10 +5649,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-linux-arm-gnueabihf"
@@ -5805,10 +5685,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-linux-arm64-gnu"
         }
@@ -5843,10 +5719,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-linux-arm64-musl"
@@ -5883,10 +5755,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-linux-riscv64-gnu"
         }
@@ -5921,10 +5789,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-linux-x64-gnu"
@@ -5961,10 +5825,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-linux-x64-musl"
         }
@@ -6000,10 +5860,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-win32-arm64-msvc"
         }
@@ -6038,10 +5894,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/canvas-win32-x64-msvc"
@@ -6974,10 +6826,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-android-arm64"
         }
@@ -7012,10 +6860,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-darwin-arm64"
@@ -7052,10 +6896,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-darwin-x64"
         }
@@ -7090,10 +6930,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-freebsd-x64"
@@ -7130,10 +6966,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-arm-glibc"
         }
@@ -7168,10 +7000,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-arm-musl"
@@ -7208,10 +7036,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-arm64-glibc"
         }
@@ -7246,10 +7070,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-arm64-musl"
@@ -7286,10 +7106,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-x64-glibc"
         }
@@ -7324,10 +7140,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-x64-musl"
@@ -7364,10 +7176,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-win32-arm64"
         }
@@ -7403,10 +7211,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-win32-x64"
         }
@@ -7441,10 +7245,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher"
@@ -7515,10 +7315,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm-eabi"
         }
@@ -7553,10 +7349,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm64"
@@ -7593,10 +7385,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-x64"
         }
@@ -7631,10 +7419,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-arm64"
@@ -7671,10 +7455,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-x64"
         }
@@ -7709,10 +7489,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-arm64"
@@ -7749,10 +7525,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-x64"
         }
@@ -7787,10 +7559,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-gnueabihf"
@@ -7827,10 +7595,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-musleabihf"
         }
@@ -7865,10 +7629,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-gnu"
@@ -7905,10 +7665,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-musl"
         }
@@ -7943,10 +7699,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-gnu"
@@ -7983,10 +7735,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-musl"
         }
@@ -8021,10 +7769,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-gnu"
@@ -8061,10 +7805,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-musl"
         }
@@ -8099,10 +7839,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-gnu"
@@ -8139,10 +7875,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-musl"
         }
@@ -8177,10 +7909,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-s390x-gnu"
@@ -8217,10 +7945,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-gnu"
         }
@@ -8255,10 +7979,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-musl"
@@ -8295,10 +8015,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openbsd-x64"
         }
@@ -8333,10 +8049,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openharmony-arm64"
@@ -8373,10 +8085,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-arm64-msvc"
         }
@@ -8411,10 +8119,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-ia32-msvc"
@@ -8451,10 +8155,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-gnu"
         }
@@ -8489,10 +8189,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-msvc"
@@ -9127,8 +8823,8 @@
       "type": "library",
       "name": "node",
       "group": "@types",
-      "version": "26.6.6",
-      "bom-ref": "filinq@1.0.0|@types/node@26.6.6",
+      "version": "26.6.11",
+      "bom-ref": "filinq@1.0.0|@types/node@26.6.11",
       "licenses": [
         {
           "license": {
@@ -9136,15 +8832,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40types/node@26.6.6",
+      "purl": "pkg:npm/%40types/node@26.6.11",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@types/node/-/node-26.6.6.tgz",
+          "url": "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "333423fbc2b1dd7238d0e994004e90a21e7c64c36cb4d34cc27da77dddea5ac7deee70cd4aa24dcdeb389e3873e801f0ad21ce7df48bc1753ac9be3be10e1aa2"
+              "content": "b94c90d972c4cfe117877e25992dc684aae4aa7ffc154eca522291a64df8ec0b766e69cc556b2ce39cb3f1be051bfb54b66575b55ffe4d59084c8b4f44ec9e79"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -14260,10 +13956,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/detect-libc"
         }
@@ -16479,10 +16171,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/fsevents"
@@ -18715,8 +18403,8 @@
     {
       "type": "library",
       "name": "marked",
-      "version": "18.2.0",
-      "bom-ref": "filinq@1.0.0|marked@18.2.0",
+      "version": "18.3.0",
+      "bom-ref": "filinq@1.0.0|marked@18.3.0",
       "licenses": [
         {
           "license": {
@@ -18724,15 +18412,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/marked@18.2.0",
+      "purl": "pkg:npm/marked@18.3.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/marked/-/marked-18.2.0.tgz",
+          "url": "https://registry.npmjs.org/marked/-/marked-18.3.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "29a78bfad01bb6f23ddf4abb1c4d8f3799585d8753f048929b11e537a177aec7dbe7bc1de66a795b94cb6b3a5d8f88a74d00497608d8c1bb38d16ff4554194f9"
+              "content": "79df3398f5e505bdd47c65cde621cc43232116976a2e0a15e6e9945f1fd0d51f855b7abc569aa9ca8294c2510d2fd6a9a68d9432f34b5110d5693dc030eaf218"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -20556,10 +20244,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/node-addon-api"
@@ -26252,19 +25936,19 @@
       "ref": "myclabs/deep-copy-1.13.4.0"
     },
     {
-      "ref": "opis/json-schema-2.6.2.0",
+      "ref": "opis/json-schema-2.6.3.0",
       "dependsOn": [
-        "opis/string-2.1.0.0",
-        "opis/uri-1.1.0.0"
+        "opis/string-2.2.0.0",
+        "opis/uri-1.2.0.0"
       ]
     },
     {
-      "ref": "opis/string-2.1.0.0"
+      "ref": "opis/string-2.2.0.0"
     },
     {
-      "ref": "opis/uri-1.1.0.0",
+      "ref": "opis/uri-1.2.0.0",
       "dependsOn": [
-        "opis/string-2.1.0.0"
+        "opis/string-2.2.0.0"
       ]
     },
     {
@@ -26317,86 +26001,86 @@
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-barcode-2.17.6.0",
+      "ref": "tecnickcom/tc-lib-barcode-2.17.7.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-color-3.1.1.0"
+        "tecnickcom/tc-lib-color-3.2.1.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-color-3.1.1.0"
+      "ref": "tecnickcom/tc-lib-color-3.2.1.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-file-3.9.13.0"
+      "ref": "tecnickcom/tc-lib-file-3.9.14.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-8.85.1.0",
+      "ref": "tecnickcom/tc-lib-pdf-8.88.0.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-barcode-2.17.6.0",
-        "tecnickcom/tc-lib-color-3.1.1.0",
-        "tecnickcom/tc-lib-file-3.9.13.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0",
-        "tecnickcom/tc-lib-pdf-font-4.9.3.0",
-        "tecnickcom/tc-lib-pdf-graph-2.18.9.0",
-        "tecnickcom/tc-lib-pdf-image-3.15.5.0",
-        "tecnickcom/tc-lib-pdf-page-4.18.3.0",
-        "tecnickcom/tc-lib-pdf-parser-3.16.10.0",
-        "tecnickcom/tc-lib-pdf-sign-2.0.13.0",
-        "tecnickcom/tc-lib-unicode-3.3.1.0",
-        "tecnickcom/tc-lib-unicode-data-3.1.5.0"
+        "tecnickcom/tc-lib-barcode-2.17.7.0",
+        "tecnickcom/tc-lib-color-3.2.1.0",
+        "tecnickcom/tc-lib-file-3.9.14.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0",
+        "tecnickcom/tc-lib-pdf-font-4.10.1.0",
+        "tecnickcom/tc-lib-pdf-graph-2.18.10.0",
+        "tecnickcom/tc-lib-pdf-image-3.15.6.0",
+        "tecnickcom/tc-lib-pdf-page-4.19.1.0",
+        "tecnickcom/tc-lib-pdf-parser-3.16.11.0",
+        "tecnickcom/tc-lib-pdf-sign-2.0.14.0",
+        "tecnickcom/tc-lib-unicode-3.3.2.0",
+        "tecnickcom/tc-lib-unicode-data-3.1.6.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0"
+      "ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-filter-2.11.12.0"
+      "ref": "tecnickcom/tc-lib-pdf-filter-2.11.13.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-font-4.9.3.0",
+      "ref": "tecnickcom/tc-lib-pdf-font-4.10.1.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-file-3.9.13.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0",
-        "tecnickcom/tc-lib-unicode-data-3.1.5.0"
+        "tecnickcom/tc-lib-file-3.9.14.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0",
+        "tecnickcom/tc-lib-unicode-data-3.1.6.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-graph-2.18.9.0",
+      "ref": "tecnickcom/tc-lib-pdf-graph-2.18.10.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-color-3.1.1.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0"
+        "tecnickcom/tc-lib-color-3.2.1.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-image-3.15.5.0",
+      "ref": "tecnickcom/tc-lib-pdf-image-3.15.6.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-file-3.9.13.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0"
+        "tecnickcom/tc-lib-file-3.9.14.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-page-4.18.3.0",
+      "ref": "tecnickcom/tc-lib-pdf-page-4.19.1.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-color-3.1.1.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.4.0"
+        "tecnickcom/tc-lib-color-3.2.1.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-parser-3.16.10.0",
+      "ref": "tecnickcom/tc-lib-pdf-parser-3.16.11.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-pdf-filter-2.11.12.0"
+        "tecnickcom/tc-lib-pdf-filter-2.11.13.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-sign-2.0.13.0"
+      "ref": "tecnickcom/tc-lib-pdf-sign-2.0.14.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-unicode-3.3.1.0",
+      "ref": "tecnickcom/tc-lib-unicode-3.3.2.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-unicode-data-3.1.5.0"
+        "tecnickcom/tc-lib-unicode-data-3.1.6.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-unicode-data-3.1.5.0"
+      "ref": "tecnickcom/tc-lib-unicode-data-3.1.6.0"
     },
     {
       "ref": "thiagoalessio/tesseract_ocr-2.13.0.0"
@@ -26414,13 +26098,13 @@
       "dependsOn": [
         "adbario/php-dot-notation-3.6.0.0",
         "mpdf/mpdf-8.3.1.0",
-        "opis/json-schema-2.6.2.0",
+        "opis/json-schema-2.6.3.0",
         "phpoffice/phpword-1.4.0.0",
         "psr/log-3.0.2.0",
         "setasign/fpdf-1.9.0.0",
         "symfony/uid-6.4.32.0",
         "symfony/yaml-6.4.50.0",
-        "tecnickcom/tc-lib-pdf-8.85.1.0",
+        "tecnickcom/tc-lib-pdf-8.88.0.0",
         "thiagoalessio/tesseract_ocr-2.13.0.0",
         "twig/twig-3.31.1.0"
       ]
