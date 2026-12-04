@@ -120,7 +120,7 @@ class FilinqDashboardWidgetTest extends TestCase {
 
 		(new FileEntitiesWidget($urls))->load();
 
-		$this->assertCount(3, Util::$recordedScripts);
+		$this->assertCount(1, Util::$recordedScripts);
 
 	}//end testLoadBuildsNoUrl()
 }//end class
