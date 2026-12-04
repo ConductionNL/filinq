@@ -83,10 +83,10 @@ class FilinqDashboardWidgetTest extends TestCase {
 			],
 			Util::$recordedScripts
 		);
-		$this->assertStringContainsString('l10n', Util::$recordedScripts[0][1]);
+		$this->assertStringContainsString(needle: 'l10n', haystack: Util::$recordedScripts[0][1]);
 		$this->assertStringContainsString(
-			"filename: appId + '-dashboard-l10nOnDemand.js'",
-			(string)file_get_contents(dirname(__DIR__, 3) . '/webpack.config.js')
+			needle: "filename: appId + '-dashboard-l10nOnDemand.js'",
+			haystack: (string)file_get_contents(dirname(__DIR__, 3) . '/webpack.config.js')
 		);
 
 	}//end testLoadAsksOnlyForTheRegistrar()
@@ -105,7 +105,7 @@ class FilinqDashboardWidgetTest extends TestCase {
 		(new FileEntitiesWidget($urls))->load();
 
 		$this->assertSame($first, Util::$recordedScripts);
-		$this->assertCount(1, $first);
+		$this->assertCount(expectedCount: 1, haystack: $first);
 
 	}//end testEveryWidgetLoadsTheSameBundle()
 
@@ -120,7 +120,7 @@ class FilinqDashboardWidgetTest extends TestCase {
 
 		(new FileEntitiesWidget($urls))->load();
 
-		$this->assertCount(1, Util::$recordedScripts);
+		$this->assertCount(expectedCount: 1, haystack: Util::$recordedScripts);
 
 	}//end testLoadBuildsNoUrl()
 }//end class
