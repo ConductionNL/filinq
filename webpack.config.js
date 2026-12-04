@@ -103,7 +103,9 @@ webpackConfig.entry = {
 	// Filinq does not own; kept out of the shared chunks like `compare`.
 	editorRelay: {
 		import: path.join(__dirname, 'src', 'editorRelay.js'),
-		filename: appId + '-editor-relay.js',
+		// "l10n" in the name: Nextcloud then adds no filinq catalogue to the
+		// other app's page; the relay loads it when it reports an outcome.
+		filename: appId + '-editor-relay-l10nOnDemand.js',
 	},
 	// The public waarmerk verification page (document-waarmerk-certification):
 	// a guest page outside the app shell, so it is one self-contained file
