@@ -59,10 +59,10 @@ function fakeConnector(text) {
 /**
  * A fake Collabora editor frame that answers a save.
  *
- * @param {{success?: boolean, answer?: boolean}} [options] How it answers.
+ * @param {{success?: boolean, answer?: boolean, result?: string}} [options] How it answers.
  * @return {object}
  */
-function fakeFrame({ success = true, answer = true } = {}) {
+function fakeFrame({ success = true, answer = true, result = undefined } = {}) {
 	const listeners = new Set()
 	const events = {
 		addEventListener: (type, fn) => listeners.add(fn),
@@ -73,7 +73,7 @@ function fakeFrame({ success = true, answer = true } = {}) {
 		postMessage: (data, origin) => {
 			sent.push({ message: JSON.parse(data), origin })
 			if (JSON.parse(data).MessageId === 'Action_Save' && answer === true) {
-				const reply = { origin: 'https://office.example', data: JSON.stringify({ MessageId: 'Action_Save_Resp', Values: { success } }) }
+				const reply = { origin: 'https://office.example', data: JSON.stringify({ MessageId: 'Action_Save_Resp', Values: { success, result } }) }
 				// A frame of another origin answering must be ignored.
 				listeners.forEach((fn) => fn({ origin: 'https://evil.example', data: reply.data }))
 				listeners.forEach((fn) => fn(reply))
@@ -227,6 +227,13 @@ describe('postMessage adapter (Collabora Online)', () => {
 			MessageId: 'Action_Save',
 			Values: { DontTerminateEdit: true, DontSaveIfUnmodified: true, Notify: true },
 		})
+		expect(frame.listeners.size).toBe(0)
+	})
+
+	it('accepts a save Collabora skipped because nothing was unsaved', async () => {
+		// Collabora 26.04 answers DontSaveIfUnmodified on a clean document with success false, result "unmodified".
+		const frame = fakeFrame({ success: false, result: 'unmodified' })
+		await expect(flushOpenEditor({ adapter: 'postMessage' }, frame.target)).resolves.toBeUndefined()
 		expect(frame.listeners.size).toBe(0)
 	})
 
