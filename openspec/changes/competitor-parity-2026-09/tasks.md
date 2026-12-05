@@ -23,6 +23,7 @@ named change is archived.
   Ticked (decision 399): archived as `openspec/changes/archive/2026-10-09-signing-folder-across-cases`.
 - [x] 10 `documents-in-and-out-of-the-building` (register rows 4.26, 4.28, 13.39)
   Ticked 2026-11-26: every task merged (the last, 1.5, in #2446) and archived as `openspec/changes/archive/2026-11-26-documents-in-and-out-of-the-building`.
-- [ ] 11 Add any later parity change to the index in the same PR that opens it.
+- [x] 11 Add any later parity change to the index in the same PR that opens it.
+  Ticked 5 Dec 2026 (app lane filinq): a standing rule, not a build step. No later parity change has been opened (no open or archived change after the ten above names this proposal), so the index is complete; the rule stays in the proposal for the next one.
 - [x] 12 Tell the openregister umbrella that cluster 43, the archiving process, is theirs under D7, and point it at `archiefwet-retention-engine` for what filinq already consumes.
   Told in ConductionNL/openregister#11052 (both notes of the proposal's "What moved out" section, linked to openregister#4228).

@@ -38,3 +38,4 @@
 - [ ] 7.1 OpenAnonymiser team: add a read-only supported-types endpoint (e.g. `GET /api/v1/entity-types`, flavor-aware). Owned by that team.
 - [ ] 7.2 OpenRegister: thin passthrough exposing that list to apps (reuses backend selection + ExApp auth).
 - [ ] 7.3 Filinq: swap the curated-list seam (2.3) for the live backend list, cached with fallback to the curated list.
+  - Blocked 5 Dec 2026 (app lane filinq): 7.1 is the OpenAnonymiser team's and 7.2 waits on it; 7.3 has nothing to call until both exist.

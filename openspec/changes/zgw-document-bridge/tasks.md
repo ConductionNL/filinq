@@ -34,6 +34,7 @@
 
 - [ ] 2.5 File an OpenConnector issue if the push mapping cannot express "create new informatieobject + relate to zaak" during verification (design.md D2 uncertainty)
   - Outbound leg degrades to visibly-waiting `ready_for_writeback` objects; never Filinq-side HTTP.
+  - Blocked 5 Dec 2026 (app lane filinq): the push mapping can only be tried against a running OpenConnector with a ZGW Documenten API on the other end; neither runs in the sandbox lanes.
 
 ## 3. Frontend
 

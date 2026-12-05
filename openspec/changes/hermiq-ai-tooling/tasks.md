@@ -108,6 +108,7 @@
 - [ ] 4.2 Live chat walkthrough on the dev instance: "generate the contract from the
   template and send it for signing" completes with exactly one human approval; rejecting
   the approval leaves no `signingRequest` object and no notification.
+  - Blocked 5 Dec 2026 (app lane filinq): a chat walkthrough needs Hermiq with a configured language model, which the sandbox lanes do not have.
 - [x] 4.3 Scoped `composer check:strict` clean on touched files; zero new PHPUnit
   failures vs a self-measured baseline.
   - phpstan, psalm, phpmd and phpcs (two `@spec` class warnings already on development) on the touched
