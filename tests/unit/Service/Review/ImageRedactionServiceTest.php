@@ -235,7 +235,7 @@ class ImageRedactionServiceTest extends TestCase {
 	 * @return ImageRedactionService The service.
 	 */
 	private function imagesWithProbe(bool $found): ImageRedactionService {
-		$probe = $this->createMock(PdfEmbeddedImageProbe::class);
+		$probe = $this->createMock(originalClassName: PdfEmbeddedImageProbe::class);
 		$probe->method('carriesImages')->willReturn($found);
 
 		return new ImageRedactionService(seam: $this->seam, embeddedImages: $probe);
@@ -255,8 +255,8 @@ class ImageRedactionServiceTest extends TestCase {
 
 		$outcome = $this->imagesWithProbe(found: true)->afterExtraction(file: $this->file(mime: 'application/pdf'), entities: $rows);
 
-		$this->assertSame($rows, $outcome['entities']);
-		$this->assertSame(['imageDetectionSkipped' => ['reason' => 'embedded_images_unsupported']], $outcome['fields']);
+		$this->assertSame(expected: $rows, actual: $outcome['entities']);
+		$this->assertSame(expected: ['imageDetectionSkipped' => ['reason' => 'embedded_images_unsupported']], actual: $outcome['fields']);
 
 	}//end testABornDigitalPdfWithEmbeddedImagesIsFlaggedUnsupported()
 
@@ -272,7 +272,7 @@ class ImageRedactionServiceTest extends TestCase {
 
 		$outcome = $this->imagesWithProbe(found: false)->detect(file: $this->file(mime: 'application/pdf'));
 
-		$this->assertSame(['regions' => [], 'fields' => []], $outcome);
+		$this->assertSame(expected: ['regions' => [], 'fields' => []], actual: $outcome);
 
 	}//end testABornDigitalPdfWithoutEmbeddedImagesStaysSilent()
 
@@ -291,8 +291,8 @@ class ImageRedactionServiceTest extends TestCase {
 
 		$outcome = $this->imagesWithProbe(found: true)->detect(file: $this->file(mime: 'application/pdf'), ocrFields: ['ocr' => ['ran' => true]]);
 
-		$this->assertSame(0, $outcome['fields']['imageRegionCount']);
-		$this->assertArrayNotHasKey('imageDetectionSkipped', $outcome['fields']);
+		$this->assertSame(expected: 0, actual: $outcome['fields']['imageRegionCount']);
+		$this->assertArrayNotHasKey(key: 'imageDetectionSkipped', array: $outcome['fields']);
 
 	}//end testAScannedPdfStillGoesToTheSeam()
 
@@ -311,7 +311,7 @@ class ImageRedactionServiceTest extends TestCase {
 			expected: ['imageRedactionPending' => true, 'burnedRegionCount' => 0],
 			actual: $this->imagesWithProbe(found: true)->anonymizeFields(file: $this->file(mime: 'application/pdf'))
 		);
-		$this->assertTrue($this->imagesWithProbe(found: true)->isImageBearing(file: $this->file(mime: 'application/pdf')));
+		$this->assertTrue(condition: $this->imagesWithProbe(found: true)->isImageBearing(file: $this->file(mime: 'application/pdf')));
 
 	}//end testAnAnonymisedPdfWithEmbeddedImagesIsPending()
 }//end class

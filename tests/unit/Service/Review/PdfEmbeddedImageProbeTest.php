@@ -42,7 +42,7 @@ class PdfEmbeddedImageProbeTest extends TestCase {
 		$handle = fopen('php://memory', 'r+');
 		fwrite($handle, $bytes);
 		rewind($handle);
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getMimeType')->willReturn($mime);
 		$file->method('fopen')->willReturn($handle);
 
@@ -50,69 +50,118 @@ class PdfEmbeddedImageProbeTest extends TestCase {
 
 	}//end file()
 
+	/**
+	 * A PDF with an image XObject carries images.
+	 *
+	 * @return void
+	 */
 	public function testAPdfWithAnImageXObjectCarriesImages(): void {
 		$pdf = "%PDF-1.7\n5 0 obj\n<< /Type /XObject /Subtype /Image /Width 10 /Height 10 /Length 3 >>\nstream\nabc\nendstream\nendobj\n";
 
-		$this->assertTrue((new PdfEmbeddedImageProbe())->carriesImages(file: $this->file(mime: 'application/pdf', bytes: $pdf)));
+		$this->assertTrue(condition: (new PdfEmbeddedImageProbe())->carriesImages(file: $this->file(mime: 'application/pdf', bytes: $pdf)));
 
 	}//end testAPdfWithAnImageXObjectCarriesImages()
 
+	/**
+	 * The marker is found without spaces between its names.
+	 *
+	 * @return void
+	 */
 	public function testAMarkerWithoutSpacesIsFound(): void {
-		$this->assertTrue((new PdfEmbeddedImageProbe())->carriesImages(file: $this->file(mime: 'application/pdf', bytes: '<</Subtype/Image/Width 1>>')));
+		$file = $this->file(mime: 'application/pdf', bytes: '<</Subtype/Image/Width 1>>');
+
+		$this->assertTrue(condition: (new PdfEmbeddedImageProbe())->carriesImages(file: $file));
 
 	}//end testAMarkerWithoutSpacesIsFound()
 
+	/**
+	 * A PDF with only fonts and form XObjects carries no images.
+	 *
+	 * @return void
+	 */
 	public function testATextOnlyPdfCarriesNone(): void {
 		$pdf = "%PDF-1.7\n4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n6 0 obj\n<< /Type /XObject /Subtype /Form >>\nendobj\n";
 
-		$this->assertFalse((new PdfEmbeddedImageProbe())->carriesImages(file: $this->file(mime: 'application/pdf', bytes: $pdf)));
+		$this->assertFalse(condition: (new PdfEmbeddedImageProbe())->carriesImages(file: $this->file(mime: 'application/pdf', bytes: $pdf)));
 
 	}//end testATextOnlyPdfCarriesNone()
 
+	/**
+	 * A name that only starts with Image is not an image XObject.
+	 *
+	 * @return void
+	 */
 	public function testASimilarNameIsNotAnImage(): void {
-		$this->assertFalse((new PdfEmbeddedImageProbe())->carriesImages(file: $this->file(mime: 'application/pdf', bytes: '<< /Subtype /ImageMask >>')));
+		$file = $this->file(mime: 'application/pdf', bytes: '<< /Subtype /ImageMask >>');
+
+		$this->assertFalse(condition: (new PdfEmbeddedImageProbe())->carriesImages(file: $file));
 
 	}//end testASimilarNameIsNotAnImage()
 
+	/**
+	 * A file that is not a PDF is not read at all.
+	 *
+	 * @return void
+	 */
 	public function testANonPdfIsNotRead(): void {
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getMimeType')->willReturn('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 		$file->expects($this->never())->method('fopen');
 
-		$this->assertFalse((new PdfEmbeddedImageProbe())->carriesImages(file: $file));
+		$this->assertFalse(condition: (new PdfEmbeddedImageProbe())->carriesImages(file: $file));
 
 	}//end testANonPdfIsNotRead()
 
+	/**
+	 * A file that refuses to open answers false.
+	 *
+	 * @return void
+	 */
 	public function testAnUnreadableFileCarriesNone(): void {
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getMimeType')->willReturn('application/pdf');
 		$file->method('fopen')->willThrowException(new NotPermittedException('locked'));
 
-		$this->assertFalse((new PdfEmbeddedImageProbe())->carriesImages(file: $file));
+		$this->assertFalse(condition: (new PdfEmbeddedImageProbe())->carriesImages(file: $file));
 
 	}//end testAnUnreadableFileCarriesNone()
 
+	/**
+	 * A file that gives no stream answers false.
+	 *
+	 * @return void
+	 */
 	public function testAFileWithoutAStreamCarriesNone(): void {
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getMimeType')->willReturn('application/pdf');
 		$file->method('fopen')->willReturn(false);
 
-		$this->assertFalse((new PdfEmbeddedImageProbe())->carriesImages(file: $file));
+		$this->assertFalse(condition: (new PdfEmbeddedImageProbe())->carriesImages(file: $file));
 
 	}//end testAFileWithoutAStreamCarriesNone()
 
+	/**
+	 * A marker split over two reads is still found.
+	 *
+	 * @return void
+	 */
 	public function testAMarkerSplitOverTwoReadsIsFound(): void {
 		$bytes = str_repeat('x', (1048576 - 8)).'/Subtype /Image >>';
 		$handle = fopen('php://memory', 'r+');
 		fwrite($handle, $bytes);
 		rewind($handle);
 
-		$this->assertTrue(PdfEmbeddedImageProbe::streamCarriesImages(handle: $handle));
+		$this->assertTrue(condition: PdfEmbeddedImageProbe::streamCarriesImages(handle: $handle));
 
 	}//end testAMarkerSplitOverTwoReadsIsFound()
 
+	/**
+	 * An empty stream carries no images.
+	 *
+	 * @return void
+	 */
 	public function testAnEmptyStreamCarriesNone(): void {
-		$this->assertFalse(PdfEmbeddedImageProbe::streamCarriesImages(handle: fopen('php://memory', 'r')));
+		$this->assertFalse(condition: PdfEmbeddedImageProbe::streamCarriesImages(handle: fopen('php://memory', 'r')));
 
 	}//end testAnEmptyStreamCarriesNone()
 }//end class
