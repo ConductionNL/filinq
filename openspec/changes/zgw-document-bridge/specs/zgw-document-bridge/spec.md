@@ -1,9 +1,3 @@
-# zgw-document-bridge Specification (delta)
-
----
-status: proposed
----
-
 ## Purpose
 
 Filinq-side contract for processing documents that are mastered in an
@@ -22,42 +16,35 @@ schemas, status semantics, hooks and UI only.
 
 ### Requirement: Bridge staging register schemas (REQ-DDZGW-001)
 
-The app MUST declare a `bridge` register in
-`lib/Settings/filinq_register.json` with two schemas: `bridgeSource` (per
-configured case-system source: `name`, `sourceType` enum `zgw-drc`|`stuf-zds`,
-`vendor`, `synchronizationId`, `syncIntervalMinutes`, `lastSyncAt`,
-`lastSyncStatus` enum `success`|`error`, `lastSyncError`, `active`) and
-`externalDocument` (per synced informatieobject: `sourceId`, `externalId`,
-`zaakIdentificatie`, `title`, `filename`, `format`, `creatiedatum`,
-`vertrouwelijkheidaanduiding`, `versie`, `stagedFileRef`, `contentHash`,
-`syncedAt`, `processingStatus`, `dossierRef`, `resultFileRef`,
-`resultExternalId`, `writeBackError`). All bridge data MUST be stored as
-OpenRegister objects (ADR-001, no custom tables) and the register version MUST
+The app MUST declare the schemas `bridgeSource` (one per configured case-system
+source) and `externalDocument` (one per synced informatieobject) in its one
+register `filinq` in `lib/Settings/filinq_register.json`, with the properties
+the register-import scenario lists. All bridge data MUST be stored as
+OpenRegister objects (ADR-001, no custom tables), and the register version MUST
 be bumped so `ConfigurationService::importFromApp()` imports it on boot.
 
 #### Scenario: Register import creates the bridge schemas
 
 - GIVEN a Nextcloud instance with Filinq and OpenRegister installed
 - WHEN the app boots and `ConfigurationService::importFromApp()` runs
-- THEN the `bridge` register exists with schemas `bridgeSource` and `externalDocument`
-- AND the seeded demo source and staged documents are queryable via `ObjectService::searchObjects()` with `@self.register = bridge`
+- THEN the `filinq` register holds the schemas `bridgeSource` and `externalDocument`
+- AND `bridgeSource` has `name`, `sourceType` (`zgw-drc`|`stuf-zds`), `vendor`, `synchronizationId`, `syncIntervalMinutes`, `lastSyncAt`, `lastSyncStatus` (`success`|`error`), `lastSyncError` and `active`
+- AND `externalDocument` has `sourceId`, `externalId`, `zaakIdentificatie`, `title`, `filename`, `format`, `creatiedatum`, `vertrouwelijkheidaanduiding`, `versie`, `stagedFileRef`, `contentHash`, `syncedAt`, `processingStatus`, `dossierRef`, `resultFileRef`, `resultExternalId` and `writeBackError`
+- AND the seeded demo source and staged documents are queryable via `ObjectService::searchObjects()` with `@self.register = filinq`
 - @e2e exclude register import is a boot-time backend concern with no UI surface of its own — covered by PHPUnit register-import assertions (tests/unit/Settings/)
 
 ### Requirement: Inbound sync contract — OpenConnector stages, Filinq never fetches (REQ-DDZGW-002)
 
-External connectivity MUST remain in OpenConnector: one OpenConnector
-Synchronization per source targets register `bridge`, schema
-`externalDocument`, mapping ZGW/StUF document metadata onto the schema
-properties, staging the file content into a per-source Nextcloud staging
-folder and setting `stagedFileRef`, and updating the owning `bridgeSource`'s
-`lastSyncAt`/`lastSyncStatus`/`lastSyncError` after each run. Filinq MUST
-NOT contain any ZGW, StUF or case-system HTTP/SOAP client code, and MUST NOT
-declare an `info.xml` dependency on OpenConnector (the bridge register is
-inert without it).
+External connectivity MUST remain in OpenConnector: one Synchronization per
+source maps ZGW/StUF document metadata onto `filinq`/`externalDocument`, stages
+the file content in a per-source Nextcloud folder (`stagedFileRef`) and updates
+the owning `bridgeSource`'s sync fields after each run. Filinq MUST NOT contain
+any ZGW, StUF or case-system HTTP/SOAP client code, and MUST NOT declare an
+`info.xml` dependency on OpenConnector.
 
 #### Scenario: Synced informatieobject appears as a staged external document
 
-- GIVEN an OpenConnector synchronization configured for source "Demostad zaaksysteem" targeting `bridge`/`externalDocument`
+- GIVEN an OpenConnector synchronization configured for source "Demostad zaaksysteem" targeting `filinq`/`externalDocument`
 - WHEN the synchronization runs and delivers a new informatieobject
 - THEN an `externalDocument` object exists with the ZGW metadata, a `stagedFileRef` pointing at the staged copy and `processingStatus` `staged`
 - AND `bridgeSource.lastSyncAt` and `lastSyncStatus` reflect the run
@@ -90,21 +77,18 @@ or file in Nextcloud MUST NOT propagate any deletion to the source system.
 ### Requirement: Processing-status lifecycle is declarative and guarded (REQ-DDZGW-004)
 
 The `externalDocument` schema MUST declare an `x-openregister-lifecycle`
-annotation with canonical `initial: staged` and exactly the transitions
-`staged → in_processing`, `in_processing → processed`, `in_processing →
-staged`, `processed → ready_for_writeback`, `ready_for_writeback →
-written_back`, `ready_for_writeback → writeback_failed`, `writeback_failed →
-ready_for_writeback`. Invalid transitions MUST be rejected by OpenRegister's
-lifecycle guard. Filinq-side transitions (`staged → in_processing →
-processed → ready_for_writeback`) are set by `BridgeService`; the
-`written_back`/`writeback_failed` transitions belong to OpenConnector's push
-leg.
+annotation with `initial: staged` and exactly the transitions the
+invalid-transition scenario lists; OpenRegister's lifecycle guard MUST reject
+any other. `BridgeService` sets the Filinq-side transitions (`staged →
+in_processing → processed → ready_for_writeback`); `written_back` and
+`writeback_failed` belong to OpenConnector's push leg.
 
 #### Scenario: Invalid transition is rejected
 
 - GIVEN an external document in status `staged`
 - WHEN a save attempts to set `processingStatus` to `written_back` directly
 - THEN OpenRegister rejects the transition and the object remains `staged`
+- AND the schema's lifecycle allows exactly `staged → in_processing`, `in_processing → processed`, `in_processing → staged`, `processed → ready_for_writeback`, `ready_for_writeback → written_back`, `ready_for_writeback → writeback_failed` and `writeback_failed → ready_for_writeback`
 - @e2e exclude lifecycle guard is enforced server-side by OpenRegister — covered by PHPUnit transition tests (tests/unit/Service/BridgeServiceTest.php) and OR's own lifecycle suite
 
 #### Scenario: Status updates carry all fields forward
@@ -116,17 +100,12 @@ leg.
 
 ### Requirement: Write-back delivers the redacted derivative as a new informatieobject (REQ-DDZGW-005)
 
-The bridge write-back contract MUST deliver the redacted derivative to the
-source system as a **new** informatieobject related to the same zaak — never
-as an update, new version or replacement of the original. When an operator (or
-policy) releases a processed document, Filinq MUST set `processingStatus =
-ready_for_writeback` with `resultFileRef` populated; OpenConnector's push
-synchronization performs the external write and records the outcome by setting
-`processingStatus = written_back` + `resultExternalId` (success) or
-`writeback_failed` + `writeBackError` (failure). The new informatieobject's
-metadata MUST identify it as a Filinq derivative (title suffix
-"(geanonimiseerd)", reference to the original's identificatie, processing
-date and anonymisation profile).
+Write-back MUST deliver the redacted derivative to the source system as a new
+informatieobject related to the same zaak, never as an update, new version or
+replacement of the original. On release Filinq MUST set `processingStatus =
+ready_for_writeback` with `resultFileRef`; OpenConnector's push records
+`written_back` + `resultExternalId` or `writeback_failed` + `writeBackError`.
+The new informatieobject's metadata MUST identify it as a Filinq derivative.
 
 #### Scenario: Release for write-back
 
@@ -134,6 +113,7 @@ date and anonymisation profile).
 - WHEN the operator releases it for write-back
 - THEN `processingStatus` becomes `ready_for_writeback`
 - AND after the OpenConnector push leg succeeds the object shows `written_back` with a `resultExternalId` different from `externalId`
+- AND the new informatieobject's title ends in "(geanonimiseerd)" and its metadata names the original's identificatie, the processing date and the anonymisation profile
 - @e2e tests/e2e/workflows/zgw-bridge-workflow.spec.ts
 
 #### Scenario: Failed write-back is visible and retryable

@@ -1,9 +1,3 @@
-# image-redaction Specification (delta)
-
----
-status: proposed
----
-
 ## Purpose
 
 Detect PII inside image content — image files, scanned-PDF pages, images
@@ -18,21 +12,13 @@ container reassembly, review surfacing and honest degradation.
 
 ### Requirement: Image PII detection runs through the OpenRegister image seam (REQ-DDIMR-001)
 
-Image content MUST be submitted for entity detection through an OpenRegister
-image-detection seam on the anonymisation backend chain (Presidio image mode
-as the first supported backend), returning detected entities typed by the
-shared taxonomy (PERSON, ORGANIZATION, EMAIL, IBAN, …, SIGNATURE) with
-per-page bounding boxes normalised to [0..1]. Filinq MUST submit: (a) files
-with an image MIME type, (b) page rasters of scanned PDFs (rasterised via
-the existing Imagick path at the configured OCR DPI, one shared raster per
-page for detection and burn), and (c) images extracted from the image
-XObjects of born-digital PDFs (in v1 — decision D1). When a specific embedded
-XObject cannot be decoded, that file MUST flag `imageDetectionSkipped` reason
-`embedded_images_unsupported` (per-file honest degradation), never a silent
-skip of the whole document. Filinq MUST NOT implement or embed its own
-image-detection engine (ADR-017/ADR-022) and MUST NOT send image content to
-any endpoint other than the OpenRegister seam (processing stays local,
-AVG/EDPB posture).
+Image content MUST be sent for entity detection through OpenRegister's image
+seam on the anonymisation backend chain, which returns taxonomy-typed entities
+with per-page boxes normalised to [0..1]. Filinq MUST send image files,
+scanned-PDF page rasters and images embedded in born-digital PDFs. An embedded
+image that cannot be decoded MUST flag that file `imageDetectionSkipped`
+reason `embedded_images_unsupported`. Filinq MUST NOT run its own detection
+engine or send image content anywhere else.
 
 #### Scenario: Scanned page yields image entities with boxes
 
@@ -67,15 +53,12 @@ AVG/EDPB posture).
 
 ### Requirement: Missing image capability degrades fail-flagged, never fail-silent (REQ-DDIMR-002)
 
-Extraction of image-bearing content MUST mark the file
-`imageDetectionSkipped` with a machine-readable reason in the extract
-response when no image-capable backend is available (seam absent at runtime,
-backend unreachable, or `supportsImages` false), and the review UI MUST show
-a warning that image content was not scanned for entities. The file MUST NOT
-be reported as reviewed-clean on the basis of text-only detection, and an
-anonymise run over content with unscanned or unburnable image regions MUST
-set `imageRedactionPending: true` on the `anonymizationLink` record. The
-degradation contract mirrors `ocr-trigger-surface` REQ-DDOCR-004.
+When no image-capable backend is available, extraction MUST mark the file
+`imageDetectionSkipped` with a machine-readable reason, and the review UI MUST
+warn that image content was not scanned. The file MUST NOT be reported as
+reviewed-clean on text-only detection. An anonymise run over unscanned or
+unburnable image regions MUST set `imageRedactionPending: true` on the
+`anonymizationLink` record.
 
 #### Scenario: Seam absent flags the scan instead of passing it
 
@@ -95,17 +78,12 @@ degradation contract mirrors `ocr-trigger-surface` REQ-DDOCR-004.
 
 ### Requirement: Handwritten signatures are detected as entity type SIGNATURE (REQ-DDIMR-003)
 
-Handwritten signatures MUST be modelled as entity type `SIGNATURE` in the
-shared entity taxonomy (OpenRegister-side constant, sibling of PERSON and
-ORGANIZATION), detected by an image-capable backend that declares
-`supportsSignatures`, and surfaced in review exactly like other entities
-(a signature is personal data — AVG Art. 4(1); masking it is standard in all
-nine Dutch algoritmeregister anonymisation entries). The detection engine is
-OpenRegister-side and configurable; Filinq MUST NOT implement signature
-detection itself. When the configured backend does not declare
-`supportsSignatures`, the review UI MUST state that signature detection is
-unavailable on this instance — an empty result MUST NOT imply "no
-signatures".
+Handwritten signatures MUST be modelled as entity type `SIGNATURE` in the shared
+entity taxonomy, detected by an image-capable backend that declares
+`supportsSignatures`, and reviewed like any other entity. Filinq MUST NOT
+implement signature detection itself. When the configured backend does not
+declare `supportsSignatures`, the review UI MUST state that signature detection
+is unavailable; an empty result MUST NOT imply "no signatures".
 
 #### Scenario: Signature block is detected, reviewed and maskable
 
@@ -125,19 +103,12 @@ signatures".
 
 ### Requirement: Redaction burns pixels irreversibly (REQ-DDIMR-004)
 
-Committing an accepted image-region redaction MUST paint the region opaque in
-the raster and re-encode the image, replacing the original image object or
-page raster in the anonymised output so the source pixels are absent from the
-output file (Arnhem "onleesbaar"). The burn MUST NOT be implemented as an
-annotation, overlay, optional-content group, or any drawing on top of intact
-image data. Text-layer content and OpenRegister chunk text covering a burned
-region MUST be removed/redacted in the same commit (a scanned PDF's wave-1
-OCR text layer would otherwise still carry the value). Before reporting
-success, the output MUST be verified to contain neither the original image
-stream nor overlay-style redaction constructs; a failed verification MUST
-fail the run with a structured error — never return the unverified artifact.
-The per-image burn is executed by the OpenRegister seam's redact operation;
-Filinq performs container reassembly only.
+An accepted image-region redaction MUST paint the region opaque and replace the
+original image or page raster in the output, so the source pixels are absent.
+It MUST NOT be an annotation, overlay or optional-content layer over intact
+image data. Text-layer and chunk text covering a burned region MUST be removed
+in the same commit. The output MUST be verified to hold neither the original
+image stream nor overlay constructs; a failed check MUST fail the run.
 
 #### Scenario: Burned region is unrecoverable in the output
 
@@ -158,15 +129,12 @@ Filinq performs container reassembly only.
 
 ### Requirement: Image regions review through the existing workbench model (REQ-DDIMR-005)
 
-Image-origin detections MUST appear as rows in the same consolidated entity
-decision model the review workbench uses (`anonymization-review-workbench`
-REQ-DDARW-002 — one shared model, no forked state), carrying `origin:
-"image"` and their boxes, and MUST render as positioned overlays on the
-workbench preview panes. Accept/reject/skip/grondslag decisions, prohibition
-and standing-consent pre-application, and the per-document checked gate
-(REQ-DDARW-007/008) MUST apply to image entities unchanged. A missed or
-unrenderable overlay MUST NOT hide the entity from review — the table remains
-the source of truth.
+Image-origin detections MUST appear as rows in the workbench's one consolidated
+entity decision model, with `origin: "image"` and their boxes, and MUST render
+as positioned overlays on the preview panes. Decisions, grounds, prohibition
+and standing-consent pre-application, and the per-document checked gate MUST
+apply to them unchanged. An overlay that fails to render MUST NOT hide the
+entity from review.
 
 #### Scenario: Region overlay and table row are the same decision
 
@@ -185,15 +153,12 @@ the source of truth.
 
 ### Requirement: Burn runs are honestly reported (REQ-DDIMR-006)
 
-Every anonymise run MUST record on its `anonymizationLink` the number of
-image regions burned (`burnedRegionCount`, additive field) and whether image
-redaction is pending (`imageRedactionPending`), and these MUST be reflected
-in file listings and the run evidence consumed by the processing certificate
-(`document-waarmerk-certification` REQ-DDWMK-003 reports counts per entity
-type — SIGNATURE and image-origin counts ride the same mechanism). Reported
-counts MUST derive from performed burns, never from requested regions (the
-GH #286 fabricated-count class). No stored field or report SHALL contain
-region pixel content or entity values (AVG Art. 5(1)(c)).
+Every anonymise run MUST record on its `anonymizationLink` the image regions
+burned (`burnedRegionCount`) and whether image redaction is pending
+(`imageRedactionPending`), and file listings and the processing-certificate
+run evidence MUST show them. Counts MUST derive from performed burns, never
+from requested regions. No stored field or report SHALL contain region pixel
+content or entity values.
 
 #### Scenario: Burn count reflects performed burns only
 
@@ -209,3 +174,37 @@ region pixel content or entity values (AVG Art. 5(1)(c)).
 - WHEN the operator opens the file listing
 - THEN the document shows its burned-region count alongside the replacement count
 - @e2e tests/e2e/spec-coverage/image-redaction.spec.ts
+
+### Requirement: A page, a page range or a whole document is redacted in one action (REQ-DDIMR-009)
+
+One workbench action SHALL create a scope decision: `scope` (`page`,
+`pageRange`, `document`), `fromPage` and `toPage`, and at least one ground in
+`bases`. On commit each page in scope SHALL go to OpenRegister's image seam as
+one full-page region with a notice naming the ground. A `document` decision
+SHALL write no redacted output and SHALL set `withheld: true` and the grounds
+on its `anonymizationLink`. A page outside the document, `fromPage` after
+`toPage`, or no ground SHALL be refused.
+
+#### Scenario: pages 3 to 5 are withheld in one action
+- GIVEN a 7-page PDF in the workbench
+- WHEN the reviewer chooses "redact pages", enters 3 to 5, picks ground 5.1.2.e and commits
+- THEN the output has 7 pages, pages 3 to 5 are uniform fill with a notice naming the ground, extracting text from them yields nothing, and pages 1, 2, 6 and 7 are unchanged
+- @e2e tests/e2e/spec-coverage/image-redaction.spec.ts
+
+#### Scenario: a whole document is withheld, not blacked out
+- GIVEN a document the reviewer withholds in full on ground 5.1.1.c
+- WHEN the anonymisation commits
+- THEN no redacted file exists for it, the link records `withheld: true` with ground 5.1.1.c, and the publication readiness lists it as not for publication
+- @e2e exclude a server-side outcome; covered by PHPUnit `ScopeRedactionServiceTest::testAWholeDocumentIsWithheldWithoutOutput`
+
+#### Scenario: the seam is missing
+- GIVEN an OpenRegister without the image seam
+- WHEN a page scope is committed
+- THEN the commit is refused with the reason, and no output is written
+- @e2e exclude an app-version path; covered by PHPUnit `ScopeRedactionServiceTest::testPageScopesNeedTheSeam`
+
+#### Scenario: a range that does not fit is refused
+- GIVEN a 4-page document
+- WHEN the reviewer enters pages 3 to 6
+- THEN the decision is refused naming the page count
+- @e2e exclude a validation; covered by PHPUnit `ScopeRedactionServiceTest::testARangeBeyondTheLastPageIsRefused`

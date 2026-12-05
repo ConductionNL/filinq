@@ -12,7 +12,7 @@
  */
 
 // @e2e openspec/specs/document-versions/spec.md#versions-are-listed-newest-first-on-the-detail-tab
-// @e2e openspec/specs/document-versions/spec.md#filesversions-disabled-shows-a-notice-not-an-error
+// @e2e openspec/specs/document-versions/spec.md#files_versions-disabled-shows-a-notice-not-an-error
 // @e2e openspec/specs/document-versions/spec.md#download-a-prior-version
 // @e2e openspec/specs/document-versions/spec.md#restore-a-prior-version-preserves-the-current-state
 // @e2e openspec/specs/document-versions/spec.md#compare-a-version-with-the-current-document
@@ -33,7 +33,7 @@ test.describe('document-versions — Versies view UI', () => {
 		page,
 	}) => {
 		// @e2e openspec/specs/document-versions/spec.md#versions-are-listed-newest-first-on-the-detail-tab
-		// @e2e openspec/specs/document-versions/spec.md#filesversions-disabled-shows-a-notice-not-an-error
+		// @e2e openspec/specs/document-versions/spec.md#files_versions-disabled-shows-a-notice-not-an-error
 		const guard = attachConsoleGuard(page)
 		await go(page, VersionsView)
 		await expect(page).toHaveURL(/\/apps\/filinq\/versions/)

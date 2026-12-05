@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\WooProfileService;
+use OCA\Filinq\Service\Redaction\EngineRedactionProfile;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -55,7 +56,7 @@ class WooProfileServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockAppConfig = $this->createMock(IAppConfig::class);
+		$this->mockAppConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$this->service = new WooProfileService(appConfig: $this->mockAppConfig);
 
 	}//end setUp()
@@ -72,8 +73,8 @@ class WooProfileServiceTest extends TestCase {
 
 		$this->assertArrayHasKey('anonymize', $profile);
 		$this->assertArrayHasKey('keep', $profile);
-		$this->assertContains('PERSON', $profile['anonymize']);
-		$this->assertContains('ORGANIZATION', $profile['keep']);
+		$this->assertContains(needle: 'PERSON', haystack: $profile['anonymize']);
+		$this->assertContains(needle: 'ORGANIZATION', haystack: $profile['keep']);
 
 	}//end testGetProfileReturnsDefaultWhenNotConfigured()
 
@@ -88,8 +89,8 @@ class WooProfileServiceTest extends TestCase {
 
 		$profile = $this->service->getProfile();
 
-		$this->assertSame(['PERSON', 'BSN'], $profile['anonymize']);
-		$this->assertSame(['DATE'], $profile['keep']);
+		$this->assertSame(expected: ['PERSON', 'BSN'], actual: $profile['anonymize']);
+		$this->assertSame(expected: ['DATE'], actual: $profile['keep']);
 
 	}//end testGetProfileReturnsStoredProfile()
 
@@ -101,7 +102,7 @@ class WooProfileServiceTest extends TestCase {
 	public function testShouldAnonymizeReturnsTrueForAnonymizeType(): void {
 		$this->mockAppConfig->method('getValueString')->willReturn('');
 
-		$this->assertTrue($this->service->shouldAnonymize('PERSON'));
+		$this->assertTrue(condition: $this->service->shouldAnonymize('PERSON'));
 
 	}//end testShouldAnonymizeReturnsTrueForAnonymizeType()
 
@@ -113,7 +114,7 @@ class WooProfileServiceTest extends TestCase {
 	public function testShouldAnonymizeReturnsFalseForKeepType(): void {
 		$this->mockAppConfig->method('getValueString')->willReturn('');
 
-		$this->assertFalse($this->service->shouldAnonymize('ORGANIZATION'));
+		$this->assertFalse(condition: $this->service->shouldAnonymize('ORGANIZATION'));
 
 	}//end testShouldAnonymizeReturnsFalseForKeepType()
 
@@ -143,7 +144,51 @@ class WooProfileServiceTest extends TestCase {
 
 		$profile = $this->service->getProfile();
 
-		$this->assertContains('PERSON', $profile['anonymize']);
+		$this->assertContains(needle: 'PERSON', haystack: $profile['anonymize']);
 
 	}//end testGetProfileFallsBackOnInvalidJson()
+	/**
+	 * Once the profile lives in OpenRegister it is read from there, and a save writes it there too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
+	 */
+	public function testTheEngineProfileIsReadAndWrittenThrough(): void {
+		$engine = $this->createMock(originalClassName: EngineRedactionProfile::class);
+		$engine->method('read')->willReturn(['anonymize' => ['EMAIL'], 'keep' => ['DATE']]);
+		$engine->method('uuid')->willReturn('rp-1');
+		$engine->expects($this->once())->method('write')
+			->with(['anonymize' => ['PERSON'], 'keep' => ['ORGANIZATION']])
+			->willReturn(true);
+		$this->mockAppConfig->method('getValueString')->willReturn('{"anonymize":["PERSON"],"keep":["ORGANIZATION"]}');
+		$service = new WooProfileService(appConfig: $this->mockAppConfig, engine: $engine);
+
+		$this->assertSame(expected: ['anonymize' => ['EMAIL'], 'keep' => ['DATE']], actual: $service->getProfile());
+		$this->assertTrue(condition: $service->shouldAnonymize(entityType: 'EMAIL'));
+		$this->assertSame(expected: ['anonymize' => ['PERSON'], 'keep' => ['ORGANIZATION']], actual: $service->storedProfile());
+
+		$service->saveProfile(['anonymize' => ['PERSON'], 'keep' => ['ORGANIZATION']]);
+
+	}//end testTheEngineProfileIsReadAndWrittenThrough()
+
+	/**
+	 * Before the repair step created the profile in OpenRegister, a save stays in filinq only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
+	 */
+	public function testBeforeTheMoveASaveStaysInFilinq(): void {
+		$engine = $this->createMock(originalClassName: EngineRedactionProfile::class);
+		$engine->method('uuid')->willReturn('');
+		$engine->method('read')->willReturn(null);
+		$engine->expects($this->never())->method('write');
+		$this->mockAppConfig->method('getValueString')->willReturn('');
+		$service = new WooProfileService(appConfig: $this->mockAppConfig, engine: $engine);
+
+		$service->saveProfile(['anonymize' => ['PERSON'], 'keep' => ['ORGANIZATION']]);
+		$this->assertContains(needle: 'PERSON', haystack: $service->getProfile()['anonymize']);
+
+	}//end testBeforeTheMoveASaveStaysInFilinq()
 }//end class

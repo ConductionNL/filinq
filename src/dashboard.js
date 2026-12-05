@@ -1,35 +1,27 @@
-import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { createApp, h } from 'vue'
-import AnonymizationDashboardWidget from './views/widgets/AnonymizationDashboardWidget.vue'
-import FileEntitiesDashboardWidget from './views/widgets/FileEntitiesDashboardWidget.vue'
-import pinia from './pinia.js'
-
-// Must stay first: sets __webpack_public_path__ / __webpack_nonce__ — see setPublicPath.js.
-import './setPublicPath.js'
-import './assets/fonts.css'
-
 /**
- * Mount one Nextcloud dashboard widget into the element the Dashboard app
- * hands us.
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
- * Vue 3 has no `Vue.extend()` + `new View({ propsData }).$mount(el)` path:
- * `createApp` takes the props directly and plugins are registered per app
- * instance rather than globally. Registering `t`/`n` and pinia per widget is
- * therefore required — there is no global `Vue.mixin` left to leak them in.
+ * The dashboard entry. Nextcloud's Dashboard runs every enabled widget's
+ * load() on every Dashboard page, whether the user shows that widget or not,
+ * so this entry only registers filinq's widget ids with OCA.Dashboard. The
+ * widgets (dashboardWidgetsApp.js, with Vue, pinia and the shared library
+ * chunks) and filinq's translations load when the Dashboard draws a filinq
+ * widget. It imports nothing from Vue or the library on purpose: one import
+ * would make every Dashboard load the shared chunks again.
  *
- * @param {object} component The widget SFC to render.
- * @param {HTMLElement} el The element supplied by OCA.Dashboard.
- * @param {string} title The widget title from the Dashboard registration.
- * @return {void}
+ * The PHP widget adds this entry under a file name holding "l10n", which is
+ * Nextcloud's own rule for leaving out the app's translations (Util::addScript
+ * otherwise adds filinq's whole catalogue to every Dashboard).
+ *
+ * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
  */
-function mountWidget(component, el, title) {
-	const app = createApp({
-		render: () => h(component, { title }),
-	})
-	app.mixin({ methods: { t, n } })
-	app.use(pinia)
-	app.mount(el)
-}
+
+// No side effects: setPublicPath.js below still runs before anything loads a chunk.
+import { onDemandCatalogue } from './l10nOnDemand.js'
+
+// Must stay first among the side effects: sets __webpack_public_path__ / __webpack_nonce__ — see setPublicPath.js.
+import './setPublicPath.js'
 
 /* These ids stay on the OLD app id, and MUST match the strings returned by
    the widgets' getId() in lib/Dashboard/ — Nextcloud pairs the registration
@@ -37,10 +29,41 @@ function mountWidget(component, el, title) {
    error. They are frozen because the Dashboard app persists the chosen ids
    in each user's own layout: renaming them silently drops the widget from
    every dashboard that already has it. */
-OCA.Dashboard.register('docudesk-anonymization', (el, { widget }) =>
-	mountWidget(AnonymizationDashboardWidget, el, widget.title),
-)
+export const DASHBOARD_WIDGET_IDS = ['docudesk-anonymization', 'docudesk-file-entities']
 
-OCA.Dashboard.register('docudesk-file-entities', (el, { widget }) =>
-	mountWidget(FileEntitiesDashboardWidget, el, widget.title),
-)
+// This script's element, read while it runs, for the catalogue next to it.
+const ownScript = (typeof document !== 'undefined' && document.currentScript) || null
+
+let widgets = null
+
+export { catalogueUrl } from './l10nOnDemand.js'
+
+/**
+ * Load filinq's catalogue once, unless the page already holds it.
+ *
+ * @type {() => Promise<void>}
+ */
+export const loadTranslations = onDemandCatalogue('filinq', ownScript)
+
+/**
+ * Load the widgets module once, with filinq's catalogue.
+ *
+ * @return {Promise<object>} The module.
+ * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+ */
+function loadWidgets() {
+	if (widgets === null) {
+		const module = import(/* webpackChunkName: "dashboard-widgets-app" */ './dashboardWidgetsApp.js')
+		widgets = Promise.all([module, loadTranslations()]).then(([loaded]) => loaded)
+	}
+	return widgets
+}
+
+for (const id of DASHBOARD_WIDGET_IDS) {
+	OCA.Dashboard.register(id, (el, { widget }) => loadWidgets()
+		.then((module) => module.mountDashboardWidget(id, el, widget.title))
+		.catch((error) => {
+			// eslint-disable-next-line no-console
+			console.error('[filinq] dashboard widget failed to load', id, error)
+		}))
+}

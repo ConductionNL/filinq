@@ -45,7 +45,7 @@ an exception elsewhere — the delta rewrites the requirement so the spec stays 
 place the boundary is defined. The narrowed line is: **initiation gated, the act never**.
 The reachability test (`testNoSigningServiceIsReachableByAnAgent`) is extended, not
 deleted: it now asserts that exactly one signing-domain method carries the attribute and
-that it is `createRequest()`.
+that it is `startSigningRequest()`, the agent entry point that runs `createRequest()`'s creation with `mcp` attribution.
 
 ## Approval-gate mechanics
 
@@ -62,3 +62,38 @@ records the invoking principal can already reach through the app, never cross-te
 
 Remove the two attributes and the two scannable-services entries; the tools disappear
 from the registry on the next scan. No config, schema, or route is touched.
+
+## Requirement notes (moved out of the spec delta, 30 Nov 2026)
+
+`openspec validate --strict` refuses requirement texts over 500 characters and a
+MODIFIED block that drops a scenario the main spec still has. "Signing is never
+agent-writable" keeps its "No signing tool exists" scenario, narrowed to the
+signing act; the requirement texts keep only their MUST statements. The detail
+they carried:
+
+- The delta's preamble: two approval-gated curated write tools
+  (`startSigningRequest`, `recordConsentDecision`) through the
+  scannable-services extension path the adoption change declared; the signing
+  refusal narrows from "no signing tool of any kind" to "the signing act is
+  never agent-performable"; every other standing refusal is restated.
+- REQ-DDHAT-001: `createRequest()` itself cannot tell an agent's call from the
+  form's, hence the separate entry point. The approval gate presents the
+  resolved request (document name, signer list, `signatureLevel`, `deadline`,
+  `provider`, `signingMode`) and receives explicit approval before the request
+  is created or any signer is notified. Grants stay default-deny per agent in
+  OpenRegister's tool-grant whitelist.
+- REQ-DDHAT-002: the tool takes a caller-supplied consent-record id and a target
+  `consentStatus`. The result never carries `contactEmail`, `contactAddress`,
+  `entityText`, `objectionReason` or any other citizen-data property;
+  `publicationConsent` stays off the derived surface.
+- REQ-DDHAT-004: the protected schemas are `signerRecord`, `signingSession`,
+  `signingAuditEntry`, `publicationProhibition`, `anonymizationLink`,
+  `financialExtraction`, `templateVersion` and the GL schemas.
+- Signing is never agent-writable: the providers named are
+  `Service/Signing/SigningProviderInterface`, `NativeSigningProvider` and
+  `ValidSignProvider`. Applying, advancing, declining, cancelling or verifying
+  an electronic signature has legal effect under eIDAS and stays a deliberate
+  human action. `signerRecord` holds `signatureData` and the signer's
+  `ipAddress`, `signingSession` holds `signatures` and the signed-document path,
+  `signingAuditEntry` holds the tamper-evident trail and actor IPs. No other
+  signing method may ever be exposed, gated or not.

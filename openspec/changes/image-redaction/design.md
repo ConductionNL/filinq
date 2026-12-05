@@ -229,6 +229,51 @@ a clean install.
 - [False sense of coverage when backend lacks signatures] → D3 honest
   capability surfacing; the workbench states what was NOT scanned for.
 
+## Requirement notes (moved out of the specs, 30 Nov 2026)
+
+`openspec validate --strict` refuses requirement texts over 500 characters. The
+requirements now hold only their MUST and SHALL statements; the background they
+carried is kept here.
+
+- REQ-DDIMR-001: Presidio image mode is the first supported backend. Scanned
+  pages are rasterised through the existing Imagick path at the configured OCR
+  DPI, one shared raster per page for detection and burn. Embedded images of
+  born-digital PDFs are in v1 (decision D1). An undecodable embedded image
+  flags that one file; it never silently skips the whole document. No own
+  engine follows ADR-017 and ADR-022; keeping image content on the seam keeps
+  processing local (AVG, EDPB).
+- REQ-DDIMR-002: no image-capable backend means the seam is absent at runtime,
+  the backend is unreachable, or `supportsImages` is false. The degradation
+  contract mirrors `ocr-trigger-surface` REQ-DDOCR-004.
+- REQ-DDIMR-003: `SIGNATURE` is an OpenRegister-side constant, a sibling of
+  PERSON and ORGANIZATION. A signature is personal data (AVG Art. 4(1));
+  masking it is standard in all nine Dutch algoritmeregister anonymisation
+  entries. The detection engine is OpenRegister-side and configurable.
+- REQ-DDIMR-004: the burn re-encodes the image (Arnhem "onleesbaar"). The text
+  removal matters because a scanned PDF's wave-1 OCR text layer would
+  otherwise still carry the value. The per-image burn is the OpenRegister
+  seam's redact operation; Filinq reassembles the container only (since
+  amended by D2: OpenRegister also reassembles, see tasks 3.1 and 3.4).
+- REQ-DDIMR-005: the decision model is `anonymization-review-workbench`
+  REQ-DDARW-002 (one shared model, no forked state); the checked gate is
+  REQ-DDARW-007/008. The table stays the source of truth.
+- REQ-DDIMR-006: `burnedRegionCount` is an additive field. The certificate
+  mechanism is `document-waarmerk-certification` REQ-DDWMK-003 (counts per
+  entity type; SIGNATURE and image-origin counts ride along). Counting from
+  requested regions is the GH #286 fabricated-count class. No pixel content or
+  entity values in storage follows AVG Art. 5(1)(c).
+- REQ-DDIMR-007: one pipeline for text and image entities, no image side
+  channel.
+- REQ-DDIMR-008: burning first means the conversion cascade and any
+  grondslagen-summary append work on the burned artifact. The burn composes
+  with `FileService::anonymizeDocument` text replacement, it never replaces it.
+- REQ-DDIMR-009 was an amendment (2026-10-05, Woo row 4.24) under its own
+  heading, which archive would have dropped; it now sits under ADDED
+  Requirements. Its detail: `fromPage` and `toPage` are 1-based and
+  inclusive, equal for `page` and absent for `document`; the full-page region
+  is `box` x 0, y 0, w 1, h 1, so the seam burns each page and removes its
+  text.
+
 ## Migration Plan
 
 1. Register JSON: additive `anonymizationLink` fields (union-merge).
