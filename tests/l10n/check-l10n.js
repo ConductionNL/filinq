@@ -65,7 +65,7 @@ if (!appId) {
 }
 
 const srcDir = path.join(ROOT, process.env.L10N_SRC_DIR || 'src')
-const enFile = path.join(ROOT, process.env.L10N_FILE || 'l10n/en.json')
+const enFile = path.join(ROOT, process.env.L10N_FILE || 'l10n/source/en.json')
 
 if (!fs.existsSync(srcDir)) {
 	console.error(`l10n-check: source dir not found: ${srcDir}`)
@@ -194,8 +194,8 @@ function parityGaps (locale) {
 for (const locale of WARN_LOCALES) {
 	const gaps = parityGaps(locale)
 	if (gaps !== null && gaps.length > 0) {
-		console.warn(`l10n-check: WARN — l10n/${locale}.json lacks or leaves empty ${gaps.length} `
-			+ 'key(s) of l10n/en.json (reported only, not enforced)')
+		console.warn(`l10n-check: WARN — l10n/source/${locale}.json lacks or leaves empty ${gaps.length} `
+			+ 'key(s) of l10n/source/en.json (reported only, not enforced)')
 	}
 }
 
@@ -204,15 +204,15 @@ const requiredGaps = parityGaps(REQUIRED_LOCALE)
 // Prints the nl parity result; answers whether nl.json covers en.json.
 function parityHolds () {
 	if (requiredGaps === null) {
-		console.error(`l10n-check: FAIL — l10n/${REQUIRED_LOCALE}.json does not exist`)
+		console.error(`l10n-check: FAIL — l10n/source/${REQUIRED_LOCALE}.json does not exist`)
 		return false
 	}
 	if (requiredGaps.length === 0) {
-		console.log(`l10n-check: OK — l10n/${REQUIRED_LOCALE}.json has a value for every key of l10n/en.json`)
+		console.log(`l10n-check: OK — l10n/source/${REQUIRED_LOCALE}.json has a value for every key of l10n/source/en.json`)
 		return true
 	}
-	console.error(`\nl10n-check: FAIL — ${requiredGaps.length} key(s) of l10n/en.json `
-		+ `are MISSING or EMPTY in l10n/${REQUIRED_LOCALE}.json:`)
+	console.error(`\nl10n-check: FAIL — ${requiredGaps.length} key(s) of l10n/source/en.json `
+		+ `are MISSING or EMPTY in l10n/source/${REQUIRED_LOCALE}.json:`)
 	for (const key of requiredGaps.slice().sort((a, b) => a.localeCompare(b))) {
 		console.error(`  • ${JSON.stringify(key)}`)
 	}

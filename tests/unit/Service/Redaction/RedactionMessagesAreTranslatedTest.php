@@ -123,7 +123,7 @@ class RedactionMessagesAreTranslatedTest extends TestCase {
 	 */
 	private function catalogue(string $locale): array {
 		$decoded = json_decode(
-			(string)file_get_contents($this->pathTo(relative: 'l10n/'.$locale.'.json')),
+			(string)file_get_contents($this->pathTo(relative: 'l10n/source/'.$locale.'.json')),
 			true
 		);
 

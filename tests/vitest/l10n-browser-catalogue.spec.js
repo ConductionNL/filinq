@@ -33,7 +33,7 @@ const L10N_DIR = path.resolve(__dirname, '../../l10n')
  * @return {object} key -> translation
  */
 function jsonTranslations(locale) {
-	return JSON.parse(readFileSync(path.join(L10N_DIR, `${locale}.json`), 'utf8'))
+	return JSON.parse(readFileSync(path.join(L10N_DIR, 'source', `${locale}.json`), 'utf8'))
 		.translations
 }
 

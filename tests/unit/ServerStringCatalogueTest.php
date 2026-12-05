@@ -119,7 +119,7 @@ class ServerStringCatalogueTest extends TestCase {
 	 * @return array<string, string|array<int, string>>
 	 */
 	private function translations(string $locale): array {
-		$path    = dirname(__DIR__, 2).'/l10n/'.$locale.'.json';
+		$path    = dirname(__DIR__, 2).'/l10n/source/'.$locale.'.json';
 		$decoded = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 
 		return $decoded['translations'];

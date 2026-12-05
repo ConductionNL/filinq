@@ -62,7 +62,7 @@ describe('who may anonymise', () => {
 		expect(colleagueHint(SAME_PERSON, t)).toBe('A colleague must anonymise this document')
 		expect(colleagueHint(ANONYMISER_UNKNOWN, t)).toBe('Sign in to anonymise this document')
 		expect(colleagueHint('', t)).toBe('')
-		const nl = JSON.parse(readFileSync('l10n/nl.json', 'utf8')).translations
+		const nl = JSON.parse(readFileSync('l10n/source/nl.json', 'utf8')).translations
 		expect(nl['A colleague must anonymise this document']).toBe('Een collega moet dit document anonimiseren')
 	})
 })
