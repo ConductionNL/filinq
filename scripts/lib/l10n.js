@@ -302,7 +302,8 @@ function localeNameOf(file) {
  */
 function loadSourceCatalogue(l10nDir) {
 	const js = loadJsTranslations(path.join(l10nDir, 'en.js'))
-	const doc = JSON.parse(fs.readFileSync(path.join(l10nDir, 'en.json'), 'utf8'))
+	// The complete English catalogue: l10n/source/en.json (l10n/en.json is the server slice).
+	const doc = JSON.parse(fs.readFileSync(path.join(l10nDir, 'source', 'en.json'), 'utf8'))
 	return {
 		app: js.app,
 		translations: { ...(doc.translations || {}), ...js.translations },
