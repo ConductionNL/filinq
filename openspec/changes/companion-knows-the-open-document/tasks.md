@@ -14,3 +14,4 @@
 ## 3. Verify
 
 - [ ] A live check: open a document in filinq, the companion shows "Over dit document" and its answer cites that document
+  - Blocked 5 Dec 2026 (app lane filinq): the companion's answer needs Hermiq with a configured language model, which the sandbox lanes do not have.
