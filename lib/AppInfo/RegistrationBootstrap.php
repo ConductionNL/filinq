@@ -34,6 +34,7 @@ use OCA\Filinq\Middleware\MiddlewareRegistrar;
 use OCA\Filinq\Service\ServiceRegistrar;
 use OCA\OpenRegister\AppHost\Bootstrap;
 use OCA\OpenRegister\AppHost\LeafAdoption;
+use OCA\OpenRegister\AppHost\LeafRegistration;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -79,6 +80,7 @@ class RegistrationBootstrap {
 		(new DashboardRegistrar())->register(context: $context);
 
 		$this->bindStoreController(context: $context);
+		$this->bindDeepLinks(context: $context);
 
 		// Services queue background jobs by name; the BackgroundJob component
 		// owns which class runs each name.
@@ -240,5 +242,38 @@ class RegistrationBootstrap {
 		}
 
 	}//end bindStoreController()
+
+	/**
+	 * Register OpenRegister's deep link listener for filinq's manifest routes.
+	 *
+	 * The `deepLinks` entries in src/manifest.json (object routes, and the
+	 * dossier's `fileUrlTemplate`) reach OpenRegister's registry only through
+	 * this listener. Without it a search hit on a filinq object, or on a word
+	 * inside a dossier's document, opens OpenRegister instead of filinq.
+	 * `Bootstrap::register()` normally does this; filinq composes its own
+	 * registrars, so it binds the listener here. The listener is built only
+	 * when OpenRegister dispatches its event, so an absent OpenRegister
+	 * changes nothing.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+	 */
+	private function bindDeepLinks(IRegistrationContext $context): void {
+		// OpenRegisterAutoloader::register() already ran in register(); the
+		// class_exists() guard is what keeps filinq booting without OpenRegister.
+		if (class_exists(LeafRegistration::class) === true) {
+			try {
+				(new LeafRegistration(context: $context, appId: 'filinq'))->registerDeepLinkListener(
+					listenerNs: 'OCA\\Filinq\\Listener'
+				);
+			} catch (\Throwable) {
+				// An OpenRegister without the helper: hits keep opening the object.
+			}
+		}
+
+	}//end bindDeepLinks()
 
 }//end class
