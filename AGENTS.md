@@ -76,7 +76,7 @@ App-level decision records are in [`openspec/architecture/`](openspec/architectu
 - Code is grouped and named by what it does, not by technical layer ([ARCHITECTURE.md](ARCHITECTURE.md)).
 - Data lives in OpenRegister, not in app database tables. Schemas are configuration in `lib/Settings/filinq_register.json` (OpenAPI 3.0.0), imported into OpenRegister.
 - Pages and menus are manifest configuration: `src/manifest.json` plus fragments in `src/manifest.d/`. Check them with `npm run check:manifest`.
-- Every user-visible string is translated; see `l10n/` and `npm run test:l10n`.
+- Every user-visible string is translated; see `l10n/` and `npm run test:l10n`. Add and translate strings in `l10n/source/<lang>.json` only (`en` and `nl` at least), then run `npm run l10n:build`: it writes the browser catalogue `l10n/<lang>.js` and the server catalogue `l10n/<lang>.json`, which holds only the keys PHP translates (`scripts/backend-l10n-keys.js`). Never edit `l10n/<lang>.json` by hand; `npm run check:l10n-js` fails when it is stale.
 
 ## Commits
 
