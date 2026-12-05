@@ -94,6 +94,13 @@ No stored field holds region pixels or entity values.
   rasterise the page itself; that waits for OpenRegister.
 - Burning the page scopes during the usual anonymise run: today they are
   committed on their own (`POST /api/anonymization/scope/{fileId}/commit`).
+- Detecting images embedded in a born-digital PDF: OpenRegister's seam reads a
+  file's pixels through its OCR words, and a PDF with a text layer is not
+  OCR'd. Until the seam reaches those images, such a PDF is flagged
+  `imageDetectionSkipped` with reason `embedded_images_unsupported` on extract,
+  the workbench shows the images-not-checked warning, and its anonymise copy is
+  marked `imageRedactionPending`. Filinq finds the images by looking for an
+  image XObject in the PDF's bytes; it does not decode or send them.
 - Screenshots for this page (captured by the Playwright journey on a running
   instance).
 

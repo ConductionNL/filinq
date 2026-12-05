@@ -58,24 +58,32 @@ class ImageRedactionService {
 	public const REASON_NOT_DETECTED = 'not_detected';
 
 	/**
+	 * A born-digital PDF carries embedded images the seam does not reach.
+	 */
+	public const REASON_EMBEDDED_IMAGES_UNSUPPORTED = 'embedded_images_unsupported';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ImageSeamGateway        $seam   OpenRegister's image seam.
-	 * @param ScopeDecisionStore|null $scopes The reviewer's scope decisions; null reads none.
+	 * @param ImageSeamGateway           $seam           OpenRegister's image seam.
+	 * @param ScopeDecisionStore|null    $scopes         The reviewer's scope decisions; null reads none.
+	 * @param PdfEmbeddedImageProbe|null $embeddedImages Finds images embedded in a PDF; null finds none.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
 	 */
 	public function __construct(
 		private readonly ImageSeamGateway $seam,
 		private readonly ?ScopeDecisionStore $scopes = null,
+		private readonly ?PdfEmbeddedImageProbe $embeddedImages = null,
 	) {
 
 	}//end __construct()
 
 	/**
-	 * Whether a file carries image content: a standalone image, or a PDF that needed OCR.
+	 * Whether a file carries image content: a standalone image, a PDF that needed OCR, or a PDF with embedded images.
 	 *
 	 * @param File                 $file      The file.
 	 * @param array<string, mixed> $ocrFields What the OCR fallback reported on extract.
@@ -83,15 +91,53 @@ class ImageRedactionService {
 	 * @return bool True when the file has pixels that may hold personal data.
 	 *
 	 * @spec openspec/changes/image-redaction/tasks.md#task-3.3
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
 	 */
 	public function isImageBearing(File $file, array $ocrFields = []): bool {
+		if ($this->isScanOrImage(file: $file, ocrFields: $ocrFields) === true) {
+			return true;
+		}
+
+		return $this->hasEmbeddedImages(file: $file);
+
+	}//end isImageBearing()
+
+	/**
+	 * Whether the seam can read the file's pixels: a standalone image, or a PDF that needed OCR.
+	 *
+	 * @param File                 $file      The file.
+	 * @param array<string, mixed> $ocrFields What the OCR fallback reported on extract.
+	 *
+	 * @return bool True for a standalone image or a scanned PDF.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 */
+	private function isScanOrImage(File $file, array $ocrFields): bool {
 		if (in_array((string) $file->getMimeType(), DocumentPageCounter::IMAGE_TYPES, true) === true) {
 			return true;
 		}
 
 		return (($ocrFields['ocr']['ran'] ?? false) === true);
 
-	}//end isImageBearing()
+	}//end isScanOrImage()
+
+	/**
+	 * Whether a PDF that was not scanned carries embedded images.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return bool True when the probe finds an image XObject.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 */
+	private function hasEmbeddedImages(File $file): bool {
+		if ($this->embeddedImages === null) {
+			return false;
+		}
+
+		return $this->embeddedImages->carriesImages(file: $file);
+
+	}//end hasEmbeddedImages()
 
 	/**
 	 * The extract fields of the image leg, with the entity rows its regions belong to.
@@ -122,10 +168,18 @@ class ImageRedactionService {
 	 *
 	 * @return array{regions: list<array<string, mixed>>, fields: array<string, mixed>} The regions and the fields to add.
 	 *
+	 * A born-digital PDF with embedded images is flagged, not sent: the seam
+	 * reads pixels through OCR words, which such a PDF does not have.
+	 *
 	 * @spec openspec/changes/image-redaction/tasks.md#task-3.2
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
 	 */
 	public function detect(File $file, array $ocrFields = []): array {
-		if ($this->isImageBearing(file: $file, ocrFields: $ocrFields) === false) {
+		if ($this->isScanOrImage(file: $file, ocrFields: $ocrFields) === false) {
+			if ($this->hasEmbeddedImages(file: $file) === true) {
+				return ['regions' => [], 'fields' => ['imageDetectionSkipped' => ['reason' => self::REASON_EMBEDDED_IMAGES_UNSUPPORTED]]];
+			}
+
 			return ['regions' => [], 'fields' => []];
 		}
 

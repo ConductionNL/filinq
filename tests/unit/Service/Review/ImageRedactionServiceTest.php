@@ -23,6 +23,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Review;
 
 use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ImageSeamGateway;
+use OCA\Filinq\Service\Review\PdfEmbeddedImageProbe;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -225,4 +226,92 @@ class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame([], $this->images()->anonymizeFields(file: $this->file(mime: 'application/pdf')));
 
 	}//end testAPlainPdfCarriesNoImageFields()
+
+	/**
+	 * The service with a probe that finds embedded images or not.
+	 *
+	 * @param bool $found What the probe answers.
+	 *
+	 * @return ImageRedactionService The service.
+	 */
+	private function imagesWithProbe(bool $found): ImageRedactionService {
+		$probe = $this->createMock(PdfEmbeddedImageProbe::class);
+		$probe->method('carriesImages')->willReturn($found);
+
+		return new ImageRedactionService(seam: $this->seam, embeddedImages: $probe);
+
+	}//end imagesWithProbe()
+
+	/**
+	 * A born-digital PDF with embedded images is flagged, never sent to the seam.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 *
+	 * @return void
+	 */
+	public function testABornDigitalPdfWithEmbeddedImagesIsFlaggedUnsupported(): void {
+		$this->seam->expects($this->never())->method('detect');
+		$rows = [['type' => 'PERSON', 'value' => 'Jan', 'relationId' => 7]];
+
+		$outcome = $this->imagesWithProbe(found: true)->afterExtraction(file: $this->file(mime: 'application/pdf'), entities: $rows);
+
+		$this->assertSame($rows, $outcome['entities']);
+		$this->assertSame(['imageDetectionSkipped' => ['reason' => 'embedded_images_unsupported']], $outcome['fields']);
+
+	}//end testABornDigitalPdfWithEmbeddedImagesIsFlaggedUnsupported()
+
+	/**
+	 * A born-digital PDF without embedded images keeps no image leg.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 *
+	 * @return void
+	 */
+	public function testABornDigitalPdfWithoutEmbeddedImagesStaysSilent(): void {
+		$this->seam->expects($this->never())->method('detect');
+
+		$outcome = $this->imagesWithProbe(found: false)->detect(file: $this->file(mime: 'application/pdf'));
+
+		$this->assertSame(['regions' => [], 'fields' => []], $outcome);
+
+	}//end testABornDigitalPdfWithoutEmbeddedImagesStaysSilent()
+
+	/**
+	 * A scanned PDF still goes to the seam, whatever the probe says.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 *
+	 * @return void
+	 */
+	public function testAScannedPdfStillGoesToTheSeam(): void {
+		$this->seam->method('available')->willReturn(true);
+		$this->seam->expects($this->once())->method('detect')->willReturn(
+			['detected' => true, 'reason' => null, 'regions' => [], 'detectors' => [], 'objectDetection' => 'ran', 'objectDetectionReason' => null]
+		);
+
+		$outcome = $this->imagesWithProbe(found: true)->detect(file: $this->file(mime: 'application/pdf'), ocrFields: ['ocr' => ['ran' => true]]);
+
+		$this->assertSame(0, $outcome['fields']['imageRegionCount']);
+		$this->assertArrayNotHasKey('imageDetectionSkipped', $outcome['fields']);
+
+	}//end testAScannedPdfStillGoesToTheSeam()
+
+	/**
+	 * An anonymise of a born-digital PDF with embedded images is pending: its images were not looked at.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymisedPdfWithEmbeddedImagesIsPending(): void {
+		$this->seam->method('available')->willReturn(true);
+		$this->seam->method('decidedRegionCount')->willReturn(0);
+
+		$this->assertSame(
+			expected: ['imageRedactionPending' => true, 'burnedRegionCount' => 0],
+			actual: $this->imagesWithProbe(found: true)->anonymizeFields(file: $this->file(mime: 'application/pdf'))
+		);
+		$this->assertTrue($this->imagesWithProbe(found: true)->isImageBearing(file: $this->file(mime: 'application/pdf')));
+
+	}//end testAnAnonymisedPdfWithEmbeddedImagesIsPending()
 }//end class
