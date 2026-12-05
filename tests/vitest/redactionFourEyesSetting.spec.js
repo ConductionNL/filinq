@@ -22,7 +22,7 @@ vi.mock('@nextcloud/dialogs', () => ({ showError: () => {}, showSuccess: () => {
 globalThis.t = (app, text) => text
 
 const page = readFileSync(new URL('../../src/views/settings/Settings.vue', import.meta.url), 'utf8')
-const nl = JSON.parse(readFileSync(new URL('../../l10n/nl.json', import.meta.url), 'utf8')).translations
+const nl = JSON.parse(readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8')).translations
 
 describe('Four eyes when anonymising', () => {
 	it('offers woo, always and off, the default first', async () => {

@@ -54,8 +54,16 @@ const REPO_ROOT = path.resolve(__dirname, '..')
 /** The directories whose files the server reads. */
 const SERVER_DIRS = ['lib', 'templates', 'appinfo']
 
-/** The file types in those directories that can carry a translatable string. */
-const SERVER_EXTENSIONS = ['.php', '.json', '.xml']
+/**
+ * The file types in those directories whose strings PHP can translate. JSON
+ * (schemas, seeds) counts only where a declared site names it, under `json`
+ * (every literal of those files) or `schemaTitles` (the schema titles, slugs
+ * and property names and titles of the register files or folders listed):
+ * PHP translates none of it otherwise, since every t()/n() with a non-literal
+ * argument is a declared site (audited 5 Dec 2026). scripts/build-l10n-js.js
+ * writes l10n/<lang>.json from these keys only.
+ */
+const SERVER_EXTENSIONS = ['.php', '.xml']
 
 /** Where the dynamic call sites are declared. */
 const SITES_FILE = path.join('scripts', 'backend-l10n-dynamic-sites.json')
@@ -346,6 +354,60 @@ function dynamicSitesIn(rel, text) {
 }
 
 /**
+ * The .json files a declared path names: the file itself, or every .json
+ * file under a folder, sorted.
+ *
+ * @param {string} root The app root.
+ * @param {string} rel A file or folder, relative to the root.
+ * @return {string[]} The files, relative to the root.
+ */
+function jsonFilesAt(root, rel) {
+	const abs = path.join(root, rel)
+	if (!fs.existsSync(abs)) {
+		return []
+	}
+	if (!fs.statSync(abs).isDirectory()) {
+		return [rel]
+	}
+	return fs.readdirSync(abs)
+		.filter((name) => name.endsWith('.json'))
+		.sort()
+		.map((name) => path.join(rel, name))
+}
+
+/**
+ * The strings PHP can show as a schema's or field's title: each schema's
+ * key, slug and title, and each property's name and title, of every
+ * `components.schemas` in the given register files.
+ *
+ * @param {string} root The app root.
+ * @param {string[]} files The register files, relative to the root.
+ * @return {Set<string>} The strings.
+ */
+function schemaTitleLiterals(root, files) {
+	const out = new Set()
+	for (const rel of files) {
+		const doc = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'))
+		const schemas = (doc.components && doc.components.schemas) || {}
+		for (const [name, schema] of Object.entries(schemas)) {
+			out.add(name)
+			for (const field of ['slug', 'title']) {
+				if (schema && typeof schema[field] === 'string') {
+					out.add(schema[field])
+				}
+			}
+			for (const [prop, definition] of Object.entries((schema && schema.properties) || {})) {
+				out.add(prop)
+				if (definition && typeof definition.title === 'string') {
+					out.add(definition.title)
+				}
+			}
+		}
+	}
+	return out
+}
+
+/**
  * Read the declared dynamic sites.
  *
  * @param {string} root The app root.
@@ -367,10 +429,11 @@ function declaredSites(root) {
  * must list its keys.
  *
  * @param {Array<{site: string, line: number}>} found The sites in the code.
- * @param {Object<string, {source: string, keys?: string[]}>} declared The declarations.
+ * @param {Object<string, {source: string, keys?: string[], json?: string[], schemaTitles?: string[]}>} declared The declarations.
+ * @param {string} root The app root.
  * @return {string[]} One sentence per problem.
  */
-function siteProblems(found, declared) {
+function siteProblems(found, declared, root = REPO_ROOT) {
 	const problems = []
 	const names = new Set(found.map((s) => s.site))
 	for (const { site, line } of found) {
@@ -388,6 +451,11 @@ function siteProblems(found, declared) {
 			&& !(Array.isArray(entry.keys) && entry.keys.length > 0)
 		) {
 			problems.push(`external site lists no keys: ${site}`)
+		} else if (
+			[...(entry.json || []), ...(entry.schemaTitles || [])]
+				.some((rel) => jsonFilesAt(root, rel).length === 0)
+		) {
+			problems.push(`site names a json file or folder that does not exist: ${site}`)
 		}
 	}
 	return problems
@@ -401,7 +469,7 @@ function siteProblems(found, declared) {
  */
 function scan(root = REPO_ROOT) {
 	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8'))
+		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'))
 			.translations || {}
 	const literals = new Set()
 	const sites = []
@@ -417,12 +485,20 @@ function scan(root = REPO_ROOT) {
 		.filter((entry) => entry.source === 'external')
 		.flatMap((entry) => entry.keys || [])
 	external.forEach((k) => literals.add(k))
+	for (const entry of Object.values(declared)) {
+		for (const rel of (entry.json || []).flatMap((r) => jsonFilesAt(root, r))) {
+			literalsIn(fs.readFileSync(path.join(root, rel), 'utf8'), '.json')
+				.forEach((l) => literals.add(l))
+		}
+		const registers = (entry.schemaTitles || []).flatMap((r) => jsonFilesAt(root, r))
+		schemaTitleLiterals(root, registers).forEach((l) => literals.add(l))
+	}
 	const keys = backendKeys(Object.keys(catalogue), literals)
 	return {
 		keys,
 		total: Object.keys(catalogue).length,
 		sites,
-		problems: siteProblems(sites, declared),
+		problems: siteProblems(sites, declared, root),
 	}
 }
 
@@ -438,7 +514,7 @@ if (require.main === module) {
 	result.problems.forEach((p) => process.stdout.write(`  ${p}\n`))
 	if (process.argv.includes('--check') && result.problems.length > 0) {
 		process.stdout.write(
-			`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys).\n`,
+			`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys; JSON it reads under "json" or "schemaTitles"), and add every key the server translates to l10n/source/en.json and l10n/source/nl.json.\n`,
 		)
 		process.exit(1)
 	}
@@ -446,6 +522,8 @@ if (require.main === module) {
 
 module.exports = {
 	backendKeys,
+	jsonFilesAt,
+	schemaTitleLiterals,
 	concatenatedLiterals,
 	phpCode,
 	dynamicSitesIn,
