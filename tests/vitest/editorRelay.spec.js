@@ -161,6 +161,31 @@ describe('findEditorHandle', () => {
 		expect(handle.events).toBe(window)
 	})
 
+	it('finds the frame the Files viewer posts Collabora into, with the origin of that post', () => {
+		const frame = document.createElement('iframe')
+		frame.id = 'collaboraframe_jnisx'
+		frame.name = 'collaboraframe_jnisx'
+		frame.dataset.cy = 'coolframe'
+		const form = document.createElement('form')
+		form.setAttribute('target', 'collaboraframe_jnisx')
+		form.setAttribute('action', 'https://office.example.org/browser/abc/cool.html?WOPISrc=x')
+		document.body.append(frame, form)
+
+		const handle = findEditorHandle('postMessage', window)
+
+		expect(handle.window).toBe(frame.contentWindow)
+		expect(handle.origin).toBe('https://office.example.org')
+	})
+
+	it('finds no Collabora frame when nothing says where it was loaded from', () => {
+		const frame = document.createElement('iframe')
+		frame.id = 'collaboraframe_abcde'
+		frame.name = 'collaboraframe_abcde'
+		document.body.appendChild(frame)
+
+		expect(findEditorHandle('postMessage', window)).toBeNull()
+	})
+
 	it('finds nothing for an editor that is not on the page, or an unknown adapter', () => {
 		expect(findEditorHandle('connector', window)).toBeNull()
 		expect(findEditorHandle('postMessage', window)).toBeNull()

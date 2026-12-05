@@ -80,9 +80,11 @@ const FRAME_DEPTH = 3
 /**
  * Collabora's editor frame, by the ids and names the Nextcloud integration gives it.
  *
+ * In the Files viewer richdocuments 11 names it `collaboraframe_<random>` and marks it `data-cy="coolframe"`.
+ *
  * @type {string}
  */
-const POSTMESSAGE_FRAME = 'iframe#coolframe, iframe#loleafletframe, iframe[name="coolframe"], iframe[name="loleafletframe"]'
+const POSTMESSAGE_FRAME = 'iframe#coolframe, iframe#loleafletframe, iframe[name="coolframe"], iframe[name="loleafletframe"], iframe[data-cy="coolframe"], iframe[id^="collaboraframe"]'
 
 /**
  * Whether a tool id names this filinq tool, however the agent host prefixes it.
@@ -256,14 +258,38 @@ function connectorIn(win, root) {
  */
 function postMessageFrameIn(win) {
 	const frame = win?.document?.querySelector ? win.document.querySelector(POSTMESSAGE_FRAME) : null
-	if (!frame?.contentWindow || !frame.getAttribute('src')) {
+	const address = frame?.contentWindow ? frameAddressOf(win, frame) : ''
+	if (address === '') {
 		return null
 	}
 	try {
-		return { window: frame.contentWindow, origin: new URL(frame.getAttribute('src'), win.location.href).origin, events: win }
+		return { window: frame.contentWindow, origin: new URL(address, win.location.href).origin, events: win }
 	} catch {
 		return null
 	}
+}
+
+/**
+ * Where a frame's editor was loaded from: its src, or the form posted into it.
+ *
+ * richdocuments loads Collabora by posting a form into the frame, so the frame carries no src.
+ *
+ * @param {Window} win The window that holds the frame.
+ * @param {HTMLIFrameElement} frame The frame.
+ * @return {string} The address, or '' when neither is there.
+ */
+function frameAddressOf(win, frame) {
+	const src = frame.getAttribute('src') ?? ''
+	if (src !== '' && src !== 'about:blank') {
+		return src
+	}
+	const name = frame.getAttribute('name') ?? ''
+	if (name === '') {
+		return ''
+	}
+	const form = [...win.document.querySelectorAll('form[target]')].find((candidate) => candidate.getAttribute('target') === name)
+
+	return form?.getAttribute('action') ?? ''
 }
 
 /**

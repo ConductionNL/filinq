@@ -141,7 +141,8 @@ const postMessageAdapter = {
 				}
 				clearTimeout(timer)
 				events.removeEventListener('message', onMessage)
-				if (message.Values?.success === false) {
+				// "unmodified": nothing was unsaved, so the stored file is already what the user sees.
+				if (message.Values?.success === false && message.Values?.result !== 'unmodified') {
 					reject(new Error('The open editor refused to save the document, so it was not changed.'))
 					return
 				}
