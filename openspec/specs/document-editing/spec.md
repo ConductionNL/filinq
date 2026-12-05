@@ -432,4 +432,16 @@ MUST NOT re-implement any of them.
 - **WHEN** a spreadsheet or presentation changed since it was read
 - **THEN** the write MUST be refused on the same version precondition as a text edit
 
+### Requirement: Live in-editor manipulation is out of scope and non-portable when added
+The system MUST NOT make any capability reachable only through a single office
+suite's in-editor manipulation API. If live in-editor manipulation is added later,
+it MUST sit behind a capability probe, MUST be documented as suite-specific, and
+every capability it offers MUST also be reachable through the suite-independent
+path.
+
+#### Scenario: A capability is offered on one suite only
+- **WHEN** a capability is implemented against one office suite's in-editor API
+- **THEN** an equivalent capability MUST exist through the suite-independent path
+- **AND** an instance running a different supported suite MUST NOT lose the capability
+
 @e2e exclude The session machinery is inherited unchanged from document-editing-tools and verified there; these scenarios assert that the new codecs reuse rather than replace it, which is a structural property asserted by test, not a browser observation.
