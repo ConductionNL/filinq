@@ -112,6 +112,17 @@ filinq:office:probe                      ----  eurooffice available at /hosting/
 full editor — toolbar, Headings, Paragraph/Table/Chart settings, Track changes,
 "Page 1 of 1".
 
+## Conversion through Nextcloud (measured 2026-12-05)
+
+The `eurooffice` connector app 11.0.7 (the app store release) registers no file
+conversion provider. With it enabled and no other office app,
+`IConversionManager::hasProviders()` is false, so Nextcloud brokers no conversion
+to Euro-Office. Filinq's cascade then falls through to its own backends and says
+so: `convertDocumentToPdf` on a `.docx` reported `libreoffice_headless`, never an
+office-app conversion. Converting with Euro-Office itself only happens through its
+own `/ConvertService.ashx`, which Filinq does not call. On the same instance with
+Collabora (`richdocuments` 11.1.3) enabled, the same call reported `office_app`.
+
 ## What is NOT verified for Euro-Office
 
 - **Anchor stability across a Euro-Office save.** The `docx → odt → docx` round-trip
