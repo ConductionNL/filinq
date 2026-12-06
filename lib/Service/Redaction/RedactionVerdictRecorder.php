@@ -66,6 +66,13 @@ class RedactionVerdictRecorder {
 	public const VERDICTS = [self::CLEAN, self::LEAKING, self::UNVERIFIABLE];
 
 	/**
+	 * The finding route for values OpenRegister still found in the written copy.
+	 *
+	 * @var string
+	 */
+	public const RESIDUAL_ROUTE = 'residual_values';
+
+	/**
 	 * Record OpenRegister's verification of the written copy on the run result.
 	 *
 	 * @param array<string, mixed> $resultInfo   The run result so far.
@@ -76,11 +83,47 @@ class RedactionVerdictRecorder {
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	public function record(array $resultInfo, mixed $verification): array {
-		$resultInfo['redactionVerification'] = $this->normalise(verification: $verification);
+		$resultInfo['redactionVerification'] = $this->withResiduals(
+			verdict: $this->normalise(verification: $verification),
+			residualCount: (int) ($resultInfo['residualCount'] ?? 0)
+		);
 
 		return $resultInfo;
 
 	}//end record()
+
+	/**
+	 * A copy in which OpenRegister itself still finds values is leaking.
+	 *
+	 * OpenRegister answers two things about the copy it wrote: `verification`
+	 * and its residual list (values it still found in the written text). Seen
+	 * live on a scanned PDF with an OCR text layer: verification `clean`,
+	 * residuals 2, and the BSN was still in the copy. When the engine's own
+	 * residuals say a value is left, the verdict is `leaking` with a
+	 * `residual_values` finding that carries the count, never a value, so
+	 * publication readiness (which accepts only `clean`) refuses the copy.
+	 * filinq still verifies nothing itself; it stops trusting the weaker of
+	 * the engine's two answers.
+	 *
+	 * @param array<string, mixed> $verdict       The normalised verdict.
+	 * @param int                  $residualCount How many values OpenRegister still found in the copy.
+	 *
+	 * @return array<string, mixed> The verdict, downgraded to leaking when values are left.
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-values-the-engine-still-finds-make-the-copy-leaking-req-rwb-11
+	 */
+	private function withResiduals(array $verdict, int $residualCount): array {
+		if ($residualCount <= 0) {
+			return $verdict;
+		}
+
+		$verdict['verdict'] = self::LEAKING;
+		$verdict['mayBePublished'] = false;
+		$verdict['findings'][] = ['route' => self::RESIDUAL_ROUTE, 'count' => $residualCount];
+
+		return $verdict;
+
+	}//end withResiduals()
 
 	/**
 	 * The engine's verification in the shape the link stores, or `unverifiable`.

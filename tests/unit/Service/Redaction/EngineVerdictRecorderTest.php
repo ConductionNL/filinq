@@ -129,6 +129,32 @@ class EngineVerdictRecorderTest extends TestCase {
 	}//end testAnUnknownVerdictIsUnverifiableAndOnlyCleanMayBePublished()
 
 	/**
+	 * Seen live: OpenRegister answered `clean` for a scanned PDF whose OCR text
+	 * layer still held the BSN, while its own residual list named two values.
+	 * Values the engine still finds make the copy leaking, by count only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-values-the-engine-still-finds-make-the-copy-leaking-req-rwb-11
+	 */
+	public function testValuesTheEngineStillFindsMakeTheCopyLeaking(): void {
+		$recorder = new RedactionVerdictRecorder();
+		$clean = ['verdict' => 'clean', 'mayBePublished' => true, 'outputMode' => 'pdf', 'routesChecked' => ['text_under_mark'], 'findings' => []];
+
+		$withResiduals = ['residualCount' => 2, 'residualEntities' => [['text' => '123456782']]];
+		$leaking = $recorder->record(resultInfo: $withResiduals, verification: $clean)['redactionVerification'];
+		$stillClean = $recorder->record(resultInfo: ['residualCount' => 0], verification: $clean)['redactionVerification'];
+
+		$this->assertSame(expected: 'leaking', actual: $leaking['verdict']);
+		$this->assertFalse(condition: $leaking['mayBePublished']);
+		$this->assertSame(expected: [['route' => 'residual_values', 'count' => 2]], actual: $leaking['findings']);
+		$this->assertStringNotContainsString(needle: '123456782', haystack: (string) json_encode($leaking));
+		$this->assertSame(expected: 'clean', actual: $stillClean['verdict']);
+		$this->assertTrue(condition: $stillClean['mayBePublished']);
+
+	}//end testValuesTheEngineStillFindsMakeTheCopyLeaking()
+
+	/**
 	 * The locator reads the engine's last verification, and null from an engine without one.
 	 *
 	 * @return void
