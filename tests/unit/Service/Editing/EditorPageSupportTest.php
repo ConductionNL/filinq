@@ -46,7 +46,7 @@ class EditorPageSupportTest extends TestCase {
 		$support = new EditorPageSupport(editors: new EditorDeliveryRegistry(), documents: $documents);
 
 		self::assertSame(expected: (new EditorDeliveryRegistry())->owners(), actual: $support->hostApps());
-		self::assertContains(needle: 'onlyoffice', haystack: $support->hostApps());
+		self::assertContains(needle: 'richdocuments', haystack: $support->hostApps());
 		self::assertSame(expected: $read, actual: $support->readDocument(fileId: 5));
 
 	}//end testHostAppsAndReadComeFromTheEditingServices()

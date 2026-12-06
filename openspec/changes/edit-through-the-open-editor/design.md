@@ -79,6 +79,17 @@ The distinction the review must hold:
 
 If an adapter starts computing edits, the boundary has been crossed and §5 applies.
 
+Measured 6 Dec 2026 (live lane): the connector is part of the document server's
+Automation API, which the community builds do not ship. Neither `api.js` of
+ONLYOFFICE Docs 10.0.0 nor of Euro-Office 9.3.8 defines `createConnector`, and
+neither registers its editor in `DocsAPI.DocEditor.instances` (the Nextcloud
+connector app keeps it at `OCA.<App>.docEditor`). So `editor-delivery.json` now
+declares both with `"adapter": null`: an edit to a document open there is refused
+under the suite's name, and the read says to close the document instead of
+announcing a save. The connector adapter stays in `editorDelivery.js` for a server
+that offers the Automation API; declaring a suite with it again needs that server
+seen live first.
+
 ### D5 — The refusal survives, narrowed
 
 No editor open → the current in-process path, unchanged, lock and all. Editor open

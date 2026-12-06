@@ -50,7 +50,7 @@ class EditorDeliveryRegistry {
 	/**
 	 * The editors by lock owner, read once.
 	 *
-	 * @var array<string, array{suite: string, adapter: string}>|null
+	 * @var array<string, array{suite: string, adapter: string|null}>|null
 	 */
 	private ?array $editors = null;
 
@@ -67,7 +67,7 @@ class EditorDeliveryRegistry {
 	}//end __construct()
 
 	/**
-	 * The lock owners of every declared editor: the app ids whose pages host an editor.
+	 * The lock owners of every editor with a delivery: the app ids whose pages host an editor that can take one.
 	 *
 	 * The editor page's relay script is loaded on exactly these apps' pages
 	 * (and the Files app, whose viewer opens them), so the list stays the
@@ -78,7 +78,7 @@ class EditorDeliveryRegistry {
 	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	public function owners(): array {
-		return array_keys($this->editors());
+		return array_keys(array_filter($this->editors(), static fn (array $editor): bool => $editor['adapter'] !== null));
 
 	}//end owners()
 
@@ -87,7 +87,7 @@ class EditorDeliveryRegistry {
 	 *
 	 * @param string $owner The lock owner.
 	 *
-	 * @return array{suite: string, adapter: string}|null The suite name and its delivery adapter.
+	 * @return array{suite: string, adapter: string|null}|null The suite name and its delivery adapter (null: named, no delivery).
 	 *
 	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
@@ -106,7 +106,7 @@ class EditorDeliveryRegistry {
 	 * An unreadable or malformed registry declares nothing: every open editor is
 	 * then refused by name, which is the safe direction.
 	 *
-	 * @return array<string, array{suite: string, adapter: string}> The editors.
+	 * @return array<string, array{suite: string, adapter: string|null}> The editors.
 	 */
 	private function editors(): array {
 		if ($this->editors !== null) {
@@ -127,19 +127,47 @@ class EditorDeliveryRegistry {
 		}
 
 		foreach ((array)($decoded['editors'] ?? []) as $owner => $entry) {
-			if (is_array($entry) === false) {
-				continue;
+			$editor = $this->entryOf(entry: $entry);
+			if ($editor !== null) {
+				$this->editors[strtolower((string)$owner)] = $editor;
 			}
-
-			$suite = trim((string)($entry['suite'] ?? ''));
-			$adapter = trim((string)($entry['adapter'] ?? ''));
-			if ($suite === '' || $adapter === '') {
-				continue;
-			}
-
-			$this->editors[strtolower((string)$owner)] = ['suite' => $suite, 'adapter' => $adapter];
 		}
 
 		return $this->editors;
 	}//end editors()
+
+	/**
+	 * One declared editor, or null when the entry is incomplete.
+	 *
+	 * An explicit `"adapter": null` names the suite without a delivery, so an edit to
+	 * a document open there is refused under that name; a missing or blank adapter
+	 * declares nothing.
+	 *
+	 * @param mixed $entry The entry as decoded.
+	 *
+	 * @return array{suite: string, adapter: string|null}|null The editor.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	private function entryOf(mixed $entry): ?array {
+		if (is_array($entry) === false || array_key_exists('adapter', $entry) === false) {
+			return null;
+		}
+
+		$suite = trim((string)($entry['suite'] ?? ''));
+		if ($suite === '') {
+			return null;
+		}
+
+		if ($entry['adapter'] === null) {
+			return ['suite' => $suite, 'adapter' => null];
+		}
+
+		$adapter = trim((string)$entry['adapter']);
+		if ($adapter === '') {
+			return null;
+		}
+
+		return ['suite' => $suite, 'adapter' => $adapter];
+	}//end entryOf()
 }//end class
