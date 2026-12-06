@@ -36,7 +36,7 @@ use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
  * actor against that record again. The reason is a literal, so no request
  * value steers the cross-organisation run. See docs/authorization-decisions.md.
  *
- * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+ * @spec openspec/specs/portal-signing-actions/spec.md
  */
 class PortalSignerActs implements PortalSignerActsInterface {
 	/**
@@ -66,7 +66,7 @@ class PortalSignerActs implements PortalSignerActsInterface {
 	 *
 	 * @return array<string, mixed> The signer after the act.
 	 *
-	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 * @spec openspec/specs/portal-signing-actions/spec.md
 	 */
 	public function sign(array $signerRecord, array $verifiedActor, ?array $signatureData, ?array $fields): array {
 		return $this->asSystem(
@@ -89,7 +89,7 @@ class PortalSignerActs implements PortalSignerActsInterface {
 	 *
 	 * @return array<string, mixed> The signer after the act.
 	 *
-	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 * @spec openspec/specs/portal-signing-actions/spec.md
 	 */
 	public function decline(array $signerRecord, string $reason, array $verifiedActor): array {
 		return $this->asSystem(
@@ -110,7 +110,7 @@ class PortalSignerActs implements PortalSignerActsInterface {
 	 *
 	 * @return array<string, mixed> The recipient after the act.
 	 *
-	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 * @spec openspec/specs/portal-signing-actions/spec.md
 	 */
 	public function accept(array $signerRecord, array $verifiedActor): array {
 		return $this->asSystem(
@@ -129,7 +129,7 @@ class PortalSignerActs implements PortalSignerActsInterface {
 	 *
 	 * @return array<string, mixed>|null The request, or null.
 	 *
-	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 * @spec openspec/specs/portal-signing-actions/spec.md
 	 */
 	public function requestOf(array $signerRecord): ?array {
 		return $this->asSystem(act: fn (): ?array => $this->signing->getRequest(requestId: self::requestIdOf(signerRecord: $signerRecord)));
@@ -164,7 +164,7 @@ class PortalSignerActs implements PortalSignerActsInterface {
 	 *
 	 * @return mixed What the act returns.
 	 *
-	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 * @spec openspec/specs/portal-signing-actions/spec.md
 	 */
 	private function asSystem(callable $act): mixed {
 		return $this->objects->acrossOrganisations(reason: self::REASON, operation: $act);

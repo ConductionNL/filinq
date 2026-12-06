@@ -887,7 +887,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+	 * @spec openspec/specs/portal-signing-actions/spec.md
 	 */
 	public function testOutOfTurnSignAndAcceptAnswer409(): void {
 		$this->withInvitedSigner();
