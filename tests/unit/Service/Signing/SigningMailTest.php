@@ -357,7 +357,15 @@ class SigningMailTest extends TestCase {
 	public function testWithoutAUrlGeneratorTheAccountSignerKeepsThePlainWording(): void {
 		$mail = $this->createMock(originalClassName: ObjectBoundMail::class);
 		$mail->expects($this->once())->method('toUser')
-			->with('bert', $this->callback(callback: static fn (ObjectBoundMessage $m): bool => str_ends_with($m->body, 'Open the signing request in Filinq to sign or decline it.') === true))
+			->with(
+				'bert',
+				$this->callback(
+					callback: static fn (ObjectBoundMessage $m): bool => str_ends_with(
+						$m->body,
+						'Open the signing request in Filinq to sign or decline it.'
+					) === true
+				)
+			)
 			->willReturn('dispatched');
 		$plain = new SigningMail(mail: $mail, l10n: $this->l10n(), logger: $this->createMock(originalClassName: LoggerInterface::class));
 
