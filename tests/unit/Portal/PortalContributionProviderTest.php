@@ -455,15 +455,19 @@ final class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testSigningActsAreOfferedOnlyOnAnOpenRequest(): void {
-		$manifest = $this->provider->getContribution(self::SIGNER_SUBJECT);
-		$this->assertIsArray($manifest);
+		$manifest = $this->provider->getContribution(subject: self::SIGNER_SUBJECT);
+		$this->assertIsArray(actual: $manifest);
 
 		$actions = $this->indexById($manifest['actions']);
 		foreach (['sign', 'decline', 'accept'] as $id) {
-			$this->assertSame(['field' => 'status', 'in' => ['PENDING', 'IN_PROGRESS']], ($actions[$id]['rowWhen'] ?? null), "action '{$id}' must be offered only on an open request");
+			$this->assertSame(
+				expected: ['field' => 'status', 'in' => ['PENDING', 'IN_PROGRESS']],
+				actual: ($actions[$id]['rowWhen'] ?? null),
+				message: "action '{$id}' must be offered only on an open request"
+			);
 		}
 
-		$this->assertArrayNotHasKey('rowWhen', $actions['viewDocument']);
+		$this->assertArrayNotHasKey(key: 'rowWhen', array: $actions['viewDocument']);
 
 	}//end testSigningActsAreOfferedOnlyOnAnOpenRequest()
 
