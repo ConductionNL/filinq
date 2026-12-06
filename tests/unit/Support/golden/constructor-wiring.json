@@ -557,6 +557,7 @@
         null,
         null,
         null,
+        null,
         {
             "built OCA\\Filinq\\Service\\Signing\\FieldValueChecker": [
                 "built Closure"
@@ -569,6 +570,7 @@
     "SigningService given": [
         "double FieldValueChecker",
         "double GuardianConsentGuard",
+        "double ReadableFileResolver",
         "double SettingsService",
         "double SignedArtifactProducer",
         "double SigningActorResolver",

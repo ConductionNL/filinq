@@ -140,12 +140,20 @@ class SigningServiceTest extends TestCase {
 	private Folder|MockObject $userFolder;
 
 	/**
+	 * Names an agent's document after the file it can read.
+	 *
+	 * @var \OCA\Filinq\Service\ReadableFileResolver&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $files;
+
+	/**
 	 * Set up test environment
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
+		$this->files = $this->createMock(originalClassName: \OCA\Filinq\Service\ReadableFileResolver::class);
 
 		$this->objectService = $this->getMockBuilder(className: ObjectService::class)
 			->disableOriginalConstructor()
@@ -241,7 +249,8 @@ class SigningServiceTest extends TestCase {
 				logger: $logger,
 				eventFactory: new SigningConcludedEventFactory()
 			)
-			)
+			),
+			files: $this->files
 		);
 
 	}//end setUp()
@@ -534,7 +543,7 @@ class SigningServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
 	 */
 	public function testAnAgentStartedRequestIsAttributedToMcp(): void {
 		$captured = [];
@@ -562,11 +571,75 @@ class SigningServiceTest extends TestCase {
 	}//end testAnAgentStartedRequestIsAttributedToMcp()
 
 	/**
+	 * A model that wraps the one request object in a list still starts that
+	 * request: a list holding exactly one object is read as the object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 */
+	public function testAnAgentRequestWrappedInAListIsReadAsTheObject(): void {
+		$captured = [];
+		$this->captureTheCreatedRequest(captured: $captured);
+		$this->persistAuditsThroughTheRealService();
+
+		$this->service->startSigningRequest(
+			data: [[
+				'documentFileId' => '7',
+				'documentName' => 'internal.pdf',
+				'signatureLevel' => 'SES',
+				'signingMode' => 'sequential',
+				'signers' => [['displayName' => 'Bea', 'email' => 'bea@example.org']],
+			]]
+		);
+
+		$this->assertSame(expected: '7', actual: (string)($captured['documentFileId'] ?? ''));
+		$this->assertSame(expected: 'mcp', actual: $captured['initiatedVia'] ?? null);
+
+	}//end testAnAgentRequestWrappedInAListIsReadAsTheObject()
+
+	/**
+	 * An agent's request in the tool's own words: signers with `name` and no
+	 * documentName. The signer's name becomes its displayName and the request
+	 * passes validation on the name of the file the caller can read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 */
+	public function testAnAgentRequestIsReadInTheToolsOwnWords(): void {
+		$saved = [];
+		$this->providerFactory->method('getProvider')->willReturn($this->makeSupportingProvider());
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): array {
+				$saved[] = $object;
+				$object['id'] = 'req-' . count($saved);
+				return $object;
+			}
+		);
+		$this->persistAuditsThroughTheRealService();
+		$file = $this->createMock(originalClassName: \OCP\Files\File::class);
+		$file->method('getName')->willReturn('Contract 2026-12-06.pdf');
+		$this->files->method('node')->with(7)->willReturn($file);
+
+		$this->service->startSigningRequest(
+			data: ['documentFileId' => 7, 'signatureLevel' => 'SES', 'signingMode' => 'sequential', 'signers' => [['name' => 'Bea', 'email' => 'bea@example.org']]]
+		);
+
+		$request = array_values(array_filter($saved, static fn (array $o): bool => isset($o['initiatorUserId'])))[0] ?? [];
+		$signer = array_values(array_filter($saved, static fn (array $o): bool => isset($o['signingRequestId'])))[0] ?? [];
+		// Validation passes on the readable file's name; the request then carries the document's own name.
+		$this->assertSame(expected: 'besluit.pdf', actual: $request['documentName'] ?? null);
+		$this->assertSame(expected: 'Bea', actual: $signer['displayName'] ?? null);
+
+	}//end testAnAgentRequestIsReadInTheToolsOwnWords()
+
+	/**
 	 * Filinq's own path never claims mcp, even when the request data asks it to.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
 	 */
 	public function testTheRequestDataCannotClaimMcpAttribution(): void {
 		$captured = [];

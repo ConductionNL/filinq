@@ -24,7 +24,7 @@ namespace OCA\Filinq\Service\Signing;
 /**
  * Marks a request an agent started, and its CREATED audit entry; leaves Filinq's own requests as they were.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
+ * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
  */
 class SigningAttribution {
 

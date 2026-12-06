@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/hermiq-ai-tooling/tasks.md#2-the-consent-decision-tool-code
+ * @spec openspec/changes/archive/2026-12-06-hermiq-ai-tooling/tasks.md#2-the-consent-decision-tool-code
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Filinq\Service;
 /**
  * The consent officer groups.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-an-approval-gated-consent-decision-tool-exists-req-ddhat-002
+ * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-an-approval-gated-consent-decision-tool-exists-req-ddhat-002
  */
 final class ConsentOfficers {
 

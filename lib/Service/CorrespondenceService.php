@@ -71,6 +71,15 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	 *
 	 * @var int
 	 */
+	/**
+	 * Where a letter an agent generates is saved in the user's Files: the
+	 * folder My documents shows (see DocumentService::DEFAULT_OUTPUT_FOLDER_PREFIX
+	 * for why it is still called DocuDesk).
+	 *
+	 * @var string
+	 */
+	public const AGENT_LETTER_FOLDER = 'DocuDesk';
+
 	private const SYNC_BATCH_LIMIT = 10;
 
 	/**
@@ -252,6 +261,131 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	}//end actingUid()
 
 	/**
+	 * Generate one letter for an agent and save it in the invoking user's Files.
+	 *
+	 * Runs the same generation as generate() (template, data, huisstijl,
+	 * render, correspondence log with the signed-in user as generator), then
+	 * saves the rendered letter in the user's DocuDesk folder, the folder My
+	 * documents shows. The answer names the saved file and never carries the
+	 * rendered bytes: an agent can pass the fileId on (to startSigningRequest
+	 * as documentFileId), and a PDF or DOCX answer stays JSON.
+	 *
+	 * @param string $templateId The UUID of the template to use
+	 * @param array  $dataRefs   The recipient's data: a list of objects, each {"register": "<register slug>",
+	 *                           "schema": "<schema slug>", "id": "<object uuid>"}, for example
+	 *                           [{"register": "brp", "schema": "ingeschreven-persoon", "id": "..."}]
+	 * @param array  $options    Options object: {"format": "pdf"|"docx"|"html"}, optionally huisstijlId,
+	 *                           caseReference, recipientType
+	 *
+	 * @return array{fileId: int, path: string, name: string, format: string, warnings: array, correspondenceId: string}
+	 *
+	 * @throws Exception If generation fails, code 401 without a signed-in user, or the storage failure
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 */
+	#[McpTool(
+		name: 'generateCorrespondence',
+		// `generate`, not `create`: it renders a document from a template and a
+		// data source, which is a different authority from authoring one.
+		subject: 'correspondence',
+		action: 'generate',
+		description: 'Generate one letter from a Filinq template for one recipient: resolves the '
+			. 'recipient\'s data from OpenRegister, applies the organisation huisstijl, renders the '
+			. 'template, saves the letter in your Files (folder DocuDesk) and logs it to the '
+			. 'correspondence register. Answers the saved file\'s fileId, which startSigningRequest '
+			. 'takes as documentFileId. Use searchTemplate first to find the template id. Generates '
+			. 'a single letter only -- batch mail-merge is not available to agents.',
+		readOnlyHint: false,
+		destructiveHint: false,
+		idempotentHint: false,
+		scope: 'create',
+		// The letter lands in the caller's own Files and the instance's correspondence log;
+		// nobody outside is reached (sending it for signing is startSigningRequest, which is).
+		reach: 'instance'
+	)]
+	public function generateIntoFiles(string $templateId, array $dataRefs, array $options = []): array {
+		$uid = $this->actingUid(options: []);
+		if ($uid === '') {
+			throw new Exception(message: 'A letter is saved in the Files of a signed-in user; there is none.', code: 401);
+		}
+
+		$this->refuseMalformedDataRefs(dataRefs: $dataRefs);
+		$letter = $this->generate(templateId: $templateId, dataRefs: $dataRefs, options: $options);
+		$format = (string)($letter['format'] ?? 'pdf');
+		$templateName = (string)($letter['registerEntry']['templateName'] ?? 'Brief');
+
+		$storage = $this->container->get(DocumentStorageService::class);
+		$stored = $storage->store(
+			userId: $uid,
+			targetPath: self::AGENT_LETTER_FOLDER,
+			filename: $this->agentLetterName(templateName: $templateName, format: $format),
+			content: (string)($letter['content'] ?? '')
+		);
+
+		return [
+			'fileId' => (int)$stored['fileId'],
+			'path' => self::AGENT_LETTER_FOLDER . '/' . $stored['name'],
+			'name' => (string)$stored['name'],
+			'format' => $format,
+			'warnings' => ($letter['warnings'] ?? []),
+			'correspondenceId' => (string)($letter['registerEntry']['id'] ?? ($letter['registerEntry']['uuid'] ?? '')),
+		];
+	}//end generateIntoFiles()
+
+	/**
+	 * Refuse data references that are not {register, schema, id} objects, with
+	 * an answer an agent can correct from, before anything is generated.
+	 *
+	 * @param array $dataRefs The references the caller passed.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception Code 400 naming the expected shape.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 */
+	private function refuseMalformedDataRefs(array $dataRefs): void {
+		foreach ($dataRefs as $ref) {
+			$complete = is_array($ref) === true
+				&& is_string($ref['register'] ?? null) === true && $ref['register'] !== ''
+				&& is_string($ref['schema'] ?? null) === true && $ref['schema'] !== ''
+				&& is_string($ref['id'] ?? null) === true && $ref['id'] !== '';
+			if ($complete === false) {
+				throw new Exception(
+					message: 'Each entry of dataRefs must be an object {"register": "<slug>", "schema": "<slug>", "id": "<uuid>"}.',
+					code: 400
+				);
+			}
+		}
+
+	}//end refuseMalformedDataRefs()
+
+	/**
+	 * The file name of a letter an agent generated: the template's name and the moment, safe for Files.
+	 *
+	 * @param string $templateName The template's name.
+	 * @param string $format       The output format.
+	 *
+	 * @return string The file name with its extension.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 */
+	private function agentLetterName(string $templateName, string $format): string {
+		$base = trim((string)preg_replace('/[^A-Za-z0-9 _.\-]+/', ' ', $templateName));
+		$base = trim((string)preg_replace('/\s+/', ' ', $base), ' .');
+		if ($base === '') {
+			$base = 'Brief';
+		}
+
+		$extension = 'html';
+		if ($format === 'pdf' || $format === 'docx') {
+			$extension = $format;
+		}
+
+		return $base . ' ' . date('Y-m-d His') . '.' . $extension;
+	}//end agentLetterName()
+
+	/**
 	 * Generate a single correspondence document
 	 *
 	 * Fetches the template, resolves recipient data, applies huisstijl,
@@ -270,22 +404,6 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	 * @spec openspec/changes/filinq-mcp-adoption/tasks.md#task-2-1
 	 * @spec openspec/specs/template-charts/spec.md#REQ-DDTCH-007
 	 */
-	#[McpTool(
-		name: 'generateCorrespondence',
-		// `generate`, not `create`: it renders a document from a template and a
-		// data source, which is a different authority from authoring one.
-		subject: 'correspondence',
-		action: 'generate',
-		description: 'Generate one letter from a Filinq template for one recipient: resolves the '
-			. 'recipient\'s data from OpenRegister, applies the organisation huisstijl, renders the '
-			. 'template and logs the result to the correspondence register. Use searchTemplate first '
-			. 'to find the template id. Generates a single letter only -- batch mail-merge is not '
-			. 'available to agents.',
-		readOnlyHint: false,
-		destructiveHint: false,
-		idempotentHint: false,
-		scope: 'create'
-	)]
 	public function generate(string $templateId, array $dataRefs, array $options = []): array {
 		$options['userId'] = $this->actingUid(options: $options);
 		$letter = $this->compose(templateId: $templateId, dataRefs: $dataRefs, options: $options);

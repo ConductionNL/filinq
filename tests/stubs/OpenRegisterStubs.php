@@ -2983,6 +2983,8 @@ if (class_exists(McpTool::class) === false) {
 			public readonly ?string $scope = null,
 			public readonly ?string $subject = null,
 			public readonly ?string $action = null,
+			public readonly ?string $reach = null,
+			public readonly array $annotations = [],
 		) {
 		}//end __construct()
 	}//end class

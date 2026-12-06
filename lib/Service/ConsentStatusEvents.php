@@ -74,7 +74,7 @@ class ConsentStatusEvents {
 	 * @throws InvalidArgumentException With code 400 for an undeclared move or missing evidence.
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
 	 */
 	public function apply(array $existing, array $changes, string $actor, string $evidence, DateTimeImmutable $now, string $via = ''): array {
 		$events = [];

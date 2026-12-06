@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Service\Support\AgentSigningRequestReader;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Exception;
@@ -125,6 +126,7 @@ class SigningService implements SigningServiceInterface {
 	 * @param SigningGuards $guards The request validator, guardian consent rule, identity gate and mandate
 	 * @param SigningOutputs $outputs The audit trail, signed artifact producer and conclusion emitter
 	 * @param FieldValueChecker $fieldValueChecker Checks what a signer typed into the fields placed for them
+	 * @param ReadableFileResolver|null $files Finds the file an agent names, to name its document
 	 *
 	 * @return void
 	 */
@@ -134,6 +136,7 @@ class SigningService implements SigningServiceInterface {
 		private readonly SigningGuards $guards,
 		private readonly SigningOutputs $outputs,
 		private readonly FieldValueChecker $fieldValueChecker = new FieldValueChecker(),
+		private readonly ?ReadableFileResolver $files = null,
 	) {
 
 	}//end __construct()
@@ -189,18 +192,24 @@ class SigningService implements SigningServiceInterface {
 	 * `via: mcp` beside the actor, so an agent-started request is told apart
 	 * from one started in Filinq. Neither can be set through the request data.
 	 *
-	 * @param array<string, mixed> $data The signing request data, as createRequest() takes it.
+	 * The agent's request is read as the tool describes it (AgentSigningRequestReader):
+	 * one object, signers with `name`, the document named by its file.
+	 *
+	 * @param array<string, mixed> $data The signing request as one object: {"documentFileId": <fileId>,
+	 *                                   "signers": [{"name": "...", "email": "..."}], and optionally
+	 *                                   "signatureLevel", "signingMode", "provider", "deadline"}.
 	 *
 	 * @return array<string, mixed> The created signing request.
 	 *
 	 * @throws RuntimeException If creation fails.
 	 * @throws \InvalidArgumentException With code 400 when the request or a guardian entry is invalid.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-an-approval-gated-signing-request-initiation-tool-exists-req-ddhat-001
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-an-approval-gated-signing-request-initiation-tool-exists-req-ddhat-001
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
 	 */
 	public function startSigningRequest(array $data): array {
-		return $this->createRequest(data: $data, via: self::VIA_MCP);
+		return $this->createRequest(data: (new AgentSigningRequestReader(files: $this->files))->read(data: $data), via: self::VIA_MCP);
 
 	}//end startSigningRequest()
 
