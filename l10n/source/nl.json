@@ -558,8 +558,18 @@
         "Name of this envelope": "Naam van deze envelop",
         "Remove document {number}": "Document {number} verwijderen",
         "Envelope sent: {count} documents are waiting for signatures.": "Envelop verstuurd: {count} documenten wachten op handtekeningen.",
+        "_Send {count} document_::_Send {count} documents_": [
+            "{count} document versturen",
+            "{count} documenten versturen"
+        ],
+        "Send {count} document": "{count} document versturen",
         "Send {count} documents": "{count} documenten versturen",
         "Envelope: {title}": "Envelop: {title}",
+        "_You signed {count} document._::_You signed {count} documents._": [
+            "Je hebt {count} document ondertekend.",
+            "Je hebt {count} documenten ondertekend."
+        ],
+        "You signed {count} document.": "Je hebt {count} document ondertekend.",
         "You signed {count} documents.": "Je hebt {count} documenten ondertekend.",
         "These documents were not signed:": "Deze documenten zijn niet ondertekend:",
         "Sign all documents": "Alle documenten ondertekenen",
@@ -627,6 +637,11 @@
         "Row": "Rij",
         "Rows left out": "Afgevallen rijen",
         "Same recipient as {row}": "Zelfde ontvanger als {row}",
+        "_Send to {count} recipient_::_Send to {count} recipients_": [
+            "Versturen naar {count} ontvanger",
+            "Versturen naar {count} ontvangers"
+        ],
+        "Send to {count} recipient": "Versturen naar {count} ontvanger",
         "Send to {count} recipients": "Versturen naar {count} ontvangers",
         "Send to many from a list": "Naar velen versturen vanuit een lijst",
         "Send to many recipients": "Naar veel ontvangers versturen",
@@ -1232,6 +1247,11 @@
         "The archive could not be built: {reason}": "Het archief kon niet worden gemaakt: {reason}",
         "The archive holds {count} files and a manifest.": "Het archief bevat {count} bestanden en een overzicht.",
         "These files are larger than the limit of {limit} MB. Files past the limit are left out and listed in the manifest.": "Deze bestanden zijn groter dan de grens van {limit} MB. Bestanden boven de grens worden weggelaten en in het overzicht genoemd.",
+        "_{count} file, {size} MB_::_{count} files, {size} MB_": [
+            "{count} bestand, {size} MB",
+            "{count} bestanden, {size} MB"
+        ],
+        "{count} file, {size} MB": "{count} bestand, {size} MB",
         "{count} files, {size} MB": "{count} bestanden, {size} MB",
         "A bookmark per document": "Een bladwijzer per document",
         "Choose at least two documents": "Kies minstens twee documenten",
@@ -1850,6 +1870,11 @@
         "or paste a newline-separated list": "of plak een lijst met één term per regel",
         "this dictionary": "deze woordenlijst",
         "{added} added, {skipped} skipped, {total} total.": "{added} toegevoegd, {skipped} overgeslagen, {total} totaal.",
+        "_{count} term_::_{count} terms_": [
+            "{count} term",
+            "{count} termen"
+        ],
+        "{count} term": "{count} term",
         "{count} terms": "{count} termen",
         "Custom dictionaries require OpenRegister, which is not currently available.": "Aangepaste woordenlijsten vereisen OpenRegister, dat momenteel niet beschikbaar is.",
         "Custom dictionary not found": "Aangepaste woordenlijst niet gevonden",
@@ -2008,6 +2033,11 @@
         "Add entity": "Entiteit toevoegen",
         "All consents have been handled.": "Alle toestemmingen zijn afgehandeld.",
         "All entity types are detected. Turn a type off to stop detecting it automatically — you can still add it manually per document.": "Alle entiteittypen worden gedetecteerd. Schakel een type uit om het niet meer automatisch te detecteren — je kunt het nog steeds handmatig per document toevoegen.",
+        "_The file is anonymized._::_All {total} files anonymized._": [
+            "Het bestand is geanonimiseerd.",
+            "Alle {total} bestanden geanonimiseerd."
+        ],
+        "The file is anonymized.": "Het bestand is geanonimiseerd.",
         "All {total} files anonymized.": "Alle {total} bestanden geanonimiseerd.",
         "Allow users to create and manage digital signing requests": "Gebruikers toestaan digitale ondertekeningsverzoeken aan te maken en te beheren",
         "Anonymisation of documents": "Anonimisering van documenten",
@@ -2214,7 +2244,12 @@
         "tag1, tag2, tag3": "tag1, tag2, tag3",
         "{ }": "{ }",
         "{completed} / {total} completed, {errors} errors": "{completed} / {total} voltooid, {errors} fouten",
-        "{count} recipient(s)": "{count} ontvanger(s)",
+        "_{count} recipient_::_{count} recipients_": [
+            "{count} ontvanger",
+            "{count} ontvangers"
+        ],
+        "{count} recipient": "{count} ontvanger",
+        "{count} recipients": "{count} ontvangers",
         "{done} anonymized, {failed} failed.": "{done} geanonimiseerd, {failed} mislukt.",
         "{failed} file(s) could not be added to the download.": "{failed} bestand(en) konden niet worden toegevoegd aan de download.",
         "— high accuracy, requires a GPU": "— hoge nauwkeurigheid, vereist een GPU",
@@ -4158,6 +4193,11 @@
         "This document has %n pages.": "Dit document heeft %n pagina's.",
         "Image region kept visible: {type}": "Afbeeldingsgebied zichtbaar gelaten: {type}",
         "Image region to be redacted: {type}": "Afbeeldingsgebied dat wordt weggelakt: {type}",
+        "_{folder} ({count} message)_::_{folder} ({count} messages)_": [
+            "{folder} ({count} bericht)",
+            "{folder} ({count} berichten)"
+        ],
+        "{folder} ({count} message)": "{folder} ({count} bericht)",
         "{folder} ({count} messages)": "{folder} ({count} berichten)",
         "{found} found: {filed} filed, {toInbox} to the intake inbox, {skipped} already there, {failed} failed": "{found} gevonden: {filed} gearchiveerd, {toInbox} naar de intake-inbox, {skipped} al aanwezig, {failed} mislukt",
         "Archive": "Archief",

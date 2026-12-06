@@ -227,7 +227,7 @@ SPDX-License-Identifier: EUPL-1.2
 						rows="8" />
 					<p class="correspondence-index__hint">
 						{{
-							t('filinq', '{count} recipient(s)', {
+							n('filinq', '{count} recipient', '{count} recipients', store.recipientIds.length, {
 								count: store.recipientIds.length,
 							})
 						}}
@@ -312,7 +312,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 <script>
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import CorrespondenceSendDialog from '../../dialogs/CorrespondenceSendDialog.vue'
@@ -444,6 +444,7 @@ export default {
 		},
 
 		t,
+		n,
 
 		/**
 		 * Add a blank data reference row.

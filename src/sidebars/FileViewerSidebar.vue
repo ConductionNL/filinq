@@ -1167,7 +1167,7 @@ export default {
 					failed,
 				})
 			}
-			return t('filinq', 'All {total} files anonymized.', { total })
+			return n('filinq', 'The file is anonymized.', 'All {total} files anonymized.', total, { total })
 		},
 
 		/**

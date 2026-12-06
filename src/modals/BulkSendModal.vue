@@ -117,7 +117,7 @@ SPDX-License-Identifier: EUPL-1.2
 				:disabled="busy || !batch.acceptedRows"
 				@click="confirm">
 				{{
-					t('filinq', 'Send to {count} recipients', {
+					n('filinq', 'Send to {count} recipient', 'Send to {count} recipients', batch.acceptedRows, {
 						count: batch.acceptedRows,
 					})
 				}}
@@ -135,7 +135,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import {
 	cancelBatch,
@@ -179,6 +179,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 		isFinished,
 		reasonLabel,
 		statusLabel,

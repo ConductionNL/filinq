@@ -47,7 +47,7 @@ SPDX-License-Identifier: EUPL-1.2
 		</table>
 		<p v-if="summary" role="status">
 			{{
-				t('filinq', 'You signed {count} documents.', {
+				n('filinq', 'You signed {count} document.', 'You signed {count} documents.', summary.signed, {
 					count: summary.signed,
 				})
 			}}
@@ -84,7 +84,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 <script>
 import { getCurrentUser } from '@nextcloud/auth'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import {
 	canCancel,
@@ -137,6 +137,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 		canCancel,
 		canSignAll,
 		statusLabel: envelopeStatusLabel,

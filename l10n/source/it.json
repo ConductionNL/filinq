@@ -1,5 +1,29 @@
 {
     "translations": {
+        "_The file is anonymized._::_All {total} files anonymized._": [
+            "Il file è anonimizzato.",
+            "Tutti i {total} file sono anonimizzati."
+        ],
+        "The file is anonymized.": "Il file è anonimizzato.",
+        "All {total} files anonymized.": "Tutti i {total} file sono anonimizzati.",
+        "_{count} recipient_::_{count} recipients_": [
+            "{count} destinatario",
+            "{count} destinatari"
+        ],
+        "{count} recipient": "{count} destinatario",
+        "{count} recipients": "{count} destinatari",
+        "_{folder} ({count} message)_::_{folder} ({count} messages)_": [
+            "{folder} ({count} messaggio)",
+            "{folder} ({count} messaggi)"
+        ],
+        "{folder} ({count} message)": "{folder} ({count} messaggio)",
+        "{folder} ({count} messages)": "{folder} ({count} messaggi)",
+        "_{count} term_::_{count} terms_": [
+            "{count} termine",
+            "{count} termini"
+        ],
+        "{count} term": "{count} termine",
+        "{count} terms": "{count} termini",
         "Activity": "Attività",
         "No activity recorded for this document yet": "Nessuna attività registrata finora per questo documento",
         "The activity of this document could not be loaded": "Impossibile caricare l'attività di questo documento",
@@ -495,8 +519,18 @@
         "Remove document {number}": "Rimuovi il documento {number}",
         "Add document": "Aggiungi documento",
         "Envelope sent: {count} documents are waiting for signatures.": "Busta inviata: {count} documenti attendono le firme.",
+        "_Send {count} document_::_Send {count} documents_": [
+            "Invia {count} documento",
+            "Invia {count} documenti"
+        ],
+        "Send {count} document": "Invia {count} documento",
         "Send {count} documents": "Invia {count} documenti",
         "Envelope: {title}": "Busta: {title}",
+        "_You signed {count} document._::_You signed {count} documents._": [
+            "Hai firmato {count} documento.",
+            "Hai firmato {count} documenti."
+        ],
+        "You signed {count} document.": "Hai firmato {count} documento.",
         "You signed {count} documents.": "Hai firmato {count} documenti.",
         "These documents were not signed:": "Questi documenti non sono stati firmati:",
         "Sign all documents": "Firma tutti i documenti",
@@ -562,6 +596,11 @@
         "Row": "Riga",
         "Rows left out": "Righe escluse",
         "Same recipient as {row}": "Stesso destinatario di {row}",
+        "_Send to {count} recipient_::_Send to {count} recipients_": [
+            "Invia a {count} destinatario",
+            "Invia a {count} destinatari"
+        ],
+        "Send to {count} recipient": "Invia a {count} destinatario",
         "Send to {count} recipients": "Invia a {count} destinatari",
         "Send to many from a list": "Invia a molti da un elenco",
         "Send to many recipients": "Invia a molti destinatari",
@@ -1163,6 +1202,11 @@
         "The archive could not be built: {reason}": "Impossibile creare l'archivio: {reason}",
         "The archive holds {count} files and a manifest.": "L'archivio contiene {count} file e un elenco.",
         "These files are larger than the limit of {limit} MB. Files past the limit are left out and listed in the manifest.": "Questi file superano il limite di {limit} MB. I file oltre il limite vengono esclusi ed elencati nell'elenco.",
+        "_{count} file, {size} MB_::_{count} files, {size} MB_": [
+            "{count} file, {size} MB",
+            "{count} file, {size} MB"
+        ],
+        "{count} file, {size} MB": "{count} file, {size} MB",
         "{count} files, {size} MB": "{count} file, {size} MB",
         "A bookmark per document": "Un segnalibro per documento",
         "Choose at least two documents": "Scegli almeno due documenti",

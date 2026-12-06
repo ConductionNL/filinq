@@ -18,7 +18,7 @@
 		<div v-else class="filinq-archive-leaf__body">
 			<p>
 				{{
-					t('filinq', '{count} files, {size} MB', {
+					n('filinq', '{count} file, {size} MB', '{count} files, {size} MB', preflight.files, {
 						count: preflight.files,
 						size: size(preflight.bytes),
 					})
@@ -84,7 +84,7 @@
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	archiveFileId,
@@ -174,6 +174,9 @@ export default {
 	},
 
 	methods: {
+		t,
+		n,
+
 		/**
 		 * A size in megabytes.
 		 *

@@ -1,5 +1,29 @@
 {
     "translations": {
+        "_The file is anonymized._::_All {total} files anonymized._": [
+            "Die Datei ist anonymisiert.",
+            "Alle {total} Dateien anonymisiert."
+        ],
+        "The file is anonymized.": "Die Datei ist anonymisiert.",
+        "All {total} files anonymized.": "Alle {total} Dateien anonymisiert.",
+        "_{count} recipient_::_{count} recipients_": [
+            "{count} Empfänger",
+            "{count} Empfänger"
+        ],
+        "{count} recipient": "{count} Empfänger",
+        "{count} recipients": "{count} Empfänger",
+        "_{folder} ({count} message)_::_{folder} ({count} messages)_": [
+            "{folder} ({count} Nachricht)",
+            "{folder} ({count} Nachrichten)"
+        ],
+        "{folder} ({count} message)": "{folder} ({count} Nachricht)",
+        "{folder} ({count} messages)": "{folder} ({count} Nachrichten)",
+        "_{count} term_::_{count} terms_": [
+            "{count} Begriff",
+            "{count} Begriffe"
+        ],
+        "{count} term": "{count} Begriff",
+        "{count} terms": "{count} Begriffe",
         "Activity": "Aktivität",
         "No activity recorded for this document yet": "Für dieses Dokument wurde noch keine Aktivität erfasst",
         "The activity of this document could not be loaded": "Die Aktivität dieses Dokuments konnte nicht geladen werden",
@@ -495,8 +519,18 @@
         "Remove document {number}": "Dokument {number} entfernen",
         "Add document": "Dokument hinzufügen",
         "Envelope sent: {count} documents are waiting for signatures.": "Umschlag gesendet: {count} Dokumente warten auf Unterschriften.",
+        "_Send {count} document_::_Send {count} documents_": [
+            "{count} Dokument senden",
+            "{count} Dokumente senden"
+        ],
+        "Send {count} document": "{count} Dokument senden",
         "Send {count} documents": "{count} Dokumente senden",
         "Envelope: {title}": "Umschlag: {title}",
+        "_You signed {count} document._::_You signed {count} documents._": [
+            "Sie haben {count} Dokument unterschrieben.",
+            "Sie haben {count} Dokumente unterschrieben."
+        ],
+        "You signed {count} document.": "Sie haben {count} Dokument unterschrieben.",
         "You signed {count} documents.": "Sie haben {count} Dokumente unterschrieben.",
         "These documents were not signed:": "Diese Dokumente wurden nicht unterschrieben:",
         "Sign all documents": "Alle Dokumente unterschreiben",
@@ -562,6 +596,11 @@
         "Row": "Zeile",
         "Rows left out": "Entfallene Zeilen",
         "Same recipient as {row}": "Gleicher Empfänger wie {row}",
+        "_Send to {count} recipient_::_Send to {count} recipients_": [
+            "An {count} Empfänger senden",
+            "An {count} Empfänger senden"
+        ],
+        "Send to {count} recipient": "An {count} Empfänger senden",
         "Send to {count} recipients": "An {count} Empfänger senden",
         "Send to many from a list": "Aus einer Liste an viele senden",
         "Send to many recipients": "An viele Empfänger senden",
@@ -1163,6 +1202,11 @@
         "The archive could not be built: {reason}": "Das Archiv konnte nicht erstellt werden: {reason}",
         "The archive holds {count} files and a manifest.": "Das Archiv enthält {count} Dateien und ein Verzeichnis.",
         "These files are larger than the limit of {limit} MB. Files past the limit are left out and listed in the manifest.": "Diese Dateien sind größer als die Grenze von {limit} MB. Dateien über der Grenze werden ausgelassen und im Verzeichnis aufgeführt.",
+        "_{count} file, {size} MB_::_{count} files, {size} MB_": [
+            "{count} Datei, {size} MB",
+            "{count} Dateien, {size} MB"
+        ],
+        "{count} file, {size} MB": "{count} Datei, {size} MB",
         "{count} files, {size} MB": "{count} Dateien, {size} MB",
         "A bookmark per document": "Ein Lesezeichen pro Dokument",
         "Choose at least two documents": "Wählen Sie mindestens zwei Dokumente",

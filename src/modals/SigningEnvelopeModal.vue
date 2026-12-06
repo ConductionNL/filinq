@@ -107,7 +107,7 @@ SPDX-License-Identifier: EUPL-1.2
 				:disabled="busy || documents.length < 2"
 				@click="send">
 				{{
-					t('filinq', 'Send {count} documents', {
+					n('filinq', 'Send {count} document', 'Send {count} documents', documents.length, {
 						count: documents.length,
 					})
 				}}
@@ -121,7 +121,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import {
 	createEnvelope,
@@ -178,6 +178,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Add an empty document row.
