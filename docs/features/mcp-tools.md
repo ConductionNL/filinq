@@ -16,7 +16,7 @@ schema cannot express.
 | What the assistant wants | Tool | Kind |
 |---|---|---|
 | Which letter templates are there? | `filinq.template.search`, `filinq.template.get` | derived, read |
-| Write a letter from a template | `filinq.generateCorrespondence` | curated |
+| Write a letter from a template (saved in your Files, answers its `fileId`) | `filinq.generateCorrespondence` | curated |
 | Is this document anonymised yet? | `filinq.getDocumentStatus` | curated, read |
 | Anonymise this document | `filinq.anonymizeDocument` | curated, intake only |
 | Which letters were sent, which documents were made, signing state, batches, legal bases, dossiers, branding | `filinq.<schema>.search` and `.get` for `correspondence`, `generatedDocument`, `signingRequest`, `batchCorrespondenceJob`, `base`, `dossier`, `huisstijl` | derived, read |
@@ -43,6 +43,28 @@ Takes a `fileId` and answers, for a file the caller can read:
 A file the caller cannot read answers `status: not_found`, the same answer as a
 file that does not exist. Hints: read scope, read-only, not destructive,
 idempotent.
+
+### `filinq.generateCorrespondence`
+
+Takes a `templateId`, the recipient's `dataRefs` and optional `options`
+(`format`: pdf, docx or html). It renders the letter with the organisation's
+huisstijl, saves it in your Files in the `DocuDesk` folder (the folder My
+documents shows) and logs a correspondence entry with you as the generator.
+It answers `fileId`, `path`, `name`, `format`, `warnings` and
+`correspondenceId`, never the letter's contents, so the `fileId` can go
+straight to `filinq.startSigningRequest` as `documentFileId`. Without a
+signed-in user it refuses and nothing is generated.
+
+### Generate a letter and send it for signing
+
+An agent granted `filinq.generateCorrespondence` and `filinq.startSigningRequest`
+does this in two calls. Generation reaches only your own Files and the
+correspondence log (reach `instance`), so Hermiq runs it without asking.
+`startSigningRequest` takes the `fileId` the generation answered as
+`documentFileId`, and signers with a `name` and `email`. It notifies people
+outside, so Hermiq holds it until a person approves it in Goedkeuringen: one
+approval for the whole task. A refused approval leaves no signing request
+and notifies nobody.
 
 ### `filinq.anonymizeDocument`
 

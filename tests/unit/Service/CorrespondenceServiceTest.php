@@ -131,6 +131,13 @@ class CorrespondenceServiceTest extends TestCase {
 	 */
 	private ?\OCP\IUserSession $userSession = null;
 
+	/**
+	 * Where generateIntoFiles() saves the letter.
+	 *
+	 * @var \OCA\Filinq\Service\DocumentStorageService&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $storage;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -171,10 +178,15 @@ class CorrespondenceServiceTest extends TestCase {
 					return $this->userSession;
 				}
 
+				if ($class === \OCA\Filinq\Service\DocumentStorageService::class) {
+					return $this->storage;
+				}
+
 				return null;
 			});
 
 		$this->rasterizer = $this->createMock(\OCA\Filinq\Service\Charts\SvgRasterizer::class);
+		$this->storage = $this->createMock(\OCA\Filinq\Service\DocumentStorageService::class);
 
 		$this->service = new CorrespondenceService(
 			new TemplateSources(templates: $this->templateSvc, data: $this->dataResolver),
@@ -614,4 +626,70 @@ class CorrespondenceServiceTest extends TestCase {
 		$this->assertSame(expected: 'bob', actual: $logged['generatedBy'] ?? null);
 
 	}//end testASessionlessCallerKeepsItsUserId()
+
+	/**
+	 * An agent's letter is saved in the signed-in user's DocuDesk folder and the
+	 * answer names the file, never the rendered bytes.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 *
+	 * @return void
+	 */
+	public function testAnAgentLetterIsSavedInFilesAndAnsweredByFileId(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$logged = [];
+		$this->captureLoggedEntry(logged: $logged);
+		$this->storage->expects($this->once())->method('store')
+			->with(
+				$this->equalTo('alice'),
+				$this->equalTo(CorrespondenceService::AGENT_LETTER_FOLDER),
+				$this->matchesRegularExpression('/^Brief \d{4}-\d{2}-\d{2} \d{6}\.pdf$/'),
+				$this->equalTo('%PDF%')
+			)
+			->willReturn(['fileId' => 4711, 'path' => '/alice/files/DocuDesk/Brief.pdf', 'name' => 'Brief 2026-12-06 101500.pdf', 'size' => 5]);
+
+		$answer = $this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf']);
+
+		$this->assertSame(expected: 4711, actual: $answer['fileId']);
+		$this->assertSame(expected: 'DocuDesk/Brief 2026-12-06 101500.pdf', actual: $answer['path']);
+		$this->assertSame(expected: 'pdf', actual: $answer['format']);
+		$this->assertArrayNotHasKey(key: 'content', array: $answer);
+		$this->assertSame(expected: 'alice', actual: $logged['generatedBy'] ?? null);
+
+	}//end testAnAgentLetterIsSavedInFilesAndAnsweredByFileId()
+
+	/**
+	 * Without a signed-in user there are no Files to save in: nothing is generated.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 *
+	 * @return void
+	 */
+	public function testAnAgentLetterNeedsASignedInUser(): void {
+		$this->templateSvc->expects($this->never())->method('getTemplate');
+		$this->storage->expects($this->never())->method('store');
+
+		$this->expectExceptionCode(code: 401);
+		$this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: [], options: ['userId' => 'mallory']);
+
+	}//end testAnAgentLetterNeedsASignedInUser()
+
+	/**
+	 * Data references an agent wrote as strings are refused with the shape to
+	 * use, before anything is generated or saved.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 *
+	 * @return void
+	 */
+	public function testMalformedDataRefsAreRefusedWithTheShapeToUse(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$this->templateSvc->expects($this->never())->method('getTemplate');
+		$this->storage->expects($this->never())->method('store');
+
+		$this->expectExceptionCode(code: 400);
+		$this->expectExceptionMessage(message: '"register"');
+		$this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: ['register filinq', 'id 123'], options: []);
+
+	}//end testMalformedDataRefsAreRefusedWithTheShapeToUse()
 }//end class

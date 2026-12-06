@@ -226,10 +226,15 @@ class DocumentAgentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGenerationIsExposedButTheBatchVariantIsNot(): void {
-		$generate = $this->toolAttribute(CorrespondenceService::class, 'generate');
+		$generate = $this->toolAttribute(CorrespondenceService::class, 'generateIntoFiles');
 
 		$this->assertSame('generateCorrespondence', $generate?->name);
 		$this->assertSame('create', $generate?->scope);
+		$this->assertSame('instance', $generate?->reach, 'The letter reaches the caller\'s Files and the instance log, nobody outside.');
+		$this->assertNull(
+			$this->toolAttribute(CorrespondenceService::class, 'generate'),
+			'generate() answers the rendered bytes; the tool is generateIntoFiles(), which answers a file.'
+		);
 		$this->assertNull(
 			$this->toolAttribute(CorrespondenceService::class, 'generateBatch'),
 			'generateBatch() must never carry an #[McpTool] attribute.'
@@ -246,7 +251,7 @@ class DocumentAgentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-signing-is-never-agent-writable
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-signing-is-never-agent-writable
 	 */
 	public function testNoSigningServiceIsReachableByAnAgent(): void {
 		$scannable = (new FilinqScannableServices())->getScannableServiceClasses();
@@ -293,7 +298,7 @@ class DocumentAgentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-an-approval-gated-signing-request-initiation-tool-exists-req-ddhat-001
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-an-approval-gated-signing-request-initiation-tool-exists-req-ddhat-001
 	 */
 	public function testStartingASigningRequestIsAnHonestlyHintedWrite(): void {
 		$this->assertContains(SigningService::class, (new FilinqScannableServices())->getScannableServiceClasses());

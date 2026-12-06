@@ -66,21 +66,7 @@ tool. The declared filters MUST be: `template` → `category`, `namespace`, `for
 - **THEN** every entry is present in that map
 
 ### Requirement: Filinq exposes one curated document-generation tool
-`CorrespondenceService::generate()` MUST carry `#[McpTool(name: 'generateCorrespondence',
-scope: 'create', readOnlyHint: false, destructiveHint: false, idempotentHint: false)]`, and
-`lib/Mcp/FilinqScannableServices.php` MUST implement OpenRegister's
-`IMcpScannableServices` and MUST include `CorrespondenceService::class` in its returned
-list. `generateCorrespondence` MUST remain Filinq's sole curated document-*generation*
-tool. The returned list MAY include additional curated services registered by sibling
-changes (for example `mcp-generation-tools`, which adds `getDocumentStatus` and
-`anonymizeDocument`); every such additional curated tool MUST itself honour every standing
-refusal in this spec (no signing act, no batch, none of the excluded schemas, no derived
-write verb) and MUST carry a complete, honest hint set. The method is genuine non-CRUD
-behaviour — it fetches a template, resolves OpenRegister data references, applies a
-huisstijl, renders, produces the output format, and logs a `correspondence` register entry —
-so it is a curated tool and not a derivable CRUD verb. Its hints are load-bearing: a curated
-two-segment tool that declares no hints fails open in Hermiq's write/destructive
-classification (hermiq #57), so the annotation MUST be present and MUST be honest.
+`CorrespondenceService::generateIntoFiles()` MUST carry `#[McpTool(name: 'generateCorrespondence', scope: 'create', readOnlyHint: false, destructiveHint: false, idempotentHint: false)]`, save the letter in the invoking user's Files and answer its `fileId`, never the rendered bytes. `FilinqScannableServices` MUST include `CorrespondenceService::class`. It MUST stay Filinq's sole curated generation tool; every other curated tool MUST honour this spec's refusals with complete, honest hints.
 
 #### Scenario: The generation tool is discovered
 - **WHEN** OpenRegister scans Filinq's `IMcpScannableServices` implementation
@@ -90,14 +76,27 @@ classification (hermiq #57), so the annotation MUST be present and MUST be hones
 
 #### Scenario: Generation is additive, never destructive
 - **WHEN** `generateCorrespondence` runs
-- **THEN** it creates a new document artefact and a new `correspondence` register entry
+- **THEN** it creates a new file and a new `correspondence` register entry
 - **AND** it MUST NOT modify or delete any pre-existing object, so `destructiveHint: false`
   is accurate
 
 #### Scenario: Generation is not idempotent
 - **WHEN** `generateCorrespondence` is invoked twice with identical arguments
-- **THEN** two documents and two `correspondence` entries are produced, so
+- **THEN** two files and two `correspondence` entries are produced, so
   `idempotentHint: false` is accurate and Hermiq MUST treat a repeat call as a new write
+
+#### Scenario: The generated letter can be sent for signing
+- **GIVEN** a signed-in user's agent granted `generateCorrespondence`
+- **WHEN** it generates a letter as PDF
+- **THEN** the letter is saved in that user's `DocuDesk` folder and the answer carries its `fileId`, `path`, `format` and `correspondenceId`, and no rendered bytes
+- **AND** that `fileId` is accepted by `filinq.startSigningRequest` as `documentFileId`
+- @e2e exclude agent-runtime invocation; covered by PHPUnit (tests/unit/Service/CorrespondenceServiceTest.php) and the live walkthrough in hermiq-ai-tooling 4.2
+
+#### Scenario: No signed-in user, no letter
+- **GIVEN** a call without a signed-in user
+- **WHEN** `generateCorrespondence` is invoked
+- **THEN** it refuses with code 401 before anything is generated or saved
+- @e2e exclude sessionless MCP call; covered by PHPUnit (tests/unit/Service/CorrespondenceServiceTest.php)
 
 ### Requirement: The generation tool neither sends nor signs
 `generateCorrespondence` MUST produce a document and log it, and MUST NOT dispatch it to a
@@ -106,7 +105,7 @@ draft on official letterhead is recoverable; sending it to a citizen or signing 
 
 #### Scenario: No dispatch
 - **WHEN** an agent generates correspondence with `format: "email"`
-- **THEN** the rendered email body is returned and logged
+- **THEN** the rendered email body is saved in the caller's Files and logged (agent-letter-lands-in-files)
 - **AND** no message is sent to the recipient
 
 #### Scenario: No signature side effect
@@ -115,26 +114,34 @@ draft on official letterhead is recoverable; sending it to a citizen or signing 
   object is created
 
 ### Requirement: Signing is never agent-writable
-Filinq MUST NOT add `#[McpTool]` to `SigningService`, `SigningVerificationService`,
-`SigningAuditService`, `Service/Signing/SigningProviderInterface` or any of its
-implementations (`NativeSigningProvider`, `ValidSignProvider`), and the `signingRequest`
-schema MUST NOT enable a write verb. Applying an electronic signature is an act with legal
-effect under eIDAS; an agent that could initiate, advance, or cancel a signature could bind
-the organisation or a citizen to a document no human ever read. The signature-bearing
-schemas `signerRecord` (holds `signatureData` and the signer's `ipAddress`),
-`signingSession` (holds `signatures` and the signed-document path) and `signingAuditEntry`
-(holds the tamper-evident trail and actor IPs) MUST NOT be exposed at all — not even for
-reading.
+
+Filinq MUST NOT add `#[McpTool]` to `SigningService::sign()`, `decline()`, `bulkSign()` or `cancelRequest()`,
+`SigningVerificationService`, `SigningAuditService`, or
+`SigningProviderInterface` and its implementations, and `signingRequest` MUST
+NOT enable a derived write verb. `signerRecord`, `signingSession` and
+`signingAuditEntry` MUST NOT be exposed, not even for reading. The sole agent
+entry into signing is the approval-gated `filinq.startSigningRequest`.
 
 #### Scenario: No signing tool exists
+
 - **WHEN** an agent enumerates Filinq's tool surface
-- **THEN** no tool initiates, advances, cancels, or verifies a signature
+- **THEN** no tool signs: none applies, advances, declines, cancels, or verifies a signature
+- @e2e exclude registry-shape contract; covered by the MCP surface probe (tests/integration/Mcp/McpSurfaceTest.php)
+
+#### Scenario: Only initiation exists, and only gated
+
+- **WHEN** an agent enumerates Filinq's tool surface
+- **THEN** `startSigningRequest` is the only signing-domain tool
+- **AND** it is approval-required
+- @e2e exclude registry-shape contract; covered by the MCP surface probe (tests/integration/Mcp/McpSurfaceTest.php) and the no-signing-service reachability test (DocumentAgentServiceTest::testNoSigningServiceIsReachableByAnAgent, extended)
 
 #### Scenario: Signature material is unreadable
+
 - **WHEN** an agent tries to read a signer's `signatureData` or `ipAddress`
 - **THEN** no MCP tool exposes `signerRecord`, `signingSession` or `signingAuditEntry`
 
 #### Scenario: Signing status is still answerable
+
 - **WHEN** a user asks an agent whether a document has been signed yet
 - **THEN** `filinq.signingRequest.search` answers from `status`, `signatureLevel`,
   `provider` and `deadline` — the process metadata — without any signature material
@@ -236,3 +243,103 @@ MUST NOT expose the batch correspondence path. The refusals declared by
 - **WHEN** an edit targets a file in an active signature process
 - **THEN** the tool MUST refuse
 - **AND** the agent MUST report that editing a document under signature is not available
+
+### Requirement: An approval-gated signing-request initiation tool exists (REQ-DDHAT-001)
+
+`SigningService::startSigningRequest()`, which runs `createRequest()` unchanged
+and adds only the `mcp` attribution of REQ-DDHAT-003, MUST carry
+`#[McpTool(name: 'startSigningRequest', scope: 'create', readOnlyHint: false,
+destructiveHint: false, idempotentHint: false)]`, and `FilinqScannableServices`
+MUST include `SigningService::class`. The tool MUST be approval-required in
+Hermiq's human-approval gate. Filinq MUST NOT implement a grant or approval
+mechanism of its own.
+
+#### Scenario: Generate-and-send-for-signing is one governed conversation
+
+- GIVEN an agent asked to "generate the contract from the template and send it for signing"
+- WHEN it chains `filinq.generateCorrespondence` and `filinq.startSigningRequest`
+- THEN the signing request is created only after a human approves the resolved request in the gate
+- AND the created request carries the approved document, signers, and signature level unchanged
+- @e2e exclude agent-runtime tool invocation (approval gate lives in hermiq); covered by PHPUnit (tests/unit/Service/SigningServiceTest.php) + the MCP surface probe (tests/integration/Mcp/McpSurfaceTest.php)
+
+#### Scenario: No approval, no request
+
+- GIVEN an agent granted `startSigningRequest` whose approval is rejected or times out
+- WHEN the gate resolves without an approval
+- THEN no `signingRequest` object exists and no signer has been notified
+- @e2e exclude gate-refusal contract enforced in hermiq; covered by the hermiq human-approval-gate suite + the MCP surface probe
+
+#### Scenario: The tool's hints are complete and honest
+
+- GIVEN the registered tool `filinq.startSigningRequest`
+- WHEN its annotation is inspected
+- THEN it reports `scope: create`, `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`
+- AND Hermiq classifies it as a write requiring approval
+- @e2e exclude registry-shape contract; covered by the MCP surface probe (tests/integration/Mcp/McpSurfaceTest.php)
+
+### Requirement: An approval-gated consent-decision tool exists (REQ-DDHAT-002)
+
+`ConsentUpdateHandler::updateConsentStatus()` MUST carry
+`#[McpTool(name: 'recordConsentDecision', scope: 'update', readOnlyHint: false,
+destructiveHint: false, idempotentHint: true)]`, MUST be approval-required as in
+REQ-DDHAT-001, and MUST enforce the in-app consent flow's transition rules. Its
+result MUST carry status fields only, never citizen data, and no search, list
+or get over `publicationConsent` is added.
+
+#### Scenario: A withdrawal is recorded with human approval
+
+- GIVEN a caseworker telling the agent an objector withdrew, naming the consent record
+- WHEN `filinq.recordConsentDecision` runs after gate approval
+- THEN the record's `consentStatus` reflects the approved transition
+- AND the tool result contains no contact details, entity text, or objection reason
+- @e2e exclude agent-runtime invocation; covered by PHPUnit (tests/unit/Service/ConsentUpdateHandlerTest.php) + the MCP surface probe
+
+#### Scenario: The keyhole is not a window
+
+- GIVEN an agent granted `recordConsentDecision`
+- WHEN it enumerates the Filinq tool surface
+- THEN no tool searches, lists, or gets `publicationConsent` objects
+- AND an invalid or inaccessible consent id yields a not-found result identical in shape to a nonexistent id
+- @e2e exclude access-contract; covered by PHPUnit mirroring the ConsentCrudService IDOR pattern
+
+#### Scenario: Invalid transitions are refused
+
+- GIVEN a consent record in a state from which the requested transition is invalid
+- WHEN the tool is invoked with that transition
+- THEN the invocation fails with the same validation error as the in-app flow
+- AND the record is unchanged
+- @e2e exclude validation contract; covered by PHPUnit (consent transition tests)
+
+### Requirement: Agent-initiated writes are attributable (REQ-DDHAT-003)
+
+Every invocation of `startSigningRequest` and `recordConsentDecision` MUST leave an
+attributable record distinguishing agent initiation from manual action: the persisted
+signing request and the consent update MUST carry an `mcp` attribution with the invoking
+principal, alongside the human approver recorded by the gate. Reads stay ungated and
+unchanged.
+
+#### Scenario: An agent-started signing request is attributable
+
+- GIVEN a signing request created through the tool
+- WHEN its audit records are inspected
+- THEN the initiation is attributed `mcp` with the invoking principal
+- AND the approving human is identifiable through the gate's record
+- @e2e exclude audit-attribution contract; covered by PHPUnit (signing audit tests)
+
+### Requirement: All other standing refusals remain binding (REQ-DDHAT-004)
+
+Beyond the narrowed signing refusal, every refusal declared by
+`filinq-mcp-adoption` and restated by `mcp-generation-tools` MUST hold across
+the extended surface: no batch or multi-recipient tool, no derived
+`create`/`update`/`delete` verb on any schema, no protected schema exposed
+through a new tool's parameters or results, and no entity values or citizen
+contact data in any tool result.
+
+#### Scenario: The extended surface stays within the refusal lines
+
+- GIVEN the full Filinq tool surface after this change
+- WHEN it is enumerated
+- THEN it is exactly the derived read tools plus the curated tools (`generateCorrespondence`, `readDocument`, `editDocument`, `convertDocumentToPdf`, `getDocumentStatus`, `anonymizeDocument`, `startSigningRequest`, `recordConsentDecision`)
+- AND no tool name ends in `.create`, `.update` or `.delete`
+- AND no tool result carries citizen contact data, entity values, or signature material
+- @e2e exclude registry-shape contract; covered by the MCP surface probe (tests/integration/Mcp/McpSurfaceTest.php)

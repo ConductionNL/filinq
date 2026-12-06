@@ -161,7 +161,7 @@ class ConsentUpdateFlowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-agent-initiated-writes-are-attributable-req-ddhat-003
 	 */
 	public function testAnAgentsStatusEventSaysItCameViaMcp(): void {
 		$stored = ['consentStatus' => 'pending', 'notificationStatus' => 'sent', 'documentId' => 'd-1', 'policyMatch' => null];
