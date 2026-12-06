@@ -570,6 +570,8 @@
         "Cancel the envelope": "Cancel the envelope",
         "Waiting for signatures": "Waiting for signatures",
         "Being signed": "Being signed",
+        "Waiting for signature": "Waiting for signature",
+        "Sign before": "Sign before",
         "Signed": "Signed",
         "Partly declined": "Partly declined",
         "Ended incomplete": "Ended incomplete",

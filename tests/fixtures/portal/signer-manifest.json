@@ -40,6 +40,32 @@
                 "deadline",
                 "provider"
             ],
+            "columns": [
+                {
+                    "field": "documentName",
+                    "label": "nl:Document",
+                    "render": "text"
+                },
+                {
+                    "field": "status",
+                    "label": "nl:Status",
+                    "render": "badge",
+                    "valueLabels": {
+                        "DRAFT": "nl:Draft",
+                        "PENDING": "nl:Waiting for signature",
+                        "IN_PROGRESS": "nl:Being signed",
+                        "COMPLETED": "nl:Signed",
+                        "DECLINED": "nl:Declined",
+                        "EXPIRED": "nl:Expired",
+                        "CANCELLED": "nl:Cancelled"
+                    }
+                },
+                {
+                    "field": "deadline",
+                    "label": "nl:Sign before",
+                    "render": "date"
+                }
+            ],
             "rowActions": [
                 {
                     "id": "sign",

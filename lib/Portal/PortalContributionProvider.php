@@ -647,10 +647,36 @@ class PortalContributionProvider {
 				'deadline',
 				'provider',
 			],
+			// What the signer reads: the document, where it stands and by when; the rest stays in the detail.
+			'columns' => [
+				['field' => 'documentName', 'label' => $this->translate(text: 'Document'), 'render' => 'text'],
+				['field' => 'status', 'label' => $this->translate(text: 'Status'), 'render' => 'badge', 'valueLabels' => $this->requestStatusLabels()],
+				['field' => 'deadline', 'label' => $this->translate(text: 'Sign before'), 'render' => 'date'],
+			],
 			'rowActions' => $this->signingActs(),
 		];
 
 	}//end signerSigningRequestsCollection()
+
+	/**
+	 * How each signing request status reads to the signer.
+	 *
+	 * @return array<string, string> Status => words.
+	 *
+	 * @spec openspec/specs/portal-signing-surface/spec.md
+	 */
+	private function requestStatusLabels(): array {
+		return [
+			'DRAFT' => $this->translate(text: 'Draft'),
+			'PENDING' => $this->translate(text: 'Waiting for signature'),
+			'IN_PROGRESS' => $this->translate(text: 'Being signed'),
+			'COMPLETED' => $this->translate(text: 'Signed'),
+			'DECLINED' => $this->translate(text: 'Declined'),
+			'EXPIRED' => $this->translate(text: 'Expired'),
+			'CANCELLED' => $this->translate(text: 'Cancelled'),
+		];
+
+	}//end requestStatusLabels()
 
 	/**
 	 * The sign, decline, accept and viewDocument acts: id, label, endpoint,

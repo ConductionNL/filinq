@@ -555,6 +555,8 @@ OC.L10N.register(
         "Cancel the envelope": "De envelop annuleren",
         "Waiting for signatures": "Wacht op handtekeningen",
         "Being signed": "Wordt ondertekend",
+        "Waiting for signature": "Wacht op ondertekening",
+        "Sign before": "Onderteken vóór",
         "Signed": "Ondertekend",
         "Partly declined": "Deels geweigerd",
         "Ended incomplete": "Onvolledig beëindigd",
