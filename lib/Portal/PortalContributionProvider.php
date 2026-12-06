@@ -182,6 +182,13 @@ class PortalContributionProvider {
 	private const SIGNING_MIN_TRUST = 'substantial';
 
 	/**
+	 * The statuses of a signing request a signer can still act on.
+	 *
+	 * @var list<string>
+	 */
+	public const OPEN_REQUEST_STATUSES = ['PENDING', 'IN_PROGRESS'];
+
+	/**
 	 * Constructor.
 	 *
 	 * Optional, so the provider still builds plain. Labels are translated
@@ -733,7 +740,13 @@ class PortalContributionProvider {
 	private function signerActions(): array {
 		$actions = [];
 		foreach ($this->signingActs() as $act) {
-			$actions[] = $act + ['rowField' => 'signingRequestId', 'scopeClaim' => 'signerEmail'];
+			$act += ['rowField' => 'signingRequestId', 'scopeClaim' => 'signerEmail'];
+			// Signing, declining and accepting are offered only on a request that is still open; a finished one keeps View document.
+			if ($act['id'] !== 'viewDocument') {
+				$act['rowWhen'] = ['field' => 'status', 'in' => self::OPEN_REQUEST_STATUSES];
+			}
+
+			$actions[] = $act;
 		}
 
 		return $actions;

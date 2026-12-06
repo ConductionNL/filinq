@@ -448,6 +448,30 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testSignAndDeclineDeclareTheRowFieldAndScopeClaimTheReceiverReads()
 
 	/**
+	 * A finished request (completed, declined, expired, cancelled) offers no
+	 * sign, decline or accept button: those three carry portaliq's `rowWhen`
+	 * on the request's status. View document stays on every row.
+	 *
+	 * @return void
+	 */
+	public function testSigningActsAreOfferedOnlyOnAnOpenRequest(): void {
+		$manifest = $this->provider->getContribution(subject: self::SIGNER_SUBJECT);
+		$this->assertIsArray(actual: $manifest);
+
+		$actions = $this->indexById($manifest['actions']);
+		foreach (['sign', 'decline', 'accept'] as $id) {
+			$this->assertSame(
+				expected: ['field' => 'status', 'in' => ['PENDING', 'IN_PROGRESS']],
+				actual: ($actions[$id]['rowWhen'] ?? null),
+				message: "action '{$id}' must be offered only on an open request"
+			);
+		}
+
+		$this->assertArrayNotHasKey(key: 'rowWhen', array: $actions['viewDocument']);
+
+	}//end testSigningActsAreOfferedOnlyOnAnOpenRequest()
+
+	/**
 	 * portaliq rebuilds a forwarded body from the action's `fields` alone, so
 	 * each act declares exactly what its dialog sends and the receiver reads:
 	 * `consent` to sign, `reason` to decline, nothing else to view the
