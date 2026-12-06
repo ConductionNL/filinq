@@ -734,9 +734,11 @@ export default {
 		 * @spec exclude Presentational string for the delete confirmation dialog.
 		 */
 		bulkDeleteMessage() {
-			return t(
+			return n(
 				'filinq',
-				'Delete {count} selected item(s)? Dossiers and the documents inside them will be removed. This cannot be undone.',
+				'Delete {count} selected item? Dossiers and the documents inside them will be removed. This cannot be undone.',
+				'Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone.',
+				this.bulkDeleteNames.length,
 				{ count: this.bulkDeleteNames.length },
 			)
 		},
@@ -1125,13 +1127,13 @@ export default {
 				const failed = await myDocumentsStore.deleteDocuments(names)
 				if (failed.length > 0) {
 					showError(
-						t('filinq', 'Failed to delete {count} item(s)', {
+						n('filinq', 'Failed to delete {count} item', 'Failed to delete {count} items', failed.length, {
 							count: failed.length,
 						}),
 					)
 				} else {
 					showSuccess(
-						t('filinq', 'Deleted {count} item(s)', {
+						n('filinq', 'Deleted {count} item', 'Deleted {count} items', names.length, {
 							count: names.length,
 						}),
 					)

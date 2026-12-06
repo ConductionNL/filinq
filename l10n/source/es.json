@@ -1454,11 +1454,21 @@
         "Default grondslagen (Woo Art. 5)": "Grondslagen predeterminadas (Woo Art. 5)",
         "Delete": "Eliminar",
         "Delete \"{name}\"? This cannot be undone.": "¿Eliminar \"{name}\"? Esto no se puede deshacer.",
-        "Delete {count} selected item(s)? Dossiers and the documents inside them will be removed. This cannot be undone.": "¿Eliminar {count} elemento(s) seleccionado(s)? Se eliminarán los expedientes y los documentos que contienen. Esto no se puede deshacer.",
+        "_Delete {count} selected item? Dossiers and the documents inside them will be removed. This cannot be undone._::_Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone._": [
+            "¿Eliminar {count} elemento seleccionado? Se eliminarán los expedientes y los documentos que contienen. Esto no se puede deshacer.",
+            "¿Eliminar {count} elementos seleccionados? Se eliminarán los expedientes y los documentos que contienen. Esto no se puede deshacer."
+        ],
+        "Delete {count} selected item? Dossiers and the documents inside them will be removed. This cannot be undone.": "¿Eliminar {count} elemento seleccionado? Se eliminarán los expedientes y los documentos que contienen. Esto no se puede deshacer.",
+        "Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone.": "¿Eliminar {count} elementos seleccionados? Se eliminarán los expedientes y los documentos que contienen. Esto no se puede deshacer.",
         "Delete dossier \"{name}\" and all documents inside it? This cannot be undone.": "¿Eliminar el expediente \"{name}\" y todos los documentos que contiene? Esto no se puede deshacer.",
         "Delete selected ({count})": "Eliminar seleccionados ({count})",
         "Deleted \"{name}\"": "\"{name}\" eliminado",
-        "Deleted {count} item(s)": "{count} elemento(s) eliminado(s)",
+        "_Deleted {count} item_::_Deleted {count} items_": [
+            "{count} elemento eliminado",
+            "{count} elementos eliminados"
+        ],
+        "Deleted {count} item": "{count} elemento eliminado",
+        "Deleted {count} items": "{count} elementos eliminados",
         "Description (optional)": "Descripción (opcional)",
         "Detecting entities…": "Detectando entidades…",
         "Document": "Documento",
@@ -1495,7 +1505,12 @@
         "Extracting": "Extrayendo",
         "Failed to create signing request": "No se pudo crear la solicitud de firma",
         "Failed to delete \"{name}\"": "No se pudo eliminar \"{name}\"",
-        "Failed to delete {count} item(s)": "No se pudieron eliminar {count} elemento(s)",
+        "_Failed to delete {count} item_::_Failed to delete {count} items_": [
+            "No se pudo eliminar {count} elemento",
+            "No se pudieron eliminar {count} elementos"
+        ],
+        "Failed to delete {count} item": "No se pudo eliminar {count} elemento",
+        "Failed to delete {count} items": "No se pudieron eliminar {count} elementos",
         "Failed to delete the selected items": "No se pudieron eliminar los elementos seleccionados",
         "Failed to load": "Error al cargar",
         "Failed to load document": "No se pudo cargar el documento",
