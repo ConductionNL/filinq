@@ -213,7 +213,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @return array<string, mixed> `status`, `entityCounts`, `reviewRequired`, and `refusedReason` when refused.
 	 *
-	 * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.3
 	 */
 	public function anonymizeViaAgent(int $fileId): array {
 		$uid = $this->agentUid();
@@ -259,7 +259,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @return bool True when the prohibition gate refuses the file.
 	 *
-	 * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.3
 	 */
 	private function prohibited(int $fileId): bool {
 		try {
@@ -279,7 +279,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @return string The user id.
 	 *
-	 * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.3
 	 */
 	private function agentUid(): string {
 		try {

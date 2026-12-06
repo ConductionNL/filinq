@@ -165,7 +165,7 @@ class FileEntityStatsService {
 	 *
 	 * @return array<string, int> Per upper-case entity type, the number found.
 	 *
-	 * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.2
 	 */
 	public function entityCountsByType(
 		int $fileId,
@@ -194,7 +194,7 @@ class FileEntityStatsService {
 	 *
 	 * @return array<string, int> Per type, the number of rows.
 	 *
-	 * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.3
 	 */
 	public static function countByType(array $entities): array {
 		$counts = [];

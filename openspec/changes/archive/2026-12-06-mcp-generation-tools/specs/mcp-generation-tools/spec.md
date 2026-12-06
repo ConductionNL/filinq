@@ -87,7 +87,7 @@ the source file is never changed.
 
 #### Scenario: Prohibition gate refuses without an override channel
 
-- GIVEN a document matching an active publication prohibition
+- GIVEN a document whose detected entity matches an active publication prohibition and is being left un-redacted
 - WHEN the tool's pipeline reaches the gate
 - THEN the result is a refusal carrying the gate reason
 - AND no parameter exists on the tool through which an agent could acknowledge or override the gate
