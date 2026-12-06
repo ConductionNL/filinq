@@ -42,7 +42,7 @@ use RuntimeException;
  * @uses \OCA\Filinq\Service\Signing\RecipientRole
  *
  * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
- * @spec openspec/changes/signing-turn-mail-carries-a-link/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
+ * @spec openspec/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
  */
 class SigningMailTest extends TestCase {
 
