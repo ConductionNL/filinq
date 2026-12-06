@@ -28,6 +28,7 @@ use OCA\Filinq\Service\ObjectBoundMail;
 use OCA\Filinq\Service\ObjectBoundMailTarget;
 use OCA\Filinq\Service\ObjectBoundMessage;
 use OCP\IL10N;
+use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -52,14 +53,16 @@ class SigningMail {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectBoundMail $mail   Sends a mail bound to the signing request.
-	 * @param IL10N           $l10n   Words the mails.
-	 * @param LoggerInterface $logger Logs a mail that did not go.
+	 * @param ObjectBoundMail    $mail   Sends a mail bound to the signing request.
+	 * @param IL10N              $l10n   Words the mails.
+	 * @param LoggerInterface    $logger Logs a mail that did not go.
+	 * @param IURLGenerator|null $urls   Builds the link to the request; null leaves the link out.
 	 */
 	public function __construct(
 		private readonly ObjectBoundMail $mail,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
+		private readonly ?IURLGenerator $urls = null,
 	) {
 	}//end __construct()
 
@@ -83,13 +86,14 @@ class SigningMail {
 		}
 
 		$document = $this->documentOf(request: $request);
-		$message  = new ObjectBoundMessage(
-			subject: $this->l10n->t('A document is waiting for your signature: %s', [$document]),
-			body: $this->l10n->t('It is your turn to act on %1$s. Open the signing request in Filinq to sign or decline it.', [$document]),
-			object: $target
-		);
+		$subject  = $this->l10n->t('A document is waiting for your signature: %s', [$document]);
 		$outcomes = [];
 		foreach (SigningTurn::due(request: $request, signers: $signers, after: $after) as $signerId) {
+			$message = new ObjectBoundMessage(
+				subject: $subject,
+				body: $this->turnBody(signer: $signers[$signerId], document: $document, requestId: $target->uuid),
+				object: $target
+			);
 			$outcome = $this->deliver(signer: $signers[$signerId], message: $message);
 			$this->logUndelivered(outcome: $outcome, requestId: $target->uuid);
 			$outcomes[] = $signerId . ':' . $outcome;
@@ -139,6 +143,56 @@ class SigningMail {
 
 		return $outcome;
 	}//end declined()
+
+	/**
+	 * The turn mail's body for one signer.
+	 *
+	 * A signer with an account gets the address of the request in Filinq. A
+	 * signer without one cannot open Filinq, so their mail does not send them
+	 * there; they sign through the portal they were invited through, whose
+	 * address filinq does not know.
+	 *
+	 * @param array<string, mixed> $signer    The signer record.
+	 * @param string               $document  The document's name.
+	 * @param string               $requestId The signing request's id.
+	 *
+	 * @return string The body.
+	 *
+	 * @spec openspec/changes/signing-turn-mail-carries-a-link/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
+	 */
+	private function turnBody(array $signer, string $document, string $requestId): string {
+		if (trim((string)($signer['userId'] ?? '')) === '') {
+			return $this->l10n->t('It is your turn to act on %1$s. Sign or decline it through the portal where you were invited to sign.', [$document]);
+		}
+
+		$link = $this->requestLink(requestId: $requestId);
+		if ($link === '') {
+			return $this->l10n->t('It is your turn to act on %1$s. Open the signing request in Filinq to sign or decline it.', [$document]);
+		}
+
+		return $this->l10n->t('It is your turn to act on %1$s. Open the signing request to sign or decline it: %2$s', [$document, $link]);
+	}//end turnBody()
+
+	/**
+	 * The absolute address of a signing request in Filinq, or '' when it cannot be built.
+	 *
+	 * @param string $requestId The signing request's id.
+	 *
+	 * @return string The address.
+	 */
+	private function requestLink(string $requestId): string {
+		if ($this->urls === null || trim($requestId) === '') {
+			return '';
+		}
+
+		try {
+			$base = $this->urls->linkToRouteAbsolute('filinq.dashboard.page');
+		} catch (Throwable $e) {
+			return '';
+		}
+
+		return rtrim($base, '/') . '/signing/' . rawurlencode($requestId);
+	}//end requestLink()
 
 	/**
 	 * Mail one signer: at the address on their record, else at their account's.

@@ -4801,6 +4801,8 @@ OC.L10N.register(
         "We intend to publish document %1$s, which names %2$s. You have %3$d days from today to object. To object or consent, reply to this email.": "Wij zijn van plan document %1$s te publiceren, waarin %2$s wordt genoemd. U heeft vanaf vandaag %3$d dagen om bezwaar te maken. Beantwoord deze e-mail om bezwaar te maken of toestemming te geven.",
         "A document is waiting for your signature: %s": "Er wacht een document op je handtekening: %s",
         "It is your turn to act on %1$s. Open the signing request in Filinq to sign or decline it.": "Je bent aan de beurt voor %1$s. Open het ondertekeningsverzoek in Filinq om te ondertekenen of te weigeren.",
+        "It is your turn to act on %1$s. Sign or decline it through the portal where you were invited to sign.": "Je bent aan de beurt voor %1$s. Onderteken of weiger het via het portaal waar je bent uitgenodigd om te ondertekenen.",
+        "It is your turn to act on %1$s. Open the signing request to sign or decline it: %2$s": "Je bent aan de beurt voor %1$s. Open het ondertekeningsverzoek om te ondertekenen of te weigeren: %2$s",
         "No reason was given.": "Er is geen reden opgegeven.",
         "%1$s declined to sign %2$s": "%1$s heeft geweigerd %2$s te ondertekenen",
         "%1$s declined to sign %2$s. The reason given: %3$s": "%1$s heeft geweigerd %2$s te ondertekenen. De opgegeven reden: %3$s",
