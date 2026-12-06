@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/zgw-document-bridge
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ use OCA\Filinq\Kernel\Contracts\BridgeApiInterface;
 /**
  * Hands each bridge request to the service that answers it.
  *
- * @spec openspec/changes/zgw-document-bridge
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
  */
 class BridgeApi implements BridgeApiInterface {
 
@@ -40,7 +40,7 @@ class BridgeApi implements BridgeApiInterface {
 	 * @param BridgeDossierPickUp     $pickUp Attaches staged documents to a dossier.
 	 * @param BridgeSourceBadges|null $badges The source badge per file, for a listing page.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function __construct(
 		private readonly BridgeService $bridge,
@@ -54,7 +54,7 @@ class BridgeApi implements BridgeApiInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function sources(): array {
 		return $this->bridge->sources();
@@ -67,7 +67,7 @@ class BridgeApi implements BridgeApiInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function stagedDocuments(string $sourceId = ''): array {
 		return $this->bridge->stagedDocuments(sourceId: $sourceId);
@@ -80,7 +80,7 @@ class BridgeApi implements BridgeApiInterface {
 	 *
 	 * @return array<string, mixed> The saved document.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function release(string $id): array {
 		return $this->bridge->release(id: $id);
@@ -93,7 +93,7 @@ class BridgeApi implements BridgeApiInterface {
 	 *
 	 * @return array<string, mixed> The saved document.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function retry(string $id): array {
 		return $this->bridge->retry(id: $id);
@@ -107,7 +107,7 @@ class BridgeApi implements BridgeApiInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The attached documents.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function attach(string $dossierUuid, array $documentIds): array {
 		return $this->pickUp->attach(dossierUuid: $dossierUuid, documentIds: $documentIds);
@@ -120,7 +120,7 @@ class BridgeApi implements BridgeApiInterface {
 	 *
 	 * @return array<int|string, string>
 	 *
-	 * @spec openspec/changes/zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
 	 */
 	public function badges(array $fileIds): array {
 		return $this->badges?->forFiles(fileIds: $fileIds) ?? [];
@@ -134,7 +134,7 @@ class BridgeApi implements BridgeApiInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The documents saved as processed.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
 	public function processed(int $sourceFileId, int $resultFileId): array {
 		return $this->bridge->processed(sourceFileId: $sourceFileId, resultFileId: $resultFileId);

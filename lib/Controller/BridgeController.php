@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/zgw-document-bridge
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  * a save the caller may not make is refused by OpenRegister, and the dossier
  * folder and the staged files are resolved under the caller's own view.
  *
- * @spec openspec/changes/zgw-document-bridge
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
  */
 class BridgeController extends Controller {
 
@@ -58,7 +58,7 @@ class BridgeController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function __construct(
 		IRequest $request,
@@ -74,7 +74,7 @@ class BridgeController extends Controller {
 	 *
 	 * @return JSONResponse `{results: [...]}`, the staged documents the caller may read.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	#[NoAdminRequired]
 	public function externalDocuments(): JSONResponse {
@@ -92,7 +92,7 @@ class BridgeController extends Controller {
 	 *
 	 * @return JSONResponse `{badges: {fileId: vendor}}`, only for files the caller can open.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
 	 */
 	#[NoAdminRequired]
 	public function badges(): JSONResponse {
@@ -114,7 +114,7 @@ class BridgeController extends Controller {
 	 *
 	 * @return JSONResponse `{results: [...]}` the attached documents, 400 for a refusal, 404 for a missing dossier or document.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	#[NoAdminRequired]
 	public function attach(string $dossierId): JSONResponse {
@@ -136,7 +136,7 @@ class BridgeController extends Controller {
 	 *
 	 * @return JSONResponse The saved document, 400 for a refusal, 404 when not found.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	#[NoAdminRequired]
 	public function release(string $id): JSONResponse {
@@ -151,7 +151,7 @@ class BridgeController extends Controller {
 	 *
 	 * @return JSONResponse The saved document, 400 for a refusal, 404 when not found.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	#[NoAdminRequired]
 	public function retry(string $id): JSONResponse {
@@ -166,7 +166,7 @@ class BridgeController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	private function answer(callable $work): JSONResponse {
 		try {

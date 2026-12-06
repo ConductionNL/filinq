@@ -6,7 +6,7 @@
  * admin panel, and the source badge of the files on a page of My Documents
  * (one request per page, not per row).
  *
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
  */
 
 import axios from '@nextcloud/axios'
@@ -17,7 +17,7 @@ import { generateUrl } from '@nextcloud/router'
  * The bridge sources, each with its `health`.
  *
  * @return {Promise<Array<object>>} The sources.
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
  */
 export async function fetchBridgeSources() {
 	const response = await axios.get(generateUrl('/apps/filinq/api/bridge/sources'))
@@ -29,7 +29,7 @@ export async function fetchBridgeSources() {
  *
  * @param {Array<number>} fileIds The files on the page.
  * @return {Promise<object>} A map of file id (as a string) to vendor.
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-2
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-2
  */
 export async function fetchSourceBadges(fileIds = []) {
 	if (fileIds.length === 0) {
@@ -55,7 +55,7 @@ export async function fetchSourceBadges(fileIds = []) {
  *
  * @param {string} vendor The case system's vendor.
  * @return {string} "Zaaksysteem: {vendor}".
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-2
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-2
  */
 export function sourceBadgeLabel(vendor) {
 	return t('filinq', 'Zaaksysteem: {vendor}', { vendor })
@@ -66,7 +66,7 @@ export function sourceBadgeLabel(vendor) {
  *
  * @param {string} health fresh|stale|failing|inactive.
  * @return {string} The label.
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
  */
 export function healthLabel(health) {
 	const labels = {
@@ -82,7 +82,7 @@ export function healthLabel(health) {
  * The status-badge colour per health label.
  *
  * @return {object} Label to colour.
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
  */
 export function healthColorMap() {
 	return {
@@ -98,7 +98,7 @@ export function healthColorMap() {
  *
  * @param {string} type zgw-drc|stuf-zds.
  * @return {string} The label.
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
  */
 export function sourceTypeLabel(type) {
 	if (type === 'zgw-drc') {

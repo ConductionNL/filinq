@@ -80,7 +80,7 @@ class DossierFileService {
 	 *
 	 * @throws \Throwable When the dossier or its folder cannot be resolved.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function folderOfDossier(string $dossierUuid): Folder {
 		$context = $this->repository->loadDossierContext(dossierUuid: $dossierUuid);

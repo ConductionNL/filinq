@@ -5,7 +5,7 @@
  * The bridge client: sources with their health for the admin panel, and one
  * badge request per page of My Documents.
  *
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-2
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-2
  */
 
 import axios from '@nextcloud/axios'

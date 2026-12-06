@@ -47,9 +47,9 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/zgw-document-bridge/specs/zgw-document-bridge/spec.md#attach-staged-documents-to-a-dossier
-// @e2e openspec/changes/zgw-document-bridge/specs/zgw-document-bridge/spec.md#anonymisation-of-a-bridge-document-leaves-the-staged-original-intact
-// @e2e openspec/changes/zgw-document-bridge/specs/zgw-document-bridge/spec.md#release-for-write-back
+// @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#attach-staged-documents-to-a-dossier
+// @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#anonymisation-of-a-bridge-document-leaves-the-staged-original-intact
+// @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#release-for-write-back
 
 import type { APIRequestContext } from '@playwright/test'
 

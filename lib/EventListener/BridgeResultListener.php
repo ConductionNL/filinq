@@ -16,7 +16,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
  */
 class BridgeResultListener implements IEventListener {
 
@@ -52,7 +52,7 @@ class BridgeResultListener implements IEventListener {
 	 * @param BridgeApiInterface $bridge Moves the external documents.
 	 * @param LoggerInterface    $logger Logs a failed record.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
 	public function __construct(
 		private readonly BridgeApiInterface $bridge,
@@ -67,7 +67,7 @@ class BridgeResultListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof DocumentAnonymisedEvent === false) {
@@ -89,7 +89,7 @@ class BridgeResultListener implements IEventListener {
 	 *
 	 * @return int How many external documents were moved to processed.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
 	public function record(int $sourceFileId, int $resultFileId): int {
 		try {

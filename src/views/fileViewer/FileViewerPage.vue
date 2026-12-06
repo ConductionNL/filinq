@@ -407,7 +407,7 @@ export default {
 		 * (zgw-document-bridge REQ-DDZGW-009).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/zgw-document-bridge/tasks.md#3-2
+		 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-2
 		 */
 		async loadSourceBadge() {
 			const fileId = fileViewerStore.currentFile?.fileId
