@@ -261,6 +261,28 @@ class ImageRedactionServiceTest extends TestCase {
 	}//end testABornDigitalPdfWithEmbeddedImagesIsFlaggedUnsupported()
 
 	/**
+	 * A born-digital PDF with embedded images goes to the seam when OpenRegister looks at a PDF's page images.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 *
+	 * @return void
+	 */
+	public function testABornDigitalPdfWithEmbeddedImagesGoesToASeamThatReadsPdfPageImages(): void {
+		$this->seam->method('available')->willReturn(true);
+		$this->seam->method('detectsEmbeddedPdfImages')->willReturn(true);
+		$region = ['page' => 1, 'box' => ['x' => 0.5, 'y' => 0.5, 'w' => 0.25, 'h' => 0.25], 'entityType' => 'SIGNATURE', 'relationId' => 9];
+		$this->seam->expects($this->once())->method('detect')->willReturn(
+			['detected' => true, 'reason' => null, 'regions' => [$region], 'detectors' => [], 'objectDetection' => 'ran', 'objectDetectionReason' => null]
+		);
+
+		$outcome = $this->imagesWithProbe(found: true)->detect(file: $this->file(mime: 'application/pdf'));
+
+		$this->assertSame(expected: 1, actual: $outcome['fields']['imageRegionCount']);
+		$this->assertArrayNotHasKey(key: 'imageDetectionSkipped', array: $outcome['fields']);
+
+	}//end testABornDigitalPdfWithEmbeddedImagesGoesToASeamThatReadsPdfPageImages()
+
+	/**
 	 * A born-digital PDF without embedded images keeps no image leg.
 	 *
 	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1

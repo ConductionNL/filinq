@@ -235,6 +235,37 @@ class ImageSeamGatewayTest extends TestCase {
 	}//end testAnOlderOrFailingSeamDoesNotBurnInsideTheAnonymise()
 
 	/**
+	 * A seam with `detectsPdfPageImages()` looks at a born-digital PDF; none without OpenRegister, on an older seam or a failing one.
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 *
+	 * @return void
+	 */
+	public function testTheSeamSaysWhetherItLooksAtPdfPageImages(): void {
+		$this->assertTrue(condition: $this->gateway()->detectsEmbeddedPdfImages());
+		$this->assertFalse(condition: $this->gateway(installed: false)->detectsEmbeddedPdfImages());
+
+		$failing = new class {
+			/**
+			 * Fails.
+			 *
+			 * @return bool Never.
+			 */
+			public function detectsPdfPageImages(): bool {
+				throw new RuntimeException('down');
+			}
+		};
+		foreach ([new class {
+		}, $failing] as $seam) {
+			$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+			$locator->method('get')->willReturn($seam);
+
+			$this->assertFalse(condition: (new ImageSeamGateway(locator: $locator))->detectsEmbeddedPdfImages());
+		}
+
+	}//end testTheSeamSaysWhetherItLooksAtPdfPageImages()
+
+	/**
 	 * A seam with `burnEmbeddedImages()` burns PDF pages; none without OpenRegister or on an older seam.
 	 *
 	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2

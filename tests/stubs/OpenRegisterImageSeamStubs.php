@@ -165,6 +165,15 @@ if (class_exists(ImageRedactionService::class) === false) {
 		}
 
 		/**
+		 * Whether a PDF's page images reach the detectors, as on openregister main (REQ-AIS-005).
+		 *
+		 * @return bool Always true.
+		 */
+		public function detectsPdfPageImages(): bool {
+			return true;
+		}
+
+		/**
 		 * Whether the anonymise call burns the images inside this type, as on openregister main.
 		 *
 		 * @param string $mimeType The type.
