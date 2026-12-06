@@ -26,6 +26,7 @@ use OCA\Filinq\Service\ObjectBoundMessage;
 use OCA\Filinq\Service\Signing\SigningMail;
 use OCA\Filinq\Service\Signing\SigningTurn;
 use OCP\IL10N;
+use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,6 +42,7 @@ use RuntimeException;
  * @uses \OCA\Filinq\Service\Signing\RecipientRole
  *
  * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+ * @spec openspec/changes/signing-turn-mail-carries-a-link/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
  */
 class SigningMailTest extends TestCase {
 
@@ -72,16 +74,30 @@ class SigningMailTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->mail = $this->createMock(originalClassName: ObjectBoundMail::class);
-		$l10n       = $this->createMock(originalClassName: IL10N::class);
-		$l10n->method('t')->willReturnCallback(static fn (string $text, array $p=[]): string => vsprintf($text, $p));
+		$urls       = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->with('filinq.dashboard.page')->willReturn('https://cloud.example.nl/apps/filinq/');
 		$this->signingMail = new SigningMail(
 			mail: $this->mail,
-			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			l10n: $this->l10n(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			urls: $urls
 		);
 		$this->target      = new ObjectBoundMailTarget(uuid: 'req-1', register: 'filinq', schema: 'signingRequest');
 
 	}//end setUp()
+
+	/**
+	 * An IL10N that fills in its parameters.
+	 *
+	 * @return IL10N
+	 */
+	private function l10n(): IL10N {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $p=[]): string => vsprintf($text, $p));
+
+		return $l10n;
+
+	}//end l10n()
 
 	/**
 	 * Three signers in order: A by address, B by account, C by address.
@@ -289,4 +305,71 @@ class SigningMailTest extends TestCase {
 		$this->assertSame(expected: 'fallback', actual: SigningTurn::nameOf(signerId: 'fallback', signer: []));
 
 	}//end testEnvelopeAndDoneSignersAreNotDueAndEqualOrdersShareATurn()
+
+	/**
+	 * A signer with an account gets the address of the request in Filinq.
+	 *
+	 * @return void
+	 */
+	public function testASignerWithAnAccountGetsTheAddressOfTheRequest(): void {
+		$this->mail->expects($this->once())->method('toUser')
+			->with(
+				'bert',
+				$this->callback(
+					callback: static fn (ObjectBoundMessage $m): bool => str_contains(
+						$m->body,
+						'Open the signing request to sign or decline it: https://cloud.example.nl/apps/filinq/signing/req-1'
+					) === true
+				)
+			)
+			->willReturn('dispatched');
+
+		$this->signingMail->turnStarted(request: self::request(), signers: self::signers(a: 'SIGNED'), target: $this->target, after: 's-a');
+
+	}//end testASignerWithAnAccountGetsTheAddressOfTheRequest()
+
+	/**
+	 * A signer without an account is not sent into Filinq, which they cannot open.
+	 *
+	 * @return void
+	 */
+	public function testASignerWithoutAnAccountIsNotSentIntoFilinq(): void {
+		$this->mail->expects($this->once())->method('toAddress')
+			->with(
+				'a@x.nl',
+				'A',
+				$this->callback(
+					callback: static fn (ObjectBoundMessage $m): bool => str_contains($m->body, 'Filinq') === false
+						&& str_contains($m->body, 'through the portal where you were invited') === true
+				)
+			)
+			->willReturn('dispatched');
+
+		$this->signingMail->turnStarted(request: self::request(), signers: self::signers(), target: $this->target);
+
+	}//end testASignerWithoutAnAccountIsNotSentIntoFilinq()
+
+	/**
+	 * Without a URL generator an account signer keeps the plain wording.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAUrlGeneratorTheAccountSignerKeepsThePlainWording(): void {
+		$mail = $this->createMock(originalClassName: ObjectBoundMail::class);
+		$mail->expects($this->once())->method('toUser')
+			->with(
+				'bert',
+				$this->callback(
+					callback: static fn (ObjectBoundMessage $m): bool => str_ends_with(
+						$m->body,
+						'Open the signing request in Filinq to sign or decline it.'
+					) === true
+				)
+			)
+			->willReturn('dispatched');
+		$plain = new SigningMail(mail: $mail, l10n: $this->l10n(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$plain->turnStarted(request: self::request(), signers: self::signers(a: 'SIGNED'), target: $this->target, after: 's-a');
+
+	}//end testWithoutAUrlGeneratorTheAccountSignerKeepsThePlainWording()
 }//end class
