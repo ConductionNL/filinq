@@ -6,12 +6,12 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcModal
-		:show="show"
+	<CnDialog
+		:open="show"
 		:name="t('filinq', 'Sanitize document')"
-		@close="$emit('close')">
+		size="normal"
+		@closing="$emit('close')">
 		<div class="sanitization-report" data-testid="sanitization-report">
-			<h2>{{ t('filinq', 'Sanitize document') }}</h2>
 			<NcLoadingIcon v-if="loading" :size="32" />
 			<NcNoteCard v-else-if="error" type="error">
 				{{ error }}
@@ -82,12 +82,13 @@ SPDX-License-Identifier: EUPL-1.2
 				</p>
 			</template>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcLoadingIcon, NcModal, NcNoteCard } from '@nextcloud/vue'
+import { NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { reportRows } from '../services/sanitization.js'
 
 /**
@@ -98,7 +99,7 @@ import { reportRows } from '../services/sanitization.js'
  */
 export default {
 	name: 'SanitizationReportModal',
-	components: { NcLoadingIcon, NcModal, NcNoteCard },
+	components: { CnDialog, NcLoadingIcon, NcNoteCard },
 	props: {
 		show: { type: Boolean, default: false },
 		loading: { type: Boolean, default: false },
@@ -124,9 +125,6 @@ export default {
 </script>
 
 <style scoped>
-.sanitization-report {
-	padding: calc(var(--default-grid-baseline) * 5);
-}
 
 .sanitization-report__table {
 	width: 100%;

@@ -11,6 +11,7 @@
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)),
 }))
+jest.mock('@conduction/nextcloud-vue', () => ({ CnDialog: { name: 'CnDialog' } }))
 
 const { renderStubbed } = require('../../tests/jest/renderGolden.js')
 const SanitizationReportModal = require('./SanitizationReportModal.vue').default

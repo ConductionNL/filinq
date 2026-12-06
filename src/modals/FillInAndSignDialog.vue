@@ -6,15 +6,12 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcModal
-		:show="show"
-		labelId="fill-in-and-sign-title"
+	<CnDialog
+		:open="show"
+		:name="t('filinq', 'Fill in and sign')"
 		size="normal"
-		@close="$emit('close')">
+		@closing="$emit('close')">
 		<form class="fill-in-and-sign" novalidate @submit.prevent="submit">
-			<h2 id="fill-in-and-sign-title">
-				{{ t('filinq', 'Fill in and sign') }}
-			</h2>
 			<p>
 				{{
 					t(
@@ -37,23 +34,24 @@ SPDX-License-Identifier: EUPL-1.2
 				:helperText="errors[field.placement] || hintOf(field)"
 				:data-testid="`fill-in-field-${field.placement}`"
 				@update:modelValue="setValue(field.placement, $event)" />
-			<div class="fill-in-and-sign__actions">
-				<NcButton variant="secondary" @click="$emit('close')">
-					{{ t('filinq', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="primary" type="submit" :disabled="busy">
-					{{ t('filinq', 'Sign') }}
-				</NcButton>
-			</div>
 		</form>
-	</NcModal>
+		<template #actions>
+			<NcButton variant="secondary" @click="$emit('close')">
+				{{ t('filinq', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" :disabled="busy" @click="submit">
+				{{ t('filinq', 'Sign') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcModal, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import { stepUpHint } from '../services/signerStepUp.js'
 import {
 	fieldErrorsOf,
@@ -71,7 +69,7 @@ import {
  */
 export default {
 	name: 'FillInAndSignDialog',
-	components: { NcButton, NcModal, NcNoteCard, NcTextField },
+	components: { CnDialog, NcButton, NcNoteCard, NcTextField },
 	props: {
 		show: {
 			type: Boolean,
@@ -202,12 +200,6 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: calc(var(--default-grid-baseline) * 2);
-	padding: calc(var(--default-grid-baseline) * 4);
 }
 
-.fill-in-and-sign__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: calc(var(--default-grid-baseline) * 2);
-}
 </style>

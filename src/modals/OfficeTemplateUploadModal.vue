@@ -6,9 +6,8 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcModal :name="t('filinq', 'Upload a Word template')" @close="$emit('close')">
+	<CnDialog :name="t('filinq', 'Upload a Word template')" size="normal" @closing="$emit('close')">
 		<form class="office-upload-modal" @submit.prevent="submit">
-			<h2>{{ t('filinq', 'Upload a Word template') }}</h2>
 			<p class="office-upload-modal__help">
 				{{ t('filinq', 'A DOCX or ODT file with merge tags such as ${applicant.name}. Files with macros are refused.') }}
 			</p>
@@ -29,26 +28,27 @@ SPDX-License-Identifier: EUPL-1.2
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
 			</NcNoteCard>
-			<div class="office-upload-modal__buttons">
-				<NcButton @click="$emit('close')">
-					{{ t('filinq', 'Cancel') }}
-				</NcButton>
-				<NcButton type="submit" variant="primary" :disabled="!file || saving">
-					{{ t('filinq', 'Upload') }}
-				</NcButton>
-			</div>
 		</form>
-	</NcModal>
+		<template #actions>
+			<NcButton @click="$emit('close')">
+				{{ t('filinq', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" :disabled="!file || saving" @click="submit">
+				{{ t('filinq', 'Upload') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import { uploadOfficeTemplate } from '../services/officeTemplates.js'
 
 export default {
 	name: 'OfficeTemplateUploadModal',
-	components: { NcButton, NcModal, NcNoteCard, NcTextField },
+	components: { CnDialog, NcButton, NcNoteCard, NcTextField },
 	props: {
 		namespace: { type: String, default: 'filinq' },
 	},
@@ -102,16 +102,10 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	padding: 16px;
 }
 
 .office-upload-modal__help {
 	color: var(--color-text-maxcontrast);
 }
 
-.office-upload-modal__buttons {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-}
 </style>

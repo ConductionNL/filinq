@@ -21,6 +21,7 @@ jest.mock('@nextcloud/router', () => ({
 }))
 jest.mock('@nextcloud/axios', () => ({ get: jest.fn() }))
 jest.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {},
 	CnDialogActions: {},
 	CnRegisterSchemaSelect: {},
 }))
@@ -257,7 +258,7 @@ describe('IntakeAssignDialog', () => {
 	it('cancels from the actions and from closing the dialog', async () => {
 		const wrapper = await mountDialog()
 		actions(wrapper).onCancel()
-		child(wrapper, 'NcDialog').onClosing()
+		child(wrapper, 'CnDialog').onClosing()
 		expect(wrapper.onCancel).toHaveBeenCalledTimes(2)
 	})
 

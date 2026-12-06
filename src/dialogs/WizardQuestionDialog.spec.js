@@ -16,7 +16,7 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 jest.mock('@nextcloud/axios', () => ({ get: jest.fn(), put: jest.fn() }))
-jest.mock('@conduction/nextcloud-vue', () => ({ CnDialogActions: {} }))
+jest.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {}, CnDialogActions: {} }))
 
 const { renderStubbed } = require('../../tests/jest/renderGolden.js')
 const WizardQuestionDialog = require('./WizardQuestionDialog.vue').default
@@ -100,7 +100,7 @@ describe('WizardQuestionDialog', () => {
 	it('opens a new text question and says the question is still to be written', async () => {
 		const wrapper = await mountDialog()
 
-		expect(all(wrapper, 'NcDialog')[0].name).toBe('New question')
+		expect(all(wrapper, 'CnDialog')[0].name).toBe('New question')
 		expect(labels(wrapper, 'NcTextField')).toEqual(['Question', 'Key', 'Data path in the template (optional)'])
 		expect(labels(wrapper, 'NcTextArea')).toEqual(['Help text (optional)'])
 		expect(all(wrapper, 'NcSelect')[0].options.map((o) => o.id)).toEqual(['text', 'choice', 'date', 'registerObject'])
@@ -203,7 +203,7 @@ describe('WizardQuestionDialog', () => {
 			},
 		})
 
-		expect(all(wrapper, 'NcDialog')[0].name).toBe('Edit question')
+		expect(all(wrapper, 'CnDialog')[0].name).toBe('Edit question')
 		expect(wrapper.vm.form).toMatchObject({ key: 'applicant', helpText: 'Full name', mapsTo: 'applicant.name', conditionKey: 'kind', conditionOperator: 'notEquals' })
 		actions(wrapper).onSubmit()
 		expect(wrapper.onSave).toHaveBeenCalledWith({
@@ -220,7 +220,7 @@ describe('WizardQuestionDialog', () => {
 	it('closes from the actions and from the dialog', async () => {
 		const wrapper = await mountDialog()
 		actions(wrapper).onCancel()
-		all(wrapper, 'NcDialog')[0].onClosing()
+		all(wrapper, 'CnDialog')[0].onClosing()
 		expect(wrapper.onClose).toHaveBeenCalledTimes(2)
 		expect(wrapper.onSave).not.toHaveBeenCalled()
 	})

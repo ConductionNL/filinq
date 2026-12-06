@@ -21,7 +21,6 @@ jest.mock('@nextcloud/l10n', () => ({
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: {},
 	NcCheckboxRadioSwitch: {},
-	NcDialog: {},
 	NcLoadingIcon: {},
 	NcSelect: {},
 	NcTextField: {},

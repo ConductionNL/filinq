@@ -192,7 +192,7 @@ function findForm(vnode) {
  * @return {object|null} The view.
  */
 function dialogView() {
-	const frame = document.body.querySelector('x-ncdialog')
+	const frame = document.body.querySelector('x-cndialog')
 	if (!frame) {
 		return null
 	}
@@ -224,7 +224,7 @@ function dialogView() {
  */
 async function clickSubmit() {
 	const buttons = document.body.querySelectorAll(
-		'x-ncdialog x-slot[name="actions"] x-ncbutton',
+		'x-cndialog x-slot[name="actions"] x-ncbutton',
 	)
 	buttons[buttons.length - 1].click()
 	await flush()

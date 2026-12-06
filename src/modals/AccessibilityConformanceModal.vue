@@ -12,16 +12,12 @@ verdict and never claims the document is certified.
 -->
 
 <template>
-	<NcModal
+	<CnDialog
 		v-if="show"
-		:show="show"
 		:name="t('filinq', 'PDF/UA report')"
 		size="normal"
-		@close="$emit('close')">
+		@closing="$emit('close')">
 		<div class="pdfua-report" data-testid="pdfua-report">
-			<h2 class="pdfua-report__title">
-				{{ t('filinq', 'PDF/UA report') }}
-			</h2>
 			<NcLoadingIcon v-if="loading" :size="32" />
 			<template v-else>
 				<NcNoteCard v-if="error" type="error">
@@ -124,33 +120,33 @@ verdict and never claims the document is certified.
 							)
 					}}
 				</NcNoteCard>
-
-				<div class="pdfua-report__actions">
-					<ReportActionButton
-						v-if="regenerationOffered"
-						variant="secondary"
-						:disabled="busy"
-						:busy="regenerating"
-						:label="t('filinq', 'Make accessible')"
-						:busyLabel="t('filinq', 'Making accessible…')"
-						data-testid="pdfua-regenerate"
-						@click="regenerate" />
-					<ReportActionButton
-						:disabled="!conformance.validatorAvailable || busy"
-						:busy="checking"
-						:label="t('filinq', 'Check against PDF/UA')"
-						:busyLabel="t('filinq', 'Checking…')"
-						data-testid="pdfua-check"
-						@click="check" />
-				</div>
 			</template>
 		</div>
-	</NcModal>
+		<template v-if="!loading" #actions>
+			<ReportActionButton
+				v-if="regenerationOffered"
+				variant="secondary"
+				:disabled="busy"
+				:busy="regenerating"
+				:label="t('filinq', 'Make accessible')"
+				:busyLabel="t('filinq', 'Making accessible…')"
+				data-testid="pdfua-regenerate"
+				@click="regenerate" />
+			<ReportActionButton
+				:disabled="!conformance.validatorAvailable || busy"
+				:busy="checking"
+				:label="t('filinq', 'Check against PDF/UA')"
+				:busyLabel="t('filinq', 'Checking…')"
+				data-testid="pdfua-check"
+				@click="check" />
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcLoadingIcon, NcModal, NcNoteCard } from '@nextcloud/vue'
+import { NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import ReportActionButton from '../components/ReportActionButton.vue'
 import { reportModal } from '../mixins/reportModal.js'
 import {
@@ -165,7 +161,7 @@ import { guidanceText } from '../services/conformance.js'
 
 export default {
 	name: 'AccessibilityConformanceModal',
-	components: { NcLoadingIcon, NcModal, NcNoteCard, ReportActionButton },
+	components: { CnDialog, NcLoadingIcon, NcNoteCard, ReportActionButton },
 	mixins: [reportModal],
 	emits: ['close'],
 
@@ -305,7 +301,6 @@ export default {
 
 <style scoped>
 .pdfua-report {
-	padding: 16px 20px;
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
@@ -362,10 +357,4 @@ export default {
 	padding-inline-start: 20px;
 }
 
-.pdfua-report__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	flex-wrap: wrap;
-}
 </style>
