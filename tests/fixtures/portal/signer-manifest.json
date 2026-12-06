@@ -91,7 +91,14 @@
                 "consent"
             ],
             "rowField": "signingRequestId",
-            "scopeClaim": "signerEmail"
+            "scopeClaim": "signerEmail",
+            "rowWhen": {
+                "field": "status",
+                "in": [
+                    "PENDING",
+                    "IN_PROGRESS"
+                ]
+            }
         },
         {
             "id": "decline",
@@ -103,7 +110,14 @@
                 "reason"
             ],
             "rowField": "signingRequestId",
-            "scopeClaim": "signerEmail"
+            "scopeClaim": "signerEmail",
+            "rowWhen": {
+                "field": "status",
+                "in": [
+                    "PENDING",
+                    "IN_PROGRESS"
+                ]
+            }
         },
         {
             "id": "accept",
@@ -113,7 +127,14 @@
             "minTrust": "substantial",
             "fields": [],
             "rowField": "signingRequestId",
-            "scopeClaim": "signerEmail"
+            "scopeClaim": "signerEmail",
+            "rowWhen": {
+                "field": "status",
+                "in": [
+                    "PENDING",
+                    "IN_PROGRESS"
+                ]
+            }
         },
         {
             "id": "viewDocument",
