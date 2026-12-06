@@ -30,7 +30,7 @@ namespace OCA\Filinq\Kernel\Contracts;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/portal-signing-actions/specs/portal-signing-actions/spec.md
+ * @spec openspec/specs/portal-signing-actions/spec.md
  */
 interface PortalSignerActsInterface {
 	/**
