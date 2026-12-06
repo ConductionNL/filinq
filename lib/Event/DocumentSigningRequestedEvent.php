@@ -96,6 +96,10 @@ class DocumentSigningRequestedEvent extends Event {
 	 *                                   `guardianRef`. A signer under the guardian consent
 	 *                                   age then signs only with a guardian beside them
 	 *                                   (signer-identity-rails REQ-DDSIR-008 to 011).
+	 *                                   Any entry may add `portalUrl`: the absolute
+	 *                                   http(s) address of the portal page where a
+	 *                                   signer without an account signs; their turn
+	 *                                   mail carries it (signing-turn-mail-carries-a-link).
 	 * @param string $signatureLevel Signature level (SES|AdES|QES)
 	 * @param string $signingMode Signing mode (sequential|parallel)
 	 *

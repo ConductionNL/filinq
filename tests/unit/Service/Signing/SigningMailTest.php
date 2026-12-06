@@ -372,4 +372,75 @@ class SigningMailTest extends TestCase {
 		$plain->turnStarted(request: self::request(), signers: self::signers(a: 'SIGNED'), target: $this->target, after: 's-a');
 
 	}//end testWithoutAUrlGeneratorTheAccountSignerKeepsThePlainWording()
+
+	/**
+	 * A signer without an account whose record holds a portal address gets that address.
+	 *
+	 * @return void
+	 */
+	public function testASignerWithoutAnAccountGetsThePortalAddressTheInitiatorRecorded(): void {
+		$signers = self::signers();
+		$signers['s-a']['portalUrl'] = 'https://portaal.example.nl/klant/ondertekenen';
+		$this->mail->expects($this->once())->method('toAddress')
+			->with(
+				'a@x.nl',
+				'A',
+				$this->callback(
+					callback: static fn (ObjectBoundMessage $m): bool => str_ends_with(
+						$m->body,
+						'Sign or decline it in the portal: https://portaal.example.nl/klant/ondertekenen'
+					) === true
+						&& str_contains($m->body, 'Filinq') === false
+				)
+			)
+			->willReturn('dispatched');
+
+		$this->signingMail->turnStarted(request: self::request(), signers: $signers, target: $this->target);
+
+	}//end testASignerWithoutAnAccountGetsThePortalAddressTheInitiatorRecorded()
+
+	/**
+	 * A portal address that is not absolute http(s) is not mailed.
+	 *
+	 * @return void
+	 */
+	public function testAPortalAddressThatIsNotHttpIsNotMailed(): void {
+		$signers = self::signers();
+		$signers['s-a']['portalUrl'] = 'javascript:alert(1)';
+		$this->mail->expects($this->once())->method('toAddress')
+			->with(
+				'a@x.nl',
+				'A',
+				$this->callback(
+					callback: static fn (ObjectBoundMessage $m): bool => str_contains($m->body, 'javascript') === false
+						&& str_contains($m->body, 'through the portal where you were invited') === true
+				)
+			)
+			->willReturn('dispatched');
+
+		$this->signingMail->turnStarted(request: self::request(), signers: $signers, target: $this->target);
+
+	}//end testAPortalAddressThatIsNotHttpIsNotMailed()
+
+	/**
+	 * A signer with an account keeps the Filinq address even when a portal address is recorded.
+	 *
+	 * @return void
+	 */
+	public function testASignerWithAnAccountKeepsTheFilinqAddress(): void {
+		$signers = self::signers(a: 'SIGNED');
+		$signers['s-b']['portalUrl'] = 'https://portaal.example.nl/klant/ondertekenen';
+		$this->mail->expects($this->once())->method('toUser')
+			->with(
+				'bert',
+				$this->callback(
+					callback: static fn (ObjectBoundMessage $m): bool => str_contains($m->body, 'https://cloud.example.nl/apps/filinq/signing/req-1') === true
+						&& str_contains($m->body, 'portaal.example.nl') === false
+				)
+			)
+			->willReturn('dispatched');
+
+		$this->signingMail->turnStarted(request: self::request(), signers: $signers, target: $this->target, after: 's-a');
+
+	}//end testASignerWithAnAccountKeepsTheFilinqAddress()
 }//end class
