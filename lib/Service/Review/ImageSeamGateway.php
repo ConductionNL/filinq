@@ -130,6 +130,31 @@ class ImageSeamGateway {
 	}//end detect()
 
 	/**
+	 * Whether the seam hands a PDF's page images to its detectors, so a born-digital PDF is looked at.
+	 *
+	 * @return bool False without the seam or on an OpenRegister that does not (it lacks `detectsPdfPageImages()`).
+	 *
+	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 */
+	public function detectsEmbeddedPdfImages(): bool {
+		if ($this->available() === false) {
+			return false;
+		}
+
+		$seam = $this->locator->get(className: self::SEAM_CLASS);
+		if (method_exists($seam, 'detectsPdfPageImages') === false) {
+			return false;
+		}
+
+		try {
+			return $seam->detectsPdfPageImages() === true;
+		} catch (Throwable) {
+			return false;
+		}
+
+	}//end detectsEmbeddedPdfImages()
+
+	/**
 	 * How many decided regions the seam holds for a file.
 	 *
 	 * @param File $file The file.

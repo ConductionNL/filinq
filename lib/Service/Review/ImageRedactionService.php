@@ -168,19 +168,22 @@ class ImageRedactionService {
 	 *
 	 * @return array{regions: list<array<string, mixed>>, fields: array<string, mixed>} The regions and the fields to add.
 	 *
-	 * A born-digital PDF with embedded images is flagged, not sent: the seam
-	 * reads pixels through OCR words, which such a PDF does not have.
+	 * A born-digital PDF with embedded images is sent when the seam hands a
+	 * PDF's page images to its detectors (OpenRegister REQ-AIS-005), and
+	 * flagged `embedded_images_unsupported` on an OpenRegister that does not.
 	 *
 	 * @spec openspec/changes/image-redaction/tasks.md#task-3.2
 	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
 	 */
 	public function detect(File $file, array $ocrFields = []): array {
 		if ($this->isScanOrImage(file: $file, ocrFields: $ocrFields) === false) {
-			if ($this->hasEmbeddedImages(file: $file) === true) {
-				return ['regions' => [], 'fields' => ['imageDetectionSkipped' => ['reason' => self::REASON_EMBEDDED_IMAGES_UNSUPPORTED]]];
+			if ($this->hasEmbeddedImages(file: $file) === false) {
+				return ['regions' => [], 'fields' => []];
 			}
 
-			return ['regions' => [], 'fields' => []];
+			if ($this->seam->detectsEmbeddedPdfImages() === false) {
+				return ['regions' => [], 'fields' => ['imageDetectionSkipped' => ['reason' => self::REASON_EMBEDDED_IMAGES_UNSUPPORTED]]];
+			}
 		}
 
 		if ($this->seam->available() === false) {
