@@ -15,6 +15,7 @@ import { createInstance, loadSfcOptions } from './sfc/sfcOptions.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => '[t] ' + text,
+	translatePlural: (app, one, many, count) => '[n] ' + (count === 1 ? one : many),
 }))
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (_, k) => String(params[k])),

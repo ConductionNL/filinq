@@ -562,8 +562,18 @@
         "Name of this envelope": "Name of this envelope",
         "Remove document {number}": "Remove document {number}",
         "Envelope sent: {count} documents are waiting for signatures.": "Envelope sent: {count} documents are waiting for signatures.",
+        "_Send {count} document_::_Send {count} documents_": [
+            "Send {count} document",
+            "Send {count} documents"
+        ],
+        "Send {count} document": "Send {count} document",
         "Send {count} documents": "Send {count} documents",
         "Envelope: {title}": "Envelope: {title}",
+        "_You signed {count} document._::_You signed {count} documents._": [
+            "You signed {count} document.",
+            "You signed {count} documents."
+        ],
+        "You signed {count} document.": "You signed {count} document.",
         "You signed {count} documents.": "You signed {count} documents.",
         "These documents were not signed:": "These documents were not signed:",
         "Sign all documents": "Sign all documents",
@@ -631,6 +641,11 @@
         "Row": "Row",
         "Rows left out": "Rows left out",
         "Same recipient as {row}": "Same recipient as {row}",
+        "_Send to {count} recipient_::_Send to {count} recipients_": [
+            "Send to {count} recipient",
+            "Send to {count} recipients"
+        ],
+        "Send to {count} recipient": "Send to {count} recipient",
         "Send to {count} recipients": "Send to {count} recipients",
         "Send to many from a list": "Send to many from a list",
         "Send to many recipients": "Send to many recipients",
@@ -1237,6 +1252,11 @@
         "The archive could not be built: {reason}": "The archive could not be built: {reason}",
         "The archive holds {count} files and a manifest.": "The archive holds {count} files and a manifest.",
         "These files are larger than the limit of {limit} MB. Files past the limit are left out and listed in the manifest.": "These files are larger than the limit of {limit} MB. Files past the limit are left out and listed in the manifest.",
+        "_{count} file, {size} MB_::_{count} files, {size} MB_": [
+            "{count} file, {size} MB",
+            "{count} files, {size} MB"
+        ],
+        "{count} file, {size} MB": "{count} file, {size} MB",
         "{count} files, {size} MB": "{count} files, {size} MB",
         "A bookmark per document": "A bookmark per document",
         "Choose at least two documents": "Choose at least two documents",
@@ -1326,6 +1346,11 @@
         "All entity types are detected. Turn a type off to stop detecting it automatically — you can still add it manually per document.": "All entity types are detected. Turn a type off to stop detecting it automatically — you can still add it manually per document.",
         "All settings saved successfully": "All settings saved successfully",
         "All types": "All types",
+        "_The file is anonymized._::_All {total} files anonymized._": [
+            "The file is anonymized.",
+            "All {total} files anonymized."
+        ],
+        "The file is anonymized.": "The file is anonymized.",
         "All {total} files anonymized.": "All {total} files anonymized.",
         "Allow users to create and manage digital signing requests": "Allow users to create and manage digital signing requests",
         "Always export anonymised documents as PDF": "Always export anonymised documents as PDF",
@@ -2051,7 +2076,17 @@
         "{ }": "{ }",
         "{added} added, {skipped} skipped, {total} total.": "{added} added, {skipped} skipped, {total} total.",
         "{completed} / {total} completed, {errors} errors": "{completed} / {total} completed, {errors} errors",
-        "{count} recipient(s)": "{count} recipient(s)",
+        "_{count} recipient_::_{count} recipients_": [
+            "{count} recipient",
+            "{count} recipients"
+        ],
+        "{count} recipient": "{count} recipient",
+        "{count} recipients": "{count} recipients",
+        "_{count} term_::_{count} terms_": [
+            "{count} term",
+            "{count} terms"
+        ],
+        "{count} term": "{count} term",
         "{count} terms": "{count} terms",
         "{done} anonymized, {failed} failed.": "{done} anonymized, {failed} failed.",
         "{failed} file(s) could not be added to the download.": "{failed} file(s) could not be added to the download.",
@@ -4022,6 +4057,11 @@
         "This document has %n pages.": "This document has %n pages.",
         "Image region kept visible: {type}": "Image region kept visible: {type}",
         "Image region to be redacted: {type}": "Image region to be redacted: {type}",
+        "_{folder} ({count} message)_::_{folder} ({count} messages)_": [
+            "{folder} ({count} message)",
+            "{folder} ({count} messages)"
+        ],
+        "{folder} ({count} message)": "{folder} ({count} message)",
         "{folder} ({count} messages)": "{folder} ({count} messages)",
         "{found} found: {filed} filed, {toInbox} to the intake inbox, {skipped} already there, {failed} failed": "{found} found: {filed} filed, {toInbox} to the intake inbox, {skipped} already there, {failed} failed",
         "Archive": "Archive",

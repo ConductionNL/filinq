@@ -27,6 +27,8 @@ vi.mock('@nextcloud/l10n', () => ({
 	getLanguage: () => 'nl',
 	translate: (app, text, vars) =>
 		'[' + text.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')) + ']',
+	translatePlural: (app, one, many, count, vars) =>
+		'[' + (count === 1 ? one : many).replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')) + ']',
 }))
 
 vi.mock('../../src/store/store.js', () => store)

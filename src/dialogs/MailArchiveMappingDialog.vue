@@ -69,7 +69,7 @@ and the dialog shows that answer.
 
 <script>
 import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcSelect, NcTextField } from '@nextcloud/vue'
 import { mappingPayload } from '../services/mailArchiveImport.js'
 
@@ -116,9 +116,10 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		folderLabel(folder) {
-			return t('filinq', '{folder} ({count} messages)', {
+			return n('filinq', '{folder} ({count} message)', '{folder} ({count} messages)', folder.messages ?? 0, {
 				folder: folder.archiveFolder,
 				count: folder.messages ?? 0,
 			})

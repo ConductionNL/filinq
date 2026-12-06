@@ -49,7 +49,7 @@
 						:label="activeLabel(dictionary)"
 						:colorMap="activeColorMap" />
 					<span class="custom-dictionary-detail__term-count">
-						{{ t('filinq', '{count} terms', { count: terms.length }) }}
+						{{ n('filinq', '{count} term', '{count} terms', terms.length, { count: terms.length }) }}
 					</span>
 				</div>
 			</div>
@@ -166,7 +166,7 @@
 
 <script>
 import { CnConfirmDialog, CnStatusBadge } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcTextField } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import CustomDictionaryFormDialog from '../../dialogs/CustomDictionaryFormDialog.vue'
@@ -248,6 +248,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 		/**
 		 * Resolve a register-i18n field (label/description) for display.
 		 *
