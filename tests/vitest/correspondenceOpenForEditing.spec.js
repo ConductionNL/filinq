@@ -17,7 +17,10 @@ import { createInstance, loadSfcOptions } from './sfc/sfcOptions.js'
 
 const world = vi.hoisted(() => ({ calls: [], created: null, editable: true, store: null }))
 
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, one, many, count) => (count === 1 ? one : many),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: {} }))
 vi.mock('../../src/services/drafts.js', () => ({
 	createDraft: async (request) => {
