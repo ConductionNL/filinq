@@ -109,6 +109,7 @@
   template and send it for signing" completes with exactly one human approval; rejecting
   the approval leaves no `signingRequest` object and no notification.
   - Blocked 5 Dec 2026 (app lane filinq): a chat walkthrough needs Hermiq with a configured language model, which the sandbox lanes do not have.
+  - 6 Dec 2026 (helper-filinq-1), live on NC34 + PG16 with Hermiq on a local Qwen2.5-7B: the walkthrough stops at generation. (a) Fixed here: an agent's `generateCorrespondence` call carried no `options.userId`, so the correspondence row had no `generatedBy` and was refused (not-null), and an agent could name another user there; `generate()` now records the signed-in user and keeps `options.userId` only for sessionless callers (`CorrespondenceServiceTest::testAnAgentCallRecordsTheSignedInUserAsGenerator`, `::testOptionsCannotClaimAnotherGenerator`, `::testASessionlessCallerKeepsItsUserId`). (b) Open: the tool answers the rendered bytes, which do not JSON-encode for PDF/DOCX (the agent gets `false`), and it writes nothing to Files, so `startSigningRequest` has no `documentFileId` to take; built as change `agent-letter-lands-in-files`.
 - [x] 4.3 Scoped `composer check:strict` clean on touched files; zero new PHPUnit
   failures vs a self-measured baseline.
   - phpstan, psalm, phpmd and phpcs (two `@spec` class warnings already on development) on the touched

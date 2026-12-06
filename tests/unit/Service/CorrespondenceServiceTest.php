@@ -124,6 +124,13 @@ class CorrespondenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The session the generation reads its acting user from; null outside a request.
+	 *
+	 * @var \OCP\IUserSession|null
+	 */
+	private ?\OCP\IUserSession $userSession = null;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -158,6 +165,10 @@ class CorrespondenceServiceTest extends TestCase {
 
 				if ($class === \OCA\Filinq\Service\Charts\SvgRasterizer::class) {
 					return $this->rasterizer;
+				}
+
+				if ($class === \OCP\IUserSession::class) {
+					return $this->userSession;
 				}
 
 				return null;
@@ -509,4 +520,98 @@ class CorrespondenceServiceTest extends TestCase {
 		$this->assertSame('%PDF%', $result['content']);
 
 	}//end testPdfOutputLeavesChartsAsSvg()
+
+	/**
+	 * Arrange one PDF letter whose register entry is captured.
+	 *
+	 * @param array<string, mixed> $logged Receives the saved correspondence entry.
+	 *
+	 * @return void
+	 */
+	private function captureLoggedEntry(array &$logged): void {
+		$this->templateSvc->method('getTemplate')
+			->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => '<p>x</p>', 'format' => 'A4']);
+		$this->dataResolver->method('resolve')
+			->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturn('<p>x</p>');
+		$this->pdfService->method('renderPdf')->willReturn('%PDF%');
+
+		$logEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-entry']);
+		$this->objectSvc->method('saveObject')->willReturnCallback(
+			function (...$args) use (&$logged, $logEntity) {
+				$logged = (array)($args['object'] ?? $args[0]);
+				return $logEntity;
+			}
+		);
+
+	}//end captureLoggedEntry()
+
+	/**
+	 * A session with one signed-in user.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return \OCP\IUserSession
+	 */
+	private function sessionOf(string $uid): \OCP\IUserSession {
+		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user->method('getUID')->willReturn($uid);
+		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		return $session;
+
+	}//end sessionOf()
+
+	/**
+	 * An agent's call carries no userId; the signed-in user is recorded as the
+	 * generator, so the correspondence row has its principal.
+	 *
+	 * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-invocations-are-grant-gated-and-attributably-logged-req-ddmgt-005
+	 *
+	 * @return void
+	 */
+	public function testAnAgentCallRecordsTheSignedInUserAsGenerator(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$logged = [];
+		$this->captureLoggedEntry(logged: $logged);
+
+		$this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf']);
+
+		$this->assertSame(expected: 'alice', actual: $logged['generatedBy'] ?? null);
+
+	}//end testAnAgentCallRecordsTheSignedInUserAsGenerator()
+
+	/**
+	 * Options cannot name another generator while a user is signed in.
+	 *
+	 * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-invocations-are-grant-gated-and-attributably-logged-req-ddmgt-005
+	 *
+	 * @return void
+	 */
+	public function testOptionsCannotClaimAnotherGenerator(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$logged = [];
+		$this->captureLoggedEntry(logged: $logged);
+
+		$this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf', 'userId' => 'mallory']);
+
+		$this->assertSame(expected: 'alice', actual: $logged['generatedBy'] ?? null);
+
+	}//end testOptionsCannotClaimAnotherGenerator()
+
+	/**
+	 * A background job has no session and names the user it works for.
+	 *
+	 * @return void
+	 */
+	public function testASessionlessCallerKeepsItsUserId(): void {
+		$logged = [];
+		$this->captureLoggedEntry(logged: $logged);
+
+		$this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf', 'userId' => 'bob']);
+
+		$this->assertSame(expected: 'bob', actual: $logged['generatedBy'] ?? null);
+
+	}//end testASessionlessCallerKeepsItsUserId()
 }//end class

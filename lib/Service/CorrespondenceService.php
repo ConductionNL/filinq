@@ -212,6 +212,46 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	}//end getObjectService()
 
 	/**
+	 * Who generates the letter: the signed-in user when there is one, else the
+	 * `userId` a sessionless caller (a background job) passes.
+	 *
+	 * An agent calls `generateCorrespondence` with options it composes itself,
+	 * so `options.userId` cannot be trusted while a user is signed in: the
+	 * session's user is the invoking principal and is recorded as `generatedBy`
+	 * (filinq-mcp-surface, mcp-generation-tools REQ-DDMGT-005). Without this an
+	 * agent call carried no user and the correspondence row was refused.
+	 *
+	 * @param array<string, mixed> $options The generation options.
+	 *
+	 * @return string The acting user id, or '' when there is none.
+	 *
+	 * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-invocations-are-grant-gated-and-attributably-logged-req-ddmgt-005
+	 */
+	private function actingUid(array $options): string {
+		try {
+			$session = $this->container->get(\OCP\IUserSession::class);
+		} catch (\Throwable $e) {
+			$session = null;
+		}
+
+		$user = null;
+		if ($session instanceof \OCP\IUserSession) {
+			$user = $session->getUser();
+		}
+
+		if ($user !== null) {
+			return $user->getUID();
+		}
+
+		$passed = $options['userId'] ?? null;
+		if (is_string($passed) === false) {
+			return '';
+		}
+
+		return $passed;
+	}//end actingUid()
+
+	/**
 	 * Generate a single correspondence document
 	 *
 	 * Fetches the template, resolves recipient data, applies huisstijl,
@@ -247,6 +287,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		scope: 'create'
 	)]
 	public function generate(string $templateId, array $dataRefs, array $options = []): array {
+		$options['userId'] = $this->actingUid(options: $options);
 		$letter = $this->compose(templateId: $templateId, dataRefs: $dataRefs, options: $options);
 
 		// Log to correspondence register.
