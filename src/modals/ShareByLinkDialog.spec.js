@@ -17,11 +17,11 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 jest.mock('@nextcloud/axios', () => ({ post: jest.fn(), get: jest.fn(), delete: jest.fn() }))
+jest.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {} }))
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: {},
 	NcCheckboxRadioSwitch: {},
 	NcLoadingIcon: {},
-	NcModal: {},
 	NcNoteCard: {},
 	NcTextField: {},
 }))

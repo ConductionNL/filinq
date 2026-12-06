@@ -6,12 +6,12 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcModal :show="show" labelId="bulk-send-title" size="normal" @close="close">
+	<CnDialog
+		:open="show"
+		:name="t('filinq', 'Send to many recipients')"
+		size="normal"
+		@closing="close">
 		<div class="bulk-send">
-			<h2 id="bulk-send-title">
-				{{ t('filinq', 'Send to many recipients') }}
-			</h2>
-
 			<template v-if="!batch">
 				<p>
 					{{
@@ -99,44 +99,44 @@ SPDX-License-Identifier: EUPL-1.2
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
 			</NcNoteCard>
-
-			<div class="bulk-send__actions">
-				<NcButton variant="secondary" @click="close">
-					{{ t('filinq', 'Close') }}
-				</NcButton>
-				<NcButton
-					v-if="!batch"
-					variant="primary"
-					:disabled="busy || !file"
-					@click="upload">
-					{{ t('filinq', 'Check the list') }}
-				</NcButton>
-				<NcButton
-					v-if="batch && batch.status === 'ready'"
-					variant="primary"
-					:disabled="busy || !batch.acceptedRows"
-					@click="confirm">
-					{{
-						t('filinq', 'Send to {count} recipients', {
-							count: batch.acceptedRows,
-						})
-					}}
-				</NcButton>
-				<NcButton
-					v-if="batch && !isFinished(batch)"
-					variant="tertiary"
-					:disabled="busy"
-					@click="cancel">
-					{{ t('filinq', 'Cancel this send') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton variant="secondary" @click="close">
+				{{ t('filinq', 'Close') }}
+			</NcButton>
+			<NcButton
+				v-if="!batch"
+				variant="primary"
+				:disabled="busy || !file"
+				@click="upload">
+				{{ t('filinq', 'Check the list') }}
+			</NcButton>
+			<NcButton
+				v-if="batch && batch.status === 'ready'"
+				variant="primary"
+				:disabled="busy || !batch.acceptedRows"
+				@click="confirm">
+				{{
+					t('filinq', 'Send to {count} recipients', {
+						count: batch.acceptedRows,
+					})
+				}}
+			</NcButton>
+			<NcButton
+				v-if="batch && !isFinished(batch)"
+				variant="tertiary"
+				:disabled="busy"
+				@click="cancel">
+				{{ t('filinq', 'Cancel this send') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import {
 	cancelBatch,
 	confirmBatch,
@@ -154,7 +154,7 @@ import {
  */
 export default {
 	name: 'BulkSendModal',
-	components: { NcButton, NcModal, NcNoteCard },
+	components: { CnDialog, NcButton, NcNoteCard },
 	props: {
 		show: { type: Boolean, default: false },
 		settings: { type: Object, required: true },
@@ -287,10 +287,6 @@ export default {
 </script>
 
 <style scoped>
-.bulk-send {
-	padding: calc(var(--default-grid-baseline) * 5);
-}
-
 .bulk-send__field {
 	display: flex;
 	flex-direction: column;
@@ -309,12 +305,5 @@ export default {
 	padding: var(--default-grid-baseline);
 	border-bottom: 1px solid var(--color-border);
 	text-align: start;
-}
-
-.bulk-send__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: calc(var(--default-grid-baseline) * 2);
-	margin-block-start: calc(var(--default-grid-baseline) * 4);
 }
 </style>

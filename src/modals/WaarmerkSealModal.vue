@@ -6,12 +6,12 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcModal
-		:show="show"
+	<CnDialog
+		:open="show"
 		:name="title"
-		@close="close">
+		size="normal"
+		@closing="close">
 		<div class="waarmerk-seal" data-testid="waarmerk-seal">
-			<h2>{{ title }}</h2>
 			<template v-if="!result">
 				<p>{{ explanation }}</p>
 				<NcNoteCard
@@ -35,17 +35,6 @@ SPDX-License-Identifier: EUPL-1.2
 				<NcNoteCard v-if="error" type="error">
 					{{ error }}
 				</NcNoteCard>
-				<div class="waarmerk-seal__actions">
-					<NcButton @click="close">
-						{{ t('filinq', 'Cancel') }}
-					</NcButton>
-					<NcButton variant="primary" :disabled="busy" data-testid="waarmerk-seal-confirm" @click="run">
-						<template v-if="busy" #icon>
-							<NcLoadingIcon :size="20" />
-						</template>
-						{{ mode === 'certificate' ? t('filinq', 'Create certificate') : t('filinq', 'Add waarmerk') }}
-					</NcButton>
-				</div>
 			</template>
 			<template v-else>
 				<NcNoteCard type="success">
@@ -59,19 +48,31 @@ SPDX-License-Identifier: EUPL-1.2
 					<dt>{{ t('filinq', 'Sealed on') }}</dt>
 					<dd>{{ result.waarmerk && result.waarmerk.sealedAt }}</dd>
 				</dl>
-				<div class="waarmerk-seal__actions">
-					<NcButton variant="primary" @click="close">
-						{{ t('filinq', 'Close') }}
-					</NcButton>
-				</div>
 			</template>
 		</div>
-	</NcModal>
+		<template #actions>
+			<template v-if="!result">
+				<NcButton @click="close">
+					{{ t('filinq', 'Cancel') }}
+				</NcButton>
+				<NcButton variant="primary" :disabled="busy" data-testid="waarmerk-seal-confirm" @click="run">
+					<template v-if="busy" #icon>
+						<NcLoadingIcon :size="20" />
+					</template>
+					{{ mode === 'certificate' ? t('filinq', 'Create certificate') : t('filinq', 'Add waarmerk') }}
+				</NcButton>
+			</template>
+			<NcButton v-else variant="primary" @click="close">
+				{{ t('filinq', 'Close') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcLoadingIcon, NcModal, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { sanitizationStatus } from '../services/sanitization.js'
 import { certifyRun, sealFile } from '../services/waarmerk.js'
 
@@ -79,7 +80,7 @@ import { certifyRun, sealFile } from '../services/waarmerk.js'
 // REQ-DDWMK-002/003). The server writes the sealed copy next to the original.
 export default {
 	name: 'WaarmerkSealModal',
-	components: { NcButton, NcLoadingIcon, NcModal, NcNoteCard },
+	components: { CnDialog, NcButton, NcLoadingIcon, NcNoteCard },
 
 	props: {
 		/** Whether the modal is open. */
@@ -227,10 +228,6 @@ export default {
 </script>
 
 <style scoped>
-.waarmerk-seal {
-	padding: 20px;
-}
-
 .waarmerk-seal__muted {
 	color: var(--color-text-maxcontrast);
 }
@@ -244,12 +241,5 @@ export default {
 .waarmerk-seal__mono {
 	font-family: var(--font-face-monospace, monospace);
 	word-break: break-all;
-}
-
-.waarmerk-seal__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	margin-top: 16px;
 }
 </style>

@@ -44,6 +44,7 @@ jest.mock('@conduction/nextcloud-vue', () => {
 	const stubs = []
 	return {
 		CnConfirmDialog: stubComponent('CnConfirmDialog', stubs),
+		CnDialog: stubComponent('CnDialog', stubs),
 		CnStatsBlock: stubComponent('CnStatsBlock', stubs),
 		CnStatusBadge: stubComponent('CnStatusBadge', stubs),
 		CnIndexPage: defineComponent({

@@ -13,7 +13,8 @@ import { certifyRun, sealFile } from '../services/waarmerk.js'
 jest.mock('../services/waarmerk.js', () => ({ certifyRun: jest.fn(), sealFile: jest.fn() }))
 jest.mock('../services/sanitization.js', () => ({ sanitizationStatus: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-jest.mock('@nextcloud/vue', () => ({ NcButton: {}, NcLoadingIcon: {}, NcModal: {}, NcNoteCard: {} }))
+jest.mock('@nextcloud/vue', () => ({ NcButton: {}, NcLoadingIcon: {}, NcNoteCard: {} }))
+jest.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {} }))
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 

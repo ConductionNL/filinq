@@ -6,15 +6,12 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcModal
-		:show="show"
-		labelId="signer-step-up-title"
+	<CnDialog
+		:open="show"
+		:name="t('filinq', 'Confirm who you are')"
 		size="normal"
-		@close="$emit('close')">
+		@closing="$emit('close')">
 		<div class="signer-step-up">
-			<h2 id="signer-step-up-title">
-				{{ t('filinq', 'Confirm who you are') }}
-			</h2>
 			<p>
 				{{
 					t(
@@ -35,21 +32,22 @@ SPDX-License-Identifier: EUPL-1.2
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
 			</NcNoteCard>
-			<div class="signer-step-up__actions">
-				<NcButton variant="secondary" @click="$emit('close')">
-					{{ t('filinq', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="primary" :disabled="busy" @click="start">
-					{{ t('filinq', 'Confirm my identity') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton variant="secondary" @click="$emit('close')">
+				{{ t('filinq', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" :disabled="busy" @click="start">
+				{{ t('filinq', 'Confirm my identity') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import { startStepUp } from '../services/signerStepUp.js'
 
 /**
@@ -62,7 +60,7 @@ import { startStepUp } from '../services/signerStepUp.js'
  */
 export default {
 	name: 'SignerStepUpModal',
-	components: { NcButton, NcModal, NcNoteCard },
+	components: { CnDialog, NcButton, NcNoteCard },
 	props: {
 		show: { type: Boolean, default: false },
 		requestId: { type: String, required: true },
@@ -129,15 +127,8 @@ export default {
 
 <style scoped>
 .signer-step-up {
-	padding: calc(var(--default-grid-baseline) * 4);
 	display: flex;
 	flex-direction: column;
 	gap: calc(var(--default-grid-baseline) * 3);
-}
-
-.signer-step-up__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: calc(var(--default-grid-baseline) * 2);
 }
 </style>
