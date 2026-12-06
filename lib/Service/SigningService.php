@@ -31,6 +31,7 @@ use OCA\Filinq\Kernel\SigningAuditActor;
 use OCA\Filinq\Kernel\SigningAuditEvent;
 use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\Signing\FieldValueChecker;
+use OCA\Filinq\Service\Signing\PortalAddress;
 use OCA\Filinq\Service\Signing\PortalSignatureAssurance;
 use OCA\Filinq\Service\Signing\RecipientRole;
 use OCA\Filinq\Service\Signing\SignerEntries;
@@ -434,6 +435,8 @@ class SigningService implements SigningServiceInterface {
 					[
 						'email' => trim((string) ($signerData['email'] ?? '')),
 						'envelopeRef' => (string) ($signerData['envelopeRef'] ?? ''),
+						// Where an accountless signer signs, recorded by the initiating app (signing-turn-mail-carries-a-link 2).
+						'portalUrl' => PortalAddress::of(value: $signerData['portalUrl'] ?? null),
 					]
 				)
 			);

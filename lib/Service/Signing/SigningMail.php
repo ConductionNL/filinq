@@ -149,8 +149,9 @@ class SigningMail {
 	 *
 	 * A signer with an account gets the address of the request in Filinq. A
 	 * signer without one cannot open Filinq, so their mail does not send them
-	 * there; they sign through the portal they were invited through, whose
-	 * address filinq does not know.
+	 * there; they sign through the portal they were invited through. The app
+	 * that asked for the signature may record that portal's address on the
+	 * signer (`portalUrl`); the mail then carries it.
 	 *
 	 * @param array<string, mixed> $signer    The signer record.
 	 * @param string               $document  The document's name.
@@ -162,6 +163,11 @@ class SigningMail {
 	 */
 	private function turnBody(array $signer, string $document, string $requestId): string {
 		if (trim((string)($signer['userId'] ?? '')) === '') {
+			$portal = PortalAddress::of(value: $signer['portalUrl'] ?? null);
+			if ($portal !== '') {
+				return $this->l10n->t('It is your turn to act on %1$s. Sign or decline it in the portal: %2$s', [$document, $portal]);
+			}
+
 			return $this->l10n->t('It is your turn to act on %1$s. Sign or decline it through the portal where you were invited to sign.', [$document]);
 		}
 
