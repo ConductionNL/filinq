@@ -1480,9 +1480,19 @@
         "Delete dossier \"{name}\" and all documents inside it? This cannot be undone.": "Delete dossier \"{name}\" and all documents inside it? This cannot be undone.",
         "Delete selected ({count})": "Delete selected ({count})",
         "Delete template": "Delete template",
-        "Delete {count} selected item(s)? Dossiers and the documents inside them will be removed. This cannot be undone.": "Delete {count} selected item(s)? Dossiers and the documents inside them will be removed. This cannot be undone.",
+        "_Delete {count} selected item? Dossiers and the documents inside them will be removed. This cannot be undone._::_Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone._": [
+            "Delete {count} selected item? Dossiers and the documents inside them will be removed. This cannot be undone.",
+            "Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone."
+        ],
+        "Delete {count} selected item? Dossiers and the documents inside them will be removed. This cannot be undone.": "Delete {count} selected item? Dossiers and the documents inside them will be removed. This cannot be undone.",
+        "Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone.": "Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone.",
         "Deleted \"{name}\"": "Deleted \"{name}\"",
-        "Deleted {count} item(s)": "Deleted {count} item(s)",
+        "_Deleted {count} item_::_Deleted {count} items_": [
+            "Deleted {count} item",
+            "Deleted {count} items"
+        ],
+        "Deleted {count} item": "Deleted {count} item",
+        "Deleted {count} items": "Deleted {count} items",
         "Delivered": "Delivered",
         "descending": "descending",
         "Describe what changed...": "Describe what changed...",
@@ -1593,7 +1603,12 @@
         "Failed to create signing request": "Failed to create signing request",
         "Failed to delete \"{name}\"": "Failed to delete \"{name}\"",
         "Failed to delete the selected items": "Failed to delete the selected items",
-        "Failed to delete {count} item(s)": "Failed to delete {count} item(s)",
+        "_Failed to delete {count} item_::_Failed to delete {count} items_": [
+            "Failed to delete {count} item",
+            "Failed to delete {count} items"
+        ],
+        "Failed to delete {count} item": "Failed to delete {count} item",
+        "Failed to delete {count} items": "Failed to delete {count} items",
         "Failed to dismiss the anonymiser backend warning": "Failed to dismiss the anonymiser backend warning",
         "Failed to load": "Failed to load",
         "Failed to load document": "Failed to load document",
