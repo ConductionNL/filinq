@@ -172,7 +172,7 @@ class DossierManagementService implements DossierManagementServiceInterface {
 	 * @throws RuntimeException When the caller cannot read the dossier.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md
-	 * @spec openspec/changes/companion-knows-the-open-document/specs/companion-page-context/spec.md#requirement-the-dossier-detail-names-its-home-folder-req-ckod-002
+	 * @spec openspec/specs/companion-page-context/spec.md#requirement-the-dossier-detail-names-its-home-folder-req-ckod-002
 	 */
 	public function detail(string $dossierId): array {
 		$object = $this->requireReadable(dossierId: $dossierId);

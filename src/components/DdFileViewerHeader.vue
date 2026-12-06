@@ -8,7 +8,7 @@
 			<slot name="icon" />
 		</div>
 		<div class="dd-file-viewer-header__text">
-			<h1 class="dd-file-viewer-header__title">
+			<h1 class="dd-file-viewer-header__title" :title="title">
 				{{ title }}
 			</h1>
 			<p v-if="description" class="dd-file-viewer-header__description">
@@ -57,6 +57,7 @@ export default {
 <style scoped>
 .dd-file-viewer-header {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--dd-dd-file-viewer-header-gap, 16px);
 	padding-block: var(--dd-dd-file-viewer-header-padding-block, 16px);
@@ -81,8 +82,10 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	min-width: 0;
-	flex: 1;
+	/* The name keeps room for a readable line; the actions wrap below it
+	   instead of squeezing it to one letter per line. */
+	min-width: min(12rem, 100%);
+	flex: 1 1 12rem;
 }
 
 .dd-file-viewer-header__title {
@@ -91,7 +94,9 @@ export default {
 	line-height: 1.2;
 	margin: 0;
 	color: var(--color-main-text);
-	overflow-wrap: break-word;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .dd-file-viewer-header__description {
@@ -102,6 +107,8 @@ export default {
 
 .dd-file-viewer-header__actions {
 	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
 	align-items: center;
 	gap: 8px;
 	margin-inline-start: auto;
