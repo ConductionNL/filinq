@@ -82,9 +82,25 @@ class EditorDeliveryRegistryTest extends TestCase {
 		foreach ($declared as $owner => $entry) {
 			$found = $registry->forLockOwner(owner: strtoupper($owner));
 			self::assertSame(['suite' => $entry['suite'], 'adapter' => $entry['adapter']], $found);
-			self::assertContains($found['adapter'], ['connector', 'postMessage']);
+			self::assertContains(needle: $found['adapter'], haystack: ['connector', 'postMessage', null]);
 		}
 	}//end testTheShippedRegistryDeclaresAnAdapterPerEditor()
+
+	/**
+	 * The community ONLYOFFICE and Euro-Office servers offer no connector, so they are named without a delivery.
+	 *
+	 * Measured live on 6 Dec 2026: neither api.js (ONLYOFFICE Docs 10.0.0, Euro-Office 9.3.8) defines createConnector.
+	 *
+	 * @return void
+	 */
+	public function testConnectorlessSuitesAreNamedWithoutADelivery(): void {
+		$registry = new EditorDeliveryRegistry();
+
+		self::assertSame(expected: ['suite' => 'Euro-Office', 'adapter' => null], actual: $registry->forLockOwner(owner: 'eurooffice'));
+		self::assertSame(expected: ['suite' => 'ONLYOFFICE', 'adapter' => null], actual: $registry->forLockOwner(owner: 'onlyoffice'));
+		self::assertSame(expected: ['suite' => 'Collabora Online', 'adapter' => 'postMessage'], actual: $registry->forLockOwner(owner: 'richdocuments'));
+		self::assertSame(expected: ['richdocuments'], actual: $registry->owners());
+	}//end testConnectorlessSuitesAreNamedWithoutADelivery()
 
 	/**
 	 * Lookup is by trimmed, case-insensitive owner; incomplete entries and blank owners are not declared.
@@ -100,6 +116,8 @@ class EditorDeliveryRegistryTest extends TestCase {
 							'MyEditor' => ['suite' => ' My Editor ', 'adapter' => 'connector'],
 							'nosuite' => ['adapter' => 'connector'],
 							'noadapter' => ['suite' => 'X', 'adapter' => ' '],
+							'missingadapter' => ['suite' => 'X'],
+							'nulladapter' => ['suite' => ' Named ', 'adapter' => null],
 							'scalar' => 'connector',
 						],
 					]
@@ -110,6 +128,8 @@ class EditorDeliveryRegistryTest extends TestCase {
 		self::assertSame(['suite' => 'My Editor', 'adapter' => 'connector'], $registry->forLockOwner(owner: ' myeditor '));
 		self::assertNull($registry->forLockOwner(owner: 'nosuite'));
 		self::assertNull($registry->forLockOwner(owner: 'noadapter'));
+		self::assertNull(actual: $registry->forLockOwner(owner: 'missingadapter'));
+		self::assertSame(expected: ['suite' => 'Named', 'adapter' => null], actual: $registry->forLockOwner(owner: 'nulladapter'));
 		self::assertNull($registry->forLockOwner(owner: 'scalar'));
 		self::assertNull($registry->forLockOwner(owner: 'unknown'));
 		self::assertNull($registry->forLockOwner(owner: '  '));
@@ -127,7 +147,7 @@ class EditorDeliveryRegistryTest extends TestCase {
 	}//end testAnUnreadableRegistryDeclaresNothing()
 
 	/**
-	 * The owners are the declared, complete entries, lowercase; a broken file has none.
+	 * The owners are the declared entries with a delivery, lowercase; a broken file has none.
 	 *
 	 * @return void
 	 */
@@ -140,6 +160,7 @@ class EditorDeliveryRegistryTest extends TestCase {
 							'MyEditor' => ['suite' => 'My Editor', 'adapter' => 'connector'],
 							'other' => ['suite' => 'Other', 'adapter' => 'postMessage'],
 							'nosuite' => ['adapter' => 'connector'],
+							'named' => ['suite' => 'Named', 'adapter' => null],
 						],
 					]
 				)
@@ -150,7 +171,10 @@ class EditorDeliveryRegistryTest extends TestCase {
 		self::assertSame(expected: [], actual: (new EditorDeliveryRegistry(path: '/nonexistent/editor-delivery.json'))->owners());
 		$shipped = json_decode(json: (string)file_get_contents(filename: EditorDeliveryRegistry::DEFAULT_PATH), associative: true);
 		self::assertSame(
-			expected: array_map(callback: 'strtolower', array: array_keys(array: $shipped['editors'])),
+			expected: array_map(
+				callback: 'strtolower',
+				array: array_keys(array: array_filter(array: $shipped['editors'], callback: static fn (array $entry): bool => $entry['adapter'] !== null))
+			),
 			actual: (new EditorDeliveryRegistry())->owners()
 		);
 	}//end testOwnersAreTheDeclaredEditors()

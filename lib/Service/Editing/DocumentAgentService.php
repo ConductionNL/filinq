@@ -152,12 +152,29 @@ class DocumentAgentService {
 			return $read;
 		}
 
+		// An editor without a delivery is never saved by the page and refuses the edit,
+		// so the agent says that instead of announcing a save that does not happen.
+		if ($editor['adapter'] === null) {
+			return ($read + [
+				'editor' => [
+					'suite' => $editor['suite'],
+					'deliverable' => false,
+					'saveFirst' => false,
+					'announce' => sprintf(
+						'"%s" is open in %s, which cannot take a change while the document is open. Close it first, then the change can be made.',
+						(string)($read['name'] ?? ''),
+						$editor['suite']
+					),
+				],
+			]);
+		}
+
 		// The page saves the open document before this read reaches the agent;
 		// saving commits whatever the user had typed, so the agent says so first.
 		return ($read + [
 			'editor' => [
 				'suite' => $editor['suite'],
-				'deliverable' => ($editor['adapter'] !== null),
+				'deliverable' => true,
 				'saveFirst' => true,
 				'announce' => sprintf(
 					'"%s" is open in %s. Your document will be saved first, so the change is made to exactly what you see.',

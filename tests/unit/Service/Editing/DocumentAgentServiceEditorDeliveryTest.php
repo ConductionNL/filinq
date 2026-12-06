@@ -263,7 +263,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 */
 	public function testAReadOfAnOpenDocumentAnnouncesTheSave(): void {
 		$this->editors->method('attachedTo')->willReturnOnConsecutiveCalls(
-			['owner' => 'other-editor', 'suite' => 'Other Suite', 'adapter' => null],
+			['owner' => 'richdocuments', 'suite' => 'Collabora Online', 'adapter' => 'postMessage'],
 			null
 		);
 
@@ -272,10 +272,10 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 
 		self::assertSame(
 			[
-				'suite' => 'Other Suite',
-				'deliverable' => false,
+				'suite' => 'Collabora Online',
+				'deliverable' => true,
 				'saveFirst' => true,
-				'announce' => '"subsidiebesluit.docx" is open in Other Suite. Your document will be saved first, '
+				'announce' => '"subsidiebesluit.docx" is open in Collabora Online. Your document will be saved first, '
 					. 'so the change is made to exactly what you see.',
 			],
 			$open['editor']
@@ -283,4 +283,28 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 		self::assertSame('sha256:v1', $open['version']);
 		self::assertArrayNotHasKey('editor', $closed);
 	}//end testAReadOfAnOpenDocumentAnnouncesTheSave()
+
+	/**
+	 * A read of a document open in an editor without a delivery announces no save, and says to close it.
+	 *
+	 * Nothing on the page saves such an editor, so announcing a save would be untrue (live on Euro-Office, 6 Dec 2026).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-agent-must-say-that-it-is-going-to-save-the-users-document
+	 */
+	public function testAReadOfADocumentOpenWithoutADeliveryAnnouncesNoSave(): void {
+		$this->editors->method('attachedTo')->willReturn(['owner' => 'eurooffice', 'suite' => 'Euro-Office', 'adapter' => null]);
+
+		self::assertSame(
+			expected: [
+				'suite' => 'Euro-Office',
+				'deliverable' => false,
+				'saveFirst' => false,
+				'announce' => '"subsidiebesluit.docx" is open in Euro-Office, which cannot take a change while the document is open. '
+					. 'Close it first, then the change can be made.',
+			],
+			actual: $this->service()->readDocument(fileId: 12)['editor']
+		);
+	}//end testAReadOfADocumentOpenWithoutADeliveryAnnouncesNoSave()
 }//end class

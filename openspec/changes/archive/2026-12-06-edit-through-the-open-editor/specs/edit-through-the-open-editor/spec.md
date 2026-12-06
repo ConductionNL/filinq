@@ -93,6 +93,20 @@ unavoidable — ONLYOFFICE and Euro-Office expose a connector object, Collabora 
 is that no adapter decides WHAT changes: an adapter that starts computing edits has
 crossed it.
 
+The connector object belongs to the document server's Automation API, which the
+community ONLYOFFICE and Euro-Office servers do not ship (measured live 6 Dec 2026:
+no `createConnector` in the `api.js` of ONLYOFFICE Docs 10.0.0 or Euro-Office 9.3.8).
+A suite declared without an adapter MUST be named in the refusal, and a read of a
+document open there MUST NOT announce a save, because nothing on the page saves it.
+
+#### Scenario: A suite whose server offers no connector is refused by name
+
+- **GIVEN** a document open in Euro-Office, declared without an adapter
+- **WHEN** the agent reads it
+- **THEN** the read MUST say the document cannot take a change while it is open, and MUST NOT announce a save
+- **WHEN** the agent edits it
+- **THEN** the edit MUST be refused naming Euro-Office, and the stored file MUST be unchanged
+
 #### Scenario: Manipulation logic sees no suite
 
 - **GIVEN** the code that computes a document edit
