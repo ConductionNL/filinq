@@ -46,9 +46,9 @@ use PHPUnit\Framework\TestCase;
  * `MCP_URL` names the endpoint directly instead of NC_BASE_URL. Without either
  * the test is skipped, and it says so.
  *
- * @spec openspec/changes/mcp-generation-tools/specs/mcp-generation-tools/spec.md#requirement-assistant-document-operations-map-onto-the-existing-surface-without-duplication-req-ddmgt-001
- * @spec openspec/changes/mcp-generation-tools/specs/mcp-generation-tools/spec.md#requirement-the-adoption-baselines-refusals-remain-binding-req-ddmgt-006
- * @spec openspec/changes/mcp-generation-tools/tasks.md#task-2.2
+ * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-assistant-document-operations-map-onto-the-existing-surface-without-duplication-req-ddmgt-001
+ * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-the-adoption-baselines-refusals-remain-binding-req-ddmgt-006
+ * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-2.2
  *
  * @coversNothing
  */

@@ -235,7 +235,7 @@ class FileListingService implements FileListingServiceInterface {
 	 * @return array<string, mixed> `status` not_found, or the pipeline status with entity counts, review mark,
 	 *                              OCR state, the validation verdict and the generation and signing references.
 	 *
-	 * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.2
 	 */
 	public function getFileStatus(int $fileId): array {
 		$node = $this->readableFiles->node(fileId: $fileId);
@@ -275,7 +275,7 @@ class FileListingService implements FileListingServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The mark.
 	 *
-	 * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.2
 	 */
 	private function reviewMark(int $fileId): ?array {
 		try {

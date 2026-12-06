@@ -76,7 +76,7 @@ class FilinqScannableServices implements IMcpScannableServices {
 	 * @return list<class-string> The scannable classes.
 	 *
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
-	 * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.4
 	 * @spec openspec/changes/hermiq-ai-tooling/specs/filinq-mcp-surface/spec.md#requirement-an-approval-gated-signing-request-initiation-tool-exists-req-ddhat-001
 	 */
 	public function getScannableServiceClasses(): array {

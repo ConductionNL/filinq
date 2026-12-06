@@ -54,8 +54,10 @@ a refusal, `refusedReason`.
 
 The tool never marks a document as reviewed and never makes the anonymised
 export. A person decides that in the review screen, as on every other route.
-The prohibition gate applies as everywhere: a document with a prohibited entity
-is refused with the gate's reason, and there is no parameter through which an
+The prohibition gate applies as everywhere: a document whose detection matches
+an active publication prohibition that is being left un-redacted is refused
+with the gate's reason (a prohibited value that is going to be redacted
+violates nothing, so that document goes to review as usual), and there is no parameter through which an
 agent could acknowledge or override the gate. The source file is never changed.
 Hints: create scope, not read-only, not destructive, not idempotent (a second
 run detects again).
@@ -76,6 +78,35 @@ documentation for granting tools to an agent. Every call leaves a record: a
 generated letter is a `correspondence` row with the person it was made for, and
 an anonymisation intake run is audited in OpenRegister and attributed `mcp`,
 apart from `manual` and `flow` runs.
+
+## In a Hermiq conversation
+
+An agent in Hermiq calls the tools once they are in its tool list. The
+screenshots below come from a live check with an agent that holds exactly
+`filinq.getDocumentStatus` and `filinq.anonymizeDocument`.
+
+Asked whether a document is anonymised, the agent calls
+`filinq.getDocumentStatus` and answers from the status and the counts:
+
+![Hermiq chat: 'Is document 128 al geanonimiseerd?' and the agent's answer that it is not anonymised yet and is still in the uploaded state](/screenshots/mcp-tools-hermiq-status.png)
+
+Asked to anonymise it, the agent calls `filinq.anonymizeDocument`. Because the
+tool has create scope, Hermiq holds the call for a person's approval first:
+
+![Hermiq chat: 'Anonimiseer document 128.' and the agent's answer that the request waits for a person's approval](/screenshots/mcp-tools-hermiq-approval-request.png)
+
+The request is in Hermiq's approvals list, with only the file id as argument:
+
+![Hermiq Goedkeuringen: a pending request from Filinq documentassistent with arguments fileId, with Details, Goedkeuren and Weigeren](/screenshots/mcp-tools-hermiq-approvals-inbox.png)
+
+After the approval the call runs. The agent reports the counts per type (one
+e-mail address, one IBAN, one phone number) and that a person decides in the
+review screen; no value of the document reaches the chat:
+
+![Hermiq chat: after the approval the agent reports one e-mail address, one IBAN and one phone number found, and that a person now decides what is anonymised](/screenshots/mcp-tools-hermiq-intake-result.png)
+
+An agent without these tools in its list is not offered them: the model gets
+no Filinq tool and no call or approval request is made.
 
 ## Checking the surface
 

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Reads the generation and signing references and the validation verdict of a file.
  *
- * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.2
  */
 class FileRecordReferences {
 	use ReadsStoredObjectRows;
@@ -77,7 +77,7 @@ class FileRecordReferences {
 	 * @return array{validationStatus: string|null, generationRecords: list<array{id: string, status: string|null}>,
 	 *     signingRecords: list<array{id: string, status: string|null}>}
 	 *
-	 * @spec openspec/changes/mcp-generation-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.2
 	 */
 	public function forFile(int $fileId): array {
 		$generated = $this->rows(schema: self::GENERATED, field: 'fileId', fileId: $fileId);
