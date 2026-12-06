@@ -7,11 +7,10 @@
 	CustomDictionaryDetail (edit) — ADR-004 gate-13, own file, not inline.
 -->
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -34,7 +33,7 @@ export default {
 	components: {
 		CnDialogActions,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 	},
@@ -129,7 +128,7 @@ export default {
 </script>
 
 <template>
-	<NcDialog :name="dialogTitle" :open="true" size="normal" @update:open="onCancel">
+	<CnDialog :name="dialogTitle" :open="true" size="normal" @update:open="onCancel">
 		<div class="custom-dictionary-form">
 			<NcTextField
 				v-model="form.label"
@@ -204,7 +203,7 @@ export default {
 				@cancel="onCancel"
 				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style scoped>

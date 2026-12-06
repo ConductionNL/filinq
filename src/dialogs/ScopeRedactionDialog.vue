@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Redact pages or the whole document')"
 		:noClose="busy"
 		@closing="$emit('close')">
@@ -103,12 +103,13 @@
 				{{ scope === 'document' ? t('filinq', 'Withhold document') : t('filinq', 'Redact pages') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcDialog, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import { decideScope } from '../services/imageRedaction.js'
 
 /**
@@ -123,7 +124,7 @@ import { decideScope } from '../services/imageRedaction.js'
  */
 export default {
 	name: 'ScopeRedactionDialog',
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField },
 
 	props: {
 		/** The document. */

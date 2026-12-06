@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog :name="t('filinq', 'Insert merge field')" @closing="$emit('close')">
+	<CnDialog :name="t('filinq', 'Insert merge field')" @closing="$emit('close')">
 		<template #default>
 			<NcTextField
 				v-model="fieldName"
@@ -37,18 +37,18 @@
 				@cancel="$emit('close')"
 				@submit="confirm" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { suggestedMergeFields } from '../services/mergeFieldSuggestions.js'
 
 export default {
 	name: 'MergeFieldDialog',
-	components: { CnDialogActions, NcButton, NcDialog, NcTextField },
+	components: { CnDialogActions, NcButton, CnDialog, NcTextField },
 	emits: ['close', 'insert'],
 	data() {
 		return {

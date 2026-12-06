@@ -8,7 +8,7 @@ Confirms resuming an errored or cancelled batch. Only the files that did not suc
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Resume this batch?')"
 		@closing="$emit('cancel')">
 		<template #default>
@@ -21,17 +21,16 @@ Confirms resuming an errored or cancelled batch. Only the files that did not suc
 				@cancel="$emit('cancel')"
 				@submit="$emit('confirm')" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog } from '@nextcloud/vue'
 
 export default {
 	name: 'ResumeBatchDialog',
-	components: { CnDialogActions, NcDialog },
+	components: { CnDialog, CnDialogActions },
 
 	props: {
 		// True while the request is on its way, so it cannot be sent twice.

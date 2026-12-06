@@ -8,7 +8,7 @@ Confirms cancelling a running batch. A cancel stops the batch between files; the
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Cancel this batch?')"
 		@closing="$emit('cancel')">
 		<template #default>
@@ -21,17 +21,16 @@ Confirms cancelling a running batch. A cancel stops the batch between files; the
 				@cancel="$emit('cancel')"
 				@submit="$emit('confirm')" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog } from '@nextcloud/vue'
 
 export default {
 	name: 'CancelBatchDialog',
-	components: { CnDialogActions, NcDialog },
+	components: { CnDialog, CnDialogActions },
 
 	props: {
 		// True while the request is on its way, so it cannot be sent twice.

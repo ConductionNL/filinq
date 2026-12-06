@@ -6,7 +6,7 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="question ? t('filinq', 'Edit question') : t('filinq', 'New question')"
 		size="normal"
 		@closing="$emit('close')">
@@ -102,15 +102,14 @@ SPDX-License-Identifier: EUPL-1.2
 				@cancel="$emit('close')"
 				@submit="onSave" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextArea,
@@ -134,7 +133,7 @@ export default {
 	components: {
 		CnDialogActions,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		NcTextArea,

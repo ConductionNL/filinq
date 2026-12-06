@@ -6,7 +6,7 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'New erasure request')"
 		:noClose="busy"
 		size="normal"
@@ -48,13 +48,13 @@ SPDX-License-Identifier: EUPL-1.2
 				@cancel="$emit('close')"
 				@submit="onCreate" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcNoteCard, NcTextArea, NcTextField } from '@nextcloud/vue'
+import { NcNoteCard, NcTextArea, NcTextField } from '@nextcloud/vue'
 import { createDialogSubmit } from '../mixins/createDialogSubmit.js'
 import { createRequest, parseLines } from '../services/subjectErasures.js'
 
@@ -66,7 +66,7 @@ import { createRequest, parseLines } from '../services/subjectErasures.js'
  */
 export default {
 	name: 'NewSubjectErasureDialog',
-	components: { CnDialogActions, NcDialog, NcNoteCard, NcTextArea, NcTextField },
+	components: { CnDialogActions, CnDialog, NcNoteCard, NcTextArea, NcTextField },
 	mixins: [createDialogSubmit],
 
 	emits: ['close', 'created'],

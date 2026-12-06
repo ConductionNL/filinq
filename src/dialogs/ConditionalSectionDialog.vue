@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Insert conditional section')"
 		@closing="$emit('close')">
 		<template #default>
@@ -30,17 +30,17 @@
 				@cancel="$emit('close')"
 				@submit="confirm" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcSelect, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'ConditionalSectionDialog',
-	components: { CnDialogActions, NcDialog, NcSelect, NcTextField },
+	components: { CnDialogActions, CnDialog, NcSelect, NcTextField },
 	emits: ['close', 'insert'],
 	data() {
 		return {

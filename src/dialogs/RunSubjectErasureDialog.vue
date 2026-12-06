@@ -6,7 +6,7 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Erase this person from the documents?')"
 		:noClose="busy"
 		size="normal"
@@ -42,13 +42,13 @@ SPDX-License-Identifier: EUPL-1.2
 				@cancel="$emit('close')"
 				@submit="onRun" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { NcNoteCard } from '@nextcloud/vue'
 import { runRequest } from '../services/subjectErasures.js'
 
 /**
@@ -59,7 +59,7 @@ import { runRequest } from '../services/subjectErasures.js'
  */
 export default {
 	name: 'RunSubjectErasureDialog',
-	components: { CnDialogActions, NcDialog, NcNoteCard },
+	components: { CnDialogActions, CnDialog, NcNoteCard },
 
 	props: {
 		requestId: { type: String, required: true },

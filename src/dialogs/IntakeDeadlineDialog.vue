@@ -9,7 +9,7 @@ on the document.
 -->
 
 <template>
-	<NcDialog :name="t('filinq', 'Change deadline')" @closing="$emit('cancel')">
+	<CnDialog :name="t('filinq', 'Change deadline')" @closing="$emit('cancel')">
 		<template #default>
 			<p>{{ explanation }}</p>
 			<NcTextField
@@ -33,17 +33,17 @@ on the document.
 				@cancel="$emit('cancel')"
 				@submit="$emit('confirm', { deadline, reason: reason.trim() })" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import { NcNoteCard, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'IntakeDeadlineDialog',
-	components: { CnDialogActions, NcDialog, NcNoteCard, NcTextField },
+	components: { CnDialogActions, CnDialog, NcNoteCard, NcTextField },
 
 	props: {
 		// The waiting document whose deadline moves.

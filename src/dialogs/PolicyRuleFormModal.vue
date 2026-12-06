@@ -3,12 +3,11 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -156,7 +155,7 @@ export default {
 		CnDialogActions,
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 		Delete,
@@ -308,7 +307,7 @@ export default {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="dialogTitle"
 		:open="open"
@@ -397,5 +396,5 @@ export default {
 		<template #actions>
 			<CnDialogActions v-bind="formActions" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>

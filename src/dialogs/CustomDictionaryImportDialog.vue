@@ -8,15 +8,15 @@
 	it never trims/dedupes/splits client-side.
 -->
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcTextArea } from '@nextcloud/vue'
+import { NcTextArea } from '@nextcloud/vue'
 
 export default {
 	name: 'CustomDictionaryImportDialog',
 	components: {
 		CnDialogActions,
-		NcDialog,
+		CnDialog,
 		NcTextArea,
 	},
 
@@ -64,7 +64,7 @@ export default {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Import terms')"
 		:open="true"
 		size="normal"
@@ -125,7 +125,7 @@ export default {
 				@cancel="onClose"
 				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style scoped>
