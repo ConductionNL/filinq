@@ -159,7 +159,7 @@ class SigningMail {
 	 *
 	 * @return string The body.
 	 *
-	 * @spec openspec/changes/signing-turn-mail-carries-a-link/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
+	 * @spec openspec/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
 	 */
 	private function turnBody(array $signer, string $document, string $requestId): string {
 		if (trim((string)($signer['userId'] ?? '')) === '') {
