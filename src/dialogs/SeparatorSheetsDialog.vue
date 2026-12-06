@@ -9,7 +9,7 @@ one PDF with a sheet per case number to put between the documents of a batch.
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Print separator sheets')"
 		@closing="$emit('close')">
 		<template #default>
@@ -59,13 +59,13 @@ one PDF with a sheet per case number to put between the documents of a batch.
 				@cancel="$emit('close')"
 				@submit="print" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcNoteCard, NcSelect, NcTextArea } from '@nextcloud/vue'
+import { NcNoteCard, NcSelect, NcTextArea } from '@nextcloud/vue'
 import {
 	listScanProfiles,
 	parseCaseNumbers,
@@ -74,7 +74,7 @@ import {
 
 export default {
 	name: 'SeparatorSheetsDialog',
-	components: { CnDialogActions, NcDialog, NcNoteCard, NcSelect, NcTextArea },
+	components: { CnDialogActions, CnDialog, NcNoteCard, NcSelect, NcTextArea },
 
 	emits: ['close'],
 

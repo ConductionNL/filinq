@@ -12,7 +12,7 @@ and the dialog shows that answer.
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Map the folders to dossiers')"
 		data-testid="mail-archive-mapping-dialog"
 		@closing="$emit('cancel')">
@@ -64,18 +64,18 @@ and the dialog shows that answer.
 				@cancel="$emit('cancel')"
 				@submit="confirm" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcSelect, NcTextField } from '@nextcloud/vue'
 import { mappingPayload } from '../services/mailArchiveImport.js'
 
 export default {
 	name: 'MailArchiveMappingDialog',
-	components: { CnDialogActions, NcDialog, NcSelect, NcTextField },
+	components: { CnDialogActions, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		// The import in `mapping`, with its folderMap.

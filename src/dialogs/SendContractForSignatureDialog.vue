@@ -6,7 +6,7 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Send for signature')"
 		:noClose="busy"
 		size="normal"
@@ -82,15 +82,14 @@ SPDX-License-Identifier: EUPL-1.2
 				@cancel="$emit('close')"
 				@submit="onConfirm" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextField,
@@ -115,7 +114,7 @@ export default {
 	components: {
 		CnDialogActions,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		NcTextField,

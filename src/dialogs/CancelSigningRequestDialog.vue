@@ -9,7 +9,7 @@ signatory and cannot be undone, so it is never one click.
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Withdraw this signing request?')"
 		@closing="$emit('cancel')">
 		<template #default>
@@ -29,17 +29,16 @@ signatory and cannot be undone, so it is never one click.
 				@cancel="$emit('cancel')"
 				@submit="$emit('confirm')" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog } from '@nextcloud/vue'
 
 export default {
 	name: 'CancelSigningRequestDialog',
-	components: { CnDialogActions, NcDialog },
+	components: { CnDialog, CnDialogActions },
 
 	props: {
 		// True while the withdrawal is on its way, so it cannot be sent twice.

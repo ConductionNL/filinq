@@ -14,6 +14,7 @@ jest.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m)),
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {},
 	CnNotesCard: {},
 }))
 
@@ -46,7 +47,7 @@ describe('IntakeNotesDialog', () => {
 		const wrapper = await mountDialog({ uuid: 'intake-1', file: 4711, fileName: 'offerte.pdf' })
 
 		expect(stub(wrapper, 'CnNotesCard').attrs.fileId).toBe('4711')
-		expect(stub(wrapper, 'NcDialog').attrs.name).toBe('Notes on offerte.pdf')
+		expect(stub(wrapper, 'CnDialog').attrs.name).toBe('Notes on offerte.pdf')
 	})
 
 	it('says so when the document has no file, and shows no notes card', async () => {
@@ -55,14 +56,14 @@ describe('IntakeNotesDialog', () => {
 		expect(stub(wrapper, 'CnNotesCard')).toBeUndefined()
 		expect(wrapper.vm.$el.querySelector('.intake-notes__none')?.textContent.trim())
 			.toBe('This document has no file to leave notes on.')
-		expect(stub(wrapper, 'NcDialog').attrs.name).toBe('Notes on Losse melding')
+		expect(stub(wrapper, 'CnDialog').attrs.name).toBe('Notes on Losse melding')
 	})
 
 	it('falls back to a plain title and closes through the worklist', async () => {
 		const wrapper = await mountDialog({ file: 5 })
 
-		expect(stub(wrapper, 'NcDialog').attrs.name).toBe('Notes')
-		stub(wrapper, 'NcDialog').attrs.onClosing()
+		expect(stub(wrapper, 'CnDialog').attrs.name).toBe('Notes')
+		stub(wrapper, 'CnDialog').attrs.onClosing()
 		expect(wrapper.onClose).toHaveBeenCalledTimes(1)
 	})
 })

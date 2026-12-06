@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('filinq', 'Add as entity')"
 		:open="open"
@@ -53,7 +53,7 @@
 				{{ t('filinq', 'Add as entity') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
@@ -62,15 +62,16 @@
  * review workbench. Submits value, type and grondslagen only: OpenRegister's
  * matcher finds every occurrence itself, so no offsets leave the client.
  */
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { manualEntityPayload, proposedBasesFor } from '../services/documentReview.js'
 import { ENTITY_TYPES, entityTypeLabel } from '../services/entityTypes.js'
 
 export default {
 	name: 'AddManualEntityModal',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		open: { type: Boolean, default: false },

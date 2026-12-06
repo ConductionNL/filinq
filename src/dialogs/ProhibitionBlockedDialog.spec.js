@@ -13,11 +13,11 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 }))
-jest.mock('@nextcloud/vue', () => {
+jest.mock('@conduction/nextcloud-vue', () => {
 	const { h } = require('vue')
 	return {
-		NcDialog: {
-			name: 'NcDialog',
+		CnDialog: {
+			name: 'CnDialog',
 			props: { open: Boolean, name: String },
 			setup(props, { slots }) {
 				return () => h('div', { class: 'dialog', 'data-open': String(props.open) }, [
@@ -27,6 +27,11 @@ jest.mock('@nextcloud/vue', () => {
 				])
 			},
 		},
+	}
+})
+jest.mock('@nextcloud/vue', () => {
+	const { h } = require('vue')
+	return {
 		NcButton: {
 			name: 'NcButton',
 			inheritAttrs: false,

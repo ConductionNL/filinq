@@ -6,7 +6,7 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'New legal hold')"
 		:noClose="busy"
 		size="normal"
@@ -52,14 +52,13 @@ SPDX-License-Identifier: EUPL-1.2
 				@cancel="$emit('close')"
 				@submit="onCreate" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextArea,
@@ -78,7 +77,7 @@ export default {
 	name: 'NewLegalHoldDialog',
 	components: {
 		CnDialogActions,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		NcTextArea,

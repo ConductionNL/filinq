@@ -12,7 +12,7 @@ clerk has decided every field (extraction-model-filled-fields REQ-EMF-003).
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Fill fields from document')"
 		size="normal"
 		@closing="$emit('cancel')">
@@ -70,17 +70,17 @@ clerk has decided every field (extraction-model-filled-fields REQ-EMF-003).
 				@cancel="$emit('cancel')"
 				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcCheckboxRadioSwitch, NcDialog, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcNoteCard, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'FieldSuggestionDialog',
-	components: { CnDialogActions, NcCheckboxRadioSwitch, NcDialog, NcNoteCard, NcTextField },
+	components: { CnDialogActions, NcCheckboxRadioSwitch, CnDialog, NcNoteCard, NcTextField },
 
 	props: {
 		// The stored suggestion: suggestions per field, currentValues, truncated, provider.

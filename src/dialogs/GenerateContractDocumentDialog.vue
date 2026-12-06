@@ -6,7 +6,7 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Generate a document')"
 		:noClose="busy"
 		@closing="$emit('close')">
@@ -38,13 +38,13 @@ SPDX-License-Identifier: EUPL-1.2
 				@cancel="$emit('close')"
 				@submit="onConfirm" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { generateDocument, listTemplates } from '../services/contracts.js'
 
 /**
@@ -55,7 +55,7 @@ import { generateDocument, listTemplates } from '../services/contracts.js'
  */
 export default {
 	name: 'GenerateContractDocumentDialog',
-	components: { CnDialogActions, NcDialog, NcNoteCard, NcSelect },
+	components: { CnDialogActions, CnDialog, NcNoteCard, NcSelect },
 	props: {
 		/** The contract id. */
 		contractId: { type: String, required: true },

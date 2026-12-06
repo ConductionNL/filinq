@@ -9,16 +9,12 @@ the rules and fonts behind it, what to do, and a way to check again.
 -->
 
 <template>
-	<NcModal
+	<CnDialog
 		v-if="show"
-		:show="show"
 		:name="t('filinq', 'PDF/A report')"
 		size="normal"
-		@close="$emit('close')">
+		@closing="$emit('close')">
 		<div class="conformance-report" data-testid="conformance-report">
-			<h2 class="conformance-report__title">
-				{{ t('filinq', 'PDF/A report') }}
-			</h2>
 			<NcLoadingIcon v-if="loading" :size="32" />
 			<template v-else>
 				<NcNoteCard v-if="error" type="error">
@@ -108,24 +104,24 @@ the rules and fonts behind it, what to do, and a way to check again.
 						)
 					}}
 				</p>
-
-				<div class="conformance-report__actions">
-					<ReportActionButton
-						:disabled="!available || checking"
-						:busy="checking"
-						:label="t('filinq', 'Check against PDF/A')"
-						:busyLabel="t('filinq', 'Checking…')"
-						data-testid="conformance-check"
-						@click="check" />
-				</div>
 			</template>
 		</div>
-	</NcModal>
+		<template v-if="!loading" #actions>
+			<ReportActionButton
+				:disabled="!available || checking"
+				:busy="checking"
+				:label="t('filinq', 'Check against PDF/A')"
+				:busyLabel="t('filinq', 'Checking…')"
+				data-testid="conformance-check"
+				@click="check" />
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcLoadingIcon, NcModal, NcNoteCard } from '@nextcloud/vue'
+import { NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import ReportActionButton from '../components/ReportActionButton.vue'
 import { reportModal } from '../mixins/reportModal.js'
 import {
@@ -137,7 +133,7 @@ import {
 
 export default {
 	name: 'ConformanceReportModal',
-	components: { NcLoadingIcon, NcModal, NcNoteCard, ReportActionButton },
+	components: { CnDialog, NcLoadingIcon, NcNoteCard, ReportActionButton },
 	mixins: [reportModal],
 	emits: ['close'],
 
@@ -244,7 +240,6 @@ export default {
 
 <style scoped>
 .conformance-report {
-	padding: 16px 20px;
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
@@ -289,8 +284,4 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-.conformance-report__actions {
-	display: flex;
-	justify-content: flex-end;
-}
 </style>

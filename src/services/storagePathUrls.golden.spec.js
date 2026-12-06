@@ -27,6 +27,7 @@ jest.mock('@nextcloud/dialogs', () => ({
 	showSuccess: () => {},
 }))
 jest.mock('@nextcloud/vue', () => ({}))
+jest.mock('@conduction/nextcloud-vue', () => ({ CnDialog: { name: 'CnDialog' } }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => null }))
 jest.mock('../store/modules/settings.js', () => ({ useSettingsStore: () => ({ getConfig: null }) }))
 jest.mock('jszip', () => ({}))

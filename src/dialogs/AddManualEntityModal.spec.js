@@ -13,9 +13,11 @@ import AddManualEntityModal from './AddManualEntityModal.vue'
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 }))
+jest.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: { name: 'CnDialog', render: () => null },
+}))
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: { name: 'NcButton', render: () => null },
-	NcDialog: { name: 'NcDialog', render: () => null },
 	NcSelect: { name: 'NcSelect', render: () => null },
 	NcTextField: { name: 'NcTextField', render: () => null },
 }))

@@ -16,7 +16,7 @@ copy of that judgement.
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Assign to a record')"
 		data-testid="intake-assign-dialog"
 		@closing="$emit('cancel')">
@@ -106,15 +106,15 @@ copy of that judgement.
 				@cancel="$emit('cancel')"
 				@submit="confirm" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions, CnRegisterSchemaSelect } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions, CnRegisterSchemaSelect } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcDialog, NcSelect } from '@nextcloud/vue'
+import { NcSelect } from '@nextcloud/vue'
 import IntakeSuggestionCard from '../components/intake/IntakeSuggestionCard.vue'
 import {
 	decidePartyChoice,
@@ -127,7 +127,7 @@ import {
 
 export default {
 	name: 'IntakeAssignDialog',
-	components: { CnDialogActions, CnRegisterSchemaSelect, IntakeSuggestionCard, NcDialog, NcSelect },
+	components: { CnDialogActions, CnRegisterSchemaSelect, IntakeSuggestionCard, CnDialog, NcSelect },
 
 	props: {
 		// The document being assigned, for the sentence above the pickers.

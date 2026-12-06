@@ -10,16 +10,12 @@ takes that choice away.
 -->
 
 <template>
-	<NcModal
+	<CnDialog
 		v-if="show"
-		:show="show"
 		:name="t('filinq', 'Accessibility before publishing')"
 		size="normal"
-		@close="$emit('close')">
+		@closing="$emit('close')">
 		<div class="publish-warning" data-testid="accessibility-publish-warning">
-			<h2 class="publish-warning__title">
-				{{ t('filinq', 'Accessibility before publishing') }}
-			</h2>
 			<NcNoteCard v-if="!checked" type="warning">
 				{{
 					t(
@@ -44,30 +40,31 @@ takes that choice away.
 				</NcNoteCard>
 				<ValidationFindingsPanel status="warnings" :findings="findings" />
 			</template>
-			<div class="publish-warning__actions">
-				<NcButton @click="$emit('close')">
-					{{ t('filinq', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					v-if="!blocking"
-					variant="primary"
-					data-testid="publish-anyway"
-					@click="$emit('confirm')">
-					{{ t('filinq', 'Publish anyway') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton @click="$emit('close')">
+				{{ t('filinq', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				v-if="!blocking"
+				variant="primary"
+				data-testid="publish-anyway"
+				@click="$emit('confirm')">
+				{{ t('filinq', 'Publish anyway') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import ValidationFindingsPanel from '../components/ValidationFindingsPanel.vue'
 
 export default {
 	name: 'AccessibilityPublishWarningModal',
-	components: { NcButton, NcModal, NcNoteCard, ValidationFindingsPanel },
+	components: { CnDialog, NcButton, NcNoteCard, ValidationFindingsPanel },
 	props: {
 		show: { type: Boolean, default: false },
 		checked: { type: Boolean, default: true },
@@ -85,19 +82,10 @@ export default {
 
 <style scoped>
 .publish-warning {
-	padding: 16px 20px;
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
 }
 
-.publish-warning__title {
-	margin: 0;
-}
 
-.publish-warning__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-}
 </style>

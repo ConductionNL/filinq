@@ -6,10 +6,11 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcModal
-		:show="show"
-		:title="t('filinq', 'Document validation')"
-		@close="$emit('close')">
+	<CnDialog
+		:open="show"
+		:name="t('filinq', 'Document validation')"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="validation-result-modal">
 			<NcLoadingIcon v-if="loading" :size="32" />
 			<NcNoteCard v-else-if="error" type="error">
@@ -22,18 +23,19 @@ SPDX-License-Identifier: EUPL-1.2
 				@ocr="$emit('ocr', $event)"
 				@removePassword="$emit('removePassword', $event)" />
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
 // @nextcloud/vue v9 dropped the `dist/Components/Nc*.js` path layout in
 // favour of an exports map; the old deep specifiers resolve to nothing.
-import { NcLoadingIcon, NcModal, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import ValidationFindingsPanel from '../components/ValidationFindingsPanel.vue'
 
 export default {
 	name: 'ValidationResultModal',
-	components: { NcModal, NcLoadingIcon, NcNoteCard, ValidationFindingsPanel },
+	components: { CnDialog, NcLoadingIcon, NcNoteCard, ValidationFindingsPanel },
 	props: {
 		show: { type: Boolean, default: false },
 		loading: { type: Boolean, default: false },
@@ -46,7 +48,6 @@ export default {
 
 <style scoped>
 .validation-result-modal {
-	padding: 16px;
 	min-width: 320px;
 }
 </style>

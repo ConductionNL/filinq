@@ -3,8 +3,9 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 
 // Shown when the prohibition guard refuses a skip decision (HTTP 422).
 // `block` is the endpoint's 422 body: { threshold, prohibitionMatch: {...} }.
@@ -12,7 +13,7 @@ import { NcButton, NcDialog } from '@nextcloud/vue'
 // an absolute match (confidence >= threshold) cannot be skipped at all.
 export default {
 	name: 'ProhibitionBlockedDialog',
-	components: { NcButton, NcDialog },
+	components: { CnDialog, NcButton },
 	props: {
 		open: { type: Boolean, default: false },
 		block: { type: Object, default: null },
@@ -44,7 +45,7 @@ export default {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('filinq', 'Entity may not be skipped')"
 		@update:open="$emit('update:open', $event)">
@@ -91,7 +92,7 @@ export default {
 				{{ t('filinq', 'Skip anyway (force)') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style scoped>

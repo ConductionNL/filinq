@@ -10,17 +10,12 @@ and what a bundle would hold, so nothing is built before the clerk knows.
 -->
 
 <template>
-	<NcModal
+	<CnDialog
 		v-if="show"
-		:show="show"
 		:name="title"
 		size="normal"
-		@close="close">
+		@closing="close">
 		<div class="share-by-link" data-testid="share-by-link">
-			<h2 class="share-by-link__title">
-				{{ title }}
-			</h2>
-
 			<NcLoadingIcon v-if="loading" :size="32" />
 
 			<template v-else-if="result">
@@ -52,14 +47,6 @@ and what a bundle would hold, so nothing is built before the clerk knows.
 						})
 					}}
 				</p>
-				<div class="share-by-link__buttons">
-					<NcButton variant="primary" data-testid="share-by-link-copy" @click="copyLink">
-						{{ copied ? t('filinq', 'Copied') : t('filinq', 'Copy link') }}
-					</NcButton>
-					<NcButton variant="tertiary" @click="close">
-						{{ t('filinq', 'Close') }}
-					</NcButton>
-				</div>
 			</template>
 
 			<template v-else>
@@ -169,31 +156,40 @@ and what a bundle would hold, so nothing is built before the clerk knows.
 						</NcCheckboxRadioSwitch>
 					</template>
 				</template>
-
-				<div class="share-by-link__buttons">
-					<NcButton
-						variant="primary"
-						:disabled="!shareable || sharing"
-						data-testid="share-by-link-submit"
-						@click="share">
-						{{ sharing ? t('filinq', 'Sharing…') : t('filinq', 'Share by link') }}
-					</NcButton>
-					<NcButton variant="tertiary" @click="close">
-						{{ t('filinq', 'Cancel') }}
-					</NcButton>
-				</div>
 			</template>
 		</div>
-	</NcModal>
+		<template v-if="!loading" #actions>
+			<template v-if="result">
+				<NcButton variant="primary" data-testid="share-by-link-copy" @click="copyLink">
+					{{ copied ? t('filinq', 'Copied') : t('filinq', 'Copy link') }}
+				</NcButton>
+				<NcButton variant="tertiary" @click="close">
+					{{ t('filinq', 'Close') }}
+				</NcButton>
+			</template>
+			<template v-else>
+				<NcButton
+					variant="primary"
+					:disabled="!shareable || sharing"
+					data-testid="share-by-link-submit"
+					@click="share">
+					{{ sharing ? t('filinq', 'Sharing…') : t('filinq', 'Share by link') }}
+				</NcButton>
+				<NcButton variant="tertiary" @click="close">
+					{{ t('filinq', 'Cancel') }}
+				</NcButton>
+			</template>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcLoadingIcon,
-	NcModal,
 	NcNoteCard,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -210,10 +206,10 @@ import {
 export default {
 	name: 'ShareByLinkDialog',
 	components: {
+		CnDialog,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
-		NcModal,
 		NcNoteCard,
 		NcTextField,
 	},
@@ -400,22 +396,11 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	padding: 16px 20px;
-}
-
-.share-by-link__title {
-	margin: 0;
 }
 
 .share-by-link__hint,
 .share-by-link__bundle {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
-}
-
-.share-by-link__buttons {
-	display: flex;
-	gap: 8px;
-	justify-content: flex-end;
 }
 </style>

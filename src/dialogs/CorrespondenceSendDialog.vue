@@ -15,7 +15,7 @@ server's `error`, so a refused send keeps the dialog open with the reason.
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Send the letter by email')"
 		data-testid="correspondence-send-dialog"
 		@closing="$emit('cancel')">
@@ -55,19 +55,19 @@ server's `error`, so a refused send keeps the dialog open with the reason.
 				@cancel="$emit('cancel')"
 				@submit="confirm" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcCheckboxRadioSwitch, NcDialog } from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 
 export default {
 	name: 'CorrespondenceSendDialog',
-	components: { CnDialogActions, NcCheckboxRadioSwitch, NcDialog },
+	components: { CnDialog, CnDialogActions, NcCheckboxRadioSwitch },
 
 	props: {
 		// The request the letter is composed from: templateId, dataRefs, options.

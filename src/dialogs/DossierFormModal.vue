@@ -3,11 +3,10 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextArea,
@@ -40,7 +39,7 @@ export default {
 	components: {
 		CnDialogActions,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		NcTextArea,
@@ -139,7 +138,7 @@ export default {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('filinq', 'New dossier')"
 		size="normal"
@@ -187,7 +186,7 @@ export default {
 				@cancel="cancel"
 				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style scoped>

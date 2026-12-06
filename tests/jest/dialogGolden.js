@@ -239,7 +239,7 @@ function buttonView(el) {
  * @return {object|null} Title, body text, fields and buttons.
  */
 function dialogView(root) {
-	const frame = root.querySelector('x-ncdialog')
+	const frame = root.querySelector('x-cndialog, x-ncdialog')
 	if (!frame) {
 		return null
 	}
@@ -298,7 +298,7 @@ async function settle(answers) {
  */
 async function click(root, which) {
 	const buttons = root.querySelectorAll(
-		'x-ncdialog x-slot[name="actions"] x-ncbutton',
+		'x-cndialog x-slot[name="actions"] x-ncbutton, x-ncdialog x-slot[name="actions"] x-ncbutton',
 	)
 	buttons[which === 'cancel' ? 0 : buttons.length - 1].click()
 	await flush()

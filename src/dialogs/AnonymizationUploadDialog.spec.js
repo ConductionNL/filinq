@@ -12,6 +12,7 @@ const { nextTick } = require('vue')
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 }))
+jest.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {} }))
 
 const { renderStubbed } = require('../../tests/jest/renderGolden.js')
 const AnonymizationUploadDialog = require('./AnonymizationUploadDialog.vue').default
@@ -48,7 +49,7 @@ describe('AnonymizationUploadDialog', () => {
 	it('shows the file name for a single file and asks for no dossier name', async () => {
 		const wrapper = await mountDialog({ singleFile: true, fileName: 'besluit.pdf' })
 
-		expect(all(wrapper, 'NcDialog')[0].name).toBe('Anonymize document')
+		expect(all(wrapper, 'CnDialog')[0].name).toBe('Anonymize document')
 		expect(wrapper.vm.$el.querySelector('.single-file__name').textContent).toBe('besluit.pdf')
 		expect(all(wrapper, 'NcTextField')).toHaveLength(0)
 		expect(notes(wrapper)).toHaveLength(1)
@@ -62,7 +63,7 @@ describe('AnonymizationUploadDialog', () => {
 	it('asks for a dossier name for several files and passes what is typed to the parent', async () => {
 		const wrapper = await mountDialog({ dossierName: 'Buurt', error: 'Name taken' })
 
-		expect(all(wrapper, 'NcDialog')[0].name).toBe('Create dossier')
+		expect(all(wrapper, 'CnDialog')[0].name).toBe('Create dossier')
 		const field = all(wrapper, 'NcTextField')[0]
 		expect(field).toMatchObject({ label: 'Dossier name', modelValue: 'Buurt', error: true, helperText: 'Name taken', disabled: false })
 		expect(notes(wrapper)[0]).toContain('You uploaded multiple documents.')
@@ -89,7 +90,7 @@ describe('AnonymizationUploadDialog', () => {
 
 		proceed.onClick()
 		cancel.onClick()
-		all(wrapper, 'NcDialog')[0].onClosing()
+		all(wrapper, 'CnDialog')[0].onClosing()
 
 		expect(wrapper.onConfirm).toHaveBeenCalledTimes(1)
 		expect(wrapper.onCancel).toHaveBeenCalledTimes(2)
@@ -98,7 +99,7 @@ describe('AnonymizationUploadDialog', () => {
 	it('locks every control and shows a spinner while submitting', async () => {
 		const wrapper = await mountDialog({ submitting: true })
 
-		expect(all(wrapper, 'NcDialog')[0].noClose).toBe(true)
+		expect(all(wrapper, 'CnDialog')[0].noClose).toBe(true)
 		expect(all(wrapper, 'NcTextField')[0].disabled).toBe(true)
 		expect(all(wrapper, 'NcCheckboxRadioSwitch')[0].disabled).toBe(true)
 		expect(buttons(wrapper).map((b) => b.disabled)).toEqual([true, true])

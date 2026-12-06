@@ -19,6 +19,22 @@ jest.mock('@nextcloud/l10n', () => {
 		translatePlural: (app, one, many, count) => fill(count === 1 ? one : many).replace('%n', String(count)),
 	}
 })
+jest.mock('@conduction/nextcloud-vue', () => {
+	const { h } = require('vue')
+	return {
+		CnDialog: {
+			name: 'CnDialog',
+			props: { name: String, noClose: Boolean },
+			setup(props, { slots }) {
+				return () => h('div', { class: 'dialog', 'data-no-close': String(props.noClose) }, [
+					h('h2', props.name),
+					slots.default?.(),
+					h('footer', slots.actions?.()),
+				])
+			},
+		},
+	}
+})
 jest.mock('@nextcloud/vue', () => {
 	const { h } = require('vue')
 	const box = (name, tag) => ({
@@ -30,17 +46,6 @@ jest.mock('@nextcloud/vue', () => {
 		},
 	})
 	return {
-		NcDialog: {
-			name: 'NcDialog',
-			props: { name: String, noClose: Boolean },
-			setup(props, { slots }) {
-				return () => h('div', { class: 'dialog', 'data-no-close': String(props.noClose) }, [
-					h('h2', props.name),
-					slots.default?.(),
-					h('footer', slots.actions?.()),
-				])
-			},
-		},
 		NcButton: {
 			name: 'NcButton',
 			inheritAttrs: false,

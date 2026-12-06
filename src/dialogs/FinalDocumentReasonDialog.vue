@@ -6,7 +6,7 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcDialog :name="name" @closing="$emit('cancel')">
+	<CnDialog :name="name" @closing="$emit('cancel')">
 		<template #default>
 			<p>{{ explanation }}</p>
 			<NcTextField
@@ -22,17 +22,17 @@ SPDX-License-Identifier: EUPL-1.2
 				@cancel="$emit('cancel')"
 				@submit="$emit('confirm', reason.trim())" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'FinalDocumentReasonDialog',
-	components: { CnDialogActions, NcDialog, NcTextField },
+	components: { CnDialogActions, CnDialog, NcTextField },
 
 	props: {
 		// The dialog title.

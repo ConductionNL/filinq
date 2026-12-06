@@ -10,7 +10,7 @@ is held only while the dialog is open and is cleared on every close.
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="show"
 		:name="t('filinq', 'Remove password')"
 		data-testid="pdf-password-modal"
@@ -35,16 +35,17 @@ is held only while the dialog is open and is cleared on every close.
 				{{ busy ? t('filinq', 'Removing password…') : t('filinq', 'Remove password') }}
 			</NcButton>
 		</form>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
 import { removeIntakePassword, removePassword, removePasswordError } from '../services/pdfPassword.js'
 
 export default {
 	name: 'PdfPasswordModal',
-	components: { NcButton, NcDialog, NcNoteCard, NcPasswordField },
+	components: { NcButton, CnDialog, NcNoteCard, NcPasswordField },
 	props: {
 		show: { type: Boolean, default: false },
 		fileId: { type: [Number, String], default: null },

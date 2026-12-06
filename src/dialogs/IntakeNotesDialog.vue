@@ -11,7 +11,7 @@ Intake has no viewer to sit beside, so the notes open in this dialog.
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		data-testid="intake-notes-dialog"
 		@closing="$emit('close')">
@@ -23,20 +23,19 @@ Intake has no viewer to sit beside, so the notes open in this dialog.
 		<p v-else class="intake-notes__none">
 			{{ t('filinq', 'This document has no file to leave notes on.') }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnNotesCard } from '@conduction/nextcloud-vue'
+import { CnDialog, CnNotesCard } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog } from '@nextcloud/vue'
 
 export default {
 	name: 'IntakeNotesDialog',
 
 	components: {
 		CnNotesCard,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

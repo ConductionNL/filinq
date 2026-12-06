@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The step-up dialog showed its title twice: NcModal's `name` prints it in the
+ * The step-up dialog showed its title twice: NcModal's `name` printed it in the
  * modal header above the box, and the dialog's own h2 printed it again inside.
- * The dialog keeps one visible title, the h2, and names itself after it
- * through NcModal's `labelId`, so screen readers still hear the name.
+ * On the dialog shell (CnDialog) the title is its `name`: the one visible
+ * heading and the accessible name. No hand-rolled h2 prints it a second time.
  */
 
 import { parse } from '@vue/compiler-sfc'
@@ -57,19 +57,12 @@ function attr(element, name) {
 describe('SignerStepUpModal title', () => {
 	const { descriptor } = parse(readFileSync(FILE, 'utf8'))
 	const root = descriptor.template.ast
-	const modal = find(root, 'NcModal')
+	const dialog = find(root, 'CnDialog')
 	const heading = find(root, 'h2')
 
-	it('prints the title once, as the dialog heading', () => {
-		expect(
-			attr(modal, 'name'),
-			'no second title in the modal header',
-		).toBeUndefined()
-		expect(heading).not.toBeNull()
-	})
-
-	it('is named after that heading', () => {
-		expect(attr(heading, 'id')).toBeTruthy()
-		expect(attr(modal, 'labelId')).toBe(attr(heading, 'id'))
+	it('prints the title once, as the shell heading', () => {
+		expect(dialog).not.toBeNull()
+		expect(attr(dialog, 'name')).toContain('Confirm who you are')
+		expect(heading, 'no second title in the body').toBeNull()
 	})
 })

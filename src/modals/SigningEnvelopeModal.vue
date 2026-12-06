@@ -6,16 +6,12 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcModal
-		:show="show"
-		labelId="signing-envelope-title"
+	<CnDialog
+		:open="show"
+		:name="t('filinq', 'Send several documents together')"
 		size="normal"
-		@close="close">
+		@closing="close">
 		<div class="signing-envelope">
-			<h2 id="signing-envelope-title">
-				{{ t('filinq', 'Send several documents together') }}
-			</h2>
-
 			<template v-if="!envelope">
 				<p>
 					{{
@@ -103,30 +99,30 @@ SPDX-License-Identifier: EUPL-1.2
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
 			</NcNoteCard>
-
-			<div class="signing-envelope__actions">
-				<NcButton
-					v-if="!envelope"
-					variant="primary"
-					:disabled="busy || documents.length < 2"
-					@click="send">
-					{{
-						t('filinq', 'Send {count} documents', {
-							count: documents.length,
-						})
-					}}
-				</NcButton>
-				<NcButton variant="tertiary" @click="close">
-					{{ t('filinq', 'Close') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton
+				v-if="!envelope"
+				variant="primary"
+				:disabled="busy || documents.length < 2"
+				@click="send">
+				{{
+					t('filinq', 'Send {count} documents', {
+						count: documents.length,
+					})
+				}}
+			</NcButton>
+			<NcButton variant="tertiary" @click="close">
+				{{ t('filinq', 'Close') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import {
 	createEnvelope,
 	envelopeError,
@@ -139,7 +135,7 @@ import {
  */
 export default {
 	name: 'SigningEnvelopeModal',
-	components: { NcButton, NcModal, NcNoteCard },
+	components: { CnDialog, NcButton, NcNoteCard },
 	props: {
 		show: { type: Boolean, default: false },
 		/**
@@ -229,9 +225,6 @@ export default {
 </script>
 
 <style scoped>
-.signing-envelope {
-	padding: calc(var(--default-grid-baseline) * 5);
-}
 
 .signing-envelope__field {
 	display: flex;
@@ -261,9 +254,4 @@ export default {
 	gap: calc(var(--default-grid-baseline) * 2);
 }
 
-.signing-envelope__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: calc(var(--default-grid-baseline) * 2);
-}
 </style>

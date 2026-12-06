@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Restore original')"
 		:noClose="busy"
 		@closing="$emit('close')">
@@ -94,12 +94,13 @@
 				{{ t('filinq', 'Restore and log') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { restoreOriginal } from '../services/pseudonymisation.js'
 
 /**
@@ -112,7 +113,7 @@ import { restoreOriginal } from '../services/pseudonymisation.js'
  */
 export default {
 	name: 'RestoreOriginalDialog',
-	components: { NcButton, NcDialog, NcLoadingIcon, NcNoteCard },
+	components: { NcButton, CnDialog, NcLoadingIcon, NcNoteCard },
 	props: {
 		/** The anonymisation link to restore. */
 		linkId: {

@@ -10,7 +10,7 @@ publisher. Records already handed off are skipped by the server.
 -->
 
 <template>
-	<NcDialog :name="t('filinq', 'Set metadata')" @closing="$emit('cancel')">
+	<CnDialog :name="t('filinq', 'Set metadata')" @closing="$emit('cancel')">
 		<template #default>
 			<div class="bulk-metadata">
 				<label for="bulk-metadata-field">{{ t('filinq', 'Field') }}</label>
@@ -54,17 +54,17 @@ publisher. Records already handed off are skipped by the server.
 				@cancel="$emit('cancel')"
 				@submit="$emit('confirm', values())" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'PublicationBulkMetadataDialog',
-	components: { CnDialogActions, NcDialog, NcTextField },
+	components: { CnDialogActions, CnDialog, NcTextField },
 
 	props: {
 		// The Woo information categories, from OpenCatalogi's TOOI list.

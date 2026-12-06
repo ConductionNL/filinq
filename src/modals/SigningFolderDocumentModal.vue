@@ -6,7 +6,11 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<NcModal :show="show" :title="documentName" size="large" @close="$emit('close')">
+	<CnDialog
+		:open="show"
+		:name="documentName"
+		size="large"
+		@closing="$emit('close')">
 		<div class="signing-folder-document">
 			<p class="signing-folder-document__context">
 				{{ recordLabel }}
@@ -20,17 +24,18 @@ SPDX-License-Identifier: EUPL-1.2
 				v-else
 				:name="t('filinq', 'This request carries no document')" />
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcEmptyContent, NcModal } from '@nextcloud/vue'
+import { NcEmptyContent } from '@nextcloud/vue'
 
 export default {
 	name: 'SigningFolderDocumentModal',
-	components: { NcModal, NcEmptyContent },
+	components: { CnDialog, NcEmptyContent },
 	props: {
 		show: { type: Boolean, default: false },
 		documentName: { type: String, default: '' },
@@ -75,7 +80,6 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	padding: 16px;
 	height: 75vh;
 }
 
