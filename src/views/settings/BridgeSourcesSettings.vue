@@ -2,7 +2,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   - SPDX-License-Identifier: EUPL-1.2
   -
-  - @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+  - @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
 -->
 <template>
 	<NcSettingsSection
@@ -67,7 +67,7 @@ import { fetchBridgeSources, healthColorMap, healthLabel, sourceTypeLabel } from
  * system source with its vendor, type, last sync and health. Without any
  * source it explains that sources come from OpenConnector.
  *
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
  */
 export default {
 	name: 'BridgeSourcesSettings',
@@ -90,7 +90,7 @@ export default {
 		 * Read the sources.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+		 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
 		 */
 		async load() {
 			try {
@@ -107,7 +107,7 @@ export default {
 		 *
 		 * @param {string} value ISO 8601.
 		 * @return {string}
-		 * @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+		 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
 		 */
 		formatDate(value) {
 			if (!value) {

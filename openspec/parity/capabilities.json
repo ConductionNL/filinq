@@ -7598,11 +7598,11 @@
 			"built": {
 				"state": "specified",
 				"owner": "ConductionNL/filinq",
-				"evidence": "Specified in openspec/changes/zgw-document-bridge (an open change found in the openspec pass on 2026-09-27). Before: Grepped lib/ for zgw/documenten.*api/zaaksysteem: no match anywhere in the repo.",
-				"change": "openspec/changes/zgw-document-bridge",
+				"evidence": "Specified in openspec/changes/archive/2026-12-06-zgw-document-bridge (an open change found in the openspec pass on 2026-09-27). Before: Grepped lib/ for zgw/documenten.*api/zaaksysteem: no match anywhere in the repo.",
+				"change": "openspec/changes/archive/2026-12-06-zgw-document-bridge",
 				"requirement": [
-					"openspec/changes/zgw-document-bridge/specs/zgw-document-bridge :: Inbound sync contract — OpenConnector stages, Filinq never fetches (REQ-DDZGW-002)",
-					"openspec/changes/zgw-document-bridge/specs/zgw-document-bridge :: Write-back delivers the redacted derivative as a new informatieobject (REQ-DDZGW-005)"
+					"openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge :: Inbound sync contract — OpenConnector stages, Filinq never fetches (REQ-DDZGW-002)",
+					"openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge :: Write-back delivers the redacted derivative as a new informatieobject (REQ-DDZGW-005)"
 				]
 			},
 			"reachedOn": "nothing reaches it (not built)",

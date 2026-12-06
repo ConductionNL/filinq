@@ -87,7 +87,7 @@ class CaseSystemDeliveryController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `results`, every bridge source with its health; 401, 403 or 500.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function sources(): JSONResponse {

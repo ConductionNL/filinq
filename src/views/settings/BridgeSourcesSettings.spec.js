@@ -5,7 +5,7 @@
  * The bridge status panel: each source with its vendor and health, the
  * error of a failing one, and an empty state that points at OpenConnector.
  *
- * @spec openspec/changes/zgw-document-bridge/tasks.md#3-1
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-1
  */
 
 import axios from '@nextcloud/axios'

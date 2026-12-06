@@ -1528,7 +1528,7 @@ export default {
 		 *
 		 * @param {Array<object>} rows The rows on the page.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/zgw-document-bridge/tasks.md#3-2
+		 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#3-2
 		 */
 		async loadSourceBadges(rows) {
 			const ids = (rows || [])

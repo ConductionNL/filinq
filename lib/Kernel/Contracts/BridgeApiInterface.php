@@ -39,7 +39,7 @@ interface BridgeApiInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function sources(): array;
 
@@ -50,7 +50,7 @@ interface BridgeApiInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function stagedDocuments(string $sourceId = ''): array;
 
@@ -61,7 +61,7 @@ interface BridgeApiInterface {
 	 *
 	 * @return array<string, mixed> The saved document.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function release(string $id): array;
 
@@ -72,7 +72,7 @@ interface BridgeApiInterface {
 	 *
 	 * @return array<string, mixed> The saved document.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function retry(string $id): array;
 
@@ -84,7 +84,7 @@ interface BridgeApiInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The attached documents.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function attach(string $dossierUuid, array $documentIds): array;
 
@@ -95,7 +95,7 @@ interface BridgeApiInterface {
 	 *
 	 * @return array<int|string, string>
 	 *
-	 * @spec openspec/changes/zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
 	 */
 	public function badges(array $fileIds): array;
 
@@ -107,7 +107,7 @@ interface BridgeApiInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The documents saved as processed.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
 	public function processed(int $sourceFileId, int $resultFileId): array;
 }//end interface

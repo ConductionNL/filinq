@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/zgw-document-bridge/tasks.md#1-1
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#1-1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

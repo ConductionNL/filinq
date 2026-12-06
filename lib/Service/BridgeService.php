@@ -11,7 +11,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/zgw-document-bridge
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,7 +48,7 @@ use Throwable;
  * `written_back` with `resultExternalId` or `writeback_failed` with
  * `writeBackError`. There is no ZGW, StUF or HTTP client here.
  *
- * @spec openspec/changes/zgw-document-bridge
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
  */
 class BridgeService {
 
@@ -87,7 +87,7 @@ class BridgeService {
 	 * @param DocumentObjectServiceResolver $objectResolver Resolves OpenRegister's object service.
 	 * @param ITimeFactory                  $time           The clock health is computed against.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objectResolver,
@@ -100,7 +100,7 @@ class BridgeService {
 	 *
 	 * @return array<int, array<string, mixed>> The sources, each with `health`.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function sources(): array {
 		$now = DateTimeImmutable::createFromMutable($this->time->getDateTime('now', new DateTimeZone('UTC')));
@@ -119,7 +119,7 @@ class BridgeService {
 	 *
 	 * @return array<int, array<string, mixed>> The staged documents.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function stagedDocuments(string $sourceId = ''): array {
 		$filters = ['processingStatus' => 'staged'];
@@ -138,7 +138,7 @@ class BridgeService {
 	 *
 	 * @return string One of the HEALTH_* constants.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public static function health(array $source, DateTimeImmutable $now): string {
 		if (($source['active'] ?? true) === false) {
@@ -171,7 +171,7 @@ class BridgeService {
 	 *
 	 * @throws InvalidArgumentException When it is not processed or has no result file.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function release(string $id): array {
 		$document = $this->document(id: $id);
@@ -191,7 +191,7 @@ class BridgeService {
 	 *
 	 * @throws InvalidArgumentException When the write-back did not fail.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function retry(string $id): array {
 		return $this->transition(document: $this->document(id: $id), action: 'retry', changes: ['writeBackError' => null]);
@@ -206,7 +206,7 @@ class BridgeService {
 	 *
 	 * @throws RuntimeException When there is none (code 404).
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function find(string $id): array {
 		return $this->document(id: $id);
@@ -223,8 +223,8 @@ class BridgeService {
 	 *
 	 * @throws InvalidArgumentException When the document is not staged.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
-	 * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
 	public function pickedUp(array $document, string $dossierRef, int $dossierFileRef = 0): array {
 		$changes = ['dossierRef' => $dossierRef];
@@ -247,7 +247,7 @@ class BridgeService {
 	 *
 	 * @return array<int, array<string, mixed>> The documents saved as processed.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
 	public function processed(int $sourceFileId, int $resultFileId): array {
 		if ($sourceFileId <= 0 || $resultFileId <= 0) {
@@ -278,7 +278,7 @@ class BridgeService {
 	 *
 	 * @throws InvalidArgumentException When the document is not in the transition's from state.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	private function transition(array $document, string $action, array $changes): array {
 		[$from, $to] = self::TRANSITIONS[$action];
@@ -313,7 +313,7 @@ class BridgeService {
 	 *
 	 * @throws RuntimeException When there is none.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	private function document(string $id): array {
 		$found = $this->objectResolver->resolve()->find(
@@ -340,7 +340,7 @@ class BridgeService {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	private function search(string $schema, array $filters): array {
 		$results = $this->objectResolver->slugSearch()->search(register: self::REGISTER, schema: $schema, filters: $filters);

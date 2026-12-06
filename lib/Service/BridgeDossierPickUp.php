@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/zgw-document-bridge
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * have a folder the operator can write to. One bad document refuses the whole
  * pick-up, so a dossier never ends up with half of what was asked.
  *
- * @spec openspec/changes/zgw-document-bridge
+ * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
  */
 class BridgeDossierPickUp {
 
@@ -55,7 +55,7 @@ class BridgeDossierPickUp {
 	 * @param IUserSession            $session    The operator.
 	 * @param LoggerInterface         $logger     Logs a document saved after its copy failed.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function __construct(
 		private readonly BridgeService $bridge,
@@ -77,8 +77,8 @@ class BridgeDossierPickUp {
 	 * @throws InvalidArgumentException When no document is named, one is not staged or its file cannot be read.
 	 * @throws RuntimeException         When the dossier or its folder cannot be resolved (code 404).
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
-	 * @spec openspec/changes/zgw-document-bridge/tasks.md#task-2.6
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
 	public function attach(string $dossierUuid, array $documentIds): array {
 		$documentIds = array_values(
@@ -134,7 +134,7 @@ class BridgeDossierPickUp {
 	 *
 	 * @throws RuntimeException When the dossier or its folder cannot be resolved (code 404).
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	private function dossierFolder(string $dossierUuid): Folder {
 		try {
@@ -153,7 +153,7 @@ class BridgeDossierPickUp {
 	 *
 	 * @throws InvalidArgumentException When it has no staged file the operator can read.
 	 *
-	 * @spec openspec/changes/zgw-document-bridge
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	private function stagedFile(array $document): File {
 		$user = $this->session->getUser();
