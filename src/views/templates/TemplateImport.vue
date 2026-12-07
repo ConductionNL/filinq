@@ -47,7 +47,7 @@ SPDX-License-Identifier: EUPL-1.2
 		<section v-if="job" class="template-import__section" aria-live="polite">
 			<h3>{{ t('filinq', 'Progress') }}</h3>
 			<p>
-				{{ t('filinq', '{imported} imported, {failed} failed, {skipped} skipped of {total} files', { imported: job.imported || 0, failed: job.failed || 0, skipped: job.skipped || 0, total: job.totalFiles || 0 }) }}
+				{{ t('filinq', 'Files: {total}. Imported: {imported}. Failed: {failed}. Skipped: {skipped}.', { imported: job.imported || 0, failed: job.failed || 0, skipped: job.skipped || 0, total: job.totalFiles || 0 }) }}
 				<NcLoadingIcon v-if="running" :size="20" class="template-import__spinner" />
 			</p>
 			<table v-if="report.length > 0" class="template-import__report">

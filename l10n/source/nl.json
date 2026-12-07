@@ -3755,7 +3755,7 @@
         "Unknown tags": "Onbekende invulvelden",
         "Where the import is: queued, running, completed or failed.": "Hoe ver de import is: in de wachtrij, bezig, voltooid of mislukt.",
         "Whether the tags were checked against a schema. A template without a schema is never checked.": "Of de invulvelden tegen een schema zijn gecontroleerd. Een sjabloon zonder schema wordt nooit gecontroleerd.",
-        "{imported} imported, {failed} failed, {skipped} skipped of {total} files": "{imported} geïmporteerd, {failed} mislukt, {skipped} overgeslagen van {total} bestanden",
+        "Files: {total}. Imported: {imported}. Failed: {failed}. Skipped: {skipped}.": "Bestanden: {total}. Geïmporteerd: {imported}. Mislukt: {failed}. Overgeslagen: {skipped}.",
         "%n merge tag is not a field of the schema: {tags}": ["%n invulveld is geen veld van het schema: {tags}", "%n invulvelden zijn geen velden van het schema: {tags}"],
         "%n merge tags are not fields of the schema: {tags}": "%n invulvelden zijn geen velden van het schema: {tags}",
         "A DOCX or ODT file with merge tags such as ${applicant.name}. Files with macros are refused.": "Een DOCX- of ODT-bestand met invulvelden zoals ${applicant.name}. Bestanden met macro's worden geweigerd.",
