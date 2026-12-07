@@ -5697,6 +5697,156 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "POST /api/intake/routing-rules (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/intake/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"intake",
+								"routing-rules"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/intake/routing-rules as a non-admin user answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/intake/routing-rules (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/intake/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"intake",
+								"routing-rules"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/intake/routing-rules as admin answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -13739,6 +13889,160 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "DELETE /api/dossiers/{dossierId}/documents/{fileId} (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/dossiers/{{missing_id}}/documents/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"dossiers",
+								"{{missing_id}}",
+								"documents",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"DELETE /api/dossiers/{dossierId}/documents/{fileId} as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE /api/dossiers/{dossierId}/documents/{fileId} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/dossiers/{{missing_id}}/documents/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"dossiers",
+								"{{missing_id}}",
+								"documents",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"DELETE /api/dossiers/{dossierId}/documents/{fileId} as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -15322,6 +15626,81 @@
 					]
 				},
 				{
+					"name": "POST /api/policy/prohibitions (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/policy/prohibitions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"policy",
+								"prohibitions"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/policy/prohibitions as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "PUT /api/policy/prohibitions/{id} (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -15455,6 +15834,82 @@
 					]
 				},
 				{
+					"name": "PUT /api/policy/prohibitions/{id} (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/policy/prohibitions/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"policy",
+								"prohibitions",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/policy/prohibitions/{id} as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "DELETE /api/policy/prohibitions/{id} (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -15581,6 +16036,82 @@
 								"exec": [
 									"pm.test(\"DELETE /api/policy/prohibitions/{id} as admin answers 409\", function () {",
 									"    pm.response.to.have.status(409);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE /api/policy/prohibitions/{id} (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/policy/prohibitions/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"policy",
+								"prohibitions",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"DELETE /api/policy/prohibitions/{id} as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -15936,6 +16467,82 @@
 					]
 				},
 				{
+					"name": "PUT /api/policy/standing-consents/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/policy/standing-consents/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"policy",
+								"standing-consents",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/policy/standing-consents/{id} as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "DELETE /api/policy/standing-consents/{id} (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -16067,6 +16674,82 @@
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE /api/policy/standing-consents/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/policy/standing-consents/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"policy",
+								"standing-consents",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"DELETE /api/policy/standing-consents/{id} as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -20395,6 +21078,82 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "POST /api/email-ingestion/{uuid}/convert (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/email-ingestion/{{missing_id}}/convert",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"email-ingestion",
+								"{{missing_id}}",
+								"convert"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/email-ingestion/{uuid}/convert as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -20798,6 +21557,158 @@
 					]
 				},
 				{
+					"name": "POST /api/mail-archive-imports/{uuid}/start (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/mail-archive-imports/{{missing_id}}/start",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"mail-archive-imports",
+								"{{missing_id}}",
+								"start"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/mail-archive-imports/{uuid}/start as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/mail-archive-imports/{uuid}/start (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/mail-archive-imports/{{missing_id}}/start",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"mail-archive-imports",
+								"{{missing_id}}",
+								"start"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/mail-archive-imports/{uuid}/start as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/mail-archive-imports/{uuid}/cancel (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -20854,6 +21765,158 @@
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/mail-archive-imports/{uuid}/cancel (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/mail-archive-imports/{{missing_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"mail-archive-imports",
+								"{{missing_id}}",
+								"cancel"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/mail-archive-imports/{uuid}/cancel as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/mail-archive-imports/{uuid}/cancel (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/mail-archive-imports/{{missing_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"mail-archive-imports",
+								"{{missing_id}}",
+								"cancel"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/mail-archive-imports/{uuid}/cancel as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -24422,6 +25485,160 @@
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/print/jobs/{id}/status (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/print/jobs/{{missing_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"print",
+								"jobs",
+								"{{missing_id}}",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/print/jobs/{id}/status as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/print/jobs/{id}/status (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/print/jobs/{{missing_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"print",
+								"jobs",
+								"{{missing_id}}",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/print/jobs/{id}/status as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -30794,6 +32011,162 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "POST /api/templates/{id}/versions/{versionId}/restore (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/templates/{{missing_id}}/versions/{{missing_id}}/restore",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"templates",
+								"{{missing_id}}",
+								"versions",
+								"{{missing_id}}",
+								"restore"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/templates/{id}/versions/{versionId}/restore as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/templates/{id}/versions/{versionId}/restore (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/templates/{{missing_id}}/versions/{{missing_id}}/restore",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"templates",
+								"{{missing_id}}",
+								"versions",
+								"{{missing_id}}",
+								"restore"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/templates/{id}/versions/{versionId}/restore as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -32487,6 +33860,160 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "POST /api/signing/{id}/evidence/copy (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/{{missing_id}}/evidence/copy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"{{missing_id}}",
+								"evidence",
+								"copy"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/{id}/evidence/copy as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/{id}/evidence/copy (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/{{missing_id}}/evidence/copy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"{{missing_id}}",
+								"evidence",
+								"copy"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/{id}/evidence/copy as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -32966,6 +34493,160 @@
 					]
 				},
 				{
+					"name": "POST /api/signing/requests/{id}/sign (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/requests/{{missing_id}}/sign",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"requests",
+								"{{missing_id}}",
+								"sign"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/requests/{id}/sign as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/requests/{id}/sign (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/requests/{{missing_id}}/sign",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"requests",
+								"{{missing_id}}",
+								"sign"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/requests/{id}/sign as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/signing/requests/{id}/decline (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -33030,6 +34711,160 @@
 					]
 				},
 				{
+					"name": "POST /api/signing/requests/{id}/decline (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/requests/{{missing_id}}/decline",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"requests",
+								"{{missing_id}}",
+								"decline"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/requests/{id}/decline as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/requests/{id}/decline (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/requests/{{missing_id}}/decline",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"requests",
+								"{{missing_id}}",
+								"decline"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/requests/{id}/decline as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/signing/requests/{id}/accept (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -33087,6 +34922,160 @@
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/requests/{id}/accept (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/requests/{{missing_id}}/accept",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"requests",
+								"{{missing_id}}",
+								"accept"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/requests/{id}/accept as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/requests/{id}/accept (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/requests/{{missing_id}}/accept",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"requests",
+								"{{missing_id}}",
+								"accept"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/requests/{id}/accept as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -33569,6 +35558,160 @@
 					]
 				},
 				{
+					"name": "POST /api/signing/batches/{id}/confirm (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/batches/{{missing_id}}/confirm",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"batches",
+								"{{missing_id}}",
+								"confirm"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/batches/{id}/confirm as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/batches/{id}/confirm (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/batches/{{missing_id}}/confirm",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"batches",
+								"{{missing_id}}",
+								"confirm"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/batches/{id}/confirm as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/signing/batches/{id}/cancel (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -33626,6 +35769,160 @@
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/batches/{id}/cancel (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/batches/{{missing_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"batches",
+								"{{missing_id}}",
+								"cancel"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/batches/{id}/cancel as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/batches/{id}/cancel (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/batches/{{missing_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"batches",
+								"{{missing_id}}",
+								"cancel"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/batches/{id}/cancel as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -33902,6 +36199,160 @@
 					]
 				},
 				{
+					"name": "POST /api/signing/envelopes/{id}/sign (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/envelopes/{{missing_id}}/sign",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"envelopes",
+								"{{missing_id}}",
+								"sign"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/envelopes/{id}/sign as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/envelopes/{id}/sign (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/envelopes/{{missing_id}}/sign",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"envelopes",
+								"{{missing_id}}",
+								"sign"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/envelopes/{id}/sign as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/signing/envelopes/{id}/cancel (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -33959,6 +36410,160 @@
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/envelopes/{id}/cancel (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/envelopes/{{missing_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"envelopes",
+								"{{missing_id}}",
+								"cancel"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/envelopes/{id}/cancel as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/signing/envelopes/{id}/cancel (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/signing/envelopes/{{missing_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"signing",
+								"envelopes",
+								"{{missing_id}}",
+								"cancel"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/signing/envelopes/{id}/cancel as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -35077,6 +37682,83 @@
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/bridge/deliveries/{id}/retry (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/bridge/deliveries/{{missing_id}}/retry",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"bridge",
+								"deliveries",
+								"{{missing_id}}",
+								"retry"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/bridge/deliveries/{id}/retry as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -37739,6 +40421,158 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "POST /api/extraction/{id}/corrections (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/extraction/{{missing_id}}/corrections",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"extraction",
+								"{{missing_id}}",
+								"corrections"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/extraction/{id}/corrections as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/extraction/{id}/corrections (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/extraction/{{missing_id}}/corrections",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"extraction",
+								"{{missing_id}}",
+								"corrections"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/extraction/{id}/corrections as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -37802,6 +40636,158 @@
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/extraction/{id}/suggest-account (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/extraction/{{missing_id}}/suggest-account",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"extraction",
+								"{{missing_id}}",
+								"suggest-account"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/extraction/{id}/suggest-account as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/extraction/{id}/suggest-account (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/extraction/{{missing_id}}/suggest-account",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"extraction",
+								"{{missing_id}}",
+								"suggest-account"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/extraction/{id}/suggest-account as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -38582,6 +41568,160 @@
 					]
 				},
 				{
+					"name": "POST /api/bridge/external-documents/{id}/release (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/bridge/external-documents/{{missing_id}}/release",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"bridge",
+								"external-documents",
+								"{{missing_id}}",
+								"release"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/bridge/external-documents/{id}/release as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/bridge/external-documents/{id}/release (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/bridge/external-documents/{{missing_id}}/release",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"bridge",
+								"external-documents",
+								"{{missing_id}}",
+								"release"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/bridge/external-documents/{id}/release as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/bridge/external-documents/{id}/retry (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -38639,6 +41779,160 @@
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/bridge/external-documents/{id}/retry (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/bridge/external-documents/{{missing_id}}/retry",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"bridge",
+								"external-documents",
+								"{{missing_id}}",
+								"retry"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/bridge/external-documents/{id}/retry as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/bridge/external-documents/{id}/retry (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/filinq/api/bridge/external-documents/{{missing_id}}/retry",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"bridge",
+								"external-documents",
+								"{{missing_id}}",
+								"retry"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/bridge/external-documents/{id}/retry as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with an error', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
