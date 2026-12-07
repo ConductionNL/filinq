@@ -4831,6 +4831,8 @@ OC.L10N.register(
         "It is your turn to act on %1$s. Open the signing request in Filinq to sign or decline it.": "Je bent aan de beurt voor %1$s. Open het ondertekeningsverzoek in Filinq om te ondertekenen of te weigeren.",
         "It is your turn to act on %1$s. Sign or decline it through the portal where you were invited to sign.": "Je bent aan de beurt voor %1$s. Onderteken of weiger het via het portaal waar je bent uitgenodigd om te ondertekenen.",
         "It is your turn to act on %1$s. Sign or decline it in the portal: %2$s": "Je bent aan de beurt voor %1$s. Onderteken of weiger het in het portaal: %2$s",
+        "Portal address": "Portaaladres",
+        "Where a signer without an account signs: the portal page the app that asked for the signature invited them to. Their turn mail carries it. Absolute http(s) only.": "Waar een ondertekenaar zonder account ondertekent: de portaalpagina waarop de app die om de handtekening vroeg diegene heeft uitgenodigd. Diens beurtmail bevat dit adres. Alleen absolute http(s).",
         "It is your turn to act on %1$s. Open the signing request to sign or decline it: %2$s": "Je bent aan de beurt voor %1$s. Open het ondertekeningsverzoek om te ondertekenen of te weigeren: %2$s",
         "No reason was given.": "Er is geen reden opgegeven.",
         "%1$s declined to sign %2$s": "%1$s heeft geweigerd %2$s te ondertekenen",
