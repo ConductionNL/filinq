@@ -1,6 +1,7 @@
 OC.L10N.register(
     "filinq",
     {
+        "_{done} of {total} document reached._::_{done} of {total} documents reached._": ["{done} de {total} documento alcanzado.","{done} de {total} documentos alcanzados."],
         "_The file is anonymized._::_All {total} files anonymized._": ["El fichero está anonimizado.","Los {total} ficheros están anonimizados."],
         "The file is anonymized.": "El fichero está anonimizado.",
         "All {total} files anonymized.": "Los {total} ficheros están anonimizados.",

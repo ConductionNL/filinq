@@ -1,5 +1,15 @@
 {
     "translations": {
+        "_{done} of {total} document reached._::_{done} of {total} documents reached._": [
+            "{done} van {total} document bereikt.",
+            "{done} van {total} documenten bereikt."
+        ],
+        "_{imported} imported, {failed} failed, {skipped} skipped of {total} file_::_{imported} imported, {failed} failed, {skipped} skipped of {total} files_": [
+            "{imported} geïmporteerd, {failed} mislukt, {skipped} overgeslagen van {total} bestand",
+            "{imported} geïmporteerd, {failed} mislukt, {skipped} overgeslagen van {total} bestanden"
+        ],
+        "{done} of {total} document reached.": "{done} van {total} document bereikt.",
+        "{imported} imported, {failed} failed, {skipped} skipped of {total} file": "{imported} geïmporteerd, {failed} mislukt, {skipped} overgeslagen van {total} bestand",
         "What leaves the building is guaranteed by OpenRegister, the engine every app redacts through: it verifies every anonymised copy, holds it until it is reviewed when review is required, and applies the always-redact and never-redact lists and the Woo profile. Filinq is the workbench where you review and decide. Change the guarantees in OpenRegister.": "Wat het gebouw verlaat, garandeert OpenRegister, de motor waar elke app mee anonimiseert: die controleert elke geanonimiseerde kopie, houdt die vast tot ze is gecontroleerd als controle verplicht is, en past de lijsten altijd-anonimiseren en nooit-anonimiseren en het Woo-profiel toe. Filinq is de werkbank waar u controleert en beslist. Wijzig de garanties in OpenRegister.",
         "Open the redaction settings in OpenRegister": "Open de anonimiseringsinstellingen in OpenRegister",
         "Four eyes are required for this document, and the installed OpenRegister cannot enforce them. Update to %s or later.": "Voor dit document is vier-ogen vereist, en de geïnstalleerde OpenRegister kan dat niet afdwingen. Werk bij naar %s of later.",
