@@ -1888,7 +1888,11 @@ OC.L10N.register(
         "Intake rules": "Règles d'entrée",
         "New intake rule": "Nouvelle règle d'entrée",
         "No intake rules yet": "Aucune règle d'entrée pour l'instant",
-        "_{imported} imported, {failed} failed, {skipped} skipped of {total} file_::_{imported} imported, {failed} failed, {skipped} skipped of {total} files_": ["{imported} importés, {failed} en échec, {skipped} ignorés sur {total} fichier","{imported} importés, {failed} en échec, {skipped} ignorés sur {total} fichiers"]
+        "_{imported} imported, {failed} failed, {skipped} skipped of {total} file_::_{imported} imported, {failed} failed, {skipped} skipped of {total} files_": ["{imported} importés, {failed} en échec, {skipped} ignorés sur {total} fichier","{imported} importés, {failed} en échec, {skipped} ignorés sur {total} fichiers"],
+        "_This copy has a key for %n placeholder._::_This copy has a key for %n placeholders._": ["Cette copie a une clé pour %n espace réservé.","Cette copie a une clé pour %n espaces réservés."],
+        "_Print %n sheet_::_Print %n sheets_": ["Imprimer %n feuille","Imprimer %n feuilles"],
+        "_%n document is waiting for your signature_::_%n documents are waiting for your signature_": ["%n document attend votre signature","%n documents attendent votre signature"],
+        "_%n document could not be read and nobody in \"{group}\" will be told. Add at least one person to that group._::_%n documents could not be read and nobody in \"{group}\" will be told. Add at least one person to that group._": ["%n document n'a pas pu être lu et personne dans « {group} » ne sera prévenu. Ajoutez au moins une personne à ce groupe.","%n documents n'ont pas pu être lus et personne dans « {group} » ne sera prévenu. Ajoutez au moins une personne à ce groupe."]
     },
     "nplurals=2; plural=(n > 1);"
 )
