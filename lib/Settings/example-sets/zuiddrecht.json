@@ -34,6 +34,7 @@
 			"key": "document-fietspad-lindelaan-1",
 			"register": "filinq",
 			"schema": "documentVersion",
+			"optional": true,
 			"lookups": {
 				"case": {
 					"register": "dossiq",
@@ -62,6 +63,7 @@
 			"key": "document-fietspad-lindelaan-2",
 			"register": "filinq",
 			"schema": "documentVersion",
+			"optional": true,
 			"lookups": {
 				"case": {
 					"register": "dossiq",
@@ -90,6 +92,7 @@
 			"key": "document-fietspad-lindelaan-3",
 			"register": "filinq",
 			"schema": "documentVersion",
+			"optional": true,
 			"lookups": {
 				"case": {
 					"register": "dossiq",
