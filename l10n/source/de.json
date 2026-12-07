@@ -1925,6 +1925,10 @@
         "Acknowledgement of receipt: %s": "Eingangsbestätigung: %s",
         "Intake rules": "Eingangsregeln",
         "New intake rule": "Neue Eingangsregel",
-        "No intake rules yet": "Noch keine Eingangsregeln"
+        "No intake rules yet": "Noch keine Eingangsregeln",
+        "_{imported} imported, {failed} failed, {skipped} skipped of {total} file_::_{imported} imported, {failed} failed, {skipped} skipped of {total} files_": [
+            "{imported} importiert, {failed} fehlgeschlagen, {skipped} übersprungen von {total} Datei",
+            "{imported} importiert, {failed} fehlgeschlagen, {skipped} übersprungen von {total} Dateien"
+        ]
     }
 }
