@@ -124,7 +124,7 @@
 				"sortable": true
 			}
 		],
-		"description": "Organisation-managed term lists — project codenames, local street names, case-file codes — that add an extra recognizer alongside Presidio and regex.",
+		"description": "Organisation-managed term lists (project codenames, local street names, case-file codes) that add an extra recognizer alongside Presidio and regex.",
 		"emptyText": "(function)",
 		"loading": false,
 		"objects": [],

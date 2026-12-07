@@ -45,7 +45,7 @@ class DetectionProviderResolverTest extends TestCase {
 	 *
 	 * @var string
 	 */
-	private const WARNING = 'LLM detection unavailable — fell back to the default detection; results may miss context-dependent entities.';
+	private const WARNING = 'LLM detection unavailable. Fell back to the default detection; results may miss context-dependent entities.';
 
 	/**
 	 * Mocked config.

@@ -26,7 +26,7 @@
 			],
 			"notes": [
 				": Match rules",
-				"form-warning: Add at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches — names alone produce false positives."
+				"form-warning: Add at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches: names alone produce false positives."
 			],
 			"buttons": [
 				{
@@ -121,7 +121,7 @@
 				],
 				"notes": [
 					": Match rules",
-					"form-warning: Warning: only name-based rules are present. Names alone often produce false positives — consider adding a BSN or KvK match."
+					"form-warning: Warning: only name-based rules are present. Names alone often produce false positives. Consider adding a BSN or KvK match."
 				],
 				"buttons": [
 					{
@@ -172,7 +172,7 @@
 			],
 			"notes": [
 				": Match rules",
-				"form-warning: Warning: only name-based rules are present. Names alone often produce false positives — consider adding a BSN or KvK match."
+				"form-warning: Warning: only name-based rules are present. Names alone often produce false positives. Consider adding a BSN or KvK match."
 			],
 			"buttons": [
 				{
@@ -307,7 +307,7 @@
 				"Active"
 			],
 			"notes": [
-				"form-warning: No expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.",
+				"form-warning: No expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.",
 				": Match rules",
 				"form-warning: Add at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches."
 			],
@@ -340,7 +340,7 @@
 				"Match value"
 			],
 			"notes": [
-				"form-warning: No expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.",
+				"form-warning: No expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.",
 				": Match rules"
 			],
 			"buttons": [
@@ -407,7 +407,7 @@
 					"Match value"
 				],
 				"notes": [
-					"form-warning: No expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.",
+					"form-warning: No expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.",
 					": Match rules"
 				],
 				"buttons": [
@@ -560,7 +560,7 @@
 					"Match value"
 				],
 				"notes": [
-					"form-warning: No expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.",
+					"form-warning: No expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.",
 					": Match rules",
 					"form-error: Forbidden by policy permission"
 				],

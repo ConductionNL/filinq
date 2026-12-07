@@ -70,7 +70,7 @@ SPDX-License-Identifier: EUPL-1.2
 								class="anonymiser-backend-warning__link">
 								{{ t('filinq', 'OpenAnonymiser Light (CPU)') }}
 							</a>
-							{{ t('filinq', '— lightweight, no GPU required') }}
+							{{ t('filinq', '(lightweight, no GPU required)') }}
 						</li>
 						<li>
 							<a
@@ -78,7 +78,7 @@ SPDX-License-Identifier: EUPL-1.2
 								class="anonymiser-backend-warning__link">
 								{{ t('filinq', 'OpenAnonymiser (GPU)') }}
 							</a>
-							{{ t('filinq', '— high accuracy, requires a GPU') }}
+							{{ t('filinq', '(high accuracy, requires a GPU)') }}
 						</li>
 						<li>
 							<a
@@ -91,7 +91,7 @@ SPDX-License-Identifier: EUPL-1.2
 									)
 								}}
 							</a>
-							{{ t('filinq', '— via OpenRegister settings') }}
+							{{ t('filinq', '(via OpenRegister settings)') }}
 						</li>
 					</ul>
 					<div class="anonymiser-backend-warning__actions">

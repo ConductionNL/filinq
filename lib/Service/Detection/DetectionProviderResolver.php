@@ -229,7 +229,7 @@ class DetectionProviderResolver {
 			entities: $default->entities,
 			providerUsed: $default->providerUsed,
 			fellBack: true,
-			warning: $this->l10n->t('LLM detection unavailable — fell back to the default detection; results may miss context-dependent entities.')
+			warning: $this->l10n->t('LLM detection unavailable. Fell back to the default detection; results may miss context-dependent entities.')
 		);
 	}//end fallBack()
 }//end class

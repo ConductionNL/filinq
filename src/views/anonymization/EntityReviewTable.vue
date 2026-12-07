@@ -188,7 +188,7 @@
 							{{
 								t(
 									'filinq',
-									'(no relation ids — grondslagen will not persist)',
+									'(no relation ids, so grondslagen will not persist)',
 								)
 							}}
 						</div>

@@ -39,7 +39,7 @@ import { consentStore } from '../../store/store.js'
 					class="dashboard-kpi-link"
 					:to="{ name: 'Consent' }"
 					:aria-label="
-						t('filinq', 'Total Consents — open the consent overview')
+						t('filinq', 'Total Consents: open the consent overview')
 					">
 					<CnStatsBlock
 						:title="t('filinq', 'Total Consents')"
@@ -56,7 +56,7 @@ import { consentStore } from '../../store/store.js'
 					class="dashboard-kpi-link"
 					:to="{ name: 'Consent' }"
 					:aria-label="
-						t('filinq', 'Pending consents — open the consent overview')
+						t('filinq', 'Pending consents: open the consent overview')
 					">
 					<CnStatsBlock
 						:title="t('filinq', 'Pending')"
@@ -73,7 +73,7 @@ import { consentStore } from '../../store/store.js'
 					class="dashboard-kpi-link"
 					:to="{ name: 'Consent' }"
 					:aria-label="
-						t('filinq', 'Approved consents — open the consent overview')
+						t('filinq', 'Approved consents: open the consent overview')
 					">
 					<CnStatsBlock
 						:title="t('filinq', 'Approved')"
@@ -90,7 +90,7 @@ import { consentStore } from '../../store/store.js'
 					class="dashboard-kpi-link"
 					:to="{ name: 'Consent' }"
 					:aria-label="
-						t('filinq', 'Objected consents — open the consent overview')
+						t('filinq', 'Objected consents: open the consent overview')
 					">
 					<CnStatsBlock
 						:title="t('filinq', 'Objected')"
