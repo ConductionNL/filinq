@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\Filinq\Exception\PolicyPermissionDeniedException;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\PolicyCrudServiceInterface;
@@ -403,7 +405,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	private function assertStandingConsentPermission(string $action): void {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			throw new RuntimeException(
+			throw new PolicyPermissionDeniedException(
 				'Standing-consent ' . $action . ' requires an authenticated user.'
 			);
 		}
@@ -416,7 +418,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 			return;
 		}
 
-		throw new RuntimeException(
+		throw new PolicyPermissionDeniedException(
 			sprintf(
 				'Standing-consent %s requires membership in the "%s" group.',
 				$action,
@@ -441,7 +443,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	private function assertProhibitionPermission(string $action): void {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			throw new RuntimeException(
+			throw new PolicyPermissionDeniedException(
 				message: 'Prohibition ' . $action . ' requires an authenticated user.'
 			);
 		}
@@ -454,7 +456,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 			return;
 		}
 
-		throw new RuntimeException(
+		throw new PolicyPermissionDeniedException(
 			message: sprintf(
 				'Prohibition %s requires membership in the "%s" group.',
 				$action,
@@ -589,10 +591,15 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 */
 	private function findOne(string $register, string $schema, string $uuid): ?array {
 		$objectService = $this->settingsService->getObjectService();
-		$object = $objectService->find(
-			id: $uuid,
-			options: new ObjectFindOptions(register: $register, schema: $schema)
-		);
+		try {
+			$object = $objectService->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: $register, schema: $schema)
+			);
+		} catch (DoesNotExistException) {
+			// No record with this id: answer "not found", not a lookup failure.
+			return null;
+		}
 
 		if ($object === null) {
 			return null;

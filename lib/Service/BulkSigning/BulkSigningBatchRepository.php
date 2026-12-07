@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\BulkSigning;
 
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeRepository;
 use OCA\Filinq\Service\ReadsStoredObjectRows;
@@ -128,6 +129,9 @@ class BulkSigningBatchRepository {
 				id: $uuid,
 				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
 			);
+		} catch (DoesNotExistException) {
+			// No record with this id: the contract says null, not a read failure.
+			return null;
 		} catch (Throwable $e) {
 			throw new RuntimeException(message: 'The bulk send could not be read: ' . $e->getMessage(), code: 0, previous: $e);
 		}

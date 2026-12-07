@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\Filinq\Exception\PolicyPermissionDeniedException;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Controller\Support\ServerErrorAnswer;
@@ -87,6 +89,8 @@ class PolicyController extends Controller {
 		try {
 			$this->requireProhibitionPermission(action: 'read');
 			return new JSONResponse($this->crudService->listProhibitions());
+		} catch (PolicyPermissionDeniedException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (Exception $e) {
 			return $this->error(message: 'Failed to list prohibitions: ', exception: $e);
 		}
@@ -118,6 +122,8 @@ class PolicyController extends Controller {
 			}
 
 			return new JSONResponse($record);
+		} catch (PolicyPermissionDeniedException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (Exception $e) {
 			return $this->error(message: 'Failed to load prohibition: ', exception: $e);
 		}
@@ -144,6 +150,8 @@ class PolicyController extends Controller {
 			return new JSONResponse($this->crudService->createProhibition(data: $data), 201);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 400);
+		} catch (PolicyPermissionDeniedException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (Exception $e) {
 			return $this->error(message: 'Failed to create prohibition: ', exception: $e);
 		}
@@ -172,6 +180,10 @@ class PolicyController extends Controller {
 			return new JSONResponse($this->crudService->updateProhibition(uuid: $id, data: $data));
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 400);
+		} catch (PolicyPermissionDeniedException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (DoesNotExistException) {
+			return new JSONResponse(['error' => $this->l10n->t('Prohibition not found')], Http::STATUS_NOT_FOUND);
 		} catch (Exception $e) {
 			return $this->error(message: 'Failed to update prohibition: ', exception: $e);
 		}
@@ -215,6 +227,10 @@ class PolicyController extends Controller {
 			return new JSONResponse(['deleted' => $id]);
 		} catch (ArchivalImmutableException $e) {
 			return $this->retentionProtectedResponse(id: $id, exception: $e);
+		} catch (PolicyPermissionDeniedException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (DoesNotExistException) {
+			return new JSONResponse(['error' => $this->l10n->t('Prohibition not found')], Http::STATUS_NOT_FOUND);
 		} catch (Exception $e) {
 			return $this->error(message: 'Failed to delete prohibition: ', exception: $e);
 		}

@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\Filinq\Kernel\Contracts\PrintJobRepositoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -128,6 +129,9 @@ class PrintJobRepository implements PrintJobRepositoryInterface {
 				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
 				_rbac: false
 			);
+		} catch (DoesNotExistException) {
+			// No record with this id: the contract says null, not a read failure.
+			return null;
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'The print job could not be read: ' . $e->getMessage(),
