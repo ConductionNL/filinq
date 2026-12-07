@@ -1887,7 +1887,8 @@ OC.L10N.register(
         "Acknowledgement of receipt: %s": "Accusé de réception : %s",
         "Intake rules": "Règles d'entrée",
         "New intake rule": "Nouvelle règle d'entrée",
-        "No intake rules yet": "Aucune règle d'entrée pour l'instant"
+        "No intake rules yet": "Aucune règle d'entrée pour l'instant",
+        "_{imported} imported, {failed} failed, {skipped} skipped of {total} file_::_{imported} imported, {failed} failed, {skipped} skipped of {total} files_": ["{imported} importés, {failed} en échec, {skipped} ignorés sur {total} fichier","{imported} importés, {failed} en échec, {skipped} ignorés sur {total} fichiers"]
     },
     "nplurals=2; plural=(n > 1);"
 )
