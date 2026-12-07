@@ -125,23 +125,6 @@ The system SHALL report OCR confidence scores and track an ocrProcessed flag per
 - AND no confidence score SHALL be reported
 - @e2e exclude listing-shape contract; covered by PHPUnit (tests/unit/Service/FileListingServiceTest.php)
 
-## Data Model
-
-### OCR Result (Internal)
-
-| Field | Type | Description |
-|-------|------|-------------|
-| text | string | OCR-extracted text content |
-| confidence | float | Tesseract mean confidence score (0-100) |
-| ocrProcessed | boolean | Whether OCR was performed |
-
-## Architecture
-
-- **Service**: `OCA\Filinq\Service\OcrService` wraps Tesseract OCR via `thiagoalessio/tesseract_ocr`
-- **Integration**: Called by `AnonymizationService::extractAndDetectEntities()` as a pre-processing step before OpenRegister's TextExtractionService
-- **Config**: OCR settings stored in IAppConfig (`ocr_enabled`, `ocr_languages`, `ocr_dpi`)
-- **Dependencies**: Tesseract binary on system, PHP Imagick extension for PDF conversion
-
 <!-- Added by finish-half-built-capabilities (archived 2026-11-20-finish-half-built-capabilities). -->
 
 ### Requirement: An OCR run makes the file itself searchable (REQ-FHB-01)
@@ -214,3 +197,20 @@ final, under signature or a filinq anonymisation output, may not be changed, or 
 - WHEN `addTextLayer()` runs on it
 - THEN it throws naming the reason and the file keeps its bytes
 - @e2e exclude Fail-closed path; covered by PHPUnit `OcrServiceWordsTest::testAddTextLayerThrowsWhenTheLayerIsNotWritten`
+
+## Data Model
+
+### OCR Result (Internal)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| text | string | OCR-extracted text content |
+| confidence | float | Tesseract mean confidence score (0-100) |
+| ocrProcessed | boolean | Whether OCR was performed |
+
+## Architecture
+
+- **Service**: `OCA\Filinq\Service\OcrService` wraps Tesseract OCR via `thiagoalessio/tesseract_ocr`
+- **Integration**: Called by `AnonymizationService::extractAndDetectEntities()` as a pre-processing step before OpenRegister's TextExtractionService
+- **Config**: OCR settings stored in IAppConfig (`ocr_enabled`, `ocr_languages`, `ocr_dpi`)
+- **Dependencies**: Tesseract binary on system, PHP Imagick extension for PDF conversion
