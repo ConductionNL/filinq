@@ -19683,6 +19683,32 @@
                 "@self": {
                     "register": "filinq",
                     "schema": "template",
+                    "slug": "antwoord-op-klacht",
+                    "version": "1.0.0"
+                },
+                "name": {
+                    "nl": "Antwoord op klacht",
+                    "en": "Reply to a complaint"
+                },
+                "description": {
+                    "nl": "Antwoordbrief aan de klager na het oordeel over een klacht (Awb hoofdstuk 9): klachtnummer, onderwerp, het oordeel in woorden, de toelichting en de verwijzing naar de ombudsman. dossiq vult het blok complaint zodra het oordeel is goedgekeurd. Pas deze tekst hier aan en dupliceer hem niet: dossiq zoekt hem op naam.",
+                    "en": "Reply letter to the complainant after the verdict on a complaint (Awb chapter 9): complaint number, subject, the verdict in words, the explanation and the pointer to the ombudsman. dossiq fills the complaint block once the verdict is approved. Edit this text here rather than duplicating it: dossiq looks it up by name."
+                },
+                "content": "{% set words = {'upheld': 'gegrond', 'partly-upheld': 'deels gegrond', 'dismissed': 'ongegrond'} %}\n{% set org = complaint.organisation|default('wij') %}\n<p>{{ complaint.date ? complaint.date|date('d-m-Y') : '' }}</p>\n<p>Klachtnummer: {{ complaint.number|default('') }}<br>\nOnderwerp: {{ complaint.subject|default('uw klacht') }}</p>\n<p>{% if complaint.complainantName %}Geachte {{ complaint.complainantName }}{% else %}Geachte heer, mevrouw{% endif %},</p>\n<p>{% if complaint.receivedAt %}Op {{ complaint.receivedAt|date('d-m-Y') }} hebben wij{% else %}Wij hebben{% endif %} uw klacht over \"{{ complaint.subject|default('uw klacht') }}\" ontvangen. In deze brief leest u ons oordeel.</p>\n<h2>Ons oordeel</h2>\n{% if complaint.verdict == 'inadmissible' %}<p>Wij nemen uw klacht niet in behandeling. Uw klacht is niet-ontvankelijk.</p>\n{% elseif words[complaint.verdict] is defined %}<p>Wij vinden uw klacht {{ words[complaint.verdict] }}.</p>\n{% else %}<p>Ons oordeel: {{ complaint.verdictLabel|default('niet opgegeven') }}.</p>\n{% endif %}<h2>Toelichting</h2>\n<p>{{ complaint.motivation|default('niet opgegeven')|nl2br }}</p>\n<h2>Niet tevreden?</h2>\n<p>Bent u het niet eens met hoe wij uw klacht hebben behandeld? Dan kunt u binnen een jaar na deze brief een klacht indienen bij {{ complaint.ombudsman|default('de Nationale ombudsman') }}.</p>\n<p>Met vriendelijke groet,</p>\n<p>{{ complaint.signatory|default('') }}{% if complaint.signatory and complaint.organisation %}<br>{% endif %}{{ complaint.organisation|default('') }}</p>",
+                "namespace": "dossiq",
+                "format": "A4",
+                "orientation": "P",
+                "category": "klachten",
+                "tags": [
+                    "klacht",
+                    "antwoordbrief"
+                ],
+                "slug": "antwoord-op-klacht"
+            },
+            {
+                "@self": {
+                    "register": "filinq",
+                    "schema": "template",
                     "slug": "woo-besluit"
                 },
                 "name": "Woo-besluit",
