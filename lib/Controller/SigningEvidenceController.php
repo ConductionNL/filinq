@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Controller\Support\MissingRecord;
 use OCA\Filinq\Exception\WaarmerkRefusedException;
 use OCA\Filinq\Kernel\Contracts\SigningEvidenceServiceInterface;
 use OCP\AppFramework\Controller;
@@ -158,6 +159,11 @@ class SigningEvidenceController extends Controller {
 		} catch (WaarmerkRefusedException $e) {
 			return new JSONResponse(array_merge(['error' => $e->getMessage()], $e->getDetails()), $e->getStatus());
 		} catch (Throwable $e) {
+			$missing = MissingRecord::answer(exception: $e);
+			if ($missing !== null) {
+				return $missing;
+			}
+
 			$this->logger->error('Filinq: signing evidence request failed', ['reason' => get_class($e), 'message' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The evidence document could not be made'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}

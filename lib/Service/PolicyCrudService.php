@@ -296,7 +296,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 
 		$existing = $this->getStandingConsent(uuid: $uuid);
 		if ($existing === null) {
-			throw new Exception('Standing consent not found: ' . $uuid);
+			throw new DoesNotExistException('Standing consent not found: ' . $uuid);
 		}
 
 		$payload = array_merge($existing, self::withBases(data: $this->stripFrameworkParams(data: $data)));
@@ -333,7 +333,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 
 		$existing = $this->getStandingConsent(uuid: $uuid);
 		if ($existing === null) {
-			throw new Exception('Standing consent not found: ' . $uuid);
+			throw new DoesNotExistException('Standing consent not found: ' . $uuid);
 		}
 
 		$objectService = $this->settingsService->getObjectService();

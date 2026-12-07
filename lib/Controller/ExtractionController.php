@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Controller\Support\MissingRecord;
 use Exception;
 use OCA\Filinq\Controller\Support\TranslatedErrorAnswer;
 use OCA\Filinq\Exception\ReceiptCaptureRefusedException;
@@ -212,6 +213,11 @@ class ExtractionController extends Controller {
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {
+			$missing = MissingRecord::answer(exception: $e);
+			if ($missing !== null) {
+				return $missing;
+			}
+
 			return $this->errorResponse(message: 'Failed to store correction', exception: $e);
 		}
 

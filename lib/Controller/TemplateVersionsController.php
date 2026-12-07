@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Controller\Support\MissingRecord;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\TemplateVersionServiceInterface;
@@ -135,6 +136,11 @@ class TemplateVersionsController extends Controller {
 			);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
+			$missing = MissingRecord::answer(exception: $e);
+			if ($missing !== null) {
+				return $missing;
+			}
+
 			return $this->requestHandler->buildErrorResponse($e, 'Failed to restore version: ');
 		}
 

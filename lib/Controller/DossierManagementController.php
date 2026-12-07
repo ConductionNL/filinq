@@ -40,6 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Controller\Support\MissingRecord;
 use OCA\Filinq\Kernel\Contracts\DossierManagementServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -284,6 +285,11 @@ class DossierManagementController extends Controller {
 
 			return new JSONResponse(['error' => $e->getMessage()], $code);
 		} catch (Throwable $e) {
+			$missing = MissingRecord::answer(exception: $e);
+			if ($missing !== null) {
+				return $missing;
+			}
+
 			$this->logger->error(
 				'DossierManagementController: unexpected failure',
 				['exception' => $e->getMessage()]
