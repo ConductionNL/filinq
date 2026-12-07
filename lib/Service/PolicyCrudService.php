@@ -406,7 +406,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			throw new PolicyPermissionDeniedException(
-				'Standing-consent ' . $action . ' requires an authenticated user.'
+				message: 'Standing-consent ' . $action . ' requires an authenticated user.'
 			);
 		}
 
@@ -419,7 +419,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 		}
 
 		throw new PolicyPermissionDeniedException(
-			sprintf(
+			message: sprintf(
 				'Standing-consent %s requires membership in the "%s" group.',
 				$action,
 				self::STANDING_CONSENT_GROUP

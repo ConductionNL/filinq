@@ -40,6 +40,8 @@ use Throwable;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
+ *
+ * @spec openspec/specs/api-contract/spec.md
  */
 final class MissingRecord {
 
@@ -49,6 +51,8 @@ final class MissingRecord {
 	 * @param Throwable $exception The failure.
 	 *
 	 * @return bool True when a link in the chain is a not-found failure.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public static function in(Throwable $exception): bool {
 		$current = $exception;
@@ -75,6 +79,8 @@ final class MissingRecord {
 	 * @param string $message The error the caller sees.
 	 *
 	 * @return JSONResponse|null 404, or null when the failure is something else.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public static function answer(Throwable $exception, string $message = 'Not found'): ?JSONResponse {
 		if (self::in(exception: $exception) === false) {
