@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\Filinq\Exception\PolicyPermissionDeniedException;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Controller\Support\ServerErrorAnswer;
@@ -89,6 +91,8 @@ class StandingConsentController extends Controller {
 		try {
 			$this->requireStandingConsentPermission(action: 'read');
 			return new JSONResponse($this->crudService->listStandingConsents());
+		} catch (PolicyPermissionDeniedException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (Exception $e) {
 			return $this->error(message: 'Failed to list standing consents: ', exception: $e);
 		}
@@ -120,6 +124,8 @@ class StandingConsentController extends Controller {
 			}
 
 			return new JSONResponse($record);
+		} catch (PolicyPermissionDeniedException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (Exception $e) {
 			return $this->error(message: 'Failed to load standing consent: ', exception: $e);
 		}
@@ -180,6 +186,8 @@ class StandingConsentController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], 403);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 400);
+		} catch (DoesNotExistException) {
+			return new JSONResponse(['error' => $this->l10n->t('Standing consent not found')], Http::STATUS_NOT_FOUND);
 		} catch (Exception $e) {
 			return $this->error(message: 'Failed to update standing consent: ', exception: $e);
 		}
@@ -208,6 +216,8 @@ class StandingConsentController extends Controller {
 			return new JSONResponse(['deleted' => $id]);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 403);
+		} catch (DoesNotExistException) {
+			return new JSONResponse(['error' => $this->l10n->t('Standing consent not found')], Http::STATUS_NOT_FOUND);
 		} catch (Exception $e) {
 			return $this->error(message: 'Failed to delete standing consent: ', exception: $e);
 		}

@@ -26,51 +26,13 @@ organisationSettings#update, signerIdentitySettings#update,
 detectionProviderSettings#update, detectionProviderSettings#test,
 fieldFill#setEnabled, anonymiserWarning#dismiss, anonymiserWarning#reset.
 
-## Known bugs: these routes answer 500 to a made-up id or an empty body
+## Routes that used to answer 500
 
-Measured on a clean Nextcloud 34 + PostgreSQL 16 (7 Dec 2026). Their admin and
-non-admin calls are left out until each answers 404 or 400; the anonymous refusal
-runs. Fix one, then add its calls back.
-
-- `DELETE /api/dossiers/{dossierId}/documents/{fileId}`
-- `DELETE /api/policy/prohibitions/{id}`
-- `DELETE /api/policy/standing-consents/{id}`
-- `GET /api/dossiers/{dossierId}`
-- `GET /api/mail-archive-imports/{uuid}`
-- `GET /api/policy/prohibitions`
-- `GET /api/policy/prohibitions/{id}`
-- `GET /api/policy/standing-consents`
-- `GET /api/policy/standing-consents/{id}`
-- `GET /api/print/jobs/{id}`
-- `GET /api/print/jobs/{id}/download`
-- `GET /api/signing/batches/{id}`
-- `GET /api/signing/envelopes/{id}`
-- `GET /api/signing/requests/{id}`
-- `GET /api/signing/requests/{id}/audit`
-- `GET /api/signing/verify/{fileId}`
-- `GET /api/signing/{id}/evidence`
-- `POST /api/bridge/deliveries/{id}/retry`
-- `POST /api/bridge/external-documents/{id}/release`
-- `POST /api/bridge/external-documents/{id}/retry`
-- `POST /api/email-ingestion/{uuid}/convert`
-- `POST /api/extraction/{id}/corrections`
-- `POST /api/extraction/{id}/suggest-account`
-- `POST /api/intake/routing-rules`
-- `POST /api/mail-archive-imports/{uuid}/cancel`
-- `POST /api/mail-archive-imports/{uuid}/start`
-- `POST /api/policy/prohibitions`
-- `POST /api/signing/batches/{id}/cancel`
-- `POST /api/signing/batches/{id}/confirm`
-- `POST /api/signing/envelopes/{id}/cancel`
-- `POST /api/signing/envelopes/{id}/sign`
-- `POST /api/signing/requests/{id}/accept`
-- `POST /api/signing/requests/{id}/decline`
-- `POST /api/signing/requests/{id}/sign`
-- `POST /api/signing/{id}/evidence/copy`
-- `POST /api/templates/{id}/versions/{versionId}/restore`
-- `PUT /api/policy/prohibitions/{id}`
-- `PUT /api/policy/standing-consents/{id}`
-- `PUT /api/print/jobs/{id}/status`
+On 7 Dec 2026 39 routes answered 500 to a made-up id or an empty body, so their
+admin and non-admin calls were left out. They now answer 404 (unknown id), 403
+(a policy surface the caller may not use) or 400 (missing fields), and every one
+of them carries its anonymous, non-admin and admin call again. A new route that
+answers 500 to a made-up id is a bug to fix, not a call to leave out.
 
 `00 setup` creates the non-admin user `newman-reach-user` and an app password per
 user; `99 teardown` revokes them. Nothing depends on demo data.

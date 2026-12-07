@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Controller\Support\MissingRecord;
 use Exception;
 use OCA\Filinq\Controller\Support\TranslatedErrorAnswer;
 use OCA\Filinq\Kernel\Contracts\GlAccountSuggestionServiceInterface;
@@ -112,6 +113,11 @@ class GlAccountSuggestionController extends Controller {
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {
+			$missing = MissingRecord::answer(exception: $e);
+			if ($missing !== null) {
+				return $missing;
+			}
+
 			return $this->errorResponse(message: 'Failed to compute GL-account suggestion', exception: $e);
 		}
 

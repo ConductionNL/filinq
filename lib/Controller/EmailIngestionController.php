@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Controller\Support\MissingRecord;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\EmailDocumentRepositoryInterface;
 use OCA\Filinq\Kernel\Contracts\EmailIngestionServiceInterface;
@@ -170,6 +171,11 @@ class EmailIngestionController extends Controller {
 
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $status);
 		} catch (Throwable $e) {
+			$missing = MissingRecord::answer(exception: $e);
+			if ($missing !== null) {
+				return $missing;
+			}
+
 			$this->logger->error('[EmailIngestionController] request failed', ['exception' => $e->getMessage()]);
 
 			return new JSONResponse(data: ['error' => 'failed'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);

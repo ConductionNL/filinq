@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Exception\IntakeRefusedException;
 use OCA\Filinq\Kernel\Contracts\IntakeRoutingServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -86,8 +87,9 @@ class IntakeRoutingService implements IntakeRoutingServiceInterface {
 		bool $requiresAcceptance,
 	): array {
 		if ($declaringApp === '' || $typeReference === '') {
-			throw new RuntimeException(
-				message: 'A routing declaration names the app making it and the record type it is about.'
+			throw new IntakeRefusedException(
+				message: 'A routing declaration names the app making it and the record type it is about.',
+				status: 400
 			);
 		}
 

@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Controller\Support\MissingRecord;
 use InvalidArgumentException;
 use OCA\Filinq\Service\MailArchive\MailArchiveImportService;
 use OCA\Filinq\Service\MailArchive\MailArchiveSettings;
@@ -205,6 +206,11 @@ class MailArchiveImportController extends Controller {
 
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $code);
 		} catch (Throwable $e) {
+			$missing = MissingRecord::answer(exception: $e);
+			if ($missing !== null) {
+				return $missing;
+			}
+
 			$this->logger->error('[MailArchiveImportController] request failed', ['exception' => $e->getMessage()]);
 
 			return new JSONResponse(data: ['error' => 'failed'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);

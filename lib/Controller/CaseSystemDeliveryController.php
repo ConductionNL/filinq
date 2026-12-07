@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCP\AppFramework\Db\DoesNotExistException;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\BridgeApiInterface;
@@ -178,6 +179,8 @@ class CaseSystemDeliveryController extends Controller {
 			}
 
 			return new JSONResponse(['error' => $e->getMessage()], $status);
+		} catch (DoesNotExistException) {
+			return new JSONResponse(['error' => 'Delivery not found'], Http::STATUS_NOT_FOUND);
 		}
 
 	}//end retry()

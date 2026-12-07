@@ -76,7 +76,7 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 		$nodes = $userFolder->getById($fileId);
 
 		if (empty($nodes) === true) {
-			throw new RuntimeException('File not found: ' . $fileId);
+			throw new RuntimeException('File not found: ' . $fileId, 404);
 		}
 
 		$file = $nodes[0];
