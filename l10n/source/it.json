@@ -1,5 +1,9 @@
 {
     "translations": {
+        "_{done} of {total} document reached._::_{done} of {total} documents reached._": [
+            "{done} di {total} documento raggiunto.",
+            "{done} di {total} documenti raggiunti."
+        ],
         "_The file is anonymized._::_All {total} files anonymized._": [
             "Il file è anonimizzato.",
             "Tutti i {total} file sono anonimizzati."

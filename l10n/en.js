@@ -1,6 +1,8 @@
 OC.L10N.register(
     "filinq",
     {
+        "_{done} of {total} document reached._::_{done} of {total} documents reached._": ["{done} of {total} document reached.","{done} of {total} documents reached."],
+        "_{imported} imported, {failed} failed, {skipped} skipped of {total} file_::_{imported} imported, {failed} failed, {skipped} skipped of {total} files_": ["{imported} imported, {failed} failed, {skipped} skipped of {total} file","{imported} imported, {failed} failed, {skipped} skipped of {total} files"],
         "Dossier \"{name}\" (%n document)": ["Dossier \"{name}\" (%n document)","Dossier \"{name}\" (%n documents)"],
         "Print %n sheet": ["Print %n sheet","Print %n sheets"],
         "%n document is waiting for your signature": ["%n document is waiting for your signature","%n documents are waiting for your signature"],
