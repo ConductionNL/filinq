@@ -9,7 +9,7 @@
 			{{
 				t(
 					'filinq',
-					'This composes a draft signing request only. Sending for signature, provider binding and signer-identity assertion are not available yet — the signature level below records your intent but is not yet cryptographically enforced.',
+					'This composes a draft signing request only. Sending for signature, provider binding and signer-identity assertion are not available yet. The signature level below records your intent but is not yet cryptographically enforced.',
 				)
 			}}
 		</NcNoteCard>

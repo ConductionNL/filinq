@@ -76,7 +76,7 @@ export default {
 			if (this.allEnabled) {
 				return t(
 					'filinq',
-					'All entity types are detected. Turn a type off to stop detecting it automatically — you can still add it manually per document.',
+					'All entity types are detected. Turn a type off to stop detecting it automatically. You can still add it manually per document.',
 				)
 			}
 			return t(

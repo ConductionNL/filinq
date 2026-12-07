@@ -1405,11 +1405,11 @@
         "AppAPI is not installed. Install AppAPI from the App Store before installing OpenAnonymiser.": "AppAPI n'est pas installé. Installez AppAPI depuis l'App Store avant d'installer OpenAnonymiser.",
         "Entity recognition is running in regex-only mode. For higher-quality anonymisation, install one of the supported backends:": "La reconnaissance d'entités fonctionne en mode regex uniquement. Pour une anonymisation de meilleure qualité, installez l'un des moteurs pris en charge :",
         "OpenAnonymiser Light (CPU)": "OpenAnonymiser Light (CPU)",
-        "— lightweight, no GPU required": "— léger, aucun GPU requis",
+        "(lightweight, no GPU required)": "— léger, aucun GPU requis",
         "OpenAnonymiser (GPU)": "OpenAnonymiser (GPU)",
-        "— high accuracy, requires a GPU": "— haute précision, nécessite un GPU",
+        "(high accuracy, requires a GPU)": "— haute précision, nécessite un GPU",
         "Configure a custom anonymisation endpoint": "Configurer un point de terminaison d'anonymisation personnalisé",
-        "— via OpenRegister settings": "— via les réglages d'OpenRegister",
+        "(via OpenRegister settings)": "— via les réglages d'OpenRegister",
         "Dismiss": "Ignorer",
         "Failed to dismiss the anonymiser backend warning": "Échec de la fermeture de l'avertissement sur le moteur d'anonymisation",
         "Show anonymiser backend warning": "Afficher l'avertissement sur le moteur d'anonymisation",
@@ -1418,7 +1418,7 @@
         "app-availability.title": "Application requise indisponible",
         "app-availability.description": "Cette application nécessite l'installation et l'activation d'OpenRegister.",
         "app-availability.action": "Installer OpenRegister",
-        "(no relation ids — grondslagen will not persist)": "(aucun identifiant de relation — les grondslagen ne seront pas conservés)",
+        "(no relation ids, so grondslagen will not persist)": "(aucun identifiant de relation — les grondslagen ne seront pas conservés)",
         "{n} already-existing relations skipped (idempotent).": "{n} relations déjà existantes ignorées (idempotent).",
         "{n} detected entities have no relation id.": "{n} entités détectées n'ont pas d'identifiant de relation.",
         "{n} occurrences added to the anonymisation list.": "{n} occurrences ajoutées à la liste d'anonymisation.",
@@ -1436,7 +1436,7 @@
         "Active": "Actif",
         "Actor": "Acteur",
         "Add an exact text occurrence (or recurring value) to this file's anonymisation list. The text is matched against the file's extracted chunks; one EntityRelation is created per occurrence found.": "Ajoutez une occurrence de texte exacte (ou une valeur récurrente) à la liste d'anonymisation de ce fichier. Le texte est comparé aux fragments extraits du fichier ; une EntityRelation est créée par occurrence trouvée.",
-        "Add at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches — names alone produce false positives.": "Ajoutez au moins une règle de correspondance. Préférez les identifiants stables (BSN/KvK) aux correspondances par nom uniquement — les noms seuls produisent des faux positifs.",
+        "Add at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches: names alone produce false positives.": "Ajoutez au moins une règle de correspondance. Préférez les identifiants stables (BSN/KvK) aux correspondances par nom uniquement — les noms seuls produisent des faux positifs.",
         "Add at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches.": "Ajoutez au moins une règle de correspondance. Préférez les identifiants stables (BSN/KvK) aux correspondances par nom uniquement.",
         "Add manual entity": "Ajouter une entité manuelle",
         "Add manual entity to {file}": "Ajouter une entité manuelle à {file}",
@@ -1614,7 +1614,7 @@
         "No consent records found": "Aucun enregistrement de consentement trouvé",
         "No entities detected — original file is fine to publish.": "Aucune entité détectée — le fichier d'origine peut être publié.",
         "No entities detected in this file.": "Aucune entité détectée dans ce fichier.",
-        "No expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.": "Aucune expiration définie — ce consentement permanent restera en vigueur indéfiniment. Envisagez de définir une date « Valable jusqu'au ».",
+        "No expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.": "Aucune expiration définie — ce consentement permanent restera en vigueur indéfiniment. Envisagez de définir une date « Valable jusqu'au ».",
         "No files in this dossier": "Aucun fichier dans ce dossier",
         "No pending signing requests": "Aucune demande de signature en attente",
         "No publication prohibitions defined.": "Aucune interdiction de publication définie.",
@@ -1715,7 +1715,7 @@
         "Verify": "Vérifier",
         "View Details": "Voir les détails",
         "View mode": "Mode d'affichage",
-        "Warning: only name-based rules are present. Names alone often produce false positives — consider adding a BSN or KvK match.": "Avertissement : seules des règles basées sur le nom sont présentes. Les noms seuls produisent souvent des faux positifs — envisagez d'ajouter une correspondance BSN ou KvK.",
+        "Warning: only name-based rules are present. Names alone often produce false positives. Consider adding a BSN or KvK match.": "Avertissement : seules des règles basées sur le nom sont présentes. Les noms seuls produisent souvent des faux positifs — envisagez d'ajouter une correspondance BSN ou KvK.",
         "what would you like to anonymize today?": "que souhaitez-vous anonymiser aujourd'hui ?",
         "When enabled, anonymised files are converted to PDF/A-3b before being written back to Nextcloud Files. PDF flattens the text into a glyph stream, which makes the redaction much harder to revert by editing the document, and strips most metadata channels that would otherwise still name the original entities. When disabled, anonymised files keep their native format (DOCX, ODT, …). Callers can still override per-request by sending outputFormat: \"pdf\" or \"preserve\".": "Lorsque cette option est activée, les fichiers anonymisés sont convertis au format PDF/A-3b avant d'être réécrits dans Nextcloud Files. Le PDF aplatit le texte en un flux de glyphes, ce qui rend le caviardage beaucoup plus difficile à annuler par modification du document, et supprime la plupart des canaux de métadonnées qui nommeraient encore les entités d'origine. Lorsqu'elle est désactivée, les fichiers anonymisés conservent leur format natif (DOCX, ODT, …). Les appelants peuvent toujours contourner par requête en envoyant outputFormat : \"pdf\" ou \"preserve\".",
         "Whole word only": "Mot entier uniquement",
@@ -1929,7 +1929,11 @@
         "_{imported} imported, {failed} failed, {skipped} skipped of {total} file_::_{imported} imported, {failed} failed, {skipped} skipped of {total} files_": [
             "{imported} importés, {failed} en échec, {skipped} ignorés sur {total} fichier",
             "{imported} importés, {failed} en échec, {skipped} ignorés sur {total} fichiers"
-        ]
+        ],
+        "_This copy has a key for %n placeholder._::_This copy has a key for %n placeholders._": ["Cette copie a une clé pour %n espace réservé.", "Cette copie a une clé pour %n espaces réservés."],
+        "_Print %n sheet_::_Print %n sheets_": ["Imprimer %n feuille", "Imprimer %n feuilles"],
+        "_%n document is waiting for your signature_::_%n documents are waiting for your signature_": ["%n document attend votre signature", "%n documents attendent votre signature"],
+        "_%n document could not be read and nobody in \"{group}\" will be told. Add at least one person to that group._::_%n documents could not be read and nobody in \"{group}\" will be told. Add at least one person to that group._": ["%n document n'a pas pu être lu et personne dans « {group} » ne sera prévenu. Ajoutez au moins une personne à ce groupe.", "%n documents n'ont pas pu être lus et personne dans « {group} » ne sera prévenu. Ajoutez au moins une personne à ce groupe."]
     },
     "pluralForm": "nplurals=2; plural=(n > 1);"
 }

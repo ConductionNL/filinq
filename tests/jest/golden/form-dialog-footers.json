@@ -3,7 +3,7 @@
 		"empty": {
 			"title": "Add publish-never rule",
 			"noClose": false,
-			"text": "ActiveMatch rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches — names alone produce false positives.Add match rule",
+			"text": "ActiveMatch rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches: names alone produce false positives.Add match rule",
 			"fields": [
 				{
 					"type": "x-nctextfield",
@@ -525,7 +525,7 @@
 		"empty": {
 			"title": "Edit publish-never rule",
 			"noClose": false,
-			"text": "ActiveMatch rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches — names alone produce false positives.Add match rule",
+			"text": "ActiveMatch rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches: names alone produce false positives.Add match rule",
 			"fields": [
 				{
 					"type": "x-nctextfield",
@@ -1047,7 +1047,7 @@
 		"empty": {
 			"title": "Add standing consent",
 			"noClose": false,
-			"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches.Add match rule",
+			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches.Add match rule",
 			"fields": [
 				{
 					"type": "x-nctextfield",
@@ -1118,7 +1118,7 @@
 		"filled": {
 			"title": "Add standing consent",
 			"noClose": false,
-			"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 			"fields": [
 				{
 					"type": "x-nctextfield",
@@ -1201,7 +1201,7 @@
 			"view": {
 				"title": "Add standing consent",
 				"noClose": false,
-				"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
 					{
 						"type": "x-nctextfield",
@@ -1311,7 +1311,7 @@
 			"view": {
 				"title": "Add standing consent",
 				"noClose": false,
-				"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
 					{
 						"type": "x-nctextfield",
@@ -1395,7 +1395,7 @@
 			"view": {
 				"title": "Add standing consent",
 				"noClose": false,
-				"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
 					{
 						"type": "x-nctextfield",
@@ -1489,7 +1489,7 @@
 		"parentBusy": {
 			"title": "Add standing consent",
 			"noClose": false,
-			"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 			"fields": [
 				{
 					"type": "x-nctextfield",
@@ -1572,7 +1572,7 @@
 		"empty": {
 			"title": "Edit standing consent",
 			"noClose": false,
-			"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches.Add match rule",
+			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches.Add match rule",
 			"fields": [
 				{
 					"type": "x-nctextfield",
@@ -1643,7 +1643,7 @@
 		"filled": {
 			"title": "Edit standing consent",
 			"noClose": false,
-			"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 			"fields": [
 				{
 					"type": "x-nctextfield",
@@ -1726,7 +1726,7 @@
 			"view": {
 				"title": "Edit standing consent",
 				"noClose": false,
-				"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
 					{
 						"type": "x-nctextfield",
@@ -1836,7 +1836,7 @@
 			"view": {
 				"title": "Edit standing consent",
 				"noClose": false,
-				"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
 					{
 						"type": "x-nctextfield",
@@ -1920,7 +1920,7 @@
 			"view": {
 				"title": "Edit standing consent",
 				"noClose": false,
-				"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
 					{
 						"type": "x-nctextfield",
@@ -2014,7 +2014,7 @@
 		"parentBusy": {
 			"title": "Edit standing consent",
 			"noClose": false,
-			"text": "ActiveNo expiry set — this standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
+			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 			"fields": [
 				{
 					"type": "x-nctextfield",

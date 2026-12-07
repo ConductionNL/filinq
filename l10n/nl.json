@@ -12,7 +12,7 @@
         "The submitted form could not be filed as a document.": "Het ingediende formulier kon niet als document worden opgeslagen.",
         "The linked document could not be found, or you do not have access to it.": "Het gekoppelde document is niet gevonden, of je hebt er geen toegang toe.",
         "Organisation": "Organisatie",
-        "LLM detection unavailable — fell back to the default detection; results may miss context-dependent entities.": "LLM-detectie niet beschikbaar — teruggevallen op de standaarddetectie; de resultaten kunnen contextafhankelijke entiteiten missen.",
+        "LLM detection unavailable. Fell back to the default detection; results may miss context-dependent entities.": "LLM-detectie niet beschikbaar: teruggevallen op de standaarddetectie; de resultaten kunnen contextafhankelijke entiteiten missen.",
         "The signing request was withdrawn.": "Het ondertekeningsverzoek is ingetrokken.",
         "Documents waiting to be filed": "Documenten die wachten om te worden ingedeeld",
         "Waiting for your signature": "Wacht op je handtekening",

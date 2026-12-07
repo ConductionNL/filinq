@@ -38,11 +38,11 @@ const FORMS = {
 			edit: t('filinq', 'Edit publish-never rule'),
 			noRules: t(
 				'filinq',
-				'Add at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches — names alone produce false positives.',
+				'Add at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches: names alone produce false positives.',
 			),
 			onlyNames: t(
 				'filinq',
-				'Warning: only name-based rules are present. Names alone often produce false positives — consider adding a BSN or KvK match.',
+				'Warning: only name-based rules are present. Names alone often produce false positives. Consider adding a BSN or KvK match.',
 			),
 		}),
 		fields: () => [
@@ -100,7 +100,7 @@ const FORMS = {
 			edit: t('filinq', 'Edit standing consent'),
 			noExpiry: t(
 				'filinq',
-				'No expiry set — this standing consent will remain in force indefinitely. Consider setting a "Valid until" date.',
+				'No expiry set. This standing consent will remain in force indefinitely. Consider setting a "Valid until" date.',
 			),
 			noRules: t(
 				'filinq',

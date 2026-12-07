@@ -135,7 +135,7 @@
 				:description="
 					t(
 						'filinq',
-						'Off by default. When enabled, files with a higher confidentiality label are analysed sooner — a suggestion only, it never skips, blocks or redacts files.',
+						'Off by default. When enabled, files with a higher confidentiality label are analysed sooner. This is a suggestion only: it never skips, blocks or redacts files.',
 					)
 				" />
 
@@ -261,7 +261,7 @@
 						{{
 							t(
 								'filinq',
-								'Controls what the anonymise endpoints write back to Nextcloud Files by default. "PDF only" converts the result to PDF/A-3b and then deletes the native-format intermediate, so no re-editable copy of the redacted document is left behind — PDF flattens the text into a glyph stream and strips most metadata channels that would otherwise still name the original entities. "PDF and native file" also keeps the native version (DOCX, ODT, …) alongside the PDF. "Native format only" skips conversion entirely. Callers can always override per-request by sending outputFormat: "pdf-only", "pdf", or "preserve".',
+								'Controls what the anonymise endpoints write back to Nextcloud Files by default. "PDF only" converts the result to PDF/A-3b and then deletes the native-format intermediate, so no re-editable copy of the redacted document is left behind. PDF flattens the text into a glyph stream and strips most metadata channels that would otherwise still name the original entities. "PDF and native file" also keeps the native version (DOCX, ODT, …) alongside the PDF. "Native format only" skips conversion entirely. Callers can always override per-request by sending outputFormat: "pdf-only", "pdf", or "preserve".',
 							)
 						}}
 					</div>
@@ -380,7 +380,7 @@
 				:description="
 					t(
 						'filinq',
-						'Propose a default legal basis (grondslag) per detected entity type. After analysis, each detected entity is pre-filled with the selected basis (or bases) for its type when none has been assigned yet — operators can always override, and entity types left unmapped get no proposal.',
+						'Propose a default legal basis (grondslag) per detected entity type. After analysis, each detected entity is pre-filled with the selected basis (or bases) for its type when none has been assigned yet. Operators can always override, and entity types left unmapped get no proposal.',
 					)
 				">
 				<div v-if="grondslagBaseOptions.length === 0" class="setting-item">
@@ -790,16 +790,16 @@
 								color: var(--color-main-text);
 							">
 							<option value="SES">
-								{{ t('filinq', 'SES — Simple Electronic Signature') }}
+								{{ t('filinq', 'SES: Simple Electronic Signature') }}
 							</option>
 							<option value="AdES">
-								{{ t('filinq', 'AdES — Advanced Electronic Signature') }}
+								{{ t('filinq', 'AdES: Advanced Electronic Signature') }}
 							</option>
 							<option value="QES">
 								{{
 									t(
 										'filinq',
-										'QES — Qualified Electronic Signature (PKIoverheid)',
+										'QES: Qualified Electronic Signature (PKIoverheid)',
 									)
 								}}
 							</option>
@@ -1354,16 +1354,16 @@ export default {
 					value: 'pdf-only',
 					label: t(
 						'filinq',
-						'PDF only — delete the native anonymised file (recommended)',
+						'PDF only: delete the native anonymised file (recommended)',
 					),
 				},
 				{
 					value: 'pdf',
-					label: t('filinq', 'PDF and native file — keep both'),
+					label: t('filinq', 'PDF and native file (keep both)'),
 				},
 				{
 					value: 'preserve',
-					label: t('filinq', 'Native format only — no PDF conversion'),
+					label: t('filinq', 'Native format only (no PDF conversion)'),
 				},
 			]
 		},
@@ -1842,7 +1842,7 @@ export default {
 			} catch {
 				this.confidentialityVocabularyError = t(
 					'filinq',
-					'Invalid JSON — the previous vocabulary was kept.',
+					'Invalid JSON. The previous vocabulary was kept.',
 				)
 				return
 			}

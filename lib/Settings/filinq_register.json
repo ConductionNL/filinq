@@ -258,7 +258,7 @@
                         "default": "document"
                     },
                     "documentId": {
-                        "description": "Verwijzing naar het document dat gepubliceerd moet worden. Verplicht voor scope=document, VERBODEN voor scope=entity (standing consent) — die conditie is per record en wordt afgedwongen door ConsentScopeValidator, niet door dit schema. Zie openspec/specs/consent-management/spec.md: \"documentId MUST be required only for scope=document records\".",
+                        "description": "Verwijzing naar het document dat gepubliceerd moet worden. Verplicht voor scope=document, VERBODEN voor scope=entity (standing consent). Die conditie is per record en wordt afgedwongen door ConsentScopeValidator, niet door dit schema. Zie openspec/specs/consent-management/spec.md: \"documentId MUST be required only for scope=document records\".",
                         "type": "string",
                         "required": false,
                         "visible": true,
@@ -2616,7 +2616,7 @@
                         "default": "caseInsensitive"
                     },
                     "fuzzy": {
-                        "description": "Geaccepteerd maar genegeerd in deze versie — benaderend (fuzzy) matchen is uitgesteld naar een toekomstige versie (zie design.md Open Questions).",
+                        "description": "Geaccepteerd maar genegeerd in deze versie: benaderend (fuzzy) matchen is uitgesteld naar een toekomstige versie (zie design.md Open Questions).",
                         "type": "boolean",
                         "visible": true,
                         "order": 5,
@@ -2989,7 +2989,7 @@
                 ],
                 "properties": {
                     "value": {
-                        "description": "De term die gezocht wordt (bijv. een projectcodenaam, straatnaam of dossierkenmerk). Dit is de zoekterm zelf, geen weergavetekst — niet vertaalbaar.",
+                        "description": "De term die gezocht wordt (bijv. een projectcodenaam, straatnaam of dossierkenmerk). Dit is de zoekterm zelf, geen weergavetekst, dus niet vertaalbaar.",
                         "type": "string",
                         "required": true,
                         "visible": true,
@@ -4753,7 +4753,7 @@
                 "properties": {
                     "name": {
                         "title": "Name",
-                        "description": "Naam van het dossier — komt overeen met de naam van de gekoppelde Nextcloud-map op het moment van aanmaken.",
+                        "description": "Naam van het dossier. Komt overeen met de naam van de gekoppelde Nextcloud-map op het moment van aanmaken.",
                         "type": "string",
                         "required": true,
                         "visible": true,
@@ -4775,7 +4775,7 @@
                     },
                     "bases": {
                         "title": "Bases",
-                        "description": "Array van slugs die verwijzen naar `base`-objecten — de Woo Art. 5 uitzonderingsgronden op basis waarvan het dossier geanonimiseerd wordt. Consumer-side resolution (Filinq's anonymisation-grondslagen-summary) zoekt de slug op in het `base`-register.",
+                        "description": "Array van slugs die verwijzen naar `base`-objecten: de Woo Art. 5 uitzonderingsgronden op basis waarvan het dossier geanonimiseerd wordt. Consumer-side resolution (Filinq's anonymisation-grondslagen-summary) zoekt de slug op in het `base`-register.",
                         "type": "array",
                         "required": false,
                         "visible": true,
@@ -4813,7 +4813,7 @@
                     },
                     "documents": {
                         "title": "Documents",
-                        "description": "Expliciete lidmaatschapslijst: Nextcloud file-node-referenties van documenten die bij dit dossier horen. OPTIONEEL en additief — de strikte gelijkstelling map=dossier is losgelaten, zodat één document lid kan zijn van meerdere dossiers. Het effectieve lidmaatschap is de gededupliceerde vereniging van de bestanden in de gebonden `@self.folder` en de referenties hier. Een referentie waarvan het doelbestand niet meer bestaat wordt zichtbaar gemarkeerd, nooit stil weggelaten.",
+                        "description": "Expliciete lidmaatschapslijst: Nextcloud file-node-referenties van documenten die bij dit dossier horen. OPTIONEEL en additief: de strikte gelijkstelling map=dossier is losgelaten, zodat één document lid kan zijn van meerdere dossiers. Het effectieve lidmaatschap is de gededupliceerde vereniging van de bestanden in de gebonden `@self.folder` en de referenties hier. Een referentie waarvan het doelbestand niet meer bestaat wordt zichtbaar gemarkeerd, nooit stil weggelaten.",
                         "type": "array",
                         "required": false,
                         "visible": true,
@@ -5283,7 +5283,7 @@
                 ],
                 "properties": {
                     "sourceFileId": {
-                        "description": "Nextcloud bestands-ID van het originele (niet-geanonimiseerde) document — idempotentiesleutel",
+                        "description": "Nextcloud bestands-ID van het originele (niet-geanonimiseerde) document (idempotentiesleutel)",
                         "type": "integer",
                         "required": true,
                         "visible": true,
@@ -5312,7 +5312,7 @@
                         "maxLength": 4096
                     },
                     "anonymizedFileId": {
-                        "description": "Nextcloud bestands-ID van het geanonimiseerde resultaat — sleutel voor de omgekeerde zoekopdracht",
+                        "description": "Nextcloud bestands-ID van het geanonimiseerde resultaat (sleutel voor de omgekeerde zoekopdracht)",
                         "type": "integer",
                         "required": true,
                         "visible": true,
@@ -5746,7 +5746,7 @@
                         "title": "Match rules"
                     },
                     "reason": {
-                        "description": "Short justification — gerechtelijk bevel, minderjarige bescherming, undercover, categorical privacy-board.",
+                        "description": "Short justification: gerechtelijk bevel, minderjarige bescherming, undercover, categorical privacy-board.",
                         "type": "string",
                         "required": true,
                         "visible": true,

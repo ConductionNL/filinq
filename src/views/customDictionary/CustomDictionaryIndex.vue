@@ -22,7 +22,7 @@ import { resolveI18nValue } from '../../utils/registerI18n.js'
 			:description="
 				t(
 					'filinq',
-					'Organisation-managed term lists — project codenames, local street names, case-file codes — that add an extra recognizer alongside Presidio and regex.',
+					'Organisation-managed term lists (project codenames, local street names, case-file codes) that add an extra recognizer alongside Presidio and regex.',
 				)
 			"
 			:showTitle="true"
