@@ -101,6 +101,38 @@ class ContractTermsTest extends TestCase {
 	}//end testNoTermsNoProposals()
 
 	/**
+	 * A raw date in no known shape is not normalised.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownDateShapeIsNotADate(): void {
+		$extractor = new ContractTermExtractor();
+
+		$this->assertNull($extractor->normaliseDate(raw: 'next tuesday'));
+		$this->assertNull($extractor->normaliseDate(raw: '2026/01/01'));
+		$this->assertSame('2026-03-01', $extractor->normaliseDate(raw: '1 maart 2026'));
+
+	}//end testAnUnknownDateShapeIsNotADate()
+
+	/**
+	 * An amount that opens with its label is proposed with the labelled confidence.
+	 *
+	 * @return void
+	 */
+	public function testALabelledAmountIsSurerThanABareOne(): void {
+		$extractor = new ContractTermExtractor();
+
+		$labelled = $this->byField($extractor->extract(text: 'Contractwaarde: € 1.000,00'));
+		$bare = $this->byField($extractor->extract(text: 'Wij ontvingen € 1.000,00'));
+
+		$this->assertSame('1000', $labelled['value']['value']);
+		$this->assertSame(0.75, $labelled['value']['confidence']);
+		$this->assertSame(0.75, $labelled['currency']['confidence']);
+		$this->assertSame(0.5, $bare['value']['confidence']);
+
+	}//end testALabelledAmountIsSurerThanABareOne()
+
+	/**
 	 * Proposals keyed by field.
 	 *
 	 * @param list<array{field: string, value: string, confidence: float}> $terms The proposals.
