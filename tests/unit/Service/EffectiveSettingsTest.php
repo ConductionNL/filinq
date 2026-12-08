@@ -243,7 +243,8 @@ class EffectiveSettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaultHuisstijlComesFromTheOrganisationAndIsReadOnce(): void {
-		$this->objects->expects($this->once())->method('searchObjectsBySlug')->willReturn([['uuid' => 'os-1', 'defaultHuisstijl' => ' hs-demostad ', '@self' => ['organisation' => self::ORG_A]]]);
+		$row = ['uuid' => 'os-1', 'defaultHuisstijl' => ' hs-demostad ', '@self' => ['organisation' => self::ORG_A]];
+		$this->objects->expects($this->once())->method('searchObjectsBySlug')->willReturn([$row]);
 		$settings = $this->effective();
 
 		$this->assertSame('hs-demostad', $settings->defaultHuisstijl());
