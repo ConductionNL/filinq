@@ -140,4 +140,29 @@ class AnonymiserBackendStateClientTest extends TestCase {
 		$this->assertNull($client->refusalReason($state));
 
 	}//end testARegexFallbackIsALiveDetector()
+
+	/**
+	 * A state in a shape filinq does not know is unknown, and says so in the log.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownShapeIsUnknown(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(
+			new class {
+				public function getState(): array {
+					return ['activeMethod' => 'regex'];
+				}
+			}
+		);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('OpenRegister AnonymisationBackendService answered in a shape filinq does not know');
+
+		$state = (new AnonymiserBackendStateClient(container: $container, logger: $logger))->getState();
+
+		$this->assertFalse($state['known']);
+		$this->assertNull($state['effectiveMethod']);
+
+	}//end testAnUnknownShapeIsUnknown()
 }//end class

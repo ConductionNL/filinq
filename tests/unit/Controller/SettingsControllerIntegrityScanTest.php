@@ -220,4 +220,18 @@ class SettingsControllerIntegrityScanTest extends TestCase {
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'register unavailable'], $response->getData());
 	}//end testAFailingScanAnswers500()
+
+	/**
+	 * A last run that cannot be read answers 500 with its message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableLastRunAnswers500(): void {
+		$this->scan->method('last')->willThrowException(new RuntimeException('config store down'));
+
+		$response = $this->controller(user: 'admin', isAdmin: true)->integrityScanLast();
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'config store down'], $response->getData());
+	}//end testAnUnreadableLastRunAnswers500()
 }//end class

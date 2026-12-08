@@ -22,12 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\ConfidentialityLabel;
 use OCA\Filinq\Service\ConfidentialityLabelService;
 use OCA\Filinq\Service\Conversion\OutputLayoutResolver;
 use OCA\Filinq\Service\FolderFileEnumerator;
 use OCA\Filinq\Service\Review\ReviewRenditionRepository;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use OCP\Files\Node;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -98,6 +100,67 @@ class FolderFileEnumeratorRenditionTest extends TestCase {
 		$this->assertSame(expected: [10, 11], actual: $this->ids(files: $enumerator->enumerate(folder: $folder)));
 
 	}//end testWithoutTheRepositoryNothingIsLeftOut()
+
+
+	/**
+	 * The recursive walk descends into subfolders, skips the output subfolder and ignores nodes that are no file.
+	 *
+	 * @return void
+	 */
+	public function testTheRecursiveWalkTakesOnlyFilesFromSubfolders(): void {
+		$sub = $this->folder(files: [$this->file(id: 40, name: 'bijlage.docx')]);
+		$sub->method('getName')->willReturn('bijlagen');
+		$output = $this->folder(files: [$this->file(id: 50, name: 'brief.docx')]);
+		$output->method('getName')->willReturn('geanonimiseerd');
+		$output->expects($this->never())->method('getDirectoryListing');
+		$folder = $this->folder(files: [$this->file(id: 10, name: 'brief.txt'), $this->createMock(originalClassName: Node::class), $sub, $output]);
+
+		$layout = $this->createMock(originalClassName: OutputLayoutResolver::class);
+		$layout->method('getSubfolderName')->willReturn('geanonimiseerd');
+		$enumerator = new FolderFileEnumerator(
+			layout: $layout,
+			confidentialityLabel: $this->createMock(originalClassName: ConfidentialityLabelService::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			renditions: $this->createMock(originalClassName: ReviewRenditionRepository::class)
+		);
+
+		$this->assertSame(expected: [10, 40], actual: $this->ids(files: $enumerator->enumerateRecursive(folder: $folder)));
+
+	}//end testTheRecursiveWalkTakesOnlyFilesFromSubfolders()
+
+
+	/**
+	 * With prioritisation on, files sort by level descending and keep listing order within a level.
+	 *
+	 * @return void
+	 */
+	public function testPrioritisedFilesKeepListingOrderWithinALevel(): void {
+		$folder = $this->folder(
+			files: [
+				$this->file(id: 1, name: 'a.txt'),
+				$this->file(id: 2, name: 'b.txt'),
+				$this->file(id: 3, name: 'c.txt'),
+				$this->file(id: 4, name: 'd.txt'),
+			]
+		);
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturn('true');
+		$labels = $this->createMock(originalClassName: ConfidentialityLabelService::class);
+		$labels->method('getLabelForFile')->willReturnCallback(
+			static fn (int $id): ?ConfidentialityLabel => match ($id) {
+				2, 4 => new ConfidentialityLabel(label: 'Vertrouwelijk', level: 3),
+				default => null,
+			}
+		);
+		$enumerator = new FolderFileEnumerator(
+			layout: $this->createMock(originalClassName: OutputLayoutResolver::class),
+			confidentialityLabel: $labels,
+			appConfig: $config
+		);
+
+		$this->assertSame(expected: [2, 4, 1, 3], actual: $this->ids(files: $enumerator->enumerate(folder: $folder)));
+
+	}//end testPrioritisedFilesKeepListingOrderWithinALevel()
 
 
 	/**

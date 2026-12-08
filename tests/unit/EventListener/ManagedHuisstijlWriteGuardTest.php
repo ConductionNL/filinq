@@ -228,4 +228,11 @@ class ManagedHuisstijlWriteGuardTest extends TestCase {
 
 		$this->assertFalse($event->isPropagationStopped());
 	}//end testOtherEventsAreIgnored()
+	public function testAManagedObjectWithoutASchemaIsLeftAloneWithoutALookup(): void {
+		$event = new ObjectUpdatingEvent($this->object(['managedBy' => 'thematiq'], '  '), $this->object(['managedBy' => 'thematiq'], ''));
+		$this->guard(null, true)->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testAManagedObjectWithoutASchemaIsLeftAloneWithoutALookup()
 }//end class

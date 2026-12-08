@@ -96,6 +96,18 @@ class EmailIngestionSettingsTest extends TestCase {
 	}//end testUnreadableStoredMappingReadsAsNone()
 
 	/**
+	 * A stored mapping that would no longer validate reads as none rather than half.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidStoredMappingReadsAsNone(): void {
+		$this->stored[EmailIngestionSettings::KEY_INBOXES] = json_encode([['folderId' => 4, 'dossierRef' => 'd'], ['folderId' => 4, 'dossierRef' => 'e']]);
+
+		$this->assertSame([], $this->settings()->inboxes());
+
+	}//end testAnInvalidStoredMappingReadsAsNone()
+
+	/**
 	 * The settings over an in-memory app config.
 	 *
 	 * @return EmailIngestionSettings

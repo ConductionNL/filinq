@@ -1072,4 +1072,76 @@ class PackageCodecTest extends TestCase {
 		$this->assertSame($this->entry($before, 'styles.xml'), $this->entry($after, 'styles.xml'));
 
 	}//end testOdfMimetypeEntrySurvivesARewrite()
+	/**
+	 * A self-closing ODF paragraph reads as empty text, and an edit on it leaves its neighbours untouched.
+	 *
+	 * @return void
+	 */
+	public function testSelfClosingOdfParagraphReadsEmpty(): void {
+		$bytes = $this->zip(
+			[
+				'mimetype' => 'application/vnd.oasis.opendocument.text',
+				'content.xml' => '<office:document-content xmlns:office="o" xmlns:text="t">'
+					. '<text:p>Een</text:p><text:p/></office:document-content>',
+			]
+		);
+		$blocks = $this->codec->readBlocks($bytes, 'odt')['blocks'];
+		$this->assertSame(['Een', ''], array_column($blocks, 'text'));
+
+		$result = $this->codec->applyEdits($bytes, 'odt', [['anchor' => $blocks[1]['anchor'], 'action' => 'replace', 'text' => 'Twee']]);
+
+		$this->assertSame([$blocks[1]['anchor']], $result['applied']);
+		$content = (string) $this->entry($result['bytes'], 'content.xml');
+		$this->assertStringContainsString('<text:p>Een</text:p>', $content);
+		$this->assertNotFalse(simplexml_load_string($content));
+
+	}//end testSelfClosingOdfParagraphReadsEmpty()
+
+	/**
+	 * A paragraph whose later run is a self-closing w:t keeps the new text in its first run only.
+	 *
+	 * @return void
+	 */
+	public function testSelfClosingTextRunIsEmptiedNotFilled(): void {
+		$bytes = $this->zip(
+			[
+				'[Content_Types].xml' => '<Types/>',
+				'word/document.xml' => '<w:document xmlns:w="w"><w:body>'
+					. '<w:p><w:r><w:t>A</w:t></w:r><w:r><w:t/></w:r></w:p></w:body></w:document>',
+			]
+		);
+		$anchor = $this->codec->readBlocks($bytes, 'docx')['blocks'][0]['anchor'];
+
+		$result = $this->codec->applyEdits($bytes, 'docx', [['anchor' => $anchor, 'action' => 'replace', 'text' => 'Zet']]);
+
+		$document = (string) $this->entry($result['bytes'], 'word/document.xml');
+		$this->assertStringContainsString('<w:r><w:t xml:space="preserve">Zet</w:t></w:r>', $document);
+		$this->assertSame(1, substr_count($document, 'Zet'));
+		$this->assertSame(['Zet'], array_column($this->codec->readBlocks($result['bytes'], 'docx')['blocks'], 'text'));
+
+	}//end testSelfClosingTextRunIsEmptiedNotFilled()
+
+	/**
+	 * A content part without a body gets no automatic-styles section minted.
+	 *
+	 * @return void
+	 */
+	public function testOdfStyleWithoutABodyMintsNoAutomaticStyles(): void {
+		$bytes = $this->zip(
+			[
+				'mimetype' => 'application/vnd.oasis.opendocument.text',
+				'content.xml' => '<office:document-content xmlns:office="o" xmlns:text="t"><text:p>Een</text:p></office:document-content>',
+			]
+		);
+		$anchor = $this->codec->readBlocks($bytes, 'odt')['blocks'][0]['anchor'];
+
+		$result = $this->codec->applyEdits($bytes, 'odt', [['anchor' => $anchor, 'action' => 'style', 'style' => ['bold' => true]]]);
+
+		$content = (string) $this->entry($result['bytes'], 'content.xml');
+		$this->assertSame(
+			'<office:document-content xmlns:office="o" xmlns:text="t"><text:p text:style-name="DdAgent1">Een</text:p></office:document-content>',
+			$content
+		);
+
+	}//end testOdfStyleWithoutABodyMintsNoAutomaticStyles()
 }//end class

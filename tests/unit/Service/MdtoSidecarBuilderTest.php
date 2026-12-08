@@ -210,4 +210,27 @@ class MdtoSidecarBuilderTest extends TestCase {
 		);
 
 	}//end testTheJsonProjectionMirrorsTheXml()
+	public function testADestructionCategoryBecomesTheInformatiecategorie(): void {
+		$record = static function (array $retention): MdtoSidecarInput {
+			return new MdtoSidecarInput(
+				record: ['uuid' => '6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f', 'title' => 'Besluit', 'retention' => $retention],
+				supplement: [],
+				organisationId: '00000001002220647000',
+				organisationName: 'Gemeente Demostad',
+				files: []
+			);
+		};
+		$io = '/m:MDTO/m:informatieobject/m:informatiecategorie';
+
+		$named = self::xpath((new MdtoSidecarBuilder())->buildXml($record(['vernietigingsCategorie' => '11.1', 'selectielijstBron' => 'Selectielijst gemeenten 2020'])));
+		$this->assertSame('11.1', $named->evaluate("string($io/m:begripLabel)"));
+		$this->assertSame('Selectielijst gemeenten 2020', $named->evaluate("string($io/m:begripBegrippenlijst/m:verwijzingNaam)"));
+
+		$unnamed = self::xpath((new MdtoSidecarBuilder())->buildXml($record(['vernietigingsCategorie' => '11.1'])));
+		$this->assertSame('Selectielijst', $unnamed->evaluate("string($io/m:begripBegrippenlijst/m:verwijzingNaam)"));
+
+		$none = self::xpath((new MdtoSidecarBuilder())->buildXml($record([])));
+		$this->assertSame(0, $none->query($io)->length);
+
+	}//end testADestructionCategoryBecomesTheInformatiecategorie()
 }//end class

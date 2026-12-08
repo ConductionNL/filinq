@@ -159,4 +159,16 @@ class AmountExtractorTest extends TestCase {
 		$this->assertSame($empty, $this->extractor->extractLabelled('Totaal: n.v.t.', ['totaal']));
 
 	}//end testLabelledExtractionWithoutLabelOrMatchIsEmpty()
+
+	/**
+	 * A token shaped like an amount whose grouping does not parse is left out.
+	 *
+	 * @return void
+	 */
+	public function testExtractAllSkipsATokenThatDoesNotParse(): void {
+		$values = array_column($this->extractor->extractAll('Fout 1.234.56 en goed 12,34'), 'value');
+
+		$this->assertSame([12.34], $values);
+
+	}//end testExtractAllSkipsATokenThatDoesNotParse()
 }//end class

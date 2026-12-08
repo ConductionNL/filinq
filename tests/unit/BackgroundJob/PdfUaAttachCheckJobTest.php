@@ -309,6 +309,39 @@ class PdfUaAttachCheckJobTest extends TestCase {
 	}//end testAFileThatIsGoneIsLeftAlone()
 
 	/**
+	 * An argument naming no file never reaches the file system, and a failing lookup tags nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoFileIdOrAFailingLookupTagsNothing(): void {
+		$check = $this->createMock(AccessibilityConformanceService::class);
+		$check->expects($this->never())->method('checkFile');
+		$job = function (IRootFolder $root) use ($check): PdfUaAttachCheckJob {
+			return new PdfUaAttachCheckJob(
+				clock: $this->createMock(originalClassName: ITimeFactory::class),
+				conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()),
+				tagger: $this->tagger(),
+				rootFolder: $root,
+				logger: new NullLogger()
+			);
+		};
+
+		$untouched = $this->createMock(IRootFolder::class);
+		$untouched->expects($this->never())->method('getFirstNodeById');
+		$silent = $job($untouched);
+		(new ReflectionMethod($silent, 'run'))->invoke($silent, 'not-an-array');
+		(new ReflectionMethod($silent, 'run'))->invoke($silent, ['fileId' => 0]);
+
+		$failing = $this->createMock(IRootFolder::class);
+		$failing->expects($this->once())->method('getFirstNodeById')->with(812)->willThrowException(new \RuntimeException('storage down'));
+		$broken = $job($failing);
+		(new ReflectionMethod($broken, 'run'))->invoke($broken, ['fileId' => 812]);
+
+		$this->assertSame([], $this->assigned);
+
+	}//end testNoFileIdOrAFailingLookupTagsNothing()
+
+	/**
 	 * From cron there is no user, so the check and its report write run through the system seam.
 	 *
 	 * @return void
