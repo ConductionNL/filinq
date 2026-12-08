@@ -345,4 +345,83 @@ class PdfServiceTest extends TestCase {
 
 	}//end testTheBacktrackLimitIsOnlyRaisedWhenNeeded()
 
+	/**
+	 * Rendering to HTML hands the template and data to the renderer.
+	 *
+	 * @return void
+	 */
+	public function testRenderTemplateToHtmlDelegatesToTheRenderer(): void {
+		$this->mockRenderer->expects($this->once())->method('renderTemplate')
+			->with('<p>{{ a }}</p>', ['a' => 1])
+			->willReturn('<p>1</p>');
+
+		$this->assertSame('<p>1</p>', $this->service->renderTemplateToHtml('<p>{{ a }}</p>', ['a' => 1]));
+
+	}//end testRenderTemplateToHtmlDelegatesToTheRenderer()
+
+	/**
+	 * The preview prefixes the rendered HTML with the print CSS for its page.
+	 *
+	 * @return void
+	 */
+	public function testRenderHtmlPreviewPrefixesThePrintCss(): void {
+		$this->mockRenderer->method('renderTemplate')->willReturn('<p>body</p>');
+
+		$this->assertSame(
+			$this->service->buildPrintCss(format: 'A3', orientation: 'L') . '<p>body</p>',
+			$this->service->renderHtmlPreview('<p/>', [], ['format' => 'A3', 'orientation' => 'L'])
+		);
+		$this->assertSame(
+			$this->service->buildPrintCss(format: 'A4', orientation: 'P') . '<p>body</p>',
+			$this->service->renderHtmlPreview('<p/>')
+		);
+
+	}//end testRenderHtmlPreviewPrefixesThePrintCss()
+
+	/**
+	 * Font roles that are not `{family}` objects add no style block.
+	 *
+	 * @return void
+	 */
+	public function testApplyHouseStyleIgnoresMalformedFontRoles(): void {
+		$this->assertSame(
+			'<p>x</p>',
+			$this->service->applyHouseStyle(html: '<p>x</p>', options: ['fonts' => ['body' => 'Arial', 'heading' => ['family' => 7]]])
+		);
+
+	}//end testApplyHouseStyleIgnoresMalformedFontRoles()
+
+	/**
+	 * An mPDF configuration it refuses is logged and rethrown as a 500.
+	 *
+	 * @return void
+	 */
+	public function testCreateMpdfInstanceWrapsAnMpdfFailure(): void {
+		$this->mockLogger->expects($this->once())->method('error')
+			->with($this->stringStartsWith('mPDF instantiation failed: '));
+
+		try {
+			$this->service->createMpdfInstance(['format' => 'NO-SUCH-FORMAT']);
+			$this->fail('An unknown page format must be refused.');
+		} catch (\Exception $e) {
+			$this->assertStringStartsWith('PDF generation failed: ', $e->getMessage());
+			$this->assertSame(500, $e->getCode());
+			$this->assertInstanceOf(\Mpdf\MpdfException::class, $e->getPrevious());
+		}
+
+	}//end testCreateMpdfInstanceWrapsAnMpdfFailure()
+
+	/**
+	 * A titled PDF/A instance carries its title, author and creator.
+	 *
+	 * @return void
+	 */
+	public function testCreateMpdfInstanceSetsTitleAndPdfaAuthorship(): void {
+		$mpdf = $this->service->createMpdfInstance(['title' => 'Besluit', 'pdfa' => true]);
+
+		$this->assertSame('Besluit', $mpdf->title);
+		$this->assertSame('Filinq', $mpdf->author);
+		$this->assertSame('Filinq PDF/A Generator', $mpdf->creator);
+
+	}//end testCreateMpdfInstanceSetsTitleAndPdfaAuthorship()
 }//end class

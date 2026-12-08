@@ -347,4 +347,47 @@ class DocumentValidationServiceTest extends TestCase {
 		$this->assertSame('warnings', $status);
 
 	}//end testVerdictAggregationWarnings()
+	/**
+	 * A file whose content cannot be read fires file-unreadable.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableFileIsReported(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getContent')->willThrowException(new \RuntimeException('locked'));
+		$file->method('getMimeType')->willReturn('text/plain');
+		$file->method('getName')->willReturn('note.txt');
+
+		$result = $this->service()->validate($file, [], 'default');
+
+		$unreadable = array_values(array_filter($result['validationFindings'], static fn (array $f): bool => $f['checkId'] === 'file-unreadable'));
+		$this->assertCount(1, $unreadable);
+		$this->assertSame('The file could not be read or parsed.', $unreadable[0]['message']);
+
+	}//end testUnreadableFileIsReported()
+
+	/**
+	 * Every check set to off produces no finding even for a broken file.
+	 *
+	 * @return void
+	 */
+	public function testEveryCheckOffProducesNoFindings(): void {
+		$checks = ['format-not-allowed', 'extension-mime-mismatch', 'file-unreadable', 'pdf-encrypted', 'text-layer-missing', 'metadata-incomplete'];
+		$this->withProfiles([
+			'default' => [
+				'allowedMimes' => ['text/plain'],
+				'requiredFields' => ['title'],
+				'severities' => array_fill_keys($checks, 'off'),
+			],
+		]);
+		$file = $this->createMock(File::class);
+		$file->method('getContent')->willThrowException(new \RuntimeException('locked'));
+		$file->method('getMimeType')->willReturn('application/pdf');
+		$file->method('getName')->willReturn('scan.docx');
+
+		$result = $this->service()->validate($file, [], 'default');
+
+		$this->assertSame([], array_intersect($checks, array_column($result['validationFindings'], 'checkId')));
+
+	}//end testEveryCheckOffProducesNoFindings()
 }//end class

@@ -2219,6 +2219,16 @@ interface Node {
 	 * @return bool
 	 */
 	public function isReadable();
+
+	/**
+	 * Whether the acting user may share this node.
+	 *
+	 * Declared because the REAL `OCP\Files\Node` declares it, untyped, and
+	 * NextcloudLinkShareGateway::mayShare() asks it before offering a link.
+	 *
+	 * @return bool
+	 */
+	public function isShareable();
 }//end interface
 
 /**

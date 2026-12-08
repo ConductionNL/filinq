@@ -156,4 +156,90 @@ class PseudonymMapServiceTest extends TestCase {
 		}
 
 	}//end testAKeyThatDoesNotDecryptIsRefused()
+	/**
+	 * A service over a mocked repository and the visible crypto double.
+	 *
+	 * @param \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRepository $repository The repository.
+	 * @param \OCP\Security\ICrypto|null                                  $crypto     The crypto, null for the double.
+	 *
+	 * @return \OCA\Filinq\Service\Pseudonymisation\PseudonymMapService The service.
+	 */
+	private function serviceOver(object $repository, ?object $crypto = null): \OCA\Filinq\Service\Pseudonymisation\PseudonymMapService {
+		return new \OCA\Filinq\Service\Pseudonymisation\PseudonymMapService($repository, ($crypto ?? $this->crypto()), $this->clock());
+
+	}//end serviceOver()
+
+	/**
+	 * Encryption that answers nothing, or the plaintext itself, stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnusableEncryptionStoresNothing(): void {
+		$repository = $this->createMock(\OCA\Filinq\Service\Pseudonymisation\PseudonymMapRepository::class);
+		$repository->expects($this->never())->method('save');
+		$crypto = $this->createMock(\OCP\Security\ICrypto::class);
+		$crypto->method('encrypt')->willReturnOnConsecutiveCalls('', 'x' . json_encode($this->twoPeople(), JSON_UNESCAPED_UNICODE));
+
+		foreach ([1, 2] as $attempt) {
+			try {
+				$this->serviceOver($repository, $crypto)->store(linkId: 'l', sourceFileId: 1, pairs: $this->twoPeople(), scope: 'document', userId: 'u');
+				$this->fail('Attempt ' . $attempt . ' must not store.');
+			} catch (\RuntimeException $e) {
+				$this->assertSame('Encryption returned nothing usable; the map is not stored.', $e->getMessage());
+			}
+		}
+
+	}//end testUnusableEncryptionStoresNothing()
+
+	/**
+	 * A key that decrypts to something other than a list is refused as unreadable.
+	 *
+	 * @return void
+	 */
+	public function testAKeyDecryptingToAScalarIsRefused(): void {
+		$repository = $this->createMock(\OCA\Filinq\Service\Pseudonymisation\PseudonymMapRepository::class);
+		$repository->method('findForLink')->willReturn(['uuid' => 'm-1']);
+		$repository->method('readCiphertext')->with('m-1')->willReturn('enc:' . base64_encode(strrev('42')));
+
+		try {
+			$this->serviceOver($repository)->readPairs(linkId: 'l');
+			$this->fail('A scalar key must be refused.');
+		} catch (PseudonymRestoreRefusedException $refusal) {
+			$this->assertSame(PseudonymRestoreRefusedException::REASON_MAP_UNREADABLE, $refusal->getReason());
+			$this->assertStringContainsString('not a list of pairs', $refusal->getMessage());
+		}
+
+	}//end testAKeyDecryptingToAScalarIsRefused()
+
+	/**
+	 * Forgetting values leaves untouched maps alone, deletes a map that empties, and refuses an unreadable one.
+	 *
+	 * @return void
+	 */
+	public function testForgettingValuesDeletesAnEmptiedMapAndSkipsUntouchedOnes(): void {
+		$enc = static fn (array $pairs): string => 'enc:' . base64_encode(strrev((string) json_encode($pairs)));
+		$repository = $this->createMock(\OCA\Filinq\Service\Pseudonymisation\PseudonymMapRepository::class);
+		$repository->method('findForSource')->with(7)->willReturn([['uuid' => 'untouched'], ['uuid' => 'emptied']]);
+		$repository->method('readCiphertext')->willReturnMap(
+			[
+				['untouched', $enc([['originalValue' => 'Piet']])],
+				['emptied', $enc([['originalValue' => ' JAN ']])],
+			]
+		);
+		$repository->expects($this->once())->method('delete')->with('emptied');
+		$repository->expects($this->never())->method('save');
+
+		$this->assertSame(
+			['maps' => ['emptied'], 'entriesDestroyed' => 1, 'mapsDeleted' => 1],
+			$this->serviceOver($repository)->forgetValues(sourceFileId: 7, values: ['jan'])
+		);
+
+		$broken = $this->createMock(\OCA\Filinq\Service\Pseudonymisation\PseudonymMapRepository::class);
+		$broken->method('findForSource')->willReturn([['uuid' => 'demo']]);
+		$broken->method('readCiphertext')->willReturn('not encrypted');
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The pseudonym map demo could not be decrypted: HMAC does not match.');
+		$this->serviceOver($broken)->forgetValues(sourceFileId: 7, values: ['jan']);
+
+	}//end testForgettingValuesDeletesAnEmptiedMapAndSkipsUntouchedOnes()
 }//end class

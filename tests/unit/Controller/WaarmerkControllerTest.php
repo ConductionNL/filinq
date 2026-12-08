@@ -64,6 +64,13 @@ class WaarmerkControllerTest extends TestCase {
 	private WaarmerkService&MockObject $waarmerk;
 
 	/**
+	 * The certificate service double, when a test needs one.
+	 *
+	 * @var ProcessingCertificateService|null
+	 */
+	private ?ProcessingCertificateService $certificates = null;
+
+	/**
 	 * Set up.
 	 *
 	 * @return void
@@ -112,7 +119,7 @@ class WaarmerkControllerTest extends TestCase {
 			appName: 'filinq',
 			request: $this->request(),
 			waarmerk: $this->waarmerk,
-			certificates: $this->createMock(ProcessingCertificateService::class),
+			certificates: $this->certificates ?? $this->createMock(ProcessingCertificateService::class),
 			files: $files,
 			writer: $writer ?? $this->createMock(SealedFileWriter::class),
 			userSession: $session,
@@ -276,4 +283,39 @@ class WaarmerkControllerTest extends TestCase {
 			$this->assertSame(['OCP\\AppFramework\\Http\\Attribute\\NoAdminRequired'], $names, $method);
 		}
 	}//end testRouteAttributes()
+
+	/**
+	 * A found seal is answered as is.
+	 *
+	 * @return void
+	 */
+	public function testShowAnswersAFoundSeal(): void {
+		$this->waarmerk->method('show')->with('w-1', 'mallory', true)->willReturn(['uuid' => 'w-1']);
+
+		$response = $this->controller(admin: true)->show(id: 'w-1');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['uuid' => 'w-1'], $response->getData());
+	}//end testShowAnswersAFoundSeal()
+
+	/**
+	 * Certifying answers 201 with the certificate; an unexpected failure 500 without detail.
+	 *
+	 * @return void
+	 */
+	public function testCertifyAnswersTheCertificateOrAGeneric500(): void {
+		$certificates = $this->createMock(ProcessingCertificateService::class);
+		$certificates->expects($this->exactly(2))->method('certify')->with('link-1', 'mallory')
+			->willReturnOnConsecutiveCalls(['uuid' => 'cert-1'], $this->throwException(new \RuntimeException('disk full')));
+		$this->certificates = $certificates;
+		$controller = $this->controller();
+
+		$created = $controller->certify(linkId: 'link-1');
+		$this->assertSame(201, $created->getStatus());
+		$this->assertSame(['uuid' => 'cert-1'], $created->getData());
+
+		$failed = $controller->certify(linkId: 'link-1');
+		$this->assertSame(500, $failed->getStatus());
+		$this->assertSame(['error' => 'The waarmerk request failed'], $failed->getData());
+	}//end testCertifyAnswersTheCertificateOrAGeneric500()
 }//end class

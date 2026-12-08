@@ -187,4 +187,72 @@ class IntakeRoutingServiceTest extends TestCase {
 		$service->declare(declaringApp: '', typeReference: 'bezwaarschrift', routeTo: 'juristen', requiresAcceptance: false);
 
 	}//end testADeclarationWithoutAnAppOrATypeIsRefused()
+
+	/**
+	 * A service over an object service that fails every read and write.
+	 *
+	 * @param LoggerInterface $logger The logger the service writes to.
+	 *
+	 * @return IntakeRoutingService The service under test.
+	 */
+	private function failingService(LoggerInterface $logger): IntakeRoutingService {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsBySlug')->willThrowException(new RuntimeException('register offline'));
+		$objectService->method('saveObject')->willThrowException(new RuntimeException('write refused'));
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objectService);
+
+		return new IntakeRoutingService($resolver, $logger);
+
+	}//end failingService()
+
+	/**
+	 * An empty app or type finds nothing without asking the register.
+	 *
+	 * @return void
+	 */
+	public function testFindWithoutAppOrTypeIsNull(): void {
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->expects($this->never())->method('resolve');
+		$service = new IntakeRoutingService($resolver, $this->createMock(LoggerInterface::class));
+
+		$this->assertNull($service->find(declaringApp: '', typeReference: 'x'));
+		$this->assertNull($service->find(declaringApp: 'dossiq', typeReference: ''));
+
+	}//end testFindWithoutAppOrTypeIsNull()
+
+	/**
+	 * A register that cannot be read is logged and reads as no declaration.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterReadsAsNoDeclaration(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with(
+				'[IntakeRoutingService] could not read the routing declarations',
+				$this->callback(static fn (array $context): bool => $context['error'] === 'register offline')
+			);
+
+		$this->assertNull($this->failingService(logger: $logger)->find(declaringApp: 'dossiq', typeReference: 'melding'));
+
+	}//end testAnUnreadableRegisterReadsAsNoDeclaration()
+
+	/**
+	 * A failed write is refused with the cause.
+	 *
+	 * @return void
+	 */
+	public function testAFailedDeclarationWriteIsRefused(): void {
+		$service = $this->failingService(logger: $this->createMock(LoggerInterface::class));
+
+		try {
+			$service->declare(declaringApp: 'dossiq', typeReference: 'melding', routeTo: 'x', requiresAcceptance: false);
+			$this->fail('A failed write was reported as stored.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('Could not store the routing declaration: write refused', $e->getMessage());
+			$this->assertSame('write refused', $e->getPrevious()?->getMessage());
+		}
+
+	}//end testAFailedDeclarationWriteIsRefused()
 }//end class

@@ -3531,4 +3531,296 @@ class SigningServiceTest extends TestCase {
 		$this->service->accept(requestId: 'req-sao', signerId: 'signer-officer');
 
 	}//end testAnotherUserCannotAccept()
+	/**
+	 * Rebuild the service with a mailer, a delegation service or other settings.
+	 *
+	 * @param \OCA\Filinq\Service\Signing\SigningMail|null              $mail        The mailer.
+	 * @param \OCA\Filinq\Service\Signing\SigningDelegationService|null $delegations The delegations.
+	 * @param SettingsService|null                                      $settings    Other settings.
+	 *
+	 * @return SigningService
+	 */
+	private function rebuild(
+		?\OCA\Filinq\Service\Signing\SigningMail $mail = null,
+		?\OCA\Filinq\Service\Signing\SigningDelegationService $delegations = null,
+		?SettingsService $settings = null,
+	): SigningService {
+		$settings = $settings ?? $this->settingsService;
+		return new SigningService(
+			settingsService: $settings,
+			actorResolver: new SigningActorResolver(
+				settingsService: $settings,
+				config: $this->config,
+				userSession: $this->userSession,
+				request: $this->request
+			),
+			guards: new SigningGuards(
+				validator: new SigningRequestValidator(providerFactory: $this->providerFactory),
+				consentGuard: new GuardianConsentGuard(settingsService: $settings),
+				assuranceGate: $this->assuranceGate(userSession: $this->userSession),
+				delegations: $delegations
+			),
+			outputs: new SigningOutputs(
+				auditService: $this->auditService,
+				artifactProducer: new SignedArtifactProducer(
+					providerFactory: $this->providerFactory,
+					userSession: $this->userSession,
+					request: $this->request,
+					rootFolder: $this->rootFolder,
+					finalDocuments: $this->createMock(FinalDocumentService::class)
+				),
+				emitter: new SigningConclusionEmitter(
+					eventDispatcher: $this->createMock(IEventDispatcher::class),
+					logger: $this->createMock(LoggerInterface::class),
+					eventFactory: new SigningConcludedEventFactory()
+				),
+				mail: $mail
+			),
+			files: $this->files
+		);
+
+	}//end rebuild()
+
+	/**
+	 * The rows of a two-signer request alice signs first.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function twoSignerRows(): array {
+		return [
+			'req-001' => ['id' => 'req-001', 'status' => 'PENDING', 'signatureLevel' => 'SES', 'provider' => 'native', 'initiatorUserId' => 'alice', 'documentFileId' => '42', 'signerIds' => ['signer-001', 'signer-002']],
+			'signer-001' => ['id' => 'signer-001', 'signingRequestId' => 'req-001', 'userId' => 'alice', 'status' => 'PENDING'],
+			'signer-002' => ['id' => 'signer-002', 'signingRequestId' => 'req-001', 'userId' => 'bob', 'status' => 'PENDING'],
+		];
+
+	}//end twoSignerRows()
+
+	/**
+	 * A delegated signature must name the signer it is for.
+	 *
+	 * @return void
+	 */
+	public function testSignOnBehalfOfRefusesAnEmptyDelegator(): void {
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('A delegated signature names the signer it is for');
+		$this->service->signOnBehalfOf(requestId: 'req-001', signerId: 'signer-001', delegator: '  ');
+
+	}//end testSignOnBehalfOfRefusesAnEmptyDelegator()
+
+	/**
+	 * Without a delegation service every delegated signature is refused.
+	 *
+	 * @return void
+	 */
+	public function testSignOnBehalfOfIsRefusedWithoutDelegationService(): void {
+		$this->objectService->expects($this->never())->method('find');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('delegated signing is not available');
+		$this->service->signOnBehalfOf(requestId: 'req-001', signerId: 'signer-001', delegator: 'bob');
+
+	}//end testSignOnBehalfOfIsRefusedWithoutDelegationService()
+
+	/**
+	 * A covered delegate signs for the signer and both names are stamped.
+	 *
+	 * @return void
+	 */
+	public function testSignOnBehalfOfStampsBothNames(): void {
+		$rows = self::twoSignerRows();
+		$rows['signer-002']['userId'] = 'alice';
+		$rows['signer-001']['userId'] = 'bob';
+		$rows['signer-002']['status'] = 'SIGNED';
+		$this->stubFindById(rows: $rows);
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+		$delegations = $this->createMock(\OCA\Filinq\Service\Signing\SigningDelegationService::class);
+		$delegations->expects($this->exactly(2))->method('assertMayActFor')
+			->with('bob', 'alice', $this->anything());
+
+		$signer = $this->rebuild(delegations: $delegations)
+			->signOnBehalfOf(requestId: 'req-001', signerId: 'signer-001', delegator: 'bob');
+
+		$this->assertSame('SIGNED', $signer['status']);
+		$this->assertSame('alice', $signer['signedBy']);
+		$this->assertSame('bob', $signer['signedOnBehalfOf']);
+
+	}//end testSignOnBehalfOfStampsBothNames()
+
+	/**
+	 * An accept-only recipient who already responded cannot accept again.
+	 *
+	 * @return void
+	 */
+	public function testAnAccepterWhoAlreadyRespondedCannotAcceptAgain(): void {
+		$rows  = self::acceptRows(signerStatus: 'SIGNED', accepterStatus: 'ACCEPTED');
+		$saved = [];
+		$this->serveRows($rows, $saved);
+
+		try {
+			$this->service->accept(requestId: 'req-sao', signerId: 'signer-officer');
+			$this->fail('An accepter who already responded accepted again');
+		} catch (RuntimeException $e) {
+			$this->assertSame('Signer has already responded to this request', $e->getMessage());
+		}
+
+		$this->assertSame([], $saved);
+
+	}//end testAnAccepterWhoAlreadyRespondedCannotAcceptAgain()
+
+	/**
+	 * Declining a request that cannot be read reports it as not found.
+	 *
+	 * @return void
+	 */
+	public function testDeclineOfAMissingRequestReportsNotFound(): void {
+		$this->stubFindById(rows: ['signer-001' => ['id' => 'signer-001', 'signingRequestId' => 'req-404', 'userId' => 'alice', 'status' => 'PENDING']]);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Signing request not found: req-404');
+		$this->service->decline(requestId: 'req-404', signerId: 'signer-001', reason: 'no');
+
+	}//end testDeclineOfAMissingRequestReportsNotFound()
+
+	/**
+	 * A partial signature mails the signers whose turn it now is.
+	 *
+	 * @return void
+	 */
+	public function testAPartialSignatureMailsTheNextTurn(): void {
+		$this->stubFindById(rows: self::twoSignerRows());
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+		$mail = $this->createMock(\OCA\Filinq\Service\Signing\SigningMail::class);
+		$mail->expects($this->once())->method('turnStarted')->with(
+			$this->callback(static fn (array $request): bool => $request['id'] === 'req-001' && $request['status'] === 'IN_PROGRESS'),
+			$this->callback(static fn (array $signers): bool => array_keys($signers) === ['signer-001', 'signer-002'] && $signers['signer-002']['userId'] === 'bob'),
+			$this->callback(static fn (\OCA\Filinq\Service\ObjectBoundMailTarget $target): bool => $target->uuid === 'req-001'),
+			'signer-001'
+		)->willReturn([]);
+
+		$signer = $this->rebuild(mail: $mail)->sign(requestId: 'req-001', signerId: 'signer-001');
+
+		$this->assertSame('SIGNED', $signer['status']);
+
+	}//end testAPartialSignatureMailsTheNextTurn()
+
+	/**
+	 * A failing mailer never stops the signature it follows.
+	 *
+	 * @return void
+	 */
+	public function testAFailingTurnMailDoesNotStopTheSignature(): void {
+		$this->stubFindById(rows: self::twoSignerRows());
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+		$mail = $this->createMock(\OCA\Filinq\Service\Signing\SigningMail::class);
+		$mail->expects($this->once())->method('turnStarted')->willThrowException(new RuntimeException('smtp down'));
+
+		$signer = $this->rebuild(mail: $mail)->sign(requestId: 'req-001', signerId: 'signer-001');
+
+		$this->assertSame('SIGNED', $signer['status']);
+
+	}//end testAFailingTurnMailDoesNotStopTheSignature()
+
+	/**
+	 * A decline mails the initiator, naming the signer and the reason.
+	 *
+	 * @return void
+	 */
+	public function testADeclineMailsTheInitiator(): void {
+		$this->stubFindById(
+			rows: [
+				'req-001' => ['id' => 'req-001', 'status' => 'IN_PROGRESS', 'signatureLevel' => 'SES', 'provider' => 'native'],
+				'signer-001' => ['id' => 'signer-001', 'signingRequestId' => 'req-001', 'userId' => 'alice', 'displayName' => 'Alice A.', 'status' => 'PENDING'],
+			]
+		);
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+		$mail = $this->createMock(\OCA\Filinq\Service\Signing\SigningMail::class);
+		$mail->expects($this->once())->method('declined')->with(
+			$this->callback(static fn (array $request): bool => $request['id'] === 'req-001' && $request['status'] === 'DECLINED'),
+			'Alice A.',
+			'not today',
+			$this->callback(static fn (\OCA\Filinq\Service\ObjectBoundMailTarget $target): bool => $target->uuid === 'req-001')
+		)->willReturn('sent');
+
+		$signer = $this->rebuild(mail: $mail)->decline(requestId: 'req-001', signerId: 'signer-001', reason: 'not today');
+
+		$this->assertSame('DECLINED', $signer['status']);
+
+	}//end testADeclineMailsTheInitiator()
+
+	/**
+	 * An earlier signer whose record cannot be read holds the turn.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableEarlierSignerHoldsTheTurn(): void {
+		$rows = [
+			'req-001' => ['id' => 'req-001', 'status' => 'IN_PROGRESS', 'signatureLevel' => 'SES', 'provider' => 'native', 'initiatorUserId' => 'carol', 'documentFileId' => '42', 'signerIds' => ['signer-001', 'signer-002']],
+			'signer-002' => ['id' => 'signer-002', 'signingRequestId' => 'req-001', 'userId' => 'alice', 'status' => 'PENDING'],
+		];
+		$this->objectService->method('find')->willReturnCallback(
+			static function (string $id) use ($rows): ?array {
+				if (isset($rows[$id]) === false) {
+					throw new RuntimeException('unreadable');
+				}
+
+				return $rows[$id];
+			}
+		);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(RuntimeException::class);
+		$this->service->sign(requestId: 'req-001', signerId: 'signer-002');
+
+	}//end testAnUnreadableEarlierSignerHoldsTheTurn()
+
+	/**
+	 * Settings with the given bindings.
+	 *
+	 * @param array<string, string>|null $request The signing-request binding.
+	 * @param array<string, string>|null $signer  The signer-record binding.
+	 *
+	 * @return SettingsService
+	 */
+	private function settingsWithBindings(?array $request, ?array $signer): SettingsService {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objectService);
+		$settings->method('resolveSigningRequestBinding')->willReturn($request);
+		$settings->method('resolveSignerRecordBinding')->willReturn($signer);
+		$settings->method('getFeatureToggles')->willReturn([]);
+		return $settings;
+
+	}//end settingsWithBindings()
+
+	/**
+	 * An unconfigured signer-record binding fails closed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredSignerBindingFailsClosed(): void {
+		$service = $this->rebuild(settings: $this->settingsWithBindings(request: ['register' => 'r', 'schema' => 's'], signer: null));
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(\OCA\Filinq\Exception\RegisterNotConfiguredException::class);
+		$this->expectExceptionMessage('Signer record register/schema not configured');
+		$service->decline(requestId: 'req-001', signerId: 'signer-001', reason: 'no');
+
+	}//end testAnUnconfiguredSignerBindingFailsClosed()
+
+	/**
+	 * An unconfigured signing-request binding fails closed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRequestBindingFailsClosed(): void {
+		$service = $this->rebuild(settings: $this->settingsWithBindings(request: null, signer: ['register' => 'r', 'schema' => 's']));
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(\OCA\Filinq\Exception\RegisterNotConfiguredException::class);
+		$this->expectExceptionMessage('Signing request register/schema not configured');
+		$service->cancelRequest(requestId: 'req-001');
+
+	}//end testAnUnconfiguredRequestBindingFailsClosed()
 }//end class

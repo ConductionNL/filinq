@@ -66,6 +66,8 @@ class PublicationControllerTest extends TestCase {
 	 * @param array<string, mixed>       $params    The request parameters
 	 * @param array<int, array<string, mixed>>|null $records What the store lists, null for one record per caller
 	 * @param DownloadAgreementGateInterface|null $agreements The download conditions
+	 * @param DocumentActionAudit|null   $audit      The download audit
+	 * @param bool                       $activeList Whether the active-publication list is wired
 	 *
 	 * @return PublicationController
 	 */
@@ -77,7 +79,8 @@ class PublicationControllerTest extends TestCase {
 		array $params = [],
 		?array $records = null,
 		?DownloadAgreementGateInterface $agreements = null,
-		?DocumentActionAudit $audit = null
+		?DocumentActionAudit $audit = null,
+		bool $activeList = true
 	): PublicationController {
 		$store = $this->createMock(PublicationStore::class);
 		$store->method('findRecord')->willReturn($record);
@@ -107,7 +110,7 @@ class PublicationControllerTest extends TestCase {
 
 		return new PublicationController(
 			$request,
-			new PublicationFlow(pipeline: $pipeline, store: $store, active: new ActivePublicationList($config)),
+			new PublicationFlow(pipeline: $pipeline, store: $store, active: ($activeList === true) ? new ActivePublicationList($config) : null),
 			($platform ?? $this->createMock(OpenCatalogiPlatform::class)),
 			new PublicationAccess(rootFolder: $root, groups: $groups, appConfig: $config),
 			$session,
@@ -414,4 +417,77 @@ class PublicationControllerTest extends TestCase {
 		$this->assertSame(404, $draft->download('mine')->getStatus());
 
 	}//end testAServedCopyIsRecordedOnce()
+	/**
+	 * Without an active-publication list the active route answers an empty list.
+	 *
+	 * @return void
+	 */
+	public function testTheActiveListIsEmptyWithoutItsConfiguration(): void {
+		$pipeline = $this->createMock(PublicationPipelineService::class);
+		$response = $this->controller(pipeline: $pipeline, record: null, activeList: false)->active();
+
+		$this->assertSame(['results' => [], 'categories' => []], $response->getData());
+
+	}//end testTheActiveListIsEmptyWithoutItsConfiguration()
+
+	/**
+	 * An unreadable published copy is not found, and nothing is recorded.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCopyIsNotFound(): void {
+		$pipeline = $this->createMock(PublicationPipelineService::class);
+		$record = ['uuid' => 'mine', 'documentFileRef' => '42', 'redactedFileRef' => '43', 'status' => 'handed_off'];
+		$platform = $this->createMock(OpenCatalogiPlatform::class);
+		$platform->expects($this->once())->method('readCopy')->with('43', 'anna')->willThrowException(new \RuntimeException('gone'));
+		$agreements = $this->createMock(DownloadAgreementGateInterface::class);
+		$agreements->method('check')->willReturn(['mayDownload' => true]);
+		$never = $this->createMock(DocumentActionAudit::class);
+		$never->expects($this->never())->method('record');
+
+		$response = $this->controller(pipeline: $pipeline, record: $record, platform: $platform, agreements: $agreements, audit: $never);
+
+		$this->assertSame(404, $response->download('mine')->getStatus());
+
+	}//end testAnUnreadableCopyIsNotFound()
+
+	/**
+	 * Metadata and withdraw run their pipeline step for the caller, and refuse someone else's record.
+	 *
+	 * @return void
+	 */
+	public function testMetadataAndWithdrawRunTheirStep(): void {
+		$record = ['uuid' => 'mine', 'documentFileRef' => '42'];
+		$pipeline = $this->createMock(PublicationPipelineService::class);
+		$pipeline->expects($this->once())->method('updateMetadata')
+			->with($record, [], 'anna')->willReturn(['uuid' => 'mine', 'metadata' => 'set']);
+		$pipeline->expects($this->once())->method('withdraw')
+			->with($record, 'te vroeg', 'anna')->willReturn(['uuid' => 'mine', 'status' => 'withdrawn']);
+
+		$controller = $this->controller(pipeline: $pipeline, record: $record, params: ['reason' => 'te vroeg']);
+
+		$this->assertSame(['uuid' => 'mine', 'metadata' => 'set'], $controller->metadata('mine')->getData());
+		$this->assertSame('withdrawn', $controller->withdraw('mine')->getData()['status']);
+		$this->assertSame(404, $this->controller(pipeline: $pipeline, record: ['documentFileRef' => '99'])->metadata('theirs')->getStatus());
+
+	}//end testMetadataAndWithdrawRunTheirStep()
+
+	/**
+	 * A step failing with a non-HTTP code answers 500; an HTTP code is kept.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStepAnswersItsHttpCodeOr500(): void {
+		$record = ['uuid' => 'mine', 'documentFileRef' => '42'];
+		$pipeline = $this->createMock(PublicationPipelineService::class);
+		$pipeline->method('withdraw')->willReturnOnConsecutiveCalls(
+			$this->throwException(new \RuntimeException('database', 7)),
+			$this->throwException(new \RuntimeException('not allowed', 403))
+		);
+		$controller = $this->controller(pipeline: $pipeline, record: $record);
+
+		$this->assertSame(500, $controller->withdraw('mine')->getStatus());
+		$this->assertSame(403, $controller->withdraw('mine')->getStatus());
+
+	}//end testAFailingStepAnswersItsHttpCodeOr500()
 }//end class
