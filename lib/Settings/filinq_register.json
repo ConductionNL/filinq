@@ -17327,6 +17327,7 @@
             "organisationSettings": {
                 "uri": null,
                 "slug": "organisationSettings",
+                "x-openregister-demo-data": "One object per organisation (REQ-DDMTH-007): demo rows would all land in the importer's organisation and make its settings ambiguous.",
                 "title": "Organisation Settings",
                 "description": "Per-organisatie overschrijvingen van Filinq-instellingen: bezwaartermijn, anonimiseringsprofiel en standaard huisstijl. Eén object per organisatie; de organisatie is de OpenRegister-organisatie van het object zelf, niet een eigenschap. Een lege waarde betekent: gebruik de instantie-instelling.",
                 "version": "1.0.0",
