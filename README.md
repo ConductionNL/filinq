@@ -16,6 +16,8 @@
 
 ---
 
+Mirror: https://codeberg.org/Conduction/filinq (read-only; work and issues on GitHub)
+
 Filinq adds GDPR-safe document processing to Nextcloud. It anonymizes sensitive documents, tracks publication consent periods under the Dutch Wet Open Overheid (WOO), and automatically enriches document metadata — all without sending data to external cloud services.
 
 > **Requires:** [OpenRegister](https://github.com/ConductionNL/openregister) — consent records and processing results are stored as OpenRegister objects.
