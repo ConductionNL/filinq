@@ -139,7 +139,9 @@ test('publishing a document with accessibility findings warns first', async ({
 	await expect(warning).toContainText('No tags')
 	expect(started).toBe(false)
 
-	await warning.getByTestId('publish-anyway').click()
+	// The button sits in the dialog's footer (CnDialog #actions, #2688), outside
+	// the warning body, so it is found on the page.
+	await page.getByTestId('publish-anyway').click()
 	await expect.poll(() => started).toBe(true)
 })
 
