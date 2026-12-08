@@ -287,7 +287,26 @@ class PlainLanguageRenditionServiceTest extends TestCase {
 		// regenerating something current, the expensive one is sending a plain
 		// letter about a decision that has since been corrected.
 		self::assertTrue($service->stale(['plainRenditionGeneratedAt' => '2026-09-18T12:00:00+02:00']));
+
+		// A moment that does not parse reads as stale too, whichever side it is on.
+		self::assertTrue($service->stale(['generatedAt' => 'gisteren', 'plainRenditionGeneratedAt' => '2026-09-18T12:00:00+02:00']));
+		self::assertTrue($service->stale(['generatedAt' => '2026-09-18T12:00:00+02:00', 'plainRenditionGeneratedAt' => 'morgen ooit']));
 	}//end testAPlainRenditionLeftBehindReadsAsStale()
+
+	/**
+	 * Without a path the rendition names the formal document by its file id.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPathTheRenditionNamesTheFormalFileId(): void {
+		$service = $this->service();
+		$plan = $service->plan(template: $this->declaring(statements: []), data: []);
+
+		$fields = $service->recordFields(plan: $plan, formal: ['fileId' => 41, 'path' => '  '], plainFile: [], moment: '2026-09-18T11:00:00+02:00');
+
+		self::assertSame('41', $fields['plainRenditionExplains']);
+		self::assertNull($fields['plainRenditionFileId']);
+	}//end testWithoutAPathTheRenditionNamesTheFormalFileId()
 
 	/**
 	 * The declaration is normalised: statements trimmed, de-duplicated and without blanks; a blank source is a template.
