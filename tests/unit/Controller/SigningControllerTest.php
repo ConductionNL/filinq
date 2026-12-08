@@ -363,4 +363,116 @@ class SigningControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 
 	}//end testVerifyAsksForASessionUser()
+	/**
+	 * A missing record answers 404 from every signing action, never 500.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRecordAnswers404FromEveryAction(): void {
+		$gone = new \OCP\AppFramework\Db\DoesNotExistException('gone');
+		$this->signingService->method('getRequest')->willThrowException($gone);
+		$this->signingService->method('sign')->willThrowException($gone);
+		$this->signingService->method('accept')->willThrowException($gone);
+		$this->signingService->method('decline')->willThrowException($gone);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->showRequest(id: 'r1')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->sign(id: 'r1')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->accept(id: 'r1')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->decline(id: 'r1')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->getAudit(id: 'r1')->getStatus());
+
+	}//end testAMissingRecordAnswers404FromEveryAction()
+
+	/**
+	 * Verifying a file that does not exist answers 404.
+	 *
+	 * @return void
+	 */
+	public function testVerifyOfAMissingFileAnswers404(): void {
+		$verification = $this->createMock(SigningVerificationService::class);
+		$verification->method('verifyDocument')->willThrowException(new \OCP\Files\NotFoundException('no file'));
+
+		$response = $this->forgedController(verification: $verification, uid: 'alice')->verify(fileId: 3);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+
+	}//end testVerifyOfAMissingFileAnswers404()
+
+	/**
+	 * Without a cancellation service the withdrawal fails as a 500, not a fatal.
+	 *
+	 * @return void
+	 */
+	public function testCancelWithoutACancellationServiceAnswers500(): void {
+		$this->logger->expects($this->once())->method('error')
+			->with($this->stringContains('Signing cancellation is not available.'));
+
+		$response = $this->controller->cancelRequest(id: 'r1');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame('Failed to cancel signing request', $response->getData()['error'] ?? null);
+
+	}//end testCancelWithoutACancellationServiceAnswers500()
+
+	/**
+	 * Accepting passes the request and signer through and returns the service result.
+	 *
+	 * @return void
+	 */
+	public function testAcceptReturnsTheServiceResult(): void {
+		$this->signingService->expects($this->once())->method('accept')
+			->with('r1', '')
+			->willReturn(['status' => 'accepted']);
+
+		$response = $this->controller->accept(id: 'r1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['status' => 'accepted'], $response->getData());
+
+	}//end testAcceptReturnsTheServiceResult()
+
+	/**
+	 * Accepting without a session user answers 401 and accepts nothing.
+	 *
+	 * @return void
+	 */
+	public function testAcceptAsksForASessionUser(): void {
+		$this->signingService->expects($this->never())->method('accept');
+
+		$response = $this->forgedController(verification: $this->createMock(SigningVerificationService::class), uid: null)->accept(id: 'r1');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+
+	}//end testAcceptAsksForASessionUser()
+
+	/**
+	 * A failing accept answers 500 with the generic message, never the exception text.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAcceptAnswersTheGenericError(): void {
+		$this->signingService->method('accept')->willThrowException(new RuntimeException('secret detail'));
+
+		$response = $this->controller->accept(id: 'r1');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame('Failed to accept the document', $response->getData()['error'] ?? null);
+
+	}//end testAFailingAcceptAnswersTheGenericError()
+
+	/**
+	 * Declining returns the service result.
+	 *
+	 * @return void
+	 */
+	public function testDeclineReturnsTheServiceResult(): void {
+		$this->signingService->expects($this->once())->method('decline')
+			->with('r1', '', '')
+			->willReturn(['status' => 'declined']);
+
+		$response = $this->controller->decline(id: 'r1');
+
+		$this->assertSame(['status' => 'declined'], $response->getData());
+
+	}//end testDeclineReturnsTheServiceResult()
 }//end class
