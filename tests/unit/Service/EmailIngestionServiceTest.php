@@ -283,6 +283,110 @@ class EmailIngestionServiceTest extends TestCase {
 	}//end testATickStopsAtItsBudget()
 
 	/**
+	 * Retrying a record that already has its PDF changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testRetryOfAConvertedRecordIsANoOp(): void {
+		$this->drop(folderId: self::INBOX, name: 'verzoek.eml', content: self::eml(messageId: 'done@example.org'));
+		$this->service()->scan(limit: 25);
+		$uuid   = (string) array_key_first($this->store->rows);
+		$before = $this->store->rows[$uuid];
+
+		$record = $this->service()->retryConversion(uuid: $uuid);
+
+		$this->assertSame($before['pdfFileRef'], $record['pdfFileRef']);
+		$this->assertCount(1, $this->store->saves, 'no second save');
+
+	}//end testRetryOfAConvertedRecordIsANoOp()
+
+	/**
+	 * A retry while the conversion is still down returns the record unchanged.
+	 *
+	 * @return void
+	 */
+	public function testRetryWhileConversionIsDownKeepsTheRecord(): void {
+		$this->conversionDown = true;
+		$this->drop(folderId: self::INBOX, name: 'verzoek.eml', content: self::eml(messageId: 'still-down@example.org'));
+		$this->service()->scan(limit: 25);
+		$uuid = (string) array_key_first($this->store->rows);
+
+		$record = $this->service()->retryConversion(uuid: $uuid);
+
+		$this->assertArrayNotHasKey('pdfFileRef', $record);
+		$this->assertSame('filed', $record['status']);
+		$this->assertCount(1, $this->store->saves, 'no second save');
+
+	}//end testRetryWhileConversionIsDownKeepsTheRecord()
+
+	/**
+	 * Retrying a filed record whose email file is gone is a 404.
+	 *
+	 * @return void
+	 */
+	public function testRetryOfAGoneFileIs404(): void {
+		$this->store->rows['email-gone'] = ['status' => 'filed', 'sourceFileRef' => '987654'];
+
+		try {
+			$this->service()->retryConversion(uuid: 'email-gone');
+			$this->fail('A gone file must be refused.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame('file_gone', $e->getMessage());
+			$this->assertSame(404, $e->getCode());
+		}
+
+	}//end testRetryOfAGoneFileIs404()
+
+	/**
+	 * A watched inbox that no longer exists is skipped; the tick does nothing.
+	 *
+	 * @return void
+	 */
+	public function testAGoneInboxIsSkipped(): void {
+		$this->config[EmailIngestionSettings::KEY_INBOXES] = json_encode([['folderId' => 4242, 'dossierRef' => 'dossier-017']]);
+
+		$this->assertSame(['processed' => 0, 'filed' => 0, 'failed' => 0, 'duplicates' => 0], $this->service()->scan(limit: 25));
+		$this->assertSame([], $this->store->rows);
+
+	}//end testAGoneInboxIsSkipped()
+
+	/**
+	 * A failure that cannot be recorded still counts as failed and leaves the file in the inbox.
+	 *
+	 * @return void
+	 */
+	public function testAnUnrecordableFailureStillCounts(): void {
+		$this->store = new class extends \OCA\Filinq\Tests\Unit\Service\EmailIngestion\EmailObjectStore {
+			/**
+			 * Refuse every save.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param mixed                $options The options.
+			 * @param bool                 $_rbac   RBAC flag.
+			 * @param bool                 $_multitenancy Multitenancy flag.
+			 *
+			 * @return mixed
+			 */
+			public function saveObject(
+				array $object = [],
+				\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options = new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			) {
+				throw new \RuntimeException('register read-only');
+			}
+		};
+		$this->drop(folderId: self::INBOX, name: 'outlook.msg', content: 'binary');
+
+		$summary = $this->service()->scan(limit: 25);
+
+		$this->assertSame(['processed' => 1, 'filed' => 0, 'failed' => 1, 'duplicates' => 0], $summary);
+		$this->assertSame(['outlook.msg'], $this->namesIn(folderId: self::INBOX));
+		$this->assertSame([], $this->store->rows);
+
+	}//end testAnUnrecordableFailureStillCounts()
+
+	/**
 	 * The stored record for a message id.
 	 *
 	 * @param string $messageId The id.
