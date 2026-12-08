@@ -323,19 +323,43 @@ class OrganisationSettingsServiceTest extends TestCase {
 	}//end testAnInstanceAdminUpdatesTheExistingObject()
 
 	/**
-	 * A visible object stamped with another organisation is never written over.
+	 * A visible object stamped with another organisation is never read or
+	 * written over: the active organisation gets its own new object.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
 	 */
 	public function testAnObjectOfAnotherOrganisationIsNotWrittenOver(): void {
 		$this->groups->method('isAdmin')->willReturn(true);
-		$this->objects->method('searchObjectsBySlug')->willReturn([$this->row(self::ORG_B)]);
-		$this->objects->expects($this->never())->method('saveObject');
+		$this->objects->method('searchObjectsBySlug')->willReturn([$this->row(organisation: self::ORG_B, fields: ['consentPeriodDays' => 7])]);
+		$this->objects->expects($this->once())->method('saveObject')->with(
+			$this->callback(callback: static fn (array $object): bool => $object['consentPeriodDays'] === 42),
+			$this->callback(callback: static fn (ObjectSaveOptions $options): bool => $options->uuid === null),
+			false
+		);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('another organisation');
 		$this->service()->save(input: ['consentPeriodDays' => 42]);
 	}//end testAnObjectOfAnotherOrganisationIsNotWrittenOver()
+
+	/**
+	 * Beside the default organisation's seeds, the member reads their own organisation's object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+	 */
+	public function testOtherOrganisationsObjectsAreNotRead(): void {
+		$this->objects->method('searchObjectsBySlug')->willReturn([
+			$this->row(organisation: self::ORG_B, fields: ['consentPeriodDays' => 42]),
+			$this->row(organisation: self::ORG_B, fields: ['consentPeriodDays' => 21]),
+			$this->row(organisation: self::ORG_A, fields: ['consentPeriodDays' => 14]),
+		]);
+
+		$view = $this->service()->view();
+
+		$this->assertSame(expected: 14, actual: $view['settings']['consentPeriodDays']);
+	}//end testOtherOrganisationsObjectsAreNotRead()
 
 	/**
 	 * Two visible objects mean the scope did not hold; nothing is changed.

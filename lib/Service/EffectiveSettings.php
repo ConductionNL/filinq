@@ -8,9 +8,10 @@
  * organisation's `organisationSettings` value, then the instance setting in
  * IAppConfig, then the code default. A null override inherits.
  *
- * The organisation is never named here. OpenRegister scopes the search to the
- * caller's active organisation, so the object it returns is that
- * organisation's own; another organisation's object is never seen.
+ * The object is keyed by its OpenRegister organisation stamp (REQ-DDMTH-007):
+ * only the one stamped with the caller's active organisation applies. The
+ * search can also show objects of other organisations the caller belongs to
+ * (the default organisation's seeds, for one); those are never applied.
  *
  * Instance-wide settings (register wiring, enrichment toggles, the signing
  * provider) are deliberately not resolved here: they stay instance-global.
@@ -35,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -52,6 +54,13 @@ class EffectiveSettings {
 	 * @var string
 	 */
 	public const SCHEMA = 'organisationSettings';
+
+	/**
+	 * OpenRegister's organisation service.
+	 *
+	 * @var string
+	 */
+	private const ORGANISATIONS = 'OCA\OpenRegister\Service\OrganisationService';
 
 	/**
 	 * The objection period, in days.
@@ -98,11 +107,13 @@ class EffectiveSettings {
 	 * @param DocumentObjectServiceResolver $objectResolver Resolves OpenRegister's ObjectService.
 	 * @param IAppConfig                    $config         The instance settings.
 	 * @param LoggerInterface               $logger         Logger.
+	 * @param ContainerInterface            $container      Resolves OpenRegister's OrganisationService.
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objectResolver,
 		private readonly IAppConfig $config,
 		private readonly LoggerInterface $logger,
+		private readonly ContainerInterface $container,
 	) {
 
 	}//end __construct()
@@ -236,7 +247,7 @@ class EffectiveSettings {
 			return $this->overrides;
 		}
 
-		$rows = array_values((array)$rows);
+		$rows = $this->ownRows(rows: (array)$rows);
 		if (count($rows) > 1) {
 			// One object per organisation; more means the scope did not hold,
 			// and no organisation's override is applied rather than a stranger's.
@@ -251,4 +262,38 @@ class EffectiveSettings {
 		return $this->overrides;
 
 	}//end overrides()
+
+	/**
+	 * The rows stamped with the caller's active organisation; none when it does not resolve.
+	 *
+	 * @param array<mixed> $rows The visible rows.
+	 *
+	 * @return list<mixed> The active organisation's rows.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+	 */
+	private function ownRows(array $rows): array {
+		try {
+			$organisation = $this->container->get(self::ORGANISATIONS)->getActiveOrganisation();
+		} catch (Throwable $e) {
+			$this->logger->warning('The active organisation could not be resolved', ['exception' => $e->getMessage()]);
+			return [];
+		}
+
+		if (is_object($organisation) === false || is_callable([$organisation, 'getUuid']) === false) {
+			return [];
+		}
+
+		$uuid = trim((string)$organisation->getUuid());
+		if ($uuid === '') {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				$rows,
+				fn (mixed $row): bool => (string)($this->storedFieldsKeepingSelf(row: $row)['@self']['organisation'] ?? '') === $uuid
+			)
+		);
+	}//end ownRows()
 }//end class
