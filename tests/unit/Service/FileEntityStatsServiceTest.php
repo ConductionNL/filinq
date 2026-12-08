@@ -163,4 +163,19 @@ class FileEntityStatsServiceTest extends TestCase {
 
 	}//end testTryGetRiskLevelServiceReturnsNullWhenNotInstalled()
 
+
+	/**
+	 * Entity objects are counted by the type in their serialised form.
+	 *
+	 * @return void
+	 */
+	public function testCountByTypeReadsJsonSerializableObjects(): void {
+		$entity = new class implements \JsonSerializable {
+			public function jsonSerialize(): array {
+				return ['entityType' => 'email'];
+			}
+		};
+
+		$this->assertSame(['EMAIL' => 2, 'UNKNOWN' => 1], FileEntityStatsService::countByType([$entity, $entity, ['type' => ' ']]));
+	}//end testCountByTypeReadsJsonSerializableObjects()
 }//end class

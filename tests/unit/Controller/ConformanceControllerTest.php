@@ -66,6 +66,10 @@ class ConformanceControllerTest extends TestCase {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('getById')->willReturnCallback(
 			function (int $id): array {
+				if ($id === 13) {
+					throw new \RuntimeException('storage unavailable');
+				}
+
 				if (isset($this->own[$id]) === false) {
 					return [];
 				}
@@ -205,4 +209,14 @@ class ConformanceControllerTest extends TestCase {
 		$this->assertSame(expected: 'The check ran, but its report could not be stored. Try again later.', actual: $response->getData()['error']);
 
 	}//end testAReportThatCannotBeStoredIs500()
+
+	/**
+	 * A folder that cannot be read answers the same 404 as a missing file.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFolderIs404(): void {
+		$this->assertSame(404, $this->controller()->check(fileId: 13)->getStatus());
+		$this->assertSame(['error' => 'File not found'], $this->controller()->show(fileId: 13)->getData());
+	}//end testAnUnreadableFolderIs404()
 }//end class

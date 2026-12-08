@@ -40,7 +40,7 @@ use setasign\Fpdi\PdfParser\StreamReader;
  *
  * @covers \OCA\Filinq\EventListener\DocumentStampRequestedListener
  * @covers \OCA\Filinq\Event\DocumentStampRequestedEvent
- * @uses   \OCA\Filinq\Service\PdfStampService
+ * @covers \OCA\Filinq\Service\PdfStampService
  * @uses   \OCA\Filinq\Service\PdfStreamReaderFactory
  * @uses   \OCA\Filinq\Exception\PdfStampRefusal
  */
@@ -148,4 +148,36 @@ class DocumentStampRequestedListenerTest extends TestCase {
 
 		(new DocumentStampRequestedListener(stamps: $stamps, logger: $this->createMock(LoggerInterface::class)))->handle(new Event());
 	}//end testAnotherEventIsIgnored()
+
+	public function testAPdfWithoutPagesOrThatCannotBeStampedIsRefusedAsFailed(): void {
+		$empty = $this->createMock(Mpdf::class);
+		$empty->method('setSourceFile')->willReturn(0);
+		$event = new DocumentStampRequestedEvent(sourceApp: 'decidiq', pdfContent: self::paper(), text: 'x');
+		$this->listener(mpdf: static fn (): Mpdf => $empty)->handle($event);
+		$this->assertSame([PdfStampRefusal::FAILED, 'The PDF has no pages.'], [$event->getRefusalCode(), $event->getRefusalReason()]);
+
+		$broken = $this->createMock(Mpdf::class);
+		$broken->method('setSourceFile')->willReturn(1);
+		$broken->method('SetWatermarkText')->willThrowException(new RuntimeException('font missing'));
+		$event = new DocumentStampRequestedEvent(sourceApp: 'decidiq', pdfContent: self::paper(), text: 'x');
+		$this->listener(mpdf: static fn (): Mpdf => $broken)->handle($event);
+		$this->assertSame([PdfStampRefusal::FAILED, 'The PDF could not be stamped.'], [$event->getRefusalCode(), $event->getRefusalReason()]);
+		$this->assertFalse($event->isHandled());
+	}
+
+	public function testAFailureOutsideTheStampServiceIsLoggedAndFailed(): void {
+		$stamps = $this->createMock(\OCA\Filinq\Kernel\Contracts\PdfStampServiceInterface::class);
+		$stamps->method('stamp')->willThrowException(new RuntimeException('out of memory'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Filinq: DocumentStampRequestedListener failed',
+			$this->callback(static fn (array $context): bool => $context['sourceApp'] === 'decidiq' && $context['exception'] === 'out of memory')
+		);
+		$event = new DocumentStampRequestedEvent(sourceApp: 'decidiq', pdfContent: self::paper(), text: 'x');
+
+		(new DocumentStampRequestedListener(stamps: $stamps, logger: $logger))->handle($event);
+
+		$this->assertSame([PdfStampRefusal::FAILED, 'The PDF could not be stamped.'], [$event->getRefusalCode(), $event->getRefusalReason()]);
+		$this->assertFalse($event->isHandled());
+	}
 }//end class

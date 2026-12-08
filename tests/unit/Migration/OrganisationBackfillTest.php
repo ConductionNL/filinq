@@ -343,4 +343,14 @@ class OrganisationBackfillTest extends TestCase {
 		$this->assertSame([null], $this->rows['openregister_table_4_12']);
 		$this->assertSame(['org-default'], $this->rows['openregister_table_4_10']);
 	}//end testAFailingTableIsReportedAndTheRestAreStillAdopted()
+
+	/**
+	 * The step names itself in the upgrade log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItselfInTheUpgradeLog(): void {
+		$step = $this->step(config: [], tooling: false);
+		$this->assertSame('Give Filinq objects without an organisation the default organisation', $step->getName());
+	}//end testTheStepNamesItselfInTheUpgradeLog()
 }//end class

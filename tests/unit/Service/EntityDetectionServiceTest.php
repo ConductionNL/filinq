@@ -372,4 +372,21 @@ class EntityDetectionServiceTest extends TestCase {
 
 	}//end testParseAnonymizationResultDelegatesToParser()
 
+
+	/**
+	 * An entity object with jsonSerialize() is normalised from its serialised form.
+	 *
+	 * @return void
+	 */
+	public function testNormalizeEntitiesReadsJsonSerializableObjects(): void {
+		$entity = new class implements \JsonSerializable {
+			public function jsonSerialize(): array {
+				return ['entityType' => 'PERSON', 'entityValue' => 'Jan', 'confidence' => 0.9, 'relationId' => 12];
+			}
+		};
+
+		$normalized = $this->service->normalizeEntities([$entity]);
+
+		$this->assertSame(['PERSON', 'Jan', 0.9, 12], [$normalized[0]['type'], $normalized[0]['value'], $normalized[0]['confidence'], $normalized[0]['relationId']]);
+	}//end testNormalizeEntitiesReadsJsonSerializableObjects()
 }//end class

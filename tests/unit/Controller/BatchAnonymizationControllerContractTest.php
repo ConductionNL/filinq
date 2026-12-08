@@ -555,4 +555,21 @@ class BatchAnonymizationControllerContractTest extends TestCase {
 
 	}//end testGetProfilesRejectsAnonymousCaller()
 
+
+	/**
+	 * An upload that fails while it is written answers 500 naming the failure.
+	 *
+	 * @return void
+	 */
+	public function testBatchUploadFailureAnswers500(): void {
+		$this->uploadService->method('collectFiles')->willReturn([['name' => 'a.pdf']]);
+		$this->stateService->method('getMaxFiles')->willReturn(10);
+		$this->uploadService->method('processBatchUpload')->willThrowException(new \RuntimeException('disk full'));
+
+		$response = $this->controller->batchUpload();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'Batch upload failed: disk full'], $response->getData());
+
+	}//end testBatchUploadFailureAnswers500()
 }//end class
