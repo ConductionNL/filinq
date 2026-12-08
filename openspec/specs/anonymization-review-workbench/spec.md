@@ -264,7 +264,7 @@ response. Only admins MAY change the setting.
 
 - GIVEN gate mode `enforced` and an extracted, unchecked document
 - WHEN `POST /api/anonymization/anonymize/{fileId}` is called
-- THEN the system returns HTTP 409 with reason `document_not_reviewed`
+- THEN the system returns HTTP 409 with OpenRegister's review refusal: its reason in `reviewRequired` (`undecided-entities`, `no-mark` or `stale-mark`) and its message in `error` (REQ-RWB-02: OpenRegister is the only enforcement)
 - AND no anonymized file is produced
 - @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 
