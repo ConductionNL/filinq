@@ -119,4 +119,19 @@ class ConsentClearanceTest extends TestCase {
 		$this->assertStringNotContainsString('Piet', $verdict['reasons'][0]);
 
 	}//end testReasonsNameTheRecordNotThePerson()
+
+	/**
+	 * An unreadable objection deadline counts as no deadline: the record waits for a reaction.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDeadlineBlocksAsNoReaction(): void {
+		$verdict = (new ConsentClearance())->evaluate(
+			consents: [['id' => 'c-9', 'consentStatus' => 'no_response', 'publicationDecision' => 'pending', 'objectionDeadline' => 'not a date']],
+			now: new DateTimeImmutable('2026-09-29T12:00:00+00:00')
+		);
+
+		$this->assertSame(['clear' => false, 'reasons' => ['Consent request c-9: no reaction recorded yet']], $verdict);
+
+	}//end testAnUnreadableDeadlineBlocksAsNoReaction()
 }//end class

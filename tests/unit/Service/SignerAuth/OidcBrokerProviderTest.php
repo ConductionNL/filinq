@@ -202,6 +202,38 @@ class OidcBrokerProviderTest extends TestCase {
 	}//end testTheAuthorizeUrlIsACodeFlowAskingOnlyForSufficientAcrValues()
 
 	/**
+	 * An authorization endpoint that already carries a query gets the flow's parameters appended with '&'.
+	 *
+	 * @return void
+	 */
+	public function testAnEndpointWithAQueryKeepsIt(): void {
+		$this->appConfig['signer_auth_oidc_authorization_endpoint'] = 'https://broker.example.nl/authorize?tenant=demostad';
+
+		$challenge = $this->broker()->initiateAuthentication($this->act());
+
+		$this->assertStringStartsWith('https://broker.example.nl/authorize?tenant=demostad&', $challenge->url);
+		$this->assertSame('code', $this->queryParam(url: $challenge->url, name: 'response_type'));
+
+	}//end testAnEndpointWithAQueryKeepsIt()
+
+	/**
+	 * The broker's auth_time is when the identity was established, so an older SSO login stays visible as old.
+	 *
+	 * @return void
+	 */
+	public function testTheBrokersAuthTimeIsTheAuthenticationMoment(): void {
+		$authTime = (time() - 3600);
+		$evidence = $this->roundTrip(
+			provider: $this->broker(),
+			claims: fn (array $c): array => ['auth_time' => $authTime] + $c,
+			acr: 'urn:oasis:names:tc:SAML:2.0:ac:classes:Smartcard'
+		);
+
+		$this->assertSame($authTime, $evidence->authenticatedAt->getTimestamp());
+
+	}//end testTheBrokersAuthTimeIsTheAuthenticationMoment()
+
+	/**
 	 * A state answers once: replaying the callback fails.
 	 *
 	 * @return void
