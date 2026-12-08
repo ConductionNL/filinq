@@ -106,4 +106,19 @@ class NextcloudSessionProviderContractTest extends SignerAuthProviderContractTes
 		$this->assertStringNotContainsString('alice', $evidence->subjectPseudonym);
 
 	}//end testASessionIsLowAssuranceOnly()
+	/**
+	 * Without a session user there is no session authentication to complete.
+	 *
+	 * @return void
+	 */
+	public function testNoSessionUserIsRefused(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$provider = new NextcloudSessionProvider(userSession: $session, pseudonymiser: $this->pseudonymiser());
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('No authenticated user');
+		$provider->completeAuthentication(['requestId' => 'r', 'signerId' => 's', 'userId' => 'alice']);
+
+	}//end testNoSessionUserIsRefused()
 }//end class
