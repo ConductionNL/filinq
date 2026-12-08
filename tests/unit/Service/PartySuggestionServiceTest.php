@@ -247,4 +247,35 @@ class PartySuggestionServiceTest extends TestCase {
 		$this->assertSame(['name' => 'Jan Jansen'], $correction['accepted']);
 
 	}//end testAnEditRecordsBothTheProposalAndWhatWasFiled()
+	/**
+	 * A correction that cannot be stored is logged and thrown, never lost in silence.
+	 *
+	 * @return void
+	 */
+	public function testAFailedCorrectionWriteIsLoggedAndThrown(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$failure = new \RuntimeException('register read-only');
+		$objectService->method('saveObject')->willThrowException($failure);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objectService);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'[PartySuggestionService] could not store a party correction',
+			$this->callback(static fn (array $context): bool => $context['sender'] === 'a@b.nl' && $context['error'] === 'register read-only')
+		);
+		$service = new PartySuggestionService(
+			$this->createMock(FileEntityStatsService::class),
+			$resolver,
+			$this->createMock(IUserSession::class),
+			$logger
+		);
+
+		try {
+			$service->recordDecision(sender: 'a@b.nl', decision: 'accepted', suggested: []);
+			$this->fail('The failed write was swallowed.');
+		} catch (\RuntimeException $e) {
+			$this->assertSame($failure, $e);
+		}
+
+	}//end testAFailedCorrectionWriteIsLoggedAndThrown()
 }//end class
