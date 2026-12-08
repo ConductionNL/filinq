@@ -336,4 +336,38 @@ class ImageSeamGatewayTest extends TestCase {
 		$this->assertTrue($this->gateway()->available());
 
 	}//end testWithTheSeamInstalledItIsAvailable()
+
+	/**
+	 * A seam whose capability check fails does not burn PDF pages.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCapabilityCheckDoesNotBurnPdfPages(): void {
+		$seam = new class {
+			/**
+			 * The capability check, failing.
+			 *
+			 * @param string $mimeType The type.
+			 *
+			 * @return bool Never.
+			 */
+			public function burnsEmbeddedImages(string $mimeType): bool {
+				throw new RuntimeException('capability table missing');
+			}
+
+			/**
+			 * The burn, never reached.
+			 *
+			 * @return string Nothing.
+			 */
+			public function burnEmbeddedImages(): string {
+				return '';
+			}
+		};
+		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator->method('get')->willReturn($seam);
+
+		$this->assertFalse(condition: (new ImageSeamGateway(locator: $locator))->burnsPdfPages());
+
+	}//end testAFailingCapabilityCheckDoesNotBurnPdfPages()
 }//end class
