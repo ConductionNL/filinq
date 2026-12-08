@@ -646,6 +646,8 @@ class PackageCodec {
 	 * @param string $escaped The already XML-escaped replacement text.
 	 *
 	 * @return string The rewritten element.
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#requirement-untouched-parts-of-a-document-package-survive-an-edit-unchanged
 	 */
 	private function rewriteTextRun(string $run, string $escaped): string {
 		$openEnd = strpos($run, '>');
@@ -654,15 +656,18 @@ class PackageCodec {
 		}
 
 		$openTag = substr($run, 0, ($openEnd + 1));
-		if (str_contains($openTag, 'xml:space') === false) {
-			$openTag = substr($openTag, 0, -1) . ' xml:space="preserve">';
+		// A self-closing `<w:t/>` loses its slash first, so the attribute
+		// and the text land inside a proper open tag.
+		$head = substr($openTag, 0, -1);
+		if (str_ends_with($openTag, '/>') === true) {
+			$head = rtrim(substr($openTag, 0, -2));
 		}
 
-		if (str_ends_with($run, '/>') === true) {
-			return substr($openTag, 0, -1) . '>' . $escaped . '</w:t>';
+		if (str_contains($head, 'xml:space') === false) {
+			$head .= ' xml:space="preserve"';
 		}
 
-		return $openTag . $escaped . '</w:t>';
+		return $head . '>' . $escaped . '</w:t>';
 	}//end rewriteTextRun()
 
 	/**

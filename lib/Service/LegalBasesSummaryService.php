@@ -483,11 +483,18 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 	 * @param array<int, array{bases?: array<int, string>}> $entities Shaped entities (each carrying a `bases` ref list).
 	 *
 	 * @return array<int, array{name: string, description: string}> Distinct bases, sorted by name.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	private function collectAssignedBases(array $entities): array {
 		$refs = [];
 		foreach ($entities as $entity) {
-			foreach (($entity['bases'] ?? []) as $ref) {
+			$bases = ($entity['bases'] ?? []);
+			if (is_array($bases) === false) {
+				continue;
+			}
+
+			foreach ($bases as $ref) {
 				$refs[(string)$ref] = true;
 			}
 		}

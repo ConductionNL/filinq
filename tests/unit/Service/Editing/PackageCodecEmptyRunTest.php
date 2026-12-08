@@ -85,4 +85,20 @@ class PackageCodecEmptyRunTest extends TestCase {
 			$this->replace(index: 0, text: 'Scope & aim')
 		);
 	}//end testAPropertiesOnlyParagraphGetsARun()
+
+	/**
+	 * A self-closing `w:t` becomes a well-formed open tag with the text inside.
+	 *
+	 * @return void
+	 */
+	public function testASelfClosingTextRunIsRewrittenAsWellFormedXml(): void {
+		$codec = new PackageCodec();
+		$method = new \ReflectionMethod($codec, 'rewriteTextRun');
+
+		$this->assertSame('<w:t xml:space="preserve">Hallo</w:t>', $method->invoke($codec, '<w:t/>', 'Hallo'));
+		$this->assertSame('<w:t xml:space="preserve">Hallo</w:t>', $method->invoke($codec, '<w:t />', 'Hallo'));
+		$this->assertSame('<w:t xml:space="preserve">Hallo</w:t>', $method->invoke($codec, '<w:t xml:space="preserve"/>', 'Hallo'));
+		$this->assertSame('<w:t xml:space="preserve">Hallo</w:t>', $method->invoke($codec, '<w:t>oud</w:t>', 'Hallo'));
+
+	}//end testASelfClosingTextRunIsRewrittenAsWellFormedXml()
 }//end class
