@@ -214,4 +214,49 @@ class BaseSchemaGuardTest extends TestCase {
 		$this->assertFalse(condition: $onDossier->isPropagationStopped());
 
 	}//end testAnUnreadableLegacyMapRefusesBaseWrites()
+	/**
+	 * An event that can carry errors is told why the object was refused.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalIsWrittenOnAnEventThatCarriesErrors(): void {
+		$object = new ObjectEntity();
+		$object->setSchema('base');
+		$object->setObject(['slug' => '5.1.2.e']);
+		$event = new class($object) extends ObjectCreatingEvent {
+			/**
+			 * @var array<string, mixed> The errors set.
+			 */
+			public array $errors = [];
+
+			/**
+			 * @param array<string, mixed> $errors The errors.
+			 *
+			 * @return void
+			 */
+			public function setErrors(array $errors): void {
+				$this->errors = $errors;
+			}
+		};
+
+		$this->guard(1)->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame(['message' => BaseRefusalGroundGuard::MESSAGE, 'property' => 'slug', 'slug' => '5.1.2.e'], $event->errors);
+
+	}//end testTheRefusalIsWrittenOnAnEventThatCarriesErrors()
+
+	/**
+	 * A Woo slug on an object without a schema is not a base object and passes.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaPasses(): void {
+		$event = self::creating('  ', '5.1.2.e');
+
+		$this->guard(0)->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+
+	}//end testAnObjectWithoutASchemaPasses()
 }//end class
