@@ -60,6 +60,7 @@ class IntakeAuthorizationGateTest extends TestCase {
 	 * @param bool $loggedIn Whether anybody is logged in.
 	 * @param bool $registerReadable Whether OpenRegister answers at all.
 	 * @param bool $recordVisible Whether OpenRegister shows the target record to the user.
+	 * @param bool $recordLookupFails Whether the record lookup throws.
 	 *
 	 * @return IntakeAuthorizationGate The gate under test.
 	 */
@@ -70,6 +71,7 @@ class IntakeAuthorizationGateTest extends TestCase {
 		bool $loggedIn = true,
 		bool $registerReadable = true,
 		bool $recordVisible = true,
+		bool $recordLookupFails = false,
 	): IntakeAuthorizationGate {
 		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
 		if ($registerReadable === false) {
@@ -87,7 +89,11 @@ class IntakeAuthorizationGateTest extends TestCase {
 			$objectService->method('setRegister')->willReturnSelf();
 			$objectService->method('setSchema')->willReturnSelf();
 			$objectService->method('getCurrentSchemaEntity')->willReturn($schema);
-			$objectService->method('find')->willReturn(($recordVisible === true) ? ['id' => 'zaak-7'] : null);
+			if ($recordLookupFails === true) {
+				$objectService->method('find')->willThrowException(new RuntimeException('lookup failed'));
+			} else {
+				$objectService->method('find')->willReturn(($recordVisible === true) ? ['id' => 'zaak-7'] : null);
+			}
 			$resolver->method('resolve')->willReturn($objectService);
 		}
 
@@ -261,4 +267,29 @@ class IntakeAuthorizationGateTest extends TestCase {
 		);
 
 	}//end testFilingOntoARecordTheClerkCannotSeeIsRefused()
+
+	/**
+	 * A record lookup that fails refuses the filing rather than failing open.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRecordLookupRefusesTheFiling(): void {
+		$gate = $this->gate(declaration: ['authorization' => ['update' => []]], recordLookupFails: true);
+
+		$this->assertFalse($gate->mayFileOnto(register: 'zaken', schema: 'zaak', id: 'zaak-7'));
+
+	}//end testAFailingRecordLookupRefusesTheFiling()
+
+	/**
+	 * A blank group name in the declaration is skipped, not matched.
+	 *
+	 * @return void
+	 */
+	public function testABlankDeclaredGroupIsSkipped(): void {
+		$declaration = ['authorization' => ['update' => ['  ', 'clerks']]];
+
+		$this->assertTrue($this->gate(declaration: $declaration, memberOf: ['clerks'])->mayWrite(register: 'zaken', schema: 'zaak'));
+		$this->assertFalse($this->gate(declaration: $declaration, memberOf: ['  ', ''])->mayWrite(register: 'zaken', schema: 'zaak'));
+
+	}//end testABlankDeclaredGroupIsSkipped()
 }//end class
