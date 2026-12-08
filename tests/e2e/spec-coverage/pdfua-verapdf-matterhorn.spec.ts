@@ -209,7 +209,9 @@ test('a new check stores the report and the card shows it', async ({ page }) => 
 	)
 	await expect(report.getByTestId('pdfua-failed-checks')).toHaveCount(0)
 
-	await report.getByTestId('pdfua-check').click()
+	// The button sits in the dialog's footer (CnDialog #actions, #2688), outside
+	// the report body, so it is found on the page.
+	await page.getByTestId('pdfua-check').click()
 
 	await expect(report.getByTestId('pdfua-state')).toContainText(
 		'Does not conform to PDF/UA-1 according to the validator',
