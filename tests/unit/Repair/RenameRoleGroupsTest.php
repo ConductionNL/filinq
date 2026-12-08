@@ -86,6 +86,16 @@ class RenameRoleGroupsTest extends TestCase {
 	}//end step()
 
 	/**
+	 * The step names itself in the upgrade log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$this->assertSame('Rename the Filinq role groups from docudesk-* to filinq-*', $this->step()->getName());
+
+	}//end testTheStepNamesItself()
+
+	/**
 	 * A group double backed by $this->members.
 	 *
 	 * @param string $gid The group id.
