@@ -734,4 +734,86 @@ class IntakeServiceTest extends TestCase {
 		}
 
 	}//end testAnUnknownDocumentAnswersNotFound()
+	/**
+	 * The attachments of a message are what arrived with it, the message excluded.
+	 *
+	 * @return void
+	 */
+	public function testTheAttachmentsOfAMessageAreListed(): void {
+		$message = $this->waitingRow();
+		$message['uuid'] = 'intake-message';
+		$attachment = $this->waitingRow();
+		$attachment['uuid'] = 'intake-attachment';
+		$attachment['arrivedWith'] = 'intake-message';
+
+		$attachments = $this->service(rows: [$message, $attachment])->attachmentsOf(uuid: 'intake-message');
+
+		$this->assertSame(['intake-attachment'], array_column($attachments, 'uuid'));
+
+	}//end testTheAttachmentsOfAMessageAreListed()
+
+	/**
+	 * An attachment that already left the inbox is not taken along with its message.
+	 *
+	 * @return void
+	 */
+	public function testAnAttachmentThatLeftTheInboxIsNotTakenAlong(): void {
+		$message = $this->waitingRow();
+		$message['uuid'] = 'intake-message';
+		$attachment = $this->waitingRow();
+		$attachment['uuid'] = 'intake-attachment';
+		$attachment['arrivedWith'] = 'intake-message';
+		$attachment['status'] = 'assigned';
+
+		$this->service(rows: [$message, $attachment])->assignWithAttachments(
+			uuid: 'intake-message',
+			target: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-9']
+		);
+
+		$this->assertNotContains('intake-attachment', $this->writtenTo);
+		$this->assertContains('intake-message', $this->writtenTo);
+
+	}//end testAnAttachmentThatLeftTheInboxIsNotTakenAlong()
+
+	/**
+	 * An attachment whose message is gone is assigned without a note.
+	 *
+	 * @return void
+	 */
+	public function testAnAttachmentOfAVanishedMessageIsAssignedWithoutANote(): void {
+		$attachment = $this->waitingRow();
+		$attachment['uuid'] = 'intake-attachment';
+		$attachment['arrivedWith'] = 'intake-gone';
+
+		$this->service(rows: [$attachment])->assign(
+			uuid: 'intake-attachment',
+			target: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-9']
+		);
+
+		$this->assertSame(['intake-attachment'], $this->writtenTo);
+
+	}//end testAnAttachmentOfAVanishedMessageIsAssignedWithoutANote()
+
+	/**
+	 * A second attachment note is appended to the notes the message already carries.
+	 *
+	 * @return void
+	 */
+	public function testANoteIsAppendedToExistingNotes(): void {
+		$message = $this->waitingRow();
+		$message['uuid'] = 'intake-message';
+		$message['attachmentNotes'] = [['attachment' => 'intake-earlier', 'assignedTo' => ['id' => 'zaak-1']]];
+		$attachment = $this->waitingRow();
+		$attachment['uuid'] = 'intake-attachment';
+		$attachment['arrivedWith'] = 'intake-message';
+
+		$this->service(rows: [$message, $attachment])->assign(
+			uuid: 'intake-attachment',
+			target: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-9']
+		);
+
+		$notes = $this->written[1]['attachmentNotes'];
+		$this->assertSame(['intake-earlier', 'intake-attachment'], array_column($notes, 'attachment'));
+
+	}//end testANoteIsAppendedToExistingNotes()
 }//end class

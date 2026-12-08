@@ -145,4 +145,15 @@ class MigratePrintJobsOutOfAppConfigTest extends TestCase {
 		$this->assertSame('%PDF-c', $this->stored[$this->rows['ccc']['files'][0]]);
 
 	}//end testAnUnreadableEntryMovesWithTheDefaults()
+	/**
+	 * The repair step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamed(): void {
+		$step = new MigratePrintJobsOutOfAppConfig($this->appConfig(), $this->printJobRepository(), $this->printJobFileStore(), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame('Move Filinq print jobs out of app configuration', $step->getName());
+
+	}//end testTheStepIsNamed()
 }//end class
