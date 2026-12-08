@@ -247,4 +247,42 @@ class SigningFolderControllerDelegationsTest extends TestCase {
 		$this->assertSame(['error' => 'Failed to withdraw the delegation'], $response->getData());
 
 	}//end testAFailingWithdrawalIsA500()
+
+	/**
+	 * The caller's given and received delegations are read as the caller; a
+	 * failing read is a logged 500; no session or no store refuses first.
+	 *
+	 * @return void
+	 */
+	public function testTheCallersDelegationsAreListed(): void {
+		$listed = ['given' => [['id' => 'del-1']], 'received' => []];
+		$this->delegations->expects($this->once())->method('forUser')->with('ondertekenaar')->willReturn($listed);
+
+		$response = $this->controller()->delegations();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($listed, $response->getData());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(userId: '')->delegations()->getStatus());
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller(withStore: false)->delegations()->getStatus());
+
+	}//end testTheCallersDelegationsAreListed()
+
+	/**
+	 * A failing delegation read is a logged 500 that names no detail.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDelegationReadIsA500(): void {
+		$this->delegations->method('forUser')->willThrowException(new Exception('boom'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'Failed to read the delegations: boom',
+			$this->callback(static fn (array $context): bool => $context['exception'] instanceof Exception)
+		);
+
+		$response = $this->controller()->delegations();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'Failed to read the delegations'], $response->getData());
+
+	}//end testAFailingDelegationReadIsA500()
 }//end class
