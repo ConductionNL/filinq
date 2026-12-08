@@ -127,7 +127,8 @@ test.describe('inbound classification suggestions', () => {
 		await expect(modal).toBeVisible()
 		await modal.getByTestId('classification-type').click()
 		await page.getByRole('option', { name: 'Decision' }).click()
-		await modal.getByTestId('classification-correct-confirm').click()
+		// Confirm sits in the dialog footer (CnDialog #actions, #2688), outside the modal body.
+		await page.getByTestId('classification-correct-confirm').click()
 
 		await expect.poll(() => decisions.length).toBe(1)
 		expect(decisions[0]).toEqual(['confirm', { documentType: 'besluit' }])
