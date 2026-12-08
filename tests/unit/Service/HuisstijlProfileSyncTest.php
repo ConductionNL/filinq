@@ -338,4 +338,142 @@ class HuisstijlProfileSyncTest extends TestCase {
 		$this->assertNull($sync->syncFor('clerk'));
 		$this->assertFalse((new HuisstijlWriteGate())->isOpen());
 	}//end testAFailingWriteIsLoggedAndLeavesNoHouseStyle()
+
+	/**
+	 * A sync over a container answering from a map, with thematiq enabled.
+	 *
+	 * @param array<string, mixed> $services Service id => what the container answers.
+	 *
+	 * @return HuisstijlProfileSync The sync.
+	 */
+	private function syncOver(array $services): HuisstijlProfileSync {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->container->method('get')->willReturnCallback(
+			static function (string $id) use ($services) {
+				if (array_key_exists($id, $services) === true) {
+					return $services[$id];
+				}
+
+				throw new RuntimeException('unexpected ' . $id);
+			}
+		);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($this->objectService);
+
+		return new HuisstijlProfileSync($this->container, $this->appManager, $resolver, new HuisstijlProfileMapper(), new HuisstijlWriteGate(), $this->userSession, $this->logger);
+	}//end syncOver()
+
+	public function testAServiceThatCannotReadAProfileMeansNoHouseStyle(): void {
+		$this->objectService->expects($this->never())->method('searchObjectsBySlug');
+
+		$this->assertNull($this->syncOver([HuisstijlProfileSync::PROFILE_SERVICE => new \stdClass()])->syncFor('clerk'));
+	}//end testAServiceThatCannotReadAProfileMeansNoHouseStyle()
+
+	public function testAProfileThatIsNoMapMeansNoHouseStyle(): void {
+		$service = new class () {
+			/**
+			 * @return string
+			 */
+			public function forUser(?string $uid): string {
+				return 'not a profile';
+			}
+		};
+		$this->objectService->expects($this->never())->method('searchObjectsBySlug');
+
+		$this->assertNull($this->syncOver([HuisstijlProfileSync::PROFILE_SERVICE => $service])->syncFor('clerk'));
+	}//end testAProfileThatIsNoMapMeansNoHouseStyle()
+
+	/**
+	 * A profile service answering the documented profile, with one change.
+	 *
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return object The service.
+	 */
+	private function profileServiceOf(array $profile): object {
+		return new class ($profile) {
+			/**
+			 * @param array<string, mixed> $profile
+			 */
+			public function __construct(private array $profile) {
+			}
+
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function forUser(?string $uid): array {
+				return $this->profile;
+			}
+		};
+	}//end profileServiceOf()
+
+	public function testAUrlGeneratorThatIsNoneLeavesAddressesAsTheyAre(): void {
+		$sync = $this->syncOver([HuisstijlProfileSync::PROFILE_SERVICE => $this->profileServiceOf($this->profile()), IURLGenerator::class => new \stdClass()]);
+		$this->objectService->method('searchObjectsBySlug')->willReturn(3);
+		$written = null;
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			static function (...$args) use (&$written) {
+				$written = $args;
+
+				return $args[0];
+			}
+		);
+
+		$sync->syncFor('clerk');
+
+		$this->assertSame('/apps/thematiq/document-style/logo?v=1', $written[0]['logo']);
+		$this->assertNull($written[1]->uuid, 'a search answering a count finds no stored row: a new one is created');
+	}//end testAUrlGeneratorThatIsNoneLeavesAddressesAsTheyAre()
+
+	public function testAProfileWithoutALogoKeepsTheCoverAbsolute(): void {
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://cloud.example.nl' . $url);
+		$profile = $this->profile();
+		$profile['logo'] = null;
+		$sync = $this->syncOver([HuisstijlProfileSync::PROFILE_SERVICE => $this->profileServiceOf($profile), IURLGenerator::class => $urls]);
+		$this->objectService->method('searchObjectsBySlug')->willReturn([]);
+		$written = null;
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (...$args) use (&$written) {
+				$written = $args[0];
+
+				return $args[0];
+			}
+		);
+
+		$sync->syncFor('clerk');
+
+		$this->assertSame('https://cloud.example.nl/apps/thematiq/document-style/cover?v=2', $written['coverImage']);
+	}//end testAProfileWithoutALogoKeepsTheCoverAbsolute()
+
+	public function testStoredRowsAreReadFromEntitiesAndOddRowsSkipped(): void {
+		$stored = (new HuisstijlProfileMapper())->mapProfile($this->profile()) + ['@self' => ['id' => 'hs-1']];
+		$entity = new class ($stored) {
+			/**
+			 * @param array<string, mixed> $data
+			 */
+			public function __construct(private array $data) {
+			}
+
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function getObject(): array {
+				return $this->data;
+			}
+		};
+		$serialisable = new class () implements \JsonSerializable {
+			/**
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['name' => 'Eigen'];
+			}
+		};
+		$sync = $this->syncOver([HuisstijlProfileSync::PROFILE_SERVICE => $this->profileServiceOf($this->profile())]);
+		$this->objectService->method('searchObjectsBySlug')->willReturn(['scalar', new \stdClass(), $serialisable, $entity]);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->assertSame($stored, $sync->syncFor('clerk'));
+	}//end testStoredRowsAreReadFromEntitiesAndOddRowsSkipped()
 }//end class
