@@ -973,4 +973,201 @@ class PortalSigningReceiverControllerTest extends TestCase {
 
 	}//end testAcceptDocumentWithoutAssertionAnswers401()
 
+	/**
+	 * declineDocument without an assertion answers 401 and never declines.
+	 *
+	 * @return void
+	 */
+	public function testDeclineDocumentWithoutAssertionAnswers401(): void {
+		$this->withRequest(assertion: null, params: ['signingRequestId' => 'request-uuid-1']);
+		$this->mockSigningService->expects($this->never())->method('decline');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->declineDocument()->getStatus());
+
+	}//end testDeclineDocumentWithoutAssertionAnswers401()
+
+	/**
+	 * A failing decline relays 502 without its message.
+	 *
+	 * @return void
+	 */
+	public function testDeclineDocumentDownstreamFailureAnswers502(): void {
+		$this->withInvitedSigner();
+		$this->withRequest(assertion: $this->mintAssertion(), params: ['signingRequestId' => 'request-uuid-1']);
+		$this->mockSigningService->method('decline')->willThrowException(new \RuntimeException('secret internals'));
+
+		$result = $this->controller()->declineDocument();
+
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $result->getStatus());
+		$this->assertStringNotContainsString('secret internals', (string)json_encode($result->getData()));
+
+	}//end testDeclineDocumentDownstreamFailureAnswers502()
+
+	/**
+	 * An accept refused by the identity gate answers 403; any other failure 502.
+	 *
+	 * @return void
+	 */
+	public function testAcceptDocumentRefusalAnswers403AndFailureAnswers502(): void {
+		$this->withInvitedSigner();
+		$this->withRequest(assertion: $this->mintAssertion(), params: ['signingRequestId' => 'request-uuid-1']);
+		$this->mockSigningService->method('accept')->willReturnOnConsecutiveCalls(
+			$this->throwException(new \RuntimeException('below assurance', Http::STATUS_FORBIDDEN)),
+			$this->throwException(new \RuntimeException('db gone'))
+		);
+
+		$refused = $this->controller()->acceptDocument();
+		$failed = $this->controller()->acceptDocument();
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $refused->getStatus());
+		$this->assertSame(['error' => 'signing_refused'], $refused->getData());
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $failed->getStatus());
+
+	}//end testAcceptDocumentRefusalAnswers403AndFailureAnswers502()
+
+	/**
+	 * viewDocument relays a failing request lookup as 502.
+	 *
+	 * @return void
+	 */
+	public function testViewDocumentRequestLookupFailureAnswers502(): void {
+		$this->withInvitedSigner();
+		$this->withRequest(assertion: $this->mintAssertion(), params: ['signingRequestId' => 'request-uuid-1']);
+		$this->mockSigningService->method('getRequest')->willThrowException(new \RuntimeException('down'));
+
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $this->controller()->viewDocument()->getStatus());
+
+	}//end testViewDocumentRequestLookupFailureAnswers502()
+
+	/**
+	 * viewDocument answers 404 when the document cannot be resolved.
+	 *
+	 * @return void
+	 */
+	public function testViewDocumentUnresolvableDocumentAnswers404(): void {
+		$this->withInvitedSigner();
+		$this->withRequest(assertion: $this->mintAssertion(), params: ['signingRequestId' => 'request-uuid-1']);
+		$this->mockSigningService->method('getRequest')->willReturn(['documentFileId' => 0]);
+
+		$result = $this->controller()->viewDocument();
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $result->getStatus());
+		$this->assertSame(['error' => 'document_unavailable'], $result->getData());
+
+	}//end testViewDocumentUnresolvableDocumentAnswers404()
+
+	/**
+	 * viewDocument relays an unreadable document as 502.
+	 *
+	 * @return void
+	 */
+	public function testViewDocumentUnreadableContentAnswers502(): void {
+		$this->withInvitedSigner();
+		$this->withRequest(assertion: $this->mintAssertion(), params: ['signingRequestId' => 'request-uuid-1']);
+		$this->mockSigningService->method('getRequest')
+			->willReturn(['documentFileId' => 42, 'initiatorUserId' => 'initiator-user']);
+		$file = $this->createMock(File::class);
+		$file->method('getContent')->willThrowException(new \RuntimeException('locked'));
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getById')->willReturn([$file]);
+		$this->mockRootFolder->method('getUserFolder')->willReturn($folder);
+
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $this->controller()->viewDocument()->getStatus());
+
+	}//end testViewDocumentUnreadableContentAnswers502()
+
+	/**
+	 * A failing signer lookup denies the act like an unknown signer.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSignerLookupIsForbidden(): void {
+		$this->mockObjectService->method('findAll')->willThrowException(new \RuntimeException('register down'));
+		$this->withRequest(assertion: $this->mintAssertion(), params: ['signingRequestId' => 'request-uuid-1']);
+		$this->mockSigningService->expects($this->never())->method('sign');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->signDocument()->getStatus());
+
+	}//end testAFailingSignerLookupIsForbidden()
+
+	/**
+	 * A signer record returned as an entity is normalised through jsonSerialize; junk rows are skipped.
+	 *
+	 * @return void
+	 */
+	public function testASerializableSignerRecordIsAccepted(): void {
+		$entity = new class (self::INVITED_SIGNER) implements \JsonSerializable {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, mixed> $data The record.
+			 */
+			public function __construct(private array $data) {
+			}
+
+			/**
+			 * The record.
+			 *
+			 * @return array<string, mixed> The record.
+			 */
+			public function jsonSerialize(): array {
+				return $this->data;
+			}
+		};
+		$this->mockObjectService->method('findAll')->willReturn(['junk', new \stdClass(), $entity]);
+		$this->withRequest(assertion: $this->mintAssertion(), params: ['signingRequestId' => 'request-uuid-1']);
+		$this->mockSigningService->expects($this->once())->method('decline')
+			->with('request-uuid-1', 'signer-uuid-1')
+			->willReturn(['status' => 'DECLINED']);
+
+		$this->assertSame(Http::STATUS_OK, $this->controller()->declineDocument()->getStatus());
+
+	}//end testASerializableSignerRecordIsAccepted()
+
+	/**
+	 * A non-string target and an unknown trust level are both forbidden.
+	 *
+	 * @return void
+	 */
+	public function testNonStringTargetAndUnknownTrustAreForbidden(): void {
+		$this->withInvitedSigner();
+		$this->mockSigningService->expects($this->never())->method('sign');
+
+		$this->withRequest(assertion: $this->mintAssertion(), params: ['signingRequestId' => ['request-uuid-1']]);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->signDocument()->getStatus());
+
+		$this->setUp();
+		$this->withInvitedSigner();
+		$this->withRequest(assertion: $this->mintAssertion(['trust' => 'galactic']), params: ['signingRequestId' => 'request-uuid-1']);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->signDocument()->getStatus());
+
+	}//end testNonStringTargetAndUnknownTrustAreForbidden()
+
+	/**
+	 * A throttler that fails does not turn the 401 into a 500; it is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingThrottlerKeepsThe401(): void {
+		$this->withRequest(assertion: 'not-a-jwt', params: ['signingRequestId' => 'request-uuid-1']);
+		$throttler = $this->createMock(IThrottler::class);
+		$throttler->method('registerAttempt')->willThrowException(new \RuntimeException('cache gone'));
+		$this->mockLogger->expects($this->atLeastOnce())->method('warning')
+			->with($this->stringContains('registerAttempt failed: cache gone'));
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(throttler: $throttler)->signDocument()->getStatus());
+
+	}//end testAFailingThrottlerKeepsThe401()
+	/**
+	 * viewDocument without an assertion answers 401.
+	 *
+	 * @return void
+	 */
+	public function testViewDocumentWithoutAssertion(): void {
+		$this->withRequest(assertion: null, params: ['signingRequestId' => 'request-uuid-1']);
+		$this->mockSigningService->expects($this->never())->method('getRequest');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->viewDocument()->getStatus());
+
+	}//end testViewDocumentWithoutAssertion()
 }//end class
