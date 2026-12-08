@@ -549,7 +549,7 @@ class Pdfa3ConversionServiceTest extends TestCase {
 	 */
 	public function testConvertExistingPdfEnforcesTheBudgetBetweenPages(): void {
 		$source = $this->pdfService->generatePdfFromHtml(html: '<p>one page</p>', options: []);
-		$service = $this->serviceWithClock(ticks: [1000.0, 1000.0, 1000000.0]);
+		$service = $this->serviceWithClock(ticks: [1000.0, 1000.0, 1000000.0, 1000.0]);
 
 		try {
 			$service->convertExistingPdf(source: $this->sourceFile(bytes: $source));
