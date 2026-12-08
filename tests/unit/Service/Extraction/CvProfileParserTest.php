@@ -174,6 +174,17 @@ class CvProfileParserTest extends TestCase {
 	}//end testAHeadingWithoutPeriodsIsUnknown()
 
 	/**
+	 * Periods that only lie in the future, or end before they start, leave the years unknown.
+	 *
+	 * @return void
+	 */
+	public function testOnlyFutureOrBackwardPeriodsAreUnknown(): void {
+		$text = "Werkervaring\n2030 - 2031 Toekomst\n2016 - 2012 Omgedraaid\n";
+
+		$this->assertNull(actual: $this->parser->experienceYears(text: $text, today: $this->today));
+	}//end testOnlyFutureOrBackwardPeriodsAreUnknown()
+
+	/**
 	 * Competences match whole words only, with hyphens, underscores and
 	 * spaces alike, and none is invented.
 	 *
