@@ -272,4 +272,15 @@ class TemplateLanguageServiceTest extends TestCase {
 		$this->assertStringStartsWith('en', $header);
 
 	}//end testBuildAcceptLanguageHeaderForEn()
+
+	/**
+	 * A value that is neither a string nor a non-empty array resolves to an empty default.
+	 *
+	 * @return void
+	 */
+	public function testResolveFieldValueWithEmptyOrNonArrayReturnsEmptyDefault(): void {
+		$empty = ['value' => '', 'language' => 'nl', 'fallback' => false];
+		$this->assertSame($empty, $this->service->resolveFieldValue([], 'en'));
+		$this->assertSame($empty, $this->service->resolveFieldValue(42, 'en'));
+	}//end testResolveFieldValueWithEmptyOrNonArrayReturnsEmptyDefault()
 }//end class

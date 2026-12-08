@@ -462,4 +462,72 @@ class TemplateVersionServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('sourceFileId', $saved[0]);
 		$this->assertArrayNotHasKey('contentHash', $saved[0]);
 	}//end testATwigSnapshotHasNoSourceFields()
+	/**
+	 * A service whose template and version chain are the given rows.
+	 *
+	 * @param mixed             $template The template find() answers.
+	 * @param array<int, mixed> $chain    The version rows.
+	 *
+	 * @return TemplateVersionService The service.
+	 */
+	private function serviceOver(mixed $template, array $chain): TemplateVersionService {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturn($template);
+		$objects->method('buildSearchQuery')->willReturn([]);
+		$objects->method('searchObjectsPaginated')->willReturn(['results' => $chain]);
+		$this->setUpWithOpenRegister($objects);
+		$this->mockResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'template']);
+		$this->mockResolver->method('getVersionRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
+
+		return $this->versionService;
+
+	}//end serviceOver()
+
+	/**
+	 * A version stored as a plain array is answered as it is.
+	 *
+	 * @return void
+	 */
+	public function testGetVersionReturnsAPlainArrayRow(): void {
+		$service = $this->serviceOver(template: ['id' => 'ver-2', 'version' => 2], chain: []);
+
+		$this->assertSame(['id' => 'ver-2', 'version' => 2], $service->getVersion(versionId: 'ver-2'));
+
+	}//end testGetVersionReturnsAPlainArrayRow()
+
+	/**
+	 * Entity rows are read through jsonSerialize, both for the template and for the chain.
+	 *
+	 * @return void
+	 */
+	public function testTheVersionInForceReadsEntityRows(): void {
+		$template = $this->createMock(ObjectEntity::class);
+		$template->method('jsonSerialize')->willReturn(['@self' => ['created' => '2026-01-01T00:00:00+00:00']]);
+		$snapshot = $this->createMock(ObjectEntity::class);
+		$snapshot->method('jsonSerialize')->willReturn(['version' => 1, '@self' => ['created' => '2026-03-01T00:00:00+00:00']]);
+
+		$service = $this->serviceOver(template: $template, chain: [$snapshot]);
+
+		$this->assertSame(1, $service->versionInForceAt('tmpl-1', new \DateTimeImmutable('2026-02-01T00:00:00+00:00')));
+		$this->assertSame(2, $service->versionInForceAt('tmpl-1', new \DateTimeImmutable('2026-04-01T00:00:00+00:00')));
+
+	}//end testTheVersionInForceReadsEntityRows()
+
+	/**
+	 * Without a readable creation moment there is no version in force.
+	 *
+	 * @return void
+	 */
+	public function testNoVersionInForceWithoutReadableMoments(): void {
+		$moment = new \DateTimeImmutable('2026-04-01T00:00:00+00:00');
+
+		$this->assertNull($this->serviceOver(template: null, chain: [])->versionInForceAt('tmpl-1', $moment), 'missing template');
+		$this->assertNull($this->serviceOver(template: ['@self' => ['created' => '']], chain: [])->versionInForceAt('tmpl-1', $moment), 'empty created');
+		$this->assertNull($this->serviceOver(template: ['@self' => ['created' => 'not a date']], chain: [])->versionInForceAt('tmpl-1', $moment), 'unreadable created');
+		$this->assertNull(
+			$this->serviceOver(template: ['@self' => ['created' => '2026-01-01T00:00:00+00:00']], chain: [['version' => 1]])->versionInForceAt('tmpl-1', $moment),
+			'a snapshot without a moment'
+		);
+
+	}//end testNoVersionInForceWithoutReadableMoments()
 }//end class

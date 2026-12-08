@@ -159,4 +159,31 @@ class VerificationQrStampTest extends TestCase {
 		$this->stamp()->stamp(pdf: "%PDF-1.7\nnot really a pdf", url: self::URL, caption: 'Verify this document');
 
 	}//end testAnUnreadablePdfIsRefused()
+	/**
+	 * A PDF that parses but has no pages is refused as such.
+	 *
+	 * @return void
+	 */
+	public function testAPdfWithoutPagesIsRefused(): void {
+		$objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [] /Count 0 >>'];
+		$pdf = "%PDF-1.4\n";
+		$offsets = [];
+		foreach ($objects as $index => $object) {
+			$offsets[] = strlen($pdf);
+			$pdf .= ($index + 1) . " 0 obj\n" . $object . "\nendobj\n";
+		}
+
+		$xref = strlen($pdf);
+		$pdf .= "xref\n0 3\n0000000000 65535 f \n";
+		foreach ($offsets as $offset) {
+			$pdf .= sprintf("%010d 00000 n \n", $offset);
+		}
+
+		$pdf .= "trailer\n<< /Size 3 /Root 1 0 R >>\nstartxref\n" . $xref . "\n%%EOF\n";
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The PDF has no pages');
+
+		$this->stamp()->stamp(pdf: $pdf, url: 'https://example.org/v/1', caption: 'Controleer');
+	}//end testAPdfWithoutPagesIsRefused()
 }//end class

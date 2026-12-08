@@ -134,11 +134,14 @@ class AccessibleRegenerationServiceTest extends TestCase {
 	 *
 	 * @return AccessibleRegenerationService The service.
 	 */
-	private function service(string $renders = self::COPY): AccessibleRegenerationService {
+	private function service(string $renders = self::COPY, ?\Throwable $renderFails = null, ?DocumentObjectServiceResolver $register = null): AccessibleRegenerationService {
 		$documents = $this->createMock(DocumentServiceInterface::class);
 		$documents->method('generateDocument')->willReturnCallback(
-			function (string $templateId, array $dataRefs, array $options = []) use ($renders): array {
+			function (string $templateId, array $dataRefs, array $options = []) use ($renders, $renderFails): array {
 				$this->generations[] = ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options];
+				if ($renderFails !== null) {
+					throw $renderFails;
+				}
 
 				return ['content' => $renders, 'format' => 'pdf'];
 			}
@@ -165,7 +168,7 @@ class AccessibleRegenerationServiceTest extends TestCase {
 			$this->clock()
 		);
 
-		return new AccessibleRegenerationService($this->register(), $documents, $check, new PdfUaVerdictTagger($tags, $objects));
+		return new AccessibleRegenerationService(($register ?? $this->register()), $documents, $check, new PdfUaVerdictTagger($tags, $objects));
 
 	}//end service()
 
@@ -294,4 +297,46 @@ class AccessibleRegenerationServiceTest extends TestCase {
 		}
 
 	}//end testNoVerdictOnTheCopyChangesNothing()
+	public function testARenderThatThrowsSaysTheDocumentCouldNotBeGeneratedAgain(): void {
+		$this->generated();
+		$cause = new \Exception('template gone');
+
+		try {
+			$this->service(renderFails: $cause)->regenerate(file: $this->file(), userId: 'petra');
+			$this->fail('A failed render must not pass.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('The document could not be generated again: template gone', $e->getMessage());
+			$this->assertSame($cause, $e->getPrevious());
+		}
+
+		$this->assertSame(self::ORIGINAL, $this->content);
+
+	}//end testARenderThatThrowsSaysTheDocumentCouldNotBeGeneratedAgain()
+
+	public function testACopyThatCannotBeStoredLeavesNoVerdict(): void {
+		$this->generated();
+		putenv('FAKE_VERAPDF_REPORT=pdfua1-conformant.json');
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(812);
+		$file->method('putContent')->willThrowException(new \Exception('read-only storage'));
+
+		try {
+			$this->service()->regenerate(file: $file, userId: 'petra');
+			$this->fail('An unstored copy must not pass.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('The accessible copy could not be stored: read-only storage', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->storedReports());
+		$this->assertSame([], $this->assigned);
+
+	}//end testACopyThatCannotBeStoredLeavesNoVerdict()
+
+	public function testAnUnreadableRegisterIsNoProvenance(): void {
+		$register = $this->createMock(DocumentObjectServiceResolver::class);
+		$register->method('resolve')->willThrowException(new RuntimeException('OpenRegister is not available'));
+
+		$this->assertNull($this->service(register: $register)->provenanceOf(fileId: 812));
+
+	}//end testAnUnreadableRegisterIsNoProvenance()
 }//end class

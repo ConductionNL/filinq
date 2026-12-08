@@ -95,7 +95,12 @@ class FlatFileListServiceTest extends TestCase {
 				$parent = $this->createMock(originalClassName: Folder::class);
 				$parent->method('getId')->willReturn($parents[$fileId] ?? 1);
 				$file = $this->createMock(File::class);
-				$file->method('getParent')->willReturn($parent);
+				if (($parents[$fileId] ?? 1) < 0) {
+					$file->method('getParent')->willThrowException(new \OCP\Files\NotFoundException('no parent'));
+				} else {
+					$file->method('getParent')->willReturn($parent);
+				}
+
 				$file->method('getName')->willReturn($files[$fileId]);
 				$file->method('getPath')->willReturn('/anna/files/Zaken/' . $files[$fileId]);
 				$file->method('getSize')->willReturn(1024);
@@ -572,4 +577,22 @@ class FlatFileListServiceTest extends TestCase {
 		);
 
 	}//end testSearchFilesWithoutTheQueryIsNotAvailable()
+
+	/**
+	 * A record without a file is left out; a file whose folder cannot be read is listed without a dossier.
+	 *
+	 * @return void
+	 */
+	public function testARecordWithoutAFileIsLeftOutAndAFolderlessFileHasNoDossier(): void {
+		$dossier = ['uuid' => 'dossier-1', 'name' => 'Fietspad Lindelaan', 'bases' => [], 'documents' => [], '@self' => ['folder' => 77]];
+		$records = [$this->record(uuid: 'record-0', fileId: 0), $this->record(uuid: 'record-1', fileId: 4711)];
+		$service = $this->service(records: $records, files: [4711 => 'advies.pdf'], dossiers: [$dossier], parents: [4711 => -1]);
+
+		$page = $service->listFor(domain: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1']);
+
+		$this->assertSame(1, $page['total']);
+		$this->assertSame(['advies.pdf', null], [$page['results'][0]['name'], $page['results'][0]['dossier']]);
+		$this->assertSame(['record-0', 'record-1'], array_column($service->recordsFor(domain: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1']), 'uuid'));
+
+	}//end testARecordWithoutAFileIsLeftOutAndAFolderlessFileHasNoDossier()
 }//end class

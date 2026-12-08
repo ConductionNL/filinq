@@ -451,4 +451,51 @@ class PostRegisterReaderTest extends TestCase {
 
 		$this->readerReturning(null)->seriesFor('burgerzaken');
 	}//end testAFailedSeriesReadIsRaised()
+
+	/**
+	 * A blank inbound uuid or unit reads nothing; a count answer is no rows.
+	 *
+	 * @return void
+	 */
+	public function testBlankArgumentsAndACountAnswerReadAsNothing(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->once())->method('searchObjectsBySlug')->willReturn(3);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objectService);
+		$reader = new PostRegisterReader($resolver, new NullLogger());
+
+		$this->assertSame([], $reader->answersFor('  '));
+		$this->assertSame([], $reader->seriesFor(' '));
+		$this->assertSame([], $reader->answersFor('inbound-1'));
+	}//end testBlankArgumentsAndACountAnswerReadAsNothing()
+
+	/**
+	 * Two undated entries both stay listed; a wrapped row takes the id of its object.
+	 *
+	 * @return void
+	 */
+	public function testUndatedEntriesAndAWrappedRowAreListed(): void {
+		$reader = $this->readerWithPost(
+			[
+				['object' => ['uuid' => 'in-wrapped']],
+				['id' => 'in-undated'],
+			],
+			[]
+		);
+
+		$ids = array_column($reader->openPostFor('burgerzaken'), 'id');
+		sort($ids);
+		$this->assertSame(['in-undated', 'in-wrapped'], $ids);
+	}//end testUndatedEntriesAndAWrappedRowAreListed()
+
+	/**
+	 * A row of the series that is not an entry is skipped.
+	 *
+	 * @return void
+	 */
+	public function testANonEntryIsNotInTheSeries(): void {
+		$series = $this->readerReturning([])->series(['not an entry', ['registrationNumber' => '2026-00001', 'direction' => 'inbound']]);
+
+		$this->assertSame(['2026-00001'], array_column($series, 'registrationNumber'));
+	}//end testANonEntryIsNotInTheSeries()
 }//end class

@@ -191,4 +191,26 @@ class ConformanceServiceTest extends TestCase {
 		$this->assertSame(ConformanceGuidance::ORIGIN_IMPORTED, $guidance->originOf(bytes: $this->pdf(name: 'pdfa3b-claimed-not-conformant'), verdict: $ruleFailure));
 
 	}//end testTheAdviceFitsTheFailure()
+
+	/**
+	 * A file whose bytes cannot be read is a failed check, and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFileIsAFailedCheck(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getContent')->willThrowException(new \RuntimeException('storage offline'));
+
+		try {
+			$this->conformance()->checkFile(file: $file, trigger: ConformanceService::TRIGGER_MANUAL);
+			$this->fail('An unreadable file was checked.');
+		} catch (\OCA\Filinq\Exception\VeraPdfException $e) {
+			$this->assertSame(\OCA\Filinq\Exception\VeraPdfException::REASON_FAILED, $e->getReason());
+			$this->assertSame('The document could not be read.', $e->getMessage());
+			$this->assertSame('storage offline', $e->getPrevious()?->getMessage());
+		}
+
+		$this->assertSame([], $this->reports());
+
+	}//end testAnUnreadableFileIsAFailedCheck()
 }//end class

@@ -199,4 +199,72 @@ class ContractControllerTest extends TestCase {
 		$this->assertFalse($data[0]['linked']);
 
 	}//end testPartiesAnswers()
+
+	/**
+	 * A controller whose signing service throws the given error.
+	 *
+	 * @param \Throwable $error What getRequest throws.
+	 *
+	 * @return ContractController
+	 */
+	private function controllerWithFailingSigning(\Throwable $error): ContractController {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('bob');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$signing = $this->createMock(SigningService::class);
+		$signing->method('getRequest')->willThrowException($error);
+		$suggestions = new ContractTermSuggestionService(
+			repository: $this->store,
+			text: new ContractDocumentText(rootFolder: $this->createMock(IRootFolder::class)),
+			appConfig: $this->createMock(IAppConfig::class)
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		if ($error instanceof \InvalidArgumentException === false) {
+			$logger->expects($this->once())->method('error')->with('Contract action failed', $this->anything());
+		}
+
+		return new ContractController(
+			terms: new ContractTerms(suggestions: $suggestions, parties: new ContractParties(contacts: $this->createMock(IManager::class))),
+			request: $this->createMock(IRequest::class),
+			contracts: new ContractService(repository: $this->store),
+			userSession: $session,
+			logger: $logger,
+			signingLink: new ContractSigningLink(contracts: $this->store, signing: $signing, userSession: $session)
+		);
+
+	}//end controllerWithFailingSigning()
+
+	/**
+	 * A refusal with a status outside 400/404/409/422 answers 400 with its message.
+	 *
+	 * @return void
+	 */
+	public function testAnOddRefusalCodeAnswersBadRequest(): void {
+		$active = $this->store->seed(['title' => 'A', 'status' => 'active']);
+
+		$response = $this->controllerWithFailingSigning(new \InvalidArgumentException('odd', 418))
+			->linkSigning(id: $active, signingRequestId: 'req-1');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'odd'], $response->getData());
+
+	}//end testAnOddRefusalCodeAnswersBadRequest()
+
+	/**
+	 * Anything else is logged and answers 500 without its message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureAnswers500(): void {
+		$active = $this->store->seed(['title' => 'A', 'status' => 'active']);
+
+		$response = $this->controllerWithFailingSigning(new \LogicException('secret detail'))
+			->linkSigning(id: $active, signingRequestId: 'req-1');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'failed'], $response->getData());
+		$this->assertSame([], $this->store->writes);
+
+	}//end testAnUnexpectedFailureAnswers500()
 }//end class

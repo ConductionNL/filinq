@@ -91,6 +91,13 @@ class FlowOperationJobTest extends TestCase {
 	private IUser $owner;
 
 	/**
+	 * What the container answers instead of the operation double, when set.
+	 *
+	 * @var object|null
+	 */
+	private ?object $resolved = null;
+
+	/**
 	 * Set up: a run for file 812006 of w.devries, who exists, whose file exists.
 	 *
 	 * @return void
@@ -126,7 +133,7 @@ class FlowOperationJobTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->with('w.devries')->willReturn($this->home);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(RunOcrOperation::class)->willReturn($this->operation);
+		$container->method('get')->with(RunOcrOperation::class)->willReturn($this->resolved ?? $this->operation);
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getDateTime')->willReturn(new \DateTime('2026-07-17T09:12:04+00:00'));
 
@@ -210,6 +217,22 @@ class FlowOperationJobTest extends TestCase {
 		$this->assertSame(9, $this->saved[1]['producedFileId']);
 
 	}//end testAProducedFileIsRecordedOnTheRun()
+
+	/**
+	 * A listed class that the container does not resolve to a file operation fails the run.
+	 *
+	 * @return void
+	 */
+	public function testAContainerEntryThatIsNoOperationFailsTheRun(): void {
+		$this->resolved = new \stdClass();
+
+		$this->runJob();
+
+		$this->assertSame('failed', $this->saved[1]['status']);
+		$this->assertSame('invalid_operation', $this->saved[1]['statusReason']);
+		$this->assertSame('Unknown Flow operation', $this->saved[1]['errorMessage']);
+
+	}//end testAContainerEntryThatIsNoOperationFailsTheRun()
 
 	/**
 	 * A class outside the four operations is never resolved; the run fails.

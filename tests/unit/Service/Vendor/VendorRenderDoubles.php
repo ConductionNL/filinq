@@ -112,4 +112,31 @@ class RenderRequestedEventDouble extends Event {
 		$this->refusal = ['code' => $code, 'reason' => $reason];
 
 	}//end refuse()
+
+}//end class
+
+/**
+ * A render command without readers: an integriq that answers nothing filinq can read.
+ */
+class ReaderlessRenderEventDouble extends Event {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param string               $sourceId       The source.
+	 * @param string               $templateId     The vendor template id.
+	 * @param array<string, mixed> $data           The merge data.
+	 * @param string               $requestedBy    The user.
+	 * @param string               $requestedByApp The app.
+	 */
+	public function __construct(
+		public readonly string $sourceId,
+		public readonly string $templateId,
+		public readonly array $data,
+		public readonly string $requestedBy = '',
+		public readonly string $requestedByApp = 'filinq',
+	) {
+		parent::__construct();
+
+	}//end __construct()
 }//end class

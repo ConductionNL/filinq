@@ -161,4 +161,20 @@ class TemplateMergeFieldServiceTest extends TestCase {
 		$this->assertSame(expected: 'op basis van het opgegeven geslacht', actual: $result['fields'][0]['source']);
 		$this->assertSame(expected: 'extra', actual: $result['fields'][2]['label']);
 	}//end testDeclaredFieldsCarryTheirLabels()
+	/**
+	 * A list value is joined from its non-empty scalars; an object value reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testAListIsJoinedAndAnObjectIsEmpty(): void {
+		$result = $this->service->resolve(
+			template: ['content' => '{{ names }} {{ thing }}'],
+			data: ['names' => ['Anna', ' ', 'Bob', ['nested'], 3], 'thing' => new \stdClass()]
+		);
+
+		$this->assertSame(expected: 'Anna, Bob, 3', actual: $result['fields'][0]['value']);
+		$this->assertTrue(condition: $result['fields'][0]['filled']);
+		$this->assertSame(expected: '', actual: $result['fields'][1]['value']);
+		$this->assertFalse(condition: $result['complete']);
+	}//end testAListIsJoinedAndAnObjectIsEmpty()
 }//end class

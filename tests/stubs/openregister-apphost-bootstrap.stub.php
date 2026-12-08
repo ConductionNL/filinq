@@ -62,6 +62,13 @@ class Bootstrap {
 	public static array $aliased = [];
 
 	/**
+	 * What aliasStoreController() throws, for a test of an unloadable OpenRegister.
+	 *
+	 * @var \Throwable|null
+	 */
+	public static ?\Throwable $failWith = null;
+
+	/**
 	 * Alias the generic store controller under the leaf's controller namespace.
 	 *
 	 * @param IRegistrationContext $context  Leaf registration context.
@@ -70,6 +77,10 @@ class Bootstrap {
 	 * @return void
 	 */
 	public static function aliasStoreController(IRegistrationContext $context, LeafAdoption $adoption): void {
+		if (self::$failWith !== null) {
+			throw self::$failWith;
+		}
+
 		self::$aliased[] = $adoption;
 	}//end aliasStoreController()
 }//end class

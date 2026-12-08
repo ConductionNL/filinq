@@ -483,4 +483,26 @@ class VendorRenderServiceTest extends TestCase {
 		$this->assertNull(actual: $result['output']['fileId']);
 
 	}//end testWithoutAnEarlyOutcomeTheRenderStaysPending()
+
+	/**
+	 * A command class without the refusal and job readers reads as unanswered.
+	 *
+	 * @return void
+	 */
+	public function testACommandWithoutReadersIsRefusedAsUnanswered(): void {
+		$service = $this->service(
+			answer: static function (): void {
+			},
+			event: ReaderlessRenderEventDouble::class
+		);
+		try {
+			$service->render(slug: 'smartdocuments', run: $this->generationRun(), data: []);
+			$this->fail(message: 'The unreadable render was taken.');
+		} catch (Exception $e) {
+			$this->assertSame(expected: 502, actual: $e->getCode());
+			$this->assertStringContainsString(needle: '"smartdocuments" did not answer', haystack: $e->getMessage());
+		}
+
+		$this->assertSame(expected: [], actual: $this->logged);
+	}//end testACommandWithoutReadersIsRefusedAsUnanswered()
 }//end class

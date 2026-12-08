@@ -264,4 +264,83 @@ class TemplateImportServiceTest extends TestCase {
 			resolver: $this->createMock(OpenRegisterResolverInterface::class)
 		);
 	}//end service()
+
+	/**
+	 * Starting from a folder counts its files; a path that is no folder of the starter is refused.
+	 *
+	 * @return void
+	 */
+	public function testStartingFromAFolderCountsItsFilesAndAMissingFolderIsRefused(): void {
+		$doc = $this->createMock(File::class);
+		$doc->method('getName')->willReturn('besluit.docx');
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getDirectoryListing')->willReturn([$doc]);
+		$home = $this->createMock(Folder::class);
+		$home->method('get')->willReturnCallback(
+			static function (string $path) use ($folder) {
+				if ($path === 'Sjablonen') {
+					return $folder;
+				}
+
+				throw new \OCP\Files\NotFoundException($path);
+			}
+		);
+		$this->root->method('getUserFolder')->with('anne')->willReturn($home);
+		$this->jobs->expects($this->once())->method('add');
+
+		$job = $this->service()->start(fields: ['namespace' => 'filinq', 'path' => ' Sjablonen '], archive: null, userId: 'anne');
+		$this->assertSame(['Sjablonen', 1], [$job['sourcePath'], $job['totalFiles']]);
+
+		try {
+			$this->service()->start(fields: ['namespace' => 'filinq', 'path' => 'Elders'], archive: null, userId: 'anne');
+			$this->fail('A missing folder must be refused');
+		} catch (Exception $e) {
+			$this->assertSame(['The folder "Elders" was not found in your files.', 400], [$e->getMessage(), $e->getCode()]);
+		}
+	}//end testStartingFromAFolderCountsItsFilesAndAMissingFolderIsRefused()
+
+	/**
+	 * A long run saves its progress every 25 files.
+	 *
+	 * @return void
+	 */
+	public function testALongRunSavesItsProgressAlongTheWay(): void {
+		$files = [];
+		for ($i = 0; $i < 25; $i++) {
+			$file = $this->createMock(File::class);
+			$file->method('getName')->willReturn('notitie-'.$i.'.txt');
+			$files[] = $file;
+		}
+
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getDirectoryListing')->willReturn($files);
+		$home = $this->createMock(Folder::class);
+		$home->method('get')->willReturn($folder);
+		$this->root->method('getUserFolder')->willReturn($home);
+		$this->objects->method('get')->willReturn(['id' => 'job-1', 'status' => 'queued', 'namespace' => 'filinq', 'startedBy' => 'anne', 'sourcePath' => 'Sjablonen']);
+		$this->templates->expects($this->never())->method('create');
+
+		$job = $this->service()->run(jobId: 'job-1');
+
+		$this->assertSame([25, 25], [$job['totalFiles'], $job['skipped']]);
+		$progress = array_values(array_filter($this->saved, static fn (array $saved): bool => ($saved['status'] ?? '') === 'running' && count($saved['report'] ?? []) === 25));
+		$this->assertNotEmpty($progress, 'the 25th file saves the progress');
+	}//end testALongRunSavesItsProgressAlongTheWay()
+
+	/**
+	 * An archive entry above the size limit fails with its size and is never read.
+	 *
+	 * @return void
+	 */
+	public function testAnOversizedArchiveEntryFailsWithItsSize(): void {
+		$zip = OfficeFixtures::package(entries: ['groot.docx' => str_repeat("\0", 52428801)]);
+		$this->objects->method('get')->willReturn(['id' => 'job-1', 'status' => 'queued', 'namespace' => 'filinq', 'archiveFileId' => 31]);
+		$this->store->method('read')->willReturn($zip);
+		$this->templates->expects($this->never())->method('create');
+
+		$job = $this->service()->run(jobId: 'job-1');
+
+		$this->assertSame(1, $job['failed']);
+		$this->assertStringContainsString('too large to import (52428801 bytes)', $job['report'][0]['reason']);
+	}//end testAnOversizedArchiveEntryFailsWithItsSize()
 }//end class

@@ -263,4 +263,35 @@ class ObjectBoundMailTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->sent);
 
 	}//end testWithoutOpenRegistersSenderTheMailerMailsTheAddress()
+
+	/**
+	 * A container entry for the sender that is no object means no sender: a user is not mailed.
+	 *
+	 * @return void
+	 */
+	public function testASenderEntryThatIsNoObjectIsNoSender(): void {
+		$this->assertSame(
+			expected: ObjectBoundMail::OUTCOME_UNAVAILABLE,
+			actual: $this->mail(services: [EmailSenderInterface::class => 'not a sender'])->toUser(uid: 'jan', message: self::message(uuid: 'u', register: '1', schema: '2'))
+		);
+		$this->assertSame(expected: [], actual: $this->sent);
+
+	}//end testASenderEntryThatIsNoObjectIsNoSender()
+
+	/**
+	 * An empty register reference, or a register whose id is not positive, sends the mail unlinked.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyOrIdlessRegisterSendsTheMailUnlinked(): void {
+		$this->mail(services: [EmailSenderInterface::class => $this->sender()])
+			->toAddress(address: 'a@b.nl', displayName: '', message: self::message(uuid: 'uuid-4', register: ' ', schema: '2'));
+		$this->mail(services: [EmailSenderInterface::class => $this->sender(), 'OCA\\OpenRegister\\Db\\RegisterMapper' => $this->mapper(id: 0)])
+			->toAddress(address: 'a@b.nl', displayName: '', message: self::message(uuid: 'uuid-5', register: 'filinq', schema: '2'));
+
+		$this->assertCount(expectedCount: 2, haystack: $this->sent);
+		$this->assertNull(actual: $this->sent[0][1]->object);
+		$this->assertNull(actual: $this->sent[1][1]->object);
+
+	}//end testAnEmptyOrIdlessRegisterSendsTheMailUnlinked()
 }//end class

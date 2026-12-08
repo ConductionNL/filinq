@@ -156,4 +156,16 @@ class AnsweringRegistrationTest extends TestCase {
 
 		$this->assertNull($registration->registerAnswer(['uuid' => 'reg-in', 'unit' => 'post'], 'gen-1'));
 	}//end testAFailedWriteIsNoRegistration()
+
+	/**
+	 * A write that answers no record id is no registration.
+	 *
+	 * @return void
+	 */
+	public function testAWriteWithoutAStoredIdIsNoRegistration(): void {
+		$registration = $this->registration();
+		$this->objects->expects($this->once())->method('saveObject')->willReturn(['direction' => 'outbound']);
+
+		$this->assertNull($registration->registerAnswer(['uuid' => 'reg-in', 'unit' => 'post'], 'gen-1'));
+	}//end testAWriteWithoutAStoredIdIsNoRegistration()
 }//end class

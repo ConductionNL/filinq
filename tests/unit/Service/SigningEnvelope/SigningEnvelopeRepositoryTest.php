@@ -220,4 +220,16 @@ final class SigningEnvelopeRepositoryTest extends TestCase {
 		$this->expectExceptionMessage('The envelopes could not be read: timeout');
 		$this->repository->list(initiator: 'alice');
 	}//end testAFailingListIsWrapped()
+
+	/**
+	 * A record that does not exist reads as null, not as a read failure.
+	 *
+	 * @return void
+	 */
+	public function testFindOfANonExistentRecordIsNull(): void {
+		$this->objects->expects($this->once())->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no row'));
+
+		self::assertNull($this->repository->find(uuid: 'env-404'));
+	}//end testFindOfANonExistentRecordIsNull()
 }//end class

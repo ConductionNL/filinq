@@ -589,4 +589,44 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 
 	}//end testAssemblyFailuresNameTheStep()
 
+
+	/**
+	 * An envelope that mPDF cannot write falls back to the minimal envelope,
+	 * and a source name without extension is the title as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnEnvelopeThatCannotBeWrittenFallsBackToTheMinimalOne(): void {
+		$minimal = (object)['headers' => [], 'body' => ['plain' => null, 'html' => null], 'attachments' => [], 'inlineImages' => []];
+		$mpdf = $this->createMock(originalClassName: \Mpdf\Mpdf::class);
+		$mpdf->method('WriteHTML')->willThrowException(new \RuntimeException('bad html'));
+		$mpdf->method('Output')->willReturn('%PDF-minimal');
+		$options = [];
+		$pdfService = $this->createMock(originalClassName: PdfService::class);
+		$pdfService->method('createMpdfInstance')->willReturnCallback(
+			static function (array $given) use (&$options, $mpdf) {
+				$options = $given;
+				return $mpdf;
+			}
+		);
+		$envelope = $this->createMock(originalClassName: \OCA\Filinq\Service\EmlEnvelopeRenderer::class);
+		$envelope->method('render')->willReturn('<p>envelope</p>');
+		$envelope->expects($this->once())->method('writeMinimal')->with($mpdf, $minimal, $this->anything(), false);
+		$attachments = $this->createMock(originalClassName: \OCA\Filinq\Service\EmlAttachmentRenderer::class);
+		$attachments->method('attachmentsOf')->willReturn([]);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[EmlPdfAssemblyService] Envelope WriteHTML failed; rendering minimal envelope');
+
+		$service = new EmlPdfAssemblyService(
+			pdfService: $pdfService,
+			templateRenderer: $this->createMock(originalClassName: TemplateRenderer::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			logger: $logger,
+			envelopeRenderer: $envelope,
+			attachmentRenderer: $attachments
+		);
+
+		$this->assertSame('%PDF-minimal', $service->assemble(result: $minimal, sourceFilename: 'bezwaar-zonder-extensie'));
+		$this->assertSame('bezwaar-zonder-extensie', $options['title']);
+	}//end testAnEnvelopeThatCannotBeWrittenFallsBackToTheMinimalOne()
 }//end class
