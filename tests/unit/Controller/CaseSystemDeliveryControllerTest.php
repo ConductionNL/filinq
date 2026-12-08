@@ -71,7 +71,15 @@ class CaseSystemDeliveryControllerTest extends TestCase {
 			$filters = $config['filters'];
 			return array_values(array_filter($rows, static fn (array $row): bool => $row['_schema'] === $filters['schema'] && (isset($filters['deliveryStatus']) === false || $row['deliveryStatus'] === $filters['deliveryStatus'])));
 		});
-		$objects->method('find')->willReturnCallback(static fn (string $id='', ?ObjectFindOptions $options = null): ?array => ($deliveries[$id] ?? null));
+		$objects->method('find')->willReturnCallback(
+			static function (string $id='', ?ObjectFindOptions $options = null) use ($deliveries): ?array {
+				if ($id === 'deleted') {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('deleted');
+				}
+
+				return ($deliveries[$id] ?? null);
+			}
+		);
 		$objects->method('saveObject')->willReturnCallback(function (array $object=[], ObjectSaveOptions $options = new ObjectSaveOptions()): array {
 			$register = $options->target->register ?? '';
 			$schema = $options->target->schema ?? '';
@@ -286,4 +294,16 @@ class CaseSystemDeliveryControllerTest extends TestCase {
 		$this->assertSame([], $this->saved);
 
 	}//end testAnonymousAndNonAdminCallersAreRefusedBeforeAnyRead()
+
+	/**
+	 * A delivery the store reports as deleted answers 404 too.
+	 *
+	 * @return void
+	 */
+	public function testADeletedDeliveryAnswers404(): void {
+		$response = $this->controller([])->retry('deleted');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Delivery not found'], $response->getData());
+	}//end testADeletedDeliveryAnswers404()
 }//end class
