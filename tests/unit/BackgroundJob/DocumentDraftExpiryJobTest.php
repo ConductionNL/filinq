@@ -119,4 +119,34 @@ class DocumentDraftExpiryJobTest extends TestCase {
 
 		$this->assertSame(0, $this->job($objects)->sweep());
 	}//end testADraftWithoutAReadableExpiryIsKept()
+
+	public function testTheTimedRunSweepsSerializableDraftsAndSkipsScalars(): void {
+		$expired = $this->draft('old', 31);
+		$entity = new class ($expired) implements \JsonSerializable {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, mixed> $fields The draft.
+			 */
+			public function __construct(private readonly array $fields) {
+			}
+
+			/**
+			 * The draft.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->fields;
+			}
+		};
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturn([$entity, 'not a draft']);
+		$objects->expects($this->once())->method('deleteObject')
+			->with($this->callback(static fn (ObjectDeletion $deletion): bool => $deletion->uuid === 'old'), false)
+			->willReturn(true);
+
+		$job = $this->job($objects);
+		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
+	}//end testTheTimedRunSweepsSerializableDraftsAndSkipsScalars()
 }//end class
