@@ -351,4 +351,162 @@ class DocumentReleaseServiceTest extends TestCase {
 		}
 
 	}//end testAWithdrawalIsCheckedAndStamped()
+	/**
+	 * The service over an ObjectService whose find and save run the given callables.
+	 *
+	 * @param callable $find The find behaviour.
+	 * @param callable $save The saveObject behaviour.
+	 *
+	 * @return DocumentReleaseService The service.
+	 */
+	private function bareService(callable $find, callable $save): DocumentReleaseService {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnCallback($find);
+		$objects->method('saveObject')->willReturnCallback($save);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objects);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
+		$gate = $this->createMock(IntakeAuthorizationGate::class);
+		$gate->method('mayFileOnto')->willReturn(true);
+
+		return new DocumentReleaseService(
+			objectResolver: $resolver,
+			documents: new FinalDocumentRepository($resolver, $this->createMock(LoggerInterface::class)),
+			recordGate: $gate,
+			userSession: $this->createMock(IUserSession::class)
+		);
+
+	}//end bareService()
+
+	/**
+	 * Withdrawing an unknown or blank release id is refused.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawingAnUnknownReleaseIsRefused(): void {
+		$service = $this->service(rows: []);
+
+		foreach (['rel-unknown', '  '] as $id) {
+			try {
+				$service->withdraw(releaseId: $id);
+				$this->fail(message: 'An unknown release cannot be withdrawn.');
+			} catch (RuntimeException $e) {
+				$this->assertSame(expected: 'There is no release with that id.', actual: $e->getMessage());
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $this->checked);
+
+	}//end testWithdrawingAnUnknownReleaseIsRefused()
+
+	/**
+	 * A release that is already withdrawn is returned as it is, not stored again.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawingTwiceStoresNothing(): void {
+		$rows = [
+			'rel-1' => [
+				'uuid' => 'rel-1',
+				'recordRegister' => 'zaken',
+				'recordSchema' => 'zaak',
+				'recordId' => 'zaak-1',
+				'withdrawnAt' => '2026-11-02T10:00:00+00:00',
+				'withdrawnBy' => 'bob',
+			],
+		];
+
+		$release = $this->service(rows: $rows)->withdraw(releaseId: 'rel-1');
+
+		$this->assertSame(expected: 'bob', actual: $release['withdrawnBy']);
+		$this->assertSame(expected: [], actual: $this->saved);
+
+	}//end testWithdrawingTwiceStoresNothing()
+
+	/**
+	 * An unreadable store lists nothing in the portal and fails a withdrawal with the cause.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStore(): void {
+		$service = $this->bareService(
+			find: static function (): never {
+				throw new RuntimeException('db down');
+			},
+			save: static fn (): array => []
+		);
+
+		$this->assertSame(expected: [], actual: $service->portalEntries(releaseId: 'rel-1'));
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Could not read the release: db down');
+		$service->withdraw(releaseId: 'rel-1');
+
+	}//end testAnUnreadableStore()
+
+	/**
+	 * A stored row without an array payload reads as no release.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutPayloadIsNoRelease(): void {
+		$service = $this->bareService(find: static fn (): string => 'not-a-row', save: static fn (): array => []);
+
+		$this->assertSame(expected: [], actual: $service->portalEntries(releaseId: 'rel-1'));
+
+	}//end testARowWithoutPayloadIsNoRelease()
+
+	/**
+	 * A failing save surfaces as a store error carrying the cause.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSaveIsReported(): void {
+		$rows = $this->decisionOnCase();
+		$service = $this->bareService(
+			find: static fn (...$arguments): ?array => ($rows[(string)($arguments[0] ?? '')] ?? null),
+			save: static function (): never {
+				throw new RuntimeException('disk full');
+			}
+		);
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Could not store the release: disk full');
+		$service->release(uuid: 'doc-1', record: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1'], contactRef: 'contact-7');
+
+	}//end testAFailingSaveIsReported()
+
+	/**
+	 * A record without its id is refused before any check.
+	 *
+	 * @return void
+	 */
+	public function testAnIncompleteRecordIsRefused(): void {
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'A release names the register, the schema and the id of the record.');
+
+		try {
+			$this->service(rows: $this->decisionOnCase())->release(uuid: 'doc-1', record: ['register' => 'zaken', 'schema' => 'zaak', 'id' => ' '], contactRef: 'contact-7');
+		} finally {
+			$this->assertSame(expected: [], actual: $this->checked);
+		}
+
+	}//end testAnIncompleteRecordIsRefused()
+
+	/**
+	 * A document whose domains are not a list is on no record.
+	 *
+	 * @return void
+	 */
+	public function testADocumentWithMalformedDomainsIsOnNoRecord(): void {
+		$rows = $this->decisionOnCase();
+		$rows['doc-1']['domains'] = 'zaak-1';
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'That document is not on that record.');
+		$this->service(rows: $rows)->release(uuid: 'doc-1', record: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1'], contactRef: 'contact-7');
+
+	}//end testADocumentWithMalformedDomainsIsOnNoRecord()
 }//end class
