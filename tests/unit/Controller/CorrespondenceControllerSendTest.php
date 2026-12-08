@@ -230,4 +230,47 @@ class CorrespondenceControllerSendTest extends TestCase {
 		}
 
 	}//end testBothRoutesDeclareNoAdminRequired()
+
+	/**
+	 * A send without a template is a 400 and reaches no service.
+	 *
+	 * @return void
+	 */
+	public function testASendWithoutTemplateAnswers400(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $default);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$this->sender->expects($this->never())->method('send');
+		$controller = new CorrespondenceController(
+			appName: 'filinq',
+			request: $request,
+			corrSvc: $this->createMock(CorrespondenceService::class),
+			userSession: $this->session,
+			logger: $this->createMock(LoggerInterface::class),
+			l10n: $l10n,
+			sender: $this->sender,
+		);
+
+		$response = $controller->send();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'templateId is required'], $response->getData());
+
+	}//end testASendWithoutTemplateAnswers400()
+
+	/**
+	 * An unexpected failure in the preview answers its own HTTP code with its message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedPreviewFailureAnswersItsCode(): void {
+		$this->sender->method('preview')->willThrowException(new \RuntimeException('Template gone', 410));
+
+		$response = $this->controller->sendPreview();
+
+		$this->assertSame(410, $response->getStatus());
+		$this->assertSame(['error' => 'Template gone'], $response->getData());
+
+	}//end testAnUnexpectedPreviewFailureAnswersItsCode()
 }//end class
