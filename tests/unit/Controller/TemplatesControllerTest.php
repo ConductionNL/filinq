@@ -205,4 +205,91 @@ class TemplatesControllerTest extends TestCase {
 		$this->assertEquals(500, $result->getStatus());
 
 	}//end testIndexReturnsErrorOnException()
+	/**
+	 * A controller whose session answers the given users, one per call.
+	 *
+	 * @param array<int, \OCP\IUser|null> $users The answers.
+	 *
+	 * @return TemplatesController The controller.
+	 */
+	private function controllerWithUsers(array $users): TemplatesController {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls(...$users);
+
+		return new TemplatesController(
+			'filinq',
+			$this->mockRequest,
+			$this->mockTemplateService,
+			$this->mockRequestHandler,
+			$session,
+			$this->mockLogger
+		);
+
+	}//end controllerWithUsers()
+
+	/**
+	 * Publishing returns what the service published.
+	 *
+	 * @return void
+	 */
+	public function testPublishReturnsThePublishedTemplate(): void {
+		$this->mockTemplateService->expects($this->once())->method('publishTemplate')
+			->with('tpl-1')
+			->willReturn(['id' => 'tpl-1', 'publishedVersion' => 4]);
+
+		$response = $this->controller->publish(id: 'tpl-1');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['id' => 'tpl-1', 'publishedVersion' => 4], $response->getData());
+
+	}//end testPublishReturnsThePublishedTemplate()
+
+	/**
+	 * Publishing without a session user answers 401 and publishes nothing.
+	 *
+	 * @return void
+	 */
+	public function testPublishAsksForASessionUser(): void {
+		$this->mockTemplateService->expects($this->never())->method('publishTemplate');
+
+		$response = $this->controllerWithUsers(users: [null])->publish(id: 'tpl-1');
+
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame(['error' => 'Not authenticated'], $response->getData());
+
+	}//end testPublishAsksForASessionUser()
+
+	/**
+	 * A failed publish answers through the shared error handler.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPublishUsesTheSharedErrorAnswer(): void {
+		$failure = new \Exception('locked by someone else', 409);
+		$this->mockTemplateService->method('publishTemplate')->willThrowException($failure);
+		$answer = new \OCP\AppFramework\Http\JSONResponse(['error' => 'x'], 409);
+		$this->mockRequestHandler->expects($this->once())->method('buildErrorResponse')
+			->with($failure, 'Failed to publish template: ')
+			->willReturn($answer);
+
+		$this->assertSame($answer, $this->controller->publish(id: 'tpl-1'));
+
+	}//end testAFailedPublishUsesTheSharedErrorAnswer()
+
+	/**
+	 * A session that ends between the check and the lookup unlocks as 'anonymous'.
+	 *
+	 * @return void
+	 */
+	public function testASessionEndingMidRequestUnlocksAsAnonymous(): void {
+		$user = $this->createMock(\OCP\IUser::class);
+		$this->mockTemplateService->expects($this->once())->method('releaseLock')
+			->with('tpl-1', 'anonymous')
+			->willReturn(['id' => 'tpl-1']);
+
+		$response = $this->controllerWithUsers(users: [$user, null])->unlock(id: 'tpl-1');
+
+		$this->assertSame(['id' => 'tpl-1'], $response->getData());
+
+	}//end testASessionEndingMidRequestUnlocksAsAnonymous()
 }//end class

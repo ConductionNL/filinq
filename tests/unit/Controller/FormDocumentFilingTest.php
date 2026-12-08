@@ -42,7 +42,7 @@ class FormDocumentFilingTest extends TestCase {
 	/**
 	 * Records the caller may read, by id.
 	 *
-	 * @var array<string, array<string, mixed>>
+	 * @var array<string, array<string, mixed>|object>
 	 */
 	private array $readable = [];
 
@@ -59,6 +59,13 @@ class FormDocumentFilingTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $fileFails = false;
+
+	/**
+	 * Whether OpenRegister answers a stored file without an id.
+	 *
+	 * @var bool
+	 */
+	private bool $fileWithoutId = false;
 
 	/**
 	 * The template render.
@@ -84,7 +91,14 @@ class FormDocumentFilingTest extends TestCase {
 
 		$objects = $this->getMockBuilder(className: ObjectService::class)->onlyMethods(['find'])->getMock();
 		$objects->method('find')->willReturnCallback(
-			fn (string $id = '') => ($this->readable[$id] ?? null)
+			function (string $id = '') {
+				$found = ($this->readable[$id] ?? null);
+				if ($found instanceof \Throwable) {
+					throw $found;
+				}
+
+				return $found;
+			}
 		);
 		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
@@ -140,6 +154,10 @@ class FormDocumentFilingTest extends TestCase {
 		}
 
 		$this->filed[] = ['objectEntity' => $objectEntity, 'fileName' => $fileName, 'content' => $content];
+
+		if ($this->fileWithoutId === true) {
+			return new \stdClass();
+		}
 
 		return new class {
 			/**
@@ -354,4 +372,73 @@ class FormDocumentFilingTest extends TestCase {
 		);
 
 	}//end testAFilingFailureIsA502()
+	/**
+	 * A record OpenRegister answers as an entity is read as its fields; one without a title has an empty title.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityReferenceWithoutATitleHasAnEmptyTitle(): void {
+		$this->readable['doc-2'] = new class implements \JsonSerializable {
+			/**
+			 * @return array<string, mixed> The fields.
+			 */
+			public function jsonSerialize(): array {
+				return ['title' => '', 'name' => 42];
+			}
+		};
+
+		$checked = $this->service->checkReference(reference: ['id' => 'doc-2']);
+
+		$this->assertSame(expected: '', actual: $checked['title']);
+		$this->assertSame(expected: 'doc-2', actual: $checked['id']);
+
+	}//end testAnEntityReferenceWithoutATitleHasAnEmptyTitle()
+
+	/**
+	 * A lookup that throws is the same 404 as a record that does not exist.
+	 *
+	 * @return void
+	 */
+	public function testALookupThatThrowsIsA404(): void {
+		$this->readable['boom'] = new RuntimeException('access denied');
+
+		try {
+			$this->service->checkReference(reference: ['id' => 'boom']);
+			$this->fail(message: 'a failing lookup must be refused');
+		} catch (FormDocumentRefused $refused) {
+			$this->assertSame(expected: 404, actual: $refused->getCode());
+			$this->assertSame(expected: FormDocumentFiling::REFERENCE_NOT_READABLE, actual: $refused->getMessage());
+		}
+
+	}//end testALookupThatThrowsIsA404()
+
+	/**
+	 * Empty document fields are skipped, and a stored file without an id is filed with no id.
+	 *
+	 * @return void
+	 */
+	public function testEmptyDocumentFieldsAreSkippedAndAFileWithoutAnIdHasNone(): void {
+		$this->readable['case-1'] = ['title' => 'Case'];
+		$this->fileWithoutId = true;
+		$this->documents->expects($this->once())->method('generateDocument')
+			->with('tpl', [], $this->callback(static fn (array $options): bool => $options['adHocData']['documents'] === []))
+			->willReturn(['content' => 'html']);
+
+		$filed = $this->service->renderSubmission(
+			submission: [
+				'templateId' => 'tpl',
+				'record' => ['register' => 'dossiq', 'schema' => 'case', 'id' => 'case-1'],
+				'values' => ['a' => '', 'b' => [], 'c' => null],
+				'documentFields' => ['a', 'b', 'c', 'd'],
+				'format' => 'html',
+				'filename' => 'brief',
+			]
+		);
+
+		$this->assertNull($filed['fileId']);
+		$this->assertSame(expected: [], actual: $filed['references']);
+		$this->assertSame(expected: 'brief.html', actual: $filed['fileName']);
+		$this->assertSame(expected: hash('sha256', 'html'), actual: $filed['sha256']);
+
+	}//end testEmptyDocumentFieldsAreSkippedAndAFileWithoutAnIdHasNone()
 }//end class

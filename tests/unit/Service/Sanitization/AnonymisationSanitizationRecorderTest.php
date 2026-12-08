@@ -114,4 +114,26 @@ class AnonymisationSanitizationRecorderTest extends TestCase {
 		$this->assertSame(79, $result['anonymizedFileId'], 'the anonymised file is kept');
 
 	}//end testAPdfOutputIsNeverCalledSanitized()
+	/**
+	 * A record that cannot be written leaves the anonymised file standing, with a warning.
+	 *
+	 * @return void
+	 */
+	public function testAnUnwrittenRecordIsAWarning(): void {
+		$repo = $this->createMock(SanitizationRecordRepository::class);
+		$repo->method('save')->willThrowException(new \RuntimeException('register down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Sanitization record not written', ['fileId' => 70, 'exception' => 'register down']);
+		$report = (new SanitizationReport(commentsRemoved: 1, trackedChangesDropped: 0))->jsonSerialize();
+
+		$result = (new AnonymisationSanitizationRecorder(records: $repo, logger: $logger))->record(
+			resultInfo: ['anonymizedFileId' => 77, 'anonymizedFileName' => 'besluit_anonymized.docx'],
+			context: ['fileId' => 70, 'userId' => 'alice', 'sanitizationReport' => $report]
+		);
+
+		$this->assertSame(['reason' => 'record_not_written'], $result['sanitizationWarning']);
+		$this->assertSame(77, $result['anonymizedFileId']);
+
+	}//end testAnUnwrittenRecordIsAWarning()
 }//end class

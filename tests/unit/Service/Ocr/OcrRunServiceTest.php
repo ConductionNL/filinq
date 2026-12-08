@@ -164,4 +164,64 @@ class OcrRunServiceTest extends TestCase {
 		}
 
 	}//end testEveryPayloadItWritesValidatesAgainstTheRegister()
+	/**
+	 * An engine that would run, with processNode() and the version as given.
+	 *
+	 * @param \Throwable|array<string, mixed> $processed What processNode() throws or answers.
+	 * @param string|null                      $version   The reported tesseract version.
+	 *
+	 * @return \OCA\Filinq\Service\OcrService The engine.
+	 */
+	private function willingEngine(\Throwable|array $processed, ?string $version): \OCA\Filinq\Service\OcrService {
+		$ocr = $this->createMock(\OCA\Filinq\Service\OcrService::class);
+		$ocr->method('isOcrEnabled')->willReturn(true);
+		$ocr->method('isTesseractAvailable')->willReturn(true);
+		$ocr->method('needsOcr')->willReturn(true);
+		$ocr->method('getTesseractVersion')->willReturn($version);
+		if ($processed instanceof \Throwable) {
+			$ocr->method('processNode')->willThrowException($processed);
+		} else {
+			$ocr->method('processNode')->willReturn($processed);
+		}
+
+		return $ocr;
+
+	}//end willingEngine()
+
+	/**
+	 * A recognition that throws is a named failure, logged, with nothing stored.
+	 *
+	 * @return void
+	 */
+	public function testARecognitionThatThrowsIsANamedFailure(): void {
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('OCR failed', ['fileId' => 812004, 'exception' => 'tesseract crashed']);
+		$service = new OcrRunService(
+			$this->willingEngine(processed: new \RuntimeException('tesseract crashed'), version: '5'),
+			$this->ocrResultRepository(),
+			$this->createMock(\OCP\AppFramework\Utility\ITimeFactory::class),
+			$logger
+		);
+
+		$outcome = $service->run(file: $this->ocrFile(), trigger: 'manual');
+
+		$this->assertSame(['processed' => false, 'reason' => OcrRunService::SKIP_FAILED, 'text' => '', 'result' => null], $outcome);
+		$this->assertSame([], $this->ocrWritten);
+
+	}//end testARecognitionThatThrowsIsANamedFailure()
+
+	/**
+	 * Without a reported version the engine is recorded as plain 'tesseract'.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownVersionIsRecordedAsTesseract(): void {
+		$engine = $this->willingEngine(processed: ['text' => 'tekst', 'confidence' => 50.0, 'languages' => 'nld', 'dpi' => 300], version: null);
+
+		$outcome = $this->ocrRunService($engine)->run(file: $this->ocrFile(), trigger: 'manual');
+
+		$this->assertSame('tesseract', $outcome['result']['engineVersion']);
+
+	}//end testAnUnknownVersionIsRecordedAsTesseract()
 }//end class

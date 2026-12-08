@@ -238,6 +238,72 @@ class OfficeTemplateChartTest extends TestCase {
 	}
 
 	/**
+	 * Past the per-document maximum every further chart is a translated marker and warning.
+	 *
+	 * @return void
+	 */
+	public function testChartsPastTheMaximumAreTranslatedMarkers(): void {
+		$variables = [];
+		$charts    = [];
+		for ($index = 1; $index <= OfficeChartFiller::MAX_CHARTS_PER_DOCUMENT + 1; $index++) {
+			$variables[] = 'chart:c' . $index;
+			$charts['c' . $index] = ['type' => 'bar', 'data' => ['labels' => ['a'], 'series' => [['values' => [1]]]]];
+		}
+
+		$processor = $this->createMock(TemplateProcessor::class);
+		$processor->method('getVariables')->willReturn($variables);
+		$processor->expects($this->exactly(OfficeChartFiller::MAX_CHARTS_PER_DOCUMENT))->method('setChart');
+		$processor->expects($this->once())->method('setValue')->with('chart:c21', '[NL: chart error: document exceeds the maximum of %s charts/20]');
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => 'NL: ' . $text . '/' . implode(',', $parameters));
+
+		$warnings = (new OfficeChartFiller(normalizer: new ChartDataNormalizer(), l10n: $l10n))->fill(processor: $processor, charts: $charts);
+
+		$this->assertSame(['NL: chart error: document exceeds the maximum of %s charts/20'], $warnings);
+	}
+
+	/**
+	 * Data and options of the wrong type are read as empty; without a translator parameters are filled in.
+	 *
+	 * @return void
+	 */
+	public function testWrongTypedDataAndOptionsAreReadAsEmpty(): void {
+		$processor = $this->createMock(TemplateProcessor::class);
+		$processor->method('getVariables')->willReturn(['chart:a', 'chart:b']);
+		$processor->expects($this->never())->method('setChart');
+
+		$warnings = $this->filler()->fill(
+			processor: $processor,
+			charts: [
+				'a' => ['type' => 'bar', 'data' => 'labels', 'options' => 'wide'],
+				'b' => ['type' => 'donut', 'data' => ['labels' => ['a'], 'series' => [['values' => [1]]]]],
+			]
+		);
+
+		$this->assertSame(['chart error: data must include "labels" and "series"', 'chart error: unsupported chart type "donut"'], $warnings);
+	}
+
+	/**
+	 * Whole positive sizes are applied to the chart; others are ignored.
+	 *
+	 * @return void
+	 */
+	public function testPositiveWholeSizesAreApplied(): void {
+		$data = ['labels' => ['a'], 'series' => [['values' => [1]]]];
+
+		$sized = $this->filler()->build(type: 'line', data: $data, options: ['width' => 4000000, 'height' => 2000000, 'title' => 'Trend']);
+		$this->assertInstanceOf(Chart::class, $sized);
+		$this->assertSame(4000000, $sized->getStyle()->getWidth());
+		$this->assertSame(2000000, $sized->getStyle()->getHeight());
+		$this->assertSame('Trend', $sized->getStyle()->getTitle());
+
+		$default = $this->filler()->build(type: 'line', data: $data);
+		$ignored = $this->filler()->build(type: 'line', data: $data, options: ['width' => '400', 'height' => -1]);
+		$this->assertSame($default->getStyle()->getWidth(), $ignored->getStyle()->getWidth());
+		$this->assertSame($default->getStyle()->getHeight(), $ignored->getStyle()->getHeight());
+	}
+
+	/**
 	 * Build the filler under test with the real normalizer.
 	 *
 	 * @return OfficeChartFiller

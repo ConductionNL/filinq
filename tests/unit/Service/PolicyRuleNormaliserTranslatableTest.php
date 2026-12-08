@@ -154,4 +154,20 @@ class PolicyRuleNormaliserTranslatableTest extends TestCase {
 		$this->assertSame('Politiemedewerker undercover', $rule['primaryName']);
 
 	}//end testAPlainStringPrimaryNameIsUnchanged()
+	/**
+	 * A rule without match rules, or without any id, is inadmissible.
+	 *
+	 * @return void
+	 */
+	public function testARuleWithoutMatchRulesOrIdIsInadmissible(): void {
+		$noRules = $this->row(primaryName: 'Jansen');
+		$noRules['matchRules'] = [];
+		$noId = $this->row(primaryName: 'Jansen');
+		unset($noId['id']);
+
+		$this->assertNull($this->normaliser->normaliseRule(kind: 'prohibition', object: $noRules));
+		$this->assertNull($this->normaliser->normaliseRule(kind: 'prohibition', object: $noId));
+		$this->assertNotNull($this->normaliser->normaliseRule(kind: 'prohibition', object: $this->row(primaryName: 'Jansen')));
+
+	}//end testARuleWithoutMatchRulesOrIdIsInadmissible()
 }//end class

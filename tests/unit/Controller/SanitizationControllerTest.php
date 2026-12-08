@@ -24,7 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Controller;
 
+use InvalidArgumentException;
 use OCA\Filinq\Controller\SanitizationController;
+use OCA\Filinq\Kernel\Contracts\DocumentSanitizationServiceInterface;
+use OCA\Filinq\Kernel\Contracts\SanitizationStatusInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Sanitization\DocumentSanitizationService;
 use OCA\Filinq\Service\Sanitization\SanitizationRecordRepository;
@@ -36,6 +39,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * A file outside the caller's folder is 404 with a generic body, for both
@@ -101,4 +105,59 @@ class SanitizationControllerTest extends TestCase {
 		$this->assertSame(401, $this->controller(signedIn: false)->sanitize(fileId: 1)->getStatus());
 
 	}//end testNoSessionIsUnauthorized()
+	/**
+	 * The controller over a sanitizer that throws the given failure.
+	 *
+	 * @param \Throwable     $failure The failure.
+	 * @param LoggerInterface $logger  The logger.
+	 *
+	 * @return SanitizationController
+	 */
+	private function failingController(\Throwable $failure, LoggerInterface $logger): SanitizationController {
+		$sanitizer = $this->createMock(DocumentSanitizationServiceInterface::class);
+		$sanitizer->method('sanitize')->willThrowException($failure);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		return new SanitizationController(
+			appName: 'filinq',
+			request: $this->createMock(IRequest::class),
+			sanitizer: $sanitizer,
+			status: $this->createMock(SanitizationStatusInterface::class),
+			userSession: $session,
+			logger: $logger
+		);
+
+	}//end failingController()
+
+	/**
+	 * A refusal with a code outside 404/415/422 answers 500 with its message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnmappedRefusalIs500(): void {
+		$response = $this->failingController(new InvalidArgumentException('odd', 418), $this->createMock(LoggerInterface::class))->sanitize(fileId: 1);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'odd'], $response->getData());
+
+	}//end testAnUnmappedRefusalIs500()
+
+	/**
+	 * Any other failure is logged and answers a generic 500.
+	 *
+	 * @return void
+	 */
+	public function testAnyOtherFailureIsLoggedAndGeneric(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('Sanitization request failed', ['exception' => 'secret path /x']);
+
+		$response = $this->failingController(new RuntimeException('secret path /x'), $logger)->sanitize(fileId: 1);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'failed'], $response->getData());
+
+	}//end testAnyOtherFailureIsLoggedAndGeneric()
 }//end class
