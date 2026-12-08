@@ -195,6 +195,23 @@ class BasesResolverServiceTest extends TestCase {
 	}//end testOrphanBatchReturnsEmptyBases()
 
 	/**
+	 * A folder batch whose folderId is not positive is treated as an upload batch:
+	 * the resolver falls back to the caller's folder instead of looking up folder 0.
+	 *
+	 * @return void
+	 */
+	public function testNonPositiveFolderIdFallsBackToPerFileResolution(): void {
+		$resolver = $this->buildResolver(dossiers: [['bases' => ['uuid-base-a']]]);
+
+		$this->userSession->expects($this->once())->method('getUser')->willReturn(null);
+
+		$result = $resolver->resolveBasesForBatch(batch: ['folderId' => 0, 'files' => [['fileId' => 1, 'status' => 'extracted']]]);
+
+		$this->assertSame([], $result);
+
+	}//end testNonPositiveFolderIdFallsBackToPerFileResolution()
+
+	/**
 	 * Multi-dossier batch: two folders → two dossiers with different bases.
 	 * Expected: union (not intersection), deduplicated.
 	 *
