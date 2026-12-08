@@ -191,6 +191,9 @@ class RegistrationBootstrapTest extends TestCase {
 			$this->markTestSkipped('A real OpenRegister is loaded; the failing stubs are not.');
 		}
 
+		// Earlier tests in the same process record their registrations in these statics.
+		Bootstrap::$aliased = [];
+		LeafRegistration::$deepLinkListeners = [];
 		Bootstrap::$failWith = new \Error('older OpenRegister');
 		LeafRegistration::$failWith = new \Error('no helper');
 		$bootstrap = new RegistrationBootstrap();
