@@ -39,6 +39,25 @@ namespace OCA\Filinq\Service {
 	}//end extension_loaded()
 }
 
+namespace OCA\Filinq\Service\Ocr {
+
+	/**
+	 * The extension check PdfPageRasterizer sees; a test may fix its answer.
+	 *
+	 * @param string $extension The extension name.
+	 *
+	 * @return bool Whether it is loaded.
+	 */
+	function extension_loaded(string $extension): bool {
+		$fixed = \OCA\Filinq\Tests\Unit\Service\Ocr\ImagickPdfWorld::$extensionLoaded;
+		if ($fixed !== null) {
+			return $fixed;
+		}
+
+		return \extension_loaded($extension);
+	}//end extension_loaded()
+}
+
 namespace OCA\Filinq\Tests\Unit\Service\Ocr {
 
 	/**
@@ -147,12 +166,12 @@ namespace {
 			}
 
 			/**
-			 * Absent extension: does nothing; RecordingImagick records.
+			 * Absent extension: the page count a test set in ImagickPdfWorld.
 			 *
 			 * @return int The pages.
 			 */
 			public function getNumberImages(): int {
-				return 0;
+				return \OCA\Filinq\Tests\Unit\Service\Ocr\ImagickPdfWorld::$pages;
 			}
 
 			/**
@@ -178,13 +197,14 @@ namespace {
 			}
 
 			/**
-			 * Absent extension: does nothing; RecordingImagick records.
+			 * Absent extension: records where it would write, writes nothing.
 			 *
 			 * @param string|null $filename Where.
 			 *
 			 * @return bool True.
 			 */
 			public function writeImage(?string $filename = null): bool {
+				\OCA\Filinq\Tests\Unit\Service\Ocr\ImagickPdfWorld::record(['writeImage', (string) $filename]);
 				return true;
 			}
 

@@ -331,6 +331,58 @@ class MailArchiveSplitterTest extends TestCase {
 	}//end testAnUnreadableArchiveIsRefused()
 
 	/**
+	 * An empty file named .mbox is an (empty) MBOX.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyMboxIsRecognisedByItsName(): void {
+		$path = $this->dir . '/empty.mbox';
+		file_put_contents($path, '');
+
+		$this->assertSame('mbox', $this->splitter()->detectFormat($path, 'leeg.MBOX'));
+
+	}//end testAnEmptyMboxIsRecognisedByItsName()
+
+	/**
+	 * A CRLF MBOX drops one CRLF of the blank separator from each message.
+	 *
+	 * @return void
+	 */
+	public function testACrlfMboxDropsTheSeparatorLine(): void {
+		$path = $this->dir . '/crlf.mbox';
+		file_put_contents($path, "From a@example.org Mon Jan  5 10:00:00 2026\r\nSubject: A\r\n\r\nTekst\r\n\r\nFrom b@example.org Mon Jan  5 10:00:01 2026\r\nSubject: B\r\n\r\nB\r\n");
+
+		$unit = $this->splitter()->next(['format' => 'mbox', 'path' => $path], new MailArchiveRead('box', 10));
+
+		$this->assertSame("Subject: A\r\n\r\nTekst\r\n", $unit['messages'][0]['raw']);
+		$this->assertSame("Subject: B\r\n\r\nB\r\n", $unit['messages'][1]['raw']);
+
+	}//end testACrlfMboxDropsTheSeparatorLine()
+
+	/**
+	 * A missing MBOX file and a missing converted directory are refused, not read as empty.
+	 *
+	 * @return void
+	 */
+	public function testMissingMboxAndDirectoryAreRefused(): void {
+		$refused = [];
+		$sources = [
+			['format' => 'mbox', 'path' => $this->dir . '/missing.mbox'],
+			['format' => MailArchiveSplitter::SOURCE_DIRECTORY, 'path' => $this->dir . '/missing-dir'],
+		];
+		foreach ($sources as $source) {
+			try {
+				$this->splitter()->next($source, new MailArchiveRead('x', 5));
+			} catch (MailArchiveRefused $e) {
+				$refused[] = $e->getMessage();
+			}
+		}
+
+		$this->assertSame([MailArchiveSplitter::UNREADABLE, MailArchiveSplitter::UNREADABLE], $refused);
+
+	}//end testMissingMboxAndDirectoryAreRefused()
+
+	/**
 	 * Remove a directory tree.
 	 *
 	 * @param string $path The directory.

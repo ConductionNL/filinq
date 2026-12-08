@@ -369,6 +369,35 @@ class WaarmerkServiceTest extends TestCase {
 	}//end testBrokenCmsIsUnknownAndExpiryIsAnAdvisory()
 
 	/**
+	 * The human page: an active seal shows its facts, a malformed code or an unreadable store is unknown.
+	 *
+	 * @return void
+	 */
+	public function testThePageShowsActiveSealsAndFailsClosed(): void {
+		$artifact = $this->sealed();
+		$seal = ['uuid' => 'w-1', 'status' => 'active'] + $artifact->record;
+		$code = $seal['verificationCode'];
+		$this->store->method('findByCode')->willReturnCallback(
+			static function (string $asked) use ($seal, $code): ?array {
+				if ($asked === $code) {
+					return $seal;
+				}
+
+				throw new \RuntimeException('register down');
+			}
+		);
+
+		$page = $this->verifier()->page(code: '  ' . strtoupper($code) . ' ');
+		$this->assertSame('active', $page['status']);
+		$this->assertSame('Gemeente Demostad', $page['organisation']);
+		$this->assertSame('besluit-gewaarmerkt.pdf', $page['documentName']);
+
+		$this->assertSame('unknown', $this->verifier()->page(code: 'abc')['status']);
+		$plausible = '3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d-' . substr(hash('sha256', '3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d'), 0, 4);
+		$this->assertSame('unknown', $this->verifier()->page(code: $plausible)['status']);
+	}//end testThePageShowsActiveSealsAndFailsClosed()
+
+	/**
 	 * Unknown and malformed codes read the same as other non-valid answers: same keys, no data.
 	 *
 	 * @return void

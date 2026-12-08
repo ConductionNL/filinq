@@ -108,6 +108,28 @@ class BatchQaOutcomesTest extends TestCase {
 	}//end testTheOutcomeFollowsTheReview()
 
 	/**
+	 * A review returned as an entity is read through jsonSerialize().
+	 *
+	 * @return void
+	 */
+	public function testAnEntityReviewIsSerialisedFirst(): void {
+		$review = new class implements \JsonSerializable {
+			/**
+			 * The review as an array.
+			 *
+			 * @return array<string, int>
+			 */
+			public function jsonSerialize(): array {
+				return ['fileId' => 4, 'manualEntityCount' => 1];
+			}
+		};
+		$this->objects->method('searchObjectsBySlug')->willReturn([$review]);
+
+		$this->assertSame('corrected', $this->outcomes->outcomeFor(fileId: 4));
+
+	}//end testAnEntityReviewIsSerialisedFirst()
+
+	/**
 	 * The review is looked up in the filinq register by source file id.
 	 *
 	 * @return void

@@ -153,4 +153,15 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 
 		(new UnownEvidenceRecords(db: $db, appConfig: $config))->run(output: $output);
 	}//end testWithoutTheRegisterNothingIsWritten()
+
+	/**
+	 * The step names itself in the upgrade log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$step = new UnownEvidenceRecords($this->createMock(originalClassName: IDBConnection::class), $this->createMock(originalClassName: IAppConfig::class));
+
+		$this->assertSame('Hand existing Filinq evidence records to the system identity', $step->getName());
+	}
 }//end class

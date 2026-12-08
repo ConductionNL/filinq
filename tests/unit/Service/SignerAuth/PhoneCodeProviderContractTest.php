@@ -76,11 +76,13 @@ class PhoneCodeProviderContractTest extends SignerAuthProviderContractTestCase {
 	/**
 	 * The provider over an in-memory cache, a recording gateway and one signer record.
 	 *
-	 * @param bool $withGateway Whether a gateway is bound.
+	 * @param bool  $withGateway Whether a gateway is bound.
+	 * @param mixed $record      The signer record find() answers, null for the default one.
+	 * @param bool  $configured  Whether signer records are configured.
 	 *
 	 * @return PhoneCodeProvider
 	 */
-	private function provider(bool $withGateway=true): PhoneCodeProvider {
+	private function provider(bool $withGateway=true, mixed $record=null, bool $configured=true): PhoneCodeProvider {
 		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key): mixed => $this->cached[$key] ?? null);
 		$cache->method('set')->willReturnCallback(
@@ -103,10 +105,10 @@ class PhoneCodeProviderContractTest extends SignerAuthProviderContractTestCase {
 
 		$objects = $this->getMockBuilder(ObjectService::class)->disableOriginalConstructor()->onlyMethods(['find'])->getMock();
 		$objects->method('find')->willReturnCallback(
-			static fn (string $id): array => ['id' => $id, 'signingRequestId' => 'req-contract-1', 'phoneNumber' => '+31 6 12345678']
+			static fn (string $id): mixed => $record ?? ['id' => $id, 'signingRequestId' => 'req-contract-1', 'phoneNumber' => '+31 6 12345678']
 		);
 		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getObjectService')->willReturn(($configured === true) ? $objects : null);
 		$settings->method('resolveSignerRecordBinding')->willReturn(['register' => 'filinq', 'schema' => 'signerRecord']);
 
 		$sender = null;
@@ -285,4 +287,49 @@ class PhoneCodeProviderContractTest extends SignerAuthProviderContractTestCase {
 		$this->assertInstanceOf(PhoneCodeProvider::class, $factory->get('phone-code'));
 
 	}//end testTheFactoryRegistersIt()
+	/**
+	 * A signer record of another request, without a usable number, or without a configured register sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoCodeIsSentWithoutAMatchingNumberedRecord(): void {
+		$cases = [
+			'Signer record does not belong to this signing request' => $this->provider(record: ['signingRequestId' => 'other', 'phoneNumber' => '+31 6 12345678']),
+			'No phone number is recorded for this signer' => $this->provider(record: ['signingRequestId' => 'req-contract-1', 'phoneNumber' => 'call me']),
+			'Signer records are not configured' => $this->provider(configured: false),
+		];
+
+		foreach ($cases as $message => $provider) {
+			try {
+				$provider->initiateAuthentication($this->context());
+				$this->fail('A code was started: ' . $message);
+			} catch (RuntimeException $e) {
+				$this->assertSame($message, $e->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->texts);
+
+	}//end testNoCodeIsSentWithoutAMatchingNumberedRecord()
+
+	/**
+	 * A signer record answered as an entity is read through jsonSerialize.
+	 *
+	 * @return void
+	 */
+	public function testAnEntitySignerRecordIsRead(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * @return array<string, mixed> The record.
+			 */
+			public function jsonSerialize(): array {
+				return ['signingRequestId' => 'req-contract-1', 'phoneNumber' => '+31 6 87654321'];
+			}
+		};
+
+		$this->provider(record: $entity)->initiateAuthentication($this->context());
+
+		$this->assertSame('+31 6 87654321', $this->texts[0][0]);
+
+	}//end testAnEntitySignerRecordIsRead()
 }//end class

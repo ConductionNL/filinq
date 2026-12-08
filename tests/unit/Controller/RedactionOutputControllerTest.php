@@ -370,4 +370,35 @@ class RedactionOutputControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 	}//end testTheStatusNeedsASession()
+
+	/**
+	 * Without a session no check is signed: 401, nothing written.
+	 *
+	 * @return void
+	 */
+	public function testACheckNeedsASession(): void {
+		$guard = $this->guard();
+		$guard->expects($this->never())->method('markReviewed');
+
+		$response = $this->controller($this->composer(), $this->agreements(), '', $guard)->markChecked(fileId: 42);
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame('A check is signed by a person, and this request has none.', $response->getData()['error']);
+	}//end testACheckNeedsASession()
+
+	/**
+	 * More than 100 distinct ids is a 400, and no mark is read.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusRefusesTooManyIds(): void {
+		$guard = $this->guard();
+		$guard->expects($this->never())->method('marksFor');
+
+		$response = $this->controller($this->composer(), $this->agreements(), 'ingrid', $guard)
+			->checkedStatus(fileIds: implode(',', range(1, 101)));
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('Ask about at most %s documents at a time.', $response->getData()['error']);
+	}//end testTheStatusRefusesTooManyIds()
 }//end class

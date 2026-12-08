@@ -98,6 +98,20 @@ class TemplateImportsControllerTest extends TestCase {
 	}//end testAJobIsAnswered()
 
 	/**
+	 * Nobody signed in cannot start an import: 401, nothing started.
+	 *
+	 * @return void
+	 */
+	public function testCreateWithoutAUserIs401(): void {
+		$imports = $this->createMock(TemplateImportService::class);
+		$imports->expects($this->never())->method('start');
+
+		$response = $this->controller(request: $this->createMock(IRequest::class), imports: $imports, uid: null)->create();
+
+		$this->assertSame([401, ['error' => 'Not authenticated']], [$response->getStatus(), $response->getData()]);
+	}//end testCreateWithoutAUserIs401()
+
+	/**
 	 * The controller with a signed-in user, or nobody.
 	 *
 	 * @param IRequest              $request The request.

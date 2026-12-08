@@ -253,4 +253,42 @@ class ScanIntakeControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: ['uuid' => 'batch-1', 'status' => 'split'], actual: $response->getData());
 	}//end testSplitStillWorksThroughTake()
+
+	/**
+	 * A batch at the user's Files root is looked up as `/`; nobody watching it is a 400.
+	 *
+	 * @return void
+	 */
+	public function testABatchAtTheFilesRootIsLookedUpAsSlash(): void {
+		$file = $this->createMock(originalClassName: File::class);
+		$file->method('getPath')->willReturn('/beheerder/files');
+
+		$userFolder = $this->createMock(originalClassName: Folder::class);
+		$userFolder->method('getById')->with(43)->willReturn([$file]);
+		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root->method('getUserFolder')->with('beheerder')->willReturn($userFolder);
+
+		$profiles = $this->profiles();
+		$profiles->expects($this->once())->method('forPath')->with('/')->willReturn(null);
+
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('beheerder');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$controller = new ScanIntakeController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			setup: new ScanSetupServices(sheets: $this->sheets(), profiles: $profiles),
+			batches: $this->getMockBuilder(className: ScanBatchService::class)
+				->disableOriginalConstructor()
+				->onlyMethods(['receive', 'split', 'take'])
+				->getMock(),
+			rootFolder: $root,
+			userSession: $session
+		);
+
+		$response = $controller->split(fileId: 43);
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+	}//end testABatchAtTheFilesRootIsLookedUpAsSlash()
 }//end class

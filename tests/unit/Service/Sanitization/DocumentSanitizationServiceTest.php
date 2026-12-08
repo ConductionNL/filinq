@@ -416,4 +416,56 @@ class DocumentSanitizationServiceTest extends TestCase {
 		}
 
 	}//end testAnUnsealedSourceCarriesNoWarning()
+
+	/**
+	 * Engine refusals map to their statuses: unsupported 415, corrupt 422,
+	 * anything else a 500 with reason internal; nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testEngineRefusalsMapToTheirStatuses(): void {
+		$this->file(id: 47, name: 'brief.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+		$service = $this->service();
+		$this->office->method('sanitize')->willReturnOnConsecutiveCalls(
+			$this->throwException(new SanitizationException(reason: SanitizationException::REASON_UNSUPPORTED_MIME)),
+			$this->throwException(new SanitizationException(reason: SanitizationException::REASON_CORRUPT_ZIP)),
+			$this->throwException(new \RuntimeException('disk on fire'))
+		);
+
+		$seen = [];
+		for ($i = 0; $i < 3; $i++) {
+			try {
+				$service->sanitize(fileId: 47, userId: 'alice');
+				$this->fail('not refused');
+			} catch (InvalidArgumentException $e) {
+				$seen[] = [$e->getCode(), $e->getMessage()];
+			}
+		}
+
+		$this->assertSame([[415, 'unsupported-mime'], [422, 'corrupt-zip'], [500, 'internal']], $seen);
+		$this->assertSame([], $this->created);
+		$this->assertSame([], $this->records);
+
+	}//end testEngineRefusalsMapToTheirStatuses()
+
+	/**
+	 * A user folder that cannot be opened reads as not found.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableUserFolderIsNotFound(): void {
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->willThrowException(new \RuntimeException('no such user'));
+		$service = new DocumentSanitizationService(
+			rootFolder: $root,
+			locator: $this->createMock(OpenRegisterServiceLocator::class),
+			records: $this->createMock(SanitizationRecordRepository::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionCode(404);
+		$service->sanitize(fileId: 1, userId: 'ghost');
+
+	}//end testAnUnreadableUserFolderIsNotFound()
 }//end class

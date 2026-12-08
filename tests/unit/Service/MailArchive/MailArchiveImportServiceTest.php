@@ -80,6 +80,13 @@ class MailArchiveImportServiceTest extends TestCase {
 	private string $archivePath = '';
 
 	/**
+	 * Called once the inbox received a message, when set.
+	 *
+	 * @var \Closure|null
+	 */
+	private ?\Closure $onReceive = null;
+
+	/**
 	 * The archive's name.
 	 *
 	 * @var string
@@ -403,6 +410,9 @@ class MailArchiveImportServiceTest extends TestCase {
 		$service->method('receiveMessage')->willReturnCallback(
 			function (IntakeDocumentReceivedEvent $message, array $attachments = []): array {
 				$this->inbox[$message->getSourceRef()] = $message;
+				if ($this->onReceive !== null) {
+					($this->onReceive)();
+				}
 
 				return [['uuid' => 'intake-' . count($this->inbox)]];
 			}
@@ -768,4 +778,61 @@ class MailArchiveImportServiceTest extends TestCase {
 		$this->assertSame([], $this->inbox);
 
 	}//end testAGoneArchiveFailsTheImport()
+
+	/**
+	 * An archive that cannot be read any more fails the import with the reason.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveThatCannotBeReadFailsTheImport(): void {
+		$this->useMbox();
+		$this->startAndMap(service: $this->service(), folderMap: []);
+		$this->archivePath = $this->dir . '/vanished.mbox';
+
+		$import = $this->service()->runUnit();
+
+		$this->assertSame('failed', $import['status']);
+		$this->assertSame(MailArchiveSplitter::UNREADABLE, $import['statusReason']);
+		$this->assertSame([], $this->inbox);
+
+	}//end testAnArchiveThatCannotBeReadFailsTheImport()
+
+	/**
+	 * A cancel that lands while a unit runs keeps the received messages and the cancelled status.
+	 *
+	 * @return void
+	 */
+	public function testACancelDuringAUnitIsKept(): void {
+		$this->useMbox();
+		$this->limit = '2';
+		$uuid = $this->startAndMap(service: $this->service(), folderMap: []);
+		$this->onReceive = function () use ($uuid): void {
+			$this->onReceive = null;
+			$this->service()->cancel(userId: self::USER, uuid: $uuid);
+		};
+
+		$import = $this->service()->runUnit();
+
+		$this->assertSame('cancelled', $import['status']);
+		$this->assertArrayHasKey('finishedAt', $import);
+		$this->assertSame(2, $import['counts']['toInbox']);
+		$this->assertNull($this->service()->runUnit());
+
+	}//end testACancelDuringAUnitIsKept()
+
+	/**
+	 * An archive whose name is only an extension names its loose messages' folder "archive".
+	 *
+	 * @return void
+	 */
+	public function testANamelessArchiveNamesItsFolderArchive(): void {
+		$this->useMbox();
+		$this->archiveName = '.mbox';
+
+		$import = $this->service()->start(userId: self::USER, fileId: self::ARCHIVE_ID);
+
+		$this->assertSame('mapping', $import['status']);
+		$this->assertSame(['archive'], array_column($import['folderMap'], 'archiveFolder'));
+
+	}//end testANamelessArchiveNamesItsFolderArchive()
 }//end class

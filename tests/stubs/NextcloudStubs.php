@@ -671,6 +671,13 @@ interface IBootContext {
 	 * @return \Psr\Container\ContainerInterface
 	 */
 	public function getAppContainer(): \Psr\Container\ContainerInterface;
+
+	/**
+	 * Get the server container.
+	 *
+	 * @return \Psr\Container\ContainerInterface
+	 */
+	public function getServerContainer(): \Psr\Container\ContainerInterface;
 }//end interface
 
 namespace OCP\AppFramework\Http;

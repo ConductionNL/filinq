@@ -1566,4 +1566,57 @@ class DocumentServiceTest extends TestCase {
 		$this->assertSame(['fileId', 'path', 'name', 'size', 'warnings'], array_keys($outcome));
 		$this->assertSame([99, '/clerk/files/Zaken/brief.pdf', 'brief.pdf', 12, ['earlier']], array_values($outcome));
 	}//end testAStoredOutputCarriesOnlyItsRefs()
+
+	/**
+	 * Without an office renderer an office template is refused with 501.
+	 *
+	 * @return void
+	 */
+	public function testFillOfficeTemplateWithoutARendererIs501(): void {
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(501);
+		$this->expectExceptionMessage('Office templates cannot be rendered on this server');
+
+		$this->service->fillOfficeTemplate(template: ['id' => 'tmpl-1'], dataRefs: []);
+
+	}//end testFillOfficeTemplateWithoutARendererIs501()
+
+	/**
+	 * A job status round-trips through the job store's app config key.
+	 *
+	 * @return void
+	 */
+	public function testJobStatusIsStoredAndReadBack(): void {
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+
+		$this->assertNull($this->service->getJobStatus(jobId: 'job-1'));
+		$this->service->updateJobStatus(jobId: 'job-1', status: ['status' => 'running', 'completed' => 3]);
+
+		$this->assertSame(['status' => 'running', 'completed' => 3], $this->service->getJobStatus(jobId: 'job-1'));
+		$this->assertArrayHasKey('document_job_job-1', $stored);
+
+	}//end testJobStatusIsStoredAndReadBack()
+
+	/**
+	 * A template that cannot be read puts the output under the default namespace.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTemplateTargetsTheDefaultNamespace(): void {
+		$this->templateSvc->method('getTemplate')->willThrowException(new Exception('gone', 404));
+
+		$this->assertSame('DocuDesk/default', $this->service->buildOutputTargetPath(templateId: 'tmpl-x', explicitTargetPath: null));
+
+	}//end testAnUnreadableTemplateTargetsTheDefaultNamespace()
 }//end class

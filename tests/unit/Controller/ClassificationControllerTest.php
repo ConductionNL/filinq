@@ -201,6 +201,29 @@ class ClassificationControllerTest extends TestCase {
 	}//end testAnUnexpectedFailureIsAGeneric500()
 
 	/**
+	 * A file the caller can open but that has no classification record is a 404.
+	 *
+	 * @return void
+	 */
+	public function testShowOfAReachableFileWithoutARecordIsNotFound(): void {
+		$decisions = $this->createMock(ClassificationDecisionService::class);
+		$decisions->method('canAccessFile')->willReturn(true);
+		$decisions->expects($this->once())->method('forFile')->with(5, 'annemarie')->willReturn(null);
+
+		$controller = new ClassificationController(
+			appName: 'filinq',
+			request: $this->createMock(IRequest::class),
+			decisions: $decisions,
+			userSession: $this->session(userId: 'annemarie'),
+			logger: new NullLogger(),
+		);
+		$response = $controller->show(fileId: 5);
+
+		$this->assertSame(404, $response->getStatus());
+
+	}//end testShowOfAReachableFileWithoutARecordIsNotFound()
+
+	/**
 	 * The controller over the real decision service.
 	 *
 	 * @param string|null $userId The caller, null without a session.

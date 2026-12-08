@@ -152,4 +152,72 @@ class WizardControllerTest extends TestCase {
 		}
 
 	}//end testEveryActionDeclaresNoAdminRequired()
+	/**
+	 * A controller over a mocked wizard service and logger.
+	 *
+	 * @param WizardService   $wizards The service.
+	 * @param LoggerInterface $logger  The logger.
+	 *
+	 * @return WizardController The controller.
+	 */
+	private function controllerOver(WizardService $wizards, LoggerInterface $logger): WizardController {
+		return new WizardController(
+			appName: 'filinq',
+			request: $this->createMock(IRequest::class),
+			wizards: $wizards,
+			userSession: $this->createMock(IUserSession::class),
+			logger: $logger,
+		);
+
+	}//end controllerOver()
+
+	/**
+	 * Prefill answers what the service suggests for the entry object.
+	 *
+	 * @return void
+	 */
+	public function testPrefillAnswersTheSuggestions(): void {
+		$wizards = $this->createMock(WizardService::class);
+		$wizards->expects($this->once())->method('requireWizard')->with('w-1')->willReturn(['uuid' => 'w-1']);
+		$wizards->expects($this->once())->method('prefill')
+			->with('w-1', ['register' => 'filinq', 'schema' => 'dossier', 'id' => 'd-17'])
+			->willReturn(['answers' => ['naam' => 'A'], 'unresolved' => []]);
+
+		$answer = $this->controllerOver(wizards: $wizards, logger: $this->createMock(LoggerInterface::class))
+			->prefill(id: 'w-1', register: 'filinq', schema: 'dossier', objectId: 'd-17');
+
+		$this->assertSame(200, $answer->getStatus());
+		$this->assertSame(['answers' => ['naam' => 'A'], 'unresolved' => []], $answer->getData());
+
+	}//end testPrefillAnswersTheSuggestions()
+
+	/**
+	 * A repository refusal (403/422) keeps its status and message; anything else is a logged, generic 500.
+	 *
+	 * @return void
+	 */
+	public function testRepositoryRefusalsKeepTheirStatusAndOtherFailuresAreGeneric(): void {
+		$wizards = $this->createMock(WizardService::class);
+		$wizards->method('activeFor')->willReturnCallback(
+			static fn (string $templateId): ?array => throw match ($templateId) {
+				'forbidden' => new \RuntimeException('You may not author wizards.', 403),
+				'refused' => new \RuntimeException('OpenRegister refused the object.', 422),
+				default => new \RuntimeException('database password in here', 500),
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('[WizardController] request failed', ['exception' => 'database password in here']);
+		$controller = $this->controllerOver(wizards: $wizards, logger: $logger);
+
+		$forbidden = $controller->forTemplate(id: 'forbidden');
+		$this->assertSame(403, $forbidden->getStatus());
+		$this->assertSame(['error' => 'You may not author wizards.'], $forbidden->getData());
+		$this->assertSame(422, $controller->forTemplate(id: 'refused')->getStatus());
+
+		$failed = $controller->forTemplate(id: 'other');
+		$this->assertSame(500, $failed->getStatus());
+		$this->assertSame(['error' => 'failed'], $failed->getData());
+
+	}//end testRepositoryRefusalsKeepTheirStatusAndOtherFailuresAreGeneric()
 }//end class

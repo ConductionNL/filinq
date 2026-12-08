@@ -288,4 +288,35 @@ class BulkSigningRunnerTest extends TestCase {
 		$this->assertSame(500, mb_strlen($result['rejectedRows'][0]['detail']));
 
 	}//end testAFailedRowIsRecordedWithATruncatedReason()
+
+	/**
+	 * A cancel that lands while a row is created keeps the row and stops the run cancelled.
+	 *
+	 * @return void
+	 */
+	public function testACancelDuringARowStopsTheRunCancelled(): void {
+		$this->alice();
+		$batch = [
+			'status' => 'creating',
+			'documentFileId' => '1',
+			'documentName' => 'd.pdf',
+			'signatureLevel' => 'SES',
+			'signingMode' => 'parallel',
+			'provider' => 'native',
+			'recipients' => [['row' => 2, 'userId' => 'an'], ['row' => 3, 'userId' => 'bo']],
+		];
+		$this->repository->method('find')->willReturnOnConsecutiveCalls(
+			$batch,
+			array_merge($batch, ['status' => 'cancelled'])
+		);
+		$this->repository->method('save')->willReturnArgument(0);
+		$this->signing->expects($this->once())->method('createRequest')->willReturn(['id' => 'req-1']);
+
+		$result = $this->runner()->run(batchId: 'batch-6', userId: 'alice');
+
+		$this->assertSame('cancelled', $result['status']);
+		$this->assertSame(1, $result['processedRows']);
+		$this->assertSame(['req-1'], $result['requestRefs']);
+
+	}//end testACancelDuringARowStopsTheRunCancelled()
 }//end class

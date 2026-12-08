@@ -104,4 +104,51 @@ class OfficeSourceStoreTest extends TestCase {
 		$this->assertSame('docx-bytes', $store->read(fileId: 77));
 		$this->assertNull($store->read(fileId: 78));
 	}//end testASourceIsReadBackById()
+
+	/**
+	 * A scratch file is written in the `work` folder under the sources, with the extension asked for.
+	 *
+	 * @return void
+	 */
+	public function testAScratchFileIsWrittenInTheWorkFolder(): void {
+		$work = $this->createMock(Folder::class);
+		$scratch = $this->createMock(File::class);
+		$this->sources->method('get')->with('work')->willReturn($work);
+		$work->expects($this->once())->method('newFile')
+			->with($this->matchesRegularExpression('/^[0-9a-f]{24}\.docx$/'), 'filled')
+			->willReturn($scratch);
+
+		$this->assertSame($scratch, (new OfficeSourceStore($this->root))->scratch(bytes: 'filled', extension: 'docx'));
+	}//end testAScratchFileIsWrittenInTheWorkFolder()
+
+	/**
+	 * A missing app data directory is made; one that is a file is refused.
+	 *
+	 * @return void
+	 */
+	public function testTheAppDataDirectoryIsMadeOrRefused(): void {
+		// The set-up root, so its `office-templates` folder is made as it expects.
+		$this->sources->method('getById')->willReturn([]);
+		$this->assertNull((new OfficeSourceStore($this->root))->read(fileId: 2));
+
+		$sources = $this->createMock(Folder::class);
+		$sources->method('getById')->willReturn([]);
+		$filinq = $this->createMock(Folder::class);
+		$filinq->method('get')->willReturn($sources);
+		$appData = $this->createMock(Folder::class);
+		$appData->method('get')->willReturn($filinq);
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getAppDataDirectoryName')->willReturn('appdata_x');
+		$root->method('get')->willThrowException(new NotFoundException());
+		$root->expects($this->once())->method('newFolder')->with('appdata_x')->willReturn($appData);
+
+		$this->assertNull((new OfficeSourceStore($root))->read(fileId: 1));
+
+		$broken = $this->createMock(IRootFolder::class);
+		$broken->method('getAppDataDirectoryName')->willReturn('appdata_x');
+		$broken->method('get')->willReturn($this->createMock(File::class));
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The app data directory is not a folder.');
+		(new OfficeSourceStore($broken))->read(fileId: 1);
+	}//end testTheAppDataDirectoryIsMadeOrRefused()
 }//end class

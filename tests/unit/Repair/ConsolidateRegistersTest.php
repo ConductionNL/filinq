@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Repair;
 
 use OCA\Filinq\Repair\ConsolidateRegisters;
+use OCA\Filinq\Repair\ConsolidateRegistersDecisions;
 use OCA\Filinq\Repair\ConsolidateRegistersGateway;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
@@ -114,11 +115,12 @@ class ConsolidateRegistersTest extends TestCase {
 	/**
 	 * Run the step against a fake database.
 	 *
-	 * @param ShardDatabase $database The fake.
+	 * @param ShardDatabase                      $database  The fake.
+	 * @param ConsolidateRegistersDecisions|null $decisions Optional predicates double.
 	 *
 	 * @return array{output: array<int, string>, warnings: array<int, string>}
 	 */
-	private function runStep(ShardDatabase $database): array {
+	private function runStep(ShardDatabase $database, ?ConsolidateRegistersDecisions $decisions = null): array {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			function (string $sql, array $params = []) use ($database): IResult {
@@ -155,11 +157,46 @@ class ConsolidateRegistersTest extends TestCase {
 
 		(new ConsolidateRegisters(
 			logger: $logger,
-			gateway: new ConsolidateRegistersGateway(db: $db, logger: $logger)
+			gateway: new ConsolidateRegistersGateway(db: $db, logger: $logger),
+			decisions: ($decisions ?? new ConsolidateRegistersDecisions())
 		))->run($output);
 
 		return ['output' => $messages, 'warnings' => $warnings];
 	}//end runStep()
+
+	/**
+	 * The step's upgrade-log name.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$step = new ConsolidateRegisters(
+			logger: $this->createMock(LoggerInterface::class),
+			gateway: $this->createMock(ConsolidateRegistersGateway::class)
+		);
+
+		$this->assertSame('Consolidate the five Filinq registers into one', $step->getName());
+	}//end testTheStepNamesItself()
+
+	/**
+	 * A table name that fails the shape check is refused and nothing moves.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsafeTableNameIsRefusedAndNothingMoves(): void {
+		$database = $this->oneDossierPair();
+		$decisions = $this->getMockBuilder(ConsolidateRegistersDecisions::class)
+			->onlyMethods(['isSafeTableName'])
+			->getMock();
+		$decisions->method('isSafeTableName')->willReturn(false);
+
+		$result = $this->runStep(database: $database, decisions: $decisions);
+
+		$this->assertSame(['u1', 'u2'], $database->uuidsIn(table: 'nc_openregister_table_66_227'));
+		$this->assertSame([], $database->uuidsIn(table: 'nc_openregister_table_517_227'));
+		$shape = array_filter($result['warnings'], static fn (string $w): bool => str_contains($w, 'failed the shape check'));
+		$this->assertCount(1, $shape);
+	}//end testAnUnsafeTableNameIsRefusedAndNothingMoves()
 
 	/**
 	 * The happy path: rows arrive, `_register` is rewritten, source is emptied.

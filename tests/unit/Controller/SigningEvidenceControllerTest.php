@@ -172,4 +172,65 @@ class SigningEvidenceControllerTest extends TestCase {
 		$this->assertSame(503, $failed->getStatus());
 		$this->assertSame('Key resolution failed', $failed->getData()['error']);
 	}//end testTestSeal()
+
+	/**
+	 * Without a session both endpoints answer 401 and the service is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerIsRefused(): void {
+		$evidence = $this->createMock(SigningEvidenceService::class);
+		$evidence->expects($this->never())->method('download');
+		$evidence->expects($this->never())->method('copyToDossier');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$controller = new SigningEvidenceController(appName: 'filinq', request: $this->request(), evidence: $evidence, userSession: $session, groupManager: $this->createMock(IGroupManager::class), logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(401, $controller->download(id: 'req-1')->getStatus());
+		$this->assertSame(401, $controller->copy(id: 'req-1')->getStatus());
+	}//end testAnAnonymousCallerIsRefused()
+
+	/**
+	 * A missing request is a 404; any other failure is logged and a generic 500.
+	 *
+	 * @return void
+	 */
+	public function testFailuresAreMappedToNotFoundOrAGenericError(): void {
+		$evidence = $this->createMock(SigningEvidenceService::class);
+		$evidence->method('download')->willThrowException(new \RuntimeException('no such request', 404));
+		$evidence->method('copyToDossier')->willThrowException(new \RuntimeException('disk full'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Filinq: signing evidence request failed',
+			['reason' => \RuntimeException::class, 'message' => 'disk full']
+		);
+		$groups = $this->createMock(IGroupManager::class);
+		$controller = new SigningEvidenceController(appName: 'filinq', request: $this->request(), evidence: $evidence, userSession: $this->session(uid: 'ann'), groupManager: $groups, logger: $logger);
+
+		$missing = $controller->download(id: 'req-x');
+		$this->assertSame(404, $missing->getStatus());
+		$failed = $controller->copy(id: 'req-1');
+		$this->assertSame(500, $failed->getStatus());
+		$this->assertSame(['error' => 'The evidence document could not be made'], $failed->getData());
+	}//end testFailuresAreMappedToNotFoundOrAGenericError()
+
+	/**
+	 * Show answers the settings summary; an unexpected seal failure is a plain 500.
+	 *
+	 * @return void
+	 */
+	public function testShowAndAnUnexpectedSealFailure(): void {
+		$settings = $this->createMock(WaarmerkSettings::class);
+		$settings->method('summary')->willReturn(['configured' => false, 'custody' => 'credentialRef']);
+		$pdf = $this->createMock(PdfService::class);
+		$pdf->method('generatePdfFromHtml')->willThrowException(new \RuntimeException('dompdf exploded'));
+		$waarmerk = $this->createMock(WaarmerkService::class);
+		$waarmerk->expects($this->never())->method('prepare');
+		$controller = new WaarmerkSettingsController(appName: 'filinq', request: $this->request(), settings: $settings, waarmerk: $waarmerk, cms: $this->createMock(WaarmerkCms::class), pdfService: $pdf, userSession: $this->session(uid: 'root'));
+
+		$this->assertSame(['configured' => false, 'custody' => 'credentialRef'], $controller->show()->getData());
+		$failed = $controller->testSeal();
+		$this->assertSame(500, $failed->getStatus());
+		$this->assertSame(['ok' => false, 'error' => 'The test seal failed'], $failed->getData());
+	}//end testShowAndAnUnexpectedSealFailure()
 }//end class

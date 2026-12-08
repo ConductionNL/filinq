@@ -949,4 +949,21 @@ class SettingsServiceTest extends TestCase {
 
 	}//end testSlugSearchRefusesWithoutAnObjectService()
 
+
+	/**
+	 * The transition engine is OpenRegister's; slug searches run over its object service.
+	 *
+	 * @return void
+	 */
+	public function testTransitionEngineAndSlugSearchComeFromOpenRegister(): void {
+		$engine = new \stdClass();
+		$objects = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+		$objects->expects($this->once())->method('searchObjectsBySlug')->willReturn([['uuid' => 'x']]);
+		$this->mockOpenRegister->method('getTransitionEngine')->willReturn($engine);
+		$this->mockOpenRegister->method('getObjectService')->willReturn($objects);
+
+		$this->assertSame($engine, $this->settingsService->getTransitionEngine());
+		$this->assertSame([['uuid' => 'x']], $this->settingsService->slugSearch()->search(register: 'filinq', schema: 'dossier'));
+
+	}//end testTransitionEngineAndSlugSearchComeFromOpenRegister()
 }//end class
