@@ -274,4 +274,14 @@ class DocumentRegistrationWriteGuardTest extends TestCase {
 
 		$this->assertTrue(true);
 	}//end testAnUnrelatedEventIsIgnored()
+
+	/**
+	 * An object with no schema reference is no registration, and costs no lookup.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaIsUntouched(): void {
+		$this->assertFalse($this->update(was: '2026-00042', now: '2026-00043', schema: '')->isPropagationStopped());
+		$this->assertSame([], $this->mapper->calls);
+	}//end testAnObjectWithoutASchemaIsUntouched()
 }//end class

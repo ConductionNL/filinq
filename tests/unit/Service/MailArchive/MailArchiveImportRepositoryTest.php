@@ -110,4 +110,28 @@ class MailArchiveImportRepositoryTest extends TestCase {
 		$this->assertSame(['import-1', 'import-3'], array_column($this->repository->search(filters: ['status' => 'importing']), 'uuid'));
 
 	}//end testTheOldestImportingImportIsNext()
+
+	/**
+	 * A stored row without its uuid keeps the uuid it was saved or read under;
+	 * a search that answers no list, or rows that are no objects, reads as such.
+	 *
+	 * @return void
+	 */
+	public function testRowsWithoutTheirUuidKeepTheOneAskedFor(): void {
+		$entity = $this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn(['status' => 'mapping']);
+		$objects = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+		$objects->method('saveObject')->willReturn($entity);
+		$objects->method('find')->willReturn($entity);
+		$objects->method('searchObjectsBySlug')->willReturnOnConsecutiveCalls('no list', ['not a row']);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objects);
+		$repository = new MailArchiveImportRepository(objectResolver: $resolver);
+
+		$this->assertSame('import-7', $repository->save(record: ['status' => 'mapping'], uuid: 'import-7')['uuid']);
+		$this->assertSame('import-8', $repository->find(uuid: 'import-8')['uuid']);
+		$this->assertSame([], $repository->search(filters: []));
+		$this->assertSame([['uuid' => '']], $repository->search(filters: []));
+
+	}//end testRowsWithoutTheirUuidKeepTheOneAskedFor()
 }//end class

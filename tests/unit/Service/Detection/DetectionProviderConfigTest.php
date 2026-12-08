@@ -180,4 +180,43 @@ class DetectionProviderConfigTest extends TestCase {
 
 		$this->assertSame([], $this->stored);
 	}
+
+	/**
+	 * A stored map that is not JSON reads empty; a stored timeout is used as a whole number.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableMapAndStoredTimeout(): void {
+		$this->stored[DetectionProviderConfig::KEY_PROVIDER] = 'not json';
+		$this->stored[DetectionProviderConfig::KEY_TIMEOUT] = '45';
+		$config = new DetectionProviderConfig(appConfig: $this->appConfig);
+
+		$this->assertSame([], $config->providerMap());
+		$this->assertSame(45, $config->timeout());
+	}
+
+	/**
+	 * An endpoint that is not a string is refused before anything is written; an empty one
+	 * clears it; requireLocal true is stored as '1'.
+	 *
+	 * @return void
+	 */
+	public function testEndpointAndFlagWrites(): void {
+		$config = new DetectionProviderConfig(appConfig: $this->appConfig);
+
+		try {
+			$config->update(['endpoint' => 42, 'requireLocal' => true]);
+			$this->fail('A non-string endpoint was accepted.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame('endpoint must be a string.', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->stored);
+
+		$config->update(['endpoint' => '  ', 'requireLocal' => 'true']);
+		$this->assertSame(
+			[DetectionProviderConfig::KEY_ENDPOINT => '', DetectionProviderConfig::KEY_REQUIRE_LOCAL => '1'],
+			$this->stored
+		);
+	}
 }

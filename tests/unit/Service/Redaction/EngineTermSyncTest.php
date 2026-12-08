@@ -114,4 +114,78 @@ class EngineTermSyncTest extends TestCase {
 		$locator->method('get')->willReturn($objects);
 		return new EngineTermSync(locator: $locator, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end sync()
+
+	/**
+	 * An importer without import(), or one answering no array, reads as no import.
+	 *
+	 * @return void
+	 */
+	public function testAnImporterThatIsNotOneReadsAsNoImport(): void {
+		$scalar = new class() {
+			/**
+			 * @return string
+			 */
+			public function import(): string {
+				return 'done';
+			}
+		};
+		$counted = new class() {
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function import(): array {
+				return ['created' => '2', 'skipped' => ['p-1', 7]];
+			}
+		};
+
+		$this->assertNull(actual: $this->syncOver(service: new \stdClass())->import());
+		$this->assertNull(actual: $this->syncOver(service: $scalar)->import());
+		$this->assertSame(
+			expected: ['created' => 2, 'updated' => 0, 'unchanged' => 0, 'skipped' => ['p-1']],
+			actual: $this->syncOver(service: $counted)->import()
+		);
+		$this->assertFalse(condition: $this->syncOver(service: new \stdClass())->retire(uuid: 'p-1'), message: 'No object service, nothing retired.');
+	}//end testAnImporterThatIsNotOneReadsAsNoImport()
+
+	/**
+	 * Serializable rows are read through jsonSerialize; rows that are no array are skipped.
+	 *
+	 * @return void
+	 */
+	public function testSerializableRowsAreReadAndScalarsSkipped(): void {
+		$saved = [];
+		$row = new class() implements \JsonSerializable {
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'tr-9', 'source' => 'p-1'];
+			}
+		};
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+		$objects->method('searchObjectsBySlug')->willReturn(['not a row', $row]);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options) use (&$saved): ObjectEntityInterface {
+				$saved[(string)$options->uuid] = $object;
+				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+			}
+		);
+
+		$this->assertTrue(condition: $this->sync(objects: $objects)->retire(uuid: 'p-1'));
+		$this->assertSame(expected: ['tr-9' => ['source' => 'p-1', 'active' => false]], actual: $saved);
+	}//end testSerializableRowsAreReadAndScalarsSkipped()
+
+	/**
+	 * The sync over a locator answering one service for every name.
+	 *
+	 * @param object $service The service.
+	 *
+	 * @return EngineTermSync
+	 */
+	private function syncOver(object $service): EngineTermSync {
+		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator->method('get')->willReturn($service);
+		return new EngineTermSync(locator: $locator, logger: $this->createMock(originalClassName: LoggerInterface::class));
+	}//end syncOver()
 }//end class

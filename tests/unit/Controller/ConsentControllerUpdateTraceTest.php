@@ -167,28 +167,96 @@ class ConsentControllerUpdateTraceTest extends TestCase {
 	}//end testEachFailureIsAnsweredByItsKind()
 
 	/**
+	 * Creating without a configured register answers 400 after the body was checked.
+	 *
+	 * @return void
+	 */
+	public function testCreateWithoutConfiguration(): void {
+		$crud = $this->createMock(ConsentCrudServiceInterface::class);
+		$crud->method('getConsentConfig')->willReturn(null);
+		$crud->expects($this->never())->method('createFromRequest');
+		$this->crud = $crud;
+
+		$response = $this->controller(uid: 'officer', params: ['documentId' => 'd', 'entityType' => 'PERSON', 'entityText' => 'Jan'])->create();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'PublicationConsent register/schema not configured'], $response->getData());
+
+	}//end testCreateWithoutConfiguration()
+
+	/**
+	 * A failing create, show and by-document read each answer their own message, with the
+	 * failure's HTTP code when it carries one.
+	 *
+	 * @return void
+	 */
+	public function testFailingReadsAndCreateAreAnsweredGenerically(): void {
+		$this->crud->method('createFromRequest')->willThrowException(new Exception('duplicate', 409));
+		$this->crud->method('getConsent')->willThrowException(new Exception('index gone'));
+		$this->crud->method('getConsentsByDocument')->willThrowException(new Exception('index gone'));
+		$this->logger->expects($this->exactly(3))->method('error');
+		$controller = $this->controller(uid: 'officer', params: ['documentId' => 'd', 'entityType' => 'PERSON', 'entityText' => 'Jan']);
+
+		$created = $controller->create();
+		$this->assertSame(409, $created->getStatus());
+		$this->assertSame(['error' => 'Failed to create consent'], $created->getData());
+
+		$shown = $controller->show('c-1');
+		$this->assertSame(500, $shown->getStatus());
+		$this->assertSame(['error' => 'Failed to get consent'], $shown->getData());
+
+		$listed = $controller->byDocument('d');
+		$this->assertSame(500, $listed->getStatus());
+		$this->assertSame(['error' => 'Failed to get consents for document'], $listed->getData());
+
+	}//end testFailingReadsAndCreateAreAnsweredGenerically()
+
+	/**
+	 * A session that ends between the guard and the ownership check sees no record.
+	 *
+	 * @return void
+	 */
+	public function testASessionEndingBeforeTheOwnershipCheckSeesNothing(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('owner');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		$this->crud->method('getConsent')->willReturn(['id' => 'c-1', 'owner' => 'owner']);
+
+		$response = $this->controller(uid: null, params: [], session: $session)->show('c-1');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Consent record not found'], $response->getData());
+
+	}//end testASessionEndingBeforeTheOwnershipCheckSeesNothing()
+
+	/**
 	 * The controller for session user $uid; only `officer` is in an officer group.
 	 *
 	 * @param string|null $uid The session user, or null for none.
 	 * @param array<string, mixed> $params The request body.
 	 *
+	 * @param IUserSession|null $session A session double to use instead.
+	 *
 	 * @return ConsentController The controller.
 	 */
-	private function controller(?string $uid, array $params): ConsentController {
+	private function controller(?string $uid, array $params, ?IUserSession $session = null): ConsentController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (array_key_exists($key, $params) === true ? $params[$key] : $default)
 		);
 
-		$session = $this->createMock(IUserSession::class);
-		$user = null;
-		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
-			$user->method('getUID')->willReturn($uid);
-		}
+		if ($session === null) {
+			$session = $this->createMock(IUserSession::class);
+			$user = null;
+			if ($uid !== null) {
+				$user = $this->createMock(IUser::class);
+				$user->method('getUID')->willReturn($uid);
+			}
 
-		$session->method('getUser')->willReturn($user);
+			$session->method('getUser')->willReturn($user);
+		}
 
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);

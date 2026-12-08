@@ -134,4 +134,45 @@ class EngineTermRulesTest extends TestCase {
 		self::assertSame(expected: 'Gemeente Demostad', actual: $withConsents[1]['primaryName']);
 		self::assertSame(expected: ['tr-a'], actual: array_column($withoutConsents, 'uuid'));
 	}//end testTheEnginesOwnRulesApply()
+
+	/**
+	 * A failing search, or a count instead of rows, loads nothing; rows are extracted.
+	 *
+	 * @return void
+	 */
+	public function testLoadReadsRowsAndFailsToNothing(): void {
+		$objects = new class() {
+			/**
+			 * The answers, in order.
+			 *
+			 * @var array<int, mixed>
+			 */
+			public array $answers = [];
+
+			/**
+			 * OpenRegister's slug search.
+			 *
+			 * @param string                    $registerSlug The register.
+			 * @param string                    $schemaSlug   The schema.
+			 * @param array<string, mixed>|null $filters      The filters.
+			 *
+			 * @return mixed The next answer.
+			 */
+			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, ?array $filters = null): mixed {
+				$answer = array_shift($this->answers);
+				if ($answer instanceof \Throwable) {
+					throw $answer;
+				}
+
+				return $answer;
+			}
+		};
+		$objects->answers = [new \RuntimeException('no such register'), 3, [['source' => 'p-1']]];
+		$rules = new EngineTermRules();
+		$extractor = new \OCA\Filinq\Service\ObjectResultExtractor();
+
+		$this->assertSame([], $rules->load($objects, $extractor));
+		$this->assertSame([], $rules->load($objects, $extractor));
+		$this->assertSame([['source' => 'p-1']], $rules->load($objects, $extractor));
+	}//end testLoadReadsRowsAndFailsToNothing()
 }//end class
