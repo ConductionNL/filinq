@@ -150,9 +150,11 @@ class PublicationPipelineServiceTest extends TestCase {
 	/**
 	 * The pipeline over the in-memory world.
 	 *
+	 * @param bool $withSources Whether the optional sources (config, retention) are wired.
+	 *
 	 * @return PublicationPipelineService
 	 */
-	private function pipeline(): PublicationPipelineService {
+	private function pipeline(bool $withSources = true): PublicationPipelineService {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object = [], ObjectSaveOptions $options = new ObjectSaveOptions()): array {
@@ -341,7 +343,7 @@ class PublicationPipelineServiceTest extends TestCase {
 			map: new OpenCatalogiPublicationMap(),
 			platform: new OpenCatalogiPlatform(appManager: $apps, container: $container, rootFolder: $root),
 			clock: $clock,
-			sources: new PublicationPipelineSources(config: $appConfig, retention: $this->retentionSurface())
+			sources: $withSources === true ? new PublicationPipelineSources(config: $appConfig, retention: $this->retentionSurface()) : null
 		);
 
 	}//end pipeline()
@@ -1076,4 +1078,116 @@ class PublicationPipelineServiceTest extends TestCase {
 		$this->assertNotContains(needle: 'destruction_date_propagated', haystack: array_column($this->rows['publicationLogEntry'], 'action'));
 
 	}//end testAnUnchangedDestructionDateIsNotPropagatedAgain()
+	/**
+	 * A publication without a document is refused; a dossier subject is kept.
+	 *
+	 * @return void
+	 */
+	public function testCreateNeedsADocumentAndKeepsADossierSubject(): void {
+		$pipeline = $this->pipeline();
+
+		try {
+			$pipeline->create(documentFileRef: '', subjectType: 'document', dossierRef: '', actor: 'anna');
+			$this->fail('A publication without a document');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame(400, $e->getCode());
+			$this->assertSame('A publication needs a document', $e->getMessage());
+		}
+
+		$record = $pipeline->create(documentFileRef: '42', subjectType: 'dossier', dossierRef: 'woo-1', actor: '');
+
+		$this->assertSame('dossier', $this->rows['publicationRecord'][$record['uuid']]['subjectType']);
+		$this->assertSame('system', $this->rows['publicationLogEntry'][array_key_first($this->rows['publicationLogEntry'])]['actor']);
+
+	}//end testCreateNeedsADocumentAndKeepsADossierSubject()
+
+	/**
+	 * Without the optional sources a new record has no default publisher.
+	 *
+	 * @return void
+	 */
+	public function testWithoutSourcesThereIsNoDefaultPublisher(): void {
+		$this->defaultPublisher = 'https://example.org/publisher';
+
+		$record = $this->pipeline(withSources: false)->create(documentFileRef: '42', subjectType: 'document', dossierRef: '', actor: 'anna');
+
+		$this->assertArrayNotHasKey('publisher', $this->rows['publicationRecord'][$record['uuid']]);
+
+	}//end testWithoutSourcesThereIsNoDefaultPublisher()
+
+	/**
+	 * A handed-off record whose category is cleared does not move its publication.
+	 *
+	 * @return void
+	 */
+	public function testAClearedCategoryDoesNotMoveThePublication(): void {
+		$pipeline = $this->pipeline();
+		$record = $pipeline->handoff(record: $this->readyRecord(pipeline: $pipeline), actor: 'anna');
+		$ref = $record['endpointPublicationRef'];
+
+		$pipeline->updateMetadata(record: $record, metadata: ['wooCategory' => ''], actor: 'anna');
+
+		$this->assertSame('infocat009', $this->rows['publication'][$ref]['wooCategory']);
+
+	}//end testAClearedCategoryDoesNotMoveThePublication()
+
+	/**
+	 * Only a handed-off publication can be withdrawn; a draft is refused with 409.
+	 *
+	 * @return void
+	 */
+	public function testADraftCannotBeWithdrawn(): void {
+		$pipeline = $this->pipeline();
+		$draft = $pipeline->create(documentFileRef: '42', subjectType: 'document', dossierRef: '', actor: 'anna');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionCode(409);
+		$pipeline->withdraw(record: $draft, reason: 'Wrong', actor: 'anna');
+
+	}//end testADraftCannotBeWithdrawn()
+
+	/**
+	 * No usable source refs withdraws nothing and reads no record.
+	 *
+	 * @return void
+	 */
+	public function testNoSourceRefsWithdrawNothing(): void {
+		$this->assertSame([], $this->pipeline()->withdrawDestroyedSource(sourceRefs: ['', ''], detail: 'x'));
+		$this->assertSame([], $this->saves);
+
+	}//end testNoSourceRefsWithdrawNothing()
+
+	/**
+	 * A destruction date that is not YYYY-MM-DD, or has no source, is refused.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedDestructionDateIsRefused(): void {
+		$pipeline = $this->pipeline();
+		$draft = $pipeline->create(documentFileRef: '42', subjectType: 'document', dossierRef: '', actor: 'anna');
+
+		foreach ([['2034-1-3', 'selectielijst'], ['2034-11-03', ' ']] as [$date, $source]) {
+			try {
+				$pipeline->setDestructionDate(record: $draft, date: $date, source: $source, actor: 'anna');
+				$this->fail('A malformed destruction date');
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame(400, $e->getCode());
+			}
+		}
+
+	}//end testAMalformedDestructionDateIsRefused()
+
+	/**
+	 * Syncing a draft leaves it as it is and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testSyncingADraftChangesNothing(): void {
+		$record = ['uuid' => 'r-1', 'status' => 'draft'];
+		$before = count($this->saves);
+
+		$this->assertSame($record, $this->pipeline()->sync(record: $record));
+		$this->assertCount($before, $this->saves);
+
+	}//end testSyncingADraftChangesNothing()
 }//end class
