@@ -267,7 +267,8 @@ test.describe('image redaction', () => {
 		})
 		await openLetter(page)
 
-		await expect(page.getByText('SIGNATURE').first()).toBeVisible()
+		// exact: a notification subject ('... awaiting your signature') also matches.
+		await expect(page.getByText('SIGNATURE', { exact: true }).first()).toBeVisible()
 		await expect(page.getByTestId('image-redaction-warning')).toHaveCount(0)
 	})
 
