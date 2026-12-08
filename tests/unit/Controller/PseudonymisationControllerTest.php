@@ -118,4 +118,29 @@ class PseudonymisationControllerTest extends TestCase {
 		$this->assertSame([['besluit_restored.txt', 'Jan Jansen']], $written);
 
 	}//end testAPermittedUserGetsTheCopy()
+
+	/**
+	 * The status is the service's answer, and 404 when the caller cannot open the copy.
+	 *
+	 * @return void
+	 */
+	public function testStatusIsTheServiceAnswerOr404(): void {
+		$restores = $this->createMock(\OCA\Filinq\Kernel\Contracts\PseudonymRestoreServiceInterface::class);
+		$restores->method('status')->willReturnCallback(
+			static fn (int $fileId, string $userId): ?array => ($fileId === 7 && $userId === 'petra' ? ['linkId' => 'link-1', 'reversible' => true, 'entryCount' => 2, 'mayRestore' => true] : null)
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('petra');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$controller = new PseudonymisationController('filinq', $this->createMock(IRequest::class), $restores, $session, $l10n);
+
+		$found = $controller->status(fileId: 7);
+		$this->assertSame([Http::STATUS_OK, 'link-1'], [$found->getStatus(), $found->getData()['linkId']]);
+		$missing = $controller->status(fileId: 8);
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'Document not found']], [$missing->getStatus(), $missing->getData()]);
+
+	}//end testStatusIsTheServiceAnswerOr404()
 }//end class
