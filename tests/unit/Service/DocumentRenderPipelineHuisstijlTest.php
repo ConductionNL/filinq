@@ -151,4 +151,70 @@ class DocumentRenderPipelineHuisstijlTest extends TestCase {
 		$this->assertNull($this->pipeline(default: null, asked: $asked, visible: new \RuntimeException('down'))->loadHuisstijl(null));
 		$this->assertSame([], $asked);
 	}//end testSeveralOrNoReadableHuisstijlGiveNeutralStyling()
+
+	/**
+	 * A pipeline whose named-huisstijl lookup answers through $find.
+	 *
+	 * @param callable $find What find() does.
+	 *
+	 * @return DocumentRenderPipeline
+	 */
+	private function pipelineFinding(callable $find): DocumentRenderPipeline {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnCallback($find);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objects);
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['openregister']);
+
+		return new DocumentRenderPipeline(
+			new PdfRendering(renderer: new TemplateRenderer(new NullLogger(), new ChartSvgRenderer(), new TableHtmlRenderer()), pdf: $this->createMock(PdfService::class)),
+			new DocumentObjectServiceResolver($container, $apps),
+			new NullLogger(),
+			$this->createMock(SvgRasterizer::class)
+		);
+	}//end pipelineFinding()
+
+	/**
+	 * A named huisstijl that is not found, or whose lookup fails, gives none.
+	 *
+	 * @return void
+	 */
+	public function testANamedHuisstijlThatIsMissingOrUnreadableGivesNone(): void {
+		$this->assertNull($this->pipelineFinding(static fn (): ?array => null)->loadHuisstijl('hs-gone'));
+		$this->assertNull(
+			$this->pipelineFinding(
+				static function (): never {
+					throw new \Exception('register down');
+				}
+			)->loadHuisstijl('hs-1')
+		);
+	}//end testANamedHuisstijlThatIsMissingOrUnreadableGivesNone()
+
+	/**
+	 * The organisation's only huisstijl object, when it is empty, gives neutral styling.
+	 *
+	 * @return void
+	 */
+	public function testASoleEmptyHuisstijlGivesNeutralStyling(): void {
+		$asked = [];
+
+		$this->assertNull($this->pipeline(default: null, asked: $asked, visible: [[]])->loadHuisstijl(null));
+	}//end testASoleEmptyHuisstijlGivesNeutralStyling()
+
+	/**
+	 * The huisstijl's margins become the PDF margins.
+	 *
+	 * @return void
+	 */
+	public function testTheHuisstijlMarginsBecomeThePdfMargins(): void {
+		$options = $this->pipelineFinding(static fn (): ?array => null)->buildPdfOptions(
+			template: ['format' => 'A5'],
+			huisstijl: ['defaultMargins' => ['top' => 25]],
+			options: []
+		);
+
+		$this->assertSame(['top' => 25], $options['margin']);
+		$this->assertSame('A5', $options['format']);
+	}//end testTheHuisstijlMarginsBecomeThePdfMargins()
 }//end class
