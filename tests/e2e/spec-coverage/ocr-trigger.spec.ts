@@ -189,8 +189,9 @@ test.describe('ocr trigger surface', () => {
 
 		await openRowActions(page)
 		await page.getByRole('menuitem', { name: 'Run OCR' }).click()
+		// exact: the toast's screen-reader copy reads 'Error: OCR is ...'.
 		await expect(
-			page.getByText('OCR is switched off by an administrator.'),
+			page.getByText('OCR is switched off by an administrator.', { exact: true }),
 		).toBeVisible()
 
 		await openRowActions(page)
