@@ -73,11 +73,15 @@ class CaseArchiveServiceFilesTest extends TestCase {
 
 	private int $ceiling = CaseArchiveService::DEFAULT_CEILING;
 
+	private bool $signedIn = true;
+
+	private mixed $jobAnswer = null;
+
 	private function service(): CaseArchiveService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('clara');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturn($this->signedIn === true ? $user : null);
 
 		$files = $this->createMock(ReadableFileResolver::class);
 		$files->method('node')->willReturnCallback(
@@ -106,7 +110,12 @@ class CaseArchiveServiceFilesTest extends TestCase {
 
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
-			function (array $object): array {
+			function (array $object): mixed {
+				if ($this->jobAnswer !== null) {
+					$this->jobs[] = $object;
+					return $this->jobAnswer;
+				}
+
 				if ($this->refuseJob === true) {
 					throw new RuntimeException('Forbidden: create on archiveJob');
 				}
@@ -308,5 +317,48 @@ class CaseArchiveServiceFilesTest extends TestCase {
 		$this->assertFalse($this->archiveDeleted);
 		$this->assertTrue($writer->discardById('clara', 9001));
 		$this->assertTrue($this->archiveDeleted);
+	}
+
+	public function testAnUnsetCeilingFallsBackToTheDefaultAndASmallerRequestWins(): void {
+		$this->ceiling = 0;
+
+		$this->assertSame([CaseArchiveService::DEFAULT_CEILING, 500], [$this->service()->ceiling(), $this->service()->ceiling(requested: 500)]);
+	}
+
+	public function testWithoutASignedInUserNothingIsBuilt(): void {
+		$this->readable = [7 => ['besluit.pdf', 'BESLUIT']];
+		$this->signedIn = false;
+
+		foreach ([fn () => $this->service()->buildFromFiles(fileIds: [7], folderPath: 'DocuDesk', name: 'Bundel'), fn () => $this->service()->build(domain: ['register' => 'filinq', 'schema' => 'dossier', 'id' => 'd-1'])] as $build) {
+			try {
+				$build();
+				$this->fail('A bundle needs a signed-in user');
+			} catch (RuntimeException $e) {
+				$this->assertSame([401, 'No authenticated user'], [$e->getCode(), $e->getMessage()]);
+			}
+		}
+
+		$this->assertSame([null, []], [$this->archive, $this->jobs]);
+	}
+
+	public function testFilesWithTheSameNameAreOrderedByFileId(): void {
+		$this->readable = [9 => ['bijlage.pdf', 'b'], 4 => ['bijlage.pdf', 'a']];
+
+		$manifest = $this->service()->manifestForFiles(fileIds: [9, 4], ceiling: 10);
+
+		$this->assertSame([4, 9], array_column($manifest['included'], 'fileId'));
+	}
+
+	public function testTheJobIdIsReadFromAnEntityOrIsEmptyForAnUnknownAnswer(): void {
+		$this->readable = [7 => ['besluit.pdf', 'BESLUIT']];
+		$this->jobAnswer = new class {
+			public function getUuid(): string {
+				return 'job-entity';
+			}
+		};
+		$this->assertSame('job-entity', $this->service()->buildFromFiles(fileIds: [7], folderPath: 'DocuDesk', name: 'Bundel')['job']['uuid']);
+
+		$this->jobAnswer = 'stored';
+		$this->assertSame('', $this->service()->buildFromFiles(fileIds: [7], folderPath: 'DocuDesk', name: 'Bundel')['job']['uuid']);
 	}
 }
