@@ -124,7 +124,7 @@ class PolicyMatchServiceLoadTest extends TestCase {
 				if ($schema === 'publicationProhibition') {
 					return [
 						self::row(['id' => 'p-b', 'organisation' => 'org-b'], 'Jan Jansen'),
-						self::row('broken', 'Karel Klaassen'),
+						self::row('broken', 'Karel Klaassen', ['id' => 'p-broken']),
 						self::row(['id' => 'p-a', 'organisation' => 'org-a'], 'Pieter de Vries'),
 					];
 				}
