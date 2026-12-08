@@ -103,6 +103,39 @@ class DocumentShareStoreAndControllerTest extends TestCase {
 		$this->assertNull($store->find(''));
 	}
 
+	public function testAnUpdateKeepsTheGivenUuidWhenTheRowCarriesNone(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('saveObject')->willReturn(
+			new class implements \JsonSerializable {
+				/**
+				 * @return array<string, mixed> The fields.
+				 */
+				public function jsonSerialize(): array {
+					return ['status' => 'revoked'];
+				}
+			}
+		);
+
+		$this->assertSame(['status' => 'revoked', 'uuid' => 'u-9'], $this->store($objects)->save(['status' => 'revoked'], 'u-9'));
+	}
+
+	public function testANullOrUnreadableRowIsNotFound(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnCallback(static fn (string $id): mixed => ($id === 'scalar') ? 'junk' : null);
+		$store = $this->store($objects);
+
+		$this->assertNull($store->find('missing'));
+		$this->assertNull($store->find('scalar'));
+	}
+
+	public function testACountInsteadOfRowsIsNoActiveRecords(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('searchObjectsBySlug')->willReturn(3);
+
+		$this->assertSame([], $this->store($objects)->active());
+	}
+
+
 	private function controller(DocumentShareService $shares, array $params = [], ?LoggerInterface $logger = null): DocumentShareController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));

@@ -37,6 +37,13 @@ final class LeafRegistration {
 	public static array $deepLinkListeners = [];
 
 	/**
+	 * What registerDeepLinkListener() throws, for a test of an OpenRegister without the helper.
+	 *
+	 * @var \Throwable|null
+	 */
+	public static ?\Throwable $failWith = null;
+
+	/**
 	 * Hold the context and the app id.
 	 *
 	 * @param IRegistrationContext $context Leaf registration context.
@@ -56,6 +63,10 @@ final class LeafRegistration {
 	 * @return void
 	 */
 	public function registerDeepLinkListener(string $listenerNs): void {
+		if (self::$failWith !== null) {
+			throw self::$failWith;
+		}
+
 		self::$deepLinkListeners[] = ['appId' => $this->appId, 'listenerNs' => $listenerNs];
 	}//end registerDeepLinkListener()
 }//end class

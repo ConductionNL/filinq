@@ -584,4 +584,22 @@ class SigningEnvelopeServiceTest extends TestCase {
 		}
 
 	}//end testARefusedDocumentUndoesTheEnvelope()
+	/**
+	 * An admin lists every envelope; a member request that can no longer be read shows as missing.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminListsAllAndAnUnreadableMemberIsMissing(): void {
+		$envelope = $this->threeDocuments();
+		$this->assertCount(1, $this->envelopes->listFor(userId: 'admin', isAdmin: true));
+
+		$first = (string) $envelope['requestRefs'][0];
+		unset($this->store->rows[$first]);
+
+		$read = $this->envelopes->get(id: $envelope['uuid'], userId: 'admin', isAdmin: true);
+
+		$this->assertSame('MISSING', $read['members'][0]['status']);
+		$this->assertSame($first, $read['members'][0]['id']);
+
+	}//end testAnAdminListsAllAndAnUnreadableMemberIsMissing()
 }//end class

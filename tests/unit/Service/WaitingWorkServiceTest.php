@@ -189,4 +189,19 @@ class WaitingWorkServiceTest extends TestCase {
 		$this->service->listFor(userId: '');
 
 	}//end testNobodyIsRefused()
+	/**
+	 * Unreadable reviews are left out and logged by name; the signatures still show.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableReviewsLeaveTheOthers(): void {
+		$this->folder->method('folder')->willReturn(['entries' => []]);
+		$this->intake->method('findByStatus')->willReturn([]);
+		$this->reviews->method('listDue')->willThrowException(new RuntimeException('register down'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('[WaitingWorkService] could not read the documents due for review', ['error' => 'register down']);
+
+		$this->assertSame([], $this->service->listFor(userId: 'bea'));
+
+	}//end testUnreadableReviewsLeaveTheOthers()
 }//end class

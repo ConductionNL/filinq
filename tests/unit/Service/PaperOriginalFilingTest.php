@@ -170,4 +170,14 @@ class PaperOriginalFilingTest extends TestCase {
 		$this->assertSame('checked', $notDrawn['status']);
 		$this->assertSame('passed', $notDrawn['check']['result']);
 	}//end testMarkScannedRecordsTheScanOnTheOriginal()
+	/**
+	 * A folder that cannot be resolved places nothing, rather than failing the scan.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeResolvedPlacesNothing(): void {
+		$this->files->method('homeFolder')->willThrowException(new \RuntimeException('no home folder'));
+
+		$this->assertNull($this->filing()->placeFor(originalId: 'po-1'));
+	}//end testAFolderThatCannotBeResolvedPlacesNothing()
 }//end class

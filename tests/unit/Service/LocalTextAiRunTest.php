@@ -170,4 +170,16 @@ class LocalTextAiRunTest extends TestCase {
 		$this->assertNull($this->ai($named('fail'))->textProviderName());
 
 	}//end testTheProviderName()
+	/**
+	 * Without a TaskProcessing manager in the container there is no provider name.
+	 *
+	 * @return void
+	 */
+	public function testNoManagerMeansNoProviderName(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('not registered'));
+
+		$this->assertNull((new LocalTextAi(container: $container))->textProviderName());
+
+	}//end testNoManagerMeansNoProviderName()
 }//end class

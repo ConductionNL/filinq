@@ -62,6 +62,20 @@ class PeriodicDocumentServiceTest extends TestCase {
 	private array $stored = [];
 
 	/**
+	 * What searchObjectsBySlug throws, if anything.
+	 *
+	 * @var Exception|null
+	 */
+	private ?Exception $searchFails = null;
+
+	/**
+	 * What saveObject throws, if anything.
+	 *
+	 * @var Exception|null
+	 */
+	private ?Exception $saveFails = null;
+
+	/**
 	 * Build the service.
 	 *
 	 * @param array<int, mixed>|null    $records  What the view returns, or null when it is gone.
@@ -70,16 +84,28 @@ class PeriodicDocumentServiceTest extends TestCase {
 	 *
 	 * @return PeriodicDocumentService
 	 */
-	private function service(?array $records, ?array $layout = null, ?Exception $failWith = null): PeriodicDocumentService {
+	private function service(?array $records, ?array $layout = null, ?Exception $failWith = null, ?LoggerInterface $logger = null): PeriodicDocumentService {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (...$arguments): array {
+				if ($this->saveFails !== null) {
+					throw $this->saveFails;
+				}
+
 				$arguments = LegacyObjectArgs::positional(method: 'saveObject', args: $arguments);
 				$this->scheduleWrites[] = [($arguments[3] ?? null), ($arguments[0] ?? [])];
 				return ($arguments[0] ?? []);
 			}
 		);
-		$objectService->method('searchObjectsBySlug')->willReturnCallback(fn (): array => $this->stored);
+		$objectService->method('searchObjectsBySlug')->willReturnCallback(
+			function (): array {
+				if ($this->searchFails !== null) {
+					throw $this->searchFails;
+				}
+
+				return $this->stored;
+			}
+		);
 		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objectService);
 
@@ -116,7 +142,7 @@ class PeriodicDocumentServiceTest extends TestCase {
 			$resolver,
 			$views,
 			$layouts,
-			$this->createMock(LoggerInterface::class),
+			($logger ?? $this->createMock(LoggerInterface::class)),
 			$documents,
 			new PeriodicCadence()
 		);
@@ -316,4 +342,102 @@ class PeriodicDocumentServiceTest extends TestCase {
 
 		$this->assertStringStartsWith('periodic-document ', $this->generations[0][1]['filename']);
 	}
-}
+	/**
+	 * A failing schedule search runs nothing and is logged as a warning.
+	 *
+	 * @return void
+	 */
+	public function testAFailingScheduleSearchRunsNothing(): void {
+		$this->searchFails = new Exception('register down');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[PeriodicDocumentService] could not list the periodic documents',
+			$this->callback(static fn (array $context): bool => $context['error'] === 'register down')
+		);
+
+		$summary = $this->service(records: [], logger: $logger)->runDue(now: new DateTimeImmutable('2026-09-28T10:00:00+00:00'));
+
+		$this->assertSame(['ran' => 0, 'failed' => 0, 'skipped' => 0], $summary);
+		$this->assertSame([], $this->generations);
+	}
+
+	/**
+	 * Serialisable entities are read as their fields; inactive and non-array results are passed over.
+	 *
+	 * @return void
+	 */
+	public function testEntitiesAreReadAsFieldsAndInactiveOnesPassedOver(): void {
+		$fields = $this->schedule(['@self' => ['id' => 'from-self', 'owner' => 'griffier']]);
+		unset($fields['uuid']);
+		$this->stored = [
+			new class($fields) implements \JsonSerializable {
+				/**
+				 * @param array<string, mixed> $fields The fields.
+				 */
+				public function __construct(private array $fields) {
+				}
+
+				/**
+				 * @return array<string, mixed> The fields.
+				 */
+				public function jsonSerialize(): array {
+					return $this->fields;
+				}
+			},
+			$this->schedule(['uuid' => 'paused', 'active' => false]),
+			'not a schedule',
+		];
+
+		$summary = $this->service(records: [['id' => 'a']])->runDue(now: new DateTimeImmutable('2026-09-28T10:00:00+00:00'));
+
+		$this->assertSame(['ran' => 1, 'failed' => 0, 'skipped' => 0], $summary);
+		$this->assertSame('from-self', $this->scheduleWrites[0][0]);
+	}
+
+	/**
+	 * An owner that is not a string counts as no owner.
+	 *
+	 * @return void
+	 */
+	public function testANonStringOwnerIsNoOwner(): void {
+		$this->stored = [$this->schedule(['@self' => ['owner' => ['griffier']]])];
+
+		$this->service(records: [])->runDue(now: new DateTimeImmutable('2026-09-28T10:00:00+00:00'));
+
+		$this->assertSame([], $this->generations);
+		$this->assertStringContainsString('no owner', $this->scheduleWrites[0][1]['lastRunError']);
+	}
+
+	/**
+	 * A schedule without any id runs, but nothing can be written back on it.
+	 *
+	 * @return void
+	 */
+	public function testAScheduleWithoutAnIdIsNotWrittenBack(): void {
+		$schedule = $this->schedule();
+		unset($schedule['uuid']);
+
+		$document = $this->service(records: [['id' => 'a']])->run(schedule: $schedule);
+
+		$this->assertSame('document-new', $document['uuid']);
+		$this->assertSame([], $this->scheduleWrites);
+	}
+
+	/**
+	 * A run whose result cannot be written on the schedule still returns the document, and logs an error.
+	 *
+	 * @return void
+	 */
+	public function testAFailedScheduleWriteIsLoggedNotThrown(): void {
+		$this->saveFails = new Exception('locked');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'[PeriodicDocumentService] could not record the run on the schedule',
+			$this->callback(static fn (array $context): bool => $context['uuid'] === 'schedule-1' && $context['error'] === 'locked')
+		);
+
+		$document = $this->service(records: [['id' => 'a']], logger: $logger)->run(schedule: $this->schedule());
+
+		$this->assertSame('document-new', $document['uuid']);
+	}
+}//end class

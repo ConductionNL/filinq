@@ -145,4 +145,49 @@ class SofficeProcessRunnerTest extends TestCase {
 
 		$this->assertLessThan(4.5, microtime(true) - $started);
 	}//end testTimeoutKillsAndThrows()
+	/**
+	 * A binary that cannot be launched is a failed attempt naming proc_open, not a hang.
+	 *
+	 * @return void
+	 */
+	public function testABinaryThatCannotBeLaunchedIsAFailedAttempt(): void {
+		$warnings = [];
+		set_error_handler(
+			static function (int $errno, string $errstr) use (&$warnings): bool {
+				$warnings[] = $errstr;
+				return true;
+			},
+			E_WARNING
+		);
+
+		try {
+			(new SofficeProcessRunner(logger: $this->logger))->run(
+				argv: ['/nonexistent/soffice-' . uniqid()],
+				timeout: 5,
+				tmpDir: '/tmp/x',
+				backendName: 'libreoffice'
+			);
+			$this->fail('Expected ConversionFailedException');
+		} catch (ConversionFailedException $e) {
+			$this->assertSame('proc_open failed to launch soffice.', $e->getMessage());
+			$this->assertSame(
+				[['name' => 'libreoffice', 'available' => true, 'supports' => true, 'reason' => 'proc_open returned false']],
+				$e->getAttempts()
+			);
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertNotSame([], $warnings);
+	}//end testABinaryThatCannotBeLaunchedIsAFailedAttempt()
+	/**
+	 * A child that exits silently while a descendant still holds its pipes is done, not timed out.
+	 *
+	 * @return void
+	 */
+	public function testASilentExitWithPipesStillHeldIsNotATimeout(): void {
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertSame(0, $this->runScript(script: 'sleep 2 & exit 0', timeout: 1));
+	}//end testASilentExitWithPipesStillHeldIsNotATimeout()
 }//end class

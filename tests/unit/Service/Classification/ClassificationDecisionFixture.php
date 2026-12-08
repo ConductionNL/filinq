@@ -195,7 +195,16 @@ trait ClassificationDecisionFixture {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->willReturnCallback(function (string $userId): Folder {
 			$folder = $this->createMock(Folder::class);
-			$folder->method('getFirstNodeById')->willReturnCallback(fn (int $id): mixed => ($this->nodes[$userId][$id] ?? null));
+			$folder->method('getFirstNodeById')->willReturnCallback(
+				function (int $id) use ($userId): mixed {
+					$node = ($this->nodes[$userId][$id] ?? null);
+					if ($node instanceof \Throwable) {
+						throw $node;
+					}
+
+					return $node;
+				}
+			);
 
 			return $folder;
 		});

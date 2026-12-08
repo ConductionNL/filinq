@@ -131,4 +131,25 @@ class EntityOccurrencesDossierWalkTest extends TestCase {
 		$this->assertNull($this->dossierOf($looping, [7 => ['name' => 'top']]));
 
 	}//end testTheWalkStopsAfterSixtyFourLevels()
+	/**
+	 * Dossiers that cannot be listed are none, and a risk level that cannot be read is 'unknown'.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableDossiersAndRiskAreNoneAndUnknown(): void {
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willThrowException(new RuntimeException('OpenRegister is not available'));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no risk service'));
+		$occurrences = new EntityOccurrences(
+			$this->createMock(IRootFolder::class),
+			$this->createMock(AnonymizationLinkReader::class),
+			$resolver,
+			$container
+		);
+
+		$this->assertSame([], (new ReflectionMethod($occurrences, 'dossiers'))->invoke($occurrences));
+		$this->assertSame('unknown', (new ReflectionMethod($occurrences, 'riskLevel'))->invoke($occurrences, 12));
+
+	}//end testUnreadableDossiersAndRiskAreNoneAndUnknown()
 }//end class

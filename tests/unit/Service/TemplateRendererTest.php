@@ -445,4 +445,51 @@ class TemplateRendererTest extends TestCase {
 
 	}//end file()
 
+	/**
+	 * Arguments of the wrong type to the visual functions are read as empty, not as a fatal error.
+	 *
+	 * @return void
+	 */
+	public function testVisualFunctionsReadWrongTypedArgumentsAsEmpty(): void {
+		$chart = $this->renderer->renderTemplate(templateContent: '{{ chart("bar", "labels", "options") }}', data: []);
+		$this->assertStringContainsString('chart error', $chart);
+		$this->assertCount(1, $this->renderer->getLastRenderWarnings());
+
+		$table = $this->renderer->renderTemplate(
+			templateContent: '{{ data_table(rows, "name", "plain") }}',
+			data: ['rows' => [['name' => 'Alpha']]]
+		);
+		$this->assertSame(
+			(new TableHtmlRenderer())->render(collection: [['name' => 'Alpha']], columns: [], options: []),
+			$table
+		);
+
+		$png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
+		$image = $this->rendererWithImage(file: $this->file(bytes: $png))->renderTemplate(templateContent: '{{ nc_image(42, "big") }}', data: []);
+		$this->assertMatchesRegularExpression('#^<img src="data:image/png;base64,[^"]+" alt="" />$#', $image);
+
+	}//end testVisualFunctionsReadWrongTypedArgumentsAsEmpty()
+
+	/**
+	 * The remaining operators, and attributes that are not conditions, survive the conversion.
+	 *
+	 * @return void
+	 */
+	public function testConvertRemainingOperatorsAndKeepOtherAttributes(): void {
+		$contains = $this->renderer->convertConditionalSections(
+			'<p class="note" data-condition-field="tags" data-condition-op="contains" data-condition-value="a&quot;b">x</p>'
+		);
+		$this->assertStringStartsWith('{% if "a&quot;b" in tags %}<p class="note">x</p>', $contains);
+
+		$filled = $this->renderer->convertConditionalSections(
+			'<div data-condition-field="naam" data-condition-op="is_not_empty">y</div>'
+		);
+		$this->assertSame('{% if naam is not empty %}<div>y</div>{% endif %}', $filled);
+
+		$unknown = $this->renderer->convertConditionalSections(
+			'<div data-condition-field="na-am!" data-condition-op="matches" data-condition-value="z">y</div>'
+		);
+		$this->assertSame('{% if naam is not empty %}<div>y</div>{% endif %}', $unknown);
+
+	}//end testConvertRemainingOperatorsAndKeepOtherAttributes()
 }//end class
