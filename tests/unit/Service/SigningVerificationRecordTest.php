@@ -227,4 +227,23 @@ class SigningVerificationRecordTest extends TestCase {
 		$this->assertNull($this->service->verifyByRecord(record: $this->record(record: ['waarmerkRef' => '']))['seal']);
 
 	}//end testANamedSealIsNotClaimed()
+
+	/**
+	 * A folder under the file id is refused as not a file, before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testAFolderIsNotVerified(): void {
+		$folder = $this->createMock(\OCP\Files\Folder::class);
+		$userFolder = $this->createMock(\OCP\Files\Folder::class);
+		$userFolder->method('getById')->with(12)->willReturn([$folder]);
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->method('getUserFolder')->with('anne')->willReturn($userFolder);
+		$service = new SigningVerificationService(rootFolder: $rootFolder, config: $this->createMock(IAppConfig::class));
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Node is not a file: 12');
+		$service->verifyDocument(fileId: 12, userId: 'anne');
+
+	}//end testAFolderIsNotVerified()
 }//end class
