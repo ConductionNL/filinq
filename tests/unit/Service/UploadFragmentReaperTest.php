@@ -213,4 +213,56 @@ class UploadFragmentReaperTest extends TestCase {
 		self::assertFalse($reaper->isFragmentName(name: 'advies.pdf'));
 		self::assertFalse($reaper->isFragmentName(name: 'partij-overzicht.pdf'));
 	}//end testRecognisesTheTransferMarkerMidName()
+	/**
+	 * A fragment whose timestamp cannot be read is refused, not reaped, and is
+	 * reported by name when its path cannot be read either.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTimestampIsRefusedNotReaped(): void {
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->exactly(2))->method('warning')->with('filinq.upload-fragments.refused', $this->isType('array'));
+		$reaper = new UploadFragmentReaper($logger);
+
+		$byName = $this->createMock(File::class);
+		$byName->method('getName')->willReturn('a.pdf.part');
+		$byName->method('getPath')->willThrowException(new \RuntimeException('no path'));
+		$byName->method('getMTime')->willThrowException(new \RuntimeException('stat failed'));
+		$byName->expects($this->never())->method('delete');
+
+		$unknown = $this->createMock(File::class);
+		$unknown->method('getName')->willReturnOnConsecutiveCalls('b.pdf.part', $this->throwException(new \RuntimeException('gone')));
+		$unknown->method('getPath')->willThrowException(new \RuntimeException('no path'));
+		$unknown->method('getMTime')->willThrowException(new \RuntimeException('stat failed too'));
+
+		$outcome = $reaper->reap(folder: $this->folder([$byName, $unknown]), maxAgeSeconds: self::A_DAY, now: self::NOW);
+
+		self::assertSame(0, $outcome['removed']);
+		self::assertSame(
+			[
+				['path' => 'a.pdf.part', 'reason' => 'stat failed'],
+				['path' => '(unknown)', 'reason' => 'stat failed too'],
+			],
+			$outcome['refused']
+		);
+	}//end testAnUnreadableTimestampIsRefusedNotReaped()
+
+	/**
+	 * A folder that cannot be listed is logged and contributes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFolderIsSkipped(): void {
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('filinq.upload-fragments.unreadable-folder', ['error' => 'storage offline']);
+		$reaper = new UploadFragmentReaper($logger);
+
+		$broken = $this->createMock(Folder::class);
+		$broken->method('getDirectoryListing')->willThrowException(new \RuntimeException('storage offline'));
+
+		$outcome = $reaper->reap(folder: $this->folder([$broken, $this->file('x.pdf.part', 48, 10)]), maxAgeSeconds: self::A_DAY, now: self::NOW);
+
+		self::assertSame(1, $outcome['removed']);
+		self::assertSame(10, $outcome['bytes']);
+	}//end testAnUnreadableFolderIsSkipped()
 }//end class
