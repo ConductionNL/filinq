@@ -75,4 +75,16 @@ class EmailDocumentRepositoryTest extends TestCase {
 
 		$this->assertSame([], $this->repository($objects)->search(filters: ['status' => 'failed']));
 	}
+
+	/**
+	 * Without a hash match and without a Message-ID there is no duplicate, after one search only.
+	 *
+	 * @return void
+	 */
+	public function testNoMessageIdMeansNoSecondLookup(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('searchObjectsBySlug')->willReturn([]);
+
+		$this->assertNull($this->repository($objects)->findFiledDuplicate(dossierRef: 'd-1', contentHash: 'abc', messageId: ''));
+	}
 }
