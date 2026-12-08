@@ -210,4 +210,78 @@ class IntegrityScanServiceTest extends TestCase {
 
 		$this->assertSame([['kind' => 'changed', 'schema' => 'documentVersion', 'record' => 'v-1', 'name' => '', 'fileId' => 21]], $run['findings']);
 	}
+	/**
+	 * The scan's own failure paths: a schema that cannot be read is skipped and
+	 * logged, a final document whose file is gone, a folder or unreadable is
+	 * reported, a file id that throws on lookup is missing, and a search that
+	 * answers a count instead of rows gives no last run.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableSchemasAndFilesAreReportedNotFatal(): void {
+		$objects = $this->getMockBuilder(ObjectService::class)->disableOriginalConstructor()
+			->onlyMethods(['searchObjectsBySlug', 'saveObject'])->getMock();
+		$objects->method('searchObjectsBySlug')->willReturnCallback(
+			static function (string $registerSlug, string $schemaSlug): array|int {
+				return match ($schemaSlug) {
+					'dossier' => throw new RuntimeException('dossier schema missing'),
+					'documentVersion' => [
+						['uuid' => 'v-gone', 'status' => 'final', 'fileId' => 50, 'fileChecksum' => 'x'],
+						['uuid' => 'v-folder', 'status' => 'final', 'fileId' => 60, 'fileChecksum' => 'x'],
+						['uuid' => 'v-unreadable', 'status' => 'final', 'fileId' => 70, 'fileChecksum' => 'x'],
+						['uuid' => 'v-none', 'status' => 'final', 'fileId' => 0],
+					],
+					'anonymizationLink' => [['uuid' => 'a-1', 'sourceFileId' => 70, 'anonymizedFileId' => 80]],
+					default => 3,
+				};
+			}
+		);
+		$objects->method('saveObject')->willReturnArgument(0);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objects);
+
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getFirstNodeById')->willReturnCallback(
+			function (int $id) {
+				return match ($id) {
+					60 => $this->createMock(\OCP\Files\Folder::class),
+					70 => $this->fileWithId(id: 70),
+					80 => throw new RuntimeException('storage offline'),
+					default => null,
+				};
+			}
+		);
+		$final = $this->createMock(FinalDocumentService::class);
+		$final->method('isFinal')->willReturn(true);
+		$final->method('checksumOf')->willThrowException(new RuntimeException('read error'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->exactly(2))->method('warning')->willReturnCallback(
+			function (string $message, array $context): void {
+				$this->assertContains(
+					[$message, $context],
+					[
+						['[IntegrityScan] a schema could not be read', ['schema' => 'dossier', 'error' => 'dossier schema missing']],
+						['[IntegrityScan] the checksum could not be compared', ['fileId' => 70, 'error' => 'read error']],
+					]
+				);
+			}
+		);
+
+		$service = new IntegrityScanService($resolver, $root, $final, $logger);
+		$run     = $service->run('nightly');
+
+		$this->assertSame(
+			[
+				['missing', 'v-gone', 50],
+				['changed', 'v-folder', 60],
+				['changed', 'v-unreadable', 70],
+				['missing', 'v-none', 0],
+				['missing', 'a-1', 80],
+			],
+			array_map(static fn (array $f): array => [$f['kind'], $f['record'], $f['fileId']], $run['findings'])
+		);
+		$this->assertSame(5, $run['checked']);
+		$this->assertNull($service->last());
+
+	}//end testUnreadableSchemasAndFilesAreReportedNotFatal()
 }
