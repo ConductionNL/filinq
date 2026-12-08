@@ -252,4 +252,28 @@ class DocumentServiceVendorEngineTest extends TestCase {
 		);
 
 	}//end testAVendorRenderRecordsWhereItsDocumentGoes()
+
+	/**
+	 * An empty filename falls back to "document", and an ODF render is named .odt.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnamedOdfVendorRenderIsNamedDocumentOdt(): void {
+		$vendor = $this->vendorMock();
+		$vendor->expects($this->once())->method('render')->willReturnCallback(
+			function (string $slug, array $run, array $data): array {
+				$this->assertSame(expected: 'document.odt', actual: $run['recordFields']['outputName']);
+				return ['status' => 'pending', 'vendorJobId' => 'job-2', 'warnings' => []];
+			}
+		);
+
+		$result = $this->service(vendor: $vendor)->generateDocument(
+			templateId: 'tpl-1',
+			dataRefs: [],
+			options: ['format' => 'odf', 'userId' => 'alice', 'engine' => 'vendor:smartdocuments', 'filename' => '']
+		);
+
+		$this->assertSame(expected: 'pending', actual: $result['status']);
+
+	}//end testAnUnnamedOdfVendorRenderIsNamedDocumentOdt()
 }//end class
