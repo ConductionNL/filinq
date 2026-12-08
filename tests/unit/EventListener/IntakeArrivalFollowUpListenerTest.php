@@ -293,4 +293,48 @@ class IntakeArrivalFollowUpListenerTest extends TestCase {
 
 		$this->listener($rules, $ack, $repository, $logger)->handle(new ObjectCreatedEvent(self::saved()));
 	}//end testAFailingWriteIsLoggedAndSwallowed()
+	/**
+	 * A creation event without an object does nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnObjectIsIgnored(): void {
+		$rules = $this->createMock(IntakeDefaultRuleService::class);
+		$rules->expects($this->never())->method('findRule');
+		$repository = $this->createMock(IntakeRepository::class);
+		$repository->expects($this->never())->method('save');
+
+		$this->listener($rules, $this->createMock(IntakeAcknowledgementService::class), $repository)->handle(new ObjectCreatedEvent(null));
+	}//end testAnEventWithoutAnObjectIsIgnored()
+
+	/**
+	 * A stamp that fails is logged and the acknowledgement is still written;
+	 * a received date that does not parse stamps today.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStampIsLoggedAndAnUnreadableDateStampsToday(): void {
+		$entity = self::saved();
+		$entity->setObject(['defaultRule' => 'rule-mail', 'file' => 41, 'receivedAt' => 'not a date']);
+		$rules = $this->createMock(IntakeDefaultRuleService::class);
+		$rules->method('findRule')->willReturn(['uuid' => 'rule-mail', 'stampReceived' => true]);
+		$ack = $this->createMock(IntakeAcknowledgementService::class);
+		$ack->method('acknowledge')->willReturn(['status' => 'sent']);
+		$stamp = $this->createMock(ReceivedStampService::class);
+		$stamp->expects($this->once())->method('stampFile')
+			->with(41, (new \DateTimeImmutable())->format('d-m-Y'))
+			->willThrowException(new RuntimeException('pdf locked'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[IntakeArrivalFollowUpListener] the received stamp failed; the document is kept as it arrived',
+			['fileId' => 41, 'error' => 'pdf locked']
+		);
+		$repository = $this->createMock(IntakeRepository::class);
+		$repository->expects($this->once())->method('save')->with(
+			['defaultRule' => 'rule-mail', 'file' => 41, 'receivedAt' => 'not a date', 'acknowledgement' => ['status' => 'sent']],
+			'doc-1'
+		)->willReturn([]);
+
+		$this->listener($rules, $ack, $repository, $logger, stamp: $stamp)->handle(new ObjectCreatedEvent($entity));
+	}//end testAFailingStampIsLoggedAndAnUnreadableDateStampsToday()
 }//end class
