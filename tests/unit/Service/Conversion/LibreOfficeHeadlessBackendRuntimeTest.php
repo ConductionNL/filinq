@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
+use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
 use OCA\Filinq\Service\Conversion\SofficeProcessRunner;
 use OCP\IAppConfig;
@@ -242,4 +243,35 @@ class LibreOfficeHeadlessBackendRuntimeTest extends TestCase {
 		self::assertNotSame('', $sandbox);
 		self::assertDirectoryDoesNotExist($sandbox);
 	}//end testAFailedLockReleaseIsLoggedAndTheSandboxIsRemoved()
+
+	/**
+	 * A sandbox that vanished during the run fails the conversion; the cleanup tolerates it.
+	 *
+	 * @return void
+	 */
+	public function testAVanishedSandboxFailsTheConversionAndTheCleanupTolerates(): void {
+		$this->config([]);
+		$sandbox = '';
+		$runner = $this->createMock(SofficeProcessRunner::class);
+		$runner->method('run')->willReturnCallback(
+			static function (array $argv, int $timeout, string $tmpDir, string $backendName) use (&$sandbox): int {
+				$sandbox = $tmpDir;
+				foreach ((array) glob($tmpDir . '/*') as $file) {
+					unlink((string) $file);
+				}
+
+				rmdir($tmpDir);
+
+				return 0;
+			}
+		);
+
+		try {
+			$this->backend(runner: $runner)->convertHtml(html: '<p>hoi</p>', toExtension: 'odt');
+			self::fail('A missing output must fail the conversion.');
+		} catch (ConversionFailedException $e) {
+			self::assertNotSame('', $sandbox);
+			self::assertDirectoryDoesNotExist($sandbox);
+		}
+	}//end testAVanishedSandboxFailsTheConversionAndTheCleanupTolerates()
 }//end class

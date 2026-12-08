@@ -319,4 +319,50 @@ class ExtractionControllerTest extends TestCase {
 		$anonymous = new ExtractionController($this->request, $this->extractionService, $this->suggestionService, $session, $l10n, $this->createMock(LoggerInterface::class), $this->receiptCapture);
 		$this->assertSame(401, $anonymous->capture()->getStatus());
 	}//end testWithoutAFileOrAUserNothingIsCaptured()
+
+	/**
+	 * A refusal without an HTTP code answers 400; any other failure is a 500.
+	 *
+	 * @return void
+	 */
+	public function testACodelessRefusalIs400AndAFailureIs500(): void {
+		$path = (string)tempnam(sys_get_temp_dir(), 'receipt');
+		file_put_contents($path, 'jpeg');
+		$this->request->method('getUploadedFile')->willReturn(['name' => 'IMG.JPG', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK]);
+		$this->request->method('getParams')->willReturn([]);
+		$this->receiptCapture->method('capture')->willReturnOnConsecutiveCalls(
+			$this->throwException(new ReceiptCaptureRefusedException('Too blurry.')),
+			$this->throwException(new RuntimeException('disk full'))
+		);
+
+		$refused = $this->controller->capture();
+		$failed = $this->controller->capture();
+		unlink($path);
+
+		$this->assertSame([400, ['error' => 'Too blurry.']], [$refused->getStatus(), $refused->getData()]);
+		$this->assertSame(500, $failed->getStatus());
+	}//end testACodelessRefusalIs400AndAFailureIs500()
+
+	/**
+	 * Fields that are no map are stored as none; an empty GL code records no booking; a failure is a 500.
+	 *
+	 * @return void
+	 */
+	public function testCorrectionsWithOddFieldsAndAFailure(): void {
+		$this->request->method('getParam')->with('fields', [])->willReturnOnConsecutiveCalls('not-a-map', ['glAccountCode' => '  '], ['supplierName' => 'X']);
+		$this->extractionService->method('addCorrection')->willReturnCallback(
+			static function (string $id, array $correctedFields, string $correctedBy): array {
+				if ($correctedFields === ['supplierName' => 'X']) {
+					throw new RuntimeException('register down');
+				}
+
+				return ['id' => $id, 'fields' => $correctedFields];
+			}
+		);
+		$this->suggestionService->expects($this->never())->method('recordBooking');
+
+		$this->assertSame(['id' => 'e-1', 'fields' => []], $this->controller->corrections('e-1')->getData());
+		$this->assertSame(200, $this->controller->corrections('e-1')->getStatus());
+		$this->assertSame(500, $this->controller->corrections('e-1')->getStatus());
+	}//end testCorrectionsWithOddFieldsAndAFailure()
 }//end class
