@@ -68,10 +68,11 @@ class DocumentDomainServiceTest extends TestCase {
 	 *
 	 * @param array<int, array<string, mixed>> $rows The stored document records.
 	 * @param bool $mayWrite Whether the caller may write the record a link points at.
+	 * @param bool $signedIn Whether anybody is signed in.
 	 *
 	 * @return DocumentDomainService The service under test.
 	 */
-	private function service(array $rows, bool $mayWrite = true): DocumentDomainService {
+	private function service(array $rows, bool $mayWrite = true, bool $signedIn = true): DocumentDomainService {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('searchObjectsBySlug')->willReturn($rows);
 		$objectService->method('find')->willReturnCallback(
@@ -103,7 +104,7 @@ class DocumentDomainServiceTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturn(($signedIn === true) ? $user : null);
 
 		$gate = $this->createMock(originalClassName: IntakeAuthorizationGate::class);
 		$gate->method('mayFileOnto')->willReturnCallback(
@@ -332,4 +333,56 @@ class DocumentDomainServiceTest extends TestCase {
 		}
 
 	}//end testAnUnlinkFromARecordICannotWriteIsRefused()
+
+	/**
+	 * Unlinking one domain keeps the others; a record without domains stays without.
+	 *
+	 * @return void
+	 */
+	public function testUnlinkingOneDomainKeepsTheOthers(): void {
+		$keep = ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-2'];
+		$service = $this->service(
+			rows: [
+				[
+					'uuid' => 'record-1',
+					'createdByUser' => 'anna',
+					'domains' => [['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1'], $keep],
+				],
+				['uuid' => 'record-2', 'createdByUser' => 'anna'],
+			]
+		);
+
+		$record = $service->unlink(uuid: 'record-1', domain: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1']);
+		$bare = $service->unlink(uuid: 'record-2', domain: $keep);
+
+		$this->assertSame([$keep], $record['domains']);
+		$this->assertSame([], $bare['domains']);
+
+	}//end testUnlinkingOneDomainKeepsTheOthers()
+
+	/**
+	 * Unlinking from a record that does not exist is refused.
+	 *
+	 * @return void
+	 */
+	public function testUnlinkingFromAMissingRecordIsRefused(): void {
+		$service = $this->service(rows: []);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('There is no document record with that id.');
+		$service->unlink(uuid: 'record-9', domain: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1']);
+
+	}//end testUnlinkingFromAMissingRecordIsRefused()
+
+	/**
+	 * Without anybody signed in, my documents is empty rather than everybody's.
+	 *
+	 * @return void
+	 */
+	public function testMyDocumentsWithoutASessionIsEmpty(): void {
+		$service = $this->service(rows: [['uuid' => 'record-1', 'createdByUser' => '']], signedIn: false);
+
+		$this->assertSame([], $service->listMine());
+
+	}//end testMyDocumentsWithoutASessionIsEmpty()
 }//end class

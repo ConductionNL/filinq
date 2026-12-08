@@ -109,4 +109,16 @@ class AssuranceLevelTest extends TestCase {
 		IdentityEvidence::fromArray(data: ['provider' => '']);
 
 	}//end testEvidenceRoundTripsAndAges()
+
+	/**
+	 * Evidence whose authentication moment does not parse is refused.
+	 *
+	 * @return void
+	 */
+	public function testEvidenceWithAnUnreadableMomentIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Identity evidence carries no readable authentication moment');
+		IdentityEvidence::fromArray(data: ['provider' => 'oidc-broker', 'authenticatedAt' => 'not a date at all']);
+
+	}//end testEvidenceWithAnUnreadableMomentIsRefused()
 }//end class

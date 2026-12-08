@@ -284,4 +284,36 @@ class DocumentDraftServiceTest extends TestCase {
 		$this->expectExceptionMessage('Open the draft for editing before finishing it.');
 		$this->service()->finish(draftId: 'draft-9', userId: 'alice');
 	}//end testADraftStillAnsweringIsRefusedWith409()
+
+	public function testAnUnavailableRegisterWhileLoadingADraftAnswers503(): void {
+		$this->objects->method('find')->willThrowException(new Exception('OpenRegister is down', 503));
+		$this->documents->expects($this->never())->method('generateFromHtml');
+
+		$this->expectExceptionCode(503);
+		$this->expectExceptionMessage('OpenRegister is down');
+		$this->service()->finish(draftId: 'draft-9', userId: 'alice');
+	}//end testAnUnavailableRegisterWhileLoadingADraftAnswers503()
+
+	public function testAnEntityDraftIsReadThroughItsSerialisation(): void {
+		$entity = new class($this->storedDraft(['stage' => 'finished'])) implements \JsonSerializable {
+			public function __construct(private readonly array $data) {
+			}
+
+			public function jsonSerialize(): array {
+				return $this->data;
+			}
+		};
+		$this->objects->method('find')->willReturn($entity);
+
+		$this->expectExceptionCode(409);
+		$this->expectExceptionMessage('This draft is already finished.');
+		$this->service()->finish(draftId: 'draft-9', userId: 'alice');
+	}//end testAnEntityDraftIsReadThroughItsSerialisation()
+
+	public function testAnUnreadableLookupResultIsNotFound(): void {
+		$this->objects->method('find')->willReturn('not-a-draft');
+
+		$this->expectExceptionCode(404);
+		$this->service()->finish(draftId: 'draft-9', userId: 'alice');
+	}//end testAnUnreadableLookupResultIsNotFound()
 }//end class

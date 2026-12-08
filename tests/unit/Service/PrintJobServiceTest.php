@@ -351,4 +351,49 @@ class PrintJobServiceTest extends TestCase {
 		$this->assertSame('', $this->rows[$batch['jobId']]['requestedBy']);
 
 	}//end testTheDefaultDownloadNames()
+
+	/**
+	 * Rendering a job that does not exist is refused.
+	 *
+	 * @return void
+	 */
+	public function testRenderingAnUnknownJobIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Print job not found: job-none');
+		$this->service->renderJob(jobId: 'job-none', templateId: 'tmpl-1', items: [], options: []);
+
+	}//end testRenderingAnUnknownJobIsRefused()
+
+	/**
+	 * A batch in which every letter fails is a failed job, and a letter whose
+	 * dataRefs do not resolve is one of those failures.
+	 *
+	 * @return void
+	 */
+	public function testABatchWithoutAnyRenderedLetterFails(): void {
+		$this->resolver->method('resolve')->willReturn(['data' => [], 'errors' => [['message' => 'no such person']], 'warnings' => []]);
+
+		$result = $this->service->createBatchJob(
+			request: new PrintJobRequest(templateId: 'tmpl-1'),
+			items: [['data' => ['naam' => 'kapot']], ['dataRefs' => [['register' => 'brp', 'schema' => 'persoon', 'id' => 'p-x']]]],
+			userId: 'u'
+		);
+
+		$job = $this->rows[$result['jobId']];
+		$this->assertSame('failed', $job['status']);
+		$this->assertSame(2, $job['errors']);
+		$this->assertSame([], $this->stored);
+
+	}//end testABatchWithoutAnyRenderedLetterFails()
+
+	/**
+	 * A download whose bytes are gone, or of an item past the end, is null.
+	 *
+	 * @return void
+	 */
+	public function testADownloadWithoutBytesIsNull(): void {
+		$this->assertNull($this->service->download(job: ['files' => ['gone.pdf']]));
+		$this->assertNull($this->service->download(job: ['files' => ['a.pdf', 'b.pdf']], item: 5));
+
+	}//end testADownloadWithoutBytesIsNull()
 }//end class

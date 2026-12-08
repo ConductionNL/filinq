@@ -259,4 +259,39 @@ class CustomDictionaryMatchServiceTest extends TestCase {
 		$this->assertCount(1, $first);
 
 	}//end testReRunDoesNotDuplicate()
+
+	/**
+	 * A dictionary of only blank terms matches nothing.
+	 *
+	 * @return void
+	 */
+	public function testOnlyBlankTermsMatchNothing(): void {
+		$this->assertSame([], $this->service->match('Karekiet in Ridderkerk', [['value' => '  '], ['value' => '']], 'exact'));
+
+	}//end testOnlyBlankTermsMatchNothing()
+
+	/**
+	 * Of two overlapping terms of equal length, the one listed first wins.
+	 *
+	 * @return void
+	 */
+	public function testEqualLengthTermsKeepTheirListedOrder(): void {
+		$hits = $this->service->match('abcd', [['value' => 'bcd', 'label' => 'Second'], ['value' => 'abc', 'label' => 'First']], 'exact');
+
+		$this->assertCount(1, $hits);
+		$this->assertSame(['value' => 'bcd', 'label' => 'Second', 'positionStart' => 1, 'positionEnd' => 4], $hits[0]);
+
+	}//end testEqualLengthTermsKeepTheirListedOrder()
+
+	/**
+	 * A term PCRE cannot compile is skipped without a warning; the others still match.
+	 *
+	 * @return void
+	 */
+	public function testAnUncompilableTermIsSkipped(): void {
+		$hits = $this->service->match('Karekiet', [['value' => "kar\xff\xfe"], ['value' => 'Karekiet']], 'caseInsensitive');
+
+		$this->assertSame([['value' => 'Karekiet', 'label' => 'Karekiet', 'positionStart' => 0, 'positionEnd' => 8]], $hits);
+
+	}//end testAnUncompilableTermIsSkipped()
 }//end class

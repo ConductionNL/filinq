@@ -72,7 +72,7 @@ class ObjectTypeBindingProvisionerTest extends TestCase {
 	 * A provisioner over the given registers and schemas.
 	 *
 	 * @param array<int, JsonSerializable>|null $registers The registers; null makes the register service fail.
-	 * @param array<int, JsonSerializable>      $schemas   Schemas by id; an absent id throws.
+	 * @param array<int, mixed>                 $schemas   Schemas by id; an absent id throws.
 	 *
 	 * @return ObjectTypeBindingProvisioner
 	 */
@@ -116,7 +116,7 @@ class ObjectTypeBindingProvisionerTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param array<int, JsonSerializable> $schemas Schemas by id.
+			 * @param array<int, mixed> $schemas Schemas by id.
 			 */
 			public function __construct(private readonly array $schemas) {
 			}
@@ -126,9 +126,9 @@ class ObjectTypeBindingProvisionerTest extends TestCase {
 			 *
 			 * @param int|string $id The schema id.
 			 *
-			 * @return JsonSerializable
+			 * @return mixed
 			 */
-			public function find(int|string $id): JsonSerializable {
+			public function find(int|string $id): mixed {
 				if (isset($this->schemas[(int) $id]) === false) {
 					throw new Exception(message: 'no schema ' . $id);
 				}
@@ -219,4 +219,30 @@ class ObjectTypeBindingProvisionerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->values);
 
 	}//end testWithoutTheRegisterTheAnswerIsNull()
+
+	/**
+	 * Plain-array registers and schema references are read as well; an entry
+	 * that is neither an array nor serialisable counts as empty and is skipped.
+	 *
+	 * @return void
+	 */
+	public function testPlainArraysAreReadAndUnreadableEntriesSkipped(): void {
+		$written = $this->provisioner(
+			registers: [
+				'not-a-register',
+				['id' => 26, 'slug' => 'filinq', 'schemas' => [['id' => 42], ['id' => 44], ['title' => 'no id']]],
+			],
+			schemas: [
+				42 => ['id' => 42, 'slug' => 'template'],
+				44 => 'not-a-schema',
+			]
+		)->provision();
+
+		$this->assertSame(expected: 1, actual: $written);
+		$this->assertSame(
+			expected: ['template_register' => '26', 'template_schema' => '42', 'template_source' => 'openregister'],
+			actual: $this->values
+		);
+
+	}//end testPlainArraysAreReadAndUnreadableEntriesSkipped()
 }//end class

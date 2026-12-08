@@ -221,4 +221,18 @@ class InitializationGateTest extends TestCase {
 		$this->assertStringEndsWith(suffix: '/Settings/filinq_register.json', string: InitializationGate::SETTINGS_FILE);
 
 	}//end testTheShippedFileIsTheRegisterTheInitializerImports()
+
+	/**
+	 * Without a local cache the version is still decoded from the file.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCacheStillDecodesTheFile(): void {
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory->method('createLocal')->willThrowException(new \RuntimeException('no cache backend'));
+		$gate = new InitializationGate(config: $this->createMock(originalClassName: IAppConfig::class), cacheFactory: $factory, settingsFile: $this->file);
+
+		$this->assertSame(expected: '8.117.0', actual: $gate->shippedVersion());
+
+	}//end testAFailingCacheStillDecodesTheFile()
 }//end class
