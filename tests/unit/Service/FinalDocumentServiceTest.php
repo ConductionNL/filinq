@@ -326,4 +326,166 @@ class FinalDocumentServiceTest extends TestCase {
 		$this->assertSame('', $report['message']);
 
 	}//end testAnUntouchedFinalFileReportsNoMismatch()
+	/**
+	 * Build the service over an empty register with the given file access.
+	 *
+	 * @param IRootFolder  $rootFolder  The root folder.
+	 * @param IUserSession $userSession The session.
+	 *
+	 * @return FinalDocumentService The service.
+	 */
+	private function serviceWith(IRootFolder $rootFolder, IUserSession $userSession): FinalDocumentService {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsBySlug')->willReturn([]);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objectService);
+
+		return new FinalDocumentService(
+			new FinalDocumentRepository($resolver, $this->createMock(LoggerInterface::class)),
+			$rootFolder,
+			$userSession,
+			$this->createMock(LoggerInterface::class)
+		);
+
+	}//end serviceWith()
+
+	/**
+	 * Re-finalising an unfrozen version carries its lineage fields and updates in place.
+	 *
+	 * @return void
+	 */
+	public function testFinalisingAnUnfrozenVersionCarriesLineage(): void {
+		$stored = $this->service(
+			rows: [
+				$this->finalRecord(
+					[
+						'status' => 'draft',
+						'unfrozen' => true,
+						'supersedes' => 'version-0',
+						'unfrozenBy' => 'piet',
+						'unfrozenReason' => '',
+					]
+				),
+			]
+		)->finalise(fileId: 4711, reason: 'opnieuw');
+
+		$this->assertSame('version-0', $stored['supersedes']);
+		$this->assertSame('piet', $stored['unfrozenBy']);
+		$this->assertArrayNotHasKey('unfrozenReason', $stored);
+		$this->assertTrue($stored['unfrozen']);
+		$this->assertSame('final', $this->written[0]['status']);
+
+	}//end testFinalisingAnUnfrozenVersionCarriesLineage()
+
+	/**
+	 * A non-positive file id is never refused, and a writable document does not throw.
+	 *
+	 * @return void
+	 */
+	public function testNoFileAndAWritableDocumentPass(): void {
+		$service = $this->service();
+
+		$this->assertNull($service->refusalFor(fileId: 0));
+		$service->assertWritable(fileId: 4711);
+		$this->assertSame([], $this->written);
+		$this->assertNull($service->statusOf(fileId: 4711));
+		$this->assertSame('version-1', $this->service(rows: [$this->finalRecord()])->statusOf(fileId: 4711)['uuid']);
+
+	}//end testNoFileAndAWritableDocumentPass()
+
+	/**
+	 * A document never made final reports itself as not final and matching.
+	 *
+	 * @return void
+	 */
+	public function testVerifyChecksumOfANonFinalDocument(): void {
+		$this->assertSame(
+			['final' => false, 'matches' => true, 'recordedChecksum' => '', 'currentChecksum' => '', 'message' => ''],
+			$this->service()->verifyChecksum(fileId: 4711)
+		);
+
+	}//end testVerifyChecksumOfANonFinalDocument()
+
+	/**
+	 * A final record without a stored checksum or moment still reads as a sentence.
+	 *
+	 * @return void
+	 */
+	public function testAMismatchWithoutRecordedFactsNamesThePlaceholders(): void {
+		$report = $this->service(rows: [$this->finalRecord(['fileChecksum' => '', 'finalisedAt' => ''])])
+			->verifyChecksum(fileId: 4711);
+
+		$this->assertFalse($report['matches']);
+		$this->assertStringContainsString('a moment that was not recorded', $report['message']);
+		$this->assertStringContainsString('with checksum nothing and now reads ' . substr(hash('sha256', 'besluit'), 0, 12), $report['message']);
+
+	}//end testAMismatchWithoutRecordedFactsNamesThePlaceholders()
+
+	/**
+	 * The refusal sentence falls back for a missing name, person and moment.
+	 *
+	 * @return void
+	 */
+	public function testRefusalSentenceFallbacks(): void {
+		$service = $this->service();
+
+		$this->assertSame(
+			'You cannot change this document. The current version of this document is final. '
+			. 'piet made it final on not-a-date. Issue a correction instead, which keeps this version readable.',
+			$service->refusalSentence(record: ['finalisedBy' => 'piet', 'finalisedAt' => 'not-a-date'])
+		);
+		$this->assertStringContainsString(
+			'somebody whose name was not recorded made it final on a moment that was not recorded.',
+			$service->refusalSentence(record: [])
+		);
+
+	}//end testRefusalSentenceFallbacks()
+
+	/**
+	 * An unreadable file refuses to produce a checksum.
+	 *
+	 * @return void
+	 */
+	public function testChecksumOfAnUnreadableFileThrows(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getContent')->willThrowException(new \Exception('locked'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not read the document to record its checksum: locked');
+
+		$this->service()->checksumOf(file: $file);
+
+	}//end testChecksumOfAnUnreadableFileThrows()
+
+	/**
+	 * Without a user the document is not found.
+	 *
+	 * @return void
+	 */
+	public function testResolveFileWithoutUserIsNotFound(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Document not found.');
+
+		$this->serviceWith($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class))
+			->resolveFile(fileId: 4711);
+
+	}//end testResolveFileWithoutUserIsNotFound()
+
+	/**
+	 * A node that is not a file is not found.
+	 *
+	 * @return void
+	 */
+	public function testResolveFileOfAFolderIsNotFound(): void {
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('getById')->willReturn([$this->createMock(Folder::class)]);
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Document not found.');
+
+		$this->serviceWith($rootFolder, $this->userSession())->resolveFile(fileId: 4711);
+
+	}//end testResolveFileOfAFolderIsNotFound()
 }//end class

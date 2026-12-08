@@ -334,4 +334,141 @@ class MailArchiveWorkspaceTest extends TestCase {
 		$this->assertNull($workspace->archive(fileId: 3));
 
 	}//end testTheJobFindsTheArchiveById()
+	/**
+	 * A lookup that throws finds no archive.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupFindsNoArchive(): void {
+		$this->root->method('getFirstNodeById')->willThrowException(new RuntimeException('storage down'));
+
+		$this->assertNull($this->workspace()->archive(fileId: 1));
+
+	}//end testAFailingLookupFindsNoArchive()
+
+	/**
+	 * An archive whose stream does not open, or throws, is a refusal.
+	 *
+	 * @return void
+	 */
+	public function testAnUnopenableArchiveIsARefusal(): void {
+		$closed = $this->createMock(File::class);
+		$closed->method('getId')->willReturn(5);
+		$closed->method('fopen')->willReturn(false);
+		$broken = $this->createMock(File::class);
+		$broken->method('getId')->willReturn(6);
+		$broken->method('fopen')->willThrowException(new RuntimeException('locked'));
+
+		foreach ([$closed, $broken] as $archive) {
+			try {
+				$this->workspace()->localPath(archive: $archive);
+				$this->fail('An unreadable archive must be refused.');
+			} catch (MailArchiveRefused $e) {
+				$this->assertSame(MailArchiveSplitter::UNREADABLE, $e->getMessage());
+			}
+		}
+
+	}//end testAnUnopenableArchiveIsARefusal()
+
+	/**
+	 * A work directory that cannot be made is a refusal, and the splitter is never asked.
+	 *
+	 * @return void
+	 */
+	public function testAnUncreatableWorkDirectoryIsARefusal(): void {
+		if (in_array('filinq-nodir', stream_get_wrappers(), true) === false) {
+			stream_wrapper_register('filinq-nodir', MailArchiveWorkspaceNoDirWrapper::class);
+		}
+
+		$this->splitter->expects($this->never())->method('prepare');
+		$workspace = new MailArchiveWorkspace(rootFolder: $this->root, splitter: $this->splitter, tempRoot: 'filinq-nodir://tmp/');
+
+		$this->expectException(MailArchiveRefused::class);
+		$workspace->source(archive: $this->archive(name: 'a.pst'), format: MailArchiveSplitter::FORMAT_PST, importKey: 'k');
+
+	}//end testAnUncreatableWorkDirectoryIsARefusal()
+
+	/**
+	 * A file in the way of a folder gets a sibling folder, and an empty name becomes "message".
+	 *
+	 * @return void
+	 */
+	public function testAFileInTheWayAndAnEmptyName(): void {
+		$workspace = $this->workspace();
+		$archive = $this->archive(name: 'mailbox.pst');
+		$workspace->stage(archive: $archive, folder: '', name: 'Inbox', raw: 'first');
+
+		$workspace->stage(archive: $archive, folder: 'Inbox.eml', name: ' . ', raw: 'second');
+
+		$this->assertSame(
+			[
+				'/archivaris/files/mailbox (mail import)/Inbox.eml' => 'first',
+				'/archivaris/files/mailbox (mail import)/Inbox (2).eml/message.eml' => 'second',
+			],
+			$this->written
+		);
+
+	}//end testAFileInTheWayAndAnEmptyName()
+
+	/**
+	 * Discarding removes nested directories, and is a no-op for an import never converted.
+	 *
+	 * @return void
+	 */
+	public function testDiscardRemovesNestedDirectories(): void {
+		$workDir = $this->dir . '/filinq-mail-archive-import-3';
+		mkdir($workDir . '/Inbox/Sub', 0700, true);
+		file_put_contents($workDir . '/Inbox/Sub/1.eml', 'x');
+
+		$this->workspace()->discard(importKey: 'import-3');
+		$this->assertDirectoryDoesNotExist($workDir);
+
+		(new MailArchiveWorkspace(rootFolder: $this->root, splitter: $this->splitter))->discard(importKey: 'never-' . bin2hex(random_bytes(4)));
+		$this->assertDirectoryDoesNotExist(rtrim(sys_get_temp_dir(), '/') . '/filinq-mail-archive-never');
+
+	}//end testDiscardRemovesNestedDirectories()
+}//end class
+
+/**
+ * A stream wrapper in which no directory exists and none can be made.
+ *
+ * @category Tests
+ * @package  OCA\Filinq\Tests\Unit\Service\MailArchive
+ * @author   Conduction B.V. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://www.filinq.app
+ */
+class MailArchiveWorkspaceNoDirWrapper {
+
+	/**
+	 * The stream context PHP sets.
+	 *
+	 * @var resource|null
+	 */
+	public $context;
+
+	/**
+	 * Nothing exists.
+	 *
+	 * @param string $path  The path.
+	 * @param int    $flags The flags.
+	 *
+	 * @return array<int|string, int>|false Never a stat.
+	 */
+	public function url_stat(string $path, int $flags): array|false {
+		return false;
+	}
+
+	/**
+	 * No directory can be made.
+	 *
+	 * @param string $path    The path.
+	 * @param int    $mode    The mode.
+	 * @param int    $options The options.
+	 *
+	 * @return bool Always false.
+	 */
+	public function mkdir(string $path, int $mode, int $options): bool {
+		return false;
+	}
 }//end class

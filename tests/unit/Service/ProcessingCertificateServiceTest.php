@@ -159,4 +159,91 @@ class ProcessingCertificateServiceTest extends TestCase {
 			}
 		}
 	}//end testUnknownOrUnreadableIs404()
+	/**
+	 * The service over a given object service and backend client.
+	 *
+	 * @param ObjectService                $objects  The object service.
+	 * @param AnonymiserBackendStateClient $backends The backend client.
+	 * @param File|null                    $node     The anonymised file.
+	 * @param WaarmerkService|null         $waarmerk The waarmerk double.
+	 *
+	 * @return ProcessingCertificateService
+	 */
+	private function serviceWith(ObjectService $objects, AnonymiserBackendStateClient $backends, ?File $node = null, ?WaarmerkService $waarmerk = null): ProcessingCertificateService {
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objects);
+		$files = $this->createMock(ReadableFileResolver::class);
+		$files->method('node')->willReturn($node);
+		$pdf = $this->createMock(PdfService::class);
+		$pdf->method('renderPdf')->willReturn('%PDF');
+
+		return new ProcessingCertificateService(
+			objectResolver: $resolver,
+			files: $files,
+			backends: $backends,
+			pdfService: $pdf,
+			waarmerk: $waarmerk ?? $this->createMock(WaarmerkService::class),
+			writer: $this->createMock(SealedFileWriter::class)
+		);
+	}//end serviceWith()
+
+	/**
+	 * An unreachable or unknown backend reads as "unknown".
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownBackendReadsUnknown(): void {
+		$failing = $this->createMock(AnonymiserBackendStateClient::class);
+		$failing->method('getState')->willThrowException(new \RuntimeException('down'));
+		$unknown = $this->createMock(AnonymiserBackendStateClient::class);
+		$unknown->method('getState')->willReturn(['known' => false, 'effectiveMethod' => 'presidio']);
+
+		foreach ([$failing, $unknown] as $backends) {
+			$data = $this->serviceWith($this->createMock(ObjectService::class), $backends)->certificateData(link: []);
+			$this->assertSame('unknown', $data['detectionBackend']);
+			$this->assertSame('', $data['anonymizationLinkId']);
+		}
+	}//end testAnUnknownBackendReadsUnknown()
+
+	/**
+	 * An empty link id is never looked up, and a failing lookup is the same 404.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyOrUnreadableLinkIs404(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('find')->with('link-9')->willThrowException(new \RuntimeException('db'));
+		$service = $this->serviceWith($objects, $this->createMock(AnonymiserBackendStateClient::class), $this->createMock(File::class));
+
+		foreach (['', 'link-9'] as $linkId) {
+			try {
+				$service->certify(linkId: $linkId, userId: 'alice');
+				$this->fail('expected a refusal');
+			} catch (WaarmerkRefusedException $e) {
+				$this->assertSame(404, $e->getStatus());
+			}
+		}
+	}//end testAnEmptyOrUnreadableLinkIs404()
+
+	/**
+	 * A stored link without a uuid is sealed and certified under the requested id.
+	 *
+	 * @return void
+	 */
+	public function testALinkWithoutUuidIsCertifiedUnderTheRequestedId(): void {
+		$link = $this->link();
+		unset($link['uuid']);
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturn($link);
+		$node = $this->createMock(File::class);
+		$node->method('getParent')->willReturn($this->createMock(Folder::class));
+		$waarmerk = $this->createMock(WaarmerkService::class);
+		$waarmerk->expects($this->once())->method('prepare')
+			->with('%PDF', 'besluit-geanonimiseerd-anonimisatiecertificaat.pdf', 'alice', 'processing-certificate', 'link-7')
+			->willReturn(new SealedArtifact(pdf: '%PDF sealed', record: []));
+
+		$result = $this->serviceWith($objects, $this->createMock(AnonymiserBackendStateClient::class), $node, $waarmerk)->certify(linkId: 'link-7', userId: 'alice');
+
+		$this->assertSame('link-7', $result['certificate']['anonymizationLinkId']);
+	}//end testALinkWithoutUuidIsCertifiedUnderTheRequestedId()
 }//end class
