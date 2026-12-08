@@ -95,10 +95,10 @@ class PackageCodecEmptyRunTest extends TestCase {
 		$codec = new PackageCodec();
 		$method = new \ReflectionMethod($codec, 'rewriteTextRun');
 
-		$this->assertSame('<w:t xml:space="preserve">Hallo</w:t>', $method->invoke($codec, '<w:t/>', 'Hallo'));
-		$this->assertSame('<w:t xml:space="preserve">Hallo</w:t>', $method->invoke($codec, '<w:t />', 'Hallo'));
-		$this->assertSame('<w:t xml:space="preserve">Hallo</w:t>', $method->invoke($codec, '<w:t xml:space="preserve"/>', 'Hallo'));
-		$this->assertSame('<w:t xml:space="preserve">Hallo</w:t>', $method->invoke($codec, '<w:t>oud</w:t>', 'Hallo'));
+		$this->assertSame(expected: '<w:t xml:space="preserve">Hallo</w:t>', actual: $method->invoke($codec, '<w:t/>', 'Hallo'));
+		$this->assertSame(expected: '<w:t xml:space="preserve">Hallo</w:t>', actual: $method->invoke($codec, '<w:t />', 'Hallo'));
+		$this->assertSame(expected: '<w:t xml:space="preserve">Hallo</w:t>', actual: $method->invoke($codec, '<w:t xml:space="preserve"/>', 'Hallo'));
+		$this->assertSame(expected: '<w:t xml:space="preserve">Hallo</w:t>', actual: $method->invoke($codec, '<w:t>oud</w:t>', 'Hallo'));
 
 	}//end testASelfClosingTextRunIsRewrittenAsWellFormedXml()
 }//end class

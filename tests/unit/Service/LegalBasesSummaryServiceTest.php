@@ -472,9 +472,9 @@ class LegalBasesSummaryServiceTest extends TestCase {
 		$data->method('groupBasesByName')->willReturn([['name' => 'Strafrechtelijk', 'description' => '']]);
 
 		$method = new ReflectionMethod(objectOrMethod: LegalBasesSummaryService::class, method: 'collectAssignedBases');
-		$bases = $method->invoke($this->serviceOver($data), [['bases' => 'persoonsgegevens'], ['bases' => ['strafrechtelijk']]]);
+		$bases = $method->invoke($this->serviceOver(data: $data), [['bases' => 'persoonsgegevens'], ['bases' => ['strafrechtelijk']]]);
 
-		$this->assertSame([['name' => 'Strafrechtelijk', 'description' => '']], $bases);
+		$this->assertSame(expected: [['name' => 'Strafrechtelijk', 'description' => '']], actual: $bases);
 
 	}//end testCollectAssignedBasesSkipsNonListBases()
 }//end class

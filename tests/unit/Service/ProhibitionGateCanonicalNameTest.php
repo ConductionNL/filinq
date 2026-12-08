@@ -137,7 +137,7 @@ class ProhibitionGateCanonicalNameTest extends TestCase {
 			}
 		};
 
-		$this->assertSame('Jan Jansen', $this->nameOf(42, $this->objects($entity)));
+		$this->assertSame(expected: 'Jan Jansen', actual: $this->nameOf(entityId: 42, objects: $this->objects(answer: $entity)));
 
 	}//end testAnEntityObjectAnswerIsReadThroughItsSerialisedFields()
 }//end class
