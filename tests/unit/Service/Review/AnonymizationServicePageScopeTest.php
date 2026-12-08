@@ -293,6 +293,19 @@ class AnonymizationServicePageScopeTest extends TestCase {
 	}//end testWithoutTheStoreNoPageIsBurned()
 
 	/**
+	 * An unreadable source is not checked for page scopes here: its run fails on its own.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSourceIsNotCheckedForPageScopes(): void {
+		$scopes = $this->createMock(originalClassName: ScopeDecisionStore::class);
+		$scopes->expects($this->never())->method('decisionsFor');
+
+		(new ImageRedactionService(seam: $this->seam(burns: false), scopes: $scopes))->assertPageScopesBurnable(source: null);
+
+	}//end testAnUnreadableSourceIsNotCheckedForPageScopes()
+
+	/**
 	 * A file double.
 	 *
 	 * @param int    $id   Its id.
