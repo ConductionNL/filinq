@@ -108,4 +108,15 @@ class IntegrityScanNotifierTest extends TestCase {
 
 		$this->notifier()->prepare($this->notification(app: 'filinq', subject: 'legal_hold_placed'), 'nl');
 	}//end testAnotherNotificationIsNotOurs()
+	/**
+	 * The notifier names itself after the app and the scan, in the user's language.
+	 *
+	 * @return void
+	 */
+	public function testTheNotifierIdentity(): void {
+		$notifier = $this->notifier();
+
+		$this->assertSame('filinq-integrity-scan', $notifier->getID());
+		$this->assertSame('Integrity check', $notifier->getName());
+	}//end testTheNotifierIdentity()
 }//end class
