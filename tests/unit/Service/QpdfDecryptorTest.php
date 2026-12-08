@@ -90,4 +90,90 @@ class QpdfDecryptorTest extends TestCase {
 		@rmdir($dir);
 		return $bytes;
 	}//end lockedPdf()
+
+	/**
+	 * A fake qpdf: a shell script that answers by the password it reads on stdin.
+	 *
+	 * @param string $versionLine What `--version` prints.
+	 *
+	 * @return string The script's path.
+	 */
+	private function fakeQpdf(string $versionLine): string {
+		$path = tempnam(sys_get_temp_dir(), 'filinq-fake-qpdf-');
+		$this->assertIsString($path);
+		file_put_contents(
+			$path,
+			"#!/bin/sh\n"
+			. 'if [ "$1" = "--version" ]; then printf "%s" ' . escapeshellarg($versionLine) . "; exit 0; fi\n"
+			. "pw=\$(cat)\n"
+			. "case \"\$pw\" in\n"
+			. "  good) cp \"\$3\" \"\$4\"; exit 0 ;;\n"
+			. "  warn) printf 'warned' > \"\$4\"; exit 3 ;;\n"
+			. "  bad) echo 'qpdf: invalid password' >&2; exit 2 ;;\n"
+			. "  gone) exit 127 ;;\n"
+			. "  *) echo 'damaged file' >&2; exit 2 ;;\n"
+			. "esac\n"
+		);
+		chmod($path, 0700);
+		$this->fakes[] = $path;
+
+		return $path;
+	}//end fakeQpdf()
+
+	/**
+	 * The fake binaries made by a test.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $fakes = [];
+
+	/**
+	 * Remove the fake binaries.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		foreach ($this->fakes as $fake) {
+			@unlink($fake);
+		}
+
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * The first version line is answered; an empty one reads as not available.
+	 *
+	 * @return void
+	 */
+	public function testTheVersionLineIsTheFirstLine(): void {
+		$this->assertSame('qpdf version 11.9.0', (new QpdfDecryptor($this->fakeQpdf("qpdf version 11.9.0\nCopyright")))->version());
+		$this->assertTrue((new QpdfDecryptor($this->fakeQpdf('qpdf version 11.9.0')))->isAvailable());
+
+		$silent = new QpdfDecryptor($this->fakeQpdf(''));
+		$this->assertNull($silent->version());
+		$this->assertFalse($silent->isAvailable());
+	}//end testTheVersionLineIsTheFirstLine()
+
+	/**
+	 * Each qpdf exit code reads as decrypted, wrong password, missing binary or failure.
+	 *
+	 * @return void
+	 */
+	public function testEachExitCodeIsRead(): void {
+		$qpdf = new QpdfDecryptor($this->fakeQpdf('qpdf version 11.9.0'));
+
+		$this->assertSame('%PDF-1.7 bytes', $qpdf->decrypt('%PDF-1.7 bytes', 'good'));
+		$this->assertSame('warned', $qpdf->decrypt('%PDF-1.7', 'warn'));
+		$this->assertNull($qpdf->decrypt('%PDF-1.7', 'bad'));
+
+		foreach (['gone' => 'qpdf could not be started.', 'other' => 'qpdf could not decrypt the PDF (exit 2).'] as $password => $message) {
+			try {
+				$qpdf->decrypt('%PDF-1.7', $password);
+				$this->fail('A failing qpdf must throw.');
+			} catch (RuntimeException $e) {
+				$this->assertSame($message, $e->getMessage());
+				$this->assertStringNotContainsString($password, $e->getMessage());
+			}
+		}
+	}//end testEachExitCodeIsRead()
 }//end class

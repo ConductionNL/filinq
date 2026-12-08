@@ -156,6 +156,13 @@ class IntakeControllerContractTest extends TestCase {
 	 */
 	private ?int $groupMembers = 0;
 
+	/**
+	 * The detachment service double, when a test needs one.
+	 *
+	 * @var IntakeDetachmentService|null
+	 */
+	private ?IntakeDetachmentService $detachment = null;
+
 	private function controller(bool $signedIn = true): IntakeController {
 		$session = $this->createMock(IUserSession::class);
 		if ($signedIn === true) {
@@ -168,7 +175,7 @@ class IntakeControllerContractTest extends TestCase {
 
 		return new IntakeController(
 			$this->createMock(IRequest::class),
-			new IntakeHandling(intake: $this->intake, detachment: $this->createMock(IntakeDetachmentService::class), routing: $this->routing, overdue: $this->createMock(IntakeOverdueList::class)),
+			new IntakeHandling(intake: $this->intake, detachment: ($this->detachment ?? $this->createMock(IntakeDetachmentService::class)), routing: $this->routing, overdue: $this->createMock(IntakeOverdueList::class)),
 			$this->parties,
 			$session,
 			new IntakeNotificationReach(),
@@ -445,4 +452,96 @@ class IntakeControllerContractTest extends TestCase {
 		$this->assertSame([], $this->asked, 'and no service was reached on the way');
 
 	}//end testAllThreeRefuseAnAnonymousCaller()
+
+	/**
+	 * Every endpoint refuses an anonymous caller before reaching a service.
+	 *
+	 * @return void
+	 */
+	public function testAnonymousCallersAreRefusedEverywhere(): void {
+		$this->intake->expects($this->never())->method('listWaiting');
+		$this->intake->expects($this->never())->method('reject');
+		$this->intake->expects($this->never())->method('changeDeadline');
+		$controller = $this->controller(signedIn: false);
+
+		foreach ([
+			$controller->index(),
+			$controller->reject(uuid: 'a'),
+			$controller->changeDeadline(uuid: 'a', deadline: '2026-12-31'),
+			$controller->detach(fileId: 5),
+		] as $response) {
+			$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		}
+
+	}//end testAnonymousCallersAreRefusedEverywhere()
+
+	/**
+	 * A failing inbox, detached list or decision store answers 500 with the message.
+	 *
+	 * @return void
+	 */
+	public function testServiceFailuresAnswer500(): void {
+		$this->intake = $this->createMock(IntakeService::class);
+		$this->intake->method('listWaiting')->willThrowException(new \RuntimeException('inbox down'));
+		$this->intake->method('listDetached')->willThrowException(new \RuntimeException('worklist down'));
+		$this->parties = $this->createMock(PartySuggestionService::class);
+		$this->parties->method('recordDecision')->willThrowException(new \RuntimeException('corpus down'));
+		$controller = $this->controller();
+
+		$index = $controller->index();
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $index->getStatus());
+		$this->assertSame(['error' => 'inbox down'], $index->getData());
+		$this->assertSame(['error' => 'worklist down'], $controller->detached()->getData());
+		$decision = $controller->decideParty(sender: 'x', decision: 'accepted');
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $decision->getStatus());
+		$this->assertSame(['error' => 'corpus down'], $decision->getData());
+
+	}//end testServiceFailuresAnswer500()
+
+	/**
+	 * Rejecting answers the document; a refusal answers its own status.
+	 *
+	 * @return void
+	 */
+	public function testRejectAnswersTheDocumentOrTheRefusal(): void {
+		$this->intake->expects($this->exactly(2))->method('reject')
+			->with('doc-1', 'not ours')
+			->willReturnOnConsecutiveCalls(
+				['uuid' => 'doc-1', 'status' => 'rejected'],
+				$this->throwException(new IntakeRefusedException('Already filed.', 409))
+			);
+		$controller = $this->controller();
+
+		$ok = $controller->reject(uuid: 'doc-1', reason: 'not ours');
+		$this->assertSame(Http::STATUS_OK, $ok->getStatus());
+		$this->assertSame(['uuid' => 'doc-1', 'status' => 'rejected'], $ok->getData());
+
+		$refused = $controller->reject(uuid: 'doc-1', reason: 'not ours');
+		$this->assertSame(409, $refused->getStatus());
+		$this->assertSame(['error' => 'Already filed.'], $refused->getData());
+
+	}//end testRejectAnswersTheDocumentOrTheRefusal()
+
+	/**
+	 * Detaching answers the intake document; a failure answers 500.
+	 *
+	 * @return void
+	 */
+	public function testDetachAnswersTheIntakeDocumentOrTheFailure(): void {
+		$this->detachment = $this->createMock(IntakeDetachmentService::class);
+		$this->detachment->expects($this->exactly(2))->method('detach')
+			->with(42, 'wrong record', 'brief.pdf')
+			->willReturnOnConsecutiveCalls(
+				['uuid' => 'intake-9'],
+				$this->throwException(new \RuntimeException('file gone'))
+			);
+		$controller = $this->controller();
+
+		$ok = $controller->detach(fileId: 42, reason: 'wrong record', documentName: 'brief.pdf');
+		$this->assertSame(['uuid' => 'intake-9'], $ok->getData());
+		$failed = $controller->detach(fileId: 42, reason: 'wrong record', documentName: 'brief.pdf');
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $failed->getStatus());
+		$this->assertSame(['error' => 'file gone'], $failed->getData());
+
+	}//end testDetachAnswersTheIntakeDocumentOrTheFailure()
 }//end class

@@ -348,4 +348,113 @@ class LegalBasesSummaryServiceTest extends TestCase {
 		);
 
 	}//end dataService()
+	/**
+	 * The service over a mocked data service.
+	 *
+	 * @param DossierSummaryDataService&MockObject $data The data service.
+	 *
+	 * @return LegalBasesSummaryService
+	 */
+	private function serviceOver(DossierSummaryDataService&MockObject $data): LegalBasesSummaryService {
+		return new LegalBasesSummaryService(
+			logger: $this->mockLogger,
+			pdfWriter: $this->mockPdfWriter,
+			userSession: $this->mockUserSession,
+			data: $data
+		);
+
+	}//end serviceOver()
+
+	/**
+	 * A beside-file summary totals occurrences, skips non-list bases, lists the
+	 * assigned bases and logs a refresh.
+	 *
+	 * @return void
+	 */
+	public function testBesideFileSummaryTotalsAndRefreshes(): void {
+		$data = $this->createMock(DossierSummaryDataService::class);
+		$data->method('loadAnonymisedEntitiesForFile')->with(7, ['41' => '[X]'])->willReturn(
+			[
+				['count' => 2, 'bases' => ['persoonsgegevens']],
+				['count' => 1, 'bases' => []],
+			]
+		);
+		$data->method('resolveBaseLabels')->with(['persoonsgegevens'])->willReturn(['persoonsgegevens' => ['name' => 'Persoonsgegevens', 'description' => 'Art. 5.1.2.e']]);
+		$data->method('groupBasesByName')->willReturn([['name' => 'Persoonsgegevens', 'description' => 'Art. 5.1.2.e']]);
+		$captured = null;
+		$this->mockPdfWriter->method('renderPerDocumentPdf')->willReturnCallback(
+			static function (array $pdfData) use (&$captured): string {
+				$captured = $pdfData;
+				return '%PDF';
+			}
+		);
+		$anonymised = $this->createMock(\OCP\Files\File::class);
+		$anonymised->method('getName')->willReturn('besluit.pdf');
+		$summary = $this->createMock(\OCP\Files\File::class);
+		$summary->method('getId')->willReturn(99);
+		$summary->method('getPath')->willReturn('/alice/files/besluit_grondslagen.pdf');
+		$this->mockPdfWriter->method('writeBesideFile')->willReturn(['file' => $summary, 'refreshed' => true]);
+		$this->mockLogger->expects($this->once())->method('info')
+			->with('LegalBasesSummaryService: refreshed beside-file summary', ['fileId' => 99, 'path' => '/alice/files/besluit_grondslagen.pdf']);
+
+		$result = $this->serviceOver($data)->renderSummaryBesideFile($anonymised, 7, ['41' => '[X]']);
+
+		$this->assertSame($summary, $result);
+		$this->assertSame(['entityCount' => 3, 'distinctEntityCount' => 2, 'distinctBasesCount' => 1], $captured['totals']);
+		$this->assertSame([['name' => 'Persoonsgegevens', 'description' => 'Art. 5.1.2.e']], $captured['bases']);
+		$this->assertSame('system', $captured['document']['operator']);
+
+	}//end testBesideFileSummaryTotalsAndRefreshes()
+
+	/**
+	 * A dossier summary localises the ranking into the placeholder map, collects
+	 * the bases of every file and orders equal placeholders by file name.
+	 *
+	 * @return void
+	 */
+	public function testDossierSummaryUsesTheRankingAndEveryFilesBases(): void {
+		$folder = $this->createMock(\OCP\Files\Folder::class);
+		$data = $this->createMock(DossierSummaryDataService::class);
+		$data->method('loadDossier')->willReturn(['context' => ['name' => 'Dossier A'], 'folder' => $folder]);
+		$data->method('placeholderRanking')->willReturn(['ranks' => [41 => 1, 42 => 2], 'types' => ['41' => 'PERSON', '42' => 'DATE']]);
+		$data->expects($this->once())->method('walkDossierFiles')
+			->with($folder, ['41' => '[PERSON: 1]', '42' => '[DATE: 2]'])
+			->willReturn(
+				[
+					['fileId' => 2, 'filename' => 'b.pdf', 'entities' => [['placeholder' => '[PERSON: 1]', 'entityType' => 'PERSON', 'entityId' => 1, 'count' => 1, 'bases' => ['x'], 'baseLabels' => ['X']]]],
+					['fileId' => 1, 'filename' => 'a.pdf', 'entities' => [['placeholder' => '[PERSON: 1]', 'entityType' => 'PERSON', 'entityId' => 2, 'count' => 1, 'bases' => ['y'], 'baseLabels' => ['Y']]]],
+				]
+			);
+		$data->method('placeholderSortKey')->willReturn(['PERSON', 1]);
+		$data->expects($this->once())->method('resolveBaseLabels')->with(['x', 'y'])->willReturn([]);
+		$data->method('groupBasesByName')->willReturn([['name' => 'X', 'description' => ''], ['name' => 'Y', 'description' => '']]);
+		$captured = null;
+		$this->mockPdfWriter->method('renderDossierPdf')->willReturnCallback(
+			static function (array $pdfData) use (&$captured): string {
+				$captured = $pdfData;
+				return '%PDF';
+			}
+		);
+		$summary = $this->createMock(\OCP\Files\File::class);
+		$summary->method('getId')->willReturn(500);
+		$this->mockPdfWriter->method('saveDossierSummary')->willReturn($summary);
+		$data->expects($this->once())->method('updateDossierConfiguration')->with('d-1', 500);
+
+		$this->assertSame($summary, $this->serviceOver($data)->renderDossierSummary('d-1'));
+		$this->assertSame(['a.pdf', 'b.pdf'], array_column($captured['rows'], 'filename'));
+		$this->assertCount(2, $captured['bases']);
+		$this->assertSame('Dossier A', $captured['dossier']['name']);
+
+	}//end testDossierSummaryUsesTheRankingAndEveryFilesBases()
+	/**
+	 * `countDistinctBases` skips a row whose bases are not a list.
+	 *
+	 * @return void
+	 */
+	public function testCountDistinctBasesSkipsNonListBases(): void {
+		$method = new ReflectionMethod(objectOrMethod: LegalBasesSummaryService::class, method: 'countDistinctBases');
+
+		$this->assertSame(1, $method->invoke($this->service, [['bases' => 'persoonsgegevens'], ['bases' => ['strafrechtelijk']]]));
+
+	}//end testCountDistinctBasesSkipsNonListBases()
 }//end class

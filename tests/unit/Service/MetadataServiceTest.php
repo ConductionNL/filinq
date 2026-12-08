@@ -337,4 +337,124 @@ class MetadataServiceTest extends TestCase {
 		$this->assertSame(expected: ['channel' => 'scan', 'daysLeft' => 3, 'documentType' => 'brief'], actual: $saved);
 
 	}//end testWithoutAReadableSchemaNothingIsLeftOut()
+
+	/**
+	 * Without OpenRegister the save fails with a wrapped, logged error.
+	 *
+	 * @return void
+	 */
+	public function testSaveWithoutOpenRegisterIsAWrappedError(): void {
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['files']);
+		$this->mockContainer->expects($this->never())->method('get');
+		$this->mockLogger->expects($this->once())->method('error')->with(
+			'Failed to save enriched metadata: OpenRegister service is not available.',
+			$this->callback(static fn (array $context): bool => $context['objectId'] === 'obj-1')
+		);
+
+		try {
+			$this->service->saveEnrichedMetadata('obj-1', '1', '2', ['language' => 'nl']);
+			$this->fail('The save must fail without OpenRegister.');
+		} catch (\Exception $e) {
+			$this->assertSame('Failed to save enriched metadata: OpenRegister service is not available.', $e->getMessage());
+			$this->assertInstanceOf(\RuntimeException::class, $e->getPrevious());
+		}
+
+	}//end testSaveWithoutOpenRegisterIsAWrappedError()
+
+	/**
+	 * A failing text extraction is logged and rethrown wrapped.
+	 *
+	 * @return void
+	 */
+	public function testEnhanceMetadataWrapsAFailure(): void {
+		$cause = new \RuntimeException('unreadable');
+		$this->mockTextExtractor->method('extractTextContent')->willThrowException($cause);
+		$this->mockLogger->expects($this->once())->method('error')->with('Failed to enhance metadata: unreadable');
+
+		try {
+			$this->service->enhanceMetadata(['content' => 'x']);
+			$this->fail('The failure must be rethrown.');
+		} catch (\Exception $e) {
+			$this->assertSame('Failed to enhance metadata: unreadable', $e->getMessage());
+			$this->assertSame($cause, $e->getPrevious());
+		}
+
+	}//end testEnhanceMetadataWrapsAFailure()
+
+	/**
+	 * The system variant runs the read and write inside runAsSystem().
+	 *
+	 * @return void
+	 */
+	public function testSaveAsSystemRunsInsideRunAsSystem(): void {
+		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity->method('getObject')->willReturn(['channel' => 'mail']);
+		$saved  = [];
+		$system = 0;
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService->method('find')->willReturn($entity);
+		$objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved, $entity): object {
+				$saved = $object;
+				return $entity;
+			}
+		);
+		$objectService->expects($this->once())->method('runAsSystem')->willReturnCallback(
+			function (callable $operation) use (&$system): mixed {
+				$system++;
+				return $operation();
+			}
+		);
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->willReturnCallback(
+			static fn (string $id): object => match (str_contains(haystack: $id, needle: 'SchemaMapper')) {
+				true => new class {
+					/**
+					 * A schema whose properties are not a list.
+					 *
+					 * @return object
+					 */
+					public function find(): object {
+						return new class {
+							/**
+							 * Not an array.
+							 *
+							 * @return string
+							 */
+							public function getProperties(): string {
+								return 'none';
+							}
+						};
+					}
+				},
+				false => $objectService,
+			}
+		);
+
+		$result = $this->service->saveEnrichedMetadataAsSystem('obj-1', '26', '65', ['topic' => 'privacy']);
+
+		$this->assertSame(1, $system);
+		$this->assertSame(['channel' => 'mail', 'topic' => 'privacy'], $saved);
+		$this->assertSame(['channel' => 'mail'], $result);
+
+	}//end testSaveAsSystemRunsInsideRunAsSystem()
+
+	/**
+	 * A schema property that is not an array is skipped when reading the read-only fields.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayPropertyIsSkipped(): void {
+		$saved = [];
+		$this->wireSave(
+			stored: ['odd' => 1, 'daysLeft' => 3],
+			properties: ['odd' => 'string', 'daysLeft' => ['readOnly' => true]],
+			saved: $saved
+		);
+
+		$this->service->saveEnrichedMetadata('obj-1', '26', '65', ['topic' => 'x']);
+
+		$this->assertSame(['odd' => 1, 'topic' => 'x'], $saved);
+
+	}//end testANonArrayPropertyIsSkipped()
 }//end class

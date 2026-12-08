@@ -83,6 +83,27 @@ class DocumentMergeServiceTest extends TestCase {
 	private ?PdfDocumentFactory $factory = null;
 
 	/**
+	 * What the user folder's get() answers for a named target, or null to leave it unconfigured.
+	 *
+	 * @var \Closure|null
+	 */
+	private ?\Closure $targetLookup = null;
+
+	/**
+	 * The archival conversion's answer for the next service(), or null for the archivalWorks flag.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $archivalResult = null;
+
+	/**
+	 * Whether writing the archival bytes back into the result fails.
+	 *
+	 * @var bool
+	 */
+	private bool $writeBackFails = false;
+
+	/**
 	 * A real PDF of the given page count, each page carrying its label.
 	 *
 	 * @param string $label What the pages say.
@@ -158,7 +179,12 @@ class DocumentMergeServiceTest extends TestCase {
 
 				$this->written[$name] = $content;
 
-				return $this->file(fileId: 9001, name: $name, content: $content);
+				$result = $this->file(fileId: 9001, name: $name, content: $content);
+				if ($this->writeBackFails === true) {
+					$result->method('putContent')->willThrowException(new RuntimeException('locked'));
+				}
+
+				return $result;
 			}
 		);
 
@@ -176,6 +202,10 @@ class DocumentMergeServiceTest extends TestCase {
 		$userFolder->method('getById')->willReturnCallback(
 			static fn (int $fileId): array => (isset($nodes[$fileId]) === true ? [$nodes[$fileId]] : [])
 		);
+
+		if ($this->targetLookup !== null) {
+			$userFolder->method('get')->willReturnCallback($this->targetLookup);
+		}
 
 		$rootFolder = $this->createMock(IRootFolder::class);
 		$rootFolder->method('getUserFolder')->willReturn($userFolder);
@@ -195,7 +225,9 @@ class DocumentMergeServiceTest extends TestCase {
 		);
 
 		$archival = $this->createMock(Pdfa3ConversionService::class);
-		if ($archivalWorks === true) {
+		if ($this->archivalResult !== null) {
+			$archival->method('convertExistingPdf')->willReturn($this->archivalResult);
+		} else if ($archivalWorks === true) {
 			$archival->method('convertExistingPdf')->willReturnCallback(
 				static fn (File $source): array => [
 					'content' => $source->getContent(),
@@ -763,4 +795,116 @@ class DocumentMergeServiceTest extends TestCase {
 		$this->assertSame([], $this->stored);
 
 	}//end testANamedTargetThatIsNotAFolderIsRefused()
+	/**
+	 * A named target folder the user may write gets the result.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	public function testANamedWritableTargetFolderGetsTheResult(): void {
+		$target = $this->createMock(Folder::class);
+		$target->method('isCreatable')->willReturn(true);
+		$target->method('getNonExistingName')->willReturnArgument(0);
+		$target->expects($this->once())->method('newFile')->with('bundel.pdf')->willReturnCallback(
+			fn (string $name, string $content): File => $this->file(fileId: 7001, name: $name, content: $content)
+		);
+		$this->targetLookup = static fn (string $path): Folder => ($path === 'Bundels' ? $target : throw new RuntimeException('unexpected ' . $path));
+
+		$job = $this->service(files: $this->threeDocuments())->merge(
+			inputs: [['fileId' => 11, 'label' => 'Aanvraag']],
+			options: ['name' => 'bundel', 'targetFolder' => '/Bundels']
+		);
+
+		$this->assertSame('done', $job['status']);
+		$this->assertSame(7001, $job['resultFileId']);
+
+	}//end testANamedWritableTargetFolderGetsTheResult()
+
+	/**
+	 * A named target that cannot be looked up is a 403 carrying the cause.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	public function testANamedTargetThatCannotBeFoundIsRefused(): void {
+		$this->targetLookup = static fn (): Folder => throw new RuntimeException('not found');
+
+		try {
+			$this->service(files: $this->threeDocuments())->merge(inputs: [['fileId' => 11]], options: ['targetFolder' => 'Elders']);
+			$this->fail('A target that cannot be found must be refused.');
+		} catch (MergeRefusedException $e) {
+			$this->assertSame(403, $e->getStatus());
+			$this->assertSame('You may not write to the folder this merge names.', $e->getMessage());
+			$this->assertSame('not found', $e->getPrevious()?->getMessage());
+		}
+
+		$this->assertSame([], $this->stored);
+
+	}//end testANamedTargetThatCannotBeFoundIsRefused()
+
+	/**
+	 * A merged PDF that cannot be produced fails the job.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	public function testAPdfThatCannotBeProducedFailsTheMerge(): void {
+		$this->factory = new class extends PdfDocumentFactory {
+			/**
+			 * Refuse to produce the bytes.
+			 *
+			 * @param MergedPdfDocument $document The document.
+			 *
+			 * @return string Never.
+			 */
+			public function output(MergedPdfDocument $document): string {
+				throw new RuntimeException('out of memory');
+			}
+		};
+
+		$job = $this->service(files: $this->threeDocuments())->merge(inputs: [['fileId' => 11, 'label' => 'Aanvraag']]);
+
+		$this->assertSame('failed', $job['status']);
+		$this->assertSame('Could not produce the merged PDF: out of memory', $job['lastError']);
+		$this->assertSame([], $this->written);
+
+	}//end testAPdfThatCannotBeProducedFailsTheMerge()
+
+	/**
+	 * An archival conversion that yields nothing leaves an ordinary PDF.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	public function testAnEmptyArchivalConversionStaysPdf(): void {
+		$this->archivalResult = ['content' => ''];
+
+		$job = $this->service(files: $this->threeDocuments())->merge(inputs: [['fileId' => 11, 'label' => 'Aanvraag']]);
+
+		$this->assertSame('done', $job['status']);
+		$this->assertSame('pdf', $job['conformance']);
+
+	}//end testAnEmptyArchivalConversionStaysPdf()
+
+	/**
+	 * An archival conversion that cannot be written back leaves an ordinary PDF.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	public function testAnArchivalConversionThatCannotBeWrittenBackStaysPdf(): void {
+		$this->archivalResult = ['content' => '%PDF-1.7 archival'];
+		$this->writeBackFails = true;
+
+		$job = $this->service(files: $this->threeDocuments())->merge(inputs: [['fileId' => 11, 'label' => 'Aanvraag']]);
+
+		$this->assertSame('done', $job['status']);
+		$this->assertSame('pdf', $job['conformance']);
+
+	}//end testAnArchivalConversionThatCannotBeWrittenBackStaysPdf()
 }//end class

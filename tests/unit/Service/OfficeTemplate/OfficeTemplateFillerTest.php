@@ -184,6 +184,113 @@ class OfficeTemplateFillerTest extends TestCase {
 	}//end testAFileThatIsNoDocxIsRefused()
 
 	/**
+	 * A charts or images entry that is not a map reaches the fillers as empty.
+	 *
+	 * @return void
+	 */
+	public function testANonMapChartsEntryReachesTheFillerEmpty(): void {
+		$charts = $this->createMock(\OCA\Filinq\Service\Office\OfficeChartFiller::class);
+		$charts->expects($this->once())->method('fill')->with($this->anything(), [])->willReturn(['chart warning']);
+		$images = $this->createMock(\OCA\Filinq\Service\Office\OfficeImageFiller::class);
+		$images->expects($this->once())->method('fill')->with($this->anything(), ['logo' => 'x'])->willReturn([]);
+
+		$result = (new OfficeTemplateFiller(charts: $charts, images: $images))->fill(
+			docx: OfficeFixtures::docx(paragraphs: ['Tekst']),
+			data: ['charts' => 'not a map', 'images' => ['logo' => 'x']]
+		);
+
+		$this->assertSame(['chart warning'], $result['warnings']);
+	}//end testANonMapChartsEntryReachesTheFillerEmpty()
+
+	/**
+	 * A tag inside a fragment that has no value is emptied and named.
+	 *
+	 * @return void
+	 */
+	public function testAFragmentTagWithoutAValueIsEmptiedAndNamed(): void {
+		$result = (new OfficeTemplateFiller())->fill(
+			docx: OfficeFixtures::docx(paragraphs: ['${fragment:groet}']),
+			data: [],
+			fragments: ['groet' => 'Beste ${naam}.']
+		);
+
+		$this->assertSame('Beste .', (new MergeTagReader())->text(docx: $result['docx']));
+		$this->assertSame(['No value for merge tag "naam"; it is left empty.'], $result['warnings']);
+	}//end testAFragmentTagWithoutAValueIsEmptiedAndNamed()
+
+	/**
+	 * A block tag may carry the block's own name; an item that is no record has no values.
+	 *
+	 * @return void
+	 */
+	public function testABlockReadsTagsPrefixedWithItsNameAndSkipsScalarItems(): void {
+		$docx = OfficeFixtures::docx(paragraphs: ['${regels}', '- ${regels.wat}', '${/regels}']);
+
+		$result = (new OfficeTemplateFiller())->fill(
+			docx: $docx,
+			data: ['regels' => [['wat' => 'Leges'], 'los']]
+		);
+
+		$this->assertSame("- Leges\n-", (new MergeTagReader())->text(docx: $result['docx']));
+	}//end testABlockReadsTagsPrefixedWithItsNameAndSkipsScalarItems()
+
+	/**
+	 * A record-list tag outside a table cannot repeat a row: the plain pass
+	 * fills it instead and names the gap.
+	 *
+	 * @return void
+	 */
+	public function testARecordListTagOutsideATableIsLeftToThePlainPass(): void {
+		$result = (new OfficeTemplateFiller())->fill(
+			docx: OfficeFixtures::docx(paragraphs: ['Post: ${posten.naam}']),
+			data: ['posten' => [['naam' => 'A'], ['naam' => 'B']]]
+		);
+
+		$this->assertSame('Post:', (new MergeTagReader())->text(docx: $result['docx']));
+		$this->assertSame(['No value for merge tag "posten.naam"; it is left empty.'], $result['warnings']);
+	}//end testARecordListTagOutsideATableIsLeftToThePlainPass()
+
+	/**
+	 * An empty record list removes its table row; a list of lists is no record list.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyListRemovesItsRowAndAListOfListsDoesNotRepeat(): void {
+		$word = new PhpWord();
+		$table = $word->addSection()->addTable();
+		$table->addRow()->addCell(2000)->addText('${posten.naam}');
+		$table->addRow()->addCell(2000)->addText('${matrix.x}');
+		$path = (string) tempnam(sys_get_temp_dir(), 'filinq-test-');
+		IOFactory::createWriter($word, 'Word2007')->save($path);
+		$docx = (string) file_get_contents($path);
+		unlink($path);
+
+		$result = (new OfficeTemplateFiller())->fill(docx: $docx, data: ['posten' => [], 'matrix' => [['a', 'b']]]);
+
+		$this->assertSame(1, preg_match_all('#<w:tr[ >]#', $this->documentXml(docx: $result['docx'])));
+		$this->assertSame(['No value for merge tag "matrix.x"; it is left empty.'], $result['warnings']);
+	}//end testAnEmptyListRemovesItsRowAndAListOfListsDoesNotRepeat()
+
+	/**
+	 * With PhpWord's own output escaping on, the value is passed unescaped
+	 * so it is not escaped twice.
+	 *
+	 * @return void
+	 */
+	public function testPhpWordsOwnEscapingIsNotDoubled(): void {
+		$before = \PhpOffice\PhpWord\Settings::isOutputEscapingEnabled();
+		\PhpOffice\PhpWord\Settings::setOutputEscapingEnabled(true);
+		try {
+			$result = (new OfficeTemplateFiller())->fill(docx: OfficeFixtures::docx(paragraphs: ['${naam}']), data: ['naam' => 'A & B']);
+		} finally {
+			\PhpOffice\PhpWord\Settings::setOutputEscapingEnabled($before);
+		}
+
+		$this->assertStringContainsString('A &amp; B', $this->documentXml(docx: $result['docx']));
+		$this->assertStringNotContainsString('&amp;amp;', $this->documentXml(docx: $result['docx']));
+	}//end testPhpWordsOwnEscapingIsNotDoubled()
+
+	/**
 	 * The main document XML of a DOCX.
 	 *
 	 * @param string $docx The DOCX.

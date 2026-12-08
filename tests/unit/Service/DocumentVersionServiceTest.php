@@ -387,4 +387,160 @@ class DocumentVersionServiceTest extends TestCase {
 		$this->assertTrue($versionManager->rolled, 'rollback() must be invoked for a writer.');
 
 	}//end testRestoreRollsBackForWriter()
+	/**
+	 * A version manager that throws while listing is versions-unavailable; an
+	 * owner lookup that throws leaves the author empty first.
+	 *
+	 * @return void
+	 */
+	public function testListVersionsFailureIsVersionsUnavailable(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$file = $this->createMock(File::class);
+		$file->method('getPermissions')->willReturn(Constants::PERMISSION_READ);
+		$file->method('getOwner')->willThrowException(new \RuntimeException('no owner'));
+		$this->wireFolder([$file]);
+		$this->container->method('get')->willReturn(
+			new class {
+				/**
+				 * @param mixed $user The user.
+				 * @param mixed $file The file.
+				 *
+				 * @return array<int, object>
+				 */
+				public function getVersionsForFile($user, $file): array {
+					throw new \RuntimeException('versions backend down');
+				}
+			}
+		);
+		$this->logger->expects($this->exactly(2))->method('debug');
+
+		try {
+			$this->buildService()->listVersions(fileId: 42);
+			$this->fail('Expected a ComparisonException');
+		} catch (ComparisonException $e) {
+			$this->assertSame(422, $e->getStatusCode());
+			$this->assertSame('versions-unavailable', $e->getReason());
+		}
+
+	}//end testListVersionsFailureIsVersionsUnavailable()
+
+	/**
+	 * A version's label is listed when the version carries one.
+	 *
+	 * @return void
+	 */
+	public function testListVersionsCarriesTheLabel(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->wireFolder([$this->mockFile(Constants::PERMISSION_READ)]);
+		$labelled = new class {
+			/**
+			 * @return int
+			 */
+			public function getTimestamp(): int {
+				return 1000;
+			}
+
+			/**
+			 * @return string
+			 */
+			public function getLabel(): string {
+				return 'Vastgesteld';
+			}
+		};
+		$this->container->method('get')->willReturn(
+			new class($labelled) {
+				/**
+				 * @param object $v The version.
+				 */
+				public function __construct(private object $v) {
+				}
+
+				/**
+				 * @param mixed $user The user.
+				 * @param mixed $file The file.
+				 *
+				 * @return array<int, object>
+				 */
+				public function getVersionsForFile($user, $file): array {
+					return [$this->v];
+				}
+			}
+		);
+
+		$result = $this->buildService()->listVersions(fileId: 42);
+
+		$this->assertSame('', $result[0]['label']);
+		$this->assertSame('Vastgesteld', $result[1]['label']);
+
+	}//end testListVersionsCarriesTheLabel()
+
+	/**
+	 * A restore whose version manager fails answers versions-unavailable, and a
+	 * ComparisonException from inside passes through unchanged.
+	 *
+	 * @return void
+	 */
+	public function testRestoreFailuresAreReported(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->wireFolder([$this->mockFile(Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE)]);
+		$manager = new class {
+			/**
+			 * @var \Throwable
+			 */
+			public \Throwable $error;
+
+			/**
+			 * @param mixed $user The user.
+			 * @param mixed $file The file.
+			 *
+			 * @return array<int, object>
+			 */
+			public function getVersionsForFile($user, $file): array {
+				throw $this->error;
+			}
+		};
+		$this->container->method('get')->willReturn($manager);
+
+		$manager->error = new \RuntimeException('disk');
+		try {
+			$this->buildService()->restoreVersion(fileId: 42, versionTimestamp: 1000);
+			$this->fail('Expected a ComparisonException');
+		} catch (ComparisonException $e) {
+			$this->assertSame('versions-unavailable', $e->getReason());
+		}
+
+		$inner = new ComparisonException(statusCode: 409, reason: 'conflict', message: 'inner');
+		$manager->error = $inner;
+		try {
+			$this->buildService()->restoreVersion(fileId: 42, versionTimestamp: 1000);
+			$this->fail('Expected a ComparisonException');
+		} catch (ComparisonException $e) {
+			$this->assertSame($inner, $e);
+		}
+
+	}//end testRestoreFailuresAreReported()
+
+	/**
+	 * A session that ends between the file check and the listing answers not-found.
+	 *
+	 * @return void
+	 */
+	public function testASessionThatEndsMidwayAnswersNotFound(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->wireFolder([$this->mockFile(Constants::PERMISSION_READ)]);
+		$this->container->method('get')->willReturn(new \stdClass());
+
+		try {
+			$this->buildService()->listVersions(fileId: 42);
+			$this->fail('Expected a ComparisonException');
+		} catch (ComparisonException $e) {
+			$this->assertSame(404, $e->getStatusCode());
+			$this->assertSame('not-found', $e->getReason());
+		}
+
+	}//end testASessionThatEndsMidwayAnswersNotFound()
 }//end class
