@@ -31,11 +31,11 @@ class ExtractionDuplicateLookupTest extends TestCase {
 	 */
 	private array $queries = [];
 
-	private function lookup(array|RuntimeException $rows, ?LoggerInterface $logger = null): ExtractionDuplicateLookup {
+	private function lookup(mixed $rows, ?LoggerInterface $logger = null): ExtractionDuplicateLookup {
 		// The real ObjectService::searchObjects() takes \$_rbac and
 		// \$_multitenancy; the test stub does not, so this stand-in adds them.
 		$objects = new class($rows, $this->queries) extends ObjectService {
-			public function __construct(private array|RuntimeException $rows, private array &$queries) {
+			public function __construct(private mixed $rows, private array &$queries) {
 			}
 
 			public function searchObjects(array $query = [], bool $_rbac = true, bool $_multitenancy = true) {
@@ -107,5 +107,33 @@ class ExtractionDuplicateLookupTest extends TestCase {
 		};
 
 		$this->assertTrue($this->lookup(rows: [$row])->hasEarlier(fields: self::earlier()['fields']));
+	}
+
+	public function testWithoutOpenRegisterTheLookupCountsAsADuplicate(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn(null);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+		$lookup = new ExtractionDuplicateLookup($settings, new OpenRegisterResolver(settingsService: $settings), $logger);
+
+		$this->assertTrue($lookup->hasEarlier(fields: self::earlier()['fields']));
+	}
+
+	public function testANonIterableAnswerHasNoEarlierExtraction(): void {
+		$this->assertFalse($this->lookup(rows: 'not-a-result-list')->hasEarlier(fields: self::earlier()['fields']));
+	}
+
+	public function testEntityResultsAreReadThroughGetObjectAndUnknownRowsAreEmpty(): void {
+		$entity = new class(self::earlier()) {
+			public function __construct(private array $data) {
+			}
+
+			public function getObject(): array {
+				return $this->data;
+			}
+		};
+
+		$this->assertTrue($this->lookup(rows: [42, $entity])->hasEarlier(fields: self::earlier()['fields']));
+		$this->assertFalse($this->lookup(rows: [42, 'x'])->hasEarlier(fields: self::earlier()['fields']));
 	}
 }
