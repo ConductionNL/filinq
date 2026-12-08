@@ -247,4 +247,81 @@ class FinalDocumentCorrectionServiceTest extends TestCase {
 		$this->service(rows: [])->correct(fileId: 4711, reason: 'nothing to supersede');
 
 	}//end testANonFinalDocumentIsNotCorrectedBySuperseding()
+	/**
+	 * A service over a mocked repository and a final document file.
+	 *
+	 * @param FinalDocumentRepository $repository The repository.
+	 * @param File                    $frozen     The final document's file.
+	 *
+	 * @return FinalDocumentCorrectionService The service.
+	 */
+	private function serviceOver(FinalDocumentRepository $repository, File $frozen): FinalDocumentCorrectionService {
+		$finalDocuments = $this->createMock(FinalDocumentService::class);
+		$finalDocuments->method('isFinal')->willReturn(true);
+		$finalDocuments->method('resolveFile')->willReturn($frozen);
+		$finalDocuments->method('resolveActor')->willReturn(['id' => 'anna', 'name' => 'Anna de Boer']);
+
+		return new FinalDocumentCorrectionService($repository, $finalDocuments, $this->createMock(LoggerInterface::class));
+
+	}//end serviceOver()
+
+	/**
+	 * A document never made final has an empty chain.
+	 *
+	 * @return void
+	 */
+	public function testAnUnrecordedDocumentHasAnEmptyChain(): void {
+		$this->assertSame(
+			['version' => null, 'supersedes' => null, 'supersededBy' => null],
+			$this->service(rows: [])->chainFor(fileId: 4711)
+		);
+
+	}//end testAnUnrecordedDocumentHasAnEmptyChain()
+
+	/**
+	 * A correction that cannot be written beside the document is refused with the reason.
+	 *
+	 * @return void
+	 */
+	public function testAnUnwritableFolderRefusesTheCorrection(): void {
+		$repository = $this->createMock(FinalDocumentRepository::class);
+		$repository->method('findCurrent')->willReturn($this->finalRecord());
+		$repository->expects($this->never())->method('save');
+		$frozen = $this->createMock(File::class);
+		$frozen->method('getParent')->willThrowException(new \RuntimeException('read-only share'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not write the correction beside the final document: read-only share');
+
+		$this->serviceOver($repository, $frozen)->correct(fileId: 4711, reason: 'x');
+
+	}//end testAnUnwritableFolderRefusesTheCorrection()
+
+	/**
+	 * A name without an extension gets the suffix at its end; a version without a uuid cannot close the chain.
+	 *
+	 * @return void
+	 */
+	public function testANameWithoutExtensionAndAChainWithoutIdentifier(): void {
+		$repository = $this->createMock(FinalDocumentRepository::class);
+		$record = $this->finalRecord();
+		unset($record['uuid']);
+		$repository->method('findCurrent')->willReturn($record);
+		$repository->expects($this->once())->method('save')->willReturn(['uuid' => 'version-2']);
+		$repository->expects($this->never())->method('saveUnfrozen');
+
+		$parent = $this->createMock(Folder::class);
+		$parent->expects($this->once())->method('getNonExistingName')->with('.besluit correction')->willReturnArgument(0);
+		$parent->method('newFile')->willReturn($this->createMock(File::class));
+		$frozen = $this->createMock(File::class);
+		$frozen->method('getName')->willReturn('.besluit');
+		$frozen->method('getContent')->willReturn('x');
+		$frozen->method('getParent')->willReturn($parent);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('the chain could not be closed');
+
+		$this->serviceOver($repository, $frozen)->correct(fileId: 4711, reason: 'x');
+
+	}//end testANameWithoutExtensionAndAChainWithoutIdentifier()
 }//end class
