@@ -138,7 +138,9 @@ test('the PDF/A report shows the stored verdict, the fonts and the honest advice
 	)
 
 	// A new check stores and shows the file's own report.
-	await report.getByTestId('conformance-check').click()
+	// The button sits in the dialog's footer (CnDialog #actions, #2688), outside
+	// the report body, so it is found on the page.
+	await page.getByTestId('conformance-check').click()
 	const own = report.getByTestId('conformance-file')
 	await expect(own).toContainText('Does not meet PDF/A-3b. Rules failed: 1')
 	await expect(own).toContainText('Helvetica')
