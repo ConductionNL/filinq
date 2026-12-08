@@ -137,6 +137,26 @@ class OfficeTemplateRendererTest extends TestCase {
 	}//end testPdfGoesThroughTheCascadeAndCleansUp()
 
 	/**
+	 * A working file that is already gone does not spoil the rendered PDF.
+	 *
+	 * @return void
+	 */
+	public function testAWorkingFileAlreadyGoneIsIgnored(): void {
+		$this->store->method('read')->willReturn(OfficeFixtures::docx(paragraphs: ['${naam}']));
+		$scratch = $this->createMock(File::class);
+		$scratch->expects($this->once())->method('delete')->willThrowException(new \RuntimeException('already gone'));
+		$pdfFile = $this->createMock(File::class);
+		$pdfFile->method('getContent')->willReturn('%PDF-1.7');
+		$pdfFile->expects($this->once())->method('delete');
+		$this->store->method('scratch')->willReturn($scratch);
+		$this->pdf->method('convertToPdf')->willReturn($pdfFile);
+
+		$result = $this->renderer()->render(template: ['templateType' => 'office', 'sourceFileId' => 7], data: ['naam' => 'Klaas'], format: 'pdf');
+
+		$this->assertSame('%PDF-1.7', $result['content']);
+	}//end testAWorkingFileAlreadyGoneIsIgnored()
+
+	/**
 	 * ODT and HTML come from LibreOffice, converting the filled DOCX.
 	 *
 	 * @return void

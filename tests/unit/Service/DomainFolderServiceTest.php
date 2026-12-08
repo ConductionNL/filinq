@@ -352,4 +352,44 @@ class DomainFolderServiceTest extends TestCase {
 			$this->service($unreadable)->reconcile(domain: $this->domain(['groep-a']), owner: 'beheerder')
 		);
 	}//end testTheWholeOutcomeOfAMixedRunAndOfAnUnreadableFolder()
+	/**
+	 * A missing folder is made at the domain's path and reported as created.
+	 *
+	 * @return void
+	 */
+	public function testAMissingFolderIsMade(): void {
+		$path = DomainFolderService::ROOT . '/zaak-1';
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('nodeExists')->with($path)->willReturn(false);
+		$userFolder->expects($this->once())->method('newFolder')->with($path);
+
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->with('beheerder')->willReturn($userFolder);
+
+		$service = new DomainFolderService($root, $this->createMock(DomainFolderGateway::class), new NullLogger());
+
+		$this->assertSame(
+			['created' => true, 'path' => $path, 'error' => null],
+			$service->ensureFolder(domain: $this->domain([]), owner: 'beheerder')
+		);
+	}//end testAMissingFolderIsMade()
+
+	/**
+	 * Groups declared as objects count by their id; blank and duplicate ids are dropped.
+	 *
+	 * @return void
+	 */
+	public function testGroupsDeclaredAsObjectsCountByTheirId(): void {
+		$gateway = $this->willingGateway([]);
+		$gateway->expects($this->once())->method('grant')
+			->with($this->anything(), $this->anything(), $this->equalTo('groep-a'));
+
+		$outcome = $this->service($gateway)->reconcile(
+			domain: $this->domain([['id' => ' groep-a '], ['name' => 'zonder id'], 'groep-a']),
+			owner: 'beheerder'
+		);
+
+		$this->assertSame(DomainFolderService::STATE_CORRECTED, $outcome['state']);
+		$this->assertSame(['groep-a'], $outcome['granted']);
+	}//end testGroupsDeclaredAsObjectsCountByTheirId()
 }//end class

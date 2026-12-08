@@ -1344,4 +1344,44 @@ class ConsentServiceTest extends TestCase {
 		}
 
 	}//end testAProhibitionIsRefusedBeforeAnyLookupAndIsNotLogged()
+
+	/**
+	 * A failed idempotency lookup is logged and answers "nothing found", so the create goes on.
+	 *
+	 * @return void
+	 */
+	public function testAFailedIdempotencyLookupFallsThroughToCreate(): void {
+		$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService->method('searchObjects')->willThrowException(new \Exception('search index down'));
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+		$this->mockLogger->expects($this->once())->method('warning')->with(
+			'ConsentService: idempotency lookup failed, falling through to create',
+			['documentId' => 'doc-1', 'error' => 'search index down']
+		);
+
+		$found = $this->buildRecordWriter(container: $container)->findExistingConsent(
+			context: ['documentId' => 'doc-1', 'entityKey' => 'e-1', 'entityText' => 'Jan', 'register' => 'filinq', 'schema' => 'consentRequest']
+		);
+
+		$this->assertNull($found);
+
+	}//end testAFailedIdempotencyLookupFallsThroughToCreate()
+
+	/**
+	 * Publication clearance reads every record of the document and names the blocking one.
+	 *
+	 * @return void
+	 */
+	public function testDocumentConsentClearanceReadsTheDocumentsRecords(): void {
+		$this->mockUpdateHandler->expects($this->once())->method('getConsentsByDocument')
+			->with('doc-1', 'filinq', 'consentRequest')
+			->willReturn([['id' => 'c-1', 'publicationDecision' => 'reject'], ['id' => 'c-2', 'scope' => 'entity']]);
+		$service = $this->buildService()['service'];
+
+		$verdict = $service->isDocumentConsentClear(documentId: 'doc-1', register: 'filinq', schema: 'consentRequest', now: new \DateTimeImmutable('2026-12-01'));
+
+		$this->assertSame(['clear' => false, 'reasons' => ['Consent request c-1: publication was rejected']], $verdict);
+
+	}//end testDocumentConsentClearanceReadsTheDocumentsRecords()
 }//end class

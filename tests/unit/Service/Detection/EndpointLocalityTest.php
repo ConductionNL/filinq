@@ -87,4 +87,34 @@ class EndpointLocalityTest extends TestCase {
 		$this->assertFalse($locality->isLocal(url: 'http://public.test/run'));
 		$this->assertFalse($locality->isLocal(url: 'http://unresolvable.test/run'));
 	}
+
+	/**
+	 * A resolver answer that is no IP address is not local.
+	 *
+	 * @return void
+	 */
+	public function testAResolvedValueThatIsNoAddressIsNotLocal(): void {
+		$this->assertFalse($this->locality(dns: ['odd.test' => ['not-an-ip']])->isLocal(url: 'http://odd.test/run'));
+	}
+
+	/**
+	 * The real resolver answers an address literal as itself and a reserved `.invalid` name with nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheRealResolverAnswersLiteralsAndNothingForInvalidNames(): void {
+		$locality = new class extends EndpointLocality {
+			/**
+			 * @param string $host The host.
+			 *
+			 * @return list<string> What the real resolver answers.
+			 */
+			public function lookup(string $host): array {
+				return $this->resolve(host: $host);
+			}
+		};
+
+		$this->assertSame(['127.0.0.1'], $locality->lookup(host: '127.0.0.1'));
+		$this->assertSame([], $locality->lookup(host: 'filinq-unit-test.invalid'));
+	}
 }

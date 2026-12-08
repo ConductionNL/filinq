@@ -290,4 +290,66 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 		$this->addToAssertionCount(1);
 
 	}//end testAWriteThatKeepsTheMarkIsAllowed()
+
+	/**
+	 * A final record without a uuid has nothing to unfreeze, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAFinalRecordWithoutAUuidIsRefused(): void {
+		$record = $this->finalRecord();
+		unset($record['uuid']);
+		$service = $this->service(holdsRight: true, rows: [$record]);
+
+		try {
+			$service->unfreeze(fileId: 4711, reason: 'Typfout in het besluit');
+			$this->fail('A record without a uuid was unfrozen.');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('no finalisation record', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
+
+	}//end testAFinalRecordWithoutAUuidIsRefused()
+
+	/**
+	 * A record that was never unfrozen may be written with or without the mark.
+	 *
+	 * @return void
+	 */
+	public function testANeverUnfrozenRecordHasNoMarkToGuard(): void {
+		$service = $this->service(holdsRight: false, rows: []);
+
+		$service->refuseClearingTheMark(incoming: ['unfrozen' => false], stored: ['unfrozen' => false]);
+
+		$this->assertSame([], $this->written);
+
+	}//end testANeverUnfrozenRecordHasNoMarkToGuard()
+
+	/**
+	 * Nobody signed in may not unfreeze; an admin may without the group.
+	 *
+	 * @return void
+	 */
+	public function testMayUnfreezeForAnonymousAndAdmin(): void {
+		$this->assertFalse($this->service(holdsRight: true, rows: [], authenticated: false)->mayUnfreeze());
+
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->expects($this->once())->method('isAdmin')->with('admin')->willReturn(true);
+		$groups->expects($this->never())->method('isInGroup');
+		$admin = new FinalDocumentUnfreezeService(
+			$this->createMock(FinalDocumentRepository::class),
+			$this->createMock(FinalDocumentService::class),
+			$session,
+			$groups,
+			$this->createMock(LoggerInterface::class)
+		);
+
+		$this->assertTrue($admin->mayUnfreeze());
+
+	}//end testMayUnfreezeForAnonymousAndAdmin()
 }//end class

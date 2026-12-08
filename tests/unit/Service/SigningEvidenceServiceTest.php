@@ -205,4 +205,63 @@ class SigningEvidenceServiceTest extends TestCase {
 		$this->expectException(WaarmerkRefusedException::class);
 		$this->service(request: $this->completed(), waarmerk: $waarmerk)->copyToDossier(requestId: 'req-1', callerScope: 'ann', userId: 'ann');
 	}//end testCopyToDossier()
+
+	/**
+	 * A bare service whose settings answer the given object service.
+	 *
+	 * @param ObjectService|null $objects The object service, null when OpenRegister is unavailable.
+	 * @param array|null         $request What getRequest() answers.
+	 *
+	 * @return SigningEvidenceService
+	 */
+	private function bareService(?ObjectService $objects, ?array $request = null): SigningEvidenceService {
+		$signing = $this->createMock(SigningService::class);
+		$signing->method('getRequest')->willReturn($request);
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+
+		return new SigningEvidenceService(
+			signing: $signing,
+			audit: $this->createMock(SigningAuditService::class),
+			settings: $settings,
+			bindings: $this->createMock(OpenRegisterResolver::class),
+			files: $this->createMock(ReadableFileResolver::class),
+			pdfService: $this->createMock(PdfService::class),
+			waarmerk: $this->createMock(WaarmerkService::class),
+			writer: $this->createMock(SealedFileWriter::class)
+		);
+	}//end bareService()
+
+	/**
+	 * Without OpenRegister the evidence cannot be built: 503.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterTheEvidenceIsRefused(): void {
+		try {
+			$this->bareService(objects: null, request: $this->completed())->download(requestId: 'req-1', callerScope: 'ann', userId: 'ann');
+			$this->fail('expected a refusal');
+		} catch (WaarmerkRefusedException $e) {
+			$this->assertSame([503, 'OpenRegister is not available'], [$e->getStatus(), $e->getMessage()]);
+		}
+	}//end testWithoutOpenRegisterTheEvidenceIsRefused()
+
+	/**
+	 * An unreadable document, a trail without a checksum and a malformed signed reference leave those fields null.
+	 *
+	 * @return void
+	 */
+	public function testEvidenceWithoutReadableChecksumsOrVersionTagLeavesThemNull(): void {
+		$document = $this->createMock(File::class);
+		$document->method('getContent')->willThrowException(new \RuntimeException('locked'));
+
+		$evidence = $this->bareService(objects: null)->evidenceData(
+			request: ['uuid' => 'req-9', 'signedDocumentRef' => '5:signed:not-hex'],
+			signers: [],
+			trail: [['action' => 'docudesk.signing.CREATED', 'changed' => ['extra' => ['documentHash' => 'short']]]],
+			document: $document
+		);
+
+		$this->assertSame(['req-9', null, null, null], [$evidence['requestId'], $evidence['hashBefore'], $evidence['hashAfter'], $evidence['signedVersionTag']]);
+	}//end testEvidenceWithoutReadableChecksumsOrVersionTagLeavesThemNull()
 }//end class

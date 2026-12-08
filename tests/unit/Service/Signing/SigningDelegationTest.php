@@ -163,6 +163,36 @@ class SigningDelegationTest extends TestCase {
 	}//end testTheDelegationCoversItsPeriodAndTypesOnly()
 
 	/**
+	 * Listing per user splits given from received, a document without a type is named as such,
+	 * nobody lists nothing, malformed rows are skipped and an unreadable store refuses.
+	 *
+	 * @return void
+	 */
+	public function testListingTypelessRefusalAndAnUnreadableStore(): void {
+		$delegations = $this->delegations();
+		$this->holiday($delegations);
+		$key = array_key_first($this->stored);
+		$rows = json_decode($this->stored[$key], true);
+		$rows[] = ['id' => 'broken'];
+		$this->stored[$key] = json_encode($rows);
+
+		$this->assertSame(['given' => [], 'received' => []], $delegations->forUser(userId: ''));
+		$this->assertCount(1, $delegations->forUser(userId: 'wethouder')['given']);
+		$this->assertSame([], $delegations->forUser(userId: 'wethouder')['received']);
+		$this->assertCount(1, $delegations->forUser(userId: 'collega')['received']);
+		$this->assertSame(
+			'The delegation from wethouder does not cover documents without a type',
+			$delegations->refusal(delegator: 'wethouder', delegate: 'collega', typeReference: '')
+		);
+
+		$this->stored[$key] = '{not json';
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Signing delegations could not be read');
+		$delegations->forUser(userId: 'collega');
+
+	}//end testListingTypelessRefusalAndAnUnreadableStore()
+
+	/**
 	 * A delegation needs both parties, real dates in order and a type.
 	 *
 	 * @return void

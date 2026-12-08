@@ -104,14 +104,29 @@ class MetadataControllerClassificationTest extends TestCase {
 	}//end testOnDemandEnrichDoesNotSuggestForAReadOnlyFile()
 
 	/**
+	 * When the caller's folder cannot be opened, enrich still answers and reports the classification failed.
+	 *
+	 * @return void
+	 */
+	public function testOnDemandEnrichReportsAFailedClassificationWhenStorageIsDown(): void {
+		$response = $this->controller(reachable: [812010], storageDown: true)->enrich();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('failed', $response->getData()['classification']);
+		$this->assertSame([], $this->store->saves);
+
+	}//end testOnDemandEnrichReportsAFailedClassificationWhenStorageIsDown()
+
+	/**
 	 * The controller over the real classification service.
 	 *
 	 * @param int[] $reachable The file ids the caller's folder holds.
 	 * @param bool $writable Whether the caller may update those files.
+	 * @param bool $storageDown Whether the caller's folder cannot be opened.
 	 *
 	 * @return MetadataController The controller.
 	 */
-	private function controller(array $reachable, bool $writable = true): MetadataController {
+	private function controller(array $reachable, bool $writable = true, bool $storageDown = false): MetadataController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(['objectId' => 'intake-1', 'register' => 'filinq', 'schema' => 'intakeDocument', 'objectData' => $this->intake()]);
 
@@ -131,7 +146,11 @@ class MetadataControllerClassificationTest extends TestCase {
 		$file->method('isUpdateable')->willReturn($writable);
 		$userFolder->method('getFirstNodeById')->willReturnCallback(fn (int $id): ?File => (in_array($id, $reachable, true) === true ? $file : null));
 		$root = $this->createMock(IRootFolder::class);
-		$root->method('getUserFolder')->with('annemarie')->willReturn($userFolder);
+		if ($storageDown === true) {
+			$root->method('getUserFolder')->willThrowException(new \RuntimeException('storage unavailable'));
+		} else {
+			$root->method('getUserFolder')->with('annemarie')->willReturn($userFolder);
+		}
 
 		return new MetadataController(
 			services: new MetadataServices(metadata: $metadata, classification: $this->service()),

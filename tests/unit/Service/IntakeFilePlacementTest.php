@@ -186,6 +186,19 @@ class IntakeFilePlacementTest extends TestCase {
 	}//end testMovesTheFileIntoTheRecordsSelfFolder()
 
 	/**
+	 * folderFor() names the record's folder without touching any file.
+	 *
+	 * @return void
+	 */
+	public function testFolderForNamesTheRecordsFolder(): void {
+		$this->recordIs(['@self' => ['folder' => 'Zaken/Z-2']]);
+		$this->rootFolder->expects($this->never())->method('getUserFolder');
+
+		$this->assertSame('Zaken/Z-2', $this->placement()->folderFor(register: 'filinq', schema: 'case', id: 'case-1'));
+
+	}//end testFolderForNamesTheRecordsFolder()
+
+	/**
 	 * A legacy record's plain `folder`, read through jsonSerialize, is honoured too.
 	 *
 	 * @return void

@@ -455,4 +455,44 @@ class StandingConsentControllerTest extends TestCase {
 		$this->assertSame(['error' => 'Failed to delete standing consent: locked'], $response->getData());
 
 	}//end testDestroyOtherFailureIsAServerError()
+	/**
+	 * A policy-permission refusal on a read answers 403 with its message and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testAPolicyPermissionRefusalOnAReadIsForbidden(): void {
+		$this->crudService->method('requirePolicyPermission')
+			->willThrowException(new \OCA\Filinq\Exception\PolicyPermissionDeniedException('Read requires the policy role.'));
+		$this->crudService->expects($this->never())->method('listStandingConsents');
+		$this->crudService->expects($this->never())->method('getStandingConsent');
+
+		$index = $this->controller()->index();
+		$show  = $this->controller()->show('sc-1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $index->getStatus());
+		$this->assertSame(['error' => 'Read requires the policy role.'], $index->getData());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $show->getStatus());
+		$this->assertSame(['error' => 'Read requires the policy role.'], $show->getData());
+
+	}//end testAPolicyPermissionRefusalOnAReadIsForbidden()
+
+	/**
+	 * Updating or deleting a record that does not exist answers 404.
+	 *
+	 * @return void
+	 */
+	public function testUpdatingOrDeletingAnUnknownRecordIsNotFound(): void {
+		$this->request->method('getParams')->willReturn(['scope' => 'entity']);
+		$this->crudService->method('updateStandingConsent')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+		$this->crudService->method('deleteStandingConsent')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+
+		$updated = $this->controller()->update('sc-9');
+		$deleted = $this->controller()->destroy('sc-9');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $updated->getStatus());
+		$this->assertSame(['error' => 'Standing consent not found'], $updated->getData());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $deleted->getStatus());
+		$this->assertSame(['error' => 'Standing consent not found'], $deleted->getData());
+
+	}//end testUpdatingOrDeletingAnUnknownRecordIsNotFound()
 }//end class

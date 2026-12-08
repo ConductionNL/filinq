@@ -95,6 +95,22 @@ class DocumentCopyControllerTest extends TestCase {
 	}//end testRefusals()
 
 	/**
+	 * Any other failure of the copy is a 400 carrying the failure's message.
+	 *
+	 * @return void
+	 */
+	public function testAFailedCopyIs400WithItsMessage(): void {
+		$service = $this->createMock(DocumentCopyService::class);
+		$service->method('copy')->willThrowException(new \RuntimeException('The file no longer exists.'));
+
+		$response = $this->controller(service: $service, uid: 'anna', params: ['fileId' => 11])->copy();
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'The file no longer exists.'], actual: $response->getData());
+
+	}//end testAFailedCopyIs400WithItsMessage()
+
+	/**
 	 * The controller with this caller, or nobody.
 	 *
 	 * @param DocumentCopyService $service The copy double.

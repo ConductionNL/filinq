@@ -58,6 +58,8 @@ class ContractPartiesTest extends TestCase {
 					// A contact whose UID merely contains the one asked for.
 					['UID' => '00000000-0000-0000-0000-0000000000100', 'FN' => 'Wrong B.V.'],
 					['UID' => '00000000-0000-0000-0000-000000000010', 'FN' => 'Groenbedrijf Demostad B.V.', 'EMAIL' => ['info@groen.example']],
+					// The address book serves EMAIL as a list of typed values here.
+					['UID' => '00000000-0000-0000-0000-000000000020', 'FN' => 'Typed B.V.', 'EMAIL' => [['type' => 'WORK', 'value' => 'work@typed.example']]],
 				];
 
 				return array_values(array_filter($found, fn (array $c): bool => str_contains($c['UID'], (string) $pattern)));
@@ -129,4 +131,33 @@ class ContractPartiesTest extends TestCase {
 		$this->assertSame([], $this->parties()->resolve(contract: ['parties' => ['text']]));
 
 	}//end testOddShapesDoNotBreak()
+
+	/**
+	 * An EMAIL served as typed values gives its first value as the address.
+	 *
+	 * @return void
+	 */
+	public function testATypedEmailGivesItsValue(): void {
+		$resolved = $this->parties()->resolve(
+			contract: ['parties' => [['contactRef' => 'urn:nc:contact:00000000-0000-0000-0000-000000000020']]]
+		);
+
+		$this->assertSame('Typed B.V.', $resolved[0]['displayName']);
+		$this->assertSame('work@typed.example', $resolved[0]['email']);
+
+	}//end testATypedEmailGivesItsValue()
+
+	/**
+	 * A contact reference without a UID is not searched and keeps the stored name.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceWithoutAUidIsNotSearched(): void {
+		$resolved = $this->parties()->resolve(contract: ['parties' => [['contactRef' => 'urn:nc:contact:', 'displayName' => 'Leeg']]]);
+
+		$this->assertSame('Leeg', $resolved[0]['displayName']);
+		$this->assertFalse($resolved[0]['linked']);
+		$this->assertSame([], $this->searches);
+
+	}//end testAReferenceWithoutAUidIsNotSearched()
 }//end class

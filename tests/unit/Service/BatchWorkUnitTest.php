@@ -55,9 +55,9 @@ class BatchWorkUnitTest extends TestCase {
 	/**
 	 * The stored batch the store double serves.
 	 *
-	 * @var array<string, mixed>
+	 * @var array<string, mixed>|null
 	 */
-	private array $stored = [];
+	private ?array $stored = [];
 
 	/**
 	 * How many writes the store double took.
@@ -426,6 +426,46 @@ class BatchWorkUnitTest extends TestCase {
 		$this->assertSame('review', $this->stored['status']);
 
 	}//end testAnExtractionFailureDoesNotStopTheUnit()
+
+	/**
+	 * An engine Error (not an Exception) is that file's error too, recorded with its class as category.
+	 *
+	 * @return void
+	 */
+	public function testAnEngineErrorIsRecordedWithItsCategory(): void {
+		$this->store(count: 2, fileStatus: 'uploaded', status: 'extracting');
+		$this->anon->method('extractAndDetectEntities')->willReturnCallback(
+			static function (int $fileId): array {
+				if ($fileId === 1) {
+					throw new \TypeError('bad engine payload');
+				}
+
+				return ['entityCount' => 1];
+			}
+		);
+
+		$this->unit->run(batchId: 'b-1', maxFiles: 25, maxSeconds: 0);
+
+		$this->assertSame('error', $this->stored['files'][0]['status']);
+		$this->assertSame('TypeError', $this->stored['files'][0]['errorCategory']);
+		$this->assertSame('extracted', $this->stored['files'][1]['status']);
+
+	}//end testAnEngineErrorIsRecordedWithItsCategory()
+
+	/**
+	 * A batch that no longer exists is reported missing and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAMissingBatchIsReportedMissing(): void {
+		$this->stored = null;
+
+		$result = $this->unit->run(batchId: 'gone', maxFiles: 25, maxSeconds: 0);
+
+		$this->assertSame(['batchId' => 'gone', 'batchStatus' => 'missing', 'processed' => 0, 'throttled' => false], $result);
+		$this->assertSame(0, $this->writes);
+
+	}//end testAMissingBatchIsReportedMissing()
 
 	/**
 	 * A resumed background batch with its stored request goes on to anonymize after extraction.

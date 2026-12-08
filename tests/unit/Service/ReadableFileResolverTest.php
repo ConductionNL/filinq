@@ -269,4 +269,53 @@ class ReadableFileResolverTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->opened);
 
 	}//end testNoReaderOrNoFileIdResolvesToNothing()
+
+	/**
+	 * An unreadable user folder falls through to the owning object; an object
+	 * that admits the reader but holds no such file resolves to null.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableHomeAndAMissingObjectFileResolveToNull(): void {
+		$rootFolder = $this->createMock(originalClassName: IRootFolder::class);
+		$rootFolder->method('getUserFolder')->willThrowException(new RuntimeException('no storage'));
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('pieter');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$scope = new class {
+			/**
+			 * @param int $fileId The file id.
+			 *
+			 * @return bool Always admitted.
+			 */
+			public function mayReadFile(int $fileId): bool {
+				return true;
+			}
+		};
+		$fileService = new class {
+			/**
+			 * @param int $fileId The file id.
+			 *
+			 * @return string Not a node.
+			 */
+			public function getFileById(int $fileId): string {
+				return 'not-a-node';
+			}
+		};
+		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator->method('get')->willReturnCallback(
+			static fn (string $className): object => ($className === ReadableFileResolver::OR_READ_SCOPE ? $scope : $fileService)
+		);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with(
+			$this->stringContains('in the reader\'s Files'),
+			$this->callback(static fn (array $context): bool => $context['fileId'] === 31 && $context['error'] === 'no storage')
+		);
+
+		$resolver = new ReadableFileResolver(rootFolder: $rootFolder, userSession: $session, locator: $locator, logger: $logger);
+
+		$this->assertNull($resolver->node(fileId: 31));
+
+	}//end testAnUnreadableHomeAndAMissingObjectFileResolveToNull()
 }//end class

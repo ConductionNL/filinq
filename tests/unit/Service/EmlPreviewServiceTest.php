@@ -206,4 +206,44 @@ class EmlPreviewServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->service($this->containerWith($or, null), $this->appManagerWith(['openregister']), $assembly)->renderOriginalPreview(fileId: 3);
 	}
+
+	/**
+	 * A FileService that cannot be resolved is named, with its cause kept.
+	 *
+	 * @return void
+	 */
+	public function testThrowsWhenTheFileServiceCannotBeResolved(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('not registered'));
+		$assembly = $this->createMock(EmlPdfAssemblyService::class);
+		$assembly->expects($this->never())->method('assemble');
+
+		try {
+			$this->service($container, $this->appManagerWith(['openregister']), $assembly)->renderOriginalPreview(fileId: 4);
+			$this->fail('An unresolvable FileService was not reported.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('EML preview could not resolve OpenRegister FileService: not registered', $e->getMessage());
+			$this->assertSame('not registered', $e->getPrevious()?->getMessage());
+		}
+	}
+
+	/**
+	 * A parser entry that is not OpenRegister's TextExtractionService is refused.
+	 *
+	 * @return void
+	 */
+	public function testThrowsWhenTheParserIsNotTheTextExtractionService(): void {
+		$or = new FakePreviewOrFileService();
+		$or->node = $this->createMock(File::class);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id) => ($id === TextExtractionService::class ? new \stdClass() : $or)
+		);
+		$assembly = $this->createMock(EmlPdfAssemblyService::class);
+		$assembly->expects($this->never())->method('assemble');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('EML preview could not resolve the OpenRegister EML parser.');
+		$this->service($container, $this->appManagerWith(['openregister']), $assembly)->renderOriginalPreview(fileId: 5);
+	}
 }

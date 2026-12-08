@@ -309,6 +309,39 @@ class PdfUaAttachCheckJobTest extends TestCase {
 	}//end testAFileThatIsGoneIsLeftAlone()
 
 	/**
+	 * An argument naming no file never reaches the file system, and a failing lookup tags nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoFileIdOrAFailingLookupTagsNothing(): void {
+		$check = $this->createMock(AccessibilityConformanceService::class);
+		$check->expects($this->never())->method('checkFile');
+		$job = function (IRootFolder $root) use ($check): PdfUaAttachCheckJob {
+			return new PdfUaAttachCheckJob(
+				clock: $this->createMock(originalClassName: ITimeFactory::class),
+				conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()),
+				tagger: $this->tagger(),
+				rootFolder: $root,
+				logger: new NullLogger()
+			);
+		};
+
+		$untouched = $this->createMock(IRootFolder::class);
+		$untouched->expects($this->never())->method('getFirstNodeById');
+		$silent = $job($untouched);
+		(new ReflectionMethod($silent, 'run'))->invoke($silent, 'not-an-array');
+		(new ReflectionMethod($silent, 'run'))->invoke($silent, ['fileId' => 0]);
+
+		$failing = $this->createMock(IRootFolder::class);
+		$failing->expects($this->once())->method('getFirstNodeById')->with(812)->willThrowException(new \RuntimeException('storage down'));
+		$broken = $job($failing);
+		(new ReflectionMethod($broken, 'run'))->invoke($broken, ['fileId' => 812]);
+
+		$this->assertSame([], $this->assigned);
+
+	}//end testNoFileIdOrAFailingLookupTagsNothing()
+
+	/**
 	 * From cron there is no user, so the check and its report write run through the system seam.
 	 *
 	 * @return void
@@ -348,6 +381,36 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$this->tagger()->tag(fileId: 812, verdict: 'pdfua-ok');
 
 	}//end testAnUnknownVerdictIsRefused()
+
+	/**
+	 * A tag another process creates between the lookup and the create is read back, not failed on.
+	 *
+	 * @return void
+	 */
+	public function testATagCreatedConcurrentlyIsReadBack(): void {
+		$lookups = [];
+		$manager = $this->createMock(ISystemTagManager::class);
+		$manager->method('getTag')->willReturnCallback(
+			function (string $name) use (&$lookups): ISystemTag {
+				$lookups[$name] = (($lookups[$name] ?? 0) + 1);
+				if ($lookups[$name] === 1) {
+					throw new TagNotFoundException($name);
+				}
+
+				$tag = $this->createMock(ISystemTag::class);
+				$tag->method('getId')->willReturn('id-' . $name);
+				return $tag;
+			}
+		);
+		$manager->expects($this->exactly(3))->method('createTag')->willThrowException(new \OCP\SystemTag\TagAlreadyExistsException('made elsewhere'));
+		$mapper = $this->createMock(ISystemTagObjectMapper::class);
+		$mapper->expects($this->once())->method('unassignTags')
+			->with('812', 'files', ['id-' . PdfUaVerdictTagger::NOT_CONFORM, 'id-' . PdfUaVerdictTagger::NOT_CHECKED]);
+		$mapper->expects($this->once())->method('assignTags')->with('812', 'files', ['id-' . PdfUaVerdictTagger::CONFORM]);
+
+		(new PdfUaVerdictTagger($manager, $mapper))->tag(fileId: 812, verdict: PdfUaVerdictTagger::CONFORM);
+
+	}//end testATagCreatedConcurrentlyIsReadBack()
 
 	public function testTheJobIsInTheQueue(): void {
 		$jobList = $this->createMock(IJobList::class);

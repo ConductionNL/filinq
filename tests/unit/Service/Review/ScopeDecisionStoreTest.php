@@ -55,6 +55,8 @@ class ScopeDecisionStoreTest extends TestCase {
 	 */
 	public bool $failSave = false;
 
+	public bool $failSearch = false;
+
 	/**
 	 * The store over an in-memory ObjectService.
 	 *
@@ -68,6 +70,10 @@ class ScopeDecisionStoreTest extends TestCase {
 			}
 
 			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = []): array {
+				if ($this->test->failSearch === true) {
+					throw new RuntimeException('search index is down');
+				}
+
 				return array_values(
 					array_filter(
 						($this->test->rows[$schemaSlug] ?? []),
@@ -200,4 +206,32 @@ class ScopeDecisionStoreTest extends TestCase {
 		$this->store()->withhold(fileId: 812005, bases: ['5.1.1.c'], userId: 'petra');
 
 	}//end testAFailedWriteIsNeverReportedAsDone()
+
+	public function testMalformedStoredDecisionsAndEnvelopeAreRepairedOnAppend(): void {
+		$this->rows['documentReview'] = [['fileId' => 812005, 'checkedBy' => 'petra', 'scopeDecisions' => 'garbage', '@self' => 'garbage']];
+
+		$this->assertSame([], $this->store()->decisionsFor(fileId: 812005));
+
+		$this->store()->append(fileId: 812005, decision: ['scope' => 'document', 'bases' => ['5.1.1.c']]);
+
+		$object = $this->saves[0]['object'];
+		$this->assertSame([['scope' => 'document', 'bases' => ['5.1.1.c']]], $object['scopeDecisions']);
+		$this->assertSame(['register' => 'filinq', 'schema' => 'documentReview'], $object['@self']);
+
+	}//end testMalformedStoredDecisionsAndEnvelopeAreRepairedOnAppend()
+
+	public function testAnUnreadableRegisterStopsTheWrite(): void {
+		$this->failSearch = true;
+
+		try {
+			$this->store()->append(fileId: 812005, decision: ['scope' => 'document']);
+			$this->fail('A write must not proceed on a guess');
+		} catch (RuntimeException $e) {
+			$this->assertSame('The documentReview could not be read: search index is down', $e->getMessage());
+			$this->assertInstanceOf(RuntimeException::class, $e->getPrevious());
+		}
+
+		$this->assertSame([], $this->saves);
+
+	}//end testAnUnreadableRegisterStopsTheWrite()
 }//end class

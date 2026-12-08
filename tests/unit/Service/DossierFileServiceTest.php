@@ -430,6 +430,22 @@ class DossierFileServiceTest extends TestCase {
 	}//end testAnUnresolvableFileIdIsNull()
 
 	/**
+	 * Without a signed-in caller no file resolves, and no user folder is opened.
+	 *
+	 * @return void
+	 */
+	public function testNoCallerResolvesNoFile(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$this->rootFolder->expects($this->never())->method('getUserFolder');
+
+		$service = new DossierFileService($this->repository, $this->rootFolder, $session, $this->createMock(LoggerInterface::class));
+
+		$this->assertNull($service->nodeFor(42));
+
+	}//end testNoCallerResolvesNoFile()
+
+	/**
 	 * A failing lookup is null too, rather than a 500 on the dossier page.
 	 *
 	 * @return void

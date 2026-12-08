@@ -432,4 +432,69 @@ class OrganisationSettingsServiceTest extends TestCase {
 		$this->expectException(OrganisationSettingsDeniedException::class);
 		$this->service()->save(input: ['consentPeriodDays' => 42]);
 	}//end testAFailingAdminCheckRefuses()
+	/**
+	 * Without a session user there is no active organisation and nothing is asked of OpenRegister.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASessionUserThereIsNoOrganisation(): void {
+		$this->session = $this->createMock(IUserSession::class);
+		$this->organisations->failure = new RuntimeException('must not be asked');
+		$this->objects->expects($this->never())->method('searchObjectsBySlug');
+
+		$view = $this->service()->view();
+
+		$this->assertNull($view['organisation']);
+		$this->assertFalse($view['canEdit']);
+	}//end testWithoutASessionUserThereIsNoOrganisation()
+
+	/**
+	 * An organisation with a blank uuid is no organisation; one without getName has an empty name.
+	 *
+	 * @return void
+	 */
+	public function testAnOrganisationNeedsAUuidAndMayLackAName(): void {
+		$this->organisations = new class {
+			/**
+			 * @var string The uuid the organisation answers.
+			 */
+			public string $uuid = '  ';
+
+			/**
+			 * @return object The organisation, with a uuid getter only.
+			 */
+			public function getActiveOrganisation(): object {
+				return new class($this->uuid) {
+					/**
+					 * @param string $uuid The uuid.
+					 */
+					public function __construct(private string $uuid) {
+					}
+
+					/**
+					 * @return string The uuid.
+					 */
+					public function getUuid(): string {
+						return $this->uuid;
+					}
+				};
+			}
+
+			/**
+			 * @param string      $uuid   The organisation.
+			 * @param string|null $userId The user.
+			 *
+			 * @return bool Never an admin.
+			 */
+			public function isOrganisationAdmin(string $uuid, ?string $userId = null): bool {
+				return false;
+			}
+		};
+		$this->objects->method('searchObjectsBySlug')->willReturn([]);
+
+		$this->assertNull($this->service()->view()['organisation']);
+
+		$this->organisations->uuid = ' org-b ';
+		$this->assertSame(['uuid' => 'org-b', 'name' => ''], $this->service()->view()['organisation']);
+	}//end testAnOrganisationNeedsAUuidAndMayLackAName()
 }//end class

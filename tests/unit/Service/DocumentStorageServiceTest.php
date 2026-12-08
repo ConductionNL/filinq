@@ -305,4 +305,32 @@ class DocumentStorageServiceTest extends TestCase {
 		);
 
 	}//end testStoreWrapsFilesystemFailureAs507()
+
+	/**
+	 * A path segment that is a file, not a folder, is refused with 507 and
+	 * that exact message, not double-wrapped; nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAPathSegmentThatIsAFileIsRefused(): void {
+		$userFolder = $this->createMock(Folder::class);
+		$this->rootFolder->method('getUserFolder')->with('alice')->willReturn($userFolder);
+		// Not there yet, so the final-document lookup has nothing to check;
+		// the folder create then leaves a file under that name.
+		$userFolder->method('nodeExists')->willReturn(false);
+		$userFolder->expects($this->once())->method('newFolder')->with('Filinq');
+		$userFolder->method('get')->with('Filinq')->willReturn($this->createMock(File::class));
+		$this->finalDocuments->expects($this->never())->method('assertWritable');
+		$this->logger->expects($this->never())->method('error');
+
+		try {
+			$this->service->store(userId: 'alice', targetPath: 'Filinq', filename: 'x.pdf', content: 'x');
+			$this->fail('A file in the folder path was not refused.');
+		} catch (Exception $e) {
+			$this->assertSame(507, $e->getCode());
+			$this->assertSame("Path segment 'Filinq' exists but is not a folder", $e->getMessage());
+			$this->assertNull($e->getPrevious());
+		}
+
+	}//end testAPathSegmentThatIsAFileIsRefused()
 }//end class

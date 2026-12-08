@@ -242,4 +242,20 @@ class DigitisationControllerTest extends TestCase {
 		$missing = $controller->check(id: 'po-404', result: 'passed');
 		self::assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());
 	}//end testCheckRefusals()
+
+	/**
+	 * A box name with nothing usable in it downloads under the plain sheets name.
+	 *
+	 * @return void
+	 */
+	public function testSeparatorsForABoxWithoutUsableCharactersUseThePlainName(): void {
+		$this->worklist->method('project')->willReturn(['id' => 'prj-1', 'scanProfile' => 'archief']);
+		$this->worklist->method('originals')->willReturn([]);
+		$this->sheets->method('renderOriginals')->willReturn('%PDF');
+
+		$response = $this->controller()->separators(id: 'prj-1', box: '***');
+
+		self::assertInstanceOf(DataDownloadResponse::class, $response);
+		self::assertStringContainsString('"scheidingsvellen.pdf"', $response->getHeaders()['Content-Disposition']);
+	}//end testSeparatorsForABoxWithoutUsableCharactersUseThePlainName()
 }//end class

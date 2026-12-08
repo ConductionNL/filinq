@@ -144,6 +144,46 @@ class OcrControllerTest extends TestCase {
 	}//end testTheIndexAnswersCapabilityAndResults()
 
 	/**
+	 * A run that throws is logged and answers a plain 500; a non-positive id
+	 * and an unreadable user folder are both 404 without running OCR.
+	 *
+	 * @return void
+	 */
+	public function testFailuresAndUnresolvableFiles(): void {
+		$runs = $this->createMock(\OCA\Filinq\Kernel\Contracts\OcrRunServiceInterface::class);
+		$runs->expects($this->once())->method('run')->willThrowException(new \RuntimeException('disk full'));
+		$file = $this->ocrFile(mimeType: 'application/pdf');
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getFirstNodeById')->willReturn($file);
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->willReturnOnConsecutiveCalls($folder, $this->throwException(new \RuntimeException('no folder')));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('noor');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('OCR result could not be stored', ['fileId' => 812004, 'exception' => 'disk full']);
+
+		$controller = new OcrController(
+			$this->createMock(IRequest::class),
+			new OcrServices(runs: $runs, results: $this->createMock(\OCA\Filinq\Kernel\Contracts\OcrResultRepositoryInterface::class)),
+			$root,
+			$session,
+			$l10n,
+			$logger
+		);
+
+		$failed = $controller->run(fileId: 812004);
+		$this->assertSame(500, $failed->getStatus());
+		$this->assertSame(['error' => 'The OCR result could not be saved.'], $failed->getData());
+		$this->assertSame(404, $controller->run(fileId: 812004)->getStatus());
+		$this->assertSame(404, $controller->run(fileId: 0)->getStatus());
+
+	}//end testFailuresAndUnresolvableFiles()
+
+	/**
 	 * Build the controller.
 	 *
 	 * @param OcrService $ocr The engine.

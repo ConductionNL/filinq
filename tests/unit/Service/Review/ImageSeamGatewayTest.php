@@ -135,6 +135,35 @@ class ImageSeamGatewayTest extends TestCase {
 
 	}//end testASeamRefusalWritesNothing()
 
+	public function testASeamThatWritesNoFileIsRefused(): void {
+		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator->method('get')->willReturn(
+			new class {
+				/**
+				 * An older seam that answers without a file.
+				 *
+				 * @param File  $file    The file.
+				 * @param array $regions The regions.
+				 *
+				 * @return File|null
+				 */
+				public function redactImage(File $file, array $regions): ?File {
+					return null;
+				}
+			}
+		);
+
+		$this->expectException(ScopeDecisionRefusedException::class);
+		$this->expectExceptionMessage('OpenRegister wrote no redacted file, so nothing was written.');
+
+		(new ImageSeamGateway(locator: $locator))->burn(
+			file: $this->file(mime: 'image/png'),
+			regions: [['page' => 1, 'box' => ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0]]],
+			bases: ['5.1.2.e']
+		);
+
+	}//end testASeamThatWritesNoFileIsRefused()
+
 	public function testWithoutOpenRegisterTheSeamIsAbsent(): void {
 		$gateway = $this->gateway(installed: false);
 
@@ -336,4 +365,38 @@ class ImageSeamGatewayTest extends TestCase {
 		$this->assertTrue($this->gateway()->available());
 
 	}//end testWithTheSeamInstalledItIsAvailable()
+
+	/**
+	 * A seam whose capability check fails does not burn PDF pages.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCapabilityCheckDoesNotBurnPdfPages(): void {
+		$seam = new class {
+			/**
+			 * The capability check, failing.
+			 *
+			 * @param string $mimeType The type.
+			 *
+			 * @return bool Never.
+			 */
+			public function burnsEmbeddedImages(string $mimeType): bool {
+				throw new RuntimeException('capability table missing');
+			}
+
+			/**
+			 * The burn, never reached.
+			 *
+			 * @return string Nothing.
+			 */
+			public function burnEmbeddedImages(): string {
+				return '';
+			}
+		};
+		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator->method('get')->willReturn($seam);
+
+		$this->assertFalse(condition: (new ImageSeamGateway(locator: $locator))->burnsPdfPages());
+
+	}//end testAFailingCapabilityCheckDoesNotBurnPdfPages()
 }//end class

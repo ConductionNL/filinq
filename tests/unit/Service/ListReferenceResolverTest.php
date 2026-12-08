@@ -448,4 +448,34 @@ class ListReferenceResolverTest extends TestCase {
 		$this->assertEmpty($result['errors']);
 
 	}//end testEmptyListRefsIsNoOp()
+
+	/**
+	 * A filter that is not an object is rejected with a 400 naming the index.
+	 *
+	 * @return void
+	 */
+	public function testFilterThatIsNotAnObjectRejected(): void {
+		$this->objectService->expects($this->never())->method('searchObjectsPaginated');
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(400);
+		$this->expectExceptionMessage("List reference at index 0 has an invalid 'filter': must be an object");
+
+		$this->service->resolve(listRefs: [['register' => 'spectr-live', 'schema' => 'apps', 'filter' => 'app_id=6']]);
+
+	}//end testFilterThatIsNotAnObjectRejected()
+
+	/**
+	 * A schema slug starting with a digit gets a leading underscore in its default key.
+	 *
+	 * @return void
+	 */
+	public function testSchemaStartingWithADigitGetsALegalKey(): void {
+		$this->objectService->method('searchObjectsPaginated')->willReturn(['results' => [], 'total' => 0]);
+
+		$result = $this->service->resolve(listRefs: [['register' => 'spectr-live', 'schema' => '2024-apps']]);
+
+		$this->assertSame(['_2024_apps_list' => []], $result['data']);
+		$this->assertSame([], $result['errors']);
+
+	}//end testSchemaStartingWithADigitGetsALegalKey()
 }//end class

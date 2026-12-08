@@ -188,4 +188,15 @@ class MdtoControllerTest extends TestCase {
 		$this->assertStringNotContainsString('secret', (string) json_encode($failed->getData()));
 
 	}//end testAnUnreadableRecordIs404AndOtherFailuresHideTheirText()
+
+	public function testAnExportOfAnUnreadableRecordIs404(): void {
+		$this->transfers->method('export')->willThrowException(new RuntimeException('Record x cannot be read.', 404));
+
+		$response = $this->controller('archivist', archive: true)->export(self::UUID);
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'The record cannot be read.'], $response->getData());
+
+	}//end testAnExportOfAnUnreadableRecordIs404()
 }//end class

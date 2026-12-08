@@ -284,6 +284,37 @@ class DocumentEventTranslatorTest extends TestCase {
 	}//end testSuccessfulGenerationRaisesOneGeneratedEvent()
 
 	/**
+	 * The record's organisation travels with the event, and a file id that is
+	 * neither number nor string is left out.
+	 *
+	 * @return void
+	 */
+	public function testTheOrganisationTravelsAndAnOddFileIdIsDropped(): void {
+		$entity = new class extends ObjectEntity {
+			/**
+			 * The owning organisation, as OpenRegister's ObjectEntity declares it.
+			 *
+			 * @return string|null
+			 */
+			public function getOrganisation(): ?string {
+				return 'org-7';
+			}
+		};
+		$entity->setUuid('rec-1');
+		$entity->setRegister('4');
+		$entity->setSchema('9');
+		$entity->setObject(['templateId' => 'tpl-7', 'format' => 'pdf', 'status' => 'generated', 'fileId' => ['88'], 'filePath' => '/clerk/files/brief.pdf']);
+
+		$this->translator()->handle(new ObjectCreatedEvent($entity));
+
+		self::assertCount(1, $this->dispatched);
+		self::assertInstanceOf(DocumentGeneratedEvent::class, $this->dispatched[0]);
+		self::assertSame('org-7', $this->dispatched[0]->getOrganisation());
+		self::assertSame(['fileId' => null, 'name' => 'brief.pdf'], $this->dispatched[0]->getPayload()['document']);
+
+	}//end testTheOrganisationTravelsAndAnOddFileIdIsDropped()
+
+	/**
 	 * A failed generation stays quiet.
 	 *
 	 * @return void

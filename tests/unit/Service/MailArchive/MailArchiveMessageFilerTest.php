@@ -84,4 +84,94 @@ class MailArchiveMessageFilerTest extends TestCase {
 		);
 
 	}//end testABrokenMoveIsAFailureAndLeavesNoFile()
+
+	/**
+	 * A filed message is stored with the PDF rendering's reference when one was made.
+	 *
+	 * @return void
+	 */
+	public function testAFiledMessageKeepsItsPdfReference(): void {
+		$staged = $this->createMock(File::class);
+		$filedFile = $this->createMock(File::class);
+		$filedFile->method('getId')->willReturn(77);
+		$workspace = $this->createMock(MailArchiveWorkspace::class);
+		$workspace->method('stage')->willReturn($staged);
+		$reader = $this->createMock(EmailMessageReader::class);
+		$reader->method('read')->willReturn(['subject' => 'Brug']);
+		$filing = $this->createMock(EmailFiling::class);
+		$filing->method('file')->willReturn($filedFile);
+		$filing->method('convert')->willReturn('88');
+		$emails = $this->createMock(EmailDocumentRepositoryInterface::class);
+		$emails->expects($this->once())->method('save')->with(
+			$this->callback(
+				static fn (array $record): bool => $record['pdfFileRef'] === '88'
+					&& $record['sourceFileRef'] === '77'
+					&& $record['dossierRef'] === 'dossier-1'
+					&& $record['status'] === 'filed'
+					&& $record['subject'] === 'Brug'
+			)
+		);
+
+		$result = $this->filer(workspace: $workspace, reader: $reader, filing: $filing, emails: $emails, logger: $this->createMock(LoggerInterface::class))->file(
+			archive: $this->createMock(File::class),
+			message: ['folder' => 'Brug', 'name' => '1.eml', 'raw' => "Message-ID: <brug@demostad.nl>\r\nSubject: Brug\r\n\r\nx"],
+			dossier: 'dossier-1'
+		);
+
+		$this->assertSame(['outcome' => 'filed'], $result);
+
+	}//end testAFiledMessageKeepsItsPdfReference()
+
+	/**
+	 * A written message that cannot be removed after a failed move is logged, and the failure still reported.
+	 *
+	 * @return void
+	 */
+	public function testAnUnremovableWrittenMessageIsLogged(): void {
+		$staged = $this->createMock(File::class);
+		$staged->method('getId')->willReturn(55);
+		$staged->method('delete')->willThrowException(new RuntimeException('locked'));
+		$workspace = $this->createMock(MailArchiveWorkspace::class);
+		$workspace->method('stage')->willReturn($staged);
+		$reader = $this->createMock(EmailMessageReader::class);
+		$reader->method('read')->willReturn([]);
+		$filing = $this->createMock(EmailFiling::class);
+		$filing->method('file')->willThrowException(new RuntimeException('storage gone'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with($this->stringContains('could not be removed'), ['fileId' => 55]);
+
+		$result = $this->filer(workspace: $workspace, reader: $reader, filing: $filing, emails: $this->createMock(EmailDocumentRepositoryInterface::class), logger: $logger)->file(
+			archive: $this->createMock(File::class),
+			message: ['folder' => 'Brug', 'name' => '1.eml', 'raw' => "Subject: Brug\r\n\r\nx"],
+			dossier: 'dossier-1'
+		);
+
+		$this->assertSame('failed', $result['outcome']);
+		$this->assertSame('filing-failed', $result['failure']['reason']);
+
+	}//end testAnUnremovableWrittenMessageIsLogged()
+
+	/**
+	 * The filer over the given doubles.
+	 *
+	 * @param MailArchiveWorkspace             $workspace The workspace.
+	 * @param EmailMessageReader               $reader    The reader.
+	 * @param EmailFiling                      $filing    The filing.
+	 * @param EmailDocumentRepositoryInterface $emails    The email documents.
+	 * @param LoggerInterface                  $logger    The logger.
+	 *
+	 * @return MailArchiveMessageFiler
+	 */
+	private function filer(MailArchiveWorkspace $workspace, EmailMessageReader $reader, EmailFiling $filing, EmailDocumentRepositoryInterface $emails, LoggerInterface $logger): MailArchiveMessageFiler {
+		return new MailArchiveMessageFiler(
+			headers: new EmailThreadHeaders(),
+			handling: new EmailHandling(reader: $reader, filing: $filing),
+			emailDocuments: $emails,
+			inbox: new MailArchiveInboxDelivery(intake: $this->createMock(IntakeRepositoryInterface::class), intakeService: $this->createMock(IntakeServiceInterface::class)),
+			workspace: $workspace,
+			clock: $this->createMock(ITimeFactory::class),
+			logger: $logger
+		);
+
+	}//end filer()
 }//end class

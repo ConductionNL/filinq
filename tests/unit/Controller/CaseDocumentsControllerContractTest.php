@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\CaseDocumentsController;
+use OCA\Filinq\Exception\DomainLinkRefusedException;
 use OCA\Filinq\Service\DocumentDomainService;
 use OCA\Filinq\Service\FlatFileListService;
 use OCA\Filinq\Service\UploadPolicyService;
@@ -180,6 +181,22 @@ class CaseDocumentsControllerContractTest extends TestCase {
 		);
 
 	}//end testARefusedLinkIsABadRequestWithTheReason()
+
+	/**
+	 * A link the caller may not make is a 403 carrying the reason.
+	 *
+	 * @return void
+	 */
+	public function testAForbiddenLinkIsAForbiddenWithTheReason(): void {
+		$domains = $this->createMock(DocumentDomainService::class);
+		$domains->method('link')->willThrowException(new DomainLinkRefusedException('You cannot see that case.'));
+
+		$response = $this->controller(domains: $domains)->linkDomain(uuid: 'doc-1', register: 'zaken');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'You cannot see that case.'], $response->getData());
+
+	}//end testAForbiddenLinkIsAForbiddenWithTheReason()
 
 	/**
 	 * Unlinking answers 200 and reaches the service as an unlink, not a link.

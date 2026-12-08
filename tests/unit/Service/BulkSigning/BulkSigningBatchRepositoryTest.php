@@ -277,4 +277,16 @@ class BulkSigningBatchRepositoryTest extends TestCase {
 		$this->repository()->list(createdBy: 'alice');
 
 	}//end testListWrapsASearchFailure()
+
+	/**
+	 * A record that does not exist reads as null, not as a read failure.
+	 *
+	 * @return void
+	 */
+	public function testFindOfANonExistentRecordIsNull(): void {
+		$this->objects->expects($this->once())->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no row'));
+
+		$this->assertNull($this->repository()->find(uuid: 'batch-gone'));
+	}//end testFindOfANonExistentRecordIsNull()
 }//end class

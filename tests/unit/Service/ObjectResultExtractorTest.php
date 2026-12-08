@@ -249,4 +249,44 @@ class ObjectResultExtractorTest extends TestCase {
 		$this->assertSame(['id' => 'first'], $first);
 		$this->assertNull($this->extractor->firstRow(result: ['results' => [null, 'x']]));
 	}//end testFirstRowSkipsUnusableCandidates()
+
+	/**
+	 * An entity whose organisation is empty carries no organisation in the envelope.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityWithAnEmptyOrganisationCarriesNone(): void {
+		$entity = new class {
+			/**
+			 * The object payload.
+			 *
+			 * @return array<string, string>
+			 */
+			public function getObject(): array {
+				return ['title' => 'T'];
+			}
+
+			/**
+			 * The UUID.
+			 *
+			 * @return string
+			 */
+			public function getUuid(): string {
+				return 'u-4';
+			}
+
+			/**
+			 * The organisation.
+			 *
+			 * @return string|null
+			 */
+			public function getOrganisation(): ?string {
+				return '';
+			}
+		};
+
+		$rows = $this->extractor->extractRows(result: [$entity]);
+
+		$this->assertSame(expected: [['title' => 'T', '@self' => ['id' => 'u-4']]], actual: $rows);
+	}//end testAnEntityWithAnEmptyOrganisationCarriesNone()
 }//end class

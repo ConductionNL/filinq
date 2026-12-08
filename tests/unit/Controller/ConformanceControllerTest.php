@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\ConformanceController;
+use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Kernel\Contracts\ConformanceServiceInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\VeraPdf\ConformanceGuidance;
@@ -66,6 +67,10 @@ class ConformanceControllerTest extends TestCase {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('getById')->willReturnCallback(
 			function (int $id): array {
+				if ($id === 13) {
+					throw new \RuntimeException('storage unavailable');
+				}
+
 				if (isset($this->own[$id]) === false) {
 					return [];
 				}
@@ -150,6 +155,28 @@ class ConformanceControllerTest extends TestCase {
 	}//end testNoValidatorIs503AndStoresNothing()
 
 	/**
+	 * A validator that ran out of time: 503 with reason timeout and the timeout sentence.
+	 *
+	 * @return void
+	 */
+	public function testATimedOutValidatorIs503SayingItTookTooLong(): void {
+		$conformance = $this->createMock(originalClassName: ConformanceServiceInterface::class);
+		$conformance->method('checkFile')->willThrowException(
+			exception: new VeraPdfException(reason: VeraPdfException::REASON_TIMEOUT, message: 'too slow')
+		);
+
+		$response = $this->controller(conformance: $conformance)->check(fileId: 42);
+
+		$this->assertSame(expected: 503, actual: $response->getStatus());
+		$this->assertSame(expected: VeraPdfException::REASON_TIMEOUT, actual: $response->getData()['reason']);
+		$this->assertSame(
+			expected: 'The PDF/A validator took too long and was stopped, so this document was not checked.',
+			actual: $response->getData()['error']
+		);
+
+	}//end testATimedOutValidatorIs503SayingItTookTooLong()
+
+	/**
 	 * A text file is not sent to a PDF validator.
 	 *
 	 * @return void
@@ -205,4 +232,14 @@ class ConformanceControllerTest extends TestCase {
 		$this->assertSame(expected: 'The check ran, but its report could not be stored. Try again later.', actual: $response->getData()['error']);
 
 	}//end testAReportThatCannotBeStoredIs500()
+
+	/**
+	 * A folder that cannot be read answers the same 404 as a missing file.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFolderIs404(): void {
+		$this->assertSame(404, $this->controller()->check(fileId: 13)->getStatus());
+		$this->assertSame(['error' => 'File not found'], $this->controller()->show(fileId: 13)->getData());
+	}//end testAnUnreadableFolderIs404()
 }//end class

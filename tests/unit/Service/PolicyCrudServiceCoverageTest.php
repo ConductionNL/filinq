@@ -283,6 +283,18 @@ class PolicyCrudServiceCoverageTest extends TestCase {
 	}//end testGetProhibitionReturnsNullWhenNotFound()
 
 	/**
+	 * A record the register says does not exist yields null, not a failure.
+	 *
+	 * @return void
+	 */
+	public function testGetProhibitionIsNullWhenTheRecordDoesNotExist(): void {
+		$this->objectService->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+
+		$this->assertNull($this->service()->getProhibition('missing'));
+
+	}//end testGetProhibitionIsNullWhenTheRecordDoesNotExist()
+
+	/**
 	 * A non-serialisable lookup result is cast to an array.
 	 *
 	 * @return void

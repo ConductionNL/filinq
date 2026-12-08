@@ -80,6 +80,13 @@ class EnvelopeObjectStore extends ObjectService {
 	public array $saves = [];
 
 	/**
+	 * Ids whose read throws, as a storage failure would.
+	 *
+	 * @var array<string, true>
+	 */
+	public array $failing = [];
+
+	/**
 	 * Find an object.
 	 *
 	 * @param string $id            Id
@@ -102,6 +109,10 @@ class EnvelopeObjectStore extends ObjectService {
 		$schema = $options?->schema ?? '';
 		$_render = $options?->render ?? true;
 		$_audit = $options?->audit ?? true;
+		if (isset($this->failing[$id]) === true) {
+			throw new RuntimeException('storage refused ' . $id);
+		}
+
 		return ($this->rows[$id][1] ?? null);
 
 	}//end find()
@@ -584,4 +595,38 @@ class SigningEnvelopeServiceTest extends TestCase {
 		}
 
 	}//end testARefusedDocumentUndoesTheEnvelope()
+	/**
+	 * An admin lists every envelope; a member request that can no longer be read shows as missing.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminListsAllAndAnUnreadableMemberIsMissing(): void {
+		$envelope = $this->threeDocuments();
+		$this->assertCount(1, $this->envelopes->listFor(userId: 'admin', isAdmin: true));
+
+		$first = (string) $envelope['requestRefs'][0];
+		unset($this->store->rows[$first]);
+
+		$read = $this->envelopes->get(id: $envelope['uuid'], userId: 'admin', isAdmin: true);
+
+		$this->assertSame('MISSING', $read['members'][0]['status']);
+		$this->assertSame($first, $read['members'][0]['id']);
+
+	}//end testAnAdminListsAllAndAnUnreadableMemberIsMissing()
+	/**
+	 * A member request whose read throws shows as missing rather than failing the envelope.
+	 *
+	 * @return void
+	 */
+	public function testAMemberWhoseReadFailsIsMissing(): void {
+		$envelope = $this->threeDocuments();
+		$second = (string) $envelope['requestRefs'][1];
+		$this->store->failing[$second] = true;
+
+		$read = $this->envelopes->get(id: $envelope['uuid'], userId: 'admin', isAdmin: true);
+
+		$this->assertSame(['id' => $second, 'documentName' => '', 'documentFileId' => '', 'status' => 'MISSING'], $read['members'][1]);
+		$this->assertNotSame('MISSING', $read['members'][0]['status']);
+
+	}//end testAMemberWhoseReadFailsIsMissing()
 }//end class

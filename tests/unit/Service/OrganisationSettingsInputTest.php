@@ -168,4 +168,11 @@ class OrganisationSettingsInputTest extends TestCase {
 
 		$this->assertSame('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', $fields['defaultHuisstijl']);
 	}//end testAHuisstijlReferenceIsNormalised()
+
+	public function testAGivenNameAndNotesAreStoredTrimmed(): void {
+		$fields = OrganisationSettingsInput::fields(input: ['name' => ' Demostad ', 'notes' => ' Pilot '], defaultName: 'A', maxLength: self::MAX);
+
+		$this->assertSame('Demostad', $fields['name']);
+		$this->assertSame('Pilot', $fields['notes']);
+	}//end testAGivenNameAndNotesAreStoredTrimmed()
 }//end class

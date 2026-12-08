@@ -139,6 +139,28 @@ class CredentialCustodyTest extends TestCase {
 	}//end testTheSettingsHoldOnlyAReference()
 
 	/**
+	 * Scopes must include openid, an out-of-range evidence window falls back to
+	 * 15 minutes, and an unknown broker field reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testScopesWindowAndUnknownFields(): void {
+		$settings = $this->settings();
+		$settings->update(data: ['scopes' => 'openid profile']);
+		$this->assertSame('openid profile', $settings->broker(field: 'scopes'));
+		$this->assertSame('', $settings->broker(field: 'clientSecret'));
+
+		$this->appConfig['signer_auth_evidence_max_age_minutes'] = '5000';
+		$this->assertSame(900, $settings->evidenceMaxAgeSeconds());
+		$this->appConfig['signer_auth_evidence_max_age_minutes'] = '30';
+		$this->assertSame(1800, $settings->evidenceMaxAgeSeconds());
+
+		$this->expectException(InvalidArgumentException::class);
+		$settings->update(data: ['scopes' => 'profile email']);
+
+	}//end testScopesWindowAndUnknownFields()
+
+	/**
 	 * After a full exchange neither the app config nor the settings response holds the secret.
 	 *
 	 * @return void
@@ -192,4 +214,29 @@ class CredentialCustodyTest extends TestCase {
 		return $names;
 
 	}//end propertyNames()
+	/**
+	 * A broker the container cannot build, or one without resolveInjectable(), is not available.
+	 *
+	 * @return void
+	 */
+	public function testAnUnbuildableOrForeignBrokerIsNotAvailable(): void {
+		$failing = $this->createMock(ContainerInterface::class);
+		$failing->method('has')->willReturn(true);
+		$failing->method('get')->willThrowException(new \LogicException('cannot autowire'));
+		$foreign = $this->createMock(ContainerInterface::class);
+		$foreign->method('has')->willReturn(true);
+		$foreign->method('get')->willReturn(new \stdClass());
+
+		foreach ([$failing, $foreign] as $container) {
+			try {
+				(new BrokerCredentialResolver(container: $container, logger: $this->logger()))->resolve(credentialRef: $this->credentialRef);
+				$this->fail('The exchange should have stopped');
+			} catch (RuntimeException $e) {
+				$this->assertSame("OpenRegister's credential broker is not available", $e->getMessage());
+			}
+		}
+
+		$this->assertSame(['Filinq: OpenRegister credential broker could not be loaded {"reason":"LogicException"}'], $this->logLines);
+
+	}//end testAnUnbuildableOrForeignBrokerIsNotAvailable()
 }//end class
