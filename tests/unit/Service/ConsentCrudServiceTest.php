@@ -329,4 +329,79 @@ class ConsentCrudServiceTest extends TestCase {
 
 	}//end testUpdateConsentStatusPassesTheSessionUserApart()
 
+
+	/**
+	 * Listing scopes the query to the owner when one is given and flattens
+	 * serialisable objects and plain rows alike.
+	 *
+	 * @return void
+	 */
+	public function testListConsentsScopesToOwnerAndFlattensResults(): void {
+		$serialisable = new class () implements \JsonSerializable {
+			/**
+			 * Serialise.
+			 *
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'c-1'];
+			}
+		};
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->expects($this->once())
+			->method('searchObjects')
+			->with(['@self' => ['register' => 'reg-1', 'schema' => 'schema-1', 'owner' => 'alice']])
+			->willReturn([$serialisable, ['id' => 'c-2']]);
+		$this->mockSettingsService->method('getObjectService')->willReturn($objectService);
+
+		$this->assertSame(
+			[['id' => 'c-1'], ['id' => 'c-2']],
+			$this->service->listConsents(register: 'reg-1', schema: 'schema-1', ownerUid: 'alice')
+		);
+
+	}//end testListConsentsScopesToOwnerAndFlattensResults()
+
+	/**
+	 * Without an owner the listing is not owner-scoped.
+	 *
+	 * @return void
+	 */
+	public function testListConsentsWithoutOwnerIsUnscoped(): void {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->expects($this->once())
+			->method('searchObjects')
+			->with(['@self' => ['register' => 'reg-1', 'schema' => 'schema-1']])
+			->willReturn([]);
+		$this->mockSettingsService->method('getObjectService')->willReturn($objectService);
+
+		$this->assertSame([], $this->service->listConsents(register: 'reg-1', schema: 'schema-1'));
+
+	}//end testListConsentsWithoutOwnerIsUnscoped()
+
+	/**
+	 * getConsent answers null for a null find, the serialised object for an
+	 * entity, and the array cast for a plain row.
+	 *
+	 * @return void
+	 */
+	public function testGetConsentMapsFindResults(): void {
+		$serialisable = new class () implements \JsonSerializable {
+			/**
+			 * Serialise.
+			 *
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'c-9'];
+			}
+		};
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->method('find')->willReturnOnConsecutiveCalls(null, $serialisable, ['id' => 'row']);
+		$this->mockSettingsService->method('getObjectService')->willReturn($objectService);
+
+		$this->assertNull($this->service->getConsent(consentId: 'a', register: 'r', schema: 's'));
+		$this->assertSame(['id' => 'c-9'], $this->service->getConsent(consentId: 'b', register: 'r', schema: 's'));
+		$this->assertSame(['id' => 'row'], $this->service->getConsent(consentId: 'c', register: 'r', schema: 's'));
+
+	}//end testGetConsentMapsFindResults()
 }//end class

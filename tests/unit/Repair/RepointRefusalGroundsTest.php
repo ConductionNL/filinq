@@ -440,4 +440,105 @@ class RepointRefusalGroundsTest extends TestCase {
 		$notice = ['info', 'RepointRefusalGrounds: this OpenRegister cannot list entity relations with grounds; their grounds were left as they are.'];
 		$this->assertSame(2, count(array_filter($this->lines, static fn (array $line): bool => $line === $notice)));
 	}//end testAnOpenRegisterWithoutThePagedReadLeavesTheRelations()
+	/**
+	 * The step names itself in the upgrade log.
+	 *
+	 * @return void
+	 */
+	public function testNameIsTheUpgradeLogLine(): void {
+		$this->assertSame('Re-point stored Woo grounds to the dossiq refusal ground codes', $this->repair(null)->getName());
+
+	}//end testNameIsTheUpgradeLogLine()
+
+	/**
+	 * An unreadable schema is skipped; an entity object is read through its payload;
+	 * objects without grounds or without a uuid are left; a refused write is logged.
+	 *
+	 * @return void
+	 */
+	public function testObjectEdgeCasesAreSkippedOrLogged(): void {
+		$entity = new class {
+			/**
+			 * The payload.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['@self' => ['uuid' => 'c-9'], 'bases' => ['art-5-1-2-e']];
+			}
+		};
+		$objects = new class($entity) {
+			/**
+			 * Uuids asked to be saved.
+			 *
+			 * @var list<string>
+			 */
+			public array $saved = [];
+
+			/**
+			 * Constructor.
+			 *
+			 * @param object $entity The entity object.
+			 */
+			public function __construct(private object $entity) {
+			}
+
+			/**
+			 * The objects of the filtered schema.
+			 *
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return list<mixed>
+			 */
+			public function findAll(array $config): array {
+				return match ($config['filters']['schema']) {
+					'dossier' => throw new RuntimeException('no schema'),
+					'publicationConsent' => [$this->entity],
+					default => [['@self' => ['uuid' => 'p-1'], 'title' => 'no grounds'], ['bases' => ['art-5-1-2-e']]],
+				};
+			}
+
+			/**
+			 * Refuse every write.
+			 *
+			 * @param array<string, mixed> $object        The object.
+			 * @param ObjectSaveOptions    $options       Its target.
+			 * @param bool                 $_rbac         RBAC.
+			 * @param bool                 $_multitenancy Multitenancy.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac, bool $_multitenancy): array {
+				$this->saved[] = (string)$options->uuid;
+				throw new RuntimeException('read only');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with('Filinq: no dossier objects to re-point', ['reason' => 'no schema']);
+		$logger->expects($this->once())->method('warning')->with(
+			'Filinq: a stored Woo ground could not be re-pointed',
+			['uuid' => 'c-9', 'schema' => 'publicationConsent', 'reason' => 'read only']
+		);
+
+		$this->repair($objects, null, null, $logger)->run($this->upgradeOutput());
+
+		$this->assertSame(['c-9'], $objects->saved);
+		$this->assertContains(['info', 'RepointRefusalGrounds: re-pointed 0 references, left 0.'], $this->lines);
+
+	}//end testObjectEdgeCasesAreSkippedOrLogged()
+
+	/**
+	 * The mapping keeps a non-list entry and reports an unmapped slug by type.
+	 *
+	 * @return void
+	 */
+	public function testTheMappingKeepsNonListsAndReportsUnmappedSlugs(): void {
+		$this->config['filinq.grondslagen.entity_type_bases'] = (string)json_encode(['PERSON' => ['art-5-1-5'], 'ORG' => 'free text']);
+
+		$this->repair(null, self::mapWithAnUnmappedSlug())->run($this->upgradeOutput());
+
+		$this->assertSame(['PERSON' => ['art-5-1-5'], 'ORG' => 'free text'], json_decode($this->config['filinq.grondslagen.entity_type_bases'], true));
+		$this->assertContains(['warning', 'RepointRefusalGrounds: filinq.grondslagen.entity_type_bases PERSON (art-5-1-5) has no one-to-one dossiq code and was left as it is.'], $this->lines);
+
+	}//end testTheMappingKeepsNonListsAndReportsUnmappedSlugs()
 }//end class

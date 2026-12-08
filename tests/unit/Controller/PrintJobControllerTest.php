@@ -211,4 +211,27 @@ class PrintJobControllerTest extends TestCase {
 		$this->assertFalse($this->rows['job-3']['printConfig']['duplex']);
 
 	}//end testTheRequestReachesTheJob()
+	/**
+	 * A failing listing is logged and answers a bare 500.
+	 *
+	 * @return void
+	 */
+	public function testAFailingListAnswers500(): void {
+		$service = $this->createMock(PrintJobService::class);
+		$service->method('listJobs')->with('handler-a')->willThrowException(new \RuntimeException('The print jobs could not be read: index gone'));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('handler-a');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('Print job list failed: The print jobs could not be read: index gone', $this->arrayHasKey('exception'));
+		$controller = new PrintJobController('filinq', $this->createMock(IRequest::class), $service, $session, $this->createMock(IGroupManager::class), $logger);
+
+		$response = $controller->index();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'Operation failed'], $response->getData());
+
+	}//end testAFailingListAnswers500()
 }//end class
