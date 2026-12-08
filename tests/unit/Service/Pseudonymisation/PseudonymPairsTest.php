@@ -87,4 +87,36 @@ class PseudonymPairsTest extends TestCase {
 		$this->assertSame(3, $result['restored']);
 
 	}//end testReversalIsLongestFirstAndSinglePass()
+
+	/**
+	 * A value already paired, or one OpenRegister gave no placeholder for, adds no second pair.
+	 *
+	 * @return void
+	 */
+	public function testDuplicateAndUnplacedValuesAddNoPair(): void {
+		$pairs = (new PseudonymPairs())->build(
+			entities: [
+				['text' => 'Jan', 'entityType' => 'PERSON'],
+				['text' => 'Jan', 'entityType' => 'PERSON'],
+				['text' => 'Piet'],
+			],
+			idsByValue: ['Jan' => ['id' => 1, 'type' => 'PERSON'], 'Piet' => ['id' => 2, 'type' => 'PERSON']],
+			placeholderMap: ['1' => '[PERSOON: 1]']
+		);
+
+		$this->assertSame([['placeholder' => '[PERSOON: 1]', 'originalValue' => 'Jan', 'entityType' => 'PERSON']], $pairs);
+
+	}//end testDuplicateAndUnplacedValuesAddNoPair()
+
+	/**
+	 * Pairs without a placeholder restore nothing and leave the text as it is.
+	 *
+	 * @return void
+	 */
+	public function testPairsWithoutAPlaceholderRestoreNothing(): void {
+		$result = (new PseudonymPairs())->reverse(text: 'Geen [PERSOON: 1] hier', pairs: [['placeholder' => '', 'originalValue' => 'Jan']]);
+
+		$this->assertSame(['text' => 'Geen [PERSOON: 1] hier', 'restored' => 0], $result);
+
+	}//end testPairsWithoutAPlaceholderRestoreNothing()
 }//end class
