@@ -78,7 +78,7 @@ const UNREACHABLE = process.env.FILINQ_E2E_UNREACHABLE_HERMIQ ?? 'http://127.0.0
 const SECOND_ORG = process.env.FILINQ_E2E_SECOND_ORGANISATION ?? ''
 
 /** The server's fallback warning, English (DetectionProviderResolver). */
-const FALLBACK_WARNING = 'LLM detection unavailable — fell back to the default detection'
+const FALLBACK_WARNING = 'LLM detection unavailable. Fell back to the default detection'
 
 /** What the settings endpoint answers. */
 interface DetectionSettings {
