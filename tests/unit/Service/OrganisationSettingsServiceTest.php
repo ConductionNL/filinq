@@ -332,10 +332,10 @@ class OrganisationSettingsServiceTest extends TestCase {
 	 */
 	public function testAnObjectOfAnotherOrganisationIsNotWrittenOver(): void {
 		$this->groups->method('isAdmin')->willReturn(true);
-		$this->objects->method('searchObjectsBySlug')->willReturn([$this->row(self::ORG_B, ['consentPeriodDays' => 7])]);
+		$this->objects->method('searchObjectsBySlug')->willReturn([$this->row(organisation: self::ORG_B, fields: ['consentPeriodDays' => 7])]);
 		$this->objects->expects($this->once())->method('saveObject')->with(
-			$this->callback(static fn (array $object): bool => $object['consentPeriodDays'] === 42),
-			$this->callback(static fn (ObjectSaveOptions $options): bool => $options->uuid === null),
+			$this->callback(callback: static fn (array $object): bool => $object['consentPeriodDays'] === 42),
+			$this->callback(callback: static fn (ObjectSaveOptions $options): bool => $options->uuid === null),
 			false
 		);
 
@@ -351,14 +351,14 @@ class OrganisationSettingsServiceTest extends TestCase {
 	 */
 	public function testOtherOrganisationsObjectsAreNotRead(): void {
 		$this->objects->method('searchObjectsBySlug')->willReturn([
-			$this->row(self::ORG_B, ['consentPeriodDays' => 42]),
-			$this->row(self::ORG_B, ['consentPeriodDays' => 21]),
-			$this->row(self::ORG_A, ['consentPeriodDays' => 14]),
+			$this->row(organisation: self::ORG_B, fields: ['consentPeriodDays' => 42]),
+			$this->row(organisation: self::ORG_B, fields: ['consentPeriodDays' => 21]),
+			$this->row(organisation: self::ORG_A, fields: ['consentPeriodDays' => 14]),
 		]);
 
 		$view = $this->service()->view();
 
-		$this->assertSame(14, $view['settings']['consentPeriodDays']);
+		$this->assertSame(expected: 14, actual: $view['settings']['consentPeriodDays']);
 	}//end testOtherOrganisationsObjectsAreNotRead()
 
 	/**
