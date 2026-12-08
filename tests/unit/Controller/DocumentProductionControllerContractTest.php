@@ -413,6 +413,21 @@ class DocumentProductionControllerContractTest extends TestCase {
 	}//end testDueForReviewDefaultsToTodayAtTheService()
 
 	/**
+	 * Marking a document reviewed passes the uuid through and answers the record.
+	 *
+	 * @return void
+	 */
+	public function testMarkReviewedPassesTheUuidThrough(): void {
+		$this->reviews->expects($this->once())->method('markReviewed')->with('doc-9')->willReturn(['uuid' => 'doc-9', 'reviewDue' => null]);
+
+		$response = $this->controller()->markReviewed(uuid: 'doc-9');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['uuid' => 'doc-9', 'reviewDue' => null], $response->getData());
+
+	}//end testMarkReviewedPassesTheUuidThrough()
+
+	/**
 	 * Every one of the six refuses an anonymous caller with 401.
 	 *
 	 * @return void
