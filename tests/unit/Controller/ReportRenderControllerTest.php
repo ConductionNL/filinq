@@ -373,4 +373,65 @@ class ReportRenderControllerTest extends TestCase {
 		];
 
 	}//end requestNamedUserProvider()
+
+	/**
+	 * A non-array data or options parameter is treated as empty.
+	 *
+	 * @return void
+	 */
+	public function testNonArrayDataAndOptionsAreTreatedAsEmpty(): void {
+		$this->request->method('getParam')
+			->willReturnCallback(function (string $key, $default = null) {
+				$values = ['templateSlug' => 'report-card', 'data' => 'not-an-array', 'options' => 'nope'];
+
+				return $values[$key] ?? $default;
+			});
+		$this->renderService->expects($this->once())->method('render')
+			->with('report-card', null, [], $this->isType('array'))
+			->willReturn(['documentRef' => '1']);
+
+		$this->assertSame(200, $this->controller->render()->getStatus());
+
+	}//end testNonArrayDataAndOptionsAreTreatedAsEmpty()
+
+	/**
+	 * The batch endpoint needs a template slug.
+	 *
+	 * @return void
+	 */
+	public function testRenderBatchRejectsMissingTemplateSlug(): void {
+		$this->request->method('getParam')
+			->willReturnCallback(fn (string $key, $default = null) => $default);
+		$this->renderService->expects($this->never())->method('renderBatch');
+
+		$result = $this->controller->renderBatch();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame(['error' => 'templateSlug is required'], $result->getData());
+
+	}//end testRenderBatchRejectsMissingTemplateSlug()
+
+	/**
+	 * A batch failure without an HTTP code answers 500 and is logged.
+	 *
+	 * @return void
+	 */
+	public function testRenderBatchFailureIsA500AndLogged(): void {
+		$this->request->method('getParam')
+			->willReturnCallback(function (string $key, $default = null) {
+				$values = ['templateSlug' => 'report-card', 'items' => [['data' => []]]];
+
+				return $values[$key] ?? $default;
+			});
+		$this->renderService->method('renderBatch')->willThrowException(new Exception('zip failed', 7));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('[ReportRenderController] Render failed: {msg}', $this->callback(static fn (array $context): bool => $context['msg'] === 'zip failed'));
+		$controller = new ReportRenderController('filinq', $this->request, $this->renderService, $this->appConfig, $logger);
+
+		$result = $controller->renderBatch();
+
+		$this->assertSame(500, $result->getStatus());
+
+	}//end testRenderBatchFailureIsA500AndLogged()
 }//end class
