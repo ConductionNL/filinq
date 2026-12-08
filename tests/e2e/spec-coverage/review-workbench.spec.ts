@@ -524,7 +524,10 @@ test.describe('the workbench on a seeded document', () => {
 			})
 			const body = await res.json()
 			expect(res.status(), JSON.stringify(body)).toBe(409)
-			expect(body.reason).toBe('document_not_reviewed')
+			// OpenRegister is the only gate since #2634 (REQ-RWB-02): filinq answers
+			// its review refusal with the engine's reason and message.
+			expect(body.reviewRequired, JSON.stringify(body)).toMatch(/^(undecided-entities|no-mark|stale-mark)$/)
+			expect(body.error, 'the engine says what to do').toBeTruthy()
 			expect(await linkOf(request, seeded.fileId), 'no anonymised file was produced').toBeNull()
 		} finally {
 			if (mode !== 'enforced') {
@@ -942,7 +945,7 @@ test.describe('the workbench on prepared documents', () => {
 
 		const res = await request.post(`${BATCH_API}/${CHECKED_BATCH_ID}/anonymize`, { headers: OCS, data: { entities } })
 		const body = await res.json()
-		expect(body.reason, 'the checked gate lets a fully checked batch through').not.toBe('documents_not_reviewed')
+		expect(body.reviewRequired, 'the checked gate lets a fully checked batch through').toBeUndefined()
 		expect(res.status(), JSON.stringify(body)).toBe(200)
 		expect(body.processedFiles).toBe(files.length)
 	})
