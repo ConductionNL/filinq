@@ -152,4 +152,19 @@ class PublicationSourceDestroyedListenerTest extends TestCase {
 		$this->listener(running: true)->handle($this->deleted());
 
 	}//end testAFailedWithdrawalIsLogged()
+
+	/**
+	 * A destruction frame that cannot be fetched counts as no destruction: publications stay.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDestructionFrameLeavesThePublication(): void {
+		$this->pipeline->expects($this->never())->method('withdrawDestroyedSource');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willThrowException(new RuntimeException('frame not built'));
+
+		(new PublicationSourceDestroyedListener($this->pipeline, $container, $this->logger))->handle($this->deleted());
+
+	}//end testAnUnreadableDestructionFrameLeavesThePublication()
 }//end class
