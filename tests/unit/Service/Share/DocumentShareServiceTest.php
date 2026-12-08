@@ -649,4 +649,13 @@ class DocumentShareServiceTest extends TestCase {
 
 		$this->assertSame(['expired' => 1, 'revoked' => 0, 'failed' => 1], $this->service()->closeLapsed());
 	}
+
+	public function testThePreflightRefusesWhenNoUsableDocumentIsChosen(): void {
+		try {
+			$this->service()->preflight(['abc', 0]);
+			$this->fail('A preflight without documents must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame([400, 'Choose at least one document to share'], [$e->getCode(), $e->getMessage()]);
+		}
+	}
 }
