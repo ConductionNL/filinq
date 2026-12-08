@@ -457,4 +457,24 @@ class LegalBasesSummaryServiceTest extends TestCase {
 		$this->assertSame(1, $method->invoke($this->service, [['bases' => 'persoonsgegevens'], ['bases' => ['strafrechtelijk']]]));
 
 	}//end testCountDistinctBasesSkipsNonListBases()
+
+	/**
+	 * `collectAssignedBases` skips a row whose bases are not a list, like `countDistinctBases`.
+	 *
+	 * @return void
+	 */
+	public function testCollectAssignedBasesSkipsNonListBases(): void {
+		$data = $this->createMock(originalClassName: DossierSummaryDataService::class);
+		$data->expects($this->once())
+			->method('resolveBaseLabels')
+			->with(['strafrechtelijk'])
+			->willReturn([]);
+		$data->method('groupBasesByName')->willReturn([['name' => 'Strafrechtelijk', 'description' => '']]);
+
+		$method = new ReflectionMethod(objectOrMethod: LegalBasesSummaryService::class, method: 'collectAssignedBases');
+		$bases = $method->invoke($this->serviceOver(data: $data), [['bases' => 'persoonsgegevens'], ['bases' => ['strafrechtelijk']]]);
+
+		$this->assertSame(expected: [['name' => 'Strafrechtelijk', 'description' => '']], actual: $bases);
+
+	}//end testCollectAssignedBasesSkipsNonListBases()
 }//end class

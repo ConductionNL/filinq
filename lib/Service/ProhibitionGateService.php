@@ -704,6 +704,11 @@ class ProhibitionGateService {
 				options: new ObjectFindOptions(register: 'entities', schema: 'entity')
 			);
 
+			// ObjectService::find() answers an ObjectEntity (or null), not an array.
+			if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
+				$entity = $entity->jsonSerialize();
+			}
+
 			if (is_array($entity) === false) {
 				return '';
 			}

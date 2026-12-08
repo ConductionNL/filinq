@@ -119,4 +119,25 @@ class ProhibitionGateCanonicalNameTest extends TestCase {
 		$this->assertSame('', $this->nameOf(42, $this->objects(null)));
 
 	}//end testAFailingOrNonArrayLookupReadsAsNoName()
+
+	/**
+	 * ObjectService::find() answers an entity object: its serialised fields carry the name.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityObjectAnswerIsReadThroughItsSerialisedFields(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The serialised fields.
+			 *
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['canonicalName' => 'Jan Jansen'];
+			}
+		};
+
+		$this->assertSame(expected: 'Jan Jansen', actual: $this->nameOf(entityId: 42, objects: $this->objects(answer: $entity)));
+
+	}//end testAnEntityObjectAnswerIsReadThroughItsSerialisedFields()
 }//end class
