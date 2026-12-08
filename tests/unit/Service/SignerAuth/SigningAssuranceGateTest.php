@@ -308,6 +308,20 @@ class SigningAssuranceGateTest extends TestCase {
 	}//end testAPortalSignersTrustIsTheEvidence()
 
 	/**
+	 * A portal signer without a subject reference is pseudonymised by email, never stored in the clear.
+	 *
+	 * @return void
+	 */
+	public function testAPortalSignerWithoutASubjectIsPseudonymisedByEmail(): void {
+		$byEmail = $this->act(request: ['requiredAssurance' => 'low'], actor: ['email' => 'p@example.nl', 'trust' => 'substantial', 'jti' => 'j2']);
+		$bySubject = $this->act(request: ['requiredAssurance' => 'low'], actor: ['email' => 'x@example.nl', 'subjectRef' => 'p@example.nl', 'trust' => 'substantial', 'jti' => 'j3']);
+
+		$this->assertSame($bySubject->subjectPseudonym, $byEmail->subjectPseudonym);
+		$this->assertStringNotContainsString('p@example.nl', (string)json_encode($byEmail->toArray()));
+
+	}//end testAPortalSignerWithoutASubjectIsPseudonymisedByEmail()
+
+	/**
 	 * Evidence kept for one act cannot be spent on another signer's act.
 	 *
 	 * @return void
