@@ -199,6 +199,71 @@ class DocumentActionAuditTest extends TestCase {
 	}//end testWithoutARecordTheTrailIsEmpty()
 
 	/**
+	 * A record the register cannot hand back is still written against its uuid.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRecordIsWrittenAgainstItsUuid(): void {
+		$this->assertTrue($this->audit(records: [['id' => ' rec-id ', 'versionLabel' => '9']], findNull: true)->record(fileId: 41, action: 'edited'));
+		$this->assertSame(['filinq.document.edited rec-id'], $this->written);
+
+	}//end testAnUnreadableRecordIsWrittenAgainstItsUuid()
+
+	/**
+	 * A non-positive file id has no record, and the register is not read.
+	 *
+	 * @return void
+	 */
+	public function testANonPositiveFileIdHasNoRecord(): void {
+		$documents = $this->createMock(FinalDocumentRepository::class);
+		$documents->expects($this->never())->method('findForFile');
+		$audit = new DocumentActionAudit($documents, $this->createMock(DocumentObjectServiceResolver::class), $this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class));
+
+		$this->assertFalse($audit->record(fileId: 0, action: 'edited'));
+		$this->assertSame([], $audit->trail(fileId: -1));
+
+	}//end testANonPositiveFileIdHasNoRecord()
+
+	/**
+	 * An unreadable trail is empty and warned about; a DateTime moment reads as ATOM.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTrailIsEmptyAndDatesAreFormatted(): void {
+		$failing = $this->createMock(AuditTrailMapper::class);
+		$failing->method('findAll')->willThrowException(new RuntimeException('db gone'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('[DocumentActionAudit] the trail of a document could not be read', ['fileId' => 41, 'error' => 'db gone']);
+		$this->assertSame([], $this->audit(records: [['uuid' => 'rec-now', 'versionLabel' => '']], mapper: $failing, logger: $logger)->trail(fileId: 41));
+
+		$row = new class extends AuditTrail {
+			/**
+			 * No-op constructor.
+			 */
+			public function __construct() {
+			}
+
+			/**
+			 * A row with an id and a DateTime moment.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 5, 'action' => 'update', 'created' => new \DateTimeImmutable('2026-11-01T09:00:00+00:00')];
+			}
+		};
+		$mapper = $this->createMock(AuditTrailMapper::class);
+		$mapper->method('findAll')->willReturn([$row, 'not a row']);
+
+		$this->assertSame(
+			[['id' => '5', 'action' => 'update', 'user' => '', 'userName' => '', 'created' => '2026-11-01T09:00:00+00:00']],
+			$this->audit(records: [['uuid' => 'rec-now', 'versionLabel' => '']], mapper: $mapper)->trail(fileId: 41)
+		);
+
+	}//end testAnUnreadableTrailIsEmptyAndDatesAreFormatted()
+
+	/**
 	 * One serialised audit row.
 	 *
 	 * @param string $action  The action.
@@ -250,16 +315,21 @@ class DocumentActionAuditTest extends TestCase {
 	 * @param bool                                  $failWrite Whether the audit write throws.
 	 * @param AuditTrailMapper|null                 $mapper    A mapper double to use instead.
 	 * @param LoggerInterface|null                  $logger    A logger double to use instead.
+	 * @param bool                                  $findNull  Whether the record lookup answers nothing.
 	 *
 	 * @return DocumentActionAudit
 	 */
-	private function audit(?array $records, bool $failWrite = false, ?AuditTrailMapper $mapper = null, ?LoggerInterface $logger = null): DocumentActionAudit {
+	private function audit(?array $records, bool $failWrite = false, ?AuditTrailMapper $mapper = null, ?LoggerInterface $logger = null, bool $findNull = false): DocumentActionAudit {
 		$documents = $this->createMock(FinalDocumentRepository::class);
-		$documents->method('findForFile')->with(fileId: 41)->willReturn($records);
+		$documents->method('findForFile')->willReturn($records);
 
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
-			static function (...$arguments): ObjectEntity {
+			static function (...$arguments) use ($findNull): ?ObjectEntity {
+				if ($findNull === true) {
+					return null;
+				}
+
 				$entity = new ObjectEntity();
 				$entity->setUuid((string) ($arguments['id'] ?? $arguments[0]));
 
