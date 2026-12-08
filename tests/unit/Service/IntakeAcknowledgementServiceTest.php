@@ -381,4 +381,22 @@ class IntakeAcknowledgementServiceTest extends TestCase {
 		$this->assertSame(expected: ['14-10-2026', 'gisteren', ''], actual: array_column($seen, 'receivedAt'));
 	}//end testASubjectWithoutDutchFallsBackAndAnOddDateIsKept()
 
+	/**
+	 * Metadata that is not a map names no generated entry, and a mail body needs no stored file.
+	 *
+	 * @return void
+	 */
+	public function testMetadataThatIsNoMapNamesNoEntry(): void {
+		$service = $this->service();
+		$inbound = ['uuid' => 'reg-in', 'unit' => 'post', 'registrationNumber' => '2026-00042'];
+		$this->documents->method('generateDocument')->willReturn(['html' => 'body', 'output' => ['fileId' => 0], 'metadata' => 'gen-1']);
+		$this->reach->method('notifySenderParties')->willReturn([]);
+		$this->reach->method('mailAddress')->willReturn('dispatched');
+		$this->registrations->expects($this->once())->method('registerAnswer')->with($inbound, '')
+			->willReturn(['uuid' => 'reg-out', 'answers' => 'reg-in']);
+
+		$outcome = $service->acknowledge(self::mailed(), self::rule(), $inbound);
+
+		$this->assertSame(['sent', 'reg-out'], [$outcome['status'], $outcome['registration']]);
+	}//end testMetadataThatIsNoMapNamesNoEntry()
 }//end class
