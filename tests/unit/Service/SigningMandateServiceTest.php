@@ -278,4 +278,44 @@ class SigningMandateServiceTest extends TestCase {
 		$this->service->declarations();
 
 	}//end testAnUnreadableStoreIsReportedRatherThanReadAsNoRules()
+	/**
+	 * A request without a type reference meets no declaration, even when declarations exist.
+	 *
+	 * @return void
+	 */
+	public function testAnUntypedRequestIsNotRestricted(): void {
+		$this->service->declareMandate('dossiq/besluit', ['juristen'], 'Alleen juristen tekenen besluiten.');
+		$this->groupManager->expects($this->never())->method('isInGroup');
+
+		$this->assertNull($this->service->declarationFor(''));
+		$this->assertTrue($this->service->maySign(['sourceApp' => 'dossiq'], 'iemand'));
+
+	}//end testAnUntypedRequestIsNotRestricted()
+
+	/**
+	 * An anonymous caller never holds a declared mandate, and no group is consulted for it.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerMayNotSignADeclaredType(): void {
+		$this->service->declareMandate('dossiq/besluit', ['juristen'], 'Alleen juristen tekenen besluiten.');
+		$this->groupManager->expects($this->never())->method('isInGroup');
+
+		$this->assertFalse($this->service->maySign(['sourceApp' => 'dossiq', 'subjectSchema' => 'besluit'], ''));
+
+	}//end testAnAnonymousCallerMayNotSignADeclaredType()
+
+	/**
+	 * Valid JSON that is not an object is as unreadable as broken JSON.
+	 *
+	 * @return void
+	 */
+	public function testAScalarDeclarationStoreIsUnreadable(): void {
+		$this->stored = '42';
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Signing mandate declarations could not be read');
+		$this->service->declarations();
+
+	}//end testAScalarDeclarationStoreIsUnreadable()
 }//end class
