@@ -81,6 +81,13 @@ class ReviewRenditionServiceTest extends TestCase {
 	private array $extracted = [];
 
 	/**
+	 * Whether reading the extracted text fails.
+	 *
+	 * @var bool
+	 */
+	private bool $extractionFails = false;
+
+	/**
 	 * The service under test.
 	 *
 	 * @var ReviewRenditionService
@@ -142,6 +149,10 @@ class ReviewRenditionServiceTest extends TestCase {
 	 * @return string The text.
 	 */
 	public function extractedFor(int $fileId): string {
+		if ($this->extractionFails === true) {
+			throw new RuntimeException('extraction unavailable');
+		}
+
 		return ($this->extracted[$fileId] ?? '');
 	}//end extractedFor()
 
@@ -440,4 +451,118 @@ class ReviewRenditionServiceTest extends TestCase {
 		$this->assertFalse($this->service->detectOnRendition(sourceFileId: 10, rendition: ['fileId' => 11, 'kind' => 'converted'], textExtractor: new \stdClass(), entityTypes: null));
 		$this->assertCount(3, $extractor->calls);
 	}//end testDetectionRunsOnAConvertedRenditionsText()
+	/**
+	 * A file id that cannot be resolved records nothing.
+	 *
+	 * @return void
+	 */
+	public function testRecordForAnUnresolvableIdIsNull(): void {
+		$this->rootFolder->method('getFirstNodeById')->willThrowException(new RuntimeException('storage gone'));
+		$this->repository->expects($this->never())->method('findFor');
+
+		$this->assertNull($this->service->recordFor(fileId: 9));
+	}//end testRecordForAnUnresolvableIdIsNull()
+
+	/**
+	 * The current rendition is the stored one.
+	 *
+	 * @return void
+	 */
+	public function testCurrentIsTheStoredRendition(): void {
+		$this->repository->expects($this->once())->method('findFor')->with(7)->willReturn(['fileId' => 8]);
+
+		$this->assertSame(['fileId' => 8], $this->service->current(sourceFileId: 7));
+	}//end testCurrentIsTheStoredRendition()
+
+	/**
+	 * A PDF whose OCR record and extracted text cannot be read is treated as a scan.
+	 *
+	 * @return void
+	 */
+	public function testAPdfWhoseTextCannotBeReadIsAScan(): void {
+		$pdf = $this->file(id: 50, mime: 'application/pdf', content: '%PDF');
+		$this->ocrResults->method('findForFile')->willThrowException(new RuntimeException('db down'));
+		$this->extractionFails = true;
+		$this->ocr->method('isOcrEnabled')->willReturn(false);
+
+		$rendition = $this->service->prepare(source: $pdf);
+
+		$this->assertSame('ocr-text-layer', $rendition['kind']);
+		$this->assertSame('none', $rendition['textLayer']);
+	}//end testAPdfWhoseTextCannotBeReadIsAScan()
+
+	/**
+	 * A converted rendition whose file cannot be found again is stored without a name.
+	 *
+	 * @return void
+	 */
+	public function testAConvertedRenditionThatCannotBeFoundHasNoName(): void {
+		$parent = $this->createMock(Folder::class);
+		$parent->method('nodeExists')->willReturn(false);
+		$docx = $this->file(id: 10, mime: 'application/msword', content: 'doc', name: 'besluit.doc', parent: $parent);
+		$pdf = $this->file(id: 12, mime: 'application/pdf', content: '%PDF');
+		$this->repository->method('findFor')->willReturn(null);
+		$this->conversion->method('convertToPdfReporting')->willReturn(['file' => $pdf, 'backend' => 'phpword']);
+		$this->rootFolder->method('getFirstNodeById')->with(12)->willReturn(null);
+		$this->repository->expects($this->once())->method('saveFor')
+			->with(10, $this->callback(static fn (array $r): bool => $r['fileId'] === 12 && $r['fileName'] === ''))
+			->willReturnArgument(1);
+
+		$this->assertSame('', $this->service->record(source: $docx)['fileName']);
+	}//end testAConvertedRenditionThatCannotBeFoundHasNoName()
+
+	/**
+	 * A failing extraction of the rendition leaves the source's own findings.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRenditionDetectionIsFalse(): void {
+		$extractor = new class () {
+			/**
+			 * Whether text was provided.
+			 *
+			 * @var bool
+			 */
+			public bool $provided = false;
+
+			/**
+			 * Extract a file: fails.
+			 *
+			 * @param int        $fileId      The file.
+			 * @param bool       $force       Re-extract.
+			 * @param array|null $entityTypes The types.
+			 *
+			 * @return void
+			 */
+			public function extractFile(int $fileId, bool $force, ?array $entityTypes): void {
+				throw new RuntimeException('extractor crashed');
+			}
+
+			/**
+			 * The text of a file.
+			 *
+			 * @param int $fileId The file.
+			 *
+			 * @return string The text.
+			 */
+			public function getExtractedText(int $fileId): string {
+				return 'text';
+			}
+
+			/**
+			 * Take text for a file.
+			 *
+			 * @param int    $fileId The file.
+			 * @param string $text   The text.
+			 *
+			 * @return void
+			 */
+			public function extractFromProvidedText(int $fileId, string $text): void {
+				$this->provided = true;
+			}
+		};
+
+		$this->assertFalse($this->service->detectOnRendition(sourceFileId: 10, rendition: ['fileId' => 11, 'kind' => 'converted'], textExtractor: $extractor, entityTypes: null));
+		$this->assertFalse($extractor->provided);
+	}//end testAFailingRenditionDetectionIsFalse()
 }//end class
