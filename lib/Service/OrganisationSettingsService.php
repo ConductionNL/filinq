@@ -308,23 +308,35 @@ class OrganisationSettingsService {
 	/**
 	 * The stored object of the organisation, or null when it has none.
 	 *
-	 * Read under OpenRegister's enforcement, so only the active
-	 * organisation's object is visible. More than one visible object, or
-	 * one stamped with another organisation, means the scope did not hold:
-	 * that is refused rather than written over.
+	 * Keyed by the OpenRegister organisation stamp (REQ-DDMTH-007): only the
+	 * objects stamped with the active organisation count. The search can
+	 * also show other organisations the caller belongs to (the default
+	 * organisation's seeds, for one); those are never read or written over.
+	 * More than one object of the active organisation is ambiguous and is
+	 * refused rather than written over.
 	 *
 	 * @param string $organisationUuid The active organisation.
 	 *
 	 * @return array<string, mixed>|null The stored fields with `uuid`.
 	 *
 	 * @throws RuntimeException When the stored state is ambiguous.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
 	 */
 	private function storedObject(string $organisationUuid): ?array {
-		$rows = array_values((array)$this->objectResolver->slugSearch()->search(
-			register: self::REGISTER,
-			schema: EffectiveSettings::SCHEMA,
-			filters: []
-		));
+		$rows = array_values(
+			array_filter(
+				array_map(
+					fn (mixed $row): array => $this->storedFieldsKeepingSelf(row: $row),
+					(array)$this->objectResolver->slugSearch()->search(
+						register: self::REGISTER,
+						schema: EffectiveSettings::SCHEMA,
+						filters: []
+					)
+				),
+				static fn (array $fields): bool => (string)($fields['@self']['organisation'] ?? '') === $organisationUuid
+			)
+		);
 
 		if (count($rows) > 1) {
 			throw new RuntimeException('More than one organisation settings object is visible; nothing is changed.');
@@ -334,29 +346,11 @@ class OrganisationSettingsService {
 			return null;
 		}
 
-		$fields = $this->storedFieldsKeepingSelf(row: $rows[0]);
-		$this->assertOwnStamp(fields: $fields, organisationUuid: $organisationUuid);
+		$fields = $rows[0];
 		unset($fields['@self']);
 
 		return $fields;
 	}//end storedObject()
-
-	/**
-	 * Refuses stored fields stamped with another organisation.
-	 *
-	 * @param array<string, mixed> $fields           The stored fields with `@self`.
-	 * @param string               $organisationUuid The active organisation.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the stamp is another organisation.
-	 */
-	private function assertOwnStamp(array $fields, string $organisationUuid): void {
-		$stamp = (string)($fields['@self']['organisation'] ?? '');
-		if ($stamp !== '' && $stamp !== $organisationUuid) {
-			throw new RuntimeException('The visible organisation settings belong to another organisation; nothing is changed.');
-		}
-	}//end assertOwnStamp()
 
 	/**
 	 * Whether a huisstijl is readable by the caller, inside the active organisation.

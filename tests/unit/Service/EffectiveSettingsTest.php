@@ -46,6 +46,11 @@ use RuntimeException;
  */
 class EffectiveSettingsTest extends TestCase {
 
+	private const ORG_A = '11111111-1111-4111-8111-111111111111';
+
+	private const ORG_DEFAULT = '33333333-3333-4333-8333-333333333333';
+
+
 	/**
 	 * @var ObjectService&MockObject
 	 */
@@ -75,6 +80,41 @@ class EffectiveSettingsTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * OpenRegister's organisation service, answering the given active organisation.
+	 *
+	 * @param string|null $active The active organisation's uuid; null for none.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function organisations(?string $active = self::ORG_A): ContainerInterface {
+		$organisation = null;
+		if ($active !== null) {
+			$organisation = new class($active) {
+				public function __construct(private string $uuid) {
+				}
+
+				public function getUuid(): string {
+					return $this->uuid;
+				}
+			};
+		}
+
+		$service = new class($organisation) {
+			public function __construct(private ?object $organisation) {
+			}
+
+			public function getActiveOrganisation(): ?object {
+				return $this->organisation;
+			}
+		};
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with('OCA\OpenRegister\Service\OrganisationService')->willReturn($service);
+
+		return $container;
+	}//end organisations()
+
+	/**
 	 * The instance settings double.
 	 *
 	 * @return IAppConfig
@@ -99,7 +139,7 @@ class EffectiveSettingsTest extends TestCase {
 		$this->objects->method('searchObjectsBySlug')->willReturnCallback(
 			function (string $registerSlug, string $schemaSlug, array $filters) use ($rows): array {
 				$this->assertSame(['filinq', 'organisationSettings', []], [$registerSlug, $schemaSlug, $filters]);
-				return $rows;
+				return array_map(fn (array $row): array => $row + ['@self' => ['organisation' => self::ORG_A]], $rows);
 			}
 		);
 		$container = $this->createMock(ContainerInterface::class);
@@ -107,7 +147,7 @@ class EffectiveSettingsTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
-		return new EffectiveSettings(objectResolver: new DocumentObjectServiceResolver($container, $apps), config: $this->config(), logger: $this->logger);
+		return new EffectiveSettings(objectResolver: new DocumentObjectServiceResolver($container, $apps), config: $this->config(), logger: $this->logger, container: $this->organisations());
 	}//end settings()
 
 	/**
@@ -139,7 +179,7 @@ class EffectiveSettingsTest extends TestCase {
 		$container->method('get')->willReturn($this->objects);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$settings = new EffectiveSettings(objectResolver: new DocumentObjectServiceResolver($container, $apps), config: $this->config(), logger: $this->logger);
+		$settings = new EffectiveSettings(objectResolver: new DocumentObjectServiceResolver($container, $apps), config: $this->config(), logger: $this->logger, container: $this->organisations());
 
 		$this->assertSame(35, $settings->instanceConsentPeriodDays());
 
@@ -168,12 +208,12 @@ class EffectiveSettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaultHuisstijlComesFromTheOrganisationAndIsReadOnce(): void {
-		$this->objects->expects($this->once())->method('searchObjectsBySlug')->willReturn([['uuid' => 'os-1', 'defaultHuisstijl' => ' hs-demostad ']]);
+		$this->objects->expects($this->once())->method('searchObjectsBySlug')->willReturn([['uuid' => 'os-1', 'defaultHuisstijl' => ' hs-demostad ', '@self' => ['organisation' => self::ORG_A]]]);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$settings = new EffectiveSettings(objectResolver: new DocumentObjectServiceResolver($container, $apps), config: $this->config(), logger: $this->logger);
+		$settings = new EffectiveSettings(objectResolver: new DocumentObjectServiceResolver($container, $apps), config: $this->config(), logger: $this->logger, container: $this->organisations());
 
 		$this->assertSame('hs-demostad', $settings->defaultHuisstijl());
 		$this->assertSame('hs-demostad', $settings->defaultHuisstijl());
@@ -198,9 +238,42 @@ class EffectiveSettingsTest extends TestCase {
 		$container->method('get')->willReturn($this->objects);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$down = new EffectiveSettings(objectResolver: new DocumentObjectServiceResolver($container, $apps), config: $this->config(), logger: $this->logger);
+		$down = new EffectiveSettings(objectResolver: new DocumentObjectServiceResolver($container, $apps), config: $this->config(), logger: $this->logger, container: $this->organisations());
 		$this->assertSame(35, $down->consentPeriodDays());
 	}//end testTwoVisibleObjectsOrAnUnreadableStoreApplyNoOverride()
+
+	/**
+	 * Only the object stamped with the active organisation applies: the default
+	 * organisation's seeds the caller also sees are never applied, and without
+	 * an active organisation no override is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+	 */
+	public function testOnlyTheActiveOrganisationsObjectApplies(): void {
+		$this->instance = ['publication_objection_period_days' => '35'];
+		$rows = [
+			['uuid' => 'seed-1', 'consentPeriodDays' => 42, '@self' => ['organisation' => self::ORG_DEFAULT]],
+			['uuid' => 'seed-2', 'consentPeriodDays' => 21, '@self' => ['organisation' => self::ORG_DEFAULT]],
+			['uuid' => 'own', 'consentPeriodDays' => 14, '@self' => ['organisation' => self::ORG_A]],
+		];
+		$this->objects->method('searchObjectsBySlug')->willReturn($rows);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($this->objects);
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['openregister']);
+		$resolver = new DocumentObjectServiceResolver($container, $apps);
+
+		$own = new EffectiveSettings(objectResolver: $resolver, config: $this->config(), logger: $this->logger, container: $this->organisations());
+		$this->assertSame(14, $own->consentPeriodDays());
+
+		$stranger = new EffectiveSettings(objectResolver: $resolver, config: $this->config(), logger: $this->logger, container: $this->organisations(active: '44444444-4444-4444-8444-444444444444'));
+		$this->assertSame(35, $stranger->consentPeriodDays());
+
+		$none = new EffectiveSettings(objectResolver: $resolver, config: $this->config(), logger: $this->logger, container: $this->organisations(active: null));
+		$this->assertSame(35, $none->consentPeriodDays());
+	}//end testOnlyTheActiveOrganisationsObjectApplies()
 
 	/**
 	 * The objection deadline and the WOO profile read the organisation's values.
