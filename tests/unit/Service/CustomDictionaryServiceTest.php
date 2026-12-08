@@ -55,6 +55,7 @@ class CustomDictionaryServiceTest extends TestCase {
 	 * @param array<string, bool> $organisationAccess Map of organisationUuid => hasAccess.
 	 * @param string|null $currentUserId Current user id, or null for unauthenticated.
 	 * @param bool $maintainer Whether the user is in the dictionary maintainer group.
+	 * @param bool $installed Whether OpenRegister is installed.
 	 *
 	 * @return CustomDictionaryService
 	 */
@@ -63,6 +64,7 @@ class CustomDictionaryServiceTest extends TestCase {
 		array $organisationAccess = [],
 		?string $currentUserId = 'alice',
 		bool $maintainer = true,
+		bool $installed = true,
 	): CustomDictionaryService {
 		$settingsService = $this->createMock(SettingsService::class);
 		$settingsService->method('getObjectService')->willReturn($objectService);
@@ -84,7 +86,7 @@ class CustomDictionaryServiceTest extends TestCase {
 		);
 
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$appManager->method('getInstalledApps')->willReturn($installed === true ? ['openregister'] : []);
 
 		$userSession = $this->createMock(IUserSession::class);
 		if ($currentUserId === null) {
@@ -437,4 +439,58 @@ class CustomDictionaryServiceTest extends TestCase {
 
 	}//end testANonMaintainerCannotChangeDictionaries()
 
+	/**
+	 * Without OpenRegister nothing is listed and the register is never read.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterNothingIsListed(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->never())->method('searchObjectsBySlug');
+		$service = $this->makeService(objectService: $objectService, organisationAccess: ['org-a' => true], installed: false);
+
+		$this->assertSame([], $service->listDictionaries());
+		$this->assertSame([], $service->listActiveDictionariesForDetection());
+
+	}//end testWithoutOpenRegisterNothingIsListed()
+
+	/**
+	 * A term without a label in an unlabelled dictionary is labelled with its own value.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlabelledTermIsLabelledByItsValue(): void {
+		$dictionary = ['id' => 'dict-a', 'label' => '', 'active' => true, 'matchMode' => 'exact', '@self' => ['organisation' => 'org-a', 'slug' => 'dict-a']];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsBySlug')->willReturnCallback(
+			static fn (string $registerSlug, string $schemaSlug): array => ($schemaSlug === CustomDictionaryService::SCHEMA_DICTIONARY ? [$dictionary] : [['id' => 't1', 'value' => ' Zwolle ', 'label' => null, 'dictionary' => 'dict-a']])
+		);
+
+		$result = $this->makeService(objectService: $objectService, organisationAccess: ['org-a' => true])->listActiveDictionariesForDetection();
+
+		$this->assertSame([['value' => 'Zwolle', 'label' => 'Zwolle']], $result[0]['terms']);
+
+	}//end testAnUnlabelledTermIsLabelledByItsValue()
+
+	/**
+	 * A failure while reading the dictionaries degrades to no dictionaries.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadDegradesToNoDictionaries(): void {
+		$dictionary = ['id' => 'dict-a', 'label' => 'A', 'active' => true, 'matchMode' => 'exact', '@self' => ['organisation' => 'org-a', 'slug' => 'dict-a']];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsBySlug')->willReturnCallback(
+			static function (string $registerSlug, string $schemaSlug) use ($dictionary): array {
+				if ($schemaSlug === CustomDictionaryService::SCHEMA_DICTIONARY) {
+					return [$dictionary];
+				}
+
+				throw new \Error('terms table gone');
+			}
+		);
+
+		$this->assertSame([], $this->makeService(objectService: $objectService, organisationAccess: ['org-a' => true])->listActiveDictionariesForDetection());
+
+	}//end testAFailingReadDegradesToNoDictionaries()
 }//end class
