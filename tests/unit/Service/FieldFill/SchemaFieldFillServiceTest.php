@@ -88,6 +88,12 @@ class SchemaFieldFillServiceTest extends TestCase {
 	/** @var bool Whether saving the record is refused. */
 	private bool $refuseRecordWrite = false;
 
+	/** @var string What OCR reads from the file. */
+	private string $ocrText = self::TEXT;
+
+	/** @var bool Whether the model run fails. */
+	private bool $modelFails = false;
+
 	/** @var array<int, array<string, mixed>> Every find() call. */
 	private array $finds = [];
 
@@ -228,10 +234,16 @@ class SchemaFieldFillServiceTest extends TestCase {
 		$ocr->method('getOcrLanguages')->willReturn('nld');
 		$ocr->method('getOcrDpi')->willReturn(300);
 		$ocr->method('extractTextFromPdf')->willReturn(['text' => '', 'confidence' => 0]);
-		$ocr->method('extractTextFromImage')->willReturn(['text' => self::TEXT, 'confidence' => 90]);
+		$ocr->method('extractTextFromImage')->willReturnCallback(fn (): array => ['text' => $this->ocrText, 'confidence' => 90]);
 
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueBool')->willReturnCallback(fn (): bool => $this->enabled);
+		$config->method('setValueBool')->willReturnCallback(
+			function (string $app, string $key, bool $value): bool {
+				$this->enabled = $value;
+				return true;
+			}
+		);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);
 		$logger = $this->createMock(LoggerInterface::class);
@@ -260,6 +272,10 @@ class SchemaFieldFillServiceTest extends TestCase {
 	 * @return Task
 	 */
 	public function modelRuns(Task $task): Task {
+		if ($this->modelFails === true) {
+			throw new RuntimeException('model crashed');
+		}
+
 		$this->prompts[] = (string)$task->getInput()['input'];
 		$task->setOutput(['output' => $this->answer]);
 
@@ -582,4 +598,72 @@ class SchemaFieldFillServiceTest extends TestCase {
 		$this->assertRefused(fn () => $this->service()->setEnabled(enabled: true), 503, 'No text model is available on this server.');
 
 	}//end testStatusAndSwitch()
+
+	/**
+	 * Switching on with a model, and off again, is stored and reported.
+	 *
+	 * @return void
+	 */
+	public function testSwitchingOnAndOffIsStored(): void {
+		$this->enabled = false;
+
+		$this->assertSame(['enabled' => true, 'provider' => 'Local LLM', 'available' => true], $this->service()->setEnabled(enabled: true));
+		$this->assertTrue($this->enabled);
+		$this->assertSame(['enabled' => false, 'provider' => 'Local LLM', 'available' => false], $this->service()->setEnabled(enabled: false));
+		$this->assertFalse($this->enabled);
+
+	}//end testSwitchingOnAndOffIsStored()
+
+	/**
+	 * A document with no readable text is refused before the model is asked.
+	 *
+	 * @return void
+	 */
+	public function testNoReadableTextIsUnprocessable(): void {
+		$this->ocrText = "  \n ";
+
+		$this->assertRefused(fn () => $this->suggest(), 422, 'No text could be read from the document.');
+		$this->assertSame([], $this->prompts);
+
+	}//end testNoReadableTextIsUnprocessable()
+
+	/**
+	 * A failing model is reported as no model.
+	 *
+	 * @return void
+	 */
+	public function testAFailingModelIsUnavailable(): void {
+		$this->modelFails = true;
+
+		$this->assertRefused(fn () => $this->suggest(), 503, 'No text model is available on this server.');
+
+	}//end testAFailingModelIsUnavailable()
+
+	/**
+	 * An enum field is asked with its allowed values.
+	 *
+	 * @return void
+	 */
+	public function testAnEnumFieldIsAskedWithItsValues(): void {
+		$this->profiles[0]['fields'] = ['status'];
+		$this->answer = '{"status": "open"}';
+
+		$this->suggest();
+
+		$this->assertStringContainsString('- status; type: string; one of: "open", "closed"', $this->prompts[0]);
+
+	}//end testAnEnumFieldIsAskedWithItsValues()
+
+	/**
+	 * A profile that declares only a bsn field declares nothing to ask.
+	 *
+	 * @return void
+	 */
+	public function testAProfileOfOnlyABsnFieldIsAConflict(): void {
+		$this->profiles[0]['fields'] = ['bsn', 'unknown'];
+
+		$this->assertRefused(fn () => $this->suggest(), 409, SchemaFieldFillService::NO_PROFILE);
+		$this->assertSame([], $this->prompts);
+
+	}//end testAProfileOfOnlyABsnFieldIsAConflict()
 }//end class

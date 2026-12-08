@@ -138,6 +138,34 @@ class CorrespondenceServiceTest extends TestCase {
 	 */
 	private $storage;
 
+	/**
+	 * The app config the service and the container share.
+	 *
+	 * @var IAppConfig&MockObject
+	 */
+	private IAppConfig $appConfig;
+
+	/**
+	 * The service's logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
+	 * Classes the container refuses to build.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $unbuildable = [];
+
+	/**
+	 * What the container answers for the house style sync.
+	 *
+	 * @var \OCA\Filinq\Service\HuisstijlProfileSync|null
+	 */
+	private ?\OCA\Filinq\Service\HuisstijlProfileSync $huisstijlSync = null;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -150,14 +178,22 @@ class CorrespondenceServiceTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$appManager = $this->createMock(IAppManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$logger = $this->logger = $this->createMock(LoggerInterface::class);
+		$appConfig = $this->appConfig = $this->createMock(IAppConfig::class);
 
 		$appManager->method('getInstalledApps')
 			->willReturn(['openregister']);
 
 		$container->method('get')
 			->willReturnCallback(function ($class) use ($appConfig) {
+				if (in_array($class, $this->unbuildable, true) === true) {
+					throw new \RuntimeException('cannot build ' . $class);
+				}
+
+				if ($class === \OCA\Filinq\Service\HuisstijlProfileSync::class) {
+					return $this->huisstijlSync;
+				}
+
 				if ($class === 'OCA\OpenRegister\Service\ObjectService') {
 					return $this->objectSvc;
 				}
@@ -692,4 +728,218 @@ class CorrespondenceServiceTest extends TestCase {
 		$this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: ['register filinq', 'id 123'], options: []);
 
 	}//end testMalformedDataRefsAreRefusedWithTheShapeToUse()
+
+	/**
+	 * A configured sync limit sends a larger batch to the job queue, its
+	 * status is stored and read back, and an unknown job has no status.
+	 *
+	 * @return void
+	 */
+	public function testConfiguredBatchLimitQueuesAndJobStatusRoundTrips(): void {
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value) use (&$stored) {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			function (string $app, string $key, string $default) use (&$stored) {
+				if ($key === 'correspondence.sync_batch_limit') {
+					return '2';
+				}
+
+				return $stored[$key] ?? '';
+			}
+		);
+		$this->jobList->expects($this->once())->method('add');
+
+		$queued = $this->service->generateBatch(templateId: 'tmpl-1', recipientIds: ['a', 'b', 'c'], options: ['userId' => 'bob']);
+
+		$this->assertSame('queued', $queued['status']);
+		$status = $this->service->getJobStatus(jobId: $queued['jobId']);
+		$this->assertSame('queued', $status['status']);
+		$this->assertSame(3, $status['total']);
+		$this->assertSame('bob', $status['ownerUserId']);
+		$this->assertNull($this->service->getJobStatus(jobId: 'unknown'));
+
+	}//end testConfiguredBatchLimitQueuesAndJobStatusRoundTrips()
+
+	/**
+	 * A config store that fails is logged; reading answers null.
+	 *
+	 * @return void
+	 */
+	public function testJobStatusStorageFailuresAreLogged(): void {
+		$this->appConfig->method('setValueString')->willThrowException(new Exception('write refused'));
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			function (string $app, string $key, string $default) {
+				if (str_starts_with($key, 'correspondence_job_') === true) {
+					throw new Exception('read refused');
+				}
+
+				return '';
+			}
+		);
+		$messages = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string $message) use (&$messages) {
+				$messages[] = $message;
+			}
+		);
+
+		$this->service->storeJobStatus(jobId: 'j1', data: ['status' => 'x']);
+		$this->assertNull($this->service->getJobStatus(jobId: 'j1'));
+
+		$this->assertSame(['Failed to store job status: write refused', 'Failed to load job status: read refused'], $messages);
+
+	}//end testJobStatusStorageFailuresAreLogged()
+
+	/**
+	 * A named house style wraps the letter in its header and footer, sets
+	 * the margins, and data-resolution errors come back as warnings.
+	 *
+	 * @return void
+	 */
+	public function testANamedHuisstijlWrapsTheLetterAndSetsMargins(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'BODY']);
+		$this->dataResolver->method('resolve')->willReturn(
+			[
+				'data' => [],
+				'errors' => [['register' => 'brp', 'schema' => 'persoon', 'id' => 'x1', 'message' => 'gone']],
+				'warnings' => [],
+			]
+		);
+		$style = $this->createMock(ObjectEntity::class);
+		$style->method('jsonSerialize')->willReturn(['headerHtml' => 'HEAD', 'footerHtml' => 'FOOT', 'defaultMargins' => ['top' => 30]]);
+		$this->objectSvc->method('find')->willReturn($style);
+		$this->renderer->method('renderTemplate')->willReturnCallback(
+			static function (string $templateContent, array $data): string {
+				return '[' . $templateContent . (isset($data['huisstijl']) === true ? '+style' : '') . ']';
+			}
+		);
+
+		$result = $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html', 'huisstijlId' => 'hs-1']);
+
+		$this->assertSame('[HEAD+style][BODY][FOOT+style]', $result['content']);
+		$this->assertSame(['Data resolution failed for brp/persoon/x1: gone'], $result['warnings']);
+
+		$this->pdfService->expects($this->once())->method('renderPdf')
+			->with($this->anything(), [], $this->callback(static fn (array $options): bool => ($options['margin'] ?? null) === ['top' => 30] && $options['orientation'] === 'L'))
+			->willReturn('%PDF%');
+		$this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf', 'huisstijlId' => 'hs-1', 'pdfOptions' => ['orientation' => 'L']]);
+
+	}//end testANamedHuisstijlWrapsTheLetterAndSetsMargins()
+
+	/**
+	 * A house style that is not found, is a plain row, or cannot be read.
+	 *
+	 * @return void
+	 */
+	public function testANamedHuisstijlThatIsMissingRawOrFailing(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'BODY']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturnCallback(static fn (string $templateContent): string => '[' . $templateContent . ']');
+		$calls = 0;
+		$this->objectSvc->method('find')->willReturnCallback(
+			function () use (&$calls) {
+				$calls++;
+				if ($calls === 1) {
+					return null;
+				}
+
+				if ($calls === 2) {
+					return ['headerHtml' => 'RAWHEAD'];
+				}
+
+				throw new Exception('register down');
+			}
+		);
+		$this->logger->expects($this->once())->method('warning')
+			->with('Failed to load huisstijl: register down', ['huisstijlId' => 'hs-1']);
+
+		$options = ['format' => 'html', 'huisstijlId' => 'hs-1'];
+		$this->assertSame('[BODY]', $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: $options)['content']);
+		$this->assertSame('[RAWHEAD][BODY]', $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: $options)['content']);
+		$this->assertSame('[BODY]', $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: $options)['content']);
+
+	}//end testANamedHuisstijlThatIsMissingRawOrFailing()
+
+	/**
+	 * Without a named style the managed style applies; a container that cannot
+	 * build the sync means no style, and no session means no acting user.
+	 *
+	 * @return void
+	 */
+	public function testManagedHuisstijlAndUnbuildableServices(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'BODY']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturnCallback(static fn (string $templateContent): string => '[' . $templateContent . ']');
+		$sync = $this->createMock(\OCA\Filinq\Service\HuisstijlProfileSync::class);
+		$sync->expects($this->once())->method('syncFor')->with('carol')->willReturn(['footerHtml' => 'MANAGED']);
+		$this->huisstijlSync = $sync;
+
+		$this->assertSame('[BODY][MANAGED]', $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html', 'userId' => 'carol'])['content']);
+
+		$this->unbuildable = [\OCA\Filinq\Service\HuisstijlProfileSync::class, \OCP\IUserSession::class];
+		$logged = [];
+		$this->objectSvc->method('saveObject')->willReturnCallback(
+			function (...$args) use (&$logged) {
+				$logged = (array)($args['object'] ?? $args[0]);
+				$entity = $this->createMock(ObjectEntity::class);
+				$entity->method('jsonSerialize')->willReturn(['id' => 'log']);
+				return $entity;
+			}
+		);
+		$result = $this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html', 'userId' => 'dave']);
+		$this->assertSame('[BODY]', $result['content']);
+		$this->assertSame('dave', $logged['generatedBy'] ?? null);
+
+	}//end testManagedHuisstijlAndUnbuildableServices()
+
+	/**
+	 * A template name with nothing usable for a file name saves as "Brief".
+	 *
+	 * @return void
+	 */
+	public function testAnAgentLetterWithAnUnusableNameIsCalledBrief(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => '!!! ***', 'content' => '<p>x</p>']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->objectSvc->method('saveObject')->willReturn(['id' => 'log-1', 'templateName' => '!!! ***']);
+		$this->storage->expects($this->once())->method('store')
+			->with(
+				$this->equalTo('alice'),
+				$this->equalTo(CorrespondenceService::AGENT_LETTER_FOLDER),
+				$this->matchesRegularExpression('/^Brief \d{4}-\d{2}-\d{2} \d{6}\.html$/'),
+				$this->anything()
+			)
+			->willReturn(['fileId' => 1, 'name' => 'Brief.html', 'size' => 1]);
+		$this->renderer->method('renderTemplate')->willReturn('<p>x</p>');
+
+		$answer = $this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html']);
+		$this->assertSame('log-1', $answer['correspondenceId']);
+
+	}//end testAnAgentLetterWithAnUnusableNameIsCalledBrief()
+
+	/**
+	 * A converter that fails answers 500 with the cause.
+	 *
+	 * @return void
+	 */
+	public function testDocxConversionFailureIsA500(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Test', 'content' => '<p>Hello</p>']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturn('<p>Hello</p>');
+		$this->rasterizer->method('rasterizeInlineSvg')->willReturn(['html' => '<p>Hello</p>', 'warnings' => []]);
+		$office = $this->createMock(\OCA\Filinq\Service\Conversion\HtmlToOfficeConverter::class);
+		$office->method('isAvailable')->willReturn(true);
+		$office->method('toDocx')->willThrowException(new Exception('soffice crashed'));
+		$this->officeConverter = $office;
+
+		$this->expectExceptionCode(500);
+		$this->expectExceptionMessage('DOCX conversion failed: soffice crashed');
+		$this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'docx']);
+
+	}//end testDocxConversionFailureIsA500()
 }//end class

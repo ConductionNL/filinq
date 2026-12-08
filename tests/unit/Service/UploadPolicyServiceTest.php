@@ -254,4 +254,85 @@ class UploadPolicyServiceTest extends TestCase {
 		$this->assertSame('application/x-executable', $result['detectedType']);
 
 	}//end testNoPolicyIsNotARefusal()
+
+	/**
+	 * Build the service over a register answering the given raw rows.
+	 *
+	 * @param array<int, mixed> $rows The rows the slug search answers.
+	 *
+	 * @return UploadPolicyService The service under test.
+	 */
+	private function serviceWithRows(array $rows): UploadPolicyService {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsBySlug')->willReturn($rows);
+
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objectService);
+
+		return new UploadPolicyService($resolver, $this->createMock(LoggerInterface::class));
+
+	}//end serviceWithRows()
+
+	/**
+	 * The active policy is read from an entity, from a row's `object`, and a
+	 * row that is neither is no policy.
+	 *
+	 * @return void
+	 */
+	public function testTheActivePolicyIsReadFromEntitiesAndWrappedRows(): void {
+		$entity = new class () implements \JsonSerializable {
+			/**
+			 * Serialise.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['object' => ['name' => 'Wrapped']];
+			}
+		};
+
+		$this->assertSame(['name' => 'Wrapped'], $this->serviceWithRows(rows: [$entity])->activePolicy());
+		$this->assertSame(['name' => 'Plain'], $this->serviceWithRows(rows: [['name' => 'Plain']])->activePolicy());
+		$this->assertNull($this->serviceWithRows(rows: ['not a row'])->activePolicy());
+
+	}//end testTheActivePolicyIsReadFromEntitiesAndWrappedRows()
+
+	/**
+	 * A file without an extension is named as such in the refusal.
+	 *
+	 * @return void
+	 */
+	public function testAFileWithoutAnExtensionIsRefusedByName(): void {
+		$this->expectException(UploadRefusedException::class);
+		$this->expectExceptionMessage('The policy does not allow a file without an extension.');
+
+		$this->service(policy: $this->standardPolicy())->check(fileName: 'README', contents: $this->pdfBytes());
+
+	}//end testAFileWithoutAnExtensionIsRefusedByName()
+
+	/**
+	 * Bytes that only read as octet-stream are an unknown type; a policy that
+	 * allows those stores them, and lists that are no lists allow anything.
+	 *
+	 * @return void
+	 */
+	public function testOctetStreamIsAnUnknownTypeAndNonListsAllowAnything(): void {
+		$policy = [
+			'name' => 'Ruim',
+			'allowedExtensions' => 'pdf',
+			'allowedMediaTypes' => 'application/pdf',
+			'refuseUnknownType' => false,
+		];
+		$service = $this->service(policy: $policy);
+
+		$this->assertSame(
+			['detectedType' => '', 'policy' => 'Ruim', 'checked' => true],
+			$service->check(fileName: 'blob.bin', contents: "\x00\x01\x02\x03\xff\xfe\x00\x10")
+		);
+		$this->assertSame(
+			['detectedType' => 'application/pdf', 'policy' => 'Ruim', 'checked' => true],
+			$service->check(fileName: 'x.exe', contents: $this->pdfBytes())
+		);
+
+	}//end testOctetStreamIsAnUnknownTypeAndNonListsAllowAnything()
 }//end class
