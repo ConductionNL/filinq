@@ -109,7 +109,8 @@ class EditorRelayScriptListenerTest extends TestCase {
 	 */
 	public function testEditorAppsAndFilesLoadTheRelay(): void {
 		$apps = array_merge((new EditorDeliveryRegistry())->owners(), ['files']);
-		self::assertContains(needle: 'onlyoffice', haystack: $apps);
+		self::assertContains(needle: 'richdocuments', haystack: $apps);
+		self::assertNotContains(needle: 'onlyoffice', haystack: $apps, message: 'ONLYOFFICE offers no delivery (adapter null)');
 
 		foreach ($apps as $app) {
 			Util::$recordedScripts = [];
