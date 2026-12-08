@@ -410,4 +410,48 @@ class PolicyControllerTest extends TestCase {
 
 	}//end testDeleteProhibitionRejectsAnonymousCaller()
 
+	/**
+	 * A refused permission answers 403 with the refusal's own message on every verb.
+	 *
+	 * @return void
+	 */
+	public function testEveryVerbAnswersARefusedPermissionWith403(): void {
+		$this->crudService->method('requirePolicyPermission')
+			->willThrowException(new \OCA\Filinq\Exception\PolicyPermissionDeniedException('Not allowed to touch prohibitions'));
+		$this->crudService->expects($this->never())->method('listProhibitions');
+		$this->crudService->expects($this->never())->method('deleteProhibition');
+		$this->request->method('getParams')->willReturn([]);
+
+		$responses = [
+			$this->controller->indexProhibitions(),
+			$this->controller->showProhibition('uuid-1'),
+			$this->controller->createProhibition(),
+			$this->controller->updateProhibition('uuid-1'),
+			$this->controller->deleteProhibition('uuid-1'),
+		];
+
+		foreach ($responses as $response) {
+			$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+			$this->assertSame(['error' => 'Not allowed to touch prohibitions'], $response->getData());
+		}
+
+	}//end testEveryVerbAnswersARefusedPermissionWith403()
+
+	/**
+	 * Updating or deleting a prohibition that does not exist answers 404.
+	 *
+	 * @return void
+	 */
+	public function testUpdateAndDeleteOfAMissingProhibitionAnswer404(): void {
+		$this->request->method('getParams')->willReturn(['reason' => 'x']);
+		$this->crudService->method('updateProhibition')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+		$this->crudService->method('deleteProhibition')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+
+		foreach ([$this->controller->updateProhibition('uuid-9'), $this->controller->deleteProhibition('uuid-9')] as $response) {
+			$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+			$this->assertSame(['error' => 'Prohibition not found'], $response->getData());
+		}
+
+	}//end testUpdateAndDeleteOfAMissingProhibitionAnswer404()
+
 }//end class
