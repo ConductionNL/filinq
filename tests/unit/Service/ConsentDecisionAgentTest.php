@@ -82,10 +82,19 @@ class ConsentDecisionAgentTest extends TestCase {
 		array $groups = ['filinq-woo-officers'],
 		?\Throwable $failure = null,
 		?array $config = ['register' => 'filinq', 'schema' => 'publicationConsent'],
+		bool $admin = false,
 	): ConsentDecisionAgent {
 		$consents = $this->createMock(ConsentCrudServiceInterface::class);
 		$consents->method('getConsentConfig')->willReturn($config);
-		$consents->method('getConsent')->willReturnCallback(static fn (string $id): ?array => ($id === 'c-1' ? self::RECORD : null));
+		$consents->method('getConsent')->willReturnCallback(
+			static function (string $id): ?array {
+				if ($id === 'c-unreadable') {
+					throw new \RuntimeException('register offline');
+				}
+
+				return ($id === 'c-1' ? self::RECORD : null);
+			}
+		);
 		$consents->method('updateConsentStatus')->willReturnCallback(
 			function (string $id, string $register, string $schema, array $data, ?IUser $user = null, string $via = '') use ($failure): array {
 				$this->updates[] = [$id, $register, $schema, $data, $user?->getUID(), $via];
@@ -107,7 +116,7 @@ class ConsentDecisionAgentTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->willReturn(false);
+		$groupManager->method('isAdmin')->willReturn($admin);
 		$groupManager->method('isInGroup')->willReturnCallback(static fn (string $who, string $group): bool => in_array($group, $groups, true));
 
 		return new ConsentDecisionAgent(consents: $consents, userSession: $session, groups: $groupManager, logger: new NullLogger());
@@ -217,4 +226,29 @@ class ConsentDecisionAgentTest extends TestCase {
 
 		$this->assertSame(1, $attributes);
 	}//end testTheConsentDomainHasExactlyOneTool()
+
+	/**
+	 * A standing consent the caller may not change is refused in a fixed sentence.
+	 *
+	 * @return void
+	 */
+	public function testAForbiddenChangeIsRefusedWithoutDetail(): void {
+		$refused = $this->agent(uid: 'ingrid', failure: new \OCP\AppFramework\OCS\OCSForbiddenException('standing consent of Jan Jansen'))
+			->recordConsentDecision(consentId: 'c-1', consentStatus: 'no_response');
+
+		$this->assertSame(['status' => 'refused', 'consentId' => 'c-1', 'reason' => 'This standing consent cannot be changed by you.'], $refused);
+	}//end testAForbiddenChangeIsRefusedWithoutDetail()
+
+	/**
+	 * An administrator outside the officer groups may decide; an unreadable record is not found.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorDecidesAndAnUnreadableRecordIsNotFound(): void {
+		$agent = $this->agent(uid: 'root', groups: [], admin: true);
+
+		$this->assertSame('recorded', $agent->recordConsentDecision(consentId: 'c-1', consentStatus: 'no_response')['status']);
+		$this->assertSame(['status' => 'not_found', 'consentId' => 'c-unreadable'], $agent->recordConsentDecision(consentId: 'c-unreadable', consentStatus: 'no_response'));
+		$this->assertCount(1, $this->updates);
+	}//end testAnAdministratorDecidesAndAnUnreadableRecordIsNotFound()
 }//end class
