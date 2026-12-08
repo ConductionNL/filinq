@@ -292,7 +292,8 @@ test.describe('A field filled in while signing is checked and sealed', () => {
 				res.url().includes(`/api/signing/requests/${agreementId}/sign`)
 				&& res.request().method() === 'POST',
 		)
-		await dialog.getByRole('button', { name: 'Sign', exact: true }).click()
+		// Sign sits in the dialog footer (CnDialog #actions), outside the form.
+		await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click()
 		expect((await refused).status()).toBe(422)
 		await expect(dialog.getByText(IBAN_MESSAGE)).toBeVisible()
 
@@ -377,7 +378,8 @@ test.describe('A field filled in while signing is checked and sealed', () => {
 				res.url().includes(`/api/signing/requests/${agreementId}/sign`)
 				&& res.request().method() === 'POST',
 		)
-		await dialog.getByRole('button', { name: 'Sign', exact: true }).click()
+		// Sign sits in the dialog footer (CnDialog #actions), outside the form.
+		await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click()
 		expect((await signed).status()).toBe(200)
 
 		const after = await readRequest(page.request, token, agreementId)
