@@ -81,7 +81,9 @@ async function shareFromDialog(page: Page): Promise<string> {
 	await expect(dialog).toBeVisible({ timeout: 15000 })
 	await dialog.getByTestId('share-by-link-password').locator('xpath=descendant-or-self::input').fill('Pw-share-2026!Strong#e2e')
 	await dialog.getByTestId('share-by-link-note').locator('xpath=descendant-or-self::input | descendant-or-self::textarea').first().fill('For the applicant')
-	await dialog.getByTestId('share-by-link-submit').click()
+	// The submit button sits in the dialog footer (CnDialog #actions, #2688),
+	// outside the share-by-link body, so it is found on the page.
+	await page.getByTestId('share-by-link-submit').click()
 	const link = dialog.getByTestId('share-by-link-url').locator('xpath=descendant-or-self::input')
 	await expect(link).toHaveValue(/\/s\/[A-Za-z0-9]+/, { timeout: 30000 })
 	return await link.inputValue()
@@ -197,10 +199,10 @@ test.describe('Documents shared by link', () => {
 		const dialog = page.getByTestId('share-by-link')
 		await expect(dialog.getByTestId('share-by-link-label')).toContainText('Confidential')
 		await dialog.getByTestId('share-by-link-password').locator('xpath=descendant-or-self::input').fill('Pw-share-2026!Strong#e2e')
-		await expect(dialog.getByTestId('share-by-link-submit'), 'no share before the confirmation').toBeDisabled()
+		await expect(page.getByTestId('share-by-link-submit'), 'no share before the confirmation').toBeDisabled()
 
 		await dialog.getByTestId('share-by-link-confirm').locator('xpath=descendant-or-self::input').check()
-		await expect(dialog.getByTestId('share-by-link-submit')).toBeEnabled()
+		await expect(page.getByTestId('share-by-link-submit')).toBeEnabled()
 	})
 
 	// @e2e openspec/changes/archive/2026-11-25-share-document-links/tasks.md#3.3
