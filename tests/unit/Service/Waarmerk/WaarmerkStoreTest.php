@@ -278,4 +278,40 @@ class WaarmerkStoreTest extends TestCase {
 		$this->expectExceptionMessage('without a uuid');
 		$store->create(row: ['status' => 'active']);
 	}//end testRegisterFailures()
+
+	/**
+	 * A write the register refuses is a 503 that keeps the register's error as its cause.
+	 *
+	 * @return void
+	 */
+	public function testARefusedWriteIsA503(): void {
+		$store = $this->store();
+		$cause = new RuntimeException('db');
+		$this->objects->method('saveObject')->willThrowException($cause);
+
+		try {
+			$store->create(row: ['status' => 'active']);
+			$this->fail('expected a refusal');
+		} catch (WaarmerkRefusedException $e) {
+			$this->assertSame(503, $e->getStatus());
+			$this->assertSame('The waarmerk could not be stored', $e->getMessage());
+			$this->assertSame($cause, $e->getPrevious());
+		}
+	}//end testARefusedWriteIsA503()
+
+	/**
+	 * A system run that answers no row list finds no waarmerk.
+	 *
+	 * @return void
+	 */
+	public function testASystemRunWithoutRowsFindsNothing(): void {
+		$contract = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$contract->expects($this->once())->method('runAsSystem')->willReturn(null);
+		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver->method('contract')->willReturn($contract);
+
+		$store = new WaarmerkStore(objectResolver: $resolver, seam: new SystemContextSeam(logger: $this->createMock(originalClassName: LoggerInterface::class)));
+
+		$this->assertNull($store->findByCode(code: 'code-1'));
+	}//end testASystemRunWithoutRowsFindsNothing()
 }//end class

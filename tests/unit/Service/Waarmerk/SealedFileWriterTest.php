@@ -71,4 +71,23 @@ class SealedFileWriterTest extends TestCase {
 		$this->expectExceptionMessage('could not be stored');
 		(new SealedFileWriter(waarmerk: $waarmerk))->write(folder: $folder, name: 'x.pdf', artifact: new SealedArtifact(pdf: '%PDF', record: []));
 	}//end testARecordFailureRemovesTheFile()
+
+	/**
+	 * When the orphan file cannot be removed either, the caller still sees the record failure.
+	 *
+	 * @return void
+	 */
+	public function testAnUnremovableFileStillSurfacesTheRecordFailure(): void {
+		$file = $this->createMock(File::class);
+		$file->expects($this->once())->method('delete')->willThrowException(new \RuntimeException('locked'));
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getNonExistingName')->willReturnArgument(0);
+		$folder->method('newFile')->willReturn($file);
+		$waarmerk = $this->createMock(WaarmerkService::class);
+		$waarmerk->method('record')->willThrowException(new WaarmerkRefusedException(message: 'The waarmerk could not be stored', status: 503));
+
+		$this->expectException(WaarmerkRefusedException::class);
+		$this->expectExceptionMessage('could not be stored');
+		(new SealedFileWriter(waarmerk: $waarmerk))->write(folder: $folder, name: 'x.pdf', artifact: new SealedArtifact(pdf: '%PDF', record: []));
+	}//end testAnUnremovableFileStillSurfacesTheRecordFailure()
 }//end class
