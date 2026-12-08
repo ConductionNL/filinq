@@ -1036,4 +1036,74 @@ TEXT;
 			)
 		);
 	}
+
+	/**
+	 * A repeated rate is listed once; a rate line with one amount is the VAT
+	 * amount only, and one without amounts carries neither.
+	 *
+	 * @return void
+	 */
+	public function testVatBreakdownWithOneOrNoAmountAndARepeatedRate(): void {
+		$result = $this->service->runExtraction(
+			text: "21% BTW € 21,00\nnogmaals 21%\n6% vrijgesteld",
+			docType: 'supplier-invoice'
+		);
+
+		$this->assertSame(
+			[['rate' => 21, 'base' => null, 'amount' => 21.0], ['rate' => 6, 'base' => null, 'amount' => null]],
+			$result['fields']['vatBreakdown']
+		);
+	}
+
+	/**
+	 * A model answer that is no JSON object leaves the heuristic result as it was.
+	 *
+	 * @return void
+	 */
+	public function testApplyAiEnhancementIgnoresAnAnswerThatIsNoObject(): void {
+		$manager = $this->createMock(\OCP\TaskProcessing\IManager::class);
+		$manager->expects($this->once())->method('runTask')->willReturnCallback(function (\OCP\TaskProcessing\Task $task) {
+			$task->setStatus(\OCP\TaskProcessing\Task::STATUS_SUCCESSFUL);
+			$task->setOutput(['output' => 'no idea']);
+			return $task;
+		});
+		$this->container->method('get')->willReturnCallback(
+			function (string $class) use ($manager) {
+				if ($class === 'OCP\\TaskProcessing\\IManager') {
+					return $manager;
+				}
+				throw new \Exception('unexpected service: ' . $class);
+			}
+		);
+
+		$baseline = $this->service->runExtraction(text: 'IBAN: NL91ABNA0417164300', docType: 'receipt');
+
+		$this->assertSame($baseline, $this->service->applyAiEnhancement(text: 'IBAN: NL91ABNA0417164300', result: $baseline, requestedBy: 'annemarie'));
+	}
+
+	/**
+	 * A document reference without a trailing id reads no file; a saved
+	 * extraction whose `@self` is unreadable is named by its own id.
+	 *
+	 * @return void
+	 */
+	public function testTheVerdictEventFallsBackToTheSavedIdAndAnUnresolvableUriReadsNoFile(): void {
+		$this->rootFolder->expects($this->never())->method('getUserFolder');
+		$this->objectService->method('saveObject')->willReturnCallback(fn ($object) => $object + ['@self' => 'broken', 'id' => 'extraction-9']);
+		$events = [];
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(
+			function ($event) use (&$events): void {
+				$events[] = $event;
+			}
+		);
+
+		$this->serviceWithVerdict()->extractFinancial(
+			data: ['documentUri' => 'nc://file/abc', 'docType' => 'receipt', 'sourceApp' => 'shillinq', 'callbackEvent' => true],
+			requestedBy: 'annemarie'
+		);
+
+		$this->assertCount(2, $events);
+		$verdict = $events[1]->toPayload();
+		$this->assertSame(['extraction-9', 'nc://file/abc'], [$verdict['extractionId'], $verdict['documentUri']]);
+	}
 }//end class

@@ -107,4 +107,14 @@ class OpenRegisterAutoloaderTest extends TestCase {
 		$this->assertNull(OpenRegisterAutoloader::classFile(appPath: '/x', class: 'OCA\\OpenRegister\\'));
 
 	}//end testClassFileOnlyAnswersForOpenRegister()
+
+	public function testReturnsFalseWhenTheAppHasNoLibFolder(): void {
+		OpenRegisterAutoloader::unregister();
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('isEnabledForAnyone')->willReturn(true);
+		$appManager->expects($this->once())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/missing');
+
+		$this->assertFalse(OpenRegisterAutoloader::register(appManager: $appManager));
+
+	}//end testReturnsFalseWhenTheAppHasNoLibFolder()
 }//end class

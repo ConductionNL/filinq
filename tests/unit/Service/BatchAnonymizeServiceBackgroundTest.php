@@ -274,4 +274,18 @@ class BatchAnonymizeServiceBackgroundTest extends TestCase {
 		$this->service->anonymizeBatch(batchId: 'b-1', entities: [['text' => 'Jan']]);
 
 	}//end testAnOldLinkOrAFirstRunStillAnonymizes()
+
+	/**
+	 * In a resumed batch, no link or a link without a copy is no existing output.
+	 *
+	 * @return void
+	 */
+	public function testAResumedFileWithoutACopyHasNoExistingOutput(): void {
+		$path = new BatchBackgroundPath(stateService: $this->state, routing: $this->routing, linkReader: $this->links);
+		$this->links->method('forSource')->willReturnOnConsecutiveCalls(null, ['anonymizedFileId' => 0]);
+		$batch = ['startedAt' => 1, 'resumedAt' => 2];
+
+		$this->assertNull($path->existingOutput(batch: $batch, entry: ['fileId' => 5]));
+		$this->assertNull($path->existingOutput(batch: $batch, entry: ['fileId' => 5]));
+	}//end testAResumedFileWithoutACopyHasNoExistingOutput()
 }//end class
