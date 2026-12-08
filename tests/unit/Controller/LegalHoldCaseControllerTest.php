@@ -126,4 +126,21 @@ class LegalHoldCaseControllerTest extends TestCase {
 		$this->assertFalse($this->records['doc-1']->hasActiveLegalHold());
 
 	}//end testAFailureIsA500WithAPlainMessage()
+
+	/**
+	 * Adding scope and retrying are refused with 403 outside the authority groups.
+	 *
+	 * @return void
+	 */
+	public function testAddScopeAndRetryAreRefusedForUnauthorizedUsers(): void {
+		$this->record(uuid: 'doc-1');
+		$uuid = $this->controller(userId: 'alice', params: $this->input(documents: ['doc-1']))->create()->getData()['uuid'];
+
+		$scope = $this->controller(userId: 'mallory', params: ['documents' => ['doc-1']])->addScope(id: $uuid);
+		$retry = $this->controller(userId: 'mallory')->retry(id: $uuid);
+
+		$this->assertSame([403, 403], [$scope->getStatus(), $retry->getStatus()]);
+		$this->assertSame('You are not allowed to place or release legal holds.', $retry->getData()['error']);
+
+	}//end testAddScopeAndRetryAreRefusedForUnauthorizedUsers()
 }//end class

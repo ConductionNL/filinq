@@ -172,4 +172,24 @@ class SigningEvidenceControllerTest extends TestCase {
 		$this->assertSame(503, $failed->getStatus());
 		$this->assertSame('Key resolution failed', $failed->getData()['error']);
 	}//end testTestSeal()
+
+	/**
+	 * Show answers the settings summary; an unexpected seal failure is a plain 500.
+	 *
+	 * @return void
+	 */
+	public function testShowAndAnUnexpectedSealFailure(): void {
+		$settings = $this->createMock(WaarmerkSettings::class);
+		$settings->method('summary')->willReturn(['configured' => false, 'custody' => 'credentialRef']);
+		$pdf = $this->createMock(PdfService::class);
+		$pdf->method('generatePdfFromHtml')->willThrowException(new \RuntimeException('dompdf exploded'));
+		$waarmerk = $this->createMock(WaarmerkService::class);
+		$waarmerk->expects($this->never())->method('prepare');
+		$controller = new WaarmerkSettingsController(appName: 'filinq', request: $this->request(), settings: $settings, waarmerk: $waarmerk, cms: $this->createMock(WaarmerkCms::class), pdfService: $pdf, userSession: $this->session(uid: 'root'));
+
+		$this->assertSame(['configured' => false, 'custody' => 'credentialRef'], $controller->show()->getData());
+		$failed = $controller->testSeal();
+		$this->assertSame(500, $failed->getStatus());
+		$this->assertSame(['ok' => false, 'error' => 'The test seal failed'], $failed->getData());
+	}//end testShowAndAnUnexpectedSealFailure()
 }//end class
