@@ -216,4 +216,56 @@ class FieldFillProfileServiceTest extends TestCase {
 		$this->assertSame([], $service->fieldNames(profile: ['fields' => 'name']));
 
 	}//end testPropertiesAndBsn()
+
+	/**
+	 * An empty uuid stores a new profile; serializable rows are read and scalar rows skipped.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyUuidIsANewProfileAndRowsAreNormalised(): void {
+		$row = new class implements \JsonSerializable {
+			/**
+			 * The row.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['@self' => ['id' => 'p-5'], 'register' => 'r', 'schema' => 's', 'fields' => ['name'], 'active' => true];
+			}
+		};
+		$service = $this->service(rows: [$row, 'not a row']);
+
+		$stored = $service->save(profile: ['register' => 'r', 'schema' => 's', 'fields' => ['name']], uuid: '');
+
+		$this->assertNull($this->saved[0]['uuid']);
+		$this->assertSame('p-1', $stored['uuid']);
+		$this->assertSame(['p-5'], array_column($service->all(), 'uuid'));
+
+	}//end testAnEmptyUuidIsANewProfileAndRowsAreNormalised()
+
+	/**
+	 * A schema that has no properties to read gives none.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutPropertiesGivesNone(): void {
+		$mapper = new class {
+			/**
+			 * Find.
+			 *
+			 * @param mixed $id The id.
+			 *
+			 * @return object Something that is no schema.
+			 */
+			public function find(mixed $id): object {
+				return new \stdClass();
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($mapper);
+		$service = new FieldFillProfileService(objectResolver: $this->createMock(DocumentObjectServiceResolver::class), container: $container, logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertSame([], $service->properties(schema: 's'));
+
+	}//end testASchemaWithoutPropertiesGivesNone()
 }//end class
