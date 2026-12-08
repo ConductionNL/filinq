@@ -306,4 +306,43 @@ class FlowOperationTriggerTest extends TestCase {
 		$this->assertNull($this->trigger()->trigger($this->ocr(), '\OCP\Files::postCreate', new GenericEvent($this->file()), $this->matcher()));
 
 	}//end testAStoreFailureNeverBreaksTheTriggeringRequest()
+
+	/**
+	 * Typed node events resolve their file; an unmapped event name is recorded by its short name.
+	 *
+	 * @return void
+	 */
+	public function testTypedNodeEventsAndUnmappedEventNames(): void {
+		$this->runs->method('isProducedFile')->willReturn(false);
+		$this->runs->method('hasRunInFlight')->willReturn(false);
+		$saved = [];
+		$this->runs->method('save')->willReturnCallback(
+			static function (array $run) use (&$saved): array {
+				$saved[] = [$run['fileId'], $run['triggerEvent']];
+				return $run + ['uuid' => 'run-'.count($saved)];
+			}
+		);
+
+		$trigger = $this->trigger();
+		$trigger->trigger($this->ocr(), 'OCP\Files\Events\Node::rename', new \OCP\Files\Events\Node\NodeRenamedEvent($this->file(4), $this->file(5)), $this->matcher());
+		$trigger->trigger($this->ocr(), 'customCreate', new \OCP\Files\Events\Node\NodeCreatedEvent($this->file(6)), $this->matcher());
+
+		$this->assertSame([[5, 'rename'], [6, 'customCreate']], $saved);
+
+	}//end testTypedNodeEventsAndUnmappedEventNames()
+
+	/**
+	 * A file without an owner is not queued.
+	 *
+	 * @return void
+	 */
+	public function testAFileWithoutAnOwnerIsIgnored(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getOwner')->willReturn(null);
+		$this->runs->expects($this->never())->method('save');
+		$this->jobs->expects($this->never())->method('add');
+
+		$this->assertNull($this->trigger()->trigger($this->ocr(), '\OCP\Files::postCreate', new GenericEvent($file), $this->matcher()));
+
+	}//end testAFileWithoutAnOwnerIsIgnored()
 }//end class

@@ -196,4 +196,40 @@ class FileListingServiceTest extends TestCase {
 		$this->assertFalse($rows[8]['ocrAvailable']);
 
 	}//end testTheListingReflectsRealOcrRunsOnly()
+
+	/**
+	 * Folders in the listing are skipped; an OCR status that cannot be read
+	 * is logged and reported as not processed.
+	 *
+	 * @return void
+	 */
+	public function testFoldersAreSkippedAndAnUnreadableOcrStatusIsLogged(): void {
+		$results = $this->createMock(\OCA\Filinq\Service\Ocr\OcrResultRepository::class);
+		$results->method('findForFile')->willThrowException(new \Exception('register down'));
+		$this->mockLogger->expects($this->once())->method('warning')
+			->with('OCR status could not be read', ['fileId' => 812004, 'exception' => 'register down']);
+		$service = new FileListingService(
+			$this->mockLogger,
+			$this->mockFileUploadService,
+			$this->mockEntityStatsService,
+			$results,
+			$this->ocrRunService($this->ocrService()),
+			$this->createMock(\OCA\Filinq\Service\ReadableFileResolver::class),
+			$this->createMock(originalClassName: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
+			$this->createMock(\OCA\Filinq\Service\FileRecordReferences::class)
+		);
+		$this->mockFileUploadService->method('getCurrentUserId')->willReturn('admin');
+		$folder = $this->createMock(\OCP\Files\Folder::class);
+		$folder->method('getDirectoryListing')->willReturn([$this->createMock(\OCP\Files\Folder::class), $this->ocrFile(id: 812004)]);
+		$this->mockFileUploadService->method('getFilinqFolder')->willReturn($folder);
+		$this->mockEntityStatsService->method('getEntityStats')->willReturn(['entityCount' => 0, 'anonymizedCount' => 0, 'status' => 'uploaded']);
+
+		$rows = $service->listProcessedFiles();
+
+		$this->assertCount(1, $rows);
+		$this->assertSame(812004, $rows[0]['fileId']);
+		$this->assertFalse($rows[0]['ocrProcessed']);
+		$this->assertTrue($rows[0]['ocrAvailable']);
+
+	}//end testFoldersAreSkippedAndAnUnreadableOcrStatusIsLogged()
 }//end class

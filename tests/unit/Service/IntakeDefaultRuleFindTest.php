@@ -100,4 +100,32 @@ class IntakeDefaultRuleFindTest extends TestCase {
 		$this->assertSame('scan', ($service->findRule(uuid: 'rule-1')['channel'] ?? null));
 		$this->assertNull($service->findRule(uuid: 'rule-9'));
 	}//end testARuleIsFoundWithItsPurposeByATrimmedUuid()
+
+	/**
+	 * Serialisable rows are read through jsonSerialize(), rows that are no
+	 * array are skipped, and an answer that is no list finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testSerialisableRowsAndOddAnswers(): void {
+		$row = new class implements \JsonSerializable {
+			/**
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['uuid' => 'rule-js', 'channel' => 'web'];
+			}
+		};
+		$service = $this->service(['not a row', $row]);
+
+		$this->assertSame('web', ($service->findRule(uuid: 'rule-js')['channel'] ?? null));
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsBySlug')->willReturn(3);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objectService);
+		$counted = new IntakeDefaultRuleService($resolver, $this->createMock(LoggerInterface::class));
+
+		$this->assertNull($counted->findRule(uuid: 'rule-js'));
+	}//end testSerialisableRowsAndOddAnswers()
 }//end class
