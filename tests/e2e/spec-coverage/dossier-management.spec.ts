@@ -93,7 +93,9 @@ test.describe('dossier-management — index', () => {
 			.getByRole('button', { name: /add|new/i })
 			.first()
 			.click()
-		await expect(page.getByText('New dossier')).toBeVisible()
+		// The dialog title is a heading; nextcloud-vue's own dialog name sits
+		// beside it aria-hidden, so a plain text match finds both.
+		await expect(page.getByRole('heading', { name: 'New dossier' })).toBeVisible()
 
 		const name = `E2E dossier ${Date.now()}`
 		await page.getByRole('textbox').first().fill(name)
