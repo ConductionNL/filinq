@@ -302,4 +302,108 @@ class SubjectErasureEraserTest extends TestCase {
 		$this->assertNotContains('.filinq-erasure-', array_map(static fn (string $n): string => substr($n, 0, 16), $this->liveNames()));
 
 	}//end testAFinalThatCannotBeOverwrittenSaysSo()
+	/**
+	 * When set, deleting an earlier version fails.
+	 *
+	 * @var bool
+	 */
+	private bool $versionDeleteFails = false;
+
+	/**
+	 * Delete one version, or fail when the test says so.
+	 *
+	 * @param array{fileId: int, index: int} $version The version.
+	 *
+	 * @return void
+	 */
+	public function dropVersion(array $version): void {
+		if ($this->versionDeleteFails === true) {
+			throw new RuntimeException('version store read-only');
+		}
+
+		unset($this->files[$version['fileId']]['versions'][$version['index']]);
+
+	}//end dropVersion()
+
+	/**
+	 * An earlier version that cannot be deleted fails the erase loudly,
+	 * naming why, after the content itself was already erased.
+	 *
+	 * @return void
+	 */
+	public function testAVersionThatCannotBeDeletedFailsLoudly(): void {
+		$this->addFile(fileId: 11, name: 'aanvraag.txt', content: 'Aanvrager: Jan Jansen');
+		$this->versionDeleteFails = true;
+
+		try {
+			$this->eraser()->erase(file: $this->fileNode(fileId: 11), values: [self::PERSON]);
+			$this->fail('A surviving version was not reported.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('The content was erased, but an earlier version with the person in it could not be removed: version store read-only', $e->getMessage());
+			$this->assertInstanceOf(RuntimeException::class, $e->getPrevious());
+		}
+
+		$this->assertSame('Aanvrager: ' . SubjectErasureEraser::MARK, $this->files[11]['content']);
+
+	}//end testAVersionThatCannotBeDeletedFailsLoudly()
+
+	/**
+	 * A .docx whose bytes are not a zip is checked as raw bytes, so a name
+	 * left in them still refuses the write.
+	 *
+	 * @return void
+	 */
+	public function testADocxThatDoesNotOpenIsCheckedAsRawBytes(): void {
+		$this->addFile(fileId: 11, name: 'aanvraag.docx', content: 'Aanvrager: Jan Jansen');
+		$this->rewriteMisses = true;
+
+		$this->expectExceptionMessage('still contains one of the identifiers');
+		$this->eraser()->erase(file: $this->fileNode(fileId: 11), values: [self::PERSON]);
+
+	}//end testADocxThatDoesNotOpenIsCheckedAsRawBytes()
+
+	/**
+	 * A working copy that cannot be deleted does not fail the erase.
+	 *
+	 * @return void
+	 */
+	public function testACopyThatCannotBeDiscardedDoesNotFailTheErase(): void {
+		$copy = $this->createMock(\OCP\Files\File::class);
+		$copy->method('getContent')->willReturn('Aanvrager: ' . SubjectErasureEraser::MARK);
+		$copy->expects($this->once())->method('delete')->willThrowException(new RuntimeException('locked'));
+		$processor = new class ($copy) {
+			/**
+			 * Constructor.
+			 *
+			 * @param \OCP\Files\File $copy The copy it answers.
+			 */
+			public function __construct(private readonly \OCP\Files\File $copy) {
+			}
+
+			/**
+			 * The rewritten copy.
+			 *
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest $request The request.
+			 *
+			 * @return \OCP\Files\File The copy.
+			 */
+			public function replaceWords(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest $request): \OCP\Files\File {
+				return $this->copy;
+			}
+		};
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id) => $id === self::PROCESSOR ? $processor : throw new RuntimeException($id . ' is not registered.')
+		);
+		$folder = $this->createMock(\OCP\Files\Folder::class);
+		$folder->method('getNonExistingName')->willReturnArgument(0);
+		$file = $this->createMock(\OCP\Files\File::class);
+		$file->method('getName')->willReturn('aanvraag.txt');
+		$file->method('getParent')->willReturn($folder);
+		$file->expects($this->once())->method('putContent')->with('Aanvrager: ' . SubjectErasureEraser::MARK);
+		$eraser = new SubjectErasureEraser($container, $this->createMock(FinalDocumentRepository::class), $this->clock());
+
+		$this->assertSame(['versionsDeleted' => 0], $eraser->erase(file: $file, values: [self::PERSON]));
+
+	}//end testACopyThatCannotBeDiscardedDoesNotFailTheErase()
 }//end class
