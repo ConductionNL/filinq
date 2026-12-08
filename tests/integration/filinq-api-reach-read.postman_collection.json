@@ -22321,8 +22321,9 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/signing/identity/callback as a non-admin user answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test(\"GET /api/signing/identity/callback as a non-admin user without a step-up state is sent back to the signing folder (303)\", function () {",
+									"    pm.response.to.have.status(303);",
+									"    pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"stepUp=failed\");",
 									"});"
 								]
 							}
@@ -22383,8 +22384,9 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/signing/identity/callback as admin answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test(\"GET /api/signing/identity/callback as admin without a step-up state is sent back to the signing folder (303)\", function () {",
+									"    pm.response.to.have.status(303);",
+									"    pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"stepUp=failed\");",
 									"});"
 								]
 							}
