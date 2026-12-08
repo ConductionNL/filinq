@@ -116,4 +116,21 @@ class EmploymentContractParserTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'contractType', array: $fields);
 		$this->assertArrayNotHasKey(key: 'lastName', array: $fields);
 	}//end testConfidenceAndAbsence()
+	/**
+	 * A single-word name is a last name; implausible hours are dropped; amounts without decimals are read.
+	 *
+	 * @return void
+	 */
+	public function testEdgeShapes(): void {
+		$text = "Werknemer: Jansen\nDe arbeidsduur bedraagt 80 uur per week.\nSalaris € 3.250 per maand, toeslag € 18 per uur.";
+
+		$this->assertSame(
+			expected: [
+				'lastName' => 'Jansen',
+				'monthlyWage' => 3250.0,
+				'hourlyWage' => 18.0,
+			],
+			actual: $this->values(text: $text)
+		);
+	}//end testEdgeShapes()
 }//end class

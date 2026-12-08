@@ -253,4 +253,47 @@ class ContractServiceTest extends TestCase {
 		$this->service->decideSuggestion(uuid: $uuid, index: 4, decision: 'accepted');
 
 	}//end testAcceptedValuesTakeTheirFieldsType()
+
+	/**
+	 * A decision other than accepted/rejected is 400; a missing index is 404;
+	 * a field the contract does not type is 422.
+	 *
+	 * @return void
+	 */
+	public function testRefusedDecisions(): void {
+		$uuid = $this->store->seed(
+			[
+				'title' => 'Refusals',
+				'status' => 'draft',
+				'keyTermSuggestions' => [
+					['field' => 'colour', 'value' => 'blue', 'status' => 'proposed'],
+				],
+			]
+		);
+
+		try {
+			$this->service->decideSuggestion(uuid: $uuid, index: 0, decision: 'maybe');
+			$this->fail('An unknown decision was accepted.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame(400, $e->getCode());
+		}
+
+		try {
+			$this->service->decideSuggestion(uuid: $uuid, index: 5, decision: 'accepted');
+			$this->fail('A missing suggestion was decided.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame(404, $e->getCode());
+		}
+
+		try {
+			$this->service->decideSuggestion(uuid: $uuid, index: 0, decision: 'accepted');
+			$this->fail('An untyped field was written.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame(422, $e->getCode());
+			$this->assertStringContainsString('colour', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->store->writes);
+
+	}//end testRefusedDecisions()
 }//end class

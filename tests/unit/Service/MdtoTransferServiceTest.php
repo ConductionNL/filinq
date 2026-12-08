@@ -86,6 +86,7 @@ class MdtoTransferServiceTest extends TestCase {
 			public array $transportConfig = ['endpointUrl' => 'https://edepot.example.nl/api'];
 			public string $outcome = 'completed';
 			public bool $attachFails = false;
+			public bool $configFails = false;
 			/** @var array<int, array<string, mixed>> */
 			public array $calls = [];
 
@@ -127,6 +128,9 @@ class MdtoTransferServiceTest extends TestCase {
 			}
 
 			public function getTransportConfig(): array {
+				if ($this->configFails === true) {
+					throw new RuntimeException('transfer service unavailable');
+				}
 				return $this->transportConfig;
 			}
 		};
@@ -284,6 +288,18 @@ class MdtoTransferServiceTest extends TestCase {
 		$this->assertSame('manual', $this->service()->transfer(self::UUID)['status']);
 
 	}//end testAnUnknownTransportSettingCountsAsNoTransport()
+
+	public function testAnUnreadableTransportConfigIsLoggedAndDegradesToManualDelivery(): void {
+		$this->openRegister->configFails = true;
+		$this->logger->expects($this->once())->method('info')->with(
+			'[MdtoTransferService] No usable e-depot transport',
+			$this->callback(static fn (array $context): bool => $context['transport'] === 'rest_api' && $context['error'] === 'transfer service unavailable')
+		);
+
+		$this->assertSame(['status' => 'manual', 'reason' => 'no-transport'], $this->service()->transfer(self::UUID));
+		$this->assertSame([], $this->openRegister->calls);
+
+	}//end testAnUnreadableTransportConfigIsLoggedAndDegradesToManualDelivery()
 
 	public function testAConfirmedTransferRunsThroughOpenRegisterAndAttachesTheSidecar(): void {
 		$result = $this->service()->transfer(self::UUID);

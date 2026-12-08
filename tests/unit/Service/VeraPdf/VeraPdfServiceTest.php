@@ -108,6 +108,18 @@ class VeraPdfServiceTest extends TestCase {
 	}//end testAnAbsentBinaryIsUnavailableAndGivesNoVerdict()
 
 	/**
+	 * A blank configured path falls back to the `verapdf` command name.
+	 *
+	 * @return void
+	 */
+	public function testABlankBinaryPathFallsBackToTheCommandName(): void {
+		$this->config[VeraPdfService::CFG_BINARY_PATH] = '   ';
+
+		$this->assertSame('verapdf', $this->veraPdf()->status()['binaryPath']);
+
+	}//end testABlankBinaryPathFallsBackToTheCommandName()
+
+	/**
 	 * Switched off: the binary is not even started.
 	 *
 	 * @return void

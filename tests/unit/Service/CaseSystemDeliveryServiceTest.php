@@ -51,6 +51,13 @@ class CaseSystemDeliveryServiceTest extends TestCase {
 	private array $saved = [];
 
 	/**
+	 * Whether the fake findAll() fails.
+	 *
+	 * @var bool
+	 */
+	private bool $findFails = false;
+
+	/**
 	 * The service over an object store holding the given rows.
 	 *
 	 * @param array<string, array<int, array<string, mixed>>> $stored  Rows by schema.
@@ -64,11 +71,16 @@ class CaseSystemDeliveryServiceTest extends TestCase {
 		$this->saved  = [];
 		$objects = $this->getMockBuilder(ObjectService::class)->onlyMethods(['findAll', 'saveObject'])->getMock();
 		$objects->method('findAll')->willReturnCallback(function (array $config=[], bool $_rbac=true): array {
+			if ($this->findFails === true) {
+				throw new Exception('index unavailable');
+			}
+
 			$filters = $config['filters'];
 			$rows    = ($this->stored[$filters['schema']] ?? []);
 			unset($filters['register'], $filters['schema']);
 
-			return array_values(array_filter($rows, static function (array $row) use ($filters): bool {
+			return array_values(array_filter($rows, static function (mixed $row) use ($filters): bool {
+				$row = (is_array($row) === true ? $row : []);
 				foreach ($filters as $key => $value) {
 					if (($row[$key] ?? null) !== $value) {
 						return false;
@@ -347,4 +359,45 @@ class CaseSystemDeliveryServiceTest extends TestCase {
 		$this->assertSame([], $this->saved);
 
 	}//end testARequestDestinationIsUsedAndAnAlreadyLinkedDocumentIsNotRewritten()
+	public function testAnUnreadableDestinationListIsAWarning(): void {
+		$service = $this->service();
+		$this->findFails = true;
+		$document = ['id' => 'doc-1'];
+
+		$outcome = $service->recordGeneration(['id' => 'template-1', 'namespace' => 'hrmq'], $document, ['stored' => ['fileId' => 1], 'options' => []]);
+
+		$this->assertSame(['document' => $document, 'delivery' => null, 'warnings' => ['Not sent to the case system: index unavailable']], $outcome);
+		$this->assertSame([], $this->saved);
+
+	}//end testAnUnreadableDestinationListIsAWarning()
+
+	public function testATemplateWithoutIdOrNamespaceMatchesNothing(): void {
+		$service = $this->service(['caseSystemDestination' => [self::destination(['id' => 'any', 'templateNamespace' => ''])]]);
+
+		$this->assertNull($service->destinationFor(['id' => '', 'namespace' => '']));
+
+	}//end testATemplateWithoutIdOrNamespaceMatchesNothing()
+
+	public function testADestinationEntityIsReadThroughItsSerialisation(): void {
+		$entity = new class implements \JsonSerializable {
+			public function jsonSerialize(): array {
+				return ['id' => 'tpl', 'templateId' => 'template-1', 'active' => true, 'sourceId' => 'zgw'];
+			}
+		};
+		$service = $this->service(['caseSystemDestination' => [$entity]]);
+
+		$this->assertSame('zgw', $service->destinationFor(['id' => 'template-1', 'namespace' => 'hrmq'])['sourceId']);
+
+	}//end testADestinationEntityIsReadThroughItsSerialisation()
+
+	public function testADocumentWithoutIdNeverMatchesAnExistingDelivery(): void {
+		$service = $this->service(['caseSystemDelivery' => [['id' => 'delivery-9', 'generatedDocumentId' => '', 'destinationId' => 'ns']]]);
+
+		$delivery = $service->deliver(['filePath' => '/x.pdf'], self::destination(['id' => 'ns']), []);
+
+		$this->assertCount(1, $this->saved);
+		$this->assertSame('', $delivery['generatedDocumentId']);
+		$this->assertNotSame('delivery-9', $delivery['id']);
+
+	}//end testADocumentWithoutIdNeverMatchesAnExistingDelivery()
 }//end class

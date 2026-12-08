@@ -81,4 +81,17 @@ class ChartPaletteResolveTest extends TestCase {
 	public function testFallbackPalette(array $options): void {
 		$this->assertSame(ChartPalette::FALLBACK_PALETTE, (new ChartPalette())->resolve(options: $options));
 	}//end testFallbackPalette()
+	/**
+	 * A light seed (lightness above one half) takes its saturation from the light-side HSL formula.
+	 *
+	 * #FF6666 is hue 0, saturation 1.0, lightness 0.7; clamped to 0.85 / 0.55 that is #EE2B2B.
+	 *
+	 * @return void
+	 */
+	public function testALightSeedUsesTheLightSideSaturation(): void {
+		$ramp = (new ChartPalette())->resolve(options: ['huisstijlPrimaryColor' => '#FF6666']);
+
+		$this->assertSame('#EE2B2B', $ramp[0]);
+		$this->assertCount(8, $ramp);
+	}//end testALightSeedUsesTheLightSideSaturation()
 }//end class

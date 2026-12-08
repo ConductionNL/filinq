@@ -318,4 +318,15 @@ class ClassificationDecisionServiceTest extends TestCase {
 		$this->assertFalse($this->decisions()->canAccessFile(fileId: 0, userId: 'annemarie'));
 
 	}//end testCanAccessFileOnlyForTheReviewersOwnFiles()
+	/**
+	 * A file whose lookup fails is not accessible.
+	 *
+	 * @return void
+	 */
+	public function testAFailingFileLookupIsNoAccess(): void {
+		$this->nodes['annemarie'][3] = new \RuntimeException('storage unavailable');
+
+		$this->assertFalse($this->decisions()->canAccessFile(fileId: 3, userId: 'annemarie'));
+
+	}//end testAFailingFileLookupIsNoAccess()
 }//end class

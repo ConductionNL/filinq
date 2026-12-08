@@ -147,4 +147,12 @@ class TemplateServiceScopeTest extends TestCase {
 			$this->service([$entity], 25)->listForObject('dossiq', 'case', 25)
 		);
 	}//end testEntitiesAreSerialisedAndTheLimitIsPassed()
+	/**
+	 * A page whose results are not a list offers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAPageWithoutAResultListOffersNothing(): void {
+		self::assertSame([], (new \OCA\Filinq\Service\TemplateScope())->applicable(['results' => 'broken'], 'dossiq', 'case'));
+	}//end testAPageWithoutAResultListOffersNothing()
 }//end class

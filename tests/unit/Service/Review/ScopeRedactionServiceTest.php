@@ -238,4 +238,96 @@ class ScopeRedactionServiceTest extends TestCase {
 		$this->service()->commit(file: $this->file(), input: ['scope' => 'page', 'fromPage' => 9, 'bases' => ['5.1.2.e']], pageCount: 4);
 
 	}//end testAnInvalidCommitTouchesNothing()
+	/**
+	 * An image file: one page, as the page counter knows without reading it.
+	 *
+	 * @return File&MockObject The image.
+	 */
+	private function image(): File&MockObject {
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(77);
+		$file->method('getMimeType')->willReturn('image/png');
+
+		return $file;
+
+	}//end image()
+
+	public function testTheStateCarriesDecisionsPagesAndSeam(): void {
+		$this->store->method('decisionsFor')->with(77)->willReturn([['scope' => 'document']]);
+		$this->seam->method('available')->willReturn(true);
+
+		$this->assertSame(
+			['decisions' => [['scope' => 'document']], 'pageCount' => 1, 'pageScopesAvailable' => true],
+			$this->service()->state(file: $this->image())
+		);
+
+	}//end testTheStateCarriesDecisionsPagesAndSeam()
+
+	public function testDecideCountsThePagesOfTheFile(): void {
+		$this->store->expects($this->once())->method('append')
+			->with(77, $this->callback(static fn (array $d): bool => $d['scope'] === 'page' && $d['fromPage'] === 1 && $d['toPage'] === 1 && $d['decidedBy'] === 'petra'))
+			->willReturn(['id' => 'd-1']);
+
+		$this->assertSame(['id' => 'd-1'], $this->service()->decide(file: $this->image(), input: ['scope' => 'page', 'fromPage' => '1', 'bases' => ['5.1.2.e']], userId: 'petra'));
+
+	}//end testDecideCountsThePagesOfTheFile()
+
+	public function testAPageBeyondTheCountedPagesIsRefusedOnDecide(): void {
+		$this->store->expects($this->never())->method('append');
+		$this->expectException(ScopeDecisionRefusedException::class);
+
+		$this->service()->decide(file: $this->image(), input: ['scope' => 'page', 'fromPage' => 2, 'bases' => ['5.1.2.e']], userId: 'petra');
+
+	}//end testAPageBeyondTheCountedPagesIsRefusedOnDecide()
+
+	public function testCommitOnWithholdsTheWholeDocument(): void {
+		$this->store->expects($this->once())->method('withhold')->with(77, ['5.1.1.c'], 'petra');
+
+		$result = $this->service()->commitOn(file: $this->image(), input: ['scope' => 'document', 'bases' => ['5.1.1.c']], userId: 'petra');
+
+		$this->assertSame(['scope' => 'document', 'withheld' => true, 'outputFileId' => null, 'burnedPages' => []], $result);
+
+	}//end testCommitOnWithholdsTheWholeDocument()
+
+	public function testADocumentDecisionHasNoFullPageRegions(): void {
+		$this->assertSame([], $this->service()->fullPageRegions(decision: ['scope' => 'document', 'bases' => ['x']]));
+
+	}//end testADocumentDecisionHasNoFullPageRegions()
+
+	public function testGroundsThatAreNotAListAreNoGrounds(): void {
+		$this->expectExceptionMessage('A redaction needs at least one ground.');
+
+		$this->service()->validate(input: ['scope' => 'document', 'bases' => '5.1.1.c'], pageCount: 4);
+
+	}//end testGroundsThatAreNotAListAreNoGrounds()
+
+	/**
+	 * Values that are not a page number from 1.
+	 *
+	 * @return array<string, array{0: mixed}>
+	 */
+	public static function notAPage(): array {
+		return [
+			'text' => ['two'],
+			'a float' => [2.0],
+			'zero' => [0],
+			'zero as text' => ['0'],
+		];
+
+	}//end notAPage()
+
+	/**
+	 * @dataProvider notAPage
+	 *
+	 * @param mixed $value The entered page.
+	 *
+	 * @return void
+	 */
+	public function testAPageMustBeANumberFromOne(mixed $value): void {
+		$this->expectException(ScopeDecisionRefusedException::class);
+		$this->expectExceptionMessageMatches('/ must be a page number from 1\.$/');
+
+		$this->service()->validate(input: ['scope' => 'page', 'fromPage' => $value, 'bases' => ['5.1.2.e']], pageCount: 4);
+
+	}//end testAPageMustBeANumberFromOne()
 }//end class

@@ -443,4 +443,31 @@ class SigningMailTest extends TestCase {
 		$this->signingMail->turnStarted(request: self::request(), signers: $signers, target: $this->target, after: 's-a');
 
 	}//end testASignerWithAnAccountKeepsTheFilinqAddress()
+
+	/**
+	 * A URL generator that throws leaves the plain wording; a request naming
+	 * no document speaks of "a document".
+	 *
+	 * @return void
+	 */
+	public function testAFailingLinkAndANamelessDocument(): void {
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->willThrowException(new \RuntimeException('no route'));
+		$mail = $this->createMock(originalClassName: ObjectBoundMail::class);
+		$mail->expects($this->once())->method('toUser')
+			->with(
+				'bert',
+				$this->callback(
+					callback: static fn (ObjectBoundMessage $m): bool => str_ends_with($m->body, 'Open the signing request in Filinq to sign or decline it.') === true
+						&& str_contains($m->subject.$m->body, 'a document') === true
+				)
+			)
+			->willReturn('dispatched');
+		$request = self::request();
+		$request['documentName'] = '  ';
+		$service = new SigningMail(mail: $mail, l10n: $this->l10n(), logger: $this->createMock(originalClassName: LoggerInterface::class), urls: $urls);
+
+		$service->turnStarted(request: $request, signers: self::signers(a: 'SIGNED'), target: $this->target, after: 's-a');
+
+	}//end testAFailingLinkAndANamelessDocument()
 }//end class

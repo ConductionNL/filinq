@@ -91,4 +91,17 @@ class IbanExtractorTest extends TestCase {
 		$this->assertSame('NL91ABNA0417164300', $result['value']);
 
 	}//end testSkipsInvalidCandidateAndFindsValidOne()
+
+	/**
+	 * A candidate shorter than any real IBAN (13 characters) is refused before the checksum.
+	 *
+	 * @return void
+	 */
+	public function testTooShortCandidateIsRefused(): void {
+		$result = $this->extractor->extract('Rekening NL91ABNA04171 graag.');
+
+		$this->assertNull($result['value']);
+		$this->assertSame(0.0, $result['confidence']);
+
+	}//end testTooShortCandidateIsRefused()
 }//end class
