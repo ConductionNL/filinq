@@ -86,6 +86,13 @@ class ReceiptCaptureServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Existing paths that are files, not folders.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $plainFiles = [];
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->extraction = $this->createMock(FinancialExtractionServiceInterface::class);
@@ -106,7 +113,11 @@ class ReceiptCaptureServiceTest extends TestCase {
 		$folder->method('nodeExists')->willReturnCallback(
 			fn (string $name): bool => in_array(ltrim($path . '/' . $name, '/'), $this->existing, true)
 		);
-		$folder->method('get')->willReturnCallback(fn (string $name): Folder => $this->folder(path: ltrim($path . '/' . $name, '/')));
+		$folder->method('get')->willReturnCallback(
+			fn (string $name): \OCP\Files\Node => (in_array(ltrim($path . '/' . $name, '/'), $this->plainFiles, true) === true
+				? $this->createMock(File::class)
+				: $this->folder(path: ltrim($path . '/' . $name, '/')))
+		);
 		$folder->method('newFolder')->willReturnCallback(fn (string $name): Folder => $this->folder(path: ltrim($path . '/' . $name, '/')));
 		$folder->method('newFile')->willReturnCallback(
 			function (string $name, $content) use ($path): File {
@@ -249,4 +260,26 @@ class ReceiptCaptureServiceTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $this->written);
 	}//end testARefusalFromTheNormaliserOrThePolicyStoresNothing()
+
+	/**
+	 * A file where the receipts folder should be refuses the capture with a 409, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAFileInPlaceOfTheReceiptsFolderIsRefused(): void {
+		$this->existing = ['Receipts', 'Receipts/2026'];
+		$this->plainFiles = ['Receipts/2026'];
+		$this->photos->method('upright')->willReturnArgument(0);
+		$this->extraction->expects($this->never())->method('extractFinancial');
+
+		try {
+			$this->service()->capture(userId: 'alice', fileName: 'bon.jpg', contents: 'jpeg', request: []);
+			$this->fail('A file in place of the receipts folder must be refused.');
+		} catch (ReceiptCaptureRefusedException $e) {
+			$this->assertSame(409, $e->getCode());
+			$this->assertSame('The receipts folder cannot be written: 2026 is a file.', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
+	}//end testAFileInPlaceOfTheReceiptsFolderIsRefused()
 }//end class

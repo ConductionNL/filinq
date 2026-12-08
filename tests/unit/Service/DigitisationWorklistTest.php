@@ -159,6 +159,45 @@ class DigitisationWorklistTest extends TestCase {
 	}//end testOriginalsOfOneBoxSortedByShelfMark()
 
 	/**
+	 * A serialisable row is read through jsonSerialize().
+	 *
+	 * @return void
+	 */
+	public function testASerialisableRowIsReadAsItsArray(): void {
+		$this->found = [
+			new class implements \JsonSerializable {
+				/**
+				 * The row as OpenRegister serialises it.
+				 *
+				 * @return array<string, mixed>
+				 */
+				public function jsonSerialize(): array {
+					return ['uuid' => 'po-7', 'project' => 'prj-1', 'box' => '117', 'shelfMark' => '117/7'];
+				}
+			},
+		];
+
+		$originals = $this->worklist()->originals(projectId: 'prj-1');
+
+		self::assertSame([['uuid' => 'po-7', 'project' => 'prj-1', 'box' => '117', 'shelfMark' => '117/7', 'id' => 'po-7']], $originals);
+	}//end testASerialisableRowIsReadAsItsArray()
+
+	/**
+	 * A count answer from the search is no originals, and a find that answers null is no project.
+	 *
+	 * @return void
+	 */
+	public function testACountAnswerAndANullFindGiveNothing(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('searchObjectsBySlug')->willReturn(4);
+		$objects->method('find')->willReturn(null);
+		$worklist = new DigitisationWorklist($objects);
+
+		self::assertSame([], $worklist->originals(projectId: 'prj-1'));
+		self::assertNull($worklist->project(projectId: 'prj-1'));
+	}//end testACountAnswerAndANullFindGiveNothing()
+
+	/**
 	 * Every box is counted per state, a rejected scan awaiting its rescan
 	 * counts as rejected, and a declared box without originals shows zeros.
 	 *

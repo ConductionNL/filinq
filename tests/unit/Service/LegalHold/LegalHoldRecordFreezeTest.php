@@ -188,4 +188,59 @@ class LegalHoldRecordFreezeTest extends TestCase {
 		$this->assertSame([], $this->holds->calls);
 
 	}//end testAnotherPartysHoldIsLeftAlone()
+
+	/**
+	 * A legacy hold handed to another case is restated under filinq's matter,
+	 * and then only the legacy matter's hold is lifted.
+	 *
+	 * @return void
+	 */
+	public function testALegacyHoldHandedOverIsRestatedThenTheLegacyOneLifted(): void {
+		$freeze = $this->freeze();
+		$entity = $this->record(retention: ['legalHold' => ['active' => true, 'reason' => 'filinq-hold-case:case-a', 'history' => []]]);
+
+		$this->assertSame('kept_for_other_case', $freeze->release(entity: $entity, survivorUuid: 'case-b', releaseReason: 'Settled.'));
+
+		$this->assertSame(['place:doc-1:filinq-hold-case:case-b', 'release:doc-1'], $this->holds->calls);
+		$this->assertSame(LegalHoldRecordFreeze::OWNER_KEY, $this->holds->orders[0]->ownerKey);
+		$this->assertSame([FakeLegalHoldService::LEGACY_OWNER, 'Settled.'], [$this->holds->orders[1]->ownerKey, $this->holds->orders[1]->reason]);
+
+	}//end testALegacyHoldHandedOverIsRestatedThenTheLegacyOneLifted()
+
+	/**
+	 * A placement OpenRegister answers without our hold is reported failed.
+	 *
+	 * @return void
+	 */
+	public function testAPlacementThatDoesNotStickIsFailed(): void {
+		$holds = $this->createMock(LegalHoldServiceInterface::class);
+		$holds->expects($this->once())->method('placeHold')->willReturn(new ObjectEntity());
+		$locator = $this->createMock(OpenRegisterServiceLocator::class);
+		$locator->method('get')->willReturn($holds);
+		$freeze = new LegalHoldRecordFreeze(objectResolver: $this->createMock(DocumentObjectServiceResolver::class), locator: $locator);
+
+		$this->assertSame('failed', $freeze->place(entity: $this->record(), caseUuid: 'case-a'));
+
+	}//end testAPlacementThatDoesNotStickIsFailed()
+
+	/**
+	 * What the caller sees: no answer for an object without retention, and a
+	 * malformed legal hold reads as not held.
+	 *
+	 * @return void
+	 */
+	public function testHeldAsSeenByReadsOnlyUsableRecords(): void {
+		$malformed = $this->record(retention: ['legalHold' => 'yes']);
+		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects->method('find')->willReturnCallback(
+			static fn (string $id): object => ($id === 'plain' ? new \stdClass() : $malformed)
+		);
+		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objects);
+		$freeze = new LegalHoldRecordFreeze(objectResolver: $resolver, locator: $this->createMock(originalClassName: OpenRegisterServiceLocator::class));
+
+		$this->assertNull($freeze->heldAsSeenBy(ref: 'plain'));
+		$this->assertFalse($freeze->heldAsSeenBy(ref: 'doc-1'));
+
+	}//end testHeldAsSeenByReadsOnlyUsableRecords()
 }//end class

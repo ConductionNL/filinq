@@ -219,6 +219,30 @@ class SearchablePdfWriterTest extends TestCase {
 	}//end testAWordIsPlacedInItsBox()
 
 	/**
+	 * A word with no text in the core font's encoding is left out and not counted.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyWordIsNotWritten(): void {
+		$pdf = new InvisibleTextPdf();
+		$pdf->AddPage();
+
+		$written = $pdf->addInvisibleWords(
+			page: new OcrPage(
+				width: 1000,
+				height: 1000,
+				words: [
+					['text' => '', 'left' => 10, 'top' => 10, 'width' => 50, 'height' => 20],
+					['text' => 'besluit', 'left' => 100, 'top' => 10, 'width' => 80, 'height' => 20],
+				]
+			)
+		);
+
+		$this->assertSame(1, $written);
+
+	}//end testAnEmptyWordIsNotWritten()
+
+	/**
 	 * TSV read through exec() has lost each line's trailing tab; the page size row still counts.
 	 *
 	 * @return void

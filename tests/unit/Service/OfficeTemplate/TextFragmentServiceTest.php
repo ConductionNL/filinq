@@ -176,6 +176,17 @@ class TextFragmentServiceTest extends TestCase {
 	}//end testTextsAreLookedUpByExactSlug()
 
 	/**
+	 * A slug lookup that OpenRegister cannot answer finds nothing rather than throwing.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSlugLookupFindsNothing(): void {
+		$this->objects->method('searchObjectsPaginated')->willThrowException(new RuntimeException('index down'));
+
+		$this->assertNull($this->service()->findBySlug(namespace: 'filinq', slug: 'kop'));
+	}//end testAFailingSlugLookupFindsNothing()
+
+	/**
 	 * An unknown fragment is a 404, and is not deleted.
 	 *
 	 * @return void

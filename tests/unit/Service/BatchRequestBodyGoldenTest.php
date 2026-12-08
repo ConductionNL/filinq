@@ -94,4 +94,18 @@ class BatchRequestBodyGoldenTest extends TestCase {
 
 		$this->assertSame($recorded[$name] ?? null, $result);
 	}//end testResultMatchesTheRecordedOne()
+
+	/**
+	 * Only an explicit 'document' scope numbers per document; anything else keeps the dossier default.
+	 *
+	 * @return void
+	 */
+	public function testScopeIsDocumentOnlyWhenAskedFor(): void {
+		$service = new BatchRequestService(l10n: $this->createMock(IL10N::class));
+
+		$this->assertSame('document', $service->resolveScope(params: ['scope' => 'document']));
+		$this->assertSame('dossier', $service->resolveScope(params: ['scope' => 'whatever']));
+		$this->assertSame('dossier', $service->resolveScope(params: []));
+
+	}//end testScopeIsDocumentOnlyWhenAskedFor()
 }//end class

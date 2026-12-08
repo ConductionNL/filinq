@@ -226,6 +226,51 @@ class OfficeTemplateServiceTest extends TestCase {
 	}//end testAnUnboundTemplateIsNeverBlocked()
 
 	/**
+	 * A schema that is not found, or that answers without a property list, is reported as not found.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutUsablePropertiesIsReportedNotFound(): void {
+		$propertyless = new class {
+			/**
+			 * No properties stored.
+			 *
+			 * @return array<string, mixed>|null
+			 */
+			public function getProperties(): ?array {
+				return null;
+			}//end getProperties()
+		};
+		$this->schemas->method('find')->willReturnCallback(static fn (string $id): ?object => ($id === 'leeg' ? $propertyless : null));
+		$this->store->method('store')->willReturn(['fileId' => 1, 'contentHash' => 'h']);
+		$this->templates->method('createTemplate')->willReturnArgument(0);
+		$docx = OfficeFixtures::docx(paragraphs: ['${wat}']);
+
+		foreach (['leeg', 'nul'] as $slug) {
+			$result = $this->service->create(fields: ['name' => 'B', 'namespace' => 'filinq', 'boundSchema' => $slug], fileName: 'b.docx', bytes: $docx);
+			$this->assertFalse($result['tagReport']['validated']);
+			$this->assertSame('Not validated: the schema "'.$slug.'" was not found.', $result['tagReport']['notice']);
+		}
+	}//end testASchemaWithoutUsablePropertiesIsReportedNotFound()
+
+	/**
+	 * A new source without text keeps the template's name as its content.
+	 *
+	 * @return void
+	 */
+	public function testANewSourceWithoutTextKeepsTheTemplateNameAsContent(): void {
+		$this->templates->method('getTemplate')->willReturn(['id' => 't-1', 'name' => 'Brief', 'templateType' => 'office']);
+		$this->store->method('store')->willReturn(['fileId' => 78, 'contentHash' => 'e']);
+		$this->templates->expects($this->once())->method('updateTemplate')
+			->with('t-1', $this->callback(static fn (array $data): bool => $data['content'] === 'Brief' && isset($data['_changelog']) === false))
+			->willReturnArgument(1);
+
+		$result = $this->service->replaceSource(id: 't-1', fileName: 'leeg.docx', bytes: OfficeFixtures::docx(paragraphs: []));
+
+		$this->assertSame('Brief', $result['template']['content']);
+	}//end testANewSourceWithoutTextKeepsTheTemplateNameAsContent()
+
+	/**
 	 * An ODT is converted to DOCX, the DOCX is the source, the ODT is kept beside it, and the result says so.
 	 *
 	 * @return void

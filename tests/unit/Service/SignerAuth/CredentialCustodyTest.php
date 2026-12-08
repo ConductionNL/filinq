@@ -139,6 +139,28 @@ class CredentialCustodyTest extends TestCase {
 	}//end testTheSettingsHoldOnlyAReference()
 
 	/**
+	 * Scopes must include openid, an out-of-range evidence window falls back to
+	 * 15 minutes, and an unknown broker field reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testScopesWindowAndUnknownFields(): void {
+		$settings = $this->settings();
+		$settings->update(data: ['scopes' => 'openid profile']);
+		$this->assertSame('openid profile', $settings->broker(field: 'scopes'));
+		$this->assertSame('', $settings->broker(field: 'clientSecret'));
+
+		$this->appConfig['signer_auth_evidence_max_age_minutes'] = '5000';
+		$this->assertSame(900, $settings->evidenceMaxAgeSeconds());
+		$this->appConfig['signer_auth_evidence_max_age_minutes'] = '30';
+		$this->assertSame(1800, $settings->evidenceMaxAgeSeconds());
+
+		$this->expectException(InvalidArgumentException::class);
+		$settings->update(data: ['scopes' => 'profile email']);
+
+	}//end testScopesWindowAndUnknownFields()
+
+	/**
 	 * After a full exchange neither the app config nor the settings response holds the secret.
 	 *
 	 * @return void

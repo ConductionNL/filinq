@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\ConformanceController;
+use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Kernel\Contracts\ConformanceServiceInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\VeraPdf\ConformanceGuidance;
@@ -152,6 +153,28 @@ class ConformanceControllerTest extends TestCase {
 		$this->assertSame([], $this->rows[ConformanceReportRepository::SCHEMA] ?? []);
 
 	}//end testNoValidatorIs503AndStoresNothing()
+
+	/**
+	 * A validator that ran out of time: 503 with reason timeout and the timeout sentence.
+	 *
+	 * @return void
+	 */
+	public function testATimedOutValidatorIs503SayingItTookTooLong(): void {
+		$conformance = $this->createMock(originalClassName: ConformanceServiceInterface::class);
+		$conformance->method('checkFile')->willThrowException(
+			exception: new VeraPdfException(reason: VeraPdfException::REASON_TIMEOUT, message: 'too slow')
+		);
+
+		$response = $this->controller(conformance: $conformance)->check(fileId: 42);
+
+		$this->assertSame(expected: 503, actual: $response->getStatus());
+		$this->assertSame(expected: VeraPdfException::REASON_TIMEOUT, actual: $response->getData()['reason']);
+		$this->assertSame(
+			expected: 'The PDF/A validator took too long and was stopped, so this document was not checked.',
+			actual: $response->getData()['error']
+		);
+
+	}//end testATimedOutValidatorIs503SayingItTookTooLong()
 
 	/**
 	 * A text file is not sent to a PDF validator.
