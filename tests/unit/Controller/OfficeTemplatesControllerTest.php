@@ -318,4 +318,82 @@ class OfficeTemplatesControllerTest extends TestCase {
 		$this->assertSame(['id' => 't-1', 'fieldMap' => ['naam_aanvrager' => 'aanvrager.naam']], $this->controller()->fieldMap(id: 't-1', fieldMap: ['naam_aanvrager' => 'aanvrager.naam'])->getData());
 		$this->assertSame(400, $this->controller()->fieldMap(id: 't-1', fieldMap: ['x' => 'y'])->getStatus());
 	}//end testTheFieldMapIsSet()
+	/**
+	 * Without a session every route answers 401 and nothing is read or written.
+	 *
+	 * @return void
+	 */
+	public function testEveryRouteWithoutASessionAnswers401(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$this->templates->expects($this->never())->method('getTemplate');
+		$this->service->expects($this->never())->method('setFieldMap');
+		$controller = new OfficeTemplatesController(
+			'filinq',
+			$this->request,
+			$this->service,
+			new TemplateRequestHandler($this->createMock(LoggerInterface::class)),
+			$session,
+			new OfficeTemplateReading(templates: $this->templates, renderer: $this->renderer, store: $this->store, data: $this->data)
+		);
+
+		$this->assertSame(401, $controller->newSource(id: 't-1')->getStatus());
+		$this->assertSame(401, $controller->source(id: 't-1')->getStatus());
+		$this->assertSame(401, $controller->preview(id: 't-1')->getStatus());
+		$this->assertSame(401, $controller->fieldMap(id: 't-1')->getStatus());
+	}//end testEveryRouteWithoutASessionAnswers401()
+
+	/**
+	 * A new source without an upload answers 400; a refused one 422 with its reason.
+	 *
+	 * @return void
+	 */
+	public function testANewSourceWithoutUploadOrRefusedIsAnswered(): void {
+		$this->request->method('getUploadedFile')->willReturnOnConsecutiveCalls(
+			null,
+			['name' => 'brief.docm', 'tmp_name' => $this->upload, 'error' => UPLOAD_ERR_OK]
+		);
+		$this->request->method('getParam')->willReturn(['not a string']);
+		$this->service->expects($this->once())->method('replaceSource')->with('t-1', 'brief.docm', 'docx-bytes', null)
+			->willThrowException(new OfficeSourceRefusedException('Macros are not allowed.', OfficeSourceRefusedException::REASON_MACRO));
+
+		$missing = $this->controller()->newSource(id: 't-1');
+		$refused = $this->controller()->newSource(id: 't-1');
+
+		$this->assertSame([400, ['error' => 'Upload a DOCX or ODT file as "file".']], [$missing->getStatus(), $missing->getData()]);
+		$this->assertSame([422, ['error' => 'Macros are not allowed.', 'reason' => 'macro']], [$refused->getStatus(), $refused->getData()]);
+	}//end testANewSourceWithoutUploadOrRefusedIsAnswered()
+
+	/**
+	 * An office template whose source is not stored answers 404.
+	 *
+	 * @return void
+	 */
+	public function testAnUnstoredSourceAnswers404(): void {
+		$this->templates->method('getTemplate')->willReturn(['id' => 't-1', 'templateType' => 'office', 'sourceFileId' => 8]);
+		$this->store->method('read')->with(8)->willReturn(null);
+
+		$response = $this->controller()->source(id: 't-1');
+
+		$this->assertSame([404, ['error' => 'The source file of this office template is not stored.']], [$response->getStatus(), $response->getData()]);
+	}//end testAnUnstoredSourceAnswers404()
+
+	/**
+	 * A failed preview answers the failure's code; a name with no safe characters becomes "template".
+	 *
+	 * @return void
+	 */
+	public function testPreviewFailureAndUnsafeName(): void {
+		$this->templates->method('getTemplate')->willReturn(['id' => 't-1', 'templateType' => 'office', 'name' => '???']);
+		$this->renderer->method('render')->willReturnOnConsecutiveCalls(
+			['html' => '', 'content' => '%PDF', 'warnings' => [], 'fragments' => []],
+			$this->throwException(new Exception('No backend could convert', 422))
+		);
+
+		$ok = $this->controller()->preview(id: 't-1');
+		$failed = $this->controller()->preview(id: 't-1');
+
+		$this->assertStringContainsString('filename="template.pdf"', $ok->getHeaders()['Content-Disposition']);
+		$this->assertSame([422, ['error' => 'No backend could convert']], [$failed->getStatus(), $failed->getData()]);
+	}//end testPreviewFailureAndUnsafeName()
 }//end class
