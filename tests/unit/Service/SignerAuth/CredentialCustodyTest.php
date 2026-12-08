@@ -192,4 +192,29 @@ class CredentialCustodyTest extends TestCase {
 		return $names;
 
 	}//end propertyNames()
+	/**
+	 * A broker the container cannot build, or one without resolveInjectable(), is not available.
+	 *
+	 * @return void
+	 */
+	public function testAnUnbuildableOrForeignBrokerIsNotAvailable(): void {
+		$failing = $this->createMock(ContainerInterface::class);
+		$failing->method('has')->willReturn(true);
+		$failing->method('get')->willThrowException(new \LogicException('cannot autowire'));
+		$foreign = $this->createMock(ContainerInterface::class);
+		$foreign->method('has')->willReturn(true);
+		$foreign->method('get')->willReturn(new \stdClass());
+
+		foreach ([$failing, $foreign] as $container) {
+			try {
+				(new BrokerCredentialResolver(container: $container, logger: $this->logger()))->resolve(credentialRef: $this->credentialRef);
+				$this->fail('The exchange should have stopped');
+			} catch (RuntimeException $e) {
+				$this->assertSame("OpenRegister's credential broker is not available", $e->getMessage());
+			}
+		}
+
+		$this->assertSame(['Filinq: OpenRegister credential broker could not be loaded {"reason":"LogicException"}'], $this->logLines);
+
+	}//end testAnUnbuildableOrForeignBrokerIsNotAvailable()
 }//end class
