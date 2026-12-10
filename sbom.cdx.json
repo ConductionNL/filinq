@@ -163,10 +163,10 @@
       ]
     },
     {
-      "bom-ref": "mpdf/mpdf-8.3.1.0",
+      "bom-ref": "mpdf/mpdf-8.3.2.0",
       "type": "library",
       "name": "mpdf",
-      "version": "v8.3.1",
+      "version": "v8.3.2",
       "group": "mpdf",
       "description": "PHP library generating PDF files from UTF-8 encoded HTML",
       "author": "Matěj Humpál, Ian Back",
@@ -177,17 +177,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/mpdf/mpdf@v8.3.1",
+      "purl": "pkg:composer/mpdf/mpdf@v8.3.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/mpdf/mpdf/zipball/2a454ec334109911fdb323a284c19dbf3f049810",
-          "comment": "dist reference: 2a454ec334109911fdb323a284c19dbf3f049810"
+          "url": "https://api.github.com/repos/mpdf/mpdf/zipball/d4e195a353fadecac99be69d9458007cc719acc5",
+          "comment": "dist reference: d4e195a353fadecac99be69d9458007cc719acc5"
         },
         {
           "type": "vcs",
           "url": "https://github.com/mpdf/mpdf.git",
-          "comment": "source reference: 2a454ec334109911fdb323a284c19dbf3f049810"
+          "comment": "source reference: d4e195a353fadecac99be69d9458007cc719acc5"
         },
         {
           "type": "website",
@@ -213,11 +213,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "2a454ec334109911fdb323a284c19dbf3f049810"
+          "value": "d4e195a353fadecac99be69d9458007cc719acc5"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "2a454ec334109911fdb323a284c19dbf3f049810"
+          "value": "d4e195a353fadecac99be69d9458007cc719acc5"
         },
         {
           "name": "cdx:composer:package:type",
@@ -332,10 +332,10 @@
       ]
     },
     {
-      "bom-ref": "myclabs/deep-copy-1.13.4.0",
+      "bom-ref": "myclabs/deep-copy-1.14.0.0",
       "type": "library",
       "name": "deep-copy",
-      "version": "1.13.4",
+      "version": "1.14.0",
       "group": "myclabs",
       "description": "Create deep copies (clones) of your objects",
       "licenses": [
@@ -345,17 +345,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/myclabs/deep-copy@1.13.4",
+      "purl": "pkg:composer/myclabs/deep-copy@1.14.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/myclabs/DeepCopy/zipball/07d290f0c47959fd5eed98c95ee5602db07e0b6a",
-          "comment": "dist reference: 07d290f0c47959fd5eed98c95ee5602db07e0b6a"
+          "url": "https://api.github.com/repos/myclabs/DeepCopy/zipball/8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae",
+          "comment": "dist reference: 8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
         },
         {
           "type": "vcs",
           "url": "https://github.com/myclabs/DeepCopy.git",
-          "comment": "source reference: 07d290f0c47959fd5eed98c95ee5602db07e0b6a"
+          "comment": "source reference: 8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
         },
         {
           "type": "issue-tracker",
@@ -364,18 +364,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/myclabs/DeepCopy/tree/1.13.4",
+          "url": "https://github.com/myclabs/DeepCopy/tree/1.14.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "07d290f0c47959fd5eed98c95ee5602db07e0b6a"
+          "value": "8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "07d290f0c47959fd5eed98c95ee5602db07e0b6a"
+          "value": "8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
         },
         {
           "name": "cdx:composer:package:type",
@@ -891,10 +891,10 @@
       ]
     },
     {
-      "bom-ref": "setasign/fpdi-2.6.8.0",
+      "bom-ref": "setasign/fpdi-2.6.11.0",
       "type": "library",
       "name": "fpdi",
-      "version": "v2.6.8",
+      "version": "v2.6.11",
       "group": "setasign",
       "description": "FPDI is a collection of PHP classes facilitating developers to read pages from existing PDF documents and use them as templates in FPDF. Because it is also possible to use FPDI with TCPDF, there are no fixed dependencies defined. Please see suggestions for packages which evaluates the dependencies automatically.",
       "author": "Jan Slabon, Maximilian Kresse",
@@ -905,17 +905,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/setasign/fpdi@v2.6.8",
+      "purl": "pkg:composer/setasign/fpdi@v2.6.11",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/Setasign/FPDI/zipball/881945be29a4996ad3d008eb18ddc01fa3df890c",
-          "comment": "dist reference: 881945be29a4996ad3d008eb18ddc01fa3df890c"
+          "url": "https://api.github.com/repos/Setasign/FPDI/zipball/86bed1cb94302017c5730ce0c3cbcac4aa26d138",
+          "comment": "dist reference: 86bed1cb94302017c5730ce0c3cbcac4aa26d138"
         },
         {
           "type": "vcs",
           "url": "https://github.com/Setasign/FPDI.git",
-          "comment": "source reference: 881945be29a4996ad3d008eb18ddc01fa3df890c"
+          "comment": "source reference: 86bed1cb94302017c5730ce0c3cbcac4aa26d138"
         },
         {
           "type": "website",
@@ -929,18 +929,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/Setasign/FPDI/tree/v2.6.8",
+          "url": "https://github.com/Setasign/FPDI/tree/v2.6.11",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "881945be29a4996ad3d008eb18ddc01fa3df890c"
+          "value": "86bed1cb94302017c5730ce0c3cbcac4aa26d138"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "881945be29a4996ad3d008eb18ddc01fa3df890c"
+          "value": "86bed1cb94302017c5730ce0c3cbcac4aa26d138"
         },
         {
           "name": "cdx:composer:package:type",
@@ -26300,15 +26300,15 @@
       "ref": "adbario/php-dot-notation-3.6.0.0"
     },
     {
-      "ref": "mpdf/mpdf-8.3.1.0",
+      "ref": "mpdf/mpdf-8.3.2.0",
       "dependsOn": [
         "mpdf/psr-http-message-shim-2.0.1.0",
         "mpdf/psr-log-aware-trait-3.0.0.0",
-        "myclabs/deep-copy-1.13.4.0",
+        "myclabs/deep-copy-1.14.0.0",
         "paragonie/random_compat-9.99.100.0",
         "psr/http-message-2.0.0.0",
         "psr/log-3.0.2.0",
-        "setasign/fpdi-2.6.8.0"
+        "setasign/fpdi-2.6.11.0"
       ]
     },
     {
@@ -26324,7 +26324,7 @@
       ]
     },
     {
-      "ref": "myclabs/deep-copy-1.13.4.0"
+      "ref": "myclabs/deep-copy-1.14.0.0"
     },
     {
       "ref": "opis/json-schema-2.6.3.0",
@@ -26364,7 +26364,7 @@
       "ref": "setasign/fpdf-1.9.0.0"
     },
     {
-      "ref": "setasign/fpdi-2.6.8.0"
+      "ref": "setasign/fpdi-2.6.11.0"
     },
     {
       "ref": "symfony/deprecation-contracts-3.8.1.0"
@@ -26488,7 +26488,7 @@
       "ref": "conductionnl/filinq-1.0.0.0",
       "dependsOn": [
         "adbario/php-dot-notation-3.6.0.0",
-        "mpdf/mpdf-8.3.1.0",
+        "mpdf/mpdf-8.3.2.0",
         "opis/json-schema-2.6.3.0",
         "phpoffice/phpword-1.4.0.0",
         "psr/log-3.0.2.0",
