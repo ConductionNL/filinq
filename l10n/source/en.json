@@ -3007,6 +3007,7 @@
         "Type the password of the PDF.": "Type the password of the PDF.",
         "The password is not correct": "The password is not correct",
         "This document is final and cannot be changed": "This document is final and cannot be changed",
+        "This PDF has no password": "This PDF has no password",
         "qpdf is not installed on this server": "qpdf is not installed on this server",
         "This file is not a PDF.": "This file is not a PDF.",
         "The password could not be removed from this PDF.": "The password could not be removed from this PDF.",

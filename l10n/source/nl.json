@@ -3091,6 +3091,7 @@
         "Type the password of the PDF.": "Typ het wachtwoord van de pdf.",
         "The password is not correct": "Het wachtwoord is niet juist",
         "This document is final and cannot be changed": "Dit document is definitief en kan niet worden gewijzigd",
+        "This PDF has no password": "Deze pdf heeft geen wachtwoord",
         "qpdf is not installed on this server": "qpdf is niet geïnstalleerd op deze server",
         "This file is not a PDF.": "Dit bestand is geen pdf.",
         "The password could not be removed from this PDF.": "Het wachtwoord kon niet van deze pdf worden verwijderd.",
