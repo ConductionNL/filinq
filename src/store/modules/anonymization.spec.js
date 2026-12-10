@@ -1272,3 +1272,74 @@ describe('ensureExtracted: the opened entry stays reactive', () => {
 		expect(store.findByFileId(7).status).toBe('extracted')
 	})
 })
+
+describe('loadAnonymizedEntities: a placeholder number is not an entity id', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		jest.clearAllMocks()
+	})
+
+	it('resolves each placeholder through the relation that recorded it', async () => {
+		const { extractDocumentText } = jest.requireMock('../../services/fileViewerService.js')
+		extractDocumentText.mockResolvedValue('Naam [BSN: 1] mail [EMAIL: 2] en weer [BSN: 1]')
+		axios.get.mockImplementation((url, config) => {
+			if (url.endsWith('/anonymizationLink')) {
+				return Promise.resolve({ data: { results: [{ id: 'l1', sourceFileId: 40, anonymizedFileId: 41 }] } })
+			}
+			if (url.endsWith('/api/entity-relations')) {
+				expect(config.params).toEqual({ fileId: 40 })
+				return Promise.resolve({
+					data: {
+						results: [
+							// The signature region: burned, no placeholder in the text.
+							{ entityId: 1, anonymizedValue: null },
+							{ entityId: 7, anonymizedValue: '[BSN: 1]' },
+							{ entityId: 9, anonymizedValue: '[EMAIL: 2]' },
+						],
+					},
+				})
+			}
+			const values = { 7: ['SSN', '111222333'], 9: ['EMAIL', 'a@b.nl'] }
+			const id = Number(url.split('/').pop())
+			if (!values[id]) {
+				return Promise.reject(new Error('looked up entity ' + id))
+			}
+			return Promise.resolve({ data: { data: { type: values[id][0], value: values[id][1] } } })
+		})
+
+		const store = useAnonymizationStore()
+		const entry = await store.loadAnonymizedEntities(
+			{ fileId: 41, fileName: 'scan.pdf', path: '/scan.pdf' },
+			{ push: false },
+		)
+
+		expect(entry.entities.map((e) => [e.type, e.value, e.placeholder, e.count])).toEqual([
+			['SSN', '111222333', '[BSN: 1]', 2],
+			['EMAIL', 'a@b.nl', '[EMAIL: 2]', 1],
+		])
+		expect(axios.get).not.toHaveBeenCalledWith('/apps/openregister/api/entities/1')
+		expect(axios.get).not.toHaveBeenCalledWith('/apps/openregister/api/entities/2')
+	})
+
+	it('leaves a placeholder unresolved when no relation recorded it', async () => {
+		const { extractDocumentText } = jest.requireMock('../../services/fileViewerService.js')
+		extractDocumentText.mockResolvedValue('[BSN: 3]')
+		axios.get.mockImplementation((url) => {
+			if (url.endsWith('/anonymizationLink')) {
+				return Promise.resolve({ data: { results: [] } })
+			}
+			return Promise.reject(new Error('unexpected ' + url))
+		})
+
+		const store = useAnonymizationStore()
+		const entry = await store.loadAnonymizedEntities(
+			{ fileId: 41, fileName: 'a.docx', path: '/a.docx' },
+			{ push: false },
+		)
+
+		expect(entry.entities).toEqual([
+			expect.objectContaining({ type: 'BSN', value: null, entityId: null, placeholder: '[BSN: 3]' }),
+		])
+		expect(axios.get).toHaveBeenCalledTimes(1)
+	})
+})

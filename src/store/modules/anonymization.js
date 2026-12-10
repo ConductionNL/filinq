@@ -424,27 +424,82 @@ function resolvedFields(ph, body) {
 }
 
 /**
- * Resolve one `[<TYPE>: <id>]` placeholder to its source entity. A failed
+ * The lookup key of a placeholder: its type label and its number.
+ *
+ * @param {{type: string, entityId: number}} ph The placeholder.
+ * @return {string}
+ */
+function placeholderKey(ph) {
+	return `${ph.type}:${ph.entityId}`
+}
+
+/**
+ * Which source entity each placeholder of an anonymised copy stands for.
+ *
+ * A placeholder's number is scope-local (OpenRegister's
+ * PlaceholderIdTranslator numbers the entities of one document or dossier
+ * 1, 2, 3, ...); it is NOT the entity id. The anonymise run records the
+ * placeholder it wrote on each of the source file's relations
+ * (`anonymizedValue`), so that record is the only safe way back to the
+ * entity. Null when the source is unknown or its relations cannot be read.
+ *
+ * @param {number|null|undefined} sourceFileId The source file's id.
+ * @return {Promise<Map<string, number>|null>}
+ */
+async function placeholderEntityMap(sourceFileId) {
+	if (!sourceFileId) {
+		return null
+	}
+	try {
+		const r = await axios.get(
+			generateUrl('/apps/openregister/api/entity-relations'),
+			{ params: { fileId: sourceFileId } },
+		)
+		const map = new Map()
+		for (const rel of r.data?.results || []) {
+			if (!rel.anonymizedValue || rel.entityId === null || rel.entityId === undefined) {
+				continue
+			}
+			for (const ph of parsePlaceholders(rel.anonymizedValue)) {
+				map.set(placeholderKey(ph), Number(rel.entityId))
+			}
+		}
+		return map
+	} catch (err) {
+		console.error(`Failed to read the placeholders of file ${sourceFileId}:`, err)
+		return null
+	}
+}
+
+/**
+ * Resolve one `[<TYPE>: <number>]` placeholder to its source entity. A failed
  * lookup (deleted entity, permission) degrades to a placeholder-only row
- * rather than dropping the occurrence.
+ * rather than dropping the occurrence. A placeholder the run did not record
+ * stays unresolved: looking its number up as an entity id would show some
+ * other entity's value.
  *
  * @param {{entityId: number, type: string, count: number}} ph The placeholder.
+ * @param {Map<string, number>|null} entityIds Placeholder key to source entity id.
  * @return {Promise<object>} The review row.
  */
-async function resolvePlaceholder(ph) {
+async function resolvePlaceholder(ph, entityIds) {
+	const entityId = entityIds?.get(placeholderKey(ph)) ?? null
 	const row = {
 		type: ph.type,
 		value: null,
 		confidence: null,
-		entityId: ph.entityId,
+		entityId,
 		count: ph.count,
 		bases: [],
 		placeholder: `[${ph.type}: ${ph.entityId}]`,
 		_resolveError: null,
 	}
+	if (entityId === null) {
+		return row
+	}
 	try {
 		const r = await axios.get(
-			generateUrl(`/apps/openregister/api/entities/${ph.entityId}`),
+			generateUrl(`/apps/openregister/api/entities/${entityId}`),
 		)
 		return { ...row, ...resolvedFields(ph, r.data) }
 	} catch (err) {
@@ -1713,8 +1768,11 @@ export const useAnonymizationStore = defineStore('anonymization', {
 
 			// Collapse rows duplicated by the extract-append bug so the same
 			// removed value is shown once (see entity-double-extract TODO).
+			const entityIds = await placeholderEntityMap(link?.sourceFileId)
 			const deduped = dedupeAnonEntities(
-				await Promise.all(placeholders.map(resolvePlaceholder)),
+				await Promise.all(
+					placeholders.map((ph) => resolvePlaceholder(ph, entityIds)),
+				),
 			)
 			const entry = {
 				...anonymizedEntry(fileMeta, link),

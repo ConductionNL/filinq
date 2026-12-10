@@ -163,8 +163,13 @@ const documentRecordId = computed(() =>
 				     could not be fully removed (e.g. text recognised across table
 				     cells that is not contiguous in the document). Refining
 				     entities is not part of this result view, so we only flag the
-				     residuals and tell the operator to check the file. -->
-				<NcNoteCard v-else type="warning">
+				     residuals and tell the operator to check the file. Its own
+				     condition: a `v-else` here bound to the sanitisation card above,
+				     so a complete run without a sanitisation report showed both. -->
+				<NcNoteCard
+					v-if="entry.complete === false"
+					type="warning"
+					data-testid="anonymisation-incomplete">
 					<div>{{ t('filinq', 'Anonymisation incomplete') }}</div>
 					<div class="muted">
 						{{
