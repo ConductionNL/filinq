@@ -373,6 +373,28 @@ class LegalHoldCaseServiceTest extends TestCase {
 	}//end testAddingScopeFreezesOnlyTheAdditions()
 
 	/**
+	 * Adding only references the case already holds freezes nothing and returns the case as it was.
+	 *
+	 * @return void
+	 */
+	public function testAddingOnlyKnownScopeChangesNothing(): void {
+		$this->record(uuid: 'doc-1');
+		$service = $this->service();
+		$case = $service->place(input: $this->input(documents: ['doc-1']), userId: 'alice');
+		$this->holdService->calls = [];
+		$this->sent = [];
+		$stored = $this->cases[$case['uuid']];
+
+		$result = $service->addScope(uuid: $case['uuid'], input: ['scopeDocuments' => ['doc-1']], userId: 'alice');
+
+		$this->assertSame([], $this->holdService->calls);
+		$this->assertSame([], $this->sent, 'nobody is told again about a hold that did not grow');
+		$this->assertSame(['doc-1'], $result['scopeDocuments']);
+		$this->assertSame($stored, $this->cases[$case['uuid']]);
+
+	}//end testAddingOnlyKnownScopeChangesNothing()
+
+	/**
 	 * After release the record's hold history has the whole entry, and the case is still in the register.
 	 *
 	 * @return void

@@ -51,11 +51,19 @@ Verified 2026-11-13 on development: `SigningEventRegistrar` registers the three 
 
 ## 5. Approving vocabulary
 
-- [ ] 5.1 When the deferred write path provisions a signing sequence, its
+- [x] 5.1 When the deferred write path provisions a signing sequence, its
       template declares `approvingOutcomes: ["approved"]` (OpenRegister
       `a-sequence-advances-only-on-an-approving-outcome`), so a signer who
       only ticks a task `done` has not signed and the next signer is not asked.
       **Acceptance:** a test provisions a two-signer sequence and asserts the
       template carries the key; completing position 1 with `done` leaves
       position 2 not enabled.
-      **Not built:** filinq has no path that provisions a signing sequence yet (design: deferred), so there is no template to put the key on.
+      **Built (Ruben, 10 Dec decision 8: build now):** `Service/Signing/SigningSequenceProvisioner`
+      builds the signing template (one position per signer role, in order, chain key `signing`,
+      `approvingOutcomes: ["approved"]`) and provisions it through OR's
+      `TaskSequenceServiceInterface`, resolved by FQN so filinq still loads without OR.
+      `SigningSequenceProvisionerTest` provisions a two-signer sequence and asserts the key (4 tests).
+      Live 2026-12-10 on NC 34 (sqlite) + OpenRegister main 02bc3197: two-signer sequence, position 1
+      completed `done` -> position 2 `terminated`, sequence `undecided`; completed `approved` ->
+      position 2 `enabled`, sequence `running`. The `SigningService` rows are not yet replaced by the
+      sequence (design D-6); that rewrite calls this provisioner.

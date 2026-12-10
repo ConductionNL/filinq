@@ -231,4 +231,25 @@ class MailArchiveImportControllerTest extends TestCase {
 		}
 
 	}//end testEachRouteDeclaresItsAccess()
+	/**
+	 * A refusal with a status outside the known ones is a 500; a not-found failure is a 404 without a log line.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRefusalCodeIs500AndANotFoundIs404(): void {
+		$this->imports->method('get')->willThrowException(new InvalidArgumentException('odd', 418));
+		$this->imports->method('cancel')->willThrowException(new RuntimeException('gone', 404));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+		$controller = $this->controller(logger: $logger);
+
+		$odd = $controller->show(uuid: 'import-1');
+		$this->assertSame(500, $odd->getStatus());
+		$this->assertSame(['error' => 'odd'], $odd->getData());
+
+		$gone = $controller->cancel(uuid: 'import-1');
+		$this->assertSame(404, $gone->getStatus());
+		$this->assertSame(['error' => 'Not found'], $gone->getData());
+
+	}//end testAnUnknownRefusalCodeIs500AndANotFoundIs404()
 }//end class

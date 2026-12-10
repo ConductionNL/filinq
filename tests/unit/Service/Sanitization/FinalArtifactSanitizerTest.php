@@ -202,4 +202,25 @@ class FinalArtifactSanitizerTest extends TestCase {
 		$this->assertSame('internal', $out['sanitizationWarning']['code']);
 
 	}//end testAFailureWithoutAMessageReadsInternal()
+	/**
+	 * A delivered file whose owner cannot be read, or has none, gives no acting user: nothing runs.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOrMissingOwnerWarnsWithoutRunning(): void {
+		$service = $this->createMock(DocumentSanitizationServiceInterface::class);
+		$service->expects($this->never())->method('sanitize');
+		$sanitizer = new FinalArtifactSanitizer(sanitizer: $service, logger: new NullLogger());
+
+		$throwing = $this->createMock(File::class);
+		$throwing->method('getOwner')->willThrowException(new \RuntimeException('storage gone'));
+		$out = $sanitizer->apply(resultInfo: self::runResult(), context: ['anonymisedNode' => $throwing]);
+		$this->assertSame('no_acting_user', $out['sanitizationWarning']['code']);
+
+		$ownerless = $this->createMock(File::class);
+		$ownerless->method('getOwner')->willReturn(null);
+		$out = $sanitizer->apply(resultInfo: self::runResult(), context: ['anonymisedNode' => $ownerless]);
+		$this->assertSame('no_acting_user', $out['sanitizationWarning']['code']);
+
+	}//end testAnUnreadableOrMissingOwnerWarnsWithoutRunning()
 }//end class

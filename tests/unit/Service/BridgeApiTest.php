@@ -46,4 +46,17 @@ class BridgeApiTest extends TestCase {
 
 		$this->assertSame(expected: [['uuid' => 'd-1']], actual: $api->processed(sourceFileId: 1101, resultFileId: 2201));
 	}//end testProcessedIsHandedToTheBridge()
+
+	/**
+	 * The sources come straight from BridgeService::sources().
+	 *
+	 * @return void
+	 */
+	public function testSourcesComeFromTheBridge(): void {
+		$bridge = $this->createMock(originalClassName: BridgeService::class);
+		$bridge->expects($this->once())->method('sources')->willReturn([['id' => 'zgw-1', 'healthy' => true]]);
+		$api = new BridgeApi(bridge: $bridge, pickUp: $this->createMock(originalClassName: BridgeDossierPickUp::class));
+
+		$this->assertSame(expected: [['id' => 'zgw-1', 'healthy' => true]], actual: $api->sources());
+	}//end testSourcesComeFromTheBridge()
 }//end class

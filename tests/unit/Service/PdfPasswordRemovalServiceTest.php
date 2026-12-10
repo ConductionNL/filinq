@@ -101,6 +101,17 @@ class PdfPasswordRemovalServiceTest extends TestCase {
 		);
 	}
 
+	public function testAPdfWithoutAPasswordWritesNoCopy(): void {
+		$this->final->method('refusalFor')->willReturn(null);
+		$this->qpdf->method('isAvailable')->willReturn(true);
+		$this->qpdf->expects($this->once())->method('isEncrypted')->with("%PDF-1.7\n/Encrypt")->willReturn(false);
+		$this->qpdf->expects($this->never())->method('decrypt');
+		$this->folder->expects($this->never())->method('newFile');
+		$this->validation->expects($this->never())->method('validate');
+
+		$this->assertSame(['outcome' => 'not-encrypted'], $this->service()->unlock($this->locked(), self::PASSWORD));
+	}
+
 	public function testAWrongPasswordWritesNothing(): void {
 		$this->final->method('refusalFor')->willReturn(null);
 		$this->qpdf->method('isAvailable')->willReturn(true);
