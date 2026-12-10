@@ -70,6 +70,46 @@ const documentRecordId = computed(() =>
 			</div>
 		</template>
 		<div class="file-viewer-sidebar">
+			<!-- Detection warnings sit above the list they qualify: below it the
+			     sticky action bar covered them (1440x900, image-redaction 5.4). -->
+			<!-- A scan detection could not read (ocr-trigger-surface): an empty
+			     entity list here does not mean the document is clean. -->
+			<!-- The organisation's language model could not run, so the default
+			     detection produced these entities (llm-entity-detection-provider). -->
+			<NcNoteCard
+				v-if="entry && entry.detectionFellBack"
+				type="warning"
+				class="detection-fallback-warning"
+				data-testid="detection-fallback-warning">
+				{{ entry.detectionWarning }}
+			</NcNoteCard>
+			<p
+				v-else-if="entry && entry.detectionProvider === 'llm'"
+				class="detection-provider-note"
+				data-testid="detection-provider-note">
+				{{ t('filinq', 'These entities were found by the local language model.') }}
+			</p>
+
+			<NcNoteCard
+				v-if="entry && entry.ocrWarning"
+				type="warning"
+				class="ocr-warning">
+				{{ entry.ocrWarning }}
+			</NcNoteCard>
+
+			<NcNoteCard
+				v-if="entry && entry.imageWarning"
+				type="warning"
+				class="image-warning"
+				data-testid="image-redaction-warning">
+				{{ entry.imageWarning }}
+			</NcNoteCard>
+			<NcNoteCard
+				v-if="entry && imageRedactionPendingNote"
+				type="warning"
+				data-testid="image-redaction-pending">
+				{{ imageRedactionPendingNote }}
+			</NcNoteCard>
 			<!-- Loading state: skeletons while ensureExtracted resolves. -->
 			<div v-if="isLoading" class="entities-list">
 				<DdEntityCard v-for="i in 4" :key="'skeleton-' + i" loading />
@@ -292,48 +332,6 @@ const documentRecordId = computed(() =>
 						anonymizationStore.setEntityBases(entry, idx, $event)
 					" />
 			</div>
-			<!-- Read-only files_confidential sensitivity signal (files-confidential-labels).
-			     Informational only — carries no action, hidden when no label resolved.
-			     Independent of the state chain above so it stays visible alongside
-			     whichever review state is currently showing. -->
-			<!-- A scan detection could not read (ocr-trigger-surface): an empty
-			     entity list here does not mean the document is clean. -->
-			<!-- The organisation's language model could not run, so the default
-			     detection produced these entities (llm-entity-detection-provider). -->
-			<NcNoteCard
-				v-if="entry && entry.detectionFellBack"
-				type="warning"
-				class="detection-fallback-warning"
-				data-testid="detection-fallback-warning">
-				{{ entry.detectionWarning }}
-			</NcNoteCard>
-			<p
-				v-else-if="entry && entry.detectionProvider === 'llm'"
-				class="detection-provider-note"
-				data-testid="detection-provider-note">
-				{{ t('filinq', 'These entities were found by the local language model.') }}
-			</p>
-
-			<NcNoteCard
-				v-if="entry && entry.ocrWarning"
-				type="warning"
-				class="ocr-warning">
-				{{ entry.ocrWarning }}
-			</NcNoteCard>
-
-			<NcNoteCard
-				v-if="entry && entry.imageWarning"
-				type="warning"
-				class="image-warning"
-				data-testid="image-redaction-warning">
-				{{ entry.imageWarning }}
-			</NcNoteCard>
-			<NcNoteCard
-				v-if="entry && imageRedactionPendingNote"
-				type="warning"
-				data-testid="image-redaction-pending">
-				{{ imageRedactionPendingNote }}
-			</NcNoteCard>
 
 			<!-- A page, a range of pages or the whole document in one action
 			     (image-redaction REQ-DDIMR-009): each decision is one row with
@@ -371,6 +369,10 @@ const documentRecordId = computed(() =>
 				@decided="onScopeDecided"
 				@close="scopeOpen = false" />
 
+			<!-- Read-only files_confidential sensitivity signal (files-confidential-labels).
+			     Informational only — carries no action, hidden when no label resolved.
+			     Independent of the state chain above so it stays visible alongside
+			     whichever review state is currently showing. -->
 			<div
 				v-if="entry && entry.confidentialityLabel"
 				class="confidentiality-chip-row">
