@@ -185,4 +185,44 @@ class PdfMergerTest extends TestCase {
 		$this->assertSame(3, $this->pageCount($merged));
 		$this->assertStringContainsString('/Outlines', $merged);
 	}//end testMergePdfsUsesTheAppsMpdfConfiguration()
+
+	/**
+	 * A stream that opens but has no pages is unreadable, and nothing is imported.
+	 *
+	 * @return void
+	 */
+	public function testAStreamWithoutPagesIsUnreadable(): void {
+		$mpdf = $this->createMock(Mpdf::class);
+		$mpdf->method('setSourceFile')->willReturn(0);
+		$mpdf->expects($this->never())->method('importPage');
+
+		try {
+			$this->merger()->merge(mpdf: $mpdf, pdfs: ['%PDF-1.4 no pages']);
+			$this->fail('A stream without pages must fail the merge.');
+		} catch (PdfMergeException $e) {
+			$this->assertSame(0, $e->getStreamIndex());
+			$this->assertNull($e->getPrevious());
+		}
+	}//end testAStreamWithoutPagesIsUnreadable()
+
+	/**
+	 * A stream that passed the check but fails on import is named by its index, with the cause.
+	 *
+	 * @return void
+	 */
+	public function testAStreamThatFailsOnImportIsNamedByItsIndex(): void {
+		$mpdf = $this->createMock(Mpdf::class);
+		$mpdf->method('setSourceFile')->willReturn(1);
+		$cause = new \RuntimeException('template gone');
+		$mpdf->method('importPage')->willThrowException($cause);
+		$mpdf->expects($this->never())->method('Output');
+
+		try {
+			$this->merger()->merge(mpdf: $mpdf, pdfs: ['%PDF-1.4 a', '%PDF-1.4 b']);
+			$this->fail('An import failure must fail the merge.');
+		} catch (PdfMergeException $e) {
+			$this->assertSame(0, $e->getStreamIndex());
+			$this->assertSame($cause, $e->getPrevious());
+		}
+	}//end testAStreamThatFailsOnImportIsNamedByItsIndex()
 }//end class

@@ -256,4 +256,33 @@ class ConvertToPdfaOperationTest extends TestCase {
 		$this->assertSame('target_folder_unavailable', $this->execute($source, ['targetFolder' => '../../other'])->reason);
 
 	}//end testAClimbingTargetIsRefusedAtRunTime()
+
+	/**
+	 * An existing target folder is reused, and an intermediate that cannot be deleted does not fail the run.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingTargetFolderIsReusedAndAStuckIntermediateIsTolerated(): void {
+		$source = $this->source('besluit.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+		$this->parent->method('nodeExists')->with('besluit.pdf')->willReturn(false);
+		$intermediate = $this->createMock(File::class);
+		$intermediate->expects($this->once())->method('delete')->willThrowException(new \RuntimeException('locked'));
+		$this->pdf->method('convertToPdf')->willReturn($intermediate);
+		$this->pdfa->method('convertExistingPdf')
+			->willReturn(['content' => '%PDF-A', 'checksumSha256' => 'x', 'pages' => 1, 'conformance' => 'PDF/A-3b', 'verified' => 'true']);
+		$archief = $this->createMock(Folder::class);
+		$jaar = $this->createMock(Folder::class);
+		$this->home->method('nodeExists')->with('Archief')->willReturn(true);
+		$this->home->expects($this->once())->method('get')->with('Archief')->willReturn($archief);
+		$this->home->expects($this->never())->method('newFolder');
+		$archief->method('nodeExists')->with('2026')->willReturn(true);
+		$archief->expects($this->once())->method('get')->with('2026')->willReturn($jaar);
+		$jaar->expects($this->once())->method('newFile')->with('besluit.pdfa.pdf', '%PDF-A')->willReturn($this->written(812102));
+
+		$outcome = $this->execute($source, ['targetFolder' => 'Archief/2026']);
+
+		$this->assertSame('succeeded', $outcome->status);
+		$this->assertSame(812102, $outcome->producedFileId);
+
+	}//end testAnExistingTargetFolderIsReusedAndAStuckIntermediateIsTolerated()
 }//end class

@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Waarmerk;
 
+use OCA\Filinq\Exception\WaarmerkRefusedException;
 use OCA\Filinq\Service\Waarmerk\WaarmerkCms;
 use PHPUnit\Framework\TestCase;
 
@@ -81,4 +82,22 @@ class WaarmerkCmsTest extends TestCase {
 		$forged = $cms->sign(hash: $hash, certificatePem: $other['cert'], keyPem: $other['key']);
 		$this->assertNull($cms->verify(hash: $hash, cmsBase64: $forged, fingerprint: $fingerprint));
 	}//end testFailsClosed()
+
+	/**
+	 * A key that does not belong to the certificate makes no signature: a 503 refusal.
+	 *
+	 * @return void
+	 */
+	public function testAMismatchedKeyIsRefused(): void {
+		$pair = WaarmerkKeyPair::make();
+		$other = WaarmerkKeyPair::make(organisation: 'Gemeente Elders');
+
+		try {
+			(new WaarmerkCms())->sign(hash: hash('sha256', 'sealed bytes'), certificatePem: $pair['cert'], keyPem: $other['key']);
+			$this->fail('A mismatched key must not sign.');
+		} catch (WaarmerkRefusedException $e) {
+			$this->assertSame(503, $e->getStatus());
+			$this->assertSame('The waarmerk signature could not be made', $e->getMessage());
+		}
+	}//end testAMismatchedKeyIsRefused()
 }//end class

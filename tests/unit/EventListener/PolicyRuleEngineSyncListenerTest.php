@@ -58,6 +58,21 @@ class PolicyRuleEngineSyncListenerTest extends TestCase {
 	}//end testATermRuleWriteReachesTheEngine()
 
 	/**
+	 * An object whose schema cannot be resolved is not a term rule: the engine is not touched.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaIsLeftAlone(): void {
+		$move = $this->createMock(originalClassName: EnginePolicyMove::class);
+		$move->expects($this->never())->method('ruleWritten');
+		$move->expects($this->never())->method('ruleDeleted');
+		$listener = new PolicyRuleEngineSyncListener(move: $move, container: $this->schemas());
+
+		$listener->handle(event: new ObjectCreatedEvent(object: self::object(uuid: 'u-1', schema: '42')));
+		$listener->handle(event: new ObjectDeletedEvent(object: self::object(uuid: 'u-2', schema: '42')));
+	}//end testAnUnresolvableSchemaIsLeftAlone()
+
+	/**
 	 * An OpenRegister object of one schema.
 	 *
 	 * @param string $uuid   The uuid.

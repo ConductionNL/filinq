@@ -28,11 +28,15 @@ use OCA\Filinq\Flow\Operation\RunOcrOperation;
 use OCA\Filinq\Flow\Operation\RunValidationOperation;
 use OCA\Filinq\Flow\RegisterFlowOperationsListener;
 use OCP\EventDispatcher\Event;
+use OCP\Util;
+use OCP\WorkflowEngine\Events\LoadSettingsScriptsEvent;
 use OCP\WorkflowEngine\Events\RegisterOperationsEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+
+require_once __DIR__ . '/../Dashboard/Stubs/RecordingOcpUtil.php';
 
 /**
  * Tests RegisterFlowOperationsListener.
@@ -112,4 +116,24 @@ class RegisterFlowOperationsListenerTest extends TestCase {
 		(new RegisterFlowOperationsListener($container, $this->createMock(LoggerInterface::class)))->handle(new Event());
 
 	}//end testOtherEventsAreIgnored()
+	/**
+	 * The Flow settings page gets the operations' script, and no operation is built for it.
+	 *
+	 * @return void
+	 */
+	public function testTheSettingsPageLoadsTheOperationsScript(): void {
+		if (property_exists(Util::class, 'recordedScripts') === false) {
+			$this->markTestSkipped('The real OCP\\Util is loaded; its addScript needs a booted server.');
+		}
+
+		Util::$recordedScripts = [];
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		(new RegisterFlowOperationsListener($container, $this->createMock(LoggerInterface::class)))->handle(new LoadSettingsScriptsEvent());
+
+		$this->assertSame([['filinq', RegisterFlowOperationsListener::SCRIPT, 'core', false]], Util::$recordedScripts);
+		Util::$recordedScripts = [];
+
+	}//end testTheSettingsPageLoadsTheOperationsScript()
 }//end class
