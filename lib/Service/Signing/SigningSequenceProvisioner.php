@@ -19,7 +19,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/migrate-signing-to-or-tasks/tasks.md#5-1
+ * @spec openspec/changes/archive/2026-12-10-migrate-signing-to-or-tasks/tasks.md#5-1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/migrate-signing-to-or-tasks/tasks.md#5-1
+ * @spec openspec/changes/archive/2026-12-10-migrate-signing-to-or-tasks/tasks.md#5-1
  */
 class SigningSequenceProvisioner {
 
@@ -97,7 +97,7 @@ class SigningSequenceProvisioner {
 	 *
 	 * @throws InvalidArgumentException When no signer role is given or a role is blank.
 	 *
-	 * @spec openspec/changes/migrate-signing-to-or-tasks/tasks.md#5-1
+	 * @spec openspec/changes/archive/2026-12-10-migrate-signing-to-or-tasks/tasks.md#5-1
 	 */
 	public function template(array $signerRoles): array {
 		$positions = [];
@@ -139,7 +139,7 @@ class SigningSequenceProvisioner {
 	 * @throws InvalidArgumentException When the request uuid or a signer role is blank.
 	 * @throws RuntimeException         When OpenRegister's sequence service is unavailable.
 	 *
-	 * @spec openspec/changes/migrate-signing-to-or-tasks/tasks.md#5-1
+	 * @spec openspec/changes/archive/2026-12-10-migrate-signing-to-or-tasks/tasks.md#5-1
 	 */
 	public function provision(string $requestUuid, array $signerRoles, ?string $requesterId=null, ?int $registerId=null): object {
 		if (trim($requestUuid) === '') {
