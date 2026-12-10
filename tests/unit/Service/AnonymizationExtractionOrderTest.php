@@ -60,10 +60,11 @@ class AnonymizationExtractionOrderTest extends TestCase {
 	 *
 	 * @param \Throwable|null $extractFails What extractFile throws, if anything.
 	 * @param LoggerInterface|null $logger Optional logger.
+	 * @param array<string, mixed> $ocrFields What the OCR fallback answers.
 	 *
 	 * @return AnonymizationService
 	 */
-	private function service(?\Throwable $extractFails = null, ?LoggerInterface $logger = null): AnonymizationService {
+	private function service(?\Throwable $extractFails = null, ?LoggerInterface $logger = null, array $ocrFields = ['ocrApplied' => true, 'riskLevel' => 'from-ocr']): AnonymizationService {
 		$log = &$this->log;
 		$extractor = new class($log, $extractFails) {
 			public function __construct(
@@ -114,9 +115,9 @@ class AnonymizationExtractionOrderTest extends TestCase {
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
 		$ocr = $this->getMockBuilder(OcrExtractionFallback::class)->disableOriginalConstructor()->onlyMethods(['afterExtraction'])->getMock();
-		$ocr->method('afterExtraction')->willReturnCallback(function (int $fileId, object $textExtractor, bool $force) use (&$log, $extractor) {
+		$ocr->method('afterExtraction')->willReturnCallback(function (int $fileId, object $textExtractor, bool $force) use (&$log, $extractor, $ocrFields) {
 			$log[] = 'afterExtraction ' . $fileId . ' ' . var_export($force, true) . ' ' . var_export($textExtractor === $extractor, true);
-			return ['ocrApplied' => true, 'riskLevel' => 'from-ocr'];
+			return $ocrFields;
 		});
 
 		$dictionary = $this->createMock(CustomDictionaryDetectionRunner::class);
@@ -182,6 +183,20 @@ class AnonymizationExtractionOrderTest extends TestCase {
 			$this->assertSame(0, $e->getCode());
 			$this->assertSame($boom, $e->getPrevious());
 		}
-		$this->assertSame(['getEntityTypeWhitelist', 'extractFile 9 false ["PERSON"]'], $this->log);
+		$this->assertSame(['getEntityTypeWhitelist', 'extractFile 9 false ["PERSON"]', 'afterExtraction 9 false true'], $this->log, 'The refusal stands when OCR did not run.');
+	}
+
+	/**
+	 * A scan without a text layer: OpenRegister refuses it ("no result"), the OCR fallback reads it, and extraction goes on.
+	 *
+	 * @return void
+	 */
+	public function testARefusedScanIsExtractedWhenTheOcrFallbackRan(): void {
+		$refusal = new \Exception('Text extraction returned no result for source.');
+		$result = $this->service(extractFails: $refusal, ocrFields: ['ocr' => ['ran' => true, 'ingested' => true]])->extractAndDetectEntities(fileId: 9);
+
+		$this->assertSame(true, $result['ocr']['ran']);
+		$this->assertContains('afterExtraction 9 false true', $this->log);
+		$this->assertContains('findEntitiesForFile 9', $this->log);
 	}
 }

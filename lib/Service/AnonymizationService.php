@@ -386,7 +386,14 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// manually-added type is still anonymised even when its automatic
 		// detection is disabled here.
 		$entityTypes = $legalBasisProposal->getEntityTypeWhitelist();
-		(new OpenRegisterTextExtractionCall())->extractFile(extractor: $textExtractor, fileId: $fileId, force: (bool) $force, entityTypes: $entityTypes);
+		// OpenRegister refuses a scan without a text layer ("no result"), so its
+		// refusal waits for the OCR fallback: when OCR ran, extraction goes on.
+		$extractionRefusal = null;
+		try {
+			(new OpenRegisterTextExtractionCall())->extractFile(extractor: $textExtractor, fileId: $fileId, force: (bool) $force, entityTypes: $entityTypes);
+		} catch (Exception $e) {
+			$extractionRefusal = $e;
+		}
 
 		// OpenRegister does no OCR, so a scan comes back without text and
 		// would read as "nothing to redact". The fallback runs OCR for it
@@ -396,6 +403,9 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			textExtractor: $textExtractor,
 			force: $force
 		);
+		if ($extractionRefusal !== null && (($ocrFields['ocr']['ran'] ?? false) !== true)) {
+			throw $extractionRefusal;
+		}
 
 		// The review rendition (REQ-DDARW-012): the one PDF the reviewer sees.
 		// A converted rendition's text replaces the source's own for detection,

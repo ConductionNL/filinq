@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use Exception;
 use OCA\Filinq\Controller\DocumentDraftController;
 use OCA\Filinq\Controller\Support\ControllerFeedback;
+use OCA\Filinq\Exception\ErrorDetailsInterface;
 use OCA\Filinq\Service\Draft\DocumentDraftService;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -129,6 +130,31 @@ class DocumentDraftControllerTest extends TestCase {
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'The draft could not be processed'], $response->getData());
 	}//end testAnUnexpectedFailureIsA500WithoutItsMessage()
+
+	/**
+	 * A failure that carries error details adds them to the error body.
+	 *
+	 * @return void
+	 */
+	public function testAFailureWithDetailsAnswersThem(): void {
+		$this->params = ['templateId' => 'template-1'];
+		$refusal = new class('Answer the wizard', 422) extends Exception implements ErrorDetailsInterface {
+			/**
+			 * The details.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function getErrorDetails(): array {
+				return ['errors' => ['name' => 'required']];
+			}
+		};
+		$this->drafts->method('create')->willThrowException($refusal);
+
+		$response = $this->controller()->create();
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame(['error' => 'Answer the wizard', 'errors' => ['name' => 'required']], $response->getData());
+	}//end testAFailureWithDetailsAnswersThem()
 
 	public function testSignedOutCallersAreRefused(): void {
 		$this->drafts->expects($this->never())->method('create');

@@ -87,6 +87,13 @@ class AccessibilityConformanceControllerTest extends TestCase {
 	 */
 	private array $readOnly = [];
 
+	/**
+	 * The files whose content cannot be read.
+	 *
+	 * @var array<int, int>
+	 */
+	private array $unreadable = [];
+
 	protected function tearDown(): void {
 		putenv('FAKE_VERAPDF_REPORT');
 		foreach ($this->tempFiles as $path) {
@@ -138,7 +145,11 @@ class AccessibilityConformanceControllerTest extends TestCase {
 		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn($id);
 		$file->method('getMimetype')->willReturn($mime);
-		$file->method('getContent')->willReturn($bytes);
+		if (in_array($id, $this->unreadable, true) === true) {
+			$file->method('getContent')->willThrowException(new RuntimeException('storage gone'));
+		} else {
+			$file->method('getContent')->willReturn($bytes);
+		}
 		$file->method('isUpdateable')->willReturn(in_array($id, $this->readOnly, true) === false);
 
 		return [$file];
@@ -427,4 +438,23 @@ class AccessibilityConformanceControllerTest extends TestCase {
 		$this->assertFalse($this->controller()->show(fileId: 44)->getData()['regenerable']);
 
 	}//end testShowOffersRegenerationOnlyForAGeneratedPdf()
+
+	/**
+	 * A PDF whose content cannot be read has no heuristic findings, and show still answers.
+	 *
+	 * @return void
+	 */
+	public function testShowWithAnUnreadableFileHasNoHeuristicFindings(): void {
+		$this->unreadable = [42];
+		$service = $this->createMock(AccessibilityConformanceService::class);
+		$service->method('reportFor')->willReturn(null);
+		$service->method('isAvailable')->willReturn(false);
+
+		$response = $this->controller(service: $service)->show(fileId: 42);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([], $response->getData()['heuristicFindings']);
+		$this->assertNull($response->getData()['report']);
+
+	}//end testShowWithAnUnreadableFileHasNoHeuristicFindings()
 }//end class
