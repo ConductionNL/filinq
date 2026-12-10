@@ -79,6 +79,36 @@ class QpdfDecryptor {
 	}//end version()
 
 	/**
+	 * Whether a PDF is encrypted: true or false, or null when qpdf cannot tell.
+	 *
+	 * @param string $pdf The PDF's bytes.
+	 *
+	 * @return bool|null
+	 *
+	 * @spec openspec/specs/pdf-password-removal/spec.md#requirement-a-clerk-unlocks-a-locked-pdf-into-a-copy-req-ppr-001
+	 */
+	public function isEncrypted(string $pdf): ?bool {
+		$in = tempnam(sys_get_temp_dir(), 'filinq-check-');
+		if ($in === false) {
+			return null;
+		}
+
+		try {
+			file_put_contents($in, $pdf);
+			$run = $this->run(arguments: ['--is-encrypted', $in], input: '');
+		} finally {
+			@unlink($in);
+		}
+
+		// qpdf answers exit 0 for an encrypted file and 2 for one that is not.
+		return match ($run['code'] ?? null) {
+			0 => true,
+			2 => false,
+			default => null,
+		};
+	}//end isEncrypted()
+
+	/**
 	 * The decrypted bytes of a PDF, or null when the password is wrong.
 	 *
 	 * @param string $pdf      The locked PDF's bytes.
