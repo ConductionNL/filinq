@@ -231,4 +231,26 @@ class MdtoMappingServiceTest extends TestCase {
 		];
 
 	}//end file()
+
+	/**
+	 * Without a reference date, prohibitions are checked against today: a current one proposes, an expired one does not.
+	 *
+	 * @return void
+	 */
+	public function testWithoutADateProhibitionsAreCheckedAgainstToday(): void {
+		$sources = new MdtoRestrictionSources(
+			prohibitions: [
+				['active' => true, 'validFrom' => '2000-01-01', 'validUntil' => '2999-12-31', 'legalAuthority' => 'Woo art. 5.1 lid 2 sub e'],
+				['active' => true, 'validFrom' => '2000-01-01', 'validUntil' => '2001-01-01', 'legalAuthority' => 'Woo art. 5.1 lid 1 sub c'],
+			]
+		);
+
+		$proposals = (new MdtoMappingService())->prefill('document', [], [], $sources);
+
+		$this->assertSame(
+			[['type' => 'woo-uitzondering', 'grondslag' => 'Woo art. 5.1 lid 2 sub e', 'proposed' => true, 'source' => 'prohibition']],
+			$proposals['beperkingGebruik']['value']
+		);
+
+	}//end testWithoutADateProhibitionsAreCheckedAgainstToday()
 }//end class
