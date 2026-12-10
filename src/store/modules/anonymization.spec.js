@@ -1279,4 +1279,42 @@ describe('loadAnonymizedEntities: placeholder numbers are scope-local', () => {
 			expect.objectContaining({ type: 'EMAIL', value: null, count: 1, placeholder: '[EMAIL: 2]' }),
 		])
 	})
+	it('reads each value through the source file\'s relation that carries the placeholder', async () => {
+		extractDocumentText.mockResolvedValue('Naam [SSN: 3] mail [EMAIL: 2] en [SSN: 3] [PERSOON: 9]')
+		axios.get.mockImplementation((url, config) => {
+			if (url === '/apps/openregister/api/entity-relations') {
+				expect(config).toEqual({ params: { fileId: 40 } })
+				return Promise.resolve({
+					data: {
+						results: [
+							{ entityId: 501, anonymizedValue: '[EMAIL: 2]', bases: ['5.1.2e'] },
+							{ entityId: 777, anonymizedValue: '[SSN: 3]', bases: [] },
+							{ entityId: 3, anonymizedValue: null },
+						],
+					},
+				})
+			}
+			if (url === '/apps/openregister/api/entities/777') {
+				return Promise.resolve({ data: { data: { type: 'SSN', value: '111222333' } } })
+			}
+			if (url === '/apps/openregister/api/entities/501') {
+				return Promise.resolve({ data: { data: { type: 'EMAIL', value: 'a@b.nl' } } })
+			}
+			return Promise.reject(new Error('unexpected ' + url))
+		})
+		const store = useAnonymizationStore()
+		store.findAnonymizationLink = jest.fn().mockResolvedValue({ id: 'l1', sourceFileId: 40 })
+
+		const entry = await store.loadAnonymizedEntities(
+			{ fileId: 7, fileName: 'doc-anon.pdf', path: '/doc-anon.pdf' },
+			{ push: false },
+		)
+
+		expect(axios.get).not.toHaveBeenCalledWith('/apps/openregister/api/entities/3')
+		expect(entry.entities).toEqual([
+			expect.objectContaining({ type: 'SSN', value: '111222333', count: 2, placeholder: '[SSN: 3]' }),
+			expect.objectContaining({ type: 'EMAIL', value: 'a@b.nl', count: 1, placeholder: '[EMAIL: 2]', bases: ['5.1.2e'] }),
+			expect.objectContaining({ type: 'PERSOON', value: null, count: 1, placeholder: '[PERSOON: 9]' }),
+		])
+	})
 })
