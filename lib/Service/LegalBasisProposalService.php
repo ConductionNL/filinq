@@ -13,7 +13,7 @@
  * when-empty). It also supplies the settings UI with the selectable entity
  * types and the available `base` records.
  *
- * Decisions (see openspec/changes/propose-grondslag-per-entity-type):
+ * Decisions (see openspec/changes/archive/2026-12-10-propose-grondslag-per-entity-type):
  *   - Mapping is instance-global app-config JSON
  *     (`filinq.grondslagen.entity_type_bases`), value
  *     `{ "<TYPE>": ["<base-slug>", ...] }`.
@@ -32,7 +32,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
  */
 class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 
@@ -170,7 +170,7 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	 *
 	 * @return array<int, string> Entity type identifiers.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 */
 	public function getSelectableEntityTypes(): array {
 		if ($this->selectable !== null) {
@@ -300,7 +300,7 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	 *
 	 * @return int Number of relations a proposal was written to.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-proposed-grondslag-pre-filled-at-detection-time
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-proposed-grondslag-pre-filled-at-detection-time
 	 */
 	public function applyProposals(int $fileId): int {
 		$run = $this->proposalRun(fileId: $fileId);
@@ -467,7 +467,7 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	 *
 	 * @return array<int, mixed> The detection rows with a `bases` key populated.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-proposed-grondslag-pre-filled-at-detection-time
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-proposed-grondslag-pre-filled-at-detection-time
 	 */
 	public function enrichEntitiesWithBases(array $entities, int $fileId): array {
 		$mapper = $this->baseCatalog->resolve(className: 'OCA\\OpenRegister\\Db\\EntityRelationMapper');

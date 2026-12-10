@@ -24,7 +24,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
  */
 class LegalBasisCatalog {
 
@@ -106,7 +106,7 @@ class LegalBasisCatalog {
 	 *
 	 * @return mixed The resolved instance, or null.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 */
 	public function resolve(string $className): mixed {
 		if (in_array(self::OPENREGISTER_APP_ID, $this->appManager->getInstalledApps(), true) === false) {
@@ -135,7 +135,7 @@ class LegalBasisCatalog {
 	 *
 	 * @return array<int, string>|null The entity types, or null.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 */
 	public function backendEntityTypes(): ?array {
 		$cache = $this->entityTypesCache();
@@ -200,7 +200,7 @@ class LegalBasisCatalog {
 	 *
 	 * @return array<int, array{slug: string, name: string, description: string}> Available bases.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 */
 	public function getAvailableBases(): array {
 		$objectService = $this->resolve(className: 'OCA\\OpenRegister\\Service\\ObjectService');
