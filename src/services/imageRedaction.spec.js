@@ -10,6 +10,7 @@ import {
 	applyImageFlags,
 	burnedRegionLine,
 	decideScope,
+	entityDisplayValue,
 	fetchScope,
 	imageExtractionWarning,
 	imageRedactionWarning,
@@ -257,5 +258,23 @@ describe('scopeOverlays', () => {
 	it('labels a scope overlay with its decision', () => {
 		const [overlay] = scopeOverlays([{ scope: 'page', fromPage: 1 }], 1)
 		expect(regionLabel(overlay)).toBe('Page 1 redacted')
+	})
+})
+
+// @spec openspec/changes/image-redaction/tasks.md#task-4.2
+describe('entityDisplayValue', () => {
+	it('shows a detector-only region as where it was found', () => {
+		expect(entityDisplayValue({ type: 'SIGNATURE', origin: 'image', value: 'SIGNATURE region p2 0.1562,0.7004,0.3125,0.0801' }))
+			.toBe('Found in an image on page 2')
+	})
+
+	it('keeps a text value, also one found in an image', () => {
+		expect(entityDisplayValue({ type: 'SSN', origin: 'image', value: '111222333' })).toBe('111222333')
+		expect(entityDisplayValue({ type: 'PERSON', value: 'Jan region p1 de Vries' })).toBe('Jan region p1 de Vries')
+	})
+
+	it('answers empty for a row without a value', () => {
+		expect(entityDisplayValue({ type: 'SSN' })).toBe('')
+		expect(entityDisplayValue(null)).toBe('')
 	})
 })

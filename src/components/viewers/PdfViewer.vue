@@ -222,8 +222,13 @@ export default {
 
 			// Image-region overlays above the text layer, placed in page
 			// percentages; they show the table's decisions (REQ-DDIMR-005).
+			// The layer takes the canvas's size, not the wrapper's: when the
+			// pane is narrower than the rendered page, max-width shrinks the
+			// wrapper but not the canvas, and the marks would squeeze left.
 			const regionLayerDiv = document.createElement('div')
 			regionLayerDiv.className = 'pdf-viewer__region-layer'
+			regionLayerDiv.style.width = `${viewport.width}px`
+			regionLayerDiv.style.height = `${viewport.height}px`
 			wrapper.appendChild(regionLayerDiv)
 			applyRegionOverlays(regionLayerDiv, this.imageRegions, pageNumber)
 		},
@@ -416,7 +421,8 @@ export default {
  */
 .pdf-viewer__page :deep(.pdf-viewer__region-layer) {
 	position: absolute;
-	inset: 0;
+	top: 0;
+	left: 0;
 	pointer-events: none;
 	z-index: 2;
 }
