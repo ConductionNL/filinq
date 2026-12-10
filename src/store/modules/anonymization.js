@@ -380,59 +380,19 @@ async function readAnonymizedText(fileMeta) {
 }
 
 /**
- * The distinct bases across an entity's relations.
+ * The review row for one `[<TYPE>: <n>]` placeholder of a produced file.
  *
- * @param {object|undefined} body The entity endpoint's response body.
- * @return {Array<string>}
- */
-function relationBases(body) {
-	const relations = Array.isArray(body?.relations) ? body.relations : []
-	return [
-		...new Set(
-			relations.flatMap((rel) => (Array.isArray(rel.bases) ? rel.bases : [])),
-		),
-	]
-}
-
-/**
- * Why a placeholder's entity could not be resolved.
- *
- * @param {Error} err The lookup failure.
- * @return {string}
- */
-function resolveErrorText(err) {
-	return err.response?.status === 404
-		? 'Entity no longer exists'
-		: err.response?.data?.message || err.message
-}
-
-/**
- * The fields a resolved entity fills in on its placeholder row.
- *
- * @param {{type: string}} ph The placeholder.
- * @param {object|undefined} body The entity endpoint's response body.
- * @return {{type: string, value: (string|null), confidence: (number|null), bases: Array<string>}}
- */
-function resolvedFields(ph, body) {
-	const data = body?.data || {}
-	return {
-		type: data.type || ph.type,
-		value: data.value ?? null,
-		confidence: data.confidence ?? null,
-		bases: relationBases(body),
-	}
-}
-
-/**
- * Resolve one `[<TYPE>: <id>]` placeholder to its source entity. A failed
- * lookup (deleted entity, permission) degrades to a placeholder-only row
- * rather than dropping the occurrence.
+ * The number is the placeholder's scope-local number (OpenRegister's
+ * PlaceholderIdTranslator: 1, 2, 3 per document or dossier), not an entity
+ * id, so it is never looked up as one: `/api/entities/<n>` answers some other
+ * entity, and its value and type would show beside the wrong marker. The row
+ * carries the marker and its count; the value is not known here.
  *
  * @param {{entityId: number, type: string, count: number}} ph The placeholder.
- * @return {Promise<object>} The review row.
+ * @return {object} The review row.
  */
-async function resolvePlaceholder(ph) {
-	const row = {
+function placeholderRow(ph) {
+	return {
 		type: ph.type,
 		value: null,
 		confidence: null,
@@ -441,14 +401,6 @@ async function resolvePlaceholder(ph) {
 		bases: [],
 		placeholder: `[${ph.type}: ${ph.entityId}]`,
 		_resolveError: null,
-	}
-	try {
-		const r = await axios.get(
-			generateUrl(`/apps/openregister/api/entities/${ph.entityId}`),
-		)
-		return { ...row, ...resolvedFields(ph, r.data) }
-	} catch (err) {
-		return { ...row, _resolveError: resolveErrorText(err) }
 	}
 }
 
@@ -1045,38 +997,6 @@ function applyAnonymizeResult(entry, data) {
 }
 
 /**
- * Resolve the produced file so the result cards show the placeholder the
- * document carries (`[<localized-TYPE>: <number>]`) instead of the
- * reconstructed `[<TYPE>]`. Best-effort: on failure the cards keep the
- * reconstructed fallback.
- *
- * @param {object} store The anonymization store.
- * @param {object} entry Completed queue entry.
- * @return {Promise<void>}
- * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-entity-toggle-in-review
- */
-async function resolveFaithfulMarkers(store, entry) {
-	try {
-		const resolved = await store.loadAnonymizedEntities(
-			{
-				fileId: entry.anonymizedFileId,
-				fileName: entry.anonymizedFileName,
-				path: entry.anonymizedFilePath,
-			},
-			{ push: false },
-		)
-		if (Array.isArray(resolved?.entities) && resolved.entities.length > 0) {
-			entry.resolvedEntities = resolved.entities
-		}
-	} catch (err) {
-		console.error(
-			`Failed to resolve anonymised placeholders for ${entry.name}:`,
-			err,
-		)
-	}
-}
-
-/**
  * Record a failed anonymise call on its entry. When the server holds no
  * review mark for this run the entry goes back to review, so the person can
  * check it and try again.
@@ -1378,7 +1298,6 @@ export const useAnonymizationStore = defineStore('anonymization', {
 					anonymizePayloadFor(entry, options),
 				)
 				applyAnonymizeResult(entry, anonymizeResponse.data)
-				await resolveFaithfulMarkers(this, entry)
 			} catch (err) {
 				applyAnonymizeFailure(entry, err)
 			}
@@ -1713,9 +1632,7 @@ export const useAnonymizationStore = defineStore('anonymization', {
 
 			// Collapse rows duplicated by the extract-append bug so the same
 			// removed value is shown once (see entity-double-extract TODO).
-			const deduped = dedupeAnonEntities(
-				await Promise.all(placeholders.map(resolvePlaceholder)),
-			)
+			const deduped = dedupeAnonEntities(placeholders.map(placeholderRow))
 			const entry = {
 				...anonymizedEntry(fileMeta, link),
 				entities: deduped,
