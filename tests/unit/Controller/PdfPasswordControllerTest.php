@@ -104,6 +104,7 @@ class PdfPasswordControllerTest extends TestCase {
 			[['outcome' => 'unlocked', 'fileId' => 42, 'name' => 'a (unlocked).pdf', 'validationStatus' => 'ok', 'validationFindings' => []], Http::STATUS_OK, ['fileId' => 42, 'name' => 'a (unlocked).pdf', 'validationStatus' => 'ok', 'validationFindings' => []]],
 			[['outcome' => 'wrong-password'], Http::STATUS_UNPROCESSABLE_ENTITY, ['error' => 'The password is not correct']],
 			[['outcome' => 'final', 'message' => 'x'], Http::STATUS_CONFLICT, ['error' => 'This document is final and cannot be changed']],
+			[['outcome' => 'not-encrypted'], Http::STATUS_CONFLICT, ['error' => 'This PDF has no password']],
 			[['outcome' => 'no-tool'], Http::STATUS_SERVICE_UNAVAILABLE, ['error' => 'qpdf is not installed on this server']],
 			[['outcome' => 'failed', 'message' => 'This file is not a PDF.'], Http::STATUS_BAD_REQUEST, ['error' => 'This file is not a PDF.']],
 			[['outcome' => 'failed', 'message' => 'The password could not be removed from this PDF.'], Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'The password could not be removed from this PDF.']],

@@ -97,10 +97,10 @@ class QpdfDecryptor {
 			file_put_contents($in, $pdf);
 			$run = $this->run(arguments: ['--is-encrypted', $in], input: '');
 		} finally {
-			@unlink($in);
+			unlink($in);
 		}
 
-		// qpdf answers exit 0 for an encrypted file and 2 for one that is not.
+		// Qpdf answers exit 0 for an encrypted file and 2 for one that is not.
 		return match ($run['code'] ?? null) {
 			0 => true,
 			2 => false,
