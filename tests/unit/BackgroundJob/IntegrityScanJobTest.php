@@ -180,6 +180,50 @@ class IntegrityScanJobTest extends TestCase {
 	}//end testAnOrphanedOnlyRunNotifiesNobody()
 
 	/**
+	 * A notification that cannot be delivered is logged and not counted; the next administrator still gets one.
+	 *
+	 * @return void
+	 */
+	public function testAFailedNotificationIsNotCountedAndTheRestStillGo(): void {
+		$users = [];
+		foreach (['admin', 'beheer'] as $uid) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+			$users[] = $user;
+		}
+
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willReturn($users);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('get')->willReturn($group);
+
+		$manager = $this->createMock(INotificationManager::class);
+		$manager->method('createNotification')->willReturnCallback(
+			function (): INotification {
+				$notification = $this->createMock(INotification::class);
+				foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
+					$notification->method($setter)->willReturnSelf();
+				}
+
+				return $notification;
+			}
+		);
+		$attempts = 0;
+		$manager->expects($this->exactly(2))->method('notify')->willReturnCallback(
+			function () use (&$attempts): void {
+				$attempts++;
+				if ($attempts === 1) {
+					throw new RuntimeException('push down');
+				}
+			}
+		);
+
+		$job = new IntegrityScanJob($this->createMock(ITimeFactory::class), $this->createMock(IntegrityScanService::class), $groups, $manager, new NullLogger());
+
+		$this->assertSame(1, $job->notifyAdministrators(run: ['missing' => 1, 'changed' => 0, 'orphaned' => 0]));
+	}//end testAFailedNotificationIsNotCountedAndTheRestStillGo()
+
+	/**
 	 * The job and the notifier are registered.
 	 *
 	 * @return void
