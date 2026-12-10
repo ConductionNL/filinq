@@ -1246,3 +1246,29 @@ describe('anonymiseEntry: characterization of the full run', () => {
 		spy.mockRestore()
 	})
 })
+
+describe('ensureExtracted: the opened entry stays reactive', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		jest.clearAllMocks()
+	})
+
+	it('re-runs a computed over the entities once the extract lands', async () => {
+		const { computed, isReactive } = require('vue')
+		let resolveExtract
+		axios.post.mockReturnValueOnce(new Promise((resolve) => {
+			resolveExtract = resolve
+		}))
+		const store = useAnonymizationStore()
+		const pending = store.ensureExtracted({ fileId: 7, fileName: 'scan.pdf' })
+		const count = computed(() => store.findByFileId(7)?.entities.length)
+		expect(count.value).toBe(0)
+
+		resolveExtract({ data: { entities: [{ type: 'SSN', value: '111222333', confidence: 0.85 }] } })
+		const entry = await pending
+
+		expect(isReactive(entry)).toBe(true)
+		expect(count.value).toBe(1)
+		expect(store.findByFileId(7).status).toBe('extracted')
+	})
+})

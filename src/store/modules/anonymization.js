@@ -1501,8 +1501,10 @@ export const useAnonymizationStore = defineStore('anonymization', {
 				return existing
 			}
 
-			const entry = makeSyntheticEntry(fileMeta)
-			this.files.push(entry)
+			this.files.push(makeSyntheticEntry(fileMeta))
+			// Work on the store's reactive copy: changes made through the raw
+			// object never re-run the sidebar's computeds (title, list, regions).
+			const entry = this.files[this.files.length - 1]
 
 			try {
 				const { found, unseen } = await extractEntities(entry)
@@ -1734,6 +1736,7 @@ export const useAnonymizationStore = defineStore('anonymization', {
 		_queueAnonymized(entry, push) {
 			if (push) {
 				this.files.push(entry)
+				return this.files[this.files.length - 1]
 			}
 			return entry
 		},
