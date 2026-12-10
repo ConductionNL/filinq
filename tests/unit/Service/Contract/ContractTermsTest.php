@@ -133,6 +133,19 @@ class ContractTermsTest extends TestCase {
 	}//end testALabelledAmountIsSurerThanABareOne()
 
 	/**
+	 * An amount in Arabic-Indic digits is not a number: no value or currency is proposed.
+	 *
+	 * @return void
+	 */
+	public function testAnAmountInNonAsciiDigitsIsNotProposed(): void {
+		$terms = $this->byField((new ContractTermExtractor())->extract(text: 'Contractwaarde: € ١٢٣'));
+
+		$this->assertArrayNotHasKey('value', $terms);
+		$this->assertArrayNotHasKey('currency', $terms);
+
+	}//end testAnAmountInNonAsciiDigitsIsNotProposed()
+
+	/**
 	 * Proposals keyed by field.
 	 *
 	 * @param list<array{field: string, value: string, confidence: float}> $terms The proposals.

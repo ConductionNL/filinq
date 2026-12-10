@@ -93,6 +93,7 @@ class MdtoRestrictionProposerTest extends TestCase {
 			'active, expired' => [['active' => true, 'validUntil' => '2026-11-13'], false],
 			'switched off' => [['active' => false], false],
 			'active as a string' => [['active' => 'true'], false],
+			'active, an impossible end date reads as open-ended' => [['active' => true, 'validUntil' => '2026-02-30'], true],
 		];
 
 	}//end prohibitions()

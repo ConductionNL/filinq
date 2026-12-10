@@ -31,7 +31,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/migrate-signing-to-or-tasks/tasks.md#4-2
+ * @spec openspec/changes/archive/2026-12-10-migrate-signing-to-or-tasks/tasks.md#4-2
  */
 
 declare(strict_types=1);

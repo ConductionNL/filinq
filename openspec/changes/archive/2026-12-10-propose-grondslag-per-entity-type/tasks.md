@@ -35,7 +35,9 @@
 
 ## 7. Deferred (follow-up, not in this change)
 
-- [ ] 7.1 OpenAnonymiser team: add a read-only supported-types endpoint (e.g. `GET /api/v1/entity-types`, flavor-aware). Owned by that team.
-- [ ] 7.2 OpenRegister: thin passthrough exposing that list to apps (reuses backend selection + ExApp auth).
-- [ ] 7.3 Filinq: swap the curated-list seam (2.3) for the live backend list, cached with fallback to the curated list.
-  - Blocked 5 Dec 2026 (app lane filinq): 7.1 is the OpenAnonymiser team's and 7.2 waits on it; 7.3 has nothing to call until both exist.
+- [x] 7.1 OpenAnonymiser team: add a read-only supported-types endpoint (e.g. `GET /api/v1/entity-types`, flavor-aware). Owned by that team.
+  - 10 Dec 2026 (live-a5, Ruben 10 Dec decision 1: we build it ourselves): anonymiq#77 on development, `GET /api/v1/entity-types?nlp_engine=spacy|transformers` (HTTP Basic, loads no model): requestable types, pattern-recognizer types and their union.
+- [x] 7.2 OpenRegister: thin passthrough exposing that list to apps (reuses backend selection + ExApp auth).
+  - 10 Dec 2026 (live-a5): openregister#14469 on main, `EntityRecognitionHandler::listOpenAnonymiserEntityTypes()` (ExApp, else the external endpoint with its credentials; names mapped as detections are, PHONE_NUMBER -> PHONE, DATE_TIME -> DATE) and admin `GET /api/admin/anonymisation/entity-types`.
+- [x] 7.3 Filinq: swap the curated-list seam (2.3) for the live backend list, cached with fallback to the curated list.
+  - 10 Dec 2026 (live-a5): `LegalBasisCatalog::backendEntityTypes()` asks OpenRegister's passthrough (cached an hour); `getSelectableEntityTypes()` lists it plus CUSTOM_DICTIONARY, else the curated list; the enabled selection and whitelist are sanitised against the same list. LIVE on NC34 + OR main + anonymiq development as external OpenAnonymiser: the settings answer lists the backend's 12 types + CUSTOM_DICTIONARY; with anonymiq stopped, the curated 15.

@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/migrate-signing-to-or-tasks/tasks.md#4-2
+ * @spec openspec/changes/archive/2026-12-10-migrate-signing-to-or-tasks/tasks.md#4-2
  */
 
 declare(strict_types=1);

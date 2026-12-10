@@ -326,4 +326,51 @@ class EffectiveSettingsTest extends TestCase {
 		$instanceOnly = new WooProfileService(appConfig: $this->config());
 		$this->assertSame(['anonymize' => ['BSN'], 'keep' => ['DATE']], $instanceOnly->getProfile());
 	}//end testTheConsumersReadTheOrganisationsValues()
+	/**
+	 * The organisation's anonymization profile is returned as stored; an empty one, or none, is null.
+	 *
+	 * @return void
+	 */
+	public function testTheOrganisationAnonymizationProfileIsNullWhenEmpty(): void {
+		$profile = ['anonymize' => ['BSN'], 'keepVisible' => ['DATE']];
+		$this->objects->method('searchObjectsBySlug')->willReturn(
+			[['uuid' => 'os-1', 'anonymizationProfile' => $profile, '@self' => ['organisation' => self::ORG_A]]]
+		);
+		$this->assertSame($profile, $this->effective()->organisationAnonymizationProfile());
+
+		$this->objects = $this->createMock(ObjectService::class);
+		$this->objects->method('searchObjectsBySlug')->willReturn(
+			[['uuid' => 'os-1', 'anonymizationProfile' => [], '@self' => ['organisation' => self::ORG_A]]]
+		);
+		$this->assertNull($this->effective()->organisationAnonymizationProfile());
+	}//end testTheOrganisationAnonymizationProfileIsNullWhenEmpty()
+
+	/**
+	 * An organisation service that throws, or an organisation with a blank uuid, applies no override.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableOrBlankOrganisationAppliesNoOverride(): void {
+		$this->instance = ['publication_objection_period_days' => '35'];
+		$this->objects->method('searchObjectsBySlug')->willReturn(
+			[['uuid' => 'own', 'consentPeriodDays' => 14, '@self' => ['organisation' => '']]]
+		);
+		$this->assertSame(35, $this->effective(active: '  ')->consentPeriodDays());
+
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($this->objects);
+		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['openregister']);
+		$organisations = $this->createMock(originalClassName: ContainerInterface::class);
+		$organisations->method('get')->willThrowException(new RuntimeException('no organisations'));
+		$this->logger->expects($this->once())->method('warning')->with('The active organisation could not be resolved');
+
+		$settings = new EffectiveSettings(
+			objectResolver: new DocumentObjectServiceResolver(container: $container, appManager: $apps),
+			config: $this->config(),
+			logger: $this->logger,
+			container: $organisations
+		);
+		$this->assertSame(35, $settings->consentPeriodDays());
+	}//end testAnUnresolvableOrBlankOrganisationAppliesNoOverride()
 }//end class

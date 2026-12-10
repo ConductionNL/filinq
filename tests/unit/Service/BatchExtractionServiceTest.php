@@ -168,4 +168,32 @@ class BatchExtractionServiceTest extends TestCase {
 		$this->assertNotNull($result['error']);
 
 	}//end testExtractNextRecordsErrorOnExtractionFailure()
+	/**
+	 * Test extractNext keeps the batch extracting while another file still waits.
+	 *
+	 * @return void
+	 */
+	public function testExtractNextStaysExtractingWhileFilesRemain(): void {
+		$batch = [
+			'batchId' => 'abc',
+			'status' => 'uploading',
+			'files' => [
+				['fileId' => 1, 'fileName' => 'a.pdf', 'status' => 'uploaded'],
+				['fileId' => 2, 'fileName' => 'b.pdf', 'status' => 'uploaded'],
+			],
+		];
+
+		$this->mockStateService->method('getBatch')->willReturn($batch);
+		$this->mockStateService->expects($this->once())->method('updateBatch')
+			->with('abc', $this->callback(static fn (array $saved): bool => $saved['status'] === 'extracting'));
+		$this->mockAnonService->method('extractAndDetectEntities')
+			->willReturn(['entityCount' => 3]);
+
+		$result = $this->service->extractNext('abc');
+
+		$this->assertSame('extracting', $result['batchStatus']);
+		$this->assertSame(1, $result['filesExtracted']);
+		$this->assertSame(2, $result['totalFiles']);
+
+	}//end testExtractNextStaysExtractingWhileFilesRemain()
 }//end class
