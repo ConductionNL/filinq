@@ -288,4 +288,21 @@ class OcrTextLayerServiceTest extends TestCase {
 		);
 
 	}//end testWriteCountsThePagesWithText()
+	/**
+	 * A file whose folder cannot be read is treated as not writable: nothing is built.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFolderCountsAsNotWritable(): void {
+		$service = new OcrTextLayerService(writer: $this->writer(result: ['bytes' => '%PDF', 'words' => 2], copied: $copied), guard: $this->guard(asked: false), logger: new NullLogger());
+
+		$image = $this->createMock(File::class);
+		$image->method('getMimeType')->willReturn('image/png');
+		$image->method('getParent')->willThrowException(new NotPermittedException('no parent'));
+		$image->expects($this->never())->method('getContent');
+
+		$this->assertSame(OcrTextLayerService::SKIP_NOT_WRITABLE, $service->apply(file: $image, languages: 'nld', dpi: 300));
+		$this->assertSame([], $copied);
+
+	}//end testAnUnreadableFolderCountsAsNotWritable()
 }//end class

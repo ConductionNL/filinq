@@ -71,7 +71,8 @@ class PdfPasswordController extends Controller {
 	 *
 	 * 200 with the copy's id, name and findings; 404 for a file the caller
 	 * cannot open; 400 without a password or for a file that is not a PDF;
-	 * 422 for a wrong password; 409 for a final document; 503 without qpdf.
+	 * 422 for a wrong password; 409 for a final document or a PDF without a
+	 * password; 503 without qpdf.
 	 *
 	 * @param int $fileId The Nextcloud file id.
 	 *
@@ -162,6 +163,7 @@ class PdfPasswordController extends Controller {
 			PdfPasswordRemovalServiceInterface::UNLOCKED => new JSONResponse(array_diff_key($result, ['outcome' => true])),
 			PdfPasswordRemovalServiceInterface::WRONG_PASSWORD => new JSONResponse($t('The password is not correct'), Http::STATUS_UNPROCESSABLE_ENTITY),
 			PdfPasswordRemovalServiceInterface::FINAL => new JSONResponse($t('This document is final and cannot be changed'), Http::STATUS_CONFLICT),
+			PdfPasswordRemovalServiceInterface::NOT_ENCRYPTED => new JSONResponse($t('This PDF has no password'), Http::STATUS_CONFLICT),
 			PdfPasswordRemovalServiceInterface::NO_TOOL => new JSONResponse($t('qpdf is not installed on this server'), Http::STATUS_SERVICE_UNAVAILABLE),
 			default => $this->failed(message: (string)($result['message'] ?? '')),
 		};

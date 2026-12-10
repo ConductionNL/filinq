@@ -149,6 +149,30 @@ export function isImageEntity(entity) {
 }
 
 /**
+ * OpenRegister stores a detector-only region (a face, a signature) under an
+ * internal value of the form `SIGNATURE region p1 0.1562,0.7004,0.3125,0.0801`:
+ * the region has no text. This is that form.
+ */
+const DETECTOR_REGION_VALUE = /^[A-Z][A-Z0-9_]* region p(\d+) -?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+$/
+
+/**
+ * The text to show for an entity row's value: a detector-only region reads as
+ * where it was found instead of OpenRegister's internal region value.
+ *
+ * @param {object} entity The entity row.
+ * @return {string} The value to show; empty when the row has none.
+ * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+ */
+export function entityDisplayValue(entity) {
+	const value = typeof entity?.value === 'string' ? entity.value : ''
+	const match = DETECTOR_REGION_VALUE.exec(value.trim())
+	if (match === null) {
+		return value
+	}
+	return t('filinq', 'Found in an image on page {page}', { page: Number(match[1]) })
+}
+
+/**
  * A short label for a scope decision.
  *
  * @param {object} decision The decision.

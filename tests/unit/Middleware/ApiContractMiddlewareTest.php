@@ -40,13 +40,14 @@ class ApiContractMiddlewareTest extends TestCase {
 	 *
 	 * @param string|false $path     The request path info.
 	 * @param Response     $response The controller response.
+	 * @param string|null  $uri      The request URI; null puts `/index.php` before the path.
 	 *
 	 * @return Response The decorated response.
 	 */
-	private function decorate(string|false $path, Response $response): Response {
+	private function decorate(string|false $path, Response $response, ?string $uri = null): Response {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
-		$request->method('getRequestUri')->willReturn('/index.php'.(string) $path.'?q=1');
+		$request->method('getRequestUri')->willReturn($uri ?? '/index.php'.(string) $path.'?q=1');
 		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
@@ -181,6 +182,21 @@ class ApiContractMiddlewareTest extends TestCase {
 		$this->assertSame(expected: '@1794441600', actual: $headers['Deprecation']);
 		$this->assertSame(expected: '</index.php/apps/filinq/api/v1/things/7/parts>; rel="successor-version"', actual: $headers['Link']);
 	}//end testUnversionedPathAnnouncesItsSuccessor()
+
+	/**
+	 * A request URI that does not spell the path info out gets a successor without a front-controller prefix.
+	 *
+	 * @return void
+	 */
+	public function testSuccessorWithoutAMatchingRequestUriHasNoPrefix(): void {
+		$response = $this->decorate(
+			path: '/apps/filinq/api/things/7/parts',
+			response: new JSONResponse(data: []),
+			uri: '/apps/filinq/api/things%2F7/parts'
+		);
+
+		$this->assertSame(expected: '</apps/filinq/api/v1/things/7/parts>; rel="successor-version"', actual: $this->headersOf(response: $response)['Link']);
+	}//end testSuccessorWithoutAMatchingRequestUriHasNoPrefix()
 
 	/**
 	 * A versioned API path is not deprecated, and still carries the version.

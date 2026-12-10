@@ -295,6 +295,25 @@ class ChartSvgRendererTest extends TestCase {
 	}//end testHorizontalBarChartRenders()
 
 	/**
+	 * A horizontal chart draws the first series only: when that series has no numeric
+	 * value, the frame still renders, with no bars.
+	 *
+	 * @return void
+	 */
+	public function testHorizontalBarChartWithAnEmptyFirstSeriesRendersNoBars(): void {
+		$svg = $this->renderer->render(
+			type: 'bar',
+			data: ['labels' => ['A', 'B'], 'series' => [['name' => 'S', 'values' => [null, 'x']], ['name' => 'T', 'values' => [3, 4]]]],
+			options: ['orientation' => 'horizontal']
+		);
+
+		$this->assertStringStartsWith('<svg', $svg);
+		$this->assertNull($this->renderer->getLastWarning());
+		$this->assertSame(1, substr_count($svg, '<rect '));
+
+	}//end testHorizontalBarChartWithAnEmptyFirstSeriesRendersNoBars()
+
+	/**
 	 * A line chart renders a polyline per series and point markers.
 	 *
 	 * @return void

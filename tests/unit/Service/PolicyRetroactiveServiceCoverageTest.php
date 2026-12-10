@@ -621,4 +621,28 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 		$service->applyRuleRemoval();
 
 	}//end testStandingConsentAndRemovalOnlyInvalidateCache()
+
+	/**
+	 * A record's own string KvK number is handed to the matcher as an identifier.
+	 *
+	 * @return void
+	 */
+	public function testARecordsOwnKvkNumberIsMatchedOn(): void {
+		$this->objectService->method('findAll')->willReturn(
+			[
+				'results' => [
+					self::inOrganisation(
+						row: ['id' => 'rec-k', 'scope' => 'document', 'consentStatus' => 'pending', 'entityType' => 'PERSON', 'entityText' => 'Jan', 'kvk' => '12345678']
+					),
+				],
+			]
+		);
+		$this->matcher->expects($this->once())->method('entityMatchesAnyRule')
+			->with($this->anything(), 'Jan', ['kvk' => '12345678'])
+			->willReturn(false);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->assertSame(0, $this->service()->applyProhibitionMutation($this->prohibition()));
+
+	}//end testARecordsOwnKvkNumberIsMatchedOn()
 }//end class

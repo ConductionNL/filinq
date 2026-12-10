@@ -242,4 +242,40 @@ class SvgRasterizerTest extends TestCase {
 		$this->assertSame(['chart error: the chart could not be converted for odf'], $result['warnings']);
 
 	}//end testTheWorkDirectoryIsRemoved()
+	/**
+	 * With a translator, the marker and the warning are the translated text, naming the format.
+	 *
+	 * @return void
+	 */
+	public function testTheMarkerIsTranslatedWhenATranslatorIsGiven(): void {
+		$this->runner->method('run')->willReturn(1);
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->expects($this->once())->method('t')
+			->with('chart error: the chart could not be converted for %s', ['docx'])
+			->willReturn('grafiekfout: docx');
+
+		$rasterizer = new SvgRasterizer($this->appConfig, $this->locking, new NullLogger(), $this->runner, $l10n);
+		$result = $rasterizer->rasterizeInlineSvg(html: $this->chart(), format: 'docx');
+
+		$this->assertSame(['grafiekfout: docx'], $result['warnings']);
+
+	}//end testTheMarkerIsTranslatedWhenATranslatorIsGiven()
+
+	/**
+	 * A work directory that is already gone after the run is not an error.
+	 *
+	 * @return void
+	 */
+	public function testAWorkDirectoryAlreadyGoneIsNotAnError(): void {
+		$this->runner->method('run')->willReturnCallback(static function (array $argv, int $timeout, string $tmpDir): int {
+			array_map('unlink', glob($tmpDir . '/*'));
+			rmdir($tmpDir);
+			return 1;
+		});
+
+		$result = $this->rasterizer()->rasterizeInlineSvg(html: $this->chart(), format: 'odf');
+
+		$this->assertSame(['chart error: the chart could not be converted for odf'], $result['warnings']);
+
+	}//end testAWorkDirectoryAlreadyGoneIsNotAnError()
 }

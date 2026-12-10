@@ -127,6 +127,23 @@ final class GenerationSourceObjectTest extends TestCase {
 	}//end testAStoredDocumentGoesIntoTheHostFolderAndRecordsItsSource()
 
 	/**
+	 * Without a caller there is no host folder to reach: the default folder stays and nothing is looked up.
+	 *
+	 * @return void
+	 */
+	public function testWithoutACallerTheDefaultFolderStays(): void {
+		$applied = $this->service()->apply(
+			dataRefs: [self::HOST],
+			options: ['output' => ['mode' => 'both'], 'sourceObject' => self::HOST],
+			userId: ''
+		);
+
+		$this->assertSame(['output' => ['mode' => 'both']], $applied['options']);
+		$this->assertSame(['sourceObject' => self::HOST], $applied['recordFields']);
+		$this->assertSame([], $this->finds);
+	}//end testWithoutACallerTheDefaultFolderStays()
+
+	/**
 	 * A target the caller names wins over the host folder; the host is still recorded.
 	 *
 	 * @return void

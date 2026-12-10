@@ -202,6 +202,20 @@ class HuisstijlProfileMapperTest extends TestCase {
 		);
 	}//end testThePdfGetsTheFontsWithFilinqsFontForAMissingFamily()
 
+	/**
+	 * A font role that is not a `{family, url}` object falls back to filinq's own font.
+	 *
+	 * @return void
+	 */
+	public function testAFontRoleThatIsNoObjectFallsBackToFilinqsFont(): void {
+		$assets = $this->mapper->pdfAssets([], ['fonts' => ['heading' => 'Fira Sans']]);
+
+		$this->assertSame(
+			['fonts' => ['heading' => ['family' => 'DejaVu Sans', 'url' => null], 'body' => ['family' => 'DejaVu Sans', 'url' => null]]],
+			$assets
+		);
+	}//end testAFontRoleThatIsNoObjectFallsBackToFilinqsFont()
+
 	public function testTheCoverComesOnlyWhenTheTemplateAsksForIt(): void {
 		$this->assertSame(['coverImage' => '/cover'], $this->mapper->pdfAssets(['coverPage' => true], ['coverImage' => '/cover']));
 		$this->assertSame([], $this->mapper->pdfAssets(['coverPage' => 'yes'], ['coverImage' => '/cover']));

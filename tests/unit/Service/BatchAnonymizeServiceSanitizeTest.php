@@ -181,6 +181,30 @@ class BatchAnonymizeServiceSanitizeTest extends TestCase {
 	}//end testSanitizeIsForwardedAndTheDerivativeFollowsTheMove()
 
 	/**
+	 * A sanitized derivative that cannot be found stays put, and the entry says the move failed.
+	 *
+	 * @return void
+	 */
+	public function testAMissingDerivativeRecordsAMoveWarning(): void {
+		$this->runsReturn(
+			[
+				'anonymizedFileId' => 99,
+				'anonymizedFilePath' => '/admin/files/dossier/foo_anonymized.pdf',
+				'sanitization' => ['sanitized' => true, 'fileId' => 99, 'sanitizedFileId' => 404, 'sanitizedFileName' => 'gone.pdf', 'report' => [], 'recordId' => 'r-1'],
+			]
+		);
+
+		$this->service->anonymizeBatch(batchId: 'b-1', entities: [], sanitize: true);
+
+		$this->assertSame(['/admin/files/dossier/anonymised/foo.pdf'], $this->moves);
+		$entry = $this->saved['files'][0];
+		$this->assertArrayNotHasKey('warning', $entry);
+		$this->assertSame('', $entry['sanitization']['sanitizedFilePath']);
+		$this->assertSame(OutputLayoutMover::MOVE_FAILED, $entry['sanitization']['moveWarning']['code']);
+
+	}//end testAMissingDerivativeRecordsAMoveWarning()
+
+	/**
 	 * A sanitize warning reaches the batch entry, with only the anonymised file moved.
 	 *
 	 * @return void
