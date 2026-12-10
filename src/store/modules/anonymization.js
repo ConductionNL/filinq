@@ -386,7 +386,7 @@ async function readAnonymizedText(fileMeta) {
  * PlaceholderIdTranslator: 1, 2, 3 per document or dossier), not an entity
  * id, so it is never looked up as one: `/api/entities/<n>` answers some other
  * entity, and its value and type would show beside the wrong marker. The row
- * carries the marker and its count; the value is not known here.
+ * carries the marker and its count; withSourceValues fills in the value.
  *
  * @param {{entityId: number, type: string, count: number}} ph The placeholder.
  * @return {object} The review row.
@@ -402,6 +402,83 @@ function placeholderRow(ph) {
 		placeholder: `[${ph.type}: ${ph.entityId}]`,
 		_resolveError: null,
 	}
+}
+
+/**
+ * The entity id behind each placeholder of a source file's last run, keyed
+ * `<TYPE>:<number>`. OpenRegister records the exact placeholder it emitted on
+ * each anonymised relation (`anonymizedValue`), so the scope-local number is
+ * matched against the source file's own relations, never used as an id.
+ *
+ * @param {number} sourceFileId The file the copy was made from.
+ * @return {Promise<Map<string, {entityId: number, bases: Array<string>}>>} Empty on failure.
+ */
+async function placeholderEntityIds(sourceFileId) {
+	const byPlaceholder = new Map()
+	try {
+		const r = await axios.get(
+			generateUrl('/apps/openregister/api/entity-relations'),
+			{ params: { fileId: sourceFileId } },
+		)
+		for (const rel of r.data?.results || []) {
+			const [ph] = parsePlaceholders(rel.anonymizedValue || '')
+			const key = ph ? `${ph.type}:${ph.entityId}` : null
+			if (key && rel.entityId && !byPlaceholder.has(key)) {
+				byPlaceholder.set(key, {
+					entityId: rel.entityId,
+					bases: Array.isArray(rel.bases) ? rel.bases : [],
+				})
+			}
+		}
+	} catch (err) {
+		console.error(`Failed to read the relations of file ${sourceFileId}:`, err)
+	}
+	return byPlaceholder
+}
+
+/**
+ * Fill in each placeholder row's original value from the source file: the
+ * relation that carries the placeholder names the entity, and the entity
+ * names the value. A row whose placeholder no relation carries, or whose
+ * entity cannot be read, keeps its marker without a value.
+ *
+ * @param {Array<object>} rows Placeholder rows (see placeholderRow).
+ * @param {number|null} sourceFileId The file the copy was made from.
+ * @return {Promise<Array<object>>} The rows.
+ */
+async function withSourceValues(rows, sourceFileId) {
+	if (!sourceFileId || rows.length === 0) {
+		return rows
+	}
+	const byPlaceholder = await placeholderEntityIds(sourceFileId)
+	return Promise.all(
+		rows.map(async (row) => {
+			const match = byPlaceholder.get(`${row.type}:${row.entityId}`)
+			if (!match) {
+				return row
+			}
+			try {
+				const r = await axios.get(
+					generateUrl(`/apps/openregister/api/entities/${match.entityId}`),
+				)
+				const data = r.data?.data || {}
+				return {
+					...row,
+					type: data.type || row.type,
+					value: data.value ?? null,
+					confidence: data.confidence ?? null,
+					bases: match.bases,
+				}
+			} catch (err) {
+				return {
+					...row,
+					_resolveError: err.response?.status === 404
+						? 'Entity no longer exists'
+						: err.response?.data?.message || err.message,
+				}
+			}
+		}),
+	)
 }
 
 /**
@@ -1632,7 +1709,11 @@ export const useAnonymizationStore = defineStore('anonymization', {
 
 			// Collapse rows duplicated by the extract-append bug so the same
 			// removed value is shown once (see entity-double-extract TODO).
-			const deduped = dedupeAnonEntities(placeholders.map(placeholderRow))
+			const rows = await withSourceValues(
+				placeholders.map(placeholderRow),
+				link?.sourceFileId ?? null,
+			)
+			const deduped = dedupeAnonEntities(rows)
 			const entry = {
 				...anonymizedEntry(fileMeta, link),
 				entities: deduped,
