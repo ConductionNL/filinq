@@ -36,3 +36,25 @@ answers 500 to a made-up id is a bug to fix, not a call to leave out.
 
 `00 setup` creates the non-admin user `newman-reach-user` and an app password per
 user; `99 teardown` revokes them. Nothing depends on demo data.
+
+## filinq-api-file-flows
+
+The 23 routes whose `{fileId}` must be digits (`\d+`) never saw a request from
+the reach collections: their made-up uuid does not match the route, so the router
+answered before the controller ran. `filinq-api-file-flows` uploads a one-page PDF
+and a text file over WebDAV into a fresh folder and calls every such route on
+them: conformance and accessibility (PDF/A, PDF/UA), password removal, document
+review, the redaction-output check, page and document scope redaction (decide,
+list, burn page 1, withhold a whole document), pseudonymisation status of the
+burned copy, OCR, sanitization, classification, plus the entity-relation and
+contract-suggestion decisions and the bearer-token report render. Each route gets
+the admin answer with its body shape, an error path, a second user who cannot
+open the file (refused with no data) and an anonymous call (401). Routes that need
+a tool CI may lack (veraPDF, Tesseract) accept the tool's result or its documented
+503. Setup creates the user and app passwords; teardown revokes them and deletes
+the folder and the user.
+
+It found that withholding a whole document (`POST /api/anonymization/scope/{fileId}/commit`
+with `scope=document`) answered 500: `anonymizationLink.anonymizedFileId` was
+required, so OpenRegister made its column NOT NULL, while a withheld link has no
+copy by design.

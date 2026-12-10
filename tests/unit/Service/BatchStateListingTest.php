@@ -246,6 +246,23 @@ class BatchStateListingTest extends TestCase {
 	}//end testTheRepositoryListsInCreationOrder()
 
 	/**
+	 * A search that answers with a count instead of rows lists no batches.
+	 *
+	 * @return void
+	 */
+	public function testTheRepositoryListsNothingWhenTheSearchAnswersACount(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('searchObjectsBySlug')->willReturn(3);
+		$availability = $this->createMock(OpenRegisterAvailabilityService::class);
+		$availability->method('isInstalled')->willReturn(true);
+		$availability->method('getObjectService')->willReturn($objects);
+		$repository = new BatchStateRepository(openRegister: $availability, logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertSame([], $repository->findAll(filters: ['userId' => 'alice']));
+
+	}//end testTheRepositoryListsNothingWhenTheSearchAnswersACount()
+
+	/**
 	 * Without OpenRegister the repository refuses to list rather than answering "no batches".
 	 *
 	 * @return void

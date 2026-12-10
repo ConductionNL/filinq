@@ -92,4 +92,23 @@ class DetectedEntityRowTest extends TestCase {
 			self::assertSame(expected: '', actual: (new DetectedEntityRow())->value(row: $row));
 		}
 	}//end testAnythingElseReadsAsEmpty()
+	/**
+	 * An entity whose getter throws reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingGetterReadsAsEmpty(): void {
+		$entity = new class {
+			/**
+			 * Every getter fails.
+			 *
+			 * @return string
+			 */
+			public function getType(): string {
+				throw new \RuntimeException('detached');
+			}
+		};
+
+		self::assertSame(expected: '', actual: (new DetectedEntityRow())->type(row: $entity));
+	}//end testAThrowingGetterReadsAsEmpty()
 }//end class

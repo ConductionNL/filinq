@@ -158,6 +158,27 @@ class ImageRedactionServiceTest extends TestCase {
 
 	}//end testTwoRegionsOfOneRelationShareTheRow()
 
+	/**
+	 * A region without a relation id never joins a row, not even a row whose relation id is empty.
+	 *
+	 * @return void
+	 */
+	public function testRegionsWithoutARelationEachGetTheirOwnRow(): void {
+		$rows = $this->images()->attachRegions(
+			entities: [['type' => 'NAME', 'value' => 'Jan', 'relationId' => '']],
+			regions: [
+				['page' => 1, 'box' => ['x' => 0.0, 'y' => 0.0, 'w' => 0.1, 'h' => 0.1], 'entityType' => 'FACE', 'confidence' => 0.7],
+				['page' => 2, 'box' => ['x' => 0.0, 'y' => 0.0, 'w' => 0.1, 'h' => 0.1], 'entityType' => 'FACE', 'confidence' => 0.7],
+			]
+		);
+
+		$this->assertCount(3, $rows);
+		$this->assertArrayNotHasKey('boxes', $rows[0], 'The empty-relation row is left alone.');
+		$this->assertSame([[1], [2]], [array_column($rows[1]['boxes'], 'page'), array_column($rows[2]['boxes'], 'page')]);
+		$this->assertNull($rows[1]['relationId']);
+
+	}//end testRegionsWithoutARelationEachGetTheirOwnRow()
+
 	public function testABurnedImageReportsOnlyWhatWasBurned(): void {
 		$this->seam->method('available')->willReturn(true);
 		$this->seam->method('decidedRegionCount')->willReturn(3);

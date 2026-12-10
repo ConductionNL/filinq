@@ -289,4 +289,21 @@ class FieldValueCheckerTest extends TestCase {
 		);
 		$this->assertSame([0 => 'This check is not available on this server'], $refusal->fieldErrors());
 	}//end testTheDefaultLookupFindsNoFormatThatDoesNotExist()
+
+	/**
+	 * A hyphenated check name maps to OpenRegister's CamelCase format class, which is instantiated.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultLookupInstantiatesAnExistingFormatClass(): void {
+		$class = 'OCA\\OpenRegister\\Formats\\FilinqLookupProbeFormat';
+		if (class_exists($class) === false) {
+			class_alias(\ArrayObject::class, $class);
+		}
+
+		$format = FieldValueChecker::openRegisterFormat(name: 'filinq-lookup-probe');
+
+		$this->assertInstanceOf(\ArrayObject::class, $format);
+		$this->assertNotSame($format, FieldValueChecker::openRegisterFormat(name: 'filinq-lookup-probe'));
+	}//end testTheDefaultLookupInstantiatesAnExistingFormatClass()
 }//end class
