@@ -12,17 +12,17 @@
       {
         "vendor": "cyclonedx",
         "name": "cyclonedx-php-composer",
-        "version": "v6.2.0",
+        "version": "v7.0.0",
         "externalReferences": [
           {
             "type": "distribution",
-            "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-composer/zipball/934440a5ef7c3c3cdb58c3c3d389d412630ccbf6",
-            "comment": "dist reference: 934440a5ef7c3c3cdb58c3c3d389d412630ccbf6"
+            "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-composer/zipball/39706996613e0f01661421d23337c9cedb499f84",
+            "comment": "dist reference: 39706996613e0f01661421d23337c9cedb499f84"
           },
           {
             "type": "vcs",
             "url": "https://github.com/CycloneDX/cyclonedx-php-composer.git",
-            "comment": "source reference: 934440a5ef7c3c3cdb58c3c3d389d412630ccbf6"
+            "comment": "source reference: 39706996613e0f01661421d23337c9cedb499f84"
           },
           {
             "type": "website",
@@ -44,17 +44,17 @@
       {
         "vendor": "cyclonedx",
         "name": "cyclonedx-library",
-        "version": "v4.1.0",
+        "version": "v5.1.0",
         "externalReferences": [
           {
             "type": "distribution",
-            "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-library/zipball/6a4f249cecf3b4211ad6bd8cee30fca89e0f81e5",
-            "comment": "dist reference: 6a4f249cecf3b4211ad6bd8cee30fca89e0f81e5"
+            "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-library/zipball/67afe06a53fb28e5c80437b24474fd60cac4b29e",
+            "comment": "dist reference: 67afe06a53fb28e5c80437b24474fd60cac4b29e"
           },
           {
             "type": "vcs",
             "url": "https://github.com/CycloneDX/cyclonedx-php-library.git",
-            "comment": "source reference: 6a4f249cecf3b4211ad6bd8cee30fca89e0f81e5"
+            "comment": "source reference: 67afe06a53fb28e5c80437b24474fd60cac4b29e"
           },
           {
             "type": "website",
@@ -1267,10 +1267,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-barcode-2.17.7.0",
+      "bom-ref": "tecnickcom/tc-lib-barcode-2.17.8.0",
       "type": "library",
       "name": "tc-lib-barcode",
-      "version": "2.17.7",
+      "version": "2.17.8",
       "group": "tecnickcom",
       "description": "PHP library to generate 73 types of linear, 2D and postal barcodes as SVG, PNG, HTML or GD images",
       "author": "Nicola Asuni",
@@ -1281,17 +1281,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-barcode@2.17.7",
+      "purl": "pkg:composer/tecnickcom/tc-lib-barcode@2.17.8",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-barcode/zipball/99e2f74c13ee39338fffd0b49964f31f426f49ef",
-          "comment": "dist reference: 99e2f74c13ee39338fffd0b49964f31f426f49ef"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-barcode/zipball/a73846a634ffab00fe5fa87e059deeb133405ad4",
+          "comment": "dist reference: a73846a634ffab00fe5fa87e059deeb133405ad4"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-barcode.git",
-          "comment": "source reference: 99e2f74c13ee39338fffd0b49964f31f426f49ef"
+          "comment": "source reference: a73846a634ffab00fe5fa87e059deeb133405ad4"
         },
         {
           "type": "website",
@@ -1312,11 +1312,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "99e2f74c13ee39338fffd0b49964f31f426f49ef"
+          "value": "a73846a634ffab00fe5fa87e059deeb133405ad4"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "99e2f74c13ee39338fffd0b49964f31f426f49ef"
+          "value": "a73846a634ffab00fe5fa87e059deeb133405ad4"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1325,10 +1325,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-color-3.2.1.0",
+      "bom-ref": "tecnickcom/tc-lib-color-3.2.2.0",
       "type": "library",
       "name": "tc-lib-color",
-      "version": "3.2.1",
+      "version": "3.2.2",
       "group": "tecnickcom",
       "description": "PHP library to manipulate various color representations",
       "author": "Nicola Asuni",
@@ -1339,17 +1339,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-color@3.2.1",
+      "purl": "pkg:composer/tecnickcom/tc-lib-color@3.2.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-color/zipball/c9f37d39c9326449522c9da79985b524be09f577",
-          "comment": "dist reference: c9f37d39c9326449522c9da79985b524be09f577"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-color/zipball/d93273f89e9008a9d9ec31f17fc17f0fc67dddc2",
+          "comment": "dist reference: d93273f89e9008a9d9ec31f17fc17f0fc67dddc2"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-color.git",
-          "comment": "source reference: c9f37d39c9326449522c9da79985b524be09f577"
+          "comment": "source reference: d93273f89e9008a9d9ec31f17fc17f0fc67dddc2"
         },
         {
           "type": "website",
@@ -1370,11 +1370,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "c9f37d39c9326449522c9da79985b524be09f577"
+          "value": "d93273f89e9008a9d9ec31f17fc17f0fc67dddc2"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "c9f37d39c9326449522c9da79985b524be09f577"
+          "value": "d93273f89e9008a9d9ec31f17fc17f0fc67dddc2"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1383,10 +1383,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-file-3.9.14.0",
+      "bom-ref": "tecnickcom/tc-lib-file-3.9.15.0",
       "type": "library",
       "name": "tc-lib-file",
-      "version": "3.9.14",
+      "version": "3.9.15",
       "group": "tecnickcom",
       "description": "PHP library for safe low-level file access: byte-level reads, path allowlisting, file caching and directory lookup",
       "author": "Nicola Asuni",
@@ -1397,17 +1397,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-file@3.9.14",
+      "purl": "pkg:composer/tecnickcom/tc-lib-file@3.9.15",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-file/zipball/55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0",
-          "comment": "dist reference: 55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-file/zipball/0bde3c6821dfecc4895483170f41ea9882e14e54",
+          "comment": "dist reference: 0bde3c6821dfecc4895483170f41ea9882e14e54"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-file.git",
-          "comment": "source reference: 55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
+          "comment": "source reference: 0bde3c6821dfecc4895483170f41ea9882e14e54"
         },
         {
           "type": "website",
@@ -1428,11 +1428,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
+          "value": "0bde3c6821dfecc4895483170f41ea9882e14e54"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "55fe4069e2cdceb2832bac2a1b0b9e8226dc39a0"
+          "value": "0bde3c6821dfecc4895483170f41ea9882e14e54"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1441,10 +1441,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.6.0",
       "type": "library",
       "name": "tc-lib-pdf-encrypt",
-      "version": "2.12.5",
+      "version": "2.12.6",
       "group": "tecnickcom",
       "description": "PHP library to encrypt and decrypt PDF data",
       "author": "Nicola Asuni",
@@ -1455,17 +1455,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-encrypt@2.12.5",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-encrypt@2.12.6",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-encrypt/zipball/b2d7d099e828c6e4f29b2726b297b2744527ac34",
-          "comment": "dist reference: b2d7d099e828c6e4f29b2726b297b2744527ac34"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-encrypt/zipball/91739b490e6f5c06c8021da6437825071a459755",
+          "comment": "dist reference: 91739b490e6f5c06c8021da6437825071a459755"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-encrypt.git",
-          "comment": "source reference: b2d7d099e828c6e4f29b2726b297b2744527ac34"
+          "comment": "source reference: 91739b490e6f5c06c8021da6437825071a459755"
         },
         {
           "type": "website",
@@ -1486,11 +1486,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "b2d7d099e828c6e4f29b2726b297b2744527ac34"
+          "value": "91739b490e6f5c06c8021da6437825071a459755"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "b2d7d099e828c6e4f29b2726b297b2744527ac34"
+          "value": "91739b490e6f5c06c8021da6437825071a459755"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1499,10 +1499,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-filter-2.11.13.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-filter-2.11.14.0",
       "type": "library",
       "name": "tc-lib-pdf-filter",
-      "version": "2.11.13",
+      "version": "2.11.14",
       "group": "tecnickcom",
       "description": "PHP library to decode PDF compression and encryption filters",
       "author": "Nicola Asuni",
@@ -1513,17 +1513,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-filter@2.11.13",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-filter@2.11.14",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-filter/zipball/aad6d56c36781a9120ca0aefdd13e3774818bd78",
-          "comment": "dist reference: aad6d56c36781a9120ca0aefdd13e3774818bd78"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-filter/zipball/1f12d6034614c85ec2b1e2b13f280134608f88f6",
+          "comment": "dist reference: 1f12d6034614c85ec2b1e2b13f280134608f88f6"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-filter.git",
-          "comment": "source reference: aad6d56c36781a9120ca0aefdd13e3774818bd78"
+          "comment": "source reference: 1f12d6034614c85ec2b1e2b13f280134608f88f6"
         },
         {
           "type": "website",
@@ -1544,11 +1544,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "aad6d56c36781a9120ca0aefdd13e3774818bd78"
+          "value": "1f12d6034614c85ec2b1e2b13f280134608f88f6"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "aad6d56c36781a9120ca0aefdd13e3774818bd78"
+          "value": "1f12d6034614c85ec2b1e2b13f280134608f88f6"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1557,10 +1557,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-font-4.10.1.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-font-4.10.2.0",
       "type": "library",
       "name": "tc-lib-pdf-font",
-      "version": "4.10.1",
+      "version": "4.10.2",
       "group": "tecnickcom",
       "description": "PHP library containing PDF font methods and utilities",
       "author": "Nicola Asuni",
@@ -1571,17 +1571,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-font@4.10.1",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-font@4.10.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-font/zipball/e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9",
-          "comment": "dist reference: e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-font/zipball/5ff9150ff9687e6aab986b28dbd1de5b81381766",
+          "comment": "dist reference: 5ff9150ff9687e6aab986b28dbd1de5b81381766"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-font.git",
-          "comment": "source reference: e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
+          "comment": "source reference: 5ff9150ff9687e6aab986b28dbd1de5b81381766"
         },
         {
           "type": "website",
@@ -1602,11 +1602,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
+          "value": "5ff9150ff9687e6aab986b28dbd1de5b81381766"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "e3bfc840ba6c28a50ba7f53d6662e0e459cfd7a9"
+          "value": "5ff9150ff9687e6aab986b28dbd1de5b81381766"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1615,10 +1615,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-graph-2.18.10.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-graph-2.19.1.0",
       "type": "library",
       "name": "tc-lib-pdf-graph",
-      "version": "2.18.10",
+      "version": "2.19.1",
       "group": "tecnickcom",
       "description": "PHP library containing PDF graphic and geometric methods",
       "author": "Nicola Asuni",
@@ -1629,17 +1629,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-graph@2.18.10",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-graph@2.19.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-graph/zipball/dd2d1a932d519107f0772bc50554acf3dd817469",
-          "comment": "dist reference: dd2d1a932d519107f0772bc50554acf3dd817469"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-graph/zipball/60fb4594269d695571b7df34f9d80f392ab7bd8f",
+          "comment": "dist reference: 60fb4594269d695571b7df34f9d80f392ab7bd8f"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-graph.git",
-          "comment": "source reference: dd2d1a932d519107f0772bc50554acf3dd817469"
+          "comment": "source reference: 60fb4594269d695571b7df34f9d80f392ab7bd8f"
         },
         {
           "type": "website",
@@ -1660,11 +1660,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "dd2d1a932d519107f0772bc50554acf3dd817469"
+          "value": "60fb4594269d695571b7df34f9d80f392ab7bd8f"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "dd2d1a932d519107f0772bc50554acf3dd817469"
+          "value": "60fb4594269d695571b7df34f9d80f392ab7bd8f"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1673,10 +1673,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-image-3.15.6.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-image-3.15.7.0",
       "type": "library",
       "name": "tc-lib-pdf-image",
-      "version": "3.15.6",
+      "version": "3.15.7",
       "group": "tecnickcom",
       "description": "PHP library containing PDF Image methods",
       "author": "Nicola Asuni",
@@ -1687,17 +1687,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-image@3.15.6",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-image@3.15.7",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-image/zipball/e801d3dbd853065097e82b5a5d7751768dff94f5",
-          "comment": "dist reference: e801d3dbd853065097e82b5a5d7751768dff94f5"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-image/zipball/79139bddb37e461ac0bb6f738ad3a590bb64249f",
+          "comment": "dist reference: 79139bddb37e461ac0bb6f738ad3a590bb64249f"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-image.git",
-          "comment": "source reference: e801d3dbd853065097e82b5a5d7751768dff94f5"
+          "comment": "source reference: 79139bddb37e461ac0bb6f738ad3a590bb64249f"
         },
         {
           "type": "website",
@@ -1718,11 +1718,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "e801d3dbd853065097e82b5a5d7751768dff94f5"
+          "value": "79139bddb37e461ac0bb6f738ad3a590bb64249f"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "e801d3dbd853065097e82b5a5d7751768dff94f5"
+          "value": "79139bddb37e461ac0bb6f738ad3a590bb64249f"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1731,10 +1731,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-page-4.19.1.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-page-4.19.2.0",
       "type": "library",
       "name": "tc-lib-pdf-page",
-      "version": "4.19.1",
+      "version": "4.19.2",
       "group": "tecnickcom",
       "description": "PHP library containing PDF page formats and definitions",
       "author": "Nicola Asuni",
@@ -1745,17 +1745,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-page@4.19.1",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-page@4.19.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-page/zipball/50bb4a60ae87fb7182d5609987d6dce7b8ab8674",
-          "comment": "dist reference: 50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-page/zipball/5c0a21e2fba91f79ccd8b7aacda0639f2ff2b65f",
+          "comment": "dist reference: 5c0a21e2fba91f79ccd8b7aacda0639f2ff2b65f"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-page.git",
-          "comment": "source reference: 50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
+          "comment": "source reference: 5c0a21e2fba91f79ccd8b7aacda0639f2ff2b65f"
         },
         {
           "type": "website",
@@ -1776,11 +1776,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
+          "value": "5c0a21e2fba91f79ccd8b7aacda0639f2ff2b65f"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "50bb4a60ae87fb7182d5609987d6dce7b8ab8674"
+          "value": "5c0a21e2fba91f79ccd8b7aacda0639f2ff2b65f"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1789,10 +1789,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-parser-3.16.11.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-parser-3.16.12.0",
       "type": "library",
       "name": "tc-lib-pdf-parser",
-      "version": "3.16.11",
+      "version": "3.16.12",
       "group": "tecnickcom",
       "description": "PHP library to parse PDF documents",
       "author": "Nicola Asuni",
@@ -1803,17 +1803,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-parser@3.16.11",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-parser@3.16.12",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-parser/zipball/4ec7fffd62f95151239535570001af65862834b0",
-          "comment": "dist reference: 4ec7fffd62f95151239535570001af65862834b0"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-parser/zipball/3cdbce0cec53f7ef1ed8c80ae961f205a4df8bc7",
+          "comment": "dist reference: 3cdbce0cec53f7ef1ed8c80ae961f205a4df8bc7"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-parser.git",
-          "comment": "source reference: 4ec7fffd62f95151239535570001af65862834b0"
+          "comment": "source reference: 3cdbce0cec53f7ef1ed8c80ae961f205a4df8bc7"
         },
         {
           "type": "website",
@@ -1834,11 +1834,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "4ec7fffd62f95151239535570001af65862834b0"
+          "value": "3cdbce0cec53f7ef1ed8c80ae961f205a4df8bc7"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "4ec7fffd62f95151239535570001af65862834b0"
+          "value": "3cdbce0cec53f7ef1ed8c80ae961f205a4df8bc7"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1847,10 +1847,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-sign-2.0.14.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-sign-2.0.15.0",
       "type": "library",
       "name": "tc-lib-pdf-sign",
-      "version": "2.0.14",
+      "version": "2.0.15",
       "group": "tecnickcom",
       "description": "PHP library to create and embed digital signatures (PKCS#7 / CAdES / PAdES) in PDF documents",
       "author": "Nicola Asuni",
@@ -1861,17 +1861,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-sign@2.0.14",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf-sign@2.0.15",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-sign/zipball/c7d3cee149818479d4e47b0537443f76e80b4142",
-          "comment": "dist reference: c7d3cee149818479d4e47b0537443f76e80b4142"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf-sign/zipball/c8d008d795c9c100a5f624210807d6fa69d92ab0",
+          "comment": "dist reference: c8d008d795c9c100a5f624210807d6fa69d92ab0"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf-sign.git",
-          "comment": "source reference: c7d3cee149818479d4e47b0537443f76e80b4142"
+          "comment": "source reference: c8d008d795c9c100a5f624210807d6fa69d92ab0"
         },
         {
           "type": "website",
@@ -1892,11 +1892,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "c7d3cee149818479d4e47b0537443f76e80b4142"
+          "value": "c8d008d795c9c100a5f624210807d6fa69d92ab0"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "c7d3cee149818479d4e47b0537443f76e80b4142"
+          "value": "c8d008d795c9c100a5f624210807d6fa69d92ab0"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1905,10 +1905,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-pdf-8.88.0.0",
+      "bom-ref": "tecnickcom/tc-lib-pdf-8.90.1.0",
       "type": "library",
       "name": "tc-lib-pdf",
-      "version": "8.88.0",
+      "version": "8.90.1",
       "group": "tecnickcom",
       "description": "PHP PDF Library",
       "author": "Nicola Asuni",
@@ -1919,17 +1919,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-pdf@8.88.0",
+      "purl": "pkg:composer/tecnickcom/tc-lib-pdf@8.90.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf/zipball/f848c70379c24e746573729398d182e1435f5c2d",
-          "comment": "dist reference: f848c70379c24e746573729398d182e1435f5c2d"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf/zipball/3ed518de89b609cc58a80d43d1df148b680c51d8",
+          "comment": "dist reference: 3ed518de89b609cc58a80d43d1df148b680c51d8"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-pdf.git",
-          "comment": "source reference: f848c70379c24e746573729398d182e1435f5c2d"
+          "comment": "source reference: 3ed518de89b609cc58a80d43d1df148b680c51d8"
         },
         {
           "type": "website",
@@ -1950,11 +1950,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "f848c70379c24e746573729398d182e1435f5c2d"
+          "value": "3ed518de89b609cc58a80d43d1df148b680c51d8"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "f848c70379c24e746573729398d182e1435f5c2d"
+          "value": "3ed518de89b609cc58a80d43d1df148b680c51d8"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1963,10 +1963,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-unicode-data-3.1.6.0",
+      "bom-ref": "tecnickcom/tc-lib-unicode-data-3.1.7.0",
       "type": "library",
       "name": "tc-lib-unicode-data",
-      "version": "3.1.6",
+      "version": "3.1.7",
       "group": "tecnickcom",
       "description": "PHP library containing Unicode definitions",
       "author": "Nicola Asuni",
@@ -1977,17 +1977,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-unicode-data@3.1.6",
+      "purl": "pkg:composer/tecnickcom/tc-lib-unicode-data@3.1.7",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode-data/zipball/4c4f5c7bdcf84a75eec2656643becbdbecf25c69",
-          "comment": "dist reference: 4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode-data/zipball/17b80240768c92c4df3a4ee29c42738112b12a6a",
+          "comment": "dist reference: 17b80240768c92c4df3a4ee29c42738112b12a6a"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-unicode-data.git",
-          "comment": "source reference: 4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
+          "comment": "source reference: 17b80240768c92c4df3a4ee29c42738112b12a6a"
         },
         {
           "type": "website",
@@ -2008,11 +2008,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
+          "value": "17b80240768c92c4df3a4ee29c42738112b12a6a"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "4c4f5c7bdcf84a75eec2656643becbdbecf25c69"
+          "value": "17b80240768c92c4df3a4ee29c42738112b12a6a"
         },
         {
           "name": "cdx:composer:package:type",
@@ -2021,10 +2021,10 @@
       ]
     },
     {
-      "bom-ref": "tecnickcom/tc-lib-unicode-3.3.2.0",
+      "bom-ref": "tecnickcom/tc-lib-unicode-3.3.3.0",
       "type": "library",
       "name": "tc-lib-unicode",
-      "version": "3.3.2",
+      "version": "3.3.3",
       "group": "tecnickcom",
       "description": "PHP library to process UTF-8 and Unicode text",
       "author": "Nicola Asuni",
@@ -2035,17 +2035,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/tecnickcom/tc-lib-unicode@3.3.2",
+      "purl": "pkg:composer/tecnickcom/tc-lib-unicode@3.3.3",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode/zipball/a712c9b91ed2d479a2d4f39bdbb92749deacb0c6",
-          "comment": "dist reference: a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
+          "url": "https://api.github.com/repos/tecnickcom/tc-lib-unicode/zipball/7072f855ae7e732ddbfa6d9302b64988d3570958",
+          "comment": "dist reference: 7072f855ae7e732ddbfa6d9302b64988d3570958"
         },
         {
           "type": "vcs",
           "url": "https://github.com/tecnickcom/tc-lib-unicode.git",
-          "comment": "source reference: a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
+          "comment": "source reference: 7072f855ae7e732ddbfa6d9302b64988d3570958"
         },
         {
           "type": "website",
@@ -2066,11 +2066,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
+          "value": "7072f855ae7e732ddbfa6d9302b64988d3570958"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "a712c9b91ed2d479a2d4f39bdbb92749deacb0c6"
+          "value": "7072f855ae7e732ddbfa6d9302b64988d3570958"
         },
         {
           "name": "cdx:composer:package:type",
@@ -26392,86 +26392,86 @@
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-barcode-2.17.7.0",
+      "ref": "tecnickcom/tc-lib-barcode-2.17.8.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-color-3.2.1.0"
+        "tecnickcom/tc-lib-color-3.2.2.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-color-3.2.1.0"
+      "ref": "tecnickcom/tc-lib-color-3.2.2.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-file-3.9.14.0"
+      "ref": "tecnickcom/tc-lib-file-3.9.15.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-8.88.0.0",
+      "ref": "tecnickcom/tc-lib-pdf-8.90.1.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-barcode-2.17.7.0",
-        "tecnickcom/tc-lib-color-3.2.1.0",
-        "tecnickcom/tc-lib-file-3.9.14.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0",
-        "tecnickcom/tc-lib-pdf-font-4.10.1.0",
-        "tecnickcom/tc-lib-pdf-graph-2.18.10.0",
-        "tecnickcom/tc-lib-pdf-image-3.15.6.0",
-        "tecnickcom/tc-lib-pdf-page-4.19.1.0",
-        "tecnickcom/tc-lib-pdf-parser-3.16.11.0",
-        "tecnickcom/tc-lib-pdf-sign-2.0.14.0",
-        "tecnickcom/tc-lib-unicode-3.3.2.0",
-        "tecnickcom/tc-lib-unicode-data-3.1.6.0"
+        "tecnickcom/tc-lib-barcode-2.17.8.0",
+        "tecnickcom/tc-lib-color-3.2.2.0",
+        "tecnickcom/tc-lib-file-3.9.15.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.6.0",
+        "tecnickcom/tc-lib-pdf-font-4.10.2.0",
+        "tecnickcom/tc-lib-pdf-graph-2.19.1.0",
+        "tecnickcom/tc-lib-pdf-image-3.15.7.0",
+        "tecnickcom/tc-lib-pdf-page-4.19.2.0",
+        "tecnickcom/tc-lib-pdf-parser-3.16.12.0",
+        "tecnickcom/tc-lib-pdf-sign-2.0.15.0",
+        "tecnickcom/tc-lib-unicode-3.3.3.0",
+        "tecnickcom/tc-lib-unicode-data-3.1.7.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
+      "ref": "tecnickcom/tc-lib-pdf-encrypt-2.12.6.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-filter-2.11.13.0"
+      "ref": "tecnickcom/tc-lib-pdf-filter-2.11.14.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-font-4.10.1.0",
+      "ref": "tecnickcom/tc-lib-pdf-font-4.10.2.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-file-3.9.14.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0",
-        "tecnickcom/tc-lib-unicode-data-3.1.6.0"
+        "tecnickcom/tc-lib-file-3.9.15.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.6.0",
+        "tecnickcom/tc-lib-unicode-data-3.1.7.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-graph-2.18.10.0",
+      "ref": "tecnickcom/tc-lib-pdf-graph-2.19.1.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-color-3.2.1.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
+        "tecnickcom/tc-lib-color-3.2.2.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.6.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-image-3.15.6.0",
+      "ref": "tecnickcom/tc-lib-pdf-image-3.15.7.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-file-3.9.14.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
+        "tecnickcom/tc-lib-file-3.9.15.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.6.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-page-4.19.1.0",
+      "ref": "tecnickcom/tc-lib-pdf-page-4.19.2.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-color-3.2.1.0",
-        "tecnickcom/tc-lib-pdf-encrypt-2.12.5.0"
+        "tecnickcom/tc-lib-color-3.2.2.0",
+        "tecnickcom/tc-lib-pdf-encrypt-2.12.6.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-parser-3.16.11.0",
+      "ref": "tecnickcom/tc-lib-pdf-parser-3.16.12.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-pdf-filter-2.11.13.0"
+        "tecnickcom/tc-lib-pdf-filter-2.11.14.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-pdf-sign-2.0.14.0"
+      "ref": "tecnickcom/tc-lib-pdf-sign-2.0.15.0"
     },
     {
-      "ref": "tecnickcom/tc-lib-unicode-3.3.2.0",
+      "ref": "tecnickcom/tc-lib-unicode-3.3.3.0",
       "dependsOn": [
-        "tecnickcom/tc-lib-unicode-data-3.1.6.0"
+        "tecnickcom/tc-lib-unicode-data-3.1.7.0"
       ]
     },
     {
-      "ref": "tecnickcom/tc-lib-unicode-data-3.1.6.0"
+      "ref": "tecnickcom/tc-lib-unicode-data-3.1.7.0"
     },
     {
       "ref": "thiagoalessio/tesseract_ocr-2.13.0.0"
@@ -26495,7 +26495,7 @@
         "setasign/fpdf-1.9.0.0",
         "symfony/uid-6.4.32.0",
         "symfony/yaml-6.4.50.0",
-        "tecnickcom/tc-lib-pdf-8.88.0.0",
+        "tecnickcom/tc-lib-pdf-8.90.1.0",
         "thiagoalessio/tesseract_ocr-2.13.0.0",
         "twig/twig-3.31.1.0"
       ]
