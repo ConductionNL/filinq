@@ -114,4 +114,17 @@ class MrzParserTest extends TestCase {
 		$this->assertSame(expected: 6, actual: MrzParser::checkDigit(field: 'L898902C3'));
 		$this->assertSame(expected: 2, actual: MrzParser::checkDigit(field: '740812'));
 	}//end testTheCheckDigit()
+
+	/**
+	 * A birth date that is not a calendar date is left out rather than read as one.
+	 *
+	 * @return void
+	 */
+	public function testAnImpossibleDateIsLeftOut(): void {
+		$fields = $this->read(text: str_replace('7408122F', '7413122F', self::CARD));
+
+		$this->assertArrayNotHasKey(key: 'dateOfBirth', array: $fields);
+		$this->assertSame(expected: '2012-04-15', actual: $fields['expiryDate']['value']);
+		$this->assertSame(expected: 'ERIKSSON', actual: $fields['lastName']['value']);
+	}//end testAnImpossibleDateIsLeftOut()
 }//end class

@@ -722,7 +722,7 @@
 			"overlay": "anonymisation-grondslagen-summary",
 			"specs": [
 				"anonymisation-grondslagen-summary",
-				"propose-grondslag-per-entity-type"
+				"grondslag-proposal"
 			]
 		},
 		{
@@ -5139,8 +5139,8 @@
 				"state": "built",
 				"owner": "ConductionNL/filinq",
 				"evidence": "src/views/settings/Settings.vue:151-194 admin setting 'Propose a default legal basis (grondslag) per detected entity type'; backed by lib/Service/LegalBasisProposalService.php:348 proposeForDetection(), called from lib/Service/AnonymizationService.php during the anonymize flow to pre-fill a grondslag per entity type.",
-				"change": "openspec/changes/propose-grondslag-per-entity-type",
-				"requirement": "openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal :: Proposed grondslag pre-filled at detection time"
+				"change": "openspec/changes/archive/2026-12-10-propose-grondslag-per-entity-type",
+				"requirement": "openspec/specs/grondslag-proposal :: Proposed grondslag pre-filled at detection time"
 			},
 			"reachedOn": "configured at /settings (Settings.vue); applied automatically during /anonymization and /folder-anonymization analysis",
 			"provider": "filinq",

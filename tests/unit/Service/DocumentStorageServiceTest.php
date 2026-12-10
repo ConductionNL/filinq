@@ -23,6 +23,7 @@
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
+use OCA\Filinq\Exception\DocumentFinalException;
 use OCA\Filinq\Service\DocumentStorageService;
 use OCA\Filinq\Service\FinalDocumentService;
 use OCP\Files\File;
@@ -333,4 +334,23 @@ class DocumentStorageServiceTest extends TestCase {
 		}
 
 	}//end testAPathSegmentThatIsAFileIsRefused()
+	/**
+	 * A final-document refusal raised during the target lookup is not swallowed as a lookup failure.
+	 *
+	 * @return void
+	 */
+	public function testAFinalRefusalDuringTheLookupIsNotSwallowed(): void {
+		$userFolder = $this->createMock(Folder::class);
+		$this->rootFolder->method('getUserFolder')->with('alice')->willReturn($userFolder);
+		$userFolder->method('nodeExists')->willReturn(true);
+		$userFolder->method('get')->willThrowException(new DocumentFinalException('besluit.docx is final'));
+		$this->logger->expects($this->never())->method('debug');
+		$userFolder->expects($this->never())->method('newFolder');
+
+		$this->expectException(DocumentFinalException::class);
+		$this->expectExceptionMessage('besluit.docx is final');
+
+		$this->service->store(userId: 'alice', targetPath: 'Filinq', filename: 'besluit.docx', content: 'x');
+
+	}//end testAFinalRefusalDuringTheLookupIsNotSwallowed()
 }//end class

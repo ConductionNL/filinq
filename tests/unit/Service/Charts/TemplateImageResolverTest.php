@@ -22,6 +22,7 @@ use OCA\Filinq\Service\Charts\TemplateImageResolver;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -86,6 +87,20 @@ class TemplateImageResolverTest extends TestCase {
 		$this->userFolder->method('getFirstNodeById')->willReturn(null);
 
 		$result = $this->resolver()->resolve(fileId: 7);
+
+		$this->assertNull($result['src']);
+		$this->assertSame('not found or no access', $result['reason']);
+	}
+
+	/**
+	 * A user whose folder cannot be opened gets the not-found refusal, not the storage error.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeOpenedIsUnavailable(): void {
+		$this->rootFolder->method('getUserFolder')->willThrowException(new NotFoundException('no home'));
+
+		$result = $this->resolver()->resolve(fileId: '12');
 
 		$this->assertNull($result['src']);
 		$this->assertSame('not found or no access', $result['reason']);

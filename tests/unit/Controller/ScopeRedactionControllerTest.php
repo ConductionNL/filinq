@@ -114,6 +114,34 @@ class ScopeRedactionControllerTest extends TestCase {
 
 	}//end testNobodySignedInIsNotFound()
 
+	/**
+	 * A caller whose folder cannot be opened is 404, and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeOpenedIsNotFound(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['scope' => 'document', 'bases' => ['5.1.1.c']]);
+		$session = $this->createMock(IUserSession::class);
+		$petra = $this->createMock(IUser::class);
+		$petra->method('getUID')->willReturn('petra');
+		$session->method('getUser')->willReturn($petra);
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->willThrowException(new \RuntimeException('no storage'));
+		$this->store->expects($this->never())->method('append');
+
+		$controller = new ScopeRedactionController(
+			$request,
+			$session,
+			$root,
+			new ScopeRedactionService(store: $this->store, seam: $this->seam, pages: $this->createMock(DocumentPageCounter::class)),
+			new NullLogger()
+		);
+
+		$this->assertSame(404, $controller->decide(fileId: 701)->getStatus());
+
+	}//end testAFolderThatCannotBeOpenedIsNotFound()
+
 	public function testShowReportsDecisionsPagesAndTheSeam(): void {
 		$this->store->method('decisionsFor')->with(701)->willReturn([['scope' => 'page', 'fromPage' => 2, 'toPage' => 2, 'bases' => ['5.1.2.e']]]);
 		$this->seam->method('available')->willReturn(false);
