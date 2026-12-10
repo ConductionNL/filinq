@@ -50,6 +50,28 @@ Without OpenRegister's image seam, page and range scopes are refused with
 "Page redaction needs OpenRegister's image seam, so nothing was written."
 Withholding the whole document still works, because it writes no pixels.
 
+## What you see
+
+A signature found in a scanned letter appears in the review as its own row,
+with the `SIGNATURE` badge, the detector's confidence and where it was found
+("Found in an image on page 1"). The preview marks the region on the page,
+next to the text findings such as the BSN.
+
+![Review of a scanned letter: the signature is marked on the page and listed as a SIGNATURE row](/screenshots/image-redaction-review.png)
+
+When no region detector could run (anonymiq is not installed or cannot be
+reached), the text findings still appear, and the review says that
+signatures were not looked for. Do not publish such a copy without checking
+the images yourself.
+
+![The review warns that signature detection is not available](/screenshots/image-redaction-detector-unavailable.png)
+
+After the document is checked and anonymised, the copy has the BSN, the
+e-mail address and the signature burned into the page image, and the
+text layer holds placeholders instead of the values.
+
+![The anonymised copy with the BSN, e-mail address and signature burned black](/screenshots/image-redaction-burned-output.png)
+
 ## Never silent
 
 | Situation | What Filinq reports |
