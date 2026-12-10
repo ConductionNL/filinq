@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Controller\TemplateVersionsController
  * @uses   \OCA\Filinq\Controller\TemplateRequestHandler
  * @uses   \OCA\Filinq\Controller\AnswersNotAuthenticated
+ * @uses   \OCA\Filinq\Controller\Support\MissingRecord
  */
 class TemplateVersionsControllerHistoryTraceTest extends TestCase {
 
@@ -202,4 +203,19 @@ class TemplateVersionsControllerHistoryTraceTest extends TestCase {
 		$this->assertSame(['error' => 'locked'], $response->getData());
 
 	}//end testAFailingRestoreIsA500()
+	/**
+	 * A restore of a version that does not exist is a plain 404 and is not logged as an error.
+	 *
+	 * @return void
+	 */
+	public function testRestoringAMissingVersionIs404(): void {
+		$this->versions->method('restoreVersion')->willThrowException(new Exception('no such version', Http::STATUS_NOT_FOUND));
+		$this->logger->expects($this->never())->method('error');
+
+		$response = $this->controller()->restoreVersion(id: 'tpl-1', versionId: 'v9');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Not found'], $response->getData());
+
+	}//end testRestoringAMissingVersionIs404()
 }//end class

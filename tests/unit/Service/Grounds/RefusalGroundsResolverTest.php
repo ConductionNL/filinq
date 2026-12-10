@@ -136,6 +136,19 @@ namespace OCA\Filinq\Tests\Unit\Service\Grounds {
 
 		}//end testAnUnavailableDossiqFallsBackToTheSnapshot()
 
+		/**
+		 * dossiq answering an empty list is not trusted: the snapshot answers instead.
+		 *
+		 * @return void
+		 */
+		public function testAnEmptyDossiqListFallsBackToTheSnapshot(): void {
+			$answer = $this->resolver(true, [])->list();
+
+			$this->assertSame('snapshot', $answer['source']);
+			$this->assertNotSame([], $answer['grounds']);
+
+		}//end testAnEmptyDossiqListFallsBackToTheSnapshot()
+
 		public function testAnyOtherDossiqFailureIsNotHidden(): void {
 			$this->expectException(\LogicException::class);
 			$this->resolver(true, new \LogicException('bug in dossiq'))->list();

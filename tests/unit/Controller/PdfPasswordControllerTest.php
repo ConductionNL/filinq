@@ -157,4 +157,18 @@ class PdfPasswordControllerTest extends TestCase {
 		$wrong->method('unlock')->willReturn(['outcome' => 'wrong-password']);
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $this->controller(null, 'fout', $removal, $wrong)->removeForIntake('doc-1')->getStatus());
 	}
+	/**
+	 * Without the intake service an intake document is not found, and the removal service is never asked.
+	 *
+	 * @return void
+	 */
+	public function testAnIntakeDocumentWithoutTheIntakeServiceIs404(): void {
+		$removal = $this->createMock(PdfPasswordRemovalService::class);
+		$removal->expects($this->never())->method($this->anything());
+
+		$response = $this->controller(null, 'geheim', $removal)->removeForIntake('doc-1');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'File not found'], $response->getData());
+	}
 }
