@@ -2988,8 +2988,8 @@
       "type": "library",
       "name": "css-calc",
       "group": "@csstools",
-      "version": "3.4.3",
-      "bom-ref": "filinq@1.0.0|@csstools/css-calc@3.4.3",
+      "version": "3.4.4",
+      "bom-ref": "filinq@1.0.0|@csstools/css-calc@3.4.4",
       "licenses": [
         {
           "license": {
@@ -2997,15 +2997,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/css-calc@3.4.3",
+      "purl": "pkg:npm/%40csstools/css-calc@3.4.4",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/css-calc/-/css-calc-3.4.3.tgz",
+          "url": "https://registry.npmjs.org/@csstools/css-calc/-/css-calc-3.4.4.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "89ec76d1df021d5932be0e81ed4295eee1e723606aa3d83e1057d3f44d32f86bd3be167f0f038d27ef5a29bd5d96a9b46621ac2f94578e9d1f0a82589e47838c"
+              "content": "270a3567c0d4b19f3154e2c174b31f863245bd60faa6a6944e504d419faa201da2f60ef21bc91dfd40498f673d27d4f0afebbcedc8f2f418e499fbcc6f23a4dd"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3026,8 +3026,8 @@
       "type": "library",
       "name": "css-parser-algorithms",
       "group": "@csstools",
-      "version": "4.0.2",
-      "bom-ref": "filinq@1.0.0|@csstools/css-parser-algorithms@4.0.2",
+      "version": "4.0.3",
+      "bom-ref": "filinq@1.0.0|@csstools/css-parser-algorithms@4.0.3",
       "licenses": [
         {
           "license": {
@@ -3035,15 +3035,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/css-parser-algorithms@4.0.2",
+      "purl": "pkg:npm/%40csstools/css-parser-algorithms@4.0.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/css-parser-algorithms/-/css-parser-algorithms-4.0.2.tgz",
+          "url": "https://registry.npmjs.org/@csstools/css-parser-algorithms/-/css-parser-algorithms-4.0.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e347122b232f2beb6ae2acfa030ae5c9ed961ae38ab771703e0b4683a2937db1ce58dc3e464d6bcdb02d66767a20186c638f751cb4670d7c28c810228e69882c"
+              "content": "12909f503689b70a213c70bb7a0a17c4f193fd1d7f5b2c80870f3b30a07fec13cf66f654f88704aa8e1eaf91692e76f2d86bf0b7d2e9c72f963440f2163a17b4"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3064,8 +3064,8 @@
       "type": "library",
       "name": "css-tokenizer",
       "group": "@csstools",
-      "version": "4.0.2",
-      "bom-ref": "filinq@1.0.0|@csstools/css-tokenizer@4.0.2",
+      "version": "4.0.3",
+      "bom-ref": "filinq@1.0.0|@csstools/css-tokenizer@4.0.3",
       "licenses": [
         {
           "license": {
@@ -3073,15 +3073,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/css-tokenizer@4.0.2",
+      "purl": "pkg:npm/%40csstools/css-tokenizer@4.0.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/css-tokenizer/-/css-tokenizer-4.0.2.tgz",
+          "url": "https://registry.npmjs.org/@csstools/css-tokenizer/-/css-tokenizer-4.0.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "3a82a84747fbe9d098ebae8995c6e19954ecd9dad88f51945d94d84dc6d48098e1f4dbf8d5a15f676d5b3d04c4466e7e2f97010e8e3ae8d96d076969952e4607"
+              "content": "81d9057bf678294d6af18e52dc661271719c3a73b9e9d816c08b39fbdec88f5548288488b4e2149425d4ab854b6dd9d172517e492438f6c2ec9f729e575d7500"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3102,8 +3102,8 @@
       "type": "library",
       "name": "media-query-list-parser",
       "group": "@csstools",
-      "version": "5.0.2",
-      "bom-ref": "filinq@1.0.0|@csstools/media-query-list-parser@5.0.2",
+      "version": "5.0.3",
+      "bom-ref": "filinq@1.0.0|@csstools/media-query-list-parser@5.0.3",
       "licenses": [
         {
           "license": {
@@ -3111,15 +3111,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/media-query-list-parser@5.0.2",
+      "purl": "pkg:npm/%40csstools/media-query-list-parser@5.0.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/media-query-list-parser/-/media-query-list-parser-5.0.2.tgz",
+          "url": "https://registry.npmjs.org/@csstools/media-query-list-parser/-/media-query-list-parser-5.0.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ab1d7d3bc01b6cb2db0d201c23a60e6f2fd5abcad5e75a6c808be51793994ff2fc7d02430b24227cbea4fa4614e1af324a9cc9e1107366422ce77d1b027f32e1"
+              "content": "7788a864efd076ac25da75923f5a8285320a58518e74f2a27e9ab90f931b8c6f1eb6bea31b6e28c680fc32fbae21746b84b0e9f1b1672d802fdd324b7dea6ee4"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -13188,8 +13188,8 @@
     {
       "type": "library",
       "name": "colord",
-      "version": "2.12.0",
-      "bom-ref": "filinq@1.0.0|colord@2.12.0",
+      "version": "2.14.1",
+      "bom-ref": "filinq@1.0.0|colord@2.14.1",
       "licenses": [
         {
           "license": {
@@ -13197,15 +13197,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/colord@2.12.0",
+      "purl": "pkg:npm/colord@2.14.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/colord/-/colord-2.12.0.tgz",
+          "url": "https://registry.npmjs.org/colord/-/colord-2.14.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "4a988e36640f643a9ee748af393824562918b27a7a9751d3158a8f44b34108925d0364329a9c36c985335fdf579526db299b308e21baafec6c5293cf387a98f9"
+              "content": "a009d175466d22838dcfdcb925910cfce820e26fde608be90afcc564814e3dfada2ea5584e67af7fad7278885c2eaffd117ced18ec05e0edfaa42bb5e3706a1b"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -21757,8 +21757,8 @@
     {
       "type": "library",
       "name": "postcss",
-      "version": "8.5.32",
-      "bom-ref": "filinq@1.0.0|postcss@8.5.32",
+      "version": "8.5.34",
+      "bom-ref": "filinq@1.0.0|postcss@8.5.34",
       "licenses": [
         {
           "license": {
@@ -21766,15 +21766,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/postcss@8.5.32",
+      "purl": "pkg:npm/postcss@8.5.34",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.32.tgz",
+          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2c994a08201414a3ae6718a951d630d4dcc821312c3dc832386f4b92f449bee2a3fdb4736ee458d00457bcbd29586a6c66f9fc8e4bbe2cc7a9d9e534b1e1e9f2"
+              "content": "3f54338f45d766331d6bbe02eea8959c11bdd1428d6f235400e7904415bc5fadd1b08315e7b81ebd1aa39e410b770b59fd2dbfb90164b09866c2e37cc5284b3f"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23818,8 +23818,8 @@
     {
       "type": "library",
       "name": "stylelint",
-      "version": "18.0.0",
-      "bom-ref": "filinq@1.0.0|stylelint@18.0.0",
+      "version": "18.2.0",
+      "bom-ref": "filinq@1.0.0|stylelint@18.2.0",
       "licenses": [
         {
           "license": {
@@ -23827,15 +23827,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/stylelint@18.0.0",
+      "purl": "pkg:npm/stylelint@18.2.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/stylelint/-/stylelint-18.0.0.tgz",
+          "url": "https://registry.npmjs.org/stylelint/-/stylelint-18.2.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "908d741ac1d742fb07fc072495565d420c03bb1b478be03e875523cddee1f4b0dfddee634222d09161653eda729d7dc4ea85561c6d70a3dbfa74bd0cafe9e748"
+              "content": "4135e57e2e26fa39de8b766058e93836ab4b7425c418d68cf0c600bbd982c7e7fe5ab5c95cbeaa66233d980fc653c64564b66bcbff2fc45c0f253055732e4c7d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23856,8 +23856,8 @@
           "type": "library",
           "name": "css-syntax-patches-for-csstree",
           "group": "@csstools",
-          "version": "1.1.16",
-          "bom-ref": "filinq@1.0.0|stylelint@18.0.0|@csstools/css-syntax-patches-for-csstree@1.1.16",
+          "version": "1.1.17",
+          "bom-ref": "filinq@1.0.0|stylelint@18.2.0|@csstools/css-syntax-patches-for-csstree@1.1.17",
           "licenses": [
             {
               "license": {
@@ -23865,15 +23865,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/%40csstools/css-syntax-patches-for-csstree@1.1.16",
+          "purl": "pkg:npm/%40csstools/css-syntax-patches-for-csstree@1.1.17",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/@csstools/css-syntax-patches-for-csstree/-/css-syntax-patches-for-csstree-1.1.16.tgz",
+              "url": "https://registry.npmjs.org/@csstools/css-syntax-patches-for-csstree/-/css-syntax-patches-for-csstree-1.1.17.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "2ec0db24f3ff07c70f6ac509c930394bdf45ec2e06f779e05bc85496e5f3f0215e39a6919c13ed062225be070f614d07987373f025e0fb5bf016b201e05e8383"
+                  "content": "20fc7d5b7dfeb7462de5355bf98ee8202ad384e22bcb44d8e86b977d21ce6adc40d2e887a9bce2f7c19a8bdd399690405f59bf2c7ee223de9ef63708ec392fc7"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23894,7 +23894,7 @@
           "type": "library",
           "name": "css-tree",
           "version": "3.2.1",
-          "bom-ref": "filinq@1.0.0|stylelint@18.0.0|css-tree@3.2.1",
+          "bom-ref": "filinq@1.0.0|stylelint@18.2.0|css-tree@3.2.1",
           "licenses": [
             {
               "license": {
@@ -23931,7 +23931,7 @@
           "type": "library",
           "name": "ignore",
           "version": "7.0.14",
-          "bom-ref": "filinq@1.0.0|stylelint@18.0.0|ignore@7.0.14",
+          "bom-ref": "filinq@1.0.0|stylelint@18.2.0|ignore@7.0.14",
           "licenses": [
             {
               "license": {
@@ -23968,7 +23968,7 @@
           "type": "library",
           "name": "write-file-atomic",
           "version": "8.0.0",
-          "bom-ref": "filinq@1.0.0|stylelint@18.0.0|write-file-atomic@8.0.0",
+          "bom-ref": "filinq@1.0.0|stylelint@18.2.0|write-file-atomic@8.0.0",
           "licenses": [
             {
               "license": {
@@ -24005,7 +24005,7 @@
           "type": "library",
           "name": "mdn-data",
           "version": "2.27.1",
-          "bom-ref": "filinq@1.0.0|stylelint@18.0.0|mdn-data@2.27.1",
+          "bom-ref": "filinq@1.0.0|stylelint@18.2.0|mdn-data@2.27.1",
           "licenses": [
             {
               "license": {
@@ -24042,7 +24042,7 @@
           "type": "library",
           "name": "signal-exit",
           "version": "4.1.0",
-          "bom-ref": "filinq@1.0.0|stylelint@18.0.0|signal-exit@4.1.0",
+          "bom-ref": "filinq@1.0.0|stylelint@18.2.0|signal-exit@4.1.0",
           "licenses": [
             {
               "license": {
