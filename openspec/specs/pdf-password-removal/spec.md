@@ -15,7 +15,9 @@ Filinq MUST offer a remove-password action wherever the `pdf-encrypted`
 finding is shown. Given the right password, filinq MUST write an unlocked
 copy named `<name> (unlocked).pdf` in the same folder and MUST leave the
 original unchanged. A wrong password MUST answer 422 with the message "The
-password is not correct" and MUST NOT write a file.
+password is not correct" and MUST NOT write a file. A PDF that has no
+password MUST answer 409 with the message "This PDF has no password" and MUST
+NOT write a file.
 
 Rows: `in-pdf-password` (filinq matrix)
 
@@ -32,6 +34,12 @@ Rows: `in-pdf-password` (filinq matrix)
 - WHEN the clerk types a wrong password
 - THEN the dialog says "The password is not correct" and no new file exists in the folder
 - @e2e tests/e2e/pdf-password-removal.spec.ts
+
+#### Scenario: A PDF without a password gets no copy
+
+- GIVEN a PDF in the clerk's folder that has no password
+- WHEN the remove-password action is asked for it
+- THEN the answer is 409 "This PDF has no password" and no new file exists in the folder
 
 ### Requirement: The copy is checked again at once (REQ-PPR-002)
 
