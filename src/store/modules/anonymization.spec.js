@@ -4,6 +4,7 @@
  */
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
+import { extractDocumentText } from '../../services/fileViewerService.js'
 import { reviewSignature } from '../../services/reviewMark.js'
 import { entryIsChecked, useAnonymizationStore } from './anonymization.js'
 
@@ -1173,10 +1174,7 @@ describe('anonymiseEntry: characterization of the full run', () => {
 			reanonymize: false,
 			status: 'completed',
 		})
-		expect(store.loadAnonymizedEntities).toHaveBeenCalledWith(
-			{ fileId: 99, fileName: 'doc-anon.pdf', path: '/files/doc-anon.pdf' },
-			{ push: false },
-		)
+		expect(store.loadAnonymizedEntities).not.toHaveBeenCalled()
 		expect(entry.resolvedEntities).toBeUndefined()
 	})
 
@@ -1200,34 +1198,20 @@ describe('anonymiseEntry: characterization of the full run', () => {
 		expect(entry.resolvedEntities).toBeUndefined()
 	})
 
-	it('keeps the resolved placeholders of the produced file', async () => {
-		axios.post.mockResolvedValue({ data: { anonymizedFileId: 99 } })
-		const store = useAnonymizationStore()
-		const resolved = [{ type: 'PERSON', value: '[Persoon: 1]' }]
-		store.loadAnonymizedEntities = jest
-			.fn()
-			.mockResolvedValue({ entities: resolved })
-		const entry = makeEntry()
-
-		await store.anonymiseEntry(entry)
-
-		expect(entry.resolvedEntities).toEqual(resolved)
-	})
-
-	it('stays completed when resolving the placeholders fails', async () => {
+	it('does not resolve the produced file\'s placeholder numbers as entity ids', async () => {
+		// The numbers are scope-local (1, 2, 3 per document): looking them up
+		// as entity ids listed a signature region beside [SSN: 3].
 		axios.post.mockResolvedValue({ data: { anonymizedFileId: 99 } })
 		const store = useAnonymizationStore()
 		store.loadAnonymizedEntities = jest
 			.fn()
-			.mockRejectedValue(new Error('parse'))
-		const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+			.mockResolvedValue({ entities: [{ type: 'SSN', value: 'x' }] })
 		const entry = makeEntry()
 
 		await store.anonymiseEntry(entry)
 
-		expect(entry.status).toBe('completed')
+		expect(store.loadAnonymizedEntities).not.toHaveBeenCalled()
 		expect(entry.resolvedEntities).toBeUndefined()
-		spy.mockRestore()
 	})
 
 	it('marks the entry as failed when the anonymise call fails', async () => {
@@ -1270,5 +1254,29 @@ describe('ensureExtracted: the opened entry stays reactive', () => {
 		expect(isReactive(entry)).toBe(true)
 		expect(count.value).toBe(1)
 		expect(store.findByFileId(7).status).toBe('extracted')
+	})
+})
+
+describe('loadAnonymizedEntities: placeholder numbers are scope-local', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		jest.clearAllMocks()
+	})
+
+	it('lists each placeholder with its count and never looks its number up as an entity id', async () => {
+		extractDocumentText.mockResolvedValue('Naam [SSN: 3] mail [EMAIL: 2] en [SSN: 3]')
+		const store = useAnonymizationStore()
+		store.findAnonymizationLink = jest.fn().mockResolvedValue(null)
+
+		const entry = await store.loadAnonymizedEntities(
+			{ fileId: 7, fileName: 'doc-anon.pdf', path: '/doc-anon.pdf' },
+			{ push: false },
+		)
+
+		expect(axios.get).not.toHaveBeenCalled()
+		expect(entry.entities).toEqual([
+			expect.objectContaining({ type: 'SSN', value: null, count: 2, placeholder: '[SSN: 3]' }),
+			expect.objectContaining({ type: 'EMAIL', value: null, count: 1, placeholder: '[EMAIL: 2]' }),
+		])
 	})
 })
