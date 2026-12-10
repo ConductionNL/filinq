@@ -163,6 +163,11 @@ class SeparatorSheetServiceTest extends TestCase {
 			$service->readPayload(payload: 'filinq:sep:v0:postkamer'),
 			'A sheet printed by another version is not silently read as this one.'
 		);
+		$this->assertSame(
+			'',
+			$service->readPayload(payload: "filinq:sep:v1:\nGeachte heer"),
+			'A bare prefix is a separator without a case number.'
+		);
 
 	}//end testAnOrdinaryPageIsNotASeparator()
 

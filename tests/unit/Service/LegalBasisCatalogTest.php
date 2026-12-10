@@ -252,4 +252,21 @@ class LegalBasisCatalogTest extends TestCase {
 		);
 
 	}//end testWooGroundsComeFromTheResolverAndTenantBasesStay()
+	/**
+	 * An ObjectEntity that serialises to something other than an array is skipped.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectEntityThatSerialisesToAScalarIsSkipped(): void {
+		$scalar = $this->createMock(ObjectEntity::class);
+		$scalar->method('jsonSerialize')->willReturn('not-an-array');
+		$good = $this->createMock(ObjectEntity::class);
+		$good->method('jsonSerialize')->willReturn(['@self' => ['slug' => 'veiligheid'], 'name' => 'Veiligheid']);
+
+		$this->assertSame(
+			[['slug' => 'veiligheid', 'name' => 'Veiligheid', 'description' => '']],
+			$this->catalogOver($this->objectServiceReturning([$scalar, $good]))->getAvailableBases()
+		);
+
+	}//end testAnObjectEntityThatSerialisesToAScalarIsSkipped()
 }//end class

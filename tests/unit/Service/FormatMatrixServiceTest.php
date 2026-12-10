@@ -138,4 +138,17 @@ class FormatMatrixServiceTest extends TestCase {
 		$this->assertTrue($matrix['email']['available']);
 		$this->assertSame(LibreOfficeHeadlessBackend::UNAVAILABLE_REASON, $matrix['docx']['reason']);
 	}
+	/**
+	 * A cascade without a LibreOffice backend at all offers only what needs none.
+	 *
+	 * @return void
+	 */
+	public function testACascadeWithoutLibreOfficeOffersOnlyPdfAndHtml(): void {
+		$matrix = (new FormatMatrixService(new PdfConversionService([], new NullLogger())))->forInstance();
+
+		$this->assertTrue($matrix['pdf']['available']);
+		$this->assertTrue($matrix['html']['available']);
+		$this->assertFalse($matrix['docx']['available']);
+		$this->assertFalse($matrix['odf']['available']);
+	}
 }//end class

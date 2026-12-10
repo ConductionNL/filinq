@@ -118,4 +118,18 @@ class FieldSuggestionDecisionsTest extends TestCase {
 		$this->assertSame(['uuid' => 'sug-1', 'status' => 'suggested'], $decisions->row(object: $entity));
 		$this->assertSame(['status' => 'decided', 'id' => 'x-1', 'uuid' => 'x-1'], $decisions->row(object: ['status' => 'decided', 'id' => 'x-1']));
 	}//end testARowIsReadFromAnEntityOrAnArray()
+	/**
+	 * A suggestion whose read fails is refused as not found, before any decision is weighed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSuggestionIsRefusedAsNotFound(): void {
+		try {
+			$this->decisions(find: new RuntimeException('no rights'))->decide(id: 'sug-1', decisions: ['applicant' => 'accept'], userId: 'clerk');
+			$this->fail('expected a refusal');
+		} catch (FieldFillRefused $refused) {
+			$this->assertSame(404, $refused->getCode());
+			$this->assertSame('The suggestion was not found.', $refused->getMessage());
+		}
+	}//end testAnUnreadableSuggestionIsRefusedAsNotFound()
 }//end class

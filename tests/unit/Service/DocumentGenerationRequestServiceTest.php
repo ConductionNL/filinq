@@ -235,6 +235,40 @@ class DocumentGenerationRequestServiceTest extends TestCase {
 	}//end testInlineTemplateIsFiledInAFolderPerObject()
 
 	/**
+	 * An explicit userId and targetPath win over the session user and the default folder.
+	 *
+	 * @return void
+	 */
+	public function testExplicitOwnerAndFolderWin(): void {
+		$this->documents->expects($this->never())->method('buildOutputTargetPath');
+		$this->documents->expects($this->once())
+			->method('generateFromTemplate')
+			->with(
+				'inline',
+				$this->anything(),
+				$this->anything(),
+				$this->callback(
+					static fn (array $options): bool => $options['userId'] === 'bob'
+						&& $options['output'] === ['mode' => 'files', 'targetPath' => 'Archive/2026']
+				)
+			)
+			->willReturn($this->storedResult());
+
+		$result = $this->service->generate(
+			request: [
+				'template' => 'Dear {{ name }}',
+				'filename' => 'Letter',
+				'data' => ['name' => 'Jan'],
+				'userId' => 'bob',
+				'targetPath' => 'Archive/2026',
+			],
+			requestingApp: 'dossiq'
+		);
+
+		$this->assertSame(314, $result['fileId']);
+	}//end testExplicitOwnerAndFolderWin()
+
+	/**
 	 * A template named by id is looked up and its id recorded.
 	 *
 	 * @return void
