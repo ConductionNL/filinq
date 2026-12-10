@@ -76,6 +76,9 @@ class ReportOrganisationLabelTest extends TestCase {
 			};
 		}
 
+		// Rows that are not organisations are passed over.
+		array_unshift($rows, 'not-an-organisation', new \stdClass());
+
 		$service = new class ($rows) {
 			/**
 			 * Constructor.

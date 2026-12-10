@@ -1,6 +1,7 @@
 OC.L10N.register(
     "filinq",
     {
+        "Found in an image on page {page}": "Encontrado en una imagen en la página {page}",
         "_{done} of {total} document reached._::_{done} of {total} documents reached._": ["{done} de {total} documento alcanzado.","{done} de {total} documentos alcanzados."],
         "_The file is anonymized._::_All {total} files anonymized._": ["El fichero está anonimizado.","Los {total} ficheros están anonimizados."],
         "The file is anonymized.": "El fichero está anonimizado.",

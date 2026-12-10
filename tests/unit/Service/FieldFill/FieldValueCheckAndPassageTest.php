@@ -57,6 +57,19 @@ class FieldValueCheckAndPassageTest extends TestCase {
 	}//end testValuesAreCheckedAgainstTheProperty()
 
 	/**
+	 * A property whose schema the validator refuses never lets a value through.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusablePropertySchemaFitsNothing(): void {
+		$check = new FieldValueCheck();
+
+		$this->assertFalse($check->fits(value: 'anything', property: ['type' => 'not-a-json-type']));
+		$this->assertTrue($check->fits(value: 'anything', property: ['type' => 'string']));
+
+	}//end testAnUnusablePropertySchemaFitsNothing()
+
+	/**
 	 * A value is found ignoring case and line breaks, with a passage of at most 200 characters.
 	 *
 	 * @return void
