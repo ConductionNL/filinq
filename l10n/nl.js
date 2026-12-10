@@ -1,6 +1,7 @@
 OC.L10N.register(
     "filinq",
     {
+        "Found in an image on page {page}": "Gevonden in een afbeelding op pagina {page}",
         "_{done} of {total} document reached._::_{done} of {total} documents reached._": ["{done} van {total} document bereikt.","{done} van {total} documenten bereikt."],
         "_{imported} imported, {failed} failed, {skipped} skipped of {total} file_::_{imported} imported, {failed} failed, {skipped} skipped of {total} files_": ["{imported} geïmporteerd, {failed} mislukt, {skipped} overgeslagen van {total} bestand","{imported} geïmporteerd, {failed} mislukt, {skipped} overgeslagen van {total} bestanden"],
         "{done} of {total} document reached.": "{done} van {total} document bereikt.",

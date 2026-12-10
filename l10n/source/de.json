@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Found in an image on page {page}": "In einem Bild auf Seite {page} gefunden",
         "_{done} of {total} document reached._::_{done} of {total} documents reached._": [
             "{done} von {total} Dokument erreicht.",
             "{done} von {total} Dokumenten erreicht."

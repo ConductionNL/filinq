@@ -98,7 +98,18 @@ export default {
 		},
 	},
 
+	mounted() {
+		// The pane can narrow after the pages rendered (the sidebar opens), and
+		// a page drawn wider than its pane is cut off. Re-render at the new width.
+		if (typeof ResizeObserver === 'function') {
+			this.resizeObserver = new ResizeObserver(() => this.onPaneResize())
+			this.resizeObserver.observe(this.$el)
+		}
+	},
+
 	beforeUnmount() {
+		this.resizeObserver?.disconnect()
+		clearTimeout(this.resizeTimer)
 		if (this.pdfDoc) {
 			this.pdfDoc.destroy()
 			this.pdfDoc = null
@@ -165,7 +176,7 @@ export default {
 
 			const pdfjsLib = await loadPdfjs()
 			const page = await this.pdfDoc.getPage(pageNumber)
-			const desiredWidth = wrapper.clientWidth || 800
+			const desiredWidth = this.availableWidth() || wrapper.clientWidth || 800
 			const unscaled = page.getViewport({ scale: 1 })
 			const scale = desiredWidth / unscaled.width
 			const viewport = page.getViewport({ scale })
@@ -222,10 +233,46 @@ export default {
 
 			// Image-region overlays above the text layer, placed in page
 			// percentages; they show the table's decisions (REQ-DDIMR-005).
+			// The layer takes the canvas's size, not the wrapper's: when the
+			// pane is narrower than the rendered page, max-width shrinks the
+			// wrapper but not the canvas, and the marks would squeeze left.
 			const regionLayerDiv = document.createElement('div')
 			regionLayerDiv.className = 'pdf-viewer__region-layer'
+			regionLayerDiv.style.width = `${viewport.width}px`
+			regionLayerDiv.style.height = `${viewport.height}px`
 			wrapper.appendChild(regionLayerDiv)
 			applyRegionOverlays(regionLayerDiv, this.imageRegions, pageNumber)
+		},
+
+		/**
+		 * The width a page may take: that of the pages column, not of the
+		 * page wrapper, which keeps the width it was last drawn at.
+		 *
+		 * @return {number} The width in CSS pixels, 0 when not laid out.
+		 */
+		availableWidth() {
+			const column = this.$el?.querySelector?.('.pdf-viewer__pages')
+			return Math.floor(column?.clientWidth || 0)
+		},
+
+		/**
+		 * Re-render the pages once the pane settled at a width they were not
+		 * drawn at.
+		 */
+		onPaneResize() {
+			clearTimeout(this.resizeTimer)
+			this.resizeTimer = setTimeout(async () => {
+				const width = this.availableWidth()
+				if (!this.pdfDoc || this.loading || width === 0) {
+					return
+				}
+				for (const [page, wrapper] of Object.entries(this.pageRefs)) {
+					const drawn = wrapper?.querySelector('.pdf-viewer__canvas')?.width || 0
+					if (drawn !== 0 && Math.abs(drawn - width) > 4) {
+						await this.renderPage(Number(page))
+					}
+				}
+			}, 150)
 		},
 
 		/**
@@ -416,7 +463,8 @@ export default {
  */
 .pdf-viewer__page :deep(.pdf-viewer__region-layer) {
 	position: absolute;
-	inset: 0;
+	top: 0;
+	left: 0;
 	pointer-events: none;
 	z-index: 2;
 }
