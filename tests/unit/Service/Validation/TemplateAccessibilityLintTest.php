@@ -82,4 +82,19 @@ class TemplateAccessibilityLintTest extends TestCase {
 		$this->assertSame(self::TRAP, $result['html']);
 		$this->assertCount(4, $result['lint']);
 	}//end testThePreviewReturnsTheLintBesideTheHtmlAndStillRenders()
+
+	/**
+	 * A long quote is folded to one line and cut at sixty characters with an ellipsis.
+	 *
+	 * @return void
+	 */
+	public function testALongQuoteIsShortened(): void {
+		$cell = str_repeat('Kenteken ', 10);
+		$lint = (new TemplateAccessibilityLint())->lint(html: "<table><tr><td>{$cell}\n\tvervolg</td></tr></table>", instanceLanguage: 'nl');
+
+		$this->assertSame(
+			[['rule' => 'table-without-headers', 'position' => 1, 'text' => str_repeat('Kenteken ', 6) . 'Kentek…']],
+			$lint
+		);
+	}//end testALongQuoteIsShortened()
 }//end class

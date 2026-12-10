@@ -24,7 +24,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,6 +37,8 @@ namespace OCA\Filinq\Service;
 use Exception;
 use OCA\Filinq\Service\Grounds\RefusalGroundLabels;
 use OCP\App\IAppManager;
+use OCP\ICacheFactory;
+use Throwable;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -49,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
  */
 class LegalBasisCatalog {
 
@@ -59,6 +61,20 @@ class LegalBasisCatalog {
 	 * @var string
 	 */
 	private const OPENREGISTER_APP_ID = 'openregister';
+
+	/**
+	 * OpenRegister's handler that passes OpenAnonymiser's entity types through.
+	 *
+	 * @var string
+	 */
+	private const ENTITY_TYPES_SOURCE = 'OCA\\OpenRegister\\Files\\Service\\TextExtraction\\EntityRecognitionHandler';
+
+	/**
+	 * How long the backend's entity-type list is cached, in seconds.
+	 *
+	 * @var int
+	 */
+	private const ENTITY_TYPES_TTL = 3600;
 
 	/**
 	 * Constructor for LegalBasisCatalog.
@@ -90,7 +106,7 @@ class LegalBasisCatalog {
 	 *
 	 * @return mixed The resolved instance, or null.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 */
 	public function resolve(string $className): mixed {
 		if (in_array(self::OPENREGISTER_APP_ID, $this->appManager->getInstalledApps(), true) === false) {
@@ -110,6 +126,71 @@ class LegalBasisCatalog {
 	}//end resolve()
 
 	/**
+	 * The entity types the anonymisation backend reports, through OpenRegister.
+	 *
+	 * Asks OpenRegister's passthrough (`listOpenAnonymiserEntityTypes()`, in
+	 * OpenRegister's own type names) and caches a list for an hour. Null when
+	 * OpenRegister is absent or too old to have the passthrough, or when the
+	 * backend gives no list; callers then keep their curated list.
+	 *
+	 * @return array<int, string>|null The entity types, or null.
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 */
+	public function backendEntityTypes(): ?array {
+		$cache = $this->entityTypesCache();
+		$cached = $cache?->get('backend');
+		if (is_array($cached) === true && $cached !== []) {
+			return $cached;
+		}
+
+		$handler = $this->resolve(className: self::ENTITY_TYPES_SOURCE);
+		if (is_object($handler) === false || method_exists(object_or_class: $handler, method: 'listOpenAnonymiserEntityTypes') === false) {
+			return null;
+		}
+
+		try {
+			$types = $handler->listOpenAnonymiserEntityTypes();
+		} catch (Throwable $e) {
+			$this->logger->warning('LegalBasisCatalog: backend entity types unavailable', ['error' => $e->getMessage()]);
+			return null;
+		}
+
+		if (is_array($types) === false) {
+			return null;
+		}
+
+		$types = array_values(array_unique(array_filter($types, static fn (mixed $type): bool => is_string($type) && $type !== '')));
+		if ($types === []) {
+			return null;
+		}
+
+		$cache?->set('backend', $types, self::ENTITY_TYPES_TTL);
+		return $types;
+
+	}//end backendEntityTypes()
+
+	/**
+	 * The distributed cache for the entity-type list, or null when there is none.
+	 *
+	 * @return \OCP\ICache|null
+	 */
+	private function entityTypesCache(): ?\OCP\ICache {
+		try {
+			$factory = $this->container->get(ICacheFactory::class);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if (($factory instanceof ICacheFactory) === false) {
+			return null;
+		}
+
+		return $factory->createDistributed('filinq-entity-types');
+
+	}//end entityTypesCache()
+
+	/**
 	 * List the available `base` (grondslag) records for the settings selector.
 	 *
 	 * Returns slug + name + description per base so the UI can offer them as
@@ -119,7 +200,7 @@ class LegalBasisCatalog {
 	 *
 	 * @return array<int, array{slug: string, name: string, description: string}> Available bases.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 */
 	public function getAvailableBases(): array {
 		$objectService = $this->resolve(className: 'OCA\\OpenRegister\\Service\\ObjectService');

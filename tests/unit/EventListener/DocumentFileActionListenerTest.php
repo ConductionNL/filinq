@@ -28,6 +28,7 @@ use OCA\Filinq\EventListener\DocumentFileActionListener;
 use OCA\Filinq\Service\Audit\DocumentActionAudit;
 use OCP\EventDispatcher\Event;
 use OCP\Files\Events\Node\BeforeNodeDeletedEvent;
+use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -113,6 +114,19 @@ class DocumentFileActionListenerTest extends TestCase {
 		$listener->handle(new Event());
 
 	}//end testNothingButAFileIsAudited()
+
+	/**
+	 * A file event other than a write or a pending delete, such as a creation, writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testACreatedFileIsNotAnAuditedAction(): void {
+		$audit = $this->createMock(DocumentActionAudit::class);
+		$audit->expects($this->never())->method('record');
+
+		(new DocumentFileActionListener($audit, $this->createMock(LoggerInterface::class)))->handle(new NodeCreatedEvent($this->file(id: 41)));
+
+	}//end testACreatedFileIsNotAnAuditedAction()
 
 	/**
 	 * A failing audit never fails the file action: it is logged.

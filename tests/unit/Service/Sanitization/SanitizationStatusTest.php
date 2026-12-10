@@ -92,6 +92,24 @@ class SanitizationStatusTest extends TestCase {
 	}//end testAnUnreadableFileIsNotFound()
 
 	/**
+	 * A user whose folder cannot be opened gets 404, never the storage error.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeOpenedIsNotFound(): void {
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->willThrowException(new \RuntimeException('no storage'));
+		$repo = $this->createMock(SanitizationRecordRepository::class);
+		$repo->expects($this->never())->method('forSourceFile');
+		$status = new SanitizationStatus(rootFolder: $root, records: $repo, seals: null);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionCode(404);
+		$status->forFile(fileId: 10, userId: 'alice');
+
+	}//end testAFolderThatCannotBeOpenedIsNotFound()
+
+	/**
 	 * The status says whether the file carries an active waarmerk; without a lookup it does not.
 	 *
 	 * @return void

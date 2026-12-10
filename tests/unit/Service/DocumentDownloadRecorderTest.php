@@ -191,4 +191,22 @@ class DocumentDownloadRecorderTest extends TestCase {
 			$this->recorder->shouldNotify($record, ['fileId' => 7, 'identity' => 'a.jansen', 'downloadedAt' => 'niet een datum'])
 		);
 	}//end testAnUnreadableTimestampNotifiesRatherThanSwallowing()
+	/**
+	 * A download of another file notifies, even by the same person inside the window.
+	 *
+	 * @return void
+	 */
+	public function testAnotherFileInsideTheWindowNotifies(): void {
+		$first = $this->download('a.jansen', null, '2026-09-18T10:00:00+00:00');
+		$other = $this->recorder->record(
+			fileId: 8,
+			version: '1695024000',
+			route: 'version#download',
+			userId: 'a.jansen',
+			linkId: null,
+			moment: new DateTimeImmutable('2026-09-18T10:05:00+00:00')
+		);
+
+		$this->assertTrue($this->recorder->shouldNotify($other, $first));
+	}//end testAnotherFileInsideTheWindowNotifies()
 }//end class
