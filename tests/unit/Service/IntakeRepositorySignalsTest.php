@@ -194,4 +194,32 @@ class IntakeRepositorySignalsTest extends TestCase {
 			$this->searches
 		);
 	}//end testRejectedDocumentsAreNeverOverdue()
+
+	/**
+	 * Without a uuid of its own, or with only inbound registrations that have none, an assigned document stays open.
+	 *
+	 * @return void
+	 */
+	public function testAnAssignedDocumentWithoutTraceableRegistrationsStaysOpen(): void {
+		$repository = $this->repository(
+			fn (string $schema, array $filters): array => match (true) {
+				$schema === 'intakeDocument' && ($filters['status'] ?? null) === 'assigned' => [
+					['handlingDeadline' => '2026-10-01', 'defaultRule' => 'r-answered', 'title' => 'nameless'],
+					$this->row('orphan-registration', ['handlingDeadline' => '2026-10-02', 'defaultRule' => 'r-answered']),
+				],
+				$schema === 'documentRegistration' && ($filters['direction'] ?? null) === 'inbound' => [['direction' => 'inbound']],
+				default => [],
+			}
+		);
+
+		$overdue = $repository->findOverdue(today: '2026-10-13', handledWhen: ['r-answered' => 'answered']);
+
+		self::assertCount(2, $overdue);
+		self::assertSame('nameless', $overdue[0]['title']);
+		self::assertSame('orphan-registration', $overdue[1]['uuid']);
+		self::assertNotContains(['documentRegistration', ['document' => '', 'direction' => 'inbound']], $this->searches);
+		foreach ($this->searches as $search) {
+			self::assertArrayNotHasKey('answers', $search[1], 'A registration without a uuid is never looked up as answered.');
+		}
+	}//end testAnAssignedDocumentWithoutTraceableRegistrationsStaysOpen()
 }//end class

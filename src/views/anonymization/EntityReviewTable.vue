@@ -116,7 +116,7 @@
 							type="checkbox"
 							:aria-label="
 								t('filinq', 'Include {entity} in anonymisation', {
-									entity: item.e.value,
+									entity: entityDisplayValue(item.e),
 								})
 							"
 							:checked="item.e.included"
@@ -126,7 +126,7 @@
 						<span class="badge">{{ entityTypeLabel(item.e.type) }}</span>
 					</td>
 					<td>
-						{{ item.e.value }}
+						{{ entityDisplayValue(item.e) }}
 						<router-link
 							v-for="badge in policyBadges(item.e)"
 							:key="badge.kind"
@@ -152,7 +152,7 @@
 						<NcButton
 							v-if="isUncertain(item.e, certainFrom) && item.e._explicitDecision !== true && item.e.included"
 							variant="tertiary"
-							:aria-label="t('filinq', 'Confirm that {entity} is anonymised', { entity: item.e.value })"
+							:aria-label="t('filinq', 'Confirm that {entity} is anonymised', { entity: entityDisplayValue(item.e) })"
 							data-testid="confirm-uncertain"
 							@click="confirmIncluded(item)">
 							{{ t('filinq', 'Confirm') }}
@@ -203,7 +203,7 @@
 						<NcCheckboxRadioSwitch
 							:aria-label="
 								t('filinq', 'Skip {entity}', {
-									entity: item.e.value,
+									entity: entityDisplayValue(item.e),
 								})
 							"
 							:modelValue="!!item.e._decisionSkip"
@@ -235,6 +235,7 @@ import ProhibitionBlockedDialog from '../../dialogs/ProhibitionBlockedDialog.vue
 import { fetchBaseOptions } from '../../services/bases.js'
 import { basesAreProposed, isUncertain, policyBadges } from '../../services/documentReview.js'
 import { entityTypeLabel } from '../../services/entityTypes.js'
+import { entityDisplayValue } from '../../services/imageRedaction.js'
 import { anonymizationStore } from '../../store/store.js'
 
 export default {
@@ -364,6 +365,7 @@ export default {
 		n,
 		isUncertain,
 		entityTypeLabel,
+		entityDisplayValue,
 		policyBadges,
 		basesAreProposed,
 		sortBy(f) {

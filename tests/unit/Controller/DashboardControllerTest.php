@@ -153,6 +153,22 @@ class DashboardControllerTest extends TestCase {
 	}//end testFailedSettingsReadGivesNullState()
 
 	/**
+	 * A successful settings read whose body is not a key/value payload leaves the state null.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 *
+	 * @return void
+	 */
+	public function testANonArraySettingsBodyGivesNullState(): void {
+		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings->method('index')->willReturn(new JSONResponse('ok'));
+		$this->container->method('get')->willReturn($settings);
+
+		$this->assertNull(actual: $this->renderedSettingsState());
+
+	}//end testANonArraySettingsBodyGivesNullState()
+
+	/**
 	 * A settings controller that cannot be built (OpenRegister missing) never breaks the page.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06

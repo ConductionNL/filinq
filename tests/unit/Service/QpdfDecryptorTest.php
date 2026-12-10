@@ -67,6 +67,27 @@ class QpdfDecryptorTest extends TestCase {
 	}//end testTheRightPasswordUnlocksAndAWrongOneDoesNot()
 
 	/**
+	 * With qpdf installed: a locked PDF is encrypted, an unlocked one is not;
+	 * a missing binary cannot tell.
+	 *
+	 * @return void
+	 */
+	public function testIsEncryptedTellsALockedPdfFromAPlainOne(): void {
+		$missing = new QpdfDecryptor('/nonexistent/qpdf-' . bin2hex(random_bytes(4)));
+		$this->assertNull($missing->isEncrypted('%PDF-1.4'));
+
+		$qpdf = new QpdfDecryptor();
+		$locked = $this->lockedPdf(password: 'juist-wachtwoord');
+		if ($locked === null) {
+			$this->assertFalse($qpdf->isAvailable(), 'no locked fixture could be made, so qpdf is absent');
+			return;
+		}
+
+		$this->assertTrue($qpdf->isEncrypted($locked));
+		$this->assertFalse($qpdf->isEncrypted((string)$qpdf->decrypt($locked, 'juist-wachtwoord')));
+	}//end testIsEncryptedTellsALockedPdfFromAPlainOne()
+
+	/**
 	 * A PDF with a user password, made with qpdf at test time; null without qpdf.
 	 *
 	 * @param string $password The user password.

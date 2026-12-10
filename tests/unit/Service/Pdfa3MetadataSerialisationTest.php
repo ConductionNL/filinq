@@ -160,4 +160,16 @@ class Pdfa3MetadataSerialisationTest extends TestCase {
 		$this->assertSame(self::SIDECAR, $files[0]['content']);
 
 	}//end testTheSidecar()
+	/**
+	 * A subject is set through mPDF's own setter, as a string.
+	 *
+	 * @return void
+	 */
+	public function testTheSubjectIsSetThroughItsSetter(): void {
+		$mpdf = $this->createMock(Mpdf::class);
+		$mpdf->expects($this->once())->method('SetSubject')->with('12');
+
+		$this->assembler()->applyMetadata($mpdf, ['title' => 'T', 'subject' => 12], 'Standaard');
+
+	}//end testTheSubjectIsSetThroughItsSetter()
 }//end class

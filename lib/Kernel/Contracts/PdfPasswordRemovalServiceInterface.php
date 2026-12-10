@@ -57,6 +57,11 @@ interface PdfPasswordRemovalServiceInterface {
 	public const NO_TOOL = 'no-tool';
 
 	/**
+	 * The PDF has no password, so there is nothing to remove (409).
+	 */
+	public const NOT_ENCRYPTED = 'not-encrypted';
+
+	/**
 	 * The file is not a PDF, or could not be read or written (400 / 500).
 	 */
 	public const FAILED = 'failed';

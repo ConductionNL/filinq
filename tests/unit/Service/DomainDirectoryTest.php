@@ -197,4 +197,34 @@ class DomainDirectoryTest extends TestCase {
 		self::assertCount(1, $result['domains']);
 		self::assertSame('zaak-3', $result['domains'][0]['id']);
 	}//end testARowWithNoIdIsLeftOut()
+
+	/**
+	 * An entity row is read through its JSON form, like an array row.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityRowIsReadThroughItsJsonForm(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The row as OpenRegister serialises it.
+			 *
+			 * @return array<string, mixed> The row.
+			 */
+			public function jsonSerialize(): array {
+				return ['uuid' => 'zaak-7', 'object' => ['groups' => ['archivarissen']]];
+			}
+		};
+
+		$directory = new DomainDirectory(
+			$this->resolver([$entity]),
+			$this->config('zaken', 'caseDomain', 'archief'),
+			new NullLogger()
+		);
+
+		$result = $directory->all();
+
+		self::assertCount(1, $result['domains']);
+		self::assertSame('zaak-7', $result['domains'][0]['id']);
+		self::assertSame(['archivarissen'], $result['domains'][0]['groups']);
+	}//end testAnEntityRowIsReadThroughItsJsonForm()
 }//end class

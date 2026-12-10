@@ -94,6 +94,11 @@ class PdfPasswordRemovalService implements PdfPasswordRemovalServiceInterface {
 				return ['outcome' => self::FAILED, 'message' => 'This file is not a PDF.'];
 			}
 
+			// A PDF without a password gets no '(unlocked)' copy; when qpdf cannot tell, try as before.
+			if ($this->qpdf->isEncrypted(pdf: $bytes) === false) {
+				return ['outcome' => self::NOT_ENCRYPTED];
+			}
+
 			$unlocked = $this->qpdf->decrypt(pdf: $bytes, password: $password);
 			if ($unlocked === null) {
 				return ['outcome' => self::WRONG_PASSWORD];

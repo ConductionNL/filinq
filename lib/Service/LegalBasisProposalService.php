@@ -13,7 +13,7 @@
  * when-empty). It also supplies the settings UI with the selectable entity
  * types and the available `base` records.
  *
- * Decisions (see openspec/changes/propose-grondslag-per-entity-type):
+ * Decisions (see openspec/changes/archive/2026-12-10-propose-grondslag-per-entity-type):
  *   - Mapping is instance-global app-config JSON
  *     (`filinq.grondslagen.entity_type_bases`), value
  *     `{ "<TYPE>": ["<base-slug>", ...] }`.
@@ -32,7 +32,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
  */
 class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 
@@ -83,8 +83,9 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	 * group is verified against this deployment's classic/light flavor
 	 * (spaCy NER + Dutch regex). The second group are the additional GLiNER
 	 * targets the GPU flavor emits (kept so the same instance works against
-	 * either flavor). This constant is the single seam to replace when the
-	 * backend exposes a supported-types endpoint (deferred — see design.md D4).
+	 * either flavor). Since 7.3 it is the fallback: the selector lists what the
+	 * backend reports (see getSelectableEntityTypes()) and uses this list only
+	 * when the backend cannot be asked.
 	 *
 	 * @var array<int, string>
 	 */
@@ -110,8 +111,22 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 		// design.md §D4) — distinct from the fixed backend-emitted types
 		// above: this one toggle enables/disables ALL active custom
 		// dictionaries' automatic detection at once.
-		'CUSTOM_DICTIONARY',
+		self::CUSTOM_DICTIONARY_TYPE,
 	];
+
+	/**
+	 * Filinq's own entity type for the custom dictionaries; the backend never reports it.
+	 *
+	 * @var string
+	 */
+	private const CUSTOM_DICTIONARY_TYPE = 'CUSTOM_DICTIONARY';
+
+	/**
+	 * The selectable types, read once per request.
+	 *
+	 * @var array<int, string>|null
+	 */
+	private ?array $selectable = null;
 
 	/**
 	 * OpenRegister-facing reads (service resolution + `base` records).
@@ -149,13 +164,27 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	/**
 	 * Return the entity types selectable in the settings UI.
 	 *
-	 * Version 1 returns the curated constant. This is the single seam to swap
-	 * for a live backend-sourced list when that endpoint exists.
+	 * The types the anonymisation backend reports through OpenRegister (cached),
+	 * plus Filinq's own custom-dictionary type. When the backend cannot be asked
+	 * the curated list is used, so the settings page always has types to show.
 	 *
 	 * @return array<int, string> Entity type identifiers.
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 */
 	public function getSelectableEntityTypes(): array {
-		return self::CURATED_ENTITY_TYPES;
+		if ($this->selectable !== null) {
+			return $this->selectable;
+		}
+
+		$live = $this->baseCatalog->backendEntityTypes();
+		if ($live === null) {
+			$this->selectable = self::CURATED_ENTITY_TYPES;
+			return $this->selectable;
+		}
+
+		$this->selectable = array_values(array_unique([...$live, self::CUSTOM_DICTIONARY_TYPE]));
+		return $this->selectable;
 	}//end getSelectableEntityTypes()
 
 	/**
@@ -171,7 +200,7 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	public function getEnabledEntityTypes(): array {
 		$stored = $this->readEnabledEntityTypes();
 		if ($stored === null) {
-			return self::CURATED_ENTITY_TYPES;
+			return $this->getSelectableEntityTypes();
 		}
 
 		return $stored;
@@ -191,7 +220,7 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	 */
 	public function getEntityTypeWhitelist(): ?array {
 		$stored = $this->readEnabledEntityTypes();
-		if ($stored === null || count($stored) === count(self::CURATED_ENTITY_TYPES)) {
+		if ($stored === null || count($stored) === count($this->getSelectableEntityTypes())) {
 			return null;
 		}
 
@@ -203,7 +232,7 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	 *
 	 * Returns null when unset, empty, malformed, or reduced to nothing after
 	 * sanitisation — every one of those cases means "all types". Otherwise the
-	 * stored ids are intersected with the curated list and returned in curated
+	 * stored ids are intersected with the selectable list and returned in its
 	 * order, dropping unknown/stale/duplicate entries.
 	 *
 	 * @return array<int, string>|null Sanitised enabled subset, or null for "all".
@@ -221,7 +250,7 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 
 		$enabled = array_values(
 			array_filter(
-				self::CURATED_ENTITY_TYPES,
+				$this->getSelectableEntityTypes(),
 				static function (string $type) use ($decoded): bool {
 					return in_array($type, $decoded, true);
 				}
@@ -271,7 +300,7 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	 *
 	 * @return int Number of relations a proposal was written to.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-proposed-grondslag-pre-filled-at-detection-time
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-proposed-grondslag-pre-filled-at-detection-time
 	 */
 	public function applyProposals(int $fileId): int {
 		$run = $this->proposalRun(fileId: $fileId);
@@ -438,7 +467,7 @@ class LegalBasisProposalService implements LegalBasisProposalServiceInterface {
 	 *
 	 * @return array<int, mixed> The detection rows with a `bases` key populated.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-proposed-grondslag-pre-filled-at-detection-time
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-proposed-grondslag-pre-filled-at-detection-time
 	 */
 	public function enrichEntitiesWithBases(array $entities, int $fileId): array {
 		$mapper = $this->baseCatalog->resolve(className: 'OCA\\OpenRegister\\Db\\EntityRelationMapper');

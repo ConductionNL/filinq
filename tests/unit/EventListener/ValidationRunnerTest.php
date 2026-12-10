@@ -232,6 +232,23 @@ class ValidationRunnerTest extends TestCase {
 	}//end testASchemaWithAVerdictIsValidated()
 
 	/**
+	 * An object without a schema is validated as before, without asking for a schema.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaIsValidatedWithoutALookup(): void {
+		$object = $this->object();
+		$object->setSchema('');
+
+		$this->fallback(event: new ObjectCreatedEvent($object), options: ['schemaProperties' => ['fileId' => []]]);
+
+		$this->assertCount(expectedCount: 1, haystack: $this->validations);
+		$this->assertNotContains(needle: ['schema', '', []], haystack: $this->lines);
+		$this->assertSame(expected: ['folder', 'alice', []], actual: $this->lines[0]);
+
+	}//end testAnObjectWithoutASchemaIsValidatedWithoutALookup()
+
+	/**
 	 * An updated object is validated in its new state; no document type passes null.
 	 *
 	 * @return void
