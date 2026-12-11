@@ -109,7 +109,7 @@ const CASES = [
 		{},
 	],
 	[
-		// @spec openspec/changes/image-redaction/tasks.md#task-4.2
+		// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
 		'link with burned image regions',
 		'plain',
 		{

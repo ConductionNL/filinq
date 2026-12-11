@@ -120,7 +120,7 @@ import { decideScope } from '../services/imageRedaction.js'
  * no output. The server validates; the dialog shows its refusal as is.
  * Lives in src/dialogs/ per ADR-004.
  *
- * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
  */
 export default {
 	name: 'ScopeRedactionDialog',
@@ -162,7 +162,7 @@ export default {
 		 * Whether the decision is complete enough to send.
 		 *
 		 * @return {boolean} True with at least one ground and, for pages, a start.
-		 * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 		 */
 		canSave() {
 			if (this.bases.length === 0) {
@@ -179,7 +179,7 @@ export default {
 		 * Store and commit the decision.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 		 */
 		async onSave() {
 			this.error = ''

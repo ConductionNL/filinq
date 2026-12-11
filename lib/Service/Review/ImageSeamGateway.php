@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+ * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+ * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
 class ImageSeamGateway {
 
@@ -84,7 +84,7 @@ class ImageSeamGateway {
 	 *
 	 * @return bool True when the seam and its region value exist and resolve.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function available(): bool {
 		if (class_exists(self::SEAM_CLASS) === false || class_exists(self::REGION_CLASS) === false) {
@@ -109,7 +109,7 @@ class ImageSeamGateway {
 	 *
 	 * @throws ScopeDecisionRefusedException When the seam is absent.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.3
 	 */
 	public function detect(File $file): array {
 		if ($this->available() === false) {
@@ -134,7 +134,7 @@ class ImageSeamGateway {
 	 *
 	 * @return bool False without the seam or on an OpenRegister that does not (it lacks `detectsPdfPageImages()`).
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 */
 	public function detectsEmbeddedPdfImages(): bool {
 		if ($this->available() === false) {
@@ -161,7 +161,7 @@ class ImageSeamGateway {
 	 *
 	 * @return int The regions not marked skip, 0 without the seam.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.3
 	 */
 	public function decidedRegionCount(File $file): int {
 		if ($this->available() === false) {
@@ -184,7 +184,7 @@ class ImageSeamGateway {
 	 *
 	 * @return bool True when a successful anonymise of this file burned its decided regions.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.4
 	 */
 	public function burnsInsideAnonymise(File $file): bool {
 		if ($this->available() === false) {
@@ -218,7 +218,7 @@ class ImageSeamGateway {
 	 *
 	 * @throws ScopeDecisionRefusedException When the seam is absent or refuses; nothing is written.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function burn(File $file, array $regions, array $bases): File {
 		if ($this->available() === false) {
@@ -254,7 +254,7 @@ class ImageSeamGateway {
 	 *
 	 * @return bool True when PDF pages can be burned into an existing output.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function burnsPdfPages(): bool {
 		if ($this->available() === false) {
@@ -288,7 +288,7 @@ class ImageSeamGateway {
 	 *
 	 * @throws ScopeDecisionRefusedException When the seam cannot burn PDF pages or refuses a region.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function burnPdfBytes(File $pdf, array $regions, array $bases): string {
 		if ($this->burnsPdfPages() === false) {

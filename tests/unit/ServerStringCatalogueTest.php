@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/redaction-at-scale/tasks.md#5-quality
- * @spec openspec/changes/image-redaction/tasks.md#5-quality
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#5-quality
  */
 
 declare(strict_types=1);

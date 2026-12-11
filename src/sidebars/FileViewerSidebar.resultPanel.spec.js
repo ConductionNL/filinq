@@ -7,7 +7,7 @@
  * shows only for an incomplete run, and the image warnings sit above the
  * result list instead of under the sticky action bar.
  *
- * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
  */
 
 import { readFileSync } from 'fs'

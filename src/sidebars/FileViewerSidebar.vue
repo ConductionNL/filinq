@@ -782,7 +782,7 @@ export default {
 		 * The warning when the last anonymise left image content unredacted.
 		 *
 		 * @return {string|null} The warning.
-		 * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
 		 */
 		imageRedactionPendingNote() {
 			return imageRedactionWarning(this.entry)
@@ -792,7 +792,7 @@ export default {
 		 * The burned-region count beside the replacement count.
 		 *
 		 * @return {string|null} The line, or null when nothing was burned.
-		 * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
 		 */
 		burnedRegionNote() {
 			return burnedRegionLine(this.entry)
@@ -1395,8 +1395,8 @@ export default {
 		 * shows in the preview as soon as it is stored.
 		 *
 		 * @return {Array<object>} Overlays from `regionOverlays()` and `scopeOverlays()`.
-		 * @spec openspec/changes/image-redaction/tasks.md#task-4.1
-		 * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 		 */
 		regionList() {
 			if (!this.entry || this.entry.viewMode === 'anonymized') {
@@ -1572,7 +1572,7 @@ export default {
 		 * It also reads the file's scope decisions, so their rows show.
 		 *
 		 * @param {number|null} fileId New file id (null when viewer closed).
-		 * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 		 */
 		currentFileId: {
 			handler(fileId) {
@@ -1653,7 +1653,7 @@ export default {
 		 * Read the document's scope state and open the dialog.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 		 */
 		async openScopeDialog() {
 			await this.loadScope()
@@ -1664,7 +1664,7 @@ export default {
 		 * Read the document's scope decisions, page count and seam state.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 		 */
 		async loadScope() {
 			if (!this.currentFileId) {
@@ -1681,7 +1681,7 @@ export default {
 		 * A decision was stored and committed: show its row and close.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 		 */
 		async onScopeDecided() {
 			this.scopeOpen = false

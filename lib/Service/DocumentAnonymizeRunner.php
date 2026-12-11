@@ -317,7 +317,7 @@ class DocumentAnonymizeRunner {
 	 *
 	 * @return bool True when the link was updated.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.3
 	 */
 	public function recordImageRedaction(int $fileId, array $fields): bool {
 		return $this->persistence->recordImageRedaction(fileId: $fileId, fields: $fields);

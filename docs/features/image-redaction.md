@@ -128,4 +128,4 @@ No stored field holds region pixels or entity values.
 
 ## Specification
 
-`openspec/changes/image-redaction/` (REQ-DDIMR-001 to 009).
+`openspec/specs/image-redaction/spec.md` (REQ-DDIMR-001 to 006, 009) and `openspec/specs/anonymization/spec.md` (REQ-DDIMR-007, 008); the change is archived in `openspec/changes/archive/2026-12-11-image-redaction/`.

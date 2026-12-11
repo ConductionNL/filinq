@@ -623,7 +623,7 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-3
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	private function applyAnonymizedResult(array $entry, array $result): array {
 		$entry['status'] = 'anonymized';

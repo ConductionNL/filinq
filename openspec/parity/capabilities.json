@@ -4113,8 +4113,8 @@
 			"built": {
 				"state": "decided-no",
 				"owner": "ConductionNL/filinq",
-				"evidence": "Decided no on 2026-09-28 in the build-all pass: No competitor rates it yes, no demand row, outside the core area (intake and generate). image-redaction redacts text found in images, not faces or plates. Reversible: the old rule deferred it, and the row returns to none when demand or a second competitor appears. Before: No face/licence-plate image-blurring code anywhere: grepped lib/ and src/ for face|blur|kenteken|license_plate, no hits. 'image-redaction' openspec change exists but is about redacting image-origin PERSON entities found via OCR text, not face/plate detection in the image itself (openspec/changes/image-redaction/specs/image-redaction/spec.md references a 'detected image-origin PERSON entity', a text-level concept).",
-				"change": "openspec/changes/image-redaction"
+				"evidence": "Decided no on 2026-09-28 in the build-all pass: No competitor rates it yes, no demand row, outside the core area (intake and generate). image-redaction redacts text found in images, not faces or plates. Reversible: the old rule deferred it, and the row returns to none when demand or a second competitor appears. Before: No face/licence-plate image-blurring code anywhere: grepped lib/ and src/ for face|blur|kenteken|license_plate, no hits. 'image-redaction' openspec change exists but is about redacting image-origin PERSON entities found via OCR text, not face/plate detection in the image itself (openspec/specs/image-redaction/spec.md references a 'detected image-origin PERSON entity', a text-level concept).",
+				"change": "openspec/changes/archive/2026-12-11-image-redaction"
 			},
 			"reachedOn": "nothing reaches it",
 			"provider": "filinq",

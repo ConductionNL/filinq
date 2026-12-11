@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+ * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+ * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
 class ScopeDecisionStore {
 
@@ -84,7 +84,7 @@ class ScopeDecisionStore {
 	 *
 	 * @return list<array<string, mixed>> The decisions, oldest first.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.1
 	 */
 	public function decisionsFor(int $fileId): array {
 		$decisions = ($this->find(schema: self::REVIEW_SCHEMA, filters: ['fileId' => $fileId])['scopeDecisions'] ?? []);
@@ -106,7 +106,7 @@ class ScopeDecisionStore {
 	 *
 	 * @throws RuntimeException When the review cannot be written.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.1
 	 */
 	public function append(int $fileId, array $decision): array {
 		$review = $this->find(schema: self::REVIEW_SCHEMA, filters: ['fileId' => $fileId]);
@@ -132,7 +132,7 @@ class ScopeDecisionStore {
 	 *
 	 * @throws RuntimeException When the link cannot be written.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function withhold(int $fileId, array $bases, string $userId): void {
 		$link = $this->linkFor(fileId: $fileId);
@@ -159,7 +159,7 @@ class ScopeDecisionStore {
 	 *
 	 * @throws RuntimeException When the link cannot be written.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function recordBurn(int $fileId, int $outputFileId, int $burnedRegionCount): void {
 		$link = $this->linkFor(fileId: $fileId);
@@ -184,7 +184,7 @@ class ScopeDecisionStore {
 	 *
 	 * @throws RuntimeException When the link cannot be written.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function markPending(int $fileId): void {
 		$link = $this->linkFor(fileId: $fileId);

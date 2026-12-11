@@ -8,7 +8,7 @@
  * each region is placed in percentages of the page, so it follows the page at
  * any zoom. The overlays only show the table's decisions; they hold none.
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-image-regions-review-through-the-existing-workbench-model-req-ddimr-005
+ * @spec openspec/specs/image-redaction/spec.md#requirement-image-regions-review-through-the-existing-workbench-model-req-ddimr-005
  */
 
 import { regionLabel } from './imageRedaction.js'
@@ -22,8 +22,8 @@ export const REGION_CLASS = 'dd-region'
  * @param {Array<object>} regions Every overlay of the document (regionOverlays()).
  * @param {number} page The 1-based page number of the layer.
  * @return {number} The number of overlays drawn.
- * @spec openspec/changes/image-redaction/tasks.md#task-4.1
- * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
  */
 export function applyRegionOverlays(layer, regions, page) {
 	if (!layer) {

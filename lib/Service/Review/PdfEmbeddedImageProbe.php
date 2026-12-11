@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
  */
 class PdfEmbeddedImageProbe {
 
@@ -66,7 +66,7 @@ class PdfEmbeddedImageProbe {
 	 *
 	 * @return bool True when the PDF carries an image XObject.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 */
 	public function carriesImages(File $file): bool {
 		if ((string) $file->getMimeType() !== 'application/pdf') {
@@ -98,7 +98,7 @@ class PdfEmbeddedImageProbe {
 	 *
 	 * @return bool True when the marker is found.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 */
 	public static function streamCarriesImages($handle): bool {
 		$tail = '';

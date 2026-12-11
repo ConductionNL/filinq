@@ -19,15 +19,15 @@
  * the access check runs in a context with an empty storage state.
  */
 
-// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#scanned-page-yields-image-entities-with-boxes
-// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#seam-absent-flags-the-scan-instead-of-passing-it
-// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#signature-block-is-detected-reviewed-and-maskable
-// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#burned-region-is-unrecoverable-in-the-output
-// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#region-overlay-and-table-row-are-the-same-decision
-// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#listings-surface-the-image-redaction-state
-// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#pages-3-to-5-are-withheld-in-one-action
-// @e2e openspec/changes/image-redaction/specs/anonymization/spec.md#image-entities-receive-proposals-and-policy-matches
-// @e2e openspec/changes/image-redaction/specs/anonymization/spec.md#mixed-document-burns-regions-and-replaces-text-in-one-run
+// @e2e openspec/specs/image-redaction/spec.md#scanned-page-yields-image-entities-with-boxes
+// @e2e openspec/specs/image-redaction/spec.md#seam-absent-flags-the-scan-instead-of-passing-it
+// @e2e openspec/specs/image-redaction/spec.md#signature-block-is-detected-reviewed-and-maskable
+// @e2e openspec/specs/image-redaction/spec.md#burned-region-is-unrecoverable-in-the-output
+// @e2e openspec/specs/image-redaction/spec.md#region-overlay-and-table-row-are-the-same-decision
+// @e2e openspec/specs/image-redaction/spec.md#listings-surface-the-image-redaction-state
+// @e2e openspec/specs/image-redaction/spec.md#pages-3-to-5-are-withheld-in-one-action
+// @e2e openspec/specs/anonymization/spec.md#image-entities-receive-proposals-and-policy-matches
+// @e2e openspec/specs/anonymization/spec.md#mixed-document-burns-regions-and-replaces-text-in-one-run
 
 import type { Page } from '@playwright/test'
 
@@ -150,7 +150,7 @@ test.describe('image redaction', () => {
 	})
 
 	test('pages 3 to 5 are withheld in one action', async ({ page }) => {
-		// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#pages-3-to-5-are-withheld-in-one-action
+		// @e2e openspec/specs/image-redaction/spec.md#pages-3-to-5-are-withheld-in-one-action
 		await openLetter(page)
 		await page.getByTestId('scope-redaction-open').click()
 		const dialog = page.getByTestId('scope-redaction-dialog')
@@ -224,7 +224,7 @@ test.describe('image redaction', () => {
 	})
 
 	test('a scanned page yields image entities with boxes', async ({ page }) => {
-		// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#scanned-page-yields-image-entities-with-boxes
+		// @e2e openspec/specs/image-redaction/spec.md#scanned-page-yields-image-entities-with-boxes
 		await extractAnswers(page, {
 			entities: [{ type: 'BSN', value: '111222333', confidence: 0.99, relationId: 2, origin: 'image', boxes: [{ page: 1, x: 0.1, y: 0.2, w: 0.3, h: 0.05 }] }],
 			entityCount: 1,
@@ -241,7 +241,7 @@ test.describe('image redaction', () => {
 	})
 
 	test('a scan without the seam is flagged, not passed', async ({ page }) => {
-		// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#seam-absent-flags-the-scan-instead-of-passing-it
+		// @e2e openspec/specs/image-redaction/spec.md#seam-absent-flags-the-scan-instead-of-passing-it
 		await extractAnswers(page, {
 			entities: [],
 			entityCount: 0,
@@ -256,8 +256,8 @@ test.describe('image redaction', () => {
 	})
 
 	test('a signature block is detected, reviewed and maskable', async ({ page }) => {
-		// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#signature-block-is-detected-reviewed-and-maskable
-		// @e2e openspec/changes/image-redaction/specs/anonymization/spec.md#image-entities-receive-proposals-and-policy-matches
+		// @e2e openspec/specs/image-redaction/spec.md#signature-block-is-detected-reviewed-and-maskable
+		// @e2e openspec/specs/anonymization/spec.md#image-entities-receive-proposals-and-policy-matches
 		await extractAnswers(page, {
 			entities: [SIGNATURE_ROW],
 			entityCount: 1,
@@ -286,8 +286,8 @@ test.describe('image redaction', () => {
 	})
 
 	test('a burned region is unrecoverable in the output', async ({ page }) => {
-		// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#burned-region-is-unrecoverable-in-the-output
-		// @e2e openspec/changes/image-redaction/specs/anonymization/spec.md#mixed-document-burns-regions-and-replaces-text-in-one-run
+		// @e2e openspec/specs/image-redaction/spec.md#burned-region-is-unrecoverable-in-the-output
+		// @e2e openspec/specs/anonymization/spec.md#mixed-document-burns-regions-and-replaces-text-in-one-run
 		const token = await harvestToken(page)
 		const state = await (await page.request.get(`/index.php/apps/filinq/api/anonymization/scope/${fileId}`, { headers: { requesttoken: token } })).json()
 		test.fail(
@@ -309,12 +309,12 @@ test.describe('image redaction', () => {
 	})
 
 	test.fixme('a region overlay and its table row are the same decision', async () => {
-		// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#region-overlay-and-table-row-are-the-same-decision
+		// @e2e openspec/specs/image-redaction/spec.md#region-overlay-and-table-row-are-the-same-decision
 		// Region overlays on the workbench preview (task 4.1) are not built yet.
 	})
 
 	test.fixme('listings surface the image redaction state', async () => {
-		// @e2e openspec/changes/image-redaction/specs/image-redaction/spec.md#listings-surface-the-image-redaction-state
+		// @e2e openspec/specs/image-redaction/spec.md#listings-surface-the-image-redaction-state
 		// The burned-region count and pending flag in the file listings (task 4.2, last part) are not built yet.
 	})
 })

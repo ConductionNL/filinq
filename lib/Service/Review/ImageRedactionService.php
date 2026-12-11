@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-missing-image-capability-degrades-fail-flagged-never-fail-silent-req-ddimr-002
+ * @spec openspec/specs/image-redaction/spec.md#requirement-missing-image-capability-degrades-fail-flagged-never-fail-silent-req-ddimr-002
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-missing-image-capability-degrades-fail-flagged-never-fail-silent-req-ddimr-002
+ * @spec openspec/specs/image-redaction/spec.md#requirement-missing-image-capability-degrades-fail-flagged-never-fail-silent-req-ddimr-002
  */
 class ImageRedactionService {
 
@@ -71,8 +71,8 @@ class ImageRedactionService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 */
 	public function __construct(
 		private readonly ImageSeamGateway $seam,
@@ -90,8 +90,8 @@ class ImageRedactionService {
 	 *
 	 * @return bool True when the file has pixels that may hold personal data.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.3
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 */
 	public function isImageBearing(File $file, array $ocrFields = []): bool {
 		if ($this->isScanOrImage(file: $file, ocrFields: $ocrFields) === true) {
@@ -110,7 +110,7 @@ class ImageRedactionService {
 	 *
 	 * @return bool True for a standalone image or a scanned PDF.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 */
 	private function isScanOrImage(File $file, array $ocrFields): bool {
 		if (in_array((string) $file->getMimeType(), DocumentPageCounter::IMAGE_TYPES, true) === true) {
@@ -128,7 +128,7 @@ class ImageRedactionService {
 	 *
 	 * @return bool True when the probe finds an image XObject.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 */
 	private function hasEmbeddedImages(File $file): bool {
 		if ($this->embeddedImages === null) {
@@ -148,7 +148,7 @@ class ImageRedactionService {
 	 *
 	 * @return array{entities: list<array<string, mixed>>, fields: array<string, mixed>} The rows and the fields to add.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.2
 	 */
 	public function afterExtraction(File $file, array $entities, array $ocrFields = []): array {
 		$detection = $this->detect(file: $file, ocrFields: $ocrFields);
@@ -172,8 +172,8 @@ class ImageRedactionService {
 	 * PDF's page images to its detectors (OpenRegister REQ-AIS-005), and
 	 * flagged `embedded_images_unsupported` on an OpenRegister that does not.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.2
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 */
 	public function detect(File $file, array $ocrFields = []): array {
 		if ($this->isScanOrImage(file: $file, ocrFields: $ocrFields) === false) {
@@ -223,7 +223,7 @@ class ImageRedactionService {
 	 *
 	 * @return array{entities: list<array<string, mixed>>, fields: array<string, mixed>} The rows and the fields to add.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.2
 	 */
 	public function withRegions(array $entities, array $detection): array {
 		return ['entities' => $this->attachRegions(entities: $entities, regions: $detection['regions']), 'fields' => $detection['fields']];
@@ -242,7 +242,7 @@ class ImageRedactionService {
 	 *
 	 * @return list<array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.2
 	 */
 	public function attachRegions(array $entities, array $regions): array {
 		$byRelation = self::relationIndex(entities: $entities);
@@ -346,9 +346,9 @@ class ImageRedactionService {
 	 *
 	 * @return array{imageRedactionPending?: bool, burnedRegionCount?: int} The fields; none for a file without image content.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.3
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.4
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function anonymizeFields(File $file, array $ocrFields = [], int $burnedPages = 0): array {
 		$fields = $this->imageFields(file: $file, ocrFields: $ocrFields);
@@ -395,7 +395,7 @@ class ImageRedactionService {
 	 *
 	 * @return array<string, mixed>|null The withheld outcome, or null when the document is not withheld.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function withheldOutcome(int $fileId, string $userId): ?array {
 		if ($this->scopes === null) {
@@ -439,7 +439,7 @@ class ImageRedactionService {
 	 *
 	 * @throws ScopeDecisionRefusedException When pages are decided but cannot be burned.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function assertPageScopesBurnable(?File $source): void {
 		if ($source === null) {
@@ -460,7 +460,7 @@ class ImageRedactionService {
 	 *
 	 * @throws ScopeDecisionRefusedException When the pages could not be burned; the output is removed.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function burnPageScopes(int $sourceFileId, ?File $output): int {
 		return ($this->pageScopes()?->burnInto(sourceFileId: $sourceFileId, output: $output) ?? 0);

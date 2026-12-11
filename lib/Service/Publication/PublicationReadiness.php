@@ -300,7 +300,7 @@ class PublicationReadiness {
 	 *
 	 * @return array{0: array<string, mixed>, 1: list<string>} The record and the reason.
 	 *
-	 * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+	 * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
 	 */
 	private function withWithheld(array $record, string $fileId): array {
 		$link = $this->store->findWithheldLink(fileId: $fileId);

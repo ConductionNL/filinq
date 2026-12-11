@@ -14,7 +14,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-missing-image-capability-degrades-fail-flagged-never-fail-silent-req-ddimr-002
+ * @spec openspec/specs/image-redaction/spec.md#requirement-missing-image-capability-degrades-fail-flagged-never-fail-silent-req-ddimr-002
  */
 
 declare(strict_types=1);
@@ -198,7 +198,7 @@ class ImageRedactionServiceTest extends TestCase {
 	/**
 	 * A PDF whose anonymise burns its decided regions reports them burned, not pending.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.4
 	 *
 	 * @return void
 	 */
@@ -217,7 +217,7 @@ class ImageRedactionServiceTest extends TestCase {
 	/**
 	 * An image-bearing PDF without decided regions stays pending, even where the anonymise burns.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.4
 	 *
 	 * @return void
 	 */
@@ -266,7 +266,7 @@ class ImageRedactionServiceTest extends TestCase {
 	/**
 	 * A born-digital PDF with embedded images is flagged, never sent to the seam.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 *
 	 * @return void
 	 */
@@ -284,7 +284,7 @@ class ImageRedactionServiceTest extends TestCase {
 	/**
 	 * A born-digital PDF with embedded images goes to the seam when OpenRegister looks at a PDF's page images.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 *
 	 * @return void
 	 */
@@ -306,7 +306,7 @@ class ImageRedactionServiceTest extends TestCase {
 	/**
 	 * A born-digital PDF without embedded images keeps no image leg.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 *
 	 * @return void
 	 */
@@ -322,7 +322,7 @@ class ImageRedactionServiceTest extends TestCase {
 	/**
 	 * A scanned PDF still goes to the seam, whatever the probe says.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 *
 	 * @return void
 	 */
@@ -342,7 +342,7 @@ class ImageRedactionServiceTest extends TestCase {
 	/**
 	 * An anonymise of a born-digital PDF with embedded images is pending: its images were not looked at.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 *
 	 * @return void
 	 */

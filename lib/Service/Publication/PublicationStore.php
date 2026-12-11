@@ -161,7 +161,7 @@ class PublicationStore implements PublicationStoreInterface {
 	 *
 	 * @return array<string, mixed>|null The link with `withheld: true`, or null when the document is not withheld.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function findWithheldLink(string $fileId): ?array {
 		foreach ($this->search(schema: 'anonymizationLink', filters: ['sourceFileId' => $fileId]) as $link) {

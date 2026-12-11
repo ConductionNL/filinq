@@ -14,7 +14,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/anonymization/spec.md#requirement-the-extract-response-carries-image-origin-entities-with-region-geometry-req-ddimr-007
+ * @spec openspec/specs/anonymization/spec.md#requirement-the-extract-response-carries-image-origin-entities-with-region-geometry-req-ddimr-007
  */
 
 declare(strict_types=1);

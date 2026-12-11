@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+ * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\Files\File;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+ * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
 class ScopeRedactionService {
 
@@ -104,7 +104,7 @@ class ScopeRedactionService {
 	 *
 	 * @return array{decisions: list<array<string, mixed>>, pageCount: int, pageScopesAvailable: bool} The state.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 	 */
 	public function state(File $file): array {
 		return [
@@ -126,7 +126,7 @@ class ScopeRedactionService {
 	 *
 	 * @throws ScopeDecisionRefusedException When the decision does not fit; nothing is stored.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.1
 	 */
 	public function decide(File $file, array $input, string $userId): array {
 		return $this->record(fileId: (int) $file->getId(), input: $input, pageCount: $this->pages->count(file: $file), userId: $userId);
@@ -144,7 +144,7 @@ class ScopeRedactionService {
 	 *
 	 * @throws ScopeDecisionRefusedException When the decision does not fit or the seam is absent; nothing is written.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function commitOn(File $file, array $input, string $userId): array {
 		return $this->commit(file: $file, input: $input, pageCount: $this->pages->count(file: $file), userId: $userId);
@@ -161,7 +161,7 @@ class ScopeRedactionService {
 	 *
 	 * @throws ScopeDecisionRefusedException When the decision does not fit the document.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.1
 	 */
 	public function validate(array $input, int $pageCount): array {
 		$scope = (string) ($input['scope'] ?? '');
@@ -194,7 +194,7 @@ class ScopeRedactionService {
 	 *
 	 * @throws ScopeDecisionRefusedException When the decision does not fit; nothing is stored.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.1
 	 */
 	public function record(int $fileId, array $input, int $pageCount, string $userId): array {
 		$decision = $this->validate(input: $input, pageCount: $pageCount);
@@ -212,7 +212,7 @@ class ScopeRedactionService {
 	 *
 	 * @return list<array{page: int, box: array{x: float, y: float, w: float, h: float}}> The regions.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function fullPageRegions(array $decision): array {
 		if (($decision['scope'] ?? '') === self::SCOPE_DOCUMENT) {
@@ -240,7 +240,7 @@ class ScopeRedactionService {
 	 *
 	 * @throws ScopeDecisionRefusedException When the decision does not fit or the seam is absent; nothing is written.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function commit(File $file, array $input, int $pageCount, string $userId = ''): array {
 		$decision = $this->validate(input: $input, pageCount: $pageCount);
