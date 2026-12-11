@@ -7,7 +7,7 @@
  * covered page to the viewer, next to the image-region overlays of the
  * entity rows, and nothing once the document is anonymised.
  *
- * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
  */
 
 import FileViewerSidebar from './FileViewerSidebar.vue'

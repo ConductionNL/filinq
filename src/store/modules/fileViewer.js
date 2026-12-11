@@ -197,7 +197,7 @@ export const useFileViewerStore = defineStore('fileViewer', {
 		 * Replace the image-region overlays the viewer should draw.
 		 *
 		 * @param {Array<object>} list Overlays from `regionOverlays()`.
-		 * @spec openspec/changes/image-redaction/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
 		 */
 		setImageRegions(list) {
 			this.imageRegions = Array.isArray(list) ? list : []

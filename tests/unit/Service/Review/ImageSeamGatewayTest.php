@@ -13,7 +13,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+ * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
 
 declare(strict_types=1);
@@ -220,7 +220,7 @@ class ImageSeamGatewayTest extends TestCase {
 	/**
 	 * An OpenRegister whose anonymise burns embedded images says so per type.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.4
 	 *
 	 * @return void
 	 */
@@ -234,7 +234,7 @@ class ImageSeamGatewayTest extends TestCase {
 	/**
 	 * An older seam without `burnsEmbeddedImages()`, or one that fails, does not burn inside the anonymise.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.4
 	 *
 	 * @return void
 	 */
@@ -266,7 +266,7 @@ class ImageSeamGatewayTest extends TestCase {
 	/**
 	 * A seam with `detectsPdfPageImages()` looks at a born-digital PDF; none without OpenRegister, on an older seam or a failing one.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 *
 	 * @return void
 	 */
@@ -297,7 +297,7 @@ class ImageSeamGatewayTest extends TestCase {
 	/**
 	 * A seam with `burnEmbeddedImages()` burns PDF pages; none without OpenRegister or on an older seam.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -315,7 +315,7 @@ class ImageSeamGatewayTest extends TestCase {
 	/**
 	 * Full-page regions reach `burnEmbeddedImages()` with the PDF's bytes, and the burned bytes come back.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -338,7 +338,7 @@ class ImageSeamGatewayTest extends TestCase {
 	/**
 	 * A refused page burn, or a seam that cannot burn PDF pages, refuses.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */

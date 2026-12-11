@@ -190,7 +190,7 @@ class PublicationReadinessTest extends TestCase {
 	}//end severity()
 
 	/**
-	 * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+	 * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
 	 */
 	public function testAWithheldDocumentIsNotForPublication(): void {
 		$this->checked(fileId: 701, report: 'pdfua1-conformant.json');

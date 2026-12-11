@@ -165,7 +165,7 @@ class PublicationStoreTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function testAWithheldLinkIsFoundByItsFlag(): void {
 		$this->objectService->method('searchObjectsBySlug')

@@ -24,7 +24,7 @@ const regions = [
 	{ index: 9, page: 1, x: 0.6, y: 0.7, w: 0.2, h: 0.2, type: 'PERSON', state: 'keep' },
 ]
 
-// @spec openspec/changes/image-redaction/tasks.md#task-4.1
+// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
 describe('applyRegionOverlays', () => {
 	it('draws only the regions of its page, placed in page percentages', () => {
 		const layer = document.createElement('div')
@@ -62,7 +62,7 @@ describe('applyRegionOverlays', () => {
 	})
 })
 
-// @spec openspec/changes/image-redaction/tasks.md#task-6.3
+// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 describe('applyRegionOverlays with scope overlays', () => {
 	it('draws a full-page scope overlay named by its decision, not by an entity row', () => {
 		const layer = document.createElement('div')

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+ * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
+ * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
 class PageScopeBurner {
 
@@ -75,7 +75,7 @@ class PageScopeBurner {
 	 *
 	 * @return array{pages: list<int>, bases: list<string>} The distinct pages in order, and the grounds.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function decidedPages(int $fileId): array {
 		$pages = [];
@@ -112,7 +112,7 @@ class PageScopeBurner {
 	 *
 	 * @throws ScopeDecisionRefusedException When pages are decided but the source is no PDF or the seam cannot burn them.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function assertBurnable(File $source): void {
 		if ($this->decidedPages(fileId: (int) $source->getId())['pages'] === []) {
@@ -140,7 +140,7 @@ class PageScopeBurner {
 	 * @throws ScopeDecisionRefusedException When the output is missing, no PDF, or the seam refuses; the output is
 	 *                                       removed and the link marked `imageRedactionPending`.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	public function burnInto(int $sourceFileId, ?File $output): int {
 		$decided = $this->decidedPages(fileId: $sourceFileId);

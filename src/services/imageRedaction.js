@@ -8,7 +8,7 @@
  * The server decides; these helpers carry its answer to the screen. Image
  * content that was not looked at or not burned is never shown as clean.
  *
- * @spec openspec/changes/image-redaction/specs/image-redaction/spec.md#requirement-missing-image-capability-degrades-fail-flagged-never-fail-silent-req-ddimr-002
+ * @spec openspec/specs/image-redaction/spec.md#requirement-missing-image-capability-degrades-fail-flagged-never-fail-silent-req-ddimr-002
  */
 
 import axios from '@nextcloud/axios'
@@ -56,7 +56,7 @@ function skippedImagesWarning(skipped) {
  *
  * @param {object} data The extract endpoint's answer.
  * @return {string|null} The warning, or null when the image content was looked at.
- * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
  */
 export function imageExtractionWarning(data) {
 	if (!data) {
@@ -79,7 +79,7 @@ export function imageExtractionWarning(data) {
  *
  * @param {object} result The anonymise endpoint's answer.
  * @return {string|null} The warning, or null when nothing is pending.
- * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
  */
 export function imageRedactionWarning(result) {
 	if (result && result.imageRedactionPending === true) {
@@ -98,7 +98,7 @@ export function imageRedactionWarning(result) {
  * @param {object} data The extract endpoint's answer.
  * @return {boolean} True when image content was not looked at, so an empty
  *                   entity list must not mark it done.
- * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
  */
 export function applyImageFlags(entry, data) {
 	entry.imageWarning = imageExtractionWarning(data)
@@ -111,7 +111,7 @@ export function applyImageFlags(entry, data) {
  * @param {object} entry The queue entry.
  * @param {object} data The anonymise endpoint's answer.
  * @return {void}
- * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
  */
 export function applyImageRedactionResult(entry, data) {
 	// Image content the seam did not burn (image-redaction REQ-DDIMR-006).
@@ -127,7 +127,7 @@ export function applyImageRedactionResult(entry, data) {
  *
  * @param {object} entry The queue entry or anonymization link.
  * @return {string|null} The line, or null when no region was burned.
- * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
  */
 export function burnedRegionLine(entry) {
 	const count = Number(entry?.burnedRegionCount)
@@ -142,7 +142,7 @@ export function burnedRegionLine(entry) {
  *
  * @param {object} entity The entity row.
  * @return {boolean} True for an image-origin row.
- * @spec openspec/changes/image-redaction/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
  */
 export function isImageEntity(entity) {
 	return Boolean(entity && entity.origin === 'image')
@@ -161,7 +161,7 @@ const DETECTOR_REGION_VALUE = /^[A-Z][A-Z0-9_]* region p(\d+) -?[\d.]+,-?[\d.]+,
  *
  * @param {object} entity The entity row.
  * @return {string} The value to show; empty when the row has none.
- * @spec openspec/changes/image-redaction/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
  */
 export function entityDisplayValue(entity) {
 	const value = typeof entity?.value === 'string' ? entity.value : ''
@@ -177,7 +177,7 @@ export function entityDisplayValue(entity) {
  *
  * @param {object} decision The decision.
  * @return {string} The label.
- * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
  */
 export function scopeLabel(decision) {
 	if (!decision) {
@@ -197,7 +197,7 @@ export function scopeLabel(decision) {
  *
  * @param {number|string} fileId The document.
  * @return {Promise<{decisions: object[], pageCount: number, pageScopesAvailable: boolean}>} The state.
- * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
  */
 export async function fetchScope(fileId) {
 	const { data } = await axios.get(base(fileId))
@@ -226,7 +226,7 @@ function body(decision) {
  * @param {object} decision The decision.
  * @param {boolean} commit Whether to commit it too.
  * @return {Promise<{ok: boolean, decision?: object, outcome?: object, error?: string}>} The answer.
- * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
  */
 export async function decideScope(fileId, decision, commit = false) {
 	try {
@@ -297,7 +297,7 @@ function placeBox(box) {
  *
  * @param {Array<object>} entities The entity rows of the review.
  * @return {Array<{index: number, page: number, x: number, y: number, w: number, h: number, type: string, state: string}>} The overlays.
- * @spec openspec/changes/image-redaction/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
  */
 export function regionOverlays(entities) {
 	if (!Array.isArray(entities)) {
@@ -325,7 +325,7 @@ export function regionOverlays(entities) {
  *
  * @param {{type: string, state: string}} overlay The overlay.
  * @return {string} The label.
- * @spec openspec/changes/image-redaction/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
  */
 export function regionLabel(overlay) {
 	if (overlay?.scope === true && overlay.label) {
@@ -383,7 +383,7 @@ function coveredPages(decision, last) {
  * @param {Array<object>} decisions The stored scope decisions.
  * @param {number} pageCount The document's page count, 0 when unknown.
  * @return {Array<{index: null, page: number, x: number, y: number, w: number, h: number, type: string, state: string, scope: boolean, label: string}>} The overlays.
- * @spec openspec/changes/image-redaction/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
  */
 export function scopeOverlays(decisions, pageCount = 0) {
 	if (!Array.isArray(decisions)) {

@@ -278,7 +278,7 @@ export default {
 		/**
 		 * Redraw the image-region overlays of every rendered page.
 		 *
-		 * @spec openspec/changes/image-redaction/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
 		 */
 		applyRegions() {
 			for (const [page, wrapper] of Object.entries(this.pageRefs)) {

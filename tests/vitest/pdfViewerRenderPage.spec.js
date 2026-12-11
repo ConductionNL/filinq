@@ -82,7 +82,7 @@ describe('PdfViewer.renderPage', () => {
 		expect(vm.applyHighlightsTo).toHaveBeenCalledWith(wrapper.children[1])
 	})
 
-	// @spec openspec/changes/image-redaction/tasks.md#task-4.1
+	// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
 	it('draws the image regions of the page into its region layer, and redraws them on a new decision', async () => {
 		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({})
 		const options = await loadSfcOptions(

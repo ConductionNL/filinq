@@ -15,7 +15,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/image-redaction/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.4
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ class ImageRegionTextLayerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.4
 	 */
 	public function testATextFindingOnABurnedRegionIsStillReplacedAsText(): void {
 		$sent = $this->sentForReplacement(
@@ -78,7 +78,7 @@ class ImageRegionTextLayerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.4
 	 */
 	public function testADetectorOnlyRegionIsBurnedNotReplacedAsText(): void {
 		$sent = $this->sentForReplacement(

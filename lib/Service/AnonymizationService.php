@@ -463,7 +463,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @return array{regions: list<array<string, mixed>>, fields: array<string, mixed>} The regions and the fields to add.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.2
 	 */
 	private function imageDetection(int $fileId, array $ocrFields): array {
 		$file = $this->sourceFile(fileId: $fileId);
@@ -852,7 +852,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-2
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
@@ -942,8 +942,8 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @return array<string, mixed> `imageRedactionPending` and `burnedRegionCount`, or none.
 	 *
-	 * @spec openspec/changes/image-redaction/tasks.md#task-3.3
-	 * @spec openspec/changes/image-redaction/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2
 	 */
 	private function imageRedactionFields(int $fileId, int $burnedPages = 0): array {
 		$file = $this->sourceFile(fileId: $fileId);

@@ -33,7 +33,7 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
 }))
 
-// @spec openspec/changes/image-redaction/tasks.md#task-4.2
+// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
 describe('imageExtractionWarning', () => {
 	it('says images were not checked when there is no image detection', () => {
 		expect(imageExtractionWarning({ imageDetectionSkipped: { reason: 'backend_unavailable' } })).toMatch(/no image detection is available/)
@@ -87,7 +87,7 @@ describe('scopeLabel and isImageEntity', () => {
 	})
 })
 
-// @spec openspec/changes/image-redaction/tasks.md#task-6.3
+// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 describe('decideScope', () => {
 	beforeEach(() => {
 		axios.post.mockReset()
@@ -129,7 +129,7 @@ describe('decideScope', () => {
 	})
 })
 
-// @spec openspec/changes/image-redaction/tasks.md#task-4.1
+// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
 describe('regionOverlays', () => {
 	const box = (extra = {}) => ({ page: 2, x: 0.1, y: 0.2, w: 0.3, h: 0.05, ...extra })
 
@@ -176,7 +176,7 @@ describe('regionOverlays', () => {
 	})
 })
 
-// @spec openspec/changes/image-redaction/tasks.md#task-4.1
+// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
 describe('regionLabel', () => {
 	it('names the type and whether the region is redacted or kept', () => {
 		expect(regionLabel({ type: 'BSN', state: 'redact' })).toBe('Image region to be redacted: BSN')
@@ -188,7 +188,7 @@ describe('regionLabel', () => {
 	})
 })
 
-// @spec openspec/changes/image-redaction/tasks.md#task-4.2
+// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
 describe('burnedRegionLine', () => {
 	it('counts the regions the seam burned', () => {
 		expect(burnedRegionLine({ burnedRegionCount: 1 })).toBe('1 image region burned')
@@ -209,7 +209,7 @@ describe('burnedRegionLine', () => {
 	})
 })
 
-// @spec openspec/changes/image-redaction/tasks.md#task-6.3
+// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.3
 describe('scopeOverlays', () => {
 	it('marks each page of a page range with one full-page overlay', () => {
 		const overlays = scopeOverlays([{ scope: 'pageRange', fromPage: 3, toPage: 5, bases: ['5.1.2.e'] }], 7)
@@ -261,7 +261,7 @@ describe('scopeOverlays', () => {
 	})
 })
 
-// @spec openspec/changes/image-redaction/tasks.md#task-4.2
+// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.2
 describe('entityDisplayValue', () => {
 	it('shows a detector-only region as where it was found', () => {
 		expect(entityDisplayValue({ type: 'SIGNATURE', origin: 'image', value: 'SIGNATURE region p2 0.1562,0.7004,0.3125,0.0801' }))

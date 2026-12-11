@@ -1339,6 +1339,55 @@ failure contract.
 - AND the response carries a structured sanitization warning, not an error discarding the run
 - @e2e exclude failure-contract branch — covered by PHPUnit (tests/unit/Service/AnonymizationServiceTest.php)
 
+### Requirement: The extract response carries image-origin entities with region geometry (REQ-DDIMR-007)
+
+The extract endpoint's consolidated entity entries MUST gain, additively,
+`origin` (`"text"` by default, or `"image"`) and, for image-origin entities,
+`boxes` (normalised `{page?, x, y, w, h}` in [0..1]). Consumers that ignore
+the new fields MUST see identical behaviour for text-origin entities.
+Image-origin entities MUST go through the same grondslag proposals,
+prohibition and standing-consent matching and risk levels as text entities.
+
+#### Scenario: Pre-change client is unaffected
+
+- GIVEN a born-digital PDF with only text-origin detections
+- WHEN extraction runs
+- THEN every entity carries `origin: "text"` and no `boxes` field
+- AND the response is otherwise byte-compatible with the pre-change shape
+- @e2e exclude additive-compat contract — covered by PHPUnit (tests/unit/Service/AnonymizationServiceTest.php)
+
+#### Scenario: Image entities receive proposals and policy matches
+
+- GIVEN a scanned document whose image detection finds a PERSON entity matching an active publication prohibition
+- WHEN extraction completes
+- THEN the image-origin entity carries the grondslag proposal for PERSON and the `prohibitionMatch` flag
+- @e2e tests/e2e/spec-coverage/image-redaction.spec.ts
+
+### Requirement: Anonymise burns accepted image regions before output conversion (REQ-DDIMR-008)
+
+For accepted image-origin entities the anonymise path MUST burn the regions
+through OpenRegister's image seam BEFORE the `outputFormat` conversion gate.
+Text replacement through OpenRegister MUST stay in place for the text-origin
+entities of the same document. When an accepted region cannot be burned, the
+run MUST fail with a structured error or record `imageRedactionPending: true`
+on the `anonymizationLink`; it MUST NOT report an unqualified success.
+
+#### Scenario: Mixed document burns regions and replaces text in one run
+
+- GIVEN a scanned attachment page (image BSN region) inside a document that also has text-origin entities
+- WHEN anonymisation commits with `outputFormat: "pdf"`
+- THEN the output PDF contains the burned page raster and the text replacements
+- AND the burn happened before PDF conversion (the converted output embeds the burned raster)
+- @e2e tests/e2e/spec-coverage/image-redaction.spec.ts
+
+#### Scenario: Unburnable region never yields a silent success
+
+- GIVEN an accepted image region and an image backend that fails during the burn
+- WHEN anonymisation runs
+- THEN the response is a structured error, or a completed run whose `anonymizationLink` carries `imageRedactionPending: true`
+- AND no response reports the document as fully anonymised
+- @e2e exclude failure-contract branch — covered by PHPUnit (tests/unit/Service/AnonymizationServiceTest.php)
+
 ## Data Model
 
 ### File Entry (API response)
