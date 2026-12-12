@@ -203,7 +203,6 @@ My documents SHALL show per file whether a review mark exists, and on hover who 
 - GIVEN a page with one checked and one unchecked file
 - WHEN the list renders
 - THEN the first row says Gecontroleerd and the second Niet gecontroleerd
-- @e2e exclude pinned by `RedactionOutputControllerTest::testTheStatusLeavesOutFilesTheCallerCannotOpen` and `reviewMark.spec.js`
 
 <!-- Added by redaction-four-eyes-setting (openspec/changes/archive/2026-11-20-redaction-four-eyes-setting). -->
 

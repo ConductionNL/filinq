@@ -340,7 +340,6 @@ checked with an explicit by-eye confirmation.
 - GIVEN a scan and no OCR installed
 - WHEN the rendition is prepared
 - THEN `textLayer` is `none`, the workbench shows it as such and says detection could not read the pages, and "mark as reviewed" asks for an explicit confirmation that the pages were read by eye
-- @e2e exclude a degradation path; covered by PHPUnit `ReviewRenditionServiceTest::testNoOcrMeansNoTextLayer`
 
 ### Requirement: The screen tells a certain finding from an uncertain one, by organisation settings (REQ-DDARW-013)
 

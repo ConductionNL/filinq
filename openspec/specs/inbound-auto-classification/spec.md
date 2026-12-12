@@ -309,7 +309,6 @@ automatically.
 - GIVEN a confirmation with a dossier whose bound folder cannot be resolved for the caller
 - WHEN the confirmation is applied
 - THEN the association is recorded and a visible degradation notice says the file was not moved
-- @e2e exclude degradation path; covered by PHPUnit (tests/unit/Service/Classification/ClassificationDecisionServiceTest.php)
 
 ### Requirement: Classification results are persisted minimally with declared retention (REQ-DDIAC-005)
 
