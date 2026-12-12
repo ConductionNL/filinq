@@ -84,7 +84,6 @@ the scenarios below define. Existing objects SHALL NOT be migrated.
 - **WHEN** its membership is read
 - **THEN** it is the files in its bound `@self.folder` home folder alone
 - **AND** with `documents` present, membership is the deduplicated union of the home-folder files and the references, and a reference whose target no longer exists is surfaced as a visible marker, never silently dropped
-- @e2e exclude covered by PHPUnit (tests/unit/Service/DossierManagementServiceTest.php::testUnresolvableMembershipReferenceIsSurfaced)
 
 #### Scenario: The lifecycle is declared on the schema
 - **GIVEN** the shipped `dossier` schema

@@ -1069,7 +1069,6 @@ Any other value SHALL be refused with HTTP 400 naming the value.
 - **GIVEN** a published template
 - **WHEN** a document is generated without `options.engine`
 - **THEN** filinq renders it with its own engine, exactly as before
-- @e2e exclude engine dispatch; covered by PHPUnit
 
 #### Scenario: an unknown engine is refused
 - **WHEN** a document is generated with `options.engine` `docmosis`
@@ -1097,7 +1096,6 @@ source. A vendor render SHALL NOT fall back to filinq's own engine.
 - **GIVEN** integriq answers the request with a refusal
 - **WHEN** the render runs
 - **THEN** the call is refused naming the source, and nothing is rendered by filinq's engine
-- @e2e exclude refusal path; covered by PHPUnit
 
 ### Requirement: The vendor's file is stored like a filinq render (REQ-TEV-003)
 

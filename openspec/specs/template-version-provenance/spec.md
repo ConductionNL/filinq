@@ -147,4 +147,3 @@ count rather than zero.
 - **GIVEN** a caseworker generates an HTML output
 - **WHEN** the result comes back
 - **THEN** it carries no page count rather than a page count of zero
-- @e2e exclude Backend generation path; covered by PHPUnit.

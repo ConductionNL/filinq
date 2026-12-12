@@ -1039,7 +1039,6 @@ The Anonymisation page, the quick anonymisation section of the Filinq dashboard 
 - **GIVEN** the Anonymisation page, the Filinq dashboard and the Nextcloud dashboard tile
 - **WHEN** each renders its upload area
 - **THEN** each mounts `AnonymizationWidget`
-- @e2e exclude component wiring, covered by tests/vitest/anonymizationWidgetMerged.spec.js
 
 ### Requirement: The upload widget MUST accept .docx, .odt, .pdf, .txt and .eml everywhere
 
