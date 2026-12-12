@@ -1,7 +1,11 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+-->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="dialogName"
-		:canClose="!submitting"
+		:noClose="submitting"
 		size="normal"
 		@closing="$emit('cancel')">
 		<div class="dossier-dialog">
@@ -69,15 +73,15 @@
 				{{ t('filinq', 'Continue to anonymization') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -102,7 +106,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcTextField,

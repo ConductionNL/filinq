@@ -188,7 +188,13 @@ export async function getTemplate(
  * @return The HTTP status and the results array.
  */
 export async function listTemplates(req: APIRequestContext, token: string) {
-	const res = await req.get(`${API}/templates`, { headers: jsonHeaders(token) })
+	// The list is paged (20 by default). Other specs leave templates behind
+	// on a shared instance, so a just-created one can sit on page 2; ask for
+	// all of them, or "it is in the list" depends on test order.
+	const res = await req.get(`${API}/templates`, {
+		headers: jsonHeaders(token),
+		params: { _limit: 500 },
+	})
 	const body = await res.json().catch(() => ({ results: [] }))
 	return {
 		status: res.status(),
@@ -402,6 +408,7 @@ export interface PolicyMatchedConsent {
  * @param token The CSRF request-token from {@see harvestToken}.
  * @param kind  Which policy layer to seed ahead of the consent.
  * @param label Short discriminator so several fixtures in one spec stay unique.
+ * @param extra Further consent fields (e.g. `contactAddress`), sent with the POST.
  * @return The seeded identifiers plus the consent POST's body and status.
  */
 export async function seedPolicyMatchedConsent(
@@ -409,6 +416,7 @@ export async function seedPolicyMatchedConsent(
 	token: string,
 	kind: 'prohibition' | 'standing_consent' | 'none',
 	label: string,
+	extra: Record<string, unknown> = {},
 ): Promise<PolicyMatchedConsent> {
 	const entityText = `${POLICY_PREFIX}-${label}`
 	const documentId = `${entityText}-doc`
@@ -458,6 +466,7 @@ export async function seedPolicyMatchedConsent(
 			entityText,
 			entityType: 'PERSON',
 			scope: 'document',
+			...extra,
 		},
 	})
 	const consentStatusCode = res.status()

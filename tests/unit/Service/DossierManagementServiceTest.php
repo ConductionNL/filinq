@@ -12,13 +12,17 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dossier-management-ui/specs/dossier-management-ui/spec.md
+ * @spec openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\LegalHold\LegalHoldFanOut;
 use OCA\Filinq\Service\DossierContextService;
 use OCA\Filinq\Service\DossierFileService;
 use OCA\Filinq\Service\DossierManagementService;
@@ -33,6 +37,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Unit tests for DossierManagementService.
@@ -81,6 +87,13 @@ final class DossierManagementServiceTest extends TestCase {
 	private DossierManagementService $service;
 
 	/**
+	 * Whether a dossier is under a legal hold.
+	 *
+	 * @var LegalHoldFanOut&MockObject
+	 */
+	private LegalHoldFanOut&MockObject $holds;
+
+	/**
 	 * Objects the fake ObjectService will return from findAll()/find().
 	 *
 	 * @var array<int, object>
@@ -106,6 +119,20 @@ final class DossierManagementServiceTest extends TestCase {
 	public string $saveRefusal = '';
 
 	/**
+	 * An object the fake find() answers for any id, when set.
+	 *
+	 * @var object|null
+	 */
+	public ?object $findAlways = null;
+
+	/**
+	 * Whether the fake findAll() fails.
+	 *
+	 * @var bool
+	 */
+	public bool $findAllThrows = false;
+
+	/**
 	 * Build the service over fakes.
 	 *
 	 * @return void
@@ -116,6 +143,7 @@ final class DossierManagementServiceTest extends TestCase {
 		$this->repository = $this->createMock(DossierObjectRepository::class);
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->userSession = $this->createMock(IUserSession::class);
+		$this->holds = $this->createMock(LegalHoldFanOut::class);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
@@ -146,6 +174,7 @@ final class DossierManagementServiceTest extends TestCase {
 			),
 			$reader,
 			$this->createMock(LoggerInterface::class),
+			$this->holds,
 		);
 
 	}//end setUp()
@@ -181,7 +210,13 @@ final class DossierManagementServiceTest extends TestCase {
 			 *
 			 * @return object|null The object.
 			 */
-			public function find(string $id, string $register = '', string $schema = ''): ?object {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?object {
+				$register = $options?->register ?? '';
+				$schema = $options?->schema ?? '';
+				if ($this->test->findAlways !== null) {
+					return $this->test->findAlways;
+				}
+
 				foreach ($this->test->objectsForTest() as $object) {
 					if (($object->jsonSerialize()['@self']['id'] ?? '') === $id) {
 						return $object;
@@ -206,6 +241,10 @@ final class DossierManagementServiceTest extends TestCase {
 			 * @return array<int, object> The objects.
 			 */
 			public function findAll(array $config = []): array {
+				if ($this->test->findAllThrows === true) {
+					throw new RuntimeException('index unavailable');
+				}
+
 				if (($config['filters']['schema'] ?? '') !== 'dossier') {
 					return [];
 				}
@@ -222,7 +261,9 @@ final class DossierManagementServiceTest extends TestCase {
 			 *
 			 * @return object The saved object.
 			 */
-			public function saveObject(array $object, string $register = '', string $schema = ''): object {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): object {
+				$register = $options->target->register ?? '';
+				$schema = $options->target->schema ?? '';
 				if ($this->test->saveRefusal !== '') {
 					throw new RuntimeException($this->test->saveRefusal);
 				}
@@ -635,6 +676,30 @@ final class DossierManagementServiceTest extends TestCase {
 	}//end testRemovalDropsOnlyThisDossiersReference()
 
 	/**
+	 * A dossier under a legal hold keeps its documents, whatever the page shows.
+	 *
+	 * @return void
+	 */
+	public function testRemovalIsRefusedWhileTheDossierIsHeld(): void {
+		$this->seedDossier([
+			'@self' => ['id' => 'd1', 'folder' => null],
+			'name' => 'Dossier A',
+			'documents' => ['42', '77'],
+		]);
+		$this->holds->method('heldAsSeenBy')->willReturn(true);
+
+		try {
+			$this->service->removeDocument(dossierId: 'd1', fileId: 77);
+			self::fail(message: 'A held dossier lost a document.');
+		} catch (\RuntimeException $e) {
+			self::assertSame(expected: 423, actual: $e->getCode());
+		}
+
+		self::assertSame(expected: [], actual: $this->saved);
+
+	}//end testRemovalIsRefusedWhileTheDossierIsHeld()
+
+	/**
 	 * Creating without a name is refused before any folder is made.
 	 *
 	 * @return void
@@ -709,6 +774,41 @@ final class DossierManagementServiceTest extends TestCase {
 		self::assertSame(['persoonsgegevens'], $this->saved[1]['bases']);
 
 	}//end testLegacyDossierIsSettledBeforeItsFirstTransition()
+
+	/**
+	 * The detail names the dossier's home folder, so the AI companion can
+	 * scope a question to it; a dossier without one names none.
+	 *
+	 * @return void
+	 */
+	public function testDetailNamesTheHomeFolder(): void {
+		$this->seedDossier([
+			'@self' => ['id' => 'd1', 'folder' => 4242],
+			'name' => 'Dossier A',
+		]);
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getId')->willReturn(4242);
+		$folder->method('getDirectoryListing')->willReturn([]);
+		$this->repository->method('resolveDossierFolder')->willReturn($folder);
+
+		self::assertSame(4242, $this->service->detail('d1')['folderId']);
+
+	}//end testDetailNamesTheHomeFolder()
+
+	/**
+	 * A dossier without a home folder names none.
+	 *
+	 * @return void
+	 */
+	public function testDetailWithoutAHomeFolderNamesNone(): void {
+		$this->seedDossier([
+			'@self' => ['id' => 'd1', 'folder' => null],
+			'name' => 'Woo 2026-001',
+		]);
+
+		self::assertNull($this->service->detail('d1')['folderId']);
+
+	}//end testDetailWithoutAHomeFolderNamesNone()
 
 	/**
 	 * The publication section reports the pipeline as absent, and is gated on it.
@@ -995,4 +1095,167 @@ final class DossierManagementServiceTest extends TestCase {
 
 	}//end testALifecycleRefusalIsSurfacedAsA409WithItsReason()
 
+	/**
+	 * The service over a repository of the caller's choosing.
+	 *
+	 * @param DossierObjectRepository $repository The repository.
+	 *
+	 * @return DossierManagementService The service.
+	 */
+	private function serviceOver(DossierObjectRepository $repository): DossierManagementService {
+		$files = new DossierFileService($repository, $this->rootFolder, $this->userSession, $this->createMock(LoggerInterface::class));
+		$reader = new DossierObjectReader();
+
+		return new DossierManagementService(
+			$repository,
+			$files,
+			new DossierContextService($repository, $files, $reader, $this->createMock(LoggerInterface::class)),
+			$reader,
+			$this->createMock(LoggerInterface::class),
+			$this->holds,
+		);
+
+	}//end serviceOver()
+
+	/**
+	 * Wire a node and a home folder so that file 77 sits inside dossier d1's folder.
+	 *
+	 * @return File&MockObject The node.
+	 */
+	private function fileInsideTheDossierFolder(): File&MockObject {
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getPath')->willReturn('/alice/files/Filinq/Dossier A');
+		$this->repository->method('resolveDossierFolder')->willReturn($folder);
+
+		$node = $this->createMock(File::class);
+		$node->method('getId')->willReturn(77);
+		$node->method('getPath')->willReturn('/alice/files/Filinq/Dossier A/bijlage.pdf');
+
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('getById')->willReturn([$node]);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		return $node;
+
+	}//end fileInsideTheDossierFolder()
+
+	/**
+	 * The index skips an object without a uuid.
+	 *
+	 * @return void
+	 */
+	public function testTheIndexSkipsAnObjectWithoutAUuid(): void {
+		$this->seedDossier(['name' => 'Nameless']);
+		$this->seedDossier(['@self' => ['id' => 'd1', 'folder' => null], 'name' => 'Dossier A', 'documents' => []]);
+
+		$rows = $this->service->index();
+
+		self::assertSame(['d1'], array_column($rows, 'id'));
+
+	}//end testTheIndexSkipsAnObjectWithoutAUuid()
+
+	/**
+	 * Linking a file the caller cannot resolve is refused with 404 and saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testLinkingAnUnreadableFileIsRefused(): void {
+		$this->seedDossier(['@self' => ['id' => 'd1', 'folder' => null], 'name' => 'Dossier A', 'documents' => []]);
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('getById')->willReturn([]);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		try {
+			$this->service->linkDocument('d1', 5);
+			self::fail('An unreadable file must be refused.');
+		} catch (RuntimeException $e) {
+			self::assertSame(404, $e->getCode());
+			self::assertSame('That file does not exist or you cannot read it.', $e->getMessage());
+		}
+
+		self::assertSame([], $this->saved);
+
+	}//end testLinkingAnUnreadableFileIsRefused()
+
+	/**
+	 * Removing a file only this dossier holds from its own folder trashes it.
+	 *
+	 * @return void
+	 */
+	public function testRemovingAnExclusiveFileTrashesIt(): void {
+		$this->seedDossier(['@self' => ['id' => 'd1', 'folder' => 4242], 'name' => 'Dossier A', 'documents' => ['77']]);
+		$node = $this->fileInsideTheDossierFolder();
+		$node->expects(self::once())->method('delete');
+
+		$this->service->removeDocument('d1', 77);
+
+		self::assertSame([], $this->saved[0]['documents']);
+
+	}//end testRemovingAnExclusiveFileTrashesIt()
+
+	/**
+	 * Without OpenRegister every operation is refused with 503.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterTheIndexIsRefused(): void {
+		$repository = $this->createMock(DossierObjectRepository::class);
+		$repository->method('objectService')->willReturn(null);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionCode(503);
+		$this->serviceOver($repository)->index();
+
+	}//end testWithoutOpenRegisterTheIndexIsRefused()
+
+	/**
+	 * A legacy dossier whose `@self` is not an array is saved with a fresh `@self`.
+	 *
+	 * @return void
+	 */
+	public function testANonArraySelfIsReplacedOnSave(): void {
+		$this->findAlways = $this->makeObject(['@self' => 'legacy', 'id' => 'd1', 'name' => 'Old', 'documents' => []]);
+
+		$this->service->rename('d1', 'New');
+
+		self::assertSame(['register' => 'filinq', 'schema' => 'dossier'], $this->saved[0]['@self']);
+		self::assertSame('New', $this->saved[0]['name']);
+
+	}//end testANonArraySelfIsReplacedOnSave()
+
+	/**
+	 * When the dossier index cannot be read, the file is treated as referenced elsewhere and unlinked.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableIndexUnlinks(): void {
+		$this->seedDossier(['@self' => ['id' => 'd1', 'folder' => 4242], 'name' => 'Dossier A', 'documents' => ['77']]);
+		$this->fileInsideTheDossierFolder();
+		$this->findAllThrows = true;
+
+		self::assertSame('unlink', $this->service->removalMode('d1', 77));
+
+	}//end testAnUnreadableIndexUnlinks()
+
+	/**
+	 * When OpenRegister disappears between reading the dossier and the exclusivity check, the
+	 * check answers "not referenced elsewhere" and the file is trashed. This pins current
+	 * behaviour; it differs from the fail-safe unlink an unreadable index gets.
+	 *
+	 * @return void
+	 */
+	public function testAVanishedObjectServiceCountsAsNotReferencedElsewhere(): void {
+		$this->seedDossier(['@self' => ['id' => 'd1', 'folder' => 4242], 'name' => 'Dossier A', 'documents' => ['77']]);
+		$this->fileInsideTheDossierFolder();
+
+		$service = $this->objectService();
+		$repository = $this->createMock(DossierObjectRepository::class);
+		$repository->method('objectService')->willReturnOnConsecutiveCalls($service, null);
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getPath')->willReturn('/alice/files/Filinq/Dossier A');
+		$repository->method('resolveDossierFolder')->willReturn($folder);
+
+		self::assertSame('trash', $this->serviceOver($repository)->removalMode('d1', 77));
+
+	}//end testAVanishedObjectServiceCountsAsNotReferencedElsewhere()
 }//end class

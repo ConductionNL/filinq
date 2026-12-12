@@ -152,4 +152,40 @@ class GlAccountSuggestionControllerTest extends TestCase {
 		$this->assertSame(401, $result->getStatus());
 
 	}//end testSuggestAccountReturns401WhenNotAuthenticated()
+	/**
+	 * Candidate accounts that are not a list are sent as none, and the caller is the requester.
+	 *
+	 * @return void
+	 */
+	public function testNonListCandidateAccountsAreSentAsNone(): void {
+		$this->request->method('getParam')->willReturnMap([
+			['candidateAccounts', [], '4300'],
+			['sourceApp', '', 'shillinq'],
+		]);
+		$this->suggestionService->expects($this->once())->method('suggest')
+			->with('extraction-1', [], 'shillinq', 'annemarie')
+			->willReturn(['source' => 'history']);
+
+		$this->assertSame(['source' => 'history'], $this->controller->suggestAccount(id: 'extraction-1')->getData());
+
+	}//end testNonListCandidateAccountsAreSentAsNone()
+
+	/**
+	 * A failure that is not a missing record answers 500 with a generic message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureAnswers500(): void {
+		$this->request->method('getParam')->willReturnMap([
+			['candidateAccounts', [], []],
+			['sourceApp', '', ''],
+		]);
+		$this->suggestionService->method('suggest')->willThrowException(new RuntimeException('database gone'));
+
+		$result = $this->controller->suggestAccount(id: 'extraction-1');
+
+		$this->assertSame(500, $result->getStatus());
+		$this->assertSame(['error' => 'Failed to compute GL-account suggestion'], $result->getData());
+
+	}//end testAnUnexpectedFailureAnswers500()
 }//end class

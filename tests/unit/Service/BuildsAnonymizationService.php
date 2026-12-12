@@ -28,6 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\ProhibitionOverrideAuthority;
+use OCA\Filinq\Service\ProhibitionOverrideCommitter;
+use OCA\Filinq\Service\AnonymisationRunRecords;
 use OCA\Filinq\Service\AnonymisedPdfOutputService;
 use OCA\Filinq\Service\AnonymizationPersistenceService;
 use OCA\Filinq\Service\AnonymizationResultParser;
@@ -47,8 +50,14 @@ use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\PdfConversionService;
 use OCA\Filinq\Service\ProhibitionGateService;
 use OCA\Filinq\Service\ProhibitionPolicyService;
+use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
+use OCA\Filinq\Service\Redaction\RedactionVerdictRecorder;
+use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\RelationSkipDecisionService;
 use OCA\Filinq\Service\ReplacementVerificationService;
+use OCA\Filinq\Service\Support\AnonymisationRecords;
+use OCA\Filinq\Service\Support\AnonymisedOutputs;
 use OCP\App\IAppManager;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
@@ -66,8 +75,8 @@ trait BuildsAnonymizationService {
 	 * Recognised `$deps` keys: logger, container, appManager, appConfig,
 	 * entityDetection, consentCrud, consentService, grondslagenSummary,
 	 * fileEntityStats, pdfConversion, emlAssembly, confidentialityLabel,
-	 * dictionaryRunner, userSession, rootFolder. Anything omitted gets a
-	 * permissive mock.
+	 * dictionaryRunner, userSession, rootFolder, fourEyes, anonymizeRunner.
+	 * Anything omitted gets a permissive mock.
 	 *
 	 * NOTE on `userSession` / `rootFolder`: the DEFAULT mocks deny — an
 	 * IUserSession mock returns null from getUser(), so the relation
@@ -96,42 +105,56 @@ trait BuildsAnonymizationService {
 				logger: $logger,
 				appConfig: $appConfig,
 				container: $container,
-				locator: $locator
+				locator: $locator,
+				authority: ($deps['overrideAuthority'] ?? $this->overrideAuthority(granted: true))
 			),
 			skipDecisions: new RelationSkipDecisionService(
 				logger: $logger,
 				container: $container,
 				locator: $locator,
 				userSession: ($deps['userSession'] ?? $this->createMock(IUserSession::class)),
-				rootFolder: ($deps['rootFolder'] ?? $this->createMock(IRootFolder::class))
+				rootFolder: ($deps['rootFolder'] ?? $this->createMock(IRootFolder::class)),
+				authority: ($deps['overrideAuthority'] ?? $this->overrideAuthority(granted: true)),
+				committer: new ProhibitionOverrideCommitter(logger: $logger, locator: $locator)
 			)
 		);
 
-		$anonymizeRunner = new DocumentAnonymizeRunner(
-			logger: $logger,
-			locator: $locator,
-			entityDetection: $entityDetection,
-			emlAnonymizer: new EmlAnonymizationService(
-				logger: $logger,
-				entityDetection: $entityDetection,
-				emlAssembly: ($deps['emlAssembly'] ?? $this->createMock(EmlPdfAssemblyService::class))
-			),
-			pdfOutput: new AnonymisedPdfOutputService(
-				logger: $logger,
-				pdfConversion: ($deps['pdfConversion'] ?? $this->createMock(PdfConversionService::class))
-			),
-			replacementVerifier: new ReplacementVerificationService(logger: $logger),
-			persistence: new AnonymizationPersistenceService(
+		$anonymizeRunner = ($deps['anonymizeRunner'] ?? null);
+		if ($anonymizeRunner === null) {
+			$persistence = new AnonymizationPersistenceService(
 				logger: $logger,
 				locator: $locator,
 				consentCrud: ($deps['consentCrud'] ?? $this->createMock(ConsentCrudService::class)),
 				consentService: ($deps['consentService'] ?? $this->createMock(ConsentService::class))
-			),
-			summaryAttacher: new GrondslagenSummaryAttacher(
+			);
+			$anonymizeRunner = new DocumentAnonymizeRunner(
+				records: new AnonymisationRecords(verifier: new ReplacementVerificationService(logger: $logger), persistence: $persistence, runs: new AnonymisationRunRecords(
+					verdicts: new RedactionVerdictRecorder(),
+					persistence: $persistence,
+					keys: new \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder(
+						pairs: new \OCA\Filinq\Service\Pseudonymisation\PseudonymPairs(),
+						maps: $this->createMock(\OCA\Filinq\Service\Pseudonymisation\PseudonymMapService::class),
+						persistence: $this->createMock(AnonymizationPersistenceService::class),
+						locator: $locator,
+						logger: $logger
+					)
+				)),
+				outputs: new AnonymisedOutputs(eml: new EmlAnonymizationService(
+					logger: $logger,
+					entityDetection: $entityDetection,
+					emlAssembly: ($deps['emlAssembly'] ?? $this->createMock(EmlPdfAssemblyService::class))
+				), pdf: new AnonymisedPdfOutputService(
+					logger: $logger,
+					pdfConversion: ($deps['pdfConversion'] ?? $this->createMock(PdfConversionService::class))
+				), summary: new GrondslagenSummaryAttacher(
+					logger: $logger,
+					grondslagenSummary: ($deps['grondslagenSummary'] ?? $this->createMock(LegalBasesSummaryService::class))
+				)),
 				logger: $logger,
-				grondslagenSummary: ($deps['grondslagenSummary'] ?? $this->createMock(LegalBasesSummaryService::class))
-			)
-		);
+				locator: $locator,
+				entityDetection: $entityDetection
+			);
+		}
 
 		return new AnonymizationService(
 			logger: $logger,
@@ -142,8 +165,64 @@ trait BuildsAnonymizationService {
 			fileEntityStats: ($deps['fileEntityStats'] ?? $this->createMock(FileEntityStatsService::class)),
 			confidentialityLabel: ($deps['confidentialityLabel'] ?? $this->createMock(ConfidentialityLabelService::class)),
 			prohibitionPolicy: $prohibitionPolicy,
-			anonymizeRunner: $anonymizeRunner
+			anonymizeRunner: $anonymizeRunner,
+			fourEyes: ($deps['fourEyes'] ?? $this->fourEyesPolicy(mode: 'off')),
+			ocrFallback: ($deps['ocrFallback'] ?? $this->ocrFallbackThatStandsAside()),
+			backendState: ($deps['backendState'] ?? DetectionStates::clientOver(
+				DetectionStates::orState(enabled: true, active: 'regex', effective: 'regex')
+			)),
+			images: ($deps['images'] ?? null),
+			renditions: ($deps['renditions'] ?? null)
 		);
 
 	}//end makeAnonymizationServiceFrom()
+
+	/**
+	 * An OCR fallback that changes nothing.
+	 *
+	 * @return OcrExtractionFallback The fallback.
+	 */
+	private function ocrFallbackThatStandsAside(): OcrExtractionFallback {
+		$fallback = $this->getMockBuilder(OcrExtractionFallback::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['afterExtraction'])
+			->getMock();
+		$fallback->method('afterExtraction')->willReturn([]);
+
+		return $fallback;
+
+	}//end ocrFallbackThatStandsAside()
+
+	/**
+	 * The four-eyes policy in one mode.
+	 *
+	 * The review gate itself is OpenRegister's (REQ-RWB-02); the suites that use
+	 * this trait are about the anonymise pipeline, so four eyes are off unless a
+	 * test asks for them.
+	 *
+	 * @param string $mode `off`, `woo` or `always`.
+	 *
+	 * @return FourEyesPolicy The policy.
+	 */
+	private function fourEyesPolicy(string $mode): FourEyesPolicy {
+		$settings = $this->createConfiguredMock(originalClassName: SettingsService::class, configuration: ['getFourEyesMode' => $mode]);
+
+		return new FourEyesPolicy(settings: $settings);
+
+	}//end fourEyesPolicy()
+
+	/**
+	 * An override authority that grants or refuses every user.
+	 *
+	 * @param bool $granted Whether the user may release a prohibition match.
+	 *
+	 * @return ProhibitionOverrideAuthority
+	 */
+	protected function overrideAuthority(bool $granted): ProhibitionOverrideAuthority {
+		$authority = $this->createMock(originalClassName: ProhibitionOverrideAuthority::class);
+		$authority->method('mayOverride')->willReturn($granted);
+
+		return $authority;
+
+	}//end overrideAuthority()
 }//end trait

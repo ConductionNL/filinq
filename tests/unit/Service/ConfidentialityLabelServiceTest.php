@@ -240,4 +240,22 @@ class ConfidentialityLabelServiceTest extends TestCase {
 		$this->assertNull($this->service->getLabelForFile(101));
 
 	}//end testTagApiFailureReturnsNull()
+	/**
+	 * A stored vocabulary that is unreadable or empty falls back to the default names.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableVocabularyFallsBackToTheDefault(): void {
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['files_confidential']);
+		$this->mockTagObjectMapper->method('getTagIdsForObjects')->willReturn(['101' => ['tag-1']]);
+		$this->mockTagManager->method('getTagsByIds')->willReturn(['tag-1' => $this->makeTag('tag-1', 'Secret')]);
+		$this->mockAppConfig->method('getValueString')->willReturnOnConsecutiveCalls('{not json', '[]');
+
+		foreach (['broken', 'empty'] as $case) {
+			$label = $this->service->getLabelForFile(101);
+			$this->assertInstanceOf(ConfidentialityLabel::class, $label, $case);
+			$this->assertSame(3, $label->getLevel(), $case);
+		}
+
+	}//end testUnreadableVocabularyFallsBackToTheDefault()
 }//end class

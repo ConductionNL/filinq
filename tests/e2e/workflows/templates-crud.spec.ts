@@ -46,6 +46,8 @@
  * @spec openspec/specs/template-management/spec.md#list-templates-with-namespace-filter
  */
 
+import type {Page} from '@playwright/test';
+
 import { expect, test } from '@playwright/test'
 import { go } from '../spec-coverage/_helpers.ts'
 import {
@@ -66,6 +68,35 @@ import {
 // rather than only in prose (gate-26 matches a page against its component stem).
 const TemplateDetail = 'templates'
 
+/**
+ * Open the Templates table on the page that holds a row naming `name`.
+ *
+ * The table is paged (20 rows) in creation order, and a shared instance
+ * carries other apps' demo templates, so a fresh row can sit on page 2 or
+ * later. Walks "Next" until the row shows or there is no next page.
+ *
+ * @param page The page.
+ * @param name Text the row carries.
+ * @return The number of matching rows on the page it stopped at (0 when none anywhere).
+ */
+async function openTemplateRow(page: Page, name: string): Promise<number> {
+	await go(page, TemplateDetail)
+	await page.waitForTimeout(1500)
+	for (let turn = 0; turn < 20; turn++) {
+		const found = await page.locator('table tr', { hasText: name }).count()
+		if (found > 0) {
+			return found
+		}
+		const next = page.getByRole('button', { name: 'Next' })
+		if ((await next.count()) === 0 || (await next.first().isDisabled())) {
+			return 0
+		}
+		await next.first().click()
+		await page.waitForTimeout(500)
+	}
+	return 0
+}
+
 test.describe.configure({ mode: 'serial' })
 
 test.afterAll(async ({ request }) => {
@@ -73,7 +104,7 @@ test.afterAll(async ({ request }) => {
 	// obtained outside a page context is not possible here, so cleanup also
 	// runs inline at the end of each test; this is the safety net for the
 	// API-only artefacts via the request fixture's restored session.
-	const res = await request.get(`${API}/templates`)
+	const res = await request.get(`${API}/templates`, { params: { _limit: 500 } })
 	const body = await res.json().catch(() => ({ results: [] }))
 	for (const t of body.results ?? []) {
 		if (String(t.name ?? '').startsWith(TEST_FAMILY) && t.id) {
@@ -122,8 +153,7 @@ test('Template lifecycle persists: create → read content → list (API+UI) →
 	// -- READ (UI): reload the real Templates list and assert the seeded row
 	//    renders with its name + namespace (proves the OR-backed data path
 	//    the UI consumes surfaces our write end-to-end).
-	await go(page, TemplateDetail)
-	await page.waitForTimeout(1500)
+	await openTemplateRow(page, tmpl.name)
 	await expect(page.getByRole('heading', { name: 'Templates' })).toBeVisible()
 	const row = page.locator('table tr', { hasText: tmpl.name }).first()
 	await expect(
@@ -144,11 +174,9 @@ test('Template lifecycle persists: create → read content → list (API+UI) →
 	).toBe(false)
 
 	// -- DELETE visible in UI: reload list, the row is gone
-	await go(page, TemplateDetail)
-	await page.waitForTimeout(1500)
 	expect(
-		await page.locator('table tr', { hasText: tmpl.name }).count(),
-		'deleted template row must be gone from the Templates table',
+		await openTemplateRow(page, tmpl.name),
+		'deleted template row must be gone from every page of the Templates table',
 	).toBe(0)
 })
 
@@ -202,8 +230,7 @@ test('Template update persists new name + content and the renamed row shows in t
 		'namespace must be immutable across an update',
 	).toBe('filinq')
 
-	await go(page, TemplateDetail)
-	await page.waitForTimeout(1500)
+	await openTemplateRow(page, newName)
 	await expect(
 		page.locator('table tr', { hasText: newName }).first(),
 	).toBeVisible()
@@ -226,9 +253,9 @@ test('Two seeded templates both surface in the list and are independently deleta
 	expect(names).toContain(b.name)
 
 	// UI shows both rows.
-	await go(page, TemplateDetail)
-	await page.waitForTimeout(1500)
+	await openTemplateRow(page, a.name)
 	await expect(page.locator('table tr', { hasText: a.name }).first()).toBeVisible()
+	await openTemplateRow(page, b.name)
 	await expect(page.locator('table tr', { hasText: b.name }).first()).toBeVisible()
 
 	// Delete only A; B must remain.

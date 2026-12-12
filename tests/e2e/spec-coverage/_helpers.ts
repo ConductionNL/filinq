@@ -68,6 +68,40 @@ export async function dismissOverlays(page: Page): Promise<void> {
 		await page.keyboard.press('Escape').catch(() => {})
 		await wizard.waitFor({ state: 'hidden', timeout: 4000 }).catch(() => {})
 	}
+	// The non-gating "Set up Filinq" wizard (CnAppRoot, REQ-SETUP-NV-012)
+	// auto-opens once per manifest setup.version and remembers its dismissal
+	// in localStorage only, so every fresh browser context meets it and its
+	// modal mask swallows the first click. Close it through its own Cancel
+	// button (the dismissal a user makes), falling back to Escape.
+	// Its modal is teleported to <body>, so it is found by the dialog's name.
+	const setup = page.getByRole('dialog', { name: /^set up /i }).first()
+	// It mounts after the setup status loads, a moment after navigation.
+	await setup.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {})
+	for (let i = 0; i < 3 && (await setup.isVisible().catch(() => false)); i++) {
+		const cancel = setup.getByRole('button', { name: /^(cancel|annuleren)$/i }).first()
+		if (await cancel.isVisible().catch(() => false)) {
+			await cancel.click().catch(() => {})
+		} else {
+			await page.keyboard.press('Escape').catch(() => {})
+		}
+		await setup.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {})
+	}
+
+	// The first-use walkthrough ("Welcome to Filinq", CnWalkthrough) starts
+	// for a user who has not seen it yet, e.g. a user a test just created, and
+	// its full-screen dim swallows every click. End it through its own corner
+	// button ("Close tour"), falling back to Escape.
+	const tour = page.locator('.cn-walkthrough[role="dialog"]').first()
+	for (let i = 0; i < 3 && (await tour.isVisible().catch(() => false)); i++) {
+		const close = tour.getByRole('button', { name: /^(close tour|rondleiding sluiten)$/i }).first()
+		if (await close.isVisible().catch(() => false)) {
+			await close.click().catch(() => {})
+		} else {
+			await page.keyboard.press('Escape').catch(() => {})
+		}
+		await tour.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {})
+	}
+
 	// The manifest shell auto-mounts a library "support" dialog
 	// (data-testid-modal="cn-support-dialog") whose modal-mask overlays the
 	// whole viewport and intercepts pointer events — it swallows nav clicks.
@@ -259,7 +293,10 @@ async function resolveAppBase(page: Page): Promise<string> {
 
 export async function go(page: Page, route: string): Promise<void> {
 	const base = await resolveAppBase(page)
-	const url = route ? `${base}/${route}` : base
+	// A leading slash would make `${base}//route`, which no app route matches,
+	// so the router's catch-all silently lands on the dashboard.
+	const path = route.replace(/^\/+/, '')
+	const url = path ? `${base}/${path}` : base
 	// Wait for `domcontentloaded`, not the default `load`. Nextcloud keeps
 	// long-lived connections open (notifications polling, user-status
 	// heartbeat), so on a busy instance the `load` event can be minutes late

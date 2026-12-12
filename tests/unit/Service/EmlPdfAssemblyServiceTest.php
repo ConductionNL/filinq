@@ -21,6 +21,9 @@
  * @version GIT: <git_id>
  *
  * @link https://www.filinq.app
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -513,4 +516,117 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 
 	}//end testConversionFailedExceptionIsAvailable()
 
+	/**
+	 * Characterization: each way assemble() fails names the step in the
+	 * message and in the one eml attempt, and keeps the cause.
+	 *
+	 * @return void
+	 */
+	public function testAssemblyFailuresNameTheStep(): void {
+		$cause    = new \RuntimeException('boom');
+		$minimal  = (object)['headers' => [], 'body' => ['plain' => null, 'html' => null], 'attachments' => [], 'inlineImages' => []];
+		$failures = [
+			'engine' => [
+				'throws' => $cause,
+				'output' => null,
+				'message' => 'EML assembly could not initialise the PDF engine: boom',
+				'reason' => 'mPDF init failed: boom',
+				'previous' => $cause,
+			],
+			'output' => [
+				'throws' => null,
+				'output' => $cause,
+				'message' => 'EML assembly failed to emit the PDF: boom',
+				'reason' => 'mPDF Output failed: boom',
+				'previous' => $cause,
+			],
+			'empty' => [
+				'throws' => null,
+				'output' => '',
+				'message' => 'EML assembly produced empty PDF output.',
+				'reason' => 'mPDF Output returned empty',
+				'previous' => null,
+			],
+		];
+
+		foreach ($failures as $label => $case) {
+			$mpdf = $this->createMock(originalClassName: \Mpdf\Mpdf::class);
+			if ($case['output'] instanceof \Throwable) {
+				$mpdf->method('Output')->willThrowException($case['output']);
+			} else {
+				$mpdf->method('Output')->willReturn($case['output']);
+			}
+
+			$pdfService = $this->createMock(originalClassName: PdfService::class);
+			if ($case['throws'] !== null) {
+				$pdfService->method('createMpdfInstance')->willThrowException($case['throws']);
+			} else {
+				$pdfService->method('createMpdfInstance')->willReturn($mpdf);
+			}
+
+			$service = new EmlPdfAssemblyService(
+				pdfService: $pdfService,
+				templateRenderer: $this->createMock(originalClassName: TemplateRenderer::class),
+				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				envelopeRenderer: $this->createMock(originalClassName: \OCA\Filinq\Service\EmlEnvelopeRenderer::class),
+				attachmentRenderer: $this->createMock(originalClassName: \OCA\Filinq\Service\EmlAttachmentRenderer::class)
+			);
+
+			try {
+				$service->assemble(result: $minimal);
+				$this->fail(message: $label . ': no exception');
+			} catch (ConversionFailedException $e) {
+				$this->assertSame(expected: $case['message'], actual: $e->getMessage(), message: $label);
+				$this->assertSame(
+					expected: [['name' => 'eml', 'available' => true, 'supports' => true, 'reason' => $case['reason']]],
+					actual: $e->getAttempts(),
+					message: $label
+				);
+				$this->assertSame(expected: $case['previous'], actual: $e->getPrevious(), message: $label);
+			}
+		}//end foreach
+
+	}//end testAssemblyFailuresNameTheStep()
+
+
+	/**
+	 * An envelope that mPDF cannot write falls back to the minimal envelope,
+	 * and a source name without extension is the title as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnEnvelopeThatCannotBeWrittenFallsBackToTheMinimalOne(): void {
+		$minimal = (object)['headers' => [], 'body' => ['plain' => null, 'html' => null], 'attachments' => [], 'inlineImages' => []];
+		$mpdf = $this->createMock(originalClassName: \Mpdf\Mpdf::class);
+		$mpdf->method('WriteHTML')->willThrowException(new \RuntimeException('bad html'));
+		$mpdf->method('Output')->willReturn('%PDF-minimal');
+		$options = [];
+		$pdfService = $this->createMock(originalClassName: PdfService::class);
+		$pdfService->method('createMpdfInstance')->willReturnCallback(
+			static function (array $given) use (&$options, $mpdf) {
+				$options = $given;
+				return $mpdf;
+			}
+		);
+		$envelope = $this->createMock(originalClassName: \OCA\Filinq\Service\EmlEnvelopeRenderer::class);
+		$envelope->method('render')->willReturn('<p>envelope</p>');
+		$envelope->expects($this->once())->method('writeMinimal')->with($mpdf, $minimal, $this->anything(), false);
+		$attachments = $this->createMock(originalClassName: \OCA\Filinq\Service\EmlAttachmentRenderer::class);
+		$attachments->method('attachmentsOf')->willReturn([]);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[EmlPdfAssemblyService] Envelope WriteHTML failed; rendering minimal envelope');
+
+		$service = new EmlPdfAssemblyService(
+			pdfService: $pdfService,
+			templateRenderer: $this->createMock(originalClassName: TemplateRenderer::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			logger: $logger,
+			envelopeRenderer: $envelope,
+			attachmentRenderer: $attachments
+		);
+
+		$this->assertSame('%PDF-minimal', $service->assemble(result: $minimal, sourceFilename: 'bezwaar-zonder-extensie'));
+		$this->assertSame('bezwaar-zonder-extensie', $options['title']);
+	}//end testAnEnvelopeThatCannotBeWrittenFallsBackToTheMinimalOne()
 }//end class

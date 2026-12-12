@@ -24,10 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Controller\Support\MissingRecord;
 use Exception;
-use OCA\Filinq\Service\GlAccountSuggestionService;
+use OCA\Filinq\Controller\Support\TranslatedErrorAnswer;
+use OCA\Filinq\Kernel\Contracts\GlAccountSuggestionServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -46,12 +47,14 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/ai-gl-account-suggestion/spec.md
  */
 class GlAccountSuggestionController extends Controller {
+	use AnswersNotAuthenticated;
+
 	/**
 	 * Constructor.
 	 *
 	 * @param string $appName The application name.
 	 * @param IRequest $request The request object.
-	 * @param GlAccountSuggestionService $suggestionService Suggestion orchestration service.
+	 * @param GlAccountSuggestionServiceInterface $suggestionService Suggestion orchestration service.
 	 * @param IUserSession $userSession User session for authentication.
 	 * @param IL10N $l10n Localization service.
 	 * @param LoggerInterface $logger Logger.
@@ -61,7 +64,7 @@ class GlAccountSuggestionController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly GlAccountSuggestionService $suggestionService,
+		private readonly GlAccountSuggestionServiceInterface $suggestionService,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
@@ -90,10 +93,7 @@ class GlAccountSuggestionController extends Controller {
 	public function suggestAccount(string $id): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Not authenticated')],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return $this->notAuthenticated(message: $this->l10n->t('Not authenticated'));
 		}
 
 		try {
@@ -113,6 +113,11 @@ class GlAccountSuggestionController extends Controller {
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {
+			$missing = MissingRecord::answer(exception: $e);
+			if ($missing !== null) {
+				return $missing;
+			}
+
 			return $this->errorResponse(message: 'Failed to compute GL-account suggestion', exception: $e);
 		}
 
@@ -128,17 +133,7 @@ class GlAccountSuggestionController extends Controller {
 	 * @return JSONResponse The error response.
 	 */
 	private function errorResponse(string $message, Exception $exception): JSONResponse {
-		$this->logger->error($message . ': ' . $exception->getMessage(), ['exception' => $exception]);
-
-		$statusCode = Http::STATUS_INTERNAL_SERVER_ERROR;
-		if ($exception->getCode() >= 400 && $exception->getCode() < 600) {
-			$statusCode = $exception->getCode();
-		}
-
-		return new JSONResponse(
-			['error' => $this->l10n->t($message)],
-			$statusCode
-		);
+		return (new TranslatedErrorAnswer(logger: $this->logger, l10n: $this->l10n))->answer(message: $message, exception: $exception);
 
 	}//end errorResponse()
 }//end class

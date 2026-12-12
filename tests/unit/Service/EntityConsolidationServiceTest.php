@@ -28,6 +28,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\BasesResolverService;
 use OCA\Filinq\Service\EntityConsolidationService;
 use OCA\Filinq\Service\PolicyMatchService;
+use OCA\Filinq\Service\Support\OpenRegisterAccess;
 use OCA\Filinq\Service\WooProfileService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -122,10 +123,9 @@ class EntityConsolidationServiceTest extends TestCase {
 		$this->mockAppConfig = $this->createMock(originalClassName: IAppConfig::class);
 
 		$this->service = new EntityConsolidationService(
+			openRegister: new OpenRegisterAccess(apps: $this->mockAppManager, container: $this->mockContainer),
 			logger: $this->mockLogger,
 			wooProfile: $this->mockWooProfile,
-			appManager: $this->mockAppManager,
-			container: $this->mockContainer,
 			policyMatch: $this->mockPolicyMatch,
 			basesResolver: $this->mockBasesResolver,
 			appConfig: $this->mockAppConfig,
@@ -200,4 +200,60 @@ class EntityConsolidationServiceTest extends TestCase {
 		$this->assertCount(expectedCount: 0, haystack: $result);
 
 	}//end testConsolidateEntitiesWithEmptyFilesArray()
+	/**
+	 * Entities from OpenRegister, as arrays and as serialisable objects, merge
+	 * by lower-cased value: the file count adds up, the highest confidence wins,
+	 * low-confidence entries are excluded, and failing hint lookups read as no hint.
+	 *
+	 * @return void
+	 */
+	public function testConsolidateEntitiesMergesAndSurvivesFailingHints(): void {
+		$serialisable = new class implements \JsonSerializable {
+			/**
+			 * The detection as OpenRegister serialises it.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['entityType' => 'PERSON', 'entityValue' => 'JAN JANSEN', 'confidence' => 0.95];
+			}
+		};
+		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\EntityRelationMapper::class);
+		$mapper->method('findEntitiesForFile')->willReturnMap(
+			[
+				[1, [['entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen', 'confidence' => 0.6], ['entity_value' => '']]],
+				[2, [$serialisable, ['entity_type' => 'EMAIL', 'entity_value' => 'a@b.nl', 'confidence' => 0.3], ['entity_type' => 'PERSON', 'entity_value' => 'jan jansen', 'confidence' => 0.1]]],
+			]
+		);
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->willReturn($mapper);
+		$this->mockWooProfile->method('shouldAnonymize')->willReturn(true);
+		$this->mockAppConfig->method('getValueFloat')->willReturn(0.85);
+		$this->mockBasesResolver->method('resolveBasesForBatch')->willReturn(['art-5.1']);
+		$this->mockPolicyMatch->method('matchProhibitionHint')->willThrowException(new \RuntimeException('policy store down'));
+		$this->mockPolicyMatch->method('matchStandingConsentHint')->willThrowException(new \RuntimeException('consent store down'));
+		$this->mockLogger->expects($this->exactly(4))->method('debug');
+
+		$result = $this->service->consolidateEntities(
+			[
+				'files' => [
+					['fileId' => 1, 'status' => 'extracted'],
+					['fileId' => 2, 'status' => 'extracted'],
+				],
+			],
+			0.5
+		);
+
+		$this->assertCount(2, $result);
+		$this->assertSame('Jan Jansen', $result[0]['value']);
+		$this->assertSame(3, $result[0]['fileCount']);
+		$this->assertSame(0.95, $result[0]['highestConfidence']);
+		$this->assertTrue($result[0]['included']);
+		$this->assertNull($result[0]['prohibitionMatch']);
+		$this->assertNull($result[0]['standingConsentMatch']);
+		$this->assertSame(['art-5.1'], $result[0]['suggestedBases']);
+		$this->assertSame('a@b.nl', $result[1]['value']);
+		$this->assertFalse($result[1]['included']);
+
+	}//end testConsolidateEntitiesMergesAndSurvivesFailingHints()
 }//end class

@@ -193,10 +193,15 @@ test.describe('consent workflow — operator advancement', () => {
 		page,
 	}) => {
 		// @e2e consent-management::operator-advances-notification-status-manually
-		const f = await seedPolicyMatchedConsent(req, token, 'none', 'advance')
+		// GIVEN a record whose notification failed: a postal address and no
+		// consent letter template configured, so the create's send answers
+		// "failed" (a record with no contact is "skipped", which has no move
+		// out, and a record no longer stays "pending" since the email leaf).
+		const f = await seedPolicyMatchedConsent(req, token, 'none', 'advance', {
+			contactAddress: 'Postbus 1, 1000 AA Amsterdam',
+		})
 		expect(f.consentStatusCode).toBe(201)
-		// Precondition: an unmatched entity follows the WOO flow.
-		expect(f.consent.notificationStatus).toBe('pending')
+		expect(f.consent.notificationStatus).toBe('failed')
 
 		await go(page, `consent/${f.consentId}`)
 		await waitForAppReady(page)
@@ -290,6 +295,8 @@ test.describe('consent workflow — retroactive policy application', () => {
 			data: {
 				consentStatus: 'objection_received',
 				objectionReason: `${POLICY_PREFIX}-objection-note`,
+				// Recording an objection needs evidence (ConsentStatusEvents).
+				evidence: 'Letter of objection received by post',
 			},
 		})
 		expect(put.status(), 'moving an UNMATCHED record is allowed').toBe(200)
@@ -334,7 +341,8 @@ test.describe('consent workflow — retroactive policy application', () => {
 
 		const put = await req.put(`${API}/consents/${f.consentId}`, {
 			headers: jsonHeaders(token),
-			data: { consentStatus: 'objection_received' },
+			// Recording an objection needs evidence (ConsentStatusEvents).
+			data: { consentStatus: 'objection_received', evidence: 'Objection received by e-mail' },
 		})
 		expect(put.status()).toBe(200)
 		const before = await getConsent(req, token, f.consentId)
@@ -399,43 +407,33 @@ test.describe('consent workflow — documented gaps (intentionally untagged)', (
 		expect(await listed.json()).toHaveLength(0)
 	})
 
-	test('GAP: override-up on a standing-consent match is rejected, not allowed', async () => {
-		// NO @e2e TAG. The spec scenario "Override-up on a standing-consent
-		// match is allowed" requires that a publication-decision override
-		// (anonymize anyway) SUCCEEDS on a standing-consent-matched record.
-		// It cannot: `ConsentUpdateHandler::isStandingConsentOverride()` gates
-		// the escape hatch on `$existing['matchKind'] === 'standing_consent'`,
-		// but `matchKind` is never stored — it is not declared in the
-		// "Publication Consent" schema in lib/Settings/filinq_register.json, so
-		// OpenRegister's MagicMapper discards it on write ("Discarding 1
-		// property the schema does not declare: matchKind"). The create
-		// RESPONSE echoes `matchKind` back, which is what makes this look
-		// wired; the stored record has no such field. The guard therefore reads
-		// '' on every record and the hatch is permanently closed.
+	test('override-up on a standing-consent match is allowed (matchKind is stored)', async () => {
+		// NO @e2e TAG: an API contract (Newman territory). This test used to
+		// pin the defect: `matchKind` was not declared in the "Publication
+		// Consent" schema, OpenRegister discarded it on write, and
+		// `ConsentUpdateHandler::isStandingConsentOverride()` therefore never
+		// opened the override. The schema declares it since register 8.120.2;
+		// the browser side is proved by spec-coverage/consent-policy-toggle.spec.ts.
 		const f = await seedPolicyMatchedConsent(
 			req,
 			token,
 			'standing_consent',
-			'gap-override',
+			'override-up',
 		)
 		expect(f.consentStatusCode).toBe(201)
 
-		// The stored record has no matchKind — the root cause, asserted
-		// directly so this test names the defect rather than just its symptom.
 		const stored = await getConsent(req, token, f.consentId)
 		expect(stored.policyMatch).toBe(f.ruleId)
-		expect(stored.matchKind ?? null).toBeNull()
+		expect(stored.matchKind).toBe('standing_consent')
 
 		const res = await req.put(`${API}/consents/${f.consentId}`, {
 			headers: jsonHeaders(token),
 			data: { publicationDecision: 'anonymize' },
 		})
-		expect(
-			res.ok(),
-			'the spec says this MUST be allowed; today it is rejected',
-		).toBe(false)
-		expect((await getConsent(req, token, f.consentId)).publicationDecision).toBe(
-			'publish_with_consent',
-		)
+		expect(res.status(), await res.text()).toBe(200)
+		const after = await getConsent(req, token, f.consentId)
+		expect(after.publicationDecision).toBe('anonymize')
+		expect(after.consentStatus).toBe('consent_given')
+		expect(after.policyMatch).toBe(f.ruleId)
 	})
 })

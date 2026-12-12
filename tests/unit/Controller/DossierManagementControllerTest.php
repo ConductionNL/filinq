@@ -12,7 +12,10 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dossier-management-ui/specs/dossier-management-ui/spec.md
+ * @spec openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -240,4 +243,35 @@ final class DossierManagementControllerTest extends TestCase {
 
 	}//end testRemovalModeIsReported()
 
+
+	/**
+	 * Rename, link and remove pass their arguments and answer the refreshed dossier.
+	 *
+	 * @return void
+	 */
+	public function testRenameLinkAndRemoveAnswerTheDossier(): void {
+		$this->service->expects(self::once())->method('rename')->with('d1', 'Nieuw')->willReturn(['id' => 'd1', 'name' => 'Nieuw']);
+		$this->service->expects(self::once())->method('linkDocument')->with('d1', 42)->willReturn(['id' => 'd1', 'documents' => [42]]);
+		$this->service->expects(self::once())->method('removeDocument')->with('d1', 42)->willReturn(['id' => 'd1', 'documents' => []]);
+
+		self::assertSame(['id' => 'd1', 'name' => 'Nieuw'], $this->controller->rename('d1', 'Nieuw')->getData());
+		self::assertSame(['id' => 'd1', 'documents' => [42]], $this->controller->linkDocument('d1', 42)->getData());
+		self::assertSame(['id' => 'd1', 'documents' => []], $this->controller->removeDocument('d1', 42)->getData());
+
+	}//end testRenameLinkAndRemoveAnswerTheDossier()
+
+	/**
+	 * A not-found failure that is no RuntimeException answers 404.
+	 *
+	 * @return void
+	 */
+	public function testANotFoundThrowableAnswers404(): void {
+		$this->service->method('rename')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+
+		$response = $this->controller->rename('d1', 'x');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['error' => 'Not found'], $response->getData());
+
+	}//end testANotFoundThrowableAnswers404()
 }//end class

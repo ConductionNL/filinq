@@ -24,13 +24,21 @@ declare(strict_types=1);
 namespace OCA\Filinq\AppInfo;
 
 use Exception;
+use OCA\Filinq\BackgroundJob\JobQueue;
+use OCA\Filinq\Dashboard\DashboardRegistrar;
+use OCA\Filinq\EventListener\ListenerRegistrar;
+use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Filinq\Kernel\JobQueueInterface;
 use OCA\Filinq\Mcp\FilinqScannableServices;
-use OCA\Filinq\Middleware\LanguageNegotiationMiddleware;
-use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Middleware\MiddlewareRegistrar;
+use OCA\Filinq\Service\ServiceRegistrar;
 use OCA\OpenRegister\AppHost\Bootstrap;
+use OCA\OpenRegister\AppHost\LeafAdoption;
+use OCA\OpenRegister\AppHost\LeafRegistration;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Runs every registration and boot step Filinq needs.
@@ -55,13 +63,28 @@ class RegistrationBootstrap {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-filinq-registers-its-node-and-still-boots-without-openregister
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OpenRegisterAutoloader::register() is
+	 * the app's own static prelude; there is no container at the composition root
+	 * to resolve an adapter from.
 	 */
 	public function register(IRegistrationContext $context): void {
-		(new ObjectEventRegistrar())->register(context: $context);
-		(new SigningEventRegistrar())->register(context: $context);
-		(new PdfConversionRegistrar())->register(context: $context);
+		// The integration-leaf registrar probes for an OpenRegister event class,
+		// which only resolves once OpenRegister's prefix is on the autoloader.
+		// apphost-prelude exclude OpenRegisterAutoloader::register() below is the prelude.
+		OpenRegisterAutoloader::register();
+		(new ListenerRegistrar())->register(context: $context);
+		(new ServiceRegistrar())->register(context: $context);
+		(new DashboardRegistrar())->register(context: $context);
 
 		$this->bindStoreController(context: $context);
+		$this->bindDeepLinks(context: $context);
+
+		// Services queue background jobs by name; the BackgroundJob component
+		// owns which class runs each name.
+		$context->registerServiceAlias(JobQueueInterface::class, JobQueue::class);
 
 		// ADR-084: services type-hint OpenRegister's PUBLISHED interface, never
 		// its concrete class, so a leaf app's unit tests can mock a type they
@@ -99,14 +122,15 @@ class RegistrationBootstrap {
 		// Background jobs are declared in appinfo/info.xml under
 		// <background-jobs>; Nextcloud auto-registers them with the IJobList.
 		// IRegistrationContext has no registerBackgroundJob() method.
-		// register-i18n adoption (Task 3.2): wire the filinq-side
-		// language-negotiation middleware so OR's `LanguageService`
-		// sees Accept-Language / ?_lang / X-Translation-Target-Language
-		// on requests that hit filinq routes (the OR LanguageMiddleware
-		// only fires for OR's own routes). This lets the OR
-		// TranslationHandler resolve translatable properties on filinq
-		// objects to the right variant.
-		$context->registerMiddleware(LanguageNegotiationMiddleware::class);
+		// The middleware registrations live with the Middleware component.
+		(new MiddlewareRegistrar())->register(context: $context);
+
+		// Legal holds (e-discovery-legal-hold): renders the place and release notifications.
+		// Named by string to keep this class's coupling where it is.
+		$context->registerNotifierService('OCA\\Filinq\\Notification\\LegalHoldNotifier');
+
+		// The nightly integrity scan's findings (whole-collection-integrity-scan REQ-DIS-02).
+		$context->registerNotifierService('OCA\\Filinq\\Notification\\IntegrityScanNotifier');
 
 		// AppHost observability adoption (ADR-006 / ADR-040). Registers only the
 		// MetricsEngine; the Health/Metrics controllers auto-wire from OCP and
@@ -137,13 +161,24 @@ class RegistrationBootstrap {
 	 * @param string $appName The filinq app id.
 	 *
 	 * @return void
+	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	public function boot(ContainerInterface $container, string $appName): void {
-		(new ObjectEventRegistrar())->boot(container: $container, appName: $appName);
+		(new ListenerRegistrar())->boot(container: $container, appName: $appName);
 
-		// Initialize OpenRegister configuration on boot.
+		// Initialize OpenRegister configuration on boot, which is every request:
+		// the gate answers "already done" without building SettingsService or
+		// decoding the 2.7 MB register file (~15 ms per request).
 		try {
-			$settingsService = $container->get(SettingsService::class);
+			if ($container->get(InitializationGate::class)->upToDate() === true) {
+				return;
+			}
+		} catch (Throwable) {
+			// No answer from the gate: initialize as before.
+		}
+
+		try {
+			$settingsService = $container->get(SettingsServiceInterface::class);
 			$settingsService->initialize();
 		} catch (Exception $e) {
 			// Silently fail - initialization errors are logged by SettingsService.
@@ -183,6 +218,8 @@ class RegistrationBootstrap {
 		// order, so OCA\OpenRegister\ is NOT on the autoloader yet. Without
 		// this the class_exists() below answers false on a perfectly healthy
 		// instance and the binding is skipped in silence.
+		// apphost-prelude exclude OpenRegisterAutoloader::register() below is the prelude.
+		// Gate-64 only recognises OC_App::registerAutoloading(), which Nextcloud 35 removed.
 		OpenRegisterAutoloader::register();
 
 		// The class_exists() guard MUST stay in this method: it is also the
@@ -192,8 +229,10 @@ class RegistrationBootstrap {
 			try {
 				Bootstrap::aliasStoreController(
 					context: $context,
-					appId: 'filinq',
-					controllerNs: 'OCA\\Filinq\\Controller'
+					adoption: new LeafAdoption(
+						appId: 'filinq',
+						options: ['namespace' => 'OCA\\Filinq', 'controllerNamespace' => 'OCA\\Filinq\\Controller']
+					)
 				);
 			} catch (\Throwable) {
 				// An OpenRegister older than the helper, or present but
@@ -203,5 +242,38 @@ class RegistrationBootstrap {
 		}
 
 	}//end bindStoreController()
+
+	/**
+	 * Register OpenRegister's deep link listener for filinq's manifest routes.
+	 *
+	 * The `deepLinks` entries in src/manifest.json (object routes, and the
+	 * dossier's `fileUrlTemplate`) reach OpenRegister's registry only through
+	 * this listener. Without it a search hit on a filinq object, or on a word
+	 * inside a dossier's document, opens OpenRegister instead of filinq.
+	 * `Bootstrap::register()` normally does this; filinq composes its own
+	 * registrars, so it binds the listener here. The listener is built only
+	 * when OpenRegister dispatches its event, so an absent OpenRegister
+	 * changes nothing.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+	 */
+	private function bindDeepLinks(IRegistrationContext $context): void {
+		// OpenRegisterAutoloader::register() already ran in register(); the
+		// class_exists() guard is what keeps filinq booting without OpenRegister.
+		if (class_exists(LeafRegistration::class) === true) {
+			try {
+				(new LeafRegistration(context: $context, appId: 'filinq'))->registerDeepLinkListener(
+					listenerNs: 'OCA\\Filinq\\Listener'
+				);
+			} catch (\Throwable) {
+				// An OpenRegister without the helper: hits keep opening the object.
+			}
+		}
+
+	}//end bindDeepLinks()
 
 }//end class

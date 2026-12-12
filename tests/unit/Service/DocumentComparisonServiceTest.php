@@ -545,4 +545,287 @@ class DocumentComparisonServiceTest extends TestCase {
 		};
 
 	}//end relation()
+	/**
+	 * Run a comparison expecting a refusal and return it.
+	 *
+	 * @param DocumentComparisonService $service The service.
+	 * @param array<string, mixed>      $left    The left subject.
+	 * @param array<string, mixed>      $right   The right subject.
+	 *
+	 * @return ComparisonException The refusal.
+	 */
+	private function refusal(DocumentComparisonService $service, array $left, array $right): ComparisonException {
+		try {
+			$service->compare($left, $right);
+		} catch (ComparisonException $e) {
+			return $e;
+		}
+
+		$this->fail('The comparison was not refused');
+
+	}//end refusal()
+
+	/**
+	 * Without a session user every subject is "not found".
+	 *
+	 * @return void
+	 */
+	public function testNoSessionUserYields404(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$this->rootFolder->expects($this->never())->method('getUserFolder');
+		$service = new DocumentComparisonService($this->logger, $this->rootFolder, $session, $this->appConfig, $this->appManager, $this->container);
+
+		$e = $this->refusal($service, ['fileId' => 1], ['fileId' => 2]);
+
+		$this->assertSame(404, $e->getStatusCode());
+		$this->assertSame('not-found', $e->getReason());
+
+	}//end testNoSessionUserYields404()
+
+	/**
+	 * A non-positive file id is "not found" without a lookup.
+	 *
+	 * @return void
+	 */
+	public function testNonPositiveFileIdYields404(): void {
+		$this->userFolder->expects($this->never())->method('getById');
+
+		$this->assertSame(404, $this->refusal($this->service(), ['fileId' => 0], ['fileId' => 2])->getStatusCode());
+
+	}//end testNonPositiveFileIdYields404()
+
+	/**
+	 * A folder is not a comparable subject.
+	 *
+	 * @return void
+	 */
+	public function testAFolderYields404(): void {
+		$this->userFolder->method('getById')->willReturn([$this->createMock(Folder::class)]);
+
+		$this->assertSame(404, $this->refusal($this->service(), ['fileId' => 1], ['fileId' => 2])->getStatusCode());
+
+	}//end testAFolderYields404()
+
+	/**
+	 * A file whose content cannot be read is "not found" for its side.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableContentYields404ForItsSide(): void {
+		$broken = $this->createMock(File::class);
+		$broken->method('getMimeType')->willReturn('text/plain');
+		$broken->method('getContent')->willThrowException(new \RuntimeException('io'));
+		$this->wireFiles([1 => $this->file(1, 'ok'), 2 => $broken]);
+
+		$e = $this->refusal($this->service(), ['fileId' => 1], ['fileId' => 2]);
+
+		$this->assertSame(404, $e->getStatusCode());
+		$this->assertSame('right', $e->getMessage());
+
+	}//end testUnreadableContentYields404ForItsSide()
+
+	/**
+	 * Any text/* mime type is extractable, and invalid UTF-8 is kept as is.
+	 *
+	 * @return void
+	 */
+	public function testTextPrefixMimeAndInvalidUtf8AreCompared(): void {
+		$this->appManager->method('getInstalledApps')->willReturn([]);
+		$this->wireFiles([1 => $this->file(1, "  a\xff  b ", 'text/x-rst'), 2 => $this->file(2, "  a\xff  b ", 'text/x-rst')]);
+
+		$result = $this->service()->compare(['fileId' => 1], ['fileId' => 2]);
+
+		$this->assertSame(0, $result['summary']['changedHunks']);
+		// preg_replace refuses the invalid UTF-8, so the text is trimmed but not collapsed: 5 bytes, not 4.
+		$this->assertSame(['offset' => 0, 'length' => 5], $result['hunks'][0]['left']);
+
+	}//end testTextPrefixMimeAndInvalidUtf8AreCompared()
+
+	/**
+	 * A non-positive configured limit falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testNonPositiveLimitFallsBackToDefault(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueInt')->willReturn(0);
+		$this->appManager->method('getInstalledApps')->willReturn([]);
+		$this->wireFiles([1 => $this->file(1, 'one'), 2 => $this->file(2, 'two')]);
+		$service = new DocumentComparisonService($this->logger, $this->rootFolder, $this->userSession, $config, $this->appManager, $this->container);
+
+		$result = $service->compare(['fileId' => 1], ['fileId' => 2]);
+
+		$this->assertSame(1, $result['summary']['changedHunks']);
+
+	}//end testNonPositiveLimitFallsBackToDefault()
+
+	/**
+	 * A version manager whose versions carry the given timestamps and content.
+	 *
+	 * @param array<int, mixed> $versions Timestamp => content (string or resource).
+	 * @param bool              $throws   Whether listing throws.
+	 *
+	 * @return object The version manager.
+	 */
+	private function versionManager(array $versions, bool $throws = false): object {
+		return new class($versions, $throws) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<int, mixed> $versions The versions.
+			 * @param bool              $throws   Whether listing throws.
+			 */
+			public function __construct(private array $versions, private bool $throws) {
+			}
+
+			/**
+			 * The versions of a file.
+			 *
+			 * @param mixed $user The user.
+			 * @param mixed $file The file.
+			 *
+			 * @return array<int, object>
+			 */
+			public function getVersionsForFile($user, $file): array {
+				if ($this->throws === true) {
+					throw new \RuntimeException('versions broken');
+				}
+
+				$out = [];
+				foreach (array_keys($this->versions) as $ts) {
+					$out[] = new class($ts) {
+						/**
+						 * Constructor.
+						 *
+						 * @param int $ts The timestamp.
+						 */
+						public function __construct(private int $ts) {
+						}
+
+						/**
+						 * The timestamp.
+						 *
+						 * @return int
+						 */
+						public function getTimestamp(): int {
+							return $this->ts;
+						}
+					};
+				}
+
+				return $out;
+			}
+
+			/**
+			 * Read a version.
+			 *
+			 * @param object $version The version.
+			 *
+			 * @return mixed
+			 */
+			public function read($version) {
+				return $this->versions[$version->getTimestamp()];
+			}
+		};
+
+	}//end versionManager()
+
+	/**
+	 * A prior version is read through the version manager, string or stream.
+	 *
+	 * @return void
+	 */
+	public function testPriorVersionsAreReadFromTheVersionManager(): void {
+		$this->appManager->method('getInstalledApps')->willReturn([]);
+		$this->appManager->method('isEnabledForUser')->with('files_versions')->willReturn(true);
+		$stream = fopen('php://memory', 'r+');
+		fwrite($stream, 'old text');
+		rewind($stream);
+		$this->container->method('get')->with('OCA\Files_Versions\Versions\IVersionManager')
+			->willReturn($this->versionManager([100 => 'old text', 200 => $stream]));
+		$this->wireFiles([1 => $this->file(1, 'current'), 2 => $this->file(2, 'current')]);
+
+		$result = $this->service()->compare(['fileId' => 1, 'versionTimestamp' => 100], ['fileId' => 2, 'versionTimestamp' => 200]);
+
+		$this->assertSame(0, $result['summary']['changedHunks']);
+		$this->assertSame(['offset' => 0, 'length' => 8], $result['hunks'][0]['left']);
+
+	}//end testPriorVersionsAreReadFromTheVersionManager()
+
+	/**
+	 * Versions are unavailable while files_versions is disabled.
+	 *
+	 * @return void
+	 */
+	public function testVersionsDisabledYields422(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(false);
+		$this->wireFiles([1 => $this->file(1, 'a'), 2 => $this->file(2, 'b')]);
+
+		$e = $this->refusal($this->service(), ['fileId' => 1, 'versionTimestamp' => 5], ['fileId' => 2]);
+
+		$this->assertSame(422, $e->getStatusCode());
+		$this->assertSame('versions-unavailable', $e->getReason());
+
+	}//end testVersionsDisabledYields422()
+
+	/**
+	 * A version manager that cannot be resolved is "versions unavailable".
+	 *
+	 * @return void
+	 */
+	public function testUnresolvableVersionManagerYields422(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->container->method('get')->willThrowException(new \RuntimeException('no service'));
+		$this->wireFiles([1 => $this->file(1, 'a'), 2 => $this->file(2, 'b')]);
+
+		$e = $this->refusal($this->service(), ['fileId' => 1, 'versionTimestamp' => 5], ['fileId' => 2]);
+
+		$this->assertSame(422, $e->getStatusCode());
+		$this->assertSame('version manager unavailable', $e->getMessage());
+
+	}//end testUnresolvableVersionManagerYields422()
+
+	/**
+	 * An unknown or unreadable version is "not found".
+	 *
+	 * @return void
+	 */
+	public function testUnknownOrUnreadableVersionYields404(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->container->method('get')->willReturnOnConsecutiveCalls(
+			$this->versionManager([100 => 'x']),
+			$this->versionManager([], true)
+		);
+		$this->wireFiles([1 => $this->file(1, 'a'), 2 => $this->file(2, 'b')]);
+		$this->logger->expects($this->once())->method('debug')->with('Version read failed', $this->anything());
+
+		$unknown = $this->refusal($this->service(), ['fileId' => 1, 'versionTimestamp' => 5], ['fileId' => 2]);
+		$broken  = $this->refusal($this->service(), ['fileId' => 1, 'versionTimestamp' => 100], ['fileId' => 2]);
+
+		$this->assertSame([404, 'version'], [$unknown->getStatusCode(), $unknown->getMessage()]);
+		$this->assertSame([404, 'version'], [$broken->getStatusCode(), $broken->getMessage()]);
+
+	}//end testUnknownOrUnreadableVersionYields404()
+
+	/**
+	 * A session that ends before the version read is "not found".
+	 *
+	 * @return void
+	 */
+	public function testSessionLostBeforeVersionReadYields404(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, $user, null);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->container->method('get')->willReturn($this->versionManager([5 => 'x']));
+		$this->wireFiles([1 => $this->file(1, 'a'), 2 => $this->file(2, 'b')]);
+		$service = new DocumentComparisonService($this->logger, $this->rootFolder, $session, $this->appConfig, $this->appManager, $this->container);
+
+		$e = $this->refusal($service, ['fileId' => 1, 'versionTimestamp' => 5], ['fileId' => 2]);
+
+		$this->assertSame([404, 'version'], [$e->getStatusCode(), $e->getMessage()]);
+
+	}//end testSessionLostBeforeVersionReadYields404()
 }//end class

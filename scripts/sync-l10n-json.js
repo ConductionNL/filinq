@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
 
 /**
  * l10n .js → .json synchroniser.
@@ -62,7 +66,8 @@ function main() {
 	let staleCount = 0
 	for (const jsFile of jsFiles) {
 		const locale = localeNameOf(jsFile)
-		const jsonFile = path.join(L10N_DIR, `${locale}.json`)
+		// The edited catalogue; l10n/<locale>.json is the server slice npm run l10n:build writes.
+		const jsonFile = path.join(L10N_DIR, 'source', `${locale}.json`)
 
 		const { translations, pluralForm } = loadJsTranslations(jsFile)
 		const nextJson = serializeJson({ translations, pluralForm })

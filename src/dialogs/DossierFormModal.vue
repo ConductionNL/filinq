@@ -1,10 +1,12 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+-->
 <script>
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
-	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
-	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
 	NcTextArea,
@@ -35,10 +37,9 @@ function blankForm() {
 export default {
 	name: 'DossierFormModal',
 	components: {
-		NcButton,
+		CnDialogActions,
 		NcCheckboxRadioSwitch,
-		NcDialog,
-		NcLoadingIcon,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		NcTextArea,
@@ -137,7 +138,7 @@ export default {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('filinq', 'New dossier')"
 		size="normal"
@@ -178,20 +179,14 @@ export default {
 		</div>
 
 		<template #actions>
-			<NcButton variant="tertiary" :disabled="saving" @click="cancel">
-				{{ t('filinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				:disabled="saving || form.name.trim() === ''"
-				@click="submit">
-				<template v-if="saving" #icon>
-					<NcLoadingIcon :size="20" />
-				</template>
-				{{ t('filinq', 'Create dossier') }}
-			</NcButton>
+			<CnDialogActions
+				:saving="saving"
+				:canSubmit="form.name.trim() !== ''"
+				:confirmLabel="t('filinq', 'Create dossier')"
+				@cancel="cancel"
+				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style scoped>

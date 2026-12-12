@@ -1,3 +1,7 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+-->
 <script setup>
 import { translate as t } from '@nextcloud/l10n'
 import { consentStore } from '../../store/store.js'
@@ -11,7 +15,14 @@ import { consentStore } from '../../store/store.js'
 		:loading="consentStore.loading"
 		:loadingLabel="t('filinq', 'Loading consent record...')"
 		:error="!consentStore.consentItem"
-		:errorMessage="t('filinq', 'No consent record selected.')">
+		:errorMessage="t('filinq', 'No consent record selected.')"
+		objectType="filinq-publicationConsent"
+		:objectId="consentStore.consentItem?.id || ''"
+		:sidebar="{
+			enabled: true,
+			register: 'filinq',
+			schema: 'publicationConsent',
+		}">
 		<!--
 			ENTITY INFORMATION IS A DEFAULT-SLOT SECTION, NOT A STATS TABLE, AND
 			THAT IS LOAD-BEARING.
@@ -103,6 +114,26 @@ import { consentStore } from '../../store/store.js'
 					</th>
 					<td>{{ consentStore.consentItem.contactAddress }}</td>
 				</tr>
+				<!-- REQ-FHB-02: how the request reached the third party, or why it did not. -->
+				<tr v-if="consentStore.consentItem.notificationSentAt" class="consent-request-sent">
+					<th scope="row" class="label">
+						{{ t('filinq', 'Request sent') }}
+					</th>
+					<td>
+						{{
+							t('filinq', '{channel}, {when}', {
+								channel: consentStore.consentItem.notificationChannel || '',
+								when: formatDate(consentStore.consentItem.notificationSentAt),
+							})
+						}}
+					</td>
+				</tr>
+				<tr v-if="consentStore.consentItem.notificationError" class="consent-request-unsent">
+					<th scope="row" class="label">
+						{{ t('filinq', 'Request not sent') }}
+					</th>
+					<td>{{ consentStore.consentItem.notificationError }}</td>
+				</tr>
 			</table>
 		</div>
 
@@ -176,6 +207,22 @@ import { consentStore } from '../../store/store.js'
 							:inputLabel="t('filinq', 'Consent Status')" />
 					</td>
 				</tr>
+				<tr v-if="needsEvidence">
+					<th scope="row" class="label">
+						{{ t('filinq', 'Evidence') }}
+					</th>
+					<td>
+						<NcTextField
+							v-model="evidence"
+							:label="t('filinq', 'How did the answer reach you?')"
+							:placeholder="
+								t(
+									'filinq',
+									'For example: signed form received by post on 20 October',
+								)
+							" />
+					</td>
+				</tr>
 				<tr>
 					<th scope="row" class="label">
 						{{ t('filinq', 'Notification Status') }}
@@ -225,6 +272,35 @@ import { consentStore } from '../../store/store.js'
 			</table>
 		</div>
 
+		<!-- Recorded status changes -->
+		<div v-if="statusEvents.length" class="detail-section">
+			<h3>{{ t('filinq', 'Status history') }}</h3>
+			<ul class="status-events">
+				<li v-for="(event, index) in statusEvents" :key="index">
+					{{
+						t(
+							'filinq',
+							'{when}: {who} changed {field} from {from} to {to}',
+							{
+								when: formatDate(event.at),
+								who: event.by,
+								field: event.field,
+								from: event.from,
+								to: event.to,
+							},
+						)
+					}}
+					<span v-if="event.evidence">
+						{{
+							t('filinq', 'Evidence: {evidence}', {
+								evidence: event.evidence,
+							})
+						}}
+					</span>
+				</li>
+			</ul>
+		</div>
+
 		<!-- Objection reason -->
 		<div v-if="consentStore.consentItem?.objectionReason" class="detail-section">
 			<h3>{{ t('filinq', 'Objection Reason') }}</h3>
@@ -267,9 +343,79 @@ import {
 	NcCheckboxRadioSwitch,
 	NcLoadingIcon,
 	NcSelect,
+	NcTextField,
 } from '@nextcloud/vue'
 import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
+
+/**
+ * The consent statuses a record can be set to.
+ *
+ * Named build...() so the name differs from the data key it fills: with a
+ * `<script setup>` block the template sees this file's top-level functions
+ * first, and the select would get the function instead of the list.
+ *
+ * @return {Array<{label: string, value: string}>} The options, labels translated.
+ * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
+ */
+function buildConsentStatusOptions() {
+	return [
+		{ label: t('filinq', 'Pending'), value: 'pending' },
+		{ label: t('filinq', 'Consent Given'), value: 'consent_given' },
+		{
+			label: t('filinq', 'Objection Received'),
+			value: 'objection_received',
+		},
+		{ label: t('filinq', 'No Response'), value: 'no_response' },
+		{ label: t('filinq', 'Anonymized'), value: 'anonymized' },
+	]
+}
+
+/**
+ * The notification statuses a record can be set to.
+ *
+ * Named build...() so the name differs from the data key it fills: with a
+ * `<script setup>` block the template sees this file's top-level functions
+ * first, and the select would get the function instead of the list.
+ *
+ * @return {Array<{label: string, value: string}>} The options, labels translated.
+ * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
+ */
+function buildNotificationStatusOptions() {
+	return [
+		{ label: t('filinq', 'Pending'), value: 'pending' },
+		{ label: t('filinq', 'Sent'), value: 'sent' },
+		{ label: t('filinq', 'Delivered'), value: 'delivered' },
+		{ label: t('filinq', 'Failed'), value: 'failed' },
+		{ label: t('filinq', 'Skipped'), value: 'skipped' },
+	]
+}
+
+/**
+ * The publication decisions a record can be set to.
+ *
+ * Named build...() so the name differs from the data key it fills: with a
+ * `<script setup>` block the template sees this file's top-level functions
+ * first, and the select would get the function instead of the list.
+ *
+ * @return {Array<{label: string, value: string}>} The options, labels translated.
+ * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
+ */
+function buildPublicationDecisionOptions() {
+	return [
+		{ label: t('filinq', 'Pending'), value: 'pending' },
+		{ label: t('filinq', 'Anonymize'), value: 'anonymize' },
+		{
+			label: t('filinq', 'Publish with Consent'),
+			value: 'publish_with_consent',
+		},
+		{
+			label: t('filinq', 'Publish Anonymized'),
+			value: 'publish_anonymized',
+		},
+		{ label: t('filinq', 'Reject'), value: 'reject' },
+	]
+}
 
 export default {
 	name: 'ConsentDetail',
@@ -277,6 +423,7 @@ export default {
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcSelect,
+		NcTextField,
 		NcLoadingIcon,
 		CnDetailPage,
 		CnStatusBadge,
@@ -316,6 +463,8 @@ export default {
 				publicationDecision: null,
 			},
 
+			evidence: '',
+
 			anonymiseToggle: false,
 			policyMatchKind: null,
 			entityTypeColorMap: {
@@ -323,49 +472,64 @@ export default {
 				organization: 'primary',
 			},
 
-			consentStatusOptions: [
-				{ label: t('filinq', 'Pending'), value: 'pending' },
-				{ label: t('filinq', 'Consent Given'), value: 'consent_given' },
-				{
-					label: t('filinq', 'Objection Received'),
-					value: 'objection_received',
-				},
-				{ label: t('filinq', 'No Response'), value: 'no_response' },
-				{ label: t('filinq', 'Anonymized'), value: 'anonymized' },
-			],
+			consentStatusOptions: buildConsentStatusOptions(),
 
-			notificationStatusOptions: [
-				{ label: t('filinq', 'Pending'), value: 'pending' },
-				{ label: t('filinq', 'Sent'), value: 'sent' },
-				{ label: t('filinq', 'Delivered'), value: 'delivered' },
-				{ label: t('filinq', 'Failed'), value: 'failed' },
-				{ label: t('filinq', 'Skipped'), value: 'skipped' },
-			],
+			notificationStatusOptions: buildNotificationStatusOptions(),
 
-			publicationDecisionOptions: [
-				{ label: t('filinq', 'Pending'), value: 'pending' },
-				{ label: t('filinq', 'Anonymize'), value: 'anonymize' },
-				{
-					label: t('filinq', 'Publish with Consent'),
-					value: 'publish_with_consent',
-				},
-				{
-					label: t('filinq', 'Publish Anonymized'),
-					value: 'publish_anonymized',
-				},
-				{ label: t('filinq', 'Reject'), value: 'reject' },
-			],
+			publicationDecisionOptions: buildPublicationDecisionOptions(),
 		}
 	},
 
 	computed: {
+		/**
+		 * The consent record on screen, read from the store.
+		 *
+		 * The watcher below follows this computed rather than the path
+		 * 'consentStore.consentItem': the store is a `<script setup>`
+		 * import, which a production build does not put on `this`, so a
+		 * path watcher read undefined, never fired, and the three selects
+		 * kept their placeholders.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
+		 */
+		consentItem() {
+			return consentStore.consentItem
+		},
+
 		toggleLocked() {
 			return this.policyMatchKind === 'prohibition'
+		},
+
+		/**
+		 * Recording consent or an objection needs evidence of how it came in.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/consent-management/spec.md
+		 */
+		needsEvidence() {
+			const next = this.editData.consentStatus?.value
+			return (
+				['consent_given', 'objection_received'].includes(next)
+				&& next !== consentStore.consentItem?.consentStatus
+			)
+		},
+
+		/**
+		 * The recorded status changes, oldest first.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/consent-management/spec.md
+		 */
+		statusEvents() {
+			return Array.isArray(consentStore.consentItem?.statusEvents)
+				? consentStore.consentItem.statusEvents
+				: []
 		},
 	},
 
 	watch: {
-		'consentStore.consentItem': {
+		consentItem: {
 			immediate: true,
 			/**
 			 * Sync the editable form fields when the selected consent record changes.
@@ -540,12 +704,19 @@ export default {
 				updateData.publicationDecision =
 					this.editData.publicationDecision.value
 			}
+			if (this.needsEvidence) {
+				updateData.evidence = this.evidence
+			}
 
 			const result = await consentStore.updateConsent(id, updateData)
 			if (result) {
+				this.evidence = ''
 				showSuccess(t('filinq', 'Consent record updated successfully'))
 			} else {
-				showError(t('filinq', 'Failed to update consent record'))
+				showError(
+					consentStore.error
+						|| t('filinq', 'Failed to update consent record'),
+				)
 			}
 		},
 	},

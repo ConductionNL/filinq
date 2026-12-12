@@ -8,20 +8,15 @@
 	it never trims/dedupes/splits client-side.
 -->
 <script>
-import {
-	NcButton,
-	NcDialog,
-	NcLoadingIcon,
-	NcTextArea,
-} from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
+import { NcTextArea } from '@nextcloud/vue'
 
 export default {
 	name: 'CustomDictionaryImportDialog',
 	components: {
-		NcButton,
-		NcDialog,
-		NcLoadingIcon,
+		CnDialogActions,
+		CnDialog,
 		NcTextArea,
 	},
 
@@ -69,7 +64,7 @@ export default {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('filinq', 'Import terms')"
 		:open="true"
 		size="normal"
@@ -122,20 +117,15 @@ export default {
 		</div>
 
 		<template #actions>
-			<NcButton variant="tertiary" @click="onClose">
-				{{ t('filinq', 'Close') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				:disabled="importing || !canSubmit"
-				@click="submit">
-				<template v-if="importing" #icon>
-					<NcLoadingIcon :size="20" />
-				</template>
-				{{ t('filinq', 'Import') }}
-			</NcButton>
+			<CnDialogActions
+				:saving="importing"
+				:canSubmit="canSubmit"
+				:cancelLabel="t('filinq', 'Close')"
+				:confirmLabel="t('filinq', 'Import')"
+				@cancel="onClose"
+				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style scoped>

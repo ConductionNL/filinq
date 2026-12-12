@@ -20,9 +20,13 @@
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Kernel\ConsentUpdate;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\SettingsService;
+use OCA\OpenRegister\Service\ObjectService;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -83,6 +87,21 @@ class ConsentCrudServiceTest extends TestCase {
 		);
 
 	}//end setUp()
+
+	/**
+	 * A consent OpenRegister cannot find for the caller (another
+	 * organisation's, or none) is not found, not a failure.
+	 *
+	 * @return void
+	 */
+	public function testGetConsentAnswersNullWhenOpenRegisterFindsNothing(): void {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->method('find')->willThrowException(new DoesNotExistException('not found in any magic table'));
+		$this->mockSettingsService->method('getObjectService')->willReturn($objectService);
+
+		$this->assertNull(actual: $this->service->getConsent(consentId: 'c-of-b', register: 'reg-1', schema: 'schema-1'));
+
+	}//end testGetConsentAnswersNullWhenOpenRegisterFindsNothing()
 
 	/**
 	 * Test getConsentConfig returns null when not configured
@@ -291,4 +310,98 @@ class ConsentCrudServiceTest extends TestCase {
 
 	}//end testCreateFromRequestForwardsLegitimateExtraFields()
 
+	/**
+	 * A status update hands the consent service the record and payload as one
+	 * update, and the session user as its own argument: a user id inside the
+	 * payload stays payload and never becomes the acting user.
+	 *
+	 * @return void
+	 */
+	public function testUpdateConsentStatusPassesTheSessionUserApart(): void {
+		$user = $this->createMock(IUser::class);
+		$data = ['consentStatus' => 'consent_withdrawn', 'actor' => 'mallory'];
+		$this->mockConsentService->expects($this->once())
+			->method('validateAndUpdateConsent')
+			->with(new ConsentUpdate(consentId: 'c-1', register: 'reg-1', schema: 'schema-1', data: $data), $this->identicalTo($user))
+			->willReturn(['id' => 'c-1']);
+
+		$this->assertSame(['id' => 'c-1'], $this->service->updateConsentStatus('c-1', 'reg-1', 'schema-1', $data, $user));
+
+	}//end testUpdateConsentStatusPassesTheSessionUserApart()
+
+
+	/**
+	 * Listing scopes the query to the owner when one is given and flattens
+	 * serialisable objects and plain rows alike.
+	 *
+	 * @return void
+	 */
+	public function testListConsentsScopesToOwnerAndFlattensResults(): void {
+		$serialisable = new class () implements \JsonSerializable {
+			/**
+			 * Serialise.
+			 *
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'c-1'];
+			}
+		};
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->expects($this->once())
+			->method('searchObjects')
+			->with(['@self' => ['register' => 'reg-1', 'schema' => 'schema-1', 'owner' => 'alice']])
+			->willReturn([$serialisable, ['id' => 'c-2']]);
+		$this->mockSettingsService->method('getObjectService')->willReturn($objectService);
+
+		$this->assertSame(
+			[['id' => 'c-1'], ['id' => 'c-2']],
+			$this->service->listConsents(register: 'reg-1', schema: 'schema-1', ownerUid: 'alice')
+		);
+
+	}//end testListConsentsScopesToOwnerAndFlattensResults()
+
+	/**
+	 * Without an owner the listing is not owner-scoped.
+	 *
+	 * @return void
+	 */
+	public function testListConsentsWithoutOwnerIsUnscoped(): void {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->expects($this->once())
+			->method('searchObjects')
+			->with(['@self' => ['register' => 'reg-1', 'schema' => 'schema-1']])
+			->willReturn([]);
+		$this->mockSettingsService->method('getObjectService')->willReturn($objectService);
+
+		$this->assertSame([], $this->service->listConsents(register: 'reg-1', schema: 'schema-1'));
+
+	}//end testListConsentsWithoutOwnerIsUnscoped()
+
+	/**
+	 * getConsent answers null for a null find, the serialised object for an
+	 * entity, and the array cast for a plain row.
+	 *
+	 * @return void
+	 */
+	public function testGetConsentMapsFindResults(): void {
+		$serialisable = new class () implements \JsonSerializable {
+			/**
+			 * Serialise.
+			 *
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'c-9'];
+			}
+		};
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->method('find')->willReturnOnConsecutiveCalls(null, $serialisable, ['id' => 'row']);
+		$this->mockSettingsService->method('getObjectService')->willReturn($objectService);
+
+		$this->assertNull($this->service->getConsent(consentId: 'a', register: 'r', schema: 's'));
+		$this->assertSame(['id' => 'c-9'], $this->service->getConsent(consentId: 'b', register: 'r', schema: 's'));
+		$this->assertSame(['id' => 'row'], $this->service->getConsent(consentId: 'c', register: 'r', schema: 's'));
+
+	}//end testGetConsentMapsFindResults()
 }//end class

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// build-l10n-js.js — regenerate l10n/<locale>.js from l10n/<locale>.json.
+// build-l10n-js.js — regenerate l10n/<locale>.js and the server slice l10n/<locale>.json
+// from l10n/source/<locale>.json.
 //
 // WHY THIS EXISTS
 //
@@ -54,6 +55,7 @@ const REPO_ROOT = path.resolve(__dirname, '..')
 /** Fallback when a catalogue declares no pluralForm — see the header note. */
 const DEFAULT_PLURAL_FORM = 'nplurals=2; plural=(n != 1);'
 const L10N_DIR = path.join(REPO_ROOT, 'l10n')
+const SOURCE_DIR = path.join(L10N_DIR, 'source')
 
 /**
  * The app id the browser catalogue must register under. Read from
@@ -102,15 +104,106 @@ function renderJs(id, translations, pluralForm) {
 }
 
 /**
+ * The entries a locale's browser catalogue carries.
  *
+ * For English (`en` and `en_*`) an entry whose translation equals its key is
+ * dropped: `t()` already falls back to the key, so those entries only cost
+ * bytes on every page load (en.js was 469 KB, almost all of it key -> key).
+ * Every other locale keeps every entry, identical or not, because there an
+ * identical value is a real translation choice. l10n/source/<locale>.json stays
+ * complete; it is what the parity checks read.
+ *
+ * @spec ADR-124 (speed budget: page usable <= 300 ms warm)
+ * @param {string} locale - the catalogue's locale, e.g. `en`, `en_GB`, `nl`
+ * @param {object} translations - key -> translation, as in the .json
+ * @return {object} the entries to register in the browser
+ */
+function browserEntries(locale, translations) {
+	if (locale !== 'en' && !locale.startsWith('en_')) {
+		return translations
+	}
+	const kept = {}
+	for (const key of Object.keys(translations)) {
+		if (translations[key] !== key) {
+			kept[key] = translations[key]
+		}
+	}
+	return kept
+}
+
+/**
+ * Whether an entry renders the same as having no entry: a string equal to its
+ * key, or a plural `_<singular>_::_<plural>_` whose forms are exactly that
+ * singular and plural (PHP's n() falls back to them).
+ *
+ * @param {string} key - the catalogue key
+ * @param {string|string[]} value - its translation
+ * @return {boolean} true when dropping the entry changes nothing PHP renders
+ */
+function isIdentity(key, value) {
+	if (typeof value === 'string') {
+		return value === key
+	}
+	const plural = /^_(.*)_::_(.*)_$/s.exec(key)
+	return (
+		plural !== null
+		&& Array.isArray(value)
+		&& value.length === 2
+		&& value[0] === plural[1]
+		&& value[1] === plural[2]
+	)
+}
+
+/**
+ * The entries the server needs from one catalogue: the backend keys only,
+ * without the entries that equal their key.
+ *
+ * @spec PERF-HANDOFF.md (filinq: the PHP catalogue holds only what PHP translates)
+ * @param {object} translations - key -> translation (the source catalogue)
+ * @param {Set<string>} backendKeys - the keys the server tree can translate
+ * @return {object} key -> translation, as PHP reads it
+ */
+function backendEntries(translations, backendKeys) {
+	const kept = {}
+	for (const key of Object.keys(translations)) {
+		if (backendKeys.has(key) && !isIdentity(key, translations[key])) {
+			kept[key] = translations[key]
+		}
+	}
+	return kept
+}
+
+/**
+ * Render the server catalogue, in the layout the source uses.
+ *
+ * @param {object} doc - the source document (its fields other than `translations` are kept)
+ * @param {object} translations - key -> translation
+ * @return {string} the .json file body
+ */
+function renderBackendJson(doc, translations) {
+	return JSON.stringify({ ...doc, translations }, null, 4) + '\n'
+}
+
+/**
+ * Generate (or under --check verify) the browser catalogue and the server
+ * catalogue of every locale from l10n/source/<locale>.json.
+ *
+ * l10n/<locale>.json is what Nextcloud's PHP side decodes, whole, the first
+ * time a request translates one filinq string; it holds only the keys
+ * scripts/backend-l10n-keys.js finds in the server code, without the entries
+ * equal to their key (FINISH-ORDER.md DECISIONS, 29 Nov 2026, "fleet backend
+ * l10n catalogue size", option (a)). Nextcloud lists an app's languages from
+ * the *.json files directly in l10n/, so l10n/source/ is never read as one.
  */
 function main() {
 	const check = process.argv.includes('--check')
 	const id = appId()
 	const stale = []
+	const { scan } = require('./backend-l10n-keys.js')
+	const backendKeys = new Set(scan(REPO_ROOT).keys)
 
 	const locales = fs
-		.readdirSync(L10N_DIR)
+		.readdirSync(SOURCE_DIR)
 		// Dotfiles are never locale catalogues. `l10n/.schema-l10n-baseline.json`
 		// sits here so prettier ignores it, and without this guard it was read as
 		// a locale named `.schema-l10n-baseline` and failed for having no
@@ -119,38 +212,54 @@ function main() {
 		.map((f) => f.slice(0, -5))
 		.sort()
 	if (locales.length === 0) {
-		console.error('l10n/ holds no <locale>.json catalogue to generate from')
+		console.error('l10n/source/ holds no <locale>.json catalogue to generate from')
 		process.exit(1)
 	}
 
 	for (const locale of locales) {
-		const jsonFile = path.join(L10N_DIR, `${locale}.json`)
+		const jsonFile = path.join(SOURCE_DIR, `${locale}.json`)
 		const jsFile = path.join(L10N_DIR, `${locale}.js`)
+		const backendFile = path.join(L10N_DIR, `${locale}.json`)
 
 		let doc
 		try {
 			doc = JSON.parse(fs.readFileSync(jsonFile, 'utf8'))
 		} catch (error) {
-			console.error(`l10n/${locale}.json does not parse: ${error.message}`)
+			console.error(`l10n/source/${locale}.json does not parse: ${error.message}`)
 			process.exit(1)
 		}
 		if (doc.translations === undefined) {
-			console.error(`l10n/${locale}.json is missing "translations"`)
+			console.error(`l10n/source/${locale}.json is missing "translations"`)
 			process.exit(1)
 		}
 
-		const rendered = renderJs(
-			id,
-			doc.translations,
-			doc.pluralForm || DEFAULT_PLURAL_FORM,
-		)
+		const backend = backendEntries(doc.translations, backendKeys)
+		const renderedBackend = renderBackendJson(doc, backend)
+		const currentBackend = fs.existsSync(backendFile)
+			? fs.readFileSync(backendFile, 'utf8')
+			: null
+		if (currentBackend === renderedBackend) {
+			console.log(
+				`  ✓ l10n/${locale}.json up to date (${Object.keys(backend).length} keys)`,
+			)
+		} else if (check) {
+			stale.push(`l10n/${locale}.json`)
+		} else {
+			fs.writeFileSync(backendFile, renderedBackend)
+			console.log(
+				`  ✎ l10n/${locale}.json written (${Object.keys(backend).length} keys)`,
+			)
+		}
+
+		const entries = browserEntries(locale, doc.translations)
+		const rendered = renderJs(id, entries, doc.pluralForm || DEFAULT_PLURAL_FORM)
 		const current = fs.existsSync(jsFile)
 			? fs.readFileSync(jsFile, 'utf8')
 			: null
 
 		if (current === rendered) {
 			console.log(
-				`  ✓ l10n/${locale}.js up to date (${Object.keys(doc.translations).length} keys)`,
+				`  ✓ l10n/${locale}.js up to date (${Object.keys(entries).length} keys)`,
 			)
 			continue
 		}
@@ -160,16 +269,20 @@ function main() {
 		}
 		fs.writeFileSync(jsFile, rendered)
 		console.log(
-			`  ✎ l10n/${locale}.js written (${Object.keys(doc.translations).length} keys)`,
+			`  ✎ l10n/${locale}.js written (${Object.keys(entries).length} keys)`,
 		)
 	}
 
 	if (stale.length > 0) {
 		console.error('')
-		console.error(`Stale browser catalogue: ${stale.join(', ')}`)
-		console.error('Run `npm run l10n:build` and commit the result.')
+		console.error(`Stale generated catalogue: ${stale.join(', ')}`)
+		console.error('Edit l10n/source/<locale>.json only, then run `npm run l10n:build` and commit the result.')
 		process.exit(1)
 	}
 }
 
-main()
+if (require.main === module) {
+	main()
+}
+
+module.exports = { backendEntries, browserEntries, isIdentity, renderJs }

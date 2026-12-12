@@ -32,9 +32,19 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Kernel\Contracts\CorrespondenceServiceInterface;
+use OCA\Filinq\Kernel\JobQueueInterface;
+use OCA\Filinq\Service\Charts\SvgRasterizer;
+use OCA\Filinq\Service\Conversion\HtmlToOfficeConverter;
+use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Support\OpenRegisterAccess;
+use OCA\Filinq\Service\Support\PdfRendering;
+use OCA\Filinq\Service\Support\TemplateSources;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\App\IAppManager;
-use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -54,13 +64,22 @@ use RuntimeException;
  *
  * @spec openspec/changes/letter-correspondence-generation/tasks.md#task-2
  */
-class CorrespondenceService {
+class CorrespondenceService implements CorrespondenceServiceInterface {
 
 	/**
 	 * Maximum number of recipients for synchronous batch processing
 	 *
 	 * @var int
 	 */
+	/**
+	 * Where a letter an agent generates is saved in the user's Files: the
+	 * folder My documents shows (see DocumentService::DEFAULT_OUTPUT_FOLDER_PREFIX
+	 * for why it is still called DocuDesk).
+	 *
+	 * @var string
+	 */
+	public const AGENT_LETTER_FOLDER = 'DocuDesk';
+
 	private const SYNC_BATCH_LIMIT = 10;
 
 	/**
@@ -78,31 +97,73 @@ class CorrespondenceService {
 	private const VALID_FORMATS = ['pdf', 'docx', 'html', 'email'];
 
 	/**
+	 * Service for template CRUD.
+	 *
+	 * @var TemplateService
+	 */
+	private readonly TemplateService $templateService;
+
+	/**
+	 * Service for data resolution.
+	 *
+	 * @var DataResolverService
+	 */
+	private readonly DataResolverService $dataResolver;
+
+	/**
+	 * Service for Twig rendering.
+	 *
+	 * @var TemplateRenderer
+	 */
+	private readonly TemplateRenderer $templateRenderer;
+
+	/**
+	 * Service for PDF generation.
+	 *
+	 * @var PdfService
+	 */
+	private readonly PdfService $pdfService;
+
+	/**
+	 * App manager interface.
+	 *
+	 * @var IAppManager
+	 */
+	private readonly IAppManager $appManager;
+
+	/**
+	 * Container for DI.
+	 *
+	 * @var ContainerInterface
+	 */
+	private readonly ContainerInterface $container;
+
+	/**
 	 * Constructor for CorrespondenceService
 	 *
-	 * @param TemplateService $templateService Service for template CRUD
-	 * @param DataResolverService $dataResolver Service for data resolution
-	 * @param TemplateRenderer $templateRenderer Service for Twig rendering
-	 * @param PdfService $pdfService Service for PDF generation
-	 * @param ContainerInterface $container Container for DI
-	 * @param IAppManager $appManager App manager interface
-	 * @param IJobList $jobList Nextcloud job list for async
+	 * @param TemplateSources $sources The template store and the data resolver.
+	 * @param PdfRendering $rendering The template renderer and the PDF generator.
+	 * @param OpenRegisterAccess $openRegister The app manager and container that reach OpenRegister.
+	 * @param JobQueueInterface $jobList Nextcloud job list for async
 	 * @param LoggerInterface $logger Logger for error reporting
 	 * @param IAppConfig $appConfig App configuration accessor
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly TemplateService $templateService,
-		private readonly DataResolverService $dataResolver,
-		private readonly TemplateRenderer $templateRenderer,
-		private readonly PdfService $pdfService,
-		private readonly ContainerInterface $container,
-		private readonly IAppManager $appManager,
-		private readonly IJobList $jobList,
+		TemplateSources $sources,
+		PdfRendering $rendering,
+		OpenRegisterAccess $openRegister,
+		private readonly JobQueueInterface $jobList,
 		private readonly LoggerInterface $logger,
 		private readonly IAppConfig $appConfig,
 	) {
+		$this->appManager = $openRegister->apps;
+		$this->container = $openRegister->container;
+		$this->templateRenderer = $rendering->renderer;
+		$this->pdfService = $rendering->pdf;
+		$this->templateService = $sources->templates;
+		$this->dataResolver = $sources->data;
 
 	}//end __construct()
 
@@ -156,17 +217,173 @@ class CorrespondenceService {
 	 * @throws RuntimeException If OpenRegister is not available
 	 */
 	private function getObjectService(): \OCA\OpenRegister\Service\ObjectService {
-		if (in_array(
-			needle: 'openregister',
-			haystack: $this->appManager->getInstalledApps(),
-			strict: true
-		) === true
-		) {
-			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		return (new DocumentObjectServiceResolver(container: $this->container, appManager: $this->appManager))->resolve();
+	}//end getObjectService()
+
+	/**
+	 * Who generates the letter: the signed-in user when there is one, else the
+	 * `userId` a sessionless caller (a background job) passes.
+	 *
+	 * An agent calls `generateCorrespondence` with options it composes itself,
+	 * so `options.userId` cannot be trusted while a user is signed in: the
+	 * session's user is the invoking principal and is recorded as `generatedBy`
+	 * (filinq-mcp-surface, mcp-generation-tools REQ-DDMGT-005). Without this an
+	 * agent call carried no user and the correspondence row was refused.
+	 *
+	 * @param array<string, mixed> $options The generation options.
+	 *
+	 * @return string The acting user id, or '' when there is none.
+	 *
+	 * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-invocations-are-grant-gated-and-attributably-logged-req-ddmgt-005
+	 */
+	private function actingUid(array $options): string {
+		try {
+			$session = $this->container->get(\OCP\IUserSession::class);
+		} catch (\Throwable $e) {
+			$session = null;
 		}
 
-		throw new RuntimeException(message: 'OpenRegister service is not available.');
-	}//end getObjectService()
+		$user = null;
+		if ($session instanceof \OCP\IUserSession) {
+			$user = $session->getUser();
+		}
+
+		if ($user !== null) {
+			return $user->getUID();
+		}
+
+		$passed = $options['userId'] ?? null;
+		if (is_string($passed) === false) {
+			return '';
+		}
+
+		return $passed;
+	}//end actingUid()
+
+	/**
+	 * Generate one letter for an agent and save it in the invoking user's Files.
+	 *
+	 * Runs the same generation as generate() (template, data, huisstijl,
+	 * render, correspondence log with the signed-in user as generator), then
+	 * saves the rendered letter in the user's DocuDesk folder, the folder My
+	 * documents shows. The answer names the saved file and never carries the
+	 * rendered bytes: an agent can pass the fileId on (to startSigningRequest
+	 * as documentFileId), and a PDF or DOCX answer stays JSON.
+	 *
+	 * @param string $templateId The UUID of the template to use
+	 * @param array  $dataRefs   The recipient's data: a list of objects, each {"register": "<register slug>",
+	 *                           "schema": "<schema slug>", "id": "<object uuid>"}, for example
+	 *                           [{"register": "brp", "schema": "ingeschreven-persoon", "id": "..."}]
+	 * @param array  $options    Options object: {"format": "pdf"|"docx"|"html"}, optionally huisstijlId,
+	 *                           caseReference, recipientType
+	 *
+	 * @return array{fileId: int, path: string, name: string, format: string, warnings: array, correspondenceId: string}
+	 *
+	 * @throws Exception If generation fails, code 401 without a signed-in user, or the storage failure
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 */
+	#[McpTool(
+		name: 'generateCorrespondence',
+		// `generate`, not `create`: it renders a document from a template and a
+		// data source, which is a different authority from authoring one.
+		subject: 'correspondence',
+		action: 'generate',
+		description: 'Generate one letter from a Filinq template for one recipient: resolves the '
+			. 'recipient\'s data from OpenRegister, applies the organisation huisstijl, renders the '
+			. 'template, saves the letter in your Files (folder DocuDesk) and logs it to the '
+			. 'correspondence register. Answers the saved file\'s fileId, which startSigningRequest '
+			. 'takes as documentFileId. Use searchTemplate first to find the template id. Generates '
+			. 'a single letter only -- batch mail-merge is not available to agents.',
+		readOnlyHint: false,
+		destructiveHint: false,
+		idempotentHint: false,
+		scope: 'create',
+		// The letter lands in the caller's own Files and the instance's correspondence log;
+		// nobody outside is reached (sending it for signing is startSigningRequest, which is).
+		reach: 'instance'
+	)]
+	public function generateIntoFiles(string $templateId, array $dataRefs, array $options = []): array {
+		$uid = $this->actingUid(options: []);
+		if ($uid === '') {
+			throw new Exception(message: 'A letter is saved in the Files of a signed-in user; there is none.', code: 401);
+		}
+
+		$this->refuseMalformedDataRefs(dataRefs: $dataRefs);
+		$letter = $this->generate(templateId: $templateId, dataRefs: $dataRefs, options: $options);
+		$format = (string)($letter['format'] ?? 'pdf');
+		$templateName = (string)($letter['registerEntry']['templateName'] ?? 'Brief');
+
+		$storage = $this->container->get(DocumentStorageService::class);
+		$stored = $storage->store(
+			userId: $uid,
+			targetPath: self::AGENT_LETTER_FOLDER,
+			filename: $this->agentLetterName(templateName: $templateName, format: $format),
+			content: (string)($letter['content'] ?? '')
+		);
+
+		return [
+			'fileId' => (int)$stored['fileId'],
+			'path' => self::AGENT_LETTER_FOLDER . '/' . $stored['name'],
+			'name' => (string)$stored['name'],
+			'format' => $format,
+			'warnings' => ($letter['warnings'] ?? []),
+			'correspondenceId' => (string)($letter['registerEntry']['id'] ?? ($letter['registerEntry']['uuid'] ?? '')),
+		];
+	}//end generateIntoFiles()
+
+	/**
+	 * Refuse data references that are not {register, schema, id} objects, with
+	 * an answer an agent can correct from, before anything is generated.
+	 *
+	 * @param array $dataRefs The references the caller passed.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception Code 400 naming the expected shape.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 */
+	private function refuseMalformedDataRefs(array $dataRefs): void {
+		foreach ($dataRefs as $ref) {
+			$complete = is_array($ref) === true
+				&& is_string($ref['register'] ?? null) === true && $ref['register'] !== ''
+				&& is_string($ref['schema'] ?? null) === true && $ref['schema'] !== ''
+				&& is_string($ref['id'] ?? null) === true && $ref['id'] !== '';
+			if ($complete === false) {
+				throw new Exception(
+					message: 'Each entry of dataRefs must be an object {"register": "<slug>", "schema": "<slug>", "id": "<uuid>"}.',
+					code: 400
+				);
+			}
+		}
+
+	}//end refuseMalformedDataRefs()
+
+	/**
+	 * The file name of a letter an agent generated: the template's name and the moment, safe for Files.
+	 *
+	 * @param string $templateName The template's name.
+	 * @param string $format       The output format.
+	 *
+	 * @return string The file name with its extension.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 */
+	private function agentLetterName(string $templateName, string $format): string {
+		$base = trim((string)preg_replace('/[^A-Za-z0-9 _.\-]+/', ' ', $templateName));
+		$base = trim((string)preg_replace('/\s+/', ' ', $base), ' .');
+		if ($base === '') {
+			$base = 'Brief';
+		}
+
+		$extension = 'html';
+		if ($format === 'pdf' || $format === 'docx') {
+			$extension = $format;
+		}
+
+		return $base . ' ' . date('Y-m-d His') . '.' . $extension;
+	}//end agentLetterName()
 
 	/**
 	 * Generate a single correspondence document
@@ -185,24 +402,52 @@ class CorrespondenceService {
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-generation-api
 	 * @spec openspec/changes/filinq-mcp-adoption/tasks.md#task-2-1
+	 * @spec openspec/specs/template-charts/spec.md#REQ-DDTCH-007
 	 */
-	#[McpTool(
-		name: 'generateCorrespondence',
-		// `generate`, not `create`: it renders a document from a template and a
-		// data source, which is a different authority from authoring one.
-		subject: 'correspondence',
-		action: 'generate',
-		description: 'Generate one letter from a Filinq template for one recipient: resolves the '
-			. 'recipient\'s data from OpenRegister, applies the organisation huisstijl, renders the '
-			. 'template and logs the result to the correspondence register. Use searchTemplate first '
-			. 'to find the template id. Generates a single letter only -- batch mail-merge is not '
-			. 'available to agents.',
-		readOnlyHint: false,
-		destructiveHint: false,
-		idempotentHint: false,
-		scope: 'create'
-	)]
 	public function generate(string $templateId, array $dataRefs, array $options = []): array {
+		$options['userId'] = $this->actingUid(options: $options);
+		$letter = $this->compose(templateId: $templateId, dataRefs: $dataRefs, options: $options);
+
+		// Log to correspondence register.
+		$registerEntry = $this->logCorrespondence(
+			request: new CorrespondenceRequest(templateId: $templateId, options: $options),
+			outcome: [
+				'templateName' => ($letter['template']['name'] ?? ''),
+				'dataRefs'     => $dataRefs,
+				'status'       => 'generated',
+				'errorMessage' => null,
+			]
+		);
+
+		return [
+			'content' => $letter['content'],
+			'format' => $letter['format'],
+			'warnings' => $letter['warnings'],
+			'registerEntry' => $registerEntry,
+		];
+
+	}//end generate()
+
+	/**
+	 * Compose one letter without logging it.
+	 *
+	 * Fetches the template, resolves the data, applies the huisstijl, renders
+	 * and produces the output. {@see generate()} logs what this returns; a send
+	 * by email composes through here and logs the send instead, so one sent
+	 * letter is one correspondence entry.
+	 *
+	 * @param string $templateId The UUID of the template to use
+	 * @param array $dataRefs Array of data references with register/schema/id
+	 * @param array $options Options: format (pdf|docx|html|email), huisstijlId, listRefs, adHocData, userId
+	 *
+	 * @return array{content: string, format: string, warnings: array, template: array}
+	 *
+	 * @throws Exception If composing fails
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-generation-api
+	 * @spec openspec/changes/archive/2026-11-24-letter-email-sending/tasks.md#task-1
+	 */
+	public function compose(string $templateId, array $dataRefs, array $options = []): array {
 		$format = $options['format'] ?? $this->getDefaultFormat();
 		$this->validateFormat(format: $format);
 
@@ -210,8 +455,11 @@ class CorrespondenceService {
 		$template = $this->templateService->getTemplate(id: $templateId);
 
 		// Resolve data from OpenRegister.
+		// listRefs fill a template's tables from related records, as on the
+		// document generation path (REQ-DDLR-001).
 		$resolution = $this->dataResolver->resolve(
 			dataRefs: $dataRefs,
+			listRefs: ($options['listRefs'] ?? []),
 			adHocData: ($options['adHocData'] ?? [])
 		);
 		$data = $resolution['data'];
@@ -224,7 +472,12 @@ class CorrespondenceService {
 		}
 
 		// Apply huisstijl if configured.
-		$huisstijl = $this->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null));
+		$requester = null;
+		if (is_string($options['userId'] ?? null) === true) {
+			$requester = $options['userId'];
+		}
+
+		$huisstijl = $this->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null), uid: $requester);
 		$pdfOptions = $this->buildPdfOptions(
 			template: $template,
 			huisstijl: $huisstijl,
@@ -236,6 +489,13 @@ class CorrespondenceService {
 			huisstijl: $huisstijl
 		);
 
+		// LibreOffice drops inline SVG on its way to DOCX, so charts go in as PNG.
+		if ($format === 'docx') {
+			$rasterized = $this->container->get(SvgRasterizer::class)->rasterizeInlineSvg(html: $htmlContent, format: 'docx');
+			$htmlContent = $rasterized['html'];
+			$warnings = array_merge($warnings, $rasterized['warnings']);
+		}
+
 		// Produce output in requested format.
 		$content = $this->produceOutput(
 			htmlContent: $htmlContent,
@@ -243,25 +503,89 @@ class CorrespondenceService {
 			pdfOptions: $pdfOptions
 		);
 
-		// Log to correspondence register.
-		$registerEntry = $this->logCorrespondence(
-			templateId: $templateId,
-			templateName: ($template['name'] ?? ''),
-			dataRefs: $dataRefs,
-			format: $format,
-			status: 'generated',
-			errorMessage: null,
-			options: $options
-		);
-
 		return [
 			'content' => $content,
 			'format' => $format,
 			'warnings' => $warnings,
-			'registerEntry' => $registerEntry,
+			'template' => $template,
 		];
 
-	}//end generate()
+	}//end compose()
+
+	/**
+	 * Log a letter sent by email, or a send that failed.
+	 *
+	 * The same correspondence entry {@see generate()} writes, in format
+	 * `email`, with status `sent` (and sentAt, sentTo, sentBy in `extra`) or
+	 * `failed` with the reason.
+	 *
+	 * @param string $templateId The template the letter was composed from.
+	 * @param string $templateName The template's name.
+	 * @param array $dataRefs The data references, the first being the recipient.
+	 * @param array $options The send options: userId, recipientType, caseReference.
+	 * @param array{status: string, errorMessage?: string|null, extra?: array<string, mixed>} $sending What the send did.
+	 *
+	 * @return array The created correspondence register entry, or [] when logging failed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-letter-email-sending/tasks.md#task-1
+	 */
+	public function logSent(
+		string $templateId,
+		string $templateName,
+		array $dataRefs,
+		array $options,
+		array $sending,
+	): array {
+		return $this->logCorrespondence(
+			request: new CorrespondenceRequest(templateId: $templateId, options: (['format' => 'email'] + $options)),
+			outcome: [
+				'templateName' => $templateName,
+				'dataRefs' => $dataRefs,
+				'status' => $sending['status'],
+				'errorMessage' => ($sending['errorMessage'] ?? null),
+				'extra' => ($sending['extra'] ?? []),
+			]
+		);
+
+	}//end logSent()
+
+	/**
+	 * Log a letter finished from a draft the clerk edited.
+	 *
+	 * The same correspondence entry {@see generate()} writes, through the same
+	 * {@see logCorrespondence()}, plus the draft it came from and who edited it.
+	 *
+	 * @param string $templateId The template the draft was rendered from.
+	 * @param string $templateName The template's name.
+	 * @param array $dataRefs The data references the draft was rendered with.
+	 * @param array $options The generation options: format, userId, recipientType, caseReference.
+	 * @param string $draftId The documentDraft the letter was finished from.
+	 * @param string $editedBy The user who edited and finished it.
+	 *
+	 * @return array The created correspondence register entry, or [] when logging failed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
+	 */
+	public function logFinishedDraft(
+		string $templateId,
+		string $templateName,
+		array $dataRefs,
+		array $options,
+		string $draftId,
+		string $editedBy,
+	): array {
+		return $this->logCorrespondence(
+			request: new CorrespondenceRequest(templateId: $templateId, options: $options),
+			outcome: [
+				'templateName' => $templateName,
+				'dataRefs' => $dataRefs,
+				'status' => 'generated',
+				'errorMessage' => null,
+				'extra' => ['draftId' => $draftId, 'editedBy' => $editedBy],
+			]
+		);
+
+	}//end logFinishedDraft()
 
 	/**
 	 * Generate correspondence for a batch of recipients
@@ -283,83 +607,31 @@ class CorrespondenceService {
 		array $recipientIds,
 		array $options = [],
 	): array {
-		$count = count($recipientIds);
+		$request = new CorrespondenceRequest(templateId: $templateId, options: $options);
 
-		if ($count <= $this->getSyncBatchLimit()) {
-			return $this->generateBatchSync(
-				templateId: $templateId,
-				recipientIds: $recipientIds,
-				options: $options
-			);
+		if (count($recipientIds) <= $this->getSyncBatchLimit()) {
+			return $this->generateBatchSync(request: $request, recipientIds: $recipientIds);
 		}
 
-		return $this->dispatchBatchJob(
-			templateId: $templateId,
-			recipientIds: $recipientIds,
-			options: $options
-		);
+		return $this->dispatchBatchJob(request: $request, recipientIds: $recipientIds);
 
 	}//end generateBatch()
 
 	/**
 	 * Process a batch synchronously
 	 *
-	 * @param string $templateId The template UUID
-	 * @param array $recipientIds Array of recipient UUIDs
-	 * @param array $options Generation options
+	 * @param CorrespondenceRequest $request      The template and generation options
+	 * @param array                 $recipientIds Array of recipient UUIDs
 	 *
 	 * @return array{results: array, total: int, completed: int, errors: int}
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
-	private function generateBatchSync(
-		string $templateId,
-		array $recipientIds,
-		array $options,
-	): array {
-		$register = $options['register'] ?? '';
-		$schema = $options['schema'] ?? '';
+	private function generateBatchSync(CorrespondenceRequest $request, array $recipientIds): array {
 		$results = [];
-
 		foreach ($recipientIds as $recipientId) {
-			$dataRefs = [
-				[
-					'register' => $register,
-					'schema' => $schema,
-					'id' => $recipientId,
-				],
-			];
-
-			try {
-				$result = $this->generate(
-					templateId: $templateId,
-					dataRefs: $dataRefs,
-					options: $options
-				);
-				$results[] = [
-					'recipientId' => $recipientId,
-					'status' => 'success',
-					'content' => $result['content'],
-					'warnings' => $result['warnings'],
-				];
-			} catch (Exception $e) {
-				$results[] = [
-					'recipientId' => $recipientId,
-					'status' => 'error',
-					'error' => $e->getMessage(),
-				];
-
-				$this->logCorrespondence(
-					templateId: $templateId,
-					templateName: '',
-					dataRefs: $dataRefs,
-					format: ($options['format'] ?? $this->getDefaultFormat()),
-					status: 'failed',
-					errorMessage: $e->getMessage(),
-					options: $options
-				);
-			}//end try
-		}//end foreach
+			$results[] = $this->generateForRecipient(request: $request, recipientId: $recipientId);
+		}
 
 		$errorCount = count(
 			array_filter(
@@ -380,30 +652,75 @@ class CorrespondenceService {
 	}//end generateBatchSync()
 
 	/**
+	 * Generate the letter for one batch recipient, logging a failed entry when it fails
+	 *
+	 * @param CorrespondenceRequest $request     The template and generation options
+	 * @param string                $recipientId The recipient UUID
+	 *
+	 * @return array The recipient's batch result
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
+	 */
+	private function generateForRecipient(CorrespondenceRequest $request, string $recipientId): array {
+		$dataRefs = [
+			[
+				'register' => ($request->options['register'] ?? ''),
+				'schema' => ($request->options['schema'] ?? ''),
+				'id' => $recipientId,
+			],
+		];
+
+		try {
+			$result = $this->generate(
+				templateId: $request->templateId,
+				dataRefs: $dataRefs,
+				options: $request->options
+			);
+			return [
+				'recipientId' => $recipientId,
+				'status' => 'success',
+				'content' => $result['content'],
+				'warnings' => $result['warnings'],
+			];
+		} catch (Exception $e) {
+			$this->logCorrespondence(
+				request: $request,
+				outcome: [
+					'templateName' => '',
+					'dataRefs'     => $dataRefs,
+					'status'       => 'failed',
+					'errorMessage' => $e->getMessage(),
+				]
+			);
+			return [
+				'recipientId' => $recipientId,
+				'status' => 'error',
+				'error' => $e->getMessage(),
+			];
+		}//end try
+
+	}//end generateForRecipient()
+
+	/**
 	 * Dispatch a batch generation as a background job
 	 *
-	 * @param string $templateId The template UUID
-	 * @param array $recipientIds Array of recipient UUIDs
-	 * @param array $options Generation options
+	 * @param CorrespondenceRequest $request      The template and generation options
+	 * @param array                 $recipientIds Array of recipient UUIDs
 	 *
 	 * @return array{jobId: string, status: string, totalRecipients: int}
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
-	private function dispatchBatchJob(
-		string $templateId,
-		array $recipientIds,
-		array $options,
-	): array {
+	private function dispatchBatchJob(CorrespondenceRequest $request, array $recipientIds): array {
 		$jobId = $this->generateJobId();
 
 		$this->jobList->add(
-			\OCA\Filinq\BackgroundJob\BatchCorrespondenceJob::class,
+			JobQueueInterface::BATCH_CORRESPONDENCE,
 			[
 				'jobId' => $jobId,
-				'templateId' => $templateId,
+				'templateId' => $request->templateId,
 				'recipientIds' => $recipientIds,
-				'options' => $options,
+				'options' => $request->options,
 			]
 		);
 
@@ -419,7 +736,7 @@ class CorrespondenceService {
 				'completed' => 0,
 				'errors' => 0,
 				'results' => [],
-				'ownerUserId' => (string)($options['userId'] ?? ''),
+				'ownerUserId' => (string)($request->options['userId'] ?? ''),
 			]
 		);
 
@@ -531,23 +848,27 @@ class CorrespondenceService {
 	/**
 	 * Load huisstijl configuration from OpenRegister
 	 *
+	 * Without an id the managed house style of the user's thematiq token set
+	 * applies; a named id always wins.
+	 *
 	 * @param string|null $huisstijlId Optional specific huisstijl UUID
+	 * @param string|null $uid The requesting user; null for the signed-in user
 	 *
 	 * @return array|null The huisstijl configuration or null if not found
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-huisstijl-default-configuration
+	 * @spec openspec/changes/archive/2026-11-25-templates-house-style-from-thematiq/tasks.md#task-2.1
 	 */
-	private function loadHuisstijl(?string $huisstijlId): ?array {
-		if ($huisstijlId === null) {
-			return null;
+	private function loadHuisstijl(?string $huisstijlId, ?string $uid = null): ?array {
+		if ($huisstijlId === null || $huisstijlId === '') {
+			return $this->managedHuisstijl(uid: $uid);
 		}
 
 		try {
 			$objectService = $this->getObjectService();
 			$result = $objectService->find(
 				id: $huisstijlId,
-				register: 'filinq',
-				schema: 'huisstijl'
+				options: new ObjectFindOptions(register: 'filinq', schema: 'huisstijl')
 			);
 
 			if (empty($result) === true) {
@@ -572,6 +893,30 @@ class CorrespondenceService {
 	}//end loadHuisstijl()
 
 	/**
+	 * The managed house style of the user's token set, or null without thematiq.
+	 *
+	 * @param string|null $uid The requesting user; null for the signed-in user
+	 *
+	 * @return array|null The managed house style
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-templates-house-style-from-thematiq/tasks.md#task-2.1
+	 */
+	private function managedHuisstijl(?string $uid): ?array {
+		try {
+			$sync = $this->container->get(HuisstijlProfileSync::class);
+		} catch (\Throwable) {
+			return null;
+		}
+
+		if (($sync instanceof HuisstijlProfileSync) === false) {
+			return null;
+		}
+
+		return $sync->syncFor(uid: $uid);
+
+	}//end managedHuisstijl()
+
+	/**
 	 * Build PDF options from template, huisstijl, and request options
 	 *
 	 * @param array $template The template object
@@ -592,6 +937,9 @@ class CorrespondenceService {
 		if ($huisstijl !== null && isset($huisstijl['defaultMargins']) === true) {
 			$pdfOptions['margin'] = $huisstijl['defaultMargins'];
 		}
+
+		// The house style's fonts, and its cover when the template asks for one.
+		$pdfOptions = array_merge($pdfOptions, (new HuisstijlProfileMapper())->pdfAssets(template: $template, huisstijl: $huisstijl));
 
 		// Request options override.
 		if (isset($options['pdfOptions']) === true) {
@@ -705,130 +1053,64 @@ class CorrespondenceService {
 		// Remove fixed width/height on body.
 		$html = preg_replace('/\b(width|height)\s*:\s*\d+mm\b/i', '', $html);
 
-		return $html;
+		return (string)$html;
 	}//end stripPageStyling()
 
 	/**
-	 * Convert HTML to DOCX using LibreOffice headless
+	 * Convert HTML to DOCX through the shared LibreOffice converter.
+	 *
+	 * The one HTML to DOCX path in the app (document generation uses it
+	 * too), under the conversion lock. Unavailable is a 503 with the reason
+	 * the format matrix reports.
 	 *
 	 * @param string $htmlContent The HTML content to convert
 	 * @param array $pdfOptions The page configuration options
 	 *
 	 * @return string The DOCX binary content
 	 *
-	 * @throws Exception If LibreOffice is not available or conversion fails
+	 * @throws Exception If LibreOffice is not available (503) or conversion fails (500)
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $pdfOptions reserved for future page config
 	 *
 	 * @psalm-suppress UnusedParam $pdfOptions reserved for future page config
-	 * @psalm-suppress ForbiddenCode shell_exec is required to locate the LibreOffice binary
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-output-format-selection
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.1
 	 */
 	private function convertToDocx(string $htmlContent, array $pdfOptions): string {
-		// Check if LibreOffice is available.
-		$soffice = trim(shell_exec('which soffice 2>/dev/null') ?? '');
-		if (empty($soffice) === true) {
-			throw new Exception(
-				message: 'DOCX conversion service unavailable: LibreOffice is not installed',
-				code: 503
-			);
+		$converter = $this->container->get(HtmlToOfficeConverter::class);
+		if ($converter instanceof HtmlToOfficeConverter === false || $converter->isAvailable() === false) {
+			throw new Exception(message: LibreOfficeHeadlessBackend::UNAVAILABLE_REASON, code: 503);
 		}
-
-		// Write HTML to temp file.
-		$tempDir = '/tmp/filinq_convert';
-		if (file_exists($tempDir) === false) {
-			mkdir($tempDir, 0777, true);
-		}
-
-		$tempFile = $tempDir . '/' . uniqid('conv_') . '.html';
-		file_put_contents($tempFile, $htmlContent);
 
 		try {
-			$outDir = escapeshellarg($tempDir);
-			$inFile = escapeshellarg($tempFile);
-			$command = escapeshellcmd($soffice) . " --headless --convert-to docx --outdir {$outDir} {$inFile} 2>&1";
-
-			$output = [];
-			$returnCode = 0;
-			exec($command, $output, $returnCode);
-
-			if ($returnCode !== 0) {
-				throw new Exception(
-					message: 'DOCX conversion failed: ' . implode("\n", $output),
-					code: 500
-				);
-			}
-
-			$docxFile = preg_replace('/\.html$/', '.docx', $tempFile);
-			if (file_exists($docxFile) === false) {
-				throw new Exception(
-					message: 'DOCX output file not found after conversion',
-					code: 500
-				);
-			}
-
-			$content = file_get_contents($docxFile);
-			unlink($docxFile);
-
-			return $content;
-		} finally {
-			if (file_exists($tempFile) === true) {
-				unlink($tempFile);
-			}
-		}//end try
+			return $converter->toDocx(html: $htmlContent);
+		} catch (Exception $e) {
+			throw new Exception(message: 'DOCX conversion failed: ' . $e->getMessage(), code: 500, previous: $e);
+		}
 
 	}//end convertToDocx()
 
 	/**
 	 * Log correspondence generation to the document register
 	 *
-	 * @param string $templateId The template UUID
-	 * @param string $templateName The template name
-	 * @param array $dataRefs The data references used
-	 * @param string $format The output format
-	 * @param string $status The generation status (generated|failed)
-	 * @param string|null $errorMessage Error message if status is failed
-	 * @param array $options The request options
+	 * The output format is the requested one, or the configured default.
+	 *
+	 * @param CorrespondenceRequest $request The template and generation options
+	 * @param array                 $outcome templateName, dataRefs, status (generated|failed), errorMessage
 	 *
 	 * @return array The created correspondence register entry
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-register-logging
 	 */
-	private function logCorrespondence(
-		string $templateId,
-		string $templateName,
-		array $dataRefs,
-		string $format,
-		string $status,
-		?string $errorMessage,
-		array $options,
-	): array {
+	private function logCorrespondence(CorrespondenceRequest $request, array $outcome): array {
 		try {
 			$objectService = $this->getObjectService();
-
-			$recipientId = '';
-			if (empty($dataRefs) === false && isset($dataRefs[0]['id']) === true) {
-				$recipientId = $dataRefs[0]['id'];
-			}
-
-			$entry = [
-				'templateId' => $templateId,
-				'templateName' => $templateName,
-				'recipientId' => $recipientId,
-				'recipientType' => $options['recipientType'] ?? '',
-				'caseReference' => $options['caseReference'] ?? '',
-				'generatedAt' => date('c'),
-				'format' => $format,
-				'status' => $status,
-				'generatedBy' => $options['userId'] ?? '',
-				'errorMessage' => $errorMessage,
-			];
+			$entry = $this->correspondenceEntry(request: $request, outcome: $outcome);
 
 			$result = $objectService->saveObject(
 				object: $entry,
-				register: 'filinq',
-				schema: 'correspondence'
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'filinq', schema: 'correspondence'))
 			);
 
 			if (is_object($result) === true
@@ -841,12 +1123,44 @@ class CorrespondenceService {
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: 'Failed to log correspondence: ' . $e->getMessage(),
-				context: ['templateId' => $templateId, 'status' => $status]
+				context: ['templateId' => $request->templateId, 'status' => $outcome['status']]
 			);
 			return [];
 		}//end try
 
 	}//end logCorrespondence()
+
+	/**
+	 * The correspondence log entry for one generated document.
+	 *
+	 * The recipient is the first data reference's id, when it has one.
+	 *
+	 * @param CorrespondenceRequest $request The generation request.
+	 * @param array<string, mixed> $outcome The template name, data refs, status and error of the generation.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function correspondenceEntry(CorrespondenceRequest $request, array $outcome): array {
+		$options = $request->options;
+		$dataRefs = $outcome['dataRefs'];
+		$recipientId = '';
+		if (empty($dataRefs) === false && isset($dataRefs[0]['id']) === true) {
+			$recipientId = $dataRefs[0]['id'];
+		}
+
+		return [
+			'templateId' => $request->templateId,
+			'templateName' => $outcome['templateName'],
+			'recipientId' => $recipientId,
+			'recipientType' => $options['recipientType'] ?? '',
+			'caseReference' => $options['caseReference'] ?? '',
+			'generatedAt' => date('c'),
+			'format' => ($options['format'] ?? $this->getDefaultFormat()),
+			'status' => $outcome['status'],
+			'generatedBy' => $options['userId'] ?? '',
+			'errorMessage' => $outcome['errorMessage'],
+		] + ($outcome['extra'] ?? []);
+	}//end correspondenceEntry()
 
 	/**
 	 * Generate a unique job ID using a cryptographically secure source

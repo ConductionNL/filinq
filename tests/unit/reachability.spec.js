@@ -27,6 +27,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { effectiveManifest } from '../vitest/support/effectiveManifest.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(__dirname, '../..')
@@ -38,19 +39,25 @@ const RECOGNISED_KINDS = new Set([
 	'widget',
 	'form-field',
 	'cell-renderer',
+	// A detail page's config.bodyWidgets entry: CnDetailPage resolves it from the registry by name.
+	'section',
 ])
 
 /**
- * The three webpack entry points (webpack.config.js `entry`) that mount a
+ * The webpack entry points (webpack.config.js `entry`) that mount a
  * Filinq Vue app. `main.js` is the manifest-V2 shell (routesFromManifest);
  * `settings.js` / `dashboard.js` are separate Nextcloud mount points
  * (admin settings page, dashboard app widgets) that never go through the
  * manifest router — a view reachable only from one of these two is not an
  * "orphan" in the REQ-DDOSR-002 sense, it just isn't a manifest page.
+ * `verify.js` is the public signature verification page (its own entry,
+ * mounted for anonymous visitors without the signed-in app shell).
  * Keep this list in sync with webpack.config.js `entry` if that ever adds
- * a fourth mount point.
+ * another mount point.
  */
-const ROOT_FILES = ['src/main.js', 'src/settings.js', 'src/dashboard.js']
+// `waarmerkVerify.js` mounts the public waarmerk verification page (a guest
+// page outside the shell, document-waarmerk-certification).
+const ROOT_FILES = ['src/main.js', 'src/settings.js', 'src/dashboard.js', 'src/verify.js', 'src/waarmerkVerify.js']
 
 /**
  * Page-level views the guard must not flag as orphaned, each with a
@@ -140,7 +147,8 @@ function resolveRelativeImport(fromDir, specifier) {
 
 /**
  * Extract every relative (`.`-prefixed) import specifier referenced by an
- * `import ... from '<specifier>'` statement in raw source text. Deliberately
+ * `import ... from '<specifier>'` statement or a dynamic `import('<specifier>')`
+ * in raw source text. Deliberately
  * bounded (not per-line) so a brace-wrapped import spanning multiple lines
  * (`import {\n  Foo,\n} from '../x.js'`) is still found — the guard's whole
  * purpose is to survive incidental reformatting, not just today's style.
@@ -155,6 +163,13 @@ function extractRelativeImportSpecifiers(text) {
 	const re = /\bimport\b[\s\S]{0,400}?\bfrom\s+['"](\.[^'"]+)['"]/g
 	let match
 	while ((match = re.exec(text)) !== null) {
+		specifiers.push(match[1])
+	}
+	// A dynamic `import('./x.js')` (with or without a webpackChunkName comment)
+	// reaches its target as surely as a static import: an entry may defer a
+	// module until it is needed (src/dashboard.js loads the widgets this way).
+	const dynamicRe = /\bimport\s*\(\s*(?:\/\*[\s\S]*?\*\/\s*)?['"](\.[^'"]+)['"]\s*\)/g
+	while ((match = dynamicRe.exec(text)) !== null) {
 		specifiers.push(match[1])
 	}
 	return specifiers
@@ -387,9 +402,7 @@ function findShadowedRoutes(manifest) {
 // ---------------------------------------------------------------------------
 
 describe('reachability guard — current repo state', () => {
-	const manifest = JSON.parse(
-		fs.readFileSync(path.join(SRC_DIR, 'manifest.json'), 'utf8'),
-	)
+	const manifest = effectiveManifest()
 	const registryText = fs.readFileSync(path.join(SRC_DIR, 'registry.js'), 'utf8')
 	const registryEntries = parseRegistrySource(registryText, SRC_DIR)
 	const reachableSet = buildReachableSet(ROOT_FILES)

@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Repair;
 
 use OCA\Filinq\Repair\ConsolidateRegisters;
+use OCA\Filinq\Repair\ConsolidateRegistersDecisions;
 use OCA\Filinq\Repair\ConsolidateRegistersGateway;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
@@ -114,11 +115,12 @@ class ConsolidateRegistersTest extends TestCase {
 	/**
 	 * Run the step against a fake database.
 	 *
-	 * @param ShardDatabase $database The fake.
+	 * @param ShardDatabase                      $database  The fake.
+	 * @param ConsolidateRegistersDecisions|null $decisions Optional predicates double.
 	 *
 	 * @return array{output: array<int, string>, warnings: array<int, string>}
 	 */
-	private function runStep(ShardDatabase $database): array {
+	private function runStep(ShardDatabase $database, ?ConsolidateRegistersDecisions $decisions = null): array {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			function (string $sql, array $params = []) use ($database): IResult {
@@ -155,11 +157,46 @@ class ConsolidateRegistersTest extends TestCase {
 
 		(new ConsolidateRegisters(
 			logger: $logger,
-			gateway: new ConsolidateRegistersGateway(db: $db, logger: $logger)
+			gateway: new ConsolidateRegistersGateway(db: $db, logger: $logger),
+			decisions: ($decisions ?? new ConsolidateRegistersDecisions())
 		))->run($output);
 
 		return ['output' => $messages, 'warnings' => $warnings];
 	}//end runStep()
+
+	/**
+	 * The step's upgrade-log name.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$step = new ConsolidateRegisters(
+			logger: $this->createMock(LoggerInterface::class),
+			gateway: $this->createMock(ConsolidateRegistersGateway::class)
+		);
+
+		$this->assertSame('Consolidate the five Filinq registers into one', $step->getName());
+	}//end testTheStepNamesItself()
+
+	/**
+	 * A table name that fails the shape check is refused and nothing moves.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsafeTableNameIsRefusedAndNothingMoves(): void {
+		$database = $this->oneDossierPair();
+		$decisions = $this->getMockBuilder(ConsolidateRegistersDecisions::class)
+			->onlyMethods(['isSafeTableName'])
+			->getMock();
+		$decisions->method('isSafeTableName')->willReturn(false);
+
+		$result = $this->runStep(database: $database, decisions: $decisions);
+
+		$this->assertSame(['u1', 'u2'], $database->uuidsIn(table: 'nc_openregister_table_66_227'));
+		$this->assertSame([], $database->uuidsIn(table: 'nc_openregister_table_517_227'));
+		$shape = array_filter($result['warnings'], static fn (string $w): bool => str_contains($w, 'failed the shape check'));
+		$this->assertCount(1, $shape);
+	}//end testAnUnsafeTableNameIsRefusedAndNothingMoves()
 
 	/**
 	 * The happy path: rows arrive, `_register` is rewritten, source is emptied.
@@ -277,6 +314,22 @@ class ConsolidateRegistersTest extends TestCase {
 	}//end testAnUnreadableSourceStopsThePairInsteadOfLookingEmpty()
 
 	/**
+	 * An unreadable TARGET stops the pair too: without knowing which uuids the
+	 * target already holds, nothing can be told apart from a conflict.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTargetStopsThePair(): void {
+		$database = $this->oneDossierPair();
+		$database->failOn(fragment: 'SELECT _uuid FROM `nc_openregister_table_517_227`');
+
+		$result = $this->runStep(database: $database);
+
+		$this->assertSame(expected: ['u1', 'u2'], actual: $database->uuidsIn(table: 'nc_openregister_table_66_227'));
+		$this->assertStringContainsString(needle: '1 pair(s) refused', haystack: implode(' ', $result['output']));
+	}//end testAnUnreadableTargetStopsThePair()
+
+	/**
 	 * PROPERTY 4 — an unreadable REGISTER table stops the whole step.
 	 *
 	 * @return void
@@ -318,6 +371,26 @@ class ConsolidateRegistersTest extends TestCase {
 		$this->assertSame([], $database->uuidsIn(table: 'nc_openregister_table_517_227'));
 		$this->assertStringContainsString('NOT deleting the source rows', implode(' ', $result['warnings']));
 	}//end testAnInsertThatDoesNotArriveNeverAuthorisesTheDelete()
+
+	/**
+	 * PROPERTY 4 — a verification read that fails is not an answer, so it
+	 * never authorises the delete either: the inserted rows stay in the
+	 * target, the source keeps them too, and both failures are reported.
+	 *
+	 * @return void
+	 */
+	public function testAFailedVerificationReadNeverAuthorisesTheDelete(): void {
+		$database = $this->oneDossierPair();
+		$database->failOnAfter(fragment: 'SELECT _uuid FROM `nc_openregister_table_517_227` WHERE _uuid IN', passes: 1);
+
+		$result = $this->runStep(database: $database);
+
+		$this->assertSame(['u1', 'u2'], $database->uuidsIn(table: 'nc_openregister_table_66_227'));
+		$this->assertSame(['u1', 'u2'], $database->uuidsIn(table: 'nc_openregister_table_517_227'));
+		$warnings = implode(' ', $result['warnings']);
+		$this->assertStringContainsString('could not read the target table', $warnings);
+		$this->assertStringContainsString('NOT deleting the source rows', $warnings);
+	}//end testAFailedVerificationReadNeverAuthorisesTheDelete()
 
 	/**
 	 * PROPERTY 5 — a failing INSERT leaves both sides untouched.
@@ -527,6 +600,13 @@ class ConsolidateRegistersTest extends TestCase {
 final class ShardDatabase {
 
 	/**
+	 * Matching statements still allowed through before failOn applies.
+	 *
+	 * @var int
+	 */
+	private int $passesLeft = 0;
+
+	/**
 	 * When true, an INSERT is accepted and its rows are dropped on the floor.
 	 *
 	 * @var bool
@@ -586,6 +666,21 @@ final class ShardDatabase {
 	public function failOn(string $fragment): void {
 		$this->failOn = $fragment;
 	}//end failOn()
+
+	/**
+	 * Let the first matching statements through, then throw on the rest.
+	 *
+	 * Models a read that works before an insert and fails after it.
+	 *
+	 * @param string $fragment The SQL fragment.
+	 * @param int    $passes   How many matching statements succeed first.
+	 *
+	 * @return void
+	 */
+	public function failOnAfter(string $fragment, int $passes): void {
+		$this->failOn = $fragment;
+		$this->passesLeft = $passes;
+	}//end failOnAfter()
 
 	/**
 	 * Accept INSERTs and discard their rows.
@@ -731,6 +826,11 @@ final class ShardDatabase {
 		}
 
 		if ($this->failOn === '' || str_contains($sql, $this->failOn) === true) {
+			if ($this->passesLeft > 0) {
+				$this->passesLeft--;
+				return;
+			}
+
 			throw new class('database unavailable') extends \RuntimeException implements \Throwable {
 			};
 		}

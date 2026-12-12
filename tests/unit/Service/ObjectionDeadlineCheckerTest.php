@@ -13,6 +13,9 @@
  * @version GIT: <git_id>
  *
  * @link https://www.filinq.app
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -145,4 +148,88 @@ class ObjectionDeadlineCheckerTest extends TestCase {
 
 	}//end testCheckObjectionDeadlineThrowsWhenNotInstalled()
 
+
+	/**
+	 * Wire OpenRegister into the container, answering $found from find().
+	 *
+	 * @param mixed $found What find() answers.
+	 *
+	 * @return void
+	 */
+	private function openRegisterFinding(mixed $found): void {
+		$objects = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+		$objects->method('find')->willReturn($found);
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
+
+	}//end openRegisterFinding()
+
+	/**
+	 * A consent with its deadline before or after now, or none at all.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: bool}>
+	 */
+	public static function deadlines(): array {
+		return [
+			'passed' => [['objectionDeadline' => '2000-01-01T00:00:00+00:00'], true],
+			'future' => [['objectionDeadline' => '2999-01-01T00:00:00+00:00'], false],
+			'none'   => [[], false],
+		];
+
+	}//end deadlines()
+
+	/**
+	 * The deadline has passed only when it lies before now.
+	 *
+	 * @param array<string, mixed> $data     The consent's data.
+	 * @param bool                 $expected Whether it has expired.
+	 *
+	 * @dataProvider deadlines
+	 *
+	 * @return void
+	 */
+	public function testCheckObjectionDeadlineComparesWithNow(array $data, bool $expected): void {
+		$consent = $this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class);
+		$consent->method('getObject')->willReturn($data);
+		$this->openRegisterFinding(found: $consent);
+
+		$this->assertSame($expected, $this->checker->checkObjectionDeadline(consentId: 'c-1', register: 'r', schema: 's'));
+
+	}//end testCheckObjectionDeadlineComparesWithNow()
+
+	/**
+	 * A consent that is not found is logged and refused.
+	 *
+	 * @return void
+	 */
+	public function testCheckObjectionDeadlineRefusesAMissingConsent(): void {
+		$this->openRegisterFinding(found: null);
+		$this->mockLogger->expects($this->once())->method('error')
+			->with('Failed to check objection deadline: Consent record not found: c-9');
+
+		$this->expectExceptionMessage('Failed to check objection deadline: Consent record not found: c-9');
+		$this->checker->checkObjectionDeadline(consentId: 'c-9', register: 'r', schema: 's');
+
+	}//end testCheckObjectionDeadlineRefusesAMissingConsent()
+
+	/**
+	 * The active organisation's own period wins over the app config.
+	 *
+	 * @return void
+	 */
+	public function testTheOrganisationsOwnPeriodWins(): void {
+		$effective = $this->createMock(\OCA\Filinq\Service\EffectiveSettings::class);
+		$effective->method('consentPeriodDays')->willReturn(14);
+		$this->mockConfig->expects($this->never())->method('getValueString');
+		$checker = new ObjectionDeadlineChecker(
+			$this->mockLogger,
+			$this->mockContainer,
+			$this->mockAppManager,
+			$this->mockConfig,
+			$effective
+		);
+
+		$this->assertSame(14, $checker->getObjectionPeriodDays());
+
+	}//end testTheOrganisationsOwnPeriodWins()
 }//end class

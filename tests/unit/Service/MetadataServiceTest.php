@@ -13,6 +13,9 @@
  * @version GIT: <git_id>
  *
  * @link https://www.filinq.app
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -20,7 +23,10 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\DocumentTextExtractor;
 use OCA\Filinq\Service\MetadataService;
 use OCA\Filinq\Service\TextAnalysisService;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -182,4 +188,273 @@ class MetadataServiceTest extends TestCase {
 
 	}//end testEnhanceMetadataDoesNotOverrideExisting()
 
+	/**
+	 * An object that is not readable is passed up as not-found without an error log.
+	 *
+	 * @return void
+	 */
+	public function testSaveEnrichedMetadataPassesUpAnUnreadableObjectWithoutLogging(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willThrowException(new DoesNotExistException('not found in any magic table'));
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->willReturn($objectService);
+		$this->mockLogger->expects($this->never())->method('error');
+
+		$this->expectException(DoesNotExistException::class);
+		$this->service->saveEnrichedMetadata('obj-1', '1', '2', ['language' => 'nl']);
+
+	}//end testSaveEnrichedMetadataPassesUpAnUnreadableObjectWithoutLogging()
+
+	/**
+	 * A find that returns nothing is a not-found as well.
+	 *
+	 * @return void
+	 */
+	public function testSaveEnrichedMetadataTreatsAMissingObjectAsNotFound(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willReturn(null);
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->willReturn($objectService);
+
+		$this->expectException(DoesNotExistException::class);
+		$this->service->saveEnrichedMetadata('obj-1', '1', '2', ['language' => 'nl']);
+
+	}//end testSaveEnrichedMetadataTreatsAMissingObjectAsNotFound()
+	/**
+	 * Wire the container to an object service holding one stored object and a
+	 * schema mapper answering with the given schema (or failing).
+	 *
+	 * @param array<string, mixed>      $stored     The stored object data.
+	 * @param array<string, mixed>|null $properties The schema properties; null makes the mapper fail.
+	 * @param array<string, mixed>      $saved      Receives the data passed to saveObject.
+	 *
+	 * @return void
+	 */
+	private function wireSave(array $stored, ?array $properties, array &$saved): void {
+		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity->method('getObject')->willReturn($stored);
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService->method('find')->willReturn($entity);
+		$objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved, $entity): object {
+				$saved = $object;
+				return $entity;
+			}
+		);
+		$mapper = new class($properties) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, mixed>|null $properties The schema properties.
+			 */
+			public function __construct(private ?array $properties) {
+			}
+
+			/**
+			 * The schema, or a failure when there is none.
+			 *
+			 * @param string $id The schema id.
+			 *
+			 * @return object
+			 */
+			public function find(string $id): object {
+				if ($this->properties === null) {
+					throw new \RuntimeException(message: 'schema ' . $id . ' not found');
+				}
+
+				return new class($this->properties) {
+					/**
+					 * Constructor.
+					 *
+					 * @param array<string, mixed> $properties The properties.
+					 */
+					public function __construct(private array $properties) {
+					}
+
+					/**
+					 * The schema properties.
+					 *
+					 * @return array<string, mixed>
+					 */
+					public function getProperties(): array {
+						return $this->properties;
+					}
+				};
+			}
+		};
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->willReturnCallback(
+			static fn (string $id): object => match (str_contains(haystack: $id, needle: 'SchemaMapper')) {
+				true => $mapper,
+				false => $objectService,
+			}
+		);
+
+	}//end wireSave()
+
+	/**
+	 * A read-only or computed field a read returned is not written back, so
+	 * OpenRegister does not refuse the save (a confirmed classification on an
+	 * intake document carrying `daysLeft`).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-4
+	 */
+	public function testReadOnlyAndComputedFieldsAreNotWrittenBack(): void {
+		$saved = [];
+		$this->wireSave(
+			stored: ['channel' => 'scan', 'status' => 'received', 'daysLeft' => 3, 'age' => 12],
+			properties: [
+				'channel' => ['type' => 'string'],
+				'status' => ['type' => 'string'],
+				'daysLeft' => ['type' => 'number', 'readOnly' => true],
+				'age' => ['type' => 'number', 'computed' => ['expression' => '{{ 1 }}']],
+			],
+			saved: $saved
+		);
+
+		$this->service->saveEnrichedMetadata('obj-1', '26', '65', ['documentType' => 'besluit']);
+
+		$this->assertSame(expected: ['channel' => 'scan', 'status' => 'received', 'documentType' => 'besluit'], actual: $saved);
+
+	}//end testReadOnlyAndComputedFieldsAreNotWrittenBack()
+
+	/**
+	 * When the schema cannot be read, the stored data is written back whole,
+	 * as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-4
+	 */
+	public function testWithoutAReadableSchemaNothingIsLeftOut(): void {
+		$saved = [];
+		$this->wireSave(stored: ['channel' => 'scan', 'daysLeft' => 3], properties: null, saved: $saved);
+
+		$this->service->saveEnrichedMetadata('obj-1', '26', '65', ['documentType' => 'brief']);
+
+		$this->assertSame(expected: ['channel' => 'scan', 'daysLeft' => 3, 'documentType' => 'brief'], actual: $saved);
+
+	}//end testWithoutAReadableSchemaNothingIsLeftOut()
+
+	/**
+	 * Without OpenRegister the save fails with a wrapped, logged error.
+	 *
+	 * @return void
+	 */
+	public function testSaveWithoutOpenRegisterIsAWrappedError(): void {
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['files']);
+		$this->mockContainer->expects($this->never())->method('get');
+		$this->mockLogger->expects($this->once())->method('error')->with(
+			'Failed to save enriched metadata: OpenRegister service is not available.',
+			$this->callback(static fn (array $context): bool => $context['objectId'] === 'obj-1')
+		);
+
+		try {
+			$this->service->saveEnrichedMetadata('obj-1', '1', '2', ['language' => 'nl']);
+			$this->fail('The save must fail without OpenRegister.');
+		} catch (\Exception $e) {
+			$this->assertSame('Failed to save enriched metadata: OpenRegister service is not available.', $e->getMessage());
+			$this->assertInstanceOf(\RuntimeException::class, $e->getPrevious());
+		}
+
+	}//end testSaveWithoutOpenRegisterIsAWrappedError()
+
+	/**
+	 * A failing text extraction is logged and rethrown wrapped.
+	 *
+	 * @return void
+	 */
+	public function testEnhanceMetadataWrapsAFailure(): void {
+		$cause = new \RuntimeException('unreadable');
+		$this->mockTextExtractor->method('extractTextContent')->willThrowException($cause);
+		$this->mockLogger->expects($this->once())->method('error')->with('Failed to enhance metadata: unreadable');
+
+		try {
+			$this->service->enhanceMetadata(['content' => 'x']);
+			$this->fail('The failure must be rethrown.');
+		} catch (\Exception $e) {
+			$this->assertSame('Failed to enhance metadata: unreadable', $e->getMessage());
+			$this->assertSame($cause, $e->getPrevious());
+		}
+
+	}//end testEnhanceMetadataWrapsAFailure()
+
+	/**
+	 * The system variant runs the read and write inside runAsSystem().
+	 *
+	 * @return void
+	 */
+	public function testSaveAsSystemRunsInsideRunAsSystem(): void {
+		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity->method('getObject')->willReturn(['channel' => 'mail']);
+		$saved  = [];
+		$system = 0;
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService->method('find')->willReturn($entity);
+		$objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved, $entity): object {
+				$saved = $object;
+				return $entity;
+			}
+		);
+		$objectService->expects($this->once())->method('runAsSystem')->willReturnCallback(
+			function (callable $operation) use (&$system): mixed {
+				$system++;
+				return $operation();
+			}
+		);
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->willReturnCallback(
+			static fn (string $id): object => match (str_contains(haystack: $id, needle: 'SchemaMapper')) {
+				true => new class {
+					/**
+					 * A schema whose properties are not a list.
+					 *
+					 * @return object
+					 */
+					public function find(): object {
+						return new class {
+							/**
+							 * Not an array.
+							 *
+							 * @return string
+							 */
+							public function getProperties(): string {
+								return 'none';
+							}
+						};
+					}
+				},
+				false => $objectService,
+			}
+		);
+
+		$result = $this->service->saveEnrichedMetadataAsSystem('obj-1', '26', '65', ['topic' => 'privacy']);
+
+		$this->assertSame(1, $system);
+		$this->assertSame(['channel' => 'mail', 'topic' => 'privacy'], $saved);
+		$this->assertSame(['channel' => 'mail'], $result);
+
+	}//end testSaveAsSystemRunsInsideRunAsSystem()
+
+	/**
+	 * A schema property that is not an array is skipped when reading the read-only fields.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayPropertyIsSkipped(): void {
+		$saved = [];
+		$this->wireSave(
+			stored: ['odd' => 1, 'daysLeft' => 3],
+			properties: ['odd' => 'string', 'daysLeft' => ['readOnly' => true]],
+			saved: $saved
+		);
+
+		$this->service->saveEnrichedMetadata('obj-1', '26', '65', ['topic' => 'x']);
+
+		$this->assertSame(['odd' => 1, 'topic' => 'x'], $saved);
+
+	}//end testANonArrayPropertyIsSkipped()
 }//end class
