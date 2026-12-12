@@ -8,8 +8,6 @@ status: done
 
 Provides browser-based print preview and PDF/A download functionality. Users can preview rendered documents in an iframe, trigger the browser's native print dialog, or download a PDF/A-3b archival-compliant document. Supports both stored templates (via TemplateService) and inline template content.
 
-@e2e exclude backend print/PDF-A API plus a thin Vue preview component — server-side rendering and PDF/A generation verified by PHPUnit/API tests; the inline-template preview path is additionally covered by tests/e2e/spec-coverage/print-preview.spec.ts.
-
 ## Requirements
 
 ### Requirement: Print Preview API (REQ-PRINT-01)
@@ -96,6 +94,8 @@ with their status and a download of the PDF. Job state MUST be stored as an
 OpenRegister object and the PDF as a file, never as app configuration.
 
 #### Scenario: Three letters go to print as one job
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - GIVEN a handler with three letters selected in Correspondence
 - WHEN they choose Send to print

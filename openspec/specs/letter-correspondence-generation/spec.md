@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend service not yet surfaced in the Filinq UI — correspondence generation is API/DI-only; covered by PHPUnit service tests
-
 Provides a dedicated correspondence generation workflow for government users to generate letters, beschikkingen, and other correspondence from templates with merge fields populated from case/citizen data. Supports batch generation for multiple recipients, multiple output formats (PDF, DOCX, HTML, email), huisstijl enforcement, and correspondence audit logging. Builds on the existing template-management and pdf-generation capabilities.
 
 A generated letter may carry a plain-language rendition beside the formal
@@ -31,6 +29,9 @@ The system SHALL provide a dedicated `CorrespondenceService` at `OCA\Filinq\Serv
 - **AND** a PDF binary is returned with huisstijl defaults applied
 
 #### Scenario: Missing template returns 404
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - **WHEN** `CorrespondenceService::generate()` is called with a non-existent template UUID
 - **THEN** a `\Exception` with code 404 and message "Template not found" is thrown
 
@@ -44,11 +45,17 @@ The system SHALL provide a dedicated `CorrespondenceService` at `OCA\Filinq\Serv
 The system SHALL expose `POST /api/correspondence/generate` as an authenticated endpoint (`@NoAdminRequired @NoCSRFRequired`). The endpoint SHALL accept a JSON body with `templateId` (string, required), `dataRefs` (array of object references, required), `options` (object, optional), and `filename` (string, optional, default "correspondence.pdf"). The endpoint SHALL return a `DataDownloadResponse` with the generated document binary.
 
 #### Scenario: Successful correspondence generation via API
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - **WHEN** `POST /api/correspondence/generate` is called with `{"templateId": "<uuid>", "dataRefs": [{"register": "brp", "schema": "ingeschreven-persoon", "id": "<uuid>"}]}`
 - **THEN** the response is a PDF file download with status 200
 - **AND** the `Content-Type` header is `application/pdf`
 
 #### Scenario: Missing templateId returns 400
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - **WHEN** `POST /api/correspondence/generate` is called without a `templateId` field
 - **THEN** a 400 JSON response is returned with message "templateId is required"
 
@@ -77,10 +84,16 @@ The system SHALL provide `CorrespondenceService::generateBatch(string $templateI
 The system SHALL expose `POST /api/correspondence/generate/batch` for batch generation and `GET /api/correspondence/jobs/{jobId}` for job status queries. Both endpoints SHALL require authentication (`@NoAdminRequired @NoCSRFRequired`).
 
 #### Scenario: Batch endpoint returns job ID for large batch
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - **WHEN** `POST /api/correspondence/generate/batch` is called with 50 recipient IDs
 - **THEN** a 202 JSON response is returned with `{"jobId": "<uuid>", "status": "queued", "totalRecipients": 50}`
 
 #### Scenario: Job status endpoint returns progress
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - **WHEN** `GET /api/correspondence/jobs/{jobId}` is called for an in-progress job
 - **THEN** a 200 JSON response is returned with `{"jobId": "<uuid>", "status": "processing", "completed": 25, "total": 50, "errors": []}`
 
@@ -173,6 +186,8 @@ Filinq SHALL refuse the send with 422 and a message naming the cause when the re
 - **THEN** the answer is 422 with "Deze ontvanger heeft geen e-mailadres" and no message is sent
 
 #### Scenario: The mail server fails
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
 
 - **GIVEN** a mail server that refuses the message
 - **WHEN** the officer sends a letter by email

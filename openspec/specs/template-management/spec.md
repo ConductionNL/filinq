@@ -532,14 +532,12 @@ Rows: `tpl-test` (filinq matrix)
 - GIVEN a template whose new version is a draft
 - WHEN a handler picks the template to generate a letter
 - THEN the letter is rendered from the last published version
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 #### Scenario: The author previews with sample data
 
 - GIVEN the same draft
 - WHEN the author fills in sample data and chooses preview
 - THEN the preview shows the draft filled with that data
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: Only the editors of a template change it (REQ-SCR-019)
 

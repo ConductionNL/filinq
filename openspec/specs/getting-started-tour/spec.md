@@ -29,14 +29,12 @@ newer than their version is added.
 - GIVEN a user who has never opened filinq
 - WHEN the user opens filinq
 - THEN the tour opens on the Dashboard with "Welcome to Filinq"
-- @e2e exclude the e2e setup suppresses the walkthrough for every run (tests/e2e/global-setup.ts:246); no spec drives it yet
 
 #### Scenario: A user who finished the tour does not see it again
 
 - GIVEN a user who completed the tour
 - WHEN the user opens filinq again
 - THEN no tour opens
-- @e2e exclude the e2e setup suppresses the walkthrough for every run; no spec drives it yet
 
 ### Requirement: The tour has the user make a template and a signing request (REQ-GST-002)
 
@@ -51,7 +49,6 @@ also allow the user to move on without creating it.
 - GIVEN the tour on the step "Click New and save a template"
 - WHEN the user saves a new template
 - THEN the tour moves to the step that opens Signing requests
-- @e2e exclude the e2e setup suppresses the walkthrough for every run; no spec drives it yet
 
 ### Requirement: The tour shows where automation lives and where to read on (REQ-GST-003)
 
@@ -64,4 +61,3 @@ Documentation entry.
 - GIVEN the tour after the signing-request step
 - WHEN the user moves on
 - THEN the tour offers Flows as optional and closes on "Your first template is ready", pointing at Documentation
-- @e2e exclude the e2e setup suppresses the walkthrough for every run; no spec drives it yet

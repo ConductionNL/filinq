@@ -313,7 +313,6 @@ Rows: `woo-active` (filinq matrix)
 - WHEN the Woo coordinator opens the active publication list
 - THEN all three are listed
 - AND the third says it waits for a checked redacted copy
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: A publication goes offline when its source document is destroyed (REQ-SCR-009)
 
@@ -327,4 +326,3 @@ Rows: `woo-unpublish-destroyed` (filinq matrix)
 - WHEN the destruction is confirmed
 - THEN the publication is withdrawn on the platform
 - AND the record log shows the withdrawal with the destruction as its reason
-- @e2e exclude specification only; the change that builds it adds the Playwright test

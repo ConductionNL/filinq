@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude Backend data-model and OR-search-API contract spec: schema strict-validation and facetable flags, SettingsInitializer version-compare re-import, the best-effort UPSERT in AnonymizationService::recordAnonymizationLink, and the shape of OR search responses. No browser surface — the UI consuming these links is specified in document-register and my-documents. Covered by PHPUnit tests/unit/Service/AnonymizationLinkServiceTest.php (REQ-ALINK-02/04 found-update, not-found-create and best-effort-failure paths).
-
 Records the mapping between a source Nextcloud file and its anonymised counterpart through an `anonymizationLink` schema in the `filinq` register. Each successful run persists the source and anonymised file IDs, names, paths, output format, replacement count, and operator, with both file IDs made facetable so links can be looked up in either direction via the OpenRegister search API. This provides a queryable, idempotent record of which documents have been anonymised and into what.
 
 ## Requirements
@@ -33,11 +31,15 @@ The `filinq` register SHALL contain an `anonymizationLink` schema that records t
 
 #### Scenario: Schema passes strict validation
 
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** an `anonymizationLink` object is written without `sourceFileId`
 - **THEN** OR's validator SHALL reject the write with a validation error
 - **AND** no record SHALL be persisted
 
 #### Scenario: Both ID fields are facetable
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
 - **WHEN** the `anonymizationLink` schema is imported via `SettingsInitializer`
 - **THEN** both `sourceFileId` and `anonymizedFileId` SHALL have `"facetable": true` in the persisted schema
@@ -45,6 +47,8 @@ The `filinq` register SHALL contain an `anonymizationLink` schema that records t
 - **AND** an OR search with `anonymizedFileId = <value>` SHALL return matching records
 
 #### Scenario: Register version bump triggers re-import
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
 - **WHEN** `SettingsInitializer::initialize()` runs after the `anonymizationLink` schema is added
 - **THEN** it SHALL detect `info.version "5.3.0" > stored "5.2.0"` via `version_compare`
@@ -81,6 +85,8 @@ The method SHALL use `OCA\OpenRegister\Service\ObjectService` retrieved via `get
 
 #### Scenario: Link failure is non-fatal
 
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **GIVEN** `objectService->saveObject` throws an exception
 - **WHEN** `anonymizeDocument` is called
 - **THEN** the exception SHALL be caught inside `recordAnonymizationLink`
@@ -90,12 +96,16 @@ The method SHALL use `OCA\OpenRegister\Service\ObjectService` retrieved via `get
 
 #### Scenario: Link is NOT written at analysis time
 
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **GIVEN** `extractAndDetectEntities` is called for file 42
 - **WHEN** it completes successfully
 - **THEN** no `anonymizationLink` record SHALL be created or updated in OR
 - **AND** `recordAnonymizationLink` SHALL NOT be called
 
 #### Scenario: Link is NOT written for a failed run
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
 
 - **GIVEN** an anonymisation run for file 42 fails (throws, or returns a failure-status result)
 - **WHEN** `anonymizeDocument` handles that outcome
@@ -120,12 +130,16 @@ GET /api/objects?register=filinq&schema=anonymizationLink&anonymizedFileId=<NC_F
 
 #### Scenario: Forward lookup resolves anonymised file for a source
 
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **GIVEN** an `anonymizationLink` record exists with `sourceFileId: 42` and `anonymizedFileId: 99`
 - **WHEN** the OR search API is queried with `register=filinq&schema=anonymizationLink&sourceFileId=42`
 - **THEN** the response SHALL contain the link record
 - **AND** `anonymizedFileId` SHALL equal `99`
 
 #### Scenario: Reverse lookup resolves source for an anonymised file
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
 
 - **GIVEN** an `anonymizationLink` record exists with `sourceFileId: 42` and `anonymizedFileId: 99`
 - **WHEN** the OR search API is queried with `register=filinq&schema=anonymizationLink&anonymizedFileId=99`
@@ -144,17 +158,23 @@ Per ADR-009, the `recordAnonymizationLink` logic SHALL have unit test coverage o
 
 #### Scenario: Test covers the found→update path (runCount incremented)
 
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **WHEN** `searchObjects` mock returns an existing record with `runCount: 1`
 - **THEN** the test SHALL assert that `saveObject` is called with an object containing `runCount: 2`
 - **AND** the test SHALL assert that `anonymizedFileId` in the saved object reflects the new run
 
 #### Scenario: Test covers the not-found→create path
 
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **WHEN** `searchObjects` mock returns an empty array
 - **THEN** the test SHALL assert that `saveObject` is called with an object containing `runCount: 1`
 - **AND** the test SHALL assert that `sourceFileId` in the saved object matches the input file ID
 
 #### Scenario: Test covers the best-effort failure path
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
 
 - **WHEN** `saveObject` mock throws a `RuntimeException`
 - **THEN** the test SHALL assert that `anonymizeDocument` does NOT throw

@@ -65,7 +65,6 @@ access, as the scenarios below state.
 - THEN each document in the bound folder shows its name, its anonymisation state from `anonymizationLink` and, when the review workbench is installed, its checked state from the `documentReview` gate
 - AND the batch-runs section lists the folder-batch runs for the dossier's folder, deep-linking to the redaction-at-scale progress view when installed
 - AND the publication section shows the `publicationRecord` state when the pipeline is installed
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: The detail reads only what the caller may read
 
@@ -73,7 +72,6 @@ access, as the scenarios below state.
 - WHEN the detail endpoint is called
 - THEN it verifies the caller can read the dossier object before aggregating anything (no IDOR via the dossier id)
 - AND every document listing runs through the caller's Nextcloud filesystem ACLs, so a file the caller cannot see is not listed
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 ### Requirement: Create dossier and inline title rename (REQ-DDDMU-003)
 
@@ -175,7 +173,6 @@ when its capability is absent. The change MUST declare its dependency on
 - THEN **batch anonymize** starts or links the existing folder-batch flow for the bound folder, deep-linking to the redaction-at-scale progress view when installed
 - AND **generate grondslagen PDF** calls `POST api/anonymization/dossier/{dossierId}/grondslagen-pdf`
 - AND **publish** opens the woo-publicatie-pipeline publish entry with the dossier preselected, and is hidden when the pipeline is not installed
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Publish action is presence-gated
 

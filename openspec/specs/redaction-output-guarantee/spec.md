@@ -287,7 +287,6 @@ Rows: `red-certificate` (filinq matrix)
 - WHEN the handler requests its certificate
 - THEN the certificate lists the type person, the count three and the ground
 - AND none of the three names appears in it
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: Values the engine still finds make the copy leaking (REQ-RWB-11)
 

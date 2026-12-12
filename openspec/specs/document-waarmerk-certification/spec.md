@@ -29,7 +29,6 @@ expired certificate MUST be refused.
 - THEN a custody resolver resolves it at seal time only and holds it only in memory
 - AND without interim local custody configured, the resolver uses the fleet credential broker via the stored `credentialRef`
 - AND an interim encrypted-at-rest local custody mode (Nextcloud `ICrypto`) MAY be offered behind the same resolver interface, and is then visibly labelled as local custody in the admin UI
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Admin configures the organisation certificate
 
@@ -66,7 +65,6 @@ The UI and docs MUST NOT claim a qualified seal.
 - AND the `waarmerk` record (in the new `certification` register) carries the document references, `documentHash`, `sealType`, the CMS signature, certificate fingerprint and subject, a high-entropy `verificationCode`, `sealedAt`, `sealedBy` and `status: active`
 - AND after creation only the revocation fields of REQ-DDWMK-005 may change
 - AND the UI and documentation describe the waarmerk as an organisation seal (advanced level at most)
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: WOO officer seals an anonymized PDF
 
@@ -99,7 +97,6 @@ referencing the `anonymizationLinkId`.
 - GIVEN a completed anonymization run
 - WHEN its processing certificate is generated
 - THEN it reads, per AVG Art. 5(2) accountability, the `anonymizationLink` fields (source and anonymized file name/path, `outputFormat`, `replacementCount`, `runCount`, `anonymizedAt`, `anonymizedBy`), the per-entity-type detection/redaction counts of the run and the configured detection-backend identifier
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Processing certificate for an anonymization run
 
@@ -127,14 +124,12 @@ certificate, returning exactly one of `valid`, `hash-mismatch`, `revoked`,
 - AND the page computes the sha256 client-side (WebCrypto) from a locally selected file
 - AND an unknown code, a broken CMS or a certificate mismatch never reports `valid`
 - AND the public endpoints are rate-limited against brute force, verification codes are high-entropy and non-enumerable, and the response for a non-matching code is no existence oracle
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: A seal outlives its certificate
 
 - GIVEN a document sealed while the certificate was valid
 - WHEN it is verified after the certificate expired
 - THEN the result is `valid` with a `certificateExpired: true` advisory
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Citizen verifies a sealed document via the QR
 
@@ -202,7 +197,6 @@ as the board `filinq/FqSigningRequest` draws.
 - WHEN its evidence document is produced
 - THEN it holds the document and its sha256 before and after signing, each signer with name, method and assurance level, and the moments each step happened (sent, opened, signed or declined)
 - AND the signing request page offers "Bewijsdocument downloaden (pdf)" and "Kopie naar dossier"
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: The sender downloads the evidence document
 

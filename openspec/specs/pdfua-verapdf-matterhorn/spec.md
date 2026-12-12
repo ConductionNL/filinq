@@ -32,7 +32,6 @@ as compliant.
 - AND a validator timeout, crash or unparseable output raises a typed error
 - AND document bytes never leave the instance
 - AND when the binary is absent or disabled, the heuristic floor from `pdfua-accessible-output` remains, with an explicit "not validated" state
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Heuristically-tagged PDF fails real Matterhorn validation
 
@@ -68,7 +67,6 @@ surface it.
 - AND it is separate from the PDF/A `conformanceReport` because a document may be PDF/A conformant yet PDF/UA non-conformant, and one shared object would let each run clobber the other
 - AND the document detail view shows its flavour, verdict, failed checkpoints and guidance
 - AND a file not resolvable through the requesting user's folder answers 404, without disclosing whether it exists
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Accessibility conformance report is stored and shown
 
@@ -108,7 +106,6 @@ auto-remediate imported pages in v1.
 - WHEN its guidance is attached
 - THEN a document produced by Filinq's own tagged/accessible output path is advised to be regenerated through Filinq with the accessible output option
 - AND an imported/uploaded PDF or an untagged-mPDF-path output is advised to be re-authored from an accessible source, with the honest statement that Filinq does not retag imported pages
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Imported PDF failing Matterhorn gets honest guidance
 
@@ -141,7 +138,6 @@ NOT be removed or regressed.
 - WHEN they are shown
 - THEN both stay visible, each labelled with its source (heuristic vs validator-backed), consistent with how `verapdf-validation` distinguishes `archival` from heuristic findings
 - AND without the validator, the wave-1 heuristic findings (`pdfua-accessible-output` REQ-DDPUA-003) read "looks tagged", not a conformance verdict
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Validator fail overrides a heuristic pass in the surfaced state
 
@@ -175,7 +171,6 @@ one of the PDF/UA system tags on the file, as the scenarios state.
 - THEN it carries exactly one of `pdfua-conform`, `pdfua-niet-conform` or `pdfua-niet-gecontroleerd`, and the job removed the other two
 - AND a check that did not produce a verdict tags `pdfua-niet-gecontroleerd`
 - AND the listener neither read the file nor ran veraPDF on the request that created it
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: a PDF attached to a publication in opencatalogi is checked
 - GIVEN veraPDF available, and an officer who attaches `besluit.pdf` to a publication in opencatalogi

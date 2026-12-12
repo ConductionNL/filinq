@@ -5,8 +5,6 @@ or_adoption_change: docudesk-adopt-or-abstractions
 
 # Document Register
 
-@e2e exclude Backend data-model spec for the document-domain schemas of the consolidated `filinq` register: schema strict-validation, archival retention (P7Y/P1Y), BatchCorrespondenceJob OR-object lifecycle + notifications, derived calculations (risk/error-count), OR file-attachment report storage, tenant-scope/i18n reads: no browser surface. Covered by PHPUnit (schema/lifecycle/calculation) and Newman (correspondence API).
-
 ## Purpose
 
 Defines the data model for the document-domain schemas that Filinq uses to store correspondence audit logs and huisstijl configuration. These schemas live in the consolidated `filinq` register — the former `document` register was folded into it, so `register=filinq` is the only correct binding. The `report`, `template`, and `entity` schemas originally present in `document_register.json` have been migrated to their authoritative homes: report objects are now OR File Attachments enriched with `x-openregister-calculations` annotations; the `template` schema is likewise carried by the `filinq` register. Three document-domain schemas remain active: `correspondence`, `huisstijl`, and `batchCorrespondenceJob`.
@@ -151,6 +149,8 @@ The `huisstijl` schema stores organisation house-style configuration. Validation
 
 #### Scenario: Malformed huisstijl write is rejected
 
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - **GIVEN** the `huisstijl` schema declares `hardValidation: true`
 - **WHEN** a controller writes a huisstijl record with an invalid colour code or unknown field
 - **THEN** OR's validator SHALL reject the write
@@ -169,12 +169,16 @@ The original `report` schema (previously in `document_register.json`) is replace
 
 #### Scenario: Report data lives on OR file attachment
 
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **GIVEN** a document has been analysed
 - **WHEN** analysis results are persisted
 - **THEN** the results SHALL be stored as properties on the OR file attachment object
 - **AND** the ad-hoc `properties: []` report schema SHALL no longer exist
 
 #### Scenario: Risk level is a calculation, not an ad-hoc write
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
 - **GIVEN** `x-openregister-calculations.riskLevel` is declared on the file-attachment extension
 - **WHEN** entity detection completes
@@ -196,12 +200,16 @@ When the Phase 2 prerequisites ship, document-register reads SHALL be scoped to 
 
 #### Scenario: Tenant scope from composable
 
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **GIVEN** nc-vue `multi-tenancy-context` composable is available
 - **WHEN** a filinq frontend store needs the current tenant
 - **THEN** it SHALL read from `useTenantContext()`, not from user/route state
 - **AND** document-register reads SHALL be scoped to the current tenant
 
 #### Scenario: i18n-aware reads on correspondence
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
 
 - **GIVEN** a client sends `Accept-Language: nl-NL`
 - **WHEN** the response includes a translatable field declared in i18n-source-of-truth
@@ -230,6 +238,8 @@ The `filinq` register SHALL include the `anonymizationLink` schema. The schema S
 - **AND** this traces to GDPR Art. 5(2) accountability (selectielijst category placeholder pending sign-off)
 
 #### Scenario: Document register version is 5.3.0 after config update
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
 - **GIVEN** the current stored `configuration_version` is `5.2.0`
 - **WHEN** `SettingsInitializer::initialize()` detects `info.version "5.3.0"`
@@ -366,6 +376,8 @@ leaf, the API and the intake channels. The media type MUST be read from
 the file's bytes and not from its name.
 
 #### Scenario: An executable is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - GIVEN a policy allowing PDF, ODT and DOCX
 - WHEN a user uploads an executable renamed to `bijlage.pdf`
@@ -508,7 +520,6 @@ Rows: `wk-case-list` (filinq matrix)
 - WHEN the handler sorts on the date column
 - THEN the newest file is first
 - AND sorting on it again puts the oldest first
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: My documents also lists what waits for me (REQ-SCR-006)
 
@@ -521,7 +532,6 @@ Rows: `wk-mine` (filinq matrix)
 - GIVEN a user with one pending signature, one assigned intake document and one document due for review
 - WHEN they open My documents and choose Waiting for me
 - THEN all three are listed, each saying why it waits
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: Every action on a document is in its audit trail (REQ-SCR-007)
 
@@ -534,7 +544,6 @@ Rows: `rec-audit` (filinq matrix)
 - GIVEN a besluit that was registered, signed and downloaded
 - WHEN the handler opens its audit trail
 - THEN the three actions are listed in time order, each with its actor and moment
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: MdtoSupplement Schema in Document Register (REQ-DDTMM-020)
 
@@ -733,6 +742,8 @@ into OpenRegister with zero configuration-validation errors.
 
 #### Scenario: Register imports cleanly with the leaf declarations
 
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - GIVEN the updated `filinq_register.json`
 - WHEN it is imported into OpenRegister
 - THEN `linkedTypes` and `mailObjectTemplate` validation SHALL pass with zero errors
@@ -819,6 +830,8 @@ category remains.
 
 #### Scenario: Gate blocks placeholder categories
 
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **GIVEN** a seeded `documentType` still carries `selectielijstCategory:
   "TODO-brief"`
 - **WHEN** the seed-lint test runs
@@ -835,6 +848,8 @@ the imported `document` schema retains `hardValidation`, its
 OpenRegister issue MUST be filed rather than a Filinq-side workaround added.
 
 #### Scenario: Upgrade re-imports without duplication
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
 - **GIVEN** an existing install with the pre-change register
 - **WHEN** the app upgrades to the bumped `info.version`

@@ -114,4 +114,3 @@ Rows: `det-overview` (filinq matrix)
 - THEN the two documents are listed with their entity types and counts
 - AND only the unanonymised one is marked as without an anonymised copy
 - AND no name or BSN is shown
-- @e2e exclude specification only; the change that builds it adds the Playwright test

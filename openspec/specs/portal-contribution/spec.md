@@ -196,4 +196,3 @@ Rows: `sh-portal` (filinq matrix)
 - WHEN the requester opens the request in the portal
 - THEN the besluit is listed and downloads
 - AND the internal advice is not listed
-- @e2e exclude specification only; the change that builds it adds the Playwright test
