@@ -1029,3 +1029,90 @@ test.describe('previews by file type', () => {
 		await expect.poll(async () => (await summary(page)).selected).toBe(before.selected + (wasChecked ? -1 : 1))
 	})
 })
+
+test.describe('overriding a pre-applied rule', () => {
+	test.setTimeout(240_000)
+
+	/** A prohibition and a standing consent of this run, and a text naming both. */
+	const PROHIBITED = `Getuige Zeta ${Date.now()}`
+	const CONSENTED = `Proefstad Holding ${Date.now()}`
+	const PATH = `/DocuDesk/${RUN}-override.txt`
+	const TEXT = [
+		`Verslag ${RUN}.`,
+		'',
+		`Aanwezig: ${PROHIBITED} namens ${CONSENTED}.`,
+		'Contact: pieter.devries@example.nl.',
+		'',
+	].join('\n')
+	const prohibitionBody = {
+		primaryName: PROHIBITED,
+		reason: 'review-workbench override e2e fixture',
+		entityType: 'PERSON',
+		matchRules: [{ type: 'exact', value: PROHIBITED }],
+	}
+
+	// @e2e anonymization-review-workbench::overriding-a-pre-applied-rule-and-its-badge
+	test('a standing-consent override is kept, a prohibition override meets the prohibition gate, and both badges link to their rule', async ({ page, request }) => {
+		const madeProhibition = await request.post(PROHIBITIONS_API, { headers: OCS, data: { ...prohibitionBody, active: true } })
+		expect(madeProhibition.status(), await madeProhibition.text()).toBe(201)
+		const prohibition: Rule = await madeProhibition.json()
+		const madeConsent = await request.post(CONSENTS_API, {
+			headers: OCS,
+			data: { entityText: CONSENTED, entityType: 'ORGANIZATION', consentMethod: 'paper', matchRules: [{ type: 'normalized', value: CONSENTED }] },
+		})
+		expect(madeConsent.status(), await madeConsent.text()).toBe(201)
+		const consent: Rule = await madeConsent.json()
+
+		try {
+			// GIVEN a document in which the prohibited name is detected (the
+			// prohibition is on OpenRegister's always list) and the consented
+			// organisation is marked, so both rules pre-apply.
+			const fileId = await seedFile(request, PATH, TEXT)
+			await extract(request, fileId)
+			const manual = await request.post(`/index.php/apps/openregister/api/files/${fileId}/manual-entities`, {
+				headers: OCS,
+				data: { value: CONSENTED, type: 'ORGANIZATION', wholeWord: true, caseSensitive: true },
+			})
+			expect(manual.ok(), await manual.text()).toBe(true)
+			await extract(request, fileId)
+
+			await openWorkbench(page, fileId, PATH, 'text/plain')
+			const prohibitedBox = includeBox(page, PROHIBITED)
+			const consentedBox = includeBox(page, CONSENTED)
+			await expect(prohibitedBox, 'the prohibition pre-includes its entity').toBeChecked()
+			await expect(consentedBox, 'the standing consent pre-excludes its entity').not.toBeChecked()
+
+			// AND both badges link to the matched rule's detail view.
+			const prohibitionBadge = rowOf(page, PROHIBITED).getByTestId('policy-badge-prohibition')
+			const consentBadge = rowOf(page, CONSENTED).getByTestId('policy-badge-standingConsent')
+			await expect(prohibitionBadge).toHaveText(`Always anonymise: ${PROHIBITED}`)
+			await expect(prohibitionBadge).toHaveAttribute('href', new RegExp(`/policy/prohibitions\\?rule=${ruleId(prohibition)}$`))
+			await expect(consentBadge).toContainText('Never anonymise:')
+			await expect(consentBadge).toHaveAttribute('href', new RegExp(`/policy/standing-consents\\?rule=${ruleId(consent)}$`))
+
+			// WHEN the reviewer overrides the standing consent, THEN the override is kept.
+			await consentedBox.click()
+			await expect(consentedBox).toBeChecked()
+			// WHEN the reviewer overrides the prohibition, THEN the prohibition gate answers.
+			await prohibitedBox.click()
+			// (a certain match is the absolute tier: refused in the row, no release offered)
+			await expect(rowOf(page, PROHIBITED)).toContainText('Entity is on the publication prohibition list; skipping is not allowed.')
+			await expect(prohibitedBox, 'a refused skip leaves the entity included').toBeChecked()
+
+			// After a reload both stand: the consent override kept, the prohibition kept.
+			await openWorkbench(page, fileId, PATH, 'text/plain')
+			await expect(includeBox(page, CONSENTED), 'the consent override is stored').toBeChecked()
+			await expect(includeBox(page, PROHIBITED)).toBeChecked()
+			await expect(rowOf(page, CONSENTED).getByTestId('policy-badge-standingConsent')).toBeVisible()
+
+			// The consent badge opens the standing-consent list on its rule.
+			await rowOf(page, CONSENTED).getByTestId('policy-badge-standingConsent').click()
+			await expect(page).toHaveURL(new RegExp(`/policy/standing-consents\\?rule=${ruleId(consent)}`))
+			await expect(page.locator('#content, .app-content, main').first()).toContainText(CONSENTED)
+		} finally {
+			await request.delete(`${CONSENTS_API}/${ruleId(consent)}`, { headers: OCS })
+			// Prohibitions are archival: deactivate instead of delete.
+			await request.put(`${PROHIBITIONS_API}/${ruleId(prohibition)}`, { headers: OCS, data: { ...prohibitionBody, active: false } })
+		}
+	})
+})

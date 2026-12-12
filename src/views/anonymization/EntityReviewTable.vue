@@ -120,7 +120,7 @@
 								})
 							"
 							:checked="item.e.included"
-							@change="onIncludeToggle(item)" />
+							@change="onIncludeToggle(item, $event)" />
 					</td>
 					<td>
 						<span class="badge">{{ entityTypeLabel(item.e.type) }}</span>
@@ -435,11 +435,20 @@ export default {
 		/**
 		 * The include checkbox: the reviewer's explicit decision on this finding.
 		 *
+		 * The box shows the stored decision, not the click: the store flips
+		 * `included` only when the guarded write succeeds, so a refused skip
+		 * (a prohibition) would otherwise leave the box unticked over an
+		 * entity that is still anonymised.
+		 *
 		 * @param {{e: object, idx: number}} item The row.
+		 * @param {Event} event The change event of the checkbox.
 		 * @return {void}
 		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 		 */
-		onIncludeToggle(item) {
+		onIncludeToggle(item, event) {
+			if (event?.target) {
+				event.target.checked = !!item.e.included
+			}
 			item.e._explicitDecision = true
 			this.$emit('toggle', item.idx)
 		},
