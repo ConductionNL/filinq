@@ -176,4 +176,3 @@ corresponding processing-log entry (`collectedInto` = the request reference).
 - GIVEN an instance without the woo-request-workflow capability
 - WHEN the entity detail renders
 - THEN no Woo-collection action is offered
-- @e2e exclude absent-capability rendering permutation — covered by component tests and PHPUnit presence-gate tests (tests/unit/Service/EntitySearchServiceTest.php)

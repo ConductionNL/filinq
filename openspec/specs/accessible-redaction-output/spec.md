@@ -61,14 +61,12 @@ and MUST NOT crash.
 - GIVEN a redaction whose processing result reports `preserved: true` with equal before/after tag counts
 - WHEN the operator opens the document report
 - THEN an "accessibility preserved" state is shown with the tag counts
-- @e2e exclude a real preserved redaction needs OpenRegister's tag-preserving engine on the instance; the note is a pure mapping of the run's structurePreservation — covered by vitest (tests/vitest/redactionAccessibility.spec.js)
 
 #### Scenario: Degraded redaction shows a prominent flag with loss reasons
 
 - GIVEN a redaction whose result reports `requested: true, preserved: false` with a `lossReasons` entry
 - WHEN the report renders
 - THEN a prominent "accessibility degraded" flag is shown with the loss reasons
-- @e2e exclude a degraded redaction needs a tagged fixture and OpenRegister's engine on the instance; the flag and the readable loss reasons are covered by vitest (tests/vitest/redactionAccessibility.spec.js)
 
 #### Scenario: Absent block is reported as unknown, never false-preserved
 

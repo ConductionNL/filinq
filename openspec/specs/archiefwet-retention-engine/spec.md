@@ -210,7 +210,6 @@ controllers or a parallel approval path.
 - THEN the index shows each list's status, object count and created date
 - AND the detail view lists each proposed object with title, schema, register, archiefactiedatum and selectielijst category
 - AND full approval is offered when no object is excluded
-- @e2e exclude column mapping and approval-mode selection; covered by vitest (tests/vitest/destructionLists.spec.js)
 
 #### Scenario: Access control is OpenRegister's 403, not UI hiding
 

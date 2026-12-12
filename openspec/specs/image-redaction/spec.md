@@ -101,7 +101,6 @@ is unavailable; an empty result MUST NOT imply "no signatures".
 - WHEN the review workbench renders a scanned document
 - THEN it shows that signature detection is not available on this instance
 - AND no `SIGNATURE` rows are fabricated
-- @e2e exclude capability-flag rendering branch — covered by PHPUnit (tests/unit/Service/ImageRedactionServiceTest.php) and Vitest on the workbench state
 
 ### Requirement: Redaction burns pixels irreversibly (REQ-DDIMR-004)
 
@@ -209,4 +208,3 @@ on its `anonymizationLink`. A page outside the document, `fromPage` after
 - GIVEN a 4-page document
 - WHEN the reviewer enters pages 3 to 6
 - THEN the decision is refused naming the page count
-- @e2e exclude a validation; covered by PHPUnit `ScopeRedactionServiceTest::testARangeBeyondTheLastPageIsRefused`

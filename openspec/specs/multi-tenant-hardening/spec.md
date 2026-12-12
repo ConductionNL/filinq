@@ -107,7 +107,6 @@ organisation cannot be resolved, Filinq MUST fail closed.
 - WHEN the user opens an organisation-scoped Filinq view
 - THEN the view shows an empty state: no organisation-scoped objects rather than all objects
 - AND no cross-organisation data is returned
-- @e2e exclude requires forcing an inconsistent OR membership state not reproducible in the e2e environment — covered by PHPUnit (tests/unit/Service/ActiveOrganisationFailClosedTest.php)
 
 ### Requirement: Per-organisation template library and branding (REQ-DDMTH-004)
 

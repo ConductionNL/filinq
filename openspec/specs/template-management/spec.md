@@ -341,7 +341,6 @@ MUST NOT save.
 - GIVEN another user holds the template's edit lock
 - WHEN an editor opens the template
 - THEN the editor reads "Locked by" with that user's name and the save button is disabled
-- @e2e exclude lock contention needs two sessions; covered by PHPUnit in `TemplatesControllerLockingTest`
 
 ### Requirement: Template Version Snapshotting and Retrieval (REQ-TMPL-08)
 

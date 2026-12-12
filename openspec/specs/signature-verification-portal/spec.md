@@ -49,7 +49,6 @@ token exists. What the page shows is set out in the scenarios below.
 - WHEN the page renders
 - THEN it shows an overall verdict, per-signature status, signature level, the signer as asserted, an audit summary and, when the document carries a seal, its waarmerk status
 - AND it MAY offer a client-side WebCrypto re-hash of a locally selected copy against the recorded `contentHash`, without uploading the file
-- @e2e exclude page content detail; covered by vitest (src/views/verify/PublicSignatureVerification.spec.js)
 
 ### Requirement: Content integrity and signer identity are presented as distinct guarantees (REQ-DDSVP-002)
 

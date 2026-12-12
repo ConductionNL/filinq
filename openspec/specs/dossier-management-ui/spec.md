@@ -179,7 +179,6 @@ when its capability is absent. The change MUST declare its dependency on
 - GIVEN an instance without the woo-publicatie-pipeline
 - WHEN the dossier detail renders
 - THEN no publish action is offered and the publication section explains the capability is not installed
-- @e2e exclude absent-capability rendering permutation — covered by component tests and PHPUnit presence-gate tests (tests/unit/Service/DossierManagementServiceTest.php)
 
 ### Requirement: Lifecycle rendering and transitions (REQ-DDDMU-007)
 
@@ -248,7 +247,6 @@ writes are full-payload saves and MUST NOT null the dossier's other fields.
 - WHEN the index and the detail render
 - THEN the entry shows as a visible "missing/inaccessible" marker, never silently dropped
 - AND the detail view still renders
-- @e2e exclude covered by PHPUnit (tests/unit/Service/DossierManagementServiceTest.php::testUnresolvableMembershipReferenceIsSurfaced, ::testIndexReportsMissingSeparately)
 
 ### Requirement: Renaming a dossier keeps the bound home folder in sync (REQ-DDDMU-009)
 
@@ -271,4 +269,3 @@ folders. Only the dossier's own home folder is ever renamed.
 - GIVEN a dossier whose parent already contains a sibling folder with the target name
 - WHEN the operator renames the dossier to that name
 - THEN the dossier object is renamed, the bound folder is left unchanged, and the UI shows a readable warning that the folder could not be renamed
-- @e2e exclude filesystem collision path — covered by PHPUnit tests (tests/unit/Service/DossierManagementServiceTest.php)

@@ -194,7 +194,6 @@ A folder or dossier anonymise SHALL send only the files whose findings a person 
 - GIVEN a folder with one checked and one unchecked file
 - WHEN the folder is anonymised
 - THEN only the checked file is sent and the unchecked file is listed as still needing a check
-- @e2e exclude pinned by `folderAnonymization.spec.js` and `anonymization.spec.js`
 
 ### Requirement: My documents shows who checked a file (REQ-RWB-08)
 
@@ -204,7 +203,6 @@ My documents SHALL show per file whether a review mark exists, and on hover who 
 - GIVEN a page with one checked and one unchecked file
 - WHEN the list renders
 - THEN the first row says Gecontroleerd and the second Niet gecontroleerd
-- @e2e exclude pinned by `RedactionOutputControllerTest::testTheStatusLeavesOutFilesTheCallerCannotOpen` and `reviewMark.spec.js`
 
 <!-- Added by redaction-four-eyes-setting (openspec/changes/archive/2026-11-20-redaction-four-eyes-setting). -->
 

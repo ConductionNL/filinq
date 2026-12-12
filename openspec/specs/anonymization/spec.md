@@ -1049,7 +1049,6 @@ The widget MUST accept Word (.docx), ODT, PDF, plain text and email (.eml) files
 - **GIVEN** the widget on the Nextcloud dashboard
 - **WHEN** the user drops `brief.odt` and `melding.eml`
 - **THEN** both files are accepted and the upload dialog opens for them
-- @e2e exclude the Nextcloud dashboard page is outside the app's e2e harness, covered by tests/vitest/anonymizationWidgetMerged.spec.js
 
 #### Scenario: An unsupported file is skipped with a message
 
