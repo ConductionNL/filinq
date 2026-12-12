@@ -47,8 +47,11 @@
 
 // @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#failed-write-back-is-visible-and-retryable
 // @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#admin-sees-per-source-health
+// @e2e openspec/specs/zgw-document-bridge/spec.md#admin-sees-per-source-health
 // @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#empty-state-without-openconnector
+// @e2e openspec/specs/zgw-document-bridge/spec.md#empty-state-without-openconnector
 // @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#badge-on-a-bridge-document
+// @e2e openspec/specs/zgw-document-bridge/spec.md#badge-on-a-bridge-document
 
 import type { APIRequestContext, Page } from '@playwright/test'
 

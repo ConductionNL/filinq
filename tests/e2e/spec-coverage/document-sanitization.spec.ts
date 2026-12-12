@@ -13,8 +13,11 @@
  */
 
 // @e2e openspec/changes/archive/2026-11-21-document-sanitization/specs/document-sanitization/spec.md#office-document-is-sanitized-into-a-derivative
+// @e2e openspec/specs/document-sanitization/spec.md#office-document-is-sanitized-into-a-derivative
 // @e2e openspec/changes/archive/2026-11-21-document-sanitization/specs/document-sanitization/spec.md#report-shows-category-counts-not-content
+// @e2e openspec/specs/document-sanitization/spec.md#report-shows-category-counts-not-content
 // @e2e openspec/changes/archive/2026-11-21-document-sanitization/specs/document-sanitization/spec.md#unsanitized-hand-off-warns
+// @e2e openspec/specs/document-sanitization/spec.md#unsanitized-hand-off-warns
 
 import type { Page } from '@playwright/test'
 
