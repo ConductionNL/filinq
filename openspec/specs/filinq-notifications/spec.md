@@ -7,8 +7,6 @@ status: done
 ## Purpose
 Defines the notification rules for Filinq's signing, document, consent, and correspondence schemas, declared in OpenRegister's verified `x-openregister-notifications` dialect. Rules route to confirmed Nextcloud user IDs, groups, and object-ACL recipients only, deliberately never notifying external data-subject email addresses, and approximate status-transition triggers where the engine cannot yet express field-change conditions. This keeps Filinq's automated notifications staff-safe and aligned with the supported notification engine.
 
-@e2e exclude Backend schema notification-rule declarations (x-openregister-notifications dialect) with no browser surface. Covered by PHPUnit schema-validation tests and the OR notification-engine integration suite.
-
 A download of a file filinq owns is recorded and the declared watchers
 are told while it is happening, through the verified notification engine
 dialect and its staff-only routing. Parity register row 13.39, rating
@@ -21,6 +19,7 @@ dialect and its staff-only routing. Parity register row 13.39, rating
 `signerRecord`, `signingRequest`, `publicationConsent`, and `correspondence` MUST declare `x-openregister-notifications` using only verified keys: `trigger.type`, `channels[]`, `recipients[]`, and inline `subject{nl,en}`.
 
 #### Scenario: Signer receives a created-trigger notification
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - **GIVEN** a `signerRecord` is created per signer when a signing request fans out
 - **WHEN** the signingRequested rule is declared
@@ -32,6 +31,7 @@ dialect and its staff-only routing. Parity register row 13.39, rating
 `publicationConsent.contactEmail` is an external email string, not a uid. No rule MUST route to it. The objection-deadline rule MUST notify staff only (`kind:groups` Woo/records officers and/or `kind:object-acl` manage).
 
 #### Scenario: Objection deadline notifies staff, never the data subject
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - **GIVEN** `publicationConsent.contactEmail` holds an external email
 - **WHEN** the objectionDeadline rule is declared
@@ -43,6 +43,7 @@ dialect and its staff-only routing. Parity register row 13.39, rating
 Where the engine cannot express "fire only when status = failed/COMPLETED" (a field-change pattern), rules MUST be approximated via `created` or `scheduled`+`filter`, and the precise form documented as deferred to `notification-updated-field-change-condition` or a named transition action.
 
 #### Scenario: Correspondence failure approximated by created
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - **GIVEN** `correspondence.status` is `generated` or `failed` and no `filter` on `created` is confirmed
 - **WHEN** the correspondenceFailed rule is declared
@@ -62,6 +63,7 @@ external address and never an empty recipient list. The descriptor
 version MUST be bumped, or `SettingsInitializer` never imports the rule.
 
 #### Scenario: A jammed scanner produces a message
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - GIVEN a document whose reading failed
 - WHEN the scheduled rule next runs
@@ -69,6 +71,7 @@ version MUST be bumped, or `SettingsInitializer` never imports the rule.
 - AND it addresses the records officers group
 
 #### Scenario: The filter names a property that exists
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - GIVEN the rule filters on `readingState`
 - WHEN the descriptor is read
@@ -86,6 +89,7 @@ Europe/Amsterdam). The same holds for the readingFailed rules on
 still in the inbox and still assignable by hand.
 
 #### Scenario: Four hundred failures at two in the morning
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - GIVEN a scanner that jams and fails every page it holds
 - WHEN the rule fires
@@ -93,6 +97,7 @@ still in the inbox and still assignable by hand.
 - AND it arrives at the declared local time
 
 #### Scenario: The registrar can still work
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - GIVEN a registrar reading the message
 - WHEN they open the inbox
@@ -133,12 +138,14 @@ notification on the download path; it MUST enqueue that work, per
 ADR-078.
 
 #### Scenario: A handler downloads a document
+<!-- @e2e exclude THEN is a stored download record, written on the server; no page shows it in this scenario -->
 
 - GIVEN a document filinq owns
 - WHEN a handler downloads it from the web interface
 - THEN a download record names the file, the version, the moment, the route `ui` and the handler
 
 #### Scenario: A public link download names the link, not a person
+<!-- @e2e exclude THEN is a stored download record for an anonymous public-link download; no page shows it -->
 
 - GIVEN a file shared by public link
 - WHEN somebody downloads it through that link
@@ -152,6 +159,7 @@ ADR-078.
 - @e2e exclude non-browser routes; covered by PHPUnit and Newman per route
 
 #### Scenario: The download does not wait for the notification
+<!-- @e2e exclude timing property of the download path (notification enqueued, not delivered inline); not observable in a page -->
 
 - GIVEN a document with watchers declared
 - WHEN it is downloaded
@@ -169,12 +177,14 @@ Repeated downloads of the same document by the same person inside a
 declared window MUST collapse to one notification.
 
 #### Scenario: The steward is told
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - GIVEN a document whose steward is declared
 - WHEN somebody else downloads it
 - THEN the steward is notified, naming the document, the person and the moment
 
 #### Scenario: A watcher is told, and nobody else
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - GIVEN a case one jurist watches and two colleagues do not
 - WHEN a document on that case is downloaded
@@ -188,6 +198,7 @@ declared window MUST collapse to one notification.
 - @e2e exclude register import validation; covered by PHPUnit on the register descriptor
 
 #### Scenario: Ten clicks are one notification
+<!-- @e2e exclude notification rule declared on the schema and fired by OpenRegister's background notification engine; the message lands in an inbox outside the page under test -->
 
 - GIVEN a person downloading the same document ten times inside the declared window
 - WHEN the notifications are delivered
