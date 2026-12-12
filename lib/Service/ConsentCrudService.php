@@ -154,12 +154,11 @@ class ConsentCrudService implements ConsentCrudServiceInterface {
 		// them (security finding #283) is a regression and the multitenancy
 		// half is genuinely load-bearing.
 		//
-		// ⚠️ But this is NOT what stops one user reading another's consent
-		// record, and this comment used to imply that it was. The
-		// `publicationConsent` schema declares `"authorization": null` in
-		// `lib/Settings/filinq_register.json`, and OpenRegister treats an
-		// unconfigured authorization cascade as OPEN — so the per-object RBAC
-		// half permits the read for any authenticated caller in the org.
+		// The `publicationConsent` schema's authorization block in
+		// `lib/Settings/filinq_register.json` lets the owner, policy admins and
+		// woo-officers read a record; it must keep naming every group in
+		// ConsentOfficers::GROUPS, or an officer gets 404 here on records
+		// someone else opened.
 		//
 		// The control that actually closes #283 is
 		// `ConsentController::canAccessConsent()`, which compares
