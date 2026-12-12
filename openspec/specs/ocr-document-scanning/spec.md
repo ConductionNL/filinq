@@ -13,8 +13,6 @@ status: in-progress
 
 Provides OCR (Optical Character Recognition) text extraction from scanned and image-based documents using Tesseract OCR. Enables the anonymization pipeline to process scanned PDFs, TIFF, PNG, and JPG files by extracting text locally before entity detection. All processing runs 100% on the server with no external cloud dependencies, in compliance with Filinq's local processing standard.
 
-@e2e exclude pure backend OCR service (OcrService wraps Tesseract) — no dedicated UI surface; extraction, detection, configuration and degradation behavior verified by PHPUnit.
-
 ## Requirements
 
 ### Requirement: OCR Text Extraction (REQ-OCR-01)
@@ -24,18 +22,21 @@ Provides OCR (Optical Character Recognition) text extraction from scanned and im
 The system SHALL extract text from image-based documents (scanned PDFs, TIFF, PNG, JPG) using Tesseract OCR, running 100% locally on the server with no external cloud service calls.
 
 #### Scenario: Extract text from a scanned PDF
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 - GIVEN a scanned PDF containing no embedded text
 - WHEN OcrService processes the file
 - THEN each page SHALL be converted to an image via Imagick and run through Tesseract
 - AND the extracted text SHALL be returned
 
 #### Scenario: Extract text from an image file
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 - GIVEN an image file (PNG, JPG, or TIFF)
 - WHEN OcrService processes the file
 - THEN Tesseract SHALL extract the text directly from the image
 - AND the extracted text SHALL be returned
 
 #### Scenario: Skip OCR for digital-born PDFs
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 - GIVEN a digital-born PDF that already contains embedded text
 - WHEN the file is evaluated for OCR
 - THEN OCR SHALL be skipped
@@ -48,16 +49,19 @@ The system SHALL extract text from image-based documents (scanned PDFs, TIFF, PN
 The system SHALL automatically detect whether a file requires OCR based on MIME type and text content.
 
 #### Scenario: Image MIME types trigger OCR
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 - GIVEN a file with an image MIME type (image/png, image/jpeg, image/tiff)
 - WHEN OCR detection runs
 - THEN OCR SHALL always be triggered
 
 #### Scenario: PDF with no text falls back to OCR
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 - GIVEN a PDF file
 - WHEN TextExtractionService returns empty text
 - THEN the file SHALL fall back to OCR
 
 #### Scenario: Non-image non-PDF files skip OCR
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 - GIVEN a file that is neither an image nor a PDF
 - WHEN OCR detection runs
 - THEN OCR SHALL be skipped
@@ -70,12 +74,14 @@ The system SHALL automatically detect whether a file requires OCR based on MIME 
 The system SHALL support configurable Tesseract language models and DPI, defaulting to Dutch and English (nld+eng) and 300 DPI respectively.
 
 #### Scenario: Configurable language models
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 - GIVEN an admin configures Tesseract language models
 - WHEN an OCR operation runs
 - THEN the custom language configuration SHALL be passed to Tesseract for all OCR operations
 - AND the default SHALL be nld+eng when unset
 
 #### Scenario: Configurable DPI
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 - GIVEN an admin configures the PDF-to-image DPI
 - WHEN a PDF-to-image conversion runs
 - THEN the custom DPI configuration SHALL be used for all conversions
@@ -88,6 +94,7 @@ The system SHALL support configurable Tesseract language models and DPI, default
 The system SHALL continue to function normally when the Tesseract binary is not installed.
 
 #### Scenario: Tesseract unavailable
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 - GIVEN the Tesseract binary is not installed
 - WHEN a file that would require OCR is processed
 - THEN OCR processing SHALL be skipped with a warning log
@@ -132,6 +139,7 @@ The system SHALL report OCR confidence scores and track an ocrProcessed flag per
 When OCR recognises text in a scanned PDF, Filinq SHALL write that text into the file as an invisible text layer behind the page images, so a search in Nextcloud or OpenRegister finds the file by its words. The page images SHALL stay unchanged and the file before the run SHALL stay available as a file version. An image file (PNG, JPEG, TIFF) SHALL get a searchable PDF beside it.
 
 #### Scenario: A scanned letter is found by a word on its page
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 
 - **GIVEN** a scanned PDF without a text layer that reads "Bezwaar tegen besluit"
 - **WHEN** OCR runs on the file
@@ -140,12 +148,14 @@ When OCR recognises text in a scanned PDF, Filinq SHALL write that text into the
 - **AND** the previous version of the file is still in its version history
 
 #### Scenario: A photographed page gets a searchable copy
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 
 - **GIVEN** a JPEG of a printed page
 - **WHEN** OCR runs on the file
 - **THEN** a PDF with the image and its text layer is stored beside the JPEG
 
 #### Scenario: A final or signed PDF keeps its bytes
+<!-- @e2e exclude OCR service on the server (Imagick + Tesseract binaries); no page involved -->
 
 - **GIVEN** a scanned PDF that is final, under signature, or the source of an anonymised copy
 - **WHEN** OCR runs on the file, by hand or as the automatic extraction fallback
