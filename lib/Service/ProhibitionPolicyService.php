@@ -564,8 +564,8 @@ class ProhibitionPolicyService {
 	 */
 	private static function reviewerIncluded(mixed $relation): bool {
 		if (is_object($relation) === false
-			|| method_exists($relation, 'getRedactionDecision') === false
-			|| method_exists($relation, 'getDecidedBy') === false
+			|| is_callable([$relation, 'getRedactionDecision']) === false
+			|| is_callable([$relation, 'getDecidedBy']) === false
 		) {
 			return false;
 		}

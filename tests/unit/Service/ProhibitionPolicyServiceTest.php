@@ -239,13 +239,15 @@ class ProhibitionPolicyServiceTest extends TestCase {
 	 */
 	public function testStandingConsentKeepsTheReviewersInclude(): void {
 		$consent = ['kind' => PolicyMatchService::KIND_STANDING_CONSENT, 'uuid' => 'c1', 'primaryName' => 'Gemeente', 'bases' => []];
-		$byReviewer = new class {
-			public function getRedactionDecision(): string { return 'redact'; }
-			public function getDecidedBy(): ?string { return 'admin'; }
+		// Nextcloud entities answer their getters through __call, so the
+		// doubles do too: a method_exists() guard would never see them.
+		$byReviewer = new class extends \OCP\AppFramework\Db\Entity {
+			protected $redactionDecision = 'redact';
+			protected $decidedBy = 'admin';
 		};
-		$byRule = new class {
-			public function getRedactionDecision(): string { return 'redact'; }
-			public function getDecidedBy(): ?string { return null; }
+		$byRule = new class extends \OCP\AppFramework\Db\Entity {
+			protected $redactionDecision = 'redact';
+			protected $decidedBy = null;
 		};
 		$mapper = $this->getMockBuilder(\stdClass::class)->addMethods(['find', 'updateDecisionMetadata'])->getMock();
 		$mapper->method('find')->willReturnCallback(fn (int $id) => $id === 1 ? $byReviewer : $byRule);
