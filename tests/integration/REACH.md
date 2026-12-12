@@ -68,3 +68,7 @@ answer (76 requests, recorded twice on a clean Nextcloud 34 + PostgreSQL 16 with
 `strengthen.py` from the cov tools on the state branch). The identity callback calls
 (non-admin, admin) no longer follow the 303 they assert, and check it leads back to
 the signing folder with `stepUp=failed`.
+
+`-write` got the same pass (253 requests). Its empty-body `POST /api/case-archive/manifest`
+calls (non-admin, admin) now assert the 400 that names the missing register, schema and
+id (the answer since #2791) instead of the old 200 with an empty bundle.
