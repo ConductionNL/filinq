@@ -757,14 +757,14 @@
                 },
                 "x-openregister-calculations": {
                     "errorRate": {
-                        "expression": "errorCount / recipientCount",
+                        "expression": {"if": [{"gt": [{"coalesce": [{"prop": "recipientCount"}, 0]}, 0]}, {"/": [{"coalesce": [{"prop": "errorCount"}, 0]}, {"prop": "recipientCount"}]}, {"lit": 0}]},
                         "type": "number",
                         "format": "float",
                         "description": "Ratio of failed generations over total recipients (0.0 – 1.0)",
                         "readOnly": true
                     },
                     "successRate": {
-                        "expression": "completedCount / recipientCount",
+                        "expression": {"if": [{"gt": [{"coalesce": [{"prop": "recipientCount"}, 0]}, 0]}, {"/": [{"coalesce": [{"prop": "completedCount"}, 0]}, {"prop": "recipientCount"}]}, {"lit": 0}]},
                         "type": "number",
                         "format": "float",
                         "description": "Ratio of successfully generated letters over total recipients",
