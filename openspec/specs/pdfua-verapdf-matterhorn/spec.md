@@ -152,7 +152,6 @@ NOT be removed or regressed.
 - GIVEN no veraPDF binary and a PDF that passes the wave-1 heuristics
 - WHEN the operator views its accessibility state
 - THEN the state is presented as a heuristic "looks tagged" result, not a PDF/UA conformance verdict
-- @e2e exclude presentation-labelling branch — covered by Vitest on the accessibility panel state
 
 ### Requirement: Every PDF attached to an OpenRegister object is checked for PDF/UA (REQ-DDPUM-006)
 

@@ -105,7 +105,6 @@ consumer as a file beside the first document.
 - GIVEN the leaf on a case with documents
 - WHEN the handler ticks one document
 - THEN the leaf says "Choose at least two documents" and the merge button stays disabled
-- @e2e exclude covered by tests/vitest/mergeSelection.spec.js (canMerge)
 
 #### Scenario: Descriptor and JS registration agree
 

@@ -183,4 +183,3 @@ valid seal).
 - GIVEN an unsanitized PDF
 - WHEN the user opens the waarmerk seal action
 - THEN the dialog shows that the artifact is not sanitized, with a link to sanitize first
-- @e2e exclude dialog-state wiring — covered by Vitest component tests on the seal dialog state

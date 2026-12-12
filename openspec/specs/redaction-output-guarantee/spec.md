@@ -194,7 +194,6 @@ A folder or dossier anonymise SHALL send only the files whose findings a person 
 - GIVEN a folder with one checked and one unchecked file
 - WHEN the folder is anonymised
 - THEN only the checked file is sent and the unchecked file is listed as still needing a check
-- @e2e exclude pinned by `folderAnonymization.spec.js` and `anonymization.spec.js`
 
 ### Requirement: My documents shows who checked a file (REQ-RWB-08)
 

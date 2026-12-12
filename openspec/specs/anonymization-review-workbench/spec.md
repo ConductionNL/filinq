@@ -410,4 +410,3 @@ the argument contract the scenarios state.
 - GIVEN a delivered file of a type no in-app viewer renders
 - WHEN the view is mounted
 - THEN that pane says "This file type cannot be previewed." and offers the file through the pane's download link
-- @e2e exclude a rendering branch; covered by Jest `src/components/compare/DocumentCompare.spec.js`
