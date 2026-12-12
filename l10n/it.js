@@ -1895,7 +1895,9 @@ OC.L10N.register(
         "_Print %n sheet_::_Print %n sheets_": ["Stampa %n foglio","Stampa %n fogli"],
         "_%n document is waiting for your signature_::_%n documents are waiting for your signature_": ["%n documento è in attesa della tua firma","%n documenti sono in attesa della tua firma"],
         "_%n document could not be read and nobody in \"{group}\" will be told. Add at least one person to that group._::_%n documents could not be read and nobody in \"{group}\" will be told. Add at least one person to that group._": ["%n documento non è stato letto e nessuno in \"{group}\" verrà avvisato. Aggiungi almeno una persona a quel gruppo.","%n documenti non sono stati letti e nessuno in \"{group}\" verrà avvisato. Aggiungi almeno una persona a quel gruppo."],
-        "Field %1$s is too long: at most %2$s characters": "Il campo %1$s è troppo lungo: al massimo %2$s caratteri"
+        "Field %1$s is too long: at most %2$s characters": "Il campo %1$s è troppo lungo: al massimo %2$s caratteri",
+        "Policy match kind": "Tipo di corrispondenza con la regola",
+        "Which kind of policy record policyMatch points at: prohibition or standing_consent. Set by the server with policyMatch; the standing-consent override of publicationDecision keys on it.": "Il tipo di record di regola a cui punta policyMatch: prohibition o standing_consent. Impostato dal server insieme a policyMatch; la sostituzione di publicationDecision da parte di un consenso permanente si basa su di esso."
     },
     "nplurals=2; plural=(n != 1);"
 )
