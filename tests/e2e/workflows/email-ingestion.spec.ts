@@ -14,7 +14,7 @@
  */
 
 // @e2e openspec/specs/email-ingestion/spec.md#dropped-emails-are-filed-into-the-mapped-dossier
-// @e2e openspec/specs/email-ingestion/spec.md#filed-email-gets-its-pdf-a-derivative
+// @e2e email-ingestion::filed-email-gets-its-pdfa-derivative
 
 import { expect, test } from '@playwright/test'
 import {
@@ -42,7 +42,7 @@ test.describe('email ingestion', () => {
 		page,
 	}) => {
 		// @e2e openspec/specs/email-ingestion/spec.md#dropped-emails-are-filed-into-the-mapped-dossier
-		// @e2e openspec/specs/email-ingestion/spec.md#filed-email-gets-its-pdf-a-derivative
+		// @e2e email-ingestion::filed-email-gets-its-pdfa-derivative
 		let scanned = false
 		await page.route('**/apps/filinq/api/email-ingestion/scan', (route) => {
 			scanned = true
