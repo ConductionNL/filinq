@@ -52,4 +52,3 @@ is escaped.
 - GIVEN verdict `inadmissible`
 - WHEN filinq renders the template
 - THEN the letter reads "Uw klacht is niet-ontvankelijk." and does not say the complaint is judged
-- @e2e exclude covered by PHPUnit

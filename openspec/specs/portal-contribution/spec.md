@@ -182,7 +182,6 @@ The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_sign
 - GIVEN portaliq has no dedicated signing secret
 - WHEN a request arrives with an assertion signed with the Nextcloud instance secret
 - THEN the app refuses it as if it carried no assertion
-- @e2e exclude pinned by `PortalAssertionVerifierTest::testNoFallbackToTheInstanceSecret`
 
 ### Requirement: A citizen reads and downloads the documents of their own request in the portal (REQ-SCR-016)
 
