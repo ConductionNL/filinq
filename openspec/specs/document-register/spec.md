@@ -63,7 +63,6 @@ declare the `x-openregister-archival` auto-delete annotation
 - **WHEN** OpenRegister's destruction check runs
 - **THEN** the expired records appear on a vernietigingslijst with status `in_review` instead of being deleted
 - **AND** deletion happens only after archivist approval, producing a verklaring van vernietiging
-- @e2e exclude destruction pipeline is OR-side: covered by PHPUnit fixture tests on the Archiefbeheer surface; archivist flow covered in tests/e2e/workflows/archiefwet-retention.spec.ts
 
 #### Scenario: Generated correspondence lifecycle
 

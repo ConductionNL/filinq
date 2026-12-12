@@ -70,7 +70,6 @@ the scenarios below define. Existing objects SHALL NOT be migrated.
 - **GIVEN** a dossier without a `status` value (treated as `open`)
 - **WHEN** a client saves `status: "in-review"` and subsequently attempts `status: "closed"` directly
 - **THEN** the first save succeeds and the second is rejected by OpenRegister's lifecycle guard (`in-review → closed` is not a declared transition)
-- @e2e exclude server-side declarative lifecycle guard — covered by PHPUnit transition tests (tests/unit/Service/DossierManagementServiceTest.php); the UI transition happy path is covered in tests/e2e/spec-coverage/dossier-management.spec.ts
 
 #### Scenario: The properties have their declared shapes
 - **GIVEN** the shipped `dossier` schema

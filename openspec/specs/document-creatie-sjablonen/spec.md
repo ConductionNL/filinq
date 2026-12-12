@@ -549,7 +549,6 @@ dialect. The document MUST stay listed as due until somebody reviews it.
 - GIVEN a due document whose owner has not read the notification
 - WHEN the list of due documents is opened
 - THEN the document is still listed as due
-- @e2e exclude notification delivery is OpenRegister's dialect; the due list is covered in tests/e2e/workflows/documents-from-a-template.spec.ts
 
 ### Requirement: A file is a value a field can hold, and a form becomes a document (REQ-DFT-05)
 

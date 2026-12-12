@@ -99,7 +99,6 @@ consumer as a file beside the first document.
 - GIVEN filinq and dossiq are installed and a case page places `filinq-merge-to-pdf`
 - WHEN a handler ticks three documents, moves the last one to the top, and chooses "Merge"
 - THEN the merged PDF appears in the case folder with the documents in that order, and the leaf says "The PDF is ready." with a link to it
-- @e2e exclude the leaf mounts inside a host app's page, which the filinq e2e suite does not run; the order and the request are covered by tests/vitest/mergeSelection.spec.js and the merge itself by tests/e2e/workflows/merge-to-pdf.spec.ts
 
 #### Scenario: One document is not a bundle
 
