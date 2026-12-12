@@ -5021,7 +5021,8 @@
         "_%n missing file_::_%n missing files_": ["%n ontbrekend", "%n ontbrekend"],
         "_%n changed file_::_%n changed files_": ["%n gewijzigd", "%n gewijzigd"],
         "_%n orphaned file_::_%n orphaned files_": ["%n verweesd", "%n verweesd"],
-        "_{verified} of %n signature verified_::_{verified} of %n signatures verified_": ["{verified} van %n handtekening gecontroleerd", "{verified} van %n handtekeningen gecontroleerd"]
+        "_{verified} of %n signature verified_::_{verified} of %n signatures verified_": ["{verified} van %n handtekening gecontroleerd", "{verified} van %n handtekeningen gecontroleerd"],
+        "Field %1$s is too long: at most %2$s characters": "Veld %1$s is te lang: maximaal %2$s tekens"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

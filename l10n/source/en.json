@@ -4894,7 +4894,8 @@
         "_%n missing file_::_%n missing files_": ["%n missing file", "%n missing files"],
         "_%n changed file_::_%n changed files_": ["%n changed file", "%n changed files"],
         "_%n orphaned file_::_%n orphaned files_": ["%n orphaned file", "%n orphaned files"],
-        "_{verified} of %n signature verified_::_{verified} of %n signatures verified_": ["{verified} of %n signature verified", "{verified} of %n signatures verified"]
+        "_{verified} of %n signature verified_::_{verified} of %n signatures verified_": ["{verified} of %n signature verified", "{verified} of %n signatures verified"],
+        "Field %1$s is too long: at most %2$s characters": "Field %1$s is too long: at most %2$s characters"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

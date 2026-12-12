@@ -60,6 +60,24 @@ class ConsentController extends Controller {
 	 * @var list<string>
 	 */
 	private const OFFICER_GROUPS = ConsentOfficers::GROUPS;
+
+	/**
+	 * Longest value each text field of a publicationConsent may hold, as the
+	 * register's schema declares it (lib/Settings/filinq_register.json). The
+	 * store has columns of exactly that width, so a longer value is refused
+	 * here with a 400 instead of failing in the database with a 500.
+	 *
+	 * @var array<string, int>
+	 */
+	private const MAX_LENGTHS = [
+		'entityText'      => 500,
+		'entityKey'       => 50,
+		'contactEmail'    => 255,
+		'contactAddress'  => 500,
+		'objectionReason' => 2000,
+		'legalBasis'      => 500,
+		'notes'           => 2000,
+	];
 	/**
 	 * Constructor for ConsentController
 	 *
@@ -365,6 +383,11 @@ class ConsentController extends Controller {
 				}
 			}
 
+			$tooLong = $this->tooLongResponse(data: $data);
+			if ($tooLong !== null) {
+				return $tooLong;
+			}
+
 			$config = $this->crudService->getConsentConfig();
 			if ($config === null) {
 				return $this->notConfiguredResponse();
@@ -463,6 +486,11 @@ class ConsentController extends Controller {
 				);
 			}
 
+			$tooLong = $this->tooLongResponse(data: $this->request->getParams());
+			if ($tooLong !== null) {
+				return $tooLong;
+			}
+
 			$result = $this->crudService->updateConsentStatus(
 				$id,
 				$config['register'],
@@ -480,6 +508,34 @@ class ConsentController extends Controller {
 		}//end try
 
 	}//end update()
+
+	/**
+	 * Refuse a text field longer than the schema allows.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return JSONResponse|null A 400 for the first field that is too long, or null.
+	 */
+	private function tooLongResponse(array $data): ?JSONResponse {
+		foreach (self::MAX_LENGTHS as $field => $max) {
+			$value = $data[$field] ?? null;
+			if (is_string($value) === false || mb_strlen($value) <= $max) {
+				continue;
+			}
+
+			return new JSONResponse(
+				[
+					'error'     => $this->l10n->t('Field %1$s is too long: at most %2$s characters', [$field, (string) $max]),
+					'field'     => $field,
+					'maxLength' => $max,
+				],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		return null;
+
+	}//end tooLongResponse()
 
 	/**
 	 * Answer a failed consent update by the kind of failure.

@@ -116,7 +116,8 @@
         "Secret": "Segreto",
         "This batch can no longer be cancelled": "Questo batch non può più essere annullato",
         "Only an errored or cancelled batch can be resumed": "Solo un batch con errori o annullato può essere ripreso",
-        "Acknowledgement of receipt: %s": "Conferma di ricezione: %s"
+        "Acknowledgement of receipt: %s": "Conferma di ricezione: %s",
+        "Field %1$s is too long: at most %2$s characters": "Il campo %1$s è troppo lungo: al massimo %2$s caratteri"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

@@ -277,6 +277,49 @@ class ConsentControllerTest extends TestCase {
 	}//end testCreateReturns403WithRuleIdentityOnProhibitionMatch()
 
 	/**
+	 * An entityKey longer than the schema's 50 characters answers 400 and
+	 * never reaches the store (it used to fail in the database with a 500).
+	 *
+	 * @return void
+	 */
+	public function testCreateRefusesAnEntityKeyLongerThanTheSchemaAllows(): void {
+		$this->mockRequest->method('getParams')->willReturn([
+			'documentId' => 'doc-1',
+			'entityType' => 'organisation',
+			'entityText' => 'Gemeente',
+			'entityKey'  => str_repeat('k', 51),
+		]);
+		$this->mockCrudService->expects($this->never())->method('createFromRequest');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('entityKey', $result->getData()['field']);
+		$this->assertSame(50, $result->getData()['maxLength']);
+		$this->assertSame('Field entityKey is too long: at most 50 characters', $result->getData()['error']);
+
+	}//end testCreateRefusesAnEntityKeyLongerThanTheSchemaAllows()
+
+	/**
+	 * An entityKey of exactly 50 characters is still accepted.
+	 *
+	 * @return void
+	 */
+	public function testCreateAcceptsAnEntityKeyOfExactlyTheMaximum(): void {
+		$this->mockRequest->method('getParams')->willReturn([
+			'documentId' => 'doc-1',
+			'entityType' => 'organisation',
+			'entityText' => 'Gemeente',
+			'entityKey'  => str_repeat('k', 50),
+		]);
+		$this->mockCrudService->method('getConsentConfig')->willReturn(['register' => 'r', 'schema' => 's']);
+		$this->mockCrudService->expects($this->once())->method('createFromRequest')->willReturn(['id' => 'c-1']);
+
+		$this->assertSame(201, $this->controller->create()->getStatus());
+
+	}//end testCreateAcceptsAnEntityKeyOfExactlyTheMaximum()
+
+	/**
 	 * Test show returns 404 when not found
 	 *
 	 * @return void

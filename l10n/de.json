@@ -114,6 +114,7 @@
         "Secret": "Geheimnis",
         "This batch can no longer be cancelled": "Dieser Stapel kann nicht mehr abgebrochen werden",
         "Only an errored or cancelled batch can be resumed": "Nur ein fehlgeschlagener oder abgebrochener Stapel kann fortgesetzt werden",
-        "Acknowledgement of receipt: %s": "Eingangsbestätigung: %s"
+        "Acknowledgement of receipt: %s": "Eingangsbestätigung: %s",
+        "Field %1$s is too long: at most %2$s characters": "Feld %1$s ist zu lang: höchstens %2$s Zeichen"
     }
 }

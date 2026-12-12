@@ -314,7 +314,8 @@
         "No entities provided": "Geen entiteiten opgegeven",
         "appendBasisSummary must be a boolean": "appendBasisSummary moet een boolean zijn",
         "unredactedEntities must be an array": "unredactedEntities moet een array zijn",
-        "General": "Algemeen"
+        "General": "Algemeen",
+        "Field %1$s is too long: at most %2$s characters": "Veld %1$s is te lang: maximaal %2$s tekens"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
