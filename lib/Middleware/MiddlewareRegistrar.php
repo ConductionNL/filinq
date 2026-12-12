@@ -59,5 +59,9 @@ final class MiddlewareRegistrar {
 
 		// API-Version header and problem details on the JSON API (spec api-contract).
 		$context->registerMiddleware(ApiContractMiddleware::class);
+
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(ParameterRangeMiddleware::class);
 	}//end register()
 }//end class

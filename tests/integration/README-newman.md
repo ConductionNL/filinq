@@ -105,3 +105,8 @@ Found while writing it (12 Dec 2026): `POST /api/case-archive/manifest` without 
 empty, nameless zip to the caller's Case bundles folder. It now answers 400. Several read routes answer 200 for
 input they cannot use (`post-register` filters, `reports/personal-data`, `verify/{token}` for an unknown token, and
 `PUT /api/settings` with unknown keys). This collection leaves those as they are and does not assert them.
+
+`lib/Middleware/ParameterRangeMiddleware.php` (12 Dec 2026) handles a `limit` that Nextcloud's dispatcher rejects.
+The dispatcher range-checks every int parameter named `limit` (1..500). `GET /api/signing/folder?limit=1000` (or
+`abc`) used to answer a bare 500 page and is now a 400 problem body with `detail` `parameter_out_of_range`. The
+error-path collection asserts both values.
