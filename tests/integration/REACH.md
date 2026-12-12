@@ -58,3 +58,13 @@ It found that withholding a whole document (`POST /api/anonymization/scope/{file
 with `scope=document`) answered 500: `anonymizationLink.anonymizedFileId` was
 required, so OpenRegister made its column NOT NULL, while a withheld link has no
 copy by design.
+
+## Body shapes (12 Dec 2026)
+
+`-read` requests that asserted only a status now also pin what came back, guarded on
+that status: an error body's `error`/`message` string and its keys, a success body's
+top-level keys and their JSON types, an array, or the Content-Type of a non-JSON
+answer (76 requests, recorded twice on a clean Nextcloud 34 + PostgreSQL 16 with
+`strengthen.py` from the cov tools on the state branch). The identity callback calls
+(non-admin, admin) no longer follow the 303 they assert, and check it leads back to
+the signing folder with `stepUp=failed`.
