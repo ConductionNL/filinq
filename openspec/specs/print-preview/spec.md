@@ -95,7 +95,6 @@ OpenRegister object and the PDF as a file, never as app configuration.
 
 #### Scenario: Three letters go to print as one job
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - GIVEN a handler with three letters selected in Correspondence
 - WHEN they choose Send to print
