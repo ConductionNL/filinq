@@ -102,6 +102,7 @@
 // @e2e openspec/specs/anonymization-review-workbench/spec.md#reviewer-creates-a-manual-entity-from-a-selection
 // @e2e openspec/specs/anonymization-review-workbench/spec.md#editing-entities-invalidates-the-check
 // @e2e openspec/specs/anonymization-review-workbench/spec.md#admin-adds-a-grondslag-to-a-prohibition-rule
+// @e2e anonymization-review-workbench::previews-by-file-type
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
@@ -195,10 +196,22 @@ const seeded = { fileId: 0 }
  * @return The file id.
  */
 async function seedDocument(request: APIRequestContext): Promise<number> {
-	const url = `/remote.php/dav/files/${USER}${SEED_PATH}`
+	return seedFile(request, SEED_PATH, SEED_TEXT)
+}
+
+/**
+ * Upload a file under /DocuDesk and answer its file id.
+ *
+ * @param request The authenticated request context.
+ * @param path The file's path in the user's files, starting with /DocuDesk/.
+ * @param content The file's content.
+ * @return The file id.
+ */
+async function seedFile(request: APIRequestContext, path: string, content: string): Promise<number> {
+	const url = `/remote.php/dav/files/${USER}${path}`
 	await request.fetch(`/remote.php/dav/files/${USER}/DocuDesk`, { method: 'MKCOL', headers: OCS }).catch(() => null)
-	const put = await request.put(url, { headers: OCS, data: SEED_TEXT })
-	expect([201, 204], `PUT ${SEED_PATH} -> ${put.status()}`).toContain(put.status())
+	const put = await request.put(url, { headers: OCS, data: content })
+	expect([201, 204], `PUT ${path} -> ${put.status()}`).toContain(put.status())
 
 	const find = await request.fetch(url, {
 		method: 'PROPFIND',
@@ -960,5 +973,59 @@ test.describe('the workbench on prepared documents', () => {
 		expect(body.reviewRequired, 'the checked gate lets a fully checked batch through').toBeUndefined()
 		expect(res.status(), JSON.stringify(body)).toBe(200)
 		expect(body.processedFiles).toBe(files.length)
+	})
+})
+
+test.describe('previews by file type', () => {
+	test.setTimeout(240_000)
+
+	/** A JSON document: no in-app viewer supports `application/json`. */
+	const JSON_PATH = `/DocuDesk/${RUN}-export.json`
+	const JSON_TEXT = JSON.stringify({
+		verslag: RUN,
+		contact: 'pieter.devries@example.nl',
+		bsn: '111222333',
+	}, null, 2)
+
+	test('a text file opens in the viewer for its type and a JSON file says it cannot be previewed, with a working findings table', async ({ page, request }) => {
+		// A type a viewer supports: the original pane renders it in TextViewer.
+		const textId = await seedFile(request, `/DocuDesk/${RUN}-preview.txt`, SEED_TEXT)
+		expect((await extract(request, textId)).length, 'detection found something in the text file').toBeGreaterThan(0)
+		await openWorkbench(page, textId, `/DocuDesk/${RUN}-preview.txt`, 'text/plain')
+		const textPane = page.getByTestId('document-compare-original')
+		// The viewer follows the type of what is reviewed: the text itself in
+		// TextViewer, or the PDF rendition the server converted it to (the
+		// rendition line says so) in PdfViewer.
+		const rendition = (await reviewState(request, textId)).rendition ?? null
+		if (rendition) {
+			await expect(page.getByTestId('review-rendition')).toBeVisible()
+			await expect(textPane.locator('.pdf-viewer')).toBeVisible({ timeout: 60_000 })
+			await expect(textPane.locator('.text-viewer')).toHaveCount(0)
+		} else {
+			await expect(textPane.locator('.text-viewer')).toBeVisible({ timeout: 60_000 })
+			await expect(textPane).toContainText(SELECTED, { timeout: 60_000 })
+		}
+		await expect(textPane).not.toContainText('This file type cannot be previewed.')
+
+		// A type no viewer supports: the pane says so, and the table still works.
+		const jsonId = await seedFile(request, JSON_PATH, JSON_TEXT)
+		const findings = await extract(request, jsonId)
+		expect(findings.length, 'detection found the e-mail address and the BSN in the JSON file').toBeGreaterThan(0)
+		await openWorkbench(page, jsonId, JSON_PATH, 'application/json')
+
+		const original = page.getByTestId('document-compare-original')
+		await expect(original.locator('.document-compare__unsupported')).toHaveText('This file type cannot be previewed.')
+		await expect(original.locator('.text-viewer, .pdf-viewer')).toHaveCount(0)
+
+		const rows = page.locator('.entity-table tbody tr')
+		await expect(rows).toHaveCount(findings.length)
+		const before = await summary(page)
+		expect(before.total).toBe(findings.length)
+
+		// Fully functional: unticking a finding changes the selection count.
+		const box = rows.first().locator('input[type="checkbox"]').first()
+		const wasChecked = await box.isChecked()
+		await box.click({ force: true })
+		await expect.poll(async () => (await summary(page)).selected).toBe(before.selected + (wasChecked ? -1 : 1))
 	})
 })
