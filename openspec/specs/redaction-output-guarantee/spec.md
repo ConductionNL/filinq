@@ -88,7 +88,6 @@ OpenRegister's `anonymisation.requireReview`.
 - GIVEN `anonymisation.requireReview` on and a document whose entities have been detected and not reviewed
 - WHEN an operator asks for the anonymised output
 - THEN OpenRegister refuses it, and filinq's message says the document must be checked first
-- @e2e exclude covered by PHPUnit `DocumentAnonymizeRunnerEngineTest::testTheEngineRefusalComesBackAsFilinqs`
 
 #### Scenario: A batch of fifty-five thousand is gated too
 - GIVEN a batch run over unreviewed documents
@@ -171,7 +170,6 @@ When the review gate refuses a write, the anonymise endpoint SHALL answer HTTP 4
 - GIVEN a mark recorded over an earlier set of findings
 - WHEN anonymise is asked for with the current findings
 - THEN the answer is 409 with `reviewRequired: checked_an_older_run`
-- @e2e exclude pinned by `AnonymizationControllerReviewGateTest::testAMarkOverOtherFindingsIsAConflictToo`
 
 ### Requirement: The screens record the check before they anonymise (REQ-RWB-06)
 
@@ -187,7 +185,6 @@ The review screens SHALL offer the reviewer an explicit action to mark the findi
 - GIVEN a file outside the caller's reach
 - WHEN they post a review mark for it
 - THEN the answer is 404 and nothing is recorded
-- @e2e exclude pinned by `RedactionOutputControllerTest::testAFileTheCallerCannotOpenIsNotMarked`
 
 ### Requirement: A folder or dossier run writes only checked files (REQ-RWB-07)
 
@@ -305,4 +302,3 @@ found in the written copy), filinq SHALL store the verdict `leaking` with a
 - GIVEN OpenRegister answers `clean` and no residual entities
 - WHEN filinq records the run
 - THEN the link reads `clean`
-- @e2e exclude covered by PHPUnit `EngineVerdictRecorderTest::testValuesTheEngineStillFindsMakeTheCopyLeaking`
