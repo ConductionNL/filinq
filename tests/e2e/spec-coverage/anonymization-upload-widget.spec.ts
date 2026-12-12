@@ -21,11 +21,11 @@
 // @e2e openspec/specs/anonymization/spec.md#on-the-nextcloud-dashboard-the-browser-goes-to-my-documents
 // @e2e openspec/specs/anonymization/spec.md#outside-the-app-the-widget-links-to-filinq
 
-import type { APIRequestContext, Page, Request } from '@playwright/test'
+import type { Page, Request } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissOverlays, go, waitForNcContentReady } from './_helpers.ts'
 import { harvestToken } from '../workflows/_fixtures.ts'
+import { dismissOverlays, go, waitForNcContentReady } from './_helpers.ts'
 
 /** The Nextcloud Dashboard widget id (`lib/Dashboard/AnonymizationWidget::getId()`). */
 const NC_WIDGET_ID = 'docudesk-anonymization'
@@ -141,28 +141,46 @@ async function openNcDashboardWithWidget(page: Page): Promise<void> {
 }
 
 /**
- * Remove a path under the admin's /DocuDesk/ folder; a missing path is fine.
+ * The CSRF header for WebDAV calls made with the browser session's cookies.
  *
- * @param request The admin's API context.
- * @param path    The path under /DocuDesk/.
+ * @param page A page that has loaded a Nextcloud page.
+ * @return The headers.
  */
-async function removeDocuDesk(request: APIRequestContext, path: string): Promise<void> {
-	await request.delete(`/remote.php/dav/files/admin/DocuDesk/${path.split('/').map(encodeURIComponent).join('/')}`)
+async function davHeaders(page: Page): Promise<Record<string, string>> {
+	const token = await page.evaluate(() => (window as any).OC?.requestToken || document.head.dataset.requesttoken || '')
+	return { requesttoken: token }
+}
+
+/**
+ * Remove uploads under the admin's /DocuDesk/ folder, together with the PDF
+ * rendition the upload stores next to a text file; a missing path is fine.
+ *
+ * @param page  A page that has loaded a Nextcloud page.
+ * @param paths Paths under /DocuDesk/.
+ */
+async function removeDocuDesk(page: Page, ...paths: string[]): Promise<void> {
+	const headers = await davHeaders(page).catch(() => ({}))
+	const all = paths.flatMap((p) => (/\.txt$/.test(p) ? [p, p.replace(/\.txt$/, '.pdf')] : [p]))
+	for (const path of all) {
+		await page.request
+			.delete(`/remote.php/dav/files/admin/DocuDesk/${path.split('/').map(encodeURIComponent).join('/')}`, { headers })
+			.catch(() => {})
+	}
 }
 
 /**
  * The names of the files directly inside a /DocuDesk/ sub-folder.
  *
- * @param request The admin's API context.
- * @param folder  The folder name.
+ * @param page   A page that has loaded a Nextcloud page.
+ * @param folder The folder name.
  * @return The file names.
  */
-async function listDocuDeskFolder(request: APIRequestContext, folder: string): Promise<string[]> {
-	const res = await request.fetch(`/remote.php/dav/files/admin/DocuDesk/${encodeURIComponent(folder)}/`, {
+async function listDocuDeskFolder(page: Page, folder: string): Promise<string[]> {
+	const res = await page.request.fetch(`/remote.php/dav/files/admin/DocuDesk/${folder ? `${encodeURIComponent(folder)}/` : ''}`, {
 		method: 'PROPFIND',
-		headers: { Depth: '1' },
+		headers: { ...(await davHeaders(page)), Depth: '1' },
 	})
-	expect(res.status(), `PROPFIND /DocuDesk/${folder}/`).toBe(207)
+	expect(res.status(), `PROPFIND /DocuDesk/${folder}`).toBe(207)
 	const body = await res.text()
 	return [...body.matchAll(/<d:href>([^<]+)<\/d:href>/g)]
 		.map((m) => decodeURIComponent(m[1]))
@@ -215,7 +233,7 @@ test.describe('anonymization: the upload widget on the Filinq dashboard', () => 
 		expect(uploads, 'cancel uploads nothing').toHaveLength(0)
 	})
 
-	test('confirming one file opens it in the file viewer on My documents', async ({ page, request }) => {
+	test('confirming one file opens it in the file viewer on My documents', async ({ page }) => {
 		const name = `${RUN}-brief.txt`
 		const uploads = recordUploads(page)
 		try {
@@ -233,14 +251,15 @@ test.describe('anonymization: the upload widget on the Filinq dashboard', () => 
 			await expect(viewer).toContainText(name)
 			expect(uploads).toHaveLength(1)
 		} finally {
-			await removeDocuDesk(request, name)
+			await removeDocuDesk(page, name)
 		}
 	})
 
-	test('three files confirmed with a dossier name land in that dossier, which is bound', async ({ page, request }) => {
+	test('three files confirmed with a dossier name land in that dossier, which is bound', async ({ page }) => {
 		const dossier = `Bezwaar 12 ${RUN}`
 		const names = ['bezwaar.txt', 'bijlage-1.txt', 'bijlage-2.txt'].map((n) => `${RUN}-${n}`)
 		const uploads = recordUploads(page)
+		let dossierUuid = ''
 		try {
 			await dropFiles(page, names.map((name) => ({ name, type: 'text/plain', body: TEXT })))
 
@@ -251,7 +270,7 @@ test.describe('anonymization: the upload widget on the Filinq dashboard', () => 
 			await title.fill(dossier)
 
 			const bound = page.waitForResponse(
-				(r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/apps/openregister/api/objects/filinq/dossier'),
+				(r) => r.request().method() === 'POST' && /\/apps\/openregister\/api\/(v1\/)?objects\/filinq\/dossier$/.test(new URL(r.url()).pathname),
 				{ timeout: 120_000 },
 			)
 			await confirmButton(page).click()
@@ -263,16 +282,22 @@ test.describe('anonymization: the upload widget on the Filinq dashboard', () => 
 			const sent = binding.request().postDataJSON()
 			expect(sent.name).toBe(dossier)
 			expect(String(sent['@self']?.folder ?? '')).toMatch(/^\d+$/)
+			const created = await binding.json()
+			dossierUuid = created?.id || created?.['@self']?.id || created?.uuid || ''
+			expect(dossierUuid, 'the dossier object has an id').not.toBe('')
 
 			await expect(dialog).toHaveCount(0, { timeout: 120_000 })
 			expect(uploads).toHaveLength(3)
 
-			// The three files sit in /DocuDesk/<dossier>/.
-			expect((await listDocuDeskFolder(request, dossier)).sort()).toEqual([...names].sort())
+			// The three files sit in /DocuDesk/<dossier>/ (each with its PDF rendition).
+			expect(await listDocuDeskFolder(page, dossier)).toEqual(expect.arrayContaining(names))
+			expect(await listDocuDeskFolder(page, ''), 'nothing is left loose in /DocuDesk/').not.toEqual(expect.arrayContaining([names[0]]))
 		} finally {
-			await removeDocuDesk(request, dossier)
-			for (const name of names) {
-				await removeDocuDesk(request, name)
+			await removeDocuDesk(page, dossier, ...names)
+			if (dossierUuid) {
+				await page.request
+					.delete(`/index.php/apps/openregister/api/objects/filinq/dossier/${dossierUuid}`, { headers: await davHeaders(page) })
+					.catch(() => {})
 			}
 		}
 	})
@@ -296,7 +321,7 @@ test.describe('anonymization: the upload widget on the Nextcloud Dashboard', () 
 		await expect(page.locator('#filinq-app')).toBeAttached()
 	})
 
-	test('confirming one file sends the browser to Filinq My documents', async ({ page, request }) => {
+	test('confirming one file sends the browser to Filinq My documents', async ({ page }) => {
 		const name = `${RUN}-dashboard.txt`
 		try {
 			await openNcDashboardWithWidget(page)
@@ -308,7 +333,7 @@ test.describe('anonymization: the upload widget on the Nextcloud Dashboard', () 
 			await page.waitForURL(/\/apps\/filinq\/my-documents/, { timeout: 120_000 })
 			await expect(page.locator('#filinq-app')).toBeAttached()
 		} finally {
-			await removeDocuDesk(request, name)
+			await removeDocuDesk(page, name)
 		}
 	})
 })
