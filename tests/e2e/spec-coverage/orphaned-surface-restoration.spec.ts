@@ -348,7 +348,7 @@ test.describe('orphaned-surface-restoration — publication policy', () => {
 		).toBeVisible()
 		await addButton.click()
 		await expect(
-			page.getByRole('heading', { name: 'Add standing consent' }),
+			page.getByRole('heading', { name: 'Add publish-always rule' }),
 		).toBeVisible()
 	})
 
