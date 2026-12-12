@@ -531,6 +531,12 @@ class ProhibitionPolicyService {
 
 		try {
 			$relation = $entityRelationMapper->find((int)$entity['relationId']);
+			if (self::reviewerIncluded(relation: $relation) === true) {
+				// The reviewer overrode the consent: the override is kept (REQ-DDARW-004).
+				$entity['included'] = true;
+				return $entity;
+			}
+
 			$entityRelationMapper->updateDecisionMetadata($relation, ['skipAnonymization' => true]);
 			$entity['skipAnonymization'] = true;
 		} catch (Exception $e) {
@@ -542,6 +548,32 @@ class ProhibitionPolicyService {
 
 		return $entity;
 	}//end autoSkipStandingConsent()
+
+	/**
+	 * Whether a person chose to anonymise this occurrence.
+	 *
+	 * A term rule pre-sets `redact` with no decider; a reviewer's include is
+	 * `redact` with the reviewer as decider. Only the latter overrides a
+	 * standing consent.
+	 *
+	 * @param mixed $relation The EntityRelation.
+	 *
+	 * @return bool True when a person decided to redact it.
+	 *
+	 * @spec openspec/specs/anonymization-review-workbench/spec.md#scenario-overriding-a-pre-applied-rule-and-its-badge
+	 */
+	private static function reviewerIncluded(mixed $relation): bool {
+		if (is_object($relation) === false
+			|| is_callable([$relation, 'getRedactionDecision']) === false
+			|| is_callable([$relation, 'getDecidedBy']) === false
+		) {
+			return false;
+		}
+
+		return $relation->getRedactionDecision() === 'redact'
+			&& (string)($relation->getDecidedBy() ?? '') !== '';
+
+	}//end reviewerIncluded()
 
 	/**
 	 * Collect the relation ids that are actually going to be redacted.

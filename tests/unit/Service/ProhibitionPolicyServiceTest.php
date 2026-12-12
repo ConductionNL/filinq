@@ -230,4 +230,38 @@ class ProhibitionPolicyServiceTest extends TestCase {
 		$this->assertSame(['ruleId' => 'c1', 'ruleName' => 'Gemeente'], $result[2]['standingConsentMatch']);
 		$this->assertFalse($result[2]['included']);
 	}//end testStandingConsentAutoSkipGuardsAndFailure()
+
+	/**
+	 * A standing consent keeps a reviewer's include: a relation a person set to
+	 * redact is not re-skipped and stays included; a rule-preset redact is skipped.
+	 *
+	 * @return void
+	 */
+	public function testStandingConsentKeepsTheReviewersInclude(): void {
+		$consent = ['kind' => PolicyMatchService::KIND_STANDING_CONSENT, 'uuid' => 'c1', 'primaryName' => 'Gemeente', 'bases' => []];
+		// Nextcloud entities answer their getters through __call, so the
+		// doubles do too: a method_exists() guard would never see them.
+		$byReviewer = new class extends \OCP\AppFramework\Db\Entity {
+			protected $redactionDecision = 'redact';
+			protected $decidedBy = 'admin';
+		};
+		$byRule = new class extends \OCP\AppFramework\Db\Entity {
+			protected $redactionDecision = 'redact';
+			protected $decidedBy = null;
+		};
+		$mapper = $this->getMockBuilder(\stdClass::class)->addMethods(['find', 'updateDecisionMetadata'])->getMock();
+		$mapper->method('find')->willReturnCallback(fn (int $id) => $id === 1 ? $byReviewer : $byRule);
+		$mapper->expects($this->once())->method('updateDecisionMetadata')->with($byRule, ['skipAnonymization' => true]);
+		$service = $this->service($this->matcher($consent));
+
+		$result = $service->applyPolicyDecisions(
+			entities: [['value' => 'A', 'relationId' => 1], ['value' => 'B', 'relationId' => 2]],
+			entityRelationMapper: $mapper
+		);
+
+		$this->assertTrue($result[0]['included']);
+		$this->assertArrayNotHasKey('skipAnonymization', $result[0]);
+		$this->assertFalse($result[1]['included']);
+		$this->assertTrue($result[1]['skipAnonymization']);
+	}//end testStandingConsentKeepsTheReviewersInclude()
 }//end class
