@@ -177,7 +177,7 @@ class PreferencesController extends Controller {
 	/**
 	 * Reduce a caller-supplied key to a safe, bounded storage key.
 	 *
-	 * Lowercased, restricted to `[a-z0-9-]`, capped at 64 characters.
+	 * Lowercased, restricted to `[a-z0-9-]`, capped at 59 characters (64 with `pref_`, Nextcloud's key limit).
 	 *
 	 * @param string $key The raw key from the URL.
 	 *
@@ -186,6 +186,6 @@ class PreferencesController extends Controller {
 	private function sanitizeKey(string $key): string {
 		$safe = preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key));
 
-		return substr((string)$safe, offset: 0, length: 64);
+		return substr((string)$safe, offset: 0, length: 59);
 	}//end sanitizeKey()
 }//end class
