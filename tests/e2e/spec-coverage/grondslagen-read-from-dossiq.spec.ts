@@ -22,6 +22,7 @@
 
 // @e2e openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#dossiq-installed
 // @e2e openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#no-editing-without-dossiq
+// @e2e openspec/specs/refusal-grounds-source/spec.md#no-editing-without-dossiq
 
 import type { APIRequestContext, Page } from '@playwright/test'
 
