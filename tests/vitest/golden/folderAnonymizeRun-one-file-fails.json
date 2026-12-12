@@ -32,6 +32,7 @@
 					}
 				],
 				"scope": "dossier",
+				"outputLayout": "subfolder",
 				"dossierKey": "42",
 				"appendBasisSummary": true,
 				"outputFormat": "pdf-only"
@@ -49,6 +50,7 @@
 					}
 				],
 				"scope": "dossier",
+				"outputLayout": "subfolder",
 				"dossierKey": "42",
 				"appendBasisSummary": true,
 				"outputFormat": "pdf-only"

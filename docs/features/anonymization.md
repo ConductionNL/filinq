@@ -255,6 +255,10 @@ Normalisation is lenient and never errors on an unrecognised value: on the singl
 
 On `POST /api/anonymization/anonymize/{fileId}`, an optional `dossierKey` names the folder the file belongs to when `scope: "dossier"`. It is the stable identifier of the dossier folder, so numbering stays consistent across separate single-file calls that target the same dossier. When omitted under `scope: "dossier"`, OpenRegister falls back to the file's parent folder. `dossierKey` has no effect under `scope: "document"`.
 
+### `outputLayout` (single-file endpoint)
+
+On `POST /api/anonymization/anonymize/{fileId}`, an optional `outputLayout: "subfolder"` moves the anonymised copy (and a sanitized derivative, when there is one) into the output subfolder of the source folder, exactly where a batch run puts it (`<source-folder>/<subfolder>/`, default `anonymised`, trailing `_anonymized` dropped). The Folder Analysis view sends it for every file of a folder. Omitted, or any other value, keeps the copy beside the source as `<name>_anonymized.<ext>`. When the move fails, the copy stays beside the source and the response carries a `warning`.
+
 ### Examples
 
 Anonymise one file, numbered on its own (the default — `scope` may be omitted):
@@ -282,7 +286,7 @@ POST /api/anonymization/batch/abc123/anonymize
 
 | Method | URL | Description |
 |--------|-----|-------------|
-| POST | `/api/anonymization/anonymize/{fileId}` | Anonymise a single file. Body supports `entities`, `outputFormat`, `appendBasisSummary`, `excludeTypes`, `minConfidence`, `scope` (default `document`), `dossierKey`. |
+| POST | `/api/anonymization/anonymize/{fileId}` | Anonymise a single file. Body supports `entities`, `outputFormat`, `appendBasisSummary`, `excludeTypes`, `minConfidence`, `scope` (default `document`), `dossierKey`, `outputLayout`. |
 | POST | `/api/anonymization/batch/{batchId}/anonymize` | Anonymise every file in a batch. Body supports `entities`, `outputFormat`, `appendBasisSummary`, `scope` (default `dossier`). |
 
 ## Source ↔ anonymised file link (anonymizationLink)

@@ -31,7 +31,8 @@
 						"confidence": 0.9
 					}
 				],
-				"scope": "dossier"
+				"scope": "dossier",
+				"outputLayout": "subfolder"
 			}
 		],
 		[
@@ -45,7 +46,8 @@
 						"confidence": 0.9
 					}
 				],
-				"scope": "dossier"
+				"scope": "dossier",
+				"outputLayout": "subfolder"
 			}
 		]
 	],

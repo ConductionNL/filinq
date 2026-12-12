@@ -43,6 +43,8 @@ use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Kernel\AnonymizeCall;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
+use OCA\Filinq\Kernel\Contracts\OutputLayoutMoverInterface;
+use OCA\Filinq\Service\Conversion\SubfolderPlacement;
 use OCP\AppFramework\Http;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -81,6 +83,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 * @param IL10N $l10n The localization service.
 	 * @param IRootFolder $rootFolder Root folder for per-user file access checks.
 	 * @param IUserSession $userSession User session for authentication.
+	 * @param OutputLayoutMoverInterface|null $layoutMover Moves a folder-flow copy into the output subfolder.
 	 *
 	 * @return void
 	 */
@@ -90,6 +93,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 		private readonly IL10N $l10n,
 		private readonly IRootFolder $rootFolder,
 		private readonly IUserSession $userSession,
+		private readonly ?OutputLayoutMoverInterface $layoutMover=null,
 	) {
 		$this->validator = new AnonymizeRequestValidator($l10n);
 
@@ -266,6 +270,8 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 		if ($call->request['hasStrayBases'] === true) {
 			$result['ignoredFields'] = ['bases'];
 		}
+
+		$result = (new SubfolderPlacement(layoutMover: $this->layoutMover))->apply(result: $result, params: $call->params, userId: $userId);
 
 		return ['status' => 200, 'body' => $result];
 	}//end executeAnonymize()
