@@ -601,7 +601,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 			return null;
 		}
 
-		if ($object === null) {
+		if ($object === null || $this->isOfSchema(object: $object, schema: $schema) === false) {
 			return null;
 		}
 
@@ -611,6 +611,40 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 
 		return self::withText(row: (array)$object);
 	}//end findOne()
+
+	/**
+	 * Whether a found object belongs to the schema it was looked up under.
+	 *
+	 * OpenRegister finds an object by UUID in any schema, so without this
+	 * check GET /api/policy/prohibitions/{id} answered a standing consent's
+	 * id with that consent, and the consent page then showed a standing
+	 * consent as a locked prohibition.
+	 *
+	 * @param mixed  $object The found object.
+	 * @param string $schema The schema slug it must belong to.
+	 *
+	 * @return bool False only when both schemas are known and differ.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 */
+	private function isOfSchema(mixed $object, string $schema): bool {
+		if (is_object($object) === false || method_exists($object, 'getSchema') === false) {
+			return true;
+		}
+
+		$found = (string) $object->getSchema();
+		if ($found === '' || $found === $schema) {
+			return true;
+		}
+
+		try {
+			$wanted = \OCP\Server::get('OCA\OpenRegister\Db\SchemaMapper')->find(id: $schema);
+		} catch (\Throwable) {
+			return true;
+		}
+
+		return in_array($found, [(string) $wanted->getId(), (string) $wanted->getUuid(), (string) $wanted->getSlug()], true);
+	}//end isOfSchema()
 
 	/**
 	 * Persist a record via ObjectService::saveObject.
