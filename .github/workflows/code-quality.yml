@@ -41,9 +41,9 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
-    branches: [main, beta, development]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 # Deduplicating a `push` run against the `pull_request` run for the SAME head
@@ -142,7 +142,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request')
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: filinq
@@ -194,7 +194,7 @@ jobs:
       # exercises the same OpenRegister the rest of the fleet integrates
       # against; `beta` lags and the importer contract this seed relies on
       # (`POST /api/configurations/import`) is read from `development`.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"development"}]'
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"}]'
       # Shared `E2E Tests (Playwright)` job.
       #
       # `playwright-test-path` does double duty: it is where the job looks for
