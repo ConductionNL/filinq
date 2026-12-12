@@ -208,4 +208,3 @@ on its `anonymizationLink`. A page outside the document, `fromPage` after
 - GIVEN a 4-page document
 - WHEN the reviewer enters pages 3 to 6
 - THEN the decision is refused naming the page count
-- @e2e exclude a validation; covered by PHPUnit `ScopeRedactionServiceTest::testARangeBeyondTheLastPageIsRefused`

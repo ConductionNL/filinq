@@ -157,7 +157,6 @@ publication endpoints).
 - GIVEN a document whose hand-off artifact matches a `sanitizationRecord.sanitizedFileId`
 - WHEN the operator opens the hand-off action
 - THEN no sanitization warning is shown
-- @e2e exclude signal-computation branch — covered by PHPUnit (tests/unit/Service/DocumentSanitizationServiceTest.php)
 
 ### Requirement: Sanitize-then-seal ordering is enforced on the action surface (REQ-DDSAN-005)
 
