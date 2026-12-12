@@ -102,7 +102,6 @@ MUST be visible and retried like the record fan-out, never silent.
 - WHEN the hold case is activated
 - THEN an app-scoped lock is placed on the document's Nextcloud file node
 - AND an attempt to delete that file through the Files app or WebDAV is refused while the hold is active
-- @e2e exclude storage-layer lock enforcement is Nextcloud/files_lock behaviour — covered by PHPUnit on the lock fan-out (tests/unit/Service/LegalHold/LegalHoldCaseServiceTest.php) plus the record-freeze e2e in tests/e2e/workflows/e-discovery-legal-hold.spec.ts
 
 #### Scenario: File lock lifts only after the last covering case releases
 

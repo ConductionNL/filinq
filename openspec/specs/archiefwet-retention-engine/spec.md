@@ -267,7 +267,6 @@ record read-only with a transfer indicator.
 - WHEN a user attempts to edit it through the Filinq UI
 - THEN the UI presents the record read-only with a transfer indicator
 - AND a forced API write is rejected by OpenRegister with 409 `OBJECT_TRANSFERRED`
-- @e2e exclude the 409 guard is OR-side: covered by PHPUnit asserting the surfaced read-only state; UI indicator covered in tests/e2e/workflows/archiefwet-retention.spec.ts
 
 #### Scenario: E-depot delivery and dossier fields are owned by sibling changes
 
