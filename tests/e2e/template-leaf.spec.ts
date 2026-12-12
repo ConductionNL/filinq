@@ -27,7 +27,7 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md#a-clerk-generates-a-letter-on-a-case
+// @e2e openspec/specs/template-management/spec.md#a-clerk-generates-a-letter-on-a-case
 
 import type { APIRequestContext } from '@playwright/test'
 
