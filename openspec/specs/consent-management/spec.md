@@ -63,7 +63,6 @@ Consent records progress through defined status transitions for consent, notific
 - AND the updated record is returned with the new status
 
 #### Scenario: Record an objection
-@e2e exclude objection recording via API — ConsentService::updateConsentStatus logic verified by PHPUnit; no seed data for UI test
 - GIVEN a consent record with pending status
 - WHEN the entity submits an objection with a reason
 - THEN consentStatus transitions to "objection_received"
