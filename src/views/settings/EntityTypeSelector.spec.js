@@ -36,7 +36,7 @@ test('without options it says none are available and renders no switches', async
 })
 
 test('with every type enabled it says all are detected and every switch is on', async () => {
-	const page = await render({ options: OPTIONS, value: [...OPTIONS] })
+	const page = await render({ options: OPTIONS, modelValue: [...OPTIONS] })
 
 	expect(page.vm.allEnabled).toBe(true)
 	expect(page.vm.hint).toContain('All entity types are detected.')
@@ -47,7 +47,7 @@ test('with every type enabled it says all are detected and every switch is on', 
 })
 
 test('with a subset enabled it says only the enabled types are detected', async () => {
-	const page = await render({ options: OPTIONS, value: ['EMAIL'] })
+	const page = await render({ options: OPTIONS, modelValue: ['EMAIL'] })
 
 	expect(page.vm.allEnabled).toBe(false)
 	expect(page.vm.hint).toContain('Only the enabled types are detected automatically.')
@@ -58,7 +58,7 @@ test('with a subset enabled it says only the enabled types are detected', async 
 test('switching a type on emits the new list in option order', async () => {
 	const onInput = jest.fn()
 	const value = ['IBAN_CODE']
-	const page = await render({ options: OPTIONS, value, onInput })
+	const page = await render({ options: OPTIONS, modelValue: value, 'onUpdate:modelValue': onInput })
 
 	page.stubs[0].attrs['onUpdate:modelValue'](true)
 
@@ -69,7 +69,7 @@ test('switching a type on emits the new list in option order', async () => {
 
 test('switching a type off drops it and keeps the others', async () => {
 	const onInput = jest.fn()
-	const page = await render({ options: OPTIONS, value: [...OPTIONS], onInput })
+	const page = await render({ options: OPTIONS, modelValue: [...OPTIONS], 'onUpdate:modelValue': onInput })
 
 	page.stubs[1].attrs['onUpdate:modelValue'](false)
 
@@ -79,7 +79,7 @@ test('switching a type off drops it and keeps the others', async () => {
 
 test('an enabled value outside the options is not carried into the emitted list', async () => {
 	const onInput = jest.fn()
-	const page = await render({ options: OPTIONS, value: ['LEGACY', 'EMAIL'], onInput })
+	const page = await render({ options: OPTIONS, modelValue: ['LEGACY', 'EMAIL'], 'onUpdate:modelValue': onInput })
 
 	page.stubs[2].attrs['onUpdate:modelValue'](true)
 

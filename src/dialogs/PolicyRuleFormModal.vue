@@ -96,8 +96,8 @@ const FORMS = {
 		isComplete: (form) =>
 			form.entityText.trim() !== '' && form.consentMethod !== '',
 		texts: () => ({
-			add: t('filinq', 'Add standing consent'),
-			edit: t('filinq', 'Edit standing consent'),
+			add: t('filinq', 'Add publish-always rule'),
+			edit: t('filinq', 'Edit publish-always rule'),
 			noExpiry: t(
 				'filinq',
 				'No expiry set. This standing consent will remain in force indefinitely. Consider setting a "Valid until" date.',

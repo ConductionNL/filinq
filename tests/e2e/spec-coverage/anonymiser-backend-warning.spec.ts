@@ -217,3 +217,106 @@ test.describe('anonymization — admin warning when no anonymiser backend is ava
 		).toEqual([])
 	})
 })
+
+/*
+ * The banner's per-admin lifecycle and its audience. Dismissing writes the
+ * admin's own preference, so these run in order and put it back afterwards:
+ * the describe above asserts "not dismissed" as its precondition.
+ */
+test.describe('anonymization — dismissing, restoring and the audience of the backend warning', () => {
+	test.describe.configure({ mode: 'serial' })
+
+	const RESET = '/index.php/apps/filinq/api/admin/anonymiser-warning/reset'
+	const USERS_API = '/ocs/v1.php/cloud/users'
+	const colleague = {
+		userId: `e2e-anon-warning-${Date.now()}`,
+		password: 'Pw-anon-warning-2026!Strong#e2e',
+	}
+
+	test.beforeAll(async ({ request }) => {
+		const state = await readBackendState(request)
+		expect(state.warning, 'PRECONDITION: regex-only mode (see the describe above)').toBe('regex')
+		await request.post(RESET, { headers: { 'OCS-APIRequest': 'true' } })
+	})
+
+	test.afterAll(async ({ request }) => {
+		await request.post(RESET, { headers: { 'OCS-APIRequest': 'true' } })
+		await request.delete(`${USERS_API}/${colleague.userId}`, { headers: { 'OCS-APIRequest': 'true' } })
+	})
+
+	test('the admin dismisses the banner and it stays away on the next page loads', async ({ page, request }) => {
+		// @e2e openspec/specs/anonymization/spec.md#admin-dismisses-the-warning-banner
+		await goSettings(page)
+		await expect(banner(page)).toBeVisible()
+
+		const dismissed = page.waitForResponse((r) => r.url().includes('/anonymiser-warning/dismiss'))
+		await banner(page).getByRole('button', { name: 'Dismiss' }).click()
+		expect((await dismissed).status()).toBe(200)
+		await expect(banner(page).locator('.anonymiser-backend-warning__card')).toHaveCount(0)
+
+		// Persisted per admin: the server now reports it dismissed.
+		const state = await readBackendState(request)
+		expect(state.warningDismissed).toBe(true)
+		expect(state.showWarning).toBe(false)
+
+		// Not shown again: neither on the settings page nor on the dashboard.
+		await page.reload({ waitUntil: 'domcontentloaded' })
+		await waitForNcContentReady(page)
+		await expect(page.getByText(/Show anonymiser backend warning|Anonimiseerder-backendwaarschuwing tonen/).first()).toBeVisible({ timeout: 30_000 })
+		await expect(banner(page).getByRole('button', { name: 'Dismiss' })).toHaveCount(0)
+
+		await go(page, '')
+		await expect(page.locator('.cn-dashboard-page, [class*="dashboard-page"]').first()).toBeVisible()
+		await expect(banner(page).getByRole('button', { name: 'Dismiss' })).toHaveCount(0)
+	})
+
+	test('the admin switches the warning back on and it returns on the next page load', async ({ page, request }) => {
+		// @e2e openspec/specs/anonymization/spec.md#admin-re-enables-the-warning
+		expect((await readBackendState(request)).warningDismissed, 'dismissed by the test before').toBe(true)
+
+		await goSettings(page)
+		const row = page.locator('.setting-item').filter({ hasText: /Show anonymiser backend warning|Anonimiseerder-backendwaarschuwing tonen/ })
+		await expect(row).toBeVisible({ timeout: 30_000 })
+
+		const reset = page.waitForResponse((r) => r.url().includes('/anonymiser-warning/reset'))
+		await row.getByRole('switch').click({ force: true })
+		expect((await reset).status()).toBe(200)
+
+		// The dismissal record is cleared.
+		expect((await readBackendState(request)).warningDismissed).toBe(false)
+
+		await page.reload({ waitUntil: 'domcontentloaded' })
+		await waitForNcContentReady(page)
+		await expect(banner(page).getByRole('button', { name: 'Dismiss' })).toBeVisible({ timeout: 30_000 })
+	})
+
+	test('a user outside the admin group sees the dashboard without the banner', async ({ browser, request, page }) => {
+		// @e2e openspec/specs/anonymization/spec.md#non-admin-user-opens-filinq-dashboard-with-no-backend-configured
+		const made = await request.post(USERS_API, {
+			headers: { 'OCS-APIRequest': 'true' },
+			form: { userid: colleague.userId, password: colleague.password },
+		})
+		expect(made.status(), 'create the colleague').toBe(200)
+
+		// Contrast: the admin, on the same instance in the same state, does see it.
+		await go(page, '')
+		await expect(banner(page).getByRole('button', { name: 'Dismiss' })).toBeVisible()
+
+		const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+		try {
+			const login = await context.newPage()
+			await login.goto('/index.php/login', { waitUntil: 'domcontentloaded' })
+			await login.locator('#user').fill(colleague.userId)
+			await login.locator('#password').fill(colleague.password)
+			await login.locator('button[type="submit"]').click()
+			await login.waitForURL(/\/apps\//, { timeout: 60_000 })
+
+			await go(login, '')
+			await expect(login.locator('.cn-dashboard-page, [class*="dashboard-page"]').first()).toBeVisible()
+			await expect(banner(login)).toHaveCount(0)
+			await expect(login.getByText(/Entity detection runs on regex/)).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
+	})
+})

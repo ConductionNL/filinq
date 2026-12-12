@@ -296,7 +296,7 @@ test.describe('entity-publication-policies — three separate admin surfaces', (
 
 		const dialog = page
 			.getByRole('dialog')
-			.filter({ hasText: 'Add standing consent' })
+			.filter({ hasText: 'Add publish-always rule' })
 			.first()
 		await expect(dialog).toBeVisible()
 
