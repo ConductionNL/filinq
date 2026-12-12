@@ -90,6 +90,18 @@
 // @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#a-word-document-is-reviewed-as-a-pdf-and-the-link-says-so
 // @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#an-organisation-sets-its-thresholds
 // @e2e openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-entity-review/spec.md#fully-checked-batch-proceeds
+//
+// The live spec (openspec/specs/anonymization-review-workbench/spec.md) anchors
+// only the tests that seed their own data and pass on a bare instance
+// (verified 12 Dec 2026 on NC34 + PostgreSQL 16). The tests that read a
+// prepared document from FILINQ_E2E_* skip without a detection backend, so
+// they are not counted against the live spec until a run proves them; the
+// commit refusal is an API check and belongs in Newman.
+// @e2e openspec/specs/anonymization-review-workbench/spec.md#reviewer-opens-the-workbench-for-an-extracted-document
+// @e2e openspec/specs/anonymization-review-workbench/spec.md#reviewer-marks-a-document-as-checked
+// @e2e openspec/specs/anonymization-review-workbench/spec.md#reviewer-creates-a-manual-entity-from-a-selection
+// @e2e openspec/specs/anonymization-review-workbench/spec.md#editing-entities-invalidates-the-check
+// @e2e openspec/specs/anonymization-review-workbench/spec.md#admin-adds-a-grondslag-to-a-prohibition-rule
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
