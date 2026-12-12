@@ -11,7 +11,7 @@
  * route, and the content area carries text that is not an error page.
  */
 
-// @e2e openspec/changes/archive/2026-11-17-filinq-adopt-buildmanifest-pipeline/specs/menu-architecture/spec.md#no-route-or-menu-entry-is-lost-by-the-migration
+// @e2e menu-architecture::no-route-or-menu-entry-is-lost-by-the-migration
 
 import { expect, test } from '@playwright/test'
 import { dismissOverlays, go } from './_helpers.ts'

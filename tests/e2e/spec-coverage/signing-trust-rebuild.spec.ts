@@ -45,7 +45,7 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/document-signing/spec.md#writer-and-verifier-are-symmetric-on-a-genuine-artifact
+// @e2e document-signing::writer-and-verifier-are-symmetric-on-a-genuine-artifact
 // @e2e openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/document-signing/spec.md#qes-request-cannot-complete-with-a-native-ses-artifact
 // @e2e openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/document-signing/spec.md#declining-a-completed-request-is-rejected
 // @e2e openspec/changes/archive/2026-11-29-signing-trust-rebuild/specs/document-signing/spec.md#decline-from-a-signable-state-still-works

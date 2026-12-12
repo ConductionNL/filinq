@@ -160,7 +160,7 @@ async function decide(page: Page, field: string, decision: RegExp): Promise<void
 test.describe('fields filled from a document by a model', () => {
 	test.setTimeout(120_000)
 
-	// @e2e openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md#a-server-without-a-model
+	// @e2e schema-field-suggestions::a-server-without-a-model
 	test('a server without a model: the switch cannot be turned on and the action is not offered', async ({
 		page,
 	}) => {
@@ -181,7 +181,7 @@ test.describe('fields filled from a document by a model', () => {
 		await expect(page.getByTestId('intake-fill-fields')).toHaveCount(0)
 	})
 
-	// @e2e openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md#an-admin-declares-the-fields-of-a-subsidy-application
+	// @e2e schema-field-suggestions::an-admin-declares-the-fields-of-a-subsidy-application
 	test('an admin declares the fields of a subsidy application', async ({ page }) => {
 		const { saved } = await stubProvider(page)
 		const section = await openModelFilling(page)
@@ -208,8 +208,8 @@ test.describe('fields filled from a document by a model', () => {
 		await expect(listed).toContainText(/Yes|Ja/)
 	})
 
-	// @e2e openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md#a-registrar-fills-a-record-from-an-intake-document
-	// @e2e openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md#a-value-not-in-the-text-is-flagged
+	// @e2e schema-field-suggestions::a-registrar-fills-a-record-from-an-intake-document
+	// @e2e schema-field-suggestions::a-value-not-in-the-text-is-flagged
 	test('a registrar fills a record from an intake document, deciding each field', async ({ page }) => {
 		const { asked, decided } = await stubProvider(page)
 		const row = await openIntakeRow(page)

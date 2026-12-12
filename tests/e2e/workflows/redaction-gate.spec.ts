@@ -49,7 +49,7 @@ test.describe('what leaves the building', () => {
 		await page.close()
 	})
 
-	// @e2e openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md#the-screen-path-is-gated
+	// @e2e redaction-output-guarantee::the-screen-path-is-gated
 	test('an unchecked document is refused over the API, not only on the screen', async ({
 		page,
 	}) => {
@@ -116,8 +116,8 @@ test.describe('what leaves the building', () => {
 		}
 	})
 
-	// @e2e openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md#an-original-is-never-referenced
-	// @e2e openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md#a-record-that-is-not-ready-stops-the-list
+	// @e2e redaction-output-guarantee::an-original-is-never-referenced
+	// @e2e redaction-output-guarantee::a-record-that-is-not-ready-stops-the-list
 	test('a composed list carries no original, and stops when a record is not ready', async ({
 		page,
 	}) => {
@@ -150,8 +150,8 @@ test.describe('what leaves the building', () => {
 		expect(body, 'no entry may name a source file').not.toMatch(/sourceFile/i)
 	})
 
-	// @e2e openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md#a-reuse-condition-is-accepted-before-the-file-arrives
-	// @e2e openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md#a-new-version-asks-again
+	// @e2e redaction-output-guarantee::a-reuse-condition-is-accepted-before-the-file-arrives
+	// @e2e redaction-output-guarantee::a-new-version-asks-again
 	test('a gated download waits for the conditions, and asks again when they change', async ({
 		page,
 	}) => {

@@ -93,7 +93,7 @@ test.describe('dossier-management — membership and lifecycle', () => {
 	test('a rename preserves every other field', async ({ page }) => {
 		const token = await tokenFor(page)
 		const req = page.request
-		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#inline-rename-preserves-the-other-fields
+		// @e2e dossier-management-ui::inline-rename-preserves-the-other-fields
 		const id = await createDossier(req, token, `Handhaving ${Date.now()}`, {
 			description: 'Bezwaren handhaving',
 			bases: ['persoonsgegevens'],
@@ -148,8 +148,8 @@ test.describe('dossier-management — membership and lifecycle', () => {
 	}) => {
 		const token = await tokenFor(page)
 		const req = page.request
-		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#one-document-is-a-member-of-two-dossiers
-		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#unlinking-a-referenced-member-keeps-the-file
+		// @e2e dossier-management-ui::one-document-is-a-member-of-two-dossiers
+		// @e2e dossier-management-ui::unlinking-a-referenced-member-keeps-the-file
 		const stamp = Date.now()
 		const dossierA = await createDossier(req, token, `Dossier A ${stamp}`)
 		const dossierB = await createDossier(req, token, `Dossier B ${stamp}`)

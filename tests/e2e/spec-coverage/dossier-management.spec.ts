@@ -88,7 +88,7 @@ test.describe('dossier-management — index', () => {
 	})
 
 	test('creating a dossier opens its detail', async ({ page }) => {
-		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#inline-rename-preserves-the-other-fields
+		// @e2e dossier-management-ui::inline-rename-preserves-the-other-fields
 		await go(page, 'dossiers')
 
 		await page
@@ -192,7 +192,7 @@ test.describe('dossier-management — detail', () => {
 	})
 
 	test('switching documents does not navigate', async ({ page }) => {
-		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#document-switch-has-no-page-reload
+		// @e2e dossier-management-ui::document-switch-has-no-page-reload
 		await go(page, 'dossiers')
 		await page.getByText(SEEDED_DOSSIER).first().click()
 		await expect(page.getByRole('heading', { name: 'Documents' })).toBeVisible()

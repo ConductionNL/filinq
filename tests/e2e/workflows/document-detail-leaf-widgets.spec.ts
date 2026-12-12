@@ -33,7 +33,7 @@ import { expect, test } from '@playwright/test'
 const DOCUMENT_LEAVES = ['contacts', 'activity', 'shares']
 
 test.describe('Document detail leaf widgets', () => {
-	// @e2e openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md#contacts-activity-and-shares-tabs-appear-on-the-document-record
+	// @e2e document-register::contacts-activity-and-shares-tabs-appear-on-the-document-record
 	test('the registry host ships in the served bundle', async ({ page }) => {
 		await page.goto('/index.php/apps/filinq/')
 
@@ -71,7 +71,7 @@ test.describe('Document detail leaf widgets', () => {
 		}
 	})
 
-	// @e2e openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md#a-leaf-is-hidden-when-its-app-is-absent
+	// @e2e document-register::a-leaf-is-hidden-when-its-app-is-absent
 	test('the leaves this surface consumes are the ones the platform publishes', async ({
 		page,
 	}) => {

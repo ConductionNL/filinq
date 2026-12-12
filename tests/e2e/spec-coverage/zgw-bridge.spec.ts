@@ -45,7 +45,7 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#failed-write-back-is-visible-and-retryable
+// @e2e zgw-document-bridge::failed-write-back-is-visible-and-retryable
 // @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#admin-sees-per-source-health
 // @e2e openspec/specs/zgw-document-bridge/spec.md#admin-sees-per-source-health
 // @e2e openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#empty-state-without-openconnector

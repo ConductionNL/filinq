@@ -49,11 +49,11 @@
 
 // @e2e openspec/changes/redaction-at-scale/specs/batch-anonymization/spec.md#large-batch-is-enqueued-instead-of-processed-in-request-req-ddras-009
 // @e2e openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#recursive-dossier-folder-becomes-one-batch
-// @e2e openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#operator-watches-batch-progress
-// @e2e openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#cancel-takes-effect-between-files
-// @e2e openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#resume-after-a-mid-batch-failure
-// @e2e openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#five-percent-of-a-batch-is-sampled
-// @e2e openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#oversized-batch-routes-to-background-instead-of-400
+// @e2e redaction-at-scale::operator-watches-batch-progress
+// @e2e redaction-at-scale::cancel-takes-effect-between-files
+// @e2e redaction-at-scale::resume-after-a-mid-batch-failure
+// @e2e redaction-at-scale::five-percent-of-a-batch-is-sampled
+// @e2e redaction-at-scale::oversized-batch-routes-to-background-instead-of-400
 
 import type { APIRequestContext } from '@playwright/test'
 
