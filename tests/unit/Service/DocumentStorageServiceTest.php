@@ -15,12 +15,17 @@
  * @link https://www.filinq.app
  *
  * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-3
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
+use OCA\Filinq\Exception\DocumentFinalException;
 use OCA\Filinq\Service\DocumentStorageService;
+use OCA\Filinq\Service\FinalDocumentService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -65,6 +70,13 @@ class DocumentStorageServiceTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
+	 * Mock final-document guard.
+	 *
+	 * @var FinalDocumentService&MockObject
+	 */
+	private FinalDocumentService $finalDocuments;
+
+	/**
 	 * Set up test fixtures.
 	 *
 	 * @return void
@@ -75,9 +87,12 @@ class DocumentStorageServiceTest extends TestCase {
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
+		$this->finalDocuments = $this->createMock(FinalDocumentService::class);
+
 		$this->service = new DocumentStorageService(
 			$this->rootFolder,
-			$this->logger
+			$this->logger,
+			$this->finalDocuments
 		);
 
 	}//end setUp()
@@ -291,4 +306,51 @@ class DocumentStorageServiceTest extends TestCase {
 		);
 
 	}//end testStoreWrapsFilesystemFailureAs507()
+
+	/**
+	 * A path segment that is a file, not a folder, is refused with 507 and
+	 * that exact message, not double-wrapped; nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAPathSegmentThatIsAFileIsRefused(): void {
+		$userFolder = $this->createMock(Folder::class);
+		$this->rootFolder->method('getUserFolder')->with('alice')->willReturn($userFolder);
+		// Not there yet, so the final-document lookup has nothing to check;
+		// the folder create then leaves a file under that name.
+		$userFolder->method('nodeExists')->willReturn(false);
+		$userFolder->expects($this->once())->method('newFolder')->with('Filinq');
+		$userFolder->method('get')->with('Filinq')->willReturn($this->createMock(File::class));
+		$this->finalDocuments->expects($this->never())->method('assertWritable');
+		$this->logger->expects($this->never())->method('error');
+
+		try {
+			$this->service->store(userId: 'alice', targetPath: 'Filinq', filename: 'x.pdf', content: 'x');
+			$this->fail('A file in the folder path was not refused.');
+		} catch (Exception $e) {
+			$this->assertSame(507, $e->getCode());
+			$this->assertSame("Path segment 'Filinq' exists but is not a folder", $e->getMessage());
+			$this->assertNull($e->getPrevious());
+		}
+
+	}//end testAPathSegmentThatIsAFileIsRefused()
+	/**
+	 * A final-document refusal raised during the target lookup is not swallowed as a lookup failure.
+	 *
+	 * @return void
+	 */
+	public function testAFinalRefusalDuringTheLookupIsNotSwallowed(): void {
+		$userFolder = $this->createMock(Folder::class);
+		$this->rootFolder->method('getUserFolder')->with('alice')->willReturn($userFolder);
+		$userFolder->method('nodeExists')->willReturn(true);
+		$userFolder->method('get')->willThrowException(new DocumentFinalException('besluit.docx is final'));
+		$this->logger->expects($this->never())->method('debug');
+		$userFolder->expects($this->never())->method('newFolder');
+
+		$this->expectException(DocumentFinalException::class);
+		$this->expectExceptionMessage('besluit.docx is final');
+
+		$this->service->store(userId: 'alice', targetPath: 'Filinq', filename: 'besluit.docx', content: 'x');
+
+	}//end testAFinalRefusalDuringTheLookupIsNotSwallowed()
 }//end class

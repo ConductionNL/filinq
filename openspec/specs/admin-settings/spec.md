@@ -1,13 +1,18 @@
 ---
-status: done
+status: in-progress
 ---
 
 # Admin Settings
 
+**OpenSpec changes**
+- multi-tenant-hardening
+
 ## Purpose
 
 Provides configuration management for Filinq, including OpenRegister integration setup, GDPR consent period configuration, and metadata enrichment feature toggles. Settings are exposed both via the Nextcloud Admin Settings panel (under a dedicated Filinq section) and via a REST API. On application boot, Filinq automatically initializes its OpenRegister configuration by importing the register/schema definitions from `filinq_register.json`.
+
 ## Requirements
+
 ### Requirement: Nextcloud Admin Panel Integration (REQ-SET-01)
 
 **Priority:** MUST
@@ -107,6 +112,13 @@ On application boot, Filinq automatically imports its register/schema definition
 - THEN `Application::boot()` calls `SettingsService::initialize()`
 - AND the Filinq Register and PublicationConsent schema are auto-created from `filinq_register.json`
 - AND the `configuration_version` is updated to the version in the JSON file
+
+#### Scenario: First boot binds the object types to the app's register
+@e2e exclude pure backend initialization — verified by PHPUnit (tests/unit/Service/ObjectTypeBindingProvisionerTest.php, tests/unit/Service/SettingsInitializerFlowTest.php::testBindingsAreProvisionedOncePerVersion)
+- GIVEN Filinq's register has been imported and an object type has no `<type>_register` app-config key yet
+- WHEN the app boots
+- THEN `<type>_register`, `<type>_schema` and `<type>_source` are written from the schema of that slug in the `filinq` register
+- AND a binding an administrator chose is never changed, and this runs once per configuration version (again on the next boot while the register is not found)
 
 #### Scenario: Version-gated configuration import
 @e2e exclude pure backend version-gate on initialization — verified by PHPUnit; not UI-observable
@@ -475,11 +487,10 @@ The system SHALL store signing configuration using the following IAppConfig keys
 **Priority:** MUST
 
 The licence declared in `appinfo/info.xml` (`<licence>`) SHALL equal the repository's actual
-licence, **EUPL-1.2**, expressed as the SPDX identifier. It SHALL agree with the bundled `LICENSE`
-file (EUPL v.1.2 text), `composer.json` (`"license"`), `publiccode.yml` (`license`), and the
-`SPDX-License-Identifier` header in the source files. The government-facing feature sheet
-(`docs/GOVERNMENT-FEATURES.md`) SHALL state the same licence. No source in the repository SHALL
-declare a licence (e.g. `agpl`) that contradicts the bundled `LICENSE`.
+licence, **EUPL-1.2**, as the SPDX identifier, and SHALL agree with the bundled `LICENSE` (EUPL
+v.1.2 text), `composer.json` (`"license"`), `publiccode.yml` (`license`) and the source files'
+`SPDX-License-Identifier` headers. The feature sheet `docs/GOVERNMENT-FEATURES.md` SHALL state
+the same licence. No source SHALL declare a licence (e.g. `agpl`) that contradicts `LICENSE`.
 
 #### Scenario: Manifest licence agrees with the bundled LICENSE
 @e2e exclude manifest metadata — licence declaration is validated at build/publish time, not a UI surface
@@ -494,6 +505,156 @@ declare a licence (e.g. `agpl`) that contradicts the bundled `LICENSE`.
 - GIVEN `docs/GOVERNMENT-FEATURES.md` documents Filinq for procurement
 - WHEN the licence line and technical requirement T-02 are read
 - THEN both state EUPL-1.2, matching the manifest and the bundled `LICENSE`
+
+<!-- Added by redaction-four-eyes-setting (openspec/changes/archive/2026-11-20-redaction-four-eyes-setting). -->
+
+### Requirement: The admin chooses when four eyes are required (REQ-SET-12)
+
+The Anonymisation section of filinq's admin page SHALL offer the setting "Vier ogen bij anonimiseren" with three choices: "Alleen bij Woo-zaken" (`woo`), "Altijd" (`always`) and "Uit" (`off`). The value SHALL be stored as app config key `redaction_four_eyes`, SHALL default to `woo` when the key is unset, and SHALL be writable only by an administrator through the settings API. An unknown value SHALL be refused with 400 and the stored value SHALL stay as it was.
+
+#### Scenario: A fresh install requires four eyes for Woo cases
+
+- **GIVEN** an install where `redaction_four_eyes` was never set
+- **WHEN** an administrator opens the Anonymisation section
+- **THEN** "Alleen bij Woo-zaken" is selected
+
+#### Scenario: The administrator switches it off
+
+- **GIVEN** the setting is `woo`
+- **WHEN** an administrator picks "Uit" and saves
+- **THEN** `redaction_four_eyes` is `off` and one officer may check and anonymise a Woo document
+
+#### Scenario: An unknown value is refused
+
+- **GIVEN** the setting is `woo`
+- **WHEN** an administrator posts `redaction_four_eyes` = `sometimes`
+- **THEN** the answer is 400 and the setting stays `woo`
+- @e2e exclude API validation; covered by PHPUnit on SettingsService
+
+### Requirement: Per-organisation settings are stored as organisationSettings objects (REQ-DDMTH-007)
+
+Per-organisation setting overrides MUST be stored via OpenRegister as
+`organisationSettings` objects: at most one per organisation, keyed by the
+OR envelope organisation stamp (no organisation property, per REQ-DDMTH-001).
+Every override property MUST be nullable (null: inherit the instance
+default). Only an admin of that organisation
+(`OrganisationService::isOrganisationAdmin()`) or an instance admin MAY write
+one; other members MAY read it. Instance-global settings stay in IAppConfig.
+
+#### Scenario: Organisation admin sets a per-organisation objection period
+
+- GIVEN an organisation admin of organisation A opens the Filinq settings surface
+- WHEN they set the organisation objection period to 42 days and save
+- THEN an `organisationSettings` object for organisation A stores `consentPeriodDays: 42`
+- AND the instance IAppConfig `publication_objection_period_days` is unchanged
+- @e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
+
+#### Scenario: The organisationSettings schema carries the override properties
+
+- GIVEN `lib/Settings/filinq_register.json`
+- WHEN the `organisationSettings` schema in the `document` register is read (a new schema, added with an additive register version bump)
+- THEN it carries `name` (string), `consentPeriodDays` (integer 1–365, nullable), `anonymizationProfile` (object with `anonymize[]` and `keepVisible[]` entity-category lists, nullable), `defaultHuisstijl` (string reference to a `huisstijl` object, nullable) and `notes` (string, nullable)
+- @e2e exclude moved out of the requirement text unchanged; register content; no dedicated test yet
+
+#### Scenario: Instance-global settings get no per-organisation variant
+
+- GIVEN the OpenRegister wiring, the enrichment toggles and the signing provider configuration
+- WHEN organisation settings are introduced
+- THEN those settings remain in IAppConfig and gain no per-organisation variant in this change
+- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
+
+#### Scenario: Non-admin member cannot write organisation settings
+
+- GIVEN a regular member of organisation A who is not an organisation admin
+- WHEN they attempt to save a change to organisation A's `organisationSettings`
+- THEN the write is rejected with 403
+- AND the stored object is unchanged
+- @e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
+
+### Requirement: Effective settings resolve organisation override, then instance default (REQ-DDMTH-008)
+
+Filinq MUST resolve every per-organisation-capable setting in one order: the
+caller's active organisation's `organisationSettings` value (when the object
+exists and the property is non-null) → the instance IAppConfig default → the
+code default. `SettingsService` MUST expose one effective-settings helper
+implementing this order, and the consuming paths MUST read through it, as the
+scenarios below state. Organisations without an override MUST behave exactly
+as before this change.
+
+#### Scenario: Consent deadline uses the organisation override
+
+- GIVEN organisation A has `consentPeriodDays: 42` and the instance default is 28
+- WHEN a consent record is created by a user with active organisation A
+- THEN its objection deadline is 42 days out
+- @e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
+
+#### Scenario: Organisation without an override inherits the instance default
+
+- GIVEN organisation B has no `organisationSettings` object
+- WHEN a consent record is created by a user with active organisation B
+- THEN its objection deadline uses the instance default of 28 days
+- AND the effective anonymization profile equals the instance profile
+- @e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
+
+#### Scenario: The consuming paths read the effective value
+
+- GIVEN the effective-settings helper
+- WHEN a consent record is created, entities are pre-selected or a document is generated
+- THEN the objection deadline is computed from the effective consent period, with the existing REQ-SET-04 semantics (including the WOO 4-week-minimum guidance) applied to the effective value
+- AND entity pre-selection (`WooProfileService` / batch-anonymization profiles) uses the effective WOO anonymization profile
+- AND document generation uses the effective default huisstijl (REQ-DDMTH-004)
+- @e2e exclude moved out of the requirement text unchanged; covered by PHPUnit (tests/unit/Service/EffectiveSettingsTest.php::testTheConsumersReadTheOrganisationsValues)
+
+#### Scenario: Effective anonymization profile drives entity pre-selection
+
+- GIVEN organisation A's `anonymizationProfile` keeps `ORGANIZATION` visible but anonymizes `PERSON` and `BSN`
+- WHEN a user in organisation A runs an anonymisation entity review
+- THEN PERSON and BSN entities are pre-selected for anonymisation and ORGANIZATION entities are not
+- @e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
+
+### Requirement: The admin page groups its sections in tabs (REQ-SET-13)
+
+The filinq admin page MUST be one `CnAdminSettingsShell` with the board look and an underline tab strip (board FqSettings): General (with the version card), Detection and anonymisation, Documents, Signing, Archiving, Mail and Privacy. Only the open tab MUST be mounted, and the open tab MUST be the address fragment (`#<id>`); a fragment that names no tab MUST open General. The path under the title MUST name the open tab. Every tab holding fields saved together MUST show the Save All Settings button, and that button MUST save the whole page.
+
+#### Scenario: A fragment opens its tab
+@e2e tests/e2e/admin-settings-tabs.spec.ts
+- GIVEN an administrator
+- WHEN they open /settings/admin/filinq#signing
+- THEN the Signing tab MUST be open with the Digital signing section
+- AND the Data storage section of General MUST NOT be mounted
+
+#### Scenario: Choosing a tab writes the fragment
+@e2e tests/e2e/admin-settings-tabs.spec.ts
+- GIVEN the admin page on General
+- WHEN the administrator chooses the Mail tab
+- THEN the address MUST end in #mail
+- AND the path under the title MUST end in Mail
+
+#### Scenario: An unknown fragment opens General
+@e2e exclude Asserted in src/views/settings/Settings.tabs.spec.js; the shell falls back the same way.
+- GIVEN the address /settings/admin/filinq#nonsense
+- WHEN the page opens
+- THEN General MUST be open
+
+### Requirement: An up-to-date instance does not re-read the register file on every request
+
+When the stored configuration version is at least the shipped register's
+version, the templateVersion register and schema are set, and the object type
+bindings were provisioned for the shipped version, the boot SHALL NOT build the
+settings service nor read the shipped register file. In every other case, and
+when that check cannot be made, the boot SHALL initialize as before.
+
+#### Scenario: A request to an up-to-date instance
+
+- **GIVEN** an instance that imported and provisioned the shipped version
+- **WHEN** any request boots filinq
+- **THEN** `lib/Settings/filinq_register.json` is not read (its version comes from the local cache) and `SettingsService` is not built
+
+#### Scenario: A new version is shipped
+
+- **GIVEN** the app was updated and the shipped register's version is newer than the stored one
+- **WHEN** the next request boots filinq
+- **THEN** the settings are imported as before
 
 ## Data Model
 
@@ -533,16 +694,17 @@ declare a licence (e.g. `agpl`) that contradicts the bundled `LICENSE`.
 
 ### Admin Settings Page (`Settings.vue`)
 
-The settings page is divided into four NcSettingsSection blocks:
+One `CnAdminSettingsShell` (board look, underline tab strip, the open tab in the fragment, one tab mounted at a time; board FqSettings, REQ-SET-13) with seven tabs:
 
-1. **Filinq header**: App name and description with documentation link
-2. **Consent Settings**: Objection period input (number, 1-365) with WOO compliance description
-3. **Metadata Enrichment**: Three toggle switches (language detection, keyword extraction, topic classification) with descriptive text
-4. **Data Storage**: OpenRegister integration configuration
-   - NcNoteCard warning when OpenRegister is not installed
-   - Install button linking to Nextcloud app store
-   - Per object type (publicationConsent): register selector, schema selector, save button
-5. **Save All Settings button**: Saves all settings (consent + enrichment + register config) in one request
+1. **General** (`#general`): version card, Data storage (register and schema per object type), Confidentiality labels, Page layouts
+2. **Detection and anonymisation** (`#detection`): anonymiser backend warning, Anonymisation, Entity types to detect, Entity detection provider, Legal basis per entity type, Consent settings (objection period), Model filling
+3. **Documents** (`#documents`): OCR document scanning, PDF/A validation, Metadata enrichment, Integrity scan, Final documents by record state
+4. **Signing** (`#signing`): Digital signing, Waarmerk, Apps that request signatures, Signer identity
+5. **Archiving** (`#archiving`): Archiefbeheer, Woo refusal grounds, Case system, Case system sources
+6. **Mail** (`#mail`): Email ingestion, Mail archive import, Document webhooks
+7. **Privacy** (`#privacy`): Processing activity register (AVG Art. 30)
+
+The Save All Settings button sits under General, Detection and anonymisation, Documents and Signing, and saves every setting of the page in one request.
 
 ## API Endpoints
 

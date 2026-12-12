@@ -13,6 +13,9 @@
  * @version GIT: <git_id>
  *
  * @link https://www.filinq.app
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -353,4 +356,37 @@ class DataResolverServiceTest extends TestCase {
 
 	}//end testResolveWithoutListRefsIsUnchanged()
 
+	/**
+	 * Nested references: non-strings and register-less UUIDs are left as they are; a failed lookup keeps the UUID.
+	 *
+	 * @return void
+	 */
+	public function testNestedReferencesThatCannotBeResolvedKeepTheirValue(): void {
+		$partner = '11111111-2222-3333-4444-555555555555';
+		$owner   = '66666666-7777-8888-9999-000000000000';
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('3');
+		$this->objectService->method('find')->willReturnCallback(
+			static fn (string $id) => match ($id) {
+				'p-1' => ['naam' => 'A', 'leeftijd' => 40, 'partner' => $partner],
+				'p-2' => ['_register' => 'brp', 'owner' => $owner],
+				default => null,
+			}
+		);
+		$this->logger->expects($this->once())->method('debug')
+			->with($this->stringStartsWith('Nested reference resolution skipped for owner: Object not found'));
+		$service = new DataResolverService($this->container, $this->appManager, $this->logger, $config);
+
+		$result = $service->resolve(
+			dataRefs: [
+				['register' => 'brp', 'schema' => 'persoon', 'id' => 'p-1'],
+				['register' => 'brp', 'schema' => 'pand', 'id' => 'p-2'],
+			]
+		);
+
+		$this->assertSame(['naam' => 'A', 'leeftijd' => 40, 'partner' => $partner], $result['data']['persoon']);
+		$this->assertSame(['_register' => 'brp', 'owner' => $owner], $result['data']['pand']);
+		$this->assertSame([], $result['errors']);
+
+	}//end testNestedReferencesThatCannotBeResolvedKeepTheirValue()
 }//end class

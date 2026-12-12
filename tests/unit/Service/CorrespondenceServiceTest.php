@@ -13,14 +13,21 @@
  * @version GIT: <git_id>
  *
  * @link https://www.filinq.app
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
+use OCA\Filinq\BackgroundJob\JobQueue;
 use OCA\Filinq\Service\CorrespondenceService;
 use OCA\Filinq\Service\DataResolverService;
 use OCA\Filinq\Service\PdfService;
+use OCA\Filinq\Service\Support\OpenRegisterAccess;
+use OCA\Filinq\Service\Support\PdfRendering;
+use OCA\Filinq\Service\Support\TemplateSources;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCA\Filinq\Service\TemplateService;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -32,6 +39,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Unit tests for CorrespondenceService
@@ -46,6 +54,14 @@ use Psr\Log\LoggerInterface;
  * @phpstan-extends TestCase
  */
 class CorrespondenceServiceTest extends TestCase {
+
+	/**
+	 * What the container answers for the shared office converter.
+	 *
+	 * @var \OCA\Filinq\Service\Conversion\HtmlToOfficeConverter|null
+	 */
+	private ?\OCA\Filinq\Service\Conversion\HtmlToOfficeConverter $officeConverter = null;
+
 
 	/**
 	 * The service under test
@@ -76,6 +92,13 @@ class CorrespondenceServiceTest extends TestCase {
 	private TemplateRenderer $renderer;
 
 	/**
+	 * The rasterizer the DOCX path calls.
+	 *
+	 * @var \OCA\Filinq\Service\Charts\SvgRasterizer&MockObject
+	 */
+	private \OCA\Filinq\Service\Charts\SvgRasterizer $rasterizer;
+
+	/**
 	 * Mock PDF service
 	 *
 	 * @var PdfService&MockObject
@@ -101,6 +124,48 @@ class CorrespondenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The session the generation reads its acting user from; null outside a request.
+	 *
+	 * @var \OCP\IUserSession|null
+	 */
+	private ?\OCP\IUserSession $userSession = null;
+
+	/**
+	 * Where generateIntoFiles() saves the letter.
+	 *
+	 * @var \OCA\Filinq\Service\DocumentStorageService&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $storage;
+
+	/**
+	 * The app config the service and the container share.
+	 *
+	 * @var IAppConfig&MockObject
+	 */
+	private IAppConfig $appConfig;
+
+	/**
+	 * The service's logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
+	 * Classes the container refuses to build.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $unbuildable = [];
+
+	/**
+	 * What the container answers for the house style sync.
+	 *
+	 * @var \OCA\Filinq\Service\HuisstijlProfileSync|null
+	 */
+	private ?\OCA\Filinq\Service\HuisstijlProfileSync $huisstijlSync = null;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -113,14 +178,22 @@ class CorrespondenceServiceTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$appManager = $this->createMock(IAppManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$logger = $this->logger = $this->createMock(LoggerInterface::class);
+		$appConfig = $this->appConfig = $this->createMock(IAppConfig::class);
 
 		$appManager->method('getInstalledApps')
 			->willReturn(['openregister']);
 
 		$container->method('get')
 			->willReturnCallback(function ($class) use ($appConfig) {
+				if (in_array($class, $this->unbuildable, true) === true) {
+					throw new \RuntimeException('cannot build ' . $class);
+				}
+
+				if ($class === \OCA\Filinq\Service\HuisstijlProfileSync::class) {
+					return $this->huisstijlSync;
+				}
+
 				if ($class === 'OCA\OpenRegister\Service\ObjectService') {
 					return $this->objectSvc;
 				}
@@ -129,17 +202,33 @@ class CorrespondenceServiceTest extends TestCase {
 					return $appConfig;
 				}
 
+				if ($class === \OCA\Filinq\Service\Conversion\HtmlToOfficeConverter::class) {
+					return $this->officeConverter;
+				}
+
+				if ($class === \OCA\Filinq\Service\Charts\SvgRasterizer::class) {
+					return $this->rasterizer;
+				}
+
+				if ($class === \OCP\IUserSession::class) {
+					return $this->userSession;
+				}
+
+				if ($class === \OCA\Filinq\Service\DocumentStorageService::class) {
+					return $this->storage;
+				}
+
 				return null;
 			});
 
+		$this->rasterizer = $this->createMock(\OCA\Filinq\Service\Charts\SvgRasterizer::class);
+		$this->storage = $this->createMock(\OCA\Filinq\Service\DocumentStorageService::class);
+
 		$this->service = new CorrespondenceService(
-			$this->templateSvc,
-			$this->dataResolver,
-			$this->renderer,
-			$this->pdfService,
-			$container,
-			$appManager,
-			$this->jobList,
+			new TemplateSources(templates: $this->templateSvc, data: $this->dataResolver),
+			new PdfRendering(renderer: $this->renderer, pdf: $this->pdfService),
+			new OpenRegisterAccess(apps: $appManager, container: $container),
+			new JobQueue(jobList: $this->jobList),
 			$logger,
 			$appConfig
 		);
@@ -228,6 +317,77 @@ class CorrespondenceServiceTest extends TestCase {
 		$this->assertEquals('<p>Hello</p>', $result['content']);
 
 	}//end testGenerateHtml()
+
+	/**
+	 * A letter's table is filled from two related records: the listRefs reach
+	 * the resolver and the resolved list reaches the renderer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#3-generation-and-finality
+	 */
+	public function testATemplateTableIsFilledFromTwoRelatedRecords(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Besluit', 'content' => '{% for b in besluiten %}<tr>{{ b.title }}</tr>{% endfor %}']);
+
+		$listRefs = [['register' => 'zaken', 'schema' => 'besluit', 'as' => 'besluiten', 'filter' => ['zaak' => 'z-1']]];
+		$besluiten = [['title' => 'Vergunning verleend'], ['title' => 'Bezwaar ongegrond']];
+		$this->dataResolver->expects($this->once())->method('resolve')
+			->with([['register' => 'brp', 'schema' => 'x', 'id' => 'y']], $listRefs, ['naam' => 'Jan'])
+			->willReturn(['data' => ['naam' => 'Jan', 'besluiten' => $besluiten], 'errors' => [], 'warnings' => []]);
+
+		$this->renderer->expects($this->once())->method('renderTemplate')
+			->with($this->anything(), $this->callback(static fn (array $data): bool => ($data['besluiten'] ?? null) === $besluiten))
+			->willReturn('<tr>Vergunning verleend</tr><tr>Bezwaar ongegrond</tr>');
+
+		$logEntity = $this->createMock(ObjectEntity::class);
+		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-1']);
+		$this->objectSvc->method('saveObject')->willReturn($logEntity);
+
+		$result = $this->service->generate(
+			templateId: 'tmpl-1',
+			dataRefs: [['register' => 'brp', 'schema' => 'x', 'id' => 'y']],
+			options: ['format' => 'html', 'listRefs' => $listRefs, 'adHocData' => ['naam' => 'Jan']]
+		);
+
+		$this->assertStringContainsString('Bezwaar ongegrond', $result['content']);
+	}//end testATemplateTableIsFilledFromTwoRelatedRecords()
+
+	/**
+	 * A DOCX letter goes through the shared converter; without LibreOffice it
+	 * is a 503 with the matrix's reason, as before the extraction.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.1
+	 */
+	public function testDocxGoesThroughTheSharedConverter(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Test', 'content' => '<p>Hello</p>']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturn('<p>Hello</p>');
+		$this->rasterizer->method('rasterizeInlineSvg')->willReturn(['html' => '<p>Hello</p>', 'warnings' => []]);
+		$logEntity = $this->createMock(ObjectEntity::class);
+		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-1']);
+		$this->objectSvc->method('saveObject')->willReturn($logEntity);
+
+		$office = $this->createMock(\OCA\Filinq\Service\Conversion\HtmlToOfficeConverter::class);
+		$office->method('isAvailable')->willReturn(true);
+		$office->expects($this->once())->method('toDocx')->with('<p>Hello</p>')->willReturn('PK letter');
+		$this->officeConverter = $office;
+
+		$result = $this->service->generate(templateId: 'tmpl-1', dataRefs: [['register' => 'brp', 'schema' => 'x', 'id' => 'y']], options: ['format' => 'docx']);
+		$this->assertSame('PK letter', $result['content']);
+
+		try {
+			$this->officeConverter = null;
+			$this->service->generate(templateId: 'tmpl-1', dataRefs: [['register' => 'brp', 'schema' => 'x', 'id' => 'y']], options: ['format' => 'docx']);
+			$this->fail('A DOCX letter was made without LibreOffice.');
+		} catch (\Exception $e) {
+			$this->assertSame(503, $e->getCode());
+			$this->assertSame(\OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend::UNAVAILABLE_REASON, $e->getMessage());
+		}
+
+	}//end testDocxGoesThroughTheSharedConverter()
+
 
 	/**
 	 * Test invalid format throws exception
@@ -339,15 +499,15 @@ class CorrespondenceServiceTest extends TestCase {
 		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-entry']);
 		$this->objectSvc->expects($this->once())
 			->method('saveObject')
-			->with(
-				$this->callback(function ($entry) {
+			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
+					'object' => $this->callback(function ($entry) {
 					return $entry['templateId'] === 'tmpl-1'
 						&& $entry['status'] === 'generated'
 						&& $entry['format'] === 'pdf';
 				}),
-				$this->equalTo('filinq'),
-				$this->equalTo('correspondence')
-			)
+					'register' => $this->equalTo('filinq'),
+					'schema' => $this->equalTo('correspondence'),
+				]))
 			->willReturn($logEntity);
 
 		$result = $this->service->generate(
@@ -360,4 +520,426 @@ class CorrespondenceServiceTest extends TestCase {
 
 	}//end testCorrespondenceLogging()
 
+	/**
+	 * A DOCX letter sends its HTML through the rasterizer first, so a chart
+	 * reaches LibreOffice as a PNG instead of an SVG it would drop.
+	 *
+	 * @return void
+	 */
+	public function testDocxOutputRasterizesChartsBeforeConversion(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'x']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturn('<h1>Jan</h1><svg width="1" height="1"></svg>');
+
+		$this->rasterizer->expects($this->once())
+			->method('rasterizeInlineSvg')
+			->with('<h1>Jan</h1><svg width="1" height="1"></svg>', 'docx')
+			->willReturn(['html' => '<h1>Jan</h1><img src="data:image/png;base64,AA" alt="" />', 'warnings' => []]);
+
+		try {
+			$this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'docx']);
+		} catch (\Exception $e) {
+			// The conversion itself needs LibreOffice and answers 503 or 500 on a
+			// host without a working one. The rasterizer was asked before that,
+			// which is what the expectation above pins.
+			$this->assertContains($e->getCode(), [500, 503]);
+		}
+
+	}//end testDocxOutputRasterizesChartsBeforeConversion()
+
+	/**
+	 * A PDF letter keeps its SVG: mPDF draws it, so no rasterizing happens.
+	 *
+	 * @return void
+	 */
+	public function testPdfOutputLeavesChartsAsSvg(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'x']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturn('<svg></svg>');
+		$this->pdfService->method('renderPdf')->willReturn('%PDF%');
+		$logEntity = $this->createMock(ObjectEntity::class);
+		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-1']);
+		$this->objectSvc->method('saveObject')->willReturn($logEntity);
+
+		$this->rasterizer->expects($this->never())->method('rasterizeInlineSvg');
+
+		$result = $this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf']);
+
+		$this->assertSame('%PDF%', $result['content']);
+
+	}//end testPdfOutputLeavesChartsAsSvg()
+
+	/**
+	 * Arrange one PDF letter whose register entry is captured.
+	 *
+	 * @param array<string, mixed> $logged Receives the saved correspondence entry.
+	 *
+	 * @return void
+	 */
+	private function captureLoggedEntry(array &$logged): void {
+		$this->templateSvc->method('getTemplate')
+			->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => '<p>x</p>', 'format' => 'A4']);
+		$this->dataResolver->method('resolve')
+			->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturn('<p>x</p>');
+		$this->pdfService->method('renderPdf')->willReturn('%PDF%');
+
+		$logEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-entry']);
+		$this->objectSvc->method('saveObject')->willReturnCallback(
+			function (...$args) use (&$logged, $logEntity) {
+				$logged = (array)($args['object'] ?? $args[0]);
+				return $logEntity;
+			}
+		);
+
+	}//end captureLoggedEntry()
+
+	/**
+	 * A session with one signed-in user.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return \OCP\IUserSession
+	 */
+	private function sessionOf(string $uid): \OCP\IUserSession {
+		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user->method('getUID')->willReturn($uid);
+		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		return $session;
+
+	}//end sessionOf()
+
+	/**
+	 * An agent's call carries no userId; the signed-in user is recorded as the
+	 * generator, so the correspondence row has its principal.
+	 *
+	 * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-invocations-are-grant-gated-and-attributably-logged-req-ddmgt-005
+	 *
+	 * @return void
+	 */
+	public function testAnAgentCallRecordsTheSignedInUserAsGenerator(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$logged = [];
+		$this->captureLoggedEntry(logged: $logged);
+
+		$this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf']);
+
+		$this->assertSame(expected: 'alice', actual: $logged['generatedBy'] ?? null);
+
+	}//end testAnAgentCallRecordsTheSignedInUserAsGenerator()
+
+	/**
+	 * Options cannot name another generator while a user is signed in.
+	 *
+	 * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-invocations-are-grant-gated-and-attributably-logged-req-ddmgt-005
+	 *
+	 * @return void
+	 */
+	public function testOptionsCannotClaimAnotherGenerator(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$logged = [];
+		$this->captureLoggedEntry(logged: $logged);
+
+		$this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf', 'userId' => 'mallory']);
+
+		$this->assertSame(expected: 'alice', actual: $logged['generatedBy'] ?? null);
+
+	}//end testOptionsCannotClaimAnotherGenerator()
+
+	/**
+	 * A background job has no session and names the user it works for.
+	 *
+	 * @return void
+	 */
+	public function testASessionlessCallerKeepsItsUserId(): void {
+		$logged = [];
+		$this->captureLoggedEntry(logged: $logged);
+
+		$this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf', 'userId' => 'bob']);
+
+		$this->assertSame(expected: 'bob', actual: $logged['generatedBy'] ?? null);
+
+	}//end testASessionlessCallerKeepsItsUserId()
+
+	/**
+	 * An agent's letter is saved in the signed-in user's DocuDesk folder and the
+	 * answer names the file, never the rendered bytes.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 *
+	 * @return void
+	 */
+	public function testAnAgentLetterIsSavedInFilesAndAnsweredByFileId(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$logged = [];
+		$this->captureLoggedEntry(logged: $logged);
+		$this->storage->expects($this->once())->method('store')
+			->with(
+				$this->equalTo('alice'),
+				$this->equalTo(CorrespondenceService::AGENT_LETTER_FOLDER),
+				$this->matchesRegularExpression('/^Brief \d{4}-\d{2}-\d{2} \d{6}\.pdf$/'),
+				$this->equalTo('%PDF%')
+			)
+			->willReturn(['fileId' => 4711, 'path' => '/alice/files/DocuDesk/Brief.pdf', 'name' => 'Brief 2026-12-06 101500.pdf', 'size' => 5]);
+
+		$answer = $this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf']);
+
+		$this->assertSame(expected: 4711, actual: $answer['fileId']);
+		$this->assertSame(expected: 'DocuDesk/Brief 2026-12-06 101500.pdf', actual: $answer['path']);
+		$this->assertSame(expected: 'pdf', actual: $answer['format']);
+		$this->assertArrayNotHasKey(key: 'content', array: $answer);
+		$this->assertSame(expected: 'alice', actual: $logged['generatedBy'] ?? null);
+
+	}//end testAnAgentLetterIsSavedInFilesAndAnsweredByFileId()
+
+	/**
+	 * Without a signed-in user there are no Files to save in: nothing is generated.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 *
+	 * @return void
+	 */
+	public function testAnAgentLetterNeedsASignedInUser(): void {
+		$this->templateSvc->expects($this->never())->method('getTemplate');
+		$this->storage->expects($this->never())->method('store');
+
+		$this->expectExceptionCode(code: 401);
+		$this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: [], options: ['userId' => 'mallory']);
+
+	}//end testAnAgentLetterNeedsASignedInUser()
+
+	/**
+	 * Data references an agent wrote as strings are refused with the shape to
+	 * use, before anything is generated or saved.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 *
+	 * @return void
+	 */
+	public function testMalformedDataRefsAreRefusedWithTheShapeToUse(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$this->templateSvc->expects($this->never())->method('getTemplate');
+		$this->storage->expects($this->never())->method('store');
+
+		$this->expectExceptionCode(code: 400);
+		$this->expectExceptionMessage(message: '"register"');
+		$this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: ['register filinq', 'id 123'], options: []);
+
+	}//end testMalformedDataRefsAreRefusedWithTheShapeToUse()
+
+	/**
+	 * A configured sync limit sends a larger batch to the job queue, its
+	 * status is stored and read back, and an unknown job has no status.
+	 *
+	 * @return void
+	 */
+	public function testConfiguredBatchLimitQueuesAndJobStatusRoundTrips(): void {
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value) use (&$stored) {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			function (string $app, string $key, string $default) use (&$stored) {
+				if ($key === 'correspondence.sync_batch_limit') {
+					return '2';
+				}
+
+				return $stored[$key] ?? '';
+			}
+		);
+		$this->jobList->expects($this->once())->method('add');
+
+		$queued = $this->service->generateBatch(templateId: 'tmpl-1', recipientIds: ['a', 'b', 'c'], options: ['userId' => 'bob']);
+
+		$this->assertSame('queued', $queued['status']);
+		$status = $this->service->getJobStatus(jobId: $queued['jobId']);
+		$this->assertSame('queued', $status['status']);
+		$this->assertSame(3, $status['total']);
+		$this->assertSame('bob', $status['ownerUserId']);
+		$this->assertNull($this->service->getJobStatus(jobId: 'unknown'));
+
+	}//end testConfiguredBatchLimitQueuesAndJobStatusRoundTrips()
+
+	/**
+	 * A config store that fails is logged; reading answers null.
+	 *
+	 * @return void
+	 */
+	public function testJobStatusStorageFailuresAreLogged(): void {
+		$this->appConfig->method('setValueString')->willThrowException(new Exception('write refused'));
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			function (string $app, string $key, string $default) {
+				if (str_starts_with($key, 'correspondence_job_') === true) {
+					throw new Exception('read refused');
+				}
+
+				return '';
+			}
+		);
+		$messages = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string $message) use (&$messages) {
+				$messages[] = $message;
+			}
+		);
+
+		$this->service->storeJobStatus(jobId: 'j1', data: ['status' => 'x']);
+		$this->assertNull($this->service->getJobStatus(jobId: 'j1'));
+
+		$this->assertSame(['Failed to store job status: write refused', 'Failed to load job status: read refused'], $messages);
+
+	}//end testJobStatusStorageFailuresAreLogged()
+
+	/**
+	 * A named house style wraps the letter in its header and footer, sets
+	 * the margins, and data-resolution errors come back as warnings.
+	 *
+	 * @return void
+	 */
+	public function testANamedHuisstijlWrapsTheLetterAndSetsMargins(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'BODY']);
+		$this->dataResolver->method('resolve')->willReturn(
+			[
+				'data' => [],
+				'errors' => [['register' => 'brp', 'schema' => 'persoon', 'id' => 'x1', 'message' => 'gone']],
+				'warnings' => [],
+			]
+		);
+		$style = $this->createMock(ObjectEntity::class);
+		$style->method('jsonSerialize')->willReturn(['headerHtml' => 'HEAD', 'footerHtml' => 'FOOT', 'defaultMargins' => ['top' => 30]]);
+		$this->objectSvc->method('find')->willReturn($style);
+		$this->renderer->method('renderTemplate')->willReturnCallback(
+			static function (string $templateContent, array $data): string {
+				return '[' . $templateContent . (isset($data['huisstijl']) === true ? '+style' : '') . ']';
+			}
+		);
+
+		$result = $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html', 'huisstijlId' => 'hs-1']);
+
+		$this->assertSame('[HEAD+style][BODY][FOOT+style]', $result['content']);
+		$this->assertSame(['Data resolution failed for brp/persoon/x1: gone'], $result['warnings']);
+
+		$this->pdfService->expects($this->once())->method('renderPdf')
+			->with($this->anything(), [], $this->callback(static fn (array $options): bool => ($options['margin'] ?? null) === ['top' => 30] && $options['orientation'] === 'L'))
+			->willReturn('%PDF%');
+		$this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf', 'huisstijlId' => 'hs-1', 'pdfOptions' => ['orientation' => 'L']]);
+
+	}//end testANamedHuisstijlWrapsTheLetterAndSetsMargins()
+
+	/**
+	 * A house style that is not found, is a plain row, or cannot be read.
+	 *
+	 * @return void
+	 */
+	public function testANamedHuisstijlThatIsMissingRawOrFailing(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'BODY']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturnCallback(static fn (string $templateContent): string => '[' . $templateContent . ']');
+		$calls = 0;
+		$this->objectSvc->method('find')->willReturnCallback(
+			function () use (&$calls) {
+				$calls++;
+				if ($calls === 1) {
+					return null;
+				}
+
+				if ($calls === 2) {
+					return ['headerHtml' => 'RAWHEAD'];
+				}
+
+				throw new Exception('register down');
+			}
+		);
+		$this->logger->expects($this->once())->method('warning')
+			->with('Failed to load huisstijl: register down', ['huisstijlId' => 'hs-1']);
+
+		$options = ['format' => 'html', 'huisstijlId' => 'hs-1'];
+		$this->assertSame('[BODY]', $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: $options)['content']);
+		$this->assertSame('[RAWHEAD][BODY]', $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: $options)['content']);
+		$this->assertSame('[BODY]', $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: $options)['content']);
+
+	}//end testANamedHuisstijlThatIsMissingRawOrFailing()
+
+	/**
+	 * Without a named style the managed style applies; a container that cannot
+	 * build the sync means no style, and no session means no acting user.
+	 *
+	 * @return void
+	 */
+	public function testManagedHuisstijlAndUnbuildableServices(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'BODY']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturnCallback(static fn (string $templateContent): string => '[' . $templateContent . ']');
+		$sync = $this->createMock(\OCA\Filinq\Service\HuisstijlProfileSync::class);
+		$sync->expects($this->once())->method('syncFor')->with('carol')->willReturn(['footerHtml' => 'MANAGED']);
+		$this->huisstijlSync = $sync;
+
+		$this->assertSame('[BODY][MANAGED]', $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html', 'userId' => 'carol'])['content']);
+
+		$this->unbuildable = [\OCA\Filinq\Service\HuisstijlProfileSync::class, \OCP\IUserSession::class];
+		$logged = [];
+		$this->objectSvc->method('saveObject')->willReturnCallback(
+			function (...$args) use (&$logged) {
+				$logged = (array)($args['object'] ?? $args[0]);
+				$entity = $this->createMock(ObjectEntity::class);
+				$entity->method('jsonSerialize')->willReturn(['id' => 'log']);
+				return $entity;
+			}
+		);
+		$result = $this->service->generate(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html', 'userId' => 'dave']);
+		$this->assertSame('[BODY]', $result['content']);
+		$this->assertSame('dave', $logged['generatedBy'] ?? null);
+
+	}//end testManagedHuisstijlAndUnbuildableServices()
+
+	/**
+	 * A template name with nothing usable for a file name saves as "Brief".
+	 *
+	 * @return void
+	 */
+	public function testAnAgentLetterWithAnUnusableNameIsCalledBrief(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => '!!! ***', 'content' => '<p>x</p>']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->objectSvc->method('saveObject')->willReturn(['id' => 'log-1', 'templateName' => '!!! ***']);
+		$this->storage->expects($this->once())->method('store')
+			->with(
+				$this->equalTo('alice'),
+				$this->equalTo(CorrespondenceService::AGENT_LETTER_FOLDER),
+				$this->matchesRegularExpression('/^Brief \d{4}-\d{2}-\d{2} \d{6}\.html$/'),
+				$this->anything()
+			)
+			->willReturn(['fileId' => 1, 'name' => 'Brief.html', 'size' => 1]);
+		$this->renderer->method('renderTemplate')->willReturn('<p>x</p>');
+
+		$answer = $this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html']);
+		$this->assertSame('log-1', $answer['correspondenceId']);
+
+	}//end testAnAgentLetterWithAnUnusableNameIsCalledBrief()
+
+	/**
+	 * A converter that fails answers 500 with the cause.
+	 *
+	 * @return void
+	 */
+	public function testDocxConversionFailureIsA500(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Test', 'content' => '<p>Hello</p>']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturn('<p>Hello</p>');
+		$this->rasterizer->method('rasterizeInlineSvg')->willReturn(['html' => '<p>Hello</p>', 'warnings' => []]);
+		$office = $this->createMock(\OCA\Filinq\Service\Conversion\HtmlToOfficeConverter::class);
+		$office->method('isAvailable')->willReturn(true);
+		$office->method('toDocx')->willThrowException(new Exception('soffice crashed'));
+		$this->officeConverter = $office;
+
+		$this->expectExceptionCode(500);
+		$this->expectExceptionMessage('DOCX conversion failed: soffice crashed');
+		$this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'docx']);
+
+	}//end testDocxConversionFailureIsA500()
 }//end class

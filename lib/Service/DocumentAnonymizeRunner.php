@@ -34,6 +34,11 @@ namespace OCA\Filinq\Service;
 
 use Exception;
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Exception\RedactionNotReviewedException;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
+use OCA\Filinq\Service\Sanitization\FinalArtifactSanitizer;
+use OCA\Filinq\Service\Support\AnonymisationRecords;
+use OCA\Filinq\Service\Support\AnonymisedOutputs;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -46,36 +51,96 @@ use Psr\Log\LoggerInterface;
  * @link     https://www.filinq.app
  *
  * @spec openspec/specs/anonymization/spec.md
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The thirteenth type is the
+ * EmlAnonymizeRequest value object the EML branch hands its source, entities
+ * and scope over in.
  */
 class DocumentAnonymizeRunner {
+	/**
+	 * The EML anonymise + PDF/A-3b assembly path.
+	 *
+	 * @var EmlAnonymizationService
+	 */
+	private readonly EmlAnonymizationService $emlAnonymizer;
+
+	/**
+	 * The PDF-conversion gate on the anonymised.
+	 *
+	 * @var AnonymisedPdfOutputService
+	 */
+	private readonly AnonymisedPdfOutputService $pdfOutput;
+
+	/**
+	 * Renders and attaches the per-document.
+	 *
+	 * @var GrondslagenSummaryAttacher
+	 */
+	private readonly GrondslagenSummaryAttacher $summaryAttacher;
+
+	/**
+	 * The opt-in sanitization pass on the delivered artifact, null when not wired.
+	 *
+	 * @var FinalArtifactSanitizer|null
+	 */
+	private readonly ?FinalArtifactSanitizer $finalSanitizer;
+
+	/**
+	 * Replacement statistics for a run.
+	 *
+	 * @var ReplacementVerificationService
+	 */
+	private readonly ReplacementVerificationService $replacementVerifier;
+
+	/**
+	 * Post-run persistence: anonymisation link +.
+	 *
+	 * @var AnonymizationPersistenceService
+	 */
+	private readonly AnonymizationPersistenceService $persistence;
+
+	/**
+	 * The verdict, the anonymisation link and the.
+	 *
+	 * @var AnonymisationRunRecords
+	 */
+	private readonly AnonymisationRunRecords $runRecords;
+
+	/**
+	 * OpenRegister's anonymise call and review gate, through the workbench bridge.
+	 *
+	 * @var WorkbenchEngineBridge|null
+	 */
+	private readonly ?WorkbenchEngineBridge $engine;
+
 	/**
 	 * Constructor for DocumentAnonymizeRunner
 	 *
 	 * @param LoggerInterface $logger Logger for error reporting.
 	 * @param OpenRegisterServiceLocator $locator Resolver for OpenRegister services and mappers.
 	 * @param EntityDetectionService $entityDetection Entity mapping / result parsing service.
-	 * @param EmlAnonymizationService $emlAnonymizer The EML anonymise + PDF/A-3b assembly path.
-	 * @param AnonymisedPdfOutputService $pdfOutput The PDF-conversion gate on the anonymised
-	 *                                              intermediate (cascade + rollback + pdf-only
-	 *                                              cleanup).
-	 * @param ReplacementVerificationService $replacementVerifier Replacement statistics for a run.
-	 * @param AnonymizationPersistenceService $persistence Post-run persistence: anonymisation link +
-	 *                                                     publication consents.
-	 * @param GrondslagenSummaryAttacher $summaryAttacher Renders and attaches the per-document
-	 *                                                    grondslagen summary.
+	 * @param AnonymisedOutputs $outputs The anonymised email, PDF and summary outputs
+	 * @param AnonymisationRecords $records The replacement check, persistence and run records
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly OpenRegisterServiceLocator $locator,
 		private readonly EntityDetectionService $entityDetection,
-		private readonly EmlAnonymizationService $emlAnonymizer,
-		private readonly AnonymisedPdfOutputService $pdfOutput,
-		private readonly ReplacementVerificationService $replacementVerifier,
-		private readonly AnonymizationPersistenceService $persistence,
-		private readonly GrondslagenSummaryAttacher $summaryAttacher,
+		AnonymisedOutputs $outputs,
+		AnonymisationRecords $records,
 	) {
+		$this->replacementVerifier = $records->verifier;
+		$this->persistence = $records->persistence;
+		$this->runRecords = $records->runs;
+		$this->engine = $records->engine;
+		$this->emlAnonymizer = $outputs->eml;
+		$this->pdfOutput = $outputs->pdf;
+		$this->summaryAttacher = $outputs->summary;
+		$this->finalSanitizer = $outputs->sanitizer;
 
 	}//end __construct()
 
@@ -121,6 +186,7 @@ class DocumentAnonymizeRunner {
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-2
 	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
 	public function run(int $fileId, array $entities, array $options): array {
 		try {
@@ -132,6 +198,12 @@ class DocumentAnonymizeRunner {
 				'appendBasisSummary' => $options['appendBasisSummary'],
 				'sourceNode' => $node,
 				'fileId' => $fileId,
+				'redactedValues' => $mappedEntities,
+				'outputMode' => (string)($options['outputFormat'] ?? ''),
+				'reversible' => (($options['reversible'] ?? false) === true),
+				'scope' => (string)($options['scope'] ?? 'document'),
+				'userId' => (string)($options['userId'] ?? ''),
+				'sanitize' => (($options['sanitize'] ?? false) === true),
 			];
 
 			// EML branch (eml-pdf-assembly): OR's anonymizeDocument() THROWS on
@@ -140,12 +212,8 @@ class DocumentAnonymizeRunner {
 			// path below. See EmlAnonymizationService.
 			if ($this->emlAnonymizer->isEmlInput(node: $node) === true) {
 				$eml = $this->emlAnonymizer->anonymize(
-					fileId: $fileId,
-					node: $node,
-					fileService: $fileService,
-					mappedEntities: $mappedEntities,
-					scope: $options['scope'],
-					dossierKey: $options['dossierKey']
+					request: new EmlAnonymizeRequest(fileId: $fileId, node: $node, mappedEntities: $mappedEntities, options: $options),
+					fileService: $fileService
 				);
 
 				$context['anonymisedNode'] = $eml['node'];
@@ -163,6 +231,9 @@ class DocumentAnonymizeRunner {
 		} catch (ConversionFailedException $e) {
 			// Surface unchanged so the controller can build the 422 body.
 			throw $e;
+		} catch (RedactionNotReviewedException $e) {
+			// The engine's review refusal: the controllers answer it with 409.
+			throw $e;
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Failed to anonymize document: ' . $e->getMessage(),
@@ -172,6 +243,86 @@ class DocumentAnonymizeRunner {
 		}//end try
 
 	}//end run()
+
+	/**
+	 * OpenRegister's anonymise call, which enforces the review gate (REQ-RWB-02).
+	 *
+	 * A run under four eyes asks the engine for them on this run. The engine's
+	 * refusal comes back as filinq's, so the single path answers 409 with the
+	 * engine's message and the batch path shows it for the document and goes on.
+	 *
+	 * @param mixed                $fileService    OpenRegister's FileService.
+	 * @param mixed                $node           The source node.
+	 * @param array<int, mixed>    $mappedEntities The entities to replace.
+	 * @param array<string, mixed> $options        The run options, with `fileId` and `fourEyes`.
+	 *
+	 * @return mixed The anonymised node.
+	 *
+	 * @throws RedactionNotReviewedException When the engine refuses: nobody checked, or four eyes.
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function anonymizeThroughTheEngine(
+		mixed $fileService,
+		mixed $node,
+		array $mappedEntities,
+		array $options,
+	): mixed {
+		$fourEyes = (($options['fourEyes'] ?? false) === true);
+		$anonymization = $mappedEntities;
+		if ($this->engine !== null) {
+			$anonymization = $this->engine->anonymization(
+				entities: $mappedEntities,
+				call: [
+					'scope' => (string)$options['scope'],
+					'fileKey' => $options['dossierKey'],
+					'preserveStructure' => $this->runRecords->preserveStructure(),
+					'fourEyes' => $fourEyes,
+				]
+			);
+		} else if ($fourEyes === true) {
+			throw new RedactionNotReviewedException(
+				reason: 'four-eyes-unsupported',
+				message: 'Four eyes are required for this document, and nothing here can enforce them.'
+			);
+		}
+
+		try {
+			// The fifth argument asks OpenRegister to keep the tag structure; an
+			// OpenRegister without it ignores the extra argument and reports nothing,
+			// which reads as unknown.
+			return $fileService->anonymizeDocument(
+				$node,
+				$anonymization,
+				$options['scope'],
+				$options['dossierKey'],
+				$this->runRecords->preserveStructure()
+			);
+		} catch (Exception $e) {
+			$refusal = $this->engine?->refusalOf(error: $e, fileId: (int)($options['fileId'] ?? 0));
+			if ($refusal !== null) {
+				throw $refusal;
+			}
+
+			throw $e;
+		}
+
+	}//end anonymizeThroughTheEngine()
+
+	/**
+	 * Record what the run did to the file's image content on its link.
+	 *
+	 * @param int                  $fileId The source file.
+	 * @param array<string, mixed> $fields `imageRedactionPending` and `burnedRegionCount`.
+	 *
+	 * @return bool True when the link was updated.
+	 *
+	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.3
+	 */
+	public function recordImageRedaction(int $fileId, array $fields): bool {
+		return $this->persistence->recordImageRedaction(fileId: $fileId, fields: $fields);
+
+	}//end recordImageRedaction()
 
 	/**
 	 * Run the standard (non-EML) anonymise path for one document.
@@ -197,6 +348,7 @@ class DocumentAnonymizeRunner {
 	 * @throws ConversionFailedException When the PDF cascade is exhausted.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
 	private function anonymizeStandardDocument(
 		mixed $fileService,
@@ -208,12 +360,16 @@ class DocumentAnonymizeRunner {
 		$fileId = $context['fileId'];
 		$originalText = $this->replacementVerifier->readNodeText(node: $node);
 
-		$result = $fileService->anonymizeDocument(
-			$node,
-			$mappedEntities,
-			$options['scope'],
-			$options['dossierKey']
+		$result = $this->anonymizeThroughTheEngine(
+			fileService: $fileService,
+			node: $node,
+			mappedEntities: $mappedEntities,
+			options: $options + ['fileId' => $fileId]
 		);
+		$context['structureReport'] = $this->locator->lastStructurePreservation(fileService: $fileService);
+		$context['sanitizationReport'] = $this->locator->lastSanitizationReport(fileService: $fileService);
+		// The engine's verdict on the copy it wrote (REQ-RWB-01); filinq has no verifier of its own.
+		$context['engineVerification'] = $this->locator->lastVerification(fileService: $fileService);
 
 		$residualEntities = $this->locator->lastResidualEntities(fileService: $fileService);
 		$context['placeholderMap'] = $this->locator->lastPlaceholderMap(fileService: $fileService);
@@ -306,6 +462,8 @@ class DocumentAnonymizeRunner {
 	 * @return array<string, mixed> The finalised result info.
 	 *
 	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-21-document-sanitization/tasks.md#3-4
 	 */
 	private function finaliseResult(array $resultInfo, array $context): array {
 		if ($context['appendBasisSummary'] === true) {
@@ -317,14 +475,46 @@ class DocumentAnonymizeRunner {
 			);
 		}
 
-		if (empty($resultInfo['anonymizedFileId']) === false) {
-			$resultInfo = $this->persistence->recordAnonymizationLink(
-				fileId: $context['fileId'],
-				sourceNode: $context['sourceNode'],
-				resultInfo: $resultInfo
-			);
+		// LAST, after the summary: the verdict is about the bytes actually
+		// written, and the link and the key follow it (AnonymisationRunRecords).
+		$resultInfo = $this->runRecords->record(resultInfo: $resultInfo, context: $context);
+
+		// Opt-in, on the artifact as delivered: after the conversion and the
+		// summary, which both write bytes an earlier pass never saw. Without
+		// the flag nothing here runs and the result is what it always was.
+		if ($context['sanitize'] === true) {
+			$resultInfo = $this->sanitizeFinalArtifact(resultInfo: $resultInfo, context: $context);
 		}
 
 		return $resultInfo;
 	}//end finaliseResult()
+
+	/**
+	 * Run the sanitization pass on the delivered artifact, or warn that it cannot.
+	 *
+	 * A missing pass never discards the anonymised file: the result keeps it
+	 * and says it is unsanitized.
+	 *
+	 * @param array<string, mixed> $resultInfo The recorded run result.
+	 * @param array<string, mixed> $context    The run context.
+	 *
+	 * @return array<string, mixed> The result with the sanitization outcome.
+	 *
+	 * @spec openspec/changes/archive/2026-11-21-document-sanitization/tasks.md#3-4
+	 */
+	private function sanitizeFinalArtifact(array $resultInfo, array $context): array {
+		if ($this->finalSanitizer !== null) {
+			return $this->finalSanitizer->apply(resultInfo: $resultInfo, context: $context);
+		}
+
+		$fileId = $resultInfo['anonymizedFileId'] ?? null;
+		$resultInfo['sanitization'] = ['sanitized' => false, 'fileId' => $fileId, 'unsanitizedFileId' => $fileId];
+		$resultInfo['sanitizationWarning'] = [
+			'code' => 'sanitizer_unavailable',
+			'message' => 'The anonymised file was kept but not sanitized: sanitizer_unavailable',
+			'unsanitizedFileId' => $fileId,
+		];
+
+		return $resultInfo;
+	}//end sanitizeFinalArtifact()
 }//end class

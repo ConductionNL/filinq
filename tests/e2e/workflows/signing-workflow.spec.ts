@@ -325,6 +325,57 @@ test('Create signing request → appears PENDING in the list → sign → status
 		.catch(() => {})
 })
 
+// @e2e signing-cancellation::the-creator-may-cancel
+// @e2e signing-cancellation::a-cancelled-request-refuses-a-subsequent-signature
+// @e2e signing-cancellation::cancelling-an-already-cancelled-request-is-not-an-error
+test('Cancel a native signing request → it reads CANCELLED and refuses a signature', async ({
+	page,
+}) => {
+	await go(page, SigningRequestForm)
+	const token = await harvestToken(page)
+	const req = page.request
+
+	const file = await createDavFile(req, token, `${TEST_PREFIX}-cancel.txt`, 'Withdrawn before signing.')
+	expect(file.status, 'WebDAV file create').toBeLessThan(300)
+
+	const cr = await req.post(`${API}/signing/requests`, {
+		headers: jsonHeaders(token),
+		data: {
+			documentName: `${TEST_PREFIX}-cancel.pdf`,
+			documentFileId: file.fileId,
+			signatureLevel: 'SES',
+			signingMode: 'sequential',
+			signers: [{ userId: 'admin', displayName: 'Admin', email: 'admin@example.com', order: 0 }],
+		},
+	})
+	expect(cr.status(), `create signing request (body: ${await cr.text().catch(() => '')})`).toBeLessThan(300)
+	const created = await cr.json()
+	const id = created.id ?? created.uuid
+	const signerId = (created.signerIds ?? [])[0]
+	expect(signerId, 'created request must expose the signer record id').toBeTruthy()
+
+	const cancelled = await req.delete(`${API}/signing/requests/${id}`, { headers: jsonHeaders(token) })
+	expect(cancelled.status(), `cancel (body: ${await cancelled.text().catch(() => '')})`).toBe(200)
+	expect((await cancelled.json()).status).toBe('cancelled')
+
+	const after = await req.get(`${API}/signing/requests/${id}`, { headers: jsonHeaders(token) })
+	expect(String((await after.json()).status).toUpperCase()).toBe('CANCELLED')
+
+	const signRes = await req.post(`${API}/signing/requests/${id}/sign`, {
+		headers: jsonHeaders(token),
+		data: { signerId },
+	})
+	expect(signRes.status(), 'a cancelled request refuses a signature').toBe(409)
+	expect((await signRes.json()).error, 'the refusal says the request was withdrawn').toMatch(/withdrawn/i)
+
+	const still = await req.get(`${API}/signing/requests/${id}`, { headers: jsonHeaders(token) })
+	expect(String((await still.json()).status).toUpperCase(), 'the refused signature changed nothing').toBe('CANCELLED')
+
+	const again = await req.delete(`${API}/signing/requests/${id}`, { headers: jsonHeaders(token) })
+	expect(again.status(), 'cancelling twice is not an error').toBe(200)
+	expect((await again.json()).alreadyCancelled).toBe(true)
+})
+
 // SigningRequestDetail is the `/signing/:id` page component (registered in
 // src/registry.js, routed from src/manifest.json). Its two neighbours under
 // src/views/signing/ are deliberately unregistered and carry an audited
@@ -390,9 +441,12 @@ test('SigningRequestDetail renders a real request on /signing/:id', async ({
 	).toBeAttached()
 
 	// The store fetches on mount and the h2 is the document name, so this
-	// asserts the route param actually reached the component.
+	// asserts the route param actually reached the component. The service
+	// names the request after the file node it resolved in the initiator's
+	// folder (SigningService::withInitiatorDocument), not after the name the
+	// caller sent, so the heading is the uploaded file's own name.
 	await expect(
-		detail.getByRole('heading', { name: docName }),
+		detail.getByRole('heading', { name: DETAIL_FILE, exact: true }),
 		'the detail page must render the request it was routed to',
 	).toBeVisible({ timeout: 15_000 })
 	await expect(detail).toContainText('Status')

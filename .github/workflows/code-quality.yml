@@ -41,9 +41,9 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
-    branches: [main, beta, development]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 # Deduplicating a `push` run against the `pull_request` run for the SAME head
@@ -128,34 +128,32 @@ concurrency:
   # superseding really is correct.
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
-# Permission CEILING for the called quality pipeline. GitHub statically
-# validates the called workflow's declared job permissions against this
-# grant — even for jobs that are disabled — so it must cover the maximum
-# any nested job declares: journeydoc-capture (contents+actions write),
-# update-baseline / features-extract (contents write), and the Quality
-# Report PR comment (issues / pull-requests write).
+# Read-only by default; the write grants sit on the job that needs them.
 permissions:
-  contents: write
-  actions: write
-  issues: write
-  pull-requests: write
+  contents: read
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request')
+    # Permission CEILING for the called quality pipeline. GitHub statically
+    # validates the called workflow's declared job permissions against this
+    # grant, even for jobs that are disabled, so it must cover the maximum
+    # any nested job declares: journeydoc-capture (contents+actions write),
+    # update-baseline / features-extract (contents write), and the Quality
+    # Report PR comment (issues / pull-requests write).
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+      pull-requests: write
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: filinq
       php-version: "8.3"
-      # THE LIST IS THE WHOLE DECLARED RANGE. appinfo/info.xml declares
-      # <nextcloud min-version="32" max-version="34"/>, so 32, 33 and 34 each get
-      # a leg. Adopting NC 34 by REPLACING the list left 32 and 33 advertised to
-      # the App Store with no job touching them — the declared floor became the
-      # untested end, which is the same drift as never testing 34, reversed.
-      # stable34 leads because newman, playwright and journeydoc-capture all read
-      # `fromJSON(inputs.nextcloud-test-refs)[0]` as their single server, and 34
-      # is the major this app had never been exercised on.
-      nextcloud-test-refs: '["stable34", "stable32", "stable33"]'
+      # No `nextcloud-test-refs` override: the shared quality.yml derives the
+      # Nextcloud matrix from appinfo/info.xml (min-version..max-version), so
+      # every declared major — stable35 included — gets a leg and the tested
+      # range cannot drift from the declared one.
       enable-psalm: true
       enable-phpstan: true
       enable-phpmetrics: true
@@ -185,7 +183,10 @@ jobs:
       # renders the English source inside an otherwise translated form, silently.
       # The fleet had 30,459 such strings, so this records the current count and
       # fails only when it GROWS — burning it down stays an ordinary PR.
-      frontend-checks: '["test", "test:unit", "check:manifest", "test:l10n", "format", "check:schema-l10n", "check:l10n-js"]'
+      # `check:backend-l10n` fails on a t()/n() call in lib/ whose key is not a
+      # literal and is not declared in scripts/backend-l10n-dynamic-sites.json,
+      # so the server's catalogue can later hold only the keys PHP translates.
+      frontend-checks: '["test", "test:unit", "check:manifest", "test:l10n", "format", "check:schema-l10n", "check:l10n-js", "check:backend-l10n"]'
       enable-phpunit: true
       # OpenRegister is a hard dependency: Filinq stores every template,
       # signing request and consent record as an OpenRegister object, and
@@ -194,7 +195,7 @@ jobs:
       # exercises the same OpenRegister the rest of the fleet integrates
       # against; `beta` lags and the importer contract this seed relies on
       # (`POST /api/configurations/import`) is read from `development`.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"development"}]'
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"}]'
       # Shared `E2E Tests (Playwright)` job.
       #
       # `playwright-test-path` does double duty: it is where the job looks for
@@ -319,6 +320,15 @@ jobs:
       # else, which is what the input is for.
       axe-include-selector: '#filinq-app'
       enable-hydra-gates: true
+      # Gate 122 (SIG unit ratchet) blocks: a unit this change adds or makes
+      # worse must stay at NLOC 60, McCabe 10 and at most 4 parameters, and a
+      # new duplicated fragment of 6+ lines fails. Units the change does not
+      # touch, or touches without making worse, are inherited and do not count.
+      hydra-gates-sig-blocking: true
+      # Maintainability floor: no rating in .maintainability-floor.json may drop
+      # more than 0.01 against the merge base (pull request) or below the
+      # committed floor (push). The floor is raised after improving merges.
+      enable-maintainability-floor: true
       # No `hydra-gates-ref` here on purpose. The shared workflow defaults it
       # to @main, and this workflow is itself consumed at @main, so the two
       # sides move together and a gate fix reaches this repo without a commit
@@ -347,3 +357,14 @@ jobs:
       # construction — <= v1.4.0 passed over it (permanently green) and v1.5.0
       # refused with exit 99 (permanently red). The scope is now
       # `github.event.before...HEAD`, what the push actually changed.
+      # ── Cost controls (see ConductionNL/.github#596, #599) ───────────────
+      # Run PHPUnit and Playwright only when the diff could change their
+      # verdict. Fails safe TOWARDS running: an unreadable diff, a force-push,
+      # a branch creation or a dispatch all run everything, and a filtered
+      # skip is a declared state in the Quality Report, not a missing one.
+      enable-path-filtering: true
+      # PR-time PHPUnit runs the primary PHP against the newest declared
+      # Nextcloud; the full matrix still runs on every push to a default
+      # branch and on the release PR into beta. Breadth moves from
+      # per-commit to per-merge, it is not dropped.
+      reduce-pr-matrix: true

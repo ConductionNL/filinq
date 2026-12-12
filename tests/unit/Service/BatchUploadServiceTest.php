@@ -148,4 +148,84 @@ class BatchUploadServiceTest extends TestCase {
 		$this->assertIsArray($result);
 
 	}//end testProcessBatchUploadRecordsUploadError()
+
+	/**
+	 * Indexed fields (`files0`, `files1`, ...) are collected in order until the first gap.
+	 *
+	 * @return void
+	 */
+	public function testCollectFilesReadsIndexedFields(): void {
+		$mockRequest = $this->createMock(IRequest::class);
+		$mockRequest->method('getUploadedFile')->willReturnMap([
+			['files0', ['name' => 'a.pdf', 'tmp_name' => '/tmp/a', 'error' => 0]],
+			['files1', ['tmp_name' => '/tmp/b']],
+			['files2', null],
+		]);
+
+		$this->assertSame(
+			[
+				['name' => 'a.pdf', 'tmp_name' => '/tmp/a', 'error' => UPLOAD_ERR_OK],
+				['name' => '', 'tmp_name' => '/tmp/b', 'error' => UPLOAD_ERR_NO_FILE],
+			],
+			$this->service->collectFiles($mockRequest)
+		);
+
+	}//end testCollectFilesReadsIndexedFields()
+
+	/**
+	 * A single `files` field carrying arrays is unfolded into one entry per upload.
+	 *
+	 * @return void
+	 */
+	public function testCollectFilesUnfoldsAnArrayField(): void {
+		$mockRequest = $this->createMock(IRequest::class);
+		$mockRequest->method('getUploadedFile')->willReturnMap([
+			['files0', null],
+			['files', ['name' => ['a.pdf', 'b.pdf'], 'tmp_name' => ['/tmp/a', '/tmp/b'], 'error' => [0, '4']]],
+		]);
+
+		$this->assertSame(
+			[
+				['name' => 'a.pdf', 'tmp_name' => '/tmp/a', 'error' => UPLOAD_ERR_OK],
+				['name' => 'b.pdf', 'tmp_name' => '/tmp/b', 'error' => UPLOAD_ERR_NO_FILE],
+			],
+			$this->service->collectFiles($mockRequest)
+		);
+
+	}//end testCollectFilesUnfoldsAnArrayField()
+
+	/**
+	 * An upload whose temporary file cannot be read is recorded as an error and not uploaded.
+	 *
+	 * @return void
+	 */
+	public function testProcessBatchUploadRecordsAnUnreadableFile(): void {
+		$this->mockUploadService->expects($this->never())->method('uploadFile');
+		$this->mockStateService->expects($this->once())->method('createBatch')
+			->with(
+				'user1',
+				[
+					[
+						'fileId' => null,
+						'fileName' => 'gone.pdf',
+						'status' => 'error',
+						'entityCount' => 0,
+						'replacementCount' => 0,
+						'error' => 'Failed to read file',
+					],
+				]
+			)
+			->willReturn(['batchId' => 'b-1']);
+
+		$missing = sys_get_temp_dir() . '/filinq-missing-' . bin2hex(random_bytes(4));
+		set_error_handler(static fn (): bool => true);
+		try {
+			$result = $this->service->processBatchUpload('user1', [['name' => 'gone.pdf', 'tmp_name' => $missing, 'error' => UPLOAD_ERR_OK]]);
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertSame(['batchId' => 'b-1'], $result);
+
+	}//end testProcessBatchUploadRecordsAnUnreadableFile()
 }//end class

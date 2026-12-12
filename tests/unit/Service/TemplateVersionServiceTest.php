@@ -401,4 +401,133 @@ class TemplateVersionServiceTest extends TestCase {
 
 	}//end testRestoreVersionCreatesSnapshotAndUpdatesTemplate()
 
+	/**
+	 * An office template's snapshot names its source file and checksum, and
+	 * restoring it re-points the template at both
+	 * (office-template-authoring REQ-DDOTA-006).
+	 *
+	 * @return void
+	 */
+	public function testAnOfficeVersionKeepsAndRestoresItsSource(): void {
+		$saved = [];
+		$target = ['id' => 'ver-1', 'templateId' => 'tmpl-1', 'version' => 1, 'content' => 'oud', 'name' => 'Brief', 'sourceFileId' => 11, 'contentHash' => 'aaa'];
+		$targetEntity = $this->createMock(ObjectEntity::class);
+		$targetEntity->method('jsonSerialize')->willReturn($target);
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('find')->willReturn($targetEntity);
+		$mockObjectService->method('buildSearchQuery')->willReturn([]);
+		$mockObjectService->method('searchObjectsPaginated')->willReturn(['results' => [], 'total' => 1]);
+		$mockObjectService->method('saveObject')->willReturnCallback(
+			static function (array $object=[]) use (&$saved): array {
+				$saved[] = $object;
+				return $object;
+			}
+		);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockResolver->method('getVersionRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
+
+		$templates = $this->createMock(TemplateService::class);
+		$templates->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'content' => 'nieuw', 'name' => 'Brief', 'templateType' => 'office', 'sourceFileId' => 22, 'contentHash' => 'bbb']);
+		$templates->expects($this->once())->method('updateTemplateWithoutVersion')
+			->with('tmpl-1', ['content' => 'oud', 'name' => 'Brief', 'description' => '', 'format' => 'A4', 'orientation' => 'P', 'sourceFileId' => 11, 'contentHash' => 'aaa'])
+			->willReturn(['id' => 'tmpl-1', 'sourceFileId' => 11]);
+
+		$result = $this->versionService->restoreVersion(templateId: 'tmpl-1', versionId: 'ver-1', editor: 'admin', service: $templates);
+
+		$this->assertSame(['id' => 'tmpl-1', 'sourceFileId' => 11], $result);
+		$this->assertSame([22, 'bbb'], [$saved[0]['sourceFileId'], $saved[0]['contentHash']]);
+	}//end testAnOfficeVersionKeepsAndRestoresItsSource()
+
+	/**
+	 * A Twig snapshot carries no source fields.
+	 *
+	 * @return void
+	 */
+	public function testATwigSnapshotHasNoSourceFields(): void {
+		$saved = [];
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturn([]);
+		$mockObjectService->method('searchObjectsPaginated')->willReturn(['results' => [], 'total' => 0]);
+		$mockObjectService->method('saveObject')->willReturnCallback(
+			static function (array $object=[]) use (&$saved): array {
+				$saved[] = $object;
+				return $object;
+			}
+		);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockResolver->method('getVersionRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
+
+		$this->versionService->createVersion(templateId: 't', templateState: ['content' => '{{ x }}', 'sourceFileId' => null], editor: 'admin');
+
+		$this->assertArrayNotHasKey('sourceFileId', $saved[0]);
+		$this->assertArrayNotHasKey('contentHash', $saved[0]);
+	}//end testATwigSnapshotHasNoSourceFields()
+	/**
+	 * A service whose template and version chain are the given rows.
+	 *
+	 * @param mixed             $template The template find() answers.
+	 * @param array<int, mixed> $chain    The version rows.
+	 *
+	 * @return TemplateVersionService The service.
+	 */
+	private function serviceOver(mixed $template, array $chain): TemplateVersionService {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturn($template);
+		$objects->method('buildSearchQuery')->willReturn([]);
+		$objects->method('searchObjectsPaginated')->willReturn(['results' => $chain]);
+		$this->setUpWithOpenRegister($objects);
+		$this->mockResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'template']);
+		$this->mockResolver->method('getVersionRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
+
+		return $this->versionService;
+
+	}//end serviceOver()
+
+	/**
+	 * A version stored as a plain array is answered as it is.
+	 *
+	 * @return void
+	 */
+	public function testGetVersionReturnsAPlainArrayRow(): void {
+		$service = $this->serviceOver(template: ['id' => 'ver-2', 'version' => 2], chain: []);
+
+		$this->assertSame(['id' => 'ver-2', 'version' => 2], $service->getVersion(versionId: 'ver-2'));
+
+	}//end testGetVersionReturnsAPlainArrayRow()
+
+	/**
+	 * Entity rows are read through jsonSerialize, both for the template and for the chain.
+	 *
+	 * @return void
+	 */
+	public function testTheVersionInForceReadsEntityRows(): void {
+		$template = $this->createMock(ObjectEntity::class);
+		$template->method('jsonSerialize')->willReturn(['@self' => ['created' => '2026-01-01T00:00:00+00:00']]);
+		$snapshot = $this->createMock(ObjectEntity::class);
+		$snapshot->method('jsonSerialize')->willReturn(['version' => 1, '@self' => ['created' => '2026-03-01T00:00:00+00:00']]);
+
+		$service = $this->serviceOver(template: $template, chain: [$snapshot]);
+
+		$this->assertSame(1, $service->versionInForceAt('tmpl-1', new \DateTimeImmutable('2026-02-01T00:00:00+00:00')));
+		$this->assertSame(2, $service->versionInForceAt('tmpl-1', new \DateTimeImmutable('2026-04-01T00:00:00+00:00')));
+
+	}//end testTheVersionInForceReadsEntityRows()
+
+	/**
+	 * Without a readable creation moment there is no version in force.
+	 *
+	 * @return void
+	 */
+	public function testNoVersionInForceWithoutReadableMoments(): void {
+		$moment = new \DateTimeImmutable('2026-04-01T00:00:00+00:00');
+
+		$this->assertNull($this->serviceOver(template: null, chain: [])->versionInForceAt('tmpl-1', $moment), 'missing template');
+		$this->assertNull($this->serviceOver(template: ['@self' => ['created' => '']], chain: [])->versionInForceAt('tmpl-1', $moment), 'empty created');
+		$this->assertNull($this->serviceOver(template: ['@self' => ['created' => 'not a date']], chain: [])->versionInForceAt('tmpl-1', $moment), 'unreadable created');
+		$this->assertNull(
+			$this->serviceOver(template: ['@self' => ['created' => '2026-01-01T00:00:00+00:00']], chain: [['version' => 1]])->versionInForceAt('tmpl-1', $moment),
+			'a snapshot without a moment'
+		);
+
+	}//end testNoVersionInForceWithoutReadableMoments()
 }//end class

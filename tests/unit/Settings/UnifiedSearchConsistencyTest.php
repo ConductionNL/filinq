@@ -2,7 +2,11 @@
 
 /**
  * Unit tests for the `unified-search-provider` change: the searchable ⟺
- * deep-link invariant on `filinq_register.json` + `src/manifest.json`.
+ * deep-link invariant on `filinq_register.json` + `src/manifest.json` (with its
+ * `src/manifest.d/` fragments).
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
  * Filinq registers NO `OCP\Search\IProvider` of its own — it contributes to
  * OpenRegister's shared `openregister_objects` Unified Search provider (ADR-022)
@@ -69,6 +73,17 @@ class UnifiedSearchConsistencyTest extends TestCase {
 		$this->assertIsArray($register, 'filinq_register.json must be valid JSON');
 		$this->assertIsArray($manifest, 'src/manifest.json must be valid JSON');
 
+		// The SPA merges the src/manifest.d/ fragments (ADR-037) onto the
+		// base in file-name order; their pages are part of the manifest.
+		$fragments = glob(__DIR__ . '/../../../src/manifest.d/*.json');
+		$this->assertIsArray(actual: $fragments, message: 'src/manifest.d must be listable');
+		sort($fragments);
+		foreach ($fragments as $file) {
+			$fragment = json_decode((string) file_get_contents($file), true);
+			$this->assertIsArray(actual: $fragment, message: basename($file) . ' must be valid JSON');
+			$manifest['pages'] = array_merge(($manifest['pages'] ?? []), ($fragment['pages'] ?? []));
+		}
+
 		$this->register = $register;
 		$this->manifest = $manifest;
 
@@ -107,7 +122,29 @@ class UnifiedSearchConsistencyTest extends TestCase {
 	}//end deepLinksBySchema()
 
 	/**
-	 * Only navigable schemas stay searchable: exactly template + signingRequest.
+	 * Only navigable schemas stay searchable.
+	 *
+	 * The set grew from two to five on 2026-09-07. `searchable` and `deepLinks`
+	 * are two halves of one property — being NAVIGABLE — and the invariant below
+	 * is what keeps them from drifting: a searchable schema with no deep link is
+	 * a dead search result, and a deep link on a non-searchable schema is a route
+	 * nothing reaches.
+	 *
+	 * `dossier` became navigable when the dossier surface was built (it had a
+	 * schema, a spec and a controller but no page). `publicationConsent` and
+	 * `customDictionary` already HAD detail pages; they simply had no deep link,
+	 * so an OpenRegister object of either type had no route back to the app that
+	 * owns it.
+	 *
+	 * ⚠️ `publicationConsent` holds GDPR records about identified people, and
+	 * making it searchable is a deliberate decision, not a consequence. Results
+	 * are scoped by the schema's own authorization cascade, which restricts
+	 * `read` (register v7.9.0). Widening this list again is the same decision
+	 * and deserves the same thought.
+	 *
+	 * `documentContract` became navigable with its contract page
+	 * (contract-lifecycle-management, 2026-09-30). Its schema grants read to
+	 * `filinq-contract-managers` only, so search answers nobody else.
 	 *
 	 * @return void
 	 */
@@ -115,9 +152,10 @@ class UnifiedSearchConsistencyTest extends TestCase {
 		$searchable = $this->searchableSchemas();
 		sort($searchable);
 		$this->assertSame(
-			['signingRequest', 'template'],
+			['customDictionary', 'documentContract', 'dossier', 'publicationConsent', 'signingRequest', 'template'],
 			$searchable,
-			'Only template + signingRequest may remain searchable (every other schema must be searchable:false to avoid dead Unified Search results)'
+			'Only navigable schemas may be searchable — every other schema must be '
+			. 'searchable:false to avoid dead Unified Search results'
 		);
 
 	}//end testOnlyNavigableSchemasAreSearchable()
@@ -205,5 +243,30 @@ class UnifiedSearchConsistencyTest extends TestCase {
 		);
 
 	}//end testNoBespokeSearchProviderRegistered()
+
+	/**
+	 * A word inside a dossier's document opens that document in My documents (REQ-WCS-004).
+	 *
+	 * OpenRegister's unified search answers a match inside a file attached to a
+	 * dossier as a file hit; the dossier deep link's `fileUrlTemplate` makes that
+	 * hit open `/apps/filinq/my-documents?file=<id>`, which My documents turns
+	 * into the viewer on that file. The route must name a real manifest page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
+	 */
+	public function testADossierDocumentHitOpensInMyDocuments(): void {
+		$links = $this->deepLinksBySchema();
+		$this->assertArrayHasKey(key: 'dossier', array: $links, message: 'the dossier needs a deep link');
+		$this->assertSame(
+			expected: '/apps/filinq/my-documents?file={fileId}',
+			actual: ($links['dossier']['fileUrlTemplate'] ?? null),
+			message: 'a document hit on a dossier opens My documents on that file'
+		);
+
+		$routes = array_map(static fn (array $page): string => (string) ($page['route'] ?? ''), ($this->manifest['pages'] ?? []));
+		$this->assertContains(needle: '/my-documents', haystack: $routes, message: 'My documents must be a manifest page');
+	}//end testADossierDocumentHitOpensInMyDocuments()
 
 }//end class

@@ -2,7 +2,7 @@ name: Branch Protection
 
 on:
   pull_request:
-    branches: [main, beta]
+    branches: [main, 'stable*', development, beta]
 
 permissions: {}
 
@@ -12,3 +12,5 @@ jobs:
   # ruleset requires. Matches ConductionNL/filinq#353.
   branch-protection:
     uses: ConductionNL/.github/.github/workflows/branch-protection.yml@main
+    with:
+      branch-model: main

@@ -23,10 +23,17 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\DashboardController;
+use OCA\Filinq\Controller\PreferencesController;
+use OCA\Filinq\Controller\SettingsController;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use RuntimeException;
 
 /**
  * Tests for the SPA host endpoints.
@@ -49,6 +56,20 @@ class DashboardControllerTest extends TestCase {
 	private DashboardController $controller;
 
 	/**
+	 * Initial state service.
+	 *
+	 * @var IInitialState&MockObject
+	 */
+	private IInitialState&MockObject $initialState;
+
+	/**
+	 * Container the settings controller is resolved from.
+	 *
+	 * @var ContainerInterface&MockObject
+	 */
+	private ContainerInterface&MockObject $container;
+
+	/**
 	 * Set up the controller.
 	 *
 	 * @return void
@@ -56,9 +77,172 @@ class DashboardControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->controller = new DashboardController($this->createMock(IRequest::class));
+		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
+		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->controller = new DashboardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			initialState: $this->initialState,
+			container: $this->container
+		);
 
 	}//end setUp()
+
+	/**
+	 * Render the page and return the lazy `settings` initial state's value.
+	 *
+	 * @return mixed What the lazy closure answers.
+	 */
+	private function renderedSettingsState(): mixed {
+		return $this->renderedState(key: 'settings');
+
+	}//end renderedSettingsState()
+
+	/**
+	 * Render the page and evaluate the lazy initial state it provides under one key.
+	 *
+	 * @param string $key The initial-state key.
+	 *
+	 * @return mixed The value the page hands the SPA under that key.
+	 */
+	private function renderedState(string $key): mixed {
+		$closures = [];
+		$this->initialState->method('provideLazyInitialState')
+			->willReturnCallback(function (string $name, \Closure $fn) use (&$closures): void {
+				$closures[$name] = $fn;
+			});
+
+		$this->controller->page();
+
+		$this->assertSame(expected: ['settings', 'walkthrough_preferences'], actual: array_keys($closures));
+
+		return $closures[$key]();
+
+	}//end renderedState()
+
+	/**
+	 * The page hands the SPA the api/settings payload, so the store skips the request.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 *
+	 * @return void
+	 */
+	public function testPageProvidesTheSettingsPayloadAsInitialState(): void {
+		$payload = ['enable_contract_term_extraction' => true, 'isAdmin' => false, 'openRegisters' => true];
+		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings->method('index')->willReturn(new JSONResponse($payload));
+		$this->container->method('get')->with(SettingsController::class)->willReturn($settings);
+
+		$this->assertSame(expected: $payload, actual: $this->renderedSettingsState());
+
+	}//end testPageProvidesTheSettingsPayloadAsInitialState()
+
+	/**
+	 * A failed settings read leaves the state null, so the page falls back to the request.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 *
+	 * @return void
+	 */
+	public function testFailedSettingsReadGivesNullState(): void {
+		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings->method('index')->willReturn(new JSONResponse(['error' => 'x'], Http::STATUS_INTERNAL_SERVER_ERROR));
+		$this->container->method('get')->willReturn($settings);
+
+		$this->assertNull(actual: $this->renderedSettingsState());
+
+	}//end testFailedSettingsReadGivesNullState()
+
+	/**
+	 * A successful settings read whose body is not a key/value payload leaves the state null.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 *
+	 * @return void
+	 */
+	public function testANonArraySettingsBodyGivesNullState(): void {
+		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings->method('index')->willReturn(new JSONResponse('ok'));
+		$this->container->method('get')->willReturn($settings);
+
+		$this->assertNull(actual: $this->renderedSettingsState());
+
+	}//end testANonArraySettingsBodyGivesNullState()
+
+	/**
+	 * A settings controller that cannot be built (OpenRegister missing) never breaks the page.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 *
+	 * @return void
+	 */
+	public function testUnresolvableSettingsControllerGivesNullState(): void {
+		$this->container->method('get')->willThrowException(new RuntimeException('no openregister'));
+
+		$this->assertNull(actual: $this->renderedSettingsState());
+
+	}//end testUnresolvableSettingsControllerGivesNullState()
+
+	/**
+	 * The page carries the two walkthrough preferences the shell reads, read
+	 * through the preferences endpoint under the manifest's completion key.
+	 *
+	 * @return void
+	 */
+	public function testPageProvidesTheWalkthroughPreferencesAsInitialState(): void {
+		$asked = [];
+		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences->method('getPreference')->willReturnCallback(
+			function (string $key) use (&$asked): JSONResponse {
+				$asked[] = $key;
+				$stored  = ['walkthrough_completed_version' => '0.2.40'];
+
+				return new JSONResponse(['value' => ($stored[$key] ?? null)]);
+			}
+		);
+		$this->container->method('get')->with(PreferencesController::class)->willReturn($preferences);
+
+		$this->assertSame(expected: ['seen' => '0.2.40', 'progress' => null], actual: $this->renderedState(key: 'walkthrough_preferences'));
+		$this->assertSame(expected: ['walkthrough_completed_version', 'walkthrough_completed_version-progress'], actual: $asked);
+
+	}//end testPageProvidesTheWalkthroughPreferencesAsInitialState()
+
+	/**
+	 * A failed preference read carries nothing, so the shell asks the endpoint as before.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPreferenceReadCarriesNoWalkthroughState(): void {
+		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences->method('getPreference')->willReturn(new JSONResponse(['message' => 'Not logged in'], Http::STATUS_UNAUTHORIZED));
+		$this->container->method('get')->willReturn($preferences);
+
+		$this->assertNull(actual: $this->renderedState(key: 'walkthrough_preferences'));
+
+	}//end testAFailedPreferenceReadCarriesNoWalkthroughState()
+
+	/**
+	 * An unresolvable preferences controller carries nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnresolvablePreferencesControllerCarriesNoWalkthroughState(): void {
+		$this->container->method('get')->willThrowException(new RuntimeException('no container'));
+
+		$this->assertNull(actual: $this->renderedState(key: 'walkthrough_preferences'));
+
+	}//end testUnresolvablePreferencesControllerCarriesNoWalkthroughState()
+
+	/**
+	 * The key the page reads is the walkthrough's completion key in the manifest.
+	 *
+	 * @return void
+	 */
+	public function testTheWalkthroughKeyIsTheManifestsCompletionKey(): void {
+		$manifest = json_decode((string) file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
+
+		$this->assertSame(expected: DashboardController::WALKTHROUGH_KEY, actual: $manifest['walkthrough']['completionConfigKey'] ?? null);
+
+	}//end testTheWalkthroughKeyIsTheManifestsCompletionKey()
 
 	/**
 	 * `dashboard#page` renders the filinq `index` template with HTTP 200.

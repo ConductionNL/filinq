@@ -24,6 +24,28 @@ Filinq provides a 4-step document anonymization pipeline for GDPR-compliant proc
 | POST | `/api/anonymization/extract/{fileId}` | Extract text and detect entities |
 | POST | `/api/anonymization/anonymize/{fileId}` | Anonymize document |
 
+## No detector, no file
+
+Filinq asks OpenRegister which entity detector is live before it writes an anonymised copy. OpenRegister owns the detectors (regex, Presidio, OpenAnonymiser, LLM, hybrid) and reports the one it will run.
+
+Filinq refuses the run, with HTTP 503 and no file, when:
+
+| `detectionUnavailable` | When |
+|---|---|
+| `detection_disabled` | Entity recognition is switched off in OpenRegister. |
+| `detection_backend_unavailable` | The detector OpenRegister would run says it is unavailable. |
+| `detection_state_unknown` | Filinq cannot read OpenRegister's detector state at all. |
+
+A run that goes ahead carries `detection` on its result:
+
+```json
+"detection": { "ran": true, "backend": "presidio", "entitiesRedacted": 0, "outcome": "nothing_found" }
+```
+
+`nothing_found` means a live detector looked and found nothing, so the file is written. `redacted` means it removed at least one entity. A caller that expects something to remove, such as a Woo request assessed as deels openbaar, can refuse a `nothing_found` result itself. Batch entries and folder entries carry the same `detection` field.
+
+Before this change a run with no detector wrote a copy of the input as the anonymised document. If you anonymised documents while detection was off, run them again.
+
 ## Per-Entity Legal Bases (grondslagen)
 
 Legal bases for detected entities are set per-relation via OpenRegister's own
@@ -233,6 +255,10 @@ Normalisation is lenient and never errors on an unrecognised value: on the singl
 
 On `POST /api/anonymization/anonymize/{fileId}`, an optional `dossierKey` names the folder the file belongs to when `scope: "dossier"`. It is the stable identifier of the dossier folder, so numbering stays consistent across separate single-file calls that target the same dossier. When omitted under `scope: "dossier"`, OpenRegister falls back to the file's parent folder. `dossierKey` has no effect under `scope: "document"`.
 
+### `outputLayout` (single-file endpoint)
+
+On `POST /api/anonymization/anonymize/{fileId}`, an optional `outputLayout: "subfolder"` moves the anonymised copy (and a sanitized derivative, when there is one) into the output subfolder of the source folder, exactly where a batch run puts it (`<source-folder>/<subfolder>/`, default `anonymised`, trailing `_anonymized` dropped). The Folder Analysis view sends it for every file of a folder. Omitted, or any other value, keeps the copy beside the source as `<name>_anonymized.<ext>`. When the move fails, the copy stays beside the source and the response carries a `warning`.
+
 ### Examples
 
 Anonymise one file, numbered on its own (the default — `scope` may be omitted):
@@ -260,7 +286,7 @@ POST /api/anonymization/batch/abc123/anonymize
 
 | Method | URL | Description |
 |--------|-----|-------------|
-| POST | `/api/anonymization/anonymize/{fileId}` | Anonymise a single file. Body supports `entities`, `outputFormat`, `appendBasisSummary`, `excludeTypes`, `minConfidence`, `scope` (default `document`), `dossierKey`. |
+| POST | `/api/anonymization/anonymize/{fileId}` | Anonymise a single file. Body supports `entities`, `outputFormat`, `appendBasisSummary`, `excludeTypes`, `minConfidence`, `scope` (default `document`), `dossierKey`, `outputLayout`. |
 | POST | `/api/anonymization/batch/{batchId}/anonymize` | Anonymise every file in a batch. Body supports `entities`, `outputFormat`, `appendBasisSummary`, `scope` (default `dossier`). |
 
 ## Source ↔ anonymised file link (anonymizationLink)

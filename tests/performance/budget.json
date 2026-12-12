@@ -1,0 +1,29 @@
+{
+	"app": "filinq",
+	"pages": [
+		{ "name": "Dashboard", "path": "/index.php/apps/filinq/" },
+		{ "name": "Intake", "path": "/index.php/apps/filinq/intake" },
+		{ "name": "Dossiers", "path": "/index.php/apps/filinq/dossiers" },
+		{ "name": "Contracts", "path": "/index.php/apps/filinq/contracts" },
+		{ "name": "Templates", "path": "/index.php/apps/filinq/templates" },
+		{ "name": "Signing Requests", "path": "/index.php/apps/filinq/signing" }
+	],
+	"exceptions": [
+		{ "request": "app password (non-admin)", "budgetMs": 2190, "expires": "2027-03-01", "reason": "Newman setup only (filinq-api-store-routes): the first login of the freshly created user also sets up their account; Nextcloud core, not a filinq route. Same as larpinq's (up to 4.1 s on a clean NC34+PG16 php -S stack)." },
+		{ "request": "GET /index.php/apps/filinq/api/store/items*", "budgetMs": 1100, "expires": "2027-03-01", "reason": "OpenRegister AppHost store listing (Routes::standard, not filinq code) reads every store source on each call; up to 1262 ms, 3050 ms with the machine under load on a clean NC34+PG16 php -S stack (11 Dec 2026, three filinq-api-store-routes runs); needs an OpenRegister speed pass, same as larpinq's." },
+		{ "request": "POST /index.php/apps/filinq/api/store/items/*/install", "budgetMs": 720, "expires": "2027-03-01", "reason": "OpenRegister AppHost store install resolves the item against every store source first; up to 1208 ms for an unknown item (11 Dec 2026, three filinq-api-store-routes runs); needs an OpenRegister speed pass, same as larpinq's." },
+		{ "request": "first login of the file-flows user, app password", "budgetMs": 1700, "expires": "2027-03-01", "reason": "Newman setup only (filinq-api-file-flows): the first login of the user created moments before; Nextcloud core verifies the password (a deliberate slow hash) and sets up the user's home folder. Measured up to 3.9 s on a clean NC34+PG16 php -S stack (10 Dec 2026). Not a filinq route and not on any page." },
+		{ "request": "POST /ocs/v2.php/cloud/users", "budgetMs": 600, "expires": "2027-03-01", "reason": "Newman setup only: Nextcloud core hashes the new test user's password; measured up to 1.55 s (10 Dec 2026). Not a filinq route and not on any page." },
+		{ "request": "GET /ocs/v2.php/core/getapppassword", "budgetMs": 800, "expires": "2027-03-01", "reason": "Newman setup only: Nextcloud core verifies the login password (a deliberate slow hash) once to issue the app password every later request uses." },
+		{ "request": "GET /index.php/apps/filinq/*00000000-0000-4000-8000-000000000000*", "budgetMs": 200, "expires": "2027-03-01", "reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found; measured up to 446 ms (/api/mdto/{id}) on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget. The lookup needs an OpenRegister speed pass." },
+		{ "request": "POST /index.php/apps/filinq/*00000000-0000-4000-8000-000000000000*", "budgetMs": 150, "expires": "2027-03-01", "reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found; measured up to 325 ms on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget." },
+		{ "request": "GET /index.php/apps/filinq/api/setup/status", "budgetMs": 200, "expires": "2027-03-01", "reason": "Measured 520 ms on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget: the status reads every dataset of the setup wizard; it needs a speed pass." },
+		{ "request": "GET /index.php/apps/filinq/api/signing/identity/callback", "budgetMs": 150, "expires": "2027-03-01", "reason": "Measured up to 361 ms for the refusal without a callback state on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget; it needs a speed pass." },
+		{ "request": "POST /index.php/apps/filinq/api/case-archive/manifest", "budgetMs": 200, "expires": "2027-03-01", "reason": "Measured up to 538 ms with an empty body on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget; the manifest builder needs a speed pass." },
+		{ "request": "GET /index.php/apps/filinq/verify/*", "budgetMs": 150, "expires": "2027-03-01", "reason": "Measured 306 ms for an unknown verification token on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget; at the budget line, it needs a speed pass." },
+		{ "request": "DELETE /remote.php/dav/files/*/newman-ff-*", "budgetMs": 250, "expires": "2027-03-01", "reason": "Newman teardown only (filinq-api-file-flows): deletes the seeded folder with the redacted and sanitized copies into the trash; measured 470 ms on a clean NC34+PG16 php -S stack (10 Dec 2026). Not a filinq route and not on any page." },
+		{ "request": "GET /ocs/v2.php/cloud/user", "budgetMs": 170, "expires": "2027-03-01", "reason": "Newman setup only: Nextcloud core reads the signed-in user to confirm the test user is no admin; measured up to 308 ms on a NC34+PG16 php -S stack (12 Dec 2026)." },
+		{ "request": "DELETE /ocs/v2.php/cloud/users/*", "budgetMs": 440, "expires": "2027-03-01", "reason": "Newman teardown only: Nextcloud core deletes the test user with their home folder and app passwords; measured 549 ms on a clean NC34+PG16 php -S stack (10 Dec 2026). Not a filinq route and not on any page.; raised 12 Dec 2026 to 440: measured up to 808 ms on a NC34+PG16 php -S stack (filinq-api-error-paths teardown)." },
+		{ "request": "POST /index.php/apps/filinq/api/sanitization/*", "budgetMs": 150, "expires": "2027-03-01", "reason": "Measured 321-416 ms on a clean NC34+PG16 php -S stack (10 Dec 2026), over the 300 ms PR budget: the sanitizer rewrites the PDF and stores a clean copy beside it plus a sanitization run; it needs a speed pass."}
+	]
+}

@@ -295,6 +295,25 @@ class ChartSvgRendererTest extends TestCase {
 	}//end testHorizontalBarChartRenders()
 
 	/**
+	 * A horizontal chart draws the first series only: when that series has no numeric
+	 * value, the frame still renders, with no bars.
+	 *
+	 * @return void
+	 */
+	public function testHorizontalBarChartWithAnEmptyFirstSeriesRendersNoBars(): void {
+		$svg = $this->renderer->render(
+			type: 'bar',
+			data: ['labels' => ['A', 'B'], 'series' => [['name' => 'S', 'values' => [null, 'x']], ['name' => 'T', 'values' => [3, 4]]]],
+			options: ['orientation' => 'horizontal']
+		);
+
+		$this->assertStringStartsWith('<svg', $svg);
+		$this->assertNull($this->renderer->getLastWarning());
+		$this->assertSame(1, substr_count($svg, '<rect '));
+
+	}//end testHorizontalBarChartWithAnEmptyFirstSeriesRendersNoBars()
+
+	/**
 	 * A line chart renders a polyline per series and point markers.
 	 *
 	 * @return void
@@ -418,4 +437,33 @@ class ChartSvgRendererTest extends TestCase {
 		$this->assertStringContainsString('€ 1.234,50', $svg);
 
 	}//end testCurrencyValueFormat()
+
+	/**
+	 * A non-numeric canvas size falls back to the default size.
+	 *
+	 * @return void
+	 */
+	public function testNonNumericSizeFallsBackToDefault(): void {
+		$svg = $this->renderer->render(type: 'bar', data: $this->barFixture(), options: ['width' => 'wide', 'height' => 'tall']);
+
+		$this->assertStringStartsWith('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" ', $svg);
+
+	}//end testNonNumericSizeFallsBackToDefault()
+
+	/**
+	 * A line chart with a single category draws its one point without a
+	 * zero-width step.
+	 *
+	 * @return void
+	 */
+	public function testSingleCategoryLineChartDrawsOnePoint(): void {
+		$data = ['labels' => ['Only'], 'series' => [['name' => 'S', 'values' => [5]]]];
+
+		$svg = $this->renderer->render(type: 'line', data: $data);
+
+		$this->assertNull($this->renderer->getLastWarning());
+		$this->assertSame(1, substr_count($svg, '<circle '));
+		$this->assertStringContainsString('text-anchor="middle">Only</text>', $svg);
+
+	}//end testSingleCategoryLineChartDrawsOnePoint()
 }//end class

@@ -168,6 +168,40 @@ class Pdfa3ConversionServiceTest extends TestCase {
 	}//end testConvertExistingPdfImportsPagesAndProducesPdfa3()
 
 	/**
+	 * An imported PDF without a title is titled after its file name, without the extension.
+	 *
+	 * @return void
+	 */
+	public function testConvertExistingPdfTitlesAfterTheFile(): void {
+		$sourceBytes = $this->pdfService->generatePdfFromHtml(html: '<h1>Source</h1>', options: []);
+
+		$mockFile = $this->createMock(File::class);
+		$mockFile->method('getSize')->willReturn(strlen($sourceBytes));
+		$mockFile->method('getContent')->willReturn($sourceBytes);
+		$mockFile->method('getName')->willReturn('besluit-2026.pdf');
+
+		$result = $this->service->convertExistingPdf(source: $mockFile);
+
+		$this->assertStringContainsString('besluit-2026', $result['content']);
+		$this->assertStringNotContainsString('besluit-2026.pdf', $result['content']);
+
+	}//end testConvertExistingPdfTitlesAfterTheFile()
+
+	/**
+	 * The orientation option reaches mPDF for rendered HTML.
+	 *
+	 * @return void
+	 */
+	public function testConvertHtmlHonoursOrientation(): void {
+		$portrait  = $this->service->convertHtml(html: '<p>x</p>', metadata: ['title' => 'P']);
+		$landscape = $this->service->convertHtml(html: '<p>x</p>', metadata: ['title' => 'L'], options: ['orientation' => 'L']);
+
+		$this->assertMatchesRegularExpression('#/MediaBox \[0 0 595\.2\d+ 841\.8\d+\]#', $portrait['content']);
+		$this->assertMatchesRegularExpression('#/MediaBox \[0 0 841\.8\d+ 595\.2\d+\]#', $landscape['content']);
+
+	}//end testConvertHtmlHonoursOrientation()
+
+	/**
 	 * Test attachment embedding: a caller-supplied attachment ends up
 	 * in the output as a genuine PDF/A-3 embedded file (the feature
 	 * that actually distinguishes PDF/A-3 from PDF/A-1/A-2).
@@ -280,6 +314,35 @@ class Pdfa3ConversionServiceTest extends TestCase {
 		}
 
 	}//end testConvertExistingPdfRejectsOversizedSource()
+
+	/**
+	 * Empty content and content that is no PDF are both refused as unreadable (422).
+	 *
+	 * @return void
+	 */
+	public function testConvertExistingPdfRefusesUnreadableSources(): void {
+		$cases = [
+			'empty' => ['', 'Source file could not be read as PDF content.', false],
+			'not a pdf' => ['plain text, not a PDF', 'Source could not be parsed as PDF: ', true],
+		];
+		foreach ($cases as $name => [$content, $message, $hasCause]) {
+			$mockFile = $this->createMock(File::class);
+			$mockFile->method('getSize')->willReturn(strlen($content));
+			$mockFile->method('getName')->willReturn('broken.pdf');
+			$mockFile->method('getContent')->willReturn($content);
+
+			try {
+				$this->service->convertExistingPdf(source: $mockFile);
+				$this->fail($name . ': expected a refusal');
+			} catch (Pdfa3ConversionException $e) {
+				$this->assertSame(Pdfa3ConversionException::REASON_SOURCE_UNREADABLE, $e->getReason(), $name);
+				$this->assertSame(422, $e->getCode(), $name);
+				$this->assertStringStartsWith($message, $e->getMessage(), $name);
+				$this->assertSame($hasCause, $e->getPrevious() !== null, $name);
+			}
+		}
+
+	}//end testConvertExistingPdfRefusesUnreadableSources()
 
 	/**
 	 * Test the per-attachment size guardrail.
@@ -427,4 +490,204 @@ class Pdfa3ConversionServiceTest extends TestCase {
 		}
 
 	}//end invokeValidateOutput()
+	/**
+	 * A service whose clock answers from a script: a float is the time, a Throwable is thrown.
+	 *
+	 * @param array<int, float|\Throwable> $ticks The answers, in call order; the last one repeats.
+	 *
+	 * @return Pdfa3ConversionService The service.
+	 */
+	private function serviceWithClock(array $ticks): Pdfa3ConversionService {
+		return new class($ticks, $this->pdfService, $this->mockAppConfig, $this->mockLogger) extends Pdfa3ConversionService {
+
+			private int $calls = 0;
+
+			/**
+			 * @param array<int, float|\Throwable> $ticks The clock's answers.
+			 * @param PdfService                    $pdf   The PDF service.
+			 * @param IAppConfig                    $cfg   The config.
+			 * @param LoggerInterface               $log   The logger.
+			 */
+			public function __construct(private array $ticks, PdfService $pdf, IAppConfig $cfg, LoggerInterface $log) {
+				parent::__construct($pdf, $cfg, $log);
+			}//end __construct()
+
+			protected function now(): float {
+				$tick = $this->ticks[min($this->calls, count($this->ticks) - 1)];
+				$this->calls++;
+				if ($tick instanceof \Throwable) {
+					throw $tick;
+				}
+
+				return $tick;
+			}//end now()
+		};
+
+	}//end serviceWithClock()
+
+	/**
+	 * A source file holding the given bytes.
+	 *
+	 * @param string $bytes The PDF bytes.
+	 *
+	 * @return File|MockObject The file.
+	 */
+	private function sourceFile(string $bytes): File|MockObject {
+		$file = $this->createMock(File::class);
+		$file->method('getSize')->willReturn(strlen($bytes));
+		$file->method('getContent')->willReturn($bytes);
+		$file->method('getName')->willReturn('source.pdf');
+		$file->method('getId')->willReturn(9);
+		return $file;
+
+	}//end sourceFile()
+
+	/**
+	 * The time budget is also checked between imported pages.
+	 *
+	 * @return void
+	 */
+	public function testConvertExistingPdfEnforcesTheBudgetBetweenPages(): void {
+		$source = $this->pdfService->generatePdfFromHtml(html: '<p>one page</p>', options: []);
+		$service = $this->serviceWithClock(ticks: [1000.0, 1000.0, 1000000.0, 1000.0]);
+
+		try {
+			$service->convertExistingPdf(source: $this->sourceFile(bytes: $source));
+			$this->fail('The budget was not enforced.');
+		} catch (Pdfa3ConversionException $e) {
+			$this->assertSame(Pdfa3ConversionException::REASON_TIME_LIMIT_EXCEEDED, $e->getReason());
+			$this->assertSame(504, $e->getCode());
+			$this->assertStringContainsString('60 second', $e->getMessage());
+		}
+
+	}//end testConvertExistingPdfEnforcesTheBudgetBetweenPages()
+
+	/**
+	 * An mPDF failure while rendering is a 500 render failure, logged.
+	 *
+	 * @return void
+	 */
+	public function testAnMpdfFailureWhileRenderingIsARenderFailure(): void {
+		$this->mockLogger->expects($this->once())->method('error')
+			->with('[Pdfa3ConversionService] mPDF render failed', $this->anything());
+		$cause = new \Mpdf\MpdfException('bad font');
+		$service = $this->serviceWithClock(ticks: [1000.0, $cause]);
+
+		try {
+			$service->convertHtml(html: '<p>x</p>');
+			$this->fail('No render failure.');
+		} catch (Pdfa3ConversionException $e) {
+			$this->assertSame(Pdfa3ConversionException::REASON_RENDER_FAILED, $e->getReason());
+			$this->assertSame(500, $e->getCode());
+			$this->assertSame('PDF/A-3 rendering failed: bad font', $e->getMessage());
+			$this->assertSame($cause, $e->getPrevious());
+		}
+
+	}//end testAnMpdfFailureWhileRenderingIsARenderFailure()
+
+	/**
+	 * Any other failure while rendering is a 422 unreadable source, logged.
+	 *
+	 * @return void
+	 */
+	public function testAnyOtherFailureWhileRenderingIsAnUnreadableSource(): void {
+		$this->mockLogger->expects($this->once())->method('error')
+			->with('[Pdfa3ConversionService] Unexpected failure during PDF/A-3 assembly', $this->anything());
+		$service = $this->serviceWithClock(ticks: [1000.0, new \RuntimeException('boom')]);
+
+		try {
+			$service->convertHtml(html: '<p>x</p>');
+			$this->fail('No assembly failure.');
+		} catch (Pdfa3ConversionException $e) {
+			$this->assertSame(Pdfa3ConversionException::REASON_SOURCE_UNREADABLE, $e->getReason());
+			$this->assertSame(422, $e->getCode());
+			$this->assertSame('PDF/A-3 conversion failed while importing the source: boom', $e->getMessage());
+		}
+
+	}//end testAnyOtherFailureWhileRenderingIsAnUnreadableSource()
+
+	/**
+	 * A source PDF with no pages is refused as unreadable.
+	 *
+	 * @return void
+	 */
+	public function testASourceWithoutPagesIsRefused(): void {
+		$objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [] /Count 0 >>'];
+		$pdf = "%PDF-1.4\n";
+		$offsets = [];
+		foreach ($objects as $index => $object) {
+			$offsets[] = strlen($pdf);
+			$pdf .= ($index + 1) . " 0 obj\n" . $object . "\nendobj\n";
+		}
+
+		$xref = strlen($pdf);
+		$pdf .= "xref\n0 3\n0000000000 65535 f \n";
+		foreach ($offsets as $offset) {
+			$pdf .= sprintf("%010d 00000 n \n", $offset);
+		}
+
+		$pdf .= "trailer\n<< /Size 3 /Root 1 0 R >>\nstartxref\n" . $xref . "\n%%EOF\n";
+
+		try {
+			$this->service->convertExistingPdf(source: $this->sourceFile(bytes: $pdf));
+			$this->fail('A page-less source was accepted.');
+		} catch (Pdfa3ConversionException $e) {
+			$this->assertSame(Pdfa3ConversionException::REASON_SOURCE_UNREADABLE, $e->getReason());
+			$this->assertSame('Source PDF reports zero pages.', $e->getMessage());
+			$this->assertSame(422, $e->getCode());
+		}
+
+	}//end testASourceWithoutPagesIsRefused()
+
+	/**
+	 * An mPDF that cannot be built is a 503 converter-unavailable, logged.
+	 *
+	 * @return void
+	 */
+	public function testAnMpdfThatCannotBeBuiltIsUnavailable(): void {
+		$pdfService = $this->createMock(PdfService::class);
+		$pdfService->method('mpdfConfig')->willReturn(['tempDir' => sys_get_temp_dir(), 'format' => 'NO-SUCH-FORMAT']);
+		$this->mockLogger->expects($this->once())->method('error')
+			->with('[Pdfa3ConversionService] mPDF instantiation failed', $this->anything());
+		$service = new Pdfa3ConversionService($pdfService, $this->mockAppConfig, $this->mockLogger);
+
+		try {
+			$service->convertHtml(html: '<p>x</p>');
+			$this->fail('A broken mPDF config was accepted.');
+		} catch (Pdfa3ConversionException $e) {
+			$this->assertSame(Pdfa3ConversionException::REASON_CONVERTER_UNAVAILABLE, $e->getReason());
+			$this->assertSame(503, $e->getCode());
+			$this->assertStringStartsWith('PDF/A-3 converter could not be initialised: ', $e->getMessage());
+			$this->assertNotNull($e->getPrevious());
+		}
+
+	}//end testAnMpdfThatCannotBeBuiltIsUnavailable()
+
+	/**
+	 * Non-positive caps fall back to the defaults: 50 MiB and 60 seconds.
+	 *
+	 * @return void
+	 */
+	public function testNonPositiveCapsFallBackToTheDefaults(): void {
+		$this->configOverrides['filinq.pdfa3.max_input_bytes'] = '0';
+		$this->configOverrides['filinq.pdfa3.max_seconds'] = '-3';
+		$file = $this->createMock(File::class);
+		$file->method('getSize')->willReturn(52428801);
+		$service = $this->serviceWithClock(ticks: [1000.0, 1000000.0]);
+
+		try {
+			$service->convertExistingPdf(source: $file);
+			$this->fail('An oversized source was accepted.');
+		} catch (Pdfa3ConversionException $e) {
+			$this->assertStringContainsString('(52428800 bytes)', $e->getMessage());
+		}
+
+		try {
+			$service->convertHtml(html: '<p>x</p>');
+			$this->fail('The budget was not enforced.');
+		} catch (Pdfa3ConversionException $e) {
+			$this->assertSame('PDF/A-3 conversion exceeded the 60 second time budget.', $e->getMessage());
+		}
+
+	}//end testNonPositiveCapsFallBackToTheDefaults()
 }//end class

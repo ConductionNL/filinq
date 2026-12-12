@@ -18,36 +18,16 @@
  * corrected; `mountsTheEditor` below is the executable form of that
  * correction, so the claim cannot silently go stale again.
  *
- * ⚠️ WHAT IS *NOT* COVERED HERE, AND WHY — READ BEFORE ADDING A TEST
- * ------------------------------------------------------------------
- * `TemplateDetail.vue` never hydrates from the route. Its `mounted()` reads
- * `templateStore.templateItem` and nothing else:
+ * THE ROUTE NOW HYDRATES THE EDITOR (corrected 12 Dec 2026)
+ * ----------------------------------------------------------
+ * This header used to say `TemplateDetail.vue` never hydrated from the route,
+ * so the Versions tab and the lock banner were unreachable (filinq#782).
+ * `mounted()` now calls `loadRoutedTemplate()`, which fetches the template the
+ * route names, so `/templates/:id` opens the stored template with its
+ * Versions tab and takes its edit lock. The editing journey below drives that
+ * page; the lock banner is still not covered here.
  *
- *     isNew() { return this.templateStore.templateItem === null }
- *     async mounted() { if (!this.isNew) { …hydrate, acquireLock… } }
- *
- * `templateItem` is set in exactly one place in the whole app —
- * `TemplateIndex.vue::openTemplate()` — and `TemplateIndex` is NOT registered
- * in `src/registry.js` (removed by openspec/changes/orphaned-surface-restoration
- * when the Templates page was decomposed to `type:"index"`; see the comment
- * at the top of registry.js). The live Templates page is CnIndexPage, whose
- * manifest entry declares no `actions` / `headerActions`, so nothing in the
- * shipped UI ever navigates to `TemplateDetail` with `templateItem` set.
- *
- * Consequence: on every reachable navigation the component mounts with
- * `isNew === true`. That means
- *
- *   - the Versions tab is `v-if="!isNew"` → it does not render at all,
- *   - `lockOwner` stays null → the "Locked by {user}" banner cannot appear
- *     and Save is never disabled by a lock.
- *
- * So the UI halves of the versions/restore and lock-banner journeys are
- * UNREACHABLE, not merely untested. They are left UNCOVERED and UNTAGGED
- * rather than covered by a test that drives an unreachable state, or by a
- * `test.skip()` that gate-19's dead-test parser would count as live. See the
- * report on ConductionNL/filinq#782.
- *
- * The restore SCENARIO itself is not lost to that gap: it is written as an
+ * The restore SCENARIO is written as an
  * HTTP contract ("WHEN `POST /api/templates/{id}/versions/{versionId}/restore`
  * is called"), and every one of its THEN clauses is asserted below at exactly
  * that level.
@@ -306,6 +286,64 @@ test('The /templates/:id route mounts the real TemplateDetail editor, not a stub
 			`the "${tab}" tab must render`,
 		).toBeVisible()
 	}
+
+	await deleteTemplate(req, token, tmpl.id)
+})
+
+// ---------------------------------------------------------------------------
+// Editing in the browser — the editor's own journey
+// ---------------------------------------------------------------------------
+
+test('An editor makes a heading bold, saves, and the template keeps the change and a version', async ({
+	page,
+}) => {
+	// @e2e openspec/specs/template-management/spec.md#an-editor-changes-a-template-and-saves-it
+	const token = await harvestToken(page)
+	const req = page.request
+
+	const HEADING = 'Opening heading'
+	const ORIGINAL = `<h1>${HEADING}</h1><p>Dear {{name}}.</p>`
+	const tmpl = await createTemplate(req, token, {
+		name: `${TEST_PREFIX}-bold-heading`,
+		content: ORIGINAL,
+	})
+	expect((await versions(req, token, tmpl.id)).results, 'a fresh template has no history').toHaveLength(0)
+
+	// The detail page hydrates from the route since the Templates index links to it.
+	await page.goto(await appUrl(page, `templates/${tmpl.id}`), { waitUntil: 'domcontentloaded' })
+	await waitForAppReady(page)
+	await dismissOverlays(page)
+	const detail = page.locator('.template-detail')
+	const surface = detail.locator('[contenteditable="true"]')
+	await expect(surface.locator('h1')).toHaveText(HEADING, { timeout: 30_000 })
+
+	// Select the heading's text and press Bold in the toolbar.
+	await surface.locator('h1').click({ clickCount: 3 })
+	await detail.getByRole('toolbar').getByRole('button', { name: 'Bold', exact: true }).click()
+	await expect(surface.locator('h1').locator('b, strong')).toHaveText(HEADING)
+
+	const saved = page.waitForResponse(
+		(r) => r.request().method() === 'PUT' && r.url().includes(`/api/templates/${tmpl.id}`),
+	)
+	await detail.getByRole('button', { name: 'Save', exact: true }).click()
+	expect((await saved).status()).toBe(200)
+
+	// The template's content holds the change …
+	const reread = await getTemplate(req, token, tmpl.id)
+	expect(reread.status).toBe(200)
+	expect(String(reread.body.content)).toMatch(new RegExp(`<h1>\\s*<(b|strong)>${HEADING}</(b|strong)>\\s*</h1>`))
+	expect(String(reread.body.content)).toContain('Dear {{name}}.')
+
+	// … and a new version is kept: the state before the save.
+	const history = await versions(req, token, tmpl.id)
+	expect(history.results, 'the save kept exactly one version').toHaveLength(1)
+	expect(history.results[0].content).toBe(ORIGINAL)
+
+	// The editor shows that version on its Versions tab.
+	await page.goto(await appUrl(page, `templates/${tmpl.id}`), { waitUntil: 'domcontentloaded' })
+	await waitForAppReady(page)
+	await detail.getByRole('button', { name: 'Versions', exact: true }).click()
+	await expect(detail.locator('.template-detail__versions-table tbody tr')).toHaveCount(1)
 
 	await deleteTemplate(req, token, tmpl.id)
 })

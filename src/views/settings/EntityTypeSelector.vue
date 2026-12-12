@@ -1,3 +1,7 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+-->
 <template>
 	<div class="entity-type-selector">
 		<p class="entity-type-selector__hint">
@@ -23,8 +27,10 @@ import { entityTypeLabel } from '../../services/entityTypes.js'
 
 // Self-contained selector for the entity types detected automatically.
 //
-// Deliberately a controlled component: `value` is the enabled-type list and
-// every toggle emits a brand-new array via `input` (v-model), so the parent
+// Deliberately a controlled component: `modelValue` is the enabled-type list and
+// every toggle emits a brand-new array via `update:modelValue` (Vue 3 v-model;
+// the Vue 2 `value`/`input` pair never reached the parent, so every switch
+// rendered off and no toggle was saved), so the parent
 // remains the single owner of the selection. Kept isolated in its own file so
 // it can be dropped into the settings page with a one-line insertion and
 // reconciled against the in-development frontend with minimal conflict.
@@ -36,7 +42,7 @@ export default {
 
 	props: {
 		// Entity types currently enabled for automatic detection.
-		value: {
+		modelValue: {
 			type: Array,
 			default: () => [],
 		},
@@ -48,13 +54,14 @@ export default {
 		},
 	},
 
+	emits: ['update:modelValue'],
 	computed: {
 		// True when every selectable type is enabled — the point at which the
 		// backend treats the selection as "detect all" (no whitelist sent).
 		allEnabled() {
 			return (
 				this.options.length > 0
-				&& this.options.every((type) => this.value.includes(type))
+				&& this.options.every((type) => this.modelValue.includes(type))
 			)
 		},
 
@@ -72,7 +79,7 @@ export default {
 			if (this.allEnabled) {
 				return t(
 					'filinq',
-					'All entity types are detected. Turn a type off to stop detecting it automatically — you can still add it manually per document.',
+					'All entity types are detected. Turn a type off to stop detecting it automatically. You can still add it manually per document.',
 				)
 			}
 			return t(
@@ -85,7 +92,7 @@ export default {
 	methods: {
 		entityTypeLabel,
 		isEnabled(type) {
-			return this.value.includes(type)
+			return this.modelValue.includes(type)
 		},
 
 		// Emit a fresh array (never mutate the prop) in the canonical option
@@ -95,9 +102,9 @@ export default {
 				if (candidate === type) {
 					return checked
 				}
-				return this.value.includes(candidate)
+				return this.modelValue.includes(candidate)
 			})
-			this.$emit('input', next)
+			this.$emit('update:modelValue', next)
 		},
 	},
 }

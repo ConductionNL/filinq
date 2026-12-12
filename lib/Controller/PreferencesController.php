@@ -3,6 +3,9 @@
 /**
  * Per-user preferences controller.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Local implementation of the per-user key/value preference API, mirroring the
  * existing `HealthController` / `MetricsController` pattern. Behaviourally
  * identical to OpenRegister's AppHost `GenericPreferencesController` it used to
@@ -46,9 +49,6 @@
  *
  * @link https://www.filinq.app
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @spec openspec/specs/preferences-api/spec.md
  */
 
@@ -56,7 +56,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\AppInfo\Application;
+use OCA\Filinq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -90,7 +90,7 @@ class PreferencesController extends Controller {
 		private readonly IConfig $config,
 		private readonly IUserSession $userSession,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
 
@@ -177,7 +177,7 @@ class PreferencesController extends Controller {
 	/**
 	 * Reduce a caller-supplied key to a safe, bounded storage key.
 	 *
-	 * Lowercased, restricted to `[a-z0-9-]`, capped at 64 characters.
+	 * Lowercased, restricted to `[a-z0-9-]`, capped at 59 characters (64 with `pref_`, Nextcloud's key limit).
 	 *
 	 * @param string $key The raw key from the URL.
 	 *
@@ -186,6 +186,6 @@ class PreferencesController extends Controller {
 	private function sanitizeKey(string $key): string {
 		$safe = preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key));
 
-		return substr((string)$safe, offset: 0, length: 64);
+		return substr((string)$safe, offset: 0, length: 59);
 	}//end sanitizeKey()
 }//end class

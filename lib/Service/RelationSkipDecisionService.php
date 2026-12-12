@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -59,6 +60,8 @@ class RelationSkipDecisionService {
 	 * @param OpenRegisterServiceLocator $locator Resolver for OpenRegister services and mappers.
 	 * @param IUserSession $userSession The acting session, for the ownership guard + audit actor.
 	 * @param IRootFolder $rootFolder Root folder, used to resolve the acting user's own file tree.
+	 * @param ProhibitionOverrideAuthority $authority Who may release a prohibition match.
+	 * @param ProhibitionOverrideCommitter $committer Records a release in prohibitionOverrideAudit.
 	 *
 	 * @return void
 	 */
@@ -68,6 +71,8 @@ class RelationSkipDecisionService {
 		private readonly OpenRegisterServiceLocator $locator,
 		private readonly IUserSession $userSession,
 		private readonly IRootFolder $rootFolder,
+		private readonly ProhibitionOverrideAuthority $authority,
+		private readonly ProhibitionOverrideCommitter $committer,
 	) {
 		$this->tier = new ProhibitionSkipTier();
 
@@ -106,6 +111,7 @@ class RelationSkipDecisionService {
 	 * @return array{status: 200|401|404|422, body: array<string, mixed>} HTTP status + response body.
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function apply(int $relationId, bool $skip, ?array $bases, bool $force): array {
 		$user = $this->userSession->getUser();
@@ -126,26 +132,53 @@ class RelationSkipDecisionService {
 		}
 
 		if ($skip === true) {
-			$block = $this->evaluateProhibitionSkip(
-				mapper: $mapper,
-				relation: $relation,
-				relationId: $relationId,
-				force: $force
-			);
+			$decision = ['relationId' => $relationId, 'fileId' => (int)$relation->getFileId(), 'force' => $force, 'userId' => $user->getUID()];
+			$match    = $this->findProhibitionMatch(mapper: $mapper, decision: $decision);
+			$block    = null;
+			if ($match !== null) {
+				$block = $this->evaluateProhibitionSkip(match: $match, decision: $decision);
+			}
+
 			if ($block !== null) {
 				return ['status' => 422, 'body' => $block];
 			}
 		}
 
-		$fields = ['skipAnonymization' => $skip];
-		if ($bases !== null) {
-			$fields['bases'] = $bases;
-		}
+		// The include or skip is the engine's decision too (REQ-RWB-02): its
+		// review gate counts `decision`, not the flag.
+		$fields = $this->decisionFields(skip: $skip, bases: $bases);
 
 		$mapper->updateDecisionMetadata($relation, $fields, $user);
 
 		return ['status' => 200, 'body' => ['status' => 'ok', 'skipAnonymization' => $skip]];
 	}//end apply()
+
+	/**
+	 * The fields of one include or skip, with the engine's `decision`.
+	 *
+	 * `skipAnonymization` stays for OpenRegisters that read the flag; the
+	 * `decision` is what the engine's review gate counts (REQ-RWB-02).
+	 *
+	 * @param bool                   $skip  True when the reviewer skips the detection.
+	 * @param array<int, mixed>|null $bases The grounds, when given.
+	 *
+	 * @return array<string, mixed> The fields for OpenRegister's relation mapper.
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function decisionFields(bool $skip, ?array $bases): array {
+		$fields = ['skipAnonymization' => $skip, 'decision' => WorkbenchEngineBridge::DECISION_REDACT];
+		if ($skip === true) {
+			$fields['decision'] = WorkbenchEngineBridge::DECISION_RELEASE;
+		}
+
+		if ($bases !== null) {
+			$fields['bases'] = $bases;
+		}
+
+		return $fields;
+
+	}//end decisionFields()
 
 	/**
 	 * Whether the acting user may decide on this relation.
@@ -183,34 +216,23 @@ class RelationSkipDecisionService {
 	}//end requireRelationAccess()
 
 	/**
-	 * Evaluate the prohibition guard for a skip on one relation.
+	 * Find the prohibition rule the occurrence behind one relation matches.
 	 *
-	 * Resolves the occurrence's entity value/type/confidence via the file join,
-	 * matches it against the prohibition cache, and classifies the skip. Returns
-	 * the 422 body when the skip is blocked, or null when it is allowed (not a
-	 * prohibition match, released by force, or the match cannot be resolved).
+	 * Resolves the occurrence's entity value/type/confidence via the file join
+	 * and matches it against the prohibition cache. Null when there is no match
+	 * or it cannot be resolved (no row, no value, no policy matcher).
 	 *
 	 * @param mixed $mapper OpenRegister EntityRelationMapper (DI).
-	 * @param mixed $relation The EntityRelation being decided.
-	 * @param int $relationId The relation id (for the file-join lookup + logs).
-	 * @param bool $force Whether the request set force.
+	 * @param array{relationId: int, fileId: int, force: bool, userId: string} $decision The skip decision being made.
 	 *
-	 * @return array<string, mixed>|null The 422 body when blocked, else null.
+	 * @return array{row: array<string, mixed>, rule: array<string, mixed>, threshold: float}|null The match, else null.
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
 	 */
-	private function evaluateProhibitionSkip(mixed $mapper, mixed $relation, int $relationId, bool $force): ?array {
-		$row = $this->findRelationRow(
-			mapper: $mapper,
-			fileId: (int)$relation->getFileId(),
-			relationId: $relationId
-		);
-		if ($row === null) {
-			return null;
-		}
-
+	private function findProhibitionMatch(mixed $mapper, array $decision): ?array {
+		$row = $this->findRelationRow(mapper: $mapper, decision: $decision);
 		$value = (string)($row['entity_value'] ?? '');
-		if ($value === '') {
+		if ($row === null || $value === '') {
 			return null;
 		}
 
@@ -221,59 +243,78 @@ class RelationSkipDecisionService {
 			return null;
 		}
 
-		$match = $matcher->matchProhibition(
-			entityText: $value,
-			entityType: (string)($row['entity_type'] ?? 'OTHER')
-		);
-		if ($match === null) {
+		$rule = $matcher->matchProhibition(entityText: $value, entityType: (string)($row['entity_type'] ?? 'OTHER'));
+		if ($rule === null) {
 			return null;
 		}
 
-		$confidence = (float)($row['confidence'] ?? 0.0);
-		$threshold = (float)$matcher->highConfidenceThreshold();
-		$decision = $this->tier->classify(confidence: $confidence, threshold: $threshold, force: $force);
-		if ($decision === 'allow') {
+		return [
+			'row' => $row,
+			'rule' => $rule,
+			'threshold' => (float)$matcher->highConfidenceThreshold(),
+		];
+	}//end findProhibitionMatch()
+
+	/**
+	 * Evaluate the prohibition guard for a skip on a matched occurrence.
+	 *
+	 * Classifies the skip by confidence and force. A releasable match forced by
+	 * a user with the override role is recorded as a release and allowed.
+	 *
+	 * @param array{row: array<string, mixed>, rule: array<string, mixed>, threshold: float} $match The match from findProhibitionMatch().
+	 * @param array{relationId: int, fileId: int, force: bool, userId: string} $decision The skip decision; only an override role may release a match.
+	 *
+	 * @return array<string, mixed>|null The 422 body when blocked, else null.
+	 *
+	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 */
+	private function evaluateProhibitionSkip(array $match, array $decision): ?array {
+		$confidence = (float)($match['row']['confidence'] ?? 0.0);
+		$tier       = $this->tier->classify(confidence: $confidence, threshold: $match['threshold'], force: $decision['force']);
+		if ($tier === 'allow' && $this->authority->mayOverride(userId: $decision['userId']) === true) {
+			$this->committer->recordRelease(
+				ruleId: (string)$match['rule']['uuid'],
+				relationId: $decision['relationId'],
+				fileId: $decision['fileId'],
+				reason: 'Released below the high-confidence threshold in the review',
+				userId: $decision['userId']
+			);
 			return null;
 		}
 
+		$entityId = (int)($match['row']['entity_id'] ?? 0);
 		$this->logger->warning(
 			'Prohibition guard blocked a skip decision',
-			[
-				'ruleId' => $match['uuid'],
-				'entityId' => (int)($row['entity_id'] ?? 0),
-				'relationId' => $relationId,
-			]
+			['ruleId' => $match['rule']['uuid'], 'entityId' => $entityId, 'relationId' => $decision['relationId']]
 		);
 
 		return [
 			'error' => 'Entity is on the publication prohibition list; skipping is not allowed.',
-			'threshold' => $threshold,
+			'threshold' => $match['threshold'],
 			'prohibitionMatch' => [
-				'entityId' => (int)($row['entity_id'] ?? 0),
-				'entityName' => $value,
-				'ruleId' => $match['uuid'],
-				'ruleName' => $match['primaryName'],
+				'entityId' => $entityId,
+				'entityName' => (string)$match['row']['entity_value'],
+				'ruleId' => $match['rule']['uuid'],
+				'ruleName' => $match['rule']['primaryName'],
 				'confidence' => $confidence,
-				'absolute' => ($decision === 'block_absolute'),
+				'absolute' => ($tier === 'block_absolute'),
 			],
 		];
-
 	}//end evaluateProhibitionSkip()
 
 	/**
 	 * Find the file-join row that belongs to one relation id.
 	 *
 	 * @param mixed $mapper OpenRegister EntityRelationMapper (DI).
-	 * @param int $fileId The relation's file id.
-	 * @param int $relationId The relation id being looked up.
+	 * @param array{relationId: int, fileId: int} $decision The relation id being looked up and its file id.
 	 *
 	 * @return array<string, mixed>|null The joined row, or null when it cannot be resolved.
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
 	 */
-	private function findRelationRow(mixed $mapper, int $fileId, int $relationId): ?array {
-		foreach ($mapper->findEntitiesForFile($fileId) as $candidate) {
-			if ((int)($candidate['relation_id'] ?? 0) === $relationId) {
+	private function findRelationRow(mixed $mapper, array $decision): ?array {
+		foreach ($mapper->findEntitiesForFile($decision['fileId']) as $candidate) {
+			if ((int)($candidate['relation_id'] ?? 0) === $decision['relationId']) {
 				return $candidate;
 			}
 		}

@@ -3,6 +3,9 @@
 /**
  * Filinq Dashboard Controller.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * SPA host: renders the SPA from `templates/index.php` and serves the Vue
  * history-mode catch-all. Behaviourally identical to the OpenRegister AppHost
  * `GenericDashboardController` it used to subclass, but implemented locally and
@@ -28,9 +31,6 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- *
  * @link https://filinq.conduction.nl
  */
 
@@ -38,29 +38,47 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\AppInfo\Application;
+use OCA\Filinq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
+use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Controller for the main Filinq SPA page.
+ *
+ * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
  *
  * @psalm-suppress UnusedClass
  */
 class DashboardController extends Controller {
 	/**
+	 * The walkthrough's `completionConfigKey` in `src/manifest.json`; its progress is this key plus `-progress`.
+	 */
+	public const WALKTHROUGH_KEY = 'walkthrough_completed_version';
+
+	/**
 	 * Constructor.
 	 *
 	 * Supplies the filinq app id so Nextcloud's DI can auto-wire this
-	 * controller from `IRequest` alone.
+	 * controller.
 	 *
-	 * @param IRequest $request HTTP request.
+	 * @param IRequest           $request      HTTP request.
+	 * @param IInitialState      $initialState Hands the page the settings it would otherwise fetch.
+	 * @param ContainerInterface $container    Resolves the settings controller only when the page renders.
 	 */
-	public function __construct(IRequest $request) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+	public function __construct(
+		IRequest $request,
+		private readonly IInitialState $initialState,
+		private readonly ContainerInterface $container,
+	) {
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
 
@@ -97,9 +115,102 @@ class DashboardController extends Controller {
 	/**
 	 * Build the `index` TemplateResponse.
 	 *
+	 * The page gets the `GET /api/settings` payload as lazy initial state, so
+	 * the store starts without that request (ADR-124 speed budget). The state
+	 * is only computed when the template renders. The two walkthrough
+	 * preferences the shell reads on every page come the same way.
+	 *
 	 * @return TemplateResponse The rendered Filinq index template.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 * @spec openspec/specs/preferences-api/spec.md
 	 */
 	protected function renderIndex(): TemplateResponse {
+		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsPayload());
+		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
+
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
+
+	/**
+	 * The payload `GET /api/settings` answers this user, or null when it fails.
+	 *
+	 * Resolved through the container at render time: the settings controller
+	 * needs services this SPA host must not depend on to construct (see the
+	 * class doc). Null means the page falls back to the request.
+	 *
+	 * @return array<string, mixed>|null The settings payload, or null.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
+	 */
+	private function settingsPayload(): ?array {
+		try {
+			$response = $this->container->get(SettingsController::class)->index();
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($response->getStatus() !== Http::STATUS_OK) {
+			return null;
+		}
+
+		$data = $response->getData();
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end settingsPayload()
+
+	/**
+	 * The two walkthrough preferences the shell reads on every page, or null when either read fails.
+	 *
+	 * The CnAppRoot of nextcloud-vue reads `walkthrough_preferences` (`{seen,
+	 * progress}`, each the stored value or null) before it asks `GET
+	 * /api/preferences/{key}` for them; carried here, those two requests leave
+	 * the page's boot burst. Read through the preferences controller, so the
+	 * key sanitising and the signed-in user are the endpoint's own. Null means
+	 * the shell asks the endpoint as before.
+	 *
+	 * @return array{seen: string|null, progress: string|null}|null The preferences, or null.
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md
+	 */
+	private function walkthroughPreferences(): ?array {
+		try {
+			$preferences = $this->container->get(PreferencesController::class);
+			$seen        = $this->preferenceValue(response: $preferences->getPreference(key: self::WALKTHROUGH_KEY));
+			$progress    = $this->preferenceValue(response: $preferences->getPreference(key: self::WALKTHROUGH_KEY . '-progress'));
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($seen === false || $progress === false) {
+			return null;
+		}
+
+		return ['seen' => $seen, 'progress' => $progress];
+	}//end walkthroughPreferences()
+
+	/**
+	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.
+	 *
+	 * @param JSONResponse $response The preferences endpoint's answer.
+	 *
+	 * @return string|null|false The value (null when unset), or false on a failed read.
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md
+	 */
+	private function preferenceValue(JSONResponse $response): string|null|false {
+		$data = $response->getData();
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false || array_key_exists('value', $data) === false) {
+			return false;
+		}
+
+		if (is_string($data['value']) === false) {
+			return null;
+		}
+
+		return $data['value'];
+	}//end preferenceValue()
 }//end class

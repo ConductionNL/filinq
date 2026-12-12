@@ -27,6 +27,7 @@ use OCA\Filinq\Controller\BatchAnonymizationController;
 use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchExtractionService;
 use OCA\Filinq\Service\BatchReportService;
+use OCA\Filinq\Service\BatchRequestService;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\BatchUploadService;
 use OCA\Filinq\Service\EntityConsolidationService;
@@ -135,7 +136,8 @@ class BatchAnonymizationControllerFolderTest extends TestCase {
 			$this->mockFolderService,
 			$this->mockL10n,
 			$this->createMock(\OCP\IAppConfig::class),
-			$mockUserSession
+			$mockUserSession,
+			new BatchRequestService(l10n: $this->mockL10n)
 		);
 
 	}//end setUp()
@@ -420,4 +422,47 @@ class BatchAnonymizationControllerFolderTest extends TestCase {
 
 	}//end testBatchEntitiesRejects409ForUploadingStatus()
 
+
+	/**
+	 * A recursive request includes every subfolder.
+	 *
+	 * @return void
+	 */
+	public function testFolderBatchRecursiveIncludesSubfolders(): void {
+		$this->mockRequest->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'folderId' => null,
+				'folderPath' => '/Documents/WOB',
+				'recursive' => 'true',
+				default => $default,
+			}
+		);
+		$this->mockFolderService->expects($this->never())->method('createFolderBatch');
+		$this->mockFolderService->expects($this->once())
+			->method('createRecursiveFolderBatch')
+			->with(null, '/Documents/WOB')
+			->willReturn(['batchId' => 'uuid-r', 'folderId' => 500, 'folderPath' => '/Documents/WOB', 'files' => [['fileId' => 1]], 'background' => true, 'status' => 'extracting']);
+
+		$data = $this->controller->folderBatch()->getData();
+
+		$this->assertSame(['uuid-r', 1, true, 'extracting'], [$data['batchId'], $data['fileCount'], $data['background'], $data['batchStatus']]);
+
+	}//end testFolderBatchRecursiveIncludesSubfolders()
+
+	/**
+	 * A failing consolidation answers 500 naming the failure.
+	 *
+	 * @return void
+	 */
+	public function testBatchEntitiesFailureAnswers500(): void {
+		$this->mockStateService->method('getBatch')->willReturn(['batchId' => 'b4', 'status' => 'review', 'files' => []]);
+		$this->mockRequest->method('getParam')->willReturn('0.0');
+		$this->mockEntityService->method('consolidateEntities')->willThrowException(new \RuntimeException('broken'));
+
+		$response = $this->controller->batchEntities('b4');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Failed to get entities: broken'], $response->getData());
+
+	}//end testBatchEntitiesFailureAnswers500()
 }//end class

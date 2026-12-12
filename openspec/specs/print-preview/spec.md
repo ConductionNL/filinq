@@ -8,8 +8,6 @@ status: done
 
 Provides browser-based print preview and PDF/A download functionality. Users can preview rendered documents in an iframe, trigger the browser's native print dialog, or download a PDF/A-3b archival-compliant document. Supports both stored templates (via TemplateService) and inline template content.
 
-@e2e exclude backend print/PDF-A API plus a thin Vue preview component — server-side rendering and PDF/A generation verified by PHPUnit/API tests; the inline-template preview path is additionally covered by tests/e2e/spec-coverage/print-preview.spec.ts.
-
 ## Requirements
 
 ### Requirement: Print Preview API (REQ-PRINT-01)
@@ -87,6 +85,43 @@ The `PrintPreview.vue` component SHALL fetch preview HTML from `/api/print/previ
 | PRINT-023 | "Download PDF/A" button calls `/api/print/pdf-a` and triggers file download | MUST | Implemented |
 | PRINT-024 | Component accessible via `/print-preview/:templateId?` route | MUST | Implemented |
 | PRINT-025 | Uses CSS variables for theming compatibility with nldesign | MUST | Implemented |
+
+### Requirement: A handler sends letters to print and follows the job (REQ-PJA-001)
+
+The app MUST let a handler send one letter or a selection of letters from
+Correspondence to print as one job, and MUST list the handler's own print jobs
+with their status and a download of the PDF. Job state MUST be stored as an
+OpenRegister object and the PDF as a file, never as app configuration.
+
+#### Scenario: Three letters go to print as one job
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
+- GIVEN a handler with three letters selected in Correspondence
+- WHEN they choose Send to print
+- THEN one job is created with three items and appears on the Print jobs page as queued
+- @e2e tests/e2e/spec-coverage/print-jobs.spec.ts
+
+#### Scenario: The print service reports back
+
+- GIVEN a queued job
+- WHEN the print service reports it printed
+- THEN the Print jobs page shows it as printed with the time
+- @e2e tests/e2e/spec-coverage/print-jobs.spec.ts
+
+#### Scenario: Somebody else's jobs stay out of the list
+
+- GIVEN two handlers who each sent a job
+- WHEN one opens the Print jobs page
+- THEN only their own job is listed
+- @e2e exclude a second session is needed, covered by PHPUnit (tests/unit/Controller/PrintJobControllerTest.php)
+
+#### Scenario: No PDF in the app configuration
+
+- GIVEN a job was created
+- WHEN the app configuration is read
+- THEN it holds no print job entry
+- @e2e exclude storage check with no UI surface, covered by PHPUnit (tests/unit/Service/PrintJobServiceTest.php)
 
 ## Current Implementation Status
 

@@ -32,6 +32,7 @@ use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\Suggestion\CategoryKeywordMapper;
 use OCA\Filinq\Service\Suggestion\HistoryRanker;
 use OCA\Filinq\Service\Suggestion\SupplierIdentityResolver;
+use OCA\Filinq\Service\Support\SuggestionSignals;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for GlAccountSuggestionService.
@@ -108,18 +110,16 @@ class GlAccountSuggestionServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new GlAccountSuggestionService(
-			settingsService: $settingsService,
 			// A REAL resolver over the stubbed SettingsService, not a mock: it
 			// is the piece that turns an unset binding into
 			// RegisterNotConfiguredException, so mocking it away would remove
 			// the behaviour these tests are meant to run through.
 			registerResolver: new OpenRegisterResolver(settingsService: $settingsService),
+			signals: new SuggestionSignals(identity: new SupplierIdentityResolver(), history: new HistoryRanker(), keywords: new CategoryKeywordMapper()),
+			settingsService: $settingsService,
 			eventDispatcher: $this->eventDispatcher,
 			container: $this->container,
 			logger: $logger,
-			identityResolver: new SupplierIdentityResolver(),
-			historyRanker: new HistoryRanker(),
-			keywordMapper: new CategoryKeywordMapper(),
 		);
 
 	}//end setUp()
@@ -140,7 +140,11 @@ class GlAccountSuggestionServiceTest extends TestCase {
 			['accountCode' => '4300', 'accountLabel' => 'Kantoorkosten', 'bookedAt' => '2024-02-01T00:00:00+00:00'],
 		]);
 
-		$this->eventDispatcher->expects($this->once())->method('dispatchTyped');
+		$dispatched = [];
+		$this->eventDispatcher->expects($this->once())->method('dispatchTyped')
+			->willReturnCallback(static function (object $event) use (&$dispatched): void {
+				$dispatched[] = $event;
+			});
 
 		$result = $this->service->suggest(
 			extractionId: 'extraction-1',
@@ -153,6 +157,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 		$this->assertSame('kvk', $result['identityType']);
 		$this->assertSame('history', $result['source']);
 		$this->assertSame('4300', $result['suggestedAccounts'][0]['code']);
+		$this->assertSame('shillinq', $dispatched[0]->getSourceApp());
+		$this->assertSame('annemarie', $dispatched[0]->getRequestedBy());
 
 	}//end testSuggestReturnsHistoryRankedResult()
 
@@ -293,16 +299,16 @@ class GlAccountSuggestionServiceTest extends TestCase {
 
 		$this->objectService->expects($this->once())
 			->method('saveObject')
-			->with(
-				$this->callback(function (array $object): bool {
+			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
+					'object' => $this->callback(function (array $object): bool {
 					return $object['supplierIdentity'] === '12345678'
 						&& $object['identityType'] === 'kvk'
 						&& $object['accountCode'] === '4300'
 						&& $object['source'] === 'correction';
 				}),
-				'filinq',
-				'glAccountBooking'
-			);
+					'register' => 'filinq',
+					'schema' => 'glAccountBooking',
+				]));
 
 		$this->service->recordBooking(
 			extractionId: 'extraction-1',
@@ -417,18 +423,16 @@ class GlAccountSuggestionServiceTest extends TestCase {
 			->willReturn(['register' => 'filinq', 'schema' => 'glAccountMappingRule']);
 
 		$service = new GlAccountSuggestionService(
-			settingsService: $settingsService,
 			// A REAL resolver over the stubbed SettingsService, not a mock: it
 			// is the piece that turns an unset binding into
 			// RegisterNotConfiguredException, so mocking it away would remove
 			// the behaviour these tests are meant to run through.
 			registerResolver: new OpenRegisterResolver(settingsService: $settingsService),
+			signals: new SuggestionSignals(identity: new SupplierIdentityResolver(), history: new HistoryRanker(), keywords: new CategoryKeywordMapper()),
+			settingsService: $settingsService,
 			eventDispatcher: $this->eventDispatcher,
 			container: $this->container,
 			logger: $this->createMock(LoggerInterface::class),
-			identityResolver: new SupplierIdentityResolver(),
-			historyRanker: new HistoryRanker(),
-			keywordMapper: new CategoryKeywordMapper(),
 		);
 
 		$this->objectService->method('find')->willReturn([
@@ -475,18 +479,16 @@ class GlAccountSuggestionServiceTest extends TestCase {
 			->willReturn(['register' => 'filinq', 'schema' => 'glAccountMappingRule']);
 
 		$service = new GlAccountSuggestionService(
-			settingsService: $settingsService,
 			// A REAL resolver over the stubbed SettingsService, not a mock: it
 			// is the piece that turns an unset binding into
 			// RegisterNotConfiguredException, so mocking it away would remove
 			// the behaviour these tests are meant to run through.
 			registerResolver: new OpenRegisterResolver(settingsService: $settingsService),
+			signals: new SuggestionSignals(identity: new SupplierIdentityResolver(), history: new HistoryRanker(), keywords: new CategoryKeywordMapper()),
+			settingsService: $settingsService,
 			eventDispatcher: $this->eventDispatcher,
 			container: $this->container,
 			logger: $this->createMock(LoggerInterface::class),
-			identityResolver: new SupplierIdentityResolver(),
-			historyRanker: new HistoryRanker(),
-			keywordMapper: new CategoryKeywordMapper(),
 		);
 
 		$this->objectService->method('find')->willReturn([
@@ -499,4 +501,159 @@ class GlAccountSuggestionServiceTest extends TestCase {
 		$this->assertSame([], $result['suggestedAccounts']);
 
 	}//end testAiReRankNeverRunsOnEmptyCandidateSet()
+
+	/**
+	 * The service over a container that answers `$services` by interface name.
+	 *
+	 * @param array<string, object> $services The services the container holds.
+	 * @param LoggerInterface|null  $logger   The logger, or a silent double.
+	 *
+	 * @return GlAccountSuggestionService
+	 */
+	private function serviceWith(array $services, ?LoggerInterface $logger = null): GlAccountSuggestionService {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($services): object {
+				if (isset($services[$id]) === true) {
+					return $services[$id];
+				}
+
+				throw new Exception('unexpected service: ' . $id);
+			}
+		);
+		$settingsService = $this->createMock(SettingsService::class);
+		$settingsService->method('getObjectService')->willReturn($this->objectService);
+		$settingsService->method('resolveFinancialExtractionBinding')
+			->willReturn(['register' => 'filinq', 'schema' => 'financialExtraction']);
+		$settingsService->method('resolveGlAccountBookingBinding')
+			->willReturn(['register' => 'filinq', 'schema' => 'glAccountBooking']);
+		$settingsService->method('resolveGlAccountMappingRuleBinding')
+			->willReturn(['register' => 'filinq', 'schema' => 'glAccountMappingRule']);
+
+		return new GlAccountSuggestionService(
+			registerResolver: new OpenRegisterResolver(settingsService: $settingsService),
+			signals: new SuggestionSignals(identity: new SupplierIdentityResolver(), history: new HistoryRanker(), keywords: new CategoryKeywordMapper()),
+			settingsService: $settingsService,
+			eventDispatcher: $this->eventDispatcher,
+			container: $container,
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+		);
+
+	}//end serviceWith()
+
+	/**
+	 * Booking history with three codes, the first two labelled.
+	 *
+	 * @return void
+	 */
+	private function historyOfThreeCodes(): void {
+		$this->objectService->method('find')->willReturn(['fields' => ['supplierKvk' => '12345678', 'supplierName' => 'Hostbaar']]);
+		$this->objectService->method('searchObjects')->willReturn([
+			['accountCode' => '4300', 'accountLabel' => 'Kantoor', 'bookedAt' => '2024-01-01T00:00:00+00:00'],
+			['accountCode' => '4300', 'accountLabel' => 'Kantoor', 'bookedAt' => '2024-02-01T00:00:00+00:00'],
+			['accountCode' => '4300', 'accountLabel' => 'Kantoor', 'bookedAt' => '2024-02-02T00:00:00+00:00'],
+			['accountCode' => '4200', 'accountLabel' => 'Reis', 'bookedAt' => '2024-03-01T00:00:00+00:00'],
+			['accountCode' => '4200', 'accountLabel' => 'Reis', 'bookedAt' => '2024-03-02T00:00:00+00:00'],
+			['accountCode' => '4100', 'accountLabel' => null, 'bookedAt' => '2024-04-01T00:00:00+00:00'],
+		]);
+
+	}//end historyOfThreeCodes()
+
+	/**
+	 * The older TextProcessing manager re-ranks too; codes the model omits are
+	 * appended in their deterministic order, and the prompt names the labels.
+	 *
+	 * @return void
+	 */
+	public function testTextProcessingReRankKeepsOmittedCodes(): void {
+		$prompts = [];
+		$manager = $this->createMock(\OCP\TextProcessing\IManager::class);
+		$manager->expects($this->once())->method('runTask')->willReturnCallback(
+			static function (\OCP\TextProcessing\Task $task) use (&$prompts): string {
+				$prompts[] = $task->jsonSerialize()['input'];
+				return "```json\n{\"order\": [\"4100\"]}\n```";
+			}
+		);
+		$this->historyOfThreeCodes();
+
+		$result = $this->serviceWith(services: ['OCP\\TextProcessing\\IManager' => $manager])
+			->suggest(extractionId: 'e-1', candidateAccounts: [], sourceApp: 'shillinq', requestedBy: 'annemarie');
+
+		$this->assertSame(['4100', '4300', '4200'], array_column($result['suggestedAccounts'], 'code'));
+		$this->assertStringContainsString('4300 (Kantoor), 4200 (Reis), 4100', $prompts[0]);
+		$this->assertStringContainsString('supplier "Hostbaar"', $prompts[0]);
+
+	}//end testTextProcessingReRankKeepsOmittedCodes()
+
+	/**
+	 * An answer without an order list leaves the deterministic ranking.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableAiAnswerKeepsTheDeterministicOrder(): void {
+		$manager = $this->createMock(\OCP\TextProcessing\IManager::class);
+		$manager->method('runTask')->willReturn('{"best": "4100"}');
+		$this->historyOfThreeCodes();
+
+		$result = $this->serviceWith(services: ['OCP\\TextProcessing\\IManager' => $manager])
+			->suggest(extractionId: 'e-1', candidateAccounts: [], sourceApp: 'shillinq', requestedBy: 'annemarie');
+
+		$this->assertSame(['4300', '4200', '4100'], array_column($result['suggestedAccounts'], 'code'));
+
+	}//end testAnUnusableAiAnswerKeepsTheDeterministicOrder()
+
+	/**
+	 * A failing AI call is logged and leaves the deterministic ranking.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAiCallKeepsTheDeterministicOrder(): void {
+		$manager = $this->createMock(\OCP\TextProcessing\IManager::class);
+		$manager->method('runTask')->willThrowException(new RuntimeException('model offline'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Filinq: GL-account AI re-rank failed, returning deterministic result: model offline');
+		$this->historyOfThreeCodes();
+
+		$result = $this->serviceWith(services: ['OCP\\TextProcessing\\IManager' => $manager], logger: $logger)
+			->suggest(extractionId: 'e-1', candidateAccounts: [], sourceApp: 'shillinq', requestedBy: 'annemarie');
+
+		$this->assertSame(['4300', '4200', '4100'], array_column($result['suggestedAccounts'], 'code'));
+
+	}//end testAFailingAiCallKeepsTheDeterministicOrder()
+
+	/**
+	 * A failing event dispatch is logged and the result is still returned; an
+	 * entity extraction is read through jsonSerialize().
+	 *
+	 * @return void
+	 */
+	public function testAFailingDispatchStillReturnsTheResult(): void {
+		$this->objectService->method('find')->willReturn(
+			new class implements \JsonSerializable {
+				/**
+				 * The serialised extraction.
+				 *
+				 * @return array<string, mixed>
+				 */
+				public function jsonSerialize(): array {
+					return ['fields' => ['supplierKvk' => '12345678']];
+				}
+			}
+		);
+		$this->objectService->method('searchObjects')->willReturn([
+			['accountCode' => '4300', 'accountLabel' => null, 'bookedAt' => '2024-01-01T00:00:00+00:00'],
+		]);
+		$this->eventDispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('bus down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('Filinq: GL-account suggestion computed but event dispatch failed: bus down');
+
+		$result = $this->serviceWith(services: [], logger: $logger)
+			->suggest(extractionId: 'e-1', candidateAccounts: [], sourceApp: 'shillinq', requestedBy: 'annemarie');
+
+		$this->assertSame('12345678', $result['supplierIdentity']);
+		$this->assertSame('4300', $result['suggestedAccounts'][0]['code']);
+
+	}//end testAFailingDispatchStillReturnsTheResult()
 }//end class

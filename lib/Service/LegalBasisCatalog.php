@@ -24,7 +24,10 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -32,7 +35,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Service\Grounds\RefusalGroundLabels;
 use OCP\App\IAppManager;
+use OCP\ICacheFactory;
+use Throwable;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -45,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md
+ * @spec openspec/specs/grondslag-proposal/spec.md
  */
 class LegalBasisCatalog {
 
@@ -57,11 +63,27 @@ class LegalBasisCatalog {
 	private const OPENREGISTER_APP_ID = 'openregister';
 
 	/**
+	 * OpenRegister's handler that passes OpenAnonymiser's entity types through.
+	 *
+	 * @var string
+	 */
+	private const ENTITY_TYPES_SOURCE = 'OCA\\OpenRegister\\Files\\Service\\TextExtraction\\EntityRecognitionHandler';
+
+	/**
+	 * How long the backend's entity-type list is cached, in seconds.
+	 *
+	 * @var int
+	 */
+	private const ENTITY_TYPES_TTL = 3600;
+
+	/**
 	 * Constructor for LegalBasisCatalog.
 	 *
 	 * @param IAppManager $appManager App manager (OpenRegister availability).
 	 * @param ContainerInterface $container DI container resolving OpenRegister services at runtime.
 	 * @param LoggerInterface $logger Logger for best-effort diagnostics.
+	 * @param RefusalGroundLabels|null $wooGrounds The Woo refusal grounds (dossiq or the snapshot); when given,
+	 *                                         Woo grounds are offered from it, never from `base`.
 	 *
 	 * @return void
 	 */
@@ -69,6 +91,7 @@ class LegalBasisCatalog {
 		private readonly IAppManager $appManager,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?RefusalGroundLabels $wooGrounds = null,
 	) {
 
 	}//end __construct()
@@ -83,7 +106,7 @@ class LegalBasisCatalog {
 	 *
 	 * @return mixed The resolved instance, or null.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 */
 	public function resolve(string $className): mixed {
 		if (in_array(self::OPENREGISTER_APP_ID, $this->appManager->getInstalledApps(), true) === false) {
@@ -103,6 +126,71 @@ class LegalBasisCatalog {
 	}//end resolve()
 
 	/**
+	 * The entity types the anonymisation backend reports, through OpenRegister.
+	 *
+	 * Asks OpenRegister's passthrough (`listOpenAnonymiserEntityTypes()`, in
+	 * OpenRegister's own type names) and caches a list for an hour. Null when
+	 * OpenRegister is absent or too old to have the passthrough, or when the
+	 * backend gives no list; callers then keep their curated list.
+	 *
+	 * @return array<int, string>|null The entity types, or null.
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 */
+	public function backendEntityTypes(): ?array {
+		$cache = $this->entityTypesCache();
+		$cached = $cache?->get('backend');
+		if (is_array($cached) === true && $cached !== []) {
+			return $cached;
+		}
+
+		$handler = $this->resolve(className: self::ENTITY_TYPES_SOURCE);
+		if (is_object($handler) === false || method_exists(object_or_class: $handler, method: 'listOpenAnonymiserEntityTypes') === false) {
+			return null;
+		}
+
+		try {
+			$types = $handler->listOpenAnonymiserEntityTypes();
+		} catch (Throwable $e) {
+			$this->logger->warning('LegalBasisCatalog: backend entity types unavailable', ['error' => $e->getMessage()]);
+			return null;
+		}
+
+		if (is_array($types) === false) {
+			return null;
+		}
+
+		$types = array_values(array_unique(array_filter($types, static fn (mixed $type): bool => is_string($type) && $type !== '')));
+		if ($types === []) {
+			return null;
+		}
+
+		$cache?->set('backend', $types, self::ENTITY_TYPES_TTL);
+		return $types;
+
+	}//end backendEntityTypes()
+
+	/**
+	 * The distributed cache for the entity-type list, or null when there is none.
+	 *
+	 * @return \OCP\ICache|null
+	 */
+	private function entityTypesCache(): ?\OCP\ICache {
+		try {
+			$factory = $this->container->get(ICacheFactory::class);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if (($factory instanceof ICacheFactory) === false) {
+			return null;
+		}
+
+		return $factory->createDistributed('filinq-entity-types');
+
+	}//end entityTypesCache()
+
+	/**
 	 * List the available `base` (grondslag) records for the settings selector.
 	 *
 	 * Returns slug + name + description per base so the UI can offer them as
@@ -112,7 +200,7 @@ class LegalBasisCatalog {
 	 *
 	 * @return array<int, array{slug: string, name: string, description: string}> Available bases.
 	 *
-	 * @spec openspec/changes/propose-grondslag-per-entity-type/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 */
 	public function getAvailableBases(): array {
 		$objectService = $this->resolve(className: 'OCA\\OpenRegister\\Service\\ObjectService');
@@ -121,12 +209,10 @@ class LegalBasisCatalog {
 		}
 
 		try {
-			$result = $objectService->searchObjectsBySlug(
-				registerSlug: 'filinq',
-				schemaSlug: 'base',
-				filters: [],
-				_rbac: false,
-				_multitenancy: false
+			$result = (new SlugSearch(objects: $objectService, _rbac: false, _multitenancy: false))->search(
+				register: 'filinq',
+				schema: 'base',
+				filters: []
 			);
 		} catch (Exception $e) {
 			$this->logger->warning(
@@ -136,16 +222,43 @@ class LegalBasisCatalog {
 			return [];
 		}
 
-		$bases = [];
+		return $this->offeredBases(result: $result);
+	}//end getAvailableBases()
+
+	/**
+	 * The refusal grounds from the grounds reader, then every `base` record offered as itself.
+	 *
+	 * @param mixed $result The `base` search result.
+	 *
+	 * @return array<int, array{slug: string, name: string, description: string}> Available bases.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#requirement-every-grounds-reader-in-filinq-goes-through-the-resolver-req-grd-002
+	 */
+	private function offeredBases(mixed $result): array {
+		$bases = ($this->wooGrounds?->options() ?? []);
 		foreach ($this->extractObjects(result: $result) as $base) {
 			$record = $this->toBaseRecord(base: $base);
-			if ($record !== null) {
+			if ($record !== null && $this->isOfferedFromBase(slug: $record['slug']) === true) {
 				$bases[] = $record;
 			}
 		}
 
 		return $bases;
-	}//end getAvailableBases()
+	}//end offeredBases()
+
+	/**
+	 * Whether a `base` record is offered as itself: always without the Woo
+	 * grounds reader, else only a tenant's own basis, never a Woo ground.
+	 *
+	 * @param string $slug The record's slug.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#requirement-every-grounds-reader-in-filinq-goes-through-the-resolver-req-grd-002
+	 */
+	private function isOfferedFromBase(string $slug): bool {
+		return $this->wooGrounds === null || $this->wooGrounds->isWooReference(ref: $slug) === false;
+	}//end isOfferedFromBase()
 
 	/**
 	 * Convert one raw `base` object into the selector record shape.

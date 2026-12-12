@@ -1,3 +1,7 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+-->
 <script setup>
 import { translate as t } from '@nextcloud/l10n'
 import { NcSelect } from '@nextcloud/vue'
@@ -26,8 +30,8 @@ import { entityTypeColor, entityTypeLabel } from '../services/entityTypes.js'
 			>
 			<span class="dd-entity-card__count">{{ item.count }}x</span>
 		</div>
-		<div class="dd-entity-card__value" :title="item.value || ''">
-			{{ item.value || t('filinq', 'Unknown value') }}
+		<div class="dd-entity-card__value" :title="displayValue">
+			{{ displayValue || t('filinq', 'Unknown value') }}
 		</div>
 		<div class="dd-entity-card__value dd-entity-card__value--hidden">
 			{{ item.placeholder }}
@@ -82,8 +86,8 @@ import { entityTypeColor, entityTypeLabel } from '../services/entityTypes.js'
 				>🔒</span
 			>
 		</div>
-		<div class="dd-entity-card__value" :title="item.value">
-			{{ item.value }}
+		<div class="dd-entity-card__value" :title="displayValue">
+			{{ displayValue }}
 		</div>
 		<div class="dd-entity-card__controls">
 			<NcSelect
@@ -93,7 +97,7 @@ import { entityTypeColor, entityTypeLabel } from '../services/entityTypes.js'
 				label="label"
 				:reduce="(o) => o.value"
 				:multiple="true"
-				:inputLabel="t('filinq', 'Grondslagen')"
+				:inputLabel="t('filinq', 'Legal bases')"
 				:placeholder="t('filinq', 'Pick grondslagen…')"
 				:disabled="!editable || !hasRelation"
 				@update:modelValue="$emit('set-bases', $event)" />
@@ -108,6 +112,8 @@ import { entityTypeColor, entityTypeLabel } from '../services/entityTypes.js'
 </template>
 
 <script>
+import { entityDisplayValue } from '../services/imageRedaction.js'
+
 /**
  * Single detected-entity card for the file-viewer sidebar.
  *
@@ -175,6 +181,16 @@ export default {
 
 	emits: ['toggle', 'set-bases'],
 	computed: {
+		/**
+		 * The value to show: a detector-only image region reads as where it
+		 * was found, not as OpenRegister's internal region value.
+		 *
+		 * @return {string}
+		 */
+		displayValue() {
+			return entityDisplayValue(this.item)
+		},
+
 		/**
 		 * Whether the entity is backed by an OpenRegister relation — the
 		 * grondslagen control only persists when a relation id exists.
