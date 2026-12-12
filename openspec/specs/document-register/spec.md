@@ -70,7 +70,6 @@ declare the `x-openregister-archival` auto-delete annotation
 - **WHEN** the record is queried
 - **THEN** the status field SHALL equal `generated` (terminal success state)
 - **AND** no further status transitions are expected for individual correspondence records
-- @e2e exclude backend data-model property: covered by PHPUnit
 
 ### Requirement: Batch Correspondence Job Schema — Lifecycle-Backed Status (REQ-DREG-02)
 
@@ -738,7 +737,6 @@ into OpenRegister with zero configuration-validation errors.
 
 #### Scenario: Register imports cleanly with the leaf declarations
 
-@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
 - GIVEN the updated `filinq_register.json`
 - WHEN it is imported into OpenRegister
