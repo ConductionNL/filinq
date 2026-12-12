@@ -115,6 +115,7 @@
         "Secret": "Secreto",
         "This batch can no longer be cancelled": "Este lote ya no se puede cancelar",
         "Only an errored or cancelled batch can be resumed": "Solo se puede reanudar un lote con errores o cancelado",
-        "Acknowledgement of receipt: %s": "Acuse de recibo: %s"
+        "Acknowledgement of receipt: %s": "Acuse de recibo: %s",
+        "Field %1$s is too long: at most %2$s characters": "El campo %1$s es demasiado largo: como máximo %2$s caracteres"
     }
 }
