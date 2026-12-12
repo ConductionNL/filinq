@@ -1052,6 +1052,7 @@ test.describe('overriding a pre-applied rule', () => {
 	}
 
 	// @e2e anonymization-review-workbench::overriding-a-pre-applied-rule-and-its-badge
+	// @e2e anonymization::standing-consent-entity-is-skipped-on-load
 	test('a standing-consent override is kept, a prohibition override meets the prohibition gate, and both badges link to their rule', async ({ page, request }) => {
 		const madeProhibition = await request.post(PROHIBITIONS_API, { headers: OCS, data: { ...prohibitionBody, active: true } })
 		expect(madeProhibition.status(), await madeProhibition.text()).toBe(201)
@@ -1075,6 +1076,17 @@ test.describe('overriding a pre-applied rule', () => {
 			})
 			expect(manual.ok(), await manual.text()).toBe(true)
 			await extract(request, fileId)
+			// The consent occurrence is stored skipped: OpenRegister's own rows say so.
+			const consentFinding = (await extract(request, fileId)).find((f) => f.value === CONSENTED)
+			expect(consentFinding, 'the consented organisation is found').toBeTruthy()
+			const consentIds = relationIdsOf([consentFinding as Finding])
+			const stored = await request.get(`/index.php/apps/openregister/api/entity-relations?fileId=${fileId}`, { headers: OCS })
+			expect(stored.ok(), await stored.text()).toBe(true)
+			const storedRows = ((await stored.json()).results ?? []).filter((r: { id: number }) => consentIds.includes(r.id))
+			expect(storedRows.length, 'the consent relation is stored').toBeGreaterThan(0)
+			for (const row of storedRows) {
+				expect(row.skipAnonymization, 'the consent relation is stored skipped').toBe(true)
+			}
 
 			await openWorkbench(page, fileId, PATH, 'text/plain')
 			const prohibitedBox = includeBox(page, PROHIBITED)
