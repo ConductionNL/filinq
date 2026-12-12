@@ -631,7 +631,6 @@ The filinq admin page MUST be one `CnAdminSettingsShell` with the board look and
 - AND the path under the title MUST end in Mail
 
 #### Scenario: An unknown fragment opens General
-@e2e exclude Asserted in src/views/settings/Settings.tabs.spec.js; the shell falls back the same way.
 - GIVEN the address /settings/admin/filinq#nonsense
 - WHEN the page opens
 - THEN General MUST be open

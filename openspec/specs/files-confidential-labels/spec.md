@@ -62,7 +62,6 @@ any block, redaction, gate or enforcement.
 - GIVEN a file with no confidentiality label (or `files_confidential` absent)
 - WHEN the entity-review context loads
 - THEN the appraisal result omits the confidentiality fields and no confidentiality chip is shown, with entities and risk rendered as before
-- @e2e exclude negative rendering permutation — covered by component tests and PHPUnit result-merge assertions
 
 ### Requirement: Optionally suggest batch/folder analysis priority (REQ-DDFCL-003)
 

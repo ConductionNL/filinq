@@ -179,7 +179,6 @@ when its capability is absent. The change MUST declare its dependency on
 - GIVEN an instance without the woo-publicatie-pipeline
 - WHEN the dossier detail renders
 - THEN no publish action is offered and the publication section explains the capability is not installed
-- @e2e exclude absent-capability rendering permutation — covered by component tests and PHPUnit presence-gate tests (tests/unit/Service/DossierManagementServiceTest.php)
 
 ### Requirement: Lifecycle rendering and transitions (REQ-DDDMU-007)
 

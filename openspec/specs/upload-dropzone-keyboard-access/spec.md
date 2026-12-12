@@ -26,7 +26,6 @@ equivalent picker).
 - THEN the trigger SHALL be a real focusable element (not a `display:none`
   input or a non-interactive `<span>`)
 - AND pressing Enter or Space SHALL open the native file picker
-- @e2e exclude opening the OS file picker is outside what a browser test can observe, covered by the static audit tests/vitest/uploadTriggerKeyboard.spec.js
 
 #### Scenario: Hidden file input is never the only trigger
 
