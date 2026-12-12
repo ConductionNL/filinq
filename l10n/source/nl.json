@@ -5022,7 +5022,9 @@
         "_%n changed file_::_%n changed files_": ["%n gewijzigd", "%n gewijzigd"],
         "_%n orphaned file_::_%n orphaned files_": ["%n verweesd", "%n verweesd"],
         "_{verified} of %n signature verified_::_{verified} of %n signatures verified_": ["{verified} van %n handtekening gecontroleerd", "{verified} van %n handtekeningen gecontroleerd"],
-        "Field %1$s is too long: at most %2$s characters": "Veld %1$s is te lang: maximaal %2$s tekens"
+        "Field %1$s is too long: at most %2$s characters": "Veld %1$s is te lang: maximaal %2$s tekens",
+        "Policy match kind": "Soort beleidsovereenkomst",
+        "Which kind of policy record policyMatch points at: prohibition or standing_consent. Set by the server with policyMatch; the standing-consent override of publicationDecision keys on it.": "Naar welk soort beleidsrecord policyMatch wijst: prohibition of standing_consent. De server zet dit samen met policyMatch; de overschrijving van publicationDecision door een doorlopende toestemming is erop gebaseerd."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

@@ -4895,7 +4895,9 @@
         "_%n changed file_::_%n changed files_": ["%n changed file", "%n changed files"],
         "_%n orphaned file_::_%n orphaned files_": ["%n orphaned file", "%n orphaned files"],
         "_{verified} of %n signature verified_::_{verified} of %n signatures verified_": ["{verified} of %n signature verified", "{verified} of %n signatures verified"],
-        "Field %1$s is too long: at most %2$s characters": "Field %1$s is too long: at most %2$s characters"
+        "Field %1$s is too long: at most %2$s characters": "Field %1$s is too long: at most %2$s characters",
+        "Policy match kind": "Policy match kind",
+        "Which kind of policy record policyMatch points at: prohibition or standing_consent. Set by the server with policyMatch; the standing-consent override of publicationDecision keys on it.": "Which kind of policy record policyMatch points at: prohibition or standing_consent. Set by the server with policyMatch; the standing-consent override of publicationDecision keys on it."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
