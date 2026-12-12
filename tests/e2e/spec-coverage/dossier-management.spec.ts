@@ -30,6 +30,7 @@ test.describe('dossier-management — index', () => {
 		page,
 	}) => {
 		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#index-lists-dossiers-with-live-context
+		// @e2e openspec/specs/dossier-management-ui/spec.md#index-lists-dossiers-with-live-context
 		const guard = attachConsoleGuard(page)
 		await go(page, '')
 		await navClick(page, 'Dossiers')
@@ -59,6 +60,7 @@ test.describe('dossier-management — index', () => {
 		page,
 	}) => {
 		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#index-lists-dossiers-with-live-context
+		// @e2e openspec/specs/dossier-management-ui/spec.md#index-lists-dossiers-with-live-context
 		await go(page, 'dossiers')
 
 		const row = page.getByRole('row').filter({ hasText: SEEDED_DOSSIER })
@@ -113,6 +115,7 @@ test.describe('dossier-management — detail', () => {
 		page,
 	}) => {
 		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#detail-shows-the-aggregated-dossier
+		// @e2e openspec/specs/dossier-management-ui/spec.md#detail-shows-the-aggregated-dossier
 		const guard = attachConsoleGuard(page)
 		await go(page, 'dossiers')
 		await page.getByText(SEEDED_DOSSIER).first().click()
@@ -137,6 +140,7 @@ test.describe('dossier-management — detail', () => {
 		request,
 	}) => {
 		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#only-legal-transitions-are-offered
+		// @e2e openspec/specs/dossier-management-ui/spec.md#only-legal-transitions-are-offered
 		//
 		// The dossier is created HERE rather than read from the seed set: this
 		// assertion turns on the dossier's status, and a seeded object's status
@@ -175,6 +179,7 @@ test.describe('dossier-management — detail', () => {
 		page,
 	}) => {
 		// @e2e openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md#detail-shows-the-aggregated-dossier
+		// @e2e openspec/specs/dossier-management-ui/spec.md#detail-shows-the-aggregated-dossier
 		await go(page, 'dossiers')
 		await page.getByText(SEEDED_DOSSIER).first().click()
 
