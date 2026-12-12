@@ -469,6 +469,28 @@ class CaseArchiveServiceTest extends TestCase {
 	}//end testAFileThatCannotBeReadIsListedAsMissing()
 
 	/**
+	 * A build that names no object is refused with 400 and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testABuildWithoutAnObjectIsRefusedAndWritesNothing(): void {
+		$service = $this->service(rows: [], records: []);
+
+		foreach ([['register' => '', 'schema' => '', 'id' => ''], ['register' => 'zaken', 'schema' => 'zaak', 'id' => ' ']] as $domain) {
+			try {
+				$service->build(domain: $domain);
+				$this->fail(message: 'a build without an object must be refused');
+			} catch (RuntimeException $e) {
+				$this->assertSame(expected: 400, actual: $e->getCode());
+				$this->assertStringContainsString(needle: 'register, schema and id', haystack: $e->getMessage());
+			}
+		}
+
+		$this->assertNull(actual: $this->archiveBytes, message: 'no archive was written');
+
+	}//end testABuildWithoutAnObjectIsRefusedAndWritesNothing()
+
+	/**
 	 * Issue #1210: a refused job write is not swallowed; the call fails and
 	 * the archive is removed, so no unrecorded bundle is handed over.
 	 *

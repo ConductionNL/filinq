@@ -211,11 +211,19 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	 *
 	 * @return array<string, mixed> The manifest, plus `archive` with the new file's id, name and path.
 	 *
-	 * @throws RuntimeException When the archive cannot be written or the job cannot be recorded.
+	 * @throws RuntimeException When the object is not named (400), the archive cannot be written or the job cannot be recorded.
 	 *
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	public function build(array $domain, int $requestedCeiling=0): array {
+		// A bundle belongs to one object: without its register, schema and id
+		// the call used to write an empty, nameless zip to Case bundles.
+		foreach (['register', 'schema', 'id'] as $part) {
+			if (trim((string) ($domain[$part] ?? '')) === '') {
+				throw new RuntimeException('Name the object to bundle: register, schema and id are required', 400);
+			}
+		}
+
 		$ceiling  = $this->ceiling(requested: $requestedCeiling);
 		$manifest = $this->manifestFor(domain: $domain, ceiling: $ceiling);
 
