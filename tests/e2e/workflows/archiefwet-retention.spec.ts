@@ -67,10 +67,10 @@
 
 // @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#admin-wires-the-archival-register
 // @e2e openspec/specs/archiefwet-retention-engine/spec.md#admin-wires-the-archival-register
-// @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#archivist-reviews-and-partially-approves-a-vernietigingslijst
-// @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#rejection-requires-a-reason
-// @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#certificate-appears-after-execution
-// @e2e openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#bewaren-record-past-its-actiedatum-awaits-overbrenging
+// @e2e archiefwet-retention-engine::archivist-reviews-and-partially-approves-a-vernietigingslijst
+// @e2e archiefwet-retention-engine::rejection-requires-a-reason
+// @e2e archiefwet-retention-engine::certificate-appears-after-execution
+// @e2e archiefwet-retention-engine::bewaren-record-past-its-actiedatum-awaits-overbrenging
 
 import type { APIRequestContext, Page } from '@playwright/test'
 

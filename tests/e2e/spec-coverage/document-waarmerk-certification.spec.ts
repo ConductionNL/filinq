@@ -56,13 +56,13 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#admin-configures-the-organisation-certificate
-// @e2e openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#woo-officer-seals-an-anonymized-pdf
-// @e2e openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#processing-certificate-for-an-anonymization-run
-// @e2e openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#citizen-verifies-a-sealed-document-via-the-qr
-// @e2e openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#tampered-document-is-detected
-// @e2e openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#revoked-seal-never-verifies-as-valid
-// @e2e openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#the-sender-downloads-the-evidence-document
+// @e2e document-waarmerk-certification::admin-configures-the-organisation-certificate
+// @e2e document-waarmerk-certification::woo-officer-seals-an-anonymized-pdf
+// @e2e document-waarmerk-certification::processing-certificate-for-an-anonymization-run
+// @e2e document-waarmerk-certification::citizen-verifies-a-sealed-document-via-the-qr
+// @e2e document-waarmerk-certification::tampered-document-is-detected
+// @e2e document-waarmerk-certification::revoked-seal-never-verifies-as-valid
+// @e2e document-waarmerk-certification::the-sender-downloads-the-evidence-document
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 

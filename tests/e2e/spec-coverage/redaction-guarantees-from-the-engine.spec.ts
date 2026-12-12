@@ -37,7 +37,7 @@
  * Not run in the change that wrote it (decision 139): the live pass runs it.
  */
 
-// @e2e openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/specs/redaction-output-guarantee/spec.md#an-unchecked-document-is-refused-by-the-engine-and-filinq-says-why
+// @e2e redaction-output-guarantee::an-unchecked-document-is-refused-by-the-engine-and-filinq-says-why
 
 import type { APIRequestContext } from '@playwright/test'
 

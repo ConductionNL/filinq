@@ -325,9 +325,9 @@ test('Create signing request → appears PENDING in the list → sign → status
 		.catch(() => {})
 })
 
-// @e2e openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md#the-creator-may-cancel
-// @e2e openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md#a-cancelled-request-refuses-a-subsequent-signature
-// @e2e openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md#cancelling-an-already-cancelled-request-is-not-an-error
+// @e2e signing-cancellation::the-creator-may-cancel
+// @e2e signing-cancellation::a-cancelled-request-refuses-a-subsequent-signature
+// @e2e signing-cancellation::cancelling-an-already-cancelled-request-is-not-an-error
 test('Cancel a native signing request → it reads CANCELLED and refuses a signature', async ({
 	page,
 }) => {
