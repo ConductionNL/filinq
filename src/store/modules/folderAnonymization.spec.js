@@ -227,6 +227,7 @@ describe('folder anonymise: characterization of the full run', () => {
 		expect(axios.post.mock.calls[0][1]).toEqual({
 			entities: [{ type: 'PERSON', value: 'Jan de Wit', confidence: 0.9 }],
 			scope: 'dossier',
+			outputLayout: 'subfolder',
 			dossierKey: '77',
 			appendBasisSummary: true,
 			outputFormat: 'pdf-only',
@@ -246,6 +247,7 @@ describe('folder anonymise: characterization of the full run', () => {
 		expect(axios.post.mock.calls[0][1]).toEqual({
 			entities: [{ type: 'PERSON', value: 'Jan de Wit', confidence: 0.9 }],
 			scope: 'dossier',
+			outputLayout: 'subfolder',
 		})
 	})
 

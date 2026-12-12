@@ -105,6 +105,8 @@ function folderAnonymizeBody(store) {
 	return {
 		entities,
 		scope: 'dossier',
+		// Folder copies go into the output subfolder, like a batch run.
+		outputLayout: 'subfolder',
 		...(store.folderId ? { dossierKey: String(store.folderId) } : {}),
 		...(store.appendBasisSummary
 			? { appendBasisSummary: true, outputFormat: 'pdf-only' }

@@ -143,16 +143,17 @@ The system SHALL allow polling `GET /api/anonymization/batch/{batchId}/entities`
 - **THEN** the response includes the full consolidated entity list with `complete: true`
 
 ### Requirement: Anonymized output in source folder
-The system SHALL save anonymized files in the same folder as the source files, with the filename suffix `_anonymized` before the file extension (e.g., `report.docx` → `report_anonymized.docx`). This is already the behavior of OpenRegister's `DocumentProcessingHandler::anonymizeDocument()` which saves the output in the parent folder of the source node. No additional logic is needed for output placement when processing files from their original location.
+A file anonymized on its own SHALL get its anonymized copy in the same folder as the source file, with the filename suffix `_anonymized` before the file extension (e.g., `report.docx` → `report_anonymized.docx`); this is OpenRegister's `DocumentProcessingHandler::anonymizeDocument()` placement. A folder anonymized from the Folder Analysis view SHALL put its copies where a batch run puts them: in the output subfolder of the source folder, as `batch-anonymization` requires (`<source-folder>/<subfolder>/`, default `anonymised`, with any trailing `_anonymized` dropped from the name). The folder flow anonymises file by file through the single-file endpoint and asks for this with `outputLayout: 'subfolder'`; the originals are never modified.
 
 #### Scenario: Anonymize a file in its source folder
-- **WHEN** a file `/Documents/WOB-2024/report.docx` is anonymized
+- **WHEN** a file `/Documents/WOB-2024/report.docx` is anonymized on its own
 - **THEN** the anonymized copy is saved as `/Documents/WOB-2024/report_anonymized.docx`
 - **AND** the original file is not modified
 
-#### Scenario: Anonymize batch of 3 files in source folder
-- **WHEN** a folder batch containing `a.docx`, `b.pdf`, `c.docx` is anonymized
-- **THEN** the folder contains the 3 originals plus `a_anonymized.docx`, `b_anonymized.pdf`, `c_anonymized.docx`
+#### Scenario: Anonymize a folder of 3 files
+- **WHEN** a folder containing `a.docx`, `b.pdf`, `c.docx` is anonymized from the Folder Analysis view
+- **THEN** the folder still contains the 3 originals, unmodified
+- **AND** its `anonymised/` subfolder contains `a.docx`, `b.pdf` and `c.docx`, the anonymized copies
 
 ### Requirement: Optional recursive folder enumeration (REQ-DDRAS-011)
 
