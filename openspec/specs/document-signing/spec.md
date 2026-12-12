@@ -7,8 +7,6 @@ status: done
 ## Purpose
 Provides digital signing of documents with eIDAS signature levels (SES, AdES, QES) and sequential or parallel multi-signer workflows. Signing requests, signer records, and immutable audit entries are stored as OpenRegister objects, the document is locked during signing, and a strict status machine (DRAFT, PENDING, IN_PROGRESS, COMPLETED, DECLINED, EXPIRED, CANCELLED) governs the lifecycle while signers are notified through Nextcloud. This gives Filinq a legally meaningful, auditable signature process.
 
-@e2e exclude Backend signing API + eIDAS crypto + status machine + OR schema/audit contracts; no navigable UI surface. Covered by PHPUnit (SignatureService, status transitions, audit immutability) and Newman (/api/signing/* contracts).
-
 ## Requirements
 
 ### Requirement: Signing request creation
@@ -90,6 +88,9 @@ honest-completion gate) rather than mark a document signed without producing one
 - AND `SigningVerificationService::verifyDocument()` reports the produced artifact as `valid: true`
 
 #### Scenario: Advanced / Qualified Electronic Signature (AdES / QES) via external provider
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - WHEN a request is created at level "AdES" or "QES"
 - THEN the signing method is delegated to the configured external signing provider (e.g. ValidSign)
 - AND the signed artifact is the file the external provider returns
@@ -110,6 +111,9 @@ The system SHALL define a SigningProviderInterface that all signing providers im
 - **AND** the signed PDF is returned directly
 
 #### Scenario: ValidSign provider handles external signing
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - **WHEN** the signing provider is set to "validsign" and a signing request is created
 - **THEN** ValidSignProvider sends the document to ValidSign via OpenConnector
 - **AND** the signer receives an email from ValidSign with a signing link
@@ -153,14 +157,23 @@ The system SHALL provide the ability to verify signatures embedded in PDF docume
 The system SHALL maintain an immutable audit trail for all signing-related events. Audit entries SHALL be stored as OpenRegister objects and SHALL NOT be modifiable or deletable through the API. The retention period SHALL be minimum 10 years per Archiefwet 1995.
 
 #### Scenario: Audit trail records signing events
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **WHEN** any signing action occurs (create, sign, decline, cancel, expire)
 - **THEN** a SigningAuditEntry is created with: action type, actor identity, timestamp, IP address, signature level, provider used, and document reference
 
 #### Scenario: Audit trail is immutable
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **WHEN** a user attempts to update or delete a SigningAuditEntry via the API
 - **THEN** the request is rejected with a 403 Forbidden response
 
 #### Scenario: Retrieve audit trail for a signing request
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **WHEN** a user sends a GET to `/api/signing/requests/{id}/audit`
 - **THEN** the response includes all audit entries for that signing request in chronological order
 
@@ -168,14 +181,23 @@ The system SHALL maintain an immutable audit trail for all signing-related event
 The system SHALL store signing data using three OpenRegister schemas defined in `filinq_register.json`.
 
 #### Scenario: SigningRequest schema
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** a signing request is created
 - **THEN** the object contains: id, documentFileId, documentName, initiatorUserId, signatureLevel (SES|AdES|QES), signingMode (sequential|parallel), status (DRAFT|PENDING|IN_PROGRESS|COMPLETED|DECLINED|EXPIRED|CANCELLED), provider (native|validsign|docusign|adobesign|libresign), deadline (ISO 8601), signerIds (array), createdAt, updatedAt
 
 #### Scenario: SignerRecord schema
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** a signer record is created
 - **THEN** the object contains: id, signingRequestId, userId, displayName, email, order (for sequential), status (PENDING|SIGNED|DECLINED|EXPIRED|CANCELLED), signedAt, declineReason, ipAddress, signatureData (base64)
 
 #### Scenario: SigningAuditEntry schema
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** an audit entry is created
 - **THEN** the object contains: id, signingRequestId, action (CREATED|SIGNED|DECLINED|CANCELLED|EXPIRED|COMPLETED|VIEWED), actorUserId, actorDisplayName, timestamp, ipAddress, signatureLevel, provider, metadata (JSON)
 
@@ -183,6 +205,9 @@ The system SHALL store signing data using three OpenRegister schemas defined in 
 The system SHALL expose signing functionality via REST API endpoints registered in `appinfo/routes.php`.
 
 #### Scenario: API endpoints are registered
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - **WHEN** the Filinq app is loaded
 - **THEN** the following routes are available:
   - POST `/api/signing/requests` (create signing request)
@@ -283,7 +308,6 @@ The native SES assertion MUST carry a version discriminator `v: 2` and a MAC com
 - **GIVEN** the signing secret is configured and a request completes via the native provider
 - **WHEN** the produced artifact is verified unmodified
 - **THEN** the signature reports status `verified` with the completing signer's identity, timestamp and level
-- @e2e exclude signing-trust-rebuild.spec.ts not yet authored — covered by PHPUnit (tests/unit/Service/Signing/NativeSigningProviderTest.php, tests/unit/Service/SigningVerificationServiceTest.php)
 
 ### Requirement: Provider and level honesty on the completion path (REQ-DDSTR-002)
 The completion path MUST NOT silently substitute providers or levels. (1) Request creation MUST validate that the requested provider supports the requested signature level (via `SigningProviderInterface::supportsLevel()`) and reject an unsupported pair with HTTP 400 before any object is persisted. (2) `produceAndStoreSignedArtifact()` MUST resolve the request's named provider strictly — an unknown provider name MUST fail the completion loudly and MUST NOT fall back to `getActiveProvider()` or the native provider. (3) Every `produceSignedArtifact()` implementation MUST refuse a level it does not support by throwing. In all three cases the request MUST NOT transition to COMPLETED and `signedDocumentRef` MUST NOT be set.
@@ -503,14 +527,12 @@ Rows: `sig-reminders` (filinq matrix)
 - WHEN the reminder job runs
 - THEN A receives a reminder naming the document and the deadline
 - AND B receives nothing
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 #### Scenario: A cancelled request stops reminding
 
 - GIVEN a request with a daily reminder that was cancelled yesterday
 - WHEN the reminder job runs
 - THEN no signer of that request receives a reminder
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: A signer is told a document waits, and the initiator is told it is complete (REQ-SCR-002)
 
@@ -524,14 +546,12 @@ Rows: `sig-notify` (filinq matrix)
 - WHEN B signs
 - THEN the initiator receives a notification that the request is complete
 - AND the notification links to the signed document
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 #### Scenario: A signer hears a document waits
 
 - GIVEN a parallel request for signer A
 - WHEN the request is sent
 - THEN A receives a notification that a document waits for their signature
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: A signer delegates signing authority for a period and for named document types (REQ-SCR-003)
 
@@ -545,14 +565,12 @@ Rows: `sig-mandate` (filinq matrix)
 - WHEN the colleague opens the signing folder on 5 July
 - THEN the pending besluiten of the wethouder are listed
 - AND a besluit the colleague signs records both names
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 #### Scenario: The delegation has ended
 
 - GIVEN the same delegation
 - WHEN the colleague tries to sign a besluit of the wethouder on 15 July
 - THEN the signature is refused, naming the ended delegation
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: A signer can be verified with a code sent to their phone (REQ-SCR-004)
 
@@ -566,14 +584,12 @@ Rows: `sig-sms` (filinq matrix)
 - WHEN the signer opens the request and enters the code they received by text message
 - THEN the signature is accepted
 - AND the evidence names the phone code as the means
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 #### Scenario: A wrong code stops the signature
 
 - GIVEN the same request
 - WHEN the signer enters a wrong code
 - THEN the signature is refused and the request still waits for them
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: Signing Request Is A Mail Link Target
 

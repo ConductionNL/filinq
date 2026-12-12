@@ -329,7 +329,6 @@ checkpoint and clause references only, never document content.
 - AND the per-profile opt-in exists because each validator invocation costs a JVM start per document, and the off-by-default follows the profiles rule `verapdf-validation` already establishes
 - AND they ride the existing catalogue/profile/severity mechanism, and aggregation (`validationStatus`) and the 422 blocking gate apply to these findings exactly as to existing checks
 - AND the wave-1 heuristic accessibility checks (`pdf-not-tagged`, `pdf-language-missing`, `pdf-title-missing`, `pdfua-identifier-missing`) keep their ids and stay unchanged, the always-available floor
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Non-conformant PDF fires the validator-backed accessibility finding
 

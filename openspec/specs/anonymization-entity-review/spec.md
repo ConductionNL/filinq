@@ -236,7 +236,6 @@ change MUST be additive.
 - WHEN the consolidated-entities endpoint is called
 - THEN every pre-change field is present and unchanged, so the client keeps working
 - AND a standing-consent pre-exclusion overrides the WOO-profile pre-selection for that entity, mirroring the review pre-application
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Standing-consent match pre-excludes a batch entity
 
@@ -276,7 +275,6 @@ proceed and include the `checkedGate` verdict in the response.
 - GIVEN gate mode `advisory` and a review-status batch with an unchecked file
 - WHEN the batch anonymize endpoint is called
 - THEN the batch is anonymized and the response includes the `checkedGate` verdict
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Batch with one unchecked file is refused atomically
 

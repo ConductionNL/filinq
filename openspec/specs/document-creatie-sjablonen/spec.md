@@ -15,8 +15,6 @@ status: in-progress
 ## Purpose
 Generates documents from templates by merging resolved data into a sandboxed Twig template. Merge data is resolved from OpenRegister objects by register, schema, and object UUID with nested resolution up to three levels deep, optional external data via OpenConnector, and ad-hoc JSON context, while rendering supports conditional sections, iteration, and per-field warnings for missing values. This enables automated creation of formal documents such as beschikkingen from structured case data.
 
-@e2e exclude API-only generation surface (POST /api/documents/generate, /generate/preview, /generate/bulk, GET /api/documents/jobs/{jobId}) reached by no Vue component; asserted below HTTP by PHPUnit — tests/unit/Controller/DocumentControllerTest.php, tests/unit/Service/DocumentServiceTest.php, tests/unit/BackgroundJob/BatchDocumentJobTest.php
-
 ## Requirements
 
 ### Requirement: REQ-DCS-01 Data Resolution from OpenRegister (Priority: Must)
@@ -30,6 +28,9 @@ The system MUST resolve merge data from OpenRegister objects by register, schema
 - THEN all object fields are available as template variables
 
 #### Scenario: Nested data resolution
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - GIVEN a zaak object references a persoon (aanvrager), which references an adres
 - WHEN data resolution runs with recursive resolution enabled
 - THEN the persoon is resolved from its register/schema
@@ -43,12 +44,18 @@ The system MUST resolve merge data from OpenRegister objects by register, schema
 - AND other fields that resolved successfully are still available
 
 #### Scenario: Ad-hoc data context
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - GIVEN a template needs both OpenRegister data and user-supplied context
 - WHEN the API is called with both object references and a JSON data object
 - THEN the ad-hoc data is merged with the resolved OpenRegister data
 - AND ad-hoc values take precedence over resolved values
 
 #### Scenario: External data via OpenConnector
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - GIVEN a template needs BRP citizen data
 - WHEN the data reference specifies an OpenConnector source (e.g., BRP API)
 - THEN data is resolved via OpenConnector
@@ -262,12 +269,18 @@ Generated documents MUST be linkable to cases in Procest and triggerable from wo
 - AND document metadata is stored in the `filinq` register
 
 #### Scenario: Workflow-triggered generation
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - GIVEN an n8n workflow monitors zaak status changes
 - WHEN a zaak status changes to "besluit genomen"
 - THEN the workflow triggers document generation via the API
 - AND the generated beschikking is attached to the zaak
 
 #### Scenario: Audit trail
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - GIVEN a document is generated
 - WHEN the metadata is stored in the `filinq` register
 - THEN it includes: template ID, version, data sources, generation timestamp, generating user
@@ -283,16 +296,25 @@ Generated documents MUST be linkable to cases in Procest and triggerable from wo
 Mock registers MUST provide realistic test data for template merge testing during development.
 
 #### Scenario: BRP data merge test
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - GIVEN BRP mock register is loaded with 35 person records
 - WHEN a template is merged with BSN 999993653 (Suzanne Moulin)
 - THEN person fields (naam, adres, geboortedatum) are available as template variables
 
 #### Scenario: Bulk generation test
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - GIVEN BRP mock register has 35 person records
 - WHEN bulk generation is tested
 - THEN 35 letters are generated with individual citizen data
 
 #### Scenario: Nested resolution test
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - GIVEN BAG mock register has nummeraanduiding records
 - WHEN nested resolution is tested (zaak -> persoon -> adres)
 - THEN address data is resolved from BAG through the reference chain
@@ -326,6 +348,8 @@ array) MUST be forwarded as `_order`.
 
 #### Scenario: Resolve a DBAL-backed collection with an explicit `as` key
 
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - GIVEN a virtual register `spectr-live` with schema `v-app-competitors`, reachable via OpenRegister's DBAL search path
 - WHEN a `listRefs` entry `{register: "spectr-live", schema: "v-app-competitors", filter: {app_id: 6}, limit: 5, as: "competitors"}` is resolved
 - THEN the Twig context contains a `competitors` key
@@ -333,6 +357,8 @@ array) MUST be forwarded as `_order`.
 - @e2e tests/e2e/spec-coverage/document-generation-list-refs.spec.ts
 
 #### Scenario: Default `as` key sanitises a hyphenated schema slug
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
 - GIVEN a `listRefs` entry with `schema: "v-app-competitors"` and no `as`
 - WHEN the listRef is resolved
@@ -744,12 +770,16 @@ no additional service calls made during generation.
 
 #### Scenario: options.output omitted behaves exactly as before
 
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a `POST /apps/filinq/api/documents/generate` request with no `options.output` field
 - WHEN the request is processed
 - THEN the response is identical (status, headers, body bytes) to the response produced before this change existed
 - @e2e tests/e2e/spec-coverage/document-output-destinations.spec.ts
 
 #### Scenario: mode "files" stores the document and returns JSON refs
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - GIVEN a valid generate request with `options.output = {mode: "files"}`
 - WHEN the request is processed
@@ -759,6 +789,8 @@ no additional service calls made during generation.
 - @e2e tests/e2e/spec-coverage/document-output-destinations.spec.ts
 
 #### Scenario: mode "both" returns the binary and stores it, with headers identifying the stored file
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - GIVEN a valid generate request with `options.output = {mode: "both"}`
 - WHEN the request is processed
@@ -786,6 +818,8 @@ contains a `..` path segment, or contains characters outside
 created or file written.
 
 #### Scenario: Default target path uses the template's namespace
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - GIVEN a template with `namespace: "procest"` and no `options.output.targetPath`
 - WHEN a document is generated with `options.output.mode: "files"`
@@ -863,6 +897,8 @@ naming the required fix (`options.output.mode: "files"`).
 
 #### Scenario: A large bulk request without output.mode=files is rejected
 
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a `generate/bulk` request for 12 objects with no `options.output`
 - WHEN the request is processed
 - THEN the response is HTTP 400 with a message instructing the caller to set `options.output.mode` to `"files"`
@@ -892,6 +928,8 @@ per-object entry in the job's `results` array MUST gain `fileId` and
 unchanged as part of the existing `results` array.
 
 #### Scenario: A 12-object async job stores all outputs under one per-job folder
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - GIVEN a `generate/bulk` request for 12 objects with `options.output = {mode: "files"}` is accepted and its job is executed
 - WHEN `GET /api/documents/jobs/{jobId}` is polled after completion

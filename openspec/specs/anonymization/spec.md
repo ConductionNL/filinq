@@ -1058,7 +1058,6 @@ The widget MUST accept Word (.docx), ODT, PDF, plain text and email (.eml) files
 - **WHEN** the user drops `begroting.xlsx` together with `brief.pdf`
 - **THEN** `brief.pdf` goes to the upload dialog
 - **AND** an error names `begroting.xlsx` as skipped
-- @e2e exclude covered by tests/vitest/anonymizationWidgetMerged.spec.js
 
 ### Requirement: Every upload MUST go through the one upload dialog
 
@@ -1070,14 +1069,12 @@ Each drop or file selection with at least one accepted file MUST open the upload
 - **WHEN** the user selects one PDF
 - **THEN** the upload dialog opens in its single-file form
 - **AND** nothing is uploaded until the user confirms
-- @e2e exclude covered by tests/vitest/anonymizationWidgetMerged.spec.js
 
 #### Scenario: Several files ask for a dossier name
 
 - **GIVEN** the widget on any surface
 - **WHEN** the user drops three files and confirms with dossier name "Bezwaar 12"
 - **THEN** the files are uploaded as dossier "Bezwaar 12" and the dossier is bound
-- @e2e exclude covered by tests/vitest/anonymizationWidgetMerged.spec.js
 
 ### Requirement: After an upload the user MUST land on My documents with the first file open
 
@@ -1089,14 +1086,12 @@ After a confirmed upload, inside the app the widget MUST open the first uploaded
 - **WHEN** the user confirms the upload of one file
 - **THEN** the file viewer opens that file
 - **AND** the app routes to My documents
-- @e2e exclude covered by tests/vitest/anonymizationWidgetMerged.spec.js
 
 #### Scenario: On the Nextcloud dashboard the browser goes to My documents
 
 - **GIVEN** the widget on the Nextcloud dashboard
 - **WHEN** the user confirms the upload of one file
 - **THEN** the browser opens `/apps/filinq/my-documents`
-- @e2e exclude covered by tests/vitest/anonymizationWidgetMerged.spec.js
 
 #### Scenario: Outside the app the widget links to Filinq
 
@@ -1104,7 +1099,6 @@ After a confirmed upload, inside the app the widget MUST open the first uploaded
 - **WHEN** it renders
 - **THEN** it shows an "Open Filinq" link to the app
 - **AND** inside the app that link is not shown
-- @e2e exclude covered by tests/vitest/anonymizationWidgetMerged.spec.js
 
 ### Requirement: Business and financial identifiers are detected beside personal data (REQ-SCR-011)
 
@@ -1118,7 +1112,6 @@ Rows: `det-business` (filinq matrix)
 - WHEN detection runs on it
 - THEN both are listed as findings with their own type
 - AND they can be anonymised like personal data
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: Standing-consent matches MUST be auto-skipped at analysis
 

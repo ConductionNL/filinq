@@ -13,8 +13,6 @@ or_adoption_change: docudesk-adopt-or-abstractions
 
 ## Purpose
 
-@e2e exclude batch anonymization API not yet exposed in the Filinq UI — batch upload/extraction/review flow is API-only; covered by PHPUnit and API contract tests
-
 Provides batch anonymization of multiple files in a single operation. Per-file state is tracked as **child OR objects** with `x-openregister-lifecycle` annotations (`pending → processing → success | error`). The previous `ICache`-backed status tracking is replaced by OR Background Jobs and child-object lifecycle. Maximum batch size is admin-configurable via `IAppConfig` key `filinq.batch.max_files_per_run` (default: 100).
 
 ## OR Adoption decisions (from docudesk-adopt-or-abstractions)
@@ -33,6 +31,8 @@ A `batchAnonymizationJob` schema MUST be declared with `x-openregister-lifecycle
 
 #### Scenario: Batch job creates an OR object on upload
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** a user uploads 5 files to `POST /api/anonymization/batch/upload`
 - **WHEN** the batch is created
 - **THEN** a `batchAnonymizationJob` OR object SHALL be created with status `pending`
@@ -41,12 +41,16 @@ A `batchAnonymizationJob` schema MUST be declared with `x-openregister-lifecycle
 
 #### Scenario: Per-file lifecycle transitions replace cache writes
 
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **GIVEN** `BatchStateService::updateFileStatus()` previously wrote to ICache
 - **WHEN** a file is extracted
 - **THEN** the child object's lifecycle SHALL transition to `extracted` via `lifecycleService->transitionTo()`
 - **AND** `BatchStateService::CACHE_PREFIX` SHALL no longer be read or written
 
 #### Scenario: Batch status endpoint reads from OR
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - **GIVEN** `GET /api/anonymization/batch/{batchId}/status` is called
 - **WHEN** the batch job OR object is fetched
@@ -61,6 +65,8 @@ A `batchAnonymizationJob` schema MUST be declared with `x-openregister-lifecycle
 - **AND** the limit is read from `IAppConfig`, not from `BatchStateService::DEFAULT_MAX_FILES`
 
 #### Scenario: Batch scheduling via OR Background Jobs
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** a batch job object is created with status `pending`
 - **WHEN** OR's Background Jobs scheduler runs
@@ -92,6 +98,9 @@ The system SHALL accept multiple files in a single upload request to `POST /api/
 - **AND** no files are stored
 
 #### Scenario: Batch upload requires authentication
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - **WHEN** an unauthenticated request hits `POST /api/anonymization/batch/upload`
 - **THEN** the system returns HTTP 401
 
@@ -127,6 +136,9 @@ The system SHALL provide `GET /api/anonymization/batch/{batchId}/status` returni
 - **THEN** the system returns HTTP 404 with error "Batch not found or expired"
 
 #### Scenario: TTL is reset on status poll
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **WHEN** a user polls batch status at time T (within the 2-hour TTL window)
 - **THEN** the cache TTL is reset to 2 hours from time T
 - **AND** the batch remains accessible for another 2 hours of inactivity
@@ -151,6 +163,9 @@ The system SHALL anonymize all extracted files in a batch via `POST /api/anonymi
 - **AND** the response includes a skippedFiles array listing the skipped file IDs and reasons
 
 #### Scenario: Large batch is enqueued instead of processed in-request (REQ-DDRAS-009)
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** a review-status batch of 480 files (above the synchronous cap of 100)
 - **WHEN** `POST /api/anonymization/batch/{batchId}/anonymize` is called with the reviewed entity list
 - **THEN** the system returns HTTP 202 with the batch progress location
@@ -270,6 +285,8 @@ attribute matching its intended audience, routed as
 
 #### Scenario: Access level is consistent with the sibling read endpoint
 
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN `getProfiles()` is `@NoAdminRequired` (operator-level read access)
 - WHEN `updateProfiles()`'s access level is decided
 - THEN the write endpoint's access level SHALL be an explicit, documented
@@ -287,7 +304,6 @@ Rows: `red-profiles` (filinq matrix)
 - GIVEN a profile for invoices that keeps organisations and anonymises bank account numbers
 - WHEN a reviewer opens an invoice in review
 - THEN organisations start unchecked and bank account numbers start checked
-- @e2e exclude specification only; the change that builds it adds the Playwright test
 
 ### Requirement: Batch / folder anonymisation MUST write outputs to a `<source-folder>/<subfolder>/` subfolder
 
@@ -381,6 +397,8 @@ The configuration key `filinq.anonymisation.output_subfolder_name` MUST be reada
 - **AND** any existing `<source>/anonymised/` folders from prior runs remain untouched
 
 #### Scenario: Invalid value is rejected at save time
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - **WHEN** an admin attempts to set `output_subfolder_name` to `../traversal`
 - **THEN** the admin settings save returns an error

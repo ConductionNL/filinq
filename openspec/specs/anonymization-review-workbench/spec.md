@@ -31,7 +31,6 @@ scenarios below state.
 - WHEN its panes render
 - THEN the original preview reuses the existing `PdfViewer`/`WordViewer`/`TextViewer` components by MIME type
 - AND for a file type no viewer supports, the pane shows the existing "cannot be previewed" message while the entity table remains fully functional
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Reviewer opens the workbench for an extracted document
 
@@ -119,7 +118,6 @@ with an info badge naming the rule. The reviewer MAY override both.
 - WHEN the reviewer overrides either default
 - THEN the override is kept, except that overriding a prohibition remains subject to the existing prohibition commit gate
 - AND both badges link to the matched rule's detail view
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Prohibited entity arrives pre-included with a badge
 
@@ -160,7 +158,6 @@ when that entity's decision bases are empty (the proposal semantics).
 - GIVEN a prohibition or standing-consent rule
 - WHEN its category is read
 - THEN it is still the existing `entityType` property, and its enum is not widened by this change
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Admin adds a grondslag to a prohibition rule
 
@@ -224,7 +221,6 @@ the document as unchecked until re-checked.
 - GIVEN a document marked as reviewed
 - WHEN its `documentReview` object is read
 - THEN it carries `fileId` (the idempotency key), `checkedOn`, `checkedBy`, `entityCountAtCheck`, `manualEntityCount` and an optional `note`
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Reviewer marks a document as checked
 
@@ -258,7 +254,6 @@ response. Only admins MAY change the setting.
 - GIVEN gate mode `enforced` and an anonymized result of this flow whose document has no valid `documentReview`
 - WHEN the result is exported or downloaded
 - THEN the export/download is blocked by the same predicate as the commit
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: Single-file commit blocked while unchecked
 
@@ -322,7 +317,6 @@ checked with an explicit by-eye confirmation.
 - WHEN their renditions are prepared
 - THEN a PDF with a native text layer is its own rendition, office, e-mail and HTML inputs are converted through `PdfConversionService::convertToPdfReporting()`, and scans and images get an OCR text layer through `OcrService`
 - AND `reviewRendition` carries `fileId`, `sha256`, `kind` (`native-pdf`, `converted`, `ocr-text-layer`), `backend`, `textLayer` (`native`, `ocr`, `none`) and `preparedAt`
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: a Word document is reviewed as a PDF and the link says so
 - GIVEN a `.docx` with a name in it
@@ -392,7 +386,6 @@ the argument contract the scenarios state.
 - WHEN it describes the two files
 - THEN a file is `{ fileName, mimeType, path?, url?, downloadUrl? }`: `path` is read over WebDAV from the user's files, `url` from a same-origin URL for a file outside them, and one of the two is given
 - AND `labels` optionally names the two panes
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: refusal, unmount and the host's dialog
 - GIVEN a host app calling `mountCompare`
@@ -400,7 +393,6 @@ the argument contract the scenarios state.
 - THEN it is refused with a `TypeError` naming the side, before anything is mounted
 - AND for a valid call it returns a handle whose `unmount()` removes the view once
 - AND the component emits no events: the host owns its dialog and calls `unmount()` when it closes
-- @e2e exclude moved out of the requirement text unchanged; no dedicated test yet
 
 #### Scenario: another app shows an original beside what it delivered
 - GIVEN the `filinq-compare` bundle is loaded on another app's page

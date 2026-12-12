@@ -11,8 +11,6 @@ status: in-progress
 
 ## Purpose
 
-@e2e exclude Backend data-model spec for the dossier-domain schemas: register/schema import and idempotent upsert, strict property validation, the seeded Woo Art. 5 grondslagen vocabulary and slug→UUID resolution. No browser surface — the dossier UI is specified separately in the dossier-management-ui change. Covered by PHPUnit tests/unit/Settings/DossierRegisterConfigTest.php and tests/unit/Controller/DossierControllerTest.php.
-
 Defines the `dossier` and `base` schemas that Filinq contributes to OpenRegister, carried by the consolidated `filinq` register: a `dossier` schema for folder-level anonymisation metadata (name, description, legal bases, and review date) and a `base` schema that encodes the Dutch Woo Art. 5 grondslagen vocabulary, seeded with the six canonical exception grounds. The register is installed and upserted idempotently via the existing configuration-import path on app install and upgrade. This gives folder-based anonymisation work a structured, queryable record of which legal grounds apply and when a dossier was last reviewed.
 
 ## Requirements
@@ -22,11 +20,17 @@ Defines the `dossier` and `base` schemas that Filinq contributes to OpenRegister
 The system SHALL define the `dossier` and `base` schemas in `lib/Settings/filinq_register.json` under `components.schemas`, listed in the `schemas` array of the single `filinq` register declared under `components.registers`. (The former `consent`, `signing`, `templates`, `document`, `dossier` and `docudesk` registers were consolidated into that one register; `filinq` is now the only register slug this app declares.) The register SHALL be applied to OpenRegister on app install/upgrade via the existing `ConfigurationService::importFromApp()` path — no new loader code is required.
 
 #### Scenario: Register is installed on fresh install
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** Filinq is installed on a Nextcloud instance that has OpenRegister enabled
 - **THEN** `RegistersLoader` creates a register with slug `filinq`, title "Filinq Register", whose `schemas` array includes `dossier` and `base`
 - **AND** the register is visible via `GET /api/registers?_extend=schemas`
 
 #### Scenario: Register is idempotent on upgrade
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** Filinq is upgraded on an instance that already has the `filinq` register installed
 - **THEN** the register is not duplicated; the loader upserts by slug
 - **AND** existing dossier objects are preserved
@@ -95,10 +99,16 @@ the scenarios below define. Existing objects SHALL NOT be migrated.
 The system SHALL define a `base` schema with the following properties: `name` (string, required, end-user-facing Dutch label), `description` (string, required, Dutch explanation referencing Woo Art. 5 and where relevant AVG articles). The schema SHALL be stored under `components.schemas.base` in `filinq_register.json`, include `slug: "base"` and `configuration.objectNameField: "name"`, and be seeded with the six canonical Woo Art. 5 uitzonderingsgronden (see Seed Data in design.md). The seeded objects are not enforced as immutable in v1 — OpenRegister does not currently gate instance writes by a schema/object flag; the contract is operator-discipline + audit-log.
 
 #### Scenario: All six canonical grondslagen are installed on fresh install
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** Filinq is installed on a clean Nextcloud instance
 - **THEN** `GET /api/objects/base` returns exactly six seed objects with slugs `persoonsgegevens`, `bijzondere-persoonsgegevens`, `strafrechtelijk`, `bedrijfs-fabricagegegevens`, `onevenredige-benadeling`, and `nationale-veiligheid`
 
 #### Scenario: Tenants can add custom grondslagen alongside the seeded ones
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** a client posts `POST /api/objects/base` with a new `name` and `description` (and no collision with seed slugs)
 - **THEN** the object is created, is editable, and is visible alongside the six seed objects
 
@@ -123,11 +133,15 @@ If hard referential integrity becomes a real need, a follow-up change can either
 
 #### Scenario: Referencing an unknown slug is accepted by OR
 
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** a client creates a dossier with `bases: ["does-not-exist"]`
 - **THEN** the create succeeds and the slug is stored verbatim
 - **AND** downstream consumers MUST render the unresolvable case gracefully (this is consumer-side responsibility, not OR's)
 
 #### Scenario: Empty bases array is valid and distinct from absent
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
 - **WHEN** a client creates a dossier with `bases: []`
 - **THEN** the create succeeds and the row stores an empty array (semantically "no grondslagen yet")
@@ -154,6 +168,9 @@ Because Filinq relies on OpenRegister's audit trail for review-history (design.m
 - **THEN** `AuditTrailMapper::findByObject(<dossier-uuid>)` returns at least one entry with `actor = "alice"`, the new `checkedOn` value in the diff, and a timestamp at the moment of the write
 
 #### Scenario: Reading a dossier exposes the last-reviewer via audit-trail lookup
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+
 - **GIVEN** a dossier has been reviewed by `alice` on 2026-04-23 and re-reviewed by `bob` on 2026-04-24
 - **WHEN** the caller looks up the latest audit-trail entry for `checkedOn`
 - **THEN** it identifies `bob` as the last reviewer with timestamp `2026-04-24T…`
@@ -167,6 +184,9 @@ The `filinq` register SHALL ship with 3–5 seed dossier objects covering the mu
 - **THEN** `GET /api/objects/dossier` returns at least three seed objects with stable names matching the design.md seed list
 
 #### Scenario: At least one seed dossier demonstrates the unreviewed state
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - **WHEN** the caller inspects the seed dossier set
 - **THEN** at least one seed has `bases: []` and `checkedOn: null`
 
@@ -178,6 +198,8 @@ entry in `appinfo/routes.php` MUST name the controller's actual public method
 (`generateGrondslagenSummary`), not a stale or renamed method name.
 
 #### Scenario: The route resolves without a ReflectionException
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - GIVEN Filinq is installed with the `dossier` register configured
 - AND a valid dossier UUID exists
