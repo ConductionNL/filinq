@@ -114,6 +114,26 @@ import { consentStore } from '../../store/store.js'
 					</th>
 					<td>{{ consentStore.consentItem.contactAddress }}</td>
 				</tr>
+				<!-- REQ-FHB-02: how the request reached the third party, or why it did not. -->
+				<tr v-if="consentStore.consentItem.notificationSentAt" class="consent-request-sent">
+					<th scope="row" class="label">
+						{{ t('filinq', 'Request sent') }}
+					</th>
+					<td>
+						{{
+							t('filinq', '{channel}, {when}', {
+								channel: consentStore.consentItem.notificationChannel || '',
+								when: formatDate(consentStore.consentItem.notificationSentAt),
+							})
+						}}
+					</td>
+				</tr>
+				<tr v-if="consentStore.consentItem.notificationError" class="consent-request-unsent">
+					<th scope="row" class="label">
+						{{ t('filinq', 'Request not sent') }}
+					</th>
+					<td>{{ consentStore.consentItem.notificationError }}</td>
+				</tr>
 			</table>
 		</div>
 
