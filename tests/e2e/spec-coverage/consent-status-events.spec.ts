@@ -246,3 +246,33 @@ test.describe('consent-management: a status change is a recorded event', () => {
 		}
 	})
 })
+
+test.describe('consent-management: a consent request reaches the third party', () => {
+	test('a third party without any address: nothing is sent and the consent screen says so', async ({ page }) => {
+		// @e2e consent-management::a-third-party-without-any-address
+		const ctx = page.context()
+		await go(page, 'consent')
+		const own = await harvestToken(page)
+
+		// GIVEN a third party with no email and no postal address,
+		// WHEN a consent request is created for it.
+		const f = await seedPolicyMatchedConsent(ctx.request, own, 'none', `no-address-${Date.now()}`)
+		expect(f.consentStatusCode).toBe(201)
+
+		// THEN nothing is sent: the record names no channel and no send time.
+		const stored = await getConsent(ctx.request, own, f.consentId)
+		expect(stored.notificationStatus).toBe('skipped')
+		expect(stored.notificationChannel ?? null).toBeNull()
+		expect(stored.notificationSentAt ?? null).toBeNull()
+
+		// AND the consent screen says the party has no address.
+		await go(page, `consent/${f.consentId}`)
+		const unsent = page.locator('tr.consent-request-unsent')
+		await expect(unsent).toBeVisible()
+		await expect(unsent.locator('th')).toHaveText('Request not sent')
+		await expect(unsent.locator('td')).toHaveText(
+			'The third party has no email or postal address, so no consent request was sent.',
+		)
+		await expect(page.locator('tr.consent-request-sent')).toHaveCount(0)
+	})
+})
