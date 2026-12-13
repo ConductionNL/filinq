@@ -670,7 +670,18 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));"
+									"pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -720,7 +731,18 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));"
+									"pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -775,7 +797,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+									"pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 202) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"batchId\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"batchStatus\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
