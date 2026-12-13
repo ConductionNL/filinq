@@ -269,7 +269,7 @@ response. Only admins MAY change the setting.
 - WHEN `POST /api/anonymization/batch/{batchId}/anonymize` is called
 - THEN the system returns HTTP 409 listing the unchecked file
 - AND no file in the batch is anonymized
-- @e2e exclude batch API contract without stable UI surface for partial-checked batches; covered by PHPUnit + Newman (tests/newman /api/anonymization/batch contracts)
+- @e2e exclude batch API contract without stable UI surface for partial-checked batches; covered by PHPUnit + Newman (tests/integration/batch-lifecycle.postman_collection.json, /api/anonymization/batch contracts)
 
 #### Scenario: Advisory mode proceeds with verdict
 
