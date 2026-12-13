@@ -131,4 +131,3 @@ Rows: dossiq `4.14` (provider row: merge to PDF, copy to another case)
 - GIVEN a handler who may read case A but not write case B
 - WHEN they copy a document from A to B
 - THEN the copy is refused with HTTP 403 and no file is written in B's folder
-- @e2e exclude server-side refusal; the change that builds it adds a PHPUnit test

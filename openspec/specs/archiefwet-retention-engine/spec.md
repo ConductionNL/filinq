@@ -217,7 +217,6 @@ controllers or a parallel approval path.
 - WHEN they call a destruction-list operation from the Archiefbeheer UI
 - THEN OpenRegister's 403 refusal is passed on to the user
 - AND the UI does not rely on hiding controls for access control
-- @e2e exclude refusal hand-on is a request-layer behaviour; covered by vitest (tests/vitest/destructionLists.spec.js)
 
 ### Requirement: Verklaring van vernietiging is listed and permanent (REQ-DDARE-005)
 

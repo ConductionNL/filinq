@@ -65,7 +65,6 @@ in the worklist and MUST stay assignable.
 - GIVEN a registrar on `/intake` with a document whose reading failed
 - WHEN the worklist loads
 - THEN the row says "Text could not be read" with the reason, and the assign action is available
-- @e2e exclude label mapping; covered by the unit test on the reading state labels
 
 ### Requirement: An image is read as an image (REQ-IOA-004)
 
