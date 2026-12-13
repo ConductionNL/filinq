@@ -1147,7 +1147,7 @@ Each detected entity in the extract response MUST carry a `prohibitionMatch` fie
 - **WHEN** the extract response is built
 - **THEN** its `prohibitionMatch` is `null`
 
-#### Scenario: High-confidence prohibition match is flagged
+#### Scenario: High-confidence prohibition match is flagged (extract response MUST include a read-only `prohibitionMatch` per detected)
 
 - **GIVEN** a detected entity at confidence 0.96 matching prohibition rule `R-X` whose `primaryName` is "Beschermde Getuige A"
 - **AND** the threshold is 0.85

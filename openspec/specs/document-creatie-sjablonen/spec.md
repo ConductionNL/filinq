@@ -244,7 +244,7 @@ The system MUST expose REST API endpoints for single and bulk document generatio
 - THEN a job ID is returned for async processing
 - AND the job can be queried via GET /api/documents/jobs/{jobId}
 
-#### Scenario: HTML preview
+#### Scenario: HTML preview (document Generation API)
 - GIVEN an authenticated user
 - WHEN POST /api/documents/generate/preview is called
 - THEN the rendered HTML is returned without producing final output
