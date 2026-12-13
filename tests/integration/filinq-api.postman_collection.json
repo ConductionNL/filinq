@@ -1287,7 +1287,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Rejected (400 validation, 403 group-perm, or 500 if not configured)', function () { pm.expect([400, 403, 500]).to.include(pm.response.code); });",
+                  "// Was [400, 403, 500]: a scope rule broken by the caller is a 400 naming the rule (recorded on NC34 + PG16 + OpenRegister main).",
+                  "pm.test('Rejected with 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('The refusal names the broken scope rule', function () { var json = pm.response.json(); pm.expect(json.error).to.eql('scope=entity requires a non-empty consentMethod'); pm.expect(json.status).to.eql(400); });",
                   "pm.test('Has error message', function () { var json = pm.response.json(); pm.expect(json).to.have.property('error'); });"
                 ]
               }
@@ -1311,7 +1313,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Rejected (400 validation, 403 group-perm, or 500 if not configured)', function () { pm.expect([400, 403, 500]).to.include(pm.response.code); });"
+                  "// Was [400, 403, 500]: a scope rule broken by the caller is a 400 naming the rule (recorded on NC34 + PG16 + OpenRegister main).",
+                  "pm.test('Rejected with 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('The refusal names the broken scope rule', function () { var json = pm.response.json(); pm.expect(json.error).to.eql('scope=entity must not include documentId'); pm.expect(json.status).to.eql(400); });"
                 ]
               }
             }
