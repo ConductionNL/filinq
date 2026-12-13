@@ -113,7 +113,6 @@ OpenRegister object and the PDF as a file, never as app configuration.
 - GIVEN two handlers who each sent a job
 - WHEN one opens the Print jobs page
 - THEN only their own job is listed
-- @e2e exclude a second session is needed, covered by PHPUnit (tests/unit/Controller/PrintJobControllerTest.php)
 
 #### Scenario: No PDF in the app configuration
 
