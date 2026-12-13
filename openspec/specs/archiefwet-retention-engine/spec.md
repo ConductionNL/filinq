@@ -118,7 +118,6 @@ rewrite these settings silently (no repair step, no boot hook).
 - THEN the panel shows the register that currently owns the wiring
 - AND the settings change only when the admin runs the action to rewire
 - AND no server code writes OR's archival settings
-- @e2e exclude ownership-state derivation and absence of server-side writes; covered by vitest (tests/vitest/archivalWiring.spec.js) and PHPUnit (tests/unit/Architecture/RetentionArchitectureTest.php::testNoServerCodeWritesTheArchivalSettings)
 
 ### Requirement: Record schemas carry retention categories computed by OpenRegister (REQ-DDARE-003)
 
