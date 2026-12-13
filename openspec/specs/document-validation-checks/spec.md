@@ -338,7 +338,7 @@ checkpoint and clause references only, never document content.
 - AND the heuristic accessibility findings for the same document are also present, unchanged
 - @e2e tests/e2e/spec-coverage/pdfua-verapdf-matterhorn.spec.ts
 
-#### Scenario: Missing validator is an explicit finding, not a silent skip
+#### Scenario: Missing validator is an explicit finding, not a silent skip (check catalogue MUST include validator-backed PDF/UA accessibility checks)
 
 - GIVEN a profile enabling `pdfua-conformance-failed` and no veraPDF binary on the instance
 - WHEN validation runs on a PDF
@@ -354,7 +354,7 @@ checkpoint and clause references only, never document content.
 - AND only the wave-1 heuristic accessibility findings (if any) appear
 - @e2e exclude default-profile resolution — covered by PHPUnit (tests/unit/Service/DocumentValidationServiceTest.php)
 
-#### Scenario: Escalated conformance check gates intake
+#### Scenario: Escalated conformance check gates intake (check catalogue MUST include validator-backed PDF/UA accessibility checks)
 
 - GIVEN a profile with `pdfua-conformance-failed` set to `blocking`, an available validator, and a non-conformant PDF upload
 - WHEN intake runs

@@ -553,7 +553,7 @@ retention-owned core attribute, and MUST NOT carry the
 record and goes with it through the vernietigingslijst path, never by its
 own sweep. The register version MUST be bumped.
 
-#### Scenario: Schema present after version bump
+#### Scenario: Schema present after version bump (mdtoSupplement Schema in Document Register)
 
 - GIVEN a fresh installation after `ConfigurationService::importFromApp()` runs
 - WHEN the document register's schemas are listed via `objectService->getSchemas(register: 'document')`
