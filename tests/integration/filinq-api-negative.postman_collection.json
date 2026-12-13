@@ -178,7 +178,18 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 400) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+                  "    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+                  "});"
                 ],
                 "type": "text/javascript"
               }

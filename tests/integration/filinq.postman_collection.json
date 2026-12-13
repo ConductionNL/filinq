@@ -375,7 +375,22 @@
         "type": "text/javascript",
         "exec": [
          "pm.test('200 OK', () => pm.response.to.have.status(200));",
-         "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+         "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 200) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('object');",
+         "    pm.expect(b[\"@self\"]).to.be.an('object');",
+         "    pm.expect(b).to.have.property(\"boundRegister\");",
+         "    pm.expect(b).to.have.property(\"boundSchema\");",
+         "    pm.expect(b).to.have.property(\"category\");",
+         "    pm.expect(b[\"content\"]).to.be.a(\"string\");",
+         "    pm.expect(b).to.have.property(\"contentHash\");",
+         "    pm.expect(b).to.have.property(\"dataContract\");",
+         "    pm.expect(b[\"description\"]).to.be.a(\"string\");",
+         "    pm.expect(b).to.have.property(\"fieldMap\");",
+         "    pm.expect(b[\"format\"]).to.be.a(\"string\");",
+         "});"
         ]
        }
       }
@@ -680,7 +695,18 @@
        "script": {
         "type": "text/javascript",
         "exec": [
-         "pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));"
+         "pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 401) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('object');",
+         "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+         "    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+         "    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+         "});"
         ]
        }
       }
@@ -850,7 +876,12 @@
        "script": {
         "type": "text/javascript",
         "exec": [
-         "pm.test('200 OK (initiator may read audit)', () => pm.response.to.have.status(200));"
+         "pm.test('200 OK (initiator may read audit)', () => pm.response.to.have.status(200));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 200) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('array');",
+         "});"
         ]
        }
       }
@@ -1047,7 +1078,18 @@
        "script": {
         "type": "text/javascript",
         "exec": [
-         "pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));"
+         "pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 401) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('object');",
+         "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+         "    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+         "    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+         "});"
         ]
        }
       }
@@ -1438,7 +1480,18 @@
        "script": {
         "type": "text/javascript",
         "exec": [
-         "pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));"
+         "pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 401) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('object');",
+         "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+         "    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+         "    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+         "});"
         ]
        }
       }
@@ -1497,7 +1550,12 @@
         "type": "text/javascript",
         "exec": [
          "pm.test('200 OK', () => pm.response.to.have.status(200));",
-         "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+         "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 200) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('array');",
+         "});"
         ]
        }
       }
@@ -1548,7 +1606,12 @@
        "script": {
         "type": "text/javascript",
         "exec": [
-         "pm.test('200 OK', () => pm.response.to.have.status(200));"
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 200) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('array');",
+         "});"
         ]
        }
       }
@@ -1733,7 +1796,18 @@
        "script": {
         "type": "text/javascript",
         "exec": [
-         "pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));"
+         "pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 401) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('object');",
+         "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+         "    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+         "    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+         "});"
         ]
        }
       }
@@ -1844,7 +1918,12 @@
         "type": "text/javascript",
         "exec": [
          "pm.test('200 OK (admin may write settings)', () => pm.response.to.have.status(200));",
-         "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+         "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 200) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('array');",
+         "});"
         ]
        }
       }
@@ -2032,7 +2111,15 @@
        "script": {
         "type": "text/javascript",
         "exec": [
-         "pm.test('signing cancel returns 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+         "pm.test('signing cancel returns 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 200) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('object');",
+         "    pm.expect(b[\"alreadyCancelled\"]).to.be.a(\"boolean\");",
+         "    pm.expect(b[\"requestId\"]).to.be.a(\"string\");",
+         "    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+         "});"
         ]
        }
       }
@@ -2085,7 +2172,13 @@
        "script": {
         "type": "text/javascript",
         "exec": [
-         "pm.test('template delete returns 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+         "pm.test('template delete returns 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 200) { return; }",
+         "    const b = pm.response.json();",
+         "    pm.expect(b).to.be.an('object');",
+         "    pm.expect(b[\"success\"]).to.be.a(\"boolean\");",
+         "});"
         ]
        }
       }
@@ -2137,7 +2230,11 @@
        "script": {
         "type": "text/javascript",
         "exec": [
-         "pm.test('document delete returns 204', () => pm.response.to.have.status(204));"
+         "pm.test('document delete returns 204', () => pm.response.to.have.status(204));",
+         "pm.test(\"the body has the recorded shape\", function () {",
+         "    if (pm.response.code !== 204) { return; }",
+         "    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+         "});"
         ]
        }
       }

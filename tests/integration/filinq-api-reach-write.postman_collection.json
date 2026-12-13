@@ -35565,6 +35565,20 @@
 								"exec": [
 									"pm.test(\"POST /api/waarmerk/verify as anonymous answers one of 200, 429\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 429]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"certificateExpired\");",
+									"    pm.expect(b[\"checkedAt\"]).to.be.a(\"string\");",
+									"    pm.expect(b).to.have.property(\"documentName\");",
+									"    pm.expect(b).to.have.property(\"organisation\");",
+									"    pm.expect(b).to.have.property(\"revocationReason\");",
+									"    pm.expect(b).to.have.property(\"revokedAt\");",
+									"    pm.expect(b).to.have.property(\"sealType\");",
+									"    pm.expect(b).to.have.property(\"sealedAt\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
