@@ -334,7 +334,7 @@ checked with an explicit by-eye confirmation.
 - GIVEN a document checked against rendition sha256 `a1...`
 - WHEN the rendition is prepared again with a different sha256 and the reviewer commits the anonymisation
 - THEN the commit is refused, and the workbench asks for re-review
-- @e2e exclude a server-side refusal; covered by PHPUnit `DocumentReviewControllerTest::testACheckOnAnotherRenditionDoesNotHold`
+- @e2e exclude needs the rendition prepared again with different bytes between the check and the commit, which no page action causes; covered by PHPUnit `DocumentReviewControllerTest::testACheckOnAnotherRenditionDoesNotHold`
 
 #### Scenario: no text layer is not a clean page
 - GIVEN a scan and no OCR installed
@@ -362,13 +362,11 @@ checked while an uncertain finding has no explicit decision.
 - GIVEN a document with one undecided uncertain finding
 - WHEN the reviewer marks it as reviewed
 - THEN the mark is refused naming the finding, and after the reviewer skips or includes it the mark succeeds
-- @e2e exclude a server-side gate; covered by PHPUnit `DocumentReviewControllerTest::testAnUndecidedUncertainFindingBlocksTheCheck`
 
 #### Scenario: a certain-from below the floor is refused
 - GIVEN OpenRegister's floor at 0.6
 - WHEN an administrator saves `certain_from` 0.5
 - THEN the save is refused naming the floor
-- @e2e exclude a validation; covered by PHPUnit `SettingsServiceTest::testCertainFromBelowTheFloorIsRefused`
 
 ### Requirement: The split view is mountable by another app (REQ-DDARW-014)
 
