@@ -208,7 +208,6 @@ surface a rejection as a readable error, never silently.
 - GIVEN the declarative lifecycle
 - WHEN the detail lists the targets for each status
 - THEN they are exactly `open → in-review`, `in-review → processed`, `in-review → open`, `processed → published`, `processed → closed` and `published → closed`
-- @e2e exclude covered by PHPUnit (tests/unit/Service/DossierManagementServiceTest.php::testOnlyDeclaredTransitionsAreOffered)
 
 ### Requirement: Multi-dossier membership via an explicit relation list (REQ-DDDMU-008)
 

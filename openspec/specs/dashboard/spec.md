@@ -106,7 +106,6 @@ The main navigation provides three items with Material Design icons for switchin
 - THEN three items are shown: Dashboard (Finance icon), Anonymization (ShieldLock icon), Consent Management (AccountCheck icon)
 
 #### Scenario: Consent detail navigation state
-@e2e exclude consent detail view requires a consent record to navigate to; no consent creation UI exists (CONS-048); covered by navigate-between-views test for nav highlighting
 - GIVEN the user navigates to a consent detail view
 - WHEN the navigation menu is displayed
 - THEN the Consent Management item remains active
