@@ -341,6 +341,7 @@ MUST NOT save.
 - GIVEN another user holds the template's edit lock
 - WHEN an editor opens the template
 - THEN the editor reads "Locked by" with that user's name and the save button is disabled
+- @e2e tests/e2e/workflows/template-detail.spec.ts
 
 ### Requirement: Template Version Snapshotting and Retrieval (REQ-TMPL-08)
 
