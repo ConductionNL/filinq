@@ -47,7 +47,7 @@ as compliant.
 - THEN the response states the validator is unavailable and PDF/UA conformance was not validated
 - AND no `compliant` value or conformance verdict is fabricated
 - AND the wave-1 heuristic accessibility findings remain available
-- @e2e exclude probe/degradation branch — covered by PHPUnit (tests/unit/Service/VeraPdfServiceTest.php)
+- @e2e exclude probe/degradation branch — covered by PHPUnit (tests/unit/Service/VeraPdf/VeraPdfServiceTest.php)
 
 ### Requirement: A persisted accessibility conformance report is stored per document and re-runnable (REQ-DDPUM-002)
 
@@ -82,7 +82,7 @@ surface it.
 - WHEN PDF/UA validation runs and persists its report
 - THEN the `accessibilityConformanceReport` is written as a distinct object
 - AND the existing PDF/A `conformanceReport` is unchanged
-- @e2e exclude dual-report persistence — covered by PHPUnit (tests/unit/Service/VeraPdfServiceTest.php)
+- @e2e exclude dual-report persistence — covered by PHPUnit (tests/unit/Service/VeraPdf/VeraPdfServiceTest.php)
 
 #### Scenario: Inaccessible file yields 404
 

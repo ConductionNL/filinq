@@ -35,7 +35,7 @@ Twig/HTML templates MUST be unaffected: absent `templateType` reads `twig`.
 - WHEN it is uploaded as an office template
 - THEN the response is HTTP 422 naming the macro rejection reason
 - AND no template object and no stored file is created
-- @e2e exclude negative-path file forging (crafting a macro container) is not browser-drivable in Playwright; covered by PHPUnit (tests/unit/Service/OfficeTemplateServiceTest.php) against fixture files in tests/sample-documents/
+- @e2e exclude negative-path file forging (crafting a macro container) is not browser-drivable in Playwright; covered by PHPUnit (tests/unit/Service/OfficeTemplate/OfficeTemplateServiceTest.php) against fixture files in tests/sample-documents/
 
 #### Scenario: ODT upload is normalised and flagged
 
@@ -43,7 +43,7 @@ Twig/HTML templates MUST be unaffected: absent `templateType` reads `twig`.
 - WHEN it is uploaded
 - THEN the canonical source stored is a DOCX with the tag intact and the original ODT is retained
 - AND the upload response carries a `converted: true` flag
-- @e2e exclude conversion fidelity requires the LibreOffice binary in the test container; covered by PHPUnit integration test gated on soffice availability (tests/unit/Service/OfficeTemplateServiceTest.php)
+- @e2e exclude conversion fidelity requires the LibreOffice binary in the test container; covered by PHPUnit integration test gated on soffice availability (tests/unit/Service/OfficeTemplate/OfficeTemplateServiceTest.php)
 
 #### Scenario: The tag syntax and how tags are read
 - GIVEN an office source
@@ -95,7 +95,7 @@ schema properties MUST be read from OpenRegister, not duplicated in Filinq.
 - WHEN the upload is processed
 - THEN the response is HTTP 422 listing each unknown tag
 - AND no template object is created
-- @e2e exclude admin-config permutation of the same validation path; covered by PHPUnit (tests/unit/Service/OfficeTemplateServiceTest.php)
+- @e2e exclude admin-config permutation of the same validation path; covered by PHPUnit (tests/unit/Service/OfficeTemplate/OfficeTemplateServiceTest.php)
 
 #### Scenario: How tags are classified and how severity applies
 - GIVEN a bound template
@@ -161,7 +161,7 @@ sandbox whitelist MUST NOT be extended for fragment support.
 - WHEN a document is generated
 - THEN the output contains `[ontbrekende bouwsteen: bestaat-niet]`
 - AND the generation response carries a warning naming the slug
-- @e2e exclude negative-path rendering assertion; covered by PHPUnit (tests/unit/Service/OfficeTemplateServiceTest.php)
+- @e2e exclude negative-path rendering assertion; covered by PHPUnit (tests/unit/Service/OfficeTemplate/OfficeTemplateServiceTest.php)
 
 #### Scenario: Fragment fields and nesting
 - GIVEN a fragment with name, slug, content, namespace and optionally category, tags and language
@@ -201,7 +201,7 @@ time. The flow MUST handle estates of hundreds of files.
 - WHEN the import job runs
 - THEN the two valid files import normally
 - AND the report marks the corrupt file as failed with a reason
-- @e2e exclude corrupt-fixture negative path; covered by PHPUnit (tests/unit/Service/TemplateImportServiceTest.php)
+- @e2e exclude corrupt-fixture negative path; covered by PHPUnit (tests/unit/Service/OfficeTemplate/TemplateImportServiceTest.php)
 
 #### Scenario: What the job creates and reports
 - GIVEN an import job

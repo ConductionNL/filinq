@@ -35,7 +35,7 @@ engine or send image content anywhere else.
 - WHEN extraction runs
 - THEN the file bytes are submitted to the OpenRegister image seam without rasterisation
 - AND detected entities carry boxes without a page number
-- @e2e exclude backend submission plumbing — covered by PHPUnit (tests/unit/Service/ImageRedactionServiceTest.php)
+- @e2e exclude backend submission plumbing — covered by PHPUnit (tests/unit/Service/Review/ImageRedactionServiceTest.php)
 
 #### Scenario: Born-digital PDF with an embedded image is reached
 
@@ -43,7 +43,7 @@ engine or send image content anywhere else.
 - WHEN extraction runs with an image-capable backend
 - THEN the embedded image is extracted and submitted to the OpenRegister seam
 - AND the BSN entity is returned with `origin: "image"` and a bounding box referencing that page
-- @e2e exclude embedded-XObject extraction path — covered by PHPUnit (tests/unit/Service/ImageRedactionServiceTest.php)
+- @e2e exclude embedded-XObject extraction path — covered by PHPUnit (tests/unit/Service/Review/ImageRedactionServiceTest.php)
 
 #### Scenario: Undecodable embedded image flags the file honestly
 
@@ -51,7 +51,7 @@ engine or send image content anywhere else.
 - WHEN extraction runs
 - THEN that file carries `imageDetectionSkipped` with reason `embedded_images_unsupported`
 - AND the review workbench shows the image-not-scanned warning for the document
-- @e2e exclude degradation-reason branch — covered by PHPUnit (tests/unit/Service/ImageRedactionServiceTest.php)
+- @e2e exclude degradation-reason branch — covered by PHPUnit (tests/unit/Service/Review/ImageRedactionServiceTest.php)
 
 ### Requirement: Missing image capability degrades fail-flagged, never fail-silent (REQ-DDIMR-002)
 
@@ -126,7 +126,7 @@ image stream nor overlay constructs; a failed check MUST fail the run.
 - WHEN the irreversibility verification runs
 - THEN the anonymise run fails with a structured error naming the verification failure
 - AND no output file is reported as anonymised
-- @e2e exclude structural verification guard — covered by PHPUnit (tests/unit/Service/ImageRedactionServiceTest.php)
+- @e2e exclude structural verification guard — covered by PHPUnit (tests/unit/Service/Review/ImageRedactionServiceTest.php)
 
 ### Requirement: Image regions review through the existing workbench model (REQ-DDIMR-005)
 
@@ -167,7 +167,7 @@ content or entity values.
 - WHEN the run completes
 - THEN the run fails or records `burnedRegionCount: 2` with `imageRedactionPending: true` per the failure contract
 - AND the count is never reported as 3
-- @e2e exclude count derivation and failure accounting — covered by PHPUnit (tests/unit/Service/ImageRedactionServiceTest.php)
+- @e2e exclude count derivation and failure accounting — covered by PHPUnit (tests/unit/Service/Review/ImageRedactionServiceTest.php)
 
 #### Scenario: Listings surface the image-redaction state
 
