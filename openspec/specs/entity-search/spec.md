@@ -41,7 +41,7 @@ never a crash.
 - GIVEN a non-admin user with no accessible organisation
 - WHEN they call `GET /api/entity-search?query=vries`
 - THEN the response is an empty result set, not an error and not cross-tenant data
-- @e2e exclude tenant-scoping edge is backend authorization logic — covered by PHPUnit (tests/unit/Service/EntitySearchServiceTest.php) mirroring OR's #1825 rule
+- @e2e exclude tenant-scoping edge is backend authorization logic — covered by PHPUnit (tests/unit/Service/EntitySearch/EntitySearchServiceTest.php) mirroring OR's #1825 rule
 
 ### Requirement: Entity detail lists occurrences across documents with context (REQ-DDESR-002)
 
@@ -67,7 +67,7 @@ listed under a separate "other occurrences" group with their kind.
 - GIVEN an occurrence in a file the caller has no read access to
 - WHEN the entity detail is rendered
 - THEN that occurrence appears only in an aggregate "documents without access" count with no file name or path
-- @e2e exclude negative file-ACL projection — covered by PHPUnit (tests/unit/Service/EntitySearchServiceTest.php::testUnreadableFilesAreOpaque)
+- @e2e exclude negative file-ACL projection — covered by PHPUnit (tests/unit/Service/EntitySearch/EntitySearchServiceTest.php::testUnreadableFilesAreOpaque)
 
 ### Requirement: Fail-closed permission gate on every entity-search route (REQ-DDESR-003)
 
@@ -124,7 +124,7 @@ or export engine of its own.
 - GIVEN the OR object write for the log entry fails
 - WHEN a search is attempted
 - THEN the response is an error and no entity data is returned
-- @e2e exclude fault-injection on the OR write path — covered by PHPUnit (tests/unit/Service/EntitySearchServiceTest.php::testLogWriteFailureBlocksLookup)
+- @e2e exclude fault-injection on the OR write path — covered by PHPUnit (tests/unit/Service/EntitySearch/EntitySearchServiceTest.php::testLogWriteFailureBlocksLookup)
 
 #### Scenario: Activity is declared in the platform register
 

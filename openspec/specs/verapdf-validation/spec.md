@@ -36,7 +36,7 @@ error the base flows and never fabricate a verdict.
 - WHEN any conformance validation is requested
 - THEN the response states the validator is unavailable
 - AND no verdict, report, or `compliant` value is fabricated
-- @e2e exclude probe/degradation branch — covered by PHPUnit (tests/unit/Service/VeraPdfServiceTest.php)
+- @e2e exclude probe/degradation branch — covered by PHPUnit (tests/unit/Service/VeraPdf/VeraPdfServiceTest.php)
 
 ### Requirement: Conformance validation validates the claimed flavour and returns rule-level results (REQ-DDVPV-002)
 
@@ -55,7 +55,7 @@ as compliant.
 - GIVEN a PDF whose XMP claims `pdfaid:part 3` / conformance B but violates ISO 19005-3 rules
 - WHEN conformance validation runs
 - THEN the result is `compliant: false` for flavour `3b` with the failed rules listed by clause reference
-- @e2e exclude CLI invocation + parsing against fixture PDFs — covered by PHPUnit (tests/unit/Service/VeraPdfServiceTest.php)
+- @e2e exclude CLI invocation + parsing against fixture PDFs — covered by PHPUnit (tests/unit/Service/VeraPdf/VeraPdfServiceTest.php)
 
 #### Scenario: Validator failure is an error, not a pass
 
@@ -63,7 +63,7 @@ as compliant.
 - WHEN validation is attempted
 - THEN a typed validator error is raised
 - AND nothing records the document as compliant
-- @e2e exclude timeout branch — covered by PHPUnit (tests/unit/Service/VeraPdfServiceTest.php)
+- @e2e exclude timeout branch — covered by PHPUnit (tests/unit/Service/VeraPdf/VeraPdfServiceTest.php)
 
 ### Requirement: Font embedding is verified and remediation guidance is attached (REQ-DDVPV-003)
 
@@ -120,7 +120,7 @@ report (flavour, verdict, fonts, guidance).
 - WHEN conformance validation runs again after the file was regenerated
 - THEN the same report object is updated with the new verdict and `validatedAt`
 - AND no duplicate report objects accumulate
-- @e2e exclude idempotency-key persistence — covered by PHPUnit (tests/unit/Service/VeraPdfServiceTest.php)
+- @e2e exclude idempotency-key persistence — covered by PHPUnit (tests/unit/Service/VeraPdf/VeraPdfServiceTest.php)
 
 #### Scenario: Inaccessible file yields 404
 

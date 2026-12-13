@@ -71,7 +71,7 @@ readable only by the batch initiator or an admin.
 - WHEN the background job processes the batch
 - THEN that row is appended to `rejectedRows` with its reason
 - AND every other row's request is still created
-- @e2e exclude mid-flight fault injection in the background job — covered by PHPUnit (tests/unit/Service/BulkSigningServiceTest.php)
+- @e2e exclude mid-flight fault injection in the background job — covered by PHPUnit (tests/unit/Service/BulkSigning/BulkSigningServiceTest.php)
 
 #### Scenario: Batch requests pass the same honesty gates
 
@@ -79,7 +79,7 @@ readable only by the batch initiator or an admin.
 - WHEN validation runs
 - THEN the batch is rejected with the same level/provider error as a single request (REQ-DDSTR-002)
 - AND no member request is created
-- @e2e exclude gate-parity assertion — covered by PHPUnit (tests/unit/Service/BulkSigningServiceTest.php)
+- @e2e exclude gate-parity assertion — covered by PHPUnit (tests/unit/Service/BulkSigning/BulkSigningServiceTest.php)
 
 ### Requirement: Field placements are stored per signer and rendered tamper-evidently (REQ-DDBSF-003)
 
