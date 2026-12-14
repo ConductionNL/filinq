@@ -52,7 +52,12 @@
 				}
 			]
 		},
-		"callsBeforeClick": [["contracts", "listTemplates"]],
+		"callsBeforeClick": [
+			[
+				"contracts",
+				"listTemplates"
+			]
+		],
 		"busy": {
 			"view": {
 				"title": "Generate a document",
@@ -81,7 +86,13 @@
 				]
 			},
 			"calls": [
-				["contracts", "generateDocument", "t-1", "c-1", "Huurcontract"]
+				[
+					"contracts",
+					"generateDocument",
+					"t-1",
+					"c-1",
+					"Huurcontract"
+				]
 			],
 			"emitted": []
 		},
@@ -112,7 +123,12 @@
 					}
 				]
 			},
-			"emitted": [["generated", "f-9"]]
+			"emitted": [
+				[
+					"generated",
+					"f-9"
+				]
+			]
 		},
 		"refused": {
 			"view": {
@@ -144,7 +160,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"terminateContract": {
@@ -228,7 +248,14 @@
 					}
 				]
 			},
-			"calls": [["contracts", "terminateContract", "c-1", "Moved out"]],
+			"calls": [
+				[
+					"contracts",
+					"terminateContract",
+					"c-1",
+					"Moved out"
+				]
+			],
 			"emitted": []
 		},
 		"done": {
@@ -297,7 +324,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"intakeAssign": {
@@ -467,7 +498,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["cancel"]]
+			"emitted": [
+				[
+					"cancel"
+				]
+			]
 		},
 		"parentBusy": {
 			"title": "Assign to a record",
@@ -578,7 +613,12 @@
 				]
 			},
 			"calls": [],
-			"emitted": [["confirm", "Signed"]]
+			"emitted": [
+				[
+					"confirm",
+					"Signed"
+				]
+			]
 		},
 		"done": {
 			"view": {
@@ -639,7 +679,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["cancel"]]
+			"emitted": [
+				[
+					"cancel"
+				]
+			]
 		}
 	}
 }

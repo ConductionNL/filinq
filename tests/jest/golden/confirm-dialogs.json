@@ -21,12 +21,21 @@
 		},
 		"loading": {
 			"view": null,
-			"calls": [["dossierStore", "removeDocument", "row-1", "row-1"]]
+			"calls": [
+				[
+					"dossierStore",
+					"removeDocument",
+					"row-1",
+					"row-1"
+				]
+			]
 		},
 		"success": null,
 		"error": {
 			"view": null,
-			"unhandled": ["refused"]
+			"unhandled": [
+				"refused"
+			]
 		}
 	},
 	"dictionaryTermRemove": {
@@ -70,8 +79,18 @@
 				]
 			},
 			"calls": [
-				["registerI18n.js", "resolveI18nValue", null, "Custom dictionary"],
-				["customDictionaryStore", "deleteTerm", "row-1", "row-1"]
+				[
+					"registerI18n.js",
+					"resolveI18nValue",
+					null,
+					"Custom dictionary"
+				],
+				[
+					"customDictionaryStore",
+					"deleteTerm",
+					"row-1",
+					"row-1"
+				]
 			]
 		},
 		"success": null,
@@ -95,7 +114,9 @@
 					}
 				]
 			},
-			"unhandled": ["refused"]
+			"unhandled": [
+				"refused"
+			]
 		}
 	},
 	"dictionaryDelete": {
@@ -138,7 +159,13 @@
 					}
 				]
 			},
-			"calls": [["customDictionaryStore", "deleteDictionary", "row-1"]]
+			"calls": [
+				[
+					"customDictionaryStore",
+					"deleteDictionary",
+					"row-1"
+				]
+			]
 		},
 		"success": null,
 		"error": {
@@ -204,7 +231,13 @@
 					}
 				]
 			},
-			"calls": [["myDocumentsStore", "deleteDocument", "Jaarverslag.pdf"]]
+			"calls": [
+				[
+					"myDocumentsStore",
+					"deleteDocument",
+					"Jaarverslag.pdf"
+				]
+			]
 		},
 		"success": null,
 		"error": {
@@ -215,7 +248,7 @@
 	"documentBulkDelete": {
 		"confirm": {
 			"title": "Delete selected items",
-			"text": "Delete {count} selected item(s)? Dossiers and the documents inside them will be removed. This cannot be undone. {\"count\":2}",
+			"text": "Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone. #2",
 			"noClose": false,
 			"buttons": [
 				{
@@ -235,7 +268,7 @@
 		"loading": {
 			"view": {
 				"title": "Delete selected items",
-				"text": "Delete {count} selected item(s)? Dossiers and the documents inside them will be removed. This cannot be undone. {\"count\":2}",
+				"text": "Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone. #2",
 				"noClose": true,
 				"buttons": [
 					{
@@ -252,7 +285,16 @@
 					}
 				]
 			},
-			"calls": [["myDocumentsStore", "deleteDocuments", ["a.pdf", "b.pdf"]]]
+			"calls": [
+				[
+					"myDocumentsStore",
+					"deleteDocuments",
+					[
+						"a.pdf",
+						"b.pdf"
+					]
+				]
+			]
 		},
 		"success": null,
 		"error": {
@@ -300,7 +342,13 @@
 					}
 				]
 			},
-			"calls": [["prohibitionStore", "deleteProhibition", "row-1"]]
+			"calls": [
+				[
+					"prohibitionStore",
+					"deleteProhibition",
+					"row-1"
+				]
+			]
 		},
 		"success": null,
 		"error": {
@@ -366,7 +414,13 @@
 					}
 				]
 			},
-			"calls": [["standingConsentStore", "deleteStandingConsent", "row-1"]]
+			"calls": [
+				[
+					"standingConsentStore",
+					"deleteStandingConsent",
+					"row-1"
+				]
+			]
 		},
 		"success": null,
 		"error": {
@@ -432,7 +486,13 @@
 					}
 				]
 			},
-			"calls": [["useTemplateStore", "deleteTemplate", "row-1"]]
+			"calls": [
+				[
+					"useTemplateStore",
+					"deleteTemplate",
+					"row-1"
+				]
+			]
 		},
 		"success": null,
 		"error": {
@@ -455,7 +515,9 @@
 					}
 				]
 			},
-			"unhandled": ["refused"]
+			"unhandled": [
+				"refused"
+			]
 		}
 	},
 	"templateRestore": {
@@ -480,12 +542,22 @@
 		},
 		"loading": {
 			"view": null,
-			"calls": [["useTemplateStore", "restoreVersion", "tpl-1", "row-1"]]
+			"calls": [
+				[
+					"useTemplateStore",
+					"restoreVersion",
+					"tpl-1",
+					"row-1"
+				]
+			]
 		},
 		"success": null,
 		"error": {
 			"view": null,
-			"unhandled": ["refused", "refused"]
+			"unhandled": [
+				"refused",
+				"refused"
+			]
 		}
 	},
 	"versionRestore": {
@@ -510,7 +582,14 @@
 		},
 		"loading": {
 			"view": null,
-			"calls": [["versionService.js", "restoreVersion", 0, 1700000000]]
+			"calls": [
+				[
+					"versionService.js",
+					"restoreVersion",
+					0,
+					1700000000
+				]
+			]
 		},
 		"success": null,
 		"error": {

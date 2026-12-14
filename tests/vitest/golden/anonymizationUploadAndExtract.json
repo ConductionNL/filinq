@@ -1,7 +1,6 @@
 [
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "up.pdf",
 			"status": "extracted",
 			"dossier": "D 1",
@@ -22,10 +21,10 @@
 					"bases": [
 						"5.1.2e"
 					],
-					"prohibitionMatch": null,
 					"_decisionBases": [
 						"5.1.2e"
 					],
+					"prohibitionMatch": null,
 					"_decisionSkip": true,
 					"_patchError": null,
 					"skipAnonymization": true
@@ -47,10 +46,10 @@
 						3,
 						4
 					],
-					"prohibitionMatch": null,
 					"_decisionBases": [
 						"5.1.1d"
 					],
+					"prohibitionMatch": null,
 					"_decisionSkip": true,
 					"_patchError": null
 				},
@@ -65,8 +64,8 @@
 					"relationId": null,
 					"relationIds": [],
 					"bases": null,
-					"prohibitionMatch": null,
 					"_decisionBases": [],
+					"prohibitionMatch": null,
 					"_decisionSkip": false,
 					"_patchError": null
 				},
@@ -81,8 +80,8 @@
 					"relationId": null,
 					"relationIds": [],
 					"bases": null,
-					"prohibitionMatch": null,
 					"_decisionBases": [],
+					"prohibitionMatch": null,
 					"_decisionSkip": false,
 					"_patchError": null
 				},
@@ -115,9 +114,12 @@
 			"entityCount": 5,
 			"confidentialityLabel": "Secret",
 			"confidentialityLevel": 3,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": null,
+			"imageWarning": null,
 			"plain": {
-				"imageWarning": null,
 				"name": "up.pdf",
 				"status": "extracted",
 				"dossier": null,
@@ -140,10 +142,10 @@
 						"bases": [
 							"5.1.2e"
 						],
-						"prohibitionMatch": null,
 						"_decisionBases": [
 							"5.1.2e"
 						],
+						"prohibitionMatch": null,
 						"_decisionSkip": true,
 						"_patchError": null,
 						"skipAnonymization": true
@@ -165,10 +167,10 @@
 							3,
 							4
 						],
-						"prohibitionMatch": null,
 						"_decisionBases": [
 							"5.1.1d"
 						],
+						"prohibitionMatch": null,
 						"_decisionSkip": true,
 						"_patchError": null
 					},
@@ -183,8 +185,8 @@
 						"relationId": null,
 						"relationIds": [],
 						"bases": null,
-						"prohibitionMatch": null,
 						"_decisionBases": [],
+						"prohibitionMatch": null,
 						"_decisionSkip": false,
 						"_patchError": null
 					},
@@ -199,8 +201,8 @@
 						"relationId": null,
 						"relationIds": [],
 						"bases": null,
-						"prohibitionMatch": null,
 						"_decisionBases": [],
+						"prohibitionMatch": null,
 						"_decisionSkip": false,
 						"_patchError": null
 					},
@@ -231,16 +233,14 @@
 				"entityCount": 5,
 				"confidentialityLabel": "Secret",
 				"confidentialityLevel": 3,
-				"ocrWarning": null,
-				"hasFile": false,
 				"detectionProvider": null,
 				"detectionFellBack": false,
-				"detectionWarning": null
+				"detectionWarning": null,
+				"ocrWarning": null,
+				"imageWarning": null,
+				"hasFile": false
 			},
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -274,7 +274,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "up.pdf",
 			"status": "completed",
 			"dossier": "D 1",
@@ -284,9 +283,12 @@
 			"entityCount": 0,
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": null,
+			"imageWarning": null,
 			"plain": {
-				"imageWarning": null,
 				"name": "up.pdf",
 				"status": "completed",
 				"dossier": null,
@@ -296,16 +298,14 @@
 				"entityCount": 0,
 				"confidentialityLabel": null,
 				"confidentialityLevel": null,
+				"detectionProvider": null,
+				"detectionFellBack": false,
+				"detectionWarning": null,
 				"ocrWarning": null,
-				"hasFile": false,
-				"detectionProvider": null,
-				"detectionFellBack": false,
-				"detectionWarning": null
+				"imageWarning": null,
+				"hasFile": false
 			},
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -339,7 +339,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "up.pdf",
 			"status": "extracted",
 			"dossier": "D 1",
@@ -349,9 +348,12 @@
 			"entityCount": 0,
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": "This document is a scan. OCR read its text, but entity detection could not check it yet. Review it by hand before you publish.",
+			"imageWarning": null,
 			"plain": {
-				"imageWarning": null,
 				"name": "up.pdf",
 				"status": "extracted",
 				"dossier": null,
@@ -361,16 +363,14 @@
 				"entityCount": 0,
 				"confidentialityLabel": null,
 				"confidentialityLevel": null,
-				"ocrWarning": "This document is a scan. OCR read its text, but entity detection could not check it yet. Review it by hand before you publish.",
-				"hasFile": false,
 				"detectionProvider": null,
 				"detectionFellBack": false,
-				"detectionWarning": null
+				"detectionWarning": null,
+				"ocrWarning": "This document is a scan. OCR read its text, but entity detection could not check it yet. Review it by hand before you publish.",
+				"imageWarning": null,
+				"hasFile": false
 			},
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -404,7 +404,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "up.pdf",
 			"status": "extracted",
 			"dossier": "D 1",
@@ -414,9 +413,12 @@
 			"entityCount": 0,
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": "This document is a scan and OCR is switched off, so it was not checked for personal data.",
+			"imageWarning": null,
 			"plain": {
-				"imageWarning": null,
 				"name": "up.pdf",
 				"status": "extracted",
 				"dossier": null,
@@ -426,16 +428,14 @@
 				"entityCount": 0,
 				"confidentialityLabel": null,
 				"confidentialityLevel": null,
-				"ocrWarning": "This document is a scan and OCR is switched off, so it was not checked for personal data.",
-				"hasFile": false,
 				"detectionProvider": null,
 				"detectionFellBack": false,
-				"detectionWarning": null
+				"detectionWarning": null,
+				"ocrWarning": "This document is a scan and OCR is switched off, so it was not checked for personal data.",
+				"imageWarning": null,
+				"hasFile": false
 			},
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -469,7 +469,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "up.pdf",
 			"status": "extracted",
 			"dossier": "D 1",
@@ -485,8 +484,8 @@
 					"relationId": null,
 					"relationIds": [],
 					"bases": null,
-					"prohibitionMatch": null,
 					"_decisionBases": [],
+					"prohibitionMatch": null,
 					"_decisionSkip": false,
 					"_patchError": null
 				}
@@ -496,9 +495,12 @@
 			"entityCount": 1,
 			"confidentialityLabel": null,
 			"confidentialityLevel": 0,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": null,
+			"imageWarning": null,
 			"plain": {
-				"imageWarning": null,
 				"name": "up.pdf",
 				"status": "extracted",
 				"dossier": null,
@@ -516,8 +518,8 @@
 						"relationId": null,
 						"relationIds": [],
 						"bases": null,
-						"prohibitionMatch": null,
 						"_decisionBases": [],
+						"prohibitionMatch": null,
 						"_decisionSkip": false,
 						"_patchError": null
 					}
@@ -525,16 +527,14 @@
 				"entityCount": 1,
 				"confidentialityLabel": null,
 				"confidentialityLevel": 0,
-				"ocrWarning": null,
-				"hasFile": false,
 				"detectionProvider": null,
 				"detectionFellBack": false,
-				"detectionWarning": null
+				"detectionWarning": null,
+				"ocrWarning": null,
+				"imageWarning": null,
+				"hasFile": false
 			},
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -568,7 +568,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "up.pdf",
 			"status": "completed",
 			"dossier": "D 1",
@@ -578,9 +577,12 @@
 			"entityCount": 0,
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": null,
+			"imageWarning": null,
 			"plain": {
-				"imageWarning": null,
 				"name": "up.pdf",
 				"status": "completed",
 				"dossier": null,
@@ -590,16 +592,14 @@
 				"entityCount": 0,
 				"confidentialityLabel": null,
 				"confidentialityLevel": null,
-				"ocrWarning": null,
-				"hasFile": false,
 				"detectionProvider": null,
 				"detectionFellBack": false,
-				"detectionWarning": null
+				"detectionWarning": null,
+				"ocrWarning": null,
+				"imageWarning": null,
+				"hasFile": false
 			},
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[

@@ -180,7 +180,10 @@
 						"reason": "Rechtszaak",
 						"caseReference": "Z-1",
 						"custodian": "",
-						"scopeDocuments": ["doc-1", "doc-2"],
+						"scopeDocuments": [
+							"doc-1",
+							"doc-2"
+						],
 						"scopeDossiers": []
 					}
 				]
@@ -313,7 +316,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"releaseLegalHold": {
@@ -397,7 +404,14 @@
 					}
 				]
 			},
-			"calls": [["legalHolds", "releaseCase", "h-1", "Zaak gesloten"]],
+			"calls": [
+				[
+					"legalHolds",
+					"releaseCase",
+					"h-1",
+					"Zaak gesloten"
+				]
+			],
 			"emitted": []
 		},
 		"done": {
@@ -466,7 +480,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"newSubjectErasure": {
@@ -601,7 +619,10 @@
 					"createRequest",
 					{
 						"subject": "Jan Jansen",
-						"identifiers": ["Jansen", "J. Jansen"],
+						"identifiers": [
+							"Jansen",
+							"J. Jansen"
+						],
 						"ground": "AVG 17",
 						"dueAt": ""
 					}
@@ -705,7 +726,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"runSubjectErasure": {
@@ -771,7 +796,13 @@
 					}
 				]
 			},
-			"calls": [["subjectErasures", "runRequest", "e-1"]],
+			"calls": [
+				[
+					"subjectErasures",
+					"runRequest",
+					"e-1"
+				]
+			],
 			"emitted": []
 		},
 		"done": {
@@ -828,7 +859,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"sendContractForSignature": {
@@ -1124,7 +1159,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	}
 }

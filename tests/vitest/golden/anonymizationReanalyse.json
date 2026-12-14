@@ -1,7 +1,6 @@
 [
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "r.pdf",
 			"fileId": 8,
 			"status": "extracted",
@@ -22,10 +21,10 @@
 					"bases": [
 						"5.1.2e"
 					],
-					"prohibitionMatch": null,
 					"_decisionBases": [
 						"5.1.2e"
 					],
+					"prohibitionMatch": null,
 					"_decisionSkip": true,
 					"_patchError": null,
 					"skipAnonymization": true
@@ -47,10 +46,10 @@
 						3,
 						4
 					],
-					"prohibitionMatch": null,
 					"_decisionBases": [
 						"5.1.1d"
 					],
+					"prohibitionMatch": null,
 					"_decisionSkip": true,
 					"_patchError": null
 				},
@@ -65,8 +64,8 @@
 					"relationId": null,
 					"relationIds": [],
 					"bases": null,
-					"prohibitionMatch": null,
 					"_decisionBases": [],
+					"prohibitionMatch": null,
 					"_decisionSkip": false,
 					"_patchError": null
 				},
@@ -81,8 +80,8 @@
 					"relationId": null,
 					"relationIds": [],
 					"bases": null,
-					"prohibitionMatch": null,
 					"_decisionBases": [],
+					"prohibitionMatch": null,
 					"_decisionSkip": false,
 					"_patchError": null
 				},
@@ -113,12 +112,13 @@
 			"entityCount": 5,
 			"confidentialityLabel": "Secret",
 			"confidentialityLevel": 3,
-			"ocrWarning": null,
-			"missing": null,
-			"hasFile": false,
 			"detectionProvider": null,
 			"detectionFellBack": false,
-			"detectionWarning": null
+			"detectionWarning": null,
+			"ocrWarning": null,
+			"imageWarning": null,
+			"missing": null,
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -132,7 +132,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "r.pdf",
 			"fileId": 8,
 			"status": "completed",
@@ -140,12 +139,13 @@
 			"entityCount": 0,
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": null,
+			"imageWarning": null,
 			"missing": null,
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -159,7 +159,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "r.pdf",
 			"fileId": 8,
 			"status": "extracted",
@@ -167,12 +166,13 @@
 			"entityCount": 0,
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": "This document is a scan. OCR read its text, but entity detection could not check it yet. Review it by hand before you publish.",
+			"imageWarning": null,
 			"missing": null,
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -186,7 +186,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "r.pdf",
 			"fileId": 8,
 			"status": "extracted",
@@ -194,12 +193,13 @@
 			"entityCount": 0,
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
-			"ocrWarning": "This document is a scan and OCR is switched off, so it was not checked for personal data.",
-			"missing": null,
-			"hasFile": false,
 			"detectionProvider": null,
 			"detectionFellBack": false,
-			"detectionWarning": null
+			"detectionWarning": null,
+			"ocrWarning": "This document is a scan and OCR is switched off, so it was not checked for personal data.",
+			"imageWarning": null,
+			"missing": null,
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -213,7 +213,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "r.pdf",
 			"fileId": 8,
 			"status": "extracted",
@@ -229,8 +228,8 @@
 					"relationId": null,
 					"relationIds": [],
 					"bases": null,
-					"prohibitionMatch": null,
 					"_decisionBases": [],
+					"prohibitionMatch": null,
 					"_decisionSkip": false,
 					"_patchError": null
 				}
@@ -238,12 +237,13 @@
 			"entityCount": 1,
 			"confidentialityLabel": null,
 			"confidentialityLevel": 0,
-			"ocrWarning": null,
-			"missing": null,
-			"hasFile": false,
 			"detectionProvider": null,
 			"detectionFellBack": false,
-			"detectionWarning": null
+			"detectionWarning": null,
+			"ocrWarning": null,
+			"imageWarning": null,
+			"missing": null,
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -257,7 +257,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "r.pdf",
 			"fileId": 8,
 			"status": "completed",
@@ -265,12 +264,13 @@
 			"entityCount": 0,
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
-			"ocrWarning": null,
-			"missing": null,
-			"hasFile": false,
 			"detectionProvider": null,
 			"detectionFellBack": false,
-			"detectionWarning": null
+			"detectionWarning": null,
+			"ocrWarning": null,
+			"imageWarning": null,
+			"missing": null,
+			"hasFile": false
 		},
 		"calls": [
 			[

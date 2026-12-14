@@ -81,7 +81,12 @@
 				]
 			},
 			"calls": [],
-			"emitted": [["insert", "zaak.nummer"]]
+			"emitted": [
+				[
+					"insert",
+					"zaak.nummer"
+				]
+			]
 		},
 		"done": {
 			"view": {
@@ -142,7 +147,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"conditionalSection": {
@@ -342,7 +351,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"wizardQuestionNew": {
@@ -648,7 +661,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"wizardQuestionTakenKey": {
@@ -954,7 +971,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	},
 	"separatorSheets": {
@@ -1020,7 +1041,12 @@
 				}
 			]
 		},
-		"callsBeforeClick": [["separatorSheets", "listScanProfiles"]],
+		"callsBeforeClick": [
+			[
+				"separatorSheets",
+				"listScanProfiles"
+			]
+		],
 		"busy": {
 			"view": {
 				"title": "Print separator sheets",
@@ -1054,7 +1080,15 @@
 				]
 			},
 			"calls": [
-				["separatorSheets", "renderSeparatorSheets", "p-1", ["Z-1", "Z-2"]]
+				[
+					"separatorSheets",
+					"renderSeparatorSheets",
+					"p-1",
+					[
+						"Z-1",
+						"Z-2"
+					]
+				]
 			],
 			"emitted": []
 		},
@@ -1090,7 +1124,11 @@
 					}
 				]
 			},
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		},
 		"refused": {
 			"view": {
@@ -1127,7 +1165,11 @@
 			"emitted": []
 		},
 		"cancel": {
-			"emitted": [["close"]]
+			"emitted": [
+				[
+					"close"
+				]
+			]
 		}
 	}
 }

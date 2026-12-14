@@ -100,10 +100,12 @@ describe('resolveAdapter', () => {
 		expect(() => resolveAdapter('toString')).toThrow('open in toString')
 	})
 
-	it('declares exactly the adapters the backend registry names', () => {
+	it('has an adapter for every adapter the backend registry names (null names none)', () => {
 		const registry = JSON.parse(readFileSync(path.resolve(__dirname, '../../lib/Settings/editor-delivery.json'), 'utf8'))
-		const declared = [...new Set(Object.values(registry.editors).map((entry) => entry.adapter))].sort()
-		expect(Object.keys(EDITOR_ADAPTERS).sort()).toEqual(declared)
+		const declared = [...new Set(Object.values(registry.editors).map((entry) => entry.adapter).filter((name) => name !== null))].sort()
+		// The connector adapter stays defined although no editor names it today
+		// (the registry's description says why), so only containment is asserted.
+		expect(Object.keys(EDITOR_ADAPTERS)).toEqual(expect.arrayContaining(declared))
 	})
 })
 
