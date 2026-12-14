@@ -71,6 +71,23 @@ async function openLoggedOut(browser: Browser, url: string): Promise<number> {
 }
 
 /**
+ * Download what a public link holds, as someone who is not logged in and has
+ * only the link and its password (public WebDAV, the share token is the user).
+ *
+ * @param browser The browser.
+ * @param url     The public link.
+ * @return The response of the download.
+ */
+async function downloadLoggedOut(browser: Browser, url: string) {
+	const shareToken = /\/s\/([A-Za-z0-9]+)/.exec(url)?.[1] ?? ''
+	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+	const response = await context.request.get(`/public.php/dav/files/${shareToken}/`, {
+		headers: { Authorization: `Basic ${Buffer.from(`${shareToken}:Pw-share-2026!Strong#e2e`).toString('base64')}` },
+	})
+	return { response, body: await response.body(), close: () => context.close() }
+}
+
+/**
  * Fill the dialog's required fields and share.
  *
  * @param page The page.
@@ -121,6 +138,7 @@ test.describe('Documents shared by link', () => {
 	})
 
 	// @e2e openspec/changes/archive/2026-11-25-share-document-links/tasks.md#3.1
+	// @e2e openspec/specs/document-share-links/spec.md#a-clerk-sends-one-decision-to-an-advisor
 	test('one document is shared from its row, and the link opens logged out', async ({ page, browser }) => {
 		await go(page, 'my-documents')
 		const row = rowOf(page, STEMS[0])
@@ -132,16 +150,20 @@ test.describe('Documents shared by link', () => {
 		links.push(link)
 
 		expect(await openLoggedOut(browser, link), 'the public link opens').toBe(200)
+		const shared = await downloadLoggedOut(browser, link)
+		expect(shared.response.status(), 'the public share answers').toBeLessThan(300)
+		expect(shared.body.toString(), 'a logged-out browser gets the document itself').toContain(`Contents of ${STEMS[0]}.`)
+		await shared.close()
 	})
 
-	// @e2e openspec/changes/archive/2026-11-25-share-document-links/tasks.md#3.1
-	test('three documents are shared as one bundle, and that link opens logged out', async ({ page, browser }) => {
+	// @e2e openspec/specs/document-share-links/spec.md#four-documents-for-the-bezwaarcommissie
+	test('four documents are shared as one bundle, and that link opens logged out', async ({ page, browser }) => {
 		await go(page, 'my-documents')
 		// The menu trigger is labelled "Options" for assistive tech in both
 		// states; "Filter" is only its visible title before bulk selection.
 		await page.locator('.my-documents-options').getByRole('button', { name: 'Options' }).click()
 		await page.getByRole('menuitem', { name: 'Bulk selection' }).click()
-		for (const stem of STEMS.slice(0, 3)) {
+		for (const stem of STEMS) {
 			// NcCheckboxRadioSwitch draws its label over the native input, so
 			// the user's click lands on the label: click that, then read the box.
 			const box = rowOf(page, stem).getByRole('checkbox')
@@ -159,6 +181,21 @@ test.describe('Documents shared by link', () => {
 		links.push(link)
 
 		expect(await openLoggedOut(browser, link), 'the bundle link opens').toBe(200)
+		const zip = await downloadLoggedOut(browser, link)
+		expect(zip.response.status(), 'the public share answers').toBeLessThan(300)
+		expect(zip.response.headers()['content-type'] ?? '', 'the link serves one archive').toContain('zip')
+		const mine = await page.request.fetch('/remote.php/dav/files/admin/', {
+			method: 'PROPFIND',
+			headers: { Depth: 'infinity', requesttoken: token },
+		})
+		expect(await mine.text(), 'the archive is named as the clerk asked').toContain(encodeURIComponent(`${TEST_PREFIX} bundle.zip`))
+		// File names sit uncompressed in a zip's local headers and central directory.
+		const bytes = zip.body.toString('latin1')
+		await zip.close()
+		expect(bytes, 'the archive holds the manifest').toContain('manifest.json')
+		for (const stem of STEMS) {
+			expect(bytes, `the archive holds ${stem}`).toContain(stem)
+		}
 	})
 
 	// @e2e openspec/changes/archive/2026-11-25-share-document-links/tasks.md#3.2
@@ -205,7 +242,7 @@ test.describe('Documents shared by link', () => {
 		await expect(page.getByTestId('share-by-link-submit')).toBeEnabled()
 	})
 
-	// @e2e openspec/changes/archive/2026-11-25-share-document-links/tasks.md#3.3
+	// @e2e openspec/specs/document-share-links/spec.md#a-clerk-takes-a-link-back
 	test('a link taken back on Shared links stops opening', async ({ page, browser }) => {
 		expect(links.length, 'the first test shared a document').toBeGreaterThan(0)
 		await go(page, 'my-documents')
@@ -232,5 +269,52 @@ test.describe('Documents shared by link', () => {
 		expect((await response.json()).status, 'the record is revoked').toBe('revoked')
 
 		expect(await openLoggedOut(browser, links[0]), 'a link taken back is gone').toBe(404)
+
+		await expect(row, 'the row reads who took the link back').toContainText('Taken back by admin')
+		await expect(row.getByTestId('shared-link-take-back'), 'a taken-back row offers no second take-back').toHaveCount(0)
+	})
+
+	// @e2e %san-archivist-reads-what-left
+	test('the Shared links page names what left and never shows a link', async ({ page }) => {
+		await go(page, 'my-documents/shared-links')
+		const row = page
+			.locator('tr')
+			.filter({ hasText: STEMS[0] })
+			.filter({ has: page.getByRole('cell', { name: 'Document', exact: true }) })
+			.first()
+		await expect(row).toBeVisible({ timeout: 30000 })
+		await expect(row.getByRole('cell', { name: 'admin', exact: true }), 'the sharer is named').toBeVisible()
+		await expect(row, 'who took it back is named').toContainText('Taken back by admin')
+		await expect(row, 'the expiry is shown').toContainText(String(new Date().getFullYear()))
+		const html = await page.locator('table').first().innerHTML()
+		expect(html, 'no link or token is shown').not.toMatch(/\/s\/[A-Za-z0-9]{6,}/)
+	})
+
+	// @e2e %sthe-enforced-maximum-wins
+	test('Nextcloud\'s enforced expiry maximum shortens a longer pick and says so', async ({ page }) => {
+		const ocs = (value: string, key: string) => page.request.post(
+			`/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/core/${key}`,
+			{ headers: { 'OCS-APIRequest': 'true', requesttoken: token, Accept: 'application/json' }, form: { value } },
+		)
+		for (const [key, value] of [['shareapi_default_expire_date', 'yes'], ['shareapi_enforce_expire_date', 'yes'], ['shareapi_expire_after_n_days', '7']]) {
+			expect((await ocs(value, key)).status(), `setting ${key}`).toBeLessThan(300)
+		}
+		try {
+			await go(page, 'my-documents')
+			const row = rowOf(page, STEMS[1])
+			await expect(row).toBeVisible({ timeout: 30000 })
+			await row.locator('.my-documents-row-actions button').first().click()
+			await page.getByRole('menuitem', { name: 'Share by link' }).click()
+			const dialog = page.getByTestId('share-by-link')
+			await expect(dialog.getByTestId('share-by-link-expiry')).toBeVisible({ timeout: 15000 })
+			await expect(dialog, 'the dialog names the enforced maximum').toContainText('at most 7 days')
+			const far = new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10)
+			await dialog.getByTestId('share-by-link-expiry').locator('xpath=descendant-or-self::input').fill(far)
+			await shareFromDialog(page)
+			await expect(dialog, 'the dialog says the expiry was shortened').toContainText('Nextcloud allows links for at most 7 days, so the expiry was set to')
+			await expect(dialog).not.toContainText(far)
+		} finally {
+			await ocs('no', 'shareapi_enforce_expire_date')
+		}
 	})
 })
