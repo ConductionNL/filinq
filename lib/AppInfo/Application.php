@@ -25,6 +25,7 @@ namespace OCA\Filinq\AppInfo;
 
 use OCA\Filinq\Kernel\AppIdentity;
 use OCP\AppFramework\App;
+use OCA\Filinq\Mcp\FilinqScannableServices;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -70,6 +71,22 @@ class Application extends App implements IBootstrap {
 	public function register(IRegistrationContext $context): void {
 		$bootstrap = new RegistrationBootstrap();
 		$bootstrap->register(context: $context);
+
+		// ADR-063 chain 3/3: the per-app opt-in telling OpenRegister which of our
+		// service classes its AttributeToolScanner may reflect for `#[McpTool]`
+		// methods. The alias KEY is the discovery convention -- OR enumerates
+		// `IMcpScannableServices::<appId>` -- so the string matters as much as
+		// the class it points at.
+		//
+		// An alias, not a factory, because it
+		// resolves only when something asks, so an instance without OpenRegister
+		// still boots. Filinq ships no hand-written IMcpToolProvider; the read
+		// surface comes from the `x-openregister-mcp` blocks in the schema
+		// register instead.
+		$context->registerServiceAlias(
+			'OCA\\OpenRegister\\Mcp\\IMcpScannableServices::filinq',
+			FilinqScannableServices::class
+		);
 
 	}//end register()
 
