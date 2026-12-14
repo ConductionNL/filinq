@@ -33,6 +33,12 @@ use RuntimeException;
  * Locks how the repository answers when OpenRegister fails or answers oddly.
  *
  * @covers \OCA\Filinq\Service\FinalDocumentRepository
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\DomainReference
+ * @uses \OCA\Filinq\Service\EffectiveSettings
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\StoredRecordFields
+ * @uses \OCA\Filinq\Service\Support\LanguageMapText
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

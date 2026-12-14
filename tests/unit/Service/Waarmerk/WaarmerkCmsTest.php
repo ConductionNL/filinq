@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * Detached CMS sign/verify round trip with a runtime-generated certificate.
  *
  * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkCms
+ * @uses \OCA\Filinq\Exception\WaarmerkRefusedException
  */
 class WaarmerkCmsTest extends TestCase {
 

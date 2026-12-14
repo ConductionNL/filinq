@@ -33,6 +33,7 @@ use RuntimeException;
  * Which text a file yields, and the confidence reported with it.
  *
  * @covers \OCA\Filinq\Service\DocumentTextSource
+ * @uses \OCA\Filinq\Service\SessionUserFile
  */
 class DocumentTextSourceTest extends TestCase {
 

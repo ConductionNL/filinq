@@ -39,6 +39,7 @@ use Psr\Container\ContainerInterface;
 
 /**
  * @covers \OCA\Filinq\Service\TemplateService
+ * @uses \OCA\Filinq\Service\Support\OpenRegisterAccess
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
