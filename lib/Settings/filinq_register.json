@@ -13095,7 +13095,6 @@
                         "facetable": true,
                         "items": {
                             "type": "string",
-                            "$ref": "case",
                             "x-external-register": "procest"
                         }
                     },
