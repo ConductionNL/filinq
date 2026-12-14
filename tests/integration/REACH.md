@@ -94,3 +94,15 @@ file or version (404 `not-found`), malformed subjects (400), another user's file
 as a string (`"710"` or `"abc"`) answered 500 `Comparison failed` (a TypeError in
 `DocumentComparisonService::resolveFile`); `ComparisonController` now casts a digit
 string to int and answers 400 for anything else.
+
+## filinq-api-final-flow
+
+Depth for `api/documents/{fileId}/final`, `/final/correction` and `/audit` on a real
+uploaded file: a fresh document is not final, finalising needs a reason and records
+the actor and a SHA-256 checksum, the checksum matches, a second finalise answers 409
+and names the correction, a correction is a draft that supersedes the final version,
+unfreezing needs a reason and leaves its mark, other users and anonymous callers are
+refused. It found that `GET /final` answered a user who cannot read the file with the
+final reason, actor, document name and checksum once the version was unfrozen (a
+final version answered 404 through the register's rules). The controller now resolves
+the file for the caller first, so every state answers 404 `Document not found`.
