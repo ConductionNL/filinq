@@ -26,7 +26,9 @@ the organisation (or an instance admin) can save, which the server enforces.
 			:name="organisationLabel"
 			:loading="loading"
 			:error="loadFailed"
-			:errorMessage="t('filinq', 'The organisation settings could not be loaded.')"
+			:errorMessage="
+				t('filinq', 'The organisation settings could not be loaded.')
+			"
 			:empty="!loading && !loadFailed && !organisation"
 			:emptyMessage="
 				t(
@@ -250,8 +252,15 @@ export default {
 			if (!result.ok) {
 				showError(
 					result.status === 403
-						? t('filinq', 'Only an admin of this organisation can change these settings.')
-						: result.error || t('filinq', 'The organisation settings could not be saved.'),
+						? t(
+								'filinq',
+								'Only an admin of this organisation can change these settings.',
+							)
+						: result.error
+								|| t(
+									'filinq',
+									'The organisation settings could not be saved.',
+								),
 				)
 				return
 			}

@@ -45,9 +45,14 @@ vi.mock('@nextcloud/dialogs', () => ({
 	showError: () => {},
 	showSuccess: () => {},
 }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (a, one) => one }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (a, one) => one,
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
-vi.mock('@nextcloud/axios', () => ({ default: { get: async () => ({ data: {} }), post: async () => ({ data: {} }) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: async () => ({ data: {} }), post: async () => ({ data: {} }) },
+}))
 vi.mock('@nextcloud/vue', () => ({}))
 
 describe('file pickers can be confirmed', () => {

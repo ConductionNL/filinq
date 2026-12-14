@@ -91,7 +91,12 @@ const documentRecordId = computed(() =>
 				v-else-if="entry && entry.detectionProvider === 'llm'"
 				class="detection-provider-note"
 				data-testid="detection-provider-note">
-				{{ t('filinq', 'These entities were found by the local language model.') }}
+				{{
+					t(
+						'filinq',
+						'These entities were found by the local language model.',
+					)
+				}}
 			</p>
 
 			<NcNoteCard
@@ -162,7 +167,10 @@ const documentRecordId = computed(() =>
 							)
 						}}
 					</div>
-					<div v-if="burnedRegionNote" class="muted" data-testid="burned-region-count">
+					<div
+						v-if="burnedRegionNote"
+						class="muted"
+						data-testid="burned-region-count">
 						{{ burnedRegionNote }}
 					</div>
 					<a :href="downloadUrl" download class="download-link">
@@ -230,8 +238,7 @@ const documentRecordId = computed(() =>
 							:key="'res-' + idx">
 							<span class="residual-type">{{
 								entityTypeLabel(r.type)
-							}}</span
-							>: {{ r.text }}
+							}}</span>: {{ r.text }}
 						</li>
 					</ul>
 					<a :href="downloadUrl" download class="download-link">
@@ -253,7 +260,10 @@ const documentRecordId = computed(() =>
 			     Original values stay hidden behind an explicit reveal so
 			     opening the result doesn't silently de-anonymise it. -->
 			<div v-else-if="entry && entry.viewMode === 'anonymized'">
-				<p v-if="burnedRegionNote" class="muted" data-testid="burned-region-count">
+				<p
+					v-if="burnedRegionNote"
+					class="muted"
+					data-testid="burned-region-count">
 					{{ burnedRegionNote }}
 				</p>
 				<DdRemovedEntitiesList :items="entry.entities" />
@@ -344,8 +354,12 @@ const documentRecordId = computed(() =>
 						v-for="(decision, idx) in scopeState.decisions"
 						:key="'scope-' + idx"
 						data-testid="scope-decision-row">
-						<span class="scope-redaction__label">{{ scopeLabel(decision) }}</span>
-						<span class="scope-redaction__bases">{{ (decision.bases || []).join(', ') }}</span>
+						<span class="scope-redaction__label">{{
+							scopeLabel(decision)
+						}}</span>
+						<span class="scope-redaction__bases">{{
+							(decision.bases || []).join(', ')
+						}}</span>
 					</li>
 				</ul>
 				<NcButton
@@ -493,7 +507,12 @@ const documentRecordId = computed(() =>
 				v-if="reanonReviewActive"
 				wide
 				variant="primary"
-				:disabled="includedCount === 0 || isAnonymising || !entryChecked || colleagueRequired"
+				:disabled="
+					includedCount === 0
+					|| isAnonymising
+					|| !entryChecked
+					|| colleagueRequired
+				"
 				@click="onAnonymise">
 				<template v-if="isAnonymising" #icon>
 					<NcLoadingIcon :size="20" />
@@ -583,7 +602,12 @@ const documentRecordId = computed(() =>
 			</router-link>
 			<NcButton
 				variant="primary"
-				:disabled="includedCount === 0 || isAnonymising || !entryChecked || colleagueRequired"
+				:disabled="
+					includedCount === 0
+					|| isAnonymising
+					|| !entryChecked
+					|| colleagueRequired
+				"
 				@click="onAnonymise">
 				<template v-if="isAnonymising" #icon>
 					<NcLoadingIcon :size="20" />
@@ -704,7 +728,14 @@ import ScopeRedactionDialog from '../dialogs/ScopeRedactionDialog.vue'
 import { fetchBaseOptions } from '../services/bases.js'
 import { ENTITY_TYPES, entityTypeLabel } from '../services/entityTypes.js'
 import { colleagueHint, colleagueReason } from '../services/fourEyes.js'
-import { burnedRegionLine, fetchScope, imageRedactionWarning, regionOverlays, scopeLabel, scopeOverlays } from '../services/imageRedaction.js'
+import {
+	burnedRegionLine,
+	fetchScope,
+	imageRedactionWarning,
+	regionOverlays,
+	scopeLabel,
+	scopeOverlays,
+} from '../services/imageRedaction.js'
 import { fetchPseudonymStatus, keyWarning } from '../services/pseudonymisation.js'
 import { accessibilityNote } from '../services/redactionAccessibility.js'
 import { reportRows } from '../services/sanitization.js'
@@ -1169,7 +1200,13 @@ export default {
 					failed,
 				})
 			}
-			return n('filinq', 'The file is anonymized.', 'All {total} files anonymized.', total, { total })
+			return n(
+				'filinq',
+				'The file is anonymized.',
+				'All {total} files anonymized.',
+				total,
+				{ total },
+			)
 		},
 
 		/**
@@ -1404,7 +1441,10 @@ export default {
 			}
 			return [
 				...regionOverlays(this.entry.entities || []),
-				...scopeOverlays(this.scopeState.decisions, this.scopeState.pageCount),
+				...scopeOverlays(
+					this.scopeState.decisions,
+					this.scopeState.pageCount,
+				),
 			]
 		},
 
@@ -1673,7 +1713,11 @@ export default {
 			try {
 				this.scopeState = await fetchScope(this.currentFileId)
 			} catch {
-				this.scopeState = { decisions: [], pageCount: 0, pageScopesAvailable: false }
+				this.scopeState = {
+					decisions: [],
+					pageCount: 0,
+					pageScopesAvailable: false,
+				}
 			}
 		},
 

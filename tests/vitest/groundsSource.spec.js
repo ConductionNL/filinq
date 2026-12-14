@@ -9,7 +9,10 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const http = vi.hoisted(() => ({ calls: [], answer: () => Promise.resolve({ data: {} }) }))
+const http = vi.hoisted(() => ({
+	calls: [],
+	answer: () => Promise.resolve({ data: {} }),
+}))
 
 vi.mock('@nextcloud/axios', () => ({
 	default: {
@@ -21,23 +24,36 @@ vi.mock('@nextcloud/axios', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 
-const { dossiqGroundsUrl, fetchGroundsSource, sourceSummary } = await import('../../src/services/groundsSource.js')
+const { dossiqGroundsUrl, fetchGroundsSource, sourceSummary } =
+	await import('../../src/services/groundsSource.js')
 
 describe('sourceSummary', () => {
 	it('reads the snapshot with its version and the citable grounds', () => {
-		expect(sourceSummary({
+		expect(
+			sourceSummary({
+				source: 'snapshot',
+				version: '1.2.0',
+				grounds: [
+					{ code: '5.1', label: 'Uitzonderingen', citable: false },
+					{ code: '5.1.2.e', label: 'Persoonlijke levenssfeer' },
+					{ code: '', label: 'zonder code' },
+				],
+			}),
+		).toEqual({
 			source: 'snapshot',
 			version: '1.2.0',
-			grounds: [
-				{ code: '5.1', label: 'Uitzonderingen', citable: false },
-				{ code: '5.1.2.e', label: 'Persoonlijke levenssfeer' },
-				{ code: '', label: 'zonder code' },
-			],
-		})).toEqual({ source: 'snapshot', version: '1.2.0', grounds: [{ code: '5.1.2.e', label: 'Persoonlijke levenssfeer' }] })
+			grounds: [{ code: '5.1.2.e', label: 'Persoonlijke levenssfeer' }],
+		})
 	})
 
 	it('names dossiq as the source when dossiq answered', () => {
-		expect(sourceSummary({ source: 'dossiq', version: '', grounds: [{ code: '5.1.4' }] }).source).toBe('dossiq')
+		expect(
+			sourceSummary({
+				source: 'dossiq',
+				version: '',
+				grounds: [{ code: '5.1.4' }],
+			}).source,
+		).toBe('dossiq')
 	})
 
 	it('is null when nothing could be read', () => {
@@ -53,9 +69,20 @@ describe('fetchGroundsSource', () => {
 	})
 
 	it('reads the grounds endpoint', async () => {
-		http.answer = () => Promise.resolve({ data: { source: 'dossiq', version: 'v', grounds: [{ code: '5.1.4', label: 'Geadresseerde' }] } })
+		http.answer = () =>
+			Promise.resolve({
+				data: {
+					source: 'dossiq',
+					version: 'v',
+					grounds: [{ code: '5.1.4', label: 'Geadresseerde' }],
+				},
+			})
 
-		expect(await fetchGroundsSource()).toEqual({ source: 'dossiq', version: 'v', grounds: [{ code: '5.1.4', label: 'Geadresseerde' }] })
+		expect(await fetchGroundsSource()).toEqual({
+			source: 'dossiq',
+			version: 'v',
+			grounds: [{ code: '5.1.4', label: 'Geadresseerde' }],
+		})
 		expect(http.calls).toEqual(['/apps/filinq/api/grounds'])
 	})
 
@@ -65,7 +92,7 @@ describe('fetchGroundsSource', () => {
 		expect(await fetchGroundsSource()).toBeNull()
 	})
 
-	it('links to dossiq\'s grounds page', () => {
+	it("links to dossiq's grounds page", () => {
 		expect(dossiqGroundsUrl()).toBe('/apps/dossiq/settings/woo-refusal-grounds')
 	})
 })

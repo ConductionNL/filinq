@@ -150,7 +150,10 @@ test.describe('admin-settings — OCR section', () => {
 			const restored = await page.request.post(SETTINGS_API, {
 				headers: { requesttoken: token },
 				data: {
-					ocr_enabled: before.ocr_enabled === false || before.ocr_enabled === '0' ? '0' : '1',
+					ocr_enabled:
+						before.ocr_enabled === false || before.ocr_enabled === '0'
+							? '0'
+							: '1',
 					ocr_languages: before.ocr_languages || 'nld+eng',
 					ocr_dpi: String(before.ocr_dpi ?? 300),
 				},
@@ -165,7 +168,10 @@ test.describe('admin-settings — OCR section', () => {
 		await page.route(SETTINGS, async (route) => {
 			const response = await route.fetch()
 			const body = await response.json()
-			body.ocrStatus = { tesseractAvailable: true, tesseractVersion: 'tesseract 5.3.0' }
+			body.ocrStatus = {
+				tesseractAvailable: true,
+				tesseractVersion: 'tesseract 5.3.0',
+			}
 			await route.fulfill({ response, json: body })
 		})
 		await openOcr(page)

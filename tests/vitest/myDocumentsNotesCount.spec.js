@@ -20,10 +20,16 @@ const routes = {}
 
 vi.mock('@nextcloud/axios', () => {
 	const respond = async (config) => {
-		calls.push({ method: config.method, url: config.url, body: config.data || '' })
+		calls.push({
+			method: config.method,
+			url: config.url,
+			body: config.data || '',
+		})
 		const route = routes[config.method + ' ' + config.url]
 		if (route === undefined) {
-			throw Object.assign(new Error('no route ' + config.url), { response: { status: 500 } })
+			throw Object.assign(new Error('no route ' + config.url), {
+				response: { status: 500 },
+			})
 		}
 		return { data: route }
 	}
@@ -44,7 +50,8 @@ const HREF = '/remote.php/dav/files/admin'
  * @return {string} The XML.
  */
 function file(name, id, count) {
-	const notes = count === null ? '' : `<oc:comments-count>${count}</oc:comments-count>`
+	const notes =
+		count === null ? '' : `<oc:comments-count>${count}</oc:comments-count>`
 	return `<d:response><d:href>${HREF}/DocuDesk/${name}</d:href><d:propstat><d:prop><d:resourcetype/><d:getcontenttype>application/pdf</d:getcontenttype><oc:fileid>${id}</oc:fileid>${notes}</d:prop></d:propstat></d:response>`
 }
 
@@ -58,8 +65,11 @@ beforeEach(() => {
 
 describe('myDocuments notes count', () => {
 	it('asks for the count in the listing and puts it on each row', async () => {
-		routes['GET /index.php/apps/openregister/api/objects/filinq/anonymizationLink'] = { results: [] }
-		routes[`PROPFIND ${DAV}/DocuDesk`] = '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+		routes[
+			'GET /index.php/apps/openregister/api/objects/filinq/anonymizationLink'
+		] = { results: [] }
+		routes[`PROPFIND ${DAV}/DocuDesk`] =
+			'<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
 			+ `<d:response><d:href>${HREF}/DocuDesk/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat></d:response>`
 			+ file('contract.pdf', 11, '2')
 			+ file('brief.pdf', 12, '0')

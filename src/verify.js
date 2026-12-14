@@ -19,7 +19,10 @@ import './setPublicPath.js'
 
 const el = document.getElementById('filinq-verify')
 if (el) {
-	const mount = () => createApp(PublicSignatureVerification, { token: tokenFromPath(window.location.pathname) }).mount(el)
+	const mount = () =>
+		createApp(PublicSignatureVerification, {
+			token: tokenFromPath(window.location.pathname),
+		}).mount(el)
 	// A missing catalogue rejects; the page then reads in English.
 	loadTranslations('filinq').then(mount, mount)
 }

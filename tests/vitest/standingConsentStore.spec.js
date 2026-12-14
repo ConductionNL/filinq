@@ -10,7 +10,12 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const axios = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }))
+const axios = vi.hoisted(() => ({
+	get: vi.fn(),
+	post: vi.fn(),
+	put: vi.fn(),
+	delete: vi.fn(),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
 
 /**
@@ -36,7 +41,8 @@ beforeEach(() => {
 	vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
-const { useStandingConsentStore } = await import('../../src/store/modules/standingConsent.js')
+const { useStandingConsentStore } =
+	await import('../../src/store/modules/standingConsent.js')
 
 /**
  * A fresh list with each id form.
@@ -56,12 +62,18 @@ describe('standing consent store', () => {
 		const store = useStandingConsentStore()
 		store.standingConsents = list()
 
-		expect(store.standingConsentStats).toEqual({ total: 3, active: 2, inactive: 1 })
+		expect(store.standingConsentStats).toEqual({
+			total: 3,
+			active: 2,
+			inactive: 1,
+		})
 	})
 
 	it('loads the list and one item, and keeps the server error text', async () => {
 		const store = useStandingConsentStore()
-		axios.get.mockResolvedValueOnce({ data: list() }).mockResolvedValueOnce({ data: { id: 's2' } })
+		axios.get
+			.mockResolvedValueOnce({ data: list() })
+			.mockResolvedValueOnce({ data: { id: 's2' } })
 
 		await store.fetchStandingConsents()
 		expect(store.standingConsents).toHaveLength(3)
@@ -87,18 +99,28 @@ describe('standing consent store', () => {
 		store.standingConsents = list()
 
 		axios.post.mockResolvedValueOnce({ data: { id: 's4' } })
-		expect(await store.createStandingConsent({ scope: 'x' })).toEqual({ id: 's4' })
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/policy/standing-consents', { scope: 'x' })
+		expect(await store.createStandingConsent({ scope: 'x' })).toEqual({
+			id: 's4',
+		})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/policy/standing-consents',
+			{ scope: 'x' },
+		)
 
 		axios.put.mockResolvedValueOnce({ data: { uuid: 's3', active: false } })
 		await store.updateStandingConsent('s3', { active: false })
-		expect(axios.put).toHaveBeenCalledWith('/index.php/apps/filinq/api/policy/standing-consents/s3', { active: false })
+		expect(axios.put).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/policy/standing-consents/s3',
+			{ active: false },
+		)
 		expect(store.standingConsents[2]).toEqual({ uuid: 's3', active: false })
 		expect(store.standingConsentItem).toEqual({ uuid: 's3', active: false })
 
 		axios.delete.mockResolvedValueOnce({})
 		await store.deleteStandingConsent('s1')
-		expect(store.standingConsents.map((s) => s['@self']?.id || s.id || s.uuid)).toEqual(['s2', 's3', 's4'])
+		expect(
+			store.standingConsents.map((s) => s['@self']?.id || s.id || s.uuid),
+		).toEqual(['s2', 's3', 's4'])
 	})
 
 	it('rethrows a failed create, update or delete after recording it', async () => {

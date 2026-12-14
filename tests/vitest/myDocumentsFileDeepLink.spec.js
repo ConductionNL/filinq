@@ -18,7 +18,10 @@ const viewer = vi.hoisted(() => ({ currentFile: null }))
 const openLinkedFile = vi.hoisted(() => vi.fn())
 const showError = vi.hoisted(() => vi.fn())
 vi.mock('@nextcloud/axios', () => ({ default: vi.fn() }))
-vi.mock('../../src/store/store.js', () => ({ fileViewerStore: viewer, myDocumentsStore: {} }))
+vi.mock('../../src/store/store.js', () => ({
+	fileViewerStore: viewer,
+	myDocumentsStore: {},
+}))
 vi.mock('../../src/services/fileDeepLink.js', () => ({ openLinkedFile }))
 vi.mock('@nextcloud/dialogs', () => ({ showError, showSuccess: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({
@@ -26,7 +29,9 @@ vi.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one) => one,
 }))
 
-const options = await loadSfcOptions(join(process.cwd(), 'src/views/myDocuments/MyDocumentsIndex.vue'))
+const options = await loadSfcOptions(
+	join(process.cwd(), 'src/views/myDocuments/MyDocumentsIndex.vue'),
+)
 
 /**
  * Run `openFromRoute()` with this route query.
@@ -54,7 +59,9 @@ describe('the file route parameter on My documents', () => {
 	it('says so when the document cannot be opened', async () => {
 		openLinkedFile.mockResolvedValue('missing')
 		await openWith({ file: '42' })
-		expect(showError).toHaveBeenCalledWith('The linked document could not be found, or you do not have access to it.')
+		expect(showError).toHaveBeenCalledWith(
+			'The linked document could not be found, or you do not have access to it.',
+		)
 	})
 
 	it('stays quiet when there is nothing to open', async () => {

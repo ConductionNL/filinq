@@ -55,7 +55,9 @@ export function testDetectionProvider() {
  * @spec openspec/changes/archive/2026-11-24-llm-entity-detection-provider/tasks.md#task-4.2
  */
 export async function loadOrganisations() {
-	const result = await answer(axios.get(generateUrl('/apps/openregister/api/organisations')))
+	const result = await answer(
+		axios.get(generateUrl('/apps/openregister/api/organisations')),
+	)
 	if (!result.ok) {
 		return result
 	}
@@ -92,10 +94,12 @@ export function providerFor(providers, organisation) {
  * @spec openspec/changes/archive/2026-11-24-llm-entity-detection-provider/tasks.md#task-4.2
  */
 export function providerLabel(id) {
-	return {
-		default: t('filinq', 'Default detection (OpenRegister)'),
-		llm: t('filinq', 'Local language model (Hermiq agentflow)'),
-	}[id] ?? id
+	return (
+		{
+			default: t('filinq', 'Default detection (OpenRegister)'),
+			llm: t('filinq', 'Local language model (Hermiq agentflow)'),
+		}[id] ?? id
+	)
 }
 
 /**
@@ -110,11 +114,23 @@ export function testResultText(result) {
 		return t('filinq', 'The language model provider answers and can be used.')
 	}
 	const reasons = {
-		unconfigured: t('filinq', 'The language model provider is not set up: enter an endpoint and an agentflow.'),
-		'not-local': t('filinq', 'The endpoint is not on this server or the local network, and only local endpoints are allowed.'),
-		unreachable: t('filinq', 'The endpoint did not answer. Check that Hermiq runs and the address is right.'),
+		unconfigured: t(
+			'filinq',
+			'The language model provider is not set up: enter an endpoint and an agentflow.',
+		),
+		'not-local': t(
+			'filinq',
+			'The endpoint is not on this server or the local network, and only local endpoints are allowed.',
+		),
+		unreachable: t(
+			'filinq',
+			'The endpoint did not answer. Check that Hermiq runs and the address is right.',
+		),
 	}
-	return reasons[result?.reason] ?? t('filinq', 'The language model provider cannot be used.')
+	return (
+		reasons[result?.reason]
+		?? t('filinq', 'The language model provider cannot be used.')
+	)
 }
 
 /**
@@ -128,15 +144,24 @@ export function testResultText(result) {
  * @spec openspec/changes/archive/2026-11-24-llm-entity-detection-provider/tasks.md#task-3.2
  */
 export function detectionNotice(data) {
-	if (!data || typeof data.detectionProvider !== 'string' || data.detectionProvider === '') {
+	if (
+		!data
+		|| typeof data.detectionProvider !== 'string'
+		|| data.detectionProvider === ''
+	) {
 		return { provider: null, fellBack: false, warning: null }
 	}
 	const fellBack = data.detectionFellBack === true
 	let warning = null
 	if (fellBack) {
-		warning = (typeof data.detectionWarning === 'string' && data.detectionWarning.trim() !== '')
-			? data.detectionWarning
-			: t('filinq', 'The language model could not run, so the default detection was used. It may miss entities that depend on context.')
+		warning =
+			typeof data.detectionWarning === 'string'
+			&& data.detectionWarning.trim() !== ''
+				? data.detectionWarning
+				: t(
+						'filinq',
+						'The language model could not run, so the default detection was used. It may miss entities that depend on context.',
+					)
 	}
 	return { provider: data.detectionProvider, fellBack, warning }
 }

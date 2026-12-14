@@ -21,7 +21,11 @@ describe('settings store: initial state', () => {
 	})
 
 	it('adopts the settings the page was rendered with, without a request', () => {
-		loadState.mockReturnValue({ enable_contract_term_extraction: false, openRegisters: true, isAdmin: true })
+		loadState.mockReturnValue({
+			enable_contract_term_extraction: false,
+			openRegisters: true,
+			isAdmin: true,
+		})
 		const store = useSettingsStore()
 
 		expect(store.adoptInitialSettings()).toBe(true)

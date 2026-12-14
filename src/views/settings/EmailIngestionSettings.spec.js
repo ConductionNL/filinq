@@ -16,7 +16,10 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), put: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 jest.mock('@nextcloud/vue', () => ({
@@ -47,7 +50,9 @@ async function render() {
  * @return {object} The stub.
  */
 function button(page, testId) {
-	return page.stubs.filter((stub) => stub.name === 'NcButton').find((stub) => stub.attrs['data-testid'] === testId)
+	return page.stubs
+		.filter((stub) => stub.name === 'NcButton')
+		.find((stub) => stub.attrs['data-testid'] === testId)
 }
 
 beforeEach(() => {
@@ -56,12 +61,20 @@ beforeEach(() => {
 
 test('the inbox mapping is loaded with folder ids as text', async () => {
 	axios.get.mockResolvedValue({
-		data: { inboxes: [{ folderId: 42, dossierRef: 'd-1' }, { folderId: 7, dossierRef: 'd-2' }], filesPerTick: 10 },
+		data: {
+			inboxes: [
+				{ folderId: 42, dossierRef: 'd-1' },
+				{ folderId: 7, dossierRef: 'd-2' },
+			],
+			filesPerTick: 10,
+		},
 	})
 
 	const page = await render()
 
-	expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/email-ingestion/settings')
+	expect(axios.get).toHaveBeenCalledWith(
+		'/index.php/apps/filinq/api/email-ingestion/settings',
+	)
 	expect(page.vm.loading).toBe(false)
 	expect(page.vm.inboxes).toEqual([
 		{ folderId: '42', dossierRef: 'd-1' },
@@ -81,36 +94,52 @@ test('a refused load is reported and leaves no inboxes', async () => {
 	expect(page.vm.loading).toBe(false)
 	expect(page.vm.inboxes).toEqual([])
 	expect(page.vm.filesPerTick).toBe(25)
-	expect(showError).toHaveBeenCalledWith('The email ingestion settings could not be loaded.')
+	expect(showError).toHaveBeenCalledWith(
+		'The email ingestion settings could not be loaded.',
+	)
 	page.unmount()
 })
 
 test('an inbox can be added and removed', async () => {
-	axios.get.mockResolvedValue({ data: { inboxes: [{ folderId: 1, dossierRef: 'a' }], filesPerTick: 25 } })
+	axios.get.mockResolvedValue({
+		data: { inboxes: [{ folderId: 1, dossierRef: 'a' }], filesPerTick: 25 },
+	})
 	const page = await render()
 
 	button(page, 'email-settings-add').attrs.onClick()
-	expect(page.vm.inboxes).toEqual([{ folderId: '1', dossierRef: 'a' }, { folderId: '', dossierRef: '' }])
+	expect(page.vm.inboxes).toEqual([
+		{ folderId: '1', dossierRef: 'a' },
+		{ folderId: '', dossierRef: '' },
+	])
 
 	await flush()
-	const remove = page.stubs.filter((stub) => stub.name === 'NcButton' && stub.attrs['aria-label'] === 'Remove this inbox')
+	const remove = page.stubs.filter(
+		(stub) =>
+			stub.name === 'NcButton'
+			&& stub.attrs['aria-label'] === 'Remove this inbox',
+	)
 	remove[remove.length - 2].attrs.onClick()
 	expect(page.vm.inboxes).toEqual([{ folderId: '', dossierRef: '' }])
 	page.unmount()
 })
 
 test('saving sends numeric folder ids and trimmed dossiers and keeps the stored emails per run', async () => {
-	axios.get.mockResolvedValue({ data: { inboxes: [{ folderId: 42, dossierRef: ' d-1 ' }], filesPerTick: 25 } })
+	axios.get.mockResolvedValue({
+		data: { inboxes: [{ folderId: 42, dossierRef: ' d-1 ' }], filesPerTick: 25 },
+	})
 	axios.put.mockResolvedValue({ data: { filesPerTick: 50 } })
 	const page = await render()
 	page.vm.filesPerTick = '60'
 
 	await page.vm.save()
 
-	expect(axios.put).toHaveBeenCalledWith('/index.php/apps/filinq/api/email-ingestion/settings', {
-		inboxes: [{ folderId: 42, dossierRef: 'd-1' }],
-		filesPerTick: 60,
-	})
+	expect(axios.put).toHaveBeenCalledWith(
+		'/index.php/apps/filinq/api/email-ingestion/settings',
+		{
+			inboxes: [{ folderId: 42, dossierRef: 'd-1' }],
+			filesPerTick: 60,
+		},
+	)
 	expect(page.vm.filesPerTick).toBe(50)
 	expect(page.vm.saving).toBe(false)
 	expect(showSuccess).toHaveBeenCalledWith('Email ingestion settings saved')
@@ -119,7 +148,9 @@ test('saving sends numeric folder ids and trimmed dossiers and keeps the stored 
 
 test('a refused save is reported and the form is left as it was', async () => {
 	axios.get.mockResolvedValue({ data: { inboxes: [], filesPerTick: 25 } })
-	axios.put.mockRejectedValue({ response: { status: 400, data: { error: 'duplicate' } } })
+	axios.put.mockRejectedValue({
+		response: { status: 400, data: { error: 'duplicate' } },
+	})
 	const page = await render()
 
 	await page.vm.save()

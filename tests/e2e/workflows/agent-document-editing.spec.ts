@@ -41,10 +41,8 @@ const DAV = '/remote.php/dav/files/admin'
 /** The ADR-088 mark, fleet-wide and deliberately untranslated. */
 const AGENT_TAG = 'Agent authored'
 
-
 /** Name of the seeded document, unique per run so parallel runs cannot collide. */
 const DOC_NAME = `${TEST_PREFIX}-agent-edit.docx`
-
 
 test.describe('agent document editing', () => {
 	let token = ''

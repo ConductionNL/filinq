@@ -12,12 +12,20 @@ import axios from '@nextcloud/axios'
 import BridgeSourcesSettings from './BridgeSourcesSettings.vue'
 import { renderStubbed } from '../../../tests/jest/renderGolden.js'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => text.replace(/{(\w+)}/g, (match, key) => (vars && key in vars ? vars[key] : match)),
+	translate: (app, text, vars) =>
+		text.replace(/{(\w+)}/g, (match, key) =>
+			vars && key in vars ? vars[key] : match,
+		),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-jest.mock('@conduction/nextcloud-vue', () => ({ CnStatusBadge: { name: 'CnStatusBadge' } }))
+jest.mock('@conduction/nextcloud-vue', () => ({
+	CnStatusBadge: { name: 'CnStatusBadge' },
+}))
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 let rendered
@@ -42,13 +50,32 @@ async function mountPanel(results) {
 	return rendered
 }
 
-const texts = (wrapper, id) => [...wrapper.vm.$el.querySelectorAll(`[data-testid="${id}"]`)].map((n) => n.textContent.replace(/\s+/g, ' ').trim())
+function texts(wrapper, id) {
+	return [...wrapper.vm.$el.querySelectorAll(`[data-testid="${id}"]`)].map((n) =>
+		n.textContent.replace(/\s+/g, ' ').trim(),
+	)
+}
 
 describe('BridgeSourcesSettings', () => {
 	it('lists each source with its vendor and shows the error of a failing one', async () => {
 		const wrapper = await mountPanel([
-			{ uuid: 's-1', name: 'Zaken', vendor: 'Rx.Enterprise', sourceType: 'zgw-drc', lastSyncAt: '', health: 'fresh' },
-			{ uuid: 's-2', name: 'Archief', vendor: 'zaaksysteem.nl', sourceType: 'stuf-zds', lastSyncAt: '', health: 'failing', lastSyncError: 'Timeout' },
+			{
+				uuid: 's-1',
+				name: 'Zaken',
+				vendor: 'Rx.Enterprise',
+				sourceType: 'zgw-drc',
+				lastSyncAt: '',
+				health: 'fresh',
+			},
+			{
+				uuid: 's-2',
+				name: 'Archief',
+				vendor: 'zaaksysteem.nl',
+				sourceType: 'stuf-zds',
+				lastSyncAt: '',
+				health: 'failing',
+				lastSyncError: 'Timeout',
+			},
 		])
 
 		const rows = texts(wrapper, 'bridge-source')
@@ -57,7 +84,9 @@ describe('BridgeSourcesSettings', () => {
 		expect(rows[0]).toContain('ZGW Documenten API')
 		expect(rows[1]).toContain('zaaksysteem.nl')
 		expect(texts(wrapper, 'bridge-source-error')).toEqual(['Timeout'])
-		const badges = wrapper.stubs.filter((s) => s.name === 'CnStatusBadge').map((s) => s.attrs.label)
+		const badges = wrapper.stubs
+			.filter((s) => s.name === 'CnStatusBadge')
+			.map((s) => s.attrs.label)
 		expect(badges).toEqual(['Up to date', 'Failing'])
 	})
 

@@ -11,7 +11,9 @@
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			key in vars ? String(vars[key]) : m,
+		),
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: {},
@@ -31,7 +33,9 @@ let rendered
  */
 async function mountDialog(document) {
 	const onClose = jest.fn()
-	rendered = await renderStubbed(IntakeNotesDialog, { props: { document, onClose } })
+	rendered = await renderStubbed(IntakeNotesDialog, {
+		props: { document, onClose },
+	})
 	return { ...rendered, onClose }
 }
 
@@ -43,19 +47,27 @@ afterEach(() => {
 })
 
 describe('IntakeNotesDialog', () => {
-	it('shows the comments of the document\'s own file, named after it', async () => {
-		const wrapper = await mountDialog({ uuid: 'intake-1', file: 4711, fileName: 'offerte.pdf' })
+	it("shows the comments of the document's own file, named after it", async () => {
+		const wrapper = await mountDialog({
+			uuid: 'intake-1',
+			file: 4711,
+			fileName: 'offerte.pdf',
+		})
 
 		expect(stub(wrapper, 'CnNotesCard').attrs.fileId).toBe('4711')
 		expect(stub(wrapper, 'CnDialog').attrs.name).toBe('Notes on offerte.pdf')
 	})
 
 	it('says so when the document has no file, and shows no notes card', async () => {
-		const wrapper = await mountDialog({ uuid: 'intake-2', subject: 'Losse melding' })
+		const wrapper = await mountDialog({
+			uuid: 'intake-2',
+			subject: 'Losse melding',
+		})
 
 		expect(stub(wrapper, 'CnNotesCard')).toBeUndefined()
-		expect(wrapper.vm.$el.querySelector('.intake-notes__none')?.textContent.trim())
-			.toBe('This document has no file to leave notes on.')
+		expect(
+			wrapper.vm.$el.querySelector('.intake-notes__none')?.textContent.trim(),
+		).toBe('This document has no file to leave notes on.')
 		expect(stub(wrapper, 'CnDialog').attrs.name).toBe('Notes on Losse melding')
 	})
 

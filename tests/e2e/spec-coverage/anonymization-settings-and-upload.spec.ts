@@ -45,7 +45,8 @@ const OCS = { 'OCS-APIRequest': 'true' }
 const OUTPUT_FORMAT_KEY = 'filinq.anonymisation.default_output_format'
 const ENTITY_TYPES_KEY = 'filinq.anonymisation.enabled_entity_types'
 
-const PDF_ONLY = /^(PDF only: delete the native anonymised file \(recommended\)|Alleen PDF.*)$/
+const PDF_ONLY =
+	/^(PDF only: delete the native anonymised file \(recommended\)|Alleen PDF.*)$/
 const PDF_AND_NATIVE = /^(PDF and native file \(keep both\)|PDF en origineel.*)$/
 
 /**
@@ -54,7 +55,9 @@ const PDF_AND_NATIVE = /^(PDF and native file \(keep both\)|PDF en origineel.*)$
  * @param request The admin's API context.
  * @return The settings object.
  */
-async function readSettings(request: APIRequestContext): Promise<Record<string, unknown>> {
+async function readSettings(
+	request: APIRequestContext,
+): Promise<Record<string, unknown>> {
 	const res = await request.get(API_SETTINGS, { headers: OCS })
 	expect(res.status(), `GET ${API_SETTINGS}`).toBe(200)
 	return await res.json()
@@ -66,7 +69,10 @@ async function readSettings(request: APIRequestContext): Promise<Record<string, 
  * @param request The admin's API context.
  * @param values  The keys to write.
  */
-async function writeSettings(request: APIRequestContext, values: Record<string, unknown>): Promise<void> {
+async function writeSettings(
+	request: APIRequestContext,
+	values: Record<string, unknown>,
+): Promise<void> {
 	const res = await request.post(API_SETTINGS, { headers: OCS, data: values })
 	expect(res.status(), `POST ${API_SETTINGS}`).toBe(200)
 }
@@ -88,8 +94,16 @@ async function openDetectionTab(page: Page): Promise<void> {
 	await dismissOverlays(page)
 	// The entity-type switches come from the settings read: once they are
 	// there, every control on the tab holds the stored value.
-	await expect(page.locator('.entity-type-selector input[role="switch"]').first()).toBeAttached({ timeout: 60_000 })
-	await expect(page.getByRole('button', { name: /Save All Settings|Alle instellingen opslaan/ }).first()).toBeEnabled({ timeout: 30_000 })
+	await expect(
+		page.locator('.entity-type-selector input[role="switch"]').first(),
+	).toBeAttached({ timeout: 60_000 })
+	await expect(
+		page
+			.getByRole('button', {
+				name: /Save All Settings|Alle instellingen opslaan/,
+			})
+			.first(),
+	).toBeEnabled({ timeout: 30_000 })
 }
 
 /**
@@ -110,10 +124,15 @@ function outputFormatRadio(page: Page, label: RegExp) {
  */
 async function saveAll(page: Page): Promise<void> {
 	const saved = page.waitForResponse(
-		(r) => new URL(r.url()).pathname.endsWith('/apps/filinq/api/settings') && r.request().method() === 'POST',
+		(r) =>
+			new URL(r.url()).pathname.endsWith('/apps/filinq/api/settings')
+			&& r.request().method() === 'POST',
 		{ timeout: 60_000 },
 	)
-	await page.getByRole('button', { name: /Save All Settings|Alle instellingen opslaan/ }).first().click()
+	await page
+		.getByRole('button', { name: /Save All Settings|Alle instellingen opslaan/ })
+		.first()
+		.click()
 	expect((await saved).status()).toBe(200)
 }
 
@@ -130,13 +149,18 @@ test.describe('anonymization: the default output format control', () => {
 		await writeSettings(request, { [OUTPUT_FORMAT_KEY]: original ?? 'pdf-only' })
 	})
 
-	test('the admin selects PDF only, saves, and the panel opens on PDF only again', async ({ page, request }) => {
+	test('the admin selects PDF only, saves, and the panel opens on PDF only again', async ({
+		page,
+		request,
+	}) => {
 		// Start from another mode, so choosing PDF only is a real change.
 		await writeSettings(request, { [OUTPUT_FORMAT_KEY]: 'pdf' })
 		await openDetectionTab(page)
 
 		// Three modes, not a two-state toggle.
-		await expect(page.locator('input[name="anonymisation_output_format"]')).toHaveCount(3)
+		await expect(
+			page.locator('input[name="anonymisation_output_format"]'),
+		).toHaveCount(3)
 		await expect(outputFormatRadio(page, PDF_AND_NATIVE)).toBeChecked()
 
 		await outputFormatRadio(page, PDF_ONLY).check({ force: true })
@@ -149,7 +173,10 @@ test.describe('anonymization: the default output format control', () => {
 		await expect(outputFormatRadio(page, PDF_AND_NATIVE)).not.toBeChecked()
 	})
 
-	test('saving the panel without touching the control keeps pdf-only', async ({ page, request }) => {
+	test('saving the panel without touching the control keeps pdf-only', async ({
+		page,
+		request,
+	}) => {
 		await writeSettings(request, { [OUTPUT_FORMAT_KEY]: 'pdf-only' })
 		await openDetectionTab(page)
 		await expect(outputFormatRadio(page, PDF_ONLY)).toBeChecked()
@@ -170,7 +197,9 @@ test.describe('anonymization: KENTEKEN in the entity-type selector', () => {
 	})
 
 	test.afterAll(async ({ request }) => {
-		await writeSettings(request, { [ENTITY_TYPES_KEY]: Array.isArray(original) ? original : [] })
+		await writeSettings(request, {
+			[ENTITY_TYPES_KEY]: Array.isArray(original) ? original : [],
+		})
 	})
 
 	/**
@@ -180,10 +209,15 @@ test.describe('anonymization: KENTEKEN in the entity-type selector', () => {
 	 * @return The switch input.
 	 */
 	function kentekenSwitch(page: Page) {
-		return page.locator('.entity-type-selector').getByRole('switch', { name: 'KENTEKEN', exact: true })
+		return page
+			.locator('.entity-type-selector')
+			.getByRole('switch', { name: 'KENTEKEN', exact: true })
 	}
 
-	test('with no stored selection every type is on, KENTEKEN included', async ({ page, request }) => {
+	test('with no stored selection every type is on, KENTEKEN included', async ({
+		page,
+		request,
+	}) => {
 		// An empty selection is "nothing stored": every curated type is detected.
 		await writeSettings(request, { [ENTITY_TYPES_KEY]: [] })
 		await openDetectionTab(page)
@@ -196,10 +230,15 @@ test.describe('anonymization: KENTEKEN in the entity-type selector', () => {
 		for (let i = 0; i < count; i++) {
 			await expect(switches.nth(i)).toBeChecked()
 		}
-		await expect(page.locator('.entity-type-selector__hint')).toHaveText(/All entity types are detected|Alle entiteittypen/)
+		await expect(page.locator('.entity-type-selector__hint')).toHaveText(
+			/All entity types are detected|Alle entiteittypen/,
+		)
 	})
 
-	test('KENTEKEN can be switched off and back on, and the choice is stored', async ({ page, request }) => {
+	test('KENTEKEN can be switched off and back on, and the choice is stored', async ({
+		page,
+		request,
+	}) => {
 		await writeSettings(request, { [ENTITY_TYPES_KEY]: [] })
 		await openDetectionTab(page)
 
@@ -217,7 +256,9 @@ test.describe('anonymization: KENTEKEN in the entity-type selector', () => {
 		await expect(kentekenSwitch(page)).toBeChecked()
 		await saveAll(page)
 
-		expect((await readSettings(request))[ENTITY_TYPES_KEY] as string[]).toContain('KENTEKEN')
+		expect(
+			(await readSettings(request))[ENTITY_TYPES_KEY] as string[],
+		).toContain('KENTEKEN')
 	})
 })
 
@@ -251,7 +292,9 @@ test.describe('anonymization: the upload widget accepts ODT', () => {
 	 * @return The dialog.
 	 */
 	function uploadDialog(page: Page) {
-		return page.getByRole('dialog').filter({ hasText: /Continue to anonymization|Doorgaan naar anonimisering/ })
+		return page.getByRole('dialog').filter({
+			hasText: /Continue to anonymization|Doorgaan naar anonimisering/,
+		})
 	}
 
 	test.beforeEach(async ({ page }) => {
@@ -259,9 +302,14 @@ test.describe('anonymization: the upload widget accepts ODT', () => {
 		await expect(page.locator('.drop-zone')).toBeVisible()
 	})
 
-	test('an ODT picked in the file picker opens the upload dialog for that document', async ({ page }) => {
+	test('an ODT picked in the file picker opens the upload dialog for that document', async ({
+		page,
+	}) => {
 		await expect(fileInput(page)).toHaveAttribute('accept', /(^|,)\.odt(,|$)/)
-		await expect(fileInput(page)).toHaveAttribute('accept', new RegExp(ODT_MIME.replace(/\./g, '\\.')))
+		await expect(fileInput(page)).toHaveAttribute(
+			'accept',
+			new RegExp(ODT_MIME.replace(/\./g, '\\.')),
+		)
 
 		await fileInput(page).setInputFiles({
 			name: 'brief.odt',
@@ -270,33 +318,59 @@ test.describe('anonymization: the upload widget accepts ODT', () => {
 		})
 
 		await expect(uploadDialog(page)).toBeVisible()
-		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText('brief.odt')
+		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText(
+			'brief.odt',
+		)
 		await expect(skipToast(page)).toHaveCount(0)
 
-		await uploadDialog(page).getByRole('button', { name: /^(Cancel|Annuleren)$/ }).click()
+		await uploadDialog(page)
+			.getByRole('button', { name: /^(Cancel|Annuleren)$/ })
+			.click()
 		await expect(uploadDialog(page)).toHaveCount(0)
 	})
 
-	test('an ODT dropped without a MIME type is accepted on its extension', async ({ page }) => {
+	test('an ODT dropped without a MIME type is accepted on its extension', async ({
+		page,
+	}) => {
 		await page.locator('.drop-zone').evaluate((zone) => {
 			const transfer = new DataTransfer()
 			transfer.items.add(new File(['odt'], 'brief.odt', { type: '' }))
-			zone.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }))
+			zone.dispatchEvent(
+				new DragEvent('drop', {
+					dataTransfer: transfer,
+					bubbles: true,
+					cancelable: true,
+				}),
+			)
 		})
 
 		await expect(uploadDialog(page)).toBeVisible()
-		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText('brief.odt')
+		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText(
+			'brief.odt',
+		)
 		await expect(skipToast(page)).toHaveCount(0)
 	})
 
-	test('a batch keeps docx, odt, pdf, txt and eml and skips the xlsx with a message', async ({ page }) => {
+	test('a batch keeps docx, odt, pdf, txt and eml and skips the xlsx with a message', async ({
+		page,
+	}) => {
 		await fileInput(page).setInputFiles([
-			{ name: 'a.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('x') },
+			{
+				name: 'a.docx',
+				mimeType:
+					'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+				buffer: Buffer.from('x'),
+			},
 			{ name: 'b.odt', mimeType: ODT_MIME, buffer: Buffer.from('x') },
 			{ name: 'c.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') },
 			{ name: 'd.txt', mimeType: 'text/plain', buffer: Buffer.from('x') },
 			{ name: 'e.eml', mimeType: 'message/rfc822', buffer: Buffer.from('x') },
-			{ name: 'report.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from('x') },
+			{
+				name: 'report.xlsx',
+				mimeType:
+					'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+				buffer: Buffer.from('x'),
+			},
 		])
 
 		// The skip message names the xlsx, and only the xlsx.
@@ -309,17 +383,28 @@ test.describe('anonymization: the upload widget accepts ODT', () => {
 
 		// Five accepted files: the dialog asks for a dossier name.
 		await expect(uploadDialog(page)).toBeVisible()
-		await expect(uploadDialog(page).getByRole('textbox', { name: /Dossier name|Dossiernaam/ })).toBeVisible()
+		await expect(
+			uploadDialog(page).getByRole('textbox', {
+				name: /Dossier name|Dossiernaam/,
+			}),
+		).toBeVisible()
 	})
 
 	test('an xlsx next to one ODT leaves exactly that ODT', async ({ page }) => {
 		await fileInput(page).setInputFiles([
 			{ name: 'brief.odt', mimeType: ODT_MIME, buffer: Buffer.from('x') },
-			{ name: 'report.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from('x') },
+			{
+				name: 'report.xlsx',
+				mimeType:
+					'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+				buffer: Buffer.from('x'),
+			},
 		])
 
 		await expect(skipToast(page)).toContainText('report.xlsx')
-		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText('brief.odt')
+		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText(
+			'brief.odt',
+		)
 	})
 })
 
@@ -332,10 +417,16 @@ test.describe('anonymization: Publish always and Publish never', () => {
 	 * @return The entry.
 	 */
 	function navEntry(page: Page, label: string) {
-		return page.locator(`#app-navigation a[title="${label}"], .app-navigation a[title="${label}"]`).first()
+		return page
+			.locator(
+				`#app-navigation a[title="${label}"], .app-navigation a[title="${label}"]`,
+			)
+			.first()
 	}
 
-	test('the menu lists Publish always and Publish never beneath Consent Management', async ({ page }) => {
+	test('the menu lists Publish always and Publish never beneath Consent Management', async ({
+		page,
+	}) => {
 		await go(page, '')
 
 		const consent = navEntry(page, 'Consent Management')
@@ -348,7 +439,9 @@ test.describe('anonymization: Publish always and Publish never', () => {
 		await expect(never).toContainText('Publish never')
 
 		// The old names are gone from the menu.
-		await expect(page.locator('#app-navigation, .app-navigation').first()).not.toContainText(/Standing consents?|Prohibitions?/i)
+		await expect(
+			page.locator('#app-navigation, .app-navigation').first(),
+		).not.toContainText(/Standing consents?|Prohibitions?/i)
 
 		// Directly beneath Consent Management, in that order.
 		const labels = await page
@@ -356,7 +449,10 @@ test.describe('anonymization: Publish always and Publish never', () => {
 			.evaluateAll((links) => links.map((a) => a.getAttribute('title')))
 		const at = labels.indexOf('Consent Management')
 		expect(at, 'Consent Management is in the menu').toBeGreaterThanOrEqual(0)
-		expect(labels.slice(at + 1, at + 3)).toEqual(['Publish always', 'Publish never'])
+		expect(labels.slice(at + 1, at + 3)).toEqual([
+			'Publish always',
+			'Publish never',
+		])
 
 		// Each carries an icon.
 		await expect(always.locator('svg').first()).toBeVisible()
@@ -364,20 +460,39 @@ test.describe('anonymization: Publish always and Publish never', () => {
 	})
 
 	for (const surface of [
-		{ label: 'Publish always', path: /\/policy\/standing-consents$/, add: 'Add publish-always rule' },
-		{ label: 'Publish never', path: /\/policy\/prohibitions$/, add: 'Add publish-never rule' },
+		{
+			label: 'Publish always',
+			path: /\/policy\/standing-consents$/,
+			add: 'Add publish-always rule',
+		},
+		{
+			label: 'Publish never',
+			path: /\/policy\/prohibitions$/,
+			add: 'Add publish-never rule',
+		},
 	]) {
-		test(`${surface.label} opens from the menu, titled and with its own add dialog`, async ({ page }) => {
+		test(`${surface.label} opens from the menu, titled and with its own add dialog`, async ({
+			page,
+		}) => {
 			await go(page, '')
 			await navClick(page, surface.label)
 
 			await expect(page).toHaveURL(surface.path)
-			await expect(page.getByRole('heading', { name: surface.label, exact: true }).first()).toBeVisible()
+			await expect(
+				page
+					.getByRole('heading', { name: surface.label, exact: true })
+					.first(),
+			).toBeVisible()
 
-			await page.getByRole('button', { name: /^(Add|Toevoegen)/ }).first().click()
+			await page
+				.getByRole('button', { name: /^(Add|Toevoegen)/ })
+				.first()
+				.click()
 			const dialog = page.getByRole('dialog').filter({ hasText: surface.add })
 			await expect(dialog).toBeVisible()
-			await expect(dialog.getByRole('heading', { name: surface.add })).toBeVisible()
+			await expect(
+				dialog.getByRole('heading', { name: surface.add }),
+			).toBeVisible()
 		})
 	}
 })

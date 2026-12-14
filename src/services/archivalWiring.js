@@ -52,7 +52,7 @@ export function loadArchivalSettings() {
  * @return {number|null} The id, or null when there is none.
  */
 function idOf(entry) {
-	const raw = (entry !== null && typeof entry === 'object') ? entry.id : entry
+	const raw = entry !== null && typeof entry === 'object' ? entry.id : entry
 	const id = Number(raw)
 	return Number.isInteger(id) && id > 0 ? id : null
 }
@@ -65,8 +65,10 @@ function idOf(entry) {
  * @return {object|undefined} The schema.
  */
 function schemaOf(register, slug) {
-	return (Array.isArray(register?.schemas) ? register.schemas : [])
-		.find((schema) => schema !== null && typeof schema === 'object' && schema.slug === slug)
+	return (Array.isArray(register?.schemas) ? register.schemas : []).find(
+		(schema) =>
+			schema !== null && typeof schema === 'object' && schema.slug === slug,
+	)
 }
 
 /**
@@ -77,7 +79,9 @@ function schemaOf(register, slug) {
  * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
  */
 export function wiringFor(registers) {
-	const register = (Array.isArray(registers) ? registers : []).find((entry) => entry?.slug === ARCHIVAL_SLUGS.register)
+	const register = (Array.isArray(registers) ? registers : []).find(
+		(entry) => entry?.slug === ARCHIVAL_SLUGS.register,
+	)
 	const registerId = idOf(register)
 	const selectielijst = idOf(schemaOf(register, ARCHIVAL_SLUGS.selectielijst))
 	const destructionList = idOf(schemaOf(register, ARCHIVAL_SLUGS.destructionList))
@@ -108,7 +112,10 @@ export function wiringState(settings, wiring) {
 		return 'unset'
 	}
 
-	if (wiring !== null && WIRING_KEYS.every((key, index) => current[index] === wiring[key])) {
+	if (
+		wiring !== null
+		&& WIRING_KEYS.every((key, index) => current[index] === wiring[key])
+	) {
 		return 'wired'
 	}
 
@@ -129,7 +136,9 @@ export function currentOwner(settings, registers) {
 		return ''
 	}
 
-	const register = (Array.isArray(registers) ? registers : []).find((entry) => idOf(entry) === id)
+	const register = (Array.isArray(registers) ? registers : []).find(
+		(entry) => idOf(entry) === id,
+	)
 	return register?.title || register?.slug || String(id)
 }
 
@@ -145,5 +154,7 @@ export function currentOwner(settings, registers) {
  * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-or-archival-settings-are-wired-through-an-explicit-admin-action-req-ddare-002
  */
 export function wireArchivalRegister(settings, wiring) {
-	return answer(axios.put(generateUrl(SETTINGS), { ...(settings ?? {}), ...wiring }))
+	return answer(
+		axios.put(generateUrl(SETTINGS), { ...(settings ?? {}), ...wiring }),
+	)
 }

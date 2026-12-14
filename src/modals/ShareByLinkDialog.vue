@@ -10,11 +10,7 @@ and what a bundle would hold, so nothing is built before the clerk knows.
 -->
 
 <template>
-	<CnDialog
-		v-if="show"
-		:name="title"
-		size="normal"
-		@closing="close">
+	<CnDialog v-if="show" :name="title" size="normal" @closing="close">
 		<div class="share-by-link" data-testid="share-by-link">
 			<NcLoadingIcon v-if="loading" :size="32" />
 
@@ -50,7 +46,10 @@ and what a bundle would hold, so nothing is built before the clerk knows.
 			</template>
 
 			<template v-else>
-				<NcNoteCard v-if="error" type="error" data-testid="share-by-link-error">
+				<NcNoteCard
+					v-if="error"
+					type="error"
+					data-testid="share-by-link-error">
 					{{ error }}
 				</NcNoteCard>
 
@@ -71,7 +70,10 @@ and what a bundle would hold, so nothing is built before the clerk knows.
 						maxlength="120"
 						data-testid="share-by-link-name" />
 
-					<p v-if="bundle" class="share-by-link__bundle" data-testid="share-by-link-bundle">
+					<p
+						v-if="bundle"
+						class="share-by-link__bundle"
+						data-testid="share-by-link-bundle">
 						{{
 							n(
 								'filinq',
@@ -160,7 +162,10 @@ and what a bundle would hold, so nothing is built before the clerk knows.
 		</div>
 		<template v-if="!loading" #actions>
 			<template v-if="result">
-				<NcButton variant="primary" data-testid="share-by-link-copy" @click="copyLink">
+				<NcButton
+					variant="primary"
+					data-testid="share-by-link-copy"
+					@click="copyLink">
 					{{ copied ? t('filinq', 'Copied') : t('filinq', 'Copy link') }}
 				</NcButton>
 				<NcButton variant="tertiary" @click="close">
@@ -173,7 +178,11 @@ and what a bundle would hold, so nothing is built before the clerk knows.
 					:disabled="!shareable || sharing"
 					data-testid="share-by-link-submit"
 					@click="share">
-					{{ sharing ? t('filinq', 'Sharing…') : t('filinq', 'Share by link') }}
+					{{
+						sharing
+							? t('filinq', 'Sharing…')
+							: t('filinq', 'Share by link')
+					}}
 				</NcButton>
 				<NcButton variant="tertiary" @click="close">
 					{{ t('filinq', 'Cancel') }}
@@ -257,7 +266,12 @@ export default {
 
 		title() {
 			return this.isBundle
-				? n('filinq', 'Share %n document by link', 'Share %n documents by link', this.fileIds.length)
+				? n(
+						'filinq',
+						'Share %n document by link',
+						'Share %n documents by link',
+						this.fileIds.length,
+					)
 				: t('filinq', 'Share by link')
 		},
 
@@ -275,18 +289,32 @@ export default {
 
 		tomorrow() {
 			const today = new Date()
-			return new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1))
+			return new Date(
+				Date.UTC(
+					today.getUTCFullYear(),
+					today.getUTCMonth(),
+					today.getUTCDate() + 1,
+				),
+			)
 				.toISOString()
 				.slice(0, 10)
 		},
 
 		ceilingNames() {
-			const excluded = this.bundle && Array.isArray(this.bundle.excluded) ? this.bundle.excluded : []
-			return excluded.filter((entry) => entry.reason === 'ceiling').map((entry) => entry.name)
+			const excluded =
+				this.bundle && Array.isArray(this.bundle.excluded)
+					? this.bundle.excluded
+					: []
+			return excluded
+				.filter((entry) => entry.reason === 'ceiling')
+				.map((entry) => entry.name)
 		},
 
 		excludedNames() {
-			const excluded = this.result && this.result.manifest ? this.result.manifest.excluded || [] : []
+			const excluded =
+				this.result && this.result.manifest
+					? this.result.manifest.excluded || []
+					: []
 			return excluded.map((entry) => entry.name || String(entry.fileId))
 		},
 
@@ -338,7 +366,12 @@ export default {
 			const outcome = await preflightShare(this.fileIds)
 			this.loading = false
 			if (!outcome.ok) {
-				this.error = outcome.error || t('filinq', 'The link could not be prepared. Try again later.')
+				this.error =
+					outcome.error
+					|| t(
+						'filinq',
+						'The link could not be prepared. Try again later.',
+					)
 				return
 			}
 			this.preflight = outcome.data
@@ -363,7 +396,9 @@ export default {
 			})
 			this.sharing = false
 			if (!outcome.ok) {
-				this.error = outcome.error || t('filinq', 'The link could not be made. Try again later.')
+				this.error =
+					outcome.error
+					|| t('filinq', 'The link could not be made. Try again later.')
 				return
 			}
 			this.result = outcome.data
@@ -380,7 +415,10 @@ export default {
 				await navigator.clipboard.writeText(this.result.url)
 				this.copied = true
 			} catch {
-				this.error = t('filinq', 'The link could not be copied. Select it and copy it by hand.')
+				this.error = t(
+					'filinq',
+					'The link could not be copied. Select it and copy it by hand.',
+				)
 			}
 		},
 

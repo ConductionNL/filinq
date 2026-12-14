@@ -12,7 +12,12 @@
 		</h3>
 		<template v-if="finished">
 			<p class="signing-evidence__hint">
-				{{ t('filinq', 'One PDF with every signer, their method and the moment of every step, with the checksums of the document. It carries the organisation waarmerk.') }}
+				{{
+					t(
+						'filinq',
+						'One PDF with every signer, their method and the moment of every step, with the checksums of the document. It carries the organisation waarmerk.',
+					)
+				}}
 			</p>
 			<div class="signing-evidence__actions">
 				<NcButton variant="primary" :href="downloadUrl">
@@ -24,7 +29,12 @@
 			</div>
 		</template>
 		<p v-else class="signing-evidence__hint">
-			{{ t('filinq', 'The evidence document is available once every signer has signed or declined.') }}
+			{{
+				t(
+					'filinq',
+					'The evidence document is available once every signer has signed or declined.',
+				)
+			}}
 		</p>
 	</section>
 </template>
@@ -33,7 +43,11 @@
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
-import { copyEvidence, evidenceUrl, TERMINAL_SIGNING_STATUSES } from '../../services/waarmerk.js'
+import {
+	copyEvidence,
+	evidenceUrl,
+	TERMINAL_SIGNING_STATUSES,
+} from '../../services/waarmerk.js'
 
 // The evidence card of the signing request page (document-waarmerk-certification
 // REQ-DDWMK-006), as the board filinq/FqSigningRequest draws it.
@@ -90,9 +104,16 @@ export default {
 			this.copying = true
 			try {
 				const result = await copyEvidence(this.requestId)
-				showSuccess(t('filinq', 'Evidence document saved as {name}', { name: result.fileName }))
+				showSuccess(
+					t('filinq', 'Evidence document saved as {name}', {
+						name: result.fileName,
+					}),
+				)
 			} catch (error) {
-				showError(error?.response?.data?.error || t('filinq', 'The evidence document could not be saved'))
+				showError(
+					error?.response?.data?.error
+						|| t('filinq', 'The evidence document could not be saved'),
+				)
 			} finally {
 				this.copying = false
 			}

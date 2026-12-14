@@ -135,7 +135,7 @@ describe('DestructionListReview', () => {
 		expect(rendered.vm.approveLabel).toBe('Approve list')
 	})
 
-	it('names each record\'s schema and register by title, and keeps the id when no title can be read', async () => {
+	it("names each record's schema and register by title, and keeps the id when no title can be read", async () => {
 		axios.get.mockImplementation((url) => {
 			if (url === LIST_URL) {
 				return Promise.resolve({ data: LIST })
@@ -149,8 +149,12 @@ describe('DestructionListReview', () => {
 
 		expect(rendered.vm.entries[0].schema).toBe('Generated Document')
 		expect(rendered.vm.entries[0].register).toBe('7')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/schemas/12')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/registers/7')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/schemas/12',
+		)
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/registers/7',
+		)
 	})
 
 	it("falls back to the route's id", async () => {

@@ -39,7 +39,9 @@
 			</tbody>
 		</table>
 		<p v-if="truncated" class="signing-sources__hint">
-			{{ t('filinq', 'Only the first requests were counted; there are more.') }}
+			{{
+				t('filinq', 'Only the first requests were counted; there are more.')
+			}}
 		</p>
 	</NcSettingsSection>
 </template>

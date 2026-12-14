@@ -64,7 +64,12 @@ export function isAbsentLeaf(provider, enabled) {
  */
 export function absentLeafIds(providers, enabled) {
 	return (Array.isArray(providers) ? providers : [])
-		.filter((provider) => provider !== null && typeof provider === 'object' && typeof provider.id === 'string')
+		.filter(
+			(provider) =>
+				provider !== null
+				&& typeof provider === 'object'
+				&& typeof provider.id === 'string',
+		)
 		.filter((provider) => isAbsentLeaf(provider, enabled))
 		.map((provider) => provider.id)
 }
@@ -80,6 +85,8 @@ export function absentLeafIds(providers, enabled) {
  * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 export function hiddenLeafTabs(pageHidden, providers, enabled) {
-	const own = Array.isArray(pageHidden) ? pageHidden.filter((id) => typeof id === 'string') : []
+	const own = Array.isArray(pageHidden)
+		? pageHidden.filter((id) => typeof id === 'string')
+		: []
 	return [...new Set([...own, ...absentLeafIds(providers, enabled)])]
 }

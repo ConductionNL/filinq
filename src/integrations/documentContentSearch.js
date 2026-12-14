@@ -71,9 +71,10 @@ export function contentUnavailable(body) {
  * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.3
  */
 export function unreadFileIds(body) {
-	const ids = body && body.content && Array.isArray(body.content.unreadFileIds)
-		? body.content.unreadFileIds
-		: []
+	const ids =
+		body && body.content && Array.isArray(body.content.unreadFileIds)
+			? body.content.unreadFileIds
+			: []
 	return ids.map(Number).filter((id) => Number.isInteger(id) && id > 0)
 }
 
@@ -93,8 +94,16 @@ export async function readFiles(fileIds, requestToken) {
 	for (const fileId of fileIds) {
 		try {
 			const response = await fetch(
-				generateUrl('/apps/openregister/api/files/{id}/extract', { id: fileId }),
-				{ method: 'POST', headers: { requesttoken: requestToken, Accept: 'application/json' } },
+				generateUrl('/apps/openregister/api/files/{id}/extract', {
+					id: fileId,
+				}),
+				{
+					method: 'POST',
+					headers: {
+						requesttoken: requestToken,
+						Accept: 'application/json',
+					},
+				},
 			)
 			if (response.ok) {
 				read++

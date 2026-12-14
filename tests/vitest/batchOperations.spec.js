@@ -34,7 +34,9 @@ describe('batch operations', () => {
 	})
 
 	it('builds the batch endpoint URLs with an encoded id', () => {
-		expect(batchUrl('a b', 'cancel')).toBe('/index.php/apps/filinq/api/anonymization/batch/a%20b/cancel')
+		expect(batchUrl('a b', 'cancel')).toBe(
+			'/index.php/apps/filinq/api/anonymization/batch/a%20b/cancel',
+		)
 	})
 
 	it('offers cancel only while the batch can still stop, and resume only after it stopped', () => {
@@ -49,8 +51,15 @@ describe('batch operations', () => {
 	})
 
 	it('resumes a completed batch only while it has files in error', () => {
-		expect(canResume('completed', [{ status: 'anonymized' }, { status: 'error' }])).toBe(true)
-		expect(canResume('completed', [{ status: 'anonymized' }, { status: 'prohibitionViolation' }])).toBe(false)
+		expect(
+			canResume('completed', [{ status: 'anonymized' }, { status: 'error' }]),
+		).toBe(true)
+		expect(
+			canResume('completed', [
+				{ status: 'anonymized' },
+				{ status: 'prohibitionViolation' },
+			]),
+		).toBe(false)
 		expect(canResume('completed', null)).toBe(false)
 		expect(canResume('review', [{ status: 'error' }])).toBe(false)
 	})
@@ -58,7 +67,13 @@ describe('batch operations', () => {
 	it('lists the QA-sampled files with their outcome, pending when none is recorded', () => {
 		const samples = qaSamples([
 			{ fileId: 1, fileName: 'a.pdf', status: 'anonymized' },
-			{ fileId: 2, fileName: 'b.pdf', relativePath: 'stukken/b.pdf', qaSampled: true, qaOutcome: 'corrected' },
+			{
+				fileId: 2,
+				fileName: 'b.pdf',
+				relativePath: 'stukken/b.pdf',
+				qaSampled: true,
+				qaOutcome: 'corrected',
+			},
 			{ fileId: 3, fileName: 'c.pdf', qaSampled: true },
 		])
 
@@ -71,13 +86,21 @@ describe('batch operations', () => {
 
 	it('posts cancel and resume to the batch, and reads its status', async () => {
 		post.mockResolvedValue({ data: { batchStatus: 'cancelling' } })
-		get.mockResolvedValue({ data: { batchStatus: 'anonymizing', progressPercent: 40 } })
+		get.mockResolvedValue({
+			data: { batchStatus: 'anonymizing', progressPercent: 40 },
+		})
 
 		expect(await cancelBatch('b-1')).toEqual({ batchStatus: 'cancelling' })
-		expect(post).toHaveBeenLastCalledWith('/index.php/apps/filinq/api/anonymization/batch/b-1/cancel')
+		expect(post).toHaveBeenLastCalledWith(
+			'/index.php/apps/filinq/api/anonymization/batch/b-1/cancel',
+		)
 		await resumeBatch('b-1')
-		expect(post).toHaveBeenLastCalledWith('/index.php/apps/filinq/api/anonymization/batch/b-1/resume')
+		expect(post).toHaveBeenLastCalledWith(
+			'/index.php/apps/filinq/api/anonymization/batch/b-1/resume',
+		)
 		expect((await getBatchStatus('b-1')).progressPercent).toBe(40)
-		expect(get).toHaveBeenCalledWith('/index.php/apps/filinq/api/anonymization/batch/b-1/status')
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/anonymization/batch/b-1/status',
+		)
 	})
 })

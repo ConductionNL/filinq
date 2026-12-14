@@ -342,7 +342,10 @@ test.describe('consent workflow — retroactive policy application', () => {
 		const put = await req.put(`${API}/consents/${f.consentId}`, {
 			headers: jsonHeaders(token),
 			// Recording an objection needs evidence (ConsentStatusEvents).
-			data: { consentStatus: 'objection_received', evidence: 'Objection received by e-mail' },
+			data: {
+				consentStatus: 'objection_received',
+				evidence: 'Objection received by e-mail',
+			},
 		})
 		expect(put.status()).toBe(200)
 		const before = await getConsent(req, token, f.consentId)

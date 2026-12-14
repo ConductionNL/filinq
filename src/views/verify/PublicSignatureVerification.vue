@@ -42,9 +42,17 @@ SPDX-License-Identifier: EUPL-1.2
 							:class="`public-verification__chip--${signature.status}`">
 							{{ statusLabel(signature.status) }}
 						</span>
-						<span data-testid="verification-signer">{{ signer(signature) }}</span>
-						<span v-if="signature.level" class="public-verification__level">
-							{{ t('filinq', 'Level: {level}', { level: signature.level }) }}
+						<span data-testid="verification-signer">{{
+							signer(signature)
+						}}</span>
+						<span
+							v-if="signature.level"
+							class="public-verification__level">
+							{{
+								t('filinq', 'Level: {level}', {
+									level: signature.level,
+								})
+							}}
 						</span>
 					</li>
 				</ul>
@@ -55,20 +63,35 @@ SPDX-License-Identifier: EUPL-1.2
 
 				<h2>{{ t('filinq', 'Compare your copy') }}</h2>
 				<p class="public-verification__hint">
-					{{ t('filinq', 'Pick your copy of the document to check it is the one that was signed. The file stays on your device; nothing is uploaded.') }}
+					{{
+						t(
+							'filinq',
+							'Pick your copy of the document to check it is the one that was signed. The file stays on your device; nothing is uploaded.',
+						)
+					}}
 				</p>
 				<label class="public-verification__pick">
 					<span>{{ t('filinq', 'Your copy') }}</span>
 					<input
 						type="file"
 						data-testid="verification-copy"
-						@change="compareCopy">
+						@change="compareCopy" />
 				</label>
 				<NcNoteCard
 					v-if="match !== null"
 					:type="match ? 'success' : 'error'"
 					data-testid="verification-copy-result">
-					{{ match ? t('filinq', 'Your copy is the document that was signed.') : t('filinq', 'Your copy is not the document that was signed.') }}
+					{{
+						match
+							? t(
+									'filinq',
+									'Your copy is the document that was signed.',
+								)
+							: t(
+									'filinq',
+									'Your copy is not the document that was signed.',
+								)
+					}}
 				</NcNoteCard>
 			</template>
 		</template>
@@ -175,7 +198,10 @@ export default {
 				return
 			}
 			try {
-				this.match = copyMatches(await sha256Hex(file), this.verdict.contentHash)
+				this.match = copyMatches(
+					await sha256Hex(file),
+					this.verdict.contentHash,
+				)
 			} catch {
 				this.match = null
 			}
@@ -188,14 +214,16 @@ export default {
 .public-verification {
 	max-width: 720px;
 	margin: 0 auto;
-	padding: calc(var(--default-grid-baseline) * 6) calc(var(--default-grid-baseline) * 4);
+	padding: calc(var(--default-grid-baseline) * 6)
+		calc(var(--default-grid-baseline) * 4);
 	color: var(--color-main-text);
 }
 
 .public-verification__facts {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	gap: calc(var(--default-grid-baseline) * 2) calc(var(--default-grid-baseline) * 4);
+	gap: calc(var(--default-grid-baseline) * 2)
+		calc(var(--default-grid-baseline) * 4);
 }
 
 .public-verification__facts dt {

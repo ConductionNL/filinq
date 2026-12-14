@@ -118,7 +118,9 @@ export default {
 				this.preview = { to: data?.to || '', subject: data?.subject || '' }
 			} catch (err) {
 				this.preview = null
-				this.previewError = err.response?.data?.error || t('filinq', 'The recipient could not be looked up.')
+				this.previewError =
+					err.response?.data?.error
+					|| t('filinq', 'The recipient could not be looked up.')
 			} finally {
 				this.loading = false
 			}
@@ -141,7 +143,8 @@ export default {
 .correspondence-send__preview {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	gap: calc(var(--default-grid-baseline) * 1) calc(var(--default-grid-baseline) * 4);
+	gap: calc(var(--default-grid-baseline) * 1)
+		calc(var(--default-grid-baseline) * 4);
 	margin-block-end: calc(var(--default-grid-baseline) * 3);
 }
 

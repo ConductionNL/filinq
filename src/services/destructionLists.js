@@ -240,12 +240,26 @@ export async function loadHolds(uuids, read = holdStatus) {
  * @return {Promise<Object<string, string>>} Title per id.
  * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-vernietigingslijst-review-and-approval-surface-req-ddare-004
  */
-export async function loadTitles(kind, ids, read = (url) => axios.get(url).then((response) => response.data)) {
+export async function loadTitles(
+	kind,
+	ids,
+	read = (url) => axios.get(url).then((response) => response.data),
+) {
 	const unique = [
-		...new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === 'string' && id !== '')),
+		...new Set(
+			(Array.isArray(ids) ? ids : []).filter(
+				(id) => typeof id === 'string' && id !== '',
+			),
+		),
 	]
 	const bodies = await Promise.all(
-		unique.map((id) => read(generateUrl(`/apps/openregister/api/${kind}/${encodeURIComponent(id)}`)).catch(() => null)),
+		unique.map((id) =>
+			read(
+				generateUrl(
+					`/apps/openregister/api/${kind}/${encodeURIComponent(id)}`,
+				),
+			).catch(() => null),
+		),
 	)
 	const titles = {}
 	unique.forEach((id, index) => {

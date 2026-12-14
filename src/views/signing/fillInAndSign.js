@@ -52,7 +52,12 @@ export function signBody(signerId, fields, values) {
  */
 export function fieldErrorsOf(error) {
 	const data = error?.response?.data
-	if (error?.response?.status !== 422 || !data || typeof data.fieldErrors !== 'object' || data.fieldErrors === null) {
+	if (
+		error?.response?.status !== 422
+		|| !data
+		|| typeof data.fieldErrors !== 'object'
+		|| data.fieldErrors === null
+	) {
 		return {}
 	}
 	const errors = {}

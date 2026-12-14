@@ -125,10 +125,17 @@ function minimalPdf(text: string, extra: string[] = []): Buffer {
  * @param bytes The content.
  * @return The file id.
  */
-async function upload(request: APIRequestContext, name: string, bytes: Buffer): Promise<number> {
+async function upload(
+	request: APIRequestContext,
+	name: string,
+	bytes: Buffer,
+): Promise<number> {
 	const url = `/remote.php/dav/files/${USER}/${encodeURIComponent(name)}`
 	// A session cookie alone is refused by WebDAV for anything but GET: the OCS header stands in for the CSRF token.
-	const put = await request.put(url, { data: bytes, headers: { ...OCS, 'Content-Type': 'application/pdf' } })
+	const put = await request.put(url, {
+		data: bytes,
+		headers: { ...OCS, 'Content-Type': 'application/pdf' },
+	})
 	expect([201, 204], `PUT ${name}`).toContain(put.status())
 	written.push(url)
 
@@ -137,7 +144,9 @@ async function upload(request: APIRequestContext, name: string, bytes: Buffer): 
 		headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
 		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 	})
-	const id = Number(/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await find.text())?.[1] ?? 0)
+	const id = Number(
+		/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await find.text())?.[1] ?? 0,
+	)
 	expect(id, `file id of ${name}`).toBeGreaterThan(0)
 
 	return id
@@ -151,7 +160,11 @@ async function upload(request: APIRequestContext, name: string, bytes: Buffer): 
  * @param signerCount How many signer records to create.
  * @return The request id, its signer ids and the document's file id.
  */
-async function createRequest(request: APIRequestContext, label: string, signerCount: number): Promise<Created & { fileId: number }> {
+async function createRequest(
+	request: APIRequestContext,
+	label: string,
+	signerCount: number,
+): Promise<Created & { fileId: number }> {
 	const name = `${RUN}-${label}.pdf`
 	const fileId = await upload(request, name, minimalPdf(`${RUN} ${label}`))
 	const res = await request.post(`${API}/signing/requests`, {
@@ -162,7 +175,11 @@ async function createRequest(request: APIRequestContext, label: string, signerCo
 			signatureLevel: 'SES',
 			provider: 'native',
 			signingMode: 'sequential',
-			signers: Array.from({ length: signerCount }, (_, order) => ({ userId: USER, displayName: USER, order })),
+			signers: Array.from({ length: signerCount }, (_, order) => ({
+				userId: USER,
+				displayName: USER,
+				order,
+			})),
 		},
 	})
 	expect(res.status(), await res.text()).toBe(201)
@@ -182,8 +199,15 @@ async function createRequest(request: APIRequestContext, label: string, signerCo
  * @param id The request id.
  * @param signerId The signer record id.
  */
-async function sign(request: APIRequestContext, id: string, signerId: string): Promise<void> {
-	const res = await request.post(`${API}/signing/requests/${id}/sign`, { headers: OCS, data: { signerId } })
+async function sign(
+	request: APIRequestContext,
+	id: string,
+	signerId: string,
+): Promise<void> {
+	const res = await request.post(`${API}/signing/requests/${id}/sign`, {
+		headers: OCS,
+		data: { signerId },
+	})
 	expect(res.status(), `sign ${signerId}: ${await res.text()}`).toBeLessThan(300)
 }
 
@@ -194,7 +218,10 @@ async function sign(request: APIRequestContext, id: string, signerId: string): P
  * @param id The request id.
  * @return The stored request.
  */
-async function readRequest(request: APIRequestContext, id: string): Promise<Record<string, any>> {
+async function readRequest(
+	request: APIRequestContext,
+	id: string,
+): Promise<Record<string, any>> {
 	const res = await request.get(`${API}/signing/requests/${id}`, { headers: OCS })
 	expect(res.ok(), `GET request ${id} -> ${res.status()}`).toBeTruthy()
 
@@ -208,8 +235,14 @@ async function readRequest(request: APIRequestContext, id: string): Promise<Reco
  * @param signerId The signer record id.
  * @return The stored signer record.
  */
-async function readSigner(request: APIRequestContext, signerId: string): Promise<Record<string, any>> {
-	const res = await request.get(`${OR_API}/objects/filinq/signerRecord/${signerId}`, { headers: OCS })
+async function readSigner(
+	request: APIRequestContext,
+	signerId: string,
+): Promise<Record<string, any>> {
+	const res = await request.get(
+		`${OR_API}/objects/filinq/signerRecord/${signerId}`,
+		{ headers: OCS },
+	)
 	expect(res.ok(), `signer record ${signerId} -> ${res.status()}`).toBeTruthy()
 
 	return res.json()
@@ -222,8 +255,13 @@ async function readSigner(request: APIRequestContext, signerId: string): Promise
  * @param fileId The file id.
  * @return The verification answer.
  */
-async function verify(request: APIRequestContext, fileId: number | string): Promise<Record<string, any>> {
-	const res = await request.get(`${API}/signing/verify/${fileId}`, { headers: OCS })
+async function verify(
+	request: APIRequestContext,
+	fileId: number | string,
+): Promise<Record<string, any>> {
+	const res = await request.get(`${API}/signing/verify/${fileId}`, {
+		headers: OCS,
+	})
 	expect(res.status(), `GET verify/${fileId}`).toBe(200)
 
 	return res.json()
@@ -234,21 +272,29 @@ test.describe('signing trust rebuild', () => {
 
 	test.afterAll(async ({ request }) => {
 		for (const id of createdRequests) {
-			await request.delete(`${API}/signing/requests/${id}`, { headers: OCS }).catch(() => {})
+			await request
+				.delete(`${API}/signing/requests/${id}`, { headers: OCS })
+				.catch(() => {})
 		}
 		for (const url of written) {
 			await request.delete(url, { headers: OCS }).catch(() => {})
 		}
 	})
 
-	test('a genuine native signature verifies as verified with its signer, timestamp and level', async ({ page, request }) => {
+	test('a genuine native signature verifies as verified with its signer, timestamp and level', async ({
+		page,
+		request,
+	}) => {
 		const created = await createRequest(request, 'genuine', 1)
 		await sign(request, created.id, created.signerIds[0])
 		expect((await readRequest(request, created.id)).status).toBe('COMPLETED')
 
 		const result = await verify(request, created.fileId)
 		const reasons = (result.signatures ?? []).map((s: any) => s.reason)
-		test.skip(reasons.includes('signing-secret-not-configured'), 'The instance has no signing secret, so no native signature can verify')
+		test.skip(
+			reasons.includes('signing-secret-not-configured'),
+			'The instance has no signing secret, so no native signature can verify',
+		)
 
 		expect(result.signatures).toHaveLength(1)
 		const signature = result.signatures[0]
@@ -263,12 +309,21 @@ test.describe('signing trust rebuild', () => {
 
 		// The verify page renders the engine's verdict.
 		await go(page, `signing/verify/${created.fileId}`)
-		await expect(page.locator('.verdict-badge')).toHaveText(/^(Verified|Geverifieerd)$/, { timeout: 30_000 })
-		await expect(page.locator('.signature-list .status-badge')).toHaveText([/^(Verified|Geverifieerd)$/])
-		await expect(page.locator('.signature-list .signer')).toHaveText([String(signature.signer)])
+		await expect(page.locator('.verdict-badge')).toHaveText(
+			/^(Verified|Geverifieerd)$/,
+			{ timeout: 30_000 },
+		)
+		await expect(page.locator('.signature-list .status-badge')).toHaveText([
+			/^(Verified|Geverifieerd)$/,
+		])
+		await expect(page.locator('.signature-list .signer')).toHaveText([
+			String(signature.signer),
+		])
 	})
 
-	test('a QES request naming the native provider is refused with 400 and nothing is stored', async ({ request }) => {
+	test('a QES request naming the native provider is refused with 400 and nothing is stored', async ({
+		request,
+	}) => {
 		const name = `${RUN}-qes-native.pdf`
 		const fileId = await upload(request, name, minimalPdf(`${RUN} qes`))
 
@@ -285,43 +340,67 @@ test.describe('signing trust rebuild', () => {
 		})
 		expect(res.status()).toBe(400)
 		const body = await res.json()
-		expect(body.id ?? body.uuid, 'a refusal carries no request id').toBeUndefined()
+		expect(
+			body.id ?? body.uuid,
+			'a refusal carries no request id',
+		).toBeUndefined()
 
-		const list = await (await request.get(`${API}/signing/requests`, { headers: OCS })).json()
-		const rows: Array<Record<string, any>> = Array.isArray(list) ? list : (list.results ?? list.data ?? [])
-		expect(rows.filter((r) => r.documentName === name), 'no signing request was persisted').toHaveLength(0)
+		const list = await (
+			await request.get(`${API}/signing/requests`, { headers: OCS })
+		).json()
+		const rows: Array<Record<string, any>> = Array.isArray(list)
+			? list
+			: (list.results ?? list.data ?? [])
+		expect(
+			rows.filter((r) => r.documentName === name),
+			'no signing request was persisted',
+		).toHaveLength(0)
 	})
 
-	test('declining a completed request is refused and leaves the request and the signer as they were', async ({ request }) => {
+	test('declining a completed request is refused and leaves the request and the signer as they were', async ({
+		request,
+	}) => {
 		const created = await createRequest(request, 'decline-completed', 1)
 		await sign(request, created.id, created.signerIds[0])
 		expect((await readRequest(request, created.id)).status).toBe('COMPLETED')
 		const signerBefore = await readSigner(request, created.signerIds[0])
 		expect(signerBefore.status).toBe('SIGNED')
 
-		const res = await request.post(`${API}/signing/requests/${created.id}/decline`, {
-			headers: OCS,
-			data: { signerId: created.signerIds[0], reason: 'too late' },
-		})
+		const res = await request.post(
+			`${API}/signing/requests/${created.id}/decline`,
+			{
+				headers: OCS,
+				data: { signerId: created.signerIds[0], reason: 'too late' },
+			},
+		)
 		expect(res.status(), 'the decline is refused').toBeGreaterThanOrEqual(400)
-		expect(await res.text(), 'the refusal leaks no exception text').not.toMatch(/Cannot decline request in status/)
+		expect(await res.text(), 'the refusal leaks no exception text').not.toMatch(
+			/Cannot decline request in status/,
+		)
 
 		expect((await readRequest(request, created.id)).status).toBe('COMPLETED')
 		const signerAfter = await readSigner(request, created.signerIds[0])
 		expect(signerAfter.status).toBe('SIGNED')
-		expect(signerAfter.declineReason ?? null).toBe(signerBefore.declineReason ?? null)
+		expect(signerAfter.declineReason ?? null).toBe(
+			signerBefore.declineReason ?? null,
+		)
 	})
 
-	test('a pending signer of a request in progress declines with a reason, and the decline is audited', async ({ request }) => {
+	test('a pending signer of a request in progress declines with a reason, and the decline is audited', async ({
+		request,
+	}) => {
 		const created = await createRequest(request, 'decline-in-progress', 2)
 		await sign(request, created.id, created.signerIds[0])
 		expect((await readRequest(request, created.id)).status).toBe('IN_PROGRESS')
 
 		const reason = `Not my document (${RUN})`
-		const res = await request.post(`${API}/signing/requests/${created.id}/decline`, {
-			headers: OCS,
-			data: { signerId: created.signerIds[1], reason },
-		})
+		const res = await request.post(
+			`${API}/signing/requests/${created.id}/decline`,
+			{
+				headers: OCS,
+				data: { signerId: created.signerIds[1], reason },
+			},
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const answered = await res.json()
 		expect(answered.status).toBe('DECLINED')
@@ -332,19 +411,32 @@ test.describe('signing trust rebuild', () => {
 		expect(signer.status).toBe('DECLINED')
 		expect(signer.declineReason).toBe(reason)
 
-		const audit = await request.get(`${API}/signing/requests/${created.id}/audit`, { headers: OCS })
+		const audit = await request.get(
+			`${API}/signing/requests/${created.id}/audit`,
+			{ headers: OCS },
+		)
 		expect(audit.ok(), `GET audit -> ${audit.status()}`).toBeTruthy()
 		const entries = (await audit.json()) as Array<Record<string, any>>
-		expect(entries.filter((e) => e.action === 'docudesk.signing.DECLINED'), 'one DECLINED audit entry').toHaveLength(1)
+		expect(
+			entries.filter((e) => e.action === 'docudesk.signing.DECLINED'),
+			'one DECLINED audit entry',
+		).toHaveLength(1)
 	})
 
-	test('a PDF with an external signature and no Filinq marker reads unverifiable, not tampered', async ({ page, request }) => {
+	test('a PDF with an external signature and no Filinq marker reads unverifiable, not tampered', async ({
+		page,
+		request,
+	}) => {
 		let fileId: number | string = EXTERNAL_FILE_ID
 		if (fileId === '') {
 			// A signature field whose value is a /Type /Sig dictionary, as a CMS signer writes it.
-			fileId = await upload(request, `${RUN}-external.pdf`, minimalPdf(`${RUN} external`, [
-				'<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached /ByteRange [0 0 0 0] /Contents <3082000000> /Name (External signer) >>',
-			]))
+			fileId = await upload(
+				request,
+				`${RUN}-external.pdf`,
+				minimalPdf(`${RUN} external`, [
+					'<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached /ByteRange [0 0 0 0] /Contents <3082000000> /Name (External signer) >>',
+				]),
+			)
 		}
 
 		const result = await verify(request, fileId)
@@ -358,10 +450,15 @@ test.describe('signing trust rebuild', () => {
 		expect(result.isValid).toBe(false)
 
 		await go(page, `signing/verify/${fileId}`)
-		await expect(page.locator('.verdict-badge')).toHaveText(/^(Unverifiable|Niet verifieerbaar)$/, { timeout: 30_000 })
+		await expect(page.locator('.verdict-badge')).toHaveText(
+			/^(Unverifiable|Niet verifieerbaar)$/,
+			{ timeout: 30_000 },
+		)
 		await expect(page.locator('.signature-list .reason').first()).toContainText(
 			/External signature, not yet supported|Externe handtekening, nog niet ondersteund/,
 		)
-		await expect(page.locator('.verdict-badge')).not.toHaveText(/Tampered|Gemanipuleerd/)
+		await expect(page.locator('.verdict-badge')).not.toHaveText(
+			/Tampered|Gemanipuleerd/,
+		)
 	})
 })

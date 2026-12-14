@@ -243,7 +243,8 @@ test.describe('Final documents are frozen against change', () => {
 		// The predecessor's final banner is on screen before the correction
 		// is written, so wait for the correction's own answer, not the banner.
 		const corrected = page.waitForResponse(
-			(res) => res.url().includes(`/api/documents/${fileId}/final/correction`)
+			(res) =>
+				res.url().includes(`/api/documents/${fileId}/final/correction`)
 				&& res.request().method() === 'POST',
 		)
 		await page.getByTestId('cn-dialog-actions-submit').click()

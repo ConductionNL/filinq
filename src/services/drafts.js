@@ -36,7 +36,9 @@ const READ_ONLY_FIELDS = ['@self', 'id', 'uuid', 'finishedDocumentId']
  * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.2
  */
 export function expiresAt(now = new Date()) {
-	return new Date(now.getTime() + DRAFT_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString()
+	return new Date(
+		now.getTime() + DRAFT_TTL_DAYS * 24 * 60 * 60 * 1000,
+	).toISOString()
 }
 
 /**
@@ -58,7 +60,9 @@ function objectUrl(id) {
  */
 function writable(draft) {
 	return Object.fromEntries(
-		Object.entries(draft || {}).filter(([key]) => !READ_ONLY_FIELDS.includes(key)),
+		Object.entries(draft || {}).filter(
+			([key]) => !READ_ONLY_FIELDS.includes(key),
+		),
 	)
 }
 
@@ -95,7 +99,12 @@ export function isOpen(draft) {
  * @return {Promise<object>} `{ ok, data: { id, stage, html, warnings, expiresAt } }`, or the refusal (409 for a plain-language template).
  * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.2
  */
-export function createDraft({ templateId, dataRefs = [], options = {}, origin = 'document' }) {
+export function createDraft({
+	templateId,
+	dataRefs = [],
+	options = {},
+	origin = 'document',
+}) {
 	return answer(
 		axios.post(generateUrl('/apps/filinq/api/documents/drafts'), {
 			templateId,
@@ -163,7 +172,18 @@ export function discardDraft(id) {
  * @return {Promise<object>} `{ ok, data }` with the saved draft, or the refusal.
  * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.4
  */
-export function saveWizardDraft({ draft = null, templateId, templateName = '', wizard, answers, step, format = 'pdf' }, now = new Date()) {
+export function saveWizardDraft(
+	{
+		draft = null,
+		templateId,
+		templateName = '',
+		wizard,
+		answers,
+		step,
+		format = 'pdf',
+	},
+	now = new Date(),
+) {
 	const fields = {
 		wizardId: String(wizard?.uuid || ''),
 		wizardAnswers: { ...(answers || {}) },
@@ -212,7 +232,10 @@ export function resumeRoute(draft) {
  */
 async function jsonBody(data) {
 	try {
-		const text = typeof data?.text === 'function' ? await data.text() : JSON.stringify(data ?? {})
+		const text =
+			typeof data?.text === 'function'
+				? await data.text()
+				: JSON.stringify(data ?? {})
 		return JSON.parse(text || '{}')
 	} catch {
 		return {}
@@ -230,17 +253,29 @@ async function jsonBody(data) {
 export async function finishDraft(id) {
 	try {
 		const response = await axios.post(
-			generateUrl(`/apps/filinq/api/documents/drafts/${encodeURIComponent(id)}/finish`),
+			generateUrl(
+				`/apps/filinq/api/documents/drafts/${encodeURIComponent(id)}/finish`,
+			),
 			{},
 			{ responseType: 'blob' },
 		)
 		const type = String(response.headers?.['content-type'] || '')
 		if (type.includes('application/json')) {
-			return { ok: true, data: null, json: await jsonBody(response.data), filename: '' }
+			return {
+				ok: true,
+				data: null,
+				json: await jsonBody(response.data),
+				filename: '',
+			}
 		}
 		const disposition = String(response.headers?.['content-disposition'] || '')
 		const match = disposition.match(/filename="?([^";]+)"?/)
-		return { ok: true, data: response.data, json: null, filename: match ? match[1] : 'document' }
+		return {
+			ok: true,
+			data: response.data,
+			json: null,
+			filename: match ? match[1] : 'document',
+		}
 	} catch (error) {
 		const body = await jsonBody(error?.response?.data)
 		return {
@@ -265,7 +300,11 @@ export async function templateEditability(templateId) {
 		return { known: false, editable: false }
 	}
 	const result = await answer(
-		axios.get(generateUrl(`/apps/filinq/api/templates/${encodeURIComponent(templateId)}`)),
+		axios.get(
+			generateUrl(
+				`/apps/filinq/api/templates/${encodeURIComponent(templateId)}`,
+			),
+		),
 	)
 	if (!result.ok || !result.data || typeof result.data !== 'object') {
 		return { known: false, editable: true }

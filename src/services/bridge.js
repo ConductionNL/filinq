@@ -35,10 +35,9 @@ export async function fetchSourceBadges(fileIds = []) {
 	if (fileIds.length === 0) {
 		return {}
 	}
-	const response = await axios.get(
-		generateUrl('/apps/filinq/api/bridge/badges'),
-		{ params: { fileIds: fileIds.join(',') } },
-	)
+	const response = await axios.get(generateUrl('/apps/filinq/api/bridge/badges'), {
+		params: { fileIds: fileIds.join(',') },
+	})
 	const badges = response.data?.badges
 	if (!badges || typeof badges !== 'object') {
 		return {}

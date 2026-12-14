@@ -18,9 +18,15 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), post: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 jest.mock('@nextcloud/vue', () => ({
@@ -35,7 +41,13 @@ jest.mock('@nextcloud/vue', () => ({
 const URL = '/index.php/apps/filinq/api/page-layouts'
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
-const BRIEF = { name: 'Brief', layoutVersion: 3, paperSize: 'A5', orientation: 'landscape', header: 'Gemeente' }
+const BRIEF = {
+	name: 'Brief',
+	layoutVersion: 3,
+	paperSize: 'A5',
+	orientation: 'landscape',
+	header: 'Gemeente',
+}
 
 /**
  * Render the section after its load settles.
@@ -53,7 +65,9 @@ beforeEach(() => {
 })
 
 test('the active layouts are listed after a new-layout choice', async () => {
-	axios.get.mockResolvedValue({ data: { results: [BRIEF, { name: 'Besluit', layoutVersion: 1 }] } })
+	axios.get.mockResolvedValue({
+		data: { results: [BRIEF, { name: 'Besluit', layoutVersion: 1 }] },
+	})
 
 	const page = await render()
 
@@ -90,7 +104,14 @@ test('a refused load is reported', async () => {
 test('choosing a layout fills the form and loads its versions', async () => {
 	axios.get.mockResolvedValueOnce({ data: { results: [BRIEF] } })
 	const page = await render()
-	axios.get.mockResolvedValueOnce({ data: { results: [{ uuid: 'v3', layoutVersion: 3, active: true }, { uuid: 'v2', layoutVersion: 2 }] } })
+	axios.get.mockResolvedValueOnce({
+		data: {
+			results: [
+				{ uuid: 'v3', layoutVersion: 3, active: true },
+				{ uuid: 'v2', layoutVersion: 2 },
+			],
+		},
+	})
 
 	page.vm.selected = 'Brief'
 	await page.vm.choose('Brief')
@@ -99,7 +120,9 @@ test('choosing a layout fills the form and loads its versions', async () => {
 	expect(axios.get).toHaveBeenLastCalledWith(URL, { params: { name: 'Brief' } })
 	expect(page.vm.form).toEqual(formFromLayout(BRIEF))
 	expect(page.vm.versions).toHaveLength(2)
-	expect(page.html()).toContain('Version {version}. Saving makes version {next}. {"version":3,"next":4}')
+	expect(page.html()).toContain(
+		'Version {version}. Saving makes version {next}. {"version":3,"next":4}',
+	)
 	expect(page.html()).toContain('(in use)')
 	page.unmount()
 })
@@ -152,13 +175,17 @@ test('saving a new layout creates it under its trimmed name and selects it', asy
 	page.vm.form.name = '  Brief '
 	const fields = layoutPayload(page.vm.form)
 	axios.get.mockResolvedValueOnce({ data: { results: [BRIEF] } })
-	axios.get.mockResolvedValueOnce({ data: { results: [{ uuid: 'v1', layoutVersion: 1, active: true }] } })
+	axios.get.mockResolvedValueOnce({
+		data: { results: [{ uuid: 'v1', layoutVersion: 1, active: true }] },
+	})
 
 	await page.vm.save()
 
 	expect(axios.post).toHaveBeenCalledWith(URL + '/new', { name: 'Brief', fields })
 	expect(page.vm.selected).toBe('Brief')
-	expect(page.vm.versions).toEqual([{ uuid: 'v1', layoutVersion: 1, active: true }])
+	expect(page.vm.versions).toEqual([
+		{ uuid: 'v1', layoutVersion: 1, active: true },
+	])
 	expect(page.vm.saving).toBe(false)
 	expect(showSuccess).toHaveBeenCalledWith('The page layout is saved')
 	page.unmount()
@@ -187,13 +214,19 @@ test('a refused save reports the server reason, or that none was given', async (
 	const page = await render()
 	page.vm.selected = 'Brief'
 
-	axios.post.mockRejectedValueOnce({ response: { data: { error: 'The margins do not fit the paper' } } })
+	axios.post.mockRejectedValueOnce({
+		response: { data: { error: 'The margins do not fit the paper' } },
+	})
 	await page.vm.save()
-	expect(showError).toHaveBeenLastCalledWith('The page layout could not be saved: The margins do not fit the paper')
+	expect(showError).toHaveBeenLastCalledWith(
+		'The page layout could not be saved: The margins do not fit the paper',
+	)
 
 	axios.post.mockRejectedValueOnce(new Error('network'))
 	await page.vm.save()
-	expect(showError).toHaveBeenLastCalledWith('The page layout could not be saved: no reason was given')
+	expect(showError).toHaveBeenLastCalledWith(
+		'The page layout could not be saved: no reason was given',
+	)
 
 	expect(page.vm.saving).toBe(false)
 	expect(showSuccess).not.toHaveBeenCalled()
@@ -212,7 +245,9 @@ test('the margins become padding scaled to a 210 mm page', async () => {
 test('the layout select switches the layout through choose', async () => {
 	axios.get.mockResolvedValue({ data: { results: [BRIEF] } })
 	const page = await render()
-	const select = page.stubs.find((stub) => stub.name === 'NcSelect' && stub.attrs.inputLabel === 'Layout')
+	const select = page.stubs.find(
+		(stub) => stub.name === 'NcSelect' && stub.attrs.inputLabel === 'Layout',
+	)
 
 	expect(select.attrs.reduce({ id: 'Brief' })).toBe('Brief')
 	page.vm.form.name = 'typed'

@@ -180,7 +180,9 @@ test.describe('letter-email-sending: a letter goes out by email', () => {
 		const dialog = page.getByTestId('correspondence-send-dialog')
 		// By role: the switch's test id lands on its input, so the label text is
 		// not inside the element that carries it.
-		await dialog.getByRole('checkbox', { name: ATTACH_PDF }).check({ force: true })
+		await dialog
+			.getByRole('checkbox', { name: ATTACH_PDF })
+			.check({ force: true })
 		await dialog.getByRole('button', { name: SEND }).click()
 
 		await expect(page.getByTestId('correspondence-sent')).toBeVisible()

@@ -11,10 +11,7 @@ overbrengen actions.
 -->
 
 <template>
-	<section
-		v-if="objectId"
-		class="mdto-panel"
-		data-testid="mdto-panel">
+	<section v-if="objectId" class="mdto-panel" data-testid="mdto-panel">
 		<h3 class="mdto-panel__title">
 			{{ t('filinq', 'MDTO metadata') }}
 		</h3>
@@ -35,7 +32,12 @@ overbrengen actions.
 				v-if="transferred"
 				type="info"
 				data-testid="mdto-transferred">
-				{{ t('filinq', 'Transferred to the e-depot. This record is read only: it can no longer be changed.') }}
+				{{
+					t(
+						'filinq',
+						'Transferred to the e-depot. This record is read only: it can no longer be changed.',
+					)
+				}}
 			</NcNoteCard>
 
 			<dl class="mdto-panel__supplement" data-testid="mdto-supplement">
@@ -43,9 +45,7 @@ overbrengen actions.
 					<dt>{{ row.label }}</dt>
 					<dd>
 						{{ row.value || t('filinq', 'Not recorded') }}
-						<span
-							v-if="row.unconfirmed"
-							class="mdto-panel__unconfirmed">
+						<span v-if="row.unconfirmed" class="mdto-panel__unconfirmed">
 							{{ t('filinq', '(proposal, not confirmed)') }}
 						</span>
 					</dd>
@@ -102,7 +102,9 @@ overbrengen actions.
 				v-if="confirmedRestrictions.length"
 				class="mdto-panel__restrictions"
 				data-testid="mdto-restrictions">
-				<li v-for="restriction in confirmedRestrictions" :key="`${restriction.type}-${restriction.grondslag}`">
+				<li
+					v-for="restriction in confirmedRestrictions"
+					:key="`${restriction.type}-${restriction.grondslag}`">
 					{{ restrictionLabel(restriction) }}
 				</li>
 			</ul>
@@ -111,7 +113,14 @@ overbrengen actions.
 				v-if="!status.complete"
 				type="warning"
 				data-testid="mdto-incomplete">
-				<p>{{ t('filinq', 'This record cannot be transferred yet. Missing MDTO fields:') }}</p>
+				<p>
+					{{
+						t(
+							'filinq',
+							'This record cannot be transferred yet. Missing MDTO fields:',
+						)
+					}}
+				</p>
 				<ul class="mdto-panel__missing">
 					<li v-for="field in status.missing" :key="field">
 						<code>{{ field }}</code>
@@ -123,7 +132,12 @@ overbrengen actions.
 				v-if="status.mayTransfer && !status.transportConfigured"
 				type="info"
 				data-testid="mdto-manual-delivery">
-				{{ t('filinq', 'No e-depot transport is configured in OpenRegister. Download the sidecar and deliver it to the e-depot by hand.') }}
+				{{
+					t(
+						'filinq',
+						'No e-depot transport is configured in OpenRegister. Download the sidecar and deliver it to the e-depot by hand.',
+					)
+				}}
 			</NcNoteCard>
 
 			<NcNoteCard
@@ -138,9 +152,7 @@ overbrengen actions.
 					{{ t('filinq', 'Edit MDTO metadata') }}
 				</NcButton>
 				<template v-if="status.mayTransfer">
-					<NcButton
-						:href="xmlUrl"
-						data-testid="mdto-export-xml">
+					<NcButton :href="xmlUrl" data-testid="mdto-export-xml">
 						{{ t('filinq', 'Export MDTO XML') }}
 					</NcButton>
 					<NcButton :href="jsonUrl">
@@ -184,11 +196,17 @@ import {
 	transferRecord,
 } from '../services/mdto.js'
 
-const SCALAR_PROPOSALS = ['aggregatieniveau', 'dekkingInTijdBegin', 'dekkingInTijdEind']
+const SCALAR_PROPOSALS = [
+	'aggregatieniveau',
+	'dekkingInTijdBegin',
+	'dekkingInTijdEind',
+]
 
 // Loaded when the form opens: the form library is only needed then, and the
 // panel sits in the file sidebar, which loads on every file view.
-const MdtoSupplementModal = defineAsyncComponent(() => import('../modals/MdtoSupplementModal.vue'))
+const MdtoSupplementModal = defineAsyncComponent(
+	() => import('../modals/MdtoSupplementModal.vue'),
+)
 
 export default {
 	name: 'MdtoPanel',
@@ -244,11 +262,31 @@ export default {
 		coreRows() {
 			const retention = this.status?.retention || {}
 			return [
-				{ key: 'archiefnominatie', label: t('filinq', 'Appraisal'), value: retention.archiefnominatie },
-				{ key: 'bewaartermijn', label: t('filinq', 'Retention period'), value: retention.bewaartermijn },
-				{ key: 'archiefactiedatum', label: t('filinq', 'Disposal date'), value: retention.archiefactiedatum },
-				{ key: 'archiefstatus', label: t('filinq', 'Archival status'), value: retention.archiefstatus },
-				{ key: 'classificatie', label: t('filinq', 'Classification'), value: retention.classificatie },
+				{
+					key: 'archiefnominatie',
+					label: t('filinq', 'Appraisal'),
+					value: retention.archiefnominatie,
+				},
+				{
+					key: 'bewaartermijn',
+					label: t('filinq', 'Retention period'),
+					value: retention.bewaartermijn,
+				},
+				{
+					key: 'archiefactiedatum',
+					label: t('filinq', 'Disposal date'),
+					value: retention.archiefactiedatum,
+				},
+				{
+					key: 'archiefstatus',
+					label: t('filinq', 'Archival status'),
+					value: retention.archiefstatus,
+				},
+				{
+					key: 'classificatie',
+					label: t('filinq', 'Classification'),
+					value: retention.classificatie,
+				},
 			]
 		},
 
@@ -261,13 +299,49 @@ export default {
 		supplementRows() {
 			const supplement = this.status?.supplement || {}
 			const unconfirmed = supplement.proposals || []
-			const coverage = [supplement.dekkingInTijdBegin, supplement.dekkingInTijdEind].filter(Boolean).join(' – ')
+			const coverage = [
+				supplement.dekkingInTijdBegin,
+				supplement.dekkingInTijdEind,
+			]
+				.filter(Boolean)
+				.join(' – ')
 			return [
-				{ key: 'aggregatieniveau', label: t('filinq', 'Aggregation level'), value: supplement.aggregatieniveau, unconfirmed: unconfirmed.includes('aggregatieniveau') },
-				{ key: 'omschrijving', label: t('filinq', 'Description'), value: supplement.omschrijving, unconfirmed: false },
-				{ key: 'taal', label: t('filinq', 'Language'), value: supplement.taal, unconfirmed: false },
-				{ key: 'dekkingInTijd', label: t('filinq', 'Coverage in time'), value: coverage, unconfirmed: unconfirmed.includes('dekkingInTijdBegin') },
-				{ key: 'archiefvormer', label: t('filinq', 'Archive creator'), value: supplement.archiefvormerOverride || t('filinq', 'The organisation configured in OpenRegister'), unconfirmed: false },
+				{
+					key: 'aggregatieniveau',
+					label: t('filinq', 'Aggregation level'),
+					value: supplement.aggregatieniveau,
+					unconfirmed: unconfirmed.includes('aggregatieniveau'),
+				},
+				{
+					key: 'omschrijving',
+					label: t('filinq', 'Description'),
+					value: supplement.omschrijving,
+					unconfirmed: false,
+				},
+				{
+					key: 'taal',
+					label: t('filinq', 'Language'),
+					value: supplement.taal,
+					unconfirmed: false,
+				},
+				{
+					key: 'dekkingInTijd',
+					label: t('filinq', 'Coverage in time'),
+					value: coverage,
+					unconfirmed: unconfirmed.includes('dekkingInTijdBegin'),
+				},
+				{
+					key: 'archiefvormer',
+					label: t('filinq', 'Archive creator'),
+					value:
+						supplement.archiefvormerOverride
+						|| t(
+							'filinq',
+							'The organisation configured in OpenRegister',
+						),
+
+					unconfirmed: false,
+				},
 			]
 		},
 
@@ -286,9 +360,16 @@ export default {
 			}
 			return SCALAR_PROPOSALS.filter((field) => {
 				const proposal = this.status?.proposals?.[field]
-				return proposal
-					&& (!supplement[field] || (supplement.proposals || []).includes(field))
-			}).map((field) => ({ field, label: labels[field], value: this.status.proposals[field].value }))
+				return (
+					proposal
+					&& (!supplement[field]
+						|| (supplement.proposals || []).includes(field))
+				)
+			}).map((field) => ({
+				field,
+				label: labels[field],
+				value: this.status.proposals[field].value,
+			}))
 		},
 
 		/**
@@ -308,7 +389,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/tasks.md#3-frontend
 		 */
 		confirmedRestrictions() {
-			return (this.status?.supplement?.beperkingGebruik || []).filter((entry) => entry.proposed !== true)
+			return (this.status?.supplement?.beperkingGebruik || []).filter(
+				(entry) => entry.proposed !== true,
+			)
 		},
 
 		/**
@@ -382,7 +465,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/tasks.md#3-frontend
 		 */
 		restrictionLabel(restriction) {
-			return [restriction.type, restriction.grondslag, restriction.omschrijving].filter(Boolean).join(' — ')
+			return [
+				restriction.type,
+				restriction.grondslag,
+				restriction.omschrijving,
+			]
+				.filter(Boolean)
+				.join(' — ')
 		},
 
 		/**
@@ -393,7 +482,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/tasks.md#3-frontend
 		 */
 		accept(proposal) {
-			return this.save(acceptProposal(this.status.supplement, proposal.field, proposal.value))
+			return this.save(
+				acceptProposal(
+					this.status.supplement,
+					proposal.field,
+					proposal.value,
+				),
+			)
 		},
 
 		/**
@@ -405,7 +500,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/tasks.md#3-frontend
 		 */
 		decide(restriction, accepted) {
-			return this.save(decideRestriction(this.status.supplement, restriction, accepted))
+			return this.save(
+				decideRestriction(this.status.supplement, restriction, accepted),
+			)
 		},
 
 		/**
@@ -417,7 +514,11 @@ export default {
 		 */
 		async save(changes) {
 			this.busy = true
-			const result = await saveSupplement(this.status.supplement || {}, changes, this.subject)
+			const result = await saveSupplement(
+				this.status.supplement || {},
+				changes,
+				this.subject,
+			)
 			this.busy = false
 			if (!result.ok) {
 				this.transferMessage = { type: 'error', text: result.error }
@@ -449,10 +550,41 @@ export default {
 			this.busy = false
 			const outcome = result.ok ? result.data.status : 'error'
 			const messages = {
-				transferred: { type: 'success', text: t('filinq', 'The record was transferred to the e-depot. Its archival status is now overgebracht.') },
-				manual: { type: 'info', text: t('filinq', 'No e-depot transport is configured in OpenRegister. Download the sidecar and deliver it to the e-depot by hand.') },
-				blocked: { type: 'warning', text: t('filinq', 'This record cannot be transferred yet. Missing MDTO fields:') + ' ' + (result.data?.missing || []).join(', ') },
-				failed: { type: 'error', text: t('filinq', 'The e-depot did not confirm the transfer. The record was not changed.') },
+				transferred: {
+					type: 'success',
+					text: t(
+						'filinq',
+						'The record was transferred to the e-depot. Its archival status is now overgebracht.',
+					),
+				},
+
+				manual: {
+					type: 'info',
+					text: t(
+						'filinq',
+						'No e-depot transport is configured in OpenRegister. Download the sidecar and deliver it to the e-depot by hand.',
+					),
+				},
+
+				blocked: {
+					type: 'warning',
+					text:
+						t(
+							'filinq',
+							'This record cannot be transferred yet. Missing MDTO fields:',
+						)
+						+ ' '
+						+ (result.data?.missing || []).join(', '),
+				},
+
+				failed: {
+					type: 'error',
+					text: t(
+						'filinq',
+						'The e-depot did not confirm the transfer. The record was not changed.',
+					),
+				},
+
 				error: { type: 'error', text: result.error },
 			}
 			this.transferMessage = messages[outcome] || messages.failed
@@ -473,7 +605,8 @@ export default {
 .mdto-panel__supplement {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	gap: var(--default-grid-baseline, 4px) calc(var(--default-grid-baseline, 4px) * 3);
+	gap: var(--default-grid-baseline, 4px)
+		calc(var(--default-grid-baseline, 4px) * 3);
 	margin: 0;
 }
 
@@ -504,7 +637,8 @@ export default {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--default-grid-baseline, 4px);
-	padding: var(--default-grid-baseline, 4px) calc(var(--default-grid-baseline, 4px) * 2);
+	padding: var(--default-grid-baseline, 4px)
+		calc(var(--default-grid-baseline, 4px) * 2);
 	border: 1px solid var(--color-border-dark);
 	border-radius: var(--border-radius-large);
 	margin-block-end: var(--default-grid-baseline, 4px);

@@ -14,7 +14,10 @@ their review outcome.
 	<div class="batch-operation">
 		<NcLoadingIcon v-if="loading && !batch" :size="44" />
 		<NcNoteCard v-else-if="!batch" type="error">
-			{{ error || t('filinq', 'This batch is not there, or you cannot see it.') }}
+			{{
+				error
+				|| t('filinq', 'This batch is not there, or you cannot see it.')
+			}}
 		</NcNoteCard>
 		<template v-else>
 			<div class="batch-operation__header">
@@ -48,31 +51,57 @@ their review outcome.
 					{{ batch.batchStatus }}
 				</dd>
 				<dt>{{ t('filinq', 'Progress') }}</dt>
-				<dd data-testid="batch-progress">
-					{{ percent }}%
-				</dd>
+				<dd data-testid="batch-progress">{{ percent }}%</dd>
 				<dt>{{ t('filinq', 'Files') }}</dt>
 				<dd>
-					{{ t('filinq', '{succeeded} succeeded, {failed} failed, {pending} pending', counts) }}
+					{{
+						t(
+							'filinq',
+							'{succeeded} succeeded, {failed} failed, {pending} pending',
+							counts,
+						)
+					}}
 				</dd>
 				<dt>{{ t('filinq', 'Documents per hour') }}</dt>
 				<dd data-testid="batch-throughput">
-					{{ batch.documentsPerHour === null || batch.documentsPerHour === undefined ? '—' : batch.documentsPerHour }}
+					{{
+						batch.documentsPerHour === null
+						|| batch.documentsPerHour === undefined
+							? '—'
+							: batch.documentsPerHour
+					}}
 				</dd>
 			</dl>
 
-			<NcNoteCard v-if="batch.throttled" type="warning" data-testid="batch-throttled">
-				{{ t('filinq', 'This batch is throttled: the last run used its time budget on few files.') }}
+			<NcNoteCard
+				v-if="batch.throttled"
+				type="warning"
+				data-testid="batch-throttled">
+				{{
+					t(
+						'filinq',
+						'This batch is throttled: the last run used its time budget on few files.',
+					)
+				}}
 			</NcNoteCard>
 
 			<template v-if="samples.length > 0">
 				<h3>{{ t('filinq', 'QA sample') }}</h3>
 				<ul class="batch-operation__samples">
-					<li v-for="sample in samples" :key="sample.fileId" data-testid="batch-qa-sample">
-						<router-link :to="{ name: 'Anonymization', query: { fileId: String(sample.fileId) } }">
+					<li
+						v-for="sample in samples"
+						:key="sample.fileId"
+						data-testid="batch-qa-sample">
+						<router-link
+							:to="{
+								name: 'Anonymization',
+								query: { fileId: String(sample.fileId) },
+							}">
 							{{ sample.fileName }}
 						</router-link>
-						<span class="batch-operation__badge" :class="`batch-operation__badge--${sample.outcome}`">
+						<span
+							class="batch-operation__badge"
+							:class="`batch-operation__badge--${sample.outcome}`">
 							{{ outcomeLabel(sample.outcome) }}
 						</span>
 					</li>
@@ -115,7 +144,13 @@ const POLL_MS = 10000
 
 export default {
 	name: 'BatchOperationDetail',
-	components: { CancelBatchDialog, NcButton, NcLoadingIcon, NcNoteCard, ResumeBatchDialog },
+	components: {
+		CancelBatchDialog,
+		NcButton,
+		NcLoadingIcon,
+		NcNoteCard,
+		ResumeBatchDialog,
+	},
 
 	props: {
 		/**
@@ -240,7 +275,10 @@ export default {
 				this.dialog = null
 				await this.load()
 			} catch {
-				this.error = t('filinq', 'The batch could not be changed in its current state.')
+				this.error = t(
+					'filinq',
+					'The batch could not be changed in its current state.',
+				)
 			} finally {
 				this.busy = false
 			}

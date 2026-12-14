@@ -95,13 +95,16 @@ function textOf(element, ns, name) {
  * @return {string|null} The path, or null when the href is outside the user's files.
  */
 function userPath(href, uid) {
-	const decoded = href.split('/').map((segment) => {
-		try {
-			return decodeURIComponent(segment)
-		} catch {
-			return segment
-		}
-	}).join('/')
+	const decoded = href
+		.split('/')
+		.map((segment) => {
+			try {
+				return decodeURIComponent(segment)
+			} catch {
+				return segment
+			}
+		})
+		.join('/')
 	const marker = `/dav/files/${uid}/`
 	const at = decoded.indexOf(marker)
 	if (at === -1) {
@@ -139,7 +142,8 @@ export function descriptorFromSearch(xml, uid, fileId) {
 		}
 		return {
 			fileId: Number(fileId),
-			fileName: textOf(response, DAV_NS, 'displayname') || path.split('/').pop(),
+			fileName:
+				textOf(response, DAV_NS, 'displayname') || path.split('/').pop(),
 			mimeType: textOf(response, DAV_NS, 'getcontenttype'),
 			path,
 		}

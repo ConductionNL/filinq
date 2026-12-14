@@ -250,13 +250,17 @@ test.describe('Documents from a template', () => {
 
 		await go(page, 'my-documents')
 		const list = page.getByTestId('due-for-review')
-		await expect(list.getByRole('heading', { name: 'Due for review' })).toBeVisible()
+		await expect(
+			list.getByRole('heading', { name: 'Due for review' }),
+		).toBeVisible()
 		const mark = list.getByTestId(`mark-reviewed-${uuid}`)
 		await expect(mark).toBeVisible({ timeout: 30000 })
 
 		const reviewed = page.waitForResponse(
 			(response) =>
-				response.url().includes(`/apps/filinq/api/documents/${uuid}/reviewed`)
+				response
+					.url()
+					.includes(`/apps/filinq/api/documents/${uuid}/reviewed`)
 				&& response.request().method() === 'POST',
 		)
 		await mark.click()
