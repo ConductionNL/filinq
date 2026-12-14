@@ -35,6 +35,8 @@ use RuntimeException;
  * Locks the failure paths and the row shapes the rule service reads.
  *
  * @covers \OCA\Filinq\Service\DocumentFinalityRuleService
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
