@@ -21,6 +21,8 @@
 // @e2e openspec/specs/admin-settings/spec.md#dpi-input-in-admin-settings
 // @e2e openspec/specs/admin-settings/spec.md#dpi-value-range
 // @e2e openspec/specs/admin-settings/spec.md#dpi-stored-in-config
+// @e2e openspec/specs/admin-settings/spec.md#tesseract-installed
+// @e2e openspec/specs/admin-settings/spec.md#tesseract-not-installed
 
 import type { Page } from '@playwright/test'
 
@@ -155,5 +157,38 @@ test.describe('admin-settings — OCR section', () => {
 			})
 			expect(restored.ok(), 'restoring the OCR settings').toBe(true)
 		}
+	})
+	test('an installed Tesseract shows a success note with its version', async ({
+		page,
+	}) => {
+		// @e2e openspec/specs/admin-settings/spec.md#tesseract-installed
+		await page.route(SETTINGS, async (route) => {
+			const response = await route.fetch()
+			const body = await response.json()
+			body.ocrStatus = { tesseractAvailable: true, tesseractVersion: 'tesseract 5.3.0' }
+			await route.fulfill({ response, json: body })
+		})
+		await openOcr(page)
+		await expect(
+			page.getByText('Tesseract OCR is installed: tesseract 5.3.0'),
+		).toBeVisible()
+		await expect(page.getByText(/Tesseract OCR is not installed/)).toHaveCount(0)
+	})
+
+	test('a missing Tesseract shows a warning that it must be installed', async ({
+		page,
+	}) => {
+		// @e2e openspec/specs/admin-settings/spec.md#tesseract-not-installed
+		await page.route(SETTINGS, async (route) => {
+			const response = await route.fetch()
+			const body = await response.json()
+			body.ocrStatus = { tesseractAvailable: false, tesseractVersion: null }
+			await route.fulfill({ response, json: body })
+		})
+		await openOcr(page)
+		await expect(
+			page.getByText(/Tesseract OCR is not installed\. Install tesseract-ocr/),
+		).toBeVisible()
+		await expect(page.getByText(/Tesseract OCR is installed/)).toHaveCount(0)
 	})
 })
