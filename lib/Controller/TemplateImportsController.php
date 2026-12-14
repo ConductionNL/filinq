@@ -112,6 +112,11 @@ class TemplateImportsController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @no-admin-idor-exempt the import job is read through OpenRegister with RBAC and
+	 *       multitenancy on (TemplateImportService::get() ->
+	 *       TemplatesRegisterObjects::get()), so a caller who may not read it
+	 *       gets a 404.
+	 *
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005
 	 */
 	public function show(string $jobId): JSONResponse {

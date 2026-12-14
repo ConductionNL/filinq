@@ -125,6 +125,11 @@ class OfficeTemplatesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @no-admin-idor-exempt the template is read and saved through OpenRegister with RBAC
+	 *       and multitenancy on (OfficeTemplateService::replaceSource() ->
+	 *       TemplateService::getTemplate()), so the template schema's
+	 *       authorisation decides who may replace its source.
+	 *
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/template-management/spec.md
 	 */
 	public function newSource(string $id): JSONResponse {
@@ -168,6 +173,10 @@ class OfficeTemplatesController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
+	 * @no-admin-idor-exempt the template is read through OpenRegister with RBAC and
+	 *       multitenancy on (TemplateService::getTemplate()) before its source
+	 *       file is served, so a caller who may not read it gets a 404.
+	 *
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-office-files-are-accepted-as-first-class-templates-req-ddota-001
 	 */
 	public function source(string $id): JSONResponse|DataDownloadResponse {
@@ -205,6 +214,12 @@ class OfficeTemplatesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
+	 *
+	 * @no-admin-idor-exempt the template and every data reference are read through
+	 *       OpenRegister with RBAC and multitenancy on
+	 *       (TemplateService::getTemplate(), DataResolverService::
+	 *       findReferenced()), so a preview renders only objects the caller
+	 *       may read.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/template-management/spec.md
 	 */
@@ -246,6 +261,10 @@ class OfficeTemplatesController extends Controller {
 	 * @return JSONResponse The saved template; 400 for an unknown tag or a bad path.
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt the template is read and saved through OpenRegister with RBAC
+	 *       and multitenancy on (OfficeTemplateService::setFieldMap()), so the
+	 *       template schema's authorisation decides who may change it.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005
 	 */
