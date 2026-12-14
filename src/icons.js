@@ -78,6 +78,15 @@ import TextBoxOutline from 'vue-material-design-icons/TextBoxOutline.vue'
 import TextRecognition from 'vue-material-design-icons/TextRecognition.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
+import DeleteClock from 'vue-material-design-icons/DeleteClock.vue'
+import FileCheck from 'vue-material-design-icons/FileCheck.vue'
+import FileDocumentArrowRight from 'vue-material-design-icons/FileDocumentArrowRight.vue'
+import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
+import FileImportOutline from 'vue-material-design-icons/FileImportOutline.vue'
+import FileSendOutline from 'vue-material-design-icons/FileSendOutline.vue'
+import ShieldCheckOutline from 'vue-material-design-icons/ShieldCheckOutline.vue'
+import SourceBranch from 'vue-material-design-icons/SourceBranch.vue'
+import TagOutline from 'vue-material-design-icons/TagOutline.vue'
 
 export default {
 	AccountCheck,
@@ -161,4 +170,15 @@ export default {
 	StoreOutline,
 	TagMultiple,
 	ViewDashboardOutline,
+	// Named by schemas in lib/Settings/filinq_register.json; unregistered, each
+	// rendered NO icon (rule 3 above, hydra gate-60).
+	DeleteClock,
+	FileCheck,
+	FileDocumentArrowRight,
+	FileDocumentOutline,
+	FileImportOutline,
+	FileSendOutline,
+	ShieldCheckOutline,
+	SourceBranch,
+	TagOutline,
 }
