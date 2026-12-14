@@ -84,3 +84,13 @@ run uses its own document id; the non-admin user is created and removed by the
 collection. The controller's own ownership check is backed by OpenRegister's RBAC, so
 the ownership requests stay green when only the controller check is removed; the
 evidence rule, the length limits and the officer rule turn red when removed.
+
+## filinq-api-document-tools
+
+Depth for `api/comparison/compare` and `api/validation/validate` on real uploaded
+text files: the hunks and summary of a changed pair, an identical pair, an unknown
+file or version (404 `not-found`), malformed subjects (400), another user's files
+(404 without any file text) and the anonymous refusal. It found that a `fileId` sent
+as a string (`"710"` or `"abc"`) answered 500 `Comparison failed` (a TypeError in
+`DocumentComparisonService::resolveFile`); `ComparisonController` now casts a digit
+string to int and answers 400 for anything else.

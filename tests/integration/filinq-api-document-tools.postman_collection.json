@@ -1,0 +1,1111 @@
+{
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"pm.cookies.jar().clear(pm.variables.replaceIn('{{base_url}}'), function () {});"
+				]
+			}
+		}
+	],
+	"info": {
+		"name": "Filinq document comparison and validation",
+		"description": "Depth for api/comparison/compare and api/validation/validate on real uploaded files: hunks and summary, identical files, unknown file or version, malformed subjects, another user's files (404 without text) and anonymous refusal. Run: base_url, admin_user, admin_password.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "file_a",
+			"value": ""
+		},
+		{
+			"key": "file_b",
+			"value": ""
+		},
+		{
+			"key": "tools_user_password",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create the second user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('user created or present', () => pm.expect([200,102]).to.include(pm.response.json().ocs.meta.statuscode));"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('tools_user_password','Nm!'+Math.random().toString(36).slice(2)+'Zq9xK2');",
+									"pm.collectionVariables.set('run', String(Date.now()));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"newman-tools-user\", \"password\": \"{{tools_user_password}}\"}"
+						}
+					}
+				},
+				{
+					"name": "make the folder",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('folder created', () => pm.expect(pm.response.code).to.eql(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "MKCOL",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/remote.php/dav/files/{{admin_user}}/newman-doctools-{{run}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "upload the first text file",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('uploaded', () => pm.expect(pm.response.code).to.eql(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/plain"
+							}
+						],
+						"url": "{{base_url}}/remote.php/dav/files/{{admin_user}}/newman-doctools-{{run}}/a.txt",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "Line one\nLine two\nLine three\n"
+						}
+					}
+				},
+				{
+					"name": "upload the second text file",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('uploaded', () => pm.expect(pm.response.code).to.eql(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/plain"
+							}
+						],
+						"url": "{{base_url}}/remote.php/dav/files/{{admin_user}}/newman-doctools-{{run}}/b.txt",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "Line one\nLine 2 changed\nLine three\nNew four\n"
+						}
+					}
+				},
+				{
+					"name": "read the id of the first file",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('file id read from the properties', () => { const m = pm.response.text().match(/fileid>(\\d+)/); pm.expect(m).to.not.equal(null); pm.collectionVariables.set('file_a', m[1]); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PROPFIND",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Depth",
+								"value": "0"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/xml"
+							}
+						],
+						"url": "{{base_url}}/remote.php/dav/files/{{admin_user}}/newman-doctools-{{run}}/a.txt",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "<d:propfind xmlns:d=\"DAV:\" xmlns:oc=\"http://owncloud.org/ns\"><d:prop><oc:fileid/></d:prop></d:propfind>"
+						}
+					}
+				},
+				{
+					"name": "read the id of the second file",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('file id read from the properties', () => { const m = pm.response.text().match(/fileid>(\\d+)/); pm.expect(m).to.not.equal(null); pm.collectionVariables.set('file_b', m[1]); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PROPFIND",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Depth",
+								"value": "0"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/xml"
+							}
+						],
+						"url": "{{base_url}}/remote.php/dav/files/{{admin_user}}/newman-doctools-{{run}}/b.txt",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "<d:propfind xmlns:d=\"DAV:\" xmlns:oc=\"http://owncloud.org/ns\"><d:prop><oc:fileid/></d:prop></d:propfind>"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "10 comparison",
+			"item": [
+				{
+					"name": "compare two different files (200, hunks and summary)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 200', () => pm.response.to.have.status(200));",
+									"pm.test(\"hunks show the change and the addition\", () => { const j = pm.response.json(); pm.expect(j.crossFormat).to.eql(false); pm.expect(j.hunks).to.be.an('array'); const types = j.hunks.map(h => h.type); pm.expect(types).to.include.members(['unchanged','changed','added']); const ch = j.hunks.find(h => h.type === 'changed'); pm.expect(ch.leftText).to.eql('two'); pm.expect(ch.rightText).to.eql('2 changed'); const ad = j.hunks.find(h => h.type === 'added'); pm.expect(ad.left).to.eql(null); pm.expect(ad.rightText).to.eql('New four'); pm.expect(j.summary).to.eql({changedHunks: 2, totalHunks: j.hunks.length}); pm.expect(j.redactionAnnotation).to.eql('none'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/comparison/compare",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"left\": {\"fileId\": \"{{file_a}}\"}, \"right\": {\"fileId\": \"{{file_b}}\"}}"
+						}
+					}
+				},
+				{
+					"name": "compare a file with itself reports no change",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 200', () => pm.response.to.have.status(200));",
+									"pm.test(\"one unchanged hunk\", () => { const j = pm.response.json(); pm.expect(j.summary.changedHunks).to.eql(0); pm.expect(j.hunks.every(h => h.type === 'unchanged')).to.eql(true); pm.expect(j.hunks[0].leftText).to.eql(j.hunks[0].rightText); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/comparison/compare",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"left\": {\"fileId\": \"{{file_a}}\"}, \"right\": {\"fileId\": \"{{file_a}}\"}}"
+						}
+					}
+				},
+				{
+					"name": "compare with an unknown file id -> 404 not-found",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 404', () => pm.response.to.have.status(404));",
+									"pm.test(\"reason is not-found\", () => { const j = pm.response.json(); pm.expect(j.reason).to.eql('not-found'); pm.expect(j.error).to.eql('Subject not found'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/comparison/compare",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"left\": {\"fileId\": \"{{file_a}}\"}, \"right\": {\"fileId\": 99999999}}"
+						}
+					}
+				},
+				{
+					"name": "compare with an unknown version of a real file -> 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 404', () => pm.response.to.have.status(404));",
+									"pm.test(\"not found, no texts leaked\", () => { const j = pm.response.json(); pm.expect(j.reason).to.eql('not-found'); pm.expect(JSON.stringify(j)).to.not.include('Line one'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/comparison/compare",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"left\": {\"fileId\": \"{{file_a}}\", \"versionTimestamp\": 123}, \"right\": {\"fileId\": \"{{file_b}}\"}}"
+						}
+					}
+				},
+				{
+					"name": "compare with a right subject that is no object -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 400', () => pm.response.to.have.status(400));",
+									"pm.test(\"both subjects are required\", () => { const j = pm.response.json(); pm.expect(j.error).to.include('\"left\" and \"right\"'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/comparison/compare",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"left\": {\"fileId\": \"{{file_a}}\"}, \"right\": \"x\"}"
+						}
+					}
+				},
+				{
+					"name": "compare with a non-numeric fileId -> 400, not 500",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 400', () => pm.response.to.have.status(400));",
+									"pm.test(\"both subjects are required\", () => { const j = pm.response.json(); pm.expect(j.error).to.include('fileId'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/comparison/compare",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"left\": {\"fileId\": \"abc\"}, \"right\": {\"fileId\": \"{{file_b}}\"}}"
+						}
+					}
+				},
+				{
+					"name": "compare when the subject has no fileId -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 400', () => pm.response.to.have.status(400));",
+									"pm.test(\"both subjects are required\", () => { const j = pm.response.json(); pm.expect(j.error).to.include('fileId'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/comparison/compare",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"left\": {\"fileId\": \"{{file_a}}\"}, \"right\": {\"name\": \"b.txt\"}}"
+						}
+					}
+				},
+				{
+					"name": "another user cannot compare the admin's files (404, no text)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 404', () => pm.response.to.have.status(404));",
+									"pm.test(\"answers not found without any text\", () => { const j = pm.response.json(); pm.expect(j.reason).to.eql('not-found'); pm.expect(JSON.stringify(j)).to.not.include('Line'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/comparison/compare",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "newman-tools-user"
+								},
+								{
+									"key": "password",
+									"value": "{{tools_user_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"left\": {\"fileId\": \"{{file_a}}\"}, \"right\": {\"fileId\": \"{{file_b}}\"}}"
+						}
+					}
+				},
+				{
+					"name": "anonymous compare -> 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('anonymous call is refused', () => pm.expect([401,403]).to.include(pm.response.code));",
+									"pm.test('no file text leaks', () => pm.expect(pm.response.text()).to.not.include('Line one'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/comparison/compare",
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"left\": {\"fileId\": \"{{file_a}}\"}, \"right\": {\"fileId\": \"{{file_b}}\"}}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "20 validation",
+			"item": [
+				{
+					"name": "validate a text file (200, passed, no findings)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 200', () => pm.response.to.have.status(200));",
+									"pm.test(\"status and findings shape\", () => { const j = pm.response.json(); pm.expect(j.validationStatus).to.eql('passed'); pm.expect(j.validationFindings).to.be.an('array').that.is.empty; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/validation/validate",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"fileId\": \"{{file_a}}\"}"
+						}
+					}
+				},
+				{
+					"name": "validate without fileId -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 400', () => pm.response.to.have.status(400));",
+									"pm.test(\"error names fileId\", () => { const j = pm.response.json(); pm.expect(j.error).to.eql('fileId is required'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/validation/validate",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					}
+				},
+				{
+					"name": "validate an unknown file -> 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 404', () => pm.response.to.have.status(404));",
+									"pm.test(\"error says file not found\", () => { const j = pm.response.json(); pm.expect(j.error).to.eql('File not found'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/validation/validate",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"fileId\": 99999999}"
+						}
+					}
+				},
+				{
+					"name": "another user cannot validate the admin's file (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status is 404', () => pm.response.to.have.status(404));",
+									"pm.test(\"file not found\", () => { const j = pm.response.json(); pm.expect(j.error).to.eql('File not found'); pm.expect(j.validationStatus).to.eql(undefined); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/validation/validate",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "newman-tools-user"
+								},
+								{
+									"key": "password",
+									"value": "{{tools_user_password}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"fileId\": \"{{file_a}}\"}"
+						}
+					}
+				},
+				{
+					"name": "anonymous validate -> 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('anonymous call is refused', () => pm.expect([401,403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/filinq/api/validation/validate",
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"fileId\": \"{{file_a}}\"}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "99 teardown",
+			"item": [
+				{
+					"name": "delete the folder",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('folder removed', () => pm.expect([204,200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/remote.php/dav/files/{{admin_user}}/newman-doctools-{{run}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "delete the second user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('user removed', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.eql(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIREQUEST",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/newman-tools-user?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}
