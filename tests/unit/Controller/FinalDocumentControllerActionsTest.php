@@ -222,6 +222,22 @@ class FinalDocumentControllerActionsTest extends TestCase {
 	}//end testShowFailureIsMapped()
 
 	/**
+	 * A file the caller cannot read is refused before any final state is read.
+	 *
+	 * @return void
+	 */
+	public function testShowOfAnUnreadableFileReadsNothing(): void {
+		$failure = new RuntimeException('Document not found.');
+		$this->finalDocuments->expects($this->once())->method('resolveFile')->with(5)->willThrowException($failure);
+		$this->corrections->expects($this->never())->method('chainFor');
+		$this->expectMappedFailure($failure, 'Could not read the final state of this document');
+
+		$response = $this->controller()->show(fileId: 5);
+
+		$this->assertSame([409, ['error' => 'mapped']], [$response->getStatus(), $response->getData()]);
+	}//end testShowOfAnUnreadableFileReadsNothing()
+
+	/**
 	 * Finalise needs a reason, passes it trimmed, and answers the new version.
 	 *
 	 * @return void
