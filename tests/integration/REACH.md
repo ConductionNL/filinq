@@ -72,3 +72,15 @@ the signing folder with `stepUp=failed`.
 `-write` got the same pass (253 requests). Its empty-body `POST /api/case-archive/manifest`
 calls (non-admin, admin) now assert the 400 that names the missing register, schema and
 id (the answer since #2791) instead of the old 200 with an empty bundle.
+
+## filinq-api-consent-flow
+
+Depth for `api/consents`, which the reach collections only call with made-up ids:
+create, show, list by document, the status-move table and the evidence rule, the
+status event log, field length limits, ownership (a non-owner gets 404 for show and
+update, the list is filtered, an owner who is no officer gets 403 on update) and
+the anonymous refusal. Consent records cannot be deleted through the API, so each
+run uses its own document id; the non-admin user is created and removed by the
+collection. The controller's own ownership check is backed by OpenRegister's RBAC, so
+the ownership requests stay green when only the controller check is removed; the
+evidence rule, the length limits and the officer rule turn red when removed.
