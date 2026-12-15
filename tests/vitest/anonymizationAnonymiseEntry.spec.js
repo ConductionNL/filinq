@@ -151,7 +151,9 @@ describe('anonymization store anonymiseEntry', () => {
 			pseudonymisation: null,
 			reanonymize: false,
 		})
-		// The result no longer re-reads the anonymised file's markers.
+		// The result lists the run's own entities (#2787): a placeholder's
+		// [TYPE: n] number is scope-local, not an entity id, so the produced
+		// file's markers are no longer looked up.
 		expect(entry.resolvedEntities).toBeUndefined()
 		expect(store.loadAnonymizedEntities).not.toHaveBeenCalled()
 	})
@@ -182,7 +184,7 @@ describe('anonymization store anonymiseEntry', () => {
 		expect(entry.status).toBe('completed')
 	})
 
-	it('a marker lookup that would throw is never made, so the entry completes', async () => {
+	it('completes the entry without reading the produced file back', async () => {
 		store.loadAnonymizedEntities = vi.fn(async () => {
 			throw new Error('no text')
 		})

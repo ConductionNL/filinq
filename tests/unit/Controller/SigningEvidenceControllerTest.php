@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Controller\WaarmerkSettingsController
  * @uses   \OCA\Filinq\Kernel\SealedArtifact
  * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
+ * @uses \OCA\Filinq\Controller\Support\MissingRecord
  */
 class SigningEvidenceControllerTest extends TestCase {
 

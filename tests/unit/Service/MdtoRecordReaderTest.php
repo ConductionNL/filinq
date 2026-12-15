@@ -27,6 +27,7 @@ use RuntimeException;
  * How the reader treats what OpenRegister answers.
  *
  * @covers \OCA\Filinq\Service\MdtoRecordReader
+ * @uses \OCA\Filinq\Service\MdtoRestrictionSources
  */
 class MdtoRecordReaderTest extends TestCase {
 

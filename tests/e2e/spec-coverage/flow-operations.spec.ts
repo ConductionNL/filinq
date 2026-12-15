@@ -56,7 +56,7 @@
 
 import type { APIRequestContext } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { request as apiRequest, expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -71,6 +71,9 @@ const OCS = { 'OCS-APIRequest': 'true' }
 
 /** The signed-in user, who owns every file the tests drop. */
 const USER = process.env.NC_ADMIN_USER ?? 'admin'
+
+/** That user's password, for the rule API's fresh logins. */
+const PASSWORD = process.env.NC_ADMIN_PASS ?? 'admin'
 
 /** Filinq's own API. */
 const API = '/index.php/apps/filinq/api'
@@ -276,7 +279,6 @@ async function remove(request: APIRequestContext, path: string): Promise<void> {
 /**
  * Save a Flow rule in the admin scope.
  *
- * @param request The authenticated request context.
  * @param rule The operation class, its options, the events and the checks.
  * @param rule.operationClass The operation's class name.
  * @param rule.options The operation's options as stored JSON, or ''.
@@ -285,35 +287,61 @@ async function remove(request: APIRequestContext, path: string): Promise<void> {
  * @return The rule id.
  */
 async function saveRule(
-	request: APIRequestContext,
 	rule: { operationClass: string; options: string; events: string[]; checks: Check[] },
 ): Promise<number> {
-	const res = await request.post(`${RULES_API}?format=json`, {
-		headers: OCS,
-		data: {
-			class: rule.operationClass,
-			name: '',
-			checks: rule.checks,
-			operation: rule.options,
-			entity: FILE_ENTITY,
-			events: rule.events,
-		},
-	})
-	expect(res.ok(), `save Flow rule -> ${res.status()} ${await res.text()}`).toBeTruthy()
-	const id = Number((await res.json())?.ocs?.data?.id)
-	expect(id).toBeGreaterThan(0)
+	return await withFreshLogin(async (api) => {
+		const res = await api.post(`${RULES_API}?format=json`, {
+			headers: OCS,
+			data: {
+				class: rule.operationClass,
+				name: '',
+				checks: rule.checks,
+				operation: rule.options,
+				entity: FILE_ENTITY,
+				events: rule.events,
+			},
+		})
+		expect(res.ok(), `save Flow rule -> ${res.status()} ${await res.text()}`).toBeTruthy()
+		const id = Number((await res.json())?.ocs?.data?.id)
+		expect(id).toBeGreaterThan(0)
 
-	return id
+		return id
+	})
 }
 
 /**
  * Delete a Flow rule.
  *
- * @param request The authenticated request context.
  * @param id The rule id.
  */
-async function deleteRule(request: APIRequestContext, id: number): Promise<void> {
-	await request.delete(`${RULES_API}/${id}?format=json`, { headers: OCS }).catch(() => undefined)
+async function deleteRule(id: number): Promise<void> {
+	await withFreshLogin(
+		async (api) => await api.delete(`${RULES_API}/${id}?format=json`, { headers: OCS }).catch(() => undefined),
+	)
+}
+
+/**
+ * Run rule API calls in a context that signs in afresh with basic auth.
+ *
+ * Flow's rule API asks for a password confirmed in the last 30 minutes
+ * (#[PasswordConfirmationRequired]). The suite's stored session signed in
+ * once at setup, so late in a long run it answers 403 'Password confirmation
+ * is required'. A basic-auth login sets the confirmation time on every call.
+ *
+ * @param call The calls, given the fresh context.
+ * @return What the calls return.
+ */
+async function withFreshLogin<T>(call: (api: APIRequestContext) => Promise<T>): Promise<T> {
+	const api = await apiRequest.newContext({
+		baseURL: test.info().project.use.baseURL,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: { Authorization: `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}` },
+	})
+	try {
+		return await call(api)
+	} finally {
+		await api.dispose()
+	}
 }
 
 /**
@@ -453,7 +481,7 @@ async function seedFailedOcrRun(
 	const folder = `Inkomend-${STAMP}-${label}`
 	const fileName = `${STAMP}-${label}-scan.png`
 	await makeFolder(request, folder)
-	const rule = await saveRule(request, {
+	const rule = await saveRule({
 		operationClass: OPERATION.ocr,
 		options: '',
 		events: [FILE_CREATED],
@@ -469,7 +497,7 @@ async function seedFailedOcrRun(
 		return { folder, fileName, fileId, run }
 	} finally {
 		await switchOcr(request, wasOn)
-		await deleteRule(request, rule)
+		await deleteRule(rule)
 	}
 }
 
@@ -506,7 +534,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		await expect(page.getByText(/^(Target folder|Doelmap)$/).first()).toBeVisible({ timeout: 15_000 })
 
 		// "when File created and folder is /Inkomend, then Run OCR" saves.
-		const rule = await saveRule(request, {
+		const rule = await saveRule({
 			operationClass: OPERATION.ocr,
 			options: '',
 			events: [FILE_CREATED],
@@ -521,7 +549,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			expect(saved.class).toBe(OPERATION.ocr)
 			expect(saved.events).toContain(FILE_CREATED)
 		} finally {
-			await deleteRule(request, rule)
+			await deleteRule(rule)
 		}
 	})
 
@@ -529,7 +557,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		const folder = `Inkomend-${STAMP}-queued`
 		const fileName = `${STAMP}-queued-scan.png`
 		await makeFolder(request, folder)
-		const rule = await saveRule(request, {
+		const rule = await saveRule({
 			operationClass: OPERATION.ocr,
 			options: '',
 			events: [FILE_CREATED],
@@ -550,7 +578,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			expect(ocr.ok()).toBeTruthy()
 			expect((await ocr.json()).ocrProcessed).toBe(false)
 		} finally {
-			await deleteRule(request, rule)
+			await deleteRule(rule)
 			await remove(request, folder)
 			// Let the queued job find its file gone now rather than on a later cron.
 			if (occWorks()) {
@@ -569,7 +597,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		const folder = `Archief-${STAMP}-loop`
 		const fileName = `${STAMP}-loop-besluit.pdf`
 		await makeFolder(request, folder)
-		const rule = await saveRule(request, {
+		const rule = await saveRule({
 			operationClass: OPERATION.pdfa,
 			options: '',
 			events: [FILE_CREATED],
@@ -596,7 +624,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 				expect(copyRun.producedFileId ?? null).toBeNull()
 			}
 		} finally {
-			await deleteRule(request, rule)
+			await deleteRule(rule)
 			await remove(request, folder)
 		}
 	})
@@ -605,7 +633,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		test.skip(!occWorks(), NO_OCC)
 
 		const tagId = await createTag(request, `woo-verzoek-${STAMP}`)
-		const rule = await saveRule(request, {
+		const rule = await saveRule({
 			operationClass: OPERATION.anonymize,
 			options: '',
 			events: [TAG_ASSIGNED],
@@ -636,7 +664,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			expect(state.checked, 'nobody marked it reviewed').toBe(false)
 			expect(state.review ?? null).toBeNull()
 		} finally {
-			await deleteRule(request, rule)
+			await deleteRule(rule)
 			await deleteTag(request, tagId)
 			await remove(request, fileName)
 		}
@@ -651,7 +679,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		const folder = `Inkomend-${STAMP}-ocr`
 		const fileName = `${STAMP}-ocr-scan.png`
 		await makeFolder(request, folder)
-		const rule = await saveRule(request, {
+		const rule = await saveRule({
 			operationClass: OPERATION.ocr,
 			options: '',
 			events: [FILE_CREATED],
@@ -673,7 +701,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			expect(status.triggeredBy).toBe('flow')
 			expect(typeof status.confidence).toBe('number')
 		} finally {
-			await deleteRule(request, rule)
+			await deleteRule(rule)
 			await remove(request, folder)
 		}
 	})
@@ -685,7 +713,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		const fileName = `${STAMP}-besluit.docx`
 		const original = readFileSync(`${SAMPLES}/concept-besluit-demostad.docx`)
 		const tagId = await createTag(request, `archiveren-${STAMP}`)
-		const rule = await saveRule(request, {
+		const rule = await saveRule({
 			operationClass: OPERATION.pdfa,
 			options: JSON.stringify({ targetFolder: archive }),
 			events: [TAG_ASSIGNED],
@@ -716,7 +744,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			expect(after.ok()).toBeTruthy()
 			expect(Buffer.compare(await after.body(), original)).toBe(0)
 		} finally {
-			await deleteRule(request, rule)
+			await deleteRule(rule)
 			await deleteTag(request, tagId)
 			await remove(request, fileName)
 			await remove(request, archive)
@@ -741,7 +769,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		let rule = 0
 		try {
 			await makeFolder(request, folder)
-			rule = await saveRule(request, {
+			rule = await saveRule({
 				operationClass: OPERATION.validate,
 				options: JSON.stringify({ documentType: 'besluit' }),
 				events: [FILE_CREATED],
@@ -764,7 +792,7 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 				.toBeGreaterThan(0)
 		} finally {
 			if (rule > 0) {
-				await deleteRule(request, rule)
+				await deleteRule(rule)
 			}
 			await remove(request, folder)
 			writeAppConfig('validation.profiles', previous)
