@@ -38,6 +38,10 @@ use RuntimeException;
  * Boot imports the settings only when the gate does not say they are current.
  *
  * @covers \OCA\Filinq\AppInfo\RegistrationBootstrap
+ * @uses \OCA\Filinq\AppInfo\InitializationGate
+ * @uses \OCA\Filinq\EventListener\ListenerRegistrar
+ * @uses \OCA\Filinq\EventListener\ObjectEventRegistrar
+ * @uses \OCA\Filinq\AppInfo\OpenRegisterAutoloader
  */
 class RegistrationBootstrapTest extends TestCase {
 

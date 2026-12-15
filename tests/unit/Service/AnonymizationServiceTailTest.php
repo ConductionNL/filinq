@@ -34,6 +34,26 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Filinq\Service\AnonymizationService
+ * @uses \OCA\Filinq\Service\AnonymisationRunRecords
+ * @uses \OCA\Filinq\Service\AnonymisedPdfOutputService
+ * @uses \OCA\Filinq\Service\AnonymiserBackendStateClient
+ * @uses \OCA\Filinq\Service\AnonymizationPersistenceService
+ * @uses \OCA\Filinq\Service\Detection\DetectionRequest
+ * @uses \OCA\Filinq\Service\Detection\DetectionResult
+ * @uses \OCA\Filinq\Service\DocumentAnonymizeRunner
+ * @uses \OCA\Filinq\Service\EmlAnonymizationService
+ * @uses \OCA\Filinq\Service\EntityDetectionService
+ * @uses \OCA\Filinq\Service\GrondslagenSummaryAttacher
+ * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
+ * @uses \OCA\Filinq\Service\ProhibitionGateService
+ * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
+ * @uses \OCA\Filinq\Service\ProhibitionPolicyService
+ * @uses \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder
+ * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
+ * @uses \OCA\Filinq\Service\RelationSkipDecisionService
+ * @uses \OCA\Filinq\Service\ReplacementVerificationService
+ * @uses \OCA\Filinq\Service\Support\AnonymisationRecords
+ * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
  */
 class AnonymizationServiceTailTest extends TestCase {
 	use BuildsAnonymizationService;

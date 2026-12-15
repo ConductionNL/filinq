@@ -27,6 +27,7 @@ use RuntimeException;
  * Tests for EngineRedactionProfile.
  *
  * @covers \OCA\Filinq\Service\Redaction\EngineRedactionProfile
+ * @uses \OCA\Filinq\Service\SystemContextSeam
  */
 class EngineRedactionProfileTest extends TestCase {
 
