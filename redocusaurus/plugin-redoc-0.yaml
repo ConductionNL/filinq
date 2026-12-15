@@ -857,6 +857,66 @@ paths:
                 additionalProperties: true
         '400':
           $ref: '#/components/responses/Problem400'
+  /anonymization/profiles/types/{documentType}:
+    put:
+      operationId: anonymization-type-profile-save
+      summary: Link an anonymisation profile to a document type, from the request body
+      description: >-
+        Link an anonymisation profile to a document type, from the request
+        body.  ADMIN-ONLY for the same reason as updateProfiles(): the profile
+        is instance-wide policy, read for every user's review of that type.
+      tags:
+        - batch-anonymization
+      parameters:
+        - name: documentType
+          in: path
+          required: true
+          description: The document type.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: >-
+            Success message, or 400 when the type or the body's two lists are
+            missing.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          $ref: '#/components/responses/Problem400'
+    delete:
+      operationId: anonymization-type-profile-remove
+      summary: >-
+        Unlink the anonymisation profile of a document type; it uses the default
+        profile again
+      description: >-
+        Unlink the anonymisation profile of a document type; it uses the default
+        profile again.  ADMIN-ONLY, as the PUT.
+      tags:
+        - batch-anonymization
+      parameters:
+        - name: documentType
+          in: path
+          required: true
+          description: The document type.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success message.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
   /anonymization/relations/{id}:
     patch:
       operationId: anonymization-update-relation
