@@ -102,8 +102,17 @@ describe('resolveAdapter', () => {
 
 	it('declares exactly the adapters the backend registry names', () => {
 		const registry = JSON.parse(readFileSync(path.resolve(__dirname, '../../lib/Settings/editor-delivery.json'), 'utf8'))
-		const declared = [...new Set(Object.values(registry.editors).map((entry) => entry.adapter))].sort()
-		expect(Object.keys(EDITOR_ADAPTERS).sort()).toEqual(declared)
+		// An adapter of null names a suite without a delivery (ONLYOFFICE and
+		// Euro-Office since #2689). The connector adapter stays for a document
+		// server that offers the Automation API, undeclared until one is seen
+		// live (edit-through-the-open-editor design.md, D4), so it is the one
+		// adapter the registry may leave out.
+		const declared = [...new Set(Object.values(registry.editors).map((entry) => entry.adapter))]
+			.filter((adapter) => adapter !== null)
+			.sort()
+		const kept = ['connector']
+		expect(Object.keys(EDITOR_ADAPTERS).filter((name) => !kept.includes(name)).sort()).toEqual(declared)
+		expect(Object.keys(EDITOR_ADAPTERS)).toEqual(expect.arrayContaining(kept))
 	})
 })
 
