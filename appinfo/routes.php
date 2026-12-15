@@ -223,6 +223,8 @@ $extra = [
         // WOO entity profile routes.
         ['name' => 'batchAnonymization#getProfiles', 'url' => 'api/anonymization/profiles', 'verb' => 'GET'],
         ['name' => 'batchAnonymization#updateProfiles', 'url' => 'api/anonymization/profiles', 'verb' => 'PUT'],
+        ['name' => 'anonymizationTypeProfile#save', 'url' => 'api/anonymization/profiles/types/{documentType}', 'verb' => 'PUT'],
+        ['name' => 'anonymizationTypeProfile#remove', 'url' => 'api/anonymization/profiles/types/{documentType}', 'verb' => 'DELETE'],
 
         // Policy — prohibition routes.
         ['name' => 'policy#indexProhibitions', 'url' => 'api/policy/prohibitions', 'verb' => 'GET'],
