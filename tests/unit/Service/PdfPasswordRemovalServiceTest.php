@@ -147,6 +147,14 @@ class PdfPasswordRemovalServiceTest extends TestCase {
 		$this->assertSame(['outcome' => 'failed', 'message' => 'This file is not a PDF.'], $this->service()->unlock($this->locked('PK zip'), self::PASSWORD));
 	}
 
+	public function testAFileThatIsNotAPdfIsRefusedEvenWithoutQpdf(): void {
+		$this->final->method('refusalFor')->willReturn(null);
+		$this->qpdf->method('isAvailable')->willReturn(false);
+		$this->qpdf->expects($this->never())->method('decrypt');
+
+		$this->assertSame(['outcome' => 'failed', 'message' => 'This file is not a PDF.'], $this->service()->unlock($this->locked('PK zip'), self::PASSWORD));
+	}
+
 	public function testAFailureIsLoggedWithoutThePassword(): void {
 		$this->final->method('refusalFor')->willReturn(null);
 		$this->qpdf->method('isAvailable')->willReturn(true);
