@@ -1,7 +1,6 @@
 [
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "f.pdf",
 			"status": "extracted",
 			"error": null,
@@ -24,10 +23,10 @@
 					"bases": [
 						"5.1.2e"
 					],
-					"prohibitionMatch": null,
 					"_decisionBases": [
 						"5.1.2e"
 					],
+					"prohibitionMatch": null,
 					"_decisionSkip": true,
 					"_patchError": null,
 					"skipAnonymization": true
@@ -49,10 +48,10 @@
 						3,
 						4
 					],
-					"prohibitionMatch": null,
 					"_decisionBases": [
 						"5.1.1d"
 					],
+					"prohibitionMatch": null,
 					"_decisionSkip": true,
 					"_patchError": null
 				},
@@ -67,8 +66,8 @@
 					"relationId": null,
 					"relationIds": [],
 					"bases": null,
-					"prohibitionMatch": null,
 					"_decisionBases": [],
+					"prohibitionMatch": null,
 					"_decisionSkip": false,
 					"_patchError": null
 				},
@@ -83,8 +82,8 @@
 					"relationId": null,
 					"relationIds": [],
 					"bases": null,
-					"prohibitionMatch": null,
 					"_decisionBases": [],
+					"prohibitionMatch": null,
 					"_decisionSkip": false,
 					"_patchError": null
 				},
@@ -120,13 +119,14 @@
 			"dossier": "Dos",
 			"confidentialityLabel": "Secret",
 			"confidentialityLevel": 3,
-			"ocrWarning": null,
-			"same": false,
-			"queued": 1,
-			"hasFile": false,
 			"detectionProvider": null,
 			"detectionFellBack": false,
-			"detectionWarning": null
+			"detectionWarning": null,
+			"ocrWarning": null,
+			"imageWarning": null,
+			"same": true,
+			"queued": 1,
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -138,7 +138,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "f.pdf",
 			"status": "completed",
 			"error": null,
@@ -153,13 +152,14 @@
 			"dossier": "Dos",
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": null,
-			"same": false,
+			"imageWarning": null,
+			"same": true,
 			"queued": 1,
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -171,7 +171,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "f.pdf",
 			"status": "extracted",
 			"error": null,
@@ -186,13 +185,14 @@
 			"dossier": "Dos",
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
+			"detectionProvider": null,
+			"detectionFellBack": false,
+			"detectionWarning": null,
 			"ocrWarning": "This document is a scan. OCR read its text, but entity detection could not check it yet. Review it by hand before you publish.",
-			"same": false,
+			"imageWarning": null,
+			"same": true,
 			"queued": 1,
-			"hasFile": false,
-			"detectionProvider": null,
-			"detectionFellBack": false,
-			"detectionWarning": null
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -204,7 +204,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "f.pdf",
 			"status": "extracted",
 			"error": null,
@@ -219,13 +218,14 @@
 			"dossier": "Dos",
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
-			"ocrWarning": "This document is a scan and OCR is switched off, so it was not checked for personal data.",
-			"same": false,
-			"queued": 1,
-			"hasFile": false,
 			"detectionProvider": null,
 			"detectionFellBack": false,
-			"detectionWarning": null
+			"detectionWarning": null,
+			"ocrWarning": "This document is a scan and OCR is switched off, so it was not checked for personal data.",
+			"imageWarning": null,
+			"same": true,
+			"queued": 1,
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -237,7 +237,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "f.pdf",
 			"status": "extracted",
 			"error": null,
@@ -255,8 +254,8 @@
 					"relationId": null,
 					"relationIds": [],
 					"bases": null,
-					"prohibitionMatch": null,
 					"_decisionBases": [],
+					"prohibitionMatch": null,
 					"_decisionSkip": false,
 					"_patchError": null
 				}
@@ -269,13 +268,14 @@
 			"dossier": "Dos",
 			"confidentialityLabel": null,
 			"confidentialityLevel": 0,
-			"ocrWarning": null,
-			"same": false,
-			"queued": 1,
-			"hasFile": false,
 			"detectionProvider": null,
 			"detectionFellBack": false,
-			"detectionWarning": null
+			"detectionWarning": null,
+			"ocrWarning": null,
+			"imageWarning": null,
+			"same": true,
+			"queued": 1,
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -287,7 +287,6 @@
 	},
 	{
 		"entry": {
-			"imageWarning": null,
 			"name": "f.pdf",
 			"status": "completed",
 			"error": null,
@@ -302,13 +301,14 @@
 			"dossier": "Dos",
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
-			"ocrWarning": null,
-			"same": false,
-			"queued": 1,
-			"hasFile": false,
 			"detectionProvider": null,
 			"detectionFellBack": false,
-			"detectionWarning": null
+			"detectionWarning": null,
+			"ocrWarning": null,
+			"imageWarning": null,
+			"same": true,
+			"queued": 1,
+			"hasFile": false
 		},
 		"calls": [
 			[
@@ -334,7 +334,7 @@
 			"dossier": "Dos",
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
-			"same": false,
+			"same": true,
 			"queued": 1,
 			"hasFile": false
 		},
@@ -362,7 +362,7 @@
 			"dossier": "Dos",
 			"confidentialityLabel": null,
 			"confidentialityLevel": null,
-			"same": false,
+			"same": true,
 			"queued": 1,
 			"hasFile": false
 		},

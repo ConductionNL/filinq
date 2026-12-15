@@ -112,12 +112,11 @@ class SigningRetentionCheck implements SigningRetentionCheckInterface {
 	private function verdict(string $schemaSlug, string $source, string $duration, int $days): array {
 		$passed = $days >= self::MINIMUM_DAYS;
 
-		$message = 'Signing register schema "' . $schemaSlug . '" keeps its audit trail for ' . $duration
+		$opening = 'Signing register schema "' . $schemaSlug . '" keeps its audit trail for ' . $duration
 			. ' (' . $days . ' days, from ' . $source . ')';
+		$message = $opening . '; ' . self::LEGAL_BASIS . ' requires at least ' . self::MINIMUM_DAYS . ' days for the signing register.';
 		if ($passed === true) {
-			$message .= ', which meets the ' . self::LEGAL_BASIS . ' minimum of ' . self::MINIMUM_DAYS . ' days.';
-		} else {
-			$message .= '; ' . self::LEGAL_BASIS . ' requires at least ' . self::MINIMUM_DAYS . ' days for the signing register.';
+			$message = $opening . ', which meets the ' . self::LEGAL_BASIS . ' minimum of ' . self::MINIMUM_DAYS . ' days.';
 		}
 
 		return [

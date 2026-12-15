@@ -292,7 +292,7 @@
 			"dialog": null
 		},
 		"createOpened": {
-			"title": "Add standing consent",
+			"title": "Add publish-always rule",
 			"formClass": "standing-consent-form",
 			"fields": [
 				"Entity text (display name)",
@@ -323,7 +323,7 @@
 			]
 		},
 		"createFilled": {
-			"title": "Add standing consent",
+			"title": "Add publish-always rule",
 			"formClass": "standing-consent-form",
 			"fields": [
 				"Entity text (display name)",
@@ -390,7 +390,7 @@
 		},
 		"editOpened": {
 			"view": {
-				"title": "Edit standing consent",
+				"title": "Edit publish-always rule",
 				"formClass": "standing-consent-form",
 				"fields": [
 					"Entity text (display name)",
@@ -444,7 +444,7 @@
 			}
 		},
 		"editChanged": {
-			"title": "Edit standing consent",
+			"title": "Edit publish-always rule",
 			"formClass": "standing-consent-form",
 			"fields": [
 				"Entity text (display name)",
@@ -543,7 +543,7 @@
 				"saving": false
 			},
 			"dialog": {
-				"title": "Add standing consent",
+				"title": "Add publish-always rule",
 				"formClass": "standing-consent-form",
 				"fields": [
 					"Entity text (display name)",

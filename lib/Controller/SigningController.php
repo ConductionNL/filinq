@@ -39,6 +39,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Controller for signing-specific endpoints
@@ -225,7 +226,7 @@ class SigningController extends Controller {
 			}
 
 			if ($this->services->cancellation === null) {
-				throw new \RuntimeException('Signing cancellation is not available.');
+				throw new RuntimeException('Signing cancellation is not available.');
 			}
 
 			return new JSONResponse($this->services->cancellation->cancel(uid: $user->getUID(), requestId: $id));

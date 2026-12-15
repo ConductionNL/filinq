@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Intake;
 
+use DateTimeZone;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\StoredRecordFields;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -136,7 +137,7 @@ class AnsweringRegistration {
 
 		return [
 			'direction' => 'outbound',
-			'registeredAt' => $this->time->getDateTime('now', new \DateTimeZone('UTC'))->format('c'),
+			'registeredAt' => $this->time->getDateTime('now', new DateTimeZone('UTC'))->format('c'),
 			'unit' => $unit,
 			'document' => trim($letterUuid),
 			'answers' => $answers,
