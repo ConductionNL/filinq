@@ -146,8 +146,11 @@ class QpdfDecryptor {
 
 			return (string)file_get_contents($out);
 		} finally {
-			@unlink($in);
-			@unlink($out);
+			foreach ([$in, $out] as $temporary) {
+				if (is_file($temporary) === true) {
+					unlink($temporary);
+				}
+			}
 		}
 	}//end decrypt()
 
@@ -160,8 +163,12 @@ class QpdfDecryptor {
 	 * @return array{code: int, stdout: string, stderr: string}|null The outcome, or null when it could not start.
 	 */
 	protected function run(array $arguments, string $input): ?array {
+		if ($this->isExecutable() === false) {
+			return null;
+		}
+
 		$pipes   = [];
-		$process = @proc_open(
+		$process = proc_open(
 			array_merge([$this->binary], $arguments),
 			[0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
 			$pipes
@@ -185,4 +192,26 @@ class QpdfDecryptor {
 
 		return ['code' => $code, 'stdout' => $stdout, 'stderr' => $stderr];
 	}//end run()
+
+	/**
+	 * Whether the binary resolves to an executable file: a path as given, a bare
+	 * name through PATH. Checked first, so a missing qpdf is answered as
+	 * unavailable instead of a proc_open warning.
+	 *
+	 * @return bool True when it can be started.
+	 */
+	private function isExecutable(): bool {
+		if (str_contains($this->binary, DIRECTORY_SEPARATOR) === true) {
+			return is_file($this->binary) === true && is_executable($this->binary) === true;
+		}
+
+		foreach (explode(PATH_SEPARATOR, (string) getenv('PATH')) as $directory) {
+			$candidate = rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $this->binary;
+			if ($directory !== '' && is_file($candidate) === true && is_executable($candidate) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isExecutable()
 }//end class
