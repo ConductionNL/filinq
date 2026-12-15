@@ -200,16 +200,12 @@ describe('anonymization store anonymiseEntry', () => {
 			residualEntities: [],
 			pseudonymisation: null,
 			reanonymize: false,
-			resolvedEntities: [{ entityId: 1, type: 'PERSON' }],
 		})
-		expect(store.loadAnonymizedEntities).toHaveBeenCalledWith(
-			{
-				fileId: 99,
-				fileName: 'brief (geanonimiseerd).pdf',
-				path: '/DocuDesk/brief (geanonimiseerd).pdf',
-			},
-			{ push: false },
-		)
+		// The result lists the run's own entities (#2787): a placeholder's
+		// [TYPE: n] number is scope-local, not an entity id, so the produced
+		// file's markers are no longer looked up.
+		expect(entry.resolvedEntities).toBeUndefined()
+		expect(store.loadAnonymizedEntities).not.toHaveBeenCalled()
 	})
 
 	it('leaves the basis summary out without an output format, and keeps an incomplete result', async () => {
@@ -259,7 +255,7 @@ describe('anonymization store anonymiseEntry', () => {
 		expect(entry.status).toBe('completed')
 	})
 
-	it('a marker lookup that throws still completes the entry', async () => {
+	it('completes the entry without reading the produced file back', async () => {
 		store.loadAnonymizedEntities = vi.fn(async () => {
 			throw new Error('no text')
 		})
@@ -268,7 +264,7 @@ describe('anonymization store anonymiseEntry', () => {
 		await store.anonymiseEntry(entry)
 
 		expect(entry.status).toBe('completed')
-		expect(console.error).toHaveBeenCalled()
+		expect(store.loadAnonymizedEntities).not.toHaveBeenCalled()
 	})
 
 	it('a refusal that asks for a review sends the entry back to review', async () => {

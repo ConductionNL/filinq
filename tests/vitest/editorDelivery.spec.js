@@ -135,12 +135,25 @@ describe('resolveAdapter', () => {
 				'utf8',
 			),
 		)
+		// An adapter of null names a suite without a delivery (ONLYOFFICE and
+		// Euro-Office since #2689). The connector adapter stays for a document
+		// server that offers the Automation API, undeclared until one is seen
+		// live (edit-through-the-open-editor design.md, D4), so it is the one
+		// adapter the registry may leave out.
 		const declared = [
 			...new Set(
 				Object.values(registry.editors).map((entry) => entry.adapter),
 			),
-		].sort()
-		expect(Object.keys(EDITOR_ADAPTERS).sort()).toEqual(declared)
+		]
+			.filter((adapter) => adapter !== null)
+			.sort()
+		const kept = ['connector']
+		expect(
+			Object.keys(EDITOR_ADAPTERS)
+				.filter((name) => !kept.includes(name))
+				.sort(),
+		).toEqual(declared)
+		expect(Object.keys(EDITOR_ADAPTERS)).toEqual(expect.arrayContaining(kept))
 	})
 })
 

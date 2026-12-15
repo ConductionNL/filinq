@@ -1045,7 +1045,7 @@
 	},
 	"standingConsentCreate": {
 		"empty": {
-			"title": "Add standing consent",
+			"title": "Add publish-always rule",
 			"noClose": false,
 			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches.Add match rule",
 			"fields": [
@@ -1116,7 +1116,7 @@
 			]
 		},
 		"filled": {
-			"title": "Add standing consent",
+			"title": "Add publish-always rule",
 			"noClose": false,
 			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 			"fields": [
@@ -1199,7 +1199,7 @@
 		"callsBeforeClick": [],
 		"busy": {
 			"view": {
-				"title": "Add standing consent",
+				"title": "Add publish-always rule",
 				"noClose": false,
 				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
@@ -1309,7 +1309,7 @@
 		},
 		"done": {
 			"view": {
-				"title": "Add standing consent",
+				"title": "Add publish-always rule",
 				"noClose": false,
 				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
@@ -1393,7 +1393,7 @@
 		},
 		"refused": {
 			"view": {
-				"title": "Add standing consent",
+				"title": "Add publish-always rule",
 				"noClose": false,
 				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
@@ -1487,7 +1487,7 @@
 			]
 		},
 		"parentBusy": {
-			"title": "Add standing consent",
+			"title": "Add publish-always rule",
 			"noClose": false,
 			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 			"fields": [
@@ -1570,7 +1570,7 @@
 	},
 	"standingConsentEdit": {
 		"empty": {
-			"title": "Edit standing consent",
+			"title": "Edit publish-always rule",
 			"noClose": false,
 			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd at least one match rule. Prefer stable identifiers (BSN/KvK) over name-only matches.Add match rule",
 			"fields": [
@@ -1641,7 +1641,7 @@
 			]
 		},
 		"filled": {
-			"title": "Edit standing consent",
+			"title": "Edit publish-always rule",
 			"noClose": false,
 			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 			"fields": [
@@ -1724,7 +1724,7 @@
 		"callsBeforeClick": [],
 		"busy": {
 			"view": {
-				"title": "Edit standing consent",
+				"title": "Edit publish-always rule",
 				"noClose": false,
 				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
@@ -1834,7 +1834,7 @@
 		},
 		"done": {
 			"view": {
-				"title": "Edit standing consent",
+				"title": "Edit publish-always rule",
 				"noClose": false,
 				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
@@ -1918,7 +1918,7 @@
 		},
 		"refused": {
 			"view": {
-				"title": "Edit standing consent",
+				"title": "Edit publish-always rule",
 				"noClose": false,
 				"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 				"fields": [
@@ -2012,7 +2012,7 @@
 			]
 		},
 		"parentBusy": {
-			"title": "Edit standing consent",
+			"title": "Edit publish-always rule",
 			"noClose": false,
 			"text": "ActiveNo expiry set. This standing consent will remain in force indefinitely. Consider setting a \"Valid until\" date.Match rulesAdd match rule",
 			"fields": [
