@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "Filinq vendor render reaches generated",
-		"description": "template-engine-renders-through-a-vendor task 3.1 (REQ-TEV-002, REQ-TEV-003). A render on engine vendor:smartdocuments, against integriq's SmartDocuments source in mock mode (its shipped default), answers 202 pending with integriq's job id; once integriq's DocumentGenerationStatusJob has polled the job, the generatedDocument entry is generated and the vendor file is filed. The job runs every 300 s, so the folders are run apart by tests/integration/live/vendor-render.sh, which force-executes that job in between. It needs a live instance with integriq, so it sits in tests/integration/live/, outside the flat glob the CI Newman job runs.",
+		"description": "template-engine-renders-through-a-vendor task 3.1 (REQ-TEV-002, REQ-TEV-003). A render on engine vendor:smartdocuments, against integriq's SmartDocuments source in mock mode (its shipped default), answers 202 pending with integriq's job id; once integriq's DocumentGenerationStatusJob has polled the job, the generatedDocument entry is generated and the vendor file is filed. The job runs every 300 s, so the folders are run apart by tests/integration/live/vendor-render.sh, which force-executes that job in between. It needs a live instance with integriq, so it sits in tests/integration/live/, outside the flat glob the CI Newman job runs.\n\n@newman exclude needs integriq installed and its DocumentGenerationStatusJob force-run between folders; shared CI does neither. Run it via tests/integration/live/vendor-render.sh.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
