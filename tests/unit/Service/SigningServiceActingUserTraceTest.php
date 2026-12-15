@@ -62,6 +62,7 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Service\Signing\SigningAct
  * @uses   \OCA\Filinq\Kernel\SigningAuditActor
  * @uses   \OCA\Filinq\Kernel\SigningAuditEvent
+ * @uses   \OCA\Filinq\Service\Signing\PortalAddress
  * @uses   \OCA\Filinq\Kernel\SigningAuditSubject
  * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
  * @uses \OCA\Filinq\Service\Signing\RecipientRole

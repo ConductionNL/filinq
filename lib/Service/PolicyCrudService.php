@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -69,6 +70,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @param IUserSession $userSession Current-user lookup.
 	 * @param LoggerInterface $logger Structured logger.
 	 * @param PolicyMatchService|null $matcher The rule matcher whose cache a rule write drops.
+	 * @param ContainerInterface|null $container Resolves OpenRegister's SchemaMapper for the schema check.
 	 *
 	 * @return void
 	 */
@@ -79,6 +81,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly ?PolicyMatchService $matcher = null,
+		private readonly ?ContainerInterface $container = null,
 	) {
 
 	}//end __construct()
@@ -637,8 +640,12 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 			return true;
 		}
 
+		if ($this->container === null) {
+			return true;
+		}
+
 		try {
-			$wanted = \OCP\Server::get('OCA\OpenRegister\Db\SchemaMapper')->find(id: $schema);
+			$wanted = $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->find(id: $schema);
 		} catch (\Throwable) {
 			return true;
 		}

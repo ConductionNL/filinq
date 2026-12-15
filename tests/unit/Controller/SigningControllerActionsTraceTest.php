@@ -46,6 +46,7 @@ use RuntimeException;
  * @covers \OCA\Filinq\Controller\SigningController
  * @uses   \OCA\Filinq\Controller\Support\SigningServices
  * @uses   \OCA\Filinq\Controller\AnswersNotAuthenticated
+ * @uses \OCA\Filinq\Controller\Support\MissingRecord
  */
 class SigningControllerActionsTraceTest extends TestCase {
 

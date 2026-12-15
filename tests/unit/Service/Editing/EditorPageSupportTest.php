@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * The editor page's server side answers from the registry and the agent's read.
  *
  * @covers \OCA\Filinq\Service\Editing\EditorPageSupport
+ * @uses \OCA\Filinq\Service\Editing\EditorDeliveryRegistry
  *
  * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */

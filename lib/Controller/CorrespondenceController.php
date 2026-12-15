@@ -252,6 +252,11 @@ class CorrespondenceController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @no-admin-idor-exempt the template and every recipient are read through OpenRegister
+	 *       with RBAC and multitenancy on as the session user; a batch above
+	 *       the synchronous limit runs as the user who queued it
+	 *       (BatchCorrespondenceJob via ActingUser).
+	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-rest-endpoints
 	 */
 	public function generateBatch(): JSONResponse {

@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @link     https://www.filinq.app
  *
  * @covers \OCA\Filinq\Service\CustomDictionaryRepository
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class CustomDictionaryRepositoryTest extends TestCase {
 

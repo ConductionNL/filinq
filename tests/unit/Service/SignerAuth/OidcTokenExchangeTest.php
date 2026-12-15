@@ -34,6 +34,8 @@ use RuntimeException;
  * Tests for the OIDC token exchange.
  *
  * @covers \OCA\Filinq\Service\SignerAuth\OidcTokenExchange
+ * @uses \OCA\Filinq\Service\SignerAuth\BrokerCredentialResolver
+ * @uses \OCA\Filinq\Service\SignerAuth\SignerAuthSettings
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service\SignerAuth

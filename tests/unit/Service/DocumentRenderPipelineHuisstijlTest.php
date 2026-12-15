@@ -53,6 +53,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Filinq\Service\Charts\TableCellFormatter
  * @uses \OCA\Filinq\Service\Charts\TableHtmlRenderer
  * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
  */
 class DocumentRenderPipelineHuisstijlTest extends TestCase {
 	/**

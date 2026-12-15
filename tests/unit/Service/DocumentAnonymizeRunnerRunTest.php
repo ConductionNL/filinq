@@ -46,6 +46,14 @@ use Psr\Log\NullLogger;
  * consent tail and how failures surface.
  *
  * @covers \OCA\Filinq\Service\DocumentAnonymizeRunner
+ * @uses \OCA\Filinq\Exception\ConversionFailedException
+ * @uses \OCA\Filinq\Service\EmlAnonymizeRequest
+ * @uses \OCA\Filinq\Service\EntityDetectionService
+ * @uses \OCA\Filinq\Service\ReplacementVerificationService
+ * @uses \OCA\Filinq\Service\Support\AnonymisationRecords
+ * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
+ * @uses \OCA\Filinq\Service\AnonymizationResultParser
+ * @uses \OCA\Filinq\Exception\RedactionNotReviewedException
  */
 class DocumentAnonymizeRunnerRunTest extends TestCase {
 

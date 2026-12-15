@@ -33,6 +33,8 @@ use RuntimeException;
  * Unit tests for PrintJobRepository: the edges of save, find and findForUser.
  *
  * @covers \OCA\Filinq\Service\PrintJobRepository
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class PrintJobRepositoryTest extends TestCase {
 
