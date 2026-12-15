@@ -55,6 +55,31 @@ interface AnonymizationProfileServiceInterface {
 	public function saveProfile(array $profile): void;
 
 	/**
+	 * Link a profile to a document type, replacing the one it had.
+	 *
+	 * @param string                                               $documentType The document type.
+	 * @param array{anonymize: array<string>, keep: array<string>} $profile      The profile.
+	 *
+	 * @throws \InvalidArgumentException When the type is empty or the profile lacks its two lists.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/batch-anonymization/spec.md#requirement-an-anonymisation-profile-is-kept-per-document-type-req-scr-013
+	 */
+	public function saveProfileFor(string $documentType, array $profile): void;
+
+	/**
+	 * Unlink the profile of a document type; its documents use the default profile again.
+	 *
+	 * @param string $documentType The document type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/batch-anonymization/spec.md#requirement-an-anonymisation-profile-is-kept-per-document-type-req-scr-013
+	 */
+	public function removeProfileFor(string $documentType): void;
+
+	/**
 	 * Check whether the given entity type is subject to anonymization under the active profile.
 	 *
 	 * @param string $entityType Entity type to check (e.g., "PERSON", "BSN").
