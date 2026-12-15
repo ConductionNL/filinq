@@ -153,13 +153,16 @@ class SystemContextSeamTest extends TestCase {
 	/**
 	 * Called from a closure, the caller is the class and the closure that called it.
 	 *
+	 * PHP 8.4 names a closure `{closure:Class::method():line}`; earlier versions
+	 * name it `{closure}`. Both start with `{closure`.
+	 *
 	 * @return void
 	 */
 	public function testAClosureCallerIsNamed(): void {
 		$this->objectService->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->logger->expects($this->once())->method('info')
 			->with($this->anything(), $this->callback(static fn (array $context): bool => str_starts_with($context['caller'], self::class . '::') === true
-				&& str_contains($context['caller'], '{closure}') === true));
+				&& str_contains($context['caller'], '{closure') === true));
 
 		$seam = new SystemContextSeam(logger: $this->logger);
 		$results = array_map(fn (string $reason): mixed => $seam->run(objectService: $this->objectService, reason: $reason, operation: static fn (): int => 1), ['mapped']);
