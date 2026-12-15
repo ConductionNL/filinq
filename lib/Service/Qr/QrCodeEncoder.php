@@ -232,7 +232,8 @@ class QrCodeEncoder {
 		$bits .= str_repeat('0', ((8 - (strlen($bits) % 8)) % 8));
 
 		$codewords = array_map('bindec', str_split($bits, 8));
-		for ($pad = 0; count($codewords) < ($capacity / 8); $pad++) {
+		$padding = ((int) ceil($capacity / 8) - count($codewords));
+		for ($pad = 0; $pad < $padding; $pad++) {
 			$codewords[] = [0xEC, 0x11][($pad % 2)];
 		}
 
@@ -726,9 +727,9 @@ class QrCodeEncoder {
 	 * @return bool True when all four modules match.
 	 */
 	private static function isUniformBlock(array $matrix, array $origin): bool {
-		[$i, $j] = $origin;
-		$colour = $matrix[$i][$j];
+		[$row, $column] = $origin;
+		$colour = $matrix[$row][$column];
 
-		return $matrix[$i][($j + 1)] === $colour && $matrix[($i + 1)][$j] === $colour && $matrix[($i + 1)][($j + 1)] === $colour;
+		return $matrix[$row][($column + 1)] === $colour && $matrix[($row + 1)][$column] === $colour && $matrix[($row + 1)][($column + 1)] === $colour;
 	}//end isUniformBlock()
 }//end class
