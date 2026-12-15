@@ -215,7 +215,7 @@
 	"documentBulkDelete": {
 		"confirm": {
 			"title": "Delete selected items",
-			"text": "Delete {count} selected item(s)? Dossiers and the documents inside them will be removed. This cannot be undone. {\"count\":2}",
+			"text": "Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone. #2",
 			"noClose": false,
 			"buttons": [
 				{
@@ -235,7 +235,7 @@
 		"loading": {
 			"view": {
 				"title": "Delete selected items",
-				"text": "Delete {count} selected item(s)? Dossiers and the documents inside them will be removed. This cannot be undone. {\"count\":2}",
+				"text": "Delete {count} selected items? Dossiers and the documents inside them will be removed. This cannot be undone. #2",
 				"noClose": true,
 				"buttons": [
 					{

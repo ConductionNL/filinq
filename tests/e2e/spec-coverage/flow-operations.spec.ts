@@ -56,7 +56,7 @@
 
 import type { APIRequestContext } from '@playwright/test'
 
-import { expect, request as apiRequest, test } from '@playwright/test'
+import { request as apiRequest, expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
