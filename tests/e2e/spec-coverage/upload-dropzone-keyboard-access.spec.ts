@@ -20,9 +20,12 @@ import { go } from './_helpers.ts'
  * @param page The page.
  */
 async function tabToTrigger(page: Page): Promise<void> {
-	const trigger = page.locator('.anonymization-widget .drop-zone button.fake-button').first()
+	const trigger = page
+		.locator('.anonymization-widget .drop-zone button.fake-button')
+		.first()
 	await expect(trigger).toBeVisible()
-	const focused = () => trigger.evaluate((el) => el === document.activeElement).catch(() => false)
+	const focused = () =>
+		trigger.evaluate((el) => el === document.activeElement).catch(() => false)
 	// The page keeps loading (recent documents) and may re-render the widget, which drops
 	// focus; accept the focus only once it has survived a short settle.
 	for (let attempt = 0; attempt < 5; attempt++) {
@@ -67,10 +70,16 @@ test.describe('upload-dropzone-keyboard-access: the anonymisation widget', () =>
 		await expect(page.locator('.anonymization-widget .drop-zone')).toBeVisible()
 	})
 
-	test('Tab reaches a real button, and Enter opens the file picker', async ({ page }) => {
+	test('Tab reaches a real button, and Enter opens the file picker', async ({
+		page,
+	}) => {
 		await tabToTrigger(page)
-		expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BUTTON')
-		await expect(page.locator('.drop-zone input[type="file"]').first()).toBeHidden()
+		expect(await page.evaluate(() => document.activeElement?.tagName)).toBe(
+			'BUTTON',
+		)
+		await expect(
+			page.locator('.drop-zone input[type="file"]').first(),
+		).toBeHidden()
 		expect(await pressOpensPicker(page, 'Enter')).toBe(true)
 	})
 
