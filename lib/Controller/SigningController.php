@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use Exception;
 use OCA\Filinq\Controller\Support\SigningServices;
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
@@ -57,6 +57,8 @@ use RuntimeException;
  * the error response, and only this controller knows the response shape.
  */
 class SigningController extends Controller {
+
+	use AnswersMissingRecord;
 	use AnswersNotAuthenticated;
 
 	/**
@@ -191,7 +193,7 @@ class SigningController extends Controller {
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -289,7 +291,7 @@ class SigningController extends Controller {
 		} catch (SigningRequestWithdrawnException $e) {
 			return new JSONResponse(data: ['error' => $this->l10n->t('The signing request was withdrawn.')], statusCode: $e->getCode());
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -324,7 +326,7 @@ class SigningController extends Controller {
 			$result = $this->services->signing->accept(requestId: $id, signerId: $signerId);
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -360,7 +362,7 @@ class SigningController extends Controller {
 			$result = $this->services->signing->decline(requestId: $id, signerId: $signerId, reason: $reason);
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -426,7 +428,7 @@ class SigningController extends Controller {
 			$result = $this->services->verification->verifyDocument(fileId: $fileId, userId: $user->getUID());
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -476,7 +478,7 @@ class SigningController extends Controller {
 			$result = $this->services->audit->getAuditTrail(signingRequestId: $id);
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}

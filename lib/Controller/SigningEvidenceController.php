@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use OCA\Filinq\Exception\WaarmerkRefusedException;
 use OCA\Filinq\Kernel\Contracts\SigningEvidenceServiceInterface;
 use OCP\AppFramework\Controller;
@@ -53,6 +53,8 @@ use Throwable;
  * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
  */
 class SigningEvidenceController extends Controller {
+
+	use AnswersMissingRecord;
 	use AnswersNotAuthenticated;
 
 	/**
@@ -159,7 +161,7 @@ class SigningEvidenceController extends Controller {
 		} catch (WaarmerkRefusedException $e) {
 			return new JSONResponse(array_merge(['error' => $e->getMessage()], $e->getDetails()), $e->getStatus());
 		} catch (Throwable $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
