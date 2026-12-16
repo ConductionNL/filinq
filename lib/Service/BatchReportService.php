@@ -89,8 +89,8 @@ class BatchReportService implements BatchReportServiceInterface {
 
 		$output = fopen('php://temp', 'r+');
 		$this->putCsvRow(
-			$output,
-			[
+			output: $output,
+			row: [
 				'fileName',
 				'originalFileId',
 				'anonymizedFileId',
@@ -106,7 +106,7 @@ class BatchReportService implements BatchReportServiceInterface {
 		);
 		$timestamp = date('c', $batch['createdAt'] ?? time());
 		foreach ($batch['files'] as $f) {
-			$this->putCsvRow($output, $this->fileRow(file: $f, timestamp: $timestamp, organisation: $organisation));
+			$this->putCsvRow(output: $output, row: $this->fileRow(file: $f, timestamp: $timestamp, organisation: $organisation));
 		}
 
 		$summary = $this->aggregator->summarise(batch: $batch);
@@ -195,23 +195,23 @@ class BatchReportService implements BatchReportServiceInterface {
 	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
 	 */
 	private function writeSummary($output, array $summary): void {
-		$this->putCsvRow($output, []);
-		$this->putCsvRow($output, ['summary', 'files', $summary['files']]);
-		$this->putCsvRow($output, ['summary', 'succeeded', $summary['succeeded']]);
-		$this->putCsvRow($output, ['summary', 'failed', $summary['failed']]);
-		$this->putCsvRow($output, ['summary', 'documentsPerHour', $summary['documentsPerHour'] ?? '']);
-		$this->putCsvRow($output, ['summary', 'extractMs', $summary['phaseMs']['extract'] ?? '']);
-		$this->putCsvRow($output, ['summary', 'anonymizeMs', $summary['phaseMs']['anonymize'] ?? '']);
+		$this->putCsvRow(output: $output, row: []);
+		$this->putCsvRow(output: $output, row: ['summary', 'files', $summary['files']]);
+		$this->putCsvRow(output: $output, row: ['summary', 'succeeded', $summary['succeeded']]);
+		$this->putCsvRow(output: $output, row: ['summary', 'failed', $summary['failed']]);
+		$this->putCsvRow(output: $output, row: ['summary', 'documentsPerHour', $summary['documentsPerHour'] ?? '']);
+		$this->putCsvRow(output: $output, row: ['summary', 'extractMs', $summary['phaseMs']['extract'] ?? '']);
+		$this->putCsvRow(output: $output, row: ['summary', 'anonymizeMs', $summary['phaseMs']['anonymize'] ?? '']);
 		foreach ($summary['failures'] as $reason => $count) {
-			$this->putCsvRow($output, ['failures', (string)$reason, $count]);
+			$this->putCsvRow(output: $output, row: ['failures', (string)$reason, $count]);
 		}
 
 		if (($summary['qaSampling'] ?? '') === 'disabled') {
-			$this->putCsvRow($output, ['summary', 'qaSampling', 'disabled']);
+			$this->putCsvRow(output: $output, row: ['summary', 'qaSampling', 'disabled']);
 		}
 
 		foreach ($summary['qaSamples'] as $fileId => $outcome) {
-			$this->putCsvRow($output, ['qaSample', (string)$fileId, $outcome]);
+			$this->putCsvRow(output: $output, row: ['qaSample', (string)$fileId, $outcome]);
 		}
 	}//end writeSummary()
 }//end class
