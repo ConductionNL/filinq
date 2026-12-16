@@ -124,6 +124,7 @@ class QpdfDecryptor {
 		$in  = tempnam(sys_get_temp_dir(), 'filinq-locked-');
 		$out = tempnam(sys_get_temp_dir(), 'filinq-unlocked-');
 		if ($in === false || $out === false) {
+			$this->removeFiles(files: [$in, $out]);
 			throw new RuntimeException('No temporary file for qpdf.');
 		}
 
@@ -134,9 +135,7 @@ class QpdfDecryptor {
 				throw new RuntimeException('qpdf could not be started.');
 			}
 
-			// 0 is done, 3 is done with warnings; 2 is an error, and a wrong
-			// password is the error qpdf names "invalid password".
-			if ($run['code'] === 2 && stripos($run['stderr'], 'invalid password') !== false) {
+			if ($this->isWrongPassword(run: $run) === true) {
 				return null;
 			}
 
@@ -146,13 +145,38 @@ class QpdfDecryptor {
 
 			return (string)file_get_contents($out);
 		} finally {
-			foreach ([$in, $out] as $temporary) {
-				if (is_file($temporary) === true) {
-					unlink($temporary);
-				}
-			}
+			$this->removeFiles(files: [$in, $out]);
 		}
 	}//end decrypt()
+
+	/**
+	 * Whether qpdf's outcome is the "invalid password" error.
+	 *
+	 * 0 is done, 3 is done with warnings; 2 is an error, and a wrong password
+	 * is the error qpdf names "invalid password".
+	 *
+	 * @param array{code: int, stdout: string, stderr: string} $run The qpdf outcome.
+	 *
+	 * @return bool True for a wrong password.
+	 */
+	private function isWrongPassword(array $run): bool {
+		return $run['code'] === 2 && stripos($run['stderr'], 'invalid password') !== false;
+	}//end isWrongPassword()
+
+	/**
+	 * Delete the temporary files that exist.
+	 *
+	 * @param array<int, string|false> $files The temporary file paths.
+	 *
+	 * @return void
+	 */
+	private function removeFiles(array $files): void {
+		foreach ($files as $temporary) {
+			if (is_string($temporary) === true && is_file($temporary) === true) {
+				unlink($temporary);
+			}
+		}
+	}//end removeFiles()
 
 	/**
 	 * Run qpdf without a shell, writing the input to its standard input.
