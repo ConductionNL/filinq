@@ -146,11 +146,20 @@ test.describe('getting-started-tour', () => {
 		const first = await freshContext(browser, userId)
 		const firstPage = await openApp(first)
 		await expect(tourOf(firstPage)).toBeVisible({ timeout: 45_000 })
+		// The marker is stored per user on the server, so the reload below must
+		// not rely on this browser's local storage: wait for the PUT that
+		// stores it (not `networkidle`, which never settles on Nextcloud,
+		// ADR-074 rule 4 / gate-58).
+		const markerSaved = firstPage.waitForResponse(
+			(response) =>
+				response.request().method() === 'PUT'
+				&& /\/api\/preferences\/walkthrough_completed_version(\?|$)/.test(
+					response.url(),
+				),
+		)
 		await tourOf(firstPage).getByRole('button', { name: 'Close tour' }).click()
 		await expect(tourOf(firstPage)).toBeHidden()
-		// The marker is stored per user on the server, so the reload below must
-		// not rely on this browser's local storage.
-		await firstPage.waitForLoadState('networkidle').catch(() => {})
+		expect((await markerSaved).ok()).toBe(true)
 		await first.close()
 
 		// A second browser for the same user: empty local storage.
