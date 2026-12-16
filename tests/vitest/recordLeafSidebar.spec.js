@@ -25,7 +25,18 @@ import {
  * @return {object} The state.
  */
 function sidebarState() {
-	return { active: false, open: false, objectType: '', objectId: '', title: '', subtitle: '', register: '', schema: '', object: null, requestedTab: 'notes' }
+	return {
+		active: false,
+		open: false,
+		objectType: '',
+		objectId: '',
+		title: '',
+		subtitle: '',
+		register: '',
+		schema: '',
+		object: null,
+		requestedTab: 'notes',
+	}
 }
 
 /**
@@ -35,7 +46,11 @@ function sidebarState() {
  * @return {object} The instance, with `load(record)` to change the record.
  */
 function page(state) {
-	const mixin = recordLeafSidebarMixin({ schema: 'dossier', record: (vm) => vm.record, title: (dossier) => dossier.name })
+	const mixin = recordLeafSidebarMixin({
+		schema: 'dossier',
+		record: (vm) => vm.record,
+		title: (dossier) => dossier.name,
+	})
 	const watchers = []
 	const vm = {
 		objectSidebarState: state,
@@ -57,7 +72,9 @@ function page(state) {
 	for (const [name, fn] of Object.entries(mixin.methods)) {
 		vm[name] = fn.bind(vm)
 	}
-	Object.defineProperty(vm, 'leafSidebarAvailable', { get: () => mixin.computed.leafSidebarAvailable.call(vm) })
+	Object.defineProperty(vm, 'leafSidebarAvailable', {
+		get: () => mixin.computed.leafSidebarAvailable.call(vm),
+	})
 	vm.unmount = () => mixin.beforeUnmount.call(vm)
 	mixin.created.call(vm)
 	return vm
@@ -68,8 +85,25 @@ describe('publishing a record', () => {
 		const state = sidebarState()
 		const object = { id: 'd-1', name: 'Woo 2025-017' }
 
-		expect(publishRecord(state, { schema: 'dossier', id: 'd-1', title: 'Woo 2025-017', object })).toBe(true)
-		expect(state).toMatchObject({ active: true, objectType: 'filinq-dossier', objectId: 'd-1', register: 'filinq', schema: 'dossier', title: 'Woo 2025-017', object, requestedTab: null, open: false })
+		expect(
+			publishRecord(state, {
+				schema: 'dossier',
+				id: 'd-1',
+				title: 'Woo 2025-017',
+				object,
+			}),
+		).toBe(true)
+		expect(state).toMatchObject({
+			active: true,
+			objectType: 'filinq-dossier',
+			objectId: 'd-1',
+			register: 'filinq',
+			schema: 'dossier',
+			title: 'Woo 2025-017',
+			object,
+			requestedTab: null,
+			open: false,
+		})
 	})
 
 	it('publishes nothing outside CnAppRoot or without an id', () => {
@@ -87,7 +121,13 @@ describe('publishing a record', () => {
 		expect([state.active, state.objectId]).toEqual([true, 'd-2'])
 
 		withdrawRecord(state, 'd-2')
-		expect(state).toMatchObject({ active: false, open: false, objectType: '', objectId: '', object: null })
+		expect(state).toMatchObject({
+			active: false,
+			open: false,
+			objectType: '',
+			objectId: '',
+			object: null,
+		})
 		expect(() => withdrawRecord(null, 'd-2')).not.toThrow()
 	})
 
@@ -111,16 +151,28 @@ describe('the record page mixin', () => {
 		expect([vm.leafSidebarAvailable, state.active]).toEqual([false, false])
 
 		vm.load({ id: 'd-1', name: 'Eerste' })
-		expect([vm.leafSidebarAvailable, state.objectId, state.title]).toEqual([true, 'd-1', 'Eerste'])
+		expect([vm.leafSidebarAvailable, state.objectId, state.title]).toEqual([
+			true,
+			'd-1',
+			'Eerste',
+		])
 
 		vm.toggleLeafSidebar()
 		expect(state.open).toBe(true)
 
 		vm.load({ uuid: 'd-2', name: 'Tweede' })
-		expect([state.objectId, state.title, vm.publishedRecordId]).toEqual(['d-2', 'Tweede', 'd-2'])
+		expect([state.objectId, state.title, vm.publishedRecordId]).toEqual([
+			'd-2',
+			'Tweede',
+			'd-2',
+		])
 
 		vm.unmount()
-		expect([state.active, state.open, state.objectId]).toEqual([false, false, ''])
+		expect([state.active, state.open, state.objectId]).toEqual([
+			false,
+			false,
+			'',
+		])
 	})
 
 	it('leaves the state alone when another page published after it', () => {

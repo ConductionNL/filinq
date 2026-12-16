@@ -20,7 +20,10 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export async function sealFile(fileId) {
-	const { data } = await axios.post(generateUrl('/apps/filinq/api/waarmerk/seal'), { fileId: Number(fileId) })
+	const { data } = await axios.post(
+		generateUrl('/apps/filinq/api/waarmerk/seal'),
+		{ fileId: Number(fileId) },
+	)
 	return data
 }
 
@@ -32,7 +35,11 @@ export async function sealFile(fileId) {
  * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export async function certifyRun(linkId) {
-	const { data } = await axios.post(generateUrl(`/apps/filinq/api/waarmerk/anonymization/${encodeURIComponent(linkId)}`))
+	const { data } = await axios.post(
+		generateUrl(
+			`/apps/filinq/api/waarmerk/anonymization/${encodeURIComponent(linkId)}`,
+		),
+	)
 	return data
 }
 
@@ -44,7 +51,9 @@ export async function certifyRun(linkId) {
  * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export async function sealsOfFile(fileId) {
-	const { data } = await axios.get(generateUrl('/apps/filinq/api/waarmerk'), { params: { documentFileId: Number(fileId) } })
+	const { data } = await axios.get(generateUrl('/apps/filinq/api/waarmerk'), {
+		params: { documentFileId: Number(fileId) },
+	})
 	return Array.isArray(data.results) ? data.results : []
 }
 
@@ -56,7 +65,9 @@ export async function sealsOfFile(fileId) {
  * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export function evidenceUrl(requestId) {
-	return generateUrl(`/apps/filinq/api/signing/${encodeURIComponent(requestId)}/evidence`)
+	return generateUrl(
+		`/apps/filinq/api/signing/${encodeURIComponent(requestId)}/evidence`,
+	)
 }
 
 /**
@@ -76,7 +87,12 @@ export async function copyEvidence(requestId) {
  *
  * @type {Array<string>}
  */
-export const TERMINAL_SIGNING_STATUSES = ['COMPLETED', 'DECLINED', 'CANCELLED', 'EXPIRED']
+export const TERMINAL_SIGNING_STATUSES = [
+	'COMPLETED',
+	'DECLINED',
+	'CANCELLED',
+	'EXPIRED',
+]
 
 /**
  * The ids of the sealed files among the user's seals (all for an admin).
@@ -87,5 +103,10 @@ export const TERMINAL_SIGNING_STATUSES = ['COMPLETED', 'DECLINED', 'CANCELLED', 
 export async function sealedFileIds() {
 	const { data } = await axios.get(generateUrl('/apps/filinq/api/waarmerk'))
 	const results = Array.isArray(data.results) ? data.results : []
-	return new Set(results.filter((seal) => seal.status === 'active').map((seal) => Number(seal.documentFileId)).filter((id) => id > 0))
+	return new Set(
+		results
+			.filter((seal) => seal.status === 'active')
+			.map((seal) => Number(seal.documentFileId))
+			.filter((id) => id > 0),
+	)
 }

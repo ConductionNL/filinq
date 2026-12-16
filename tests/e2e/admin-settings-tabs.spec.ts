@@ -21,23 +21,39 @@ import { dismissOverlays, waitForNcContentReady } from './spec-coverage/_helpers
 const SETTINGS_PAGE = '/index.php/settings/admin/filinq'
 
 test.describe('admin settings tabs', () => {
-	test('a fragment opens its tab and only that tab is mounted', async ({ page }) => {
-		await page.goto(SETTINGS_PAGE + '#signing', { waitUntil: 'domcontentloaded' })
+	test('a fragment opens its tab and only that tab is mounted', async ({
+		page,
+	}) => {
+		await page.goto(SETTINGS_PAGE + '#signing', {
+			waitUntil: 'domcontentloaded',
+		})
 		await waitForNcContentReady(page)
 		await dismissOverlays(page)
 
-		await expect(page.getByRole('tab', { name: /^(Signing|Ondertekenen)$/ })).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
-		await expect(page.getByRole('heading', { name: /^(Digital Signing|Digitaal ondertekenen)$/i })).toBeVisible()
-		await expect(page.getByRole('heading', { name: /^(Data Storage|Gegevensopslag)$/i })).toHaveCount(0)
+		await expect(
+			page.getByRole('tab', { name: /^(Signing|Ondertekenen)$/ }),
+		).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+		await expect(
+			page.getByRole('heading', {
+				name: /^(Digital Signing|Digitaal ondertekenen)$/i,
+			}),
+		).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: /^(Data Storage|Gegevensopslag)$/i }),
+		).toHaveCount(0)
 	})
 
-	test('choosing a tab writes the fragment and names it in the path', async ({ page }) => {
+	test('choosing a tab writes the fragment and names it in the path', async ({
+		page,
+	}) => {
 		await page.goto(SETTINGS_PAGE, { waitUntil: 'domcontentloaded' })
 		await waitForNcContentReady(page)
 		await dismissOverlays(page)
 
 		await page.getByRole('tab', { name: /^(Mail|Post)$/ }).click()
 		await expect(page).toHaveURL(/#mail$/)
-		await expect(page.getByTestId('cn-admin-settings-breadcrumbs')).toContainText(/Mail|Post/)
+		await expect(
+			page.getByTestId('cn-admin-settings-breadcrumbs'),
+		).toContainText(/Mail|Post/)
 	})
 })

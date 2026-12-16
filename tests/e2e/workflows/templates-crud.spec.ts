@@ -46,7 +46,7 @@
  * @spec openspec/specs/template-management/spec.md#list-templates-with-namespace-filter
  */
 
-import type {Page} from '@playwright/test';
+import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { go } from '../spec-coverage/_helpers.ts'

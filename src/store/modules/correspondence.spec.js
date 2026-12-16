@@ -57,28 +57,53 @@ describe('sendBody', () => {
 describe('sendByEmail', () => {
 	it('sends one request to the send route and keeps the sent letter', async () => {
 		axios.post.mockResolvedValue({
-			data: { status: 'sent', to: 'j.jansen@example.nl', subject: 'Uitnodiging gesprek', sentAt: '2026-11-17T15:00:00+00:00', warnings: [] },
+			data: {
+				status: 'sent',
+				to: 'j.jansen@example.nl',
+				subject: 'Uitnodiging gesprek',
+				sentAt: '2026-11-17T15:00:00+00:00',
+				warnings: [],
+			},
 		})
 		const store = letterStore()
 
 		const result = await store.sendByEmail(true)
 
 		expect(axios.post).toHaveBeenCalledTimes(1)
-		expect(axios.post).toHaveBeenCalledWith('/apps/filinq/api/correspondence/send', {
-			templateId: 'tmpl-1',
-			dataRefs: [{ register: 'brp', schema: 'persoon', id: 'p-1' }],
-			options: { huisstijlId: undefined, caseReference: 'Z/2026/001', attachPdf: true },
-		})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/filinq/api/correspondence/send',
+			{
+				templateId: 'tmpl-1',
+				dataRefs: [{ register: 'brp', schema: 'persoon', id: 'p-1' }],
+				options: {
+					huisstijlId: undefined,
+					caseReference: 'Z/2026/001',
+					attachPdf: true,
+				},
+			},
+		)
 		expect(result.status).toBe('sent')
-		expect(store.lastSent).toEqual({ to: 'j.jansen@example.nl', subject: 'Uitnodiging gesprek', sentAt: '2026-11-17T15:00:00+00:00' })
+		expect(store.lastSent).toEqual({
+			to: 'j.jansen@example.nl',
+			subject: 'Uitnodiging gesprek',
+			sentAt: '2026-11-17T15:00:00+00:00',
+		})
 		expect(store.loading).toBe(false)
 	})
 
 	it('rejects with the server message and keeps nothing as sent', async () => {
-		axios.post.mockRejectedValue({ message: 'Request failed', response: { status: 422, data: { error: 'Deze ontvanger heeft geen e-mailadres.' } } })
+		axios.post.mockRejectedValue({
+			message: 'Request failed',
+			response: {
+				status: 422,
+				data: { error: 'Deze ontvanger heeft geen e-mailadres.' },
+			},
+		})
 		const store = letterStore()
 
-		await expect(store.sendByEmail(false)).rejects.toThrow('Deze ontvanger heeft geen e-mailadres.')
+		await expect(store.sendByEmail(false)).rejects.toThrow(
+			'Deze ontvanger heeft geen e-mailadres.',
+		)
 		expect(store.lastSent).toBeNull()
 		expect(store.loading).toBe(false)
 	})

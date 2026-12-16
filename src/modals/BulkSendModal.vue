@@ -117,9 +117,15 @@ SPDX-License-Identifier: EUPL-1.2
 				:disabled="busy || !batch.acceptedRows"
 				@click="confirm">
 				{{
-					n('filinq', 'Send to {count} recipient', 'Send to {count} recipients', batch.acceptedRows, {
-						count: batch.acceptedRows,
-					})
+					n(
+						'filinq',
+						'Send to {count} recipient',
+						'Send to {count} recipients',
+						batch.acceptedRows,
+						{
+							count: batch.acceptedRows,
+						},
+					)
 				}}
 			</NcButton>
 			<NcButton

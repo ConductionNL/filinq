@@ -90,11 +90,15 @@ imports only, like the api/mail-archive-imports routes behind it.
 						}}
 					</summary>
 					<ul class="mail-archive-import__failures">
-						<li
-							v-for="(failure, index) in row.failures"
-							:key="index">
-							<strong>{{ failure.archiveFolder }}/{{ failure.name }}</strong>
-							<span v-if="failure.messageId" class="mail-archive-import__muted">
+						<li v-for="(failure, index) in row.failures" :key="index">
+							<strong
+								>{{ failure.archiveFolder }}/{{
+									failure.name
+								}}</strong
+							>
+							<span
+								v-if="failure.messageId"
+								class="mail-archive-import__muted">
 								&lt;{{ failure.messageId }}&gt;
 							</span>
 							{{ failureText(failure.reason) }}
@@ -248,12 +252,14 @@ export default {
 					.setMultiSelect(false)
 					.allowDirectories(false)
 					// Without a button the picker has no way to confirm a choice (seen live, 25 Nov 2026).
-					.setButtonFactory((selected) => [{
-						label: t('filinq', 'Import'),
-						variant: 'primary',
-						disabled: selected.length === 0,
-						callback: () => {},
-					}])
+					.setButtonFactory((selected) => [
+						{
+							label: t('filinq', 'Import'),
+							variant: 'primary',
+							disabled: selected.length === 0,
+							callback: () => {},
+						},
+					])
 					.build()
 					.pickNodes()
 			} catch {
@@ -274,7 +280,9 @@ export default {
 			if (result.data.status === 'mapping') {
 				await this.openMapping(result.data)
 			} else if (result.data.status === 'failed') {
-				showError(result.data.statusReason || t('filinq', 'The import failed.'))
+				showError(
+					result.data.statusReason || t('filinq', 'The import failed.'),
+				)
 			}
 		},
 
@@ -308,9 +316,12 @@ export default {
 			const result = await mapFolders(this.mapping.uuid, folderMap)
 			this.saving = false
 			if (!result.ok) {
-				this.mappingError
-					= result.status === 403
-						? t('filinq', 'You may not file into one of the dossiers you picked.')
+				this.mappingError =
+					result.status === 403
+						? t(
+								'filinq',
+								'You may not file into one of the dossiers you picked.',
+							)
 						: t('filinq', 'The mapping could not be saved.')
 				return
 			}

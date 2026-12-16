@@ -29,7 +29,11 @@ SPDX-License-Identifier: EUPL-1.2
 						:value="row.id" />
 					<span>
 						{{ row.name }}
-						<span v-if="row.description" class="filinq-generate-leaf__description">{{ row.description }}</span>
+						<span
+							v-if="row.description"
+							class="filinq-generate-leaf__description"
+							>{{ row.description }}</span
+						>
 					</span>
 				</label>
 			</fieldset>
@@ -39,7 +43,8 @@ SPDX-License-Identifier: EUPL-1.2
 			<p
 				v-if="outcome"
 				role="status"
-				class="filinq-generate-leaf__state" :class="[{ 'filinq-generate-leaf__state--error': outcome.failed }]">
+				class="filinq-generate-leaf__state"
+				:class="[{ 'filinq-generate-leaf__state--error': outcome.failed }]">
 				{{ outcome.message }}
 			</p>
 		</form>
@@ -49,7 +54,11 @@ SPDX-License-Identifier: EUPL-1.2
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { buildGenerateRequest, canGenerate, storedFile } from '../services/generateDocumentRequest.js'
+import {
+	buildGenerateRequest,
+	canGenerate,
+	storedFile,
+} from '../services/generateDocumentRequest.js'
 import { hostObjectLeaf } from './hostObjectLeaf.js'
 
 let instanceCount = 0
@@ -127,7 +136,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 		 */
 		host() {
-			return { register: this.register, schema: this.schema, objectId: this.objectId }
+			return {
+				register: this.register,
+				schema: this.schema,
+				objectId: this.objectId,
+			}
 		},
 
 		/**
@@ -144,22 +157,44 @@ export default {
 			this.busy = true
 			this.outcome = null
 			try {
-				const response = await fetch(generateUrl('/apps/filinq/api/documents/generate'), {
-					method: 'POST',
-					headers: {
-						requesttoken: this.requestToken(),
-						Accept: 'application/json',
-						'Content-Type': 'application/json',
+				const response = await fetch(
+					generateUrl('/apps/filinq/api/documents/generate'),
+					{
+						method: 'POST',
+						headers: {
+							requesttoken: this.requestToken(),
+							Accept: 'application/json',
+							'Content-Type': 'application/json',
+						},
+						body: JSON.stringify(
+							buildGenerateRequest({
+								template: this.chosen,
+								host: this.host(),
+							}),
+						),
 					},
-					body: JSON.stringify(buildGenerateRequest({ template: this.chosen, host: this.host() })),
-				})
+				)
 				const body = await response.json().catch(() => ({}))
 				const file = response.ok ? storedFile(body) : null
 				this.outcome = file
-					? { failed: false, message: t('filinq', 'Generated {name}', { name: file.name || this.chosen.name }) }
-					: { failed: true, message: t('filinq', 'The document could not be generated') }
+					? {
+							failed: false,
+							message: t('filinq', 'Generated {name}', {
+								name: file.name || this.chosen.name,
+							}),
+						}
+					: {
+							failed: true,
+							message: t(
+								'filinq',
+								'The document could not be generated',
+							),
+						}
 			} catch {
-				this.outcome = { failed: true, message: t('filinq', 'The document could not be generated') }
+				this.outcome = {
+					failed: true,
+					message: t('filinq', 'The document could not be generated'),
+				}
 			} finally {
 				this.busy = false
 			}

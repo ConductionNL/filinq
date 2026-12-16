@@ -43,8 +43,12 @@ import { waitForNcContentReady } from './_helpers.ts'
 const SETTINGS_API = '/index.php/apps/filinq/api/settings'
 
 /** The review mark and the anonymise call. */
-const checkedApi = (fileId: string) => `/index.php/apps/filinq/api/redaction/documents/${fileId}/checked`
-const anonymizeApi = (fileId: string) => `/index.php/apps/filinq/api/anonymization/anonymize/${fileId}`
+function checkedApi(fileId: string) {
+	return `/index.php/apps/filinq/api/redaction/documents/${fileId}/checked`
+}
+function anonymizeApi(fileId: string) {
+	return `/index.php/apps/filinq/api/anonymization/anonymize/${fileId}`
+}
 
 /** Provisioning and sharing. */
 const USERS_API = '/ocs/v1.php/cloud/users'
@@ -66,7 +70,10 @@ const OCS = { 'OCS-APIRequest': 'true' }
  * @return The HTTP status of the write.
  */
 async function setMode(request: APIRequestContext, mode: string): Promise<number> {
-	const res = await request.post(SETTINGS_API, { headers: OCS, data: { redaction_four_eyes: mode } })
+	const res = await request.post(SETTINGS_API, {
+		headers: OCS,
+		data: { redaction_four_eyes: mode },
+	})
 
 	return res.status()
 }
@@ -101,8 +108,14 @@ async function markChecked(request: APIRequestContext): Promise<void> {
  * @param wooCase Whether the caller flags the run as a Woo case.
  * @return The status and the body of the answer.
  */
-async function anonymise(request: APIRequestContext, wooCase: boolean): Promise<{ status: number; body: any }> {
-	const res = await request.post(anonymizeApi(FILE_ID), { headers: OCS, data: { wooCase } })
+async function anonymise(
+	request: APIRequestContext,
+	wooCase: boolean,
+): Promise<{ status: number; body: any }> {
+	const res = await request.post(anonymizeApi(FILE_ID), {
+		headers: OCS,
+		data: { wooCase },
+	})
 
 	return { status: res.status(), body: await res.json().catch(() => ({})) }
 }
@@ -113,9 +126,13 @@ async function anonymise(request: APIRequestContext, wooCase: boolean): Promise<
  * @param page The page.
  */
 async function openSettings(page: Page): Promise<void> {
-	await page.goto('/index.php/settings/admin/filinq#detection', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/settings/admin/filinq#detection', {
+		waitUntil: 'domcontentloaded',
+	})
 	await waitForNcContentReady(page)
-	await expect(page.getByText(/Four eyes when anonymising|Vier ogen bij anonimiseren/)).toBeVisible({
+	await expect(
+		page.getByText(/Four eyes when anonymising|Vier ogen bij anonimiseren/),
+	).toBeVisible({
 		timeout: 30_000,
 	})
 }
@@ -128,31 +145,54 @@ test.describe('four eyes when anonymising', () => {
 	})
 
 	test('a fresh install selects "Only for Woo cases"', async ({ page }) => {
-		test.skip(!CLEAN_INSTANCE, 'FILINQ_E2E_CLEAN_INSTANCE is not 1: the setting may have been stored before')
+		test.skip(
+			!CLEAN_INSTANCE,
+			'FILINQ_E2E_CLEAN_INSTANCE is not 1: the setting may have been stored before',
+		)
 
 		await openSettings(page)
-		await expect(page.getByRole('radio', { name: /Only for Woo cases|Alleen bij Woo-zaken/ })).toBeChecked()
+		await expect(
+			page.getByRole('radio', {
+				name: /Only for Woo cases|Alleen bij Woo-zaken/,
+			}),
+		).toBeChecked()
 	})
 
-	test('the administrator switches it off and the stored value is off', async ({ page, request }) => {
+	test('the administrator switches it off and the stored value is off', async ({
+		page,
+		request,
+	}) => {
 		expect(await setMode(request, 'woo')).toBe(200)
 
 		await openSettings(page)
 		await page.getByText(/^(Off|Uit)$/).click()
-		await page.getByRole('button', { name: /Save All Settings|Alle instellingen opslaan/ }).click()
-		await expect(page.getByText(/^(All settings saved successfully|Alle instellingen)/)).toBeVisible({ timeout: 30_000 })
+		await page
+			.getByRole('button', {
+				name: /Save All Settings|Alle instellingen opslaan/,
+			})
+			.click()
+		await expect(
+			page.getByText(/^(All settings saved successfully|Alle instellingen)/),
+		).toBeVisible({ timeout: 30_000 })
 
 		expect(await readMode(request)).toBe('off')
 	})
 
-	test('an unknown value is refused with 400 and the setting stays', async ({ request }) => {
+	test('an unknown value is refused with 400 and the setting stays', async ({
+		request,
+	}) => {
 		expect(await setMode(request, 'woo')).toBe(200)
 		expect(await setMode(request, 'sometimes')).toBe(400)
 		expect(await readMode(request)).toBe('woo')
 	})
 
-	test('the checker is refused on a Woo case with same_person', async ({ request }) => {
-		test.skip(FILE_ID === '', 'FILINQ_E2E_ANALYSED_FILE_ID is not set: no analysed document on this instance')
+	test('the checker is refused on a Woo case with same_person', async ({
+		request,
+	}) => {
+		test.skip(
+			FILE_ID === '',
+			'FILINQ_E2E_ANALYSED_FILE_ID is not set: no analysed document on this instance',
+		)
 
 		expect(await setMode(request, 'woo')).toBe(200)
 		await markChecked(request)
@@ -162,8 +202,13 @@ test.describe('four eyes when anonymising', () => {
 		expect(answer.body.reviewRequired).toBe('same_person')
 	})
 
-	test('the checker may anonymise outside a Woo case while the setting is woo', async ({ request }) => {
-		test.skip(FILE_ID === '', 'FILINQ_E2E_ANALYSED_FILE_ID is not set: no analysed document on this instance')
+	test('the checker may anonymise outside a Woo case while the setting is woo', async ({
+		request,
+	}) => {
+		test.skip(
+			FILE_ID === '',
+			'FILINQ_E2E_ANALYSED_FILE_ID is not set: no analysed document on this instance',
+		)
 
 		expect(await setMode(request, 'woo')).toBe(200)
 		await markChecked(request)
@@ -172,8 +217,13 @@ test.describe('four eyes when anonymising', () => {
 		expect(answer.status, JSON.stringify(answer.body)).toBe(200)
 	})
 
-	test('always refuses the checker outside a Woo case too', async ({ request }) => {
-		test.skip(FILE_ID === '', 'FILINQ_E2E_ANALYSED_FILE_ID is not set: no analysed document on this instance')
+	test('always refuses the checker outside a Woo case too', async ({
+		request,
+	}) => {
+		test.skip(
+			FILE_ID === '',
+			'FILINQ_E2E_ANALYSED_FILE_ID is not set: no analysed document on this instance',
+		)
 
 		expect(await setMode(request, 'always')).toBe(200)
 		await markChecked(request)
@@ -183,20 +233,35 @@ test.describe('four eyes when anonymising', () => {
 		expect(answer.body.reviewRequired).toBe('same_person')
 	})
 
-	test('a colleague anonymises the Woo document after the check', async ({ playwright, request, baseURL }) => {
-		test.skip(FILE_ID === '' || FILE_PATH === '', 'FILINQ_E2E_ANALYSED_FILE_ID/PATH is not set: no analysed document on this instance')
+	test('a colleague anonymises the Woo document after the check', async ({
+		playwright,
+		request,
+		baseURL,
+	}) => {
+		test.skip(
+			FILE_ID === '' || FILE_PATH === '',
+			'FILINQ_E2E_ANALYSED_FILE_ID/PATH is not set: no analysed document on this instance',
+		)
 
 		expect(await setMode(request, 'woo')).toBe(200)
 		await markChecked(request)
 
 		const userid = `four-eyes-e2e-${Date.now()}`
 		const password = `Pw-${Date.now()}-colleague!`
-		const made = await request.post(USERS_API, { headers: OCS, form: { userid, password } })
+		const made = await request.post(USERS_API, {
+			headers: OCS,
+			form: { userid, password },
+		})
 		expect(made.ok(), `create user -> ${made.status()}`).toBeTruthy()
 
 		const shared = await request.post(SHARES_API, {
 			headers: OCS,
-			form: { path: FILE_PATH, shareType: '0', shareWith: userid, permissions: '19' },
+			form: {
+				path: FILE_PATH,
+				shareType: '0',
+				shareWith: userid,
+				permissions: '19',
+			},
 		})
 		expect(shared.ok(), `share -> ${shared.status()}`).toBeTruthy()
 

@@ -15,9 +15,14 @@ const t = (app, text) => `[${text}]`
 describe('metadataLabel', () => {
 	it('names each of the six DiWoo fields by the label the Set metadata dialog uses', () => {
 		expect(
-			['officieleTitel', 'wooCategory', 'documentsoort', 'publisher', 'creatiedatum', 'publicatiedatum'].map(
-				(field) => metadataLabel(field, t),
-			),
+			[
+				'officieleTitel',
+				'wooCategory',
+				'documentsoort',
+				'publisher',
+				'creatiedatum',
+				'publicatiedatum',
+			].map((field) => metadataLabel(field, t)),
 		).toEqual([
 			'[Official title]',
 			'[Information category]',

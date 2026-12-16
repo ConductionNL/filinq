@@ -128,15 +128,15 @@
 			</p>
 			<label class="filinq-merge-leaf__field">
 				{{ t('filinq', 'Register') }}
-				<input v-model="copyForm.register" type="text" required>
+				<input v-model="copyForm.register" type="text" required />
 			</label>
 			<label class="filinq-merge-leaf__field">
 				{{ t('filinq', 'Record type') }}
-				<input v-model="copyForm.schema" type="text" required>
+				<input v-model="copyForm.schema" type="text" required />
 			</label>
 			<label class="filinq-merge-leaf__field">
 				{{ t('filinq', 'Record ID') }}
-				<input v-model="copyForm.id" type="text" required>
+				<input v-model="copyForm.id" type="text" required />
 			</label>
 			<button type="submit" :disabled="busy">
 				{{ t('filinq', 'Copy') }}
@@ -424,7 +424,10 @@ export default {
 		async copyMergedPdf() {
 			const target = linkTarget(this.copyForm)
 			if (target === null || !this.outcome || !this.outcome.fileId) {
-				this.copyMessage = t('filinq', 'Name the register, the record type and the ID of the record.')
+				this.copyMessage = t(
+					'filinq',
+					'Name the register, the record type and the ID of the record.',
+				)
 				return
 			}
 			this.busy = true
@@ -436,12 +439,16 @@ export default {
 			)
 			this.busy = false
 			if (answer.ok) {
-				this.copyMessage = t('filinq', 'The PDF is now also on the other record.')
+				this.copyMessage = t(
+					'filinq',
+					'The PDF is now also on the other record.',
+				)
 				return
 			}
-			this.copyMessage = answer.status === 403
-				? t('filinq', 'You may not copy this document to that record.')
-				: t('filinq', 'The document could not be copied.')
+			this.copyMessage =
+				answer.status === 403
+					? t('filinq', 'You may not copy this document to that record.')
+					: t('filinq', 'The document could not be copied.')
 		},
 
 		/**

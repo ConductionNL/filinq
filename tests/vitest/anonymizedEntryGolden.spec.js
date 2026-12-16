@@ -114,7 +114,12 @@ const CASES = [
 		'plain',
 		{
 			results: [
-				{ id: 'L5', replacementCount: 2, burnedRegionCount: 3, imageRedactionPending: true },
+				{
+					id: 'L5',
+					replacementCount: 2,
+					burnedRegionCount: 3,
+					imageRedactionPending: true,
+				},
 			],
 		},
 		{},

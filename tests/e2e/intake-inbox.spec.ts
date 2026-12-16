@@ -58,7 +58,11 @@ const CASE_NUMBER = `2026-${String(Date.now()).slice(-7)}`
  * @param data The object.
  * @return The new object's id.
  */
-async function createObject(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<string> {
+async function createObject(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const res = await request.post(`${OBJECTS}/${schema}`, { headers: OCS, data })
 	expect(res.status(), `create ${schema} -> ${res.status()}`).toBeLessThan(300)
 	const body = await res.json()
@@ -76,7 +80,11 @@ async function createObject(request: APIRequestContext, schema: string, data: Re
  * @param id The object id.
  * @return The object's fields.
  */
-async function readObject(request: APIRequestContext, schema: string, id: string): Promise<Record<string, any>> {
+async function readObject(
+	request: APIRequestContext,
+	schema: string,
+	id: string,
+): Promise<Record<string, any>> {
 	const res = await request.get(`${OBJECTS}/${schema}/${id}`, { headers: OCS })
 	expect(res.status(), `read ${schema}/${id}`).toBe(200)
 	const body = await res.json()
@@ -91,14 +99,18 @@ async function readObject(request: APIRequestContext, schema: string, id: string
  * @param request The authenticated request context.
  * @return The register title and the dossier schema title.
  */
-async function pickerTitles(request: APIRequestContext): Promise<{ register: string; schema: string }> {
+async function pickerTitles(
+	request: APIRequestContext,
+): Promise<{ register: string; schema: string }> {
 	const res = await request.get(REGISTERS_API, { headers: OCS })
 	expect(res.ok(), `GET registers -> ${res.status()}`).toBeTruthy()
 	const body = await res.json()
 	const registers = (body?.results ?? body ?? []) as Array<Record<string, any>>
 	const register = registers.find((row) => row.slug === 'filinq')
 	expect(register, 'the filinq register is listed').toBeTruthy()
-	const schema = (register!.schemas ?? []).find((row: any) => row && row.slug === 'dossier')
+	const schema = (register!.schemas ?? []).find(
+		(row: any) => row && row.slug === 'dossier',
+	)
 	expect(schema, 'the dossier schema is in the filinq register').toBeTruthy()
 
 	return {
@@ -120,7 +132,12 @@ async function pick(select: Locator, label: string): Promise<void> {
 	// options are matched by text, as NcSelect may split a long label over
 	// two spans and so its accessible name (seen on a live run, 25 Nov 2026).
 	await select.page().keyboard.type(label)
-	await select.page().getByRole('option').filter({ hasText: label }).first().click()
+	await select
+		.page()
+		.getByRole('option')
+		.filter({ hasText: label })
+		.first()
+		.click()
 	await expect(select).toContainText(label)
 }
 
@@ -136,9 +153,14 @@ test.describe('the intake inbox pre-fills the case the separator named', () => {
 		created.length = 0
 	})
 
-	test('the assign dialog shows the case selected, and confirming assigns the document to it', async ({ page, request }) => {
+	test('the assign dialog shows the case selected, and confirming assigns the document to it', async ({
+		page,
+		request,
+	}) => {
 		const dossierName = `Zaak ${CASE_NUMBER}`
-		const dossierId = await createObject(request, 'dossier', { name: dossierName })
+		const dossierId = await createObject(request, 'dossier', {
+			name: dossierName,
+		})
 		created.push({ schema: 'dossier', id: dossierId })
 
 		const subject = `Scan ${CASE_NUMBER}`
@@ -158,7 +180,8 @@ test.describe('the intake inbox pre-fills the case the separator named', () => {
 		const row = page.getByRole('row', { name: new RegExp(subject) })
 		await expect(row).toBeVisible({ timeout: 15_000 })
 		await row.getByRole('button').last().click()
-		await page.getByRole('menuitem', { name: /^(Assign|Indelen)$/ })
+		await page
+			.getByRole('menuitem', { name: /^(Assign|Indelen)$/ })
 			.or(page.getByRole('button', { name: /^(Assign|Indelen)$/ }))
 			.first()
 			.click()
@@ -171,15 +194,23 @@ test.describe('the intake inbox pre-fills the case the separator named', () => {
 
 		// Nothing typed into the record picker: the separator's number selected it.
 		const record = dialog.getByTestId('intake-assign-record')
-		await expect(record.locator('.vs__selected')).toContainText(dossierName, { timeout: 15_000 })
+		await expect(record.locator('.vs__selected')).toContainText(dossierName, {
+			timeout: 15_000,
+		})
 
 		const assigned = page.waitForResponse(
-			(res) => res.url().includes(`/api/intake/documents/${documentId}/assign`) && res.request().method() === 'POST',
+			(res) =>
+				res.url().includes(`/api/intake/documents/${documentId}/assign`)
+				&& res.request().method() === 'POST',
 		)
 		await page.getByTestId('cn-dialog-actions-submit').click()
 		const answer = await assigned
 		expect(answer.status()).toBe(200)
-		expect(answer.request().postDataJSON()).toEqual({ register: 'filinq', schema: 'dossier', id: dossierId })
+		expect(answer.request().postDataJSON()).toEqual({
+			register: 'filinq',
+			schema: 'dossier',
+			id: dossierId,
+		})
 
 		// Stored on the document, and gone from the waiting list.
 		const stored = await readObject(request, 'intakeDocument', documentId)

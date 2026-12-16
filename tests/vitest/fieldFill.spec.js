@@ -25,14 +25,22 @@ import {
 const calls = []
 
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => url.replace(/\{(\w+)\}/g, (m, key) => params[key] ?? m),
+	generateUrl: (url, params = {}) =>
+		url.replace(/\{(\w+)\}/g, (m, key) => params[key] ?? m),
 }))
 vi.mock('@nextcloud/axios', () => {
 	const answer = (method) => (url, body) => {
 		calls.push([method, url, body])
-		return Promise.resolve({ data: url.endsWith('field-profiles') && method === 'get' ? { results: [{ id: 'p1' }] } : { ok: method } })
+		return Promise.resolve({
+			data:
+				url.endsWith('field-profiles') && method === 'get'
+					? { results: [{ id: 'p1' }] }
+					: { ok: method },
+		})
 	}
-	return { default: { get: answer('get'), post: answer('post'), put: answer('put') } }
+	return {
+		default: { get: answer('get'), post: answer('post'), put: answer('put') },
+	}
 })
 
 beforeEach(() => {
@@ -50,11 +58,30 @@ describe('the model filling calls', () => {
 	})
 
 	it('asks for a suggestion and sends the decisions', async () => {
-		await suggestFields({ fileId: 12, register: 'subsidie', schema: 'aanvraag', objectId: 'a-1', extra: 'dropped' })
+		await suggestFields({
+			fileId: 12,
+			register: 'subsidie',
+			schema: 'aanvraag',
+			objectId: 'a-1',
+			extra: 'dropped',
+		})
 		await decideFields('s-1', { applicant: { decision: 'accept' } })
 		expect(calls).toEqual([
-			['post', '/apps/filinq/api/extraction/fields', { fileId: 12, register: 'subsidie', schema: 'aanvraag', objectId: 'a-1' }],
-			['post', '/apps/filinq/api/extraction/fields/s-1/decide', { decisions: { applicant: { decision: 'accept' } } }],
+			[
+				'post',
+				'/apps/filinq/api/extraction/fields',
+				{
+					fileId: 12,
+					register: 'subsidie',
+					schema: 'aanvraag',
+					objectId: 'a-1',
+				},
+			],
+			[
+				'post',
+				'/apps/filinq/api/extraction/fields/s-1/decide',
+				{ decisions: { applicant: { decision: 'accept' } } },
+			],
 		])
 	})
 
@@ -78,7 +105,13 @@ describe('the model filling calls', () => {
 
 	it('call the routes the controller declares', () => {
 		const routes = readFileSync('appinfo/routes.php', 'utf8')
-		for (const route of ["'api/extraction/fields', 'verb' => 'POST'", "'api/extraction/fields/status', 'verb' => 'GET'", "'api/extraction/fields/status', 'verb' => 'PUT'", "'api/extraction/fields/{id}/decide', 'verb' => 'POST'", "'api/extraction/field-profiles', 'verb' => 'GET'"]) {
+		for (const route of [
+			"'api/extraction/fields', 'verb' => 'POST'",
+			"'api/extraction/fields/status', 'verb' => 'GET'",
+			"'api/extraction/fields/status', 'verb' => 'PUT'",
+			"'api/extraction/fields/{id}/decide', 'verb' => 'POST'",
+			"'api/extraction/field-profiles', 'verb' => 'GET'",
+		]) {
 			expect(routes).toContain(route)
 		}
 	})
@@ -89,15 +122,23 @@ describe('the intake worklist', () => {
 
 	it('offers the action only when available and on a record', () => {
 		expect(page).toMatch(/v-if="canFill\(row\)"/)
-		expect(page).toMatch(/this\.fieldFillAvailable && this\.mode === 'waiting' && Boolean\(row\?\.file\) && onRecord\(row\?\.assignedTo\)/)
-		expect(page).toMatch(/return Boolean\(target\?\.register && target\?\.schema && target\?\.id\)/)
+		expect(page).toMatch(
+			/this\.fieldFillAvailable\s+&& this\.mode === 'waiting'\s+&& Boolean\(row\?\.file\)\s+&& onRecord\(row\?\.assignedTo\)/,
+		)
+		expect(page).toMatch(
+			/return Boolean\(target\?\.register && target\?\.schema && target\?\.id\)/,
+		)
 		expect(page).toMatch(/t\('filinq', 'Fill fields from document'\)/)
 	})
 
 	it('offers the fields after an assign, quietly when the schema has no profile', () => {
 		expect(page).toMatch(/await this\.offerFields\(document, target\)/)
-		expect(page).toMatch(/if \(this\.fieldFillAvailable && document\?\.file\) \{\s*await this\.fill\(document, target, true\)/)
-		expect(page).toMatch(/offered && \[409, 503\]\.includes\(error\?\.response\?\.status\)/)
+		expect(page).toMatch(
+			/if \(this\.fieldFillAvailable && document\?\.file\) \{\s*await this\.fill\(document, target, true\)/,
+		)
+		expect(page).toMatch(
+			/offered && \[409, 503\]\.includes\(error\?\.response\?\.status\)/,
+		)
 		expect(page).toMatch(/<FieldSuggestionDialog/)
 	})
 })

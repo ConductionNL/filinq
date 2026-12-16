@@ -5,10 +5,17 @@
  * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.2
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { contentSearchQuery, contentUnavailable, markedSnippet, readFiles, unreadFileIds } from '../../src/integrations/documentContentSearch.js'
+import {
+	contentSearchQuery,
+	contentUnavailable,
+	markedSnippet,
+	readFiles,
+	unreadFileIds,
+} from '../../src/integrations/documentContentSearch.js'
 
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (_, k) => String(params[k])),
+	generateUrl: (url, params = {}) =>
+		'/index.php' + url.replace(/\{(\w+)\}/g, (_, k) => String(params[k])),
 }))
 
 afterEach(() => {
@@ -17,7 +24,10 @@ afterEach(() => {
 
 describe('content search query', () => {
 	it('asks the content mode with the trimmed words', () => {
-		expect(contentSearchQuery('  parkeren  ')).toEqual({ mode: 'content', search: 'parkeren' })
+		expect(contentSearchQuery('  parkeren  ')).toEqual({
+			mode: 'content',
+			search: 'parkeren',
+		})
 	})
 
 	it('asks nothing when nothing was typed', () => {
@@ -28,7 +38,12 @@ describe('content search query', () => {
 
 describe('marked snippet', () => {
 	it('marks every place a word occurs, ignoring case, and keeps the text as written', () => {
-		expect(markedSnippet('De Parkeervergunning en parkeervergunning', 'parkeervergunning')).toEqual([
+		expect(
+			markedSnippet(
+				'De Parkeervergunning en parkeervergunning',
+				'parkeervergunning',
+			),
+		).toEqual([
 			{ text: 'De ', marked: false },
 			{ text: 'Parkeervergunning', marked: true },
 			{ text: ' en ', marked: false },
@@ -53,7 +68,9 @@ describe('marked snippet', () => {
 	})
 
 	it('drops the markup the server put in the snippet and marks the words itself', () => {
-		expect(markedSnippet('aan de <mark>Lindenlaan</mark> <b>4</b>', 'lindenlaan')).toEqual([
+		expect(
+			markedSnippet('aan de <mark>Lindenlaan</mark> <b>4</b>', 'lindenlaan'),
+		).toEqual([
 			{ text: 'aan de ', marked: false },
 			{ text: 'Lindenlaan', marked: true },
 			{ text: ' 4', marked: false },
@@ -61,7 +78,9 @@ describe('marked snippet', () => {
 	})
 
 	it('keeps the whole snippet plain without words, and nothing without a snippet', () => {
-		expect(markedSnippet('een zin', '')).toEqual([{ text: 'een zin', marked: false }])
+		expect(markedSnippet('een zin', '')).toEqual([
+			{ text: 'een zin', marked: false },
+		])
 		expect(markedSnippet('', 'zin')).toEqual([])
 		expect(markedSnippet(null, 'zin')).toEqual([])
 	})
@@ -69,8 +88,12 @@ describe('marked snippet', () => {
 
 describe('content unavailable', () => {
 	it('is true only when the answer says content could not be searched', () => {
-		expect(contentUnavailable({ content: { available: false, unread: 0 } })).toBe(true)
-		expect(contentUnavailable({ content: { available: true, unread: 2 } })).toBe(false)
+		expect(
+			contentUnavailable({ content: { available: false, unread: 0 } }),
+		).toBe(true)
+		expect(contentUnavailable({ content: { available: true, unread: 2 } })).toBe(
+			false,
+		)
 		expect(contentUnavailable({ results: [] })).toBe(false)
 		expect(contentUnavailable(null)).toBe(false)
 	})
@@ -78,7 +101,9 @@ describe('content unavailable', () => {
 
 describe('unread file ids', () => {
 	it('reads the file ids the server has no text for, and nothing else', () => {
-		expect(unreadFileIds({ content: { unreadFileIds: [4, '5', 0, -1, 'x', 2.5] } })).toEqual([4, 5])
+		expect(
+			unreadFileIds({ content: { unreadFileIds: [4, '5', 0, -1, 'x', 2.5] } }),
+		).toEqual([4, 5])
 		expect(unreadFileIds({ content: { unread: 2 } })).toEqual([])
 		expect(unreadFileIds(null)).toEqual([])
 	})
@@ -100,7 +125,10 @@ describe('read files', () => {
 			'/index.php/apps/openregister/api/files/5/extract',
 			'/index.php/apps/openregister/api/files/6/extract',
 		])
-		expect(calls[0].init).toEqual({ method: 'POST', headers: { requesttoken: 'tok', Accept: 'application/json' } })
+		expect(calls[0].init).toEqual({
+			method: 'POST',
+			headers: { requesttoken: 'tok', Accept: 'application/json' },
+		})
 	})
 
 	it('asks nothing for no files', async () => {

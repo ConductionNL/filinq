@@ -19,7 +19,10 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { post: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 jest.mock('@nextcloud/vue', () => ({

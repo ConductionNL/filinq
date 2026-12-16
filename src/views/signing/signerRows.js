@@ -28,7 +28,11 @@ export function emptySignerRow() {
  * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/specs/signing-accept-only/spec.md
  */
 export function acceptsOnly(row) {
-	return String(row?.role ?? '').trim().toLowerCase() === 'accept'
+	return (
+		String(row?.role ?? '')
+			.trim()
+			.toLowerCase() === 'accept'
+	)
 }
 
 /**

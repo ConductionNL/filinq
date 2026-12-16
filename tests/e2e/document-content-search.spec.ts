@@ -192,11 +192,18 @@ test.describe('Documents are found by the words in them', () => {
 		})
 		expect(answer.status(), await answer.text()).toBe(200)
 		const body = await answer.json()
-		expect(body.content?.available, 'OpenRegister answers the content query').toBe(true)
+		expect(
+			body.content?.available,
+			'OpenRegister answers the content query',
+		).toBe(true)
 		const hits = (body.results ?? []).filter(
-			(row: { fileId?: number | string }) => String(row.fileId) === String(fileId),
+			(row: { fileId?: number | string }) =>
+				String(row.fileId) === String(fileId),
 		)
-		expect(hits, 'the letter is found by a word that is not in its name').toHaveLength(1)
+		expect(
+			hits,
+			'the letter is found by a word that is not in its name',
+		).toHaveLength(1)
 		expect(hits[0].match).toBe('content')
 		expect(String(hits[0].snippet ?? '')).toContain(unique)
 	})
@@ -306,7 +313,13 @@ test.describe('Documents are found by the words in them', () => {
 		await page.goto('/index.php/apps/filinq/')
 		const token = await harvestToken(page)
 		const name = `${TEST_PREFIX}-deep-link.txt`
-		const fileId = await seed(page.request, token, name, 'Een document met een eigen link.', false)
+		const fileId = await seed(
+			page.request,
+			token,
+			name,
+			'Een document met een eigen link.',
+			false,
+		)
 
 		// REQ-WCS-004, the page half: `?file=<id>` opens the viewer on that file.
 		await go(page, `my-documents?file=${fileId}`)
@@ -320,7 +333,10 @@ test.describe('Documents are found by the words in them', () => {
 		await go(page, 'my-documents?file=999999999')
 		await expect(
 			// exact: the screen-reader live region repeats the toast as "Error: …".
-			page.getByText('The linked document could not be found, or you do not have access to it.', { exact: true }),
+			page.getByText(
+				'The linked document could not be found, or you do not have access to it.',
+				{ exact: true },
+			),
 		).toBeVisible({ timeout: 30000 })
 		await expect(page.locator('.file-viewer-page')).toHaveCount(0)
 	})

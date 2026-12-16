@@ -57,7 +57,13 @@ const RECOGNISED_KINDS = new Set([
  */
 // `waarmerkVerify.js` mounts the public waarmerk verification page (a guest
 // page outside the shell, document-waarmerk-certification).
-const ROOT_FILES = ['src/main.js', 'src/settings.js', 'src/dashboard.js', 'src/verify.js', 'src/waarmerkVerify.js']
+const ROOT_FILES = [
+	'src/main.js',
+	'src/settings.js',
+	'src/dashboard.js',
+	'src/verify.js',
+	'src/waarmerkVerify.js',
+]
 
 /**
  * Page-level views the guard must not flag as orphaned, each with a
@@ -168,7 +174,8 @@ function extractRelativeImportSpecifiers(text) {
 	// A dynamic `import('./x.js')` (with or without a webpackChunkName comment)
 	// reaches its target as surely as a static import: an entry may defer a
 	// module until it is needed (src/dashboard.js loads the widgets this way).
-	const dynamicRe = /\bimport\s*\(\s*(?:\/\*[\s\S]*?\*\/\s*)?['"](\.[^'"]+)['"]\s*\)/g
+	const dynamicRe =
+		/\bimport\s*\(\s*(?:\/\*[\s\S]*?\*\/\s*)?['"](\.[^'"]+)['"]\s*\)/g
 	while ((match = dynamicRe.exec(text)) !== null) {
 		specifiers.push(match[1])
 	}

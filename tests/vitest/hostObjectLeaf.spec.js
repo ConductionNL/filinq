@@ -12,7 +12,15 @@ import { hostObjectLeaf } from '../../src/integrations/hostObjectLeaf.js'
  * @return {object} The instance.
  */
 function leaf(state = {}) {
-	const vm = { register: 'cases', schema: 'case', objectId: 'obj-1', loading: true, error: false, rows: [], ...state }
+	const vm = {
+		register: 'cases',
+		schema: 'case',
+		objectId: 'obj-1',
+		loading: true,
+		error: false,
+		rows: [],
+		...state,
+	}
 	for (const [name, fn] of Object.entries(hostObjectLeaf.methods)) {
 		vm[name] = fn.bind(vm)
 	}
@@ -29,7 +37,8 @@ function leaf(state = {}) {
 function answer(status, body) {
 	return {
 		ok: status >= 200 && status < 300,
-		json: () => (body instanceof Error ? Promise.reject(body) : Promise.resolve(body)),
+		json: () =>
+			body instanceof Error ? Promise.reject(body) : Promise.resolve(body),
 	}
 }
 
@@ -46,9 +55,15 @@ describe('hostObjectLeaf', () => {
 	beforeEach(() => {
 		token = 'tok-123'
 		vi.stubGlobal('document', {
-			getElementsByTagName: (tag) => (tag === 'head'
-				? [{ getAttribute: (name) => (name === 'data-requesttoken' ? token : null) }]
-				: []),
+			getElementsByTagName: (tag) =>
+				tag === 'head'
+					? [
+							{
+								getAttribute: (name) =>
+									name === 'data-requesttoken' ? token : null,
+							},
+						]
+					: [],
 		})
 		vi.stubGlobal('fetch', vi.fn())
 	})
@@ -66,8 +81,9 @@ describe('hostObjectLeaf', () => {
 	})
 
 	it('puts the host object in the query as register, schema and id', () => {
-		expect(leaf({ objectId: 'a b&c' }).hostObjectQuery().toString())
-			.toBe('register=cases&schema=case&id=a+b%26c')
+		expect(leaf({ objectId: 'a b&c' }).hostObjectQuery().toString()).toBe(
+			'register=cases&schema=case&id=a+b%26c',
+		)
 	})
 
 	it('sends GET requests with the request token and JSON accept header', async () => {
@@ -84,7 +100,11 @@ describe('hostObjectLeaf', () => {
 	it('adds extra query parameters after the host object', async () => {
 		fetch.mockResolvedValue(answer(200, {}))
 
-		await leaf().fetchForHostObject('/apps/filinq/api/case-documents/files', undefined, { mode: 'content', search: 'a b' })
+		await leaf().fetchForHostObject(
+			'/apps/filinq/api/case-documents/files',
+			undefined,
+			{ mode: 'content', search: 'a b' },
+		)
 
 		expect(fetch).toHaveBeenCalledWith(
 			'/index.php/apps/filinq/api/case-documents/files?register=cases&schema=case&id=obj-1&mode=content&search=a+b',

@@ -19,9 +19,12 @@ vi.mock('@nextcloud/axios', () => ({ default: axios }))
 vi.mock('../../src/store/store.js', () => ({ anonymizationStore: {} }))
 vi.mock('../../src/services/bases.js', () => ({ fetchBaseOptions: async () => [] }))
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => text.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')),
+	translate: (app, text, vars) =>
+		text.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')),
 	translatePlural: (app, one, many, count, vars) =>
-		(count === 1 ? one : many).replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')),
+		(count === 1 ? one : many).replace(/\{(\w+)\}/g, (_, k) =>
+			String(vars?.[k] ?? ''),
+		),
 }))
 
 const {
@@ -41,9 +44,28 @@ const THRESHOLDS = { floor: 0.6, certainFrom: 0.9, floorConfigurable: true }
  */
 function rows() {
 	return [
-		{ type: 'PERSON', value: 'Jan de Vries', highestConfidence: 0.95, included: true, relationIds: [1] },
-		{ type: 'PERSON', value: 'J. Jansen', highestConfidence: 0.65, included: true, relationIds: [2, 3] },
-		{ type: 'EMAIL', value: 'a@b.nl', highestConfidence: 0.3, included: true, detectionMethod: 'manual', relationIds: [4] },
+		{
+			type: 'PERSON',
+			value: 'Jan de Vries',
+			highestConfidence: 0.95,
+			included: true,
+			relationIds: [1],
+		},
+		{
+			type: 'PERSON',
+			value: 'J. Jansen',
+			highestConfidence: 0.65,
+			included: true,
+			relationIds: [2, 3],
+		},
+		{
+			type: 'EMAIL',
+			value: 'a@b.nl',
+			highestConfidence: 0.3,
+			included: true,
+			detectionMethod: 'manual',
+			relationIds: [4],
+		},
 	]
 }
 
@@ -55,7 +77,12 @@ function rows() {
  * @return {Promise<object>} The instance.
  */
 async function table(entities, thresholds = THRESHOLDS) {
-	const options = await loadSfcOptions(join(import.meta.dirname, '../../src/views/anonymization/EntityReviewTable.vue'))
+	const options = await loadSfcOptions(
+		join(
+			import.meta.dirname,
+			'../../src/views/anonymization/EntityReviewTable.vue',
+		),
+	)
 	return createInstance(options, { props: { entities, thresholds } })
 }
 
@@ -68,8 +95,12 @@ describe('certain and uncertain findings', () => {
 		expect(isUncertain({ highestConfidence: 0.65 }, 0.9)).toBe(true)
 		expect(isUncertain({ highestConfidence: 0.9 }, 0.9)).toBe(false)
 		expect(isUncertain({ confidence: 0.5 }, 0.9)).toBe(true)
-		expect(isUncertain({ highestConfidence: 0.3, detectionMethod: 'manual' }, 0.9)).toBe(false)
-		expect(isUncertain({ highestConfidence: 0.3, method: 'manual' }, 0.9)).toBe(false)
+		expect(
+			isUncertain({ highestConfidence: 0.3, detectionMethod: 'manual' }, 0.9),
+		).toBe(false)
+		expect(isUncertain({ highestConfidence: 0.3, method: 'manual' }, 0.9)).toBe(
+			false,
+		)
 		expect(isUncertain({ highestConfidence: 0.3 }, null)).toBe(false)
 	})
 
@@ -78,7 +109,11 @@ describe('certain and uncertain findings', () => {
 
 		expect(vm.certainFrom).toBe(0.9)
 		expect(vm.uncertainCount).toBe(1)
-		expect(vm.filteredEntities.map((i) => i.e.value)).toEqual(['Jan de Vries', 'J. Jansen', 'a@b.nl'])
+		expect(vm.filteredEntities.map((i) => i.e.value)).toEqual([
+			'Jan de Vries',
+			'J. Jansen',
+			'a@b.nl',
+		])
 
 		vm.uncertainOnly = true
 		expect(vm.filteredEntities.map((i) => i.e.value)).toEqual(['J. Jansen'])
@@ -86,7 +121,9 @@ describe('certain and uncertain findings', () => {
 
 	it('gives the badge per row from the same rule', async () => {
 		const vm = await table(rows())
-		const badges = vm.entities.map((e) => (vm.isUncertain(e, vm.certainFrom) ? 'uncertain' : 'certain'))
+		const badges = vm.entities.map((e) =>
+			vm.isUncertain(e, vm.certainFrom) ? 'uncertain' : 'certain',
+		)
 
 		expect(badges).toEqual(['certain', 'uncertain', 'certain'])
 	})
@@ -108,7 +145,7 @@ describe('certain and uncertain findings', () => {
 		expect(vm.filteredEntities).toHaveLength(3)
 	})
 
-	it('records the reviewer\'s include, skip or confirm as an explicit decision', async () => {
+	it("records the reviewer's include, skip or confirm as an explicit decision", async () => {
 		const vm = await table(rows())
 		const [, uncertain] = vm.entities
 
@@ -142,15 +179,32 @@ describe('the check and its refusal', () => {
 	})
 
 	it('names the undecided findings by their value', () => {
-		expect(findingValues(rows(), [{ relationId: 3 }, { relationId: 2 }, { relationId: 99 }])).toEqual(['J. Jansen', '#99'])
+		expect(
+			findingValues(rows(), [
+				{ relationId: 3 },
+				{ relationId: 2 },
+				{ relationId: 99 },
+			]),
+		).toEqual(['J. Jansen', '#99'])
 	})
 })
 
 describe('the rendition pane', () => {
-	const original = { fileId: 5, fileName: 'besluit.docx', mimeType: 'application/msword', path: '/Woo/2026/besluit.docx' }
+	const original = {
+		fileId: 5,
+		fileName: 'besluit.docx',
+		mimeType: 'application/msword',
+		path: '/Woo/2026/besluit.docx',
+	}
 
 	it('shows the converted PDF next to its source', () => {
-		expect(renditionPane(original, { kind: 'converted', fileId: 6, fileName: 'besluit.pdf' })).toEqual({
+		expect(
+			renditionPane(original, {
+				kind: 'converted',
+				fileId: 6,
+				fileName: 'besluit.pdf',
+			}),
+		).toEqual({
 			fileId: 6,
 			fileName: 'besluit.pdf',
 			mimeType: 'application/pdf',
@@ -159,9 +213,18 @@ describe('the rendition pane', () => {
 	})
 
 	it('keeps the source for a PDF used as it is, a scan, no rendition or no path', () => {
-		expect(renditionPane(original, { kind: 'native-pdf', fileId: 5 })).toBe(original)
-		expect(renditionPane(original, { kind: 'ocr-text-layer', fileId: 5 })).toBe(original)
+		expect(renditionPane(original, { kind: 'native-pdf', fileId: 5 })).toBe(
+			original,
+		)
+		expect(renditionPane(original, { kind: 'ocr-text-layer', fileId: 5 })).toBe(
+			original,
+		)
 		expect(renditionPane(original, null)).toBe(original)
-		expect(renditionPane({ ...original, path: '' }, { kind: 'converted', fileId: 6, fileName: 'besluit.pdf' }).fileId).toBe(5)
+		expect(
+			renditionPane(
+				{ ...original, path: '' },
+				{ kind: 'converted', fileId: 6, fileName: 'besluit.pdf' },
+			).fileId,
+		).toBe(5)
 	})
 })

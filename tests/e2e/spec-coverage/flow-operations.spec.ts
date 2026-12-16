@@ -110,7 +110,8 @@ const TAG_ASSIGNED = 'OCP\\SystemTag\\ISystemTagObjectMapper::assignTags'
 
 /** The two background jobs the tests run instead of waiting for cron. */
 const FLOW_JOB = 'OCA\\Filinq\\Flow\\FlowOperationJob'
-const NOTIFY_JOB = 'OCA\\OpenRegister\\Notifications\\BackgroundJob\\ScheduledNotificationJob'
+const NOTIFY_JOB =
+	'OCA\\OpenRegister\\Notifications\\BackgroundJob\\ScheduledNotificationJob'
 
 /** Sample files, read from the repository. */
 const SAMPLES = resolve(process.cwd(), 'tests/sample-documents')
@@ -151,7 +152,11 @@ function occ(args: string[]): string {
 	// A bare `php occ` runs from the server root, two levels above this app.
 	const cwd = bin === 'php' ? resolve(process.cwd(), '../..') : process.cwd()
 
-	return execFileSync(bin, [...prefix, ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+	return execFileSync(bin, [...prefix, ...args], {
+		cwd,
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'pipe'],
+	})
 }
 
 let occChecked: boolean | null = null
@@ -175,7 +180,8 @@ function occWorks(): boolean {
 }
 
 /** The reason a test that needs occ gives when it skips. */
-const NO_OCC = 'occ is not reachable (set FILINQ_E2E_OCC or FILINQ_E2E_CONTAINER): the queued job cannot be run without waiting for cron'
+const NO_OCC =
+	'occ is not reachable (set FILINQ_E2E_OCC or FILINQ_E2E_CONTAINER): the queued job cannot be run without waiting for cron'
 
 /**
  * Run every queued job of one class now, instead of waiting for cron.
@@ -184,7 +190,9 @@ const NO_OCC = 'occ is not reachable (set FILINQ_E2E_OCC or FILINQ_E2E_CONTAINER
  * @return How many jobs were run.
  */
 function runJobs(jobClass: string): number {
-	const jobs = JSON.parse(occ(['background-job:list', `--class=${jobClass}`, '--output=json'])) as Array<{ id: number | string }>
+	const jobs = JSON.parse(
+		occ(['background-job:list', `--class=${jobClass}`, '--output=json']),
+	) as Array<{ id: number | string }>
 	for (const job of jobs) {
 		occ(['background-job:execute', String(job.id), '--force-execute'])
 	}
@@ -226,8 +234,14 @@ function writeAppConfig(key: string, value: string | null): void {
  * @param request The authenticated request context.
  * @param folder The folder path.
  */
-async function makeFolder(request: APIRequestContext, folder: string): Promise<void> {
-	const res = await request.fetch(`/remote.php/dav/files/${USER}/${encodeURI(folder)}`, { method: 'MKCOL', headers: OCS })
+async function makeFolder(
+	request: APIRequestContext,
+	folder: string,
+): Promise<void> {
+	const res = await request.fetch(
+		`/remote.php/dav/files/${USER}/${encodeURI(folder)}`,
+		{ method: 'MKCOL', headers: OCS },
+	)
 	expect([201, 405]).toContain(res.status())
 }
 
@@ -239,11 +253,14 @@ async function makeFolder(request: APIRequestContext, folder: string): Promise<v
  * @return The file id.
  */
 async function fileIdOf(request: APIRequestContext, path: string): Promise<number> {
-	const res = await request.fetch(`/remote.php/dav/files/${USER}/${encodeURI(path)}`, {
-		method: 'PROPFIND',
-		headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
-		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
-	})
+	const res = await request.fetch(
+		`/remote.php/dav/files/${USER}/${encodeURI(path)}`,
+		{
+			method: 'PROPFIND',
+			headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
+			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
+		},
+	)
 	expect(res.status(), `PROPFIND ${path}`).toBe(207)
 	const match = /<oc:fileid>(\d+)<\/oc:fileid>/.exec(await res.text())
 	expect(match, `PROPFIND ${path} answers a file id`).not.toBeNull()
@@ -259,8 +276,15 @@ async function fileIdOf(request: APIRequestContext, path: string): Promise<numbe
  * @param bytes The content.
  * @return The file id.
  */
-async function upload(request: APIRequestContext, path: string, bytes: Buffer | string): Promise<number> {
-	const put = await request.put(`/remote.php/dav/files/${USER}/${encodeURI(path)}`, { data: bytes, headers: OCS })
+async function upload(
+	request: APIRequestContext,
+	path: string,
+	bytes: Buffer | string,
+): Promise<number> {
+	const put = await request.put(
+		`/remote.php/dav/files/${USER}/${encodeURI(path)}`,
+		{ data: bytes, headers: OCS },
+	)
 	expect([201, 204], `PUT ${path}`).toContain(put.status())
 
 	return fileIdOf(request, path)
@@ -273,7 +297,9 @@ async function upload(request: APIRequestContext, path: string, bytes: Buffer | 
  * @param path The path in the user's files.
  */
 async function remove(request: APIRequestContext, path: string): Promise<void> {
-	await request.delete(`/remote.php/dav/files/${USER}/${encodeURI(path)}`, { headers: OCS }).catch(() => undefined)
+	await request
+		.delete(`/remote.php/dav/files/${USER}/${encodeURI(path)}`, { headers: OCS })
+		.catch(() => undefined)
 }
 
 /**
@@ -286,9 +312,12 @@ async function remove(request: APIRequestContext, path: string): Promise<void> {
  * @param rule.checks The rule's checks.
  * @return The rule id.
  */
-async function saveRule(
-	rule: { operationClass: string; options: string; events: string[]; checks: Check[] },
-): Promise<number> {
+async function saveRule(rule: {
+	operationClass: string
+	options: string
+	events: string[]
+	checks: Check[]
+}): Promise<number> {
 	return await withFreshLogin(async (api) => {
 		const res = await api.post(`${RULES_API}?format=json`, {
 			headers: OCS,
@@ -301,7 +330,10 @@ async function saveRule(
 				events: rule.events,
 			},
 		})
-		expect(res.ok(), `save Flow rule -> ${res.status()} ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`save Flow rule -> ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 		const id = Number((await res.json())?.ocs?.data?.id)
 		expect(id).toBeGreaterThan(0)
 
@@ -316,7 +348,10 @@ async function saveRule(
  */
 async function deleteRule(id: number): Promise<void> {
 	await withFreshLogin(
-		async (api) => await api.delete(`${RULES_API}/${id}?format=json`, { headers: OCS }).catch(() => undefined),
+		async (api) =>
+			await api
+				.delete(`${RULES_API}/${id}?format=json`, { headers: OCS })
+				.catch(() => undefined),
 	)
 }
 
@@ -331,11 +366,15 @@ async function deleteRule(id: number): Promise<void> {
  * @param call The calls, given the fresh context.
  * @return What the calls return.
  */
-async function withFreshLogin<T>(call: (api: APIRequestContext) => Promise<T>): Promise<T> {
+async function withFreshLogin<T>(
+	call: (api: APIRequestContext) => Promise<T>,
+): Promise<T> {
 	const api = await apiRequest.newContext({
 		baseURL: test.info().project.use.baseURL,
 		storageState: { cookies: [], origins: [] },
-		extraHTTPHeaders: { Authorization: `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}` },
+		extraHTTPHeaders: {
+			Authorization: `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}`,
+		},
 	})
 	try {
 		return await call(api)
@@ -351,7 +390,11 @@ async function withFreshLogin<T>(call: (api: APIRequestContext) => Promise<T>): 
  * @return The check.
  */
 function nameStartsWith(prefix: string): Check {
-	return { class: 'OCA\\WorkflowEngine\\Check\\FileName', operator: 'matches', value: `/^${prefix.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&')}/i` }
+	return {
+		class: 'OCA\\WorkflowEngine\\Check\\FileName',
+		operator: 'matches',
+		value: `/^${prefix.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&')}/i`,
+	}
 }
 
 /**
@@ -380,8 +423,15 @@ async function createTag(request: APIRequestContext, name: string): Promise<stri
  * @param fileId The file id.
  * @param tagId The tag id.
  */
-async function assignTag(request: APIRequestContext, fileId: number, tagId: string): Promise<void> {
-	const res = await request.put(`/remote.php/dav/systemtags-relations/files/${fileId}/${tagId}`, { headers: OCS })
+async function assignTag(
+	request: APIRequestContext,
+	fileId: number,
+	tagId: string,
+): Promise<void> {
+	const res = await request.put(
+		`/remote.php/dav/systemtags-relations/files/${fileId}/${tagId}`,
+		{ headers: OCS },
+	)
 	expect([201, 409], `assign tag ${tagId} to ${fileId}`).toContain(res.status())
 }
 
@@ -392,7 +442,9 @@ async function assignTag(request: APIRequestContext, fileId: number, tagId: stri
  * @param tagId The tag id.
  */
 async function deleteTag(request: APIRequestContext, tagId: string): Promise<void> {
-	await request.delete(`/remote.php/dav/systemtags/${tagId}`, { headers: OCS }).catch(() => undefined)
+	await request
+		.delete(`/remote.php/dav/systemtags/${tagId}`, { headers: OCS })
+		.catch(() => undefined)
 }
 
 /**
@@ -403,7 +455,9 @@ async function deleteTag(request: APIRequestContext, tagId: string): Promise<voi
  * @return The runs.
  */
 async function runsFor(request: APIRequestContext, fileId: number): Promise<Run[]> {
-	const res = await request.get(`${RUNS_API}?fileId=${fileId}&_limit=50`, { headers: OCS })
+	const res = await request.get(`${RUNS_API}?fileId=${fileId}&_limit=50`, {
+		headers: OCS,
+	})
 	expect(res.ok(), `GET runs for ${fileId} -> ${res.status()}`).toBeTruthy()
 	const body = await res.json()
 	const rows = (body.results ?? []) as Run[]
@@ -420,15 +474,26 @@ async function runsFor(request: APIRequestContext, fileId: number): Promise<Run[
  * @param statuses The statuses waited for.
  * @return The run.
  */
-async function waitForRun(request: APIRequestContext, fileId: number, operation: string, statuses: string[]): Promise<Run> {
+async function waitForRun(
+	request: APIRequestContext,
+	fileId: number,
+	operation: string,
+	statuses: string[],
+): Promise<Run> {
 	let found: Run | undefined
 	await expect
 		.poll(
 			async () => {
-				found = (await runsFor(request, fileId)).find((run) => run.operation === operation && statuses.includes(run.status))
+				found = (await runsFor(request, fileId)).find(
+					(run) =>
+						run.operation === operation && statuses.includes(run.status),
+				)
 				return found?.status ?? 'none'
 			},
-			{ message: `a ${operation} run on ${fileId} in ${statuses.join('/')}`, timeout: 60_000 },
+			{
+				message: `a ${operation} run on ${fileId} in ${statuses.join('/')}`,
+				timeout: 60_000,
+			},
 		)
 		.not.toBe('none')
 
@@ -442,11 +507,18 @@ async function waitForRun(request: APIRequestContext, fileId: number, operation:
  * @param text The text the subject or message must hold.
  * @return The notifications.
  */
-async function notificationsNaming(request: APIRequestContext, text: string): Promise<any[]> {
-	const res = await request.get(`${NOTIFICATIONS_API}?format=json`, { headers: OCS })
+async function notificationsNaming(
+	request: APIRequestContext,
+	text: string,
+): Promise<any[]> {
+	const res = await request.get(`${NOTIFICATIONS_API}?format=json`, {
+		headers: OCS,
+	})
 	expect(res.ok(), `GET notifications -> ${res.status()}`).toBeTruthy()
 
-	return ((await res.json())?.ocs?.data ?? []).filter((n: any) => `${n.subject ?? ''} ${n.message ?? ''}`.includes(text))
+	return ((await res.json())?.ocs?.data ?? []).filter((n: any) =>
+		`${n.subject ?? ''} ${n.message ?? ''}`.includes(text),
+	)
 }
 
 /**
@@ -456,11 +528,17 @@ async function notificationsNaming(request: APIRequestContext, text: string): Pr
  * @param enabled Whether OCR should be on.
  * @return Whether it was on before.
  */
-async function switchOcr(request: APIRequestContext, enabled: boolean): Promise<boolean> {
+async function switchOcr(
+	request: APIRequestContext,
+	enabled: boolean,
+): Promise<boolean> {
 	const before = await request.get(`${API}/settings`, { headers: OCS })
 	expect(before.ok()).toBeTruthy()
 	const wasOn = (await before.json()).ocr_enabled !== false
-	const res = await request.post(`${API}/settings`, { headers: OCS, data: { ocr_enabled: enabled ? '1' : '0' } })
+	const res = await request.post(`${API}/settings`, {
+		headers: OCS,
+		data: { ocr_enabled: enabled ? '1' : '0' },
+	})
 	expect(res.ok(), `POST settings ocr_enabled -> ${res.status()}`).toBeTruthy()
 
 	return wasOn
@@ -489,7 +567,11 @@ async function seedFailedOcrRun(
 	})
 	const wasOn = await switchOcr(request, false)
 	try {
-		const fileId = await upload(request, `${folder}/${fileName}`, readFileSync(`${SAMPLES}/parkeervergunning-demostad-scan.png`))
+		const fileId = await upload(
+			request,
+			`${folder}/${fileName}`,
+			readFileSync(`${SAMPLES}/parkeervergunning-demostad-scan.png`),
+		)
 		await waitForRun(request, fileId, 'ocr', ['queued'])
 		runJobs(FLOW_JOB)
 		const run = await waitForRun(request, fileId, 'ocr', ['failed'])
@@ -504,24 +586,37 @@ async function seedFailedOcrRun(
 test.describe('Filinq operations in Nextcloud Flow', () => {
 	test.setTimeout(240_000)
 
-	test('the four operations are offered in Settings > Flow and a Run OCR rule saves', async ({ page, request }) => {
-		await page.goto('/index.php/settings/admin/workflow', { waitUntil: 'domcontentloaded' })
+	test('the four operations are offered in Settings > Flow and a Run OCR rule saves', async ({
+		page,
+		request,
+	}) => {
+		await page.goto('/index.php/settings/admin/workflow', {
+			waitUntil: 'domcontentloaded',
+		})
 		await waitForNcContentReady(page)
 		const engine = page.locator('#workflowengine')
 		await expect(engine).toBeVisible({ timeout: 30_000 })
 
 		// Flow shows the first few operations and folds the rest behind a button.
-		const more = engine.getByRole('button', { name: /^(Show more|Meer weergeven|Toon meer)$/i })
+		const more = engine.getByRole('button', {
+			name: /^(Show more|Meer weergeven|Toon meer)$/i,
+		})
 		if (await more.isVisible().catch(() => false)) {
 			await more.click()
 		}
 
 		for (const name of OPERATION_NAMES) {
-			const card = engine.locator('.actions__item').filter({ has: page.locator('h3', { hasText: name }) }).first()
+			const card = engine
+				.locator('.actions__item')
+				.filter({ has: page.locator('h3', { hasText: name }) })
+				.first()
 			await expect(card, `the ${name} operation is offered`).toBeVisible()
 			await expect(card.locator('small')).not.toHaveText('')
 			// The icon is Filinq's own, set by getIcon().
-			await expect(card.locator('.icon')).toHaveAttribute('style', /app-dark\.svg/)
+			await expect(card.locator('.icon')).toHaveAttribute(
+				'style',
+				/app-dark\.svg/,
+			)
 		}
 
 		// The rule builder script registered the option element: picking PDF/A
@@ -531,7 +626,9 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			.filter({ has: page.locator('h3', { hasText: OPERATION_NAMES[2] }) })
 			.first()
 			.click()
-		await expect(page.getByText(/^(Target folder|Doelmap)$/).first()).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.getByText(/^(Target folder|Doelmap)$/).first(),
+		).toBeVisible({ timeout: 15_000 })
 
 		// "when File created and folder is /Inkomend, then Run OCR" saves.
 		const rule = await saveRule({
@@ -541,9 +638,13 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			checks: [nameStartsWith(`${STAMP}-inkomend`)],
 		})
 		try {
-			const listed = await request.get(`${RULES_API}?format=json`, { headers: OCS })
+			const listed = await request.get(`${RULES_API}?format=json`, {
+				headers: OCS,
+			})
 			expect(listed.ok()).toBeTruthy()
-			const rules = Object.values((await listed.json())?.ocs?.data ?? {}).flat() as any[]
+			const rules = Object.values(
+				(await listed.json())?.ocs?.data ?? {},
+			).flat() as any[]
 			const saved = rules.find((row) => Number(row.id) === rule)
 			expect(saved, 'the saved rule is listed').toBeTruthy()
 			expect(saved.class).toBe(OPERATION.ocr)
@@ -553,7 +654,9 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		}
 	})
 
-	test('an upload into a watched folder only queues the OCR run', async ({ request }) => {
+	test('an upload into a watched folder only queues the OCR run', async ({
+		request,
+	}) => {
 		const folder = `Inkomend-${STAMP}-queued`
 		const fileName = `${STAMP}-queued-scan.png`
 		await makeFolder(request, folder)
@@ -564,10 +667,16 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			checks: [nameStartsWith(`${STAMP}-queued`)],
 		})
 		try {
-			const fileId = await upload(request, `${folder}/${fileName}`, readFileSync(`${SAMPLES}/parkeervergunning-demostad-scan.png`))
+			const fileId = await upload(
+				request,
+				`${folder}/${fileName}`,
+				readFileSync(`${SAMPLES}/parkeervergunning-demostad-scan.png`),
+			)
 
 			// The upload request has returned: the run exists and waits.
-			const runs = (await runsFor(request, fileId)).filter((run) => run.operation === 'ocr')
+			const runs = (await runsFor(request, fileId)).filter(
+				(run) => run.operation === 'ocr',
+			)
 			expect(runs, 'one OCR run for the uploaded file').toHaveLength(1)
 			expect(runs[0].status).toBe('queued')
 			expect(runs[0].ownerUserId).toBe(USER)
@@ -591,7 +700,9 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		}
 	})
 
-	test('the PDF/A copy a conversion writes is skipped as own output and never converted again', async ({ request }) => {
+	test('the PDF/A copy a conversion writes is skipped as own output and never converted again', async ({
+		request,
+	}) => {
 		test.skip(!occWorks(), NO_OCC)
 
 		const folder = `Archief-${STAMP}-loop`
@@ -605,19 +716,33 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			checks: [nameStartsWith(`${STAMP}-loop`)],
 		})
 		try {
-			const fileId = await upload(request, `${folder}/${fileName}`, readFileSync(`${SAMPLES}/pdfa/pdfa3b-rendered.pdf`))
+			const fileId = await upload(
+				request,
+				`${folder}/${fileName}`,
+				readFileSync(`${SAMPLES}/pdfa/pdfa3b-rendered.pdf`),
+			)
 			await waitForRun(request, fileId, 'pdfa', ['queued'])
 			runJobs(FLOW_JOB)
 
-			const run = await waitForRun(request, fileId, 'pdfa', ['succeeded', 'failed'])
-			expect(run.status, `the conversion ran: ${run.errorMessage ?? ''}`).toBe('succeeded')
+			const run = await waitForRun(request, fileId, 'pdfa', [
+				'succeeded',
+				'failed',
+			])
+			expect(run.status, `the conversion ran: ${run.errorMessage ?? ''}`).toBe(
+				'succeeded',
+			)
 			const produced = Number(run.producedFileId)
 			expect(produced).toBeGreaterThan(0)
 
 			// Whatever ran the job's create event, the copy's runs are all skipped.
 			runJobs(FLOW_JOB)
-			const copyRuns = (await runsFor(request, produced)).filter((row) => row.operation === 'pdfa')
-			expect(copyRuns.length, 'the copy\'s create event was logged').toBeGreaterThanOrEqual(1)
+			const copyRuns = (await runsFor(request, produced)).filter(
+				(row) => row.operation === 'pdfa',
+			)
+			expect(
+				copyRuns.length,
+				"the copy's create event was logged",
+			).toBeGreaterThanOrEqual(1)
 			for (const copyRun of copyRuns) {
 				expect(copyRun.status).toBe('skipped')
 				expect(copyRun.statusReason).toBe('own_output')
@@ -629,7 +754,9 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		}
 	})
 
-	test('a document tagged for a Woo request enters the review queue and is not exported', async ({ request }) => {
+	test('a document tagged for a Woo request enters the review queue and is not exported', async ({
+		request,
+	}) => {
 		test.skip(!occWorks(), NO_OCC)
 
 		const tagId = await createTag(request, `woo-verzoek-${STAMP}`)
@@ -637,7 +764,13 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			operationClass: OPERATION.anonymize,
 			options: '',
 			events: [TAG_ASSIGNED],
-			checks: [{ class: 'OCA\\WorkflowEngine\\Check\\FileSystemTags', operator: 'is', value: tagId }],
+			checks: [
+				{
+					class: 'OCA\\WorkflowEngine\\Check\\FileSystemTags',
+					operator: 'is',
+					value: tagId,
+				},
+			],
 		})
 		const fileName = `${STAMP}-woo-brief.txt`
 		try {
@@ -652,14 +785,27 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			await waitForRun(request, fileId, 'anonymize', ['queued'])
 			runJobs(FLOW_JOB)
 
-			const run = await waitForRun(request, fileId, 'anonymize', ['succeeded', 'failed'])
-			expect(run.status, `detection ran: ${run.errorMessage ?? ''}`).toBe('succeeded')
-			expect(run.producedFileId ?? null, 'the intake writes no anonymised copy').toBeNull()
+			const run = await waitForRun(request, fileId, 'anonymize', [
+				'succeeded',
+				'failed',
+			])
+			expect(run.status, `detection ran: ${run.errorMessage ?? ''}`).toBe(
+				'succeeded',
+			)
+			expect(
+				run.producedFileId ?? null,
+				'the intake writes no anonymised copy',
+			).toBeNull()
 
-			const review = await request.get(`${API}/review/${fileId}`, { headers: OCS })
+			const review = await request.get(`${API}/review/${fileId}`, {
+				headers: OCS,
+			})
 			expect(review.ok(), `GET review -> ${review.status()}`).toBeTruthy()
 			const state = await review.json()
-			expect(state.extracted, 'the document is in the review queue with its entities').toBe(true)
+			expect(
+				state.extracted,
+				'the document is in the review queue with its entities',
+			).toBe(true)
 			expect(state.entityCount).toBeGreaterThanOrEqual(1)
 			expect(state.checked, 'nobody marked it reviewed').toBe(false)
 			expect(state.review ?? null).toBeNull()
@@ -670,11 +816,16 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		}
 	})
 
-	test('a scan dropped in a watched folder is OCR\'d by the flow', async ({ request }) => {
+	test("a scan dropped in a watched folder is OCR'd by the flow", async ({
+		request,
+	}) => {
 		test.skip(!occWorks(), NO_OCC)
 		const capability = await request.get(`${API}/ocr?fileIds=`, { headers: OCS })
 		expect(capability.ok()).toBeTruthy()
-		test.skip((await capability.json()).capability?.available !== true, 'OCR is switched off or Tesseract is not installed on this instance')
+		test.skip(
+			(await capability.json()).capability?.available !== true,
+			'OCR is switched off or Tesseract is not installed on this instance',
+		)
 
 		const folder = `Inkomend-${STAMP}-ocr`
 		const fileName = `${STAMP}-ocr-scan.png`
@@ -686,12 +837,23 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			checks: [nameStartsWith(`${STAMP}-ocr`)],
 		})
 		try {
-			const fileId = await upload(request, `${folder}/${fileName}`, readFileSync(`${SAMPLES}/parkeervergunning-demostad-scan.png`))
+			const fileId = await upload(
+				request,
+				`${folder}/${fileName}`,
+				readFileSync(`${SAMPLES}/parkeervergunning-demostad-scan.png`),
+			)
 			await waitForRun(request, fileId, 'ocr', ['queued'])
 			runJobs(FLOW_JOB)
 
-			const run = await waitForRun(request, fileId, 'ocr', ['succeeded', 'failed', 'skipped'])
-			expect(run.status, `OCR ran: ${run.statusReason ?? ''} ${run.errorMessage ?? ''}`).toBe('succeeded')
+			const run = await waitForRun(request, fileId, 'ocr', [
+				'succeeded',
+				'failed',
+				'skipped',
+			])
+			expect(
+				run.status,
+				`OCR ran: ${run.statusReason ?? ''} ${run.errorMessage ?? ''}`,
+			).toBe('succeeded')
 			expect(typeof run.resultSummary?.confidence).toBe('number')
 
 			const ocr = await request.get(`${API}/ocr/${fileId}`, { headers: OCS })
@@ -706,7 +868,9 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		}
 	})
 
-	test('a decision letter tagged for archiving gets a PDF/A copy in the target folder', async ({ request }) => {
+	test('a decision letter tagged for archiving gets a PDF/A copy in the target folder', async ({
+		request,
+	}) => {
 		test.skip(!occWorks(), NO_OCC)
 
 		const archive = `Archief-${STAMP}`
@@ -717,7 +881,13 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			operationClass: OPERATION.pdfa,
 			options: JSON.stringify({ targetFolder: archive }),
 			events: [TAG_ASSIGNED],
-			checks: [{ class: 'OCA\\WorkflowEngine\\Check\\FileSystemTags', operator: 'is', value: tagId }],
+			checks: [
+				{
+					class: 'OCA\\WorkflowEngine\\Check\\FileSystemTags',
+					operator: 'is',
+					value: tagId,
+				},
+			],
 		})
 		try {
 			const fileId = await upload(request, fileName, original)
@@ -725,22 +895,38 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			await waitForRun(request, fileId, 'pdfa', ['queued'])
 			runJobs(FLOW_JOB)
 
-			const run = await waitForRun(request, fileId, 'pdfa', ['succeeded', 'failed'])
-			expect(run.status, `the conversion ran: ${run.errorMessage ?? ''}`).toBe('succeeded')
+			const run = await waitForRun(request, fileId, 'pdfa', [
+				'succeeded',
+				'failed',
+			])
+			expect(run.status, `the conversion ran: ${run.errorMessage ?? ''}`).toBe(
+				'succeeded',
+			)
 			const produced = Number(run.producedFileId)
 			expect(produced).toBeGreaterThan(0)
 
 			// The copy is in the target folder.
-			const listing = await request.fetch(`/remote.php/dav/files/${USER}/${encodeURI(archive)}`, {
-				method: 'PROPFIND',
-				headers: { ...OCS, Depth: '1', 'Content-Type': 'application/xml' },
-				data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
-			})
+			const listing = await request.fetch(
+				`/remote.php/dav/files/${USER}/${encodeURI(archive)}`,
+				{
+					method: 'PROPFIND',
+					headers: {
+						...OCS,
+						Depth: '1',
+						'Content-Type': 'application/xml',
+					},
+					data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
+				},
+			)
 			expect(listing.status()).toBe(207)
-			expect(await listing.text()).toContain(`<oc:fileid>${produced}</oc:fileid>`)
+			expect(await listing.text()).toContain(
+				`<oc:fileid>${produced}</oc:fileid>`,
+			)
 
 			// The original is byte for byte what was uploaded.
-			const after = await request.get(`/remote.php/dav/files/${USER}/${encodeURI(fileName)}`)
+			const after = await request.get(
+				`/remote.php/dav/files/${USER}/${encodeURI(fileName)}`,
+			)
 			expect(after.ok()).toBeTruthy()
 			expect(Buffer.compare(await after.body(), original)).toBe(0)
 		} finally {
@@ -751,7 +937,9 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		}
 	})
 
-	test('an upload in a format the besluit profile disallows fails the run and notifies the owner', async ({ request }) => {
+	test('an upload in a format the besluit profile disallows fails the run and notifies the owner', async ({
+		request,
+	}) => {
 		test.skip(!occWorks(), NO_OCC)
 
 		const previous = readAppConfig('validation.profiles')
@@ -761,7 +949,10 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		} catch {
 			profiles = {}
 		}
-		profiles.besluit = { allowedMimes: ['application/pdf'], severities: { 'format-not-allowed': 'blocking' } }
+		profiles.besluit = {
+			allowedMimes: ['application/pdf'],
+			severities: { 'format-not-allowed': 'blocking' },
+		}
 		writeAppConfig('validation.profiles', JSON.stringify(profiles))
 
 		const folder = `Besluiten-${STAMP}`
@@ -775,20 +966,33 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 				events: [FILE_CREATED],
 				checks: [nameStartsWith(`${STAMP}-besluit`)],
 			})
-			const fileId = await upload(request, `${folder}/${fileName}`, readFileSync(`${SAMPLES}/parkeervergunning-demostad-scan.png`))
+			const fileId = await upload(
+				request,
+				`${folder}/${fileName}`,
+				readFileSync(`${SAMPLES}/parkeervergunning-demostad-scan.png`),
+			)
 			await waitForRun(request, fileId, 'validate', ['queued'])
 			runJobs(FLOW_JOB)
 
-			const run = await waitForRun(request, fileId, 'validate', ['failed', 'succeeded'])
+			const run = await waitForRun(request, fileId, 'validate', [
+				'failed',
+				'succeeded',
+			])
 			expect(run.status).toBe('failed')
 			expect(run.statusReason).toBe('validation_failed')
 			expect(run.resultSummary?.documentType).toBe('besluit')
-			const checks = ((run.resultSummary?.findings ?? []) as any[]).map((finding) => finding.checkId)
+			const checks = ((run.resultSummary?.findings ?? []) as any[]).map(
+				(finding) => finding.checkId,
+			)
 			expect(checks).toContain('format-not-allowed')
 
 			runJobs(NOTIFY_JOB)
 			await expect
-				.poll(async () => (await notificationsNaming(request, fileName)).length, { timeout: 60_000 })
+				.poll(
+					async () =>
+						(await notificationsNaming(request, fileName)).length,
+					{ timeout: 60_000 },
+				)
 				.toBeGreaterThan(0)
 		} finally {
 			if (rule > 0) {
@@ -799,7 +1003,9 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 		}
 	})
 
-	test('a failed OCR run notifies its owner in Nextcloud, naming the file, the operation and the reason', async ({ request }) => {
+	test('a failed OCR run notifies its owner in Nextcloud, naming the file, the operation and the reason', async ({
+		request,
+	}) => {
 		test.skip(!occWorks(), NO_OCC)
 
 		const seeded = await seedFailedOcrRun(request, 'notify')
@@ -830,14 +1036,20 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			expect(notification.app).toBe('openregister')
 
 			await request
-				.delete(`${NOTIFICATIONS_API}/${notification.notification_id}?format=json`, { headers: OCS })
+				.delete(
+					`${NOTIFICATIONS_API}/${notification.notification_id}?format=json`,
+					{ headers: OCS },
+				)
 				.catch(() => undefined)
 		} finally {
 			await remove(request, seeded.folder)
 		}
 	})
 
-	test('the Flow runs listing shows operation, file name, status, timing and reason', async ({ page, request }) => {
+	test('the Flow runs listing shows operation, file name, status, timing and reason', async ({
+		page,
+		request,
+	}) => {
 		test.skip(!occWorks(), NO_OCC)
 
 		const seeded = await seedFailedOcrRun(request, 'listing')
@@ -845,11 +1057,23 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			expect(seeded.run.finishedAt ?? '').not.toBe('')
 
 			await go(page, 'flow-runs')
-			for (const column of [/Operation|Bewerking/, /File name|Bestandsnaam/, /Status/, /Reason|Reden/, /Started|Gestart/, /Finished|Afgerond/]) {
-				await expect(page.getByRole('columnheader', { name: column }).first()).toBeVisible({ timeout: 30_000 })
+			for (const column of [
+				/Operation|Bewerking/,
+				/File name|Bestandsnaam/,
+				/Status/,
+				/Reason|Reden/,
+				/Started|Gestart/,
+				/Finished|Afgerond/,
+			]) {
+				await expect(
+					page.getByRole('columnheader', { name: column }).first(),
+				).toBeVisible({ timeout: 30_000 })
 			}
 
-			const row = page.getByRole('row').filter({ hasText: seeded.fileName }).first()
+			const row = page
+				.getByRole('row')
+				.filter({ hasText: seeded.fileName })
+				.first()
 			await expect(row).toBeVisible({ timeout: 30_000 })
 			await expect(row).toContainText('ocr')
 			await expect(row).toContainText(/failed|Mislukt/)
@@ -857,7 +1081,9 @@ test.describe('Filinq operations in Nextcloud Flow', () => {
 			// Started and Finished render through the list widget's date
 			// column, which shows a recent moment relative ("27 seconds ago")
 			// and an older one as a date: either is the timing.
-			await expect(row).toContainText(new RegExp(`\\b(ago|geleden)\\b|${new Date().getFullYear()}`))
+			await expect(row).toContainText(
+				new RegExp(`\\b(ago|geleden)\\b|${new Date().getFullYear()}`),
+			)
 		} finally {
 			await remove(request, seeded.folder)
 		}

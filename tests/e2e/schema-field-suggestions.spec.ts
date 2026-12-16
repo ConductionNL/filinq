@@ -32,7 +32,11 @@ const APP = '/index.php/apps/filinq'
 const SETTINGS = '/index.php/settings/admin/filinq#detection'
 
 /** The record the intake document is on. */
-const RECORD = { register: 'filinq', schema: 'subsidieaanvraag', id: 'e2e-subsidie-0001' }
+const RECORD = {
+	register: 'filinq',
+	schema: 'subsidieaanvraag',
+	id: 'e2e-subsidie-0001',
+}
 
 /** The stubbed provider's name. */
 const PROVIDER = 'E2E stub model'
@@ -58,16 +62,26 @@ const SUGGESTION = {
 	droppedFields: 0,
 	currentValues: { startDate: '2026-12-01' },
 	suggestions: {
-		applicant: { value: 'Stichting Buurtfeest Oost', foundInText: true, passage: 'Aanvrager: Stichting Buurtfeest Oost' },
+		applicant: {
+			value: 'Stichting Buurtfeest Oost',
+			foundInText: true,
+			passage: 'Aanvrager: Stichting Buurtfeest Oost',
+		},
 		amount: { value: 2500, foundInText: false },
-		startDate: { value: '2027-01-15', foundInText: true, passage: 'Startdatum: 15 januari 2027' },
+		startDate: {
+			value: '2027-01-15',
+			foundInText: true,
+			passage: 'Startdatum: 15 januari 2027',
+		},
 	},
 }
 
 /** The strings the spec names, in English and Dutch. */
-const NOT_FOUND = /Not found in the document text|Niet gevonden in de tekst van het document/
+const NOT_FOUND =
+	/Not found in the document text|Niet gevonden in de tekst van het document/
 const FILL = /Fill fields from document|Velden vullen uit document/
-const NO_MODEL = /No text model is available on this server\.|Er is geen tekstmodel beschikbaar op deze server\./
+const NO_MODEL =
+	/No text model is available on this server\.|Er is geen tekstmodel beschikbaar op deze server\./
 
 /**
  * Stub what only a provider can answer, and record what the page sends.
@@ -75,14 +89,18 @@ const NO_MODEL = /No text model is available on this server\.|Er is geen tekstmo
  * @param page The page.
  * @return The suggestion requests, the decisions and the saved profiles.
  */
-async function stubProvider(page: Page): Promise<{ asked: any[]; decided: any[]; saved: any[] }> {
+async function stubProvider(
+	page: Page,
+): Promise<{ asked: any[]; decided: any[]; saved: any[] }> {
 	const asked: any[] = []
 	const decided: any[] = []
 	const saved: any[] = []
 	const profiles: any[] = []
 
 	await page.route('**/api/extraction/fields/status', async (route: Route) => {
-		await route.fulfill({ json: { enabled: true, provider: PROVIDER, available: true } })
+		await route.fulfill({
+			json: { enabled: true, provider: PROVIDER, available: true },
+		})
 	})
 	await page.route('**/api/extraction/field-profiles**', async (route: Route) => {
 		if (route.request().method() === 'GET') {
@@ -108,7 +126,9 @@ async function stubProvider(page: Page): Promise<{ asked: any[]; decided: any[];
 			await route.continue()
 			return
 		}
-		await route.fulfill({ json: { results: [DOCUMENT], notificationReach: null } })
+		await route.fulfill({
+			json: { results: [DOCUMENT], notificationReach: null },
+		})
 	})
 
 	return { asked, decided, saved }
@@ -151,10 +171,7 @@ async function openModelFilling(page: Page) {
  * @param decision The label of the decision.
  */
 async function decide(page: Page, field: string, decision: RegExp): Promise<void> {
-	await page
-		.getByTestId(`field-suggestion-${field}`)
-		.getByText(decision)
-		.click()
+	await page.getByTestId(`field-suggestion-${field}`).getByText(decision).click()
 }
 
 test.describe('fields filled from a document by a model', () => {
@@ -169,33 +186,52 @@ test.describe('fields filled from a document by a model', () => {
 		})
 		expect(res.ok(), `GET status -> ${res.status()}`).toBeTruthy()
 		const status = await res.json()
-		test.skip(Boolean(status.provider), 'this instance has a TextToText provider')
+		test.skip(
+			Boolean(status.provider),
+			'this instance has a TextToText provider',
+		)
 
 		const section = await openModelFilling(page)
-		await expect(section.getByTestId('model-filling-no-model')).toContainText(NO_MODEL)
-		await expect(section.getByTestId('model-filling-switch').locator('xpath=descendant-or-self::input')).toBeDisabled()
+		await expect(section.getByTestId('model-filling-no-model')).toContainText(
+			NO_MODEL,
+		)
+		await expect(
+			section
+				.getByTestId('model-filling-switch')
+				.locator('xpath=descendant-or-self::input'),
+		).toBeDisabled()
 
 		// The worklist offers no fill action without a model, on any row.
 		await page.goto(`${APP}/intake`)
-		await expect(page.getByTestId('intake-index')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('intake-index')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(page.getByTestId('intake-fill-fields')).toHaveCount(0)
 	})
 
 	// @e2e schema-field-suggestions::an-admin-declares-the-fields-of-a-subsidy-application
-	test('an admin declares the fields of a subsidy application', async ({ page }) => {
+	test('an admin declares the fields of a subsidy application', async ({
+		page,
+	}) => {
 		const { saved } = await stubProvider(page)
 		const section = await openModelFilling(page)
-		await expect(section.getByTestId('model-filling-provider')).toContainText(PROVIDER)
+		await expect(section.getByTestId('model-filling-provider')).toContainText(
+			PROVIDER,
+		)
 
 		const form = section.getByTestId('model-filling-form')
 		await form.getByLabel(/^(Register)$/).fill(RECORD.register)
 		await form.getByLabel(/^(Schema)$/).fill(RECORD.schema)
-		await form.getByLabel(/^(Fields|Velden)$/).fill('applicant, amount, startDate')
+		await form
+			.getByLabel(/^(Fields|Velden)$/)
+			.fill('applicant, amount, startDate')
 		const active = form.locator('input[type="checkbox"]').first()
 		if (!(await active.isChecked())) {
 			await form.getByText(/^(Active|Actief)$/).click()
 		}
-		await form.getByRole('button', { name: /Save profile|Profiel opslaan/ }).click()
+		await form
+			.getByRole('button', { name: /Save profile|Profiel opslaan/ })
+			.click()
 
 		await expect.poll(() => saved.length).toBe(1)
 		expect(saved[0].schema).toBe(RECORD.schema)
@@ -210,7 +246,9 @@ test.describe('fields filled from a document by a model', () => {
 
 	// @e2e schema-field-suggestions::a-registrar-fills-a-record-from-an-intake-document
 	// @e2e schema-field-suggestions::a-value-not-in-the-text-is-flagged
-	test('a registrar fills a record from an intake document, deciding each field', async ({ page }) => {
+	test('a registrar fills a record from an intake document, deciding each field', async ({
+		page,
+	}) => {
 		const { asked, decided } = await stubProvider(page)
 		const row = await openIntakeRow(page)
 
@@ -230,7 +268,9 @@ test.describe('fields filled from a document by a model', () => {
 		const amount = page.getByTestId('field-suggestion-amount')
 		await expect(amount).toBeVisible({ timeout: 15_000 })
 		await expect(amount).toContainText(NOT_FOUND)
-		await expect(page.getByTestId('field-suggestion-applicant')).toContainText('Aanvrager: Stichting Buurtfeest Oost')
+		await expect(page.getByTestId('field-suggestion-applicant')).toContainText(
+			'Aanvrager: Stichting Buurtfeest Oost',
+		)
 
 		await decide(page, 'applicant', /^(Accept|Accepteren)$/)
 		await decide(page, 'amount', /^(Accept|Accepteren)$/)
@@ -239,7 +279,11 @@ test.describe('fields filled from a document by a model', () => {
 
 		await expect.poll(() => decided.length).toBe(1)
 		const decisions = decided[0].decisions
-		expect(Object.keys(decisions).sort()).toEqual(['amount', 'applicant', 'startDate'])
+		expect(Object.keys(decisions).sort()).toEqual([
+			'amount',
+			'applicant',
+			'startDate',
+		])
 		expect(decisions.applicant).toMatchObject({ decision: 'accept' })
 		expect(decisions.amount).toMatchObject({ decision: 'accept' })
 		expect(decisions.startDate).toMatchObject({ decision: 'reject' })

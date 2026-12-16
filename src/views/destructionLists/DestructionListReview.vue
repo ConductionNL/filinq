@@ -312,8 +312,14 @@ export default {
 			const list = this.list
 			const rows = entryRows(list)
 			const [schemas, registers] = await Promise.all([
-				loadTitles('schemas', rows.map((row) => row.schema)),
-				loadTitles('registers', rows.map((row) => row.register)),
+				loadTitles(
+					'schemas',
+					rows.map((row) => row.schema),
+				),
+				loadTitles(
+					'registers',
+					rows.map((row) => row.register),
+				),
 			])
 			if (this.list === list) {
 				this.schemaTitles = schemas

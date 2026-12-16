@@ -107,11 +107,17 @@ to a record or rejects it with a reason, and either way it leaves the inbox.
 			</template>
 
 			<template #column-handlingDeadline="{ row }">
-				<span v-if="row.handlingDeadline" class="intake-deadline" :title="row.deadlineReason || ''">
+				<span
+					v-if="row.handlingDeadline"
+					class="intake-deadline"
+					:title="row.deadlineReason || ''">
 					{{ formatDay(row.handlingDeadline) }}
 					<CnStatusBadge
 						:label="countdownLabel(row.handlingDeadline, today)"
-						:colorMap="{ [countdownLabel(row.handlingDeadline, today)]: countdownTone(row.handlingDeadline, today) }"
+						:colorMap="{
+							[countdownLabel(row.handlingDeadline, today)]:
+								countdownTone(row.handlingDeadline, today),
+						}"
 						data-testid="intake-countdown" />
 				</span>
 				<span v-else>-</span>
@@ -514,7 +520,11 @@ export default {
 			if (!match) {
 				return value || '-'
 			}
-			return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).toLocaleDateString()
+			return new Date(
+				Number(match[1]),
+				Number(match[2]) - 1,
+				Number(match[3]),
+			).toLocaleDateString()
 		},
 
 		/**
@@ -524,7 +534,9 @@ export default {
 		 * @return {string} The tooltip.
 		 */
 		duplicateTitle(row) {
-			return t('filinq', 'The same file arrived before as "{subject}"', { subject: this.firstSubject(row) })
+			return t('filinq', 'The same file arrived before as "{subject}"', {
+				subject: this.firstSubject(row),
+			})
 		},
 
 		/**
@@ -535,7 +547,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-intake-worklist-deadline-and-duplicates/specs/intake-worklist-signals/spec.md#requirement-a-registrar-resolves-a-duplicate-in-one-step-req-iws-004
 		 */
 		firstSubject(row) {
-			const first = this.documents.find((document) => document.uuid === row.duplicateOf)
+			const first = this.documents.find(
+				(document) => document.uuid === row.duplicateOf,
+			)
 			return first?.subject || row.duplicateOf
 		},
 
@@ -687,7 +701,8 @@ export default {
 		 */
 		async loadFieldFill() {
 			try {
-				this.fieldFillAvailable = (await fetchFieldFillStatus())?.available === true
+				this.fieldFillAvailable =
+					(await fetchFieldFillStatus())?.available === true
 			} catch {
 				this.fieldFillAvailable = false
 			}
@@ -701,7 +716,12 @@ export default {
 		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		canFill(row) {
-			return this.fieldFillAvailable && this.mode === 'waiting' && Boolean(row?.file) && onRecord(row?.assignedTo)
+			return (
+				this.fieldFillAvailable
+				&& this.mode === 'waiting'
+				&& Boolean(row?.file)
+				&& onRecord(row?.assignedTo)
+			)
 		},
 
 		/**
@@ -744,8 +764,12 @@ export default {
 				if (offered && [409, 503].includes(error?.response?.status)) {
 					return
 				}
-				this.fillError = error?.response?.data?.error
-					|| t('filinq', 'The fields could not be filled from the document.')
+				this.fillError =
+					error?.response?.data?.error
+					|| t(
+						'filinq',
+						'The fields could not be filled from the document.',
+					)
 			}
 		},
 
@@ -767,7 +791,8 @@ export default {
 				await decideFields(id, decisions)
 				this.closeDialogs()
 			} catch (error) {
-				this.actionError = error?.response?.data?.error
+				this.actionError =
+					error?.response?.data?.error
 					|| t('filinq', 'The decisions could not be saved.')
 			} finally {
 				this.saving = false
@@ -810,7 +835,11 @@ export default {
 		 */
 		async rejectAsDuplicate(row) {
 			this.rejectTarget = row
-			await this.reject(t('filinq', 'Duplicate of {subject}', { subject: this.firstSubject(row) }))
+			await this.reject(
+				t('filinq', 'Duplicate of {subject}', {
+					subject: this.firstSubject(row),
+				}),
+			)
 		},
 
 		/**

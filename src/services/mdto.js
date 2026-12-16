@@ -109,7 +109,8 @@ export function sidecarUrl(uuid, format = 'xml') {
 export function saveSupplement(existing, changes, subject) {
 	const { id, ...stored } = existing || {}
 	const body = {
-		aggregatieniveau: subject.objectType === 'dossier' ? 'dossier' : 'archiefstuk',
+		aggregatieniveau:
+			subject.objectType === 'dossier' ? 'dossier' : 'archiefstuk',
 		taal: 'nl',
 		beperkingGebruik: [],
 		betrokkene: [],
@@ -201,5 +202,8 @@ export const TRANSFERRED_STATUSES = Object.freeze(['overgebracht', 'transferred'
  */
 export function isTransferred(retention) {
 	const archiefstatus = retention?.archiefstatus
-	return typeof archiefstatus === 'string' && TRANSFERRED_STATUSES.includes(archiefstatus.trim().toLowerCase())
+	return (
+		typeof archiefstatus === 'string'
+		&& TRANSFERRED_STATUSES.includes(archiefstatus.trim().toLowerCase())
+	)
 }

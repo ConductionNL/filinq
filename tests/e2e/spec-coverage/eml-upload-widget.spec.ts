@@ -23,7 +23,8 @@ import { dismissOverlays, go, waitForNcContentReady } from './_helpers.ts'
 const UPLOAD_PATH = '/apps/filinq/api/anonymization/upload'
 
 /** A tiny RFC 822 message. */
-const EML = 'From: a@example.org\r\nTo: b@example.org\r\nSubject: Test\r\n\r\nGeachte heer Jansen.\r\n'
+const EML =
+	'From: a@example.org\r\nTo: b@example.org\r\nSubject: Test\r\n\r\nGeachte heer Jansen.\r\n'
 
 /**
  * Record every request to the widget's upload endpoint.
@@ -34,7 +35,10 @@ const EML = 'From: a@example.org\r\nTo: b@example.org\r\nSubject: Test\r\n\r\nGe
 function recordUploads(page: Page): Request[] {
 	const uploads: Request[] = []
 	page.on('request', (req) => {
-		if (req.method() === 'POST' && new URL(req.url()).pathname.endsWith(UPLOAD_PATH)) {
+		if (
+			req.method() === 'POST'
+			&& new URL(req.url()).pathname.endsWith(UPLOAD_PATH)
+		) {
 			uploads.push(req)
 		}
 	})
@@ -47,14 +51,26 @@ function recordUploads(page: Page): Request[] {
  * @param page  The page.
  * @param files Name, MIME type and text of each file.
  */
-async function dropFiles(page: Page, files: Array<{ name: string, type: string, body: string }>): Promise<void> {
-	await page.locator('.anonymization-widget .drop-zone').first().evaluate((zone, list) => {
-		const transfer = new DataTransfer()
-		for (const f of list) {
-			transfer.items.add(new File([f.body], f.name, { type: f.type }))
-		}
-		zone.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }))
-	}, files)
+async function dropFiles(
+	page: Page,
+	files: Array<{ name: string; type: string; body: string }>,
+): Promise<void> {
+	await page
+		.locator('.anonymization-widget .drop-zone')
+		.first()
+		.evaluate((zone, list) => {
+			const transfer = new DataTransfer()
+			for (const f of list) {
+				transfer.items.add(new File([f.body], f.name, { type: f.type }))
+			}
+			zone.dispatchEvent(
+				new DragEvent('drop', {
+					dataTransfer: transfer,
+					bubbles: true,
+					cancelable: true,
+				}),
+			)
+		}, files)
 }
 
 /**
@@ -64,7 +80,9 @@ async function dropFiles(page: Page, files: Array<{ name: string, type: string, 
  * @return The dialog.
  */
 function uploadDialog(page: Page) {
-	return page.getByRole('dialog').filter({ hasText: /Continue to anonymization|Doorgaan naar anonimisering/ })
+	return page
+		.getByRole('dialog')
+		.filter({ hasText: /Continue to anonymization|Doorgaan naar anonimisering/ })
 }
 
 test.describe('eml-preview: the upload widget', () => {
@@ -73,30 +91,51 @@ test.describe('eml-preview: the upload widget', () => {
 		await expect(page.locator('.anonymization-widget .drop-zone')).toBeVisible()
 	})
 
-	test('an .eml file is accepted: no skip message, it waits in the upload dialog', async ({ page }) => {
+	test('an .eml file is accepted: no skip message, it waits in the upload dialog', async ({
+		page,
+	}) => {
 		const uploads = recordUploads(page)
 
-		await dropFiles(page, [{ name: 'brief.eml', type: 'message/rfc822', body: EML }])
+		await dropFiles(page, [
+			{ name: 'brief.eml', type: 'message/rfc822', body: EML },
+		])
 
 		await expect(uploadDialog(page)).toBeVisible()
-		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText('brief.eml')
-		await expect(page.locator('span').filter({ hasText: /Skipped:|Overgeslagen:/ })).toHaveCount(0)
-		expect(uploads, 'nothing is uploaded before the dialog is confirmed').toHaveLength(0)
+		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText(
+			'brief.eml',
+		)
+		await expect(
+			page.locator('span').filter({ hasText: /Skipped:|Overgeslagen:/ }),
+		).toHaveCount(0)
+		expect(
+			uploads,
+			'nothing is uploaded before the dialog is confirmed',
+		).toHaveLength(0)
 	})
 
-	test('an .eml file without a MIME type is still accepted by its extension', async ({ page }) => {
+	test('an .eml file without a MIME type is still accepted by its extension', async ({
+		page,
+	}) => {
 		await dropFiles(page, [{ name: 'zonder-mime.eml', type: '', body: EML }])
 
 		await expect(uploadDialog(page)).toBeVisible()
-		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText('zonder-mime.eml')
+		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText(
+			'zonder-mime.eml',
+		)
 	})
 
-	test('a format that is neither a document nor an .eml is still rejected', async ({ page }) => {
+	test('a format that is neither a document nor an .eml is still rejected', async ({
+		page,
+	}) => {
 		const uploads = recordUploads(page)
 
-		await dropFiles(page, [{ name: 'brief.msg', type: 'application/vnd.ms-outlook', body: 'x' }])
+		await dropFiles(page, [
+			{ name: 'brief.msg', type: 'application/vnd.ms-outlook', body: 'x' },
+		])
 
-		const skipped = page.locator('span').filter({ hasText: /Skipped:|Overgeslagen:/ })
+		const skipped = page
+			.locator('span')
+			.filter({ hasText: /Skipped:|Overgeslagen:/ })
 		await expect(skipped).toBeVisible()
 		await expect(skipped).toContainText('brief.msg')
 		await expect(uploadDialog(page)).toHaveCount(0)
@@ -106,10 +145,14 @@ test.describe('eml-preview: the upload widget', () => {
 
 test.describe('admin-settings: an unknown fragment', () => {
 	test('opens General', async ({ page }) => {
-		await page.goto('/index.php/settings/admin/filinq#nonsense', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq#nonsense', {
+			waitUntil: 'domcontentloaded',
+		})
 		await waitForNcContentReady(page)
 		await dismissOverlays(page)
 
-		await expect(page.getByRole('tab', { name: /^(General|Algemeen)$/ })).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+		await expect(
+			page.getByRole('tab', { name: /^(General|Algemeen)$/ }),
+		).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
 	})
 })

@@ -11,7 +11,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const post = vi.fn()
-vi.mock('@nextcloud/axios', () => ({ default: { post: (...args) => post(...args) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { post: (...args) => post(...args) },
+}))
 
 const {
 	COLOUR_MODES,
@@ -42,23 +44,45 @@ describe('scanner profiles', () => {
 	})
 
 	it('needs a name and a folder, and a resolution from 75 to 1200 dpi', () => {
-		expect(profileFormErrors(emptyProfileForm())).toEqual({ label: 'required', watchedFolder: 'required' })
-		const form = { ...emptyProfileForm(), label: 'Balie', watchedFolder: 'Scans/Balie' }
+		expect(profileFormErrors(emptyProfileForm())).toEqual({
+			label: 'required',
+			watchedFolder: 'required',
+		})
+		const form = {
+			...emptyProfileForm(),
+			label: 'Balie',
+			watchedFolder: 'Scans/Balie',
+		}
 		expect(profileFormErrors(form)).toEqual({})
-		expect(profileFormErrors({ ...form, resolution: 74 })).toEqual({ resolution: 'range' })
-		expect(profileFormErrors({ ...form, resolution: '1201' })).toEqual({ resolution: 'range' })
+		expect(profileFormErrors({ ...form, resolution: 74 })).toEqual({
+			resolution: 'range',
+		})
+		expect(profileFormErrors({ ...form, resolution: '1201' })).toEqual({
+			resolution: 'range',
+		})
 		expect(profileFormErrors({ ...form, resolution: '600' })).toEqual({})
-		expect(profileFormErrors({ ...form, resolution: 'x' })).toEqual({ resolution: 'range' })
+		expect(profileFormErrors({ ...form, resolution: 'x' })).toEqual({
+			resolution: 'range',
+		})
 	})
 
 	it('derives a unique id from the name', () => {
 		expect(profileId('Scanner 2e verdieping', [])).toBe('scanner-2e-verdieping')
-		expect(profileId('Café balie', [{ id: 'cafe-balie' }, { id: 'cafe-balie-2' }])).toBe('cafe-balie-3')
+		expect(
+			profileId('Café balie', [{ id: 'cafe-balie' }, { id: 'cafe-balie-2' }]),
+		).toBe('cafe-balie-3')
 		expect(profileId('***', [])).toBe('scanner')
 	})
 
 	it('appends the form as a profile and keeps the existing ones', () => {
-		const existing = [{ id: 'balie', label: 'Balie', watchedFolder: 'Scans/Balie', separatorMode: 'qr' }]
+		const existing = [
+			{
+				id: 'balie',
+				label: 'Balie',
+				watchedFolder: 'Scans/Balie',
+				separatorMode: 'qr',
+			},
+		]
 		const next = withNewProfile(existing, {
 			label: ' Scanner 2e verdieping ',
 			watchedFolder: ' Scans/Post ',
@@ -78,7 +102,13 @@ describe('scanner profiles', () => {
 	})
 
 	it('falls back to the defaults for a mode the server does not know', () => {
-		const [profile] = withNewProfile([], { label: 'A', watchedFolder: 'B', resolution: 300, colourMode: 'sepia', separatorMode: 'barcode' })
+		const [profile] = withNewProfile([], {
+			label: 'A',
+			watchedFolder: 'B',
+			resolution: 300,
+			colourMode: 'sepia',
+			separatorMode: 'barcode',
+		})
 		expect(profile.colourMode).toBe('colour')
 		expect(profile.separatorMode).toBe('qr')
 	})
@@ -86,7 +116,10 @@ describe('scanner profiles', () => {
 	it('declares the whole list and returns what the server stored', async () => {
 		post.mockResolvedValue({ data: { results: [{ id: 'balie' }] } })
 		const stored = await declareScanProfiles([{ id: 'balie' }])
-		expect(post).toHaveBeenCalledWith('/index.php/apps/filinq/api/scan/profiles', { profiles: [{ id: 'balie' }] })
+		expect(post).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/scan/profiles',
+			{ profiles: [{ id: 'balie' }] },
+		)
 		expect(stored).toEqual([{ id: 'balie' }])
 	})
 
