@@ -96,7 +96,7 @@ class DocumentRegisterSchemaTest extends TestCase {
 		$this->assertContains('title', $document['required']);
 		$this->assertSame(['openbaar', 'intern', 'vertrouwelijk', 'geheim'], $properties['confidentiality']['enum']);
 		$this->assertSame('intern', $properties['confidentiality']['default']);
-		$this->assertSame(['type' => 'string', '$ref' => 'case', 'x-external-register' => 'procest'], $properties['relatedCases']['items']);
+		$this->assertSame(['type' => 'string', 'x-external-register' => 'procest'], $properties['relatedCases']['items']);
 		$this->assertSame(['type' => 'string'], $properties['relatedObjects']['items']);
 		$this->assertSame('string', $properties['documentType']['type']);
 		$this->assertArrayNotHasKey('$ref', $properties['documentType']);
