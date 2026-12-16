@@ -8,6 +8,7 @@
  * @category Service
  * @package  OCA\Filinq\Service\Conversion
  * @author   Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
@@ -33,6 +34,7 @@ use OCA\Filinq\Kernel\Contracts\OutputLayoutMoverInterface;
  * @category Service
  * @package  OCA\Filinq\Service\Conversion
  * @author   Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
