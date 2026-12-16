@@ -6785,11 +6785,13 @@
                                 "nullable": true
                             },
                             "letter": {
+                                "title": "Letter",
                                 "description": "The file id of the letter stored for the outgoing post, when the sender could not be reached by e-mail.",
                                 "type": "integer",
                                 "nullable": true
                             },
                             "registration": {
+                                "title": "Outbound registration",
                                 "description": "The outbound post register entry that answers the inbound registration of this document, when there is one.",
                                 "type": "string",
                                 "format": "uuid",
@@ -12216,10 +12218,14 @@
                                     "type": "object",
                                     "properties": {
                                         "name": {
+                                            "title": "Name",
+                                            "description": "The attachment's file name.",
                                             "type": "string",
                                             "maxLength": 255
                                         },
                                         "relationship": {
+                                            "title": "Relationship",
+                                            "description": "Whether the attachment is declared as the document's source or as its data.",
                                             "type": "string",
                                             "enum": [
                                                 "Source",
@@ -13095,7 +13101,6 @@
                         "facetable": true,
                         "items": {
                             "type": "string",
-                            "$ref": "case",
                             "x-external-register": "procest"
                         }
                     },
@@ -15815,13 +15820,19 @@
                             "type": "object",
                             "properties": {
                                 "archiveFolder": {
+                                    "title": "Archive folder",
+                                    "description": "The folder's path in the archive.",
                                     "type": "string",
                                     "maxLength": 1024
                                 },
                                 "messages": {
+                                    "title": "Messages",
+                                    "description": "How many messages the folder holds.",
                                     "type": "integer"
                                 },
                                 "dossier": {
+                                    "title": "Dossier",
+                                    "description": "The dossier the folder's messages are filed into; without one they go to the intake inbox.",
                                     "type": "string",
                                     "maxLength": 64
                                 }
@@ -15839,18 +15850,28 @@
                         "description": "found, filed, toInbox, skippedDuplicate and failed, updated after every work unit.",
                         "properties": {
                             "found": {
+                                "title": "Found",
+                                "description": "Messages found in the archive.",
                                 "type": "integer"
                             },
                             "filed": {
+                                "title": "Filed",
+                                "description": "Messages filed into a dossier.",
                                 "type": "integer"
                             },
                             "toInbox": {
+                                "title": "To intake inbox",
+                                "description": "Messages sent to the intake inbox.",
                                 "type": "integer"
                             },
                             "skippedDuplicate": {
+                                "title": "Skipped as duplicate",
+                                "description": "Messages skipped because they were already imported.",
                                 "type": "integer"
                             },
                             "failed": {
+                                "title": "Failed",
+                                "description": "Messages that could not be filed or received.",
                                 "type": "integer"
                             }
                         }
@@ -15863,18 +15884,26 @@
                             "type": "object",
                             "properties": {
                                 "messageId": {
+                                    "title": "Message ID",
+                                    "description": "The message's Message-ID header.",
                                     "type": "string",
                                     "maxLength": 998
                                 },
                                 "archiveFolder": {
+                                    "title": "Archive folder",
+                                    "description": "The archive folder the message came from.",
                                     "type": "string",
                                     "maxLength": 1024
                                 },
                                 "name": {
+                                    "title": "Name",
+                                    "description": "The message's file name in the archive.",
                                     "type": "string",
                                     "maxLength": 255
                                 },
                                 "reason": {
+                                    "title": "Reason",
+                                    "description": "The reason code why the message failed.",
                                     "type": "string",
                                     "maxLength": 64
                                 }
