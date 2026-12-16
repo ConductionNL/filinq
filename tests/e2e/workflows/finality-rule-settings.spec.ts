@@ -62,8 +62,12 @@ test.describe('A finality rule declared on the admin settings freezes a document
 	})
 
 	// @e2e openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#3.2
-	test('the administrator declares the rule in the settings section', async ({ page }) => {
-		await page.goto('/index.php/settings/admin/filinq#documents', { waitUntil: 'domcontentloaded' })
+	test('the administrator declares the rule in the settings section', async ({
+		page,
+	}) => {
+		await page.goto('/index.php/settings/admin/filinq#documents', {
+			waitUntil: 'domcontentloaded',
+		})
 
 		const section = page
 			.locator('.settings-section, section')
@@ -77,11 +81,15 @@ test.describe('A finality rule declared on the admin settings freezes a document
 
 		await section.getByLabel('App that owns the record').fill(DECLARING_APP)
 		await section.getByLabel('Record type').fill(TYPE_REFERENCE)
-		await section.getByLabel('States that make a document final').fill(` ${FINAL_STATE}, ${FINAL_STATE} `)
+		await section
+			.getByLabel('States that make a document final')
+			.fill(` ${FINAL_STATE}, ${FINAL_STATE} `)
 		await section.getByLabel('Document role').fill('besluit')
 
 		const stored = page.waitForResponse(
-			(res) => res.url().endsWith('/api/document-finality-rules') && res.request().method() === 'POST',
+			(res) =>
+				res.url().endsWith('/api/document-finality-rules')
+				&& res.request().method() === 'POST',
 		)
 		await expect(declare).toBeEnabled()
 		await declare.click()
@@ -89,7 +97,9 @@ test.describe('A finality rule declared on the admin settings freezes a document
 		expect(response.status(), await response.text()).toBe(200)
 
 		const sent = response.request().postDataJSON()
-		expect(sent.finalStates, 'the states are trimmed and deduplicated').toEqual([FINAL_STATE])
+		expect(sent.finalStates, 'the states are trimmed and deduplicated').toEqual([
+			FINAL_STATE,
+		])
 
 		await expect(section.getByRole('status')).toContainText(
 			`Stored: ${DECLARING_APP} ${TYPE_REFERENCE} becomes final in ${FINAL_STATE}.`,
@@ -97,7 +107,9 @@ test.describe('A finality rule declared on the admin settings freezes a document
 	})
 
 	// @e2e openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#3.2
-	test('a status change of the record then makes the document final', async ({ page }) => {
+	test('a status change of the record then makes the document final', async ({
+		page,
+	}) => {
 		const { status, fileId } = await createDavFile(
 			page.request,
 			token,
@@ -107,18 +119,24 @@ test.describe('A finality rule declared on the admin settings freezes a document
 		expect(status, 'seeding the document must succeed').toBeLessThan(300)
 		expect(fileId).not.toBe('')
 
-		const applied = await page.request.post(`${API}/document-finality-rules/apply`, {
-			headers: jsonHeaders(token),
-			data: {
-				declaringApp: DECLARING_APP,
-				typeReference: TYPE_REFERENCE,
-				state: FINAL_STATE,
-				documentRole: 'besluit',
-				fileIds: [Number(fileId)],
+		const applied = await page.request.post(
+			`${API}/document-finality-rules/apply`,
+			{
+				headers: jsonHeaders(token),
+				data: {
+					declaringApp: DECLARING_APP,
+					typeReference: TYPE_REFERENCE,
+					state: FINAL_STATE,
+					documentRole: 'besluit',
+					fileIds: [Number(fileId)],
+				},
 			},
-		})
+		)
 		expect(applied.status(), await applied.text()).toBe(200)
-		expect((await applied.json()).count, 'the rule from the settings froze one document').toBe(1)
+		expect(
+			(await applied.json()).count,
+			'the rule from the settings froze one document',
+		).toBe(1)
 
 		await page.goto(`/index.php/apps/filinq/versions?fileId=${fileId}`)
 		const panel = page.getByTestId('document-final')

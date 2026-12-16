@@ -61,7 +61,9 @@ export async function recordDocumentOpened(fileId) {
 		return false
 	}
 	try {
-		const response = await axios.post(generateUrl(`/apps/filinq/api/documents/${id}/opened`))
+		const response = await axios.post(
+			generateUrl(`/apps/filinq/api/documents/${id}/opened`),
+		)
 		return response.data?.recorded === true
 	} catch {
 		return false

@@ -106,7 +106,10 @@ test.describe('the post register', () => {
 
 		const inboundBody = await inbound.json()
 		const inboundId = String(
-			inboundBody.id ?? inboundBody.uuid ?? (inboundBody.object ?? inboundBody).id ?? '',
+			inboundBody.id
+				?? inboundBody.uuid
+				?? (inboundBody.object ?? inboundBody).id
+				?? '',
 		)
 		// Read back what was STORED: OpenRegister's create answer echoes the
 		// request, undeclared properties included, although it does not keep them.

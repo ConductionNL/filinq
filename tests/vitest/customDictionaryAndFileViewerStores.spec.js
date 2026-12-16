@@ -11,10 +11,16 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const axios = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }))
+const axios = vi.hoisted(() => ({
+	get: vi.fn(),
+	post: vi.fn(),
+	put: vi.fn(),
+	delete: vi.fn(),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
 
-const { useCustomDictionaryStore } = await import('../../src/store/modules/customDictionary.js')
+const { useCustomDictionaryStore } =
+	await import('../../src/store/modules/customDictionary.js')
 const { useFileViewerStore } = await import('../../src/store/modules/fileViewer.js')
 
 const BASE = '/index.php/apps/filinq/api/custom-dictionaries'
@@ -68,7 +74,10 @@ describe('custom dictionary store', () => {
 		expect(store.dictionaries).toEqual([{ id: 'd1' }])
 
 		axios.get.mockResolvedValueOnce({ data: { id: 'd1', name: 'Namen' } })
-		expect(await store.fetchDictionary('d1')).toEqual({ id: 'd1', name: 'Namen' })
+		expect(await store.fetchDictionary('d1')).toEqual({
+			id: 'd1',
+			name: 'Namen',
+		})
 		expect(store.dictionaryItem).toEqual({ id: 'd1', name: 'Namen' })
 
 		axios.get.mockRejectedValueOnce(httpError('Request failed', 'Not found'))
@@ -79,7 +88,10 @@ describe('custom dictionary store', () => {
 
 	it('creates, updates by any id form, and deletes dictionaries', async () => {
 		const store = useCustomDictionaryStore()
-		store.dictionaries = [{ '@self': { id: 'd1' }, name: 'Old' }, { uuid: 'd2', name: 'Keep' }]
+		store.dictionaries = [
+			{ '@self': { id: 'd1' }, name: 'Old' },
+			{ uuid: 'd2', name: 'Keep' },
+		]
 
 		axios.post.mockResolvedValueOnce({ data: { id: 'd3', name: 'New' } })
 		await store.createDictionary({ name: 'New' })
@@ -88,7 +100,11 @@ describe('custom dictionary store', () => {
 		axios.put.mockResolvedValueOnce({ data: { id: 'd1', name: 'Renamed' } })
 		await store.updateDictionary('d1', { name: 'Renamed' })
 		expect(axios.put).toHaveBeenCalledWith(BASE + '/d1', { name: 'Renamed' })
-		expect(store.dictionaries.map((d) => d.name)).toEqual(['Renamed', 'Keep', 'New'])
+		expect(store.dictionaries.map((d) => d.name)).toEqual([
+			'Renamed',
+			'Keep',
+			'New',
+		])
 		expect(store.dictionaryItem).toEqual({ id: 'd1', name: 'Renamed' })
 
 		axios.put.mockResolvedValueOnce({ data: { id: 'zz', name: 'Elsewhere' } })
@@ -105,7 +121,9 @@ describe('custom dictionary store', () => {
 		const store = useCustomDictionaryStore()
 		axios.post.mockRejectedValueOnce(httpError('Request failed', 'Name taken'))
 
-		await expect(store.createDictionary({ name: 'Namen' })).rejects.toThrow('Request failed')
+		await expect(store.createDictionary({ name: 'Namen' })).rejects.toThrow(
+			'Request failed',
+		)
 		expect(store.error).toBe('Name taken')
 		expect(store.dictionaries).toEqual([])
 	})
@@ -131,7 +149,9 @@ describe('custom dictionary store', () => {
 		const store = useCustomDictionaryStore()
 		store.terms = [{ id: 't1' }]
 
-		axios.post.mockRejectedValueOnce(httpError('Request failed', 'Duplicate term'))
+		axios.post.mockRejectedValueOnce(
+			httpError('Request failed', 'Duplicate term'),
+		)
 		await expect(store.createTerm('d1', { value: 'x' })).rejects.toThrow()
 		expect(store.error).toBe('Duplicate term')
 
@@ -147,12 +167,18 @@ describe('custom dictionary store', () => {
 		axios.get.mockResolvedValue({ data: [{ id: 't1' }, { id: 't2' }] })
 
 		await store.importTerms('d1', { content: 'Jansen\nDe Vries' })
-		expect(axios.post).toHaveBeenLastCalledWith(BASE + '/d1/import', { content: 'Jansen\nDe Vries', format: 'newline' })
+		expect(axios.post).toHaveBeenLastCalledWith(BASE + '/d1/import', {
+			content: 'Jansen\nDe Vries',
+			format: 'newline',
+		})
 		expect(store.importResult).toEqual({ imported: 2 })
 		expect(store.terms).toHaveLength(2)
 
 		await store.importTerms('d1', { content: 'a,b', format: 'csv' })
-		expect(axios.post.mock.calls[1][1]).toEqual({ content: 'a,b', format: 'csv' })
+		expect(axios.post.mock.calls[1][1]).toEqual({
+			content: 'a,b',
+			format: 'csv',
+		})
 
 		const file = new Blob(['Jansen'])
 		await store.importTerms('d1', { file })
@@ -163,11 +189,19 @@ describe('custom dictionary store', () => {
 
 	it('clears the open dictionary', () => {
 		const store = useCustomDictionaryStore()
-		Object.assign(store, { dictionaryItem: { id: 'd1' }, terms: [{ id: 't1' }], importResult: { imported: 1 } })
+		Object.assign(store, {
+			dictionaryItem: { id: 'd1' },
+			terms: [{ id: 't1' }],
+			importResult: { imported: 1 },
+		})
 
 		store.clearDictionaryItem()
 
-		expect([store.dictionaryItem, store.terms, store.importResult]).toEqual([null, [], null])
+		expect([store.dictionaryItem, store.terms, store.importResult]).toEqual([
+			null,
+			[],
+			null,
+		])
 	})
 })
 
@@ -177,10 +211,24 @@ describe('file viewer store', () => {
 
 	it('opens a file fresh, with review on unless asked otherwise', () => {
 		const store = useFileViewerStore()
-		Object.assign(store, { selection: 'x', addMode: true, highlightEntities: [{}], anonymizedFile: anonymised })
+		Object.assign(store, {
+			selection: 'x',
+			addMode: true,
+			highlightEntities: [{}],
+			anonymizedFile: anonymised,
+		})
 
 		store.open(original)
-		expect(store.$state).toMatchObject({ currentFile: original, originalFile: original, anonymizedFile: null, showAnonymized: false, selection: '', grondslagen: true, addMode: false, highlightEntities: [] })
+		expect(store.$state).toMatchObject({
+			currentFile: original,
+			originalFile: original,
+			anonymizedFile: null,
+			showAnonymized: false,
+			selection: '',
+			grondslagen: true,
+			addMode: false,
+			highlightEntities: [],
+		})
 		expect(store.canToggleVariant).toBe(false)
 
 		store.open(original, { grondslagen: false })
@@ -192,7 +240,11 @@ describe('file viewer store', () => {
 		store.open(original)
 
 		store.setAnonymizedVariant(anonymised)
-		expect([store.currentFile, store.showAnonymized, store.canToggleVariant]).toEqual([anonymised, true, true])
+		expect([
+			store.currentFile,
+			store.showAnonymized,
+			store.canToggleVariant,
+		]).toEqual([anonymised, true, true])
 
 		store.setAnonymizedVariant(anonymised, { show: false })
 		expect([store.currentFile, store.showAnonymized]).toEqual([original, false])
@@ -213,7 +265,12 @@ describe('file viewer store', () => {
 		store.setAddMode(true)
 		store.setSelection('Jan')
 		store.toggleAnonymized()
-		expect([store.currentFile, store.showAnonymized, store.selection, store.addMode]).toEqual([anonymised, true, '', false])
+		expect([
+			store.currentFile,
+			store.showAnonymized,
+			store.selection,
+			store.addMode,
+		]).toEqual([anonymised, true, '', false])
 
 		store.toggleAnonymized()
 		expect(store.currentFile).toEqual(original)
@@ -244,6 +301,15 @@ describe('file viewer store', () => {
 
 		store.close()
 
-		expect(store.$state).toMatchObject({ currentFile: null, originalFile: null, anonymizedFile: null, showAnonymized: false, selection: '', grondslagen: true, addMode: false, highlightEntities: [] })
+		expect(store.$state).toMatchObject({
+			currentFile: null,
+			originalFile: null,
+			anonymizedFile: null,
+			showAnonymized: false,
+			selection: '',
+			grondslagen: true,
+			addMode: false,
+			highlightEntities: [],
+		})
 	})
 })

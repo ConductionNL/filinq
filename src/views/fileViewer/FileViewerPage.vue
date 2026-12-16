@@ -33,7 +33,12 @@
 					v-if="sourceVendor"
 					class="file-viewer-page__ocr-badge"
 					data-testid="file-viewer-source-badge"
-					:title="t('filinq', 'The master record of this document is in the case system')">
+					:title="
+						t(
+							'filinq',
+							'The master record of this document is in the case system',
+						)
+					">
 					{{ sourceBadgeLabel(sourceVendor) }}
 				</span>
 				<span
@@ -121,8 +126,15 @@
 					:endpoint="activityEndpoint"
 					:actionLabels="activityLabels"
 					:title="t('filinq', 'Activity')"
-					:noEntriesLabel="t('filinq', 'No activity recorded for this document yet')"
-					:failedLabel="t('filinq', 'The activity of this document could not be loaded')"
+					:noEntriesLabel="
+						t('filinq', 'No activity recorded for this document yet')
+					"
+					:failedLabel="
+						t(
+							'filinq',
+							'The activity of this document could not be loaded',
+						)
+					"
 					:maxDisplay="20"
 					order="newest"
 					layout="stacked"
@@ -172,7 +184,11 @@ import AccessibilityPublishWarningModal from '../../modals/AccessibilityPublishW
 import ConformanceReportModal from '../../modals/ConformanceReportModal.vue'
 import { ocrRun } from '../../mixins/ocrRun.js'
 import { fetchSourceBadges, sourceBadgeLabel } from '../../services/bridge.js'
-import { DOCUMENT_ACTIVITY_ENDPOINT, documentActivityLabels, recordDocumentOpened } from '../../services/documentActivity.js'
+import {
+	DOCUMENT_ACTIVITY_ENDPOINT,
+	documentActivityLabels,
+	recordDocumentOpened,
+} from '../../services/documentActivity.js'
 import { fetchOcrStatus, isOcrCandidate, ocrBadgeLabel } from '../../services/ocr.js'
 import { startPublication } from '../../services/publications.js'
 import { publicationReadiness } from '../../services/validationService.js'
@@ -416,7 +432,8 @@ export default {
 				return
 			}
 			try {
-				this.sourceVendor = (await fetchSourceBadges([fileId]))[String(fileId)] || ''
+				this.sourceVendor =
+					(await fetchSourceBadges([fileId]))[String(fileId)] || ''
 			} catch {
 				// No answer: no badge. The file itself still shows.
 			}

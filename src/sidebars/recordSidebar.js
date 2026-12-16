@@ -56,7 +56,14 @@ export function withdrawRecord(state, id) {
 		return
 	}
 
-	Object.assign(state, { active: false, open: false, objectType: '', objectId: '', object: null, title: '' })
+	Object.assign(state, {
+		active: false,
+		open: false,
+		objectType: '',
+		objectId: '',
+		object: null,
+		title: '',
+	})
 }
 
 /**
@@ -105,7 +112,15 @@ export function recordLeafSidebarMixin({ schema, record, title = () => '' }) {
 				() => record(this),
 				(loaded) => {
 					const id = loaded ? String(loaded.id || loaded.uuid || '') : ''
-					if (id !== '' && publishRecord(this.objectSidebarState, { schema, id, title: title(loaded) || '', object: loaded })) {
+					if (
+						id !== ''
+						&& publishRecord(this.objectSidebarState, {
+							schema,
+							id,
+							title: title(loaded) || '',
+							object: loaded,
+						})
+					) {
 						this.publishedRecordId = id
 					}
 				},

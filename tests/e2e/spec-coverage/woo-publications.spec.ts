@@ -69,7 +69,9 @@ test.describe('woo publications page', () => {
 		await withRecord(page, ready)
 		await go(page, PublicationsPage)
 		// The page names the field by its label, not its DiWoo key.
-		await expect(page.getByText('Still missing: Information category')).toBeVisible()
+		await expect(
+			page.getByText('Still missing: Information category'),
+		).toBeVisible()
 		await expect(
 			page.getByRole('button', { name: 'Hand off for publication' }),
 		).toBeDisabled()
@@ -83,10 +85,13 @@ test.describe('woo publications page', () => {
 		// The category reaches the record through Save metadata (PUT …/metadata);
 		// the hand-off reads the stored record, so the stub keeps what was saved.
 		let saved: Record<string, unknown> = {}
-		await page.route('**/apps/filinq/api/publications/pub-1/metadata', async (route) => {
-			saved = route.request().postDataJSON()
-			await route.fulfill({ json: { uuid: 'pub-1' } })
-		})
+		await page.route(
+			'**/apps/filinq/api/publications/pub-1/metadata',
+			async (route) => {
+				saved = route.request().postDataJSON()
+				await route.fulfill({ json: { uuid: 'pub-1' } })
+			},
+		)
 		await page.route('**/apps/filinq/api/publications/pub-1', (route) =>
 			route.fulfill({
 				json: { uuid: 'pub-1', platformAvailable: true, ...ready, ...saved },

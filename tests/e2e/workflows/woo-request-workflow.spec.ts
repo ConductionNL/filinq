@@ -46,13 +46,16 @@ import { API, TEST_PREFIX } from './_fixtures.ts'
 const OCS = { 'OCS-APIRequest': 'true' }
 
 /** Where generations are logged. */
-const OR_DOCUMENTS = '/index.php/apps/openregister/api/objects/filinq/generatedDocument'
+const OR_DOCUMENTS =
+	'/index.php/apps/openregister/api/objects/filinq/generatedDocument'
 
 /** The signed-in user, whose files the PDFs are stored in. */
 const USER = process.env.NC_ADMIN_USER ?? 'admin'
 
 /** The request the caller sends, as the task names it. */
-const FIXTURE = JSON.parse(readFileSync(resolve(process.cwd(), 'tests/fixtures/woo-decision.json'), 'utf8'))
+const FIXTURE = JSON.parse(
+	readFileSync(resolve(process.cwd(), 'tests/fixtures/woo-decision.json'), 'utf8'),
+)
 
 /** The paragraph the organisation adds to the letter. */
 const EDITED = `Met vriendelijke groet, het Woo-team (${TEST_PREFIX})`
@@ -88,9 +91,13 @@ function escapeHtml(text: string): string {
  * @return The template.
  */
 async function wooTemplate(request: APIRequestContext, slug: string): Promise<any> {
-	const res = await request.get(`${API}/templates?namespace=woo&_limit=100`, { headers: OCS })
+	const res = await request.get(`${API}/templates?namespace=woo&_limit=100`, {
+		headers: OCS,
+	})
 	expect(res.status()).toBe(200)
-	const found = (((await res.json()).results ?? []) as any[]).find((template) => template.slug === slug)
+	const found = (((await res.json()).results ?? []) as any[]).find(
+		(template) => template.slug === slug,
+	)
 	expect(found, `the seeded ${slug} template exists`).toBeTruthy()
 	expect(found.dataContract).toBe('woo-decision')
 
@@ -116,7 +123,11 @@ async function wooDecision(request: APIRequestContext): Promise<any> {
 			grounds: document.groundCodes.map((code: string): Ground => {
 				const ground = grounds.find((row) => row.code === code)
 				expect(ground, `ground ${code} is in the list`).toBeTruthy()
-				return { code, article: String(ground.article ?? ''), label: String(ground.label ?? '') }
+				return {
+					code,
+					article: String(ground.article ?? ''),
+					label: String(ground.label ?? ''),
+				}
 			}),
 		})),
 	}
@@ -131,14 +142,27 @@ async function wooDecision(request: APIRequestContext): Promise<any> {
  * @param format html to read the text back, pdf to store a file.
  * @return The answer.
  */
-async function generate(request: APIRequestContext, templateId: string, data: any, format: 'html' | 'pdf'): Promise<any> {
-	const options: Record<string, unknown> = { format, adHocData: { wooDecision: data } }
+async function generate(
+	request: APIRequestContext,
+	templateId: string,
+	data: any,
+	format: 'html' | 'pdf',
+): Promise<any> {
+	const options: Record<string, unknown> = {
+		format,
+		adHocData: { wooDecision: data },
+	}
 	if (format === 'pdf') {
 		options.output = { mode: 'files' }
 	}
 	const res = await request.post(`${API}/documents/generate`, {
 		headers: OCS,
-		data: { templateId, dataRefs: [], filename: `${TEST_PREFIX}-${format}`, options },
+		data: {
+			templateId,
+			dataRefs: [],
+			filename: `${TEST_PREFIX}-${format}`,
+			options,
+		},
 	})
 	expect(res.status(), await res.text()).toBe(200)
 
@@ -159,9 +183,15 @@ async function editClosing(page: Page, templateId: string): Promise<void> {
 	const body = await raw.inputValue()
 	expect(body).toContain('wooDecision.reference')
 	await raw.fill(`${body}\n<p>${EDITED}</p>`)
-	await page.getByLabel(/Change note \(optional\)|Wijzigingsnotitie \(optioneel\)/).fill('Afsluiting aangepast')
+	await page
+		.getByLabel(/Change note \(optional\)|Wijzigingsnotitie \(optioneel\)/)
+		.fill('Afsluiting aangepast')
 
-	const saved = page.waitForResponse((res) => res.request().method() === 'PUT' && res.url().includes(`/api/templates/${templateId}`))
+	const saved = page.waitForResponse(
+		(res) =>
+			res.request().method() === 'PUT'
+			&& res.url().includes(`/api/templates/${templateId}`),
+	)
 	await page.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
 	expect((await saved).status()).toBe(200)
 }
@@ -169,7 +199,10 @@ async function editClosing(page: Page, templateId: string): Promise<void> {
 test.describe('Woo decision letter and inventory', () => {
 	test.setTimeout(240_000)
 
-	test('the edited letter and the inventory are generated from the fixture, agree, and are stored as PDFs', async ({ page, request }) => {
+	test('the edited letter and the inventory are generated from the fixture, agree, and are stored as PDFs', async ({
+		page,
+		request,
+	}) => {
 		const letter = await wooTemplate(request, 'woo-besluit')
 		const inventory = await wooTemplate(request, 'woo-inventarislijst')
 		const original = String(letter.content)
@@ -177,39 +210,53 @@ test.describe('Woo decision letter and inventory', () => {
 
 		try {
 			await editClosing(page, letter.id)
-			const published = await request.post(`${API}/templates/${letter.id}/publish`, { headers: OCS })
+			const published = await request.post(
+				`${API}/templates/${letter.id}/publish`,
+				{ headers: OCS },
+			)
 			expect(published.ok(), `publish -> ${published.status()}`).toBeTruthy()
-			const edited = await request.get(`${API}/templates/${letter.id}`, { headers: OCS })
+			const edited = await request.get(`${API}/templates/${letter.id}`, {
+				headers: OCS,
+			})
 			const editedTemplate = await edited.json()
 			expect(editedTemplate.content).toContain(EDITED)
 
 			const data = await wooDecision(request)
 
 			// The letter: the edit, the reference, and documents 2 and 3 with their grounds in words.
-			const letterHtml = String((await generate(request, letter.id, data, 'html')).content)
+			const letterHtml = String(
+				(await generate(request, letter.id, data, 'html')).content,
+			)
 			expect(letterHtml).toContain(EDITED)
 			expect(letterHtml).toContain(escapeHtml(FIXTURE.reference))
 			expect(letterHtml).toContain('Document 2: Advies verkeerskundige')
 			expect(letterHtml).toContain('Document 3: Intern memo wethouder')
 			for (const document of data.documents.slice(1)) {
 				for (const ground of document.grounds as Ground[]) {
-					expect(ground.label, `ground ${ground.code} has a label`).not.toBe('')
+					expect(
+						ground.label,
+						`ground ${ground.code} has a label`,
+					).not.toBe('')
 					expect(letterHtml).toContain(escapeHtml(ground.label))
 					expect(letterHtml).toContain(`grond ${ground.code}`)
 				}
 			}
 			// Document 2 is partly disclosed, never listed as disclosed.
-			const disclosed = /<h2>Openbaar<\/h2>\s*<ul>([\s\S]*?)<\/ul>/.exec(letterHtml)?.[1] ?? ''
+			const disclosed =
+				/<h2>Openbaar<\/h2>\s*<ul>([\s\S]*?)<\/ul>/.exec(letterHtml)?.[1]
+				?? ''
 			expect(disclosed).toContain('Document 1')
 			expect(disclosed).not.toContain('Document 2')
 
 			// The inventory: 1, 2 and 3 with the same numbers and assessments.
-			const inventoryHtml = String((await generate(request, inventory.id, data, 'html')).content)
-			const rows = [...inventoryHtml.matchAll(/<tr><td>([^<]*)<\/td><td>([^<]*)<\/td><td>[^<]*<\/td><td>([^<]*)<\/td>/g)].map((match) => [
-				match[1],
-				match[2],
-				match[3],
-			])
+			const inventoryHtml = String(
+				(await generate(request, inventory.id, data, 'html')).content,
+			)
+			const rows = [
+				...inventoryHtml.matchAll(
+					/<tr><td>([^<]*)<\/td><td>([^<]*)<\/td><td>[^<]*<\/td><td>([^<]*)<\/td>/g,
+				),
+			].map((match) => [match[1], match[2], match[3]])
 			expect(rows).toEqual([
 				['1', 'Raadsvoorstel herinrichting', 'Openbaar'],
 				['2', 'Advies verkeerskundige', 'Gedeeltelijk openbaar'],
@@ -220,33 +267,58 @@ test.describe('Woo decision letter and inventory', () => {
 			for (const template of [letter, inventory]) {
 				const file = await generate(request, template.id, data, 'pdf')
 				expect(Number(file.fileId)).toBeGreaterThan(0)
-				const path = String(file.path).replace(new RegExp(`^/?${USER}/files/`), '')
+				const path = String(file.path).replace(
+					new RegExp(`^/?${USER}/files/`),
+					'',
+				)
 				stored.push(path)
-				const pdf = await request.get(`/remote.php/dav/files/${USER}/${encodeURI(path)}`)
+				const pdf = await request.get(
+					`/remote.php/dav/files/${USER}/${encodeURI(path)}`,
+				)
 				expect(pdf.status(), `GET the stored ${template.slug}`).toBe(200)
 				expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-')
 
 				// The stored document names the template version it came from.
-				const logged = await request.get(`${OR_DOCUMENTS}?fileId=${file.fileId}&_limit=20`, { headers: OCS })
+				const logged = await request.get(
+					`${OR_DOCUMENTS}?fileId=${file.fileId}&_limit=20`,
+					{ headers: OCS },
+				)
 				expect(logged.ok()).toBeTruthy()
-				const entry = (((await logged.json()).results ?? []) as any[]).find((row) => Number(row.fileId) === Number(file.fileId))
-				expect(entry, `the ${template.slug} generation is logged`).toBeTruthy()
+				const entry = (((await logged.json()).results ?? []) as any[]).find(
+					(row) => Number(row.fileId) === Number(file.fileId),
+				)
+				expect(
+					entry,
+					`the ${template.slug} generation is logged`,
+				).toBeTruthy()
 				expect(entry.templateId).toBe(template.id)
 				if (template.id === letter.id) {
-					expect(entry.templateVersion ?? null).toBe(editedTemplate.version ?? null)
+					expect(entry.templateVersion ?? null).toBe(
+						editedTemplate.version ?? null,
+					)
 				}
 			}
 		} finally {
 			for (const path of stored) {
-				await request.delete(`/remote.php/dav/files/${USER}/${encodeURI(path)}`).catch(() => undefined)
+				await request
+					.delete(`/remote.php/dav/files/${USER}/${encodeURI(path)}`)
+					.catch(() => undefined)
 			}
 			// Put the organisation's letter back as it was, and publish it.
 			const restored = await request.put(`${API}/templates/${letter.id}`, {
 				headers: OCS,
-				data: { content: original, _changelog: 'e2e: original closing restored' },
+				data: {
+					content: original,
+					_changelog: 'e2e: original closing restored',
+				},
 			})
-			expect(restored.ok(), `restore woo-besluit -> ${restored.status()}`).toBeTruthy()
-			await request.post(`${API}/templates/${letter.id}/publish`, { headers: OCS })
+			expect(
+				restored.ok(),
+				`restore woo-besluit -> ${restored.status()}`,
+			).toBeTruthy()
+			await request.post(`${API}/templates/${letter.id}/publish`, {
+				headers: OCS,
+			})
 		}
 	})
 })

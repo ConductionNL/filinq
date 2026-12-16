@@ -46,7 +46,9 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/vue', () => ({}))
 vi.mock('pdfjs-dist/build/pdf.mjs', () => pdfjs)
 vi.mock('pdfjs-dist/build/pdf.worker.min.mjs?url', () => ({ default: 'w' }))
-vi.mock('../../src/services/pdfjsLoader.js', () => ({ loadPdfjs: async () => pdfjs }))
+vi.mock('../../src/services/pdfjsLoader.js', () => ({
+	loadPdfjs: async () => pdfjs,
+}))
 vi.mock('../../src/services/fileViewerService.js', () => ({
 	fetchFileAsArrayBuffer: async () => new ArrayBuffer(4),
 	fetchUrlAsArrayBuffer: async () => new ArrayBuffer(4),

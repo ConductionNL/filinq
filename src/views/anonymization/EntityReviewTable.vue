@@ -23,17 +23,37 @@
 			data-testid="review-thresholds">
 			<p>
 				{{
-					t('filinq', 'Found from {floor} (OpenRegister), certain from {certainFrom} (filinq)', {
-						floor: thresholds.floor,
-						certainFrom,
-					})
+					t(
+						'filinq',
+						'Found from {floor} (OpenRegister), certain from {certainFrom} (filinq)',
+						{
+							floor: thresholds.floor,
+							certainFrom,
+						},
+					)
 				}}
 			</p>
-			<p v-if="thresholds.floorConfigurable === false" class="threshold-panel__note">
-				{{ t('filinq', 'This OpenRegister does not make its detection floor configurable; {floor} is its default.', { floor: thresholds.floor }) }}
+			<p
+				v-if="thresholds.floorConfigurable === false"
+				class="threshold-panel__note">
+				{{
+					t(
+						'filinq',
+						'This OpenRegister does not make its detection floor configurable; {floor} is its default.',
+						{ floor: thresholds.floor },
+					)
+				}}
 			</p>
 			<p class="threshold-panel__count" data-testid="uncertain-count">
-				{{ n('filinq', '{count} uncertain finding', '{count} uncertain findings', uncertainCount, { count: uncertainCount }) }}
+				{{
+					n(
+						'filinq',
+						'{count} uncertain finding',
+						'{count} uncertain findings',
+						uncertainCount,
+						{ count: uncertainCount },
+					)
+				}}
 			</p>
 		</div>
 		<div class="filter-bar">
@@ -131,12 +151,17 @@
 							v-for="badge in policyBadges(item.e)"
 							:key="badge.kind"
 							:to="badge.route"
-							class="policy-badge" :class="['policy-badge--' + badge.kind]"
+							class="policy-badge"
+							:class="['policy-badge--' + badge.kind]"
 							:data-testid="'policy-badge-' + badge.kind">
 							{{
 								badge.kind === 'prohibition'
-									? t('filinq', 'Always anonymise: {rule}', { rule: badge.ruleName })
-									: t('filinq', 'Never anonymise: {rule}', { rule: badge.ruleName })
+									? t('filinq', 'Always anonymise: {rule}', {
+											rule: badge.ruleName,
+										})
+									: t('filinq', 'Never anonymise: {rule}', {
+											rule: badge.ruleName,
+										})
 							}}
 						</router-link>
 					</td>
@@ -145,14 +170,35 @@
 						<span
 							v-if="certainFrom !== null"
 							class="certainty-badge"
-							:class="isUncertain(item.e, certainFrom) ? 'certainty-badge--uncertain' : 'certainty-badge--certain'"
-							:data-testid="'certainty-' + (isUncertain(item.e, certainFrom) ? 'uncertain' : 'certain')">
-							{{ isUncertain(item.e, certainFrom) ? t('filinq', 'Uncertain') : t('filinq', 'Certain') }}
+							:class="
+								isUncertain(item.e, certainFrom)
+									? 'certainty-badge--uncertain'
+									: 'certainty-badge--certain'
+							"
+							:data-testid="
+								'certainty-'
+								+ (isUncertain(item.e, certainFrom)
+									? 'uncertain'
+									: 'certain')
+							">
+							{{
+								isUncertain(item.e, certainFrom)
+									? t('filinq', 'Uncertain')
+									: t('filinq', 'Certain')
+							}}
 						</span>
 						<NcButton
-							v-if="isUncertain(item.e, certainFrom) && item.e._explicitDecision !== true && item.e.included"
+							v-if="
+								isUncertain(item.e, certainFrom)
+								&& item.e._explicitDecision !== true
+								&& item.e.included
+							"
 							variant="tertiary"
-							:aria-label="t('filinq', 'Confirm that {entity} is anonymised', { entity: entityDisplayValue(item.e) })"
+							:aria-label="
+								t('filinq', 'Confirm that {entity} is anonymised', {
+									entity: entityDisplayValue(item.e),
+								})
+							"
 							data-testid="confirm-uncertain"
 							@click="confirmIncluded(item)">
 							{{ t('filinq', 'Confirm') }}
@@ -233,7 +279,11 @@ import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 import ProhibitionBlockedDialog from '../../dialogs/ProhibitionBlockedDialog.vue'
 import { fetchBaseOptions } from '../../services/bases.js'
-import { basesAreProposed, isUncertain, policyBadges } from '../../services/documentReview.js'
+import {
+	basesAreProposed,
+	isUncertain,
+	policyBadges,
+} from '../../services/documentReview.js'
 import { entityTypeLabel } from '../../services/entityTypes.js'
 import { entityDisplayValue } from '../../services/imageRedaction.js'
 import { anonymizationStore } from '../../store/store.js'
@@ -306,7 +356,8 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 		 */
 		uncertainCount() {
-			return this.entities.filter((e) => isUncertain(e, this.certainFrom)).length
+			return this.entities.filter((e) => isUncertain(e, this.certainFrom))
+				.length
 		},
 
 		/**
@@ -340,7 +391,9 @@ export default {
 					({ e }) =>
 						(!q || e.value.toLowerCase().includes(q))
 						&& (!this.typeFilter || e.type === this.typeFilter)
-						&& (!this.uncertainOnly || this.certainFrom === null || isUncertain(e, this.certainFrom)),
+						&& (!this.uncertainOnly
+							|| this.certainFrom === null
+							|| isUncertain(e, this.certainFrom)),
 				)
 				.sort((a, b) => {
 					const va = a.e[this.sf]

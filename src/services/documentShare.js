@@ -122,7 +122,10 @@ function shareListParams(user) {
  */
 export async function listShares(user) {
 	const outcome = await answer(
-		axios.get(generateUrl('/apps/openregister/api/objects/filinq/documentShare'), { params: shareListParams(user) }),
+		axios.get(
+			generateUrl('/apps/openregister/api/objects/filinq/documentShare'),
+			{ params: shareListParams(user) },
+		),
 	)
 	if (!outcome.ok) {
 		return outcome
@@ -146,7 +149,9 @@ export function shareRow(record) {
 		...record,
 		id: record.uuid || record['@self']?.id || record.id || '',
 		what: files
-			.map((file) => (file.version ? `${file.name} (${file.version})` : file.name))
+			.map((file) =>
+				file.version ? `${file.name} (${file.version})` : file.name,
+			)
 			.join(', '),
 	}
 }
@@ -214,7 +219,8 @@ const SHARE_RULES = [
 	(state) => Boolean(state.preflight) && Boolean(state.expiresOn),
 	(state) => state.preflight.passwordRequired !== true || Boolean(state.password),
 	(state) => state.fileCount <= 1 || Boolean((state.name || '').trim()),
-	(state) => shareLabels(state.preflight).length === 0 || state.labelConfirmed === true,
+	(state) =>
+		shareLabels(state.preflight).length === 0 || state.labelConfirmed === true,
 ]
 
 /**
@@ -244,7 +250,13 @@ export function latestExpiry(maxDays, today = new Date()) {
 	if (!maxDays || maxDays <= 0) {
 		return ''
 	}
-	const latest = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + maxDays))
+	const latest = new Date(
+		Date.UTC(
+			today.getUTCFullYear(),
+			today.getUTCMonth(),
+			today.getUTCDate() + maxDays,
+		),
+	)
 	return latest.toISOString().slice(0, 10)
 }
 

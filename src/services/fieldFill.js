@@ -19,7 +19,9 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 export async function fetchFieldFillStatus() {
-	const { data } = await axios.get(generateUrl('/apps/filinq/api/extraction/fields/status'))
+	const { data } = await axios.get(
+		generateUrl('/apps/filinq/api/extraction/fields/status'),
+	)
 	return data
 }
 
@@ -31,7 +33,10 @@ export async function fetchFieldFillStatus() {
  * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 export async function setFieldFillEnabled(enabled) {
-	const { data } = await axios.put(generateUrl('/apps/filinq/api/extraction/fields/status'), { enabled })
+	const { data } = await axios.put(
+		generateUrl('/apps/filinq/api/extraction/fields/status'),
+		{ enabled },
+	)
 	return data
 }
 
@@ -43,12 +48,15 @@ export async function setFieldFillEnabled(enabled) {
  * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 export async function suggestFields(target) {
-	const { data } = await axios.post(generateUrl('/apps/filinq/api/extraction/fields'), {
-		fileId: target.fileId,
-		register: target.register,
-		schema: target.schema,
-		objectId: target.objectId,
-	})
+	const { data } = await axios.post(
+		generateUrl('/apps/filinq/api/extraction/fields'),
+		{
+			fileId: target.fileId,
+			register: target.register,
+			schema: target.schema,
+			objectId: target.objectId,
+		},
+	)
 	return data
 }
 
@@ -61,7 +69,10 @@ export async function suggestFields(target) {
  * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 export async function decideFields(id, decisions) {
-	const { data } = await axios.post(generateUrl('/apps/filinq/api/extraction/fields/{id}/decide', { id }), { decisions })
+	const { data } = await axios.post(
+		generateUrl('/apps/filinq/api/extraction/fields/{id}/decide', { id }),
+		{ decisions },
+	)
 	return data
 }
 
@@ -72,7 +83,9 @@ export async function decideFields(id, decisions) {
  * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 export async function listFieldProfiles() {
-	const { data } = await axios.get(generateUrl('/apps/filinq/api/extraction/field-profiles'))
+	const { data } = await axios.get(
+		generateUrl('/apps/filinq/api/extraction/field-profiles'),
+	)
 	return Array.isArray(data?.results) ? data.results : []
 }
 
@@ -86,10 +99,16 @@ export async function listFieldProfiles() {
  */
 export async function saveFieldProfile(profile, id = '') {
 	if (id) {
-		const { data } = await axios.put(generateUrl('/apps/filinq/api/extraction/field-profiles/{id}', { id }), profile)
+		const { data } = await axios.put(
+			generateUrl('/apps/filinq/api/extraction/field-profiles/{id}', { id }),
+			profile,
+		)
 		return data
 	}
-	const { data } = await axios.post(generateUrl('/apps/filinq/api/extraction/field-profiles'), profile)
+	const { data } = await axios.post(
+		generateUrl('/apps/filinq/api/extraction/field-profiles'),
+		profile,
+	)
 	return data
 }
 

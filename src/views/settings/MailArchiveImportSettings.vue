@@ -25,8 +25,14 @@ messages one background run takes.
 				data-testid="mail-archive-readpst-status">
 				{{
 					readpstInstalled
-						? t('filinq', 'readpst is installed: PST archives can be imported.')
-						: t('filinq', 'readpst is not installed on this server: a PST import fails at once. MBOX and ZIP archives still work.')
+						? t(
+								'filinq',
+								'readpst is installed: PST archives can be imported.',
+							)
+						: t(
+								'filinq',
+								'readpst is not installed on this server: a PST import fails at once. MBOX and ZIP archives still work.',
+							)
 				}}
 			</NcNoteCard>
 
@@ -118,7 +124,10 @@ export default {
 			this.saving = false
 			if (!result.ok) {
 				showError(
-					t('filinq', 'The mail archive import settings could not be saved.'),
+					t(
+						'filinq',
+						'The mail archive import settings could not be saved.',
+					),
 				)
 				return
 			}

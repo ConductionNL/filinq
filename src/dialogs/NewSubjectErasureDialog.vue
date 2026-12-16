@@ -103,12 +103,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-5.2
 		 */
 		onCreate() {
-			return this.submitCreate(() => createRequest({
-				subject: this.subject.trim(),
-				identifiers: parseLines(this.identifiers),
-				ground: this.ground.trim(),
-				dueAt: this.dueAt,
-			}))
+			return this.submitCreate(() =>
+				createRequest({
+					subject: this.subject.trim(),
+					identifiers: parseLines(this.identifiers),
+					ground: this.ground.trim(),
+					dueAt: this.dueAt,
+				}),
+			)
 		},
 	},
 }

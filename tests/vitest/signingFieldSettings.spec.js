@@ -23,16 +23,16 @@ import {
 	signErrorOf,
 } from '../../src/views/signing/fillInAndSign.js'
 
-function box (type) {
-  return {
-	signerIndex: 0,
-	page: 1,
-	type,
-	x: 0.1,
-	y: 0.2,
-	width: 0.3,
-	height: 0.04,
-}
+function box(type) {
+	return {
+		signerIndex: 0,
+		page: 1,
+		type,
+		x: 0.1,
+		y: 0.2,
+		width: 0.3,
+		height: 0.04,
+	}
 }
 
 describe('text field settings', () => {
@@ -119,27 +119,47 @@ describe('fill in and sign', () => {
 	})
 
 	it('sends every field by placement position, empty ones as empty text', () => {
-		expect(signBody('signer-1', fields, { 2: 'NL91 ABNA 0417 1643 00', 9: 'x' })).toEqual({
+		expect(
+			signBody('signer-1', fields, { 2: 'NL91 ABNA 0417 1643 00', 9: 'x' }),
+		).toEqual({
 			signerId: 'signer-1',
 			fields: { 2: 'NL91 ABNA 0417 1643 00', 5: '' },
 		})
 	})
 
 	it('reads per-field messages from a 422, as an object or a list', () => {
-		const asObject = { response: { status: 422, data: { fieldErrors: { 2: 'Type a valid Dutch IBAN' } } } }
-		const asList = { response: { status: 422, data: { fieldErrors: ['Fill this in'] } } }
+		const asObject = {
+			response: {
+				status: 422,
+				data: { fieldErrors: { 2: 'Type a valid Dutch IBAN' } },
+			},
+		}
+		const asList = {
+			response: { status: 422, data: { fieldErrors: ['Fill this in'] } },
+		}
 		expect(fieldErrorsOf(asObject)).toEqual({ 2: 'Type a valid Dutch IBAN' })
 		expect(fieldErrorsOf(asList)).toEqual({ 0: 'Fill this in' })
 	})
 
 	it('has no field messages for any other failure', () => {
-		expect(fieldErrorsOf({ response: { status: 400, data: { fieldErrors: { 2: 'x' } } } })).toEqual({})
-		expect(fieldErrorsOf({ response: { status: 422, data: { error: 'x' } } })).toEqual({})
+		expect(
+			fieldErrorsOf({
+				response: { status: 400, data: { fieldErrors: { 2: 'x' } } },
+			}),
+		).toEqual({})
+		expect(
+			fieldErrorsOf({ response: { status: 422, data: { error: 'x' } } }),
+		).toEqual({})
 		expect(fieldErrorsOf(new Error('network'))).toEqual({})
 	})
 
 	it("shows the server's message, or the fallback when it gave none", () => {
-		expect(signErrorOf({ response: { data: { error: 'Failed to sign document' } } }, 'fallback')).toBe('Failed to sign document')
+		expect(
+			signErrorOf(
+				{ response: { data: { error: 'Failed to sign document' } } },
+				'fallback',
+			),
+		).toBe('Failed to sign document')
 		expect(signErrorOf(new Error('network'), 'fallback')).toBe('fallback')
 	})
 })

@@ -191,8 +191,15 @@ function withFragments(base) {
 	if (!fs.existsSync(FRAGMENTS_DIR)) {
 		return base
 	}
-	const files = fs.readdirSync(FRAGMENTS_DIR).filter((file) => file.endsWith('.json')).sort()
-	const merged = { ...base, pages: [...(base.pages || [])], menu: [...(base.menu || [])] }
+	const files = fs
+		.readdirSync(FRAGMENTS_DIR)
+		.filter((file) => file.endsWith('.json'))
+		.sort()
+	const merged = {
+		...base,
+		pages: [...(base.pages || [])],
+		menu: [...(base.menu || [])],
+	}
 	for (const file of files) {
 		const fragment = loadJson(path.join(FRAGMENTS_DIR, file))
 		merged.pages.push(...(fragment.pages || []))

@@ -24,11 +24,14 @@ test('every in-app navigation entry opens a rendered page', async ({ page }) => 
 	const count = await links.count()
 	expect(count, 'the navigation lists its entries').toBeGreaterThan(10)
 
-	const entries: { label: string, href: string, folded: boolean }[] = []
+	const entries: { label: string; href: string; folded: boolean }[] = []
 	for (let i = 0; i < count; i++) {
 		const link = links.nth(i)
 		const href = (await link.getAttribute('href')) ?? ''
-		const label = ((await link.getAttribute('title')) || (await link.innerText()).trim() || href)
+		const label =
+			(await link.getAttribute('title'))
+			|| (await link.innerText()).trim()
+			|| href
 		if (href === '' || href.startsWith('http') || href.startsWith('#')) {
 			continue
 		}
@@ -48,7 +51,10 @@ test('every in-app navigation entry opens a rendered page', async ({ page }) => 
 		} else {
 			await go(page, '')
 			await dismissOverlays(page)
-			await page.locator(`[data-testid="cn-nav"] a[href="${entry.href}"]`).first().click()
+			await page
+				.locator(`[data-testid="cn-nav"] a[href="${entry.href}"]`)
+				.first()
+				.click()
 		}
 		await page.waitForTimeout(1500)
 
@@ -61,8 +67,14 @@ test('every in-app navigation entry opens a rendered page', async ({ page }) => 
 			failures.push(`${entry.label}: address is ${path}, not ${wanted}`)
 		} else if (text.length < 3) {
 			failures.push(`${entry.label}: the page rendered no content`)
-		} else if (/page not found|not found|internal server error/i.test(text.slice(0, 400))) {
-			failures.push(`${entry.label}: the page reads as an error: ${text.slice(0, 120)}`)
+		} else if (
+			/page not found|not found|internal server error/i.test(
+				text.slice(0, 400),
+			)
+		) {
+			failures.push(
+				`${entry.label}: the page reads as an error: ${text.slice(0, 120)}`,
+			)
 		} else if (errors.length > 0) {
 			failures.push(`${entry.label}: page error ${errors[0]}`)
 		}

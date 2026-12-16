@@ -26,7 +26,13 @@ model may suggest (extraction-model-filled-fields REQ-EMF-001, REQ-EMF-004).
 				v-if="status.provider"
 				type="info"
 				data-testid="model-filling-provider">
-				{{ t('filinq', 'The documents are read by {provider}. If that provider is not on this server, the document text leaves it.', { provider: status.provider }) }}
+				{{
+					t(
+						'filinq',
+						'The documents are read by {provider}. If that provider is not on this server, the document text leaves it.',
+						{ provider: status.provider },
+					)
+				}}
 			</NcNoteCard>
 			<NcNoteCard v-else type="warning" data-testid="model-filling-no-model">
 				{{ t('filinq', 'No text model is available on this server.') }}
@@ -63,7 +69,9 @@ model may suggest (extraction-model-filled-fields REQ-EMF-001, REQ-EMF-004).
 							{{ t('filinq', 'Active') }}
 						</th>
 						<th scope="col">
-							<span class="hidden-visually">{{ t('filinq', 'Actions') }}</span>
+							<span class="hidden-visually">{{
+								t('filinq', 'Actions')
+							}}</span>
 						</th>
 					</tr>
 				</thead>
@@ -72,7 +80,13 @@ model may suggest (extraction-model-filled-fields REQ-EMF-001, REQ-EMF-004).
 						<td>{{ profile.register }}</td>
 						<td>{{ profile.schema }}</td>
 						<td>{{ (profile.fields || []).join(', ') }}</td>
-						<td>{{ profile.active ? t('filinq', 'Yes') : t('filinq', 'No') }}</td>
+						<td>
+							{{
+								profile.active
+									? t('filinq', 'Yes')
+									: t('filinq', 'No')
+							}}
+						</td>
 						<td>
 							<NcButton variant="tertiary" @click="edit(profile)">
 								{{ t('filinq', 'Edit') }}
@@ -82,16 +96,30 @@ model may suggest (extraction-model-filled-fields REQ-EMF-001, REQ-EMF-004).
 				</tbody>
 			</table>
 
-			<form class="model-filling__form" data-testid="model-filling-form" @submit.prevent="save">
+			<form
+				class="model-filling__form"
+				data-testid="model-filling-form"
+				@submit.prevent="save">
 				<h3 class="model-filling__heading">
-					{{ editing ? t('filinq', 'Edit profile') : t('filinq', 'New profile') }}
+					{{
+						editing
+							? t('filinq', 'Edit profile')
+							: t('filinq', 'New profile')
+					}}
 				</h3>
-				<NcTextField v-model="form.register" :label="t('filinq', 'Register')" />
+				<NcTextField
+					v-model="form.register"
+					:label="t('filinq', 'Register')" />
 				<NcTextField v-model="form.schema" :label="t('filinq', 'Schema')" />
 				<NcTextField
 					v-model="form.fields"
 					:label="t('filinq', 'Fields')"
-					:helperText="t('filinq', 'The schema\'s field names, separated by commas. A BSN field cannot be filled by a model.')" />
+					:helperText="
+						t(
+							'filinq',
+							'The schema\'s field names, separated by commas. A BSN field cannot be filled by a model.',
+						)
+					" />
 				<NcCheckboxRadioSwitch v-model="form.active" type="switch">
 					{{ t('filinq', 'Active') }}
 				</NcCheckboxRadioSwitch>
@@ -99,7 +127,10 @@ model may suggest (extraction-model-filled-fields REQ-EMF-001, REQ-EMF-004).
 					{{ error }}
 				</NcNoteCard>
 				<div class="model-filling__buttons">
-					<NcButton type="submit" variant="primary" :disabled="saving || !canSave">
+					<NcButton
+						type="submit"
+						variant="primary"
+						:disabled="saving || !canSave">
 						{{ t('filinq', 'Save profile') }}
 					</NcButton>
 					<NcButton v-if="editing" variant="tertiary" @click="reset">
@@ -129,11 +160,31 @@ import {
 	setFieldFillEnabled,
 } from '../../services/fieldFill.js'
 
-const EMPTY = () => ({ register: '', schema: '', fields: '', active: false, declaringApp: 'filinq' })
+/**
+ * A blank field-profile form.
+ *
+ * @return {object} the empty form values
+ */
+function EMPTY() {
+	return {
+		register: '',
+		schema: '',
+		fields: '',
+		active: false,
+		declaringApp: 'filinq',
+	}
+}
 
 export default {
 	name: 'ModelFillingSettings',
-	components: { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard, NcSettingsSection, NcTextField },
+	components: {
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcLoadingIcon,
+		NcNoteCard,
+		NcSettingsSection,
+		NcTextField,
+	},
 
 	data() {
 		return {
@@ -156,7 +207,10 @@ export default {
 		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		fieldNames() {
-			return String(this.form.fields || '').split(',').map((f) => f.trim()).filter(Boolean)
+			return String(this.form.fields || '')
+				.split(',')
+				.map((f) => f.trim())
+				.filter(Boolean)
 		},
 
 		/**
@@ -166,7 +220,11 @@ export default {
 		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		canSave() {
-			return this.form.register.trim() !== '' && this.form.schema.trim() !== '' && this.fieldNames.length > 0
+			return (
+				this.form.register.trim() !== ''
+				&& this.form.schema.trim() !== ''
+				&& this.fieldNames.length > 0
+			)
 		},
 	},
 
@@ -187,11 +245,17 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const [status, profiles] = await Promise.all([fetchFieldFillStatus(), listFieldProfiles()])
+				const [status, profiles] = await Promise.all([
+					fetchFieldFillStatus(),
+					listFieldProfiles(),
+				])
 				this.status = { ...this.status, ...status }
 				this.profiles = profiles
 			} catch {
-				this.error = t('filinq', 'The model filling settings could not be read.')
+				this.error = t(
+					'filinq',
+					'The model filling settings could not be read.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -211,9 +275,14 @@ export default {
 			this.switching = true
 			this.error = ''
 			try {
-				this.status = { ...this.status, ...(await setFieldFillEnabled(enabled === true)) }
+				this.status = {
+					...this.status,
+					...(await setFieldFillEnabled(enabled === true)),
+				}
 			} catch (error) {
-				this.error = error?.response?.data?.error || t('filinq', 'The switch could not be saved.')
+				this.error =
+					error?.response?.data?.error
+					|| t('filinq', 'The switch could not be saved.')
 			} finally {
 				this.switching = false
 			}
@@ -263,17 +332,22 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				await saveFieldProfile({
-					declaringApp: this.form.declaringApp,
-					register: this.form.register.trim(),
-					schema: this.form.schema.trim(),
-					fields: this.fieldNames,
-					active: this.form.active === true,
-				}, this.editing)
+				await saveFieldProfile(
+					{
+						declaringApp: this.form.declaringApp,
+						register: this.form.register.trim(),
+						schema: this.form.schema.trim(),
+						fields: this.fieldNames,
+						active: this.form.active === true,
+					},
+					this.editing,
+				)
 				this.reset()
 				this.profiles = await listFieldProfiles()
 			} catch (error) {
-				this.error = error?.response?.data?.error || t('filinq', 'The profile could not be saved.')
+				this.error =
+					error?.response?.data?.error
+					|| t('filinq', 'The profile could not be saved.')
 			} finally {
 				this.saving = false
 			}

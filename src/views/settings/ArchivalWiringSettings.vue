@@ -4,42 +4,94 @@
 -->
 <template>
 	<div class="archival-wiring" data-testid="archival-wiring">
-		<NcNoteCard v-if="readFailed" type="warning" data-testid="archival-wiring-unread">
-			{{ t('filinq', 'OpenRegister\'s archival settings cannot be read.') }}
+		<NcNoteCard
+			v-if="readFailed"
+			type="warning"
+			data-testid="archival-wiring-unread">
+			{{ t('filinq', "OpenRegister's archival settings cannot be read.") }}
 		</NcNoteCard>
 		<template v-else-if="settings !== null">
-			<NcNoteCard v-if="state === 'wired'" type="success" data-testid="archival-wiring-state">
-				{{ t('filinq', 'OpenRegister reads the selectielijst and keeps its destruction lists in filinq\'s register.') }}
+			<NcNoteCard
+				v-if="state === 'wired'"
+				type="success"
+				data-testid="archival-wiring-state">
+				{{
+					t(
+						'filinq',
+						"OpenRegister reads the selectielijst and keeps its destruction lists in filinq's register.",
+					)
+				}}
 			</NcNoteCard>
-			<NcNoteCard v-else-if="state === 'elsewhere'" type="warning" data-testid="archival-wiring-state">
-				{{ t('filinq', 'The archival settings point at the register {owner}. Another app may own them; they change only when you link filinq\'s register here.', { owner: owner || t('filinq', 'another register') }) }}
+			<NcNoteCard
+				v-else-if="state === 'elsewhere'"
+				type="warning"
+				data-testid="archival-wiring-state">
+				{{
+					t(
+						'filinq',
+						"The archival settings point at the register {owner}. Another app may own them; they change only when you link filinq's register here.",
+						{ owner: owner || t('filinq', 'another register') },
+					)
+				}}
 			</NcNoteCard>
 			<NcNoteCard v-else type="info" data-testid="archival-wiring-state">
-				{{ t('filinq', 'OpenRegister has no archival register yet, so it cannot look up a selectielijst category or draw up a destruction list.') }}
+				{{
+					t(
+						'filinq',
+						'OpenRegister has no archival register yet, so it cannot look up a selectielijst category or draw up a destruction list.',
+					)
+				}}
 			</NcNoteCard>
 
-			<NcNoteCard v-if="wiring === null" type="warning" data-testid="archival-wiring-missing">
-				{{ t('filinq', 'Filinq\'s register or its selectielijst and destruction list schemas are not imported, so there is nothing to link yet.') }}
+			<NcNoteCard
+				v-if="wiring === null"
+				type="warning"
+				data-testid="archival-wiring-missing">
+				{{
+					t(
+						'filinq',
+						"Filinq's register or its selectielijst and destruction list schemas are not imported, so there is nothing to link yet.",
+					)
+				}}
 			</NcNoteCard>
 
 			<div v-else-if="state !== 'wired'" class="archival-wiring__action">
 				<template v-if="confirming">
 					<p data-testid="archival-wiring-confirm">
-						{{ t('filinq', 'Point OpenRegister\'s selectielijst, destruction lists and archival register at filinq\'s register?') }}
+						{{
+							t(
+								'filinq',
+								"Point OpenRegister's selectielijst, destruction lists and archival register at filinq's register?",
+							)
+						}}
 					</p>
-					<NcButton variant="primary" :disabled="saving" data-testid="archival-wiring-yes" @click="wire">
+					<NcButton
+						variant="primary"
+						:disabled="saving"
+						data-testid="archival-wiring-yes"
+						@click="wire">
 						{{ t('filinq', 'Link') }}
 					</NcButton>
-					<NcButton variant="tertiary" :disabled="saving" @click="confirming = false">
+					<NcButton
+						variant="tertiary"
+						:disabled="saving"
+						@click="confirming = false">
 						{{ t('filinq', 'Cancel') }}
 					</NcButton>
 				</template>
-				<NcButton v-else variant="secondary" data-testid="archival-wiring-link" @click="confirming = true">
+				<NcButton
+					v-else
+					variant="secondary"
+					data-testid="archival-wiring-link"
+					@click="confirming = true">
 					{{ t('filinq', 'Link the archive register') }}
 				</NcButton>
 			</div>
 
-			<p v-if="error !== ''" class="archival-wiring__error" data-testid="archival-wiring-error">
+			<p
+				v-if="error !== ''"
+				class="archival-wiring__error"
+				data-testid="archival-wiring-error">
 				{{ error }}
 			</p>
 		</template>
@@ -49,7 +101,13 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
-import { currentOwner, loadArchivalSettings, wireArchivalRegister, wiringFor, wiringState } from '../../services/archivalWiring.js'
+import {
+	currentOwner,
+	loadArchivalSettings,
+	wireArchivalRegister,
+	wiringFor,
+	wiringState,
+} from '../../services/archivalWiring.js'
 
 // OpenRegister's archival settings change only through this button: no
 // repair step or boot hook writes them, because another app may own them
@@ -152,7 +210,9 @@ export default {
 				return
 			}
 
-			this.error = written.error || t('filinq', 'OpenRegister did not store the archival settings.')
+			this.error =
+				written.error
+				|| t('filinq', 'OpenRegister did not store the archival settings.')
 		},
 	},
 }

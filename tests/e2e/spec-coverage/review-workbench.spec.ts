@@ -116,8 +116,12 @@ const PROHIBITIONS_API = `${API}/policy/prohibitions`
 const CONSENTS_API = `${API}/policy/standing-consents`
 const BATCH_API = `${API}/anonymization/batch`
 const reviewApi = (fileId: number | string) => `${API}/review/${fileId}`
-const extractApi = (fileId: number | string) => `${API}/anonymization/extract/${fileId}`
-const anonymizeApi = (fileId: number | string) => `${API}/anonymization/anonymize/${fileId}`
+function extractApi(fileId: number | string) {
+	return `${API}/anonymization/extract/${fileId}`
+}
+function anonymizeApi(fileId: number | string) {
+	return `${API}/anonymization/anonymize/${fileId}`
+}
 const relationApi = (id: number | string) => `${API}/anonymization/relations/${id}`
 
 /** OpenRegister endpoints. */
@@ -149,7 +153,8 @@ const THRESHOLD_FILE_PATH = process.env.FILINQ_E2E_THRESHOLD_FILE_PATH ?? ''
 const CHECKED_BATCH_ID = process.env.FILINQ_E2E_CHECKED_BATCH_ID ?? ''
 
 /** Why a rich-fixture test skips. */
-const NO_REVIEW_FILE = 'FILINQ_E2E_REVIEW_FILE_ID / FILINQ_E2E_REVIEW_FILE_PATH are not set: no extracted PDF with the named findings on this instance'
+const NO_REVIEW_FILE =
+	'FILINQ_E2E_REVIEW_FILE_ID / FILINQ_E2E_REVIEW_FILE_PATH are not set: no extracted PDF with the named findings on this instance'
 
 /** The seeded text document (see the header). */
 const RUN = `workbench-e2e-${Date.now()}`
@@ -207,9 +212,18 @@ async function seedDocument(request: APIRequestContext): Promise<number> {
  * @param content The file's content.
  * @return The file id.
  */
-async function seedFile(request: APIRequestContext, path: string, content: string): Promise<number> {
+async function seedFile(
+	request: APIRequestContext,
+	path: string,
+	content: string,
+): Promise<number> {
 	const url = `/remote.php/dav/files/${USER}${path}`
-	await request.fetch(`/remote.php/dav/files/${USER}/DocuDesk`, { method: 'MKCOL', headers: OCS }).catch(() => null)
+	await request
+		.fetch(`/remote.php/dav/files/${USER}/DocuDesk`, {
+			method: 'MKCOL',
+			headers: OCS,
+		})
+		.catch(() => null)
 	const put = await request.put(url, { headers: OCS, data: content })
 	expect([201, 204], `PUT ${path} -> ${put.status()}`).toContain(put.status())
 
@@ -233,9 +247,19 @@ async function seedFile(request: APIRequestContext, path: string, content: strin
  * @param force Whether to re-run detection.
  * @return The findings.
  */
-async function extract(request: APIRequestContext, fileId: number | string, force = false): Promise<Finding[]> {
-	const res = await request.post(extractApi(fileId), { headers: OCS, data: force ? { force: true } : {} })
-	expect(res.status(), `extract ${fileId} -> ${await res.text().catch(() => '')}`).toBe(200)
+async function extract(
+	request: APIRequestContext,
+	fileId: number | string,
+	force = false,
+): Promise<Finding[]> {
+	const res = await request.post(extractApi(fileId), {
+		headers: OCS,
+		data: force ? { force: true } : {},
+	})
+	expect(
+		res.status(),
+		`extract ${fileId} -> ${await res.text().catch(() => '')}`,
+	).toBe(200)
 
 	return (await res.json()).entities ?? []
 }
@@ -249,8 +273,14 @@ async function extract(request: APIRequestContext, fileId: number | string, forc
 function relationIdsOf(findings: Finding[]): number[] {
 	const ids: number[] = []
 	for (const finding of findings) {
-		const own = Array.isArray(finding.relationIds) ? finding.relationIds : [finding.relationId]
-		ids.push(...own.filter((id): id is number => id !== null && id !== undefined).map(Number))
+		const own = Array.isArray(finding.relationIds)
+			? finding.relationIds
+			: [finding.relationId]
+		ids.push(
+			...own
+				.filter((id): id is number => id !== null && id !== undefined)
+				.map(Number),
+		)
 	}
 
 	return ids
@@ -263,7 +293,10 @@ function relationIdsOf(findings: Finding[]): number[] {
  * @param fileId The document.
  * @return The status answer.
  */
-async function reviewState(request: APIRequestContext, fileId: number | string): Promise<any> {
+async function reviewState(
+	request: APIRequestContext,
+	fileId: number | string,
+): Promise<any> {
 	const res = await request.get(reviewApi(fileId), { headers: OCS })
 	expect(res.status(), `GET review ${fileId}`).toBe(200)
 
@@ -277,12 +310,23 @@ async function reviewState(request: APIRequestContext, fileId: number | string):
  * @param fileId The source file.
  * @return The link record.
  */
-async function linkOf(request: APIRequestContext, fileId: number | string): Promise<any | null> {
-	const res = await request.get(LINKS_API, { headers: OCS, params: { sourceFileId: String(fileId) } })
+async function linkOf(
+	request: APIRequestContext,
+	fileId: number | string,
+): Promise<any | null> {
+	const res = await request.get(LINKS_API, {
+		headers: OCS,
+		params: { sourceFileId: String(fileId) },
+	})
 	expect(res.status()).toBe(200)
 	const rows = (await res.json()).results ?? []
 
-	return rows.find((row: { sourceFileId?: number | string }) => String(row.sourceFileId) === String(fileId)) ?? null
+	return (
+		rows.find(
+			(row: { sourceFileId?: number | string }) =>
+				String(row.sourceFileId) === String(fileId),
+		) ?? null
+	)
 }
 
 /**
@@ -291,7 +335,9 @@ async function linkOf(request: APIRequestContext, fileId: number | string): Prom
  * @param request The authenticated request context.
  * @return The settings.
  */
-async function readSettings(request: APIRequestContext): Promise<Record<string, any>> {
+async function readSettings(
+	request: APIRequestContext,
+): Promise<Record<string, any>> {
 	const res = await request.get(SETTINGS_API, { headers: OCS })
 	expect(res.status()).toBe(200)
 
@@ -305,9 +351,15 @@ async function readSettings(request: APIRequestContext): Promise<Record<string, 
  * @param data The keys to write.
  * @return Resolves once written.
  */
-async function writeSettings(request: APIRequestContext, data: Record<string, unknown>): Promise<void> {
+async function writeSettings(
+	request: APIRequestContext,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await request.post(SETTINGS_API, { headers: OCS, data })
-	expect(res.status(), `POST settings ${JSON.stringify(data)} -> ${await res.text().catch(() => '')}`).toBe(200)
+	expect(
+		res.status(),
+		`POST settings ${JSON.stringify(data)} -> ${await res.text().catch(() => '')}`,
+	).toBe(200)
 }
 
 /**
@@ -317,12 +369,17 @@ async function writeSettings(request: APIRequestContext, data: Record<string, un
  * @param type The entity type.
  * @return The proposed ground codes, possibly none.
  */
-async function proposalFor(request: APIRequestContext, type: string): Promise<string[]> {
+async function proposalFor(
+	request: APIRequestContext,
+	type: string,
+): Promise<string[]> {
 	const raw = (await readSettings(request))[MAPPING_KEY]
 	const mapping = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw ?? {})
 	const value = mapping[type]
 	if (Array.isArray(value)) {
-		return value.filter((code: unknown) => typeof code === 'string' && code !== '')
+		return value.filter(
+			(code: unknown) => typeof code === 'string' && code !== '',
+		)
 	}
 
 	return typeof value === 'string' && value !== '' ? [value] : []
@@ -353,8 +410,15 @@ async function listRules(request: APIRequestContext, url: string): Promise<Rule[
 function ruleMatching(rules: Rule[], text: string): Rule | null {
 	const wanted = text.toLowerCase()
 
-	return rules.find((rule) => rule.active !== false
-		&& (rule.matchRules ?? []).some((m) => String(m.value).toLowerCase() === wanted)) ?? null
+	return (
+		rules.find(
+			(rule) =>
+				rule.active !== false
+				&& (rule.matchRules ?? []).some(
+					(m) => String(m.value).toLowerCase() === wanted,
+				),
+		) ?? null
+	)
 }
 
 /**
@@ -376,7 +440,12 @@ function ruleId(rule: Rule): string {
  * @param mime Its MIME type, when known.
  * @return Resolves once the findings table shows.
  */
-async function openWorkbench(page: Page, fileId: number | string, path: string, mime = ''): Promise<void> {
+async function openWorkbench(
+	page: Page,
+	fileId: number | string,
+	path: string,
+	mime = '',
+): Promise<void> {
 	const name = path.split('/').pop() ?? ''
 	const query = new URLSearchParams({ name, path })
 	if (mime !== '') {
@@ -406,7 +475,9 @@ function rowOf(page: Page, value: string): Locator {
  * @return The checkbox.
  */
 function includeBox(page: Page, value: string): Locator {
-	return rowOf(page, value).getByRole('checkbox', { name: `Include ${value} in anonymisation` })
+	return rowOf(page, value).getByRole('checkbox', {
+		name: `Include ${value} in anonymisation`,
+	})
 }
 
 /**
@@ -468,12 +539,21 @@ async function addSelectionAsPerson(page: Page, text: string): Promise<any> {
 
 	const dialog = page.getByRole('dialog', { name: 'Add as entity' })
 	await expect(dialog).toBeVisible()
-	await expect(dialog.getByLabel('Selected text'), 'the modal is pre-filled with the selection').toHaveValue(text)
+	await expect(
+		dialog.getByLabel('Selected text'),
+		'the modal is pre-filled with the selection',
+	).toHaveValue(text)
 	await dialog.getByLabel('Entity type').click()
 	// The table's type filter keeps its own (hidden) option list in the page: take the open one.
-	await page.getByRole('option', { name: /^PERSON$/ }).filter({ visible: true }).click()
+	await page
+		.getByRole('option', { name: /^PERSON$/ })
+		.filter({ visible: true })
+		.click()
 
-	const saved = page.waitForResponse((r) => r.url().includes('/manual-entities') && r.request().method() === 'POST')
+	const saved = page.waitForResponse(
+		(r) =>
+			r.url().includes('/manual-entities') && r.request().method() === 'POST',
+	)
 	await dialog.getByRole('button', { name: 'Add as entity' }).click()
 	const answer = await saved
 	expect(answer.ok(), `manual entity -> ${answer.status()}`).toBeTruthy()
@@ -492,7 +572,11 @@ async function confirmUncertain(page: Page): Promise<void> {
 	// `.all()` hands out nth(i) locators and the second one then points past
 	// the end. Click the first remaining one until none is left.
 	const buttons = page.getByTestId('confirm-uncertain')
-	for (let left = await buttons.count(), guard = 0; left > 0 && guard < 50; guard++) {
+	for (
+		let left = await buttons.count(), guard = 0;
+		left > 0 && guard < 50;
+		guard++
+	) {
 		await buttons.first().click()
 		await expect(buttons).toHaveCount(left - 1)
 		left = await buttons.count()
@@ -508,41 +592,62 @@ test.describe('the workbench on a seeded document', () => {
 	test.beforeAll(async ({ request }) => {
 		seeded.fileId = await seedDocument(request)
 		findings = await extract(request, seeded.fileId)
-		expect(findings.length, 'the default detection found the e-mail address and the BSN').toBeGreaterThan(0)
+		expect(
+			findings.length,
+			'the default detection found the e-mail address and the BSN',
+		).toBeGreaterThan(0)
 	})
 
 	// The seeded document stays when the run ends: its name is unique per run,
 	// and deleting a document with a review record is a worse failure than a
 	// stray file.
 
-	test('the original beside the pending placeholder, with the findings listed', async ({ page, request }) => {
-		expect(await linkOf(request, seeded.fileId), 'nothing was committed for the seeded document').toBeNull()
+	test('the original beside the pending placeholder, with the findings listed', async ({
+		page,
+		request,
+	}) => {
+		expect(
+			await linkOf(request, seeded.fileId),
+			'nothing was committed for the seeded document',
+		).toBeNull()
 
 		await openWorkbench(page, seeded.fileId, SEED_PATH, 'text/plain')
 
 		const original = page.getByTestId('document-compare-original')
 		await expect(original).toBeVisible()
-		await expect(original).not.toContainText('This file type cannot be previewed.')
+		await expect(original).not.toContainText(
+			'This file type cannot be previewed.',
+		)
 		await expect(original).toContainText(SELECTED, { timeout: 60_000 })
 
 		await expect(page.getByTestId('document-compare-pending')).toHaveText(
 			'Anonymisation has not been committed for this document yet.',
 		)
 
-		await expect(page.locator('.entity-table tbody tr')).toHaveCount(findings.length)
+		await expect(page.locator('.entity-table tbody tr')).toHaveCount(
+			findings.length,
+		)
 		expect((await summary(page)).total).toBe(findings.length)
 	})
 
-	test('an unchecked document is refused at commit with document_not_reviewed, and nothing is written', async ({ request }) => {
+	test('an unchecked document is refused at commit with document_not_reviewed, and nothing is written', async ({
+		request,
+	}) => {
 		const before = await reviewState(request, seeded.fileId)
 		expect(before.checked, 'the seeded document is not marked yet').toBe(false)
 		const mode = String(before.gateMode ?? 'enforced')
 		if (mode !== 'enforced') {
-			await writeSettings(request, { 'filinq.review.checked_gate': 'enforced' })
+			await writeSettings(request, {
+				'filinq.review.checked_gate': 'enforced',
+			})
 		}
 
 		try {
-			const entities = findings.map((f) => ({ type: f.type, value: f.value, confidence: f.confidence }))
+			const entities = findings.map((f) => ({
+				type: f.type,
+				value: f.value,
+				confidence: f.confidence,
+			}))
 			const res = await request.post(anonymizeApi(seeded.fileId), {
 				headers: OCS,
 				data: { entities, scope: 'document' },
@@ -551,9 +656,14 @@ test.describe('the workbench on a seeded document', () => {
 			expect(res.status(), JSON.stringify(body)).toBe(409)
 			// OpenRegister is the only gate since #2634 (REQ-RWB-02): filinq answers
 			// its review refusal with the engine's reason and message.
-			expect(body.reviewRequired, JSON.stringify(body)).toMatch(/^(undecided-entities|no-mark|stale-mark)$/)
+			expect(body.reviewRequired, JSON.stringify(body)).toMatch(
+				/^(undecided-entities|no-mark|stale-mark)$/,
+			)
 			expect(body.error, 'the engine says what to do').toBeTruthy()
-			expect(await linkOf(request, seeded.fileId), 'no anonymised file was produced').toBeNull()
+			expect(
+				await linkOf(request, seeded.fileId),
+				'no anonymised file was produced',
+			).toBeNull()
 		} finally {
 			if (mode !== 'enforced') {
 				await writeSettings(request, { 'filinq.review.checked_gate': mode })
@@ -561,14 +671,23 @@ test.describe('the workbench on a seeded document', () => {
 		}
 	})
 
-	test('"Mark as reviewed" stores the mark with the reviewer and the time, and the workbench says so', async ({ page, request }) => {
+	test('"Mark as reviewed" stores the mark with the reviewer and the time, and the workbench says so', async ({
+		page,
+		request,
+	}) => {
 		await openWorkbench(page, seeded.fileId, SEED_PATH, 'text/plain')
 		const status = page.getByTestId('review-status')
-		await expect(status).toContainText('This document has not been marked as reviewed yet.')
+		await expect(status).toContainText(
+			'This document has not been marked as reviewed yet.',
+		)
 
 		await confirmUncertain(page)
 		const startedAt = Date.now()
-		const marked = page.waitForResponse((r) => r.url().endsWith(`/api/review/${seeded.fileId}/check`) && r.request().method() === 'POST')
+		const marked = page.waitForResponse(
+			(r) =>
+				r.url().endsWith(`/api/review/${seeded.fileId}/check`)
+				&& r.request().method() === 'POST',
+		)
 		await page.getByTestId('mark-reviewed').click()
 		expect((await marked).status()).toBe(201)
 
@@ -583,26 +702,48 @@ test.describe('the workbench on a seeded document', () => {
 		expect(checkedOn).toBeLessThan(Date.now() + 120_000)
 	})
 
-	test('a selection in the original becomes a manual entity, pre-filled, with the proposed grondslag', async ({ page, request }) => {
+	test('a selection in the original becomes a manual entity, pre-filled, with the proposed grondslag', async ({
+		page,
+		request,
+	}) => {
 		const proposed = await proposalFor(request, 'PERSON')
 		await openWorkbench(page, seeded.fileId, SEED_PATH, 'text/plain')
 
 		const answer = await addSelectionAsPerson(page, SELECTED)
-		const matched = Number(answer.matchCount ?? (Array.isArray(answer.relations) ? answer.relations.length : 0))
-		expect(matched, 'OpenRegister matched the selection in the extracted text').toBeGreaterThan(0)
+		const matched = Number(
+			answer.matchCount
+				?? (Array.isArray(answer.relations) ? answer.relations.length : 0),
+		)
+		expect(
+			matched,
+			'OpenRegister matched the selection in the extracted text',
+		).toBeGreaterThan(0)
 
-		await expect(page.getByRole('dialog', { name: 'Add as entity' })).toBeHidden()
-		const rows = page.locator('.entity-table tbody tr').filter({ hasText: SELECTED })
+		await expect(
+			page.getByRole('dialog', { name: 'Add as entity' }),
+		).toBeHidden()
+		const rows = page
+			.locator('.entity-table tbody tr')
+			.filter({ hasText: SELECTED })
 		await expect(rows, 'the new finding appears without a reload').toHaveCount(1)
 		await expect(rows.first()).toContainText('PERSON')
 		if (proposed.length > 0) {
-			await expect(rows.first().locator('.bases-cell'), 'the row carries the PERSON proposal').toContainText(proposed[0])
+			await expect(
+				rows.first().locator('.bases-cell'),
+				'the row carries the PERSON proposal',
+			).toContainText(proposed[0])
 		} else {
-			test.info().annotations.push({ type: 'note', description: `${MAPPING_KEY} proposes no ground for PERSON on this instance` })
+			test.info().annotations.push({
+				type: 'note',
+				description: `${MAPPING_KEY} proposes no ground for PERSON on this instance`,
+			})
 		}
 	})
 
-	test('adding a manual entity after the mark voids it and asks for a new review', async ({ page, request }) => {
+	test('adding a manual entity after the mark voids it and asks for a new review', async ({
+		page,
+		request,
+	}) => {
 		const current = await extract(request, seeded.fileId)
 		const check = await request.post(`${reviewApi(seeded.fileId)}/check`, {
 			headers: OCS,
@@ -620,7 +761,9 @@ test.describe('the workbench on a seeded document', () => {
 			'The findings changed after the last review. Review the document again before it is anonymised.',
 			{ timeout: 30_000 },
 		)
-		await expect(page.getByTestId('mark-reviewed')).toHaveText(/Review again and mark as reviewed/)
+		await expect(page.getByTestId('mark-reviewed')).toHaveText(
+			/Review again and mark as reviewed/,
+		)
 
 		const state = await reviewState(request, seeded.fileId)
 		expect(state.checked).toBe(false)
@@ -631,21 +774,39 @@ test.describe('the workbench on a seeded document', () => {
 test.describe('the workbench on prepared documents', () => {
 	test.setTimeout(240_000)
 
-	test('a committed run previews the anonymised file in the right pane', async ({ page, request }) => {
-		test.skip(ANON_FILE_ID === '' || ANON_FILE_PATH === '', 'FILINQ_E2E_ANONYMIZED_FILE_ID / _PATH are not set: no committed anonymisation on this instance')
+	test('a committed run previews the anonymised file in the right pane', async ({
+		page,
+		request,
+	}) => {
+		test.skip(
+			ANON_FILE_ID === '' || ANON_FILE_PATH === '',
+			'FILINQ_E2E_ANONYMIZED_FILE_ID / _PATH are not set: no committed anonymisation on this instance',
+		)
 
 		const link = await linkOf(request, ANON_FILE_ID)
-		expect(link?.anonymizedFileId, 'the fixture has an anonymizationLink').toBeTruthy()
-		const anonymizedName = String(link.anonymizedFileName || String(link.anonymizedFilePath ?? '').split('/').pop())
+		expect(
+			link?.anonymizedFileId,
+			'the fixture has an anonymizationLink',
+		).toBeTruthy()
+		const anonymizedName = String(
+			link.anonymizedFileName
+				|| String(link.anonymizedFilePath ?? '')
+					.split('/')
+					.pop(),
+		)
 
 		await openWorkbench(page, ANON_FILE_ID, ANON_FILE_PATH)
 		const delivered = page.getByTestId('document-compare-delivered')
 		await expect(delivered).toContainText(anonymizedName)
 		await expect(page.getByTestId('document-compare-pending')).toHaveCount(0)
-		await expect(delivered).not.toContainText('This file type cannot be previewed.')
+		await expect(delivered).not.toContainText(
+			'This file type cannot be previewed.',
+		)
 	})
 
-	test('rejecting a highlighted occurrence in the original pane unticks the row and lowers the counter', async ({ page }) => {
+	test('rejecting a highlighted occurrence in the original pane unticks the row and lowers the counter', async ({
+		page,
+	}) => {
 		test.skip(REVIEW_FILE_ID === '' || REVIEW_FILE_PATH === '', NO_REVIEW_FILE)
 
 		await openWorkbench(page, REVIEW_FILE_ID, REVIEW_FILE_PATH)
@@ -654,11 +815,17 @@ test.describe('the workbench on prepared documents', () => {
 		const before = await summary(page)
 
 		try {
-			await page.getByTestId('document-compare-original').getByText('Jan Jansen').first().click()
+			await page
+				.getByTestId('document-compare-original')
+				.getByText('Jan Jansen')
+				.first()
+				.click()
 			await page.getByRole('button', { name: /^Reject/ }).click()
 
 			await expect(box).not.toBeChecked()
-			await expect.poll(async () => (await summary(page)).selected).toBe(before.selected - 1)
+			await expect
+				.poll(async () => (await summary(page)).selected)
+				.toBe(before.selected - 1)
 		} finally {
 			if (!(await box.isChecked())) {
 				await box.click()
@@ -666,7 +833,9 @@ test.describe('the workbench on prepared documents', () => {
 		}
 	})
 
-	test('search and type filter narrow the table to ORGANIZATION findings containing "Utrecht"', async ({ page }) => {
+	test('search and type filter narrow the table to ORGANIZATION findings containing "Utrecht"', async ({
+		page,
+	}) => {
 		test.skip(REVIEW_FILE_ID === '' || REVIEW_FILE_PATH === '', NO_REVIEW_FILE)
 
 		await openWorkbench(page, REVIEW_FILE_ID, REVIEW_FILE_PATH)
@@ -677,38 +846,72 @@ test.describe('the workbench on prepared documents', () => {
 		await page.locator('.filter-bar select').selectOption('ORGANIZATION')
 
 		const visible = await rows.count()
-		expect(visible, 'an ORGANIZATION containing Utrecht was detected').toBeGreaterThan(0)
+		expect(
+			visible,
+			'an ORGANIZATION containing Utrecht was detected',
+		).toBeGreaterThan(0)
 		expect(visible).toBeLessThan(total)
 		for (const row of await rows.all()) {
 			await expect(row).toContainText(/Utrecht/i)
 			await expect(row.locator('.badge')).toHaveText('ORGANIZATION')
 		}
-		await expect(page.locator('.summary-bar'), 'the counter shows the filtered count out of the total').toContainText(`${visible} of ${total}`)
+		await expect(
+			page.locator('.summary-bar'),
+			'the counter shows the filtered count out of the total',
+		).toContainText(`${visible} of ${total}`)
 	})
 
-	test('a prohibited entity arrives included with a badge naming the rule', async ({ page, request }) => {
+	test('a prohibited entity arrives included with a badge naming the rule', async ({
+		page,
+		request,
+	}) => {
 		test.skip(REVIEW_FILE_ID === '' || REVIEW_FILE_PATH === '', NO_REVIEW_FILE)
-		const rule = ruleMatching(await listRules(request, PROHIBITIONS_API), 'Beschermde Getuige A')
-		test.skip(rule === null, 'no active prohibition matches "Beschermde Getuige A": the register seed is missing')
+		const rule = ruleMatching(
+			await listRules(request, PROHIBITIONS_API),
+			'Beschermde Getuige A',
+		)
+		test.skip(
+			rule === null,
+			'no active prohibition matches "Beschermde Getuige A": the register seed is missing',
+		)
 
 		await openWorkbench(page, REVIEW_FILE_ID, REVIEW_FILE_PATH)
 		await expect(includeBox(page, 'Beschermde Getuige A')).toBeChecked()
-		const badge = rowOf(page, 'Beschermde Getuige A').getByTestId('policy-badge-prohibition')
+		const badge = rowOf(page, 'Beschermde Getuige A').getByTestId(
+			'policy-badge-prohibition',
+		)
 		await expect(badge).toHaveText(`Always anonymise: ${rule!.primaryName}`)
-		await expect(badge).toHaveAttribute('href', new RegExp(`rule=${ruleId(rule!)}`))
+		await expect(badge).toHaveAttribute(
+			'href',
+			new RegExp(`rule=${ruleId(rule!)}`),
+		)
 	})
 
-	test('a standing-consent entity arrives excluded with a badge, and can still be included', async ({ page, request }) => {
+	test('a standing-consent entity arrives excluded with a badge, and can still be included', async ({
+		page,
+		request,
+	}) => {
 		test.skip(REVIEW_FILE_ID === '' || REVIEW_FILE_PATH === '', NO_REVIEW_FILE)
-		const rule = ruleMatching(await listRules(request, CONSENTS_API), 'Gemeente Voorbeeldstad')
-		test.skip(rule === null, 'no active standing consent matches "Gemeente Voorbeeldstad": the register seed is missing')
+		const rule = ruleMatching(
+			await listRules(request, CONSENTS_API),
+			'Gemeente Voorbeeldstad',
+		)
+		test.skip(
+			rule === null,
+			'no active standing consent matches "Gemeente Voorbeeldstad": the register seed is missing',
+		)
 
 		await openWorkbench(page, REVIEW_FILE_ID, REVIEW_FILE_PATH)
 		const box = includeBox(page, 'Gemeente Voorbeeldstad')
 		await expect(box).not.toBeChecked()
-		const badge = rowOf(page, 'Gemeente Voorbeeldstad').getByTestId('policy-badge-standingConsent')
+		const badge = rowOf(page, 'Gemeente Voorbeeldstad').getByTestId(
+			'policy-badge-standingConsent',
+		)
 		await expect(badge).toContainText('Never anonymise:')
-		await expect(badge).toHaveAttribute('href', new RegExp(`rule=${ruleId(rule!)}`))
+		await expect(badge).toHaveAttribute(
+			'href',
+			new RegExp(`rule=${ruleId(rule!)}`),
+		)
 
 		try {
 			await box.click()
@@ -720,7 +923,10 @@ test.describe('the workbench on prepared documents', () => {
 		}
 	})
 
-	test('the admin adds a grondslag to a prohibition in its form, and it is stored and shown', async ({ page, request }) => {
+	test('the admin adds a grondslag to a prohibition in its form, and it is stored and shown', async ({
+		page,
+		request,
+	}) => {
 		const name = `Workbench e2e ${Date.now()}`
 		const created = await request.post(PROHIBITIONS_API, {
 			headers: OCS,
@@ -738,30 +944,51 @@ test.describe('the workbench on prepared documents', () => {
 
 		try {
 			await go(page, 'policy/prohibitions')
-			const row = page.locator('#content tr, .app-content tr').filter({ hasText: name }).first()
+			const row = page
+				.locator('#content tr, .app-content tr')
+				.filter({ hasText: name })
+				.first()
 			await expect(row).toBeVisible({ timeout: 30_000 })
 			await row.getByRole('button', { name: /actions/i }).click()
 			await page.getByRole('menuitem', { name: 'Edit' }).click()
 
-			const dialog = page.getByRole('dialog', { name: 'Edit publish-never rule' })
+			const dialog = page.getByRole('dialog', {
+				name: 'Edit publish-never rule',
+			})
 			await expect(dialog).toBeVisible()
 			await dialog.getByTestId('policy-rule-bases').click()
-			await page.getByRole('option', { name: new RegExp(`^${GROUND.replace(/\./g, '\\.')}`) }).click()
+			await page
+				.getByRole('option', {
+					name: new RegExp(
+						`^${GROUND.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+					),
+				})
+				.click()
 
-			const saved = page.waitForResponse((r) => r.url().includes(`/api/policy/prohibitions/${ruleId(rule)}`) && r.request().method() === 'PUT')
+			const saved = page.waitForResponse(
+				(r) =>
+					r.url().includes(`/api/policy/prohibitions/${ruleId(rule)}`)
+					&& r.request().method() === 'PUT',
+			)
 			await dialog.getByRole('button', { name: 'Save' }).click()
 			const answer = await saved
 			expect(answer.status()).toBe(200)
 			expect(answer.request().postDataJSON().bases).toEqual([GROUND])
 
-			const shown = await request.get(`${PROHIBITIONS_API}/${ruleId(rule)}`, { headers: OCS })
+			const shown = await request.get(`${PROHIBITIONS_API}/${ruleId(rule)}`, {
+				headers: OCS,
+			})
 			expect(shown.status()).toBe(200)
 			expect((await shown.json()).bases).toEqual([GROUND])
 
 			// The rule's form shows the stored grondslag when opened again.
 			await row.getByRole('button', { name: /actions/i }).click()
 			await page.getByRole('menuitem', { name: 'Edit' }).click()
-			await expect(page.getByRole('dialog', { name: 'Edit publish-never rule' }).getByTestId('policy-rule-bases')).toContainText(GROUND)
+			await expect(
+				page
+					.getByRole('dialog', { name: 'Edit publish-never rule' })
+					.getByTestId('policy-rule-bases'),
+			).toContainText(GROUND)
 		} finally {
 			// Prohibitions are archival: deactivate instead of delete.
 			await request.put(`${PROHIBITIONS_API}/${ruleId(rule)}`, {
@@ -778,10 +1005,19 @@ test.describe('the workbench on prepared documents', () => {
 		}
 	})
 
-	test('a rule\'s grondslag pre-fills the matched finding', async ({ page, request }) => {
+	test("a rule's grondslag pre-fills the matched finding", async ({
+		page,
+		request,
+	}) => {
 		test.skip(REVIEW_FILE_ID === '' || REVIEW_FILE_PATH === '', NO_REVIEW_FILE)
-		const rule = ruleMatching(await listRules(request, PROHIBITIONS_API), 'Beschermde Getuige A')
-		test.skip(rule === null || (rule.bases ?? []).length === 0, 'the seeded prohibition for "Beschermde Getuige A" carries no bases')
+		const rule = ruleMatching(
+			await listRules(request, PROHIBITIONS_API),
+			'Beschermde Getuige A',
+		)
+		test.skip(
+			rule === null || (rule.bases ?? []).length === 0,
+			'the seeded prohibition for "Beschermde Getuige A" carries no bases',
+		)
 
 		await openWorkbench(page, REVIEW_FILE_ID, REVIEW_FILE_PATH)
 		const row = rowOf(page, 'Beschermde Getuige A')
@@ -789,10 +1025,16 @@ test.describe('the workbench on prepared documents', () => {
 		await expect(row.getByTestId('bases-proposed')).toHaveText('Proposed')
 	})
 
-	test('the BSN finding shows the mapped grondslag, marked as proposed', async ({ page, request }) => {
+	test('the BSN finding shows the mapped grondslag, marked as proposed', async ({
+		page,
+		request,
+	}) => {
 		test.skip(REVIEW_FILE_ID === '' || REVIEW_FILE_PATH === '', NO_REVIEW_FILE)
 		const proposed = await proposalFor(request, 'BSN')
-		test.skip(proposed.length === 0, `${MAPPING_KEY} proposes no ground for BSN on this instance`)
+		test.skip(
+			proposed.length === 0,
+			`${MAPPING_KEY} proposes no ground for BSN on this instance`,
+		)
 
 		await openWorkbench(page, REVIEW_FILE_ID, REVIEW_FILE_PATH)
 		await page.locator('.filter-bar select').selectOption('BSN')
@@ -801,10 +1043,16 @@ test.describe('the workbench on prepared documents', () => {
 		await expect(row.getByTestId('bases-proposed')).toHaveText('Proposed')
 	})
 
-	test('the reviewer\'s own grondslag replaces the proposal and is what is written', async ({ page, request }) => {
+	test("the reviewer's own grondslag replaces the proposal and is what is written", async ({
+		page,
+		request,
+	}) => {
 		test.skip(REVIEW_FILE_ID === '' || REVIEW_FILE_PATH === '', NO_REVIEW_FILE)
 		const proposed = await proposalFor(request, 'BSN')
-		test.skip(proposed.length === 0, `${MAPPING_KEY} proposes no ground for BSN on this instance`)
+		test.skip(
+			proposed.length === 0,
+			`${MAPPING_KEY} proposes no ground for BSN on this instance`,
+		)
 
 		await openWorkbench(page, REVIEW_FILE_ID, REVIEW_FILE_PATH)
 		await page.locator('.filter-bar select').selectOption('BSN')
@@ -813,22 +1061,35 @@ test.describe('the workbench on prepared documents', () => {
 
 		const written: Array<{ url: string; bases: string[] }> = []
 		page.on('request', (r) => {
-			if (r.method() === 'PATCH' && r.url().includes('/api/anonymization/relations/')) {
+			if (
+				r.method() === 'PATCH'
+				&& r.url().includes('/api/anonymization/relations/')
+			) {
 				written.push({ url: r.url(), bases: r.postDataJSON()?.bases ?? [] })
 			}
 		})
 
 		try {
 			await row.locator('.bases-cell .v-select').first().click()
-			const option = page.getByRole('option').filter({ hasNotText: proposed[0] }).first()
+			const option = page
+				.getByRole('option')
+				.filter({ hasNotText: proposed[0] })
+				.first()
 			const chosen = ((await option.innerText()).split(' — ')[0] ?? '').trim()
 			await option.click()
 
-			await expect.poll(() => written.length, { timeout: 15_000 }).toBeGreaterThan(0)
+			await expect
+				.poll(() => written.length, { timeout: 15_000 })
+				.toBeGreaterThan(0)
 			for (const write of written) {
-				expect(write.bases, 'the reviewer\'s pick is written').toContain(chosen)
+				expect(write.bases, "the reviewer's pick is written").toContain(
+					chosen,
+				)
 			}
-			await expect(row.getByTestId('bases-proposed'), 'a confirmed pick is no longer a proposal').toHaveCount(0)
+			await expect(
+				row.getByTestId('bases-proposed'),
+				'a confirmed pick is no longer a proposal',
+			).toHaveCount(0)
 		} finally {
 			for (const write of written) {
 				const id = /\/relations\/(\d+)/.exec(write.url)?.[1] ?? ''
@@ -840,19 +1101,37 @@ test.describe('the workbench on prepared documents', () => {
 		}
 	})
 
-	test('a prohibition badge opens the rule list showing the matched rule', async ({ page, request }) => {
+	test('a prohibition badge opens the rule list showing the matched rule', async ({
+		page,
+		request,
+	}) => {
 		test.skip(REVIEW_FILE_ID === '' || REVIEW_FILE_PATH === '', NO_REVIEW_FILE)
-		const rule = ruleMatching(await listRules(request, PROHIBITIONS_API), 'Beschermde Getuige A')
-		test.skip(rule === null, 'no active prohibition matches "Beschermde Getuige A": the register seed is missing')
+		const rule = ruleMatching(
+			await listRules(request, PROHIBITIONS_API),
+			'Beschermde Getuige A',
+		)
+		test.skip(
+			rule === null,
+			'no active prohibition matches "Beschermde Getuige A": the register seed is missing',
+		)
 
 		await openWorkbench(page, REVIEW_FILE_ID, REVIEW_FILE_PATH)
-		await rowOf(page, 'Beschermde Getuige A').getByTestId('policy-badge-prohibition').click()
+		await rowOf(page, 'Beschermde Getuige A')
+			.getByTestId('policy-badge-prohibition')
+			.click()
 
-		await expect(page).toHaveURL(new RegExp(`/policy/prohibitions\\?rule=${ruleId(rule!)}`))
-		await expect(page.locator('#content, .app-content, main').first()).toContainText(String(rule!.primaryName))
+		await expect(page).toHaveURL(
+			new RegExp(`/policy/prohibitions\\?rule=${ruleId(rule!)}`),
+		)
+		await expect(
+			page.locator('#content, .app-content, main').first(),
+		).toContainText(String(rule!.primaryName))
 	})
 
-	test('a standing consent created now applies to the next review', async ({ page, request }) => {
+	test('a standing consent created now applies to the next review', async ({
+		page,
+		request,
+	}) => {
 		test.skip(REVIEW_FILE_ID === '' || REVIEW_FILE_PATH === '', NO_REVIEW_FILE)
 		const text = 'Stichting Voorbeeld'
 		const existing = ruleMatching(await listRules(request, CONSENTS_API), text)
@@ -863,7 +1142,12 @@ test.describe('the workbench on prepared documents', () => {
 			if (consentId === '') {
 				const created = await request.post(CONSENTS_API, {
 					headers: OCS,
-					data: { entityText: text, entityType: 'ORGANIZATION', consentMethod: 'paper', matchRules: [{ type: 'normalized', value: text }] },
+					data: {
+						entityText: text,
+						entityType: 'ORGANIZATION',
+						consentMethod: 'paper',
+						matchRules: [{ type: 'normalized', value: text }],
+					},
 				})
 				expect(created.status(), await created.text()).toBe(201)
 				createdId = String((await created.json()).id)
@@ -875,18 +1159,28 @@ test.describe('the workbench on prepared documents', () => {
 
 			await openWorkbench(page, REVIEW_FILE_ID, REVIEW_FILE_PATH)
 			await expect(includeBox(page, text)).not.toBeChecked()
-			const badge = rowOf(page, text).getByTestId('policy-badge-standingConsent')
+			const badge = rowOf(page, text).getByTestId(
+				'policy-badge-standingConsent',
+			)
 			await expect(badge).toContainText('Never anonymise:')
-			await expect(badge).toHaveAttribute('href', new RegExp(`rule=${consentId}`))
+			await expect(badge).toHaveAttribute(
+				'href',
+				new RegExp(`rule=${consentId}`),
+			)
 		} finally {
 			if (createdId !== '') {
-				await request.delete(`${CONSENTS_API}/${createdId}`, { headers: OCS })
+				await request.delete(`${CONSENTS_API}/${createdId}`, {
+					headers: OCS,
+				})
 				await extract(request, REVIEW_FILE_ID, true)
 			}
 		}
 	})
 
-	test('a Word document is reviewed as its converted PDF, and the link records the rendition', async ({ page, request }) => {
+	test('a Word document is reviewed as its converted PDF, and the link records the rendition', async ({
+		page,
+		request,
+	}) => {
 		test.skip(
 			DOCX_FILE_ID === '' || DOCX_FILE_PATH === '' || DOCX_NAME === '',
 			'FILINQ_E2E_DOCX_FILE_ID / _PATH / _NAME are not set: no extracted .docx on this instance',
@@ -898,18 +1192,35 @@ test.describe('the workbench on prepared documents', () => {
 		expect(state.rendition?.textLayer).toBe('native')
 
 		const link = await linkOf(request, DOCX_FILE_ID)
-		expect(link?.reviewRendition?.kind, 'the link records the rendition').toBe('converted')
+		expect(link?.reviewRendition?.kind, 'the link records the rendition').toBe(
+			'converted',
+		)
 		expect(link.reviewRendition.backend).toBe(state.rendition.backend)
 		expect(link.reviewRendition.textLayer).toBe('native')
 
 		await openWorkbench(page, DOCX_FILE_ID, DOCX_FILE_PATH)
-		await expect(page.getByTestId('review-rendition')).toContainText(`Reviewed as a PDF converted by ${state.rendition.backend}`)
-		await expect(page.getByTestId('document-compare-original').locator('.document-compare__name')).toHaveText(/\.pdf$/)
-		await expect(rowOf(page, DOCX_NAME), 'the name is detected on the rendition').toBeVisible()
+		await expect(page.getByTestId('review-rendition')).toContainText(
+			`Reviewed as a PDF converted by ${state.rendition.backend}`,
+		)
+		await expect(
+			page
+				.getByTestId('document-compare-original')
+				.locator('.document-compare__name'),
+		).toHaveText(/\.pdf$/)
+		await expect(
+			rowOf(page, DOCX_NAME),
+			'the name is detected on the rendition',
+		).toBeVisible()
 	})
 
-	test('with the floor at 0.6 and certain-from at 0.9, findings are split and both numbers shown', async ({ page, request }) => {
-		test.skip(THRESHOLD_FILE_ID === '' || THRESHOLD_FILE_PATH === '', 'FILINQ_E2E_THRESHOLD_FILE_ID / _PATH are not set: no document with findings either side of 0.9')
+	test('with the floor at 0.6 and certain-from at 0.9, findings are split and both numbers shown', async ({
+		page,
+		request,
+	}) => {
+		test.skip(
+			THRESHOLD_FILE_ID === '' || THRESHOLD_FILE_PATH === '',
+			'FILINQ_E2E_THRESHOLD_FILE_ID / _PATH are not set: no document with findings either side of 0.9',
+		)
 
 		const orRead = await request.get(OR_FILE_SETTINGS, { headers: OCS })
 		expect(orRead.status()).toBe(200)
@@ -918,59 +1229,114 @@ test.describe('the workbench on prepared documents', () => {
 		// recognition among them) back to its default. Send the full object.
 		const orBefore = await orRead.json()
 		const floorBefore = orBefore.anonymisation?.confidenceThreshold
-		const certainBefore = (await readSettings(request))['filinq.review.certain_from'] ?? '0.85'
+		const certainBefore =
+			(await readSettings(request))['filinq.review.certain_from'] ?? '0.85'
 
 		try {
-			const floor = await request.patch(OR_FILE_SETTINGS, { headers: OCS, data: { ...orBefore, anonymisation: { ...orBefore.anonymisation, confidenceThreshold: 0.6 } } })
-			expect(floor.ok(), `OpenRegister floor -> ${floor.status()}`).toBeTruthy()
+			const floor = await request.patch(OR_FILE_SETTINGS, {
+				headers: OCS,
+				data: {
+					...orBefore,
+					anonymisation: {
+						...orBefore.anonymisation,
+						confidenceThreshold: 0.6,
+					},
+				},
+			})
+			expect(
+				floor.ok(),
+				`OpenRegister floor -> ${floor.status()}`,
+			).toBeTruthy()
 			await writeSettings(request, { 'filinq.review.certain_from': 0.9 })
 
 			await openWorkbench(page, THRESHOLD_FILE_ID, THRESHOLD_FILE_PATH)
-			await expect(page.getByTestId('review-thresholds')).toContainText('Found from 0.6 (OpenRegister), certain from 0.9 (filinq)')
+			await expect(page.getByTestId('review-thresholds')).toContainText(
+				'Found from 0.6 (OpenRegister), certain from 0.9 (filinq)',
+			)
 
 			let uncertain = 0
 			let certain = 0
 			for (const row of await page.locator('.entity-table tbody tr').all()) {
-				const percent = Number(/(\d+(?:\.\d+)?)%/.exec(await row.innerText())?.[1] ?? 'NaN')
+				const percent = Number(
+					/(\d+(?:\.\d+)?)%/.exec(await row.innerText())?.[1] ?? 'NaN',
+				)
 				if (percent < 90) {
-					await expect(row.getByTestId('certainty-uncertain')).toHaveText('Uncertain')
+					await expect(row.getByTestId('certainty-uncertain')).toHaveText(
+						'Uncertain',
+					)
 					uncertain++
 				} else {
-					await expect(row.getByTestId('certainty-certain')).toHaveText('Certain')
+					await expect(row.getByTestId('certainty-certain')).toHaveText(
+						'Certain',
+					)
 					certain++
 				}
 			}
 			expect(uncertain, 'a finding below 0.9').toBeGreaterThan(0)
 			expect(certain, 'a finding at or above 0.9').toBeGreaterThan(0)
-			await expect(page.getByTestId('uncertain-count')).toContainText(String(uncertain))
+			await expect(page.getByTestId('uncertain-count')).toContainText(
+				String(uncertain),
+			)
 		} finally {
-			await writeSettings(request, { 'filinq.review.certain_from': certainBefore })
+			await writeSettings(request, {
+				'filinq.review.certain_from': certainBefore,
+			})
 			if (floorBefore !== undefined) {
-				await request.patch(OR_FILE_SETTINGS, { headers: OCS, data: { ...orBefore, anonymisation: { ...orBefore.anonymisation, confidenceThreshold: floorBefore } } })
+				await request.patch(OR_FILE_SETTINGS, {
+					headers: OCS,
+					data: {
+						...orBefore,
+						anonymisation: {
+							...orBefore.anonymisation,
+							confidenceThreshold: floorBefore,
+						},
+					},
+				})
 			}
 		}
 	})
 
-	test('a batch whose files are all checked anonymises as before', async ({ request }) => {
-		test.skip(CHECKED_BATCH_ID === '', 'FILINQ_E2E_CHECKED_BATCH_ID is not set: no fully checked batch on this instance')
+	test('a batch whose files are all checked anonymises as before', async ({
+		request,
+	}) => {
+		test.skip(
+			CHECKED_BATCH_ID === '',
+			'FILINQ_E2E_CHECKED_BATCH_ID is not set: no fully checked batch on this instance',
+		)
 
-		const status = await request.get(`${BATCH_API}/${CHECKED_BATCH_ID}/status`, { headers: OCS })
+		const status = await request.get(`${BATCH_API}/${CHECKED_BATCH_ID}/status`, {
+			headers: OCS,
+		})
 		expect(status.status()).toBe(200)
 		const batch = await status.json()
 		expect(batch.batchStatus, 'the fixture is a batch in review').toBe('review')
-		const files = (batch.files as Array<{ fileId: number; status: string }>).filter((file) => file.status !== 'error')
+		const files = (
+			batch.files as Array<{ fileId: number; status: string }>
+		).filter((file) => file.status !== 'error')
 		for (const file of files) {
-			expect((await reviewState(request, file.fileId)).checked, `file ${file.fileId} is checked`).toBe(true)
+			expect(
+				(await reviewState(request, file.fileId)).checked,
+				`file ${file.fileId} is checked`,
+			).toBe(true)
 		}
 
-		const listed = await request.get(`${BATCH_API}/${CHECKED_BATCH_ID}/entities`, { headers: OCS })
+		const listed = await request.get(
+			`${BATCH_API}/${CHECKED_BATCH_ID}/entities`,
+			{ headers: OCS },
+		)
 		expect(listed.status()).toBe(200)
 		const entities = (await listed.json()).entities
 		expect(Array.isArray(entities) && entities.length > 0).toBe(true)
 
-		const res = await request.post(`${BATCH_API}/${CHECKED_BATCH_ID}/anonymize`, { headers: OCS, data: { entities } })
+		const res = await request.post(
+			`${BATCH_API}/${CHECKED_BATCH_ID}/anonymize`,
+			{ headers: OCS, data: { entities } },
+		)
 		const body = await res.json()
-		expect(body.reviewRequired, 'the checked gate lets a fully checked batch through').toBeUndefined()
+		expect(
+			body.reviewRequired,
+			'the checked gate lets a fully checked batch through',
+		).toBeUndefined()
 		expect(res.status(), JSON.stringify(body)).toBe(200)
 		expect(body.processedFiles).toBe(files.length)
 	})
@@ -981,17 +1347,36 @@ test.describe('previews by file type', () => {
 
 	/** A JSON document: no in-app viewer supports `application/json`. */
 	const JSON_PATH = `/DocuDesk/${RUN}-export.json`
-	const JSON_TEXT = JSON.stringify({
-		verslag: RUN,
-		contact: 'pieter.devries@example.nl',
-		bsn: '111222333',
-	}, null, 2)
+	const JSON_TEXT = JSON.stringify(
+		{
+			verslag: RUN,
+			contact: 'pieter.devries@example.nl',
+			bsn: '111222333',
+		},
+		null,
+		2,
+	)
 
-	test('a text file opens in the viewer for its type and a JSON file says it cannot be previewed, with a working findings table', async ({ page, request }) => {
+	test('a text file opens in the viewer for its type and a JSON file says it cannot be previewed, with a working findings table', async ({
+		page,
+		request,
+	}) => {
 		// A type a viewer supports: the original pane renders it in TextViewer.
-		const textId = await seedFile(request, `/DocuDesk/${RUN}-preview.txt`, SEED_TEXT)
-		expect((await extract(request, textId)).length, 'detection found something in the text file').toBeGreaterThan(0)
-		await openWorkbench(page, textId, `/DocuDesk/${RUN}-preview.txt`, 'text/plain')
+		const textId = await seedFile(
+			request,
+			`/DocuDesk/${RUN}-preview.txt`,
+			SEED_TEXT,
+		)
+		expect(
+			(await extract(request, textId)).length,
+			'detection found something in the text file',
+		).toBeGreaterThan(0)
+		await openWorkbench(
+			page,
+			textId,
+			`/DocuDesk/${RUN}-preview.txt`,
+			'text/plain',
+		)
 		const textPane = page.getByTestId('document-compare-original')
 		// The viewer follows the type of what is reviewed: the text itself in
 		// TextViewer, or the PDF rendition the server converted it to (the
@@ -999,22 +1384,33 @@ test.describe('previews by file type', () => {
 		const rendition = (await reviewState(request, textId)).rendition ?? null
 		if (rendition) {
 			await expect(page.getByTestId('review-rendition')).toBeVisible()
-			await expect(textPane.locator('.pdf-viewer')).toBeVisible({ timeout: 60_000 })
+			await expect(textPane.locator('.pdf-viewer')).toBeVisible({
+				timeout: 60_000,
+			})
 			await expect(textPane.locator('.text-viewer')).toHaveCount(0)
 		} else {
-			await expect(textPane.locator('.text-viewer')).toBeVisible({ timeout: 60_000 })
+			await expect(textPane.locator('.text-viewer')).toBeVisible({
+				timeout: 60_000,
+			})
 			await expect(textPane).toContainText(SELECTED, { timeout: 60_000 })
 		}
-		await expect(textPane).not.toContainText('This file type cannot be previewed.')
+		await expect(textPane).not.toContainText(
+			'This file type cannot be previewed.',
+		)
 
 		// A type no viewer supports: the pane says so, and the table still works.
 		const jsonId = await seedFile(request, JSON_PATH, JSON_TEXT)
 		const findings = await extract(request, jsonId)
-		expect(findings.length, 'detection found the e-mail address and the BSN in the JSON file').toBeGreaterThan(0)
+		expect(
+			findings.length,
+			'detection found the e-mail address and the BSN in the JSON file',
+		).toBeGreaterThan(0)
 		await openWorkbench(page, jsonId, JSON_PATH, 'application/json')
 
 		const original = page.getByTestId('document-compare-original')
-		await expect(original.locator('.document-compare__unsupported')).toHaveText('This file type cannot be previewed.')
+		await expect(original.locator('.document-compare__unsupported')).toHaveText(
+			'This file type cannot be previewed.',
+		)
 		await expect(original.locator('.text-viewer, .pdf-viewer')).toHaveCount(0)
 
 		const rows = page.locator('.entity-table tbody tr')
@@ -1026,7 +1422,9 @@ test.describe('previews by file type', () => {
 		const box = rows.first().locator('input[type="checkbox"]').first()
 		const wasChecked = await box.isChecked()
 		await box.click({ force: true })
-		await expect.poll(async () => (await summary(page)).selected).toBe(before.selected + (wasChecked ? -1 : 1))
+		await expect
+			.poll(async () => (await summary(page)).selected)
+			.toBe(before.selected + (wasChecked ? -1 : 1))
 	})
 })
 
@@ -1053,13 +1451,24 @@ test.describe('overriding a pre-applied rule', () => {
 
 	// @e2e anonymization-review-workbench::overriding-a-pre-applied-rule-and-its-badge
 	// @e2e anonymization::standing-consent-entity-is-skipped-on-load
-	test('a standing-consent override is kept, a prohibition override meets the prohibition gate, and both badges link to their rule', async ({ page, request }) => {
-		const madeProhibition = await request.post(PROHIBITIONS_API, { headers: OCS, data: { ...prohibitionBody, active: true } })
+	test('a standing-consent override is kept, a prohibition override meets the prohibition gate, and both badges link to their rule', async ({
+		page,
+		request,
+	}) => {
+		const madeProhibition = await request.post(PROHIBITIONS_API, {
+			headers: OCS,
+			data: { ...prohibitionBody, active: true },
+		})
 		expect(madeProhibition.status(), await madeProhibition.text()).toBe(201)
 		const prohibition: Rule = await madeProhibition.json()
 		const madeConsent = await request.post(CONSENTS_API, {
 			headers: OCS,
-			data: { entityText: CONSENTED, entityType: 'ORGANIZATION', consentMethod: 'paper', matchRules: [{ type: 'normalized', value: CONSENTED }] },
+			data: {
+				entityText: CONSENTED,
+				entityType: 'ORGANIZATION',
+				consentMethod: 'paper',
+				matchRules: [{ type: 'normalized', value: CONSENTED }],
+			},
 		})
 		expect(madeConsent.status(), await madeConsent.text()).toBe(201)
 		const consent: Rule = await madeConsent.json()
@@ -1070,37 +1479,79 @@ test.describe('overriding a pre-applied rule', () => {
 			// organisation is marked, so both rules pre-apply.
 			const fileId = await seedFile(request, PATH, TEXT)
 			await extract(request, fileId)
-			const manual = await request.post(`/index.php/apps/openregister/api/files/${fileId}/manual-entities`, {
-				headers: OCS,
-				data: { value: CONSENTED, type: 'ORGANIZATION', wholeWord: true, caseSensitive: true },
-			})
+			const manual = await request.post(
+				`/index.php/apps/openregister/api/files/${fileId}/manual-entities`,
+				{
+					headers: OCS,
+					data: {
+						value: CONSENTED,
+						type: 'ORGANIZATION',
+						wholeWord: true,
+						caseSensitive: true,
+					},
+				},
+			)
 			expect(manual.ok(), await manual.text()).toBe(true)
 			await extract(request, fileId)
 			// The consent occurrence is stored skipped: OpenRegister's own rows say so.
-			const consentFinding = (await extract(request, fileId)).find((f) => f.value === CONSENTED)
-			expect(consentFinding, 'the consented organisation is found').toBeTruthy()
+			const consentFinding = (await extract(request, fileId)).find(
+				(f) => f.value === CONSENTED,
+			)
+			expect(
+				consentFinding,
+				'the consented organisation is found',
+			).toBeTruthy()
 			const consentIds = relationIdsOf([consentFinding as Finding])
-			const stored = await request.get(`/index.php/apps/openregister/api/entity-relations?fileId=${fileId}`, { headers: OCS })
+			const stored = await request.get(
+				`/index.php/apps/openregister/api/entity-relations?fileId=${fileId}`,
+				{ headers: OCS },
+			)
 			expect(stored.ok(), await stored.text()).toBe(true)
-			const storedRows = ((await stored.json()).results ?? []).filter((r: { id: number }) => consentIds.includes(r.id))
-			expect(storedRows.length, 'the consent relation is stored').toBeGreaterThan(0)
+			const storedRows = ((await stored.json()).results ?? []).filter(
+				(r: { id: number }) => consentIds.includes(r.id),
+			)
+			expect(
+				storedRows.length,
+				'the consent relation is stored',
+			).toBeGreaterThan(0)
 			for (const row of storedRows) {
-				expect(row.skipAnonymization, 'the consent relation is stored skipped').toBe(true)
+				expect(
+					row.skipAnonymization,
+					'the consent relation is stored skipped',
+				).toBe(true)
 			}
 
 			await openWorkbench(page, fileId, PATH, 'text/plain')
 			const prohibitedBox = includeBox(page, PROHIBITED)
 			const consentedBox = includeBox(page, CONSENTED)
-			await expect(prohibitedBox, 'the prohibition pre-includes its entity').toBeChecked()
-			await expect(consentedBox, 'the standing consent pre-excludes its entity').not.toBeChecked()
+			await expect(
+				prohibitedBox,
+				'the prohibition pre-includes its entity',
+			).toBeChecked()
+			await expect(
+				consentedBox,
+				'the standing consent pre-excludes its entity',
+			).not.toBeChecked()
 
 			// AND both badges link to the matched rule's detail view.
-			const prohibitionBadge = rowOf(page, PROHIBITED).getByTestId('policy-badge-prohibition')
-			const consentBadge = rowOf(page, CONSENTED).getByTestId('policy-badge-standingConsent')
-			await expect(prohibitionBadge).toHaveText(`Always anonymise: ${PROHIBITED}`)
-			await expect(prohibitionBadge).toHaveAttribute('href', new RegExp(`/policy/prohibitions\\?rule=${ruleId(prohibition)}$`))
+			const prohibitionBadge = rowOf(page, PROHIBITED).getByTestId(
+				'policy-badge-prohibition',
+			)
+			const consentBadge = rowOf(page, CONSENTED).getByTestId(
+				'policy-badge-standingConsent',
+			)
+			await expect(prohibitionBadge).toHaveText(
+				`Always anonymise: ${PROHIBITED}`,
+			)
+			await expect(prohibitionBadge).toHaveAttribute(
+				'href',
+				new RegExp(`/policy/prohibitions\\?rule=${ruleId(prohibition)}$`),
+			)
 			await expect(consentBadge).toContainText('Never anonymise:')
-			await expect(consentBadge).toHaveAttribute('href', new RegExp(`/policy/standing-consents\\?rule=${ruleId(consent)}$`))
+			await expect(consentBadge).toHaveAttribute(
+				'href',
+				new RegExp(`/policy/standing-consents\\?rule=${ruleId(consent)}$`),
+			)
 
 			// WHEN the reviewer overrides the standing consent, THEN the override is kept.
 			await consentedBox.click()
@@ -1108,23 +1559,44 @@ test.describe('overriding a pre-applied rule', () => {
 			// WHEN the reviewer overrides the prohibition, THEN the prohibition gate answers.
 			await prohibitedBox.click()
 			// (a certain match is the absolute tier: refused in the row, no release offered)
-			await expect(rowOf(page, PROHIBITED)).toContainText('Entity is on the publication prohibition list; skipping is not allowed.')
-			await expect(prohibitedBox, 'a refused skip leaves the entity included').toBeChecked()
+			await expect(rowOf(page, PROHIBITED)).toContainText(
+				'Entity is on the publication prohibition list; skipping is not allowed.',
+			)
+			await expect(
+				prohibitedBox,
+				'a refused skip leaves the entity included',
+			).toBeChecked()
 
 			// After a reload both stand: the consent override kept, the prohibition kept.
 			await openWorkbench(page, fileId, PATH, 'text/plain')
-			await expect(includeBox(page, CONSENTED), 'the consent override is stored').toBeChecked()
+			await expect(
+				includeBox(page, CONSENTED),
+				'the consent override is stored',
+			).toBeChecked()
 			await expect(includeBox(page, PROHIBITED)).toBeChecked()
-			await expect(rowOf(page, CONSENTED).getByTestId('policy-badge-standingConsent')).toBeVisible()
+			await expect(
+				rowOf(page, CONSENTED).getByTestId('policy-badge-standingConsent'),
+			).toBeVisible()
 
 			// The consent badge opens the standing-consent list on its rule.
-			await rowOf(page, CONSENTED).getByTestId('policy-badge-standingConsent').click()
-			await expect(page).toHaveURL(new RegExp(`/policy/standing-consents\\?rule=${ruleId(consent)}`))
-			await expect(page.locator('#content, .app-content, main').first()).toContainText(CONSENTED)
+			await rowOf(page, CONSENTED)
+				.getByTestId('policy-badge-standingConsent')
+				.click()
+			await expect(page).toHaveURL(
+				new RegExp(`/policy/standing-consents\\?rule=${ruleId(consent)}`),
+			)
+			await expect(
+				page.locator('#content, .app-content, main').first(),
+			).toContainText(CONSENTED)
 		} finally {
-			await request.delete(`${CONSENTS_API}/${ruleId(consent)}`, { headers: OCS })
+			await request.delete(`${CONSENTS_API}/${ruleId(consent)}`, {
+				headers: OCS,
+			})
 			// Prohibitions are archival: deactivate instead of delete.
-			await request.put(`${PROHIBITIONS_API}/${ruleId(prohibition)}`, { headers: OCS, data: { ...prohibitionBody, active: false } })
+			await request.put(`${PROHIBITIONS_API}/${ruleId(prohibition)}`, {
+				headers: OCS,
+				data: { ...prohibitionBody, active: false },
+			})
 		}
 	})
 })

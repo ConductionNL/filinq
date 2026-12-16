@@ -52,7 +52,9 @@ export const hostObjectLeaf = {
 				Accept: 'application/json',
 			}
 			const query = this.hostObjectQuery()
-			Object.entries(extra || {}).forEach(([key, value]) => query.set(key, String(value)))
+			Object.entries(extra || {}).forEach(([key, value]) =>
+				query.set(key, String(value)),
+			)
 			return fetch(
 				generateUrl(path) + '?' + query.toString(),
 				method ? { method, headers } : { headers },
@@ -79,7 +81,11 @@ export const hostObjectLeaf = {
 				return
 			}
 			try {
-				const response = await this.fetchForHostObject(path, undefined, extra)
+				const response = await this.fetchForHostObject(
+					path,
+					undefined,
+					extra,
+				)
 				if (response.ok === false) {
 					this.error = true
 					return

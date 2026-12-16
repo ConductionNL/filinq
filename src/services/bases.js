@@ -56,7 +56,9 @@ function optionLabel(code, label) {
 export async function fetchBaseOptions() {
 	try {
 		const response = await axios.get(generateUrl('/apps/filinq/api/grounds'))
-		const grounds = Array.isArray(response.data?.grounds) ? response.data.grounds : []
+		const grounds = Array.isArray(response.data?.grounds)
+			? response.data.grounds
+			: []
 		return grounds.map(groundOption).filter(Boolean)
 	} catch {
 		return []

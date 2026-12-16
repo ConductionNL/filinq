@@ -45,13 +45,21 @@ async function mountDialog(props = {}) {
  * @param {string} name The component.
  * @return {Array<object>} Their attrs.
  */
-const all = (wrapper, name) => wrapper.stubs.filter((s) => s.name === name).map((s) => s.attrs)
-function labels (wrapper, name) {
-  return [...wrapper.vm.$el.querySelectorAll('x-' + name.toLowerCase())].map((el) =>
-		(name === 'NcSelect' ? el.getAttribute('inputlabel') : el.getAttribute('label')))
+function all(wrapper, name) {
+	return wrapper.stubs.filter((s) => s.name === name).map((s) => s.attrs)
+}
+function labels(wrapper, name) {
+	return [...wrapper.vm.$el.querySelectorAll('x-' + name.toLowerCase())].map(
+		(el) =>
+			name === 'NcSelect'
+				? el.getAttribute('inputlabel')
+				: el.getAttribute('label'),
+	)
 }
 const actions = (wrapper) => all(wrapper, 'CnDialogActions')[0]
-const problem = (wrapper) => wrapper.vm.$el.querySelector('x-ncnotecard')?.textContent.trim() ?? ''
+function problem(wrapper) {
+	return wrapper.vm.$el.querySelector('x-ncnotecard')?.textContent.trim() ?? ''
+}
 
 /**
  * Fill form fields and let the dialog re-render.
@@ -73,8 +81,10 @@ async function fill(wrapper, values) {
  * @param {string} label The field label.
  * @return {object} Its attrs.
  */
-function field (wrapper, label) {
-  return wrapper.stubs.filter((s) => s.attrs.label === label || s.attrs.inputLabel === label).pop().attrs
+function field(wrapper, label) {
+	return wrapper.stubs
+		.filter((s) => s.attrs.label === label || s.attrs.inputLabel === label)
+		.pop().attrs
 }
 
 /**
@@ -101,9 +111,18 @@ describe('WizardQuestionDialog', () => {
 		const wrapper = await mountDialog()
 
 		expect(all(wrapper, 'CnDialog')[0].name).toBe('New question')
-		expect(labels(wrapper, 'NcTextField')).toEqual(['Question', 'Key', 'Data path in the template (optional)'])
+		expect(labels(wrapper, 'NcTextField')).toEqual([
+			'Question',
+			'Key',
+			'Data path in the template (optional)',
+		])
 		expect(labels(wrapper, 'NcTextArea')).toEqual(['Help text (optional)'])
-		expect(all(wrapper, 'NcSelect')[0].options.map((o) => o.id)).toEqual(['text', 'choice', 'date', 'registerObject'])
+		expect(all(wrapper, 'NcSelect')[0].options.map((o) => o.id)).toEqual([
+			'text',
+			'choice',
+			'date',
+			'registerObject',
+		])
 		expect(problem(wrapper)).toBe('Write the question.')
 		expect(actions(wrapper).canSubmit).toBe(false)
 	})
@@ -112,7 +131,9 @@ describe('WizardQuestionDialog', () => {
 		const wrapper = await mountDialog({ usedKeys: ['applicant'] })
 
 		await fill(wrapper, { label: 'Who applies?', key: '1abc' })
-		expect(problem(wrapper)).toBe('The key needs letters, digits, - or _, starting with a letter.')
+		expect(problem(wrapper)).toBe(
+			'The key needs letters, digits, - or _, starting with a letter.',
+		)
 
 		await fill(wrapper, { key: 'applicant' })
 		expect(problem(wrapper)).toBe('Another question already uses this key.')
@@ -124,9 +145,16 @@ describe('WizardQuestionDialog', () => {
 
 	it('asks for choices on a choice question and hands them back parsed', async () => {
 		const wrapper = await mountDialog()
-		await fill(wrapper, { label: ' Decision ', key: 'decision', type: 'choice', required: true })
+		await fill(wrapper, {
+			label: ' Decision ',
+			key: 'decision',
+			type: 'choice',
+			required: true,
+		})
 
-		expect(labels(wrapper, 'NcTextArea')).toContain('Choices, one per line as value=label')
+		expect(labels(wrapper, 'NcTextArea')).toContain(
+			'Choices, one per line as value=label',
+		)
 		expect(problem(wrapper)).toBe('Add at least one choice.')
 
 		await fill(wrapper, { choicesText: 'granted=Granted\nrefused' })
@@ -146,10 +174,21 @@ describe('WizardQuestionDialog', () => {
 
 	it('asks for a register and schema instead of a data path on a register object question', async () => {
 		const wrapper = await mountDialog()
-		await fill(wrapper, { label: 'Which case?', key: 'case', type: 'registerObject' })
+		await fill(wrapper, {
+			label: 'Which case?',
+			key: 'case',
+			type: 'registerObject',
+		})
 
-		expect(labels(wrapper, 'NcTextField')).toEqual(['Question', 'Key', 'Register', 'Schema'])
-		expect(problem(wrapper)).toBe('Name the register and the schema to pick from.')
+		expect(labels(wrapper, 'NcTextField')).toEqual([
+			'Question',
+			'Key',
+			'Register',
+			'Schema',
+		])
+		expect(problem(wrapper)).toBe(
+			'Name the register and the schema to pick from.',
+		)
 
 		await fill(wrapper, { register: 'zaken', schema: 'zaak' })
 		actions(wrapper).onSubmit()
@@ -165,30 +204,57 @@ describe('WizardQuestionDialog', () => {
 
 	it('refuses a data path that is not names joined by dots', async () => {
 		const wrapper = await mountDialog()
-		await fill(wrapper, { label: 'Name', key: 'name', mapsTo: 'applicant..name' })
+		await fill(wrapper, {
+			label: 'Name',
+			key: 'name',
+			mapsTo: 'applicant..name',
+		})
 
-		expect(problem(wrapper)).toBe('The data path needs names joined by dots, such as applicant.name.')
+		expect(problem(wrapper)).toBe(
+			'The data path needs names joined by dots, such as applicant.name.',
+		)
 	})
 
 	it('offers the earlier questions as a condition and the compare field unless the operator is answered', async () => {
-		const wrapper = await mountDialog({ earlier: [{ key: 'decision', label: 'Decision' }] })
+		const wrapper = await mountDialog({
+			earlier: [{ key: 'decision', label: 'Decision' }],
+		})
 
-		expect(all(wrapper, 'NcSelect')[1].options).toEqual([{ id: 'decision', label: 'Decision' }])
+		expect(all(wrapper, 'NcSelect')[1].options).toEqual([
+			{ id: 'decision', label: 'Decision' },
+		])
 		expect(labels(wrapper, 'NcSelect')).toHaveLength(2)
 
 		await fill(wrapper, { label: 'Why?', key: 'why', conditionKey: 'decision' })
-		expect(labels(wrapper, 'NcSelect')).toEqual(['Answer type', 'Ask only when this earlier question…', '…is'])
-		expect(all(wrapper, 'NcSelect')[2].options.map((o) => o.id)).toEqual(['equals', 'notEquals', 'answered'])
+		expect(labels(wrapper, 'NcSelect')).toEqual([
+			'Answer type',
+			'Ask only when this earlier question…',
+			'…is',
+		])
+		expect(all(wrapper, 'NcSelect')[2].options.map((o) => o.id)).toEqual([
+			'equals',
+			'notEquals',
+			'answered',
+		])
 		expect(labels(wrapper, 'NcTextField')).toContain('Answer to compare with')
 
 		await fill(wrapper, { conditionValue: 'refused' })
 		actions(wrapper).onSubmit()
-		expect(wrapper.onSave.mock.calls[0][0].condition).toEqual({ questionKey: 'decision', operator: 'equals', value: 'refused' })
+		expect(wrapper.onSave.mock.calls[0][0].condition).toEqual({
+			questionKey: 'decision',
+			operator: 'equals',
+			value: 'refused',
+		})
 
 		await fill(wrapper, { conditionOperator: 'answered' })
-		expect(labels(wrapper, 'NcTextField')).not.toContain('Answer to compare with')
+		expect(labels(wrapper, 'NcTextField')).not.toContain(
+			'Answer to compare with',
+		)
 		actions(wrapper).onSubmit()
-		expect(wrapper.onSave.mock.calls[1][0].condition).toEqual({ questionKey: 'decision', operator: 'answered' })
+		expect(wrapper.onSave.mock.calls[1][0].condition).toEqual({
+			questionKey: 'decision',
+			operator: 'answered',
+		})
 	})
 
 	it('edits an existing question with its values filled in', async () => {
@@ -199,12 +265,22 @@ describe('WizardQuestionDialog', () => {
 				helpText: 'Full name',
 				type: 'text',
 				mapsTo: 'applicant.name',
-				condition: { questionKey: 'kind', operator: 'notEquals', value: 'anon' },
+				condition: {
+					questionKey: 'kind',
+					operator: 'notEquals',
+					value: 'anon',
+				},
 			},
 		})
 
 		expect(all(wrapper, 'CnDialog')[0].name).toBe('Edit question')
-		expect(wrapper.vm.form).toMatchObject({ key: 'applicant', helpText: 'Full name', mapsTo: 'applicant.name', conditionKey: 'kind', conditionOperator: 'notEquals' })
+		expect(wrapper.vm.form).toMatchObject({
+			key: 'applicant',
+			helpText: 'Full name',
+			mapsTo: 'applicant.name',
+			conditionKey: 'kind',
+			conditionOperator: 'notEquals',
+		})
 		actions(wrapper).onSubmit()
 		expect(wrapper.onSave).toHaveBeenCalledWith({
 			key: 'applicant',
@@ -226,17 +302,27 @@ describe('WizardQuestionDialog', () => {
 	})
 
 	it('takes every answer the clerk types through the fields themselves', async () => {
-		const wrapper = await mountDialog({ earlier: [{ key: 'kind', label: 'Kind' }] })
+		const wrapper = await mountDialog({
+			earlier: [{ key: 'kind', label: 'Kind' }],
+		})
 
 		await type(wrapper, 'Question', 'Pick one')
 		await type(wrapper, 'Key', 'pick')
 		await type(wrapper, 'Help text (optional)', 'Only one')
-		expect(field(wrapper, 'Answer type').reduce({ id: 'choice', label: 'Choice' })).toBe('choice')
+		expect(
+			field(wrapper, 'Answer type').reduce({ id: 'choice', label: 'Choice' }),
+		).toBe('choice')
 		await type(wrapper, 'Answer type', 'choice')
 		await type(wrapper, 'Choices, one per line as value=label', 'a=A')
 		await type(wrapper, 'Data path in the template (optional)', 'answers.pick')
-		wrapper.stubs.find((s) => s.name === 'NcCheckboxRadioSwitch').attrs['onUpdate:modelValue'](true)
-		expect(field(wrapper, 'Ask only when this earlier question…').reduce({ id: 'kind' })).toBe('kind')
+		wrapper.stubs
+			.find((s) => s.name === 'NcCheckboxRadioSwitch')
+			.attrs['onUpdate:modelValue'](true)
+		expect(
+			field(wrapper, 'Ask only when this earlier question…').reduce({
+				id: 'kind',
+			}),
+		).toBe('kind')
 		await type(wrapper, 'Ask only when this earlier question…', 'kind')
 		expect(field(wrapper, '…is').reduce({ id: 'notEquals' })).toBe('notEquals')
 		await type(wrapper, '…is', 'notEquals')

@@ -9,16 +9,30 @@
  * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), put: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), put: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-jest.mock('@nextcloud/vue', () => ({ NcButton: {}, NcEmptyContent: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcTextField: {}, NcDialog: {} }))
+jest.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcTextField: {},
+	NcDialog: {},
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnDialogActions: {} }))
 
 const axios = require('@nextcloud/axios').default
 const PublicationsPage = require('./PublicationsPage.vue').default
-const PublicationBulkMetadataDialog = require('../../dialogs/PublicationBulkMetadataDialog.vue').default
-const { listPublications, setMetadataMany } = require('../../services/publications.js')
+const PublicationBulkMetadataDialog =
+	require('../../dialogs/PublicationBulkMetadataDialog.vue').default
+const {
+	listPublications,
+	setMetadataMany,
+} = require('../../services/publications.js')
 
 /**
  * A bare list page carrying the component's methods and computed.
@@ -30,7 +44,9 @@ function page() {
 	for (const [name, method] of Object.entries(PublicationsPage.methods)) {
 		self[name] = method.bind(self)
 	}
-	Object.defineProperty(self, 'allSelected', { get: () => PublicationsPage.computed.allSelected.call(self) })
+	Object.defineProperty(self, 'allSelected', {
+		get: () => PublicationsPage.computed.allSelected.call(self),
+	})
 	return self
 }
 
@@ -58,14 +74,25 @@ describe('the Woo metadata worklist', () => {
 
 		await setMetadataMany(['a', 'b'], { publisher: 'tooi:gm0363' })
 
-		expect(axios.put).toHaveBeenCalledWith('/apps/filinq/api/publications/metadata', { ids: ['a', 'b'], values: { publisher: 'tooi:gm0363' } })
+		expect(axios.put).toHaveBeenCalledWith(
+			'/apps/filinq/api/publications/metadata',
+			{ ids: ['a', 'b'], values: { publisher: 'tooi:gm0363' } },
+		)
 	})
 
 	it('reads the missing fields from diwooMissing, else from the local check', () => {
 		const self = page()
 
-		expect(self.missingOf({ diwooMissing: ['publisher', 'documentsoort'] })).toEqual(['publisher', 'documentsoort'])
-		expect(self.missingOf({ officieleTitel: 'Besluit', wooCategory: '', publicatiedatum: '' })).toEqual(['wooCategory', 'publicatiedatum'])
+		expect(
+			self.missingOf({ diwooMissing: ['publisher', 'documentsoort'] }),
+		).toEqual(['publisher', 'documentsoort'])
+		expect(
+			self.missingOf({
+				officieleTitel: 'Besluit',
+				wooCategory: '',
+				publicatiedatum: '',
+			}),
+		).toEqual(['wooCategory', 'publicatiedatum'])
 	})
 
 	it('selects every listed record, or none', () => {
@@ -83,41 +110,69 @@ describe('the Woo metadata worklist', () => {
 	it('reports what was updated and skipped, then lists the filter again', async () => {
 		const self = page()
 		self.onlyIncomplete = true
-		self.records = [{ uuid: 'a', officieleTitel: 'Besluit A' }, { uuid: 'b', officieleTitel: 'Besluit B' }]
+		self.records = [
+			{ uuid: 'a', officieleTitel: 'Besluit A' },
+			{ uuid: 'b', officieleTitel: 'Besluit B' },
+		]
 		self.selected = ['a', 'b']
 		self.categories = [{ code: 'c1', label: 'Wetten' }]
-		axios.put.mockResolvedValue({ data: { updated: [{ uuid: 'a' }], skipped: [{ uuid: 'b', reason: 'already handed off' }] } })
-		axios.get.mockResolvedValue({ data: { results: [{ uuid: 'b', officieleTitel: 'Besluit B' }] } })
+		axios.put.mockResolvedValue({
+			data: {
+				updated: [{ uuid: 'a' }],
+				skipped: [{ uuid: 'b', reason: 'already handed off' }],
+			},
+		})
+		axios.get.mockResolvedValue({
+			data: { results: [{ uuid: 'b', officieleTitel: 'Besluit B' }] },
+		})
 
 		await self.setMetadata({ publisher: 'tooi:gm0363' })
 
 		expect(self.bulkResult.updated).toHaveLength(1)
-		expect(self.bulkResult.skipped).toEqual([{ uuid: 'b', reason: 'already handed off' }])
+		expect(self.bulkResult.skipped).toEqual([
+			{ uuid: 'b', reason: 'already handed off' },
+		])
 		expect(self.titleOf('b')).toBe('Besluit B')
 		expect(self.selected).toEqual([])
 		expect(self.bulkOpen).toBe(false)
-		expect(axios.get).toHaveBeenCalledWith('/apps/filinq/api/publications', { params: { incomplete: 1 } })
+		expect(axios.get).toHaveBeenCalledWith('/apps/filinq/api/publications', {
+			params: { incomplete: 1 },
+		})
 		expect(self.records.map((row) => row.uuid)).toEqual(['b'])
 	})
 
 	it('keeps the selection and shows the refusal when the change fails', async () => {
 		const self = page()
 		self.selected = ['a']
-		axios.put.mockRejectedValue({ response: { data: { error: 'Select at least one publication and name the values to set' } } })
+		axios.put.mockRejectedValue({
+			response: {
+				data: {
+					error: 'Select at least one publication and name the values to set',
+				},
+			},
+		})
 
 		await self.setMetadata({ publisher: '' })
 
-		expect(self.error).toBe('Select at least one publication and name the values to set')
+		expect(self.error).toBe(
+			'Select at least one publication and name the values to set',
+		)
 		expect(self.selected).toEqual(['a'])
 		expect(self.busy).toBe(false)
 	})
 
 	it('the dialog sets one chosen field, trimmed', () => {
-		const dialog = { ...PublicationBulkMetadataDialog.data(), field: 'documentsoort', value: '  besluit ' }
+		const dialog = {
+			...PublicationBulkMetadataDialog.data(),
+			field: 'documentsoort',
+			value: '  besluit ',
+		}
 		const values = PublicationBulkMetadataDialog.methods.values.call(dialog)
 
 		expect(values).toEqual({ documentsoort: 'besluit' })
-		const keys = PublicationBulkMetadataDialog.computed.fields.call(dialog).map((field) => field.key)
+		const keys = PublicationBulkMetadataDialog.computed.fields
+			.call(dialog)
+			.map((field) => field.key)
 		expect(keys).toEqual(['wooCategory', 'documentsoort', 'publisher'])
 	})
 })

@@ -61,7 +61,9 @@ const area = (el) => el.querySelector('.html-document-editor__content')
 
 describe('HtmlDocumentEditor', () => {
 	it('mounts the HTML without scripts or event handlers, named for screen readers', () => {
-		const { el } = mount('<p onclick="steal()">Geachte heer Jansen,</p><script>steal()</script>')
+		const { el } = mount(
+			'<p onclick="steal()">Geachte heer Jansen,</p><script>steal()</script>',
+		)
 
 		expect(area(el).innerHTML).toBe('<p>Geachte heer Jansen,</p>')
 		expect(area(el).getAttribute('contenteditable')).toBe('true')
@@ -114,7 +116,11 @@ describe('HtmlDocumentEditor', () => {
 		const { el, emitted } = mount('<p>Afgerond</p>', { readonly: true })
 		const node = area(el)
 		expect(node.getAttribute('contenteditable')).toBe('false')
-		expect([...el.querySelectorAll('.html-document-editor__toolbar-btn')].every((b) => b.disabled)).toBe(true)
+		expect(
+			[...el.querySelectorAll('.html-document-editor__toolbar-btn')].every(
+				(b) => b.disabled,
+			),
+		).toBe(true)
 
 		node.innerHTML = '<p>Gewijzigd</p>'
 		node.dispatchEvent(new Event('input'))
@@ -125,10 +131,18 @@ describe('HtmlDocumentEditor', () => {
 
 	it('offers the host its own toolbar buttons only when given', () => {
 		const plain = mount('<p>x</p>').el
-		expect(plain.querySelectorAll('.html-document-editor__toolbar-sep')).toHaveLength(2)
+		expect(
+			plain.querySelectorAll('.html-document-editor__toolbar-sep'),
+		).toHaveLength(2)
 
-		const withExtra = mount('<p>x</p>', {}, { toolbarExtra: () => h('button', { class: 'merge' }, '{ }') }).el
+		const withExtra = mount(
+			'<p>x</p>',
+			{},
+			{ toolbarExtra: () => h('button', { class: 'merge' }, '{ }') },
+		).el
 		expect(withExtra.querySelector('.merge').textContent).toBe('{ }')
-		expect(withExtra.querySelectorAll('.html-document-editor__toolbar-sep')).toHaveLength(3)
+		expect(
+			withExtra.querySelectorAll('.html-document-editor__toolbar-sep'),
+		).toHaveLength(3)
 	})
 })

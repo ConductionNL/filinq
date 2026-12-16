@@ -16,7 +16,12 @@
  * consent fixture.
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Page,
+} from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -35,8 +40,14 @@ const GROUPS_API = '/ocs/v1.php/cloud/groups'
 const OFFICER_GROUP = 'filinq-woo-officers'
 
 const stamp = Date.now()
-const officer = { id: `consent-officer-${stamp}`, password: `Pw-${stamp}-Officer!e2e` }
-const requester = { id: `consent-requester-${stamp}`, password: `Pw-${stamp}-Requester!e2e` }
+const officer = {
+	id: `consent-officer-${stamp}`,
+	password: `Pw-${stamp}-Officer!e2e`,
+}
+const requester = {
+	id: `consent-requester-${stamp}`,
+	password: `Pw-${stamp}-Requester!e2e`,
+}
 
 let token = ''
 let admin: APIRequestContext
@@ -48,8 +59,13 @@ let admin: APIRequestContext
  * @param user The user id and password.
  * @return The signed-in context.
  */
-async function signedIn(browser: Browser, user: { id: string; password: string }): Promise<BrowserContext> {
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+async function signedIn(
+	browser: Browser,
+	user: { id: string; password: string },
+): Promise<BrowserContext> {
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	const login = await context.newPage()
 	await login.goto('/index.php/login', { waitUntil: 'domcontentloaded' })
 	await login.locator('#user').fill(user.id)
@@ -79,8 +95,12 @@ async function chooseConsentStatus(page: Page, label: string): Promise<void> {
  * @param record The consent record.
  * @return The last event, or undefined.
  */
-function lastEvent(record: Record<string, unknown>): Record<string, unknown> | undefined {
-	const events = Array.isArray(record.statusEvents) ? (record.statusEvents as Record<string, unknown>[]) : []
+function lastEvent(
+	record: Record<string, unknown>,
+): Record<string, unknown> | undefined {
+	const events = Array.isArray(record.statusEvents)
+		? (record.statusEvents as Record<string, unknown>[])
+		: []
 	return events[events.length - 1]
 }
 
@@ -94,27 +114,43 @@ test.describe('consent-management: a status change is a recorded event', () => {
 		token = await harvestToken(page)
 		admin = ctx.request
 
-		await admin.post(GROUPS_API, { headers: OCS, form: { groupid: OFFICER_GROUP } })
+		await admin.post(GROUPS_API, {
+			headers: OCS,
+			form: { groupid: OFFICER_GROUP },
+		})
 		for (const user of [officer, requester]) {
-			const made = await admin.post(USERS_API, { headers: OCS, form: { userid: user.id, password: user.password } })
+			const made = await admin.post(USERS_API, {
+				headers: OCS,
+				form: { userid: user.id, password: user.password },
+			})
 			expect(made.ok(), `create ${user.id} -> ${made.status()}`).toBeTruthy()
 		}
 		const joined = await admin.post(`${USERS_API}/${officer.id}/groups`, {
 			headers: OCS,
 			form: { groupid: OFFICER_GROUP },
 		})
-		expect(joined.ok(), `add officer to ${OFFICER_GROUP} -> ${joined.status()}`).toBeTruthy()
+		expect(
+			joined.ok(),
+			`add officer to ${OFFICER_GROUP} -> ${joined.status()}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
 		for (const user of [officer, requester]) {
-			await admin.delete(`${USERS_API}/${user.id}`, { headers: OCS }).catch(() => {})
+			await admin
+				.delete(`${USERS_API}/${user.id}`, { headers: OCS })
+				.catch(() => {})
 		}
 	})
 
 	test('an officer records a consent with evidence', async ({ browser }) => {
 		// @e2e consent-management::an-officer-records-a-consent-with-evidence
-		const f = await seedPolicyMatchedConsent(admin, token, 'none', `evidence-${stamp}`)
+		const f = await seedPolicyMatchedConsent(
+			admin,
+			token,
+			'none',
+			`evidence-${stamp}`,
+		)
 		expect(f.consentStatusCode).toBe(201)
 		expect(f.consent.consentStatus).toBe('pending')
 
@@ -130,7 +166,10 @@ test.describe('consent-management: a status change is a recorded event', () => {
 
 			// THEN the record is consent_given, read back from the server.
 			await expect
-				.poll(async () => (await getConsent(admin, token, f.consentId)).consentStatus)
+				.poll(
+					async () =>
+						(await getConsent(admin, token, f.consentId)).consentStatus,
+				)
 				.toBe('consent_given')
 			const stored = await getConsent(admin, token, f.consentId)
 			const event = lastEvent(stored)
@@ -142,20 +181,32 @@ test.describe('consent-management: a status change is a recorded event', () => {
 				by: officer.id,
 				evidence: 'Signed form received by post on 20 October',
 			})
-			expect(Date.parse(String(event?.at)), 'the event carries the time').not.toBeNaN()
+			expect(
+				Date.parse(String(event?.at)),
+				'the event carries the time',
+			).not.toBeNaN()
 
 			// AND the page's status history shows it.
 			const history = page.locator('.status-events li').last()
 			await expect(history).toContainText(officer.id)
-			await expect(history).toContainText('Signed form received by post on 20 October')
+			await expect(history).toContainText(
+				'Signed form received by post on 20 October',
+			)
 		} finally {
 			await ctx.close()
 		}
 	})
 
-	test('consent without evidence is refused and the record is unchanged', async ({ browser }) => {
+	test('consent without evidence is refused and the record is unchanged', async ({
+		browser,
+	}) => {
 		// @e2e consent-management::consent-without-evidence
-		const f = await seedPolicyMatchedConsent(admin, token, 'none', `no-evidence-${stamp}`)
+		const f = await seedPolicyMatchedConsent(
+			admin,
+			token,
+			'none',
+			`no-evidence-${stamp}`,
+		)
 		expect(f.consentStatusCode).toBe(201)
 
 		const ctx = await signedIn(browser, officer)
@@ -164,10 +215,15 @@ test.describe('consent-management: a status change is a recorded event', () => {
 			await go(page, `consent/${f.consentId}`)
 			await chooseConsentStatus(page, 'Consent Given')
 			const answer = page.waitForResponse(
-				(r) => r.url().includes(`/api/consents/${f.consentId}`) && r.request().method() === 'PUT',
+				(r) =>
+					r.url().includes(`/api/consents/${f.consentId}`)
+					&& r.request().method() === 'PUT',
 			)
 			await page.getByRole('button', { name: 'Save Changes' }).click()
-			expect((await answer).status(), 'a consent without evidence answers 400').toBe(400)
+			expect(
+				(await answer).status(),
+				'a consent without evidence answers 400',
+			).toBe(400)
 
 			const stored = await getConsent(admin, token, f.consentId)
 			expect(stored.consentStatus).toBe('pending')
@@ -177,7 +233,9 @@ test.describe('consent-management: a status change is a recorded event', () => {
 		}
 	})
 
-	test('the person who opened the request can read it but not record its outcome', async ({ browser }) => {
+	test('the person who opened the request can read it but not record its outcome', async ({
+		browser,
+	}) => {
 		// @e2e consent-management::the-person-who-opened-the-request
 		// The requester opens the request themselves, so they own the record.
 		const ctx = await signedIn(browser, requester)
@@ -196,7 +254,10 @@ test.describe('consent-management: a status change is a recorded event', () => {
 					scope: 'document',
 				},
 			})
-			expect(made.status(), `requester opens a consent request (${await made.text()})`).toBe(201)
+			expect(
+				made.status(),
+				`requester opens a consent request (${await made.text()})`,
+			).toBe(201)
 			const id = (await made.json()).id as string
 
 			// They can still read the record: the detail page shows it.
@@ -205,27 +266,50 @@ test.describe('consent-management: a status change is a recorded event', () => {
 			await expect(page.getByText(entityText).first()).toBeVisible()
 
 			await chooseConsentStatus(page, 'Consent Given')
-			await page.getByLabel('How did the answer reach you?').fill('Phoned in by the person themselves')
+			await page
+				.getByLabel('How did the answer reach you?')
+				.fill('Phoned in by the person themselves')
 			const answer = page.waitForResponse(
-				(r) => r.url().includes(`/api/consents/${id}`) && r.request().method() === 'PUT',
+				(r) =>
+					r.url().includes(`/api/consents/${id}`)
+					&& r.request().method() === 'PUT',
 			)
 			await page.getByRole('button', { name: 'Save Changes' }).click()
-			expect((await answer).status(), 'the requester may not record the outcome').toBe(403)
-			await expect(page.getByText('Only a consent officer can record the outcome of a consent request.')).toBeVisible()
+			expect(
+				(await answer).status(),
+				'the requester may not record the outcome',
+			).toBe(403)
+			await expect(
+				page.getByText(
+					'Only a consent officer can record the outcome of a consent request.',
+				),
+			).toBeVisible()
 
-			expect((await getConsent(admin, token, id)).consentStatus).toBe('pending')
+			expect((await getConsent(admin, token, id)).consentStatus).toBe(
+				'pending',
+			)
 		} finally {
 			await ctx.close()
 		}
 	})
 
-	test('an undeclared move from objection_received to pending is refused', async ({ browser }) => {
+	test('an undeclared move from objection_received to pending is refused', async ({
+		browser,
+	}) => {
 		// @e2e consent-management::an-undeclared-move
-		const f = await seedPolicyMatchedConsent(admin, token, 'none', `undeclared-${stamp}`)
+		const f = await seedPolicyMatchedConsent(
+			admin,
+			token,
+			'none',
+			`undeclared-${stamp}`,
+		)
 		expect(f.consentStatusCode).toBe(201)
 		const objected = await admin.put(`${API}/consents/${f.consentId}`, {
 			headers: jsonHeaders(token),
-			data: { consentStatus: 'objection_received', evidence: 'Objection letter received by post' },
+			data: {
+				consentStatus: 'objection_received',
+				evidence: 'Objection letter received by post',
+			},
 		})
 		expect(objected.status(), await objected.text()).toBe(200)
 
@@ -235,12 +319,19 @@ test.describe('consent-management: a status change is a recorded event', () => {
 			await go(page, `consent/${f.consentId}`)
 			await chooseConsentStatus(page, 'Pending')
 			const answer = page.waitForResponse(
-				(r) => r.url().includes(`/api/consents/${f.consentId}`) && r.request().method() === 'PUT',
+				(r) =>
+					r.url().includes(`/api/consents/${f.consentId}`)
+					&& r.request().method() === 'PUT',
 			)
 			await page.getByRole('button', { name: 'Save Changes' }).click()
-			expect((await answer).status(), 'objection_received -> pending is not a declared move').toBe(400)
+			expect(
+				(await answer).status(),
+				'objection_received -> pending is not a declared move',
+			).toBe(400)
 
-			expect((await getConsent(admin, token, f.consentId)).consentStatus).toBe('objection_received')
+			expect((await getConsent(admin, token, f.consentId)).consentStatus).toBe(
+				'objection_received',
+			)
 		} finally {
 			await ctx.close()
 		}
@@ -248,7 +339,9 @@ test.describe('consent-management: a status change is a recorded event', () => {
 })
 
 test.describe('consent-management: a consent request reaches the third party', () => {
-	test('a third party without any address: nothing is sent and the consent screen says so', async ({ page }) => {
+	test('a third party without any address: nothing is sent and the consent screen says so', async ({
+		page,
+	}) => {
 		// @e2e consent-management::a-third-party-without-any-address
 		const ctx = page.context()
 		await go(page, 'consent')
@@ -256,7 +349,12 @@ test.describe('consent-management: a consent request reaches the third party', (
 
 		// GIVEN a third party with no email and no postal address,
 		// WHEN a consent request is created for it.
-		const f = await seedPolicyMatchedConsent(ctx.request, own, 'none', `no-address-${Date.now()}`)
+		const f = await seedPolicyMatchedConsent(
+			ctx.request,
+			own,
+			'none',
+			`no-address-${Date.now()}`,
+		)
 		expect(f.consentStatusCode).toBe(201)
 
 		// THEN nothing is sent: the record names no channel and no send time.

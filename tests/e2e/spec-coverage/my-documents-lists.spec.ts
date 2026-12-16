@@ -27,8 +27,18 @@ const nineRecords = Array.from({ length: 9 }, (_, i) => ({
 }))
 
 const waitingWork = [
-	{ kind: 'signature', id: 'w1', name: 'Contract Alpha', reason: 'Waiting for your signature' },
-	{ kind: 'intake', id: 'w2', name: 'Inkomende brief', reason: 'Waiting for your acceptance' },
+	{
+		kind: 'signature',
+		id: 'w1',
+		name: 'Contract Alpha',
+		reason: 'Waiting for your signature',
+	},
+	{
+		kind: 'intake',
+		id: 'w2',
+		name: 'Inkomende brief',
+		reason: 'Waiting for your acceptance',
+	},
 	{ kind: 'review', id: 'w3', name: 'Beleidsnota', reason: 'Due for review' },
 ]
 
@@ -42,7 +52,10 @@ test.describe('document-register — my documents lists', () => {
 		await dismissOverlays(page)
 
 		const section = page.getByTestId('waiting-for-me')
-		await expect(section.getByTestId('view-mine')).toHaveAttribute('aria-pressed', 'true')
+		await expect(section.getByTestId('view-mine')).toHaveAttribute(
+			'aria-pressed',
+			'true',
+		)
 		const items = section.locator('.waiting-for-me__item')
 		await expect(items).toHaveCount(9)
 		await expect(items.first()).toContainText('Besluit 1')
@@ -50,7 +63,9 @@ test.describe('document-register — my documents lists', () => {
 		await expect(items.nth(8)).toContainText('Besluit 9')
 	})
 
-	test('Waiting for me lists all three kinds, each saying why it waits', async ({ page }) => {
+	test('Waiting for me lists all three kinds, each saying why it waits', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/document-register/spec.md#three-kinds-of-waiting-work
 		await page.route('**/api/case-documents/mine*', (r) =>
 			r.fulfill({ json: { results: [] } }),
@@ -63,7 +78,10 @@ test.describe('document-register — my documents lists', () => {
 
 		const section = page.getByTestId('waiting-for-me')
 		await section.getByTestId('view-waiting').click()
-		await expect(section.getByTestId('view-waiting')).toHaveAttribute('aria-pressed', 'true')
+		await expect(section.getByTestId('view-waiting')).toHaveAttribute(
+			'aria-pressed',
+			'true',
+		)
 
 		const items = section.locator('.waiting-for-me__item')
 		await expect(items).toHaveCount(3)
@@ -75,7 +93,9 @@ test.describe('document-register — my documents lists', () => {
 		await expect(items.nth(2)).toContainText('Due for review')
 	})
 
-	test('an empty Waiting for me list says nothing is waiting', async ({ page }) => {
+	test('an empty Waiting for me list says nothing is waiting', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/document-register/spec.md#three-kinds-of-waiting-work
 		await page.route('**/api/case-documents/mine*', (r) =>
 			r.fulfill({ json: { results: nineRecords } }),
@@ -92,7 +112,9 @@ test.describe('document-register — my documents lists', () => {
 		await expect(section.locator('.waiting-for-me__item')).toHaveCount(0)
 	})
 
-	test('switching between the two lists keeps both available', async ({ page }) => {
+	test('switching between the two lists keeps both available', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/document-register/spec.md#both-views-stay-available
 		await page.route('**/api/case-documents/mine*', (r) =>
 			r.fulfill({ json: { results: nineRecords } }),

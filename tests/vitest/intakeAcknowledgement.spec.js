@@ -20,7 +20,9 @@ import {
 describe('acknowledgementLabel', () => {
 	it('names every outcome', () => {
 		expect(acknowledgementLabel({ status: 'sent' })).toBe('Sent')
-		expect(acknowledgementLabel({ status: 'queued-as-letter' })).toBe('Queued as letter')
+		expect(acknowledgementLabel({ status: 'queued-as-letter' })).toBe(
+			'Queued as letter',
+		)
 		expect(acknowledgementLabel({ status: 'refused' })).toBe('Refused')
 		expect(acknowledgementLabel({ status: 'failed' })).toBe('Failed')
 	})
@@ -45,8 +47,20 @@ describe('acknowledgementLabel', () => {
 
 describe('acknowledgementDetail', () => {
 	it('gives the reason before the address', () => {
-		expect(acknowledgementDetail({ status: 'failed', address: 'a@example.nl', reason: 'smtp down' })).toBe('smtp down')
-		expect(acknowledgementDetail({ status: 'sent', address: 'a@example.nl', reason: null })).toBe('a@example.nl')
+		expect(
+			acknowledgementDetail({
+				status: 'failed',
+				address: 'a@example.nl',
+				reason: 'smtp down',
+			}),
+		).toBe('smtp down')
+		expect(
+			acknowledgementDetail({
+				status: 'sent',
+				address: 'a@example.nl',
+				reason: null,
+			}),
+		).toBe('a@example.nl')
 		expect(acknowledgementDetail(null)).toBe('')
 	})
 })
@@ -73,9 +87,15 @@ describe('the inbox', () => {
 	})
 
 	it('lists the intake rules with both fields', () => {
-		const fragment = JSON.parse(readFileSync('src/manifest.d/20-intake.json', 'utf8'))
-		const page = fragment.pages.find((candidate) => candidate.id === 'IntakeRules')
+		const fragment = JSON.parse(
+			readFileSync('src/manifest.d/20-intake.json', 'utf8'),
+		)
+		const page = fragment.pages.find(
+			(candidate) => candidate.id === 'IntakeRules',
+		)
 		expect(page.config.schema).toBe('intakeDefaultRule')
-		expect(page.config.columns).toEqual(expect.arrayContaining(['acknowledgeWith', 'stampReceived']))
+		expect(page.config.columns).toEqual(
+			expect.arrayContaining(['acknowledgeWith', 'stampReceived']),
+		)
 	})
 })

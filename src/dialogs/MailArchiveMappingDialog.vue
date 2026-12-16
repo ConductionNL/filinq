@@ -44,9 +44,7 @@ and the dialog shows that answer.
 					:disabled="saving"
 					:clearable="true" />
 			</div>
-			<p
-				v-if="folders.length === 0"
-				data-testid="mail-archive-mapping-empty">
+			<p v-if="folders.length === 0" data-testid="mail-archive-mapping-empty">
 				{{ t('filinq', 'This archive holds no messages.') }}
 			</p>
 			<p
@@ -119,10 +117,16 @@ export default {
 		n,
 
 		folderLabel(folder) {
-			return n('filinq', '{folder} ({count} message)', '{folder} ({count} messages)', folder.messages ?? 0, {
-				folder: folder.archiveFolder,
-				count: folder.messages ?? 0,
-			})
+			return n(
+				'filinq',
+				'{folder} ({count} message)',
+				'{folder} ({count} messages)',
+				folder.messages ?? 0,
+				{
+					folder: folder.archiveFolder,
+					count: folder.messages ?? 0,
+				},
+			)
 		},
 
 		confirm() {

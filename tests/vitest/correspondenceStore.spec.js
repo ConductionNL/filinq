@@ -16,7 +16,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const axios = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
 
-const { useCorrespondenceStore } = await import('../../src/store/modules/correspondence.js')
+const { useCorrespondenceStore } =
+	await import('../../src/store/modules/correspondence.js')
 
 beforeEach(() => {
 	setActivePinia(createPinia())
@@ -41,7 +42,9 @@ describe('correspondence store', () => {
 	})
 
 	it('queues a batch with the recipients and options, and starts its job status', async () => {
-		axios.post.mockResolvedValue({ data: { jobId: 'job 1', totalRecipients: 2 } })
+		axios.post.mockResolvedValue({
+			data: { jobId: 'job 1', totalRecipients: 2 },
+		})
 		const store = useCorrespondenceStore()
 		store.templateId = 'tpl-1'
 		store.recipientIdsText = 'r1\nr2'
@@ -49,28 +52,53 @@ describe('correspondence store', () => {
 
 		await store.generateBatch('filinq', 'contact')
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/correspondence/generate/batch', {
-			templateId: 'tpl-1',
-			recipientIds: ['r1', 'r2'],
-			options: { register: 'filinq', schema: 'contact', format: 'pdf', huisstijlId: 'hs-1', caseReference: undefined },
-		})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/correspondence/generate/batch',
+			{
+				templateId: 'tpl-1',
+				recipientIds: ['r1', 'r2'],
+				options: {
+					register: 'filinq',
+					schema: 'contact',
+					format: 'pdf',
+					huisstijlId: 'hs-1',
+					caseReference: undefined,
+				},
+			},
+		)
 		expect(store.jobId).toBe('job 1')
-		expect(store.jobStatus).toEqual({ status: 'queued', total: 2, completed: 0, errors: 0 })
+		expect(store.jobStatus).toEqual({
+			status: 'queued',
+			total: 2,
+			completed: 0,
+			errors: 0,
+		})
 		expect(store.loading).toBe(false)
 	})
 
 	it('takes a finished batch answer as the job status when no job was queued', async () => {
-		axios.post.mockResolvedValue({ data: { status: 'completed', total: 1, completed: 1, errors: 0 } })
+		axios.post.mockResolvedValue({
+			data: { status: 'completed', total: 1, completed: 1, errors: 0 },
+		})
 		const store = useCorrespondenceStore()
 
 		await store.generateBatch('filinq', 'contact')
 
 		expect(store.jobId).toBeNull()
-		expect(store.jobStatus).toEqual({ status: 'completed', total: 1, completed: 1, errors: 0 })
+		expect(store.jobStatus).toEqual({
+			status: 'completed',
+			total: 1,
+			completed: 1,
+			errors: 0,
+		})
 	})
 
-	it('keeps a refused batch as the server\'s error, or the transport message', async () => {
-		axios.post.mockRejectedValueOnce(Object.assign(new Error('Request failed'), { response: { data: { error: 'Template not found' } } }))
+	it("keeps a refused batch as the server's error, or the transport message", async () => {
+		axios.post.mockRejectedValueOnce(
+			Object.assign(new Error('Request failed'), {
+				response: { data: { error: 'Template not found' } },
+			}),
+		)
 		const store = useCorrespondenceStore()
 
 		await store.generateBatch('filinq', 'contact')
@@ -88,9 +116,13 @@ describe('correspondence store', () => {
 		expect(axios.get).not.toHaveBeenCalled()
 
 		store.jobId = 'job 1'
-		axios.get.mockResolvedValueOnce({ data: { status: 'running', completed: 1 } })
+		axios.get.mockResolvedValueOnce({
+			data: { status: 'running', completed: 1 },
+		})
 		await store.pollJobStatus()
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/correspondence/jobs/job%201')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/correspondence/jobs/job%201',
+		)
 		expect(store.jobStatus).toEqual({ status: 'running', completed: 1 })
 
 		axios.get.mockRejectedValueOnce(new Error('timeout'))
@@ -109,7 +141,16 @@ describe('correspondence store', () => {
 
 		expect(axios.post).toHaveBeenCalledWith(
 			'/index.php/apps/filinq/api/correspondence/generate',
-			{ templateId: '', dataRefs: [], options: { format: 'html', huisstijlId: undefined, caseReference: 'Z-12' }, filename: 'brief.html' },
+			{
+				templateId: '',
+				dataRefs: [],
+				options: {
+					format: 'html',
+					huisstijlId: undefined,
+					caseReference: 'Z-12',
+				},
+				filename: 'brief.html',
+			},
 			{ responseType: 'json' },
 		)
 		expect(store.warnings).toEqual(['Missing field: naam'])
@@ -124,9 +165,11 @@ describe('correspondence store', () => {
 		URL.createObjectURL = vi.fn(() => 'blob:letter')
 		URL.revokeObjectURL = vi.fn()
 		const clicked = []
-		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function() {
-			clicked.push([this.download, this.getAttribute('href')])
-		})
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+			function () {
+				clicked.push([this.download, this.getAttribute('href')])
+			},
+		)
 		const store = useCorrespondenceStore()
 		store.format = 'docx'
 
@@ -140,10 +183,32 @@ describe('correspondence store', () => {
 
 	it('resets every field', () => {
 		const store = useCorrespondenceStore()
-		Object.assign(store, { templateId: 't', dataRefs: [1], format: 'docx', huisstijlId: 'h', caseReference: 'c', recipientIdsText: 'r', error: 'e', jobId: 'j', jobStatus: {}, warnings: ['w'] })
+		Object.assign(store, {
+			templateId: 't',
+			dataRefs: [1],
+			format: 'docx',
+			huisstijlId: 'h',
+			caseReference: 'c',
+			recipientIdsText: 'r',
+			error: 'e',
+			jobId: 'j',
+			jobStatus: {},
+			warnings: ['w'],
+		})
 
 		store.reset()
 
-		expect(store.$state).toMatchObject({ templateId: '', dataRefs: [], format: 'pdf', huisstijlId: null, caseReference: '', recipientIdsText: '', error: null, jobId: null, jobStatus: null, warnings: [] })
+		expect(store.$state).toMatchObject({
+			templateId: '',
+			dataRefs: [],
+			format: 'pdf',
+			huisstijlId: null,
+			caseReference: '',
+			recipientIdsText: '',
+			error: null,
+			jobId: null,
+			jobStatus: null,
+			warnings: [],
+		})
 	})
 })

@@ -84,7 +84,9 @@ test.describe('dossier-management — index', () => {
 		// The legal-basis slugs resolve to their labels rather than showing raw
 		// slugs, which is what the index exists to prove.
 		// The Art. 5.1.2e label reads "Eerbiediging van de persoonlijke levenssfeer".
-		await expect(row.getByText(/persoonlijke levenssfeer/i).first()).toBeVisible()
+		await expect(
+			row.getByText(/persoonlijke levenssfeer/i).first(),
+		).toBeVisible()
 	})
 
 	test('creating a dossier opens its detail', async ({ page }) => {
@@ -97,7 +99,9 @@ test.describe('dossier-management — index', () => {
 			.click()
 		// The dialog title is a heading; nextcloud-vue's own dialog name sits
 		// beside it aria-hidden, so a plain text match finds both.
-		await expect(page.getByRole('heading', { name: 'New dossier' })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'New dossier' }),
+		).toBeVisible()
 
 		const name = `E2E dossier ${Date.now()}`
 		await page.getByRole('textbox').first().fill(name)

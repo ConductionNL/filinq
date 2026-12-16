@@ -156,7 +156,11 @@ describe('NewLegalHoldDialog fields', () => {
 		await type(wrapper, 'Why are the records frozen?', ' Rechtszaak ')
 		await type(wrapper, 'Case reference (optional)', ' Z-1 ')
 		await type(wrapper, 'Custodian user id (optional)', ' jan ')
-		await type(wrapper, 'Document record ids, one per line', 'doc-1\ndoc-2, doc-1')
+		await type(
+			wrapper,
+			'Document record ids, one per line',
+			'doc-1\ndoc-2, doc-1',
+		)
 		await type(wrapper, 'Dossier ids, one per line', 'dos-1;dos-2')
 		await actions(wrapper).onSubmit()
 		await settle()

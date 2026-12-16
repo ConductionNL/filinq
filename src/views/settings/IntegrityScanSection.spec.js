@@ -18,10 +18,17 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), post: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
-	translatePlural: (app, singular, plural, count) => (count === 1 ? singular : plural).replace('%n', String(count)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
+	translatePlural: (app, singular, plural, count) =>
+		(count === 1 ? singular : plural).replace('%n', String(count)),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 jest.mock('@nextcloud/vue', () => ({
@@ -41,8 +48,20 @@ const TWO_MISSING = {
 	changed: 0,
 	orphaned: 0,
 	findings: [
-		{ kind: 'missing', schema: 'dossier', record: 'd-301', name: 'Omgevingsvergunning Lindelaan 12', fileId: 9301 },
-		{ kind: 'missing', schema: 'dossier', record: 'd-301', name: 'Omgevingsvergunning Lindelaan 12', fileId: 9302 },
+		{
+			kind: 'missing',
+			schema: 'dossier',
+			record: 'd-301',
+			name: 'Omgevingsvergunning Lindelaan 12',
+			fileId: 9301,
+		},
+		{
+			kind: 'missing',
+			schema: 'dossier',
+			record: 'd-301',
+			name: 'Omgevingsvergunning Lindelaan 12',
+			fileId: 9302,
+		},
 	],
 }
 
@@ -67,7 +86,11 @@ test('a run with two missing files shows the count and a link per finding', asyn
 	const page = await render()
 
 	expect(axios.get).toHaveBeenCalledWith(ENDPOINT)
-	expect(page.vm.counts.map((count) => count.label)).toEqual(['2 missing files', '0 changed files', '0 orphaned files'])
+	expect(page.vm.counts.map((count) => count.label)).toEqual([
+		'2 missing files',
+		'0 changed files',
+		'0 orphaned files',
+	])
 	expect(page.vm.findings).toHaveLength(2)
 	expect(page.vm.findings.map((finding) => page.vm.recordLink(finding))).toEqual([
 		'/index.php/apps/filinq/dossiers/d-301',
@@ -93,14 +116,30 @@ test('a finding of a schema without its own page links to the file', async () =>
 	axios.get.mockResolvedValue({ data: { run: null } })
 	const page = await render()
 
-	expect(page.vm.recordLink({ kind: 'changed', schema: 'somethingElse', record: 'x-1', fileId: 77 })).toBe('/index.php/f/77')
-	expect(page.vm.recordLink({ kind: 'changed', schema: 'documentVersion', record: 'v-1', fileId: 21 })).toBe('/index.php/apps/filinq/versions')
+	expect(
+		page.vm.recordLink({
+			kind: 'changed',
+			schema: 'somethingElse',
+			record: 'x-1',
+			fileId: 77,
+		}),
+	).toBe('/index.php/f/77')
+	expect(
+		page.vm.recordLink({
+			kind: 'changed',
+			schema: 'documentVersion',
+			record: 'v-1',
+			fileId: 21,
+		}),
+	).toBe('/index.php/apps/filinq/versions')
 	page.unmount()
 })
 
 test('"Check now" posts to the endpoint and shows the run it answers', async () => {
 	axios.get.mockResolvedValue({ data: { run: null } })
-	axios.post.mockResolvedValue({ data: { run: { ...TWO_MISSING, trigger: 'admin' } } })
+	axios.post.mockResolvedValue({
+		data: { run: { ...TWO_MISSING, trigger: 'admin' } },
+	})
 	const page = await render()
 
 	await page.vm.start()

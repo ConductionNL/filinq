@@ -14,18 +14,28 @@ import { lintMessage } from '../../src/services/templateLint.js'
 
 describe('template lint sentence edges', () => {
 	it('names a nameless image with a question mark', () => {
-		expect(lintMessage({ rule: 'image-missing-alt', position: 4, text: '' }))
-			.toBe('Image 4 (?) has no alternative text.')
+		expect(
+			lintMessage({ rule: 'image-missing-alt', position: 4, text: '' }),
+		).toBe('Image 4 (?) has no alternative text.')
 	})
 
 	it('answers an unknown rule with the rule itself', () => {
-		expect(lintMessage({ rule: 'contrast-too-low', position: 1, text: 'x' })).toBe('contrast-too-low')
-		expect(lintMessage({ rule: 'constructor', position: 1, text: 'x' })).toBe('constructor')
+		expect(
+			lintMessage({ rule: 'contrast-too-low', position: 1, text: 'x' }),
+		).toBe('contrast-too-low')
+		expect(lintMessage({ rule: 'constructor', position: 1, text: 'x' })).toBe(
+			'constructor',
+		)
 		expect(lintMessage({ rule: undefined })).toBe(undefined)
 	})
 
 	it('fills the table sentence in full', () => {
-		expect(lintMessage({ rule: 'table-without-headers', position: 2, text: 'Bedrag' }))
-			.toBe('Table 2 (starting with "Bedrag") has no header cells.')
+		expect(
+			lintMessage({
+				rule: 'table-without-headers',
+				position: 2,
+				text: 'Bedrag',
+			}),
+		).toBe('Table 2 (starting with "Bedrag") has no header cells.')
 	})
 })

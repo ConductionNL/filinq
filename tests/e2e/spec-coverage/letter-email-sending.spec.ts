@@ -53,7 +53,7 @@ const NO_ADDRESS = 'Deze ontvanger heeft geen e-mailadres'
 const NOT_SENT =
 	/The letter was not sent: the mail server did not accept it\.|De brief is niet verstuurd/
 const SENT_TO = new RegExp(
-	`(Sent to|Verstuurd naar) ${ADDRESS.replace(/\./g, '\\.')}`,
+	`(Sent to|Verstuurd naar) ${ADDRESS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
 )
 
 /**
@@ -180,7 +180,9 @@ test.describe('letter-email-sending: a letter goes out by email', () => {
 		const dialog = page.getByTestId('correspondence-send-dialog')
 		// By role: the switch's test id lands on its input, so the label text is
 		// not inside the element that carries it.
-		await dialog.getByRole('checkbox', { name: ATTACH_PDF }).check({ force: true })
+		await dialog
+			.getByRole('checkbox', { name: ATTACH_PDF })
+			.check({ force: true })
 		await dialog.getByRole('button', { name: SEND }).click()
 
 		await expect(page.getByTestId('correspondence-sent')).toBeVisible()

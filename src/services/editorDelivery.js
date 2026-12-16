@@ -51,16 +51,20 @@ export const SAVE_TIMEOUT_MS = 15000
  * @type {Readonly<Record<string, function(): unknown>>}
  */
 const CONNECTOR_COMMANDS = Object.freeze({
-	save: function() {
+	save: function () {
 		Api.Save()
 		return true
 	},
-	count: function() {
+	count: function () {
 		const found = Api.GetDocument().Search(Asc.scope.find, true)
 		return found ? found.length : 0
 	},
-	replace: function() {
-		Api.GetDocument().SearchAndReplace({ searchString: Asc.scope.find, replaceString: Asc.scope.replace, matchCase: true })
+	replace: function () {
+		Api.GetDocument().SearchAndReplace({
+			searchString: Asc.scope.find,
+			replaceString: Asc.scope.replace,
+			matchCase: true,
+		})
 		return true
 	},
 })
@@ -91,8 +95,9 @@ const connectorAdapter = {
 	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
 	 */
 	count(connector, find) {
-		return runCommand(connector, CONNECTOR_COMMANDS.count, { find })
-			.then((result) => Number(result ?? 0))
+		return runCommand(connector, CONNECTOR_COMMANDS.count, { find }).then(
+			(result) => Number(result ?? 0),
+		)
 	},
 
 	/**
@@ -104,8 +109,10 @@ const connectorAdapter = {
 	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
 	 */
 	replace(connector, { find, replace }) {
-		return runCommand(connector, CONNECTOR_COMMANDS.replace, { find, replace })
-			.then(() => undefined)
+		return runCommand(connector, CONNECTOR_COMMANDS.replace, {
+			find,
+			replace,
+		}).then(() => undefined)
 	},
 }
 
@@ -142,8 +149,15 @@ const postMessageAdapter = {
 				clearTimeout(timer)
 				events.removeEventListener('message', onMessage)
 				// "unmodified": nothing was unsaved, so the stored file is already what the user sees.
-				if (message.Values?.success === false && message.Values?.result !== 'unmodified') {
-					reject(new Error('The open editor refused to save the document, so it was not changed.'))
+				if (
+					message.Values?.success === false
+					&& message.Values?.result !== 'unmodified'
+				) {
+					reject(
+						new Error(
+							'The open editor refused to save the document, so it was not changed.',
+						),
+					)
 					return
 				}
 				resolve()
@@ -151,14 +165,22 @@ const postMessageAdapter = {
 
 			timer = setTimeout(() => {
 				events.removeEventListener('message', onMessage)
-				reject(new Error('The open editor did not confirm it saved the document, so it was not changed.'))
+				reject(
+					new Error(
+						'The open editor did not confirm it saved the document, so it was not changed.',
+					),
+				)
 			}, timeoutMs)
 
 			events.addEventListener('message', onMessage)
 			try {
 				post(target, {
 					MessageId: 'Action_Save',
-					Values: { DontTerminateEdit: true, DontSaveIfUnmodified: true, Notify: true },
+					Values: {
+						DontTerminateEdit: true,
+						DontSaveIfUnmodified: true,
+						Notify: true,
+					},
 				})
 			} catch (error) {
 				clearTimeout(timer)
@@ -224,12 +246,14 @@ export const EDITOR_ADAPTERS = Object.freeze({
  * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#scenario-an-unknown-suite-refuses-rather-than-guesses
  */
 export function resolveAdapter(name, suite = '') {
-	const adapter = Object.hasOwn(EDITOR_ADAPTERS, String(name)) ? EDITOR_ADAPTERS[name] : null
+	const adapter = Object.hasOwn(EDITOR_ADAPTERS, String(name))
+		? EDITOR_ADAPTERS[name]
+		: null
 	if (adapter === null) {
 		const label = suite !== '' ? suite : String(name ?? 'this editor')
 		throw new Error(
 			`The document is open in ${label}, which offers no way to apply an edit through the editor, `
-			+ 'so it was not changed. Close the document and the edit can be made directly.',
+				+ 'so it was not changed. Close the document and the edit can be made directly.',
 		)
 	}
 
@@ -281,21 +305,33 @@ export async function flushThenRead(editor, handle, read) {
  */
 export function replacementsOf(delivery) {
 	if (delivery?.delivery !== 'editor') {
-		throw new Error('This edit was not meant for the open editor, so it was not applied there.')
+		throw new Error(
+			'This edit was not meant for the open editor, so it was not applied there.',
+		)
 	}
 
-	const replacements = Array.isArray(delivery.replacements) ? delivery.replacements : []
+	const replacements = Array.isArray(delivery.replacements)
+		? delivery.replacements
+		: []
 	if (replacements.length === 0) {
 		throw new Error('The edit carries no replacements, so nothing was changed.')
 	}
 
 	return replacements.map((entry) => {
 		const keys = Object.keys(entry ?? {}).sort()
-		if (keys.join(',') !== 'find,replace' || typeof entry.find !== 'string' || typeof entry.replace !== 'string') {
-			throw new Error('An edit for the open editor must name the text to find and its replacement, and nothing else.')
+		if (
+			keys.join(',') !== 'find,replace'
+			|| typeof entry.find !== 'string'
+			|| typeof entry.replace !== 'string'
+		) {
+			throw new Error(
+				'An edit for the open editor must name the text to find and its replacement, and nothing else.',
+			)
 		}
 		if (entry.find.trim() === '') {
-			throw new Error('An edit for the open editor has no text to find, so nothing was changed.')
+			throw new Error(
+				'An edit for the open editor has no text to find, so nothing was changed.',
+			)
 		}
 
 		return { find: entry.find, replace: entry.replace }
@@ -334,11 +370,13 @@ export async function deliverEdit(delivery, handle, { read } = {}) {
 
 	const verifiable = counts.every((count) => count !== null)
 	if (verifiable === true) {
-		counts.forEach((count, index) => assertFoundOnce(replacements[index].find, count))
+		counts.forEach((count, index) =>
+			assertFoundOnce(replacements[index].find, count),
+		)
 	} else if (typeof read !== 'function') {
 		throw new Error(
 			`${suite !== '' ? suite : 'The open editor'} cannot report whether the text to change is still there, `
-			+ 'and the document cannot be re-read to confirm it, so it was not changed.',
+				+ 'and the document cannot be re-read to confirm it, so it was not changed.',
 		)
 	}
 
@@ -351,7 +389,9 @@ export async function deliverEdit(delivery, handle, { read } = {}) {
 		const text = textOf(await read())
 		for (const { find, replace } of replacements) {
 			if (replace.includes(find) === false && text.includes(find) === true) {
-				throw new Error(`The text "${find}" was not changed in the open document. Read it again and retry.`)
+				throw new Error(
+					`The text "${find}" was not changed in the open document. Read it again and retry.`,
+				)
 			}
 		}
 	}
@@ -369,10 +409,14 @@ export async function deliverEdit(delivery, handle, { read } = {}) {
  */
 function assertFoundOnce(find, count) {
 	if (count === 0) {
-		throw new Error(`The text "${find}" is no longer in the open document, so nothing was changed. Read it again.`)
+		throw new Error(
+			`The text "${find}" is no longer in the open document, so nothing was changed. Read it again.`,
+		)
 	}
 	if (count > 1) {
-		throw new Error(`The text "${find}" now occurs ${count} times in the open document, so nothing was changed. Read it again.`)
+		throw new Error(
+			`The text "${find}" now occurs ${count} times in the open document, so nothing was changed. Read it again.`,
+		)
 	}
 }
 
@@ -383,7 +427,11 @@ function assertFoundOnce(find, count) {
  * @return {string}
  */
 function textOf(read) {
-	const blocks = Array.isArray(read) ? read : (Array.isArray(read?.blocks) ? read.blocks : [])
+	const blocks = Array.isArray(read)
+		? read
+		: Array.isArray(read?.blocks)
+			? read.blocks
+			: []
 	return blocks.map((block) => String(block?.text ?? '')).join('\n')
 }
 
@@ -397,7 +445,11 @@ function textOf(read) {
  */
 function runCommand(connector, command, scope = {}) {
 	if (typeof connector?.callCommand !== 'function') {
-		return Promise.reject(new Error('The open editor exposes no automation connector, so the document was not changed.'))
+		return Promise.reject(
+			new Error(
+				'The open editor exposes no automation connector, so the document was not changed.',
+			),
+		)
 	}
 
 	globalThis.Asc = globalThis.Asc ?? {}
@@ -415,11 +467,20 @@ function runCommand(connector, command, scope = {}) {
  * @return {void}
  */
 function post(target, message) {
-	if (typeof target?.window?.postMessage !== 'function' || typeof target?.origin !== 'string' || target.origin === '') {
-		throw new Error('The open editor frame cannot be reached, so the document was not changed.')
+	if (
+		typeof target?.window?.postMessage !== 'function'
+		|| typeof target?.origin !== 'string'
+		|| target.origin === ''
+	) {
+		throw new Error(
+			'The open editor frame cannot be reached, so the document was not changed.',
+		)
 	}
 
-	target.window.postMessage(JSON.stringify({ ...message, SendTime: Date.now() }), target.origin)
+	target.window.postMessage(
+		JSON.stringify({ ...message, SendTime: Date.now() }),
+		target.origin,
+	)
 }
 
 /**
