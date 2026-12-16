@@ -33,37 +33,65 @@ test.describe('document-signing cancellation', () => {
 			initiatorUserId: 'admin',
 			recipients: [],
 		}
-		await page.route('**/apps/filinq/api/signing/requests/sr-cancel/audit', (route) =>
-			route.fulfill({
-				json: cancelled
-					? [{ id: 'a2', action: 'CANCELLED', actorDisplayName: 'admin', timestamp: '2026-12-15T10:00:00Z' }]
-					: [{ id: 'a1', action: 'INITIATED', actorDisplayName: 'admin', timestamp: '2026-12-15T09:00:00Z' }],
-			}),
+		await page.route(
+			'**/apps/filinq/api/signing/requests/sr-cancel/audit',
+			(route) =>
+				route.fulfill({
+					json: cancelled
+						? [
+								{
+									id: 'a2',
+									action: 'CANCELLED',
+									actorDisplayName: 'admin',
+									timestamp: '2026-12-15T10:00:00Z',
+								},
+							]
+						: [
+								{
+									id: 'a1',
+									action: 'INITIATED',
+									actorDisplayName: 'admin',
+									timestamp: '2026-12-15T09:00:00Z',
+								},
+							],
+				}),
 		)
-		await page.route('**/apps/filinq/api/signing/requests/sr-cancel', async (route) => {
-			const method = route.request().method()
-			if (method === 'DELETE') {
-				deletes.push(method)
-				cancelled = true
-				await route.fulfill({ json: {} })
-				return
-			}
-			await route.fulfill({
-				json: { ...base, status: cancelled ? 'CANCELLED' : 'PENDING' },
-			})
-		})
+		await page.route(
+			'**/apps/filinq/api/signing/requests/sr-cancel',
+			async (route) => {
+				const method = route.request().method()
+				if (method === 'DELETE') {
+					deletes.push(method)
+					cancelled = true
+					await route.fulfill({ json: {} })
+					return
+				}
+				await route.fulfill({
+					json: { ...base, status: cancelled ? 'CANCELLED' : 'PENDING' },
+				})
+			},
+		)
 
 		await go(page, 'signing/sr-cancel')
 
-		await expect(page.getByRole('heading', { name: 'Besluit-2026-041.pdf' }).first()).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Besluit-2026-041.pdf' }).first(),
+		).toBeVisible()
 		await expect(page.locator('.detail-grid')).toContainText('PENDING')
 
 		await page.getByTestId('signing-request-withdraw').click()
-		await page.getByRole('dialog').getByRole('button', { name: 'Withdraw', exact: true }).click()
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Withdraw', exact: true })
+			.click()
 
-		await expect(page.getByText('The signing request was withdrawn.')).toBeVisible()
+		await expect(
+			page.getByText('The signing request was withdrawn.'),
+		).toBeVisible()
 		await expect(page.locator('.detail-grid')).toContainText('CANCELLED')
-		await expect(page.locator('.signing-request-detail')).toContainText('CANCELLED')
+		await expect(page.locator('.signing-request-detail')).toContainText(
+			'CANCELLED',
+		)
 		expect(deletes).toHaveLength(1)
 		// The button is gone once the request is no longer open.
 		await expect(page.getByTestId('signing-request-withdraw')).toHaveCount(0)

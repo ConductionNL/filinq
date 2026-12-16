@@ -35,10 +35,18 @@ test.describe('consent-management legacy entity', () => {
 
 		await go(page, 'consent/consent-legacy')
 
-		await expect(page.getByRole('heading', { name: 'Jan de Vries' }).first()).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Jan de Vries' }).first(),
+		).toBeVisible()
 		const table = page.locator('.detail-table').first()
-		await expect(table.getByRole('row', { name: /Entity Text/ })).toContainText('Jan de Vries')
-		await expect(table.getByRole('row', { name: /Contact Email/ })).toContainText('jan@example.org')
-		await expect(table.getByRole('row', { name: /Contact Address/ })).toContainText('Dorpsstraat 1, Utrecht')
+		await expect(table.getByRole('row', { name: /Entity Text/ })).toContainText(
+			'Jan de Vries',
+		)
+		await expect(
+			table.getByRole('row', { name: /Contact Email/ }),
+		).toContainText('jan@example.org')
+		await expect(
+			table.getByRole('row', { name: /Contact Address/ }),
+		).toContainText('Dorpsstraat 1, Utrecht')
 	})
 })

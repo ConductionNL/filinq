@@ -93,9 +93,9 @@ test.describe('View signing request status', () => {
 	}) => {
 		const parallelId = await create(page, fileId, 'parallel', 'Parallel Signer')
 		await go(page, `signing/${parallelId}`)
-		await expect(
-			page.getByRole('heading', { name: `${DOC}.txt` }),
-		).toBeVisible({ timeout: 30000 })
+		await expect(page.getByRole('heading', { name: `${DOC}.txt` })).toBeVisible({
+			timeout: 30000,
+		})
 		const grid = page.locator('.detail-grid')
 		await expect(grid).toContainText('Status: PENDING')
 		await expect(grid).toContainText('Mode: parallel')
@@ -107,12 +107,19 @@ test.describe('View signing request status', () => {
 			.first()
 		await expect(row).toContainText('Waiting')
 
-		const sequentialId = await create(page, fileId, 'sequential', 'Sequential Signer')
+		const sequentialId = await create(
+			page,
+			fileId,
+			'sequential',
+			'Sequential Signer',
+		)
 		await go(page, `signing/${sequentialId}`)
-		await expect(
-			page.getByRole('heading', { name: `${DOC}.txt` }),
-		).toBeVisible({ timeout: 30000 })
+		await expect(page.getByRole('heading', { name: `${DOC}.txt` })).toBeVisible({
+			timeout: 30000,
+		})
 		await expect(page.locator('.detail-grid')).toContainText('Mode: sequential')
-		await expect(page.locator('.detail-grid')).not.toContainText('Mode: parallel')
+		await expect(page.locator('.detail-grid')).not.toContainText(
+			'Mode: parallel',
+		)
 	})
 })
