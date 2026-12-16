@@ -9,8 +9,16 @@ name: Documentation
 on:
   push:
     branches: [main]
+    paths:
+      - 'docs/**'
+      - 'openapi.json'
+      - '.github/workflows/documentation.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'docs/**'
+      - 'openapi.json'
+      - '.github/workflows/documentation.yml'
 
 permissions:
   contents: read
