@@ -67,6 +67,16 @@ function paragraphs(xml: string): string[] {
 	return xml.match(/<w:p[ >][\s\S]*?<\/w:p>/g) ?? []
 }
 
+/**
+ * The character data of an XML fragment: the text between its tags, joined.
+ *
+ * @param xml A paragraph's XML.
+ * @return Its text without markup.
+ */
+function textOf(xml: string): string {
+	return Array.from(xml.matchAll(/>([^<]*)</g), (m) => m[1]).join('')
+}
+
 test.describe('rich editing through the tool surface', () => {
 	let token = ''
 	let sessionId = ''
@@ -155,8 +165,8 @@ test.describe('rich editing through the tool surface', () => {
 		expect(after[index], "the target's runs are bold").toMatch(
 			/<w:b\s*\/>|<w:b w:val="(1|true)"\s*\/>/,
 		)
-		expect(after[index].replace(/<[^>]+>/g, ''), 'the text is untouched').toBe(
-			before[index].replace(/<[^>]+>/g, ''),
+		expect(textOf(after[index]), 'the text is untouched').toBe(
+			textOf(before[index]),
 		)
 		after.forEach((xml, i) => {
 			if (i !== index) {

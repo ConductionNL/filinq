@@ -308,7 +308,7 @@ test.describe('anonymization: the upload widget accepts ODT', () => {
 		await expect(fileInput(page)).toHaveAttribute('accept', /(^|,)\.odt(,|$)/)
 		await expect(fileInput(page)).toHaveAttribute(
 			'accept',
-			new RegExp(ODT_MIME.replace(/\./g, '\\.')),
+			new RegExp(ODT_MIME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
 		)
 
 		await fileInput(page).setInputFiles({

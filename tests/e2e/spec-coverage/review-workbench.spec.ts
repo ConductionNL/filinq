@@ -959,7 +959,9 @@ test.describe('the workbench on prepared documents', () => {
 			await dialog.getByTestId('policy-rule-bases').click()
 			await page
 				.getByRole('option', {
-					name: new RegExp(`^${GROUND.replace(/\./g, '\\.')}`),
+					name: new RegExp(
+						`^${GROUND.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+					),
 				})
 				.click()
 

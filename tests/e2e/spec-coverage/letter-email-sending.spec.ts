@@ -53,7 +53,7 @@ const NO_ADDRESS = 'Deze ontvanger heeft geen e-mailadres'
 const NOT_SENT =
 	/The letter was not sent: the mail server did not accept it\.|De brief is niet verstuurd/
 const SENT_TO = new RegExp(
-	`(Sent to|Verstuurd naar) ${ADDRESS.replace(/\./g, '\\.')}`,
+	`(Sent to|Verstuurd naar) ${ADDRESS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
 )
 
 /**
