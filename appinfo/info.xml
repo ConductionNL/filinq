@@ -64,7 +64,7 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
         `openregister` constraint in lib/Settings/filinq_register.json.
     -->
     <dependencies>
-        <php min-version="8.3" min-int-size="64"/>
+        <php min-version="8.4" min-int-size="64"/>
         <database min-version="10">pgsql</database>
         <database>sqlite</database>
         <database min-version="8.0">mysql</database>
