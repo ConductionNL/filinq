@@ -103,7 +103,7 @@ filinq/
 | Dependency | Version |
 |-----------|---------|
 | Nextcloud | 30 – 34 |
-| PHP | 8.3+ |
+| PHP | 8.4+ |
 | [OpenRegister](https://github.com/ConductionNL/openregister) | v0.2.14+ |
 | Presidio / OpenAnonymiser | optional — for entity recognition |
 
@@ -201,7 +201,7 @@ npm run build
 |-------|-----------|
 | Frontend | Vue 2.7, Pinia, @nextcloud/vue |
 | Build | Webpack 5, @nextcloud/webpack-vue-config |
-| Backend | PHP 8.3+, Nextcloud App Framework |
+| Backend | PHP 8.4+, Nextcloud App Framework |
 | Data | OpenRegister (PostgreSQL JSON objects) |
 | PDF | mPDF 8 |
 | Templates | Twig 3 |
