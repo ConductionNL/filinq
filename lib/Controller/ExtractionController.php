@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use Exception;
 use OCA\Filinq\Controller\Support\TranslatedErrorAnswer;
 use OCA\Filinq\Exception\ReceiptCaptureRefusedException;
@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
  *     correcting and capturing, each with the refusals it answers.
  */
 class ExtractionController extends Controller {
+
+	use AnswersMissingRecord;
 	use AnswersNotAuthenticated;
 
 	/**
@@ -213,7 +215,7 @@ class ExtractionController extends Controller {
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}

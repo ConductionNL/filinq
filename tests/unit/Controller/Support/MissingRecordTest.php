@@ -49,7 +49,7 @@ class MissingRecordTest extends TestCase {
 	 * @return void
 	 */
 	public function testDoesNotExistAnswers404(): void {
-		$answer = MissingRecord::answer(exception: new DoesNotExistException('Object not found'), message: 'Envelope not found');
+		$answer = (new MissingRecord())->answer(exception: new DoesNotExistException('Object not found'), message: 'Envelope not found');
 
 		$this->assertNotNull($answer);
 		$this->assertSame(404, $answer->getStatus());
@@ -64,10 +64,10 @@ class MissingRecordTest extends TestCase {
 	 */
 	public function testWrappedNotFoundIsRecognised(): void {
 		$wrapped = new RuntimeException('The batch could not be read', 0, new DoesNotExistException('gone'));
-		$this->assertTrue(MissingRecord::in(exception: $wrapped));
+		$this->assertTrue((new MissingRecord())->isMissing(exception: $wrapped));
 
 		$file = new RuntimeException('read failed', 0, new NotFoundException('no file'));
-		$this->assertTrue(MissingRecord::in(exception: $file));
+		$this->assertTrue((new MissingRecord())->isMissing(exception: $file));
 
 	}//end testWrappedNotFoundIsRecognised()
 
@@ -77,7 +77,7 @@ class MissingRecordTest extends TestCase {
 	 * @return void
 	 */
 	public function testCode404IsRecognised(): void {
-		$this->assertTrue(MissingRecord::in(exception: new RuntimeException('File not found: 0', 404)));
+		$this->assertTrue((new MissingRecord())->isMissing(exception: new RuntimeException('File not found: 0', 404)));
 
 	}//end testCode404IsRecognised()
 
@@ -89,8 +89,8 @@ class MissingRecordTest extends TestCase {
 	public function testOtherFailuresGiveNoAnswer(): void {
 		$failure = new RuntimeException('database down', 500, new Exception('connection refused'));
 
-		$this->assertFalse(MissingRecord::in(exception: $failure));
-		$this->assertNull(MissingRecord::answer(exception: $failure));
+		$this->assertFalse((new MissingRecord())->isMissing(exception: $failure));
+		$this->assertNull((new MissingRecord())->answer(exception: $failure));
 
 	}//end testOtherFailuresGiveNoAnswer()
 }//end class
