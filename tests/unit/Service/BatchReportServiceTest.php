@@ -206,7 +206,7 @@ class BatchReportServiceTest extends TestCase {
 			]
 		);
 
-		$rows = array_map('str_getcsv', explode("\n", trim($service->generateReport('abc'))));
+		$rows = array_map(static fn (string $line): array => str_getcsv($line, ',', '"', ''), explode("\n", trim($service->generateReport('abc'))));
 
 		$this->assertSame(['organisationName', 'organisationUuid'], array_slice($rows[0], -2));
 		$this->assertSame(['Gemeente A', 'org-a-uuid'], array_slice($rows[1], -2));
