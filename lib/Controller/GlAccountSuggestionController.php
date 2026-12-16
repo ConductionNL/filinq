@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use Exception;
 use OCA\Filinq\Controller\Support\TranslatedErrorAnswer;
 use OCA\Filinq\Kernel\Contracts\GlAccountSuggestionServiceInterface;
@@ -47,6 +47,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/ai-gl-account-suggestion/spec.md
  */
 class GlAccountSuggestionController extends Controller {
+
+	use AnswersMissingRecord;
 	use AnswersNotAuthenticated;
 
 	/**
@@ -113,7 +115,7 @@ class GlAccountSuggestionController extends Controller {
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
