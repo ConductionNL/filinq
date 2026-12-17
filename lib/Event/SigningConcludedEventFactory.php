@@ -62,13 +62,11 @@ class SigningConcludedEventFactory {
 		string $status,
 		?string $signedDocumentRef = null,
 	): SigningConcludedEvent {
-		$split = new RecipientSplit(request: $request);
-
 		return new SigningConcludedEvent(
 			signingRequestId: (string)($request['id'] ?? $request['uuid'] ?? ''),
 			status: $status,
 			signedDocumentRef: $signedDocumentRef,
-			signers: $split->signers(),
+			signers: (new RecipientSplit(request: $request))->signers(),
 			signedAt: ($request['signedAt'] ?? null),
 			provenance: new SigningProvenance(
 				sourceApp: (string)($request['sourceApp'] ?? ''),
@@ -79,7 +77,7 @@ class SigningConcludedEventFactory {
 				correlationId: (string)($request['correlationId'] ?? ''),
 			),
 			assuranceLevel: $this->resolveAssuranceLevel(request: $request),
-			accepted: $split->accepted(),
+			accepted: (new RecipientSplit(request: $request))->accepted(),
 		);
 
 	}//end create()

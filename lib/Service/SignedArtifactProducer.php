@@ -424,12 +424,11 @@ class SignedArtifactProducer {
 	 * @return array<string, mixed> The provider context.
 	 */
 	private function buildContext(array $request, ?array $verifiedActor): array {
-		// Signers and accept-only recipients apart (signing-accept-only-recipient D3).
-		$split   = new RecipientSplit(request: $request);
 		$context = [
 			'signer' => $this->resolveSignerLabel(verifiedActor: $verifiedActor),
-			'signers' => $split->signers(),
-			'accepted' => $split->accepted(),
+			// Signers and accept-only recipients apart (signing-accept-only-recipient D3).
+			'signers' => (new RecipientSplit(request: $request))->signers(),
+			'accepted' => (new RecipientSplit(request: $request))->accepted(),
 			'timestamp' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			'ip' => $this->request->getRemoteAddress(),
 			'level' => (string)($request['signatureLevel'] ?? 'SES'),
