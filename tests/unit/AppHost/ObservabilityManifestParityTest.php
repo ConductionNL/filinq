@@ -130,7 +130,7 @@ class ObservabilityManifestParityTest extends TestCase {
 		}
 
 		$expected = [
-			'documents_total' => ['type' => 'gauge',   'kind' => 'objectCount', 'schema' => 'document'],
+			'documents_total' => ['type' => 'gauge',   'kind' => 'objectCount', 'schema' => 'managedDocument'],
 			'templates_total' => ['type' => 'gauge',   'kind' => 'objectCount', 'schema' => 'template'],
 			'pdf_generations_total' => ['type' => 'counter', 'kind' => 'appConfig',   'key' => 'pdf_generations_total'],
 			'anonymizations_total' => ['type' => 'counter', 'kind' => 'appConfig',   'key' => 'anonymizations_total'],

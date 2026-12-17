@@ -194,7 +194,7 @@
 				"help": "Total number of documents",
 				"source": {
 					"kind": "objectCount",
-					"schema": "document"
+					"schema": "managedDocument"
 				}
 			},
 			{
