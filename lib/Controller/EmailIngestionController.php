@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\EmailDocumentRepositoryInterface;
 use OCA\Filinq\Kernel\Contracts\EmailIngestionServiceInterface;
@@ -44,6 +44,8 @@ use Throwable;
  * api/email-ingestion.
  */
 class EmailIngestionController extends Controller {
+
+	use AnswersMissingRecord;
 
 	/**
 	 * Constructor.
@@ -171,7 +173,7 @@ class EmailIngestionController extends Controller {
 
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $status);
 		} catch (Throwable $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}

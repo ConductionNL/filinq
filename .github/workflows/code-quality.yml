@@ -43,6 +43,7 @@ on:
       - main
       - 'stable*'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -137,7 +138,7 @@ jobs:
     # Every PR into main and stable* runs. The ADR-122 migration had made this
     # `github.event_name != 'pull_request'`, which skipped every PR; only a PR
     # headed by a leftover development branch is skipped.
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
@@ -152,7 +153,7 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: filinq
-      php-version: "8.3"
+      php-version: "8.4"
       # No `nextcloud-test-refs` override: the shared quality.yml derives the
       # Nextcloud matrix from appinfo/info.xml (min-version..max-version), so
       # every declared major — stable35 included — gets a leg and the tested

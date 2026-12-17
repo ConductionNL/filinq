@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\BridgeApiInterface;
@@ -49,6 +49,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
  */
 class BridgeController extends Controller {
+
+	use AnswersMissingRecord;
 
 	/**
 	 * Constructor.
@@ -175,7 +177,7 @@ class BridgeController extends Controller {
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}

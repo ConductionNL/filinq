@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use InvalidArgumentException;
 use OCA\Filinq\Service\MailArchive\MailArchiveImportService;
 use OCA\Filinq\Service\MailArchive\MailArchiveSettings;
@@ -48,6 +48,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-25-intake-mailbox-archive-import/specs/mailbox-archive-import/spec.md#requirement-an-archivist-starts-an-import-from-a-file-in-nextcloud-req-mai-001
  */
 class MailArchiveImportController extends Controller {
+
+	use AnswersMissingRecord;
 
 	/**
 	 * Constructor.
@@ -206,7 +208,7 @@ class MailArchiveImportController extends Controller {
 
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $code);
 		} catch (Throwable $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
