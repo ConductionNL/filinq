@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Event;
 
-use OCA\Filinq\Service\Signing\RecipientRole;
+use OCA\Filinq\Service\Signing\RecipientSplit;
 
 /**
  * Builds a SigningConcludedEvent from a persisted signing-request array.
@@ -62,11 +62,13 @@ class SigningConcludedEventFactory {
 		string $status,
 		?string $signedDocumentRef = null,
 	): SigningConcludedEvent {
+		$split = new RecipientSplit(request: $request);
+
 		return new SigningConcludedEvent(
 			signingRequestId: (string)($request['id'] ?? $request['uuid'] ?? ''),
 			status: $status,
 			signedDocumentRef: $signedDocumentRef,
-			signers: RecipientRole::split(request: $request)['signers'],
+			signers: $split->signers(),
 			signedAt: ($request['signedAt'] ?? null),
 			provenance: new SigningProvenance(
 				sourceApp: (string)($request['sourceApp'] ?? ''),
@@ -77,7 +79,7 @@ class SigningConcludedEventFactory {
 				correlationId: (string)($request['correlationId'] ?? ''),
 			),
 			assuranceLevel: $this->resolveAssuranceLevel(request: $request),
-			accepted: RecipientRole::split(request: $request)['accepted'],
+			accepted: $split->accepted(),
 		);
 
 	}//end create()
