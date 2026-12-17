@@ -135,7 +135,7 @@ class PublicationReadiness {
 			&& self::checksPassed(record: $record) === true
 			&& ($record['verificationVerdict'] ?? '') === RedactionVerdictRecorder::CLEAN
 			&& $accessible === true
-			&& PdfUaReadinessCheck::lets(gate: (string) ($record['pdfUaGate'] ?? PdfUaReadinessCheck::GATE_CLEAR)) === true;
+			&& (string) ($record['pdfUaGate'] ?? PdfUaReadinessCheck::GATE_CLEAR) !== PdfUaReadinessCheck::GATE_BLOCKING;
 
 	}//end isReady()
 

@@ -79,7 +79,7 @@ class PdfUaVerdictTagger {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-every-pdf-attached-to-an-openregister-object-is-checked-for-pdfua-req-ddpum-006
 	 */
-	public static function verdictOf(?array $report): string {
+	public function verdictOf(?array $report): string {
 		if ($report === null || is_bool($report['compliant'] ?? null) === false) {
 			return self::NOT_CHECKED;
 		}

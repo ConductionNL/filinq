@@ -83,7 +83,7 @@ class PdfUaAttachCheckJob extends QueuedJob {
 			return;
 		}
 
-		$this->tagger->tag(fileId: $fileId, verdict: PdfUaVerdictTagger::verdictOf(report: $this->check(file: $file)));
+		$this->tagger->tag(fileId: $fileId, verdict: $this->tagger->verdictOf(report: $this->check(file: $file)));
 
 	}//end run()
 
