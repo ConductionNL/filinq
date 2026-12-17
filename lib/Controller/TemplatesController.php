@@ -167,7 +167,7 @@ class TemplatesController extends Controller {
 
 		try {
 			$rows = array_map(
-				static fn (array|object $template): array => TemplateLeafRow::fromTemplate(template: $template),
+				[new TemplateLeafRow(), 'fromTemplate'],
 				$this->templateService->listForObject(register: $register, schema: $schema)
 			);
 

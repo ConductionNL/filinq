@@ -224,9 +224,10 @@ class TemplatesLeafProvider implements IntegrationProvider {
 	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.1
 	 */
 	public function list(string $register, string $schema, string $objectId, array $filters=[]): array {
-		$rows = [];
+		$leafRow = new TemplateLeafRow();
+		$rows    = [];
 		foreach ($this->templates->listForObject(register: $register, schema: $schema) as $template) {
-			$rows[] = TemplateLeafRow::fromTemplate(template: $template);
+			$rows[] = $leafRow->fromTemplate(template: $template);
 		}
 
 		return $rows;

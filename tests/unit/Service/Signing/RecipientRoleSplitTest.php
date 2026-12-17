@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
 use OCA\Filinq\Service\Signing\RecipientRole;
+use OCA\Filinq\Service\Signing\RecipientSplit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * Accept-only recipients are found by their role and kept apart from the signers.
  */
 #[CoversClass(RecipientRole::class)]
+#[CoversClass(RecipientSplit::class)]
 class RecipientRoleSplitTest extends TestCase {
 
 	/**
@@ -63,4 +65,21 @@ class RecipientRoleSplitTest extends TestCase {
 			RecipientRole::split(request: ['signerIds' => ['s1', 's2']])
 		);
 	}//end testSplitKeepsAcceptersOutOfTheSigners()
+
+	/**
+	 * The split object answers the same signers and accepters, ids as strings
+	 * for the accepters only.
+	 *
+	 * @return void
+	 */
+	public function testTheSplitObjectAnswersSignersAndAccepters(): void {
+		$split = new RecipientSplit(request: ['signerIds' => ['tenant', 7, 'officer'], 'accepterIds' => ['officer', 9]]);
+
+		$this->assertSame(['tenant', 7], $split->signers());
+		$this->assertSame(['officer', '9'], $split->accepted());
+
+		$empty = new RecipientSplit(request: []);
+		$this->assertSame([], $empty->signers());
+		$this->assertSame([], $empty->accepted());
+	}//end testTheSplitObjectAnswersSignersAndAccepters()
 }//end class

@@ -103,7 +103,7 @@ class DetectionProviderResolver {
 	 */
 	public function run(?string $organisationUuid, DetectionRequest $request): DetectionResult {
 		$provider = $this->forOrganisation(organisationUuid: $organisationUuid);
-		if ($provider->id() !== LlmDetectionProvider::ID) {
+		if ($provider->providerId() !== LlmDetectionProvider::ID) {
 			return $this->defaultProvider->detect(request: $request, text: '');
 		}
 

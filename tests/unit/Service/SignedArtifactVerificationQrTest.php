@@ -43,6 +43,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\SignedArtifactProducer
  * @uses \OCA\Filinq\Service\Signing\RecipientRole
+ * @uses \OCA\Filinq\Service\Signing\RecipientSplit
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
