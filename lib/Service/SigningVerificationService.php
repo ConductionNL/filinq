@@ -42,6 +42,22 @@ use RuntimeException;
  * @spec openspec/changes/digital-signing-integration/tasks.md#5-1
  */
 class SigningVerificationService implements SigningVerificationServiceInterface {
+
+	/**
+	 * The verdict for a token that resolves to nothing, in the shape of every other verdict.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public const UNKNOWN_VERDICT = [
+		'status' => 'unknown',
+		'fileName' => '',
+		'contentHash' => '',
+		'recordedAt' => '',
+		'signatures' => [],
+		'audit' => ['signatureCount' => 0, 'verifiedCount' => 0],
+		'seal' => null,
+	];
+
 	/**
 	 * Constructor
 	 *
@@ -184,15 +200,7 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.3
 	 */
 	public static function unknownVerdict(): array {
-		return [
-			'status' => 'unknown',
-			'fileName' => '',
-			'contentHash' => '',
-			'recordedAt' => '',
-			'signatures' => [],
-			'audit' => ['signatureCount' => 0, 'verifiedCount' => 0],
-			'seal' => null,
-		];
+		return self::UNKNOWN_VERDICT;
 	}//end unknownVerdict()
 
 	/**
