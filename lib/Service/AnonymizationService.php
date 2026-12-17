@@ -236,7 +236,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			return ['status' => 'failed', 'entityCounts' => [], 'reviewRequired' => false];
 		}
 
-		$counts = $this->fileEntityStats->countByType(entities: (array)($detected['entities'] ?? []));
+		$counts = FileEntityStatsService::countByType(entities: (array)($detected['entities'] ?? []));
 
 		if ($this->prohibited(fileId: $fileId) === true) {
 			return [
