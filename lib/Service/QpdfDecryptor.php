@@ -185,6 +185,8 @@ class QpdfDecryptor {
 	 * @param string             $input     What to write to its standard input.
 	 *
 	 * @return array{code: int, stdout: string, stderr: string}|null The outcome, or null when it could not start.
+	 *
+	 * @spec openspec/specs/pdf-password-removal/spec.md#requirement-the-password-is-used-once-and-never-kept-req-ppr-003
 	 */
 	protected function run(array $arguments, string $input): ?array {
 		if ($this->isExecutable() === false) {
