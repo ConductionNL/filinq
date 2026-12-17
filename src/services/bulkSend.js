@@ -102,22 +102,16 @@ export function isFinished(batch) {
  */
 export function reasonLabel(rejected) {
 	const detail = rejected.detail || ''
-	switch (rejected.reason) {
-		case 'no-recipient':
-			return t('filinq', 'No e-mail address or user')
-		case 'invalid-email':
-			return t('filinq', 'Not a valid e-mail address')
-		case 'unknown-user':
-			return t('filinq', 'No user {user} on this Nextcloud', { user: detail })
-		case 'duplicate':
-			return t('filinq', 'Same recipient as {row}', { row: detail })
-		case 'creation-failed':
-			return t('filinq', 'The request could not be made: {reason}', {
-				reason: detail,
-			})
-		default:
-			return rejected.reason
+	const labels = {
+		'no-recipient': t('filinq', 'No e-mail address or user'),
+		'invalid-email': t('filinq', 'Not a valid e-mail address'),
+		'unknown-user': t('filinq', 'No user {user} on this Nextcloud', { user: detail }),
+		duplicate: t('filinq', 'Same recipient as {row}', { row: detail }),
+		'creation-failed': t('filinq', 'The request could not be made: {reason}', {
+			reason: detail,
+		}),
 	}
+	return Object.hasOwn(labels, rejected.reason) ? labels[rejected.reason] : rejected.reason
 }
 
 /**
