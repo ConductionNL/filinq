@@ -87,7 +87,7 @@ class DetectionProviderResolverTest extends TestCase {
 			static fn (?string $organisationUuid): string => ($organisationUuid === 'org-a' ? 'llm' : 'default')
 		);
 		$this->llm = $this->createMock(LlmDetectionProvider::class);
-		$this->llm->method('id')->willReturn('llm');
+		$this->llm->method('providerId')->willReturn('llm');
 		$this->catalogue = $this->createMock(DetectionCatalogue::class);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
@@ -123,8 +123,8 @@ class DetectionProviderResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachOrganisationGetsItsOwnProvider(): void {
-		$this->assertSame('llm', $this->resolver->forOrganisation(organisationUuid: 'org-a')->id());
-		$this->assertSame('default', $this->resolver->forOrganisation(organisationUuid: 'org-b')->id());
+		$this->assertSame('llm', $this->resolver->forOrganisation(organisationUuid: 'org-a')->providerId());
+		$this->assertSame('default', $this->resolver->forOrganisation(organisationUuid: 'org-b')->providerId());
 
 		$this->llm->expects($this->never())->method('detect');
 		$this->catalogue->expects($this->never())->method('replace');

@@ -58,7 +58,7 @@ class DiwooMissingFields {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-every-publication-record-says-which-diwoo-fields-it-misses-req-wmw-001
 	 */
-	public function of(array $record): array {
+	public function missingIn(array $record): array {
 		$missing = [];
 		foreach (self::MANDATORY as $field) {
 			$value = ($record[$field] ?? null);
@@ -81,7 +81,7 @@ class DiwooMissingFields {
 	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-every-publication-record-says-which-diwoo-fields-it-misses-req-wmw-001
 	 */
 	public function annotate(array $record): array {
-		$record[self::FIELD] = $this->of(record: $record);
+		$record[self::FIELD] = $this->missingIn(record: $record);
 
 		return $record;
 
