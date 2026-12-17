@@ -163,7 +163,7 @@ class SigningMail {
 	 */
 	private function turnBody(array $signer, string $document, string $requestId): string {
 		if (trim((string)($signer['userId'] ?? '')) === '') {
-			$portal = PortalAddress::of(value: $signer['portalUrl'] ?? null);
+			$portal = PortalAddress::absoluteOrEmpty(value: $signer['portalUrl'] ?? null);
 			if ($portal !== '') {
 				return $this->l10n->t('It is your turn to act on %1$s. Sign or decline it in the portal: %2$s', [$document, $portal]);
 			}
