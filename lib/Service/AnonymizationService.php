@@ -424,11 +424,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// warning when it could not run. Before the read-back below, so the LLM
 		// relations are included.
 		$providerFields = $this->runDetectionProvider(
-			request: new DetectionRequest(
-				fileId: $fileId,
-				entityTypes: $entityTypes,
-				mode: [DetectionMode::Keep, DetectionMode::Reanalyse][(int) (bool) $force]
-			)
+			request: new DetectionRequest(fileId: $fileId, entityTypes: $entityTypes, mode: [DetectionMode::Keep, DetectionMode::Reanalyse][(int)(bool)$force])
 		);
 
 		// Custom-dictionary pass (custom-dictionary-recognition, design.md
