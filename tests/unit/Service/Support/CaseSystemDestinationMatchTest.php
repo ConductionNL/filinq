@@ -43,7 +43,7 @@ class CaseSystemDestinationMatchTest extends TestCase {
 	}//end testInlineDestinationIdIsStableAndUuidShaped()
 
 	/**
-	 * A template id matches its own destination; a namespace only a destination without a template.
+	 * A template id matches its own destination first; otherwise a namespace matches a destination without a template.
 	 *
 	 * @return void
 	 */
@@ -54,11 +54,11 @@ class CaseSystemDestinationMatchTest extends TestCase {
 			['id' => 'tpl', 'templateId' => 't1', 'templateNamespace' => 'hr'],
 		];
 
-		self::assertSame('tpl', $match->firstMatch(destinations: $destinations, template: ['id' => 't1', 'namespace' => 'hr'], byTemplate: true)['id']);
-		self::assertSame('ns', $match->firstMatch(destinations: $destinations, template: ['id' => 't1', 'namespace' => 'hr'], byTemplate: false)['id']);
-		self::assertNull($match->firstMatch(destinations: $destinations, template: ['id' => 't2'], byTemplate: true));
-		self::assertNull($match->firstMatch(destinations: $destinations, template: [], byTemplate: false));
-		self::assertNull($match->firstMatch(destinations: $destinations, template: ['namespace' => 'finance'], byTemplate: false));
+		self::assertSame('tpl', $match->firstMatch(destinations: $destinations, template: ['id' => 't1', 'namespace' => 'hr'])['id']);
+		self::assertSame('ns', $match->firstMatch(destinations: $destinations, template: ['id' => 't2', 'namespace' => 'hr'])['id']);
+		self::assertNull($match->firstMatch(destinations: $destinations, template: ['id' => 't2']));
+		self::assertNull($match->firstMatch(destinations: $destinations, template: []));
+		self::assertNull($match->firstMatch(destinations: $destinations, template: ['namespace' => 'finance']));
 	}//end testFirstMatchByTemplateAndByNamespace()
 
 	/**
