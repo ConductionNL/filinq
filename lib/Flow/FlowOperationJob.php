@@ -130,11 +130,7 @@ class FlowOperationJob extends QueuedJob {
 		);
 
 		try {
-			$outcome = $this->outcome(
-				operationClass: (string) ($argument['operationClass'] ?? ''),
-				config: (string) ($argument['config'] ?? ''),
-				run: $run
-			);
+			$outcome = $this->outcome(argument: $argument, run: $run);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Filinq Flow: the operation failed',
@@ -162,16 +158,19 @@ class FlowOperationJob extends QueuedJob {
 	/**
 	 * Resolve the operation, the owner and the file, and run the operation as the owner.
 	 *
-	 * @param string               $operationClass The operation class the run was queued for.
-	 * @param string               $config         The rule's stored options.
-	 * @param array<string, mixed> $run            The started run.
+	 * @param array<string, mixed> $argument The job argument: the operation class the run was queued for
+	 *                                       (`operationClass`) and the rule's stored options (`config`).
+	 * @param array<string, mixed> $run      The started run.
 	 *
 	 * @return FlowOperationOutcome The outcome.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless helper or named
 	 * constructor; an instance would add nothing.
 	 */
-	private function outcome(string $operationClass, string $config, array $run): FlowOperationOutcome {
+	private function outcome(array $argument, array $run): FlowOperationOutcome {
+		$operationClass = (string) ($argument['operationClass'] ?? '');
+		$config         = (string) ($argument['config'] ?? '');
+
 		if (in_array($operationClass, self::OPERATIONS, true) === false) {
 			return FlowOperationOutcome::failed(reason: self::REASON_INVALID, message: 'Unknown Flow operation');
 		}
