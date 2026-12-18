@@ -79,34 +79,58 @@ class PublishedCopyDelivery {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-3.3
 	 */
-	public function serve(?array $record, string $id, string $uid): Response {
+	public function serve(array|null $record, string $id, string $uid): Response {
 		$copy = $this->publishedCopy(record: $record);
 		if ($record === null || $copy === '') {
 			return $this->notFound();
 		}
 
-		if ($this->agreements === null) {
-			return new JSONResponse(['error' => 'Downloads are not available'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		$unaccepted = $this->unacceptedAgreement(agreements: $this->agreements, documents: [$copy, (string) ($record['documentFileRef'] ?? '')], uid: $uid);
-		if ($unaccepted !== null) {
-			return $unaccepted;
+		$refusal = $this->refusal(documents: [$copy, (string) ($record['documentFileRef'] ?? '')], uid: $uid);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
-			$file = $this->platform->readCopy(fileId: $copy, actor: $uid);
-			$response = new DataDownloadResponse($file->getContent(), $file->getName(), $file->getMimeType());
-			$this->downloads?->downloaded(fileId: (int) $file->getId(), version: '', route: DocumentDownloadLog::ROUTE_UI);
-
-			return $response;
+			return $this->download(copy: $copy, uid: $uid);
 		} catch (Throwable $e) {
-			$this->logger->warning('[PublicationDeliveryController] the published copy could not be read', ['record' => $id, 'error' => $e->getMessage()]);
-
-			return $this->notFound();
+			return $this->unreadable(id: $id, error: $e);
 		}
 
 	}//end serve()
+
+	/**
+	 * Log a published copy that could not be read, and answer 404.
+	 *
+	 * @param string    $id    The record id, for the log
+	 * @param Throwable $error Why the copy could not be read
+	 *
+	 * @return JSONResponse 404.
+	 */
+	private function unreadable(string $id, Throwable $error): JSONResponse {
+		$this->logger->warning('[PublicationDeliveryController] the published copy could not be read', ['record' => $id, 'error' => $error->getMessage()]);
+
+		return $this->notFound();
+
+	}//end unreadable()
+
+	/**
+	 * The published copy as a download, recorded in the document's trail.
+	 *
+	 * @param string $copy The published copy's file reference
+	 * @param string $uid  The caller
+	 *
+	 * @return DataDownloadResponse The file
+	 *
+	 * @throws Throwable When the copy cannot be read.
+	 */
+	private function download(string $copy, string $uid): DataDownloadResponse {
+		$file = $this->platform->readCopy(fileId: $copy, actor: $uid);
+		$response = new DataDownloadResponse($file->getContent(), $file->getName(), $file->getMimeType());
+		$this->downloads?->downloaded(fileId: (int) $file->getId(), version: '', route: DocumentDownloadLog::ROUTE_UI);
+
+		return $response;
+
+	}//end download()
 
 	/**
 	 * The published copy of a record that has been handed off or published, or '' when there is none.
@@ -127,23 +151,25 @@ class PublishedCopyDelivery {
 	}//end publishedCopy()
 
 	/**
-	 * The 409 answer for the first document whose download agreement the caller has not accepted, or null.
+	 * Why the caller may not download yet, or null.
 	 *
-	 * @param DownloadAgreementGateInterface $agreements The download conditions
-	 * @param list<string>                   $documents  The published copy and its source document
-	 * @param string                         $uid        The caller
+	 * 503 when no download conditions are wired in; 409 for the first document
+	 * whose download agreement the caller has not accepted.
 	 *
-	 * @return JSONResponse|null 409 with the agreement to accept, or null when every agreement is accepted
+	 * @param list<string> $documents The published copy and its source document
+	 * @param string       $uid       The caller
+	 *
+	 * @return JSONResponse|null 503, 409 with the agreement to accept, or null when every agreement is accepted
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-3.3
 	 */
-	private function unacceptedAgreement(DownloadAgreementGateInterface $agreements, array $documents, string $uid): ?JSONResponse {
-		foreach (array_unique($documents) as $document) {
-			if ($document === '') {
-				continue;
-			}
+	private function refusal(array $documents, string $uid): ?JSONResponse {
+		if ($this->agreements === null) {
+			return new JSONResponse(['error' => 'Downloads are not available'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
 
-			$decision = $agreements->check(document: $document, person: $uid);
+		foreach (array_filter(array_unique($documents), static fn (string $document): bool => $document !== '') as $document) {
+			$decision = $this->agreements->check(document: $document, person: $uid);
 			if (($decision['mayDownload'] ?? false) !== true) {
 				return new JSONResponse($decision + ['document' => $document], Http::STATUS_CONFLICT);
 			}
@@ -151,7 +177,7 @@ class PublishedCopyDelivery {
 
 		return null;
 
-	}//end unacceptedAgreement()
+	}//end refusal()
 
 	/**
 	 * The same answer for "not found" and "not yours".
