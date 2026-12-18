@@ -85,8 +85,7 @@ class ConsentUpdateHandlerTest extends TestCase {
 
 		$this->handler = new ConsentUpdateHandler(
 			logger: $this->mockLogger,
-			container: $this->mockContainer,
-			appManager: $this->mockAppManager
+			objects: new \OCA\Filinq\Service\DocumentObjectServiceResolver($this->mockContainer, $this->mockAppManager)
 		);
 
 	}//end setUp()
