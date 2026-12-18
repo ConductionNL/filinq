@@ -89,7 +89,7 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 					return $summary;
 				}
 
-				$outcome = $this->ingest(email: $email, dossierRef: $inbox['dossierRef'], source: $source);
+				$outcome = $this->ingest(email: $email, route: ['dossierRef' => $inbox['dossierRef'], 'source' => $source]);
 				$summary['processed']++;
 				$summary[$outcome]++;
 			}
@@ -174,13 +174,15 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 	/**
 	 * File one email.
 	 *
-	 * @param File   $email      The email in its inbox.
-	 * @param string $dossierRef The dossier.
-	 * @param string $source     How it arrived.
+	 * @param File                                       $email The email in its inbox.
+	 * @param array{dossierRef: string, source: string} $route The dossier it goes to and how it arrived.
 	 *
 	 * @return string filed, failed or duplicates.
 	 */
-	private function ingest(File $email, string $dossierRef, string $source): string {
+	private function ingest(File $email, array $route): string {
+		$dossierRef = $route['dossierRef'];
+		$source     = $route['source'];
+
 		$record = [
 			'sourceFileRef' => (string) $email->getId(),
 			'dossierRef' => $dossierRef,
