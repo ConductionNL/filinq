@@ -745,10 +745,14 @@ into OpenRegister with zero configuration-validation errors.
 
 ### Requirement: Governed document object schema (REQ-DREG-D01)
 
-The document register MUST declare a `document` schema in
+The document register MUST declare a `managedDocument` schema in
 `lib/Settings/filinq_register.json` under `components.schemas`, aligned to the
 VNG DRC *EnkelvoudigInformatieObject*, with `hardValidation: true` and
 `configuration.objectNameField: "title"`.
+
+The schema slug is `managedDocument`, not `document`: schema slugs are global
+on a shared OpenRegister and `document` is declared by dossiq and opencatalogi
+(the same holds for `managedDocumentType` and dossiq's `documentType`).
 
 The schema MUST carry business metadata (`title` required, `identifier`,
 `description`, `author`, `language`, `format`, `creationDate`, `receiptDate`,
@@ -769,8 +773,8 @@ endpoint.
 
 #### Scenario: Create and govern a document
 
-- **GIVEN** the document register is imported with the `document` schema
-- **WHEN** a client POSTs a document to `/api/objects/document` with `title`,
+- **GIVEN** the document register is imported with the `managedDocument` schema
+- **WHEN** a client POSTs a document to `/api/objects/managedDocument` with `title`,
   `documentType` and `confidentiality`
 - **THEN** the object is created with `status` at the lifecycle initial state
   and its name renders as `title`
@@ -780,7 +784,7 @@ endpoint.
 
 ### Requirement: Document type classification vocabulary (REQ-DREG-D02)
 
-The document register MUST declare a `documentType` schema in
+The document register MUST declare a `managedDocumentType` schema in
 `filinq_register.json` under `components.schemas`, aligned to the VNG ZTC
 *InformatieObjectType*, with `hardValidation: true`. It MUST carry `name`
 (required, name field), `description`, `identifier` (unique business key),
@@ -788,14 +792,14 @@ The document register MUST declare a `documentType` schema in
 (Archiefwet 1995 reference), a default `confidentiality`, and an `active`
 boolean (default true).
 
-A `document.documentType` value MUST reference a `documentType` object by slug
+A `managedDocument.documentType` value MUST reference a `managedDocumentType` object by slug
 or UUID; the reference is resolved at read time and is NOT enforced by an
 internal JSON-Schema `$ref` at register-import.
 
 #### Scenario: Classify a document by type
 
-- **GIVEN** a seeded `documentType` `besluit` with `retentionPeriod: P7Y`
-- **WHEN** a `document` is created with `documentType: "besluit"`
+- **GIVEN** a seeded `managedDocumentType` `besluit` with `retentionPeriod: P7Y`
+- **WHEN** a `managedDocument` is created with `documentType: "besluit"`
 - **THEN** the reference resolves on read to the `besluit` type object
 - **AND** the type's `retentionPeriod` and `selectielijstCategory` are
   available to consumers for retention decisions.
@@ -803,16 +807,16 @@ internal JSON-Schema `$ref` at register-import.
 ### Requirement: Seeded canonical document types and sample documents (REQ-DREG-D03)
 
 The document register MUST seed, under `components.objects`, a canonical Dutch
-government `documentType` starter set (at minimum `brief`, `besluit`, `rapport`,
+government `managedDocumentType` starter set (at minimum `brief`, `besluit`, `rapport`,
 `factuur`, `contract`, `notulen`, `beleidsstuk`), each with a realistic
-`retentionPeriod`, and 3–5 realistic `document` objects that reference the
+`retentionPeriod`, and 3–5 realistic `managedDocument` objects that reference the
 seeded types with distinct `status` and `confidentiality` values.
 
 #### Scenario: Seed data present after import
 
 - **GIVEN** a clean Filinq install or an upgrade
 - **WHEN** `SettingsInitializer::initialize()` imports the register
-- **THEN** the canonical `documentType` set and the sample `document` objects
+- **THEN** the canonical `managedDocumentType` set and the sample `managedDocument` objects
   exist and are queryable via the generic object routes.
 
 ### Requirement: Selectielijst placeholders resolved before production (REQ-DREG-D04)
@@ -826,7 +830,7 @@ category remains.
 
 @e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
-- **GIVEN** a seeded `documentType` still carries `selectielijstCategory:
+- **GIVEN** a seeded `managedDocumentType` still carries `selectielijstCategory:
   "TODO-brief"`
 - **WHEN** the seed-lint test runs
 - **THEN** it fails, blocking apply/done until real categories are supplied.
@@ -836,7 +840,7 @@ category remains.
 Adding the two schemas MUST include a bump of the `document` register's
 `info.version` so `ConfigurationService::importFromApp()` re-imports the
 configuration idempotently on upgrade. An import-roundtrip test MUST pin that
-the imported `document` schema retains `hardValidation`, its
+the imported `managedDocument` schema retains `hardValidation`, its
 `x-openregister-lifecycle` block, its `x-openregister-archival` block, and
 `configuration.objectNameField`. If the import path drops any key, an
 OpenRegister issue MUST be filed rather than a Filinq-side workaround added.
@@ -852,7 +856,7 @@ OpenRegister issue MUST be filed rather than a Filinq-side workaround added.
 
 ### Requirement: Documents relate to cases and objects (REQ-DREG-D06)
 
-The `document` schema MUST support relating a document to one or more cases
+The `managedDocument` schema MUST support relating a document to one or more cases
 (`relatedCases`) and arbitrary objects (`relatedObjects`) via string slug/UUID
 arrays, enabling "attach this document to that case/object" and "list all
 documents of type X" queries through OpenRegister's generic object search
@@ -860,7 +864,7 @@ without a bespoke Filinq endpoint.
 
 #### Scenario: Attach a document to a case
 
-- **GIVEN** a `document` object and a Procest `case`
+- **GIVEN** a `managedDocument` object and a Procest `case`
 - **WHEN** the document's `relatedCases` includes the case slug/UUID
 - **THEN** a consumer can query documents by related case and resolve the
   reference at read time.
