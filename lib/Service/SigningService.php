@@ -814,7 +814,7 @@ class SigningService implements SigningServiceInterface {
 		// Cross-app delegated-signing contract: a declined request is terminal —
 		// emit SigningConcludedEvent (status=declined) for a delegated request.
 		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
-		$this->completion()->mailDeclined(request: $request + ['id' => $requestId], signer: $signer, actorName: $actorDisplayName, reason: $reason);
+		$this->completion()->mailDeclined(request: $request + ['id' => $requestId], decline: [$signer, $actorDisplayName, $reason]);
 
 		$metadata = $this->actorResolver->actorAuditMetadata(verifiedActor: $verifiedActor);
 		$metadata['reason'] = $reason;

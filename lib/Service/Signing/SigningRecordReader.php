@@ -63,14 +63,7 @@ class SigningRecordReader {
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
 	public function requestBinding(): array {
-		$binding = $this->settingsService->resolveSigningRequestBinding();
-		if ($binding === null) {
-			throw new RegisterNotConfiguredException(
-				message: 'Signing request register/schema not configured'
-			);
-		}
-
-		return $binding;
+		return $this->configured(binding: $this->settingsService->resolveSigningRequestBinding(), what: 'Signing request');
 	}//end requestBinding()
 
 	/**
@@ -87,15 +80,28 @@ class SigningRecordReader {
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
 	public function signerBinding(): array {
-		$binding = $this->settingsService->resolveSignerRecordBinding();
+		return $this->configured(binding: $this->settingsService->resolveSignerRecordBinding(), what: 'Signer record');
+	}//end signerBinding()
+
+	/**
+	 * A resolved binding, or the refusal that names what is not configured.
+	 *
+	 * @param array{register: string, schema: string}|null $binding The binding the settings service resolved.
+	 * @param string                                       $what    What the binding is for, starting the message.
+	 *
+	 * @return array{register: string, schema: string} The binding.
+	 *
+	 * @throws RegisterNotConfiguredException When the binding is not configured.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function configured(array|null $binding, string $what): array {
 		if ($binding === null) {
-			throw new RegisterNotConfiguredException(
-				message: 'Signer record register/schema not configured'
-			);
+			throw new RegisterNotConfiguredException(message: $what.' register/schema not configured');
 		}
 
 		return $binding;
-	}//end signerBinding()
+	}//end configured()
 
 	/**
 	 * Normalise an ObjectService result to an array

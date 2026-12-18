@@ -286,10 +286,9 @@ class SigningCompletion {
 	/**
 	 * Mail the initiator that a signer declined, bound to the request.
 	 *
-	 * @param array<string, mixed> $request   The signing request, with its id.
-	 * @param array<string, mixed> $signer    The signer record that declined.
-	 * @param string               $actorName The acting user's name, when the record names nobody.
-	 * @param string               $reason    The reason given.
+	 * @param array<string, mixed> $request The signing request, with its id.
+	 * @param array{0: array<string, mixed>, 1: string, 2: string} $decline The signer record that declined, the acting
+	 *                                                              user's name when the record names nobody, and the reason given.
 	 *
 	 * @return void
 	 *
@@ -297,7 +296,8 @@ class SigningCompletion {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
 	 */
-	public function mailDeclined(array $request, array $signer, string $actorName, string $reason): void {
+	public function mailDeclined(array $request, array $decline): void {
+		[$signer, $actorName, $reason] = $decline;
 		if ($this->outputs->mail === null) {
 			return;
 		}
