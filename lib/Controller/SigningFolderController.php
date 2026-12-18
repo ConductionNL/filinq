@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use Exception;
-use InvalidArgumentException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\SigningFolderServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SigningMandateServiceInterface;
@@ -31,7 +29,6 @@ use OCA\Filinq\Service\ReadsCurrentUserId;
 use OCA\Filinq\Kernel\Contracts\SigningDelegationServiceInterface;
 use OCA\Filinq\Settings\FilinqAdmin;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -53,6 +50,7 @@ use Psr\Log\LoggerInterface;
  */
 class SigningFolderController extends Controller {
 	use ReadsCurrentUserId;
+	use AnswersSigningFolder;
 
 	/**
 	 * Constructor.
@@ -94,17 +92,13 @@ class SigningFolderController extends Controller {
 	public function folder(int $limit = 50, int $offset = 0): JSONResponse {
 		$userId = $this->currentUserId();
 		if ($userId === '') {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Not authenticated')],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return $this->notAuthenticated(message: $this->l10n->t('Not authenticated'));
 		}
 
-		try {
-			return new JSONResponse($this->folderService->folder(userId: $userId, limit: $limit, offset: $offset));
-		} catch (Exception $e) {
-			return $this->errorResponse(message: 'Failed to read the signing folder', exception: $e);
-		}
+		return $this->guarded(
+			work: fn (): JSONResponse => new JSONResponse($this->folderService->folder(userId: $userId, limit: $limit, offset: $offset)),
+			failure: 'Failed to read the signing folder'
+		);
 
 	}//end folder()
 
@@ -119,27 +113,20 @@ class SigningFolderController extends Controller {
 	public function signFolder(): JSONResponse {
 		$userId = $this->currentUserId();
 		if ($userId === '') {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Not authenticated')],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return $this->notAuthenticated(message: $this->l10n->t('Not authenticated'));
 		}
 
 		$requestIds = $this->request->getParam('requestIds', []);
 		if (is_array($requestIds) === false || $requestIds === []) {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Select at least one document to sign')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->badRequest(message: $this->l10n->t('Select at least one document to sign'));
 		}
 
-		try {
-			return new JSONResponse(
+		return $this->guarded(
+			work: fn (): JSONResponse => new JSONResponse(
 				$this->folderService->signSelection(requestIds: $requestIds, userId: $userId)
-			);
-		} catch (Exception $e) {
-			return $this->errorResponse(message: 'Failed to sign the selection', exception: $e);
-		}
+			),
+			failure: 'Failed to sign the selection'
+		);
 
 	}//end signFolder()
 
@@ -152,11 +139,10 @@ class SigningFolderController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function mandates(): JSONResponse {
-		try {
-			return new JSONResponse(['mandates' => $this->mandateService->declarations()]);
-		} catch (Exception $e) {
-			return $this->errorResponse(message: 'Failed to read the mandate declarations', exception: $e);
-		}
+		return $this->guarded(
+			work: fn (): JSONResponse => new JSONResponse(['mandates' => $this->mandateService->declarations()]),
+			failure: 'Failed to read the mandate declarations'
+		);
 
 	}//end mandates()
 
@@ -173,24 +159,19 @@ class SigningFolderController extends Controller {
 		$groups = $this->request->getParam('groups', []);
 		$rule = (string)$this->request->getParam('rule', '');
 
-		try {
-			$declaration = $this->mandateService->declareMandate(
-				typeReference: $typeReference,
-				groups: (array)$groups,
-				rule: $rule
-			);
-
-			return new JSONResponse(['typeReference' => $typeReference, 'mandate' => $declaration]);
-		} catch (InvalidArgumentException $e) {
-			// The message here is about the caller's own input, names no
-			// record and cannot probe for one, so it is returned verbatim.
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		} catch (Exception $e) {
-			return $this->errorResponse(message: 'Failed to record the mandate', exception: $e);
-		}//end try
+		return $this->guardedInput(
+			work: fn (): JSONResponse => new JSONResponse(
+				[
+					'typeReference' => $typeReference,
+					'mandate'       => $this->mandateService->declareMandate(
+						typeReference: $typeReference,
+						groups: (array)$groups,
+						rule: $rule
+					),
+				]
+			),
+			failure: 'Failed to record the mandate'
+		);
 
 	}//end declareMandate()
 
@@ -206,13 +187,12 @@ class SigningFolderController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function withdrawMandate(string $typeApp, string $typeSchema): JSONResponse {
-		try {
-			$withdrawn = $this->mandateService->withdrawMandate($typeApp . '/' . $typeSchema);
-
-			return new JSONResponse(['withdrawn' => $withdrawn]);
-		} catch (Exception $e) {
-			return $this->errorResponse(message: 'Failed to withdraw the mandate', exception: $e);
-		}
+		return $this->guarded(
+			work: fn (): JSONResponse => new JSONResponse(
+				['withdrawn' => $this->mandateService->withdrawMandate($typeApp . '/' . $typeSchema)]
+			),
+			failure: 'Failed to withdraw the mandate'
+		);
 
 	}//end withdrawMandate()
 
@@ -230,11 +210,11 @@ class SigningFolderController extends Controller {
 			return $this->noDelegations(userId: $userId);
 		}
 
-		try {
-			return new JSONResponse($this->delegations->forUser(userId: $userId));
-		} catch (Exception $e) {
-			return $this->errorResponse(message: 'Failed to read the delegations', exception: $e);
-		}
+		$delegations = $this->delegations;
+		return $this->guarded(
+			work: fn (): JSONResponse => new JSONResponse($delegations->forUser(userId: $userId)),
+			failure: 'Failed to read the delegations'
+		);
 
 	}//end delegations()
 
@@ -252,22 +232,19 @@ class SigningFolderController extends Controller {
 			return $this->noDelegations(userId: $userId);
 		}
 
-		try {
-			$delegation = $this->delegations->declare(
-				delegator: $userId,
-				delegate: (string) $this->request->getParam('delegate', ''),
-				from: (string) $this->request->getParam('from', ''),
-				until: (string) $this->request->getParam('until', ''),
-				types: (array) $this->request->getParam('types', [])
-			);
-
-			return new JSONResponse(data: $delegation, statusCode: Http::STATUS_CREATED);
-		} catch (InvalidArgumentException $e) {
-			// About the caller's own input; it names no record.
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
-		} catch (Exception $e) {
-			return $this->errorResponse(message: 'Failed to record the delegation', exception: $e);
-		}
+		$delegations = $this->delegations;
+		return $this->guardedInput(
+			work: fn (): JSONResponse => $this->created(
+				data: $delegations->declare(
+					delegator: $userId,
+					delegate: (string) $this->request->getParam('delegate', ''),
+					from: (string) $this->request->getParam('from', ''),
+					until: (string) $this->request->getParam('until', ''),
+					types: (array) $this->request->getParam('types', [])
+				)
+			),
+			failure: 'Failed to record the delegation'
+		);
 
 	}//end declareDelegation()
 
@@ -287,55 +264,17 @@ class SigningFolderController extends Controller {
 			return $this->noDelegations(userId: $userId);
 		}
 
-		try {
-			if ($this->delegations->withdraw(id: $id, delegator: $userId) === false) {
-				return new JSONResponse(data: ['error' => $this->l10n->t('Delegation not found')], statusCode: Http::STATUS_NOT_FOUND);
-			}
+		$delegations = $this->delegations;
+		return $this->guarded(
+			work: function () use ($delegations, $id, $userId): JSONResponse {
+				if ($delegations->withdraw(id: $id, delegator: $userId) === false) {
+					return $this->notFound(message: $this->l10n->t('Delegation not found'));
+				}
 
-			return new JSONResponse(['withdrawn' => true]);
-		} catch (Exception $e) {
-			return $this->errorResponse(message: 'Failed to withdraw the delegation', exception: $e);
-		}
-
-	}//end withdrawDelegation()
-
-	/**
-	 * The answer without a session, or without the delegation store.
-	 *
-	 * @param string $userId The caller, '' without a session.
-	 *
-	 * @return JSONResponse 401 or 503.
-	 */
-	private function noDelegations(string $userId): JSONResponse {
-		if ($userId === '') {
-			return new JSONResponse(data: ['error' => $this->l10n->t('Not authenticated')], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		return new JSONResponse(data: ['error' => $this->l10n->t('Delegated signing is not available')], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
-
-	}//end noDelegations()
-
-	/**
-	 * One generic error body, with the detail in the log.
-	 *
-	 * The signing endpoints deliberately never return an exception message:
-	 * distinct text confirms whether a request id exists even when the status
-	 * code does not (filinq#100). The folder keeps that contract.
-	 *
-	 * @param string $message The generic message.
-	 * @param Exception $exception The exception, logged and not returned.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-10-09-signing-folder-across-cases/specs/document-signing/spec.md
-	 */
-	private function errorResponse(string $message, Exception $exception): JSONResponse {
-		$this->logger->error($message . ': ' . $exception->getMessage(), ['exception' => $exception]);
-
-		return new JSONResponse(
-			['error' => $this->l10n->t($message)],
-			Http::STATUS_INTERNAL_SERVER_ERROR
+				return new JSONResponse(['withdrawn' => true]);
+			},
+			failure: 'Failed to withdraw the delegation'
 		);
 
-	}//end errorResponse()
+	}//end withdrawDelegation()
 }//end class
