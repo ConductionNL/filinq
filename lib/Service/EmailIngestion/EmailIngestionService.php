@@ -180,14 +180,11 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 	 * @return string filed, failed or duplicates.
 	 */
 	private function ingest(File $email, array $route): string {
-		$dossierRef = $route['dossierRef'];
-		$source     = $route['source'];
-
 		$record = [
 			'sourceFileRef' => (string) $email->getId(),
-			'dossierRef' => $dossierRef,
+			'dossierRef' => $route['dossierRef'],
 			'contentHash' => $this->handling->reader->contentHash(file: $email),
-			'ingestSource' => $source,
+			'ingestSource' => $route['source'],
 			'ingestedAt' => $this->now(),
 		];
 
@@ -198,7 +195,7 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 
 			$record += $this->handling->reader->read(file: $email);
 			$duplicate = $this->repository->findFiledDuplicate(
-				dossierRef: $dossierRef,
+				dossierRef: $route['dossierRef'],
 				contentHash: $record['contentHash'],
 				messageId: (string) ($record['messageId'] ?? '')
 			);
@@ -207,7 +204,7 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 				return 'duplicates';
 			}
 
-			$filed = $this->handling->filing->file(email: $email, dossierRef: $dossierRef);
+			$filed = $this->handling->filing->file(email: $email, dossierRef: $route['dossierRef']);
 		} catch (EmailNotFiled $e) {
 			return $this->fail(record: $record, reason: $e->getMessage());
 		}

@@ -168,22 +168,19 @@ class FlowOperationJob extends QueuedJob {
 	 * constructor; an instance would add nothing.
 	 */
 	private function outcome(array $argument, array $run): FlowOperationOutcome {
-		$operationClass = (string) ($argument['operationClass'] ?? '');
-		$config         = (string) ($argument['config'] ?? '');
-
-		if (in_array($operationClass, self::OPERATIONS, true) === false) {
+		if (in_array((string) ($argument['operationClass'] ?? ''), self::OPERATIONS, true) === false) {
 			return FlowOperationOutcome::failed(reason: self::REASON_INVALID, message: 'Unknown Flow operation');
 		}
 
-		$operation = $this->container->get($operationClass);
+		$operation = $this->container->get((string) ($argument['operationClass'] ?? ''));
 		if ($operation instanceof AbstractFileOperation === false) {
 			return FlowOperationOutcome::failed(reason: self::REASON_INVALID, message: 'Unknown Flow operation');
 		}
 
 		try {
 			// The options are checked again: a rule stored before a profile was removed is still refused.
-			$operation->validateOperation(name: '', checks: [], operation: $config);
-			$options = $operation->decodeConfig(operation: $config);
+			$operation->validateOperation(name: '', checks: [], operation: (string) ($argument['config'] ?? ''));
+			$options = $operation->decodeConfig(operation: (string) ($argument['config'] ?? ''));
 		} catch (Throwable $e) {
 			return FlowOperationOutcome::failed(reason: self::REASON_INVALID, message: $e->getMessage());
 		}

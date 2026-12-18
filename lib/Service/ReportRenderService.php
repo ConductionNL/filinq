@@ -272,24 +272,21 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	 * @throws Exception If rendering fails.
 	 */
 	private function renderOne(array $job, array $data): string {
-		$template = $job['template'];
-		$options  = $job['options'];
-
-		$huisstijl = $this->renderPipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null));
+		$huisstijl = $this->renderPipeline->loadHuisstijl(huisstijlId: ($job['options']['huisstijlId'] ?? null));
 		$renderResult = $this->renderPipeline->renderWithHuisstijl(
-			templateContent: (string)($template['content'] ?? ''),
+			templateContent: (string)($job['template']['content'] ?? ''),
 			data: $data,
 			huisstijl: $huisstijl
 		);
 
-		if ((string)($options['outputQuality'] ?? 'screen') === 'print') {
+		if ((string)($job['options']['outputQuality'] ?? 'screen') === 'print') {
 			$converted = $this->pdfa3Service->convertHtml(
 				html: $renderResult['html'],
-				metadata: ['title' => (string)($template['name'] ?? 'Report')],
+				metadata: ['title' => (string)($job['template']['name'] ?? 'Report')],
 				attachments: [],
 				options: [
-					'format' => $template['format'] ?? 'A4',
-					'orientation' => $template['orientation'] ?? 'P',
+					'format' => $job['template']['format'] ?? 'A4',
+					'orientation' => $job['template']['orientation'] ?? 'P',
 				]
 			);
 
@@ -297,9 +294,9 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		}
 
 		$pdfOptions = $this->renderPipeline->buildPdfOptions(
-			template: $template,
+			template: $job['template'],
 			huisstijl: $huisstijl,
-			options: $options
+			options: $job['options']
 		);
 
 		return $this->renderPipeline->produceOutput(

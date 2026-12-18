@@ -196,10 +196,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 * an instance would add nothing.
 	 */
 	private function sealed(string $requestId, array $caller): array {
-		$callerScope = $caller['scope'];
-		$userId      = $caller['userId'];
-
-		$request = $this->signing->getRequest(requestId: $requestId, callerUserId: $callerScope);
+		$request = $this->signing->getRequest(requestId: $requestId, callerUserId: $caller['scope']);
 		if ($request === null) {
 			throw new WaarmerkRefusedException(message: 'Signing request not found', status: 404);
 		}
@@ -234,7 +231,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 		);
 
 		$name = SealedArtifact::siblingName(sourceName: (string) ($request['documentName'] ?? 'document'), suffix: 'bewijsdocument');
-		$artifact = $this->waarmerk->prepare(pdf: $pdf, documentName: $name, userId: $userId, sealType: 'signing-evidence');
+		$artifact = $this->waarmerk->prepare(pdf: $pdf, documentName: $name, userId: $caller['userId'], sealType: 'signing-evidence');
 
 		return ['artifact' => $artifact, 'name' => $name, 'document' => $document];
 

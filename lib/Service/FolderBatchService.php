@@ -189,12 +189,11 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 * @throws Exception If input is invalid, folder is not found, not a folder, empty, or too large
 	 */
 	private function createBatchFromFolder(array $source, bool $recursive): array {
-		$folderId   = $source['folderId'];
 		$userId     = $this->getCurrentUserId();
 		$userFolder = $this->rootFolder->getUserFolder($userId);
 
 		$node = $this->enumerator->resolveFolder(
-			folderId: $folderId,
+			folderId: $source['folderId'],
 			folderPath: $source['folderPath'],
 			userFolder: $userFolder
 		);
@@ -230,7 +229,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 		$this->scheduleExtraction(batchId: $batch['batchId']);
 
 		$inputMethod = 'path';
-		if ($folderId !== null) {
+		if ($source['folderId'] !== null) {
 			$inputMethod = 'id';
 		}
 

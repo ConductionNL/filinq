@@ -634,14 +634,11 @@ class ProhibitionGateService {
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
 	 */
 	private function collectMissingMatches(array $matches, array $request): array {
-		$released        = $request['released'];
-		$requestEntities = $request['entities'];
-
 		$threshold = $this->getHighConfidenceThreshold();
 
 		// Build the request entity value set for fast lookup.
 		$requestValues = [];
-		foreach ($requestEntities as $ent) {
+		foreach ($request['entities'] as $ent) {
 			$val = (string)($ent['value'] ?? $ent['text'] ?? '');
 			if ($val !== '') {
 				$requestValues[mb_strtolower($val)] = true;
@@ -654,7 +651,7 @@ class ProhibitionGateService {
 
 			// Released by a valid override, or low-confidence with no override:
 			// not required in entities[].
-			if (isset($released[$key]) === true || (float)$match['confidence'] < $threshold) {
+			if (isset($request['released'][$key]) === true || (float)$match['confidence'] < $threshold) {
 				continue;
 			}
 

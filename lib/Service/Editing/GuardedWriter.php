@@ -177,12 +177,7 @@ class GuardedWriter {
 				);
 			}
 
-			$written = $this->write(
-				uid: $uid,
-				target: $this->targetFor(file: $file, mode: $mode),
-				bytes: $edited['bytes'],
-				lock: $lock
-			);
+			$written = $this->write(uid: $uid, target: $this->targetFor(file: $file, mode: $mode), bytes: $edited['bytes'], lock: $lock);
 
 			return ([
 				'fileId' => $written['fileId'],
