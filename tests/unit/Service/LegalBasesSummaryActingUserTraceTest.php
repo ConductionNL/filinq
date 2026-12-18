@@ -156,8 +156,7 @@ class LegalBasesSummaryActingUserTraceTest extends TestCase {
 			pdfWriter: $pdfWriter,
 			userSession: $session,
 			data: new DossierSummaryDataService(
-				rootFolder: $rootFolder,
-				userSession: $session,
+				folders: new \OCA\Filinq\Service\DossierFolderResolver($rootFolder, $session),
 				appManager: $apps,
 				container: $container,
 				logger: $logger

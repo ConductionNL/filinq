@@ -108,8 +108,7 @@ class DossierObjectRepositoryTest extends TestCase {
 		return new DossierObjectRepository(
 			$this->appManager,
 			$this->container,
-			$this->rootFolder,
-			$this->userSession,
+			new \OCA\Filinq\Service\DossierFolderResolver($this->rootFolder, $this->userSession),
 			$this->logger
 		);
 
