@@ -61,7 +61,7 @@ jobs:
           echo "tags=$tags" >> "$GITHUB_OUTPUT"
           echo "Building $tag as $tags"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.release.outputs.tag }}
 
