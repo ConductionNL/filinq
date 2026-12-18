@@ -55,6 +55,53 @@ final class QrMaskPenalty {
 	}//end flips()
 
 	/**
+	 * The modules with a mask applied to every module outside the function patterns.
+	 *
+	 * @param array<int, array<int, bool>> $modules  The matrix, by [row][column].
+	 * @param array<int, array<int, bool>> $function Whether a module is a function pattern, by [row][column].
+	 * @param int                          $mask     The mask number, 0 to 7.
+	 *
+	 * @return array<int, array<int, bool>> The masked matrix.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
+	 */
+	public function apply(array $modules, array $function, int $mask): array {
+		$size = count($modules);
+		for ($row = 0; $row < $size; $row++) {
+			for ($column = 0; $column < $size; $column++) {
+				if ($function[$row][$column] === false && $this->flips(mask: $mask, row: $row, column: $column) === true) {
+					$modules[$row][$column] = !$modules[$row][$column];
+				}
+			}
+		}
+
+		return $modules;
+	}//end apply()
+
+	/**
+	 * The candidate with the lowest penalty; the first one on a tie.
+	 *
+	 * @param array<int, array<int, array<int, bool>>> $candidates The masked matrices, by mask number.
+	 *
+	 * @return array<int, array<int, bool>> The chosen matrix.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
+	 */
+	public function lowest(array $candidates): array {
+		$best        = array_shift($candidates);
+		$bestPenalty = $this->penalty(matrix: $best);
+		foreach ($candidates as $candidate) {
+			$penalty = $this->penalty(matrix: $candidate);
+			if ($penalty < $bestPenalty) {
+				$best        = $candidate;
+				$bestPenalty = $penalty;
+			}
+		}
+
+		return $best;
+	}//end lowest()
+
+	/**
 	 * The ISO 18004 penalty of a masked matrix: runs, 2x2 blocks, finder-like
 	 * sequences and dark balance.
 	 *

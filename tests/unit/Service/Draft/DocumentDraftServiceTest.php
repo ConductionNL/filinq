@@ -27,11 +27,11 @@ use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
 use OCA\Filinq\Service\Draft\DocumentDraftService;
 use OCA\Filinq\Service\Draft\DraftHtmlSanitizer;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Creating renders and saves without filing or logging; finishing files and
@@ -214,8 +214,8 @@ class DocumentDraftServiceTest extends TestCase {
 
 	public function testACorrespondenceDraftIsLoggedAsCorrespondenceNotAsAGeneratedDocument(): void {
 		$this->objects->method('find')->willReturn($this->storedDraft(['origin' => 'correspondence']));
-		$this->documents->expects($this->never())->method('generateFromHtml');
-		$this->documents->expects($this->once())->method('produceFromHtml')
+		$this->documents->expects($this->once())->method('generateFromHtml')
+			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), null)
 			->willReturn(['content' => '%PDF', 'format' => 'pdf', 'metadata' => [], 'warnings' => []]);
 		$this->correspondence->expects($this->once())->method('logFinishedDraft')
 			->with('template-1', 'Algemene brief', [['register' => 'r', 'schema' => 's', 'id' => 'o-1']], $this->arrayHasKey('userId'), 'draft-9', 'alice')
