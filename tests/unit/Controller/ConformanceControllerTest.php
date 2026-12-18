@@ -100,7 +100,7 @@ class ConformanceControllerTest extends TestCase {
 			$this->clock()
 		);
 
-		return new ConformanceController($this->createMock(IRequest::class), $conformance, $root, $session, $l10n, new NullLogger());
+		return new ConformanceController($this->createMock(IRequest::class), $conformance, new \OCA\Filinq\Service\OwnFileResolver($root, $session), $l10n, new NullLogger());
 
 	}//end controller()
 

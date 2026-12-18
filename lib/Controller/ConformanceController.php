@@ -29,15 +29,14 @@ use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\ConformanceServiceInterface;
 use OCA\Filinq\Settings\FilinqAdmin;
+use OCA\Filinq\Service\OwnFileResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -52,8 +51,7 @@ class ConformanceController extends Controller {
 	 *
 	 * @param IRequest           $request     The request.
 	 * @param ConformanceServiceInterface $conformance The conformance check.
-	 * @param IRootFolder        $rootFolder  The file tree.
-	 * @param IUserSession       $userSession The session.
+	 * @param OwnFileResolver $ownFiles The caller's own files.
 	 * @param IL10N              $l10n        Translations.
 	 * @param LoggerInterface    $logger      The log.
 	 *
@@ -62,8 +60,7 @@ class ConformanceController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly ConformanceServiceInterface $conformance,
-		private readonly IRootFolder $rootFolder,
-		private readonly IUserSession $userSession,
+		private readonly OwnFileResolver $ownFiles,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 	) {
