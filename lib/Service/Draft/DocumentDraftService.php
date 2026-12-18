@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Draft;
 
-use DateInterval;
-use DateTimeInterface;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\CorrespondenceServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
@@ -179,9 +177,12 @@ class DocumentDraftService {
 		$isLetter   = ($draft['origin'] ?? '') === 'correspondence';
 
 		$html = $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? ''));
+		// A letter is recorded as correspondence below, not as a generatedDocument.
 		if ($isLetter === true) {
 			$result = $this->documents->produceFromHtml(templateId: $templateId, html: $html, dataRefs: $dataRefs, options: $options);
-		} else {
+		}
+
+		if ($isLetter === false) {
 			$result = $this->documents->generateFromHtml(
 				templateId: $templateId,
 				html: $html,
@@ -299,7 +300,7 @@ class DocumentDraftService {
 	 * @return string ISO 8601.
 	 */
 	private function expiresAt(): string {
-		return $this->time->now()->add(new DateInterval('P' . self::LIFETIME_DAYS . 'D'))->format(DateTimeInterface::ATOM);
+		return $this->time->now()->modify('+' . self::LIFETIME_DAYS . ' days')->format(DATE_ATOM);
 	}//end expiresAt()
 
 	/**
