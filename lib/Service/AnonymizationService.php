@@ -423,13 +423,12 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// the LLM provider gets its entities added here, or an explicit fallback
 		// warning when it could not run. Before the read-back below, so the LLM
 		// relations are included.
-		$mode = DetectionMode::Keep;
-		if ((bool) $force === true) {
-			$mode = DetectionMode::Reanalyse;
-		}
-
 		$providerFields = $this->runDetectionProvider(
-			request: new DetectionRequest(fileId: $fileId, entityTypes: $entityTypes, mode: $mode)
+			request: new DetectionRequest(
+				fileId: $fileId,
+				entityTypes: $entityTypes,
+				mode: [DetectionMode::Keep, DetectionMode::Reanalyse][(int) (bool) $force]
+			)
 		);
 
 		// Custom-dictionary pass (custom-dictionary-recognition, design.md
