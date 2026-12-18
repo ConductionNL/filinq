@@ -26,6 +26,8 @@ use OCP\IUserSession;
 
 /**
  * Answers the two questions a controller asks about its caller.
+ *
+ * @spec exclude session accessor with no behaviour of its own
  */
 class CurrentCaller {
 	/**
@@ -47,6 +49,8 @@ class CurrentCaller {
 	 * The caller's user id.
 	 *
 	 * @return string|null The uid, or null when nobody is signed in.
+	 *
+	 * @spec exclude session accessor with no behaviour of its own
 	 */
 	public function uid(): ?string {
 		return $this->userSession->getUser()?->getUID();
@@ -57,6 +61,8 @@ class CurrentCaller {
 	 * Whether the caller is an administrator.
 	 *
 	 * @return bool True for a signed-in administrator, false otherwise.
+	 *
+	 * @spec exclude session accessor with no behaviour of its own
 	 */
 	public function isAdmin(): bool {
 		$uid = $this->uid();
