@@ -64,27 +64,7 @@ class DossierFolderResolver {
 			throw new RuntimeException('Grondslagen summary: dossier has no @self.folder reference.');
 		}
 
-		try {
-			$user = $this->userSession->getUser();
-			if ($user === null) {
-				throw new RuntimeException('Grondslagen summary: no session user to resolve folder.');
-			}
-
-			$userFolder = $this->rootFolder->getUserFolder($user->getUID());
-			$nodes = $userFolder->getById((int)$folderRef);
-			$node = ($nodes[0] ?? null);
-			if ($node === null) {
-				throw new RuntimeException(
-					'Grondslagen summary: folder node id ' . ((string)$folderRef) . ' not found for user ' . $user->getUID()
-				);
-			}
-		} catch (NotFoundException $e) {
-			throw new RuntimeException(
-				'Grondslagen summary: dossier folder not found (' . ((string)$folderRef) . '): ' . $e->getMessage(),
-				previous: $e
-			);
-		}
-
+		$node = $this->nodeOf(folderRef: (string)$folderRef);
 		if (($node instanceof Folder) === false) {
 			throw new RuntimeException(
 				'Grondslagen summary: dossier @self.folder (' . ((string)$folderRef) . ') is not a folder node.'
@@ -93,4 +73,32 @@ class DossierFolderResolver {
 
 		return $node;
 	}//end resolve()
+
+	/**
+	 * The first node with this id in the session user's folder.
+	 *
+	 * @param string $folderRef The file-node id.
+	 *
+	 * @return mixed The node.
+	 *
+	 * @throws RuntimeException When there is no session user or no such node.
+	 */
+	private function nodeOf(string $folderRef): mixed {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			throw new RuntimeException('Grondslagen summary: no session user to resolve folder.');
+		}
+
+		try {
+			$node = ($this->rootFolder->getUserFolder($user->getUID())->getById((int)$folderRef)[0] ?? null);
+		} catch (NotFoundException $e) {
+			throw new RuntimeException('Grondslagen summary: dossier folder not found (' . $folderRef . '): ' . $e->getMessage(), previous: $e);
+		}
+
+		if ($node === null) {
+			throw new RuntimeException('Grondslagen summary: folder node id ' . $folderRef . ' not found for user ' . $user->getUID());
+		}
+
+		return $node;
+	}//end nodeOf()
 }//end class
