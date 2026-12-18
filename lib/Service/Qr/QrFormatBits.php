@@ -76,6 +76,15 @@ final class QrFormatBits {
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
 	public function positions(): array {
+		return [...$this->firstCopyPositions(), ...$this->secondCopyPositions()];
+	}//end positions()
+
+	/**
+	 * The format modules around the top-left finder, as [row, column, bit index].
+	 *
+	 * @return array<int, array{0: int, 1: int, 2: int}> The positions.
+	 */
+	private function firstCopyPositions(): array {
 		$positions = [];
 		for ($i = 0; $i <= 5; $i++) {
 			$positions[] = [$i, 8, $i];
@@ -88,6 +97,16 @@ final class QrFormatBits {
 			$positions[] = [8, (14 - $i), $i];
 		}
 
+		return $positions;
+	}//end firstCopyPositions()
+
+	/**
+	 * The format modules beside the top-right and bottom-left finders, as [row, column, bit index].
+	 *
+	 * @return array<int, array{0: int, 1: int, 2: int}> The positions.
+	 */
+	private function secondCopyPositions(): array {
+		$positions = [];
 		for ($i = 0; $i < 8; $i++) {
 			$positions[] = [8, ($this->size - 1 - $i), $i];
 		}
@@ -97,7 +116,7 @@ final class QrFormatBits {
 		}
 
 		return $positions;
-	}//end positions()
+	}//end secondCopyPositions()
 
 	/**
 	 * The 18 version modules of a version, both copies, as [row, column, dark];
@@ -114,12 +133,7 @@ final class QrFormatBits {
 			return [];
 		}
 
-		$remainder = $version;
-		for ($i = 0; $i < 12; $i++) {
-			$remainder = (($remainder << 1) ^ (($remainder >> 11) * 0x1F25));
-		}
-
-		$bits    = (($version << 12) | $remainder);
+		$bits    = $this->versionBits(version: $version);
 		$modules = [];
 		for ($i = 0; $i < 18; $i++) {
 			$dark      = ((($bits >> $i) & 1) === 1);
@@ -131,4 +145,20 @@ final class QrFormatBits {
 
 		return $modules;
 	}//end versionModules()
+
+	/**
+	 * The 18-bit version information: the version and its BCH(18,6) remainder.
+	 *
+	 * @param int $version The version, 7 or more.
+	 *
+	 * @return int The bits.
+	 */
+	private function versionBits(int $version): int {
+		$remainder = $version;
+		for ($i = 0; $i < 12; $i++) {
+			$remainder = (($remainder << 1) ^ (($remainder >> 11) * 0x1F25));
+		}
+
+		return (($version << 12) | $remainder);
+	}//end versionBits()
 }//end class

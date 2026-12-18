@@ -68,22 +68,14 @@ final class PolicyPermissionGate {
 	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
 	 */
 	public function assertSurface(string $surface, string $action): void {
-		[$label, $group] = match ($surface) {
-			PolicyCrudServiceInterface::SURFACE_PROHIBITION => ['Prohibition', PolicyCrudServiceInterface::PROHIBITION_GROUP],
-			PolicyCrudServiceInterface::SURFACE_STANDING_CONSENT => ['Standing-consent', PolicyCrudServiceInterface::STANDING_CONSENT_GROUP],
-			default => throw new InvalidArgumentException(message: 'Unknown policy surface: ' . $surface),
-		};
+		[$label, $group] = $this->surfaceOf(surface: $surface);
 
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			throw new PolicyPermissionDeniedException(
-				message: $label . ' ' . $action . ' requires an authenticated user.'
-			);
+			throw new PolicyPermissionDeniedException(message: $label . ' ' . $action . ' requires an authenticated user.');
 		}
 
-		if ($this->groupManager->isAdmin($user->getUID()) === true
-			|| $this->groupManager->isInGroup($user->getUID(), $group) === true
-		) {
+		if ($this->groupManager->isAdmin($user->getUID()) === true || $this->groupManager->isInGroup($user->getUID(), $group) === true) {
 			return;
 		}
 
@@ -92,4 +84,21 @@ final class PolicyPermissionGate {
 		);
 
 	}//end assertSurface()
+
+	/**
+	 * The refusal label and the authorised group of a policy surface.
+	 *
+	 * @param string $surface One of the PolicyCrudServiceInterface::SURFACE_* values.
+	 *
+	 * @return array{0: string, 1: string} The label and the group.
+	 *
+	 * @throws InvalidArgumentException When $surface names no known policy surface.
+	 */
+	private function surfaceOf(string $surface): array {
+		return match ($surface) {
+			PolicyCrudServiceInterface::SURFACE_PROHIBITION => ['Prohibition', PolicyCrudServiceInterface::PROHIBITION_GROUP],
+			PolicyCrudServiceInterface::SURFACE_STANDING_CONSENT => ['Standing-consent', PolicyCrudServiceInterface::STANDING_CONSENT_GROUP],
+			default => throw new InvalidArgumentException(message: 'Unknown policy surface: ' . $surface),
+		};
+	}//end surfaceOf()
 }//end class
