@@ -32,6 +32,7 @@ use OCA\Filinq\Kernel\SigningAuditActor;
 use OCA\Filinq\Kernel\SigningAuditEvent;
 use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\Signing\FieldValueChecker;
+use OCA\Filinq\Service\Signing\NewRequestParts;
 use OCA\Filinq\Service\Signing\PortalAddress;
 use OCA\Filinq\Service\Signing\PortalSignatureAssurance;
 use OCA\Filinq\Service\Signing\RequestCancellation;
@@ -135,24 +136,6 @@ class SigningService implements SigningServiceInterface {
 		private readonly ?ReadableFileResolver $files = null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Provenance keys threaded from a cross-app DocumentSigningRequestedEvent
-	 * onto the persisted signing-request object so the terminal
-	 * SigningConcludedEvent can correlate back to the originating consumer.
-	 *
-	 * @var list<string>
-	 */
-	private const PROVENANCE_FIELDS = [
-		'sourceApp',
-		'subjectRegister',
-		'subjectSchema',
-		'subjectId',
-		'subjectLabel',
-		'subjectNoun',
-		'externalReference',
-		'correlationId',
-	];
 
 	// The attribute stands before the docblock for the reason DocumentAgentService
 	// gives: the spec-coverage gate cannot walk past a multi-line attribute's `)]`.
@@ -280,14 +263,14 @@ class SigningService implements SigningServiceInterface {
 		RecipientRole::assertSomeoneSigns(entries: $signers);
 		$prepared = $this->guards->consentGuard->prepareSigners(signers: $signers, age: $request['guardianConsentAge'], now: new DateTimeImmutable());
 
-		$request = $this->withInitiatorDocument(request: $request);
+		$request = $this->newParts()->withInitiatorDocument(request: $request);
 		// Cross-app delegated-signing contract (filinq-signing-events): when a
 		// consumer raised this request through DocumentSigningRequestedEvent it
 		// carries provenance fields. Persist any present provenance onto the
 		// signing-request object (additive/optional) so the terminal
 		// SigningConcludedEvent can correlate back to the originating consumer.
 		// Internal requests omit these and are unaffected.
-		$request = $this->withProvenance(request: $request, data: $data);
+		$request = $this->newParts()->withProvenance(request: $request, data: $data);
 		$request = $this->guards->validator->withPlacements(request: $request, data: $data, producer: $this->outputs->artifactProducer);
 		$request = $this->outputs->artifactProducer->delegate(request: $request, signers: $signers);
 		$request = (new SigningAttribution(via: $via))->onto(request: $request);
@@ -312,7 +295,7 @@ class SigningService implements SigningServiceInterface {
 		);
 		$createdRequest['assuranceFloor'] = $this->guards->assuranceGate->floorFor(request: $request);
 
-		$this->logCreated(
+		$this->newParts()->logCreated(
 			request: $request,
 			requestId: (string)$requestId,
 			initiator: [$initiatorUserId, $initiatorDisplayName],
@@ -322,79 +305,6 @@ class SigningService implements SigningServiceInterface {
 
 		return $createdRequest;
 	}//end createRequest()
-
-	/**
-	 * Write the CREATED audit entry of a new request, with how it was started.
-	 *
-	 * @param array<string, mixed>     $request     The created request.
-	 * @param string                   $requestId   Its id.
-	 * @param array{0: string, 1: string} $initiator   The initiator's user id and display name.
-	 * @param SigningAttribution       $attribution How the request was started.
-	 *
-	 * @return void
-	 */
-	private function logCreated(array $request, string $requestId, array $initiator, SigningAttribution $attribution): void {
-		$this->outputs->auditService->logEvent(
-			event: new SigningAuditEvent(
-				request: new SigningAuditSubject(id: $requestId, signatureLevel: $request['signatureLevel'], provider: $request['provider']),
-				action: 'CREATED',
-				actor: new SigningAuditActor(
-					userId: $initiator[0],
-					displayName: $initiator[1],
-					ipAddress: $this->actorResolver->getClientIp()
-				),
-				metadata: $attribution->auditMetadata()
-			)
-		);
-
-	}//end logCreated()
-
-	/**
-	 * Copy the provenance a consuming app sent onto the request.
-	 *
-	 * @param array<string, mixed> $request The request being created.
-	 * @param array<string, mixed> $data    What the consumer sent.
-	 *
-	 * @return array<string, mixed> The request with any provenance fields set.
-	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
-	 */
-	private function withProvenance(array $request, array $data): array {
-		foreach ([...self::PROVENANCE_FIELDS, 'envelopeRef'] as $field) {
-			if (empty($data[$field]) === false) {
-				$request[$field] = $data[$field];
-			}
-		}
-
-		return $request;
-
-	}//end withProvenance()
-
-	/**
-	 * Point the request at the file as its initiator sees it.
-	 *
-	 * The file is resolved in the initiator's own folder and its name taken
-	 * from the node: a request may only name a file its initiator can read.
-	 *
-	 * @param array<string, mixed> $request The request being created.
-	 *
-	 * @return array<string, mixed> The request with the file's own id and name.
-	 *
-	 * @throws RuntimeException With code 403 when the initiator cannot read the file.
-	 *
-	 * @spec openspec/specs/document-signing/spec.md
-	 */
-	private function withInitiatorDocument(array $request): array {
-		$document = $this->outputs->artifactProducer->initiatorDocument(
-			fileId: (string)$request['documentFileId'],
-			initiatorUserId: (string)$request['initiatorUserId']
-		);
-		$request['documentFileId'] = (string)$document->getId();
-		$request['documentName'] = $document->getName();
-
-		return $request;
-
-	}//end withInitiatorDocument()
 
 	/**
 	 * Get a signing request by ID
@@ -727,7 +637,7 @@ class SigningService implements SigningServiceInterface {
 			throw new RuntimeException('Signer has already responded to this request');
 		}
 
-		$this->assertEarlierRecipientsDone(request: $request, signerId: $signerId, signer: $signer);
+		$this->records()->assertEarlierRecipientsDone(request: $request, signerId: $signerId, signer: $signer);
 
 		$act = new SigningAct(
 			request: $request,
@@ -760,48 +670,6 @@ class SigningService implements SigningServiceInterface {
 
 		return $signer;
 	}//end accept()
-
-	/**
-	 * In sequential mode, refuse to act before every earlier recipient signed or accepted.
-	 *
-	 * @param array<string, mixed> $request  The signing request.
-	 * @param string               $signerId The acting recipient's record ID.
-	 * @param array<string, mixed> $signer   The acting recipient's record.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException With code 409 when an earlier recipient has not responded.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RecipientRole is the stateless rule for a recipient's role
-	 * (sign or accept); an instance would add nothing.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#2-service-and-routes
-	 */
-	private function assertEarlierRecipientsDone(array $request, string $signerId, array $signer): void {
-		if (($request['signingMode'] ?? 'sequential') !== 'sequential') {
-			return;
-		}
-
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
-		$order = (int)($signer['order'] ?? 0);
-		foreach (($request['signerIds'] ?? []) as $otherId) {
-			if ((string)$otherId === $signerId) {
-				continue;
-			}
-
-			$other = $this->records()->toArray(
-				object: $objectService->find(
-					id: (string)$otherId,
-					options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
-					_rbac: false
-				)
-			);
-			if ((int)($other['order'] ?? 0) < $order && RecipientRole::isDone(recipient: $other) === false) {
-				throw new RuntimeException('It is not your turn yet: an earlier recipient has not responded', 409);
-			}
-		}
-	}//end assertEarlierRecipientsDone()
 
 	/**
 	 * Load a signing request that can still be signed.
@@ -1102,6 +970,16 @@ class SigningService implements SigningServiceInterface {
 		return $this->records()->recipientsOf(request: $request);
 
 	}//end recipientsOf()
+
+	/**
+	 * The parts of a new request that need no state of their own, built per call.
+	 *
+	 * @return NewRequestParts The parts.
+	 */
+	private function newParts(): NewRequestParts {
+		return new NewRequestParts(outputs: $this->outputs, actorResolver: $this->actorResolver);
+
+	}//end newParts()
 
 	/**
 	 * The delegation rules of a delegated signature, built per call.

@@ -23,6 +23,7 @@ namespace OCA\Filinq\Service\Signing;
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
 use OCA\Filinq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use RuntimeException;
 
 /**
  * Resolves the signing register bindings and reads signer records, in order or as a projection.
@@ -106,6 +107,8 @@ class SigningRecordReader {
 	 * @param mixed $object The ObjectEntity (or array) to normalise
 	 *
 	 * @return array<string, mixed> The serialized object
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
 	 */
 	public function toArray(mixed $object): array {
 		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
@@ -177,6 +180,8 @@ class SigningRecordReader {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RecipientRole is the stateless rule for a recipient's role
 	 * (sign or accept); an instance would add nothing.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
 	 */
 	public function signerProgress(array $request): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -269,4 +274,46 @@ class SigningRecordReader {
 
 		return $recipients;
 	}//end recipientsOf()
+
+	/**
+	 * In sequential mode, refuse to act before every earlier recipient signed or accepted.
+	 *
+	 * @param array<string, mixed> $request  The signing request.
+	 * @param string               $signerId The acting recipient's record ID.
+	 * @param array<string, mixed> $signer   The acting recipient's record.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException With code 409 when an earlier recipient has not responded.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecipientRole is the stateless rule for a recipient's role
+	 * (sign or accept); an instance would add nothing.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#2-service-and-routes
+	 */
+	public function assertEarlierRecipientsDone(array $request, string $signerId, array $signer): void {
+		if (($request['signingMode'] ?? 'sequential') !== 'sequential') {
+			return;
+		}
+
+		$objectService = $this->settingsService->getObjectService();
+		['register' => $signerRegister, 'schema' => $signerSchema] = $this->signerBinding();
+		$order = (int)($signer['order'] ?? 0);
+		foreach (($request['signerIds'] ?? []) as $otherId) {
+			if ((string)$otherId === $signerId) {
+				continue;
+			}
+
+			$other = $this->toArray(
+				object: $objectService->find(
+					id: (string)$otherId,
+					options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
+					_rbac: false
+				)
+			);
+			if ((int)($other['order'] ?? 0) < $order && RecipientRole::isDone(recipient: $other) === false) {
+				throw new RuntimeException('It is not your turn yet: an earlier recipient has not responded', 409);
+			}
+		}
+	}//end assertEarlierRecipientsDone()
 }//end class
