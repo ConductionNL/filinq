@@ -370,11 +370,6 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	private function scheduleExtraction(string $batchId): void {
 		register_shutdown_function(
 			function () use ($batchId): void {
-				// Flush the response to the client before doing heavy work.
-				if (function_exists('fastcgi_finish_request') === true) {
-					fastcgi_finish_request();
-				}
-
 				$this->extractAtShutdown(batchId: $batchId);
 			}
 		);
@@ -382,7 +377,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	}//end scheduleExtraction()
 
 	/**
-	 * Run the extraction of a batch at shutdown, then release the file locks it took.
+	 * Flush the response, run the extraction of a batch at shutdown, then release the file locks it took.
 	 *
 	 * Nextcloud releases a request's file locks in a shutdown function it registers
 	 * at boot, so that one runs BEFORE this app's. The shared locks the extraction
@@ -396,6 +391,11 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-sequential-batch-extraction
 	 */
 	private function extractAtShutdown(string $batchId): void {
+		// Flush the response to the client before doing heavy work.
+		if (function_exists('fastcgi_finish_request') === true) {
+			fastcgi_finish_request();
+		}
+
 		try {
 			$this->extractBatch(batchId: $batchId);
 		} finally {
