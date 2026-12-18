@@ -32,7 +32,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCA\Filinq\Exception\PolicyPermissionDeniedException;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\PolicyCrudServiceInterface;
@@ -178,7 +177,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @throws Exception On write failure.
 	 */
 	public function createProhibition(array $data): array {
-		$this->assertProhibitionPermission(action: 'create');
+		$this->requirePolicyPermission(surface: self::SURFACE_PROHIBITION, action: 'create');
 
 		$payload = self::withBases(data: $this->stripFrameworkParams(data: $data));
 
@@ -203,7 +202,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @throws Exception On write failure.
 	 */
 	public function updateProhibition(string $uuid, array $data): array {
-		$this->assertProhibitionPermission(action: 'update');
+		$this->requirePolicyPermission(surface: self::SURFACE_PROHIBITION, action: 'update');
 
 		$payload = self::withBases(data: $this->stripFrameworkParams(data: $data));
 		return $this->saveRule(
@@ -243,7 +242,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function deleteProhibition(string $uuid): void {
-		$this->assertProhibitionPermission(action: 'delete');
+		$this->requirePolicyPermission(surface: self::SURFACE_PROHIBITION, action: 'delete');
 
 		$objectService = $this->settingsService->getObjectService();
 		$objectService->deleteObject(
@@ -269,7 +268,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @throws Exception On write failure.
 	 */
 	public function createStandingConsent(array $data): array {
-		$this->assertStandingConsentPermission(action: 'create');
+		$this->requirePolicyPermission(surface: self::SURFACE_STANDING_CONSENT, action: 'create');
 
 		$payload = self::withBases(data: $this->stripFrameworkParams(data: $data));
 		$payload['scope'] = 'entity';
@@ -295,7 +294,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @throws Exception On write failure.
 	 */
 	public function updateStandingConsent(string $uuid, array $data): array {
-		$this->assertStandingConsentPermission(action: 'update');
+		$this->requirePolicyPermission(surface: self::SURFACE_STANDING_CONSENT, action: 'update');
 
 		$existing = $this->getStandingConsent(uuid: $uuid);
 		if ($existing === null) {
@@ -332,7 +331,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function deleteStandingConsent(string $uuid): void {
-		$this->assertStandingConsentPermission(action: 'delete');
+		$this->requirePolicyPermission(surface: self::SURFACE_STANDING_CONSENT, action: 'delete');
 
 		$existing = $this->getStandingConsent(uuid: $uuid);
 		if ($existing === null) {
@@ -371,13 +370,14 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
 	 */
 	public function requirePolicyPermission(string $surface, string $action): void {
+		$gate = new PolicyPermissionGate(userSession: $this->userSession, groupManager: $this->groupManager);
 		if ($surface === self::SURFACE_PROHIBITION) {
-			$this->assertProhibitionPermission(action: $action);
+			$gate->assertMember(label: 'Prohibition', group: self::PROHIBITION_GROUP, action: $action);
 			return;
 		}
 
 		if ($surface === self::SURFACE_STANDING_CONSENT) {
-			$this->assertStandingConsentPermission(action: $action);
+			$gate->assertMember(label: 'Standing-consent', group: self::STANDING_CONSENT_GROUP, action: $action);
 			return;
 		}
 
@@ -386,88 +386,6 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 		);
 
 	}//end requirePolicyPermission()
-
-	/**
-	 * Enforce service-level standing-consent group membership.
-	 *
-	 * Spec §RBAC, scenario "Standing-consent write requires standing-consent
-	 * permission". A consent-officer with normal `publicationConsent` write
-	 * permission may write `scope: "document"` records, but writes to
-	 * `scope: "entity"` require explicit membership in
-	 * `filinq-standing-consent-admins`.
-	 *
-	 * Admin users bypass this gate (NC convention — they implicitly belong to
-	 * every privileged group).
-	 *
-	 * @param string $action 'create', 'update', or 'delete' (used in error msg only).
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the current user is not authorised. Mapped to 403 by the controller.
-	 */
-	private function assertStandingConsentPermission(string $action): void {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			throw new PolicyPermissionDeniedException(
-				message: 'Standing-consent ' . $action . ' requires an authenticated user.'
-			);
-		}
-
-		if ($this->groupManager->isAdmin($user->getUID()) === true) {
-			return;
-		}
-
-		if ($this->groupManager->isInGroup($user->getUID(), self::STANDING_CONSENT_GROUP) === true) {
-			return;
-		}
-
-		throw new PolicyPermissionDeniedException(
-			message: sprintf(
-				'Standing-consent %s requires membership in the "%s" group.',
-				$action,
-				self::STANDING_CONSENT_GROUP
-			)
-		);
-
-	}//end assertStandingConsentPermission()
-
-	/**
-	 * Assert the current user can create/update/delete a prohibition record.
-	 *
-	 * Prohibitions are tenant-wide blocking rules; write authorisation requires
-	 * admin role or membership in `PROHIBITION_GROUP`. Throws otherwise.
-	 *
-	 * @param string $action The operator action being authorised (`create`, `update`, `delete`).
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the current user is not authorised. Mapped to 403 by the controller.
-	 */
-	private function assertProhibitionPermission(string $action): void {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			throw new PolicyPermissionDeniedException(
-				message: 'Prohibition ' . $action . ' requires an authenticated user.'
-			);
-		}
-
-		if ($this->groupManager->isAdmin($user->getUID()) === true) {
-			return;
-		}
-
-		if ($this->groupManager->isInGroup($user->getUID(), self::PROHIBITION_GROUP) === true) {
-			return;
-		}
-
-		throw new PolicyPermissionDeniedException(
-			message: sprintf(
-				'Prohibition %s requires membership in the "%s" group.',
-				$action,
-				self::PROHIBITION_GROUP
-			)
-		);
-
-	}//end assertProhibitionPermission()
 
 	/**
 	 * A rule payload with its `bases` as a list of grondslag slugs: trimmed,
