@@ -72,22 +72,11 @@ final class CorrespondenceRegisterLog {
 	 */
 	public function record(CorrespondenceRequest $request, array $outcome): array {
 		try {
-			$objectService = $this->objectResolver->resolve();
 			$entry = $this->entry(request: $request, outcome: $outcome);
 			$entry['format'] ??= $this->defaultFormat;
 
-			$result = $objectService->saveObject(
-				object: $entry,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'filinq', schema: 'correspondence'))
-			);
-
-			if (is_object($result) === true
-				&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-			) {
-				return $result->jsonSerialize();
-			}
-
-			return $result;
+			$target = new ObjectFindTarget(register: 'filinq', schema: 'correspondence');
+			return $this->asArray(result: $this->objectResolver->resolve()->saveObject(object: $entry, options: new ObjectSaveOptions(target: $target)));
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: 'Failed to log correspondence: ' . $e->getMessage(),
@@ -97,6 +86,21 @@ final class CorrespondenceRegisterLog {
 		}//end try
 
 	}//end record()
+
+	/**
+	 * A saved object as an array.
+	 *
+	 * @param mixed $result The ObjectEntity or array saveObject() returned.
+	 *
+	 * @return array The saved entry.
+	 */
+	private function asArray(mixed $result): array {
+		if (is_object($result) === true && method_exists(object_or_class: $result, method: 'jsonSerialize') === true) {
+			return $result->jsonSerialize();
+		}
+
+		return $result;
+	}//end asArray()
 
 	/**
 	 * The correspondence log entry for one generated document.
@@ -110,16 +114,11 @@ final class CorrespondenceRegisterLog {
 	 */
 	private function entry(CorrespondenceRequest $request, array $outcome): array {
 		$options = $request->options;
-		$dataRefs = $outcome['dataRefs'];
-		$recipientId = '';
-		if (empty($dataRefs) === false && isset($dataRefs[0]['id']) === true) {
-			$recipientId = $dataRefs[0]['id'];
-		}
 
 		return [
 			'templateId' => $request->templateId,
 			'templateName' => $outcome['templateName'],
-			'recipientId' => $recipientId,
+			'recipientId' => ($outcome['dataRefs'][0]['id'] ?? ''),
 			'recipientType' => $options['recipientType'] ?? '',
 			'caseReference' => $options['caseReference'] ?? '',
 			'generatedAt' => date('c'),
