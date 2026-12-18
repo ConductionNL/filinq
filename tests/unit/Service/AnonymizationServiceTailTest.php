@@ -118,7 +118,7 @@ class AnonymizationServiceTailTest extends TestCase {
 		$resolver = $this->createMock(DetectionProviderResolver::class);
 		$resolver->expects($this->once())->method('runForActiveOrganisation')
 			->with($this->callback(static fn (DetectionRequest $request): bool => $request->fileId === 9 && $request->force === true))
-			->willReturn(new DetectionResult(entities: [], providerUsed: 'default', fellBack: true, warning: 'LLM unreachable'));
+			->willReturn(new DetectionResult(entities: [], providerUsed: 'default', warning: 'LLM unreachable'));
 		$class = new ReflectionClass(AnonymizationService::class);
 		$service = $class->newInstanceWithoutConstructor();
 		$class->getProperty('detectionResolver')->setValue($service, $resolver);
