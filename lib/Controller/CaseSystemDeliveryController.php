@@ -23,8 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCP\AppFramework\Db\DoesNotExistException;
 use InvalidArgumentException;
+use OCA\Filinq\Controller\Support\DeliveryRetryAnswer;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\BridgeApiInterface;
 use OCA\Filinq\Kernel\Contracts\CaseSystemDeliveryServiceInterface;
@@ -36,7 +36,6 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -66,6 +65,7 @@ class CaseSystemDeliveryController extends Controller {
 	 * @param CurrentCaller                      $caller       The signed-in user and the admin check.
 	 * @param BridgeApiInterface|null            $bridge       The bridge sources, for the panel's source list.
 	 * @param LoggerInterface|null               $logger       Logs a failed source read.
+	 * @param DeliveryRetryAnswer                $retries      Maps a retry to its response.
 	 *
 	 * @return void
 	 */
@@ -75,6 +75,7 @@ class CaseSystemDeliveryController extends Controller {
 		private readonly CurrentCaller $caller,
 		private readonly ?BridgeApiInterface $bridge = null,
 		private readonly ?LoggerInterface $logger = null,
+		private readonly DeliveryRetryAnswer $retries = new DeliveryRetryAnswer(),
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -167,18 +168,7 @@ class CaseSystemDeliveryController extends Controller {
 			return $refusal;
 		}
 
-		try {
-			return new JSONResponse($this->deliveries->retry(id: $id));
-		} catch (RuntimeException $e) {
-			$status = Http::STATUS_INTERNAL_SERVER_ERROR;
-			if (in_array($e->getCode(), [Http::STATUS_NOT_FOUND, Http::STATUS_CONFLICT], true) === true) {
-				$status = $e->getCode();
-			}
-
-			return new JSONResponse(['error' => $e->getMessage()], $status);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(['error' => 'Delivery not found'], Http::STATUS_NOT_FOUND);
-		}
+		return $this->retries->answer(deliveries: $this->deliveries, id: $id);
 
 	}//end retry()
 
