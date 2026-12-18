@@ -441,8 +441,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 
 		$active = array_values(array_filter($this->destinations(), static fn (array $d): bool => ($d['active'] ?? false) === true));
 
-		return ($this->destinationMatch->firstMatch(destinations: $active, template: $template, byTemplate: true)
-			?? $this->destinationMatch->firstMatch(destinations: $active, template: $template, byTemplate: false));
+		return $this->destinationMatch->firstMatch(destinations: $active, template: $template);
 
 	}//end destinationFor()
 

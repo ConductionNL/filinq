@@ -68,22 +68,40 @@ final class CaseSystemDestinationMatch {
 	}//end inlineDestinationId()
 
 	/**
-	 * The first destination for this template (by its id), or for its namespace without a template id.
+	 * The first destination for this template (by its id), else for its namespace without a template id.
 	 *
 	 * @param array<int, array<string, mixed>> $destinations The active destinations.
 	 * @param array<string, mixed>             $template     The template (`id`, `namespace`).
-	 * @param bool                             $byTemplate   Match on the template id, else on the namespace.
 	 *
 	 * @return array<string, mixed>|null The destination.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
 	 */
-	public function firstMatch(array $destinations, array $template, bool $byTemplate): ?array {
-		$probe = ['templateId' => '', 'templateNamespace' => (string) ($template['namespace'] ?? '')];
-		if ($byTemplate === true) {
-			$probe = ['templateId' => (string) ($template['id'] ?? '')];
+	public function firstMatch(array $destinations, array $template): ?array {
+		$probes = [
+			['templateId' => (string) ($template['id'] ?? '')],
+			['templateId' => '', 'templateNamespace' => (string) ($template['namespace'] ?? '')],
+		];
+		foreach ($probes as $probe) {
+			$found = $this->firstCovering(destinations: $destinations, probe: $probe);
+			if ($found !== null) {
+				return $found;
+			}
 		}
 
+		return null;
+
+	}//end firstMatch()
+
+	/**
+	 * The first destination covering what a probe names; none for an empty probe.
+	 *
+	 * @param array<int, array<string, mixed>> $destinations The active destinations.
+	 * @param array<string, string>            $probe        A template id, or a namespace without one.
+	 *
+	 * @return array<string, mixed>|null The destination.
+	 */
+	private function firstCovering(array $destinations, array $probe): ?array {
 		if (implode('', $probe) === '') {
 			return null;
 		}
@@ -96,7 +114,7 @@ final class CaseSystemDestinationMatch {
 
 		return null;
 
-	}//end firstMatch()
+	}//end firstCovering()
 
 	/**
 	 * Whether two destinations cover the same template, or the same namespace without a template.
