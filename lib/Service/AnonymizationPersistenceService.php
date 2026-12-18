@@ -260,8 +260,7 @@ class AnonymizationPersistenceService {
 		foreach ($unredactedEntities as $entry) {
 			$createdConsents[] = $this->createOneConsent(
 				entry: $entry,
-				documentId: $documentId,
-				config: $config
+				target: ['documentId' => $documentId, 'register' => $config['register'], 'schema' => $config['schema']]
 			);
 		}
 
@@ -272,15 +271,17 @@ class AnonymizationPersistenceService {
 	/**
 	 * Create the publicationConsent record for one unredacted entity.
 	 *
-	 * @param array<string, mixed> $entry The unredacted-entity entry.
-	 * @param string $documentId The anonymised document id the consent belongs to.
-	 * @param array<string, string> $config Resolved consent register/schema configuration.
+	 * $target names the anonymised document the consent belongs to (`documentId`)
+	 * and the resolved consent register and schema.
+	 *
+	 * @param array<string, mixed>                                        $entry  The unredacted-entity entry.
+	 * @param array{documentId: string, register: string, schema: string} $target The document, register and schema.
 	 *
 	 * @return array<string, mixed> The created-consent descriptor, or its structured failure entry.
 	 *
 	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
 	 */
-	private function createOneConsent(array $entry, string $documentId, array $config): array {
+	private function createOneConsent(array $entry, array $target): array {
 		$entityText = (string)($entry['entityText'] ?? '');
 		$extra = [
 			'publicationBases' => ($entry['publicationBases'] ?? []),
@@ -296,11 +297,11 @@ class AnonymizationPersistenceService {
 
 		try {
 			$consent = $this->consentService->createConsentRequest(
-				documentId: $documentId,
+				documentId: $target['documentId'],
 				entityType: (string)($entry['entityType'] ?? ''),
 				entityText: $entityText,
-				register: $config['register'],
-				schema: $config['schema'],
+				register: $target['register'],
+				schema: $target['schema'],
 				extra: $extra
 			);
 
