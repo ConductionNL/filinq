@@ -123,14 +123,8 @@ class SigningRequestReads {
 		// empty result ("called without register/schema context"). Use the
 		// canonical buildSearchQuery()+searchObjectsPaginated() surface, which
 		// takes register/schema explicitly, exactly as TemplateService does.
-		$query = $objectService->buildSearchQuery(
-			requestParams: ['_limit' => 1000],
-			register: $register,
-			schema: $schema
-		);
-
-		$paginated = $objectService->searchObjectsPaginated(query: $query, _rbac: false);
-		$results = ($paginated['results'] ?? []);
+		$query   = $objectService->buildSearchQuery(requestParams: ['_limit' => 1000], register: $register, schema: $schema);
+		$results = ($objectService->searchObjectsPaginated(query: $query, _rbac: false)['results'] ?? []);
 
 		$signedRequestIds = $this->actorResolver->requestIdsForSigner(userId: $callerUserId);
 
@@ -140,11 +134,9 @@ class SigningRequestReads {
 
 			// WF2 security fix: a scoped caller sees only requests they
 			// initiated or are listed as a signer on. Unscoped sees all.
-			if ($this->actorResolver->isListedFor(request: $item, userId: $callerUserId, signedRequestIds: $signedRequestIds) === false) {
-				continue;
+			if ($this->actorResolver->isListedFor(request: $item, userId: $callerUserId, signedRequestIds: $signedRequestIds) === true) {
+				$requests[] = $item;
 			}
-
-			$requests[] = $item;
 		}
 
 		return $requests;

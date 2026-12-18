@@ -95,12 +95,7 @@ final class CorrespondenceJobStatusStore {
 	 */
 	public function load(string $jobId): ?array {
 		try {
-			$config = $this->container->get(IAppConfig::class);
-			$value = $config->getValueString(
-				'filinq',
-				'correspondence_job_' . $jobId,
-				''
-			);
+			$value = $this->container->get(IAppConfig::class)->getValueString('filinq', 'correspondence_job_' . $jobId, '');
 
 			if (empty($value) === true) {
 				return null;
