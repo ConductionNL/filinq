@@ -39,18 +39,12 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Filinq\Exception\DocumentFinalException;
 use OCA\Filinq\Service\Signing\LibreSignProvider;
 use OCA\Filinq\Service\Signing\NativeSigningProvider;
-use OCA\Filinq\Service\Signing\RecipientSplit;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
-use OCP\Files\File;
 use OCP\Files\IRootFolder;
-use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IURLGenerator;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -70,6 +64,8 @@ use RuntimeException;
  * @spec openspec/specs/document-signing/spec.md
  */
 class SignedArtifactProducer {
+	use SigningArtifactInputs;
+
 	/**
 	 * Constructor.
 	 *
@@ -80,9 +76,7 @@ class SignedArtifactProducer {
 	 * @param FinalDocumentService $finalDocuments The final-document guard.
 	 * @param SignatureVerificationLinkService|null $verificationLinks Mints the public verification record.
 	 * @param LoggerInterface|null $logger Logger for a verification record that could not be minted.
-	 * @param VerificationQrStamp|null $qrStamp Draws the verification QR code on the document before it is signed.
-	 * @param IURLGenerator|null $urlGenerator Builds the absolute verification link the QR code encodes.
-	 * @param IL10N|null $l10n Translates the caption beside the QR code.
+	 * @param VerificationQrPlacement|null $qrPlacement Puts the verification QR code on the document before it is signed.
 	 *
 	 * @return void
 	 */
@@ -94,9 +88,7 @@ class SignedArtifactProducer {
 		private readonly FinalDocumentService $finalDocuments,
 		private readonly ?SignatureVerificationLinkService $verificationLinks = null,
 		private readonly ?LoggerInterface $logger = null,
-		private readonly ?VerificationQrStamp $qrStamp = null,
-		private readonly ?IURLGenerator $urlGenerator = null,
-		private readonly ?IL10N $l10n = null,
+		private readonly ?VerificationQrPlacement $qrPlacement = null,
 	) {
 
 	}//end __construct()
@@ -176,8 +168,8 @@ class SignedArtifactProducer {
 		$context = $this->buildContext(request: $request, verifiedActor: $verifiedActor);
 		$context += $this->placementContext(request: $request, signers: $signers);
 
-		if ($verificationToken !== null && $providerName !== LibreSignProvider::IDENTIFIER) {
-			$originalContent = $this->withVerificationQr(content: $originalContent, token: $verificationToken, fileId: $fileId);
+		if ($verificationToken !== null && $this->qrPlacement !== null && $providerName !== LibreSignProvider::IDENTIFIER) {
+			$originalContent = $this->qrPlacement->apply(content: $originalContent, token: $verificationToken, fileId: $fileId);
 		}
 
 		$signedBytes = $provider->produceSignedArtifact(documentContent: $originalContent, context: $context);
@@ -259,38 +251,6 @@ class SignedArtifactProducer {
 		return (string)$record['token'];
 
 	}//end recordVerification()
-
-	/**
-	 * The document with the QR code to its verification page, or unchanged.
-	 *
-	 * A document that is not an unencrypted PDF, or a stamp that fails, is
-	 * signed as it is: the QR code is a convenience on top of a signature
-	 * that must not fail because of it. The record is minted either way.
-	 *
-	 * @param string $content The document bytes about to be signed.
-	 * @param string $token   The verification token.
-	 * @param int    $fileId  The document's file id, for the log line.
-	 *
-	 * @return string The bytes to sign.
-	 */
-	private function withVerificationQr(string $content, string $token, int $fileId): string {
-		if ($this->qrStamp === null || $this->urlGenerator === null || $this->qrStamp->canStamp(content: $content) === false) {
-			return $content;
-		}
-
-		$url = $this->urlGenerator->linkToRouteAbsolute('filinq.publicVerification.page', ['token' => $token]);
-		$caption = ($this->l10n?->t('Verify this document') ?? 'Verify this document');
-
-		try {
-			return $this->qrStamp->stamp(pdf: $content, url: $url, caption: $caption);
-		} catch (\Throwable $e) {
-			$this->logger?->warning(
-				'SignedArtifactProducer: the verification QR code could not be stamped; signing without it',
-				['fileId' => $fileId, 'error' => $e->getMessage()]
-			);
-			return $content;
-		}
-	}//end withVerificationQr()
 
 	/**
 	 * Hand a new request to a provider that runs the signer flow itself.
@@ -414,155 +374,4 @@ class SignedArtifactProducer {
 		return $values;
 
 	}//end typedValues()
-
-	/**
-	 * Build the provider's evidence context.
-	 *
-	 * @param array<string, mixed> $request The completing signing-request array.
-	 * @param array<string, mixed>|null $verifiedActor The verified external actor, when portal-originated.
-	 *
-	 * @return array<string, mixed> The provider context.
-	 */
-	private function buildContext(array $request, ?array $verifiedActor): array {
-		$context = [
-			'signer' => $this->resolveSignerLabel(verifiedActor: $verifiedActor),
-			// Signers and accept-only recipients apart (signing-accept-only-recipient D3).
-			'signers' => (new RecipientSplit(request: $request))->signers(),
-			'accepted' => (new RecipientSplit(request: $request))->accepted(),
-			'timestamp' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'ip' => $this->request->getRemoteAddress(),
-			'level' => (string)($request['signatureLevel'] ?? 'SES'),
-		];
-
-		// Guardian consent (signer-identity-rails REQ-DDSIR-010): a signer who
-		// signed under the age of consent, and the guardian who acted for them,
-		// are recorded in the artifact itself. SigningService computed the basis
-		// from the stored signer records; it never comes from request input.
-		if (empty($request['consentBasis']) === false && is_array($request['consentBasis']) === true) {
-			$context['consentBasis'] = $request['consentBasis'];
-		}
-
-		// Identity rails (signer-identity-rails REQ-DDSIR-004): each signer's
-		// recorded identity evidence, from the stored signer records.
-		if (empty($request['signerEvidence']) === false && is_array($request['signerEvidence']) === true) {
-			$context['signerEvidence'] = $request['signerEvidence'];
-		}
-
-		// A provider that ran the signer flow itself (LibreSign) hands back
-		// the file it signed for this request.
-		if ((string)($request['externalId'] ?? '') !== '') {
-			$context['externalId'] = (string)$request['externalId'];
-		}
-
-		if ($verifiedActor === null) {
-			return $context;
-		}
-
-		// Portal-signature evidence binding (portal-signing-surface
-		// REQ-DDPSS-004): fold the verified assertion's portal subject
-		// claims into the provider context so they land inside the SAME
-		// MAC as the rest of the assertion. Sourced ONLY from the
-		// already-verified actor (never the request body).
-		$portalFieldMap = [
-			'subjectRef' => 'portalSubjectRef',
-			'identityRef' => 'portalIdentityRef',
-			'trust' => 'portalTrust',
-			'jti' => 'portalJti',
-		];
-
-		foreach ($portalFieldMap as $actorKey => $contextKey) {
-			if (empty($verifiedActor[$actorKey]) === false) {
-				$context[$contextKey] = (string)$verifiedActor[$actorKey];
-			}
-		}
-
-		return $context;
-	}//end buildContext()
-
-	/**
-	 * Resolve the document File node for the signing request.
-	 *
-	 * Resolves through the initiator's user folder only. The signer's own
-	 * folder is never consulted: a request names a file of its initiator, and
-	 * resolving it anywhere else would sign and overwrite a file of the signer.
-	 *
-	 * @param int $fileId The Nextcloud file id.
-	 * @param array<string, mixed> $request The signing-request array.
-	 *
-	 * @return File The resolved file node.
-	 *
-	 * @throws RuntimeException When the file cannot be resolved.
-	 */
-	private function resolveDocumentFile(int $fileId, array $request): File {
-		try {
-			return $this->initiatorDocument(fileId: $fileId, initiatorUserId: (string)($request['initiatorUserId'] ?? ''));
-		} catch (RuntimeException $e) {
-			throw new RuntimeException('Cannot resolve the document file to sign: ' . $fileId, 0, $e);
-		}
-
-	}//end resolveDocumentFile()
-
-	/**
-	 * The file a signing request names, as its initiator can open it.
-	 *
-	 * @param int|string $fileId          The Nextcloud file id the request names.
-	 * @param string $initiatorUserId The user asking for the signatures.
-	 *
-	 * @return File The readable file in the initiator's folder.
-	 *
-	 * @throws RuntimeException With code 403 when the initiator cannot read a file with this id.
-	 *
-	 * @spec openspec/specs/document-signing/spec.md
-	 */
-	public function initiatorDocument(int|string $fileId, string $initiatorUserId): File {
-		$id = 0;
-		if (is_numeric($fileId) === true) {
-			$id = (int)$fileId;
-		}
-
-		if ($id > 0 && $initiatorUserId !== '') {
-			try {
-				$nodes = $this->rootFolder->getUserFolder($initiatorUserId)->getById($id);
-			} catch (\Throwable $e) {
-				$nodes = [];
-			}
-
-			foreach ($nodes as $node) {
-				if ($node instanceof File) {
-					return $node;
-				}
-			}
-		}
-
-		throw new RuntimeException('The document is not available to the initiator', 403);
-
-	}//end initiatorDocument()
-
-	/**
-	 * Resolve a human label for the completing signer.
-	 *
-	 * @param array<string, mixed>|null $verifiedActor The verified external actor completing
-	 *                                                 this act, when portal-originated.
-	 *
-	 * @return string The signer display name, verified portal email, UID, or 'Unknown'.
-	 */
-	private function resolveSignerLabel(?array $verifiedActor = null): string {
-		if ($verifiedActor !== null) {
-			$email = (string)($verifiedActor['email'] ?? '');
-			if ($email !== '') {
-				return $email;
-			}
-
-			return 'External signer';
-		}
-
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return 'Unknown';
-		}
-
-		// IUser::getDisplayName() is guaranteed non-empty by contract — it
-		// falls back to the UID itself when no display name is set.
-		return $user->getDisplayName();
-	}//end resolveSignerLabel()
 }//end class

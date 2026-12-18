@@ -37,21 +37,22 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use OCA\Filinq\Service\Review\ImageRedactionService;
-use OCP\Files\File;
 use Exception;
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Exception\DetectionUnavailableException;
-use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Exception\RedactionNotReviewedException;
 use OCA\Filinq\Kernel\Contracts\AnonymizationServiceInterface;
+use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ReviewRenditionService;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
+use OCP\Files\File;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -236,7 +237,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			return ['status' => 'failed', 'entityCounts' => [], 'reviewRequired' => false];
 		}
 
-		$counts = FileEntityStatsService::countByType(entities: (array)($detected['entities'] ?? []));
+		$counts = $this->fileEntityStats->countEntitiesByType(entities: (array)($detected['entities'] ?? []));
 
 		if ($this->prohibited(fileId: $fileId) === true) {
 			return [
@@ -422,8 +423,13 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// the LLM provider gets its entities added here, or an explicit fallback
 		// warning when it could not run. Before the read-back below, so the LLM
 		// relations are included.
+		$mode = DetectionMode::Keep;
+		if ((bool) $force === true) {
+			$mode = DetectionMode::Reanalyse;
+		}
+
 		$providerFields = $this->runDetectionProvider(
-			request: new DetectionRequest(fileId: $fileId, entityTypes: $entityTypes, force: (bool) $force)
+			request: new DetectionRequest(fileId: $fileId, entityTypes: $entityTypes, mode: $mode)
 		);
 
 		// Custom-dictionary pass (custom-dictionary-recognition, design.md
@@ -773,28 +779,6 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		return $this->runAnonymize(run: ($options ?? new AnonymizeOptions())->runFor(fileId: $fileId, entities: $entities));
 
 	}//end anonymizeDocument()
-
-	/**
-	 * Anonymize a document on behalf of a named user.
-	 *
-	 * @param int                         $fileId   The Nextcloud file ID
-	 * @param array<array<string, mixed>> $entities The entities to anonymize
-	 * @param string                      $userId   The acting user.
-	 *
-	 * @return array<string, mixed> Anonymization result
-	 *
-	 * @throws Exception If anonymization fails.
-	 *
-	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-3
-	 */
-	public function anonymizeDocumentAs(int $fileId, array $entities, string $userId): array {
-		return $this->anonymizeDocument(
-			fileId: $fileId,
-			entities: $entities,
-			options: (new AnonymizeOptions())->withUserId(userId: $userId)
-		);
-
-	}//end anonymizeDocumentAs()
 
 	/**
 	 * Anonymize entities in a document AND append the grondslagen summary.

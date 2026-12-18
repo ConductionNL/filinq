@@ -109,8 +109,8 @@ class NotAuthenticatedResponseTest extends TestCase {
 			['TemplatesController', 'update', false],
 			['TemplatesController', 'destroy', false],
 			['TemplatesController', 'duplicate', false],
-			['TemplatesController', 'lock', false],
-			['TemplatesController', 'unlock', false],
+			['TemplateLockController', 'lock', false],
+			['TemplateLockController', 'unlock', false],
 			['ValidationController', 'validate', true],
 		] as [$controller, $method, $translated]) {
 			$cases[$controller . '::' . $method] = ['OCA\\Filinq\\Controller\\' . $controller, $method, $translated];
@@ -128,12 +128,16 @@ class NotAuthenticatedResponseTest extends TestCase {
 	public function testAnswersNotAuthenticatedWithoutASessionUser(string $class, string $method, bool $translated): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
+		$groups = $this->createMock(\OCP\IGroupManager::class);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => '[nl] ' . $text);
 
 		$controller = (new \ReflectionClass($class))->newInstanceWithoutConstructor();
-		(function () use ($session, $l10n): void {
+		(function () use ($session, $l10n, $groups): void {
 			$this->userSession = $session;
+			if (property_exists($this, 'caller') === true) {
+				$this->caller = new \OCA\Filinq\Service\CurrentCaller($session, $groups);
+			}
 			if (property_exists($this, 'l10n') === true) {
 				$this->l10n = $l10n;
 			}

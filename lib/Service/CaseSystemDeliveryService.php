@@ -28,6 +28,7 @@ namespace OCA\Filinq\Service;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\CaseSystemDeliveryServiceInterface;
+use OCA\Filinq\Service\Support\CaseSystemDestinationMatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -130,11 +131,6 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	];
 
 	/**
-	 * The destination fields a delivery carries to integriq.
-	 */
-	private const DESTINATION_FIELDS = ['informatieobjecttype', 'vertrouwelijkheidaanduiding', 'bronorganisatie'];
-
-	/**
 	 * The most destinations read at once.
 	 */
 	private const DESTINATION_LIMIT = 500;
@@ -144,32 +140,14 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 *
 	 * @param DocumentObjectServiceResolver $objects OpenRegister's ObjectService.
 	 * @param IUserManager|null             $users   Names the generating user as the delivery's author.
+	 * @param CaseSystemDestinationMatch    $match   Which destination a template maps to, and the metadata sent.
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objects,
 		private readonly ?IUserManager $users=null,
+		private readonly CaseSystemDestinationMatch $match = new CaseSystemDestinationMatch(),
 	) {
 	}//end __construct()
-
-	/**
-	 * Refuse a request that names a case-system destination but files nothing (design D3).
-	 *
-	 * @param array<string, mixed> $options The generation options (`output.caseSystem`).
-	 * @param string               $mode    The resolved output mode.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception Code 400 when `output.caseSystem` is set with mode `return`.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-a-stored-document-gets-a-delivery-for-its-destination-req-gsc-002
-	 */
-	public static function assertStoredMode(array $options, string $mode): void {
-		$override = ($options['output']['caseSystem'] ?? null);
-		if ($mode === 'return' && is_array($override) === true && $override !== []) {
-			throw new Exception(message: self::MUST_STORE, code: 400);
-		}
-
-	}//end assertStoredMode()
 
 	/**
 	 * Record the delivery of one generation and link it from its generatedDocument (design D3, D4).
@@ -212,7 +190,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			return $outcome;
 		}
 
-		$document = self::rowOf(entry: $document) ?? [];
+		$document = $this->match->rowOf(entry: $document) ?? [];
 		if ((string) ($document['id'] ?? '') === '') {
 			$outcome['warnings'][] = self::NO_RECORD;
 			return $outcome;
@@ -323,7 +301,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			)
 		);
 
-		return (self::rowOf(entry: $saved) ?? ($destination + ['id' => $id]));
+		return ($this->match->rowOf(entry: $saved) ?? ($destination + ['id' => $id]));
 
 	}//end saveDestination()
 
@@ -341,7 +319,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	public function retry(string $id): array {
 		$row = null;
 		if ($id !== '') {
-			$row = self::rowOf(
+			$row = $this->match->rowOf(
 				entry: $this->objects->resolve()->find(
 					id: $id,
 					options: new ObjectFindOptions(register: self::REGISTER, schema: self::DELIVERY_SCHEMA),
@@ -370,7 +348,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			)
 		);
 
-		return (self::rowOf(entry: $saved) ?? ($fields + ['id' => $id]));
+		return ($this->match->rowOf(entry: $saved) ?? ($fields + ['id' => $id]));
 
 	}//end retry()
 
@@ -433,7 +411,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			)
 		);
 
-		return (self::rowOf(entry: $saved) ?? ($fields + ['id' => $documentId]));
+		return ($this->match->rowOf(entry: $saved) ?? ($fields + ['id' => $documentId]));
 
 	}//end link()
 
@@ -452,72 +430,15 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 */
 	public function destinationFor(array $template, ?array $override=null): ?array {
 		if ($override !== null && $override !== []) {
-			return $override + ['id' => self::inlineDestinationId(destination: $override)];
+			return $override + ['id' => $this->match->inlineDestinationId(destination: $override)];
 		}
 
 		$active = array_values(array_filter($this->destinations(), static fn (array $d): bool => ($d['active'] ?? false) === true));
 
-		return (self::firstMatch(destinations: $active, template: $template, byTemplate: true)
-			?? self::firstMatch(destinations: $active, template: $template, byTemplate: false));
+		return ($this->match->firstMatch(destinations: $active, template: $template, byTemplate: true)
+			?? $this->match->firstMatch(destinations: $active, template: $template, byTemplate: false));
 
 	}//end destinationFor()
-
-	/**
-	 * A stable uuid for a destination a request names inline.
-	 *
-	 * A delivery requires a uuid `destinationId`, and an inline destination is
-	 * not a stored object, so it had none: the delivery was refused and the
-	 * document never queued for the case system (only a warning said so; live,
-	 * 25 Nov 2026). The id is a name-based (version 5 style) uuid of the
-	 * destination's own fields, so the same destination always gets the same
-	 * id and a repeated request finds its existing delivery.
-	 *
-	 * @param array<string, mixed> $destination The request's destination.
-	 *
-	 * @return string The uuid.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-a-stored-document-gets-a-delivery-for-its-destination-req-gsc-002
-	 */
-	private static function inlineDestinationId(array $destination): string {
-		unset($destination['id']);
-		ksort($destination);
-		$hash = sha1('filinq:case-system-destination:'.json_encode($destination));
-		$hex  = substr($hash, 0, 12).'5'.substr($hash, 13, 3).dechex((hexdec($hash[16]) & 0x3) | 0x8).substr($hash, 17, 15);
-
-		return implode('-', [substr($hex, 0, 8), substr($hex, 8, 4), substr($hex, 12, 4), substr($hex, 16, 4), substr($hex, 20, 12)]);
-
-	}//end inlineDestinationId()
-
-	/**
-	 * The first destination for this template (by its id), or for its namespace without a template id.
-	 *
-	 * @param array<int, array<string, mixed>> $destinations The active destinations.
-	 * @param array<string, mixed>             $template     The template (`id`, `namespace`).
-	 * @param bool                             $byTemplate   Match on the template id, else on the namespace.
-	 *
-	 * @return array<string, mixed>|null The destination.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
-	 */
-	private static function firstMatch(array $destinations, array $template, bool $byTemplate): ?array {
-		$probe = ['templateId' => '', 'templateNamespace' => (string) ($template['namespace'] ?? '')];
-		if ($byTemplate === true) {
-			$probe = ['templateId' => (string) ($template['id'] ?? '')];
-		}
-
-		if (implode('', $probe) === '') {
-			return null;
-		}
-
-		foreach ($destinations as $destination) {
-			if (self::coverSame(first: $probe, second: $destination) === true) {
-				return $destination;
-			}
-		}
-
-		return null;
-
-	}//end firstMatch()
 
 	/**
 	 * Refuse a destination that would be a second active one for its template or namespace.
@@ -541,7 +462,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 				continue;
 			}
 
-			if (self::coverSame(first: $destination, second: $other) === true) {
+			if ($this->match->coverSame(first: $destination, second: $other) === true) {
 				throw new InvalidArgumentException(self::DUPLICATE_ACTIVE);
 			}
 		}
@@ -573,7 +494,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			'destinationId' => $destinationId,
 			'sourceId' => (string) ($destination['sourceId'] ?? ''),
 			'fileId' => (int) ($document['fileId'] ?? 0),
-			'metadata' => self::metadata(document: $document, destination: $destination, context: $context),
+			'metadata' => $this->match->metadata(document: $document, destination: $destination, context: $context),
 			'deliveryStatus' => self::READY,
 			'generatedBy' => (string) ($context['generatedBy'] ?? ''),
 		];
@@ -586,60 +507,9 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::DELIVERY_SCHEMA))
 		);
 
-		return (self::rowOf(entry: $saved) ?? $delivery);
+		return ($this->match->rowOf(entry: $saved) ?? $delivery);
 
 	}//end deliver()
-
-	/**
-	 * What filinq fills for integriq to map (design D6).
-	 *
-	 * @param array<string, mixed> $document    The generatedDocument.
-	 * @param array<string, mixed> $destination The destination.
-	 * @param array<string, mixed> $context     The author, creation date and MIME type.
-	 *
-	 * @return array<string, mixed> The metadata.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
-	 */
-	private static function metadata(array $document, array $destination, array $context): array {
-		$fileName = basename((string) ($document['filePath'] ?? ''));
-		$metadata = [
-			'titel' => pathinfo($fileName, PATHINFO_FILENAME),
-			'bestandsnaam' => $fileName,
-			'formaat' => (string) ($context['mimeType'] ?? ''),
-			'taal' => 'dut',
-			'creatiedatum' => (string) ($context['createdAt'] ?? ''),
-			'auteur' => (string) ($context['author'] ?? ''),
-		];
-		foreach (self::DESTINATION_FIELDS as $field) {
-			$metadata[$field] = (string) ($destination[$field] ?? '');
-		}
-
-		return $metadata;
-
-	}//end metadata()
-
-	/**
-	 * Whether two destinations cover the same template, or the same namespace without a template.
-	 *
-	 * @param array<string, mixed> $first  One destination.
-	 * @param array<string, mixed> $second The other.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
-	 */
-	private static function coverSame(array $first, array $second): bool {
-		$template = (string) ($first['templateId'] ?? '');
-		if ($template !== '') {
-			return (string) ($second['templateId'] ?? '') === $template;
-		}
-
-		$namespace = (string) ($first['templateNamespace'] ?? '');
-
-		return $namespace !== '' && (string) ($second['templateId'] ?? '') === '' && (string) ($second['templateNamespace'] ?? '') === $namespace;
-
-	}//end coverSame()
 
 	/**
 	 * Every declared destination.
@@ -701,7 +571,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 
 		$rows = [];
 		foreach ($found as $entry) {
-			$row = self::rowOf(entry: $entry);
+			$row = $this->match->rowOf(entry: $entry);
 			if ($row !== null) {
 				$rows[] = $row;
 			}
@@ -710,29 +580,4 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		return $rows;
 
 	}//end rows()
-
-	/**
-	 * One stored object as an array, its id under `id`.
-	 *
-	 * @param mixed $entry An array or an object entity.
-	 *
-	 * @return array<string, mixed>|null The row.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
-	 */
-	private static function rowOf(mixed $entry): ?array {
-		$row = $entry;
-		if (is_object($entry) === true && method_exists($entry, 'jsonSerialize') === true) {
-			$row = $entry->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
-			return null;
-		}
-
-		$row['id'] ??= ($row['@self']['id'] ?? null);
-
-		return $row;
-
-	}//end rowOf()
 }//end class

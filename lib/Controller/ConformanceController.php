@@ -29,16 +29,14 @@ use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\ConformanceServiceInterface;
 use OCA\Filinq\Settings\FilinqAdmin;
+use OCA\Filinq\Service\OwnFileResolver;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -53,8 +51,7 @@ class ConformanceController extends Controller {
 	 *
 	 * @param IRequest           $request     The request.
 	 * @param ConformanceServiceInterface $conformance The conformance check.
-	 * @param IRootFolder        $rootFolder  The file tree.
-	 * @param IUserSession       $userSession The session.
+	 * @param OwnFileResolver $ownFiles The caller's own files.
 	 * @param IL10N              $l10n        Translations.
 	 * @param LoggerInterface    $logger      The log.
 	 *
@@ -63,8 +60,7 @@ class ConformanceController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly ConformanceServiceInterface $conformance,
-		private readonly IRootFolder $rootFolder,
-		private readonly IUserSession $userSession,
+		private readonly OwnFileResolver $ownFiles,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 	) {
@@ -137,7 +133,7 @@ class ConformanceController extends Controller {
 		}
 
 		if ($file->getMimetype() !== 'application/pdf') {
-			return new JSONResponse(['error' => $this->l10n->t('Only a PDF can be checked against the PDF/A standard.')], Http::STATUS_BAD_REQUEST);
+			return $this->answerBadRequest(body: ['error' => $this->l10n->t('Only a PDF can be checked against the PDF/A standard.')]);
 		}
 
 		try {
@@ -147,9 +143,8 @@ class ConformanceController extends Controller {
 				message: '[ConformanceController] no verdict',
 				context: ['fileId' => $fileId, 'reason' => $e->getReason(), 'error' => $e->getMessage()]
 			);
-			return new JSONResponse(
-				['reason' => $e->getReason(), 'error' => $this->unavailableMessage(reason: $e->getReason())],
-				Http::STATUS_SERVICE_UNAVAILABLE
+			return $this->answerUnavailable(
+				body: ['reason' => $e->getReason(), 'error' => $this->unavailableMessage(reason: $e->getReason())]
 			);
 		} catch (Throwable $e) {
 			return $this->stepFailed(
@@ -170,7 +165,7 @@ class ConformanceController extends Controller {
 	 * @return JSONResponse The response.
 	 */
 	private function notFound(): JSONResponse {
-		return new JSONResponse(['error' => $this->l10n->t('File not found')], Http::STATUS_NOT_FOUND);
+		return $this->answerNotFound(body: ['error' => $this->l10n->t('File not found')]);
 
 	}//end notFound()
 

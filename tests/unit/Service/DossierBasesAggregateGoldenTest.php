@@ -90,8 +90,7 @@ class DossierBasesAggregateGoldenTest extends TestCase {
 			pdfWriter: $this->createMock(GrondslagenPdfWriter::class),
 			userSession: $this->createMock(IUserSession::class),
 			data: new DossierSummaryDataService(
-				rootFolder: $this->createMock(IRootFolder::class),
-				userSession: $this->createMock(IUserSession::class),
+				folders: new \OCA\Filinq\Service\DossierFolderResolver($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
 				appManager: $this->createMock(IAppManager::class),
 				container: $this->createMock(ContainerInterface::class),
 				logger: new NullLogger()

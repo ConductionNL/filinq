@@ -29,20 +29,14 @@ const LIBREOFFICE_UNAVAILABLE = 'LibreOffice is not available on this server'
  * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-4.1
  */
 export function formatLabel(format) {
-	switch (format) {
-		case 'pdf':
-			return t('filinq', 'PDF')
-		case 'docx':
-			return t('filinq', 'DOCX (editable)')
-		case 'odf':
-			return t('filinq', 'ODT (editable)')
-		case 'html':
-			return t('filinq', 'HTML')
-		case 'email':
-			return t('filinq', 'Email body')
-		default:
-			return format
+	const labels = {
+		pdf: t('filinq', 'PDF'),
+		docx: t('filinq', 'DOCX (editable)'),
+		odf: t('filinq', 'ODT (editable)'),
+		html: t('filinq', 'HTML'),
+		email: t('filinq', 'Email body'),
 	}
+	return Object.hasOwn(labels, format) ? labels[format] : format
 }
 
 /**

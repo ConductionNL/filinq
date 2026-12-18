@@ -23,21 +23,19 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCP\AppFramework\Db\DoesNotExistException;
 use InvalidArgumentException;
+use OCA\Filinq\Controller\Support\DeliveryRetryAnswer;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\BridgeApiInterface;
 use OCA\Filinq\Kernel\Contracts\CaseSystemDeliveryServiceInterface;
 use OCA\Filinq\Settings\FilinqAdmin;
+use OCA\Filinq\Service\CurrentCaller;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -64,20 +62,20 @@ class CaseSystemDeliveryController extends Controller {
 	 *
 	 * @param IRequest                           $request      The request.
 	 * @param CaseSystemDeliveryServiceInterface $deliveries   The deliveries.
-	 * @param IUserSession                       $userSession  The session.
-	 * @param IGroupManager                      $groupManager The admin check.
+	 * @param CurrentCaller                      $caller       The signed-in user and the admin check.
 	 * @param BridgeApiInterface|null            $bridge       The bridge sources, for the panel's source list.
 	 * @param LoggerInterface|null               $logger       Logs a failed source read.
+	 * @param DeliveryRetryAnswer                $retries      Maps a retry to its response.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly CaseSystemDeliveryServiceInterface $deliveries,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
+		private readonly CurrentCaller $caller,
 		private readonly ?BridgeApiInterface $bridge = null,
 		private readonly ?LoggerInterface $logger = null,
+		private readonly DeliveryRetryAnswer $retries = new DeliveryRetryAnswer(),
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -170,18 +168,7 @@ class CaseSystemDeliveryController extends Controller {
 			return $refusal;
 		}
 
-		try {
-			return new JSONResponse($this->deliveries->retry(id: $id));
-		} catch (RuntimeException $e) {
-			$status = Http::STATUS_INTERNAL_SERVER_ERROR;
-			if (in_array($e->getCode(), [Http::STATUS_NOT_FOUND, Http::STATUS_CONFLICT], true) === true) {
-				$status = $e->getCode();
-			}
-
-			return new JSONResponse(['error' => $e->getMessage()], $status);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(['error' => 'Delivery not found'], Http::STATUS_NOT_FOUND);
-		}
+		return $this->retries->answer(deliveries: $this->deliveries, id: $id);
 
 	}//end retry()
 
@@ -193,12 +180,11 @@ class CaseSystemDeliveryController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-a-deliverys-outcome-is-visible-and-a-failure-can-be-retried-req-gsc-003
 	 */
 	private function refusal(): ?JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
+		if ($this->caller->uid() === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->groupManager->isAdmin($user->getUID()) !== true) {
+		if ($this->caller->isAdmin() !== true) {
 			return new JSONResponse(['error' => 'Only an administrator may retry a delivery.'], Http::STATUS_FORBIDDEN);
 		}
 

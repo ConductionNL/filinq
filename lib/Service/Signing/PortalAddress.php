@@ -56,7 +56,7 @@ final class PortalAddress {
 	 *
 	 * @spec openspec/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
 	 */
-	public static function absoluteOrEmpty(mixed $value): string {
+	public function absoluteOrEmpty(mixed $value): string {
 		if (is_string($value) === false) {
 			return '';
 		}

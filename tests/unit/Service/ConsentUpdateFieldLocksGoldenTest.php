@@ -46,8 +46,7 @@ class ConsentUpdateFieldLocksGoldenTest extends TestCase {
 	private function verdict(string $guard, array $existing, array $data): string {
 		$handler = new ConsentUpdateHandler(
 			$this->createMock(LoggerInterface::class),
-			$this->createMock(ContainerInterface::class),
-			$this->createMock(IAppManager::class)
+			new \OCA\Filinq\Service\DocumentObjectServiceResolver($this->createMock(ContainerInterface::class), $this->createMock(IAppManager::class))
 		);
 
 		try {

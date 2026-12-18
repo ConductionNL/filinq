@@ -57,7 +57,7 @@ final class GuardedControllerAppIdTest extends TestCase {
 	 */
 	public static function controllers(): array {
 		$cases = [];
-		foreach (['Anonymization', 'Contract', 'Intake', 'Publication', 'Settings', 'Signing', 'SigningFolder', 'SubjectErasure'] as $name) {
+		foreach (['Anonymization', 'Contract', 'Intake', 'Publication', 'PublicationCatalog', 'PublicationDelivery', 'Settings', 'Signing', 'SigningFolder', 'SubjectErasure'] as $name) {
 			$cases[$name] = ['OCA\\Filinq\\Controller\\' . $name . 'Controller'];
 		}
 		return $cases;
