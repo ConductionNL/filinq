@@ -124,7 +124,7 @@ class SchemaAuthorizationCoverageTest extends TestCase {
 		'lib/Service/Sanitization/SanitizationRecordRepository.php' => 1,
 		'lib/Service/Share/DocumentShareStore.php' => 2,
 		'lib/Service/SignerAuth/PhoneCodeProvider.php' => 1,
-		'lib/Service/DocumentCopyService.php' => 1,
+		'lib/Service/DocumentCopyAudit.php' => 1,
 		'lib/Service/DocumentReleaseService.php' => 2,
 		'lib/Service/Signing/GuardianConsentGuard.php' => 1,
 		'lib/Service/Signing/LibreSignCompletion.php' => 4,
