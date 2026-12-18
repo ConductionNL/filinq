@@ -177,7 +177,12 @@ class GuardedWriter {
 				);
 			}
 
-			$written = $this->write(uid: $uid, file: $file, bytes: $edited['bytes'], mode: $mode, lock: $lock);
+			$written = $this->write(
+				uid: $uid,
+				target: $this->targetFor(file: $file, mode: $mode),
+				bytes: $edited['bytes'],
+				lock: $lock
+			);
 
 			return ([
 				'fileId' => $written['fileId'],
@@ -205,22 +210,16 @@ class GuardedWriter {
 	 * neither an unmarked agent artefact nor a mark on an unchanged file can
 	 * survive this method.
 	 *
-	 * @param string $uid The acting user id.
-	 * @param File $file The source file.
-	 * @param string $bytes The edited package bytes.
-	 * @param string $mode The output mode.
-	 * @param LockContext $lock The held lock, so our own write is not refused by it.
+	 * @param string      $uid    The acting user id.
+	 * @param File        $target The file to write: the source, or its new sibling (targetFor()).
+	 * @param string      $bytes  The edited package bytes.
+	 * @param LockContext $lock   The held lock, so our own write is not refused by it.
 	 *
 	 * @return array{fileId: int, name: string, path: string, version: string}
 	 *
 	 * @throws RuntimeException When marking or writing fails.
 	 */
-	private function write(string $uid, File $file, string $bytes, string $mode, LockContext $lock): array {
-		$target = $file;
-		if ($mode === self::MODE_SIBLING) {
-			$target = $this->sibling(file: $file);
-		}
-
+	private function write(string $uid, File $target, string $bytes, LockContext $lock): array {
 		$added = $this->marker->mark(fileId: $target->getId());
 
 		try {
@@ -248,6 +247,25 @@ class GuardedWriter {
 		];
 
 	}//end write()
+
+	/**
+	 * The file an edit is written into: the source itself, or a new sibling.
+	 *
+	 * @param File   $file The source file.
+	 * @param string $mode The output mode.
+	 *
+	 * @return File The file to write.
+	 *
+	 * @throws RuntimeException When the sibling cannot be created.
+	 */
+	private function targetFor(File $file, string $mode): File {
+		if ($mode === self::MODE_SIBLING) {
+			return $this->sibling(file: $file);
+		}
+
+		return $file;
+
+	}//end targetFor()
 
 	/**
 	 * Create the empty sibling file the edited bytes will be written into.
