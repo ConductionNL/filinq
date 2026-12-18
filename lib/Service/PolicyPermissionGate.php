@@ -23,7 +23,9 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use InvalidArgumentException;
 use OCA\Filinq\Exception\PolicyPermissionDeniedException;
+use OCA\Filinq\Kernel\Contracts\PolicyCrudServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -50,6 +52,41 @@ final class PolicyPermissionGate {
 		private readonly IGroupManager $groupManager,
 	) {
 	}//end __construct()
+
+	/**
+	 * Refuse the current user unless they may write the named policy surface.
+	 *
+	 * @param string $surface The policy surface: PolicyCrudServiceInterface::SURFACE_PROHIBITION or ::SURFACE_STANDING_CONSENT.
+	 * @param string $action  The operation being authorised (used in the refusal only).
+	 *
+	 * @return void
+	 *
+	 * @throws PolicyPermissionDeniedException When the current user is not authorised.
+	 * @throws InvalidArgumentException When $surface names no known policy surface.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-publication-prohibition-schema/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
+	 */
+	public function assertSurface(string $surface, string $action): void {
+		if ($surface === PolicyCrudServiceInterface::SURFACE_PROHIBITION) {
+			$this->assertMember(label: 'Prohibition', group: PolicyCrudServiceInterface::PROHIBITION_GROUP, action: $action);
+			return;
+		}
+
+		if ($surface === PolicyCrudServiceInterface::SURFACE_STANDING_CONSENT) {
+			$this->assertMember(
+				label: 'Standing-consent',
+				group: PolicyCrudServiceInterface::STANDING_CONSENT_GROUP,
+				action: $action
+			);
+			return;
+		}
+
+		throw new InvalidArgumentException(
+			message: 'Unknown policy surface: ' . $surface
+		);
+
+	}//end assertSurface()
 
 	/**
 	 * Refuse the current user unless they are an admin or in the group.
