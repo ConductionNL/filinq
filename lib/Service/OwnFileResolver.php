@@ -68,18 +68,7 @@ class OwnFileResolver {
 	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
 	public function fileOf(int $fileId): ?File {
-		$user = $this->userSession->getUser();
-		if ($user === null || $fileId <= 0) {
-			return null;
-		}
-
-		try {
-			$nodes = $this->rootFolder->getUserFolder($user->getUID())->getById($fileId);
-		} catch (Throwable) {
-			return null;
-		}
-
-		$node = ($nodes[0] ?? null);
+		$node = ($this->ownNodes(fileId: $fileId)[0] ?? null);
 		if ($node instanceof File) {
 			return $node;
 		}
@@ -87,4 +76,25 @@ class OwnFileResolver {
 		return null;
 
 	}//end fileOf()
+
+	/**
+	 * The nodes with this id in the caller's own folder; none without a caller or a valid id.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return array<int, mixed> The nodes.
+	 */
+	private function ownNodes(int $fileId): array {
+		$uid = $this->userId();
+		if ($uid === '' || $fileId <= 0) {
+			return [];
+		}
+
+		try {
+			return $this->rootFolder->getUserFolder($uid)->getById($fileId);
+		} catch (Throwable) {
+			return [];
+		}
+
+	}//end ownNodes()
 }//end class
