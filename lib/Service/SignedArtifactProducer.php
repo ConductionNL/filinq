@@ -168,8 +168,9 @@ class SignedArtifactProducer {
 		$context = $this->buildContext(request: $request, verifiedActor: $verifiedActor);
 		$context += $this->placementContext(request: $request, signers: $signers);
 
-		if ($verificationToken !== null && $this->qrPlacement !== null && $providerName !== LibreSignProvider::IDENTIFIER) {
-			$originalContent = $this->qrPlacement->apply(content: $originalContent, token: $verificationToken, fileId: $fileId);
+		if ($verificationToken !== null && $providerName !== LibreSignProvider::IDENTIFIER) {
+			// Without a QR placement wired in, the document is signed as it is.
+			$originalContent = ($this->qrPlacement?->apply(content: $originalContent, token: $verificationToken, fileId: $fileId) ?? $originalContent);
 		}
 
 		$signedBytes = $provider->produceSignedArtifact(documentContent: $originalContent, context: $context);
