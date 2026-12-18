@@ -378,30 +378,22 @@ class DocumentService implements DocumentServiceInterface {
 	}//end generateFromTemplate()
 
 	/**
-	 * Produce, file and log a document from HTML that was already rendered.
+	 * Produce, file and log a document from HTML that was already rendered, without rendering it again.
 	 *
-	 * The tail of {@see generateFromTemplate()} for a draft a clerk edited:
-	 * the HTML is turned into bytes by the same `produceOutput()`, filed by
-	 * the same `storeOutputIfRequested()` and logged by the same logger. It
-	 * is never rendered through Twig again, so braces a clerk typed stay
-	 * text. A wizard draft's `options.wizardContext` runs through the same
-	 * wizard check as a direct generation. Pass `$log` false when the caller
-	 * logs the result in a register of its own (a correspondence draft).
+	 * The finish of a document draft. It runs the same produce, file and log steps
+	 * as {@see generateDocument()}, so a finished draft and a direct generation
+	 * cannot drift apart.
 	 *
 	 * @param string $templateId The template the HTML was rendered from.
 	 * @param string $html The rendered (and edited, sanitised) HTML.
-	 * @param array $dataRefs The data references the HTML was rendered with, for the record.
-	 * @param array $options The same options {@see generateDocument()} takes (format, userId,
+	 * @param array $dataRefs The data references the HTML was rendered with.
+	 * @param array $options The generation options (format,
 	 *                       filename, output, huisstijlId, templateVersion, wizardContext, caseId).
 	 * @param array $recordFields Extra fields for the generatedDocument record (draftId, editedBy).
-	 * @param bool $log Whether to write the generatedDocument record.
 	 *
 	 * @return array<string, mixed> The same result shape as {@see generateDocument()}.
 	 *
 	 * @throws Exception On an unsupported format or output mode, or a storage failure.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `$log` only chooses the register the
-	 *   record goes to; production and filing are the same either way.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
 	 */
@@ -411,26 +403,74 @@ class DocumentService implements DocumentServiceInterface {
 		array $dataRefs = [],
 		array $options = [],
 		array $recordFields = [],
-		bool $log = true,
 	): array {
-		$run = [
-			'templateId' => $templateId,
-			'dataRefs' => $dataRefs,
-			'options' => $options,
-			'format' => ($options['format'] ?? self::DEFAULT_FORMAT),
-		];
+		[$run, $outcome] = $this->produceHtmlRun(
+			run: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options, 'recordFields' => $recordFields],
+			html: $html
+		);
+		$outcome['metadata'] = $this->logGenerated(run: $run, outcome: $outcome);
+
+		return $this->generationResult(run: $run, outcome: $outcome);
+
+	}//end generateFromHtml()
+
+	/**
+	 * Produce and file a document from HTML that was already rendered, without writing a generatedDocument record.
+	 *
+	 * For a caller that records the document in its own register, such as a
+	 * finished correspondence draft.
+	 *
+	 * @param string $templateId The template the HTML was rendered from.
+	 * @param string $html The rendered (and edited, sanitised) HTML.
+	 * @param array $dataRefs The data references the HTML was rendered with.
+	 * @param array $options The generation options.
+	 *
+	 * @return array<string, mixed> The same result shape as {@see generateDocument()}, with empty metadata.
+	 *
+	 * @throws Exception On an unsupported format or output mode, or a storage failure.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
+	 */
+	public function produceFromHtml(
+		string $templateId,
+		string $html,
+		array $dataRefs = [],
+		array $options = [],
+	): array {
+		[$run, $outcome] = $this->produceHtmlRun(
+			run: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options, 'recordFields' => []],
+			html: $html
+		);
+
+		return $this->generationResult(run: $run, outcome: $outcome);
+
+	}//end produceFromHtml()
+
+	/**
+	 * Produce and file already-rendered HTML: the shared step of generateFromHtml() and produceFromHtml().
+	 *
+	 * @param array<string, mixed> $run  The run (templateId, dataRefs, options, recordFields).
+	 * @param string               $html The rendered HTML.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The completed run and its outcome.
+	 *
+	 * @throws Exception On an unsupported format or output mode, or a storage failure.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
+	 */
+	private function produceHtmlRun(array $run, string $html): array {
+		$options       = $run['options'];
+		$run['format'] = ($options['format'] ?? self::DEFAULT_FORMAT);
 		$this->validateFormat(format: $run['format']);
 		$run['outputMode'] = $this->resolveOutputMode(options: $options);
-		$run['template'] = $this->templateFor(templateId: $templateId, options: $options);
+		$run['template']   = $this->templateFor(templateId: $run['templateId'], options: $options);
 
 		if (isset($options['wizardContext']) === true && $this->wizardGate !== null) {
-			$recordFields = array_merge(
-				$recordFields,
-				$this->wizardGate->check(templateId: $templateId, dataRefs: $dataRefs, context: $options['wizardContext'])
+			$run['recordFields'] = array_merge(
+				$run['recordFields'],
+				$this->wizardGate->check(templateId: $run['templateId'], dataRefs: $run['dataRefs'], context: $options['wizardContext'])
 			);
 		}
-
-		$run['recordFields'] = $recordFields;
 
 		$huisstijl  = $this->production->pipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null));
 		$pdfOptions = $this->production->pipeline->buildPdfOptions(template: $run['template'], huisstijl: $huisstijl, options: $options);
@@ -445,13 +485,10 @@ class DocumentService implements DocumentServiceInterface {
 			'warnings' => $stored['warnings'],
 			'metadata' => [],
 		];
-		if ($log === true) {
-			$outcome['metadata'] = $this->logGenerated(run: $run, outcome: $outcome);
-		}
 
-		return $this->generationResult(run: $run, outcome: $outcome);
+		return [$run, $outcome];
 
-	}//end generateFromHtml()
+	}//end produceHtmlRun()
 
 	/**
 	 * The template of a generation: the stored version the options name, else the head.
