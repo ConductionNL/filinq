@@ -112,24 +112,49 @@ final class QrMaskPenalty {
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
 	public function penalty(array $matrix): int {
-		$size = count($matrix);
 		$penalty = 0;
 		foreach (self::matrixLines(matrix: $matrix) as $line) {
 			$penalty += self::linePenalty(line: $line);
 		}
 
-		$dark = 0;
-		for ($i = 0; $i < $size; $i++) {
-			$dark += array_sum(array_map('intval', $matrix[$i]));
-			for ($j = 0; ($j + 1) < $size && ($i + 1) < $size; $j++) {
+		return $penalty + self::blockPenalty(matrix: $matrix) + self::balancePenalty(matrix: $matrix);
+	}//end penalty()
+
+	/**
+	 * Three points for every 2x2 block of one colour.
+	 *
+	 * @param array<int, array<int, bool>> $matrix The masked matrix.
+	 *
+	 * @return int The penalty.
+	 */
+	private static function blockPenalty(array $matrix): int {
+		$size    = count($matrix);
+		$penalty = 0;
+		for ($i = 0; ($i + 1) < $size; $i++) {
+			for ($j = 0; ($j + 1) < $size; $j++) {
 				$penalty += (3 * (int)self::isUniformBlock(matrix: $matrix, origin: [$i, $j]));
 			}
 		}
 
-		$penalty += (10 * intdiv(abs((int)(($dark * 100) / ($size * $size)) - 50), 5));
-
 		return $penalty;
-	}//end penalty()
+	}//end blockPenalty()
+
+	/**
+	 * Ten points for every 5% the share of dark modules is away from half.
+	 *
+	 * @param array<int, array<int, bool>> $matrix The masked matrix.
+	 *
+	 * @return int The penalty.
+	 */
+	private static function balancePenalty(array $matrix): int {
+		$size = count($matrix);
+		$dark = 0;
+		foreach ($matrix as $row) {
+			$dark += array_sum(array_map('intval', $row));
+		}
+
+		return (10 * intdiv(abs((int)(($dark * 100) / ($size * $size)) - 50), 5));
+	}//end balancePenalty()
 
 	/**
 	 * Every row and every column of a matrix as a string of 0 and 1.

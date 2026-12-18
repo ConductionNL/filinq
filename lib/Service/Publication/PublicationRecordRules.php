@@ -65,20 +65,34 @@ final class PublicationRecordRules {
 
 		$metadata = [];
 		foreach ($values as $field => $value) {
-			if (in_array($field, self::FIELDS, true) === false) {
-				throw new InvalidArgumentException('This field cannot be set on a selection: ' . $field, 400);
-			}
-
-			if (is_scalar($value) === false || trim((string) $value) === '') {
-				throw new InvalidArgumentException('A value for ' . $field . ' is required', 400);
-			}
-
-			$metadata[$field] = trim((string) $value);
+			$metadata[$field] = $this->checkedValue(field: (string) $field, value: $value);
 		}
 
 		return $metadata;
 
 	}//end values()
+
+	/**
+	 * One bulk value, trimmed, for a field that may be set on a selection.
+	 *
+	 * @param string $field The field name.
+	 * @param mixed  $value The value as sent.
+	 *
+	 * @return string The trimmed value.
+	 *
+	 * @throws InvalidArgumentException When the field is not bulk-settable or the value is blank.
+	 */
+	private function checkedValue(string $field, mixed $value): string {
+		if (in_array($field, self::FIELDS, true) === false) {
+			throw new InvalidArgumentException('This field cannot be set on a selection: ' . $field, 400);
+		}
+
+		if (is_scalar($value) === false || trim((string) $value) === '') {
+			throw new InvalidArgumentException('A value for ' . $field . ' is required', 400);
+		}
+
+		return trim((string) $value);
+	}//end checkedValue()
 
 	/**
 	 * Split a selection into the records to change and those already handed off.
