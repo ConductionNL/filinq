@@ -120,22 +120,28 @@ class SettingsSaveRules {
 			throw new RuntimeException('The output subfolder name cannot be empty.', 400);
 		}
 
-		$bad = array_values(
-			array_unique(
-				array_filter(
-					mb_str_split($name),
-					static fn (string $char): bool => preg_match('/^[a-z0-9_-]$/', $char) !== 1
-				)
-			)
-		);
-		$quoted = array_map(static fn (string $char): string => '"' . $char . '"', $bad);
 		throw new RuntimeException(
 			'The output subfolder name may only hold lowercase letters, digits, hyphens and underscores; it contains '
-			. implode(', ', $quoted) . '.',
+			. implode(', ', $this->disallowedCharacters(name: $name)) . '.',
 			400
 		);
 
 	}//end assertValidSubfolderName()
+
+	/**
+	 * Each character of a name that a subfolder may not hold, once, quoted.
+	 *
+	 * @param string $name The subfolder name.
+	 *
+	 * @return list<string> The quoted characters, in order of first use.
+	 */
+	private function disallowedCharacters(string $name): array {
+		$bad = array_unique(
+			array_filter(mb_str_split($name), static fn (string $char): bool => preg_match('/^[a-z0-9_-]$/', $char) !== 1)
+		);
+
+		return array_values(array_map(static fn (string $char): string => '"' . $char . '"', $bad));
+	}//end disallowedCharacters()
 
 	/**
 	 * Refuse a four-eyes choice that is not one of the three offered.

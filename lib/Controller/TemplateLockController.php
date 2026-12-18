@@ -102,19 +102,26 @@ class TemplateLockController extends Controller {
 			$result = $this->templateService->acquireLock(id: $id, userId: $userId);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			$code = $e->getCode();
-			if ($code === 409) {
-				$decoded = json_decode($e->getMessage(), true);
-				return new JSONResponse(
-					data: $decoded ?? ['error' => $e->getMessage()],
-					statusCode: 409
-				);
-			}
-
-			return $this->requestHandler->buildErrorResponse($e, 'Failed to lock template: ');
+			return $this->lockRefusal(error: $e);
 		}//end try
 
 	}//end lock()
+
+	/**
+	 * The answer to a lock that failed: 409 with the current holder, or the usual error answer.
+	 *
+	 * @param Exception $error Why the lock failed.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	private function lockRefusal(Exception $error): JSONResponse {
+		if ($error->getCode() !== 409) {
+			return $this->requestHandler->buildErrorResponse($error, 'Failed to lock template: ');
+		}
+
+		$decoded = json_decode($error->getMessage(), true);
+		return new JSONResponse(data: $decoded ?? ['error' => $error->getMessage()], statusCode: 409);
+	}//end lockRefusal()
 
 	/**
 	 * Release an edit lock on a template
