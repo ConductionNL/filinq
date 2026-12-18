@@ -30,11 +30,11 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use OCA\Filinq\Service\Support\AppConfigFlag;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Service\Review\ReviewSettingsRules;
-use OCA\Filinq\Service\Extraction\UnattendedThresholdSetting;
+use OCA\Filinq\Service\Support\FeatureToggleReader;
+use OCA\Filinq\Service\Support\SettingsSaveRules;
 use OCA\Filinq\Service\Support\RegisterSetup;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -53,41 +53,6 @@ use RuntimeException;
  * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-optionally-suggest-batchfolder-analysis-priority-req-ddfcl-003
  */
 class SettingsService implements SettingsServiceInterface {
-
-	/**
-	 * The scalar feature toggles, in the order the settings list them:
-	 * key => [default, kind]. Kinds: `int` casts to an integer, `on` is true
-	 * only for '1', `notOff` is true for anything but '0', `text` is the
-	 * stored string.
-	 *
-	 * The guardian consent age (signer-identity-rails REQ-DDSIR-008) defaults
-	 * to 16, the Dutch age of consent. The anonymise output format is the
-	 * tenant-wide default for the anonymise endpoint's `outputFormat`:
-	 * 'pdf-only' converts via the cascade and deletes the native anonymised
-	 * intermediate, 'pdf' converts but keeps it, 'preserve' returns the
-	 * native input format.
-	 *
-	 * @var array<string, array{0: string, 1: string}>
-	 */
-	private const TOGGLE_DEFAULTS = [
-		'publication_objection_period_days'          => ['28', 'int'],
-		'enable_language_detection'                  => ['1', 'on'],
-		'enable_keyword_extraction'                  => ['1', 'on'],
-		'enable_topic_classification'                => ['1', 'on'],
-		'enable_contract_term_extraction'            => ['1', 'on'],
-		'enable_inbound_classification'              => ['1', 'notOff'],
-		'signing_enabled'                            => ['0', 'on'],
-		'signing_provider'                           => ['native', 'text'],
-		'signing_default_level'                      => ['SES', 'text'],
-		'libresign_qualified'                        => ['0', 'on'],
-		'signing_request_expiry_days'                => ['30', 'int'],
-		'signing_guardian_consent_age'               => ['16', 'text'],
-		'filinq.anonymisation.default_output_format' => ['pdf-only', 'text'],
-		'filinq.review.checked_gate'                 => ['enforced', 'text'],
-		'filinq.review.certain_from'                 => ['0.85', 'float'],
-		'extraction_unattended_threshold'            => ['0.9', 'text'],
-		self::FOUR_EYES_KEY                          => [self::FOUR_EYES_DEFAULT, 'text'],
-	];
 
 	/**
 	 * The application name for identification and configuration purposes
@@ -219,27 +184,6 @@ class SettingsService implements SettingsServiceInterface {
 	}//end getFeatureToggles()
 
 	/**
-	 * The OCR settings: tenant-wide toggles read by OcrService, and whether
-	 * an arriving intake scan is read in the background.
-	 *
-	 * @return array{ocr_enabled: bool, ocr_languages: string, ocr_dpi: int, ocr_on_arrival: bool, 'intake.brp_lookup_enabled': bool} The settings.
-	 *
-	 * @spec openspec/changes/archive/2026-09-29-intake-ocr-on-arrival/tasks.md#task-1.4
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
-	 */
-	private function loadOcrSettings(): array {
-		return [
-			'ocr_enabled' => $this->config->getValueString($this->appName, 'ocr_enabled', '1') === '1',
-			'ocr_languages' => $this->config->getValueString($this->appName, 'ocr_languages', 'nld+eng'),
-			'ocr_dpi' => (int)$this->config->getValueString($this->appName, 'ocr_dpi', '300'),
-			'ocr_on_arrival' => $this->config->getValueString($this->appName, 'ocr_on_arrival', '1') === '1',
-			// Base registry lookups of an arriving document's BSN (intake-base-registry-enrichment D3): off unless an admin turns it on.
-			'intake.brp_lookup_enabled' => $this->config->getValueString($this->appName, 'intake.brp_lookup_enabled', '0') === '1',
-		];
-
-	}//end loadOcrSettings()
-
-	/**
 	 * Load feature toggle settings from app config
 	 *
 	 * @return array<string, mixed> Feature toggle settings
@@ -248,28 +192,10 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-29-intake-ocr-on-arrival/tasks.md#task-1.4
 	 */
 	private function loadFeatureToggles(): array {
-		$toggles = [];
-		foreach (self::TOGGLE_DEFAULTS as $key => $spec) {
-			$toggles[$key] = $this->toggleValue(key: $key, spec: $spec);
-		}
-
 		return [
-			...$toggles,
-			// OCR document scanning (ocr-document-scanning) and reading on
-			// arrival (intake-ocr-on-arrival).
-			...$this->loadOcrSettings(),
-			// Reversible pseudonymisation: the groups that may restore names,
-			// besides admins. A list that does not decode reads as [] here;
-			// PseudonymRestoreGate reads the raw value and refuses everyone.
-			'pseudonymisation_restore_allowed_groups' => $this->decodeList(
-				raw: $this->config->getValueString($this->appName, 'pseudonymisation_restore_allowed_groups', '[]')
-			),
-			// Legal holds: the groups that may place and release them, besides
-			// admins. LegalHoldAuthority reads the raw value and refuses everyone
-			// when it does not decode.
-			'legal_hold_authority_groups' => $this->decodeList(
-				raw: $this->config->getValueString($this->appName, 'legal_hold_authority_groups', '[]')
-			),
+			// The scalar toggles, OCR document scanning and reading on arrival,
+			// and the two group lists that decode (FeatureToggleReader).
+			...(new FeatureToggleReader(config: $this->config, appName: $this->appName))->read(),
 			// Propose-grondslag-per-entity-type — instance-global map of
 			// entity type → base slug(s), used to pre-fill a proposed
 			// grondslag onto freshly-detected entities. Decoded to an
@@ -280,72 +206,9 @@ class SettingsService implements SettingsServiceInterface {
 			// renders the selector all-on by default; an empty/complete
 			// selection is treated as "all types" at detection time.
 			'filinq.anonymisation.enabled_entity_types' => $this->legalBasisProposal->getEnabledEntityTypes(),
-			// Files-confidential-labels — read-only sensitivity signal
-			// ingested from files_confidential (TSCP/BAILS system tags).
-			// The vocabulary maps tag/label name to a normalised level;
-			// decoded to an object so the settings UI can bind it directly
-			// and falls back to the seeded TSCP/BAILS default names when
-			// unset (design.md Open Questions).
-			'filinq.confidentiality.label_vocabulary' => $this->getConfidentialityVocabulary(),
-			// Off by default: purely a suggestion signal that reorders
-			// batch/folder analysis, never gates/blocks/redacts (design.md D3).
-			// Stored as a string by updateSettings(): a typed boolean read
-			// threw and answered every settings read 500 after a save.
-			'filinq.confidentiality.prioritise_analysis' => (new AppConfigFlag(config: $this->config))->isOn(
-				app: $this->appName,
-				key: 'filinq.confidentiality.prioritise_analysis'
-			),
 		];
 
 	}//end loadFeatureToggles()
-
-	/**
-	 * One scalar toggle, read with its default and typed by its kind.
-	 *
-	 * @param string                       $key  The app config key.
-	 * @param array{0: string, 1: string} $spec The default and the kind.
-	 *
-	 * @return int|float|bool|string The typed value.
-	 */
-	private function toggleValue(string $key, array $spec): int|float|bool|string {
-		$raw = $this->config->getValueString($this->appName, $key, $spec[0]);
-
-		return match ($spec[1]) {
-			'int' => (int)$raw,
-			'float' => (float)$raw,
-			'on' => $raw === '1',
-			'notOff' => $raw !== '0',
-			default => $raw,
-		};
-
-	}//end toggleValue()
-
-	/**
-	 * Read the configured confidentiality-label vocabulary for the settings
-	 * UI, falling back to ConfidentialityLabelService's default TSCP/BAILS
-	 * names when unset or unreadable.
-	 *
-	 * @return array<string, int> Map of label/tag name to normalised level
-	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
-	 */
-	private function getConfidentialityVocabulary(): array {
-		$raw = $this->config->getValueString(
-			$this->appName,
-			ConfidentialityLabelService::VOCABULARY_KEY,
-			''
-		);
-		if ($raw === '') {
-			return ConfidentialityLabelService::DEFAULT_VOCABULARY;
-		}
-
-		$decoded = json_decode($raw, true);
-		if (is_array($decoded) === false || empty($decoded) === true) {
-			return ConfidentialityLabelService::DEFAULT_VOCABULARY;
-		}
-
-		return $decoded;
-	}//end getConfidentialityVocabulary()
 
 	/**
 	 * Get Tesseract OCR availability status
@@ -422,12 +285,6 @@ class SettingsService implements SettingsServiceInterface {
 			$data['grondslagEntityTypes'] = $this->legalBasisProposal->getSelectableEntityTypes();
 			$data['grondslagBases'] = $this->legalBasisProposal->getAvailableBases();
 
-			// Data for the grondslag-per-entity-type selector: the curated
-			// entity types and the available `base` records (slug + name).
-			// Both degrade to safe defaults when OpenRegister is absent.
-			$data['grondslagEntityTypes'] = $this->legalBasisProposal->getSelectableEntityTypes();
-			$data['grondslagBases'] = $this->legalBasisProposal->getAvailableBases();
-
 			return $data;
 		} catch (Exception $e) {
 			throw new RuntimeException('Failed to retrieve settings: ' . $e->getMessage());
@@ -491,25 +348,6 @@ class SettingsService implements SettingsServiceInterface {
 	}//end getAvailableRegisters()
 
 	/**
-	 * A stored JSON list of strings, or [] when it is not one.
-	 *
-	 * @param string $raw The stored value.
-	 *
-	 * @return array<int, string> The strings in it.
-	 *
-	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.2
-	 */
-	private function decodeList(string $raw): array {
-		$decoded = json_decode($raw, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($decoded, 'is_string'));
-
-	}//end decodeList()
-
-	/**
 	 * Convert a setting value to string for storage
 	 *
 	 * @param mixed $value The value to convert
@@ -529,7 +367,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * OutputLayoutResolver::SUBFOLDER_CONFIG_KEY (pinned by SettingsServiceTest),
 	 * spelled out so this class does not couple to the resolver.
 	 */
-	private const SUBFOLDER_KEY = 'anonymisation.output_subfolder_name';
+	private const SUBFOLDER_KEY = SettingsSaveRules::SUBFOLDER_KEY;
 
 	/**
 	 * Config key of the four-eyes rule for anonymising (REQ-SET-12): whether the
@@ -537,21 +375,21 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const FOUR_EYES_KEY = 'redaction_four_eyes';
+	public const FOUR_EYES_KEY = SettingsSaveRules::FOUR_EYES_KEY;
 
 	/**
 	 * The four-eyes choices: only in Woo runs, in every run, or never.
 	 *
 	 * @var array<int, string>
 	 */
-	public const FOUR_EYES_MODES = ['woo', 'always', 'off'];
+	public const FOUR_EYES_MODES = SettingsSaveRules::FOUR_EYES_MODES;
 
 	/**
 	 * The four-eyes choice of an install that never set one.
 	 *
 	 * @var string
 	 */
-	public const FOUR_EYES_DEFAULT = 'woo';
+	public const FOUR_EYES_DEFAULT = SettingsSaveRules::FOUR_EYES_DEFAULT;
 
 	/**
 	 * The TOOI identifier a new publication's publisher is prefilled with.
@@ -635,10 +473,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-selectable-entity-types-from-a-curated-list
 	 */
 	public function updateSettings(array $data): array {
-		$this->assertValidSubfolderName(data: $data);
-		($this->reviewRules ?? new ReviewSettingsRules())->assertValid(data: $data);
-		(new UnattendedThresholdSetting())->assertValid(data: $data);
-		$this->assertValidFourEyesMode(data: $data);
+		(new SettingsSaveRules(review: $this->reviewRules))->assertValid(data: $data);
 
 		try {
 			foreach ($data as $key => $value) {
@@ -675,81 +510,6 @@ class SettingsService implements SettingsServiceInterface {
 		}//end try
 
 	}//end updateSettings()
-
-	/**
-	 * Refuse an output subfolder name that is not one safe path segment.
-	 *
-	 * Checked before anything is written, so a refused save changes nothing.
-	 * The message names each disallowed character.
-	 *
-	 * @param array<string, mixed> $data The settings data to update.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException With code 400 when the name is empty or holds a disallowed character.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-anonymisation-batch-output-folder-layout/tasks.md#task-2
-	 */
-	private function assertValidSubfolderName(array $data): void {
-		if (array_key_exists(self::SUBFOLDER_KEY, $data) === false) {
-			return;
-		}
-
-		$name = (string)$data[self::SUBFOLDER_KEY];
-		if (preg_match('/^[a-z0-9_-]+$/', $name) === 1) {
-			return;
-		}
-
-		if ($name === '') {
-			throw new RuntimeException('The output subfolder name cannot be empty.', 400);
-		}
-
-		$bad = array_values(
-			array_unique(
-				array_filter(
-					mb_str_split($name),
-					static fn (string $char): bool => preg_match('/^[a-z0-9_-]$/', $char) !== 1
-				)
-			)
-		);
-		$quoted = array_map(static fn (string $char): string => '"' . $char . '"', $bad);
-		throw new RuntimeException(
-			'The output subfolder name may only hold lowercase letters, digits, hyphens and underscores; it contains '
-			. implode(', ', $quoted) . '.',
-			400
-		);
-
-	}//end assertValidSubfolderName()
-
-	/**
-	 * Refuse a four-eyes choice that is not one of the three offered.
-	 *
-	 * Checked before anything is written, so a refused save changes nothing.
-	 *
-	 * @param array<string, mixed> $data The settings data to update.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException With code 400 when the value is not woo, always or off.
-	 *
-	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-1
-	 */
-	private function assertValidFourEyesMode(array $data): void {
-		if (array_key_exists(self::FOUR_EYES_KEY, $data) === false) {
-			return;
-		}
-
-		$value = $data[self::FOUR_EYES_KEY];
-		if (is_string($value) === true && in_array($value, self::FOUR_EYES_MODES, true) === true) {
-			return;
-		}
-
-		throw new RuntimeException(
-			self::FOUR_EYES_KEY . ' must be one of ' . implode(', ', self::FOUR_EYES_MODES) . '.',
-			400
-		);
-
-	}//end assertValidFourEyesMode()
 
 	/**
 	 * When the person who checked a document may not also anonymise it.
