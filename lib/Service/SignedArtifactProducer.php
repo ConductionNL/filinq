@@ -39,8 +39,6 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Filinq\Exception\DocumentFinalException;
 use OCA\Filinq\Service\Signing\LibreSignProvider;
 use OCA\Filinq\Service\Signing\NativeSigningProvider;
@@ -429,7 +427,7 @@ class SignedArtifactProducer {
 			// Signers and accept-only recipients apart (signing-accept-only-recipient D3).
 			'signers' => (new RecipientSplit(request: $request))->signers(),
 			'accepted' => (new RecipientSplit(request: $request))->accepted(),
-			'timestamp' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'timestamp' => date(DATE_ATOM),
 			'ip' => $this->request->getRemoteAddress(),
 			'level' => (string)($request['signatureLevel'] ?? 'SES'),
 		];
