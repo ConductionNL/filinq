@@ -141,8 +141,7 @@ class ProhibitionPolicyService {
 		foreach ($entities as &$entity) {
 			$entity = $this->applyPolicyToEntity(
 				entity: $entity,
-				policy: $policy,
-				entityRelationMapper: $entityRelationMapper
+				policy: ($policy + ['relations' => $entityRelationMapper])
 			);
 		}
 
@@ -320,15 +319,17 @@ class ProhibitionPolicyService {
 	/**
 	 * Apply the policy decision for one normalized entity.
 	 *
-	 * @param array<string, mixed> $entity The normalized entity.
-	 * @param array{matcher: mixed, threshold: float} $policy The resolved matcher + threshold.
-	 * @param mixed $entityRelationMapper OpenRegister EntityRelationMapper (DI).
+	 * $policy carries the resolved matcher and threshold, and under `relations`
+	 * OpenRegister's EntityRelationMapper (DI) for the standing-consent auto-skip.
+	 *
+	 * @param array<string, mixed>                                   $entity The normalized entity.
+	 * @param array{matcher: mixed, threshold: float, relations: mixed} $policy The matcher, threshold and relation mapper.
 	 *
 	 * @return array<string, mixed> The entity with `prohibitionMatch` (and possibly the auto-skip) applied.
 	 *
 	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
 	 */
-	private function applyPolicyToEntity(array $entity, array $policy, mixed $entityRelationMapper): array {
+	private function applyPolicyToEntity(array $entity, array $policy): array {
 		$entity['prohibitionMatch'] = null;
 		$entity['standingConsentMatch'] = null;
 		$value = (string)($entity['value'] ?? '');
@@ -369,7 +370,7 @@ class ProhibitionPolicyService {
 			$entity = $this->withRuleBases(entity: $entity, match: $match);
 			return $this->autoSkipStandingConsent(
 				entity: $entity,
-				entityRelationMapper: $entityRelationMapper
+				entityRelationMapper: $policy['relations']
 			);
 		}
 

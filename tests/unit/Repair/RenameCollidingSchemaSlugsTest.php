@@ -233,6 +233,18 @@ final class RenameCollidingSchemaSlugsTest extends TestCase {
 	}//end testAFailedRenameIsLoggedNotThrown()
 
 	/**
+	 * The step names itself for the repair output.
+	 *
+	 * @return void
+	 */
+	public function testHasAName(): void {
+		$step = new RenameCollidingSchemaSlugs($this->createMock(IDBConnection::class), $this->createMock(LoggerInterface::class));
+
+		self::assertStringContainsString('filinq schema slugs', $step->getName());
+
+	}//end testHasAName()
+
+	/**
 	 * The migration runs the rename from postSchemaChange().
 	 *
 	 * @return void
