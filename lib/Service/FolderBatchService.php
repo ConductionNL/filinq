@@ -152,7 +152,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-1
 	 */
 	public function createFolderBatch(?int $folderId = null, ?string $folderPath = null): array {
-		return $this->createBatchFromFolder(folderId: $folderId, folderPath: $folderPath, recursive: false);
+		return $this->createBatchFromFolder(source: ['folderId' => $folderId, 'folderPath' => $folderPath], recursive: false);
 	}//end createFolderBatch()
 
 	/**
@@ -172,27 +172,30 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	public function createRecursiveFolderBatch(?int $folderId = null, ?string $folderPath = null): array {
-		return $this->createBatchFromFolder(folderId: $folderId, folderPath: $folderPath, recursive: true);
+		return $this->createBatchFromFolder(source: ['folderId' => $folderId, 'folderPath' => $folderPath], recursive: true);
 	}//end createRecursiveFolderBatch()
 
 	/**
 	 * Create a folder batch, flat or over the whole tree.
 	 *
-	 * @param int|null    $folderId   Node ID of the folder, or null
-	 * @param string|null $folderPath Path relative to the user's root folder, or null
-	 * @param bool        $recursive  Whether subfolders are included
+	 * $source names the folder by node id (`folderId`) or by its path relative
+	 * to the user's root folder (`folderPath`); exactly one is set.
+	 *
+	 * @param array{folderId: int|null, folderPath: string|null} $source    The folder, by id or path
+	 * @param bool                                               $recursive Whether subfolders are included
 	 *
 	 * @return array<string, mixed> The batch
 	 *
 	 * @throws Exception If input is invalid, folder is not found, not a folder, empty, or too large
 	 */
-	private function createBatchFromFolder(?int $folderId, ?string $folderPath, bool $recursive): array {
-		$userId = $this->getCurrentUserId();
+	private function createBatchFromFolder(array $source, bool $recursive): array {
+		$folderId   = $source['folderId'];
+		$userId     = $this->getCurrentUserId();
 		$userFolder = $this->rootFolder->getUserFolder($userId);
 
 		$node = $this->enumerator->resolveFolder(
 			folderId: $folderId,
-			folderPath: $folderPath,
+			folderPath: $source['folderPath'],
 			userFolder: $userFolder
 		);
 
