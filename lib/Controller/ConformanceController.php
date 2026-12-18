@@ -31,7 +31,6 @@ use OCA\Filinq\Kernel\Contracts\ConformanceServiceInterface;
 use OCA\Filinq\Settings\FilinqAdmin;
 use OCA\Filinq\Service\OwnFileResolver;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -134,7 +133,7 @@ class ConformanceController extends Controller {
 		}
 
 		if ($file->getMimetype() !== 'application/pdf') {
-			return new JSONResponse(['error' => $this->l10n->t('Only a PDF can be checked against the PDF/A standard.')], Http::STATUS_BAD_REQUEST);
+			return $this->answerBadRequest(body: ['error' => $this->l10n->t('Only a PDF can be checked against the PDF/A standard.')]);
 		}
 
 		try {
@@ -144,9 +143,8 @@ class ConformanceController extends Controller {
 				message: '[ConformanceController] no verdict',
 				context: ['fileId' => $fileId, 'reason' => $e->getReason(), 'error' => $e->getMessage()]
 			);
-			return new JSONResponse(
-				['reason' => $e->getReason(), 'error' => $this->unavailableMessage(reason: $e->getReason())],
-				Http::STATUS_SERVICE_UNAVAILABLE
+			return $this->answerUnavailable(
+				body: ['reason' => $e->getReason(), 'error' => $this->unavailableMessage(reason: $e->getReason())]
 			);
 		} catch (Throwable $e) {
 			return $this->stepFailed(
@@ -167,7 +165,7 @@ class ConformanceController extends Controller {
 	 * @return JSONResponse The response.
 	 */
 	private function notFound(): JSONResponse {
-		return new JSONResponse(['error' => $this->l10n->t('File not found')], Http::STATUS_NOT_FOUND);
+		return $this->answerNotFound(body: ['error' => $this->l10n->t('File not found')]);
 
 	}//end notFound()
 

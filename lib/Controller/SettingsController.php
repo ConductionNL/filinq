@@ -32,7 +32,6 @@ use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Settings\FilinqAdmin;
 use OCA\Filinq\Service\CurrentCaller;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -176,7 +175,7 @@ class SettingsController extends Controller {
 		if ($this->caller->isAdmin() === false) {
 			return new JSONResponse(
 				data: ['error' => 'Admin privileges required'],
-				statusCode: Http::STATUS_FORBIDDEN
+				statusCode: 403
 			);
 		}
 
