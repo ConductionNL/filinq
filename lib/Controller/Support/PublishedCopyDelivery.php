@@ -72,28 +72,27 @@ class PublishedCopyDelivery {
 	 * current version answers 409 with the terms to show, and no file is served.
 	 *
 	 * @param array<string, mixed>|null $record The record, or null when not visible
-	 * @param string                    $id     The record id, for the log
-	 * @param string                    $uid    The caller
+	 * @param array{id: string, uid: string} $request The record id, for the log, and the caller
 	 *
 	 * @return Response The file, 404 when not visible or not published, 409 with the agreement to accept
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-3.3
 	 */
-	public function serve(array|null $record, string $id, string $uid): Response {
+	public function serve(array|null $record, array $request): Response {
 		$copy = $this->publishedCopy(record: $record);
 		if ($record === null || $copy === '') {
 			return $this->notFound();
 		}
 
-		$refusal = $this->refusal(documents: [$copy, (string) ($record['documentFileRef'] ?? '')], uid: $uid);
+		$refusal = $this->refusal(documents: [$copy, (string) ($record['documentFileRef'] ?? '')], uid: $request['uid']);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		try {
-			return $this->download(copy: $copy, uid: $uid);
+			return $this->download(copy: $copy, uid: $request['uid']);
 		} catch (Throwable $e) {
-			return $this->unreadable(id: $id, error: $e);
+			return $this->unreadable(id: $request['id'], error: $e);
 		}
 
 	}//end serve()

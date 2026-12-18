@@ -27,7 +27,6 @@ namespace OCA\Filinq\Controller\Support;
 use Exception;
 use OCA\Filinq\Exception\SigningFieldsRefusedException;
 use OCA\Filinq\Exception\StepUpRequiredException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
@@ -66,30 +65,14 @@ final class SigningErrorAnswer {
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#6-1
 	 */
 	public function answer(string $message, Exception $exception): JSONResponse {
-		// Wilco #6 fix (filinq#100, 2026-06-06): do NOT include the
-		// exception message in the response body. Previously, a not-found
-		// exception ("Signing request not found: <UUID>") and an access-
-		// denied exception ("Access denied: signing request belongs to
-		// another user") both surfaced verbatim in the 500 body — distinct
-		// text confirmed request-ID existence even when the status code
-		// didn't. The body now contains only a generic translated message,
-		// identical regardless of which exception fired. Operators get
-		// the full detail via the logger call.
-		$this->logger->error($message . ': ' . $exception->getMessage(), ['exception' => $exception]);
-
-		// Honour an HTTP status carried on the exception code (e.g. 400 for invalid
-		// input) so client errors are not masked as a generic 500.
-		$statusCode = Http::STATUS_INTERNAL_SERVER_ERROR;
-		if ($exception->getCode() >= 400 && $exception->getCode() < 600) {
-			$statusCode = $exception->getCode();
-		}
-
-		// Wilco #6 fix (filinq#100): the response body carries ONLY the
-		// generic translated message — never the exception text — so it can
-		// no longer act as an existence-probing oracle. The status code is
-		// still honoured from the exception (e.g. 400 for invalid input) so
-		// genuine client errors are not masked as a generic 500.
-		$body = ['error' => $this->l10n->t($message)];
+		// Wilco #6 fix (filinq#100, 2026-06-06): the response body carries ONLY
+		// the generic translated message, never the exception text, so a
+		// not-found and an access-denied exception can no longer act as an
+		// existence-probing oracle. The status code is still honoured from the
+		// exception (e.g. 400 for invalid input) so genuine client errors are
+		// not masked as a generic 500. Operators get the full detail in the log.
+		$response = (new TranslatedErrorAnswer(logger: $this->logger, l10n: $this->l10n))->answer(message: $message, exception: $exception);
+		$body     = (array) $response->getData();
 
 		// Identity rails (signer-identity-rails REQ-DDSIR-003): a refusal for
 		// missing, stale or insufficient identity evidence tells the sign dialog
@@ -106,7 +89,8 @@ final class SigningErrorAnswer {
 			$body['fieldErrors'] = array_map(fn (string $message): string => $this->l10n->t($message), $exception->fieldErrors());
 		}
 
-		return new JSONResponse($body, $statusCode);
+		$response->setData($body);
+		return $response;
 
 	}//end answer()
 }//end class

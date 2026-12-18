@@ -87,7 +87,7 @@ class PublicationDeliveryController extends Controller {
 			$record = null;
 		}
 
-		return $this->delivery->serve(record: $record, id: $id, uid: $uid);
+		return $this->delivery->serve(record: $record, request: ['id' => $id, 'uid' => $uid]);
 
 	}//end download()
 }//end class
