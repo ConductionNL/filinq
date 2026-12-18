@@ -192,10 +192,12 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-29-intake-ocr-on-arrival/tasks.md#task-1.4
 	 */
 	private function loadFeatureToggles(): array {
+		$reader = new FeatureToggleReader(config: $this->config, appName: $this->appName);
+
 		return [
 			// The scalar toggles, OCR document scanning and reading on arrival,
 			// and the two group lists that decode (FeatureToggleReader).
-			...(new FeatureToggleReader(config: $this->config, appName: $this->appName))->read(),
+			...$reader->read(),
 			// Propose-grondslag-per-entity-type — instance-global map of
 			// entity type → base slug(s), used to pre-fill a proposed
 			// grondslag onto freshly-detected entities. Decoded to an
@@ -206,6 +208,7 @@ class SettingsService implements SettingsServiceInterface {
 			// renders the selector all-on by default; an empty/complete
 			// selection is treated as "all types" at detection time.
 			'filinq.anonymisation.enabled_entity_types' => $this->legalBasisProposal->getEnabledEntityTypes(),
+			...$reader->confidentiality(),
 		];
 
 	}//end loadFeatureToggles()

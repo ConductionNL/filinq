@@ -110,21 +110,6 @@ class FeatureToggleReader {
 			'legal_hold_authority_groups' => $this->decodeList(
 				raw: $this->config->getValueString($this->appName, 'legal_hold_authority_groups', '[]')
 			),
-			// Files-confidential-labels — read-only sensitivity signal
-			// ingested from files_confidential (TSCP/BAILS system tags).
-			// The vocabulary maps tag/label name to a normalised level;
-			// decoded to an object so the settings UI can bind it directly
-			// and falls back to the seeded TSCP/BAILS default names when
-			// unset (design.md Open Questions).
-			'filinq.confidentiality.label_vocabulary' => $this->confidentialityVocabulary(),
-			// Off by default: purely a suggestion signal that reorders
-			// batch/folder analysis, never gates/blocks/redacts (design.md D3).
-			// Stored as a string by updateSettings(): a typed boolean read
-			// threw and answered every settings read 500 after a save.
-			'filinq.confidentiality.prioritise_analysis' => (new AppConfigFlag(config: $this->config))->isOn(
-				app: $this->appName,
-				key: 'filinq.confidentiality.prioritise_analysis'
-			),
 		];
 
 	}//end read()
@@ -191,6 +176,34 @@ class FeatureToggleReader {
 		return array_values(array_filter($decoded, 'is_string'));
 
 	}//end decodeList()
+
+	/**
+	 * The confidentiality-label settings: the vocabulary and the analysis-priority flag.
+	 *
+	 * @return array<string, mixed> The two settings.
+	 *
+	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
+	 */
+	public function confidentiality(): array {
+		return [
+			// Files-confidential-labels — read-only sensitivity signal
+			// ingested from files_confidential (TSCP/BAILS system tags).
+			// The vocabulary maps tag/label name to a normalised level;
+			// decoded to an object so the settings UI can bind it directly
+			// and falls back to the seeded TSCP/BAILS default names when
+			// unset (design.md Open Questions).
+			'filinq.confidentiality.label_vocabulary' => $this->confidentialityVocabulary(),
+			// Off by default: purely a suggestion signal that reorders
+			// batch/folder analysis, never gates/blocks/redacts (design.md D3).
+			// Stored as a string by updateSettings(): a typed boolean read
+			// threw and answered every settings read 500 after a save.
+			'filinq.confidentiality.prioritise_analysis' => (new AppConfigFlag(config: $this->config))->isOn(
+				app: $this->appName,
+				key: 'filinq.confidentiality.prioritise_analysis'
+			),
+		];
+
+	}//end confidentiality()
 
 	/**
 	 * Read the configured confidentiality-label vocabulary for the settings
