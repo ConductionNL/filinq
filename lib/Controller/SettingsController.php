@@ -30,13 +30,12 @@ use OCA\Filinq\Controller\Support\AppConfiguration;
 use OCA\Filinq\Controller\Support\SettingsBackends;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Settings\FilinqAdmin;
+use OCA\Filinq\Service\CurrentCaller;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -59,8 +58,7 @@ class SettingsController extends Controller {
 	 *
 	 * @param IRequest $request The request object
 	 * @param AppConfiguration $system Installed apps and the system configuration.
-	 * @param IGroupManager $groupManager The group manager
-	 * @param IUserSession $userSession The user session
+	 * @param CurrentCaller $caller The signed-in user and the admin check
 	 * @param LoggerInterface $logger Logger for error reporting
 	 * @param SettingsBackends $backends The settings service and the anonymiser backend state.
 	 *
@@ -69,8 +67,7 @@ class SettingsController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly AppConfiguration $system,
-		private readonly IGroupManager $groupManager,
-		private readonly IUserSession $userSession,
+		private readonly CurrentCaller $caller,
 		private readonly LoggerInterface $logger,
 		private readonly SettingsBackends $backends,
 	) {
@@ -94,9 +91,8 @@ class SettingsController extends Controller {
 	 */
 	public function index(): JSONResponse {
 		try {
-			$user = $this->userSession->getUser();
-			$isAdmin = $user !== null && $this->groupManager->isAdmin($user->getUID());
-			$dismissed = $this->warningDismissed(userId: $user?->getUID());
+			$isAdmin = $this->caller->isAdmin();
+			$dismissed = $this->warningDismissed(userId: $this->caller->uid());
 
 			$settings = $this->backends->settings->getAllSettings();
 			if ($this->includes(part: 'registers') === true) {
@@ -173,12 +169,11 @@ class SettingsController extends Controller {
 	 * @return JSONResponse|null The refusal, or null for an administrator.
 	 */
 	private function adminRefusal(): ?JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
+		if ($this->caller->uid() === null) {
 			return $this->notAuthenticated(message: 'Not authenticated');
 		}
 
-		if ($this->groupManager->isAdmin($user->getUID()) === false) {
+		if ($this->caller->isAdmin() === false) {
 			return new JSONResponse(
 				data: ['error' => 'Admin privileges required'],
 				statusCode: Http::STATUS_FORBIDDEN
