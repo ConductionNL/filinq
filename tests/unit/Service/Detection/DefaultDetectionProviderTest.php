@@ -58,8 +58,8 @@ class DefaultDetectionProviderTest extends TestCase {
 	public function testIdAndAvailability(): void {
 		$provider = new DefaultDetectionProvider();
 
-		$this->assertSame('default', $provider->id());
-		$this->assertSame(DefaultDetectionProvider::ID, $provider->id());
+		$this->assertSame('default', $provider->providerId());
+		$this->assertSame(DefaultDetectionProvider::ID, $provider->providerId());
 		$this->assertTrue($provider->isAvailable());
 	}//end testIdAndAvailability()
 }//end class
