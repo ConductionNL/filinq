@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Detection;
 use OCA\Filinq\Service\Detection\DefaultDetectionProvider;
 use OCA\Filinq\Service\Detection\DetectionCatalogue;
+use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionProviderConfig;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
@@ -205,7 +206,7 @@ class DetectionProviderResolverTest extends TestCase {
 			}
 		);
 
-		$result = $this->resolver->run(organisationUuid: 'org-a', request: new DetectionRequest(fileId: 7, entityTypes: ['PERSON'], force: true));
+		$result = $this->resolver->run(organisationUuid: 'org-a', request: new DetectionRequest(fileId: 7, entityTypes: ['PERSON'], mode: DetectionMode::Reanalyse));
 
 		$this->assertSame(7, $written[0]);
 		$this->assertSame(
