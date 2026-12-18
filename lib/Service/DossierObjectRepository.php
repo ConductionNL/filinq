@@ -88,6 +88,8 @@ class DossierObjectRepository {
 	 * @return Folder The dossier's folder.
 	 *
 	 * @throws RuntimeException When the reference cannot be resolved.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#requirement-a-per-dossier-summary-endpoint-must-exist
 	 */
 	public function resolveDossierFolder(mixed $folderRef): Folder {
 		return $this->folders->resolve(folderRef: $folderRef);

@@ -172,6 +172,8 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @return array<string, mixed> The created record.
 	 *
 	 * @throws Exception On write failure.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function createProhibition(array $data): array {
 		$this->requirePolicyPermission(surface: self::SURFACE_PROHIBITION, action: 'create');
@@ -197,6 +199,8 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @return array<string, mixed> The updated record.
 	 *
 	 * @throws Exception On write failure.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function updateProhibition(string $uuid, array $data): array {
 		$this->requirePolicyPermission(surface: self::SURFACE_PROHIBITION, action: 'update');
@@ -260,6 +264,8 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @return array<string, mixed> The created record.
 	 *
 	 * @throws Exception On write failure.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function createStandingConsent(array $data): array {
 		$this->requirePolicyPermission(surface: self::SURFACE_STANDING_CONSENT, action: 'create');
@@ -286,6 +292,8 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @return array<string, mixed> The updated record.
 	 *
 	 * @throws Exception On write failure.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function updateStandingConsent(string $uuid, array $data): array {
 		$this->requirePolicyPermission(surface: self::SURFACE_STANDING_CONSENT, action: 'update');

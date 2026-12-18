@@ -86,6 +86,9 @@ class SigningFolderController extends Controller {
 	 *
 	 * @return JSONResponse The folder page.
 	 *
+	 * @no-admin-idor-exempt the folder is read for the session's own user id
+	 *       (currentUserId()), never for an id from the request.
+	 *
 	 * @spec openspec/changes/archive/2026-10-09-signing-folder-across-cases/specs/document-signing/spec.md
 	 */
 	#[NoAdminRequired]
@@ -254,6 +257,9 @@ class SigningFolderController extends Controller {
 	 * @param string $id The delegation.
 	 *
 	 * @return JSONResponse {withdrawn: true}, or 404 when the caller gave no such delegation.
+	 *
+	 * @no-admin-idor-exempt withdraw() takes the session's own user id as the
+	 *       delegator, so only the person who gave a delegation can withdraw it.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-signing/spec.md#requirement-a-signer-delegates-signing-authority-for-a-period-and-for-named-document-types-req-scr-003
 	 */

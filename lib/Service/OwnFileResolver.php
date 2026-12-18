@@ -67,7 +67,7 @@ class OwnFileResolver {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
-	public function find(int $fileId): ?File {
+	public function fileOf(int $fileId): ?File {
 		$user = $this->userSession->getUser();
 		if ($user === null || $fileId <= 0) {
 			return null;
@@ -86,5 +86,5 @@ class OwnFileResolver {
 
 		return null;
 
-	}//end find()
+	}//end fileOf()
 }//end class

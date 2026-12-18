@@ -90,6 +90,10 @@ class ConformanceController extends Controller {
 	 *
 	 * @return JSONResponse {available, reports: {file?, conversionOutput?}}, or 404.
 	 *
+	 * @no-admin-idor-exempt the file is resolved by ownFile(), which opens it
+	 *       only in the caller's own folder, and the reports are read only after
+	 *       that, so a caller who cannot open the file gets a 404.
+	 *
 	 * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-2.3
 	 */
 	#[NoAdminRequired]
