@@ -68,7 +68,7 @@ class DocumentCopyAuditTest extends TestCase {
 		);
 
 		$this->audit(found: null, trail: $trail, logger: $this->createMock(LoggerInterface::class))
-			->write(record: ['id' => 'u-1', 'register' => 'filinq', 'schema' => 'document'], action: 'copied', context: ['from' => 'u-0']);
+			->write(record: ['id' => 'u-1', 'register' => 'filinq', 'schema' => 'document'], entry: ['action' => 'copied', 'context' => ['from' => 'u-0']]);
 
 		self::assertCount(1, $events);
 		self::assertSame('u-1', $events[0]->object->getUuid());
@@ -93,7 +93,7 @@ class DocumentCopyAuditTest extends TestCase {
 		);
 
 		$this->audit(found: $found, trail: $trail, logger: $this->createMock(LoggerInterface::class))
-			->write(record: ['id' => 'u-2', 'register' => 'filinq', 'schema' => 'document'], action: 'copied', context: []);
+			->write(record: ['id' => 'u-2', 'register' => 'filinq', 'schema' => 'document'], entry: ['action' => 'copied', 'context' => []]);
 
 		self::assertSame($found, $events[0]->object);
 	}//end testAFoundRecordIsAuditedAsFound()
@@ -113,6 +113,6 @@ class DocumentCopyAuditTest extends TestCase {
 		);
 
 		$this->audit(found: null, trail: $trail, logger: $logger)
-			->write(record: ['id' => 'u-3', 'register' => 'filinq', 'schema' => 'document'], action: 'copied', context: []);
+			->write(record: ['id' => 'u-3', 'register' => 'filinq', 'schema' => 'document'], entry: ['action' => 'copied', 'context' => []]);
 	}//end testAFailedWriteIsLoggedNotThrown()
 }//end class

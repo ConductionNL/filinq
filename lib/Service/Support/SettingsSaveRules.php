@@ -33,6 +33,13 @@ use RuntimeException;
 class SettingsSaveRules {
 
 	/**
+	 * The start of the refusal for a subfolder name with a disallowed character.
+	 *
+	 * @var string
+	 */
+	private const SUBFOLDER_RULE = 'The output subfolder name may only hold lowercase letters, digits, hyphens and underscores; it contains ';
+
+	/**
 	 * Config key of the output subfolder name.
 	 *
 	 * @var string
@@ -120,11 +127,8 @@ class SettingsSaveRules {
 			throw new RuntimeException('The output subfolder name cannot be empty.', 400);
 		}
 
-		throw new RuntimeException(
-			'The output subfolder name may only hold lowercase letters, digits, hyphens and underscores; it contains '
-			. implode(', ', $this->disallowedCharacters(name: $name)) . '.',
-			400
-		);
+		$disallowed = implode(', ', $this->disallowedCharacters(name: $name));
+		throw new RuntimeException(self::SUBFOLDER_RULE.$disallowed.'.', 400);
 
 	}//end assertValidSubfolderName()
 

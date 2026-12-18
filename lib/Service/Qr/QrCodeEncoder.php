@@ -203,7 +203,7 @@ class QrCodeEncoder {
 	private function withErrorCorrection(array $data, int $version): array {
 		[, $blockCount, $ecPerBlock] = self::VERSIONS[$version];
 
-		return (new QrErrorCorrection())->codewords(data: $data, blockCount: $blockCount, ecPerBlock: $ecPerBlock);
+		return (new QrErrorCorrection())->codewords(data: $data, blocks: [$blockCount, $ecPerBlock]);
 	}//end withErrorCorrection()
 
 	/**
@@ -396,7 +396,7 @@ class QrCodeEncoder {
 	 * @return array<int, array<int, bool>> The masked matrix.
 	 */
 	private function masked(int $mask): array {
-		$modules = (new QrMaskPenalty())->apply(modules: $this->modules, function: $this->function, mask: $mask);
+		$modules = (new QrMaskPenalty())->apply(matrix: ['modules' => $this->modules, 'function' => $this->function], mask: $mask);
 
 		return $this->drawFormat(modules: $modules, mask: $mask);
 	}//end masked()

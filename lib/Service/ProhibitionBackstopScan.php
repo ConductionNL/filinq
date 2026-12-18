@@ -57,15 +57,15 @@ final class ProhibitionBackstopScan {
 	/**
 	 * Every confident prohibition match among the file's un-redacted occurrences, each logged.
 	 *
-	 * @param mixed $matcher The PolicyMatchService.
-	 * @param mixed $mapper  OpenRegister EntityRelationMapper.
-	 * @param int   $fileId  The Nextcloud file id.
+	 * @param array{matcher: mixed, mapper: mixed} $sources The PolicyMatchService and OpenRegister's EntityRelationMapper.
+	 * @param int                                  $fileId  The Nextcloud file id.
 	 *
 	 * @return array<int, array<string, mixed>> Absolute-tier violations (may be empty).
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
 	 */
-	public function scan(mixed $matcher, mixed $mapper, int $fileId): array {
+	public function scan(array $sources, int $fileId): array {
+		['matcher' => $matcher, 'mapper' => $mapper] = $sources;
 		$threshold = (float)$matcher->highConfidenceThreshold();
 		$violations = [];
 		foreach ($this->unredactedOccurrences(mapper: $mapper, fileId: $fileId) as $row) {

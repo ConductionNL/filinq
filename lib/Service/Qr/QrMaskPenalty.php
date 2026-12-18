@@ -33,15 +33,15 @@ final class QrMaskPenalty {
 	/**
 	 * Whether a mask flips a module.
 	 *
-	 * @param int $mask   The mask number.
-	 * @param int $row    The row.
-	 * @param int $column The column.
+	 * @param int                   $mask The mask number.
+	 * @param array{0: int, 1: int} $at   The row and the column.
 	 *
 	 * @return bool True when the module is flipped.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
-	public function flips(int $mask, int $row, int $column): bool {
+	public function flips(int $mask, array $at): bool {
+		[$row, $column] = $at;
 		return match ($mask) {
 			0 => (($row + $column) % 2) === 0,
 			1 => ($row % 2) === 0,
@@ -57,19 +57,20 @@ final class QrMaskPenalty {
 	/**
 	 * The modules with a mask applied to every module outside the function patterns.
 	 *
-	 * @param array<int, array<int, bool>> $modules  The matrix, by [row][column].
-	 * @param array<int, array<int, bool>> $function Whether a module is a function pattern, by [row][column].
-	 * @param int                          $mask     The mask number, 0 to 7.
+	 * @param array<string, array<int, array<int, bool>>> $matrix The modules ('modules') and whether a module is a
+	 *                                                           function pattern ('function'), each by [row][column].
+	 * @param int                                         $mask   The mask number, 0 to 7.
 	 *
 	 * @return array<int, array<int, bool>> The masked matrix.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
-	public function apply(array $modules, array $function, int $mask): array {
+	public function apply(array $matrix, int $mask): array {
+		['modules' => $modules, 'function' => $function] = $matrix;
 		$size = count($modules);
 		for ($row = 0; $row < $size; $row++) {
 			for ($column = 0; $column < $size; $column++) {
-				if ($function[$row][$column] === false && $this->flips(mask: $mask, row: $row, column: $column) === true) {
+				if ($function[$row][$column] === false && $this->flips(mask: $mask, at: [$row, $column]) === true) {
 					$modules[$row][$column] = !$modules[$row][$column];
 				}
 			}

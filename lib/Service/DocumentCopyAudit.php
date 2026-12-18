@@ -54,15 +54,15 @@ class DocumentCopyAudit {
 	/**
 	 * Write one entry in a record's audit trail; a failure is logged, never thrown.
 	 *
-	 * @param array<string, string> $record  The record.
-	 * @param string                $action  The action.
-	 * @param array<string, mixed>  $context What happened, naming the other record.
+	 * @param array<string, string> $record The record.
+	 * @param array<string, mixed>  $entry  The action ('action') and what happened, naming the other record ('context').
 	 *
 	 * @return void
 	 *
 	 * @spec exclude audit entry writer with no decision of its own
 	 */
-	public function write(array $record, string $action, array $context): void {
+	public function write(array $record, array $entry): void {
+		['action' => $action, 'context' => $context] = $entry;
 		try {
 			$this->auditTrail->recordObjectEvent(
 				event: new ObjectAuditEvent(object: $this->auditedObject(record: $record), action: $action, context: $context)

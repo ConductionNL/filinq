@@ -67,29 +67,26 @@ class VerificationQrPlacement {
 	 * signed as it is: the QR code is a convenience on top of a signature
 	 * that must not fail because of it. The record is minted either way.
 	 *
-	 * @param string $content The document bytes about to be signed.
-	 * @param string $token   The verification token.
-	 * @param int    $fileId  The document's file id, for the log line.
+	 * @param string               $content  The document bytes about to be signed.
+	 * @param array{0: string, 1: int} $document The verification token, and the file id for the log line.
 	 *
 	 * @return string The bytes to sign.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
-	public function apply(string $content, string $token, int $fileId): string {
+	public function apply(string $content, array $document): string {
 		if ($this->stamp->canStamp(content: $content) === false) {
 			return $content;
 		}
 
-		$url = $this->urlGenerator->linkToRouteAbsolute('filinq.publicVerification.page', ['token' => $token]);
+		$url     = $this->urlGenerator->linkToRouteAbsolute('filinq.publicVerification.page', ['token' => $document[0]]);
 		$caption = ($this->l10n?->t('Verify this document') ?? 'Verify this document');
 
 		try {
 			return $this->stamp->stamp(pdf: $content, url: $url, caption: $caption);
 		} catch (Throwable $e) {
-			$this->logger?->warning(
-				'SignedArtifactProducer: the verification QR code could not be stamped; signing without it',
-				['fileId' => $fileId, 'error' => $e->getMessage()]
-			);
+			$context = ['fileId' => $document[1], 'error' => $e->getMessage()];
+			$this->logger?->warning('SignedArtifactProducer: the verification QR code could not be stamped; signing without it', $context);
 			return $content;
 		}
 

@@ -431,6 +431,35 @@ class DocumentService implements DocumentServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
 	 */
 	private function produceHtmlRun(array $run, string $html): array {
+		$run      = $this->prepareHtmlRun(run: $run);
+		$options  = $run['options'];
+		$pipeline = $this->production->pipeline;
+
+		$huisstijl  = $pipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null));
+		$pdfOptions = $pipeline->buildPdfOptions(template: $run['template'], huisstijl: $huisstijl, options: $options);
+		$content    = $pipeline->produceOutput(htmlContent: $html, format: $run['format'], pdfOptions: $pdfOptions);
+		$rendered   = ['html' => $html, 'content' => $content, 'warnings' => $pipeline->getLastOutputWarnings()];
+		$stored     = $this->storeOutputIfRequested(run: $run, output: $rendered);
+
+		$plain   = ['rendition' => null, 'record' => [], 'warnings' => []];
+		$outcome = ['rendered' => $rendered, 'stored' => $stored, 'plain' => $plain, 'warnings' => $stored['warnings'], 'metadata' => []];
+
+		return [$run, $outcome];
+
+	}//end produceHtmlRun()
+
+	/**
+	 * Settle a run's format, output mode and template, and its wizard fields.
+	 *
+	 * @param array<string, mixed> $run The run (templateId, dataRefs, options, recordFields).
+	 *
+	 * @return array<string, mixed> The run with format, outputMode and template set.
+	 *
+	 * @throws Exception On an unsupported format or output mode.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
+	 */
+	private function prepareHtmlRun(array $run): array {
 		$options       = $run['options'];
 		$run['format'] = ($options['format'] ?? self::DEFAULT_FORMAT);
 		$this->validateFormat(format: $run['format']);
@@ -444,23 +473,9 @@ class DocumentService implements DocumentServiceInterface {
 			);
 		}
 
-		$huisstijl  = $this->production->pipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null));
-		$pdfOptions = $this->production->pipeline->buildPdfOptions(template: $run['template'], huisstijl: $huisstijl, options: $options);
-		$content    = $this->production->pipeline->produceOutput(htmlContent: $html, format: $run['format'], pdfOptions: $pdfOptions);
-		$rendered   = ['html' => $html, 'content' => $content, 'warnings' => $this->production->pipeline->getLastOutputWarnings()];
-		$stored     = $this->storeOutputIfRequested(run: $run, output: $rendered);
+		return $run;
 
-		$outcome = [
-			'rendered' => $rendered,
-			'stored' => $stored,
-			'plain' => ['rendition' => null, 'record' => [], 'warnings' => []],
-			'warnings' => $stored['warnings'],
-			'metadata' => [],
-		];
-
-		return [$run, $outcome];
-
-	}//end produceHtmlRun()
+	}//end prepareHtmlRun()
 
 	/**
 	 * The template of a generation: the stored version the options name, else the head.

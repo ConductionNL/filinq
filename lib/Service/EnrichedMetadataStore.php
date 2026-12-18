@@ -64,10 +64,8 @@ class EnrichedMetadataStore {
 	 * strength of it.
 	 *
 	 * @param \OCA\OpenRegister\Contract\ObjectServiceInterface $objectService The resolved OpenRegister object service
-	 * @param string $objectId The object UUID in OpenRegister
-	 * @param string $register The register ID
-	 * @param string $schema The schema ID
-	 * @param array<string, mixed> $metadata The metadata to merge into the object
+	 * @param array<string, mixed> $target The object UUID in OpenRegister ('objectId'), the register ID ('register'),
+	 *                                     the schema ID ('schema') and the metadata to merge into the object ('metadata')
 	 *
 	 * @return mixed The saved ObjectEntity
 	 *
@@ -75,22 +73,17 @@ class EnrichedMetadataStore {
 	 *
 	 * @spec openspec/specs/metadata-enrichment/spec.md
 	 */
-	public function persist(
-		\OCA\OpenRegister\Contract\ObjectServiceInterface $objectService,
-		string $objectId,
-		string $register,
-		string $schema,
-		array $metadata,
-	): mixed {
+	public function persist(\OCA\OpenRegister\Contract\ObjectServiceInterface $objectService, array $target): mixed {
+		['objectId' => $objectId, 'register' => $register, 'schema' => $schema, 'metadata' => $metadata] = $target;
 		$object = $objectService->find(id: $objectId, options: new ObjectFindOptions(register: $register, schema: $schema));
 		if ($object === null) {
 			throw new DoesNotExistException('Object not found: ' . $objectId);
 		}
 
 		$stored = array_diff_key($object->getObject(), array_flip($this->readOnlyFields(schema: $schema)));
-		$target = new ObjectFindTarget(register: $register, schema: $schema);
+		$saveTarget = new ObjectFindTarget(register: $register, schema: $schema);
 
-		return $objectService->saveObject(object: array_merge($stored, $metadata), options: new ObjectSaveOptions(target: $target));
+		return $objectService->saveObject(object: array_merge($stored, $metadata), options: new ObjectSaveOptions(target: $saveTarget));
 
 	}//end persist()
 

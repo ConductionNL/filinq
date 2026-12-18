@@ -73,7 +73,7 @@ final class CorrespondenceHuisstijlLoader {
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-huisstijl-default-configuration
 	 * @spec openspec/changes/archive/2026-11-25-templates-house-style-from-thematiq/tasks.md#task-2.1
 	 */
-	public function load(?string $huisstijlId, ?string $uid = null): ?array {
+	public function load(string|null $huisstijlId, string|null $uid = null): array|null {
 		if ($huisstijlId === null || $huisstijlId === '') {
 			return $this->managed(uid: $uid);
 		}

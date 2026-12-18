@@ -67,31 +67,7 @@ class FinalDocumentRows {
 	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function write(array $record, ?string $uuid): array {
-
-		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: FinalDocumentRepositoryInterface::REGISTER, schema: FinalDocumentRepositoryInterface::SCHEMA),
-					uuid: $uuid,
-					actor: new SaveActor(unowned: true)
-				),
-				_rbac: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FinalDocumentRows] could not store a finalisation record',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => ($record['fileId'] ?? null), 'error' => $e->getMessage()]
-			);
-
-			throw new RuntimeException(
-				message: 'Could not store the finalisation record: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
-		}//end try
-
-		$normalised = $this->normalise(row: $stored);
+		$normalised = $this->normalise(row: $this->store(record: $record, uuid: $uuid));
 		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
 			$normalised['uuid'] = $uuid;
 		}
@@ -99,6 +75,56 @@ class FinalDocumentRows {
 		return $normalised;
 
 	}//end write()
+
+	/**
+	 * Save one finalisation record, unowned, in the final-document register.
+	 *
+	 * @param array<string, mixed> $record The record to store.
+	 * @param string|null          $uuid   The uuid to write under, or null to create one.
+	 *
+	 * @return mixed The row as OpenRegister returned it.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 *
+	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 */
+	private function store(array $record, ?string $uuid): mixed {
+		$target = new ObjectFindTarget(register: FinalDocumentRepositoryInterface::REGISTER, schema: FinalDocumentRepositoryInterface::SCHEMA);
+		try {
+			return $this->objectResolver->resolve()->saveObject(
+				object: $record,
+				options: new ObjectSaveOptions(target: $target, uuid: $uuid, actor: new SaveActor(unowned: true)),
+				_rbac: false
+			);
+		} catch (Throwable $e) {
+			throw $this->failure(record: $record, error: $e);
+		}
+
+	}//end store()
+
+	/**
+	 * Log a failed write and wrap it in the exception callers see.
+	 *
+	 * @param array<string, mixed> $record The record that could not be stored.
+	 * @param Throwable            $error  Why the write failed.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 *
+	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 */
+	private function failure(array $record, Throwable $error): RuntimeException {
+		$this->logger->error(
+			message: '[FinalDocumentRows] could not store a finalisation record',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => ($record['fileId'] ?? null), 'error' => $error->getMessage()]
+		);
+
+		return new RuntimeException(
+			message: 'Could not store the finalisation record: ' . $error->getMessage(),
+			code: 0,
+			previous: $error
+		);
+
+	}//end failure()
 
 
 	/**

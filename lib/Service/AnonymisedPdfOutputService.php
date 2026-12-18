@@ -126,7 +126,10 @@ class AnonymisedPdfOutputService {
 		// 'pdf-only': the conversion succeeded and the PDF is the referenced
 		// output, so the native intermediate is now un-redactable leftover.
 		if ($outputFormat === 'pdf-only') {
-			$this->dropIntermediate(nativeIntermediate: $nativeIntermediate, fileId: $fileId);
+			$this->deleteBestEffort(
+				node: $nativeIntermediate,
+				why: ['fileId' => $fileId, 'warning' => 'pdf-only: failed to delete native anonymised intermediate; orphaned file remains.']
+			);
 		}
 
 		return $result;
@@ -155,22 +158,9 @@ class AnonymisedPdfOutputService {
 					'attempts' => $e->getAttempts(),
 				]
 			);
-			// Best-effort rollback. If delete fails, log and continue —
-			// re-throwing is more important than leaving the operator in a
-			// partial state that they CAN inspect (they sent a PDF outputFormat
-			// and got 422, so the expectation is "no file written").
-			try {
-				$result->delete();
-			} catch (Throwable $deleteError) {
-				$this->logger->warning(
-					'Rollback delete failed; orphaned anonymised file remains.',
-					[
-						'fileId' => $fileId,
-						'exception' => get_class($deleteError),
-						'message' => $deleteError->getMessage(),
-					]
-				);
-			}
+			// Best-effort rollback: re-throwing matters more than a delete that fails
+			// (they sent a PDF outputFormat and got 422, so the expectation is "no file written").
+			$this->deleteBestEffort(node: $result, why: ['fileId' => $fileId, 'warning' => 'Rollback delete failed; orphaned anonymised file remains.']);
 
 			throw $e;
 		}//end try
@@ -178,31 +168,33 @@ class AnonymisedPdfOutputService {
 	}//end convertOrRollBack()
 
 	/**
-	 * Delete the native intermediate after a 'pdf-only' conversion, best-effort.
+	 * Delete the native intermediate, best-effort.
 	 *
-	 * A failure here MUST NOT fail an otherwise-successful run (mirrors the
-	 * rollback). PII-free log (file id + exception metadata only).
+	 * A failed delete MUST NOT fail the run it follows: after a 'pdf-only'
+	 * conversion the run succeeded, and after a failed conversion the
+	 * conversion error is what gets re-thrown. PII-free log (file id +
+	 * exception metadata only).
 	 *
-	 * @param mixed $nativeIntermediate The native anonymised node.
-	 * @param int   $fileId             The source file id (for the log context).
+	 * @param mixed                $node The native anonymised node.
+	 * @param array<string, mixed> $why  The source file id (for the log context) and the warning to log.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
-	private function dropIntermediate(mixed $nativeIntermediate, int $fileId): void {
+	private function deleteBestEffort(mixed $node, array $why): void {
 		try {
-			$nativeIntermediate->delete();
+			$node->delete();
 		} catch (Throwable $deleteError) {
 			$this->logger->warning(
-				'pdf-only: failed to delete native anonymised intermediate; orphaned file remains.',
+				$why['warning'],
 				[
-					'fileId' => $fileId,
+					'fileId' => $why['fileId'],
 					'exception' => get_class($deleteError),
 					'message' => $deleteError->getMessage(),
 				]
 			);
 		}
 
-	}//end dropIntermediate()
+	}//end deleteBestEffort()
 }//end class

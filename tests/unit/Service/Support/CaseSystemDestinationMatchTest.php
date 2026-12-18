@@ -107,8 +107,12 @@ class CaseSystemDestinationMatchTest extends TestCase {
 	public function testMetadata(): void {
 		$metadata = (new CaseSystemDestinationMatch())->metadata(
 			document: ['filePath' => '/admin/files/Brief 1.pdf'],
-			destination: ['informatieobjecttype' => 'https://ztc/iot/1', 'bronorganisatie' => '123'],
-			context: ['mimeType' => 'application/pdf', 'createdAt' => '2026-12-18', 'author' => 'admin']
+			context: [
+				'mimeType'    => 'application/pdf',
+				'createdAt'   => '2026-12-18',
+				'author'      => 'admin',
+				'destination' => ['informatieobjecttype' => 'https://ztc/iot/1', 'bronorganisatie' => '123'],
+			]
 		);
 
 		self::assertSame('Brief 1', $metadata['titel']);

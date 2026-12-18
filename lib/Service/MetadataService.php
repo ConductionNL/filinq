@@ -195,10 +195,7 @@ class MetadataService implements MetadataServiceInterface {
 		$persist = function () use ($objectId, $register, $schema, $metadata) {
 			return $this->store->persist(
 				objectService: $this->getObjectService(),
-				objectId: $objectId,
-				register: $register,
-				schema: $schema,
-				metadata: $metadata
+				target: ['objectId' => $objectId, 'register' => $register, 'schema' => $schema, 'metadata' => $metadata]
 			);
 		};
 
@@ -243,10 +240,7 @@ class MetadataService implements MetadataServiceInterface {
 
 			$direct = fn () => $this->store->persist(
 				objectService: $objectService,
-				objectId: $objectId,
-				register: $register,
-				schema: $schema,
-				metadata: $metadata
+				target: ['objectId' => $objectId, 'register' => $register, 'schema' => $schema, 'metadata' => $metadata]
 			);
 
 			// No method_exists() probe: getObjectService() returns

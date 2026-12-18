@@ -499,7 +499,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			'destinationId' => $destinationId,
 			'sourceId' => (string) ($destination['sourceId'] ?? ''),
 			'fileId' => (int) ($document['fileId'] ?? 0),
-			'metadata' => $this->destinationMatch->metadata(document: $document, destination: $destination, context: $context),
+			'metadata' => $this->destinationMatch->metadata(document: $document, context: $context + ['destination' => $destination]),
 			'deliveryStatus' => self::READY,
 			'generatedBy' => (string) ($context['generatedBy'] ?? ''),
 		];

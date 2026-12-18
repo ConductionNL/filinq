@@ -491,8 +491,7 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 	public function sync(array $record): array {
 		$next = $this->selection->nextStatus(
 			record: $record,
-			today: $this->now()->format('Y-m-d'),
-			now: $this->now()->format(DateTimeInterface::ATOM)
+			clock: ['today' => $this->now()->format('Y-m-d'), 'now' => $this->now()->format(DateTimeInterface::ATOM)]
 		);
 		if ($next === null) {
 			return $record;

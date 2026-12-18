@@ -133,20 +133,32 @@ class DocumentCopyService {
 		);
 
 		$copyId = (int)$copy->getId();
-		$this->audits->write(
-			record: $source,
-			action: self::ACTION_COPIED_OUT,
-			context: ['fileId' => $fileId, 'copyFileId' => $copyId, 'name' => $copy->getName(), 'to' => $target, 'by' => $uid]
-		);
-		$this->audits->write(
-			record: $target,
-			action: self::ACTION_COPIED_IN,
-			context: ['fileId' => $copyId, 'sourceFileId' => $fileId, 'name' => $copy->getName(), 'from' => $source, 'by' => $uid]
-		);
+		$this->auditCopy(records: [$source, $target], copied: ['fileId' => $fileId, 'copyFileId' => $copyId, 'name' => $copy->getName(), 'by' => $uid]);
 
 		return ['fileId' => (int)$copy->getId(), 'name' => $copy->getName(), 'record' => $record];
 
 	}//end copy()
+
+	/**
+	 * Write the audit entry on both records of a copy.
+	 *
+	 * @param array{0: array<string, string>, 1: array<string, string>} $records The source and the target record.
+	 * @param array<string, mixed>                                       $copied  The source file id, the copy's file id, its name and who copied it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-6.1
+	 */
+	private function auditCopy(array $records, array $copied): void {
+		[$source, $target] = $records;
+		$this->audits->write(record: $source, entry: ['action' => self::ACTION_COPIED_OUT, 'context' => [
+			'fileId' => $copied['fileId'], 'copyFileId' => $copied['copyFileId'], 'name' => $copied['name'], 'to' => $target, 'by' => $copied['by'],
+		]]);
+		$this->audits->write(record: $target, entry: ['action' => self::ACTION_COPIED_IN, 'context' => [
+			'fileId' => $copied['copyFileId'], 'sourceFileId' => $copied['fileId'], 'name' => $copied['name'], 'from' => $source, 'by' => $copied['by'],
+		]]);
+
+	}//end auditCopy()
 
 	/**
 	 * The source file, when the caller can read both the record and the file.

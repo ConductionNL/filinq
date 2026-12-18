@@ -165,15 +165,14 @@ final class CaseSystemDestinationMatch {
 	/**
 	 * What filinq fills for integriq to map (design D6).
 	 *
-	 * @param array<string, mixed> $document    The generatedDocument.
-	 * @param array<string, mixed> $destination The destination.
-	 * @param array<string, mixed> $context     The author, creation date and MIME type.
+	 * @param array<string, mixed> $document The generatedDocument.
+	 * @param array<string, mixed> $context  The author, creation date and MIME type, and the destination under 'destination'.
 	 *
 	 * @return array<string, mixed> The metadata.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
 	 */
-	public function metadata(array $document, array $destination, array $context): array {
+	public function metadata(array $document, array $context): array {
 		$fileName = basename((string) ($document['filePath'] ?? ''));
 		$metadata = [
 			'titel' => pathinfo($fileName, PATHINFO_FILENAME),
@@ -184,7 +183,7 @@ final class CaseSystemDestinationMatch {
 			'auteur' => (string) ($context['author'] ?? ''),
 		];
 		foreach (self::DESTINATION_FIELDS as $field) {
-			$metadata[$field] = (string) ($destination[$field] ?? '');
+			$metadata[$field] = (string) ($context['destination'][$field] ?? '');
 		}
 
 		return $metadata;

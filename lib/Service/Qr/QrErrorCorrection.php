@@ -68,15 +68,15 @@ final class QrErrorCorrection {
 	/**
 	 * Split the data into blocks, add each block's Reed-Solomon codewords, and interleave.
 	 *
-	 * @param array<int, int> $data       The data codewords.
-	 * @param int             $blockCount The number of blocks.
-	 * @param int             $ecPerBlock The error-correction codewords per block.
+	 * @param array<int, int>    $data   The data codewords.
+	 * @param array{0: int, 1: int} $blocks The number of blocks and the error-correction codewords per block.
 	 *
 	 * @return array<int, int> The final codeword sequence.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
-	public function codewords(array $data, int $blockCount, int $ecPerBlock): array {
+	public function codewords(array $data, array $blocks): array {
+		[$blockCount, $ecPerBlock] = $blocks;
 		$dataBlocks = $this->splitBlocks(data: $data, blockCount: $blockCount);
 		$generator = $this->generator(degree: $ecPerBlock);
 		$ecBlocks = [];

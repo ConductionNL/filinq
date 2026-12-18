@@ -168,26 +168,24 @@ final class PublicationRecordRules {
 	 * Published once the publication date has come, depublished once the
 	 * depublication date has.
 	 *
-	 * @param array<string, mixed> $record The record.
-	 * @param string               $today  Today as Y-m-d.
-	 * @param string               $now    Now as an ATOM timestamp.
+	 * @param array<string, mixed>  $record The record.
+	 * @param array<string, string> $clock  Today as Y-m-d under 'today', now as an ATOM timestamp under 'now'.
 	 *
 	 * @return string|null The next status; null when it stays.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.4
 	 */
-	public function nextStatus(array $record, string $today, string $now): ?string {
-		$status = (string) ($record['status'] ?? '');
-		$next   = null;
-		if ($status === 'handed_off' && (string) ($record['publicatiedatum'] ?? '9999') <= $today) {
-			$next = 'published';
+	public function nextStatus(array $record, array $clock): string|null {
+		$moves = [
+			'handed_off'              => ['publicatiedatum', $clock['today'], 'published'],
+			'depublication_requested' => ['depublicationRequestedAt', $clock['now'], 'depublished'],
+		];
+		$move  = ($moves[(string) ($record['status'] ?? '')] ?? null);
+		if ($move === null || (string) ($record[$move[0]] ?? '9999') > $move[1]) {
+			return null;
 		}
 
-		if ($status === 'depublication_requested' && (string) ($record['depublicationRequestedAt'] ?? '9999') <= $now) {
-			$next = 'depublished';
-		}
-
-		return $next;
+		return $move[2];
 
 	}//end nextStatus()
 }//end class
