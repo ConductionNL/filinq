@@ -132,8 +132,7 @@ namespace OCA\Filinq\Tests\Unit\Service {
 			$repository = new DossierObjectRepository(
 				$appManager,
 				$container,
-				$this->createMock(IRootFolder::class),
-				$this->createMock(IUserSession::class),
+				new \OCA\Filinq\Service\DossierFolderResolver($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
 				$this->createMock(LoggerInterface::class)
 			);
 

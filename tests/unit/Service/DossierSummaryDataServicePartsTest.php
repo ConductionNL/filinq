@@ -95,8 +95,7 @@ final class DossierSummaryDataServicePartsTest extends TestCase {
 		$this->container  = $this->createMock(ContainerInterface::class);
 
 		$this->service = new DossierSummaryDataService(
-			rootFolder: $this->createMock(IRootFolder::class),
-			userSession: $this->createMock(IUserSession::class),
+			folders: new \OCA\Filinq\Service\DossierFolderResolver($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
 			appManager: $this->createMock(IAppManager::class),
 			container: $this->container,
 			logger: $this->createMock(LoggerInterface::class),

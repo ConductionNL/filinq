@@ -37,8 +37,6 @@ use OCA\Filinq\Service\Support\DossierSummaryParts;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\App\IAppManager;
 use OCP\Files\Folder;
-use OCP\Files\IRootFolder;
-use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -91,8 +89,7 @@ class DossierSummaryDataService {
 	 * chain is wired from the raw dependencies so Nextcloud's autowiring and
 	 * tests can both construct this service without naming the chain.
 	 *
-	 * @param IRootFolder              $rootFolder   Nextcloud file API entry point.
-	 * @param IUserSession             $userSession  Session-user lookup.
+	 * @param DossierFolderResolver    $folders      Resolves the dossier folder reference.
 	 * @param IAppManager              $appManager   App-availability check for OpenRegister.
 	 * @param ContainerInterface       $container    DI container for OpenRegister-side services.
 	 * @param LoggerInterface          $logger       Structured logger.
@@ -103,8 +100,7 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function __construct(
-		IRootFolder $rootFolder,
-		IUserSession $userSession,
+		DossierFolderResolver $folders,
 		IAppManager $appManager,
 		ContainerInterface $container,
 		LoggerInterface $logger,
@@ -121,8 +117,7 @@ class DossierSummaryDataService {
 		$this->repository    = new DossierObjectRepository(
 			$appManager,
 			$container,
-			$rootFolder,
-			$userSession,
+			$folders,
 			$logger
 		);
 		$this->labelResolver = new BaseLabelResolver(
