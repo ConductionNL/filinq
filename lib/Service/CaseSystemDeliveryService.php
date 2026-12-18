@@ -152,26 +152,6 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Refuse a request that names a case-system destination but files nothing (design D3).
-	 *
-	 * @param array<string, mixed> $options The generation options (`output.caseSystem`).
-	 * @param string               $mode    The resolved output mode.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception Code 400 when `output.caseSystem` is set with mode `return`.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-a-stored-document-gets-a-delivery-for-its-destination-req-gsc-002
-	 */
-	public static function assertStoredMode(array $options, string $mode): void {
-		$override = ($options['output']['caseSystem'] ?? null);
-		if ($mode === 'return' && is_array($override) === true && $override !== []) {
-			throw new Exception(message: self::MUST_STORE, code: 400);
-		}
-
-	}//end assertStoredMode()
-
-	/**
 	 * Record the delivery of one generation and link it from its generatedDocument (design D3, D4).
 	 *
 	 * Never throws: a failure to record becomes a warning, so the generation
