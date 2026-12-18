@@ -124,7 +124,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 			tenantId: $tenantId
 		);
 
-		$pdfBytes = $this->renderOne(template: $template, data: $data, options: $options);
+		$pdfBytes = $this->renderOne(job: ['template' => $template, 'options' => $options], data: $data);
 
 		$filename = $this->buildFilename(templateSlug: $templateSlug, extension: 'pdf');
 		$stored = $this->storageService->store(
@@ -238,11 +238,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		$rendered = 0;
 		foreach ($job['items'] as $index => $item) {
 			try {
-				$pdfBytes = $this->renderOne(
-					template: $job['template'],
-					data: (array)($item['data'] ?? []),
-					options: $job['options']
-				);
+				$pdfBytes = $this->renderOne(job: $job, data: (array)($item['data'] ?? []));
 				$entryName = $this->buildFilename(
 					templateSlug: $job['templateSlug'],
 					extension: 'pdf',
@@ -265,15 +261,20 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	/**
 	 * Render one template + data pair to PDF bytes, honouring `outputQuality`.
 	 *
-	 * @param array<string,mixed> $template The resolved template object.
-	 * @param array<string,mixed> $data Twig data context.
-	 * @param array<string,mixed> $options {huisstijlId?, outputQuality?}.
+	 * $job carries the resolved template object (`template`) and the render
+	 * options (`options`: huisstijlId?, outputQuality?).
+	 *
+	 * @param array{template: array<string,mixed>, options: array<string,mixed>} $job  The template and options.
+	 * @param array<string,mixed>                                                 $data Twig data context.
 	 *
 	 * @return string PDF binary content (PDF/A-3 when outputQuality is "print").
 	 *
 	 * @throws Exception If rendering fails.
 	 */
-	private function renderOne(array $template, array $data, array $options): string {
+	private function renderOne(array $job, array $data): string {
+		$template = $job['template'];
+		$options  = $job['options'];
+
 		$huisstijl = $this->renderPipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null));
 		$renderResult = $this->renderPipeline->renderWithHuisstijl(
 			templateContent: (string)($template['content'] ?? ''),
