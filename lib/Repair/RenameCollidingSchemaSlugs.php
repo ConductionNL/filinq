@@ -35,7 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Repair;
 
-use OCP\DB\Exception;
+use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -122,7 +122,7 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 					'UPDATE `*PREFIX*openregister_schemas` SET slug = ? WHERE id = ?',
 					[$to, $old[0]]
 				);
-			} catch (Exception $e) {
+			} catch (DbException $e) {
 				$this->logger->error(
 					'RenameCollidingSchemaSlugs: rename failed; the import will create a second schema.',
 					['from' => $from, 'id' => $old[0], 'exception' => $e->getMessage()]
@@ -152,7 +152,7 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 			)->fetchAll(\PDO::FETCH_COLUMN);
 
 			return array_values((array) $rows);
-		} catch (Exception $e) {
+		} catch (DbException $e) {
 			$this->logger->warning(
 				'RenameCollidingSchemaSlugs: could not read the schema table; skipping.',
 				['slug' => $slug, 'exception' => $e->getMessage()]
