@@ -178,14 +178,18 @@ class DocumentDraftService {
 		$options    = $this->finishOptions(draft: $draft, userId: $userId);
 		$isLetter   = ($draft['origin'] ?? '') === 'correspondence';
 
-		$result = $this->documents->generateFromHtml(
-			templateId: $templateId,
-			html: $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? '')),
-			dataRefs: $dataRefs,
-			options: $options,
-			recordFields: ['draftId' => $draftId, 'editedBy' => $userId],
-			log: $isLetter === false
-		);
+		$html = $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? ''));
+		if ($isLetter === true) {
+			$result = $this->documents->produceFromHtml(templateId: $templateId, html: $html, dataRefs: $dataRefs, options: $options);
+		} else {
+			$result = $this->documents->generateFromHtml(
+				templateId: $templateId,
+				html: $html,
+				dataRefs: $dataRefs,
+				options: $options,
+				recordFields: ['draftId' => $draftId, 'editedBy' => $userId]
+			);
+		}
 
 		$record = $result['metadata'];
 		if ($isLetter === true) {

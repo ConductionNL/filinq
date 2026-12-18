@@ -178,11 +178,10 @@ class DocumentServiceGenerateFromHtmlTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutLoggingNoRecordIsWritten(): void {
-		$result = $this->service()->generateFromHtml(
+		$result = $this->service()->produceFromHtml(
 			templateId: 'template-1',
 			html: '<p>Brief</p>',
-			options: ['format' => 'html', 'userId' => 'alice'],
-			log: false
+			options: ['format' => 'html', 'userId' => 'alice']
 		);
 
 		$this->assertSame([], $this->logged);

@@ -194,8 +194,7 @@ class DocumentDraftServiceTest extends TestCase {
 				'<p>Beste {{ naam }}</p>',
 				[['register' => 'r', 'schema' => 's', 'id' => 'o-1']],
 				['output' => ['mode' => 'files'], 'filename' => 'brief', 'format' => 'pdf', 'userId' => 'alice', 'templateVersion' => 3],
-				['draftId' => 'draft-9', 'editedBy' => 'alice'],
-				true
+				['draftId' => 'draft-9', 'editedBy' => 'alice']
 			)
 			->willReturn(['content' => '%PDF', 'format' => 'pdf', 'metadata' => ['@self' => ['id' => 'record-5']], 'warnings' => [], 'output' => ['mode' => 'files']]);
 		$this->correspondence->expects($this->never())->method('logFinishedDraft');
@@ -215,8 +214,8 @@ class DocumentDraftServiceTest extends TestCase {
 
 	public function testACorrespondenceDraftIsLoggedAsCorrespondenceNotAsAGeneratedDocument(): void {
 		$this->objects->method('find')->willReturn($this->storedDraft(['origin' => 'correspondence']));
-		$this->documents->expects($this->once())->method('generateFromHtml')
-			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), false)
+		$this->documents->expects($this->never())->method('generateFromHtml');
+		$this->documents->expects($this->once())->method('produceFromHtml')
 			->willReturn(['content' => '%PDF', 'format' => 'pdf', 'metadata' => [], 'warnings' => []]);
 		$this->correspondence->expects($this->once())->method('logFinishedDraft')
 			->with('template-1', 'Algemene brief', [['register' => 'r', 'schema' => 's', 'id' => 'o-1']], $this->arrayHasKey('userId'), 'draft-9', 'alice')
