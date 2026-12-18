@@ -34,7 +34,9 @@ use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\Signing\FieldValueChecker;
 use OCA\Filinq\Service\Signing\PortalAddress;
 use OCA\Filinq\Service\Signing\PortalSignatureAssurance;
+use OCA\Filinq\Service\Signing\SignerRecordWriter;
 use OCA\Filinq\Service\Signing\SigningCompletion;
+use OCA\Filinq\Service\Signing\SigningDelegation;
 use OCA\Filinq\Service\Signing\SigningRecordReader;
 use OCA\Filinq\Service\Signing\RecipientRole;
 use OCA\Filinq\Service\Signing\SignerEntries;
@@ -307,7 +309,7 @@ class SigningService implements SigningServiceInterface {
 		$createdRequest = $this->records()->toArray(object: $savedRequest);
 
 		$requestId = $createdRequest['id'] ?? $createdRequest['uuid'] ?? '';
-		$createdRequest['signerIds'] = $this->persistSigners(
+		$createdRequest['signerIds'] = $this->signerWriter()->persistSigners(
 			requestId: (string)$requestId,
 			entries: new SignerEntries(entries: $signers, prepared: $prepared)
 		);
@@ -401,82 +403,6 @@ class SigningService implements SigningServiceInterface {
 		return $request;
 
 	}//end withInitiatorDocument()
-
-	/**
-	 * Persist the signer records of a new request, guardians last.
-	 *
-	 * A guardian's record points at the signer it stands beside by record id,
-	 * which exists only once that signer is saved. Signers are therefore saved
-	 * first and guardians after; the returned ids keep the order of the entries.
-	 *
-	 * @param string $requestId The id of the saved signing request.
-	 * @param SignerEntries $entries The signer entries, their guardian fields and guardian-to-signer links.
-	 *
-	 * @return list<string> The signer record ids, in entry order.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RecipientRole is the stateless rule for a recipient's role
-	 * (sign or accept); an instance would add nothing.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
-	 */
-	private function persistSigners(string $requestId, SignerEntries $entries): array {
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
-
-		$signers = $entries->entries;
-		$links = $entries->links;
-		$ids = [];
-		$guardiansLast = array_diff_key($signers, $links) + array_intersect_key($signers, $links);
-
-		foreach ($guardiansLast as $index => $signerData) {
-			$signerData = (array)$signerData;
-			$signerRecord = array_merge(
-				[
-					'signingRequestId' => $requestId,
-					'userId' => $signerData['userId'] ?? '',
-					'displayName' => $signerData['displayName'] ?? '',
-					'order' => $signerData['order'] ?? $index,
-					'status' => 'PENDING',
-				],
-				($entries->fields[$index] ?? []),
-				// A signer named by user id alone has no address: `format: email` refuses ''.
-				// An envelope's signer records carry envelopeRef, so the per-document notification skips them.
-				array_filter(
-					[
-						'email' => trim((string) ($signerData['email'] ?? '')),
-						'envelopeRef' => (string) ($signerData['envelopeRef'] ?? ''),
-						// Where an accountless signer signs, recorded by the initiating app (signing-turn-mail-carries-a-link 2).
-						'portalUrl' => (new PortalAddress())->absoluteOrEmpty(value: $signerData['portalUrl'] ?? null),
-					]
-				)
-			);
-
-			if (isset($links[$index]) === true) {
-				$signerRecord['guardianForSignerId'] = $ids[$links[$index]];
-			}
-
-			// An accept-only recipient (signing-accept-only-recipient D1).
-			if (RecipientRole::accepts(recipient: $signerData) === true) {
-				$signerRecord['role'] = RecipientRole::ACCEPT;
-			}
-
-			$created = $this->records()->toArray(
-				object: $objectService->saveObject(
-					object: $signerRecord,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $signerRegister, schema: $signerSchema),
-						actor: new SaveActor(unowned: true)
-					),
-					_rbac: false
-				)
-			);
-			$ids[$index] = (string)($created['id'] ?? $created['uuid'] ?? '');
-		}//end foreach
-
-		// Back into entry order: array_replace() keeps the key order of its first argument.
-		return array_values(array_replace(array_fill_keys(array_keys($signers), ''), $ids));
-
-	}//end persistSigners()
 
 	/**
 	 * Get a signing request by ID
@@ -705,7 +631,7 @@ class SigningService implements SigningServiceInterface {
 
 		// A delegated signature is refused before anything is read unless a
 		// delegation from the signer to this user covers today (REQ-SCR-003).
-		$signerUserId = $this->delegatedSignerUserId(onBehalfOf: $onBehalfOf, actorUserId: $actorUserId);
+		$signerUserId = $this->delegation()->signerUserId(onBehalfOf: $onBehalfOf, actorUserId: $actorUserId);
 
 		$objectService = $this->settingsService->getObjectService();
 
@@ -728,7 +654,7 @@ class SigningService implements SigningServiceInterface {
 
 		$request = $this->loadSignableRequest(requestId: $requestId);
 
-		$this->assertDelegationCoversType(onBehalfOf: $onBehalfOf, actorUserId: $actorUserId, request: $request);
+		$this->delegation()->assertCoversType(onBehalfOf: $onBehalfOf, actorUserId: $actorUserId, request: $request);
 
 		// The mandate is declared in Nextcloud groups, which an invited portal
 		// signer is not in; the portal path has its own verified-assertion gate.
@@ -768,7 +694,7 @@ class SigningService implements SigningServiceInterface {
 		$signer = $act->stampSigned(signer: array_merge($signer, $consent['record']), ipAddress: $this->actorResolver->getClientIp());
 		$signer = (new PortalSignatureAssurance())->recordOn(signer: $signer, request: $request, verifiedActor: $verifiedActor);
 		$signer = array_merge($signer, $typed);
-		$signer    = $this->stampDelegation(signer: $signer, onBehalfOf: $onBehalfOf, actorUserId: $actorUserId);
+		$signer    = $this->delegation()->stamp(signer: $signer, onBehalfOf: $onBehalfOf, actorUserId: $actorUserId);
 		$delegated = array_filter(['signedOnBehalfOf' => $onBehalfOf], static fn ($value): bool => $value !== null);
 
 		$objectService->saveObject(
@@ -820,78 +746,6 @@ class SigningService implements SigningServiceInterface {
 
 		return $typed;
 	}//end checkBeforeWrite()
-
-	/**
-	 * The user whose signing authority a signature exercises.
-	 *
-	 * Without a delegator that is the acting user. With one, delegated signing
-	 * must be available and a delegation from the delegator to the acting user
-	 * must cover today, or the signature is refused (REQ-SCR-003).
-	 *
-	 * @param string|null $onBehalfOf  The signer a delegate signs for, or null
-	 * @param string      $actorUserId The acting user
-	 *
-	 * @return string The signer's user ID
-	 *
-	 * @throws RuntimeException When no delegation covers it
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-signing/spec.md#requirement-a-signer-delegates-signing-authority-for-a-period-and-for-named-document-types-req-scr-003
-	 */
-	private function delegatedSignerUserId(?string $onBehalfOf, string $actorUserId): string {
-		if ($onBehalfOf === null) {
-			return $actorUserId;
-		}
-
-		if ($this->guards->delegations === null) {
-			throw new RuntimeException('Signing refused: delegated signing is not available');
-		}
-
-		$this->guards->delegations->assertMayActFor(delegator: $onBehalfOf, delegate: $actorUserId, typeReference: null);
-
-		return $onBehalfOf;
-	}//end delegatedSignerUserId()
-
-	/**
-	 * Refuse a delegated signature whose delegation does not cover the request's document type.
-	 *
-	 * @param string|null          $onBehalfOf  The signer a delegate signs for, or null
-	 * @param string               $actorUserId The acting user
-	 * @param array<string, mixed> $request     The signing request
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When no delegation covers the document type
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-signing/spec.md#requirement-a-signer-delegates-signing-authority-for-a-period-and-for-named-document-types-req-scr-003
-	 */
-	private function assertDelegationCoversType(?string $onBehalfOf, string $actorUserId, array $request): void {
-		if ($onBehalfOf === null || $this->guards->delegations === null) {
-			return;
-		}
-
-		$typeReference = (string) $this->guards->mandateService?->typeReference(request: $request);
-		$this->guards->delegations->assertMayActFor(delegator: $onBehalfOf, delegate: $actorUserId, typeReference: $typeReference);
-	}//end assertDelegationCoversType()
-
-	/**
-	 * Record both names on a delegated signature: `signedBy` is the delegate, `signedOnBehalfOf` the signer.
-	 *
-	 * @param array<string, mixed> $signer      The signer record
-	 * @param string|null          $onBehalfOf  The signer a delegate signs for, or null
-	 * @param string               $actorUserId The acting user (the delegate)
-	 *
-	 * @return array<string, mixed> The signer record, stamped when delegated
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-signing/spec.md#requirement-a-signer-delegates-signing-authority-for-a-period-and-for-named-document-types-req-scr-003
-	 */
-	private function stampDelegation(array $signer, ?string $onBehalfOf, string $actorUserId): array {
-		if ($onBehalfOf !== null) {
-			$signer['signedBy']         = $actorUserId;
-			$signer['signedOnBehalfOf'] = $onBehalfOf;
-		}
-
-		return $signer;
-	}//end stampDelegation()
 
 	/**
 	 * Accept a request as an accept-only recipient (signing-accept-only-recipient D2, D4).
@@ -1349,6 +1203,26 @@ class SigningService implements SigningServiceInterface {
 		return $this->records()->recipientsOf(request: $request);
 
 	}//end recipientsOf()
+
+	/**
+	 * The delegation rules of a delegated signature, built per call.
+	 *
+	 * @return SigningDelegation The delegation rules.
+	 */
+	private function delegation(): SigningDelegation {
+		return new SigningDelegation(guards: $this->guards);
+
+	}//end delegation()
+
+	/**
+	 * The writer of a new request's signer records, built per call.
+	 *
+	 * @return SignerRecordWriter The writer.
+	 */
+	private function signerWriter(): SignerRecordWriter {
+		return new SignerRecordWriter(settingsService: $this->settingsService);
+
+	}//end signerWriter()
 
 	/**
 	 * The step that moves a request on after a signature, built per call.
