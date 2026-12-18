@@ -215,9 +215,8 @@ class SigningRecordReader {
 	/**
 	 * In sequential mode, refuse to act before every earlier recipient signed or accepted.
 	 *
-	 * @param array<string, mixed> $request  The signing request.
-	 * @param string               $signerId The acting recipient's record ID.
-	 * @param array<string, mixed> $signer   The acting recipient's record.
+	 * @param array<string, mixed> $request The signing request.
+	 * @param array<string, mixed> $signer  The acting recipient's record, with its record ID under 'id'.
 	 *
 	 * @return void
 	 *
@@ -228,13 +227,13 @@ class SigningRecordReader {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#2-service-and-routes
 	 */
-	public function assertEarlierRecipientsDone(array $request, string $signerId, array $signer): void {
+	public function assertEarlierRecipientsDone(array $request, array $signer): void {
 		if (($request['signingMode'] ?? 'sequential') !== 'sequential') {
 			return;
 		}
 
 		$order = (int)($signer['order'] ?? 0);
-		$others = array_diff(array_map('strval', (array)($request['signerIds'] ?? [])), [$signerId]);
+		$others = array_diff(array_map('strval', (array)($request['signerIds'] ?? [])), [(string)$signer['id']]);
 		foreach ($others as $otherId) {
 			$other = $this->findSigner(signerId: $otherId);
 			if ((int)($other['order'] ?? 0) < $order && RecipientRole::isDone(recipient: $other) === false) {

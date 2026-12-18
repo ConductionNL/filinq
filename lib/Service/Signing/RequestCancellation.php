@@ -71,17 +71,17 @@ class RequestCancellation {
 	/**
 	 * Move a request to CANCELLED, tell the delegating app, and audit it.
 	 *
-	 * @param array<string, mixed>                   $request   The request as read.
-	 * @param string                                 $requestId The request id.
-	 * @param array{0: string, 1: string}            $actor     The acting user id and display name.
-	 * @param array{0: object, 1: string, 2: string} $store     The object service, register and schema of the fallback save.
+	 * @param array<string, mixed> $request The request as read.
+	 * @param array<string, mixed> $cancel  The request id ('id'), the acting user id and display name ('actor')
+	 *                                      and the object service, register and schema of the fallback save ('store').
 	 *
 	 * @return array<string, mixed> The request with its status CANCELLED.
 	 *
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-2
 	 */
-	public function conclude(array $request, string $requestId, array $actor, array $store): array {
-		$this->moveToCancelled(request: $request, requestId: $requestId, store: $store);
+	public function conclude(array $request, array $cancel): array {
+		[$requestId, $actor] = [$cancel['id'], $cancel['actor']];
+		$this->moveToCancelled(request: $request, cancel: $cancel);
 		$request['status'] = 'CANCELLED';
 
 		// Cross-app delegated-signing contract: a cancelled request is terminal
@@ -112,22 +112,21 @@ class RequestCancellation {
 	 * replaces did with `_rbac: false`. An OpenRegister without the engine gets
 	 * that save, so the request is still cancelled.
 	 *
-	 * @param array<string, mixed>                       $request   The request as read.
-	 * @param string                                     $requestId The request id.
-	 * @param array{0: object, 1: string, 2: string}     $store     The object service, register and schema of the fallback save.
+	 * @param array<string, mixed> $request The request as read.
+	 * @param array<string, mixed> $cancel  The request id ('id') and the object service, register and schema of the fallback save ('store').
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md#requirement-a-cancelled-request-must-be-visibly-cancelled-and-must-not-be-re-signable
 	 */
-	private function moveToCancelled(array $request, string $requestId, array $store): void {
+	private function moveToCancelled(array $request, array $cancel): void {
 		$engine = $this->settingsService->getTransitionEngine();
 		if ($engine !== null) {
-			$engine->transitionAsSystem(objectId: $requestId, action: self::CANCEL_TRANSITION, app: self::APP_ID);
+			$engine->transitionAsSystem(objectId: $cancel['id'], action: self::CANCEL_TRANSITION, app: self::APP_ID);
 			return;
 		}
 
-		[$objectService, $register, $schema] = $store;
+		[$objectService, $register, $schema] = $cancel['store'];
 		$request['status'] = 'CANCELLED';
 		$objectService->saveObject(
 			object: $request,

@@ -74,61 +74,100 @@ class SignerRecordWriter {
 	 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
 	 */
 	public function persistSigners(string $requestId, SignerEntries $entries): array {
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
+		$store = ['objects' => $this->settingsService->getObjectService()] + $this->records()->signerBinding();
 
-		$signers = $entries->entries;
-		$links = $entries->links;
-		$ids = [];
+		$signers       = $entries->entries;
+		$links         = $entries->links;
+		$ids           = [];
 		$guardiansLast = array_diff_key($signers, $links) + array_intersect_key($signers, $links);
 
 		foreach ($guardiansLast as $index => $signerData) {
-			$signerData = (array)$signerData;
-			$signerRecord = array_merge(
-				[
-					'signingRequestId' => $requestId,
-					'userId' => $signerData['userId'] ?? '',
-					'displayName' => $signerData['displayName'] ?? '',
-					'order' => $signerData['order'] ?? $index,
-					'status' => 'PENDING',
-				],
-				($entries->fields[$index] ?? []),
-				// A signer named by user id alone has no address: `format: email` refuses ''.
-				// An envelope's signer records carry envelopeRef, so the per-document notification skips them.
-				array_filter(
-					[
-						'email' => trim((string) ($signerData['email'] ?? '')),
-						'envelopeRef' => (string) ($signerData['envelopeRef'] ?? ''),
-						// Where an accountless signer signs, recorded by the initiating app (signing-turn-mail-carries-a-link 2).
-						'portalUrl' => (new PortalAddress())->absoluteOrEmpty(value: $signerData['portalUrl'] ?? null),
-					]
-				)
-			);
-
+			$signerRecord = $this->recordOf(entry: ['index' => $index, 'data' => (array)$signerData, 'requestId' => $requestId], entries: $entries);
 			if (isset($links[$index]) === true) {
 				$signerRecord['guardianForSignerId'] = $ids[$links[$index]];
 			}
 
-			// An accept-only recipient (signing-accept-only-recipient D1).
-			if (RecipientRole::accepts(recipient: $signerData) === true) {
-				$signerRecord['role'] = RecipientRole::ACCEPT;
-			}
-
-			$created = $this->records()->toArray(
-				object: $objectService->saveObject(
-					object: $signerRecord,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $signerRegister, schema: $signerSchema),
-						actor: new SaveActor(unowned: true)
-					),
-					_rbac: false
-				)
-			);
-			$ids[$index] = (string)($created['id'] ?? $created['uuid'] ?? '');
-		}//end foreach
+			$ids[$index] = $this->save(record: $signerRecord, store: $store);
+		}
 
 		// Back into entry order: array_replace() keeps the key order of its first argument.
 		return array_values(array_replace(array_fill_keys(array_keys($signers), ''), $ids));
 
 	}//end persistSigners()
+
+	/**
+	 * The signer record one entry becomes, before any guardian link.
+	 *
+	 * @param array<string, mixed> $entry   The entry's index, its data and the request id.
+	 * @param SignerEntries        $entries The entries, for the entry's guardian fields.
+	 *
+	 * @return array<string, mixed> The signer record.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecipientRole is the stateless rule for a recipient's role
+	 * (sign or accept); an instance would add nothing.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
+	 */
+	private function recordOf(array $entry, SignerEntries $entries): array {
+		$signerData = $entry['data'];
+		$identity   = ['userId' => $signerData['userId'] ?? '', 'displayName' => $signerData['displayName'] ?? ''];
+		$base       = ['signingRequestId' => $entry['requestId']] + $identity + ['order' => $signerData['order'] ?? $entry['index'], 'status' => 'PENDING'];
+		$record     = array_merge($base, ($entries->fields[$entry['index']] ?? []), $this->contactOf(signerData: $signerData));
+
+		// An accept-only recipient (signing-accept-only-recipient D1).
+		if (RecipientRole::accepts(recipient: $signerData) === true) {
+			$record['role'] = RecipientRole::ACCEPT;
+		}
+
+		return $record;
+	}//end recordOf()
+
+	/**
+	 * The contact fields of one signer entry that are set.
+	 *
+	 * A signer named by user id alone has no address: `format: email` refuses ''.
+	 * An envelope's signer records carry envelopeRef, so the per-document
+	 * notification skips them.
+	 *
+	 * @param array<string, mixed> $signerData The signer entry.
+	 *
+	 * @return array<string, string> The email, envelopeRef and portalUrl that are not empty.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
+	 */
+	private function contactOf(array $signerData): array {
+		return array_filter(
+			[
+				'email'       => trim((string) ($signerData['email'] ?? '')),
+				'envelopeRef' => (string) ($signerData['envelopeRef'] ?? ''),
+				// Where an accountless signer signs, recorded by the initiating app (signing-turn-mail-carries-a-link 2).
+				'portalUrl'   => (new PortalAddress())->absoluteOrEmpty(value: $signerData['portalUrl'] ?? null),
+			]
+		);
+	}//end contactOf()
+
+	/**
+	 * Save one signer record, unowned, and return its id.
+	 *
+	 * @param array<string, mixed> $record The signer record.
+	 * @param array<string, mixed> $store  The ObjectService and the signer register and schema.
+	 *
+	 * @return string The saved record's id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
+	 */
+	private function save(array $record, array $store): string {
+		$created = $this->records()->toArray(
+			object: $store['objects']->saveObject(
+				object: $record,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $store['register'], schema: $store['schema']),
+					actor: new SaveActor(unowned: true)
+				),
+				_rbac: false
+			)
+		);
+
+		return (string)($created['id'] ?? $created['uuid'] ?? '');
+	}//end save()
 }//end class

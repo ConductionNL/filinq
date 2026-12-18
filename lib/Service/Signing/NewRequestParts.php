@@ -56,26 +56,26 @@ class NewRequestParts {
 	/**
 	 * Write the CREATED audit entry of a new request, with how it was started.
 	 *
-	 * @param array<string, mixed>     $request     The created request.
-	 * @param string                   $requestId   Its id.
-	 * @param array{0: string, 1: string} $initiator   The initiator's user id and display name.
-	 * @param SigningAttribution       $attribution How the request was started.
+	 * @param array<string, mixed> $request The created request.
+	 * @param array<string, mixed> $by      Its id ('requestId'), the initiator's user id and display name ('initiator')
+	 *                                      and how the request was started ('via', see SigningAttribution).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
-	public function logCreated(array $request, string $requestId, array $initiator, SigningAttribution $attribution): void {
+	public function logCreated(array $request, array $by): void {
+		$initiator = $by['initiator'];
 		$this->outputs->auditService->logEvent(
 			event: new SigningAuditEvent(
-				request: new SigningAuditSubject(id: $requestId, signatureLevel: $request['signatureLevel'], provider: $request['provider']),
+				request: new SigningAuditSubject(id: $by['requestId'], signatureLevel: $request['signatureLevel'], provider: $request['provider']),
 				action: 'CREATED',
 				actor: new SigningAuditActor(
 					userId: $initiator[0],
 					displayName: $initiator[1],
 					ipAddress: $this->actorResolver->getClientIp()
 				),
-				metadata: $attribution->auditMetadata()
+				metadata: (new SigningAttribution(via: $by['via']))->auditMetadata()
 			)
 		);
 

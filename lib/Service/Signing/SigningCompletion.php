@@ -77,90 +77,55 @@ class SigningCompletion {
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
 	public function updateRequestStatus(SigningAct $act): void {
-		$requestId = $act->requestId;
 		$objectService = $this->settingsService->getObjectService();
-		['register' => $register, 'schema' => $schema] = $this->records->requestBinding();
+		$store         = ['objects' => $objectService] + $this->records->requestBinding();
 		['allSigned' => $allSigned, 'signers' => $signers] = $this->records->signerProgress(request: $act->request);
 
-		$freshObj = $objectService->find(id: $requestId, options: new ObjectFindOptions(register: $register, schema: $schema), _rbac: false);
-		$freshRequest = $this->records->toArray(object: $freshObj);
+		$findOptions  = new ObjectFindOptions(register: $store['register'], schema: $store['schema']);
+		$freshRequest = $this->records->toArray(object: $objectService->find(id: $act->requestId, options: $findOptions, _rbac: false));
 
 		if ($allSigned === false) {
 			$freshRequest['status'] = 'IN_PROGRESS';
-			$objectService->saveObject(
-				object: $freshRequest,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-				_rbac: false
-			);
-			$this->mailTurn(request: $freshRequest + ['id' => $requestId], after: $act->signerId);
+			$this->saveRequest(request: $freshRequest, store: $store);
+			$this->mailTurn(request: $freshRequest + ['id' => $act->requestId], after: $act->signerId);
 			return;
 		}
 
-		// All signers have signed — the request completes only if the active
-		// provider can produce a verifiable signed artifact. This is the
-		// honest-completion gate (issue #304): the request is NEVER marked
-		// COMPLETED with the unsigned original as its signed reference. If the
-		// artifact cannot be produced, the request stays IN_PROGRESS and the
-		// failure surfaces loudly to the completing signer.
-		// Step through IN_PROGRESS when the request is still PENDING. A
-		// single-signer request reaches here PENDING, and PENDING may only move
-		// to IN_PROGRESS, CANCELLED or EXPIRED (`self::STATUS_TRANSITIONS` and
-		// the schema's `x-openregister-lifecycle`, enforced on save), so the
-		// declared `start` edge is taken rather than widening the state machine.
-		if (($freshRequest['status'] ?? '') === 'PENDING') {
-			$freshRequest['status'] = 'IN_PROGRESS';
-			$freshRequest = $this->records->toArray(
-				object: $objectService->saveObject(
-					object: $freshRequest,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-					_rbac: false
-				)
-			);
-		}
+		$this->complete(act: $act, state: ['request' => $freshRequest, 'signers' => $signers, 'store' => $store]);
+	}//end updateRequestStatus()
 
-		// Guardian consent (signer-identity-rails REQ-DDSIR-008/010): no
-		// artifact while a signer who signed under the age of consent has no
-		// guardian who acted; the request then stays IN_PROGRESS, as it does
-		// when the artifact cannot be produced. The basis travels onto the
-		// request and, through the producer, into the MAC-covered assertion.
-		$freshRequest = $this->guards->consentGuard->withConsentBasis(request: $freshRequest, signers: $signers);
-
-		// Identity rails (REQ-DDSIR-004/007): each signer's recorded evidence and
-		// the weakest assurance among them travel onto the request, into the
-		// MAC-covered assertion and into the completion payload.
-		$freshRequest = $this->guards->assuranceGate->withResolvedAssurance(request: $freshRequest, signers: $signers);
+	/**
+	 * Complete a request whose signers have all signed, with its signed artifact.
+	 *
+	 * The request completes only if the active provider can produce a
+	 * verifiable signed artifact. This is the honest-completion gate (issue
+	 * #304): the request is NEVER marked COMPLETED with the unsigned original
+	 * as its signed reference. If the artifact cannot be produced, the request
+	 * stays IN_PROGRESS and the failure surfaces loudly to the completing signer.
+	 *
+	 * @param SigningAct           $act   The signing act: request ID, request data and verified actor.
+	 * @param array<string, mixed> $state The fresh request, the signer records and the request store.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecipientRole is the stateless rule for a recipient's role
+	 * (sign or accept); an instance would add nothing.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function complete(SigningAct $act, array $state): void {
+		$freshRequest = $this->withEvidence(request: $this->startIfPending(state: $state), signers: $state['signers']);
 
 		// Accept-only recipients are listed as accepted, never as signers, in
 		// the artifact's evidence and the concluded event (D3). Carried on a
 		// copy, so the stored request does not gain the key.
-		$accepterIds = RecipientRole::accepterIds(signers: $signers);
+		$accepterIds = RecipientRole::accepterIds(signers: $state['signers']);
 
-		// The verification token comes first, so the QR code linking to its
-		// public record is part of the bytes that get signed (REQ-DDSVP-005).
-		$verificationToken = $this->outputs->artifactProducer->newVerificationToken();
-		$signedDocumentRef = $this->outputs->artifactProducer->produce(
-			request: ($freshRequest + ['accepterIds' => $accepterIds]),
-			verifiedActor: $act->verifiedActor,
-			signers: $signers,
-			verificationToken: $verificationToken
+		$freshRequest = $this->withArtifact(
+			act: $act,
+			draft: ['request' => $freshRequest, 'accepterIds' => $accepterIds, 'signers' => $state['signers']]
 		);
-
-		$freshRequest['status'] = 'COMPLETED';
-		$freshRequest['signedDocumentRef'] = $signedDocumentRef;
-		$verificationToken = $this->outputs->artifactProducer->recordVerification(
-			request: $freshRequest,
-			signedDocumentRef: $signedDocumentRef,
-			token: $verificationToken
-		);
-		if ($verificationToken !== null) {
-			$freshRequest['verificationToken'] = $verificationToken;
-		}
-
-		$objectService->saveObject(
-			object: $freshRequest,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-			_rbac: false
-		);
+		$this->saveRequest(request: $freshRequest, store: $state['store']);
 
 		// Cross-app delegated-signing contract: emit the terminal
 		// SigningConcludedEvent (status=signed) for a delegated request. The
@@ -169,10 +134,100 @@ class SigningCompletion {
 		$this->outputs->emitter->emitIfDelegated(
 			request: ($freshRequest + ['accepterIds' => $accepterIds]),
 			status: 'signed',
-			signedDocumentRef: $signedDocumentRef
+			signedDocumentRef: $freshRequest['signedDocumentRef']
 		);
+	}//end complete()
 
-	}//end updateRequestStatus()
+	/**
+	 * Step a PENDING request through IN_PROGRESS before it completes.
+	 *
+	 * A single-signer request reaches completion PENDING, and PENDING may only
+	 * move to IN_PROGRESS, CANCELLED or EXPIRED (`self::STATUS_TRANSITIONS` and
+	 * the schema's `x-openregister-lifecycle`, enforced on save), so the
+	 * declared `start` edge is taken rather than widening the state machine.
+	 *
+	 * @param array<string, mixed> $state The fresh request and the request store.
+	 *
+	 * @return array<string, mixed> The request, saved as IN_PROGRESS when it was PENDING.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function startIfPending(array $state): array {
+		$request = $state['request'];
+		if (($request['status'] ?? '') !== 'PENDING') {
+			return $request;
+		}
+
+		$request['status'] = 'IN_PROGRESS';
+		return $this->records->toArray(object: $this->saveRequest(request: $request, store: $state['store']));
+	}//end startIfPending()
+
+	/**
+	 * Carry the guardian-consent basis and the resolved assurance onto the request.
+	 *
+	 * Guardian consent (signer-identity-rails REQ-DDSIR-008/010): no artifact
+	 * while a signer who signed under the age of consent has no guardian who
+	 * acted. Identity rails (REQ-DDSIR-004/007): each signer's recorded
+	 * evidence and the weakest assurance among them travel onto the request,
+	 * into the MAC-covered assertion and into the completion payload.
+	 *
+	 * @param array<string, mixed>                $request The request about to complete.
+	 * @param array<string, array<string, mixed>> $signers The signer records, by id.
+	 *
+	 * @return array<string, mixed> The request with its consent basis and assurance.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function withEvidence(array $request, array $signers): array {
+		$request = $this->guards->consentGuard->withConsentBasis(request: $request, signers: $signers);
+		return $this->guards->assuranceGate->withResolvedAssurance(request: $request, signers: $signers);
+	}//end withEvidence()
+
+	/**
+	 * Produce the signed artifact and mark the request COMPLETED with its reference.
+	 *
+	 * The verification token comes first, so the QR code linking to its public
+	 * record is part of the bytes that get signed (REQ-DDSVP-005).
+	 *
+	 * @param SigningAct           $act   The signing act, for its verified actor.
+	 * @param array<string, mixed> $draft The request, its accepter ids and the signer records.
+	 *
+	 * @return array<string, mixed> The completed request, not yet saved.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function withArtifact(SigningAct $act, array $draft): array {
+		$producer = $this->outputs->artifactProducer;
+		$token    = $producer->newVerificationToken();
+		$evidence = ($draft['request'] + ['accepterIds' => $draft['accepterIds']]);
+		$ref      = $producer->produce(request: $evidence, verifiedActor: $act->verifiedActor, signers: $draft['signers'], verificationToken: $token);
+
+		$request = array_merge($draft['request'], ['status' => 'COMPLETED', 'signedDocumentRef' => $ref]);
+		$token   = $producer->recordVerification(request: $request, signedDocumentRef: $ref, token: $token);
+		if ($token !== null) {
+			$request['verificationToken'] = $token;
+		}
+
+		return $request;
+	}//end withArtifact()
+
+	/**
+	 * Save a signing request in its register and schema.
+	 *
+	 * @param array<string, mixed> $request The request to save.
+	 * @param array<string, mixed> $store   The ObjectService and the request register and schema.
+	 *
+	 * @return mixed The saved object.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function saveRequest(array $request, array $store): mixed {
+		return $store['objects']->saveObject(
+			object: $request,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $store['register'], schema: $store['schema'])),
+			_rbac: false
+		);
+	}//end saveRequest()
 
 	/**
 	 * Mail the signers whose turn it now is, bound to the request.
@@ -193,30 +248,40 @@ class SigningCompletion {
 		}
 
 		try {
-			$objectService = $this->settingsService->getObjectService();
-			['register' => $signerRegister, 'schema' => $signerSchema] = $this->records->signerBinding();
+			$signerStore = ['objects' => $this->settingsService->getObjectService()] + $this->records->signerBinding();
 			['register' => $register, 'schema' => $schema] = $this->records->requestBinding();
-			$signers = [];
-			foreach (($request['signerIds'] ?? []) as $signerId) {
-				$signers[(string)$signerId] = $this->records->toArray(
-					object: $objectService->find(
-						id: (string)$signerId,
-						options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
-						_rbac: false
-					)
-				);
-			}
-
-			$this->outputs->mail->turnStarted(
-				request: $request,
-				signers: $signers,
-				target: new ObjectBoundMailTarget(uuid: (string)($request['id'] ?? ($request['uuid'] ?? '')), register: $register, schema: $schema),
-				after: $after
-			);
+			$signers = $this->signersOf(request: $request, store: $signerStore);
+			$target  = new ObjectBoundMailTarget(uuid: (string)($request['id'] ?? ($request['uuid'] ?? '')), register: $register, schema: $schema);
+			$this->outputs->mail->turnStarted(request: $request, signers: $signers, target: $target, after: $after);
 		} catch (\Throwable $e) {
 			return;
 		}
 	}//end mailTurn()
+
+	/**
+	 * Every signer record listed on a request, by id.
+	 *
+	 * @param array<string, mixed> $request The signing request, with its signerIds.
+	 * @param array<string, mixed> $store   The ObjectService and the signer register and schema.
+	 *
+	 * @return array<string, array<string, mixed>> The signer records, by id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
+	 */
+	private function signersOf(array $request, array $store): array {
+		$signers = [];
+		foreach (($request['signerIds'] ?? []) as $signerId) {
+			$signers[(string)$signerId] = $this->records->toArray(
+				object: $store['objects']->find(
+					id: (string)$signerId,
+					options: new ObjectFindOptions(register: $store['register'], schema: $store['schema']),
+					_rbac: false
+				)
+			);
+		}
+
+		return $signers;
+	}//end signersOf()
 
 	/**
 	 * Mail the initiator that a signer declined, bound to the request.

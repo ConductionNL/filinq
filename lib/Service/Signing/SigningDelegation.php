@@ -77,9 +77,8 @@ class SigningDelegation {
 	/**
 	 * Refuse a delegated signature whose delegation does not cover the request's document type.
 	 *
-	 * @param string|null          $onBehalfOf  The signer a delegate signs for, or null
-	 * @param string               $actorUserId The acting user
-	 * @param array<string, mixed> $request     The signing request
+	 * @param array{onBehalfOf: string|null, actorUserId: string} $acting  The signer a delegate signs for (or null) and the acting user
+	 * @param array<string, mixed>                                $request The signing request
 	 *
 	 * @return void
 	 *
@@ -87,30 +86,29 @@ class SigningDelegation {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-signing/spec.md#requirement-a-signer-delegates-signing-authority-for-a-period-and-for-named-document-types-req-scr-003
 	 */
-	public function assertCoversType(?string $onBehalfOf, string $actorUserId, array $request): void {
-		if ($onBehalfOf === null || $this->guards->delegations === null) {
+	public function assertCoversType(array $acting, array $request): void {
+		if ($acting['onBehalfOf'] === null || $this->guards->delegations === null) {
 			return;
 		}
 
 		$typeReference = (string) $this->guards->mandateService?->typeReference(request: $request);
-		$this->guards->delegations->assertMayActFor(delegator: $onBehalfOf, delegate: $actorUserId, typeReference: $typeReference);
+		$this->guards->delegations->assertMayActFor(delegator: $acting['onBehalfOf'], delegate: $acting['actorUserId'], typeReference: $typeReference);
 	}//end assertCoversType()
 
 	/**
 	 * Record both names on a delegated signature: `signedBy` is the delegate, `signedOnBehalfOf` the signer.
 	 *
-	 * @param array<string, mixed> $signer      The signer record
-	 * @param string|null          $onBehalfOf  The signer a delegate signs for, or null
-	 * @param string               $actorUserId The acting user (the delegate)
+	 * @param array<string, mixed>                                $signer The signer record
+	 * @param array{onBehalfOf: string|null, actorUserId: string} $acting The signer a delegate signs for (or null) and the acting user (the delegate)
 	 *
 	 * @return array<string, mixed> The signer record, stamped when delegated
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-signing/spec.md#requirement-a-signer-delegates-signing-authority-for-a-period-and-for-named-document-types-req-scr-003
 	 */
-	public function stamp(array $signer, ?string $onBehalfOf, string $actorUserId): array {
-		if ($onBehalfOf !== null) {
-			$signer['signedBy']         = $actorUserId;
-			$signer['signedOnBehalfOf'] = $onBehalfOf;
+	public function stamp(array $signer, array $acting): array {
+		if ($acting['onBehalfOf'] !== null) {
+			$signer['signedBy']         = $acting['actorUserId'];
+			$signer['signedOnBehalfOf'] = $acting['onBehalfOf'];
 		}
 
 		return $signer;

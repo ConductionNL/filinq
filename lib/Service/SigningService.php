@@ -297,9 +297,7 @@ class SigningService implements SigningServiceInterface {
 
 		$this->newParts()->logCreated(
 			request: $request,
-			requestId: (string)$requestId,
-			initiator: [$initiatorUserId, $initiatorDisplayName],
-			attribution: new SigningAttribution(via: $via)
+			by: ['requestId' => (string)$requestId, 'initiator' => [$initiatorUserId, $initiatorDisplayName], 'via' => $via]
 		);
 		$this->completion()->mailTurn(request: $createdRequest, after: null);
 
@@ -502,7 +500,7 @@ class SigningService implements SigningServiceInterface {
 
 		$request = $this->loadSignableRequest(requestId: $requestId);
 
-		$this->delegation()->assertCoversType(onBehalfOf: $onBehalfOf, actorUserId: $actorUserId, request: $request);
+		$this->delegation()->assertCoversType(acting: ['onBehalfOf' => $onBehalfOf, 'actorUserId' => $actorUserId], request: $request);
 
 		// The mandate is declared in Nextcloud groups, which an invited portal
 		// signer is not in; the portal path has its own verified-assertion gate.
@@ -542,7 +540,7 @@ class SigningService implements SigningServiceInterface {
 		$signer = $act->stampSigned(signer: array_merge($signer, $consent['record']), ipAddress: $this->actorResolver->getClientIp());
 		$signer = (new PortalSignatureAssurance())->recordOn(signer: $signer, request: $request, verifiedActor: $verifiedActor);
 		$signer = array_merge($signer, $typed);
-		$signer    = $this->delegation()->stamp(signer: $signer, onBehalfOf: $onBehalfOf, actorUserId: $actorUserId);
+		$signer    = $this->delegation()->stamp(signer: $signer, acting: ['onBehalfOf' => $onBehalfOf, 'actorUserId' => $actorUserId]);
 		$delegated = array_filter(['signedOnBehalfOf' => $onBehalfOf], static fn ($value): bool => $value !== null);
 
 		$objectService->saveObject(
@@ -637,7 +635,7 @@ class SigningService implements SigningServiceInterface {
 			throw new RuntimeException('Signer has already responded to this request');
 		}
 
-		$this->records()->assertEarlierRecipientsDone(request: $request, signerId: $signerId, signer: $signer);
+		$this->records()->assertEarlierRecipientsDone(request: $request, signer: $signer + ['id' => $signerId]);
 
 		$act = new SigningAct(
 			request: $request,
@@ -873,9 +871,7 @@ class SigningService implements SigningServiceInterface {
 
 		$request = $this->cancellation()->conclude(
 			request: $request,
-			requestId: $requestId,
-			actor: [$actorUserId, $actorDisplayName],
-			store: [$objectService, $register, $schema]
+			cancel: ['id' => $requestId, 'actor' => [$actorUserId, $actorDisplayName], 'store' => [$objectService, $register, $schema]]
 		);
 
 		return $request;
