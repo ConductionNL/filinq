@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Reads Settings Sources: what SettingsService reads from OpenRegister and the app config.
+ * Reads Settings Sources: what the settings service reads from OpenRegister and the app config.
  *
  * @category  Service
  * @package   OCA\Filinq\Service
@@ -25,8 +25,8 @@ use OCA\Filinq\Service\Support\FeatureToggleReader;
 use RuntimeException;
 
 /**
- * OpenRegister's services and the feature toggles, as SettingsService hands
- * them out (used by SettingsService, whose `$openRegister`, `$config`,
+ * OpenRegister's services and the feature toggles, as the settings service hands
+ * them out (used by the settings service, whose `$openRegister`, `$config`,
  * `$appName` and `$legalBasisProposal` properties it reads).
  *
  * @spec openspec/specs/admin-settings/spec.md

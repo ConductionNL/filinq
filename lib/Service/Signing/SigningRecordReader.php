@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Signing;
 
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
-use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use RuntimeException;
 
@@ -35,12 +35,12 @@ class SigningRecordReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService Owns the register bindings and the ObjectService.
+	 * @param SettingsServiceInterface $settingsService Owns the register bindings and the ObjectService.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		private readonly SettingsServiceInterface $settingsService,
 	) {
 
 	}//end __construct()
@@ -52,7 +52,7 @@ class SigningRecordReader {
 	 * default and pass the result straight into saveObject()/find(). On an
 	 * instance where an administrator has not bound them, that wrote signing
 	 * requests — the audit trail behind an eIDAS-level signature — into
-	 * register '' and schema '', silently. SettingsService owns the read;
+	 * register '' and schema '', silently. the settings service owns the read;
 	 * this turns "unset" into the same RegisterNotConfiguredException
 	 * SigningController already handles.
 	 *

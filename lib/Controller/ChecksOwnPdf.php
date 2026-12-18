@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Service\Validation\AccessibilityChecks;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,15 +44,16 @@ trait ChecksOwnPdf {
 	/**
 	 * The 503 answer when veraPDF gave no verdict.
 	 *
-	 * @param VeraPdfException $e Why no verdict came.
+	 * @param string $reason  Why no verdict came: a VeraPdfException reason.
+	 * @param string $message That reason as a sentence for the person who asked.
 	 *
 	 * @return JSONResponse The 503 response, with validated:false.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
-	private function noVerdict(VeraPdfException $e): JSONResponse {
+	private function noVerdict(string $reason, string $message): JSONResponse {
 		return $this->answerUnavailable(
-			body: ['validated' => false, 'reason' => $e->getReason(), 'error' => $this->unavailableMessage(reason: $e->getReason())]
+			body: ['validated' => false, 'reason' => $reason, 'error' => $message]
 		);
 
 	}//end noVerdict()
@@ -151,24 +151,4 @@ trait ChecksOwnPdf {
 		return $file;
 
 	}//end ownPdf()
-
-	/**
-	 * Why no verdict came, for the person who asked. Never a verdict itself.
-	 *
-	 * @param string $reason A VeraPdfException reason.
-	 *
-	 * @return string The sentence.
-	 */
-	private function unavailableMessage(string $reason): string {
-		return match ($reason) {
-			VeraPdfException::REASON_UNAVAILABLE => $this->l10n->t(
-				'The PDF/UA validator is not installed on the server, so this document was not checked for PDF/UA conformance.'
-			),
-			VeraPdfException::REASON_TIMEOUT => $this->l10n->t(
-				'The PDF/UA validator took too long and was stopped, so this document was not checked for PDF/UA conformance.'
-			),
-			default => $this->l10n->t('The PDF/UA validator could not read this document, so it was not checked for PDF/UA conformance.'),
-		};
-
-	}//end unavailableMessage()
 }//end trait

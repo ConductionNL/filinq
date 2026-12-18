@@ -64,17 +64,9 @@ class DocumentCopyAudit {
 	 */
 	public function write(array $record, string $action, array $context): void {
 		try {
-			$object = $this->objectResolver->resolve()->find(
-				id: $record['id'],
-				options: new ObjectFindOptions(register: $record['register'], schema: $record['schema']),
-				_rbac: false
+			$this->auditTrail->recordObjectEvent(
+				event: new ObjectAuditEvent(object: $this->auditedObject(record: $record), action: $action, context: $context)
 			);
-			if (($object instanceof ObjectEntity) === false) {
-				$object = new ObjectEntity();
-				$object->setUuid($record['id']);
-			}
-
-			$this->auditTrail->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: $action, context: $context));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[DocumentCopyService] the copy is done but its audit entry could not be written',
@@ -83,4 +75,26 @@ class DocumentCopyAudit {
 		}
 
 	}//end write()
+
+	/**
+	 * The record's object as OpenRegister holds it, or a bare one with its uuid.
+	 *
+	 * @param array<string, mixed> $record The copied record: id, register and schema.
+	 *
+	 * @return ObjectEntity The object the audit entry is about.
+	 */
+	private function auditedObject(array $record): ObjectEntity {
+		$object = $this->objectResolver->resolve()->find(
+			id: $record['id'],
+			options: new ObjectFindOptions(register: $record['register'], schema: $record['schema']),
+			_rbac: false
+		);
+		if (($object instanceof ObjectEntity) === false) {
+			$object = new ObjectEntity();
+			$object->setUuid($record['id']);
+		}
+
+		return $object;
+
+	}//end auditedObject()
 }//end class

@@ -54,32 +54,11 @@ use RuntimeException;
 class DossierSummaryDataService {
 
 	/**
-	 * OpenRegister object access.
+	 * The assembled collaborators; its repository gives OpenRegister object access.
 	 *
-	 * @var DossierObjectRepository
+	 * @var DossierSummaryParts
 	 */
-	private readonly DossierObjectRepository $repository;
-
-	/**
-	 * Grondslag label resolution.
-	 *
-	 * @var BaseLabelResolver
-	 */
-	private readonly BaseLabelResolver $labelResolver;
-
-	/**
-	 * Dossier placeholder ranking and sort keys.
-	 *
-	 * @var DossierPlaceholderRanker
-	 */
-	private readonly DossierPlaceholderRanker $ranker;
-
-	/**
-	 * Anonymised entity collection and shaping.
-	 *
-	 * @var DossierEntityCollector
-	 */
-	private readonly DossierEntityCollector $collector;
+	private readonly DossierSummaryParts $parts;
 
 	/**
 	 * Constructor.
@@ -105,12 +84,9 @@ class DossierSummaryDataService {
 		LoggerInterface $logger,
 		?DossierSummaryParts $parts = null,
 	) {
-		$parts ??= (new DossierSummaryPartsFactory())->assemble(appManager: $appManager, container: $container, folders: $folders, logger: $logger);
+		$parts ??= (new DossierSummaryPartsFactory(appManager: $appManager, container: $container, logger: $logger))->assemble(folders: $folders);
 
-		$this->repository    = $parts->repository;
-		$this->labelResolver = $parts->labelResolver;
-		$this->ranker        = $parts->ranker;
-		$this->collector     = $parts->collector;
+		$this->parts = $parts;
 
 	}//end __construct()
 
@@ -126,11 +102,11 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function loadDossier(string $dossierUuid): array {
-		$context = $this->repository->loadDossierContext(dossierUuid: $dossierUuid);
+		$context = $this->parts->repository->loadDossierContext(dossierUuid: $dossierUuid);
 
 		return [
 			'context' => $context,
-			'folder' => $this->repository->resolveDossierFolder(folderRef: ($context['folderRef'] ?? null)),
+			'folder' => $this->parts->repository->resolveDossierFolder(folderRef: ($context['folderRef'] ?? null)),
 		];
 
 	}//end loadDossier()
@@ -170,7 +146,7 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function assertDossierReadable(string $dossierId): void {
-		$objectService = $this->repository->objectService();
+		$objectService = $this->parts->repository->objectService();
 		if ($objectService === null) {
 			throw new RuntimeException('Access denied: OpenRegister ObjectService unavailable.', 403);
 		}
@@ -196,7 +172,7 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function placeholderRanking(Folder $folder): array {
-		return $this->ranker->rank(folder: $folder);
+		return $this->parts->ranker->rank(folder: $folder);
 	}//end placeholderRanking()
 
 	/**
@@ -209,7 +185,7 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function placeholderSortKey(string $placeholder): array {
-		return $this->ranker->sortKey(placeholder: $placeholder);
+		return $this->parts->ranker->sortKey(placeholder: $placeholder);
 	}//end placeholderSortKey()
 
 	/**
@@ -223,7 +199,7 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function walkDossierFiles(Folder $folder, array $placeholderMap = []): array {
-		return $this->collector->walkDossierFiles(folder: $folder, placeholderMap: $placeholderMap);
+		return $this->parts->collector->walkDossierFiles(folder: $folder, placeholderMap: $placeholderMap);
 	}//end walkDossierFiles()
 
 	/**
@@ -237,7 +213,7 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function loadAnonymisedEntitiesForFile(int $fileId, array $placeholderMap = []): array {
-		return $this->collector->loadAnonymisedEntitiesForFile(fileId: $fileId, placeholderMap: $placeholderMap);
+		return $this->parts->collector->loadAnonymisedEntitiesForFile(fileId: $fileId, placeholderMap: $placeholderMap);
 	}//end loadAnonymisedEntitiesForFile()
 
 	/**
@@ -250,7 +226,7 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function resolveBaseLabels(array $baseRefs): array {
-		return $this->labelResolver->resolve(baseRefs: $baseRefs);
+		return $this->parts->labelResolver->resolve(baseRefs: $baseRefs);
 	}//end resolveBaseLabels()
 
 	/**
@@ -263,7 +239,7 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function groupBasesByName(array $detail): array {
-		return $this->labelResolver->groupByName(detail: $detail);
+		return $this->parts->labelResolver->groupByName(detail: $detail);
 	}//end groupBasesByName()
 
 	/**
@@ -277,7 +253,7 @@ class DossierSummaryDataService {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function updateDossierConfiguration(string $dossierUuid, int $summaryFileId): void {
-		$this->repository->updateDossierConfiguration(
+		$this->parts->repository->updateDossierConfiguration(
 			dossierUuid: $dossierUuid,
 			summaryFileId: $summaryFileId
 		);

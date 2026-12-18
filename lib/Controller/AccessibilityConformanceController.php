@@ -92,7 +92,7 @@ class AccessibilityConformanceController extends Controller {
 				message: '[AccessibilityConformanceController] no verdict',
 				context: ['fileId' => $fileId, 'reason' => $e->getReason(), 'error' => $e->getMessage()]
 			);
-			return $this->noVerdict(e: $e);
+			return $this->noVerdict(reason: $e->getReason(), message: $this->unavailableMessage(reason: $e->getReason()));
 		} catch (Throwable $e) {
 			return $this->stepFailed(
 				log: '[AccessibilityConformanceController] the report could not be stored',
@@ -181,7 +181,7 @@ class AccessibilityConformanceController extends Controller {
 		} catch (AccessibleRegenerationRefused $e) {
 			return $this->notGeneratedByFilinq(reason: $e->getReason());
 		} catch (VeraPdfException $e) {
-			return $this->noVerdict(e: $e);
+			return $this->noVerdict(reason: $e->getReason(), message: $this->unavailableMessage(reason: $e->getReason()));
 		} catch (Throwable $e) {
 			return $this->stepFailed(
 				log: '[AccessibilityConformanceController] the accessible copy could not be made',
@@ -194,4 +194,24 @@ class AccessibilityConformanceController extends Controller {
 		return new JSONResponse($result);
 
 	}//end regenerate()
+
+	/**
+	 * Why no verdict came, for the person who asked. Never a verdict itself.
+	 *
+	 * @param string $reason A VeraPdfException reason.
+	 *
+	 * @return string The sentence.
+	 */
+	private function unavailableMessage(string $reason): string {
+		return match ($reason) {
+			VeraPdfException::REASON_UNAVAILABLE => $this->l10n->t(
+				'The PDF/UA validator is not installed on the server, so this document was not checked for PDF/UA conformance.'
+			),
+			VeraPdfException::REASON_TIMEOUT => $this->l10n->t(
+				'The PDF/UA validator took too long and was stopped, so this document was not checked for PDF/UA conformance.'
+			),
+			default => $this->l10n->t('The PDF/UA validator could not read this document, so it was not checked for PDF/UA conformance.'),
+		};
+
+	}//end unavailableMessage()
 }//end class

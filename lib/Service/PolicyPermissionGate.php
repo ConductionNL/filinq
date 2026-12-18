@@ -68,40 +68,12 @@ final class PolicyPermissionGate {
 	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
 	 */
 	public function assertSurface(string $surface, string $action): void {
-		if ($surface === PolicyCrudServiceInterface::SURFACE_PROHIBITION) {
-			$this->assertMember(label: 'Prohibition', group: PolicyCrudServiceInterface::PROHIBITION_GROUP, action: $action);
-			return;
-		}
+		[$label, $group] = match ($surface) {
+			PolicyCrudServiceInterface::SURFACE_PROHIBITION => ['Prohibition', PolicyCrudServiceInterface::PROHIBITION_GROUP],
+			PolicyCrudServiceInterface::SURFACE_STANDING_CONSENT => ['Standing-consent', PolicyCrudServiceInterface::STANDING_CONSENT_GROUP],
+			default => throw new InvalidArgumentException(message: 'Unknown policy surface: ' . $surface),
+		};
 
-		if ($surface === PolicyCrudServiceInterface::SURFACE_STANDING_CONSENT) {
-			$this->assertMember(
-				label: 'Standing-consent',
-				group: PolicyCrudServiceInterface::STANDING_CONSENT_GROUP,
-				action: $action
-			);
-			return;
-		}
-
-		throw new InvalidArgumentException(
-			message: 'Unknown policy surface: ' . $surface
-		);
-
-	}//end assertSurface()
-
-	/**
-	 * Refuse the current user unless they are an admin or in the group.
-	 *
-	 * @param string $label  The surface as the refusal names it ('Prohibition', 'Standing-consent').
-	 * @param string $group  The group whose members may write it.
-	 * @param string $action The operation being authorised (used in the refusal only).
-	 *
-	 * @return void
-	 *
-	 * @throws PolicyPermissionDeniedException When the current user is not authorised. Mapped to 403 by the controller.
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-publication-prohibition-schema/tasks.md
-	 */
-	public function assertMember(string $label, string $group, string $action): void {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			throw new PolicyPermissionDeniedException(
@@ -109,11 +81,9 @@ final class PolicyPermissionGate {
 			);
 		}
 
-		if ($this->groupManager->isAdmin($user->getUID()) === true) {
-			return;
-		}
-
-		if ($this->groupManager->isInGroup($user->getUID(), $group) === true) {
+		if ($this->groupManager->isAdmin($user->getUID()) === true
+			|| $this->groupManager->isInGroup($user->getUID(), $group) === true
+		) {
 			return;
 		}
 
@@ -121,5 +91,5 @@ final class PolicyPermissionGate {
 			message: sprintf('%s %s requires membership in the "%s" group.', $label, $action, $group)
 		);
 
-	}//end assertMember()
+	}//end assertSurface()
 }//end class

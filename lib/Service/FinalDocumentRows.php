@@ -80,7 +80,7 @@ class FinalDocumentRows {
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
-				message: '[FinalDocumentRepository] could not store a finalisation record',
+				message: '[FinalDocumentRows] could not store a finalisation record',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => ($record['fileId'] ?? null), 'error' => $e->getMessage()]
 			);
 

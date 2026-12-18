@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Signing;
 
 use OCA\Filinq\Service\ObjectBoundMailTarget;
-use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Service\Support\SigningGuards;
 use OCA\Filinq\Service\Support\SigningOutputs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -45,14 +45,14 @@ class SigningCompletion {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService Owns the register bindings and the ObjectService.
+	 * @param SettingsServiceInterface $settingsService Owns the register bindings and the ObjectService.
 	 * @param SigningGuards   $guards          The consent rule and the assurance gate.
 	 * @param SigningOutputs  $outputs         The artifact producer, the emitter and the mail.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		private readonly SettingsServiceInterface $settingsService,
 		private readonly SigningGuards $guards,
 		private readonly SigningOutputs $outputs,
 	) {
