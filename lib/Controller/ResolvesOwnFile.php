@@ -80,4 +80,46 @@ trait ResolvesOwnFile {
 		return new JSONResponse(['error' => $message], Http::STATUS_INTERNAL_SERVER_ERROR);
 
 	}//end stepFailed()
+
+	/**
+	 * A 400 with this body: the request cannot be checked as asked.
+	 *
+	 * @param array<string, mixed> $body The response body.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+	 */
+	private function answerBadRequest(array $body): JSONResponse {
+		return new JSONResponse($body, Http::STATUS_BAD_REQUEST);
+
+	}//end answerBadRequest()
+
+	/**
+	 * A 404 with this body: no such file for the caller.
+	 *
+	 * @param array<string, mixed> $body The response body.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+	 */
+	private function answerNotFound(array $body): JSONResponse {
+		return new JSONResponse($body, Http::STATUS_NOT_FOUND);
+
+	}//end answerNotFound()
+
+	/**
+	 * A 503 with this body: the validator gave no verdict.
+	 *
+	 * @param array<string, mixed> $body The response body.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
+	 */
+	private function answerUnavailable(array $body): JSONResponse {
+		return new JSONResponse($body, Http::STATUS_SERVICE_UNAVAILABLE);
+
+	}//end answerUnavailable()
 }//end trait
