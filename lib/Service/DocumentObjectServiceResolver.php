@@ -116,6 +116,18 @@ class DocumentObjectServiceResolver {
 	}//end acrossOrganisations()
 
 	/**
+	 * The OpenRegister schema mapper, for reading a schema's declared properties.
+	 *
+	 * @return object The schema mapper.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-4
+	 */
+	public function schemaMapper(): object {
+		return $this->container->get('OCA\OpenRegister\Db\SchemaMapper');
+
+	}//end schemaMapper()
+
+	/**
 	 * A slug search on the resolved ObjectService, in the form the installed OpenRegister declares.
 	 *
 	 * Final, so a test double of this resolver still runs it over its own resolve().

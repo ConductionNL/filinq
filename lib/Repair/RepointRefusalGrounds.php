@@ -83,19 +83,21 @@ class RepointRefusalGrounds implements IRepairStep {
 	}//end __construct()
 
 	/**
-	 * OpenRegister's object service, or null when OpenRegister is not there.
+	 * An OpenRegister service from the container, or null when it is not there.
 	 *
-	 * @return object|null
+	 * @param string $serviceId The service's class name.
+	 *
+	 * @return mixed
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#requirement-existing-references-are-re-pointed-to-dossiqs-codes-without-guessing-req-grd-003
 	 */
-	private function objectService(): ?object {
+	private function service(string $serviceId): mixed {
 		try {
-			return $this->container?->get('OCA\\OpenRegister\\Service\\ObjectService');
+			return $this->container?->get($serviceId);
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end objectService()
+	}//end service()
 
 	/**
 	 * The step's name in the upgrade log.
@@ -146,8 +148,8 @@ class RepointRefusalGrounds implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#requirement-existing-references-are-re-pointed-to-dossiqs-codes-without-guessing-req-grd-003
 	 */
 	private function repointObjects(array $report, IOutput $output): array {
-		$objectService = $this->objectService();
-		if ($objectService === null) {
+		$objectService = $this->service(serviceId: 'OCA\\OpenRegister\\Service\\ObjectService');
+		if (is_object($objectService) === false) {
 			$output->info('RepointRefusalGrounds: OpenRegister is not available, no objects were re-pointed.');
 			return $report;
 		}
@@ -185,6 +187,20 @@ class RepointRefusalGrounds implements IRepairStep {
 
 		return $out;
 	}//end repoint()
+
+	/**
+	 * The report lines for the old slugs one stored reference kept.
+	 *
+	 * @param string       $subject What holds the reference.
+	 * @param list<string> $slugs   The old slugs left as they were.
+	 *
+	 * @return list<string> One line per slug.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#requirement-existing-references-are-re-pointed-to-dossiqs-codes-without-guessing-req-grd-003
+	 */
+	private function leftAs(string $subject, array $slugs): array {
+		return array_map(static fn (string $slug): string => $subject . ' (' . $slug . ')', $slugs);
+	}//end leftAs()
 
 	/**
 	 * Re-point the `bases` of every object of one schema.
@@ -232,9 +248,7 @@ class RepointRefusalGrounds implements IRepairStep {
 
 		$uuid   = (string)($payload['@self']['uuid'] ?? $payload['@self']['id'] ?? $payload['id'] ?? '');
 		$result = $this->repoint(bases: $payload['bases']);
-		foreach ($result['left'] as $slug) {
-			$report['left'][] = $schema . ' ' . $uuid . ' (' . $slug . ')';
-		}
+		array_push($report['left'], ...$this->leftAs(subject: $schema . ' ' . $uuid, slugs: $result['left']));
 
 		if ($result['bases'] !== $payload['bases']
 			&& $this->save(objectService: $objectService, schema: $schema, payload: ['bases' => $result['bases']] + $payload) === true
@@ -358,12 +372,7 @@ class RepointRefusalGrounds implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#requirement-existing-references-are-re-pointed-to-dossiqs-codes-without-guessing-req-grd-003
 	 */
 	private function relationMapper(): ?object {
-		try {
-			$mapper = $this->container?->get('OCA\\OpenRegister\\Db\\EntityRelationMapper');
-		} catch (Throwable $e) {
-			return null;
-		}
-
+		$mapper = $this->service(serviceId: 'OCA\\OpenRegister\\Db\\EntityRelationMapper');
 		if (is_object($mapper) === false || method_exists($mapper, 'findWithBases') === false) {
 			return null;
 		}
@@ -389,9 +398,7 @@ class RepointRefusalGrounds implements IRepairStep {
 		}
 
 		$result = $this->repoint(bases: $bases);
-		foreach ($result['left'] as $slug) {
-			$report['left'][] = 'entity relation ' . (string)$relation->getId() . ' (' . $slug . ')';
-		}
+		array_push($report['left'], ...$this->leftAs(subject: 'entity relation ' . (string)$relation->getId(), slugs: $result['left']));
 
 		if ($result['bases'] === $bases) {
 			return $report;
@@ -455,9 +462,7 @@ class RepointRefusalGrounds implements IRepairStep {
 		}
 
 		$result = $this->repoint(bases: $bases);
-		foreach ($result['left'] as $slug) {
-			$report['left'][] = LegalBasisProposalServiceInterface::CONFIG_KEY . ' ' . $type . ' (' . $slug . ')';
-		}
+		array_push($report['left'], ...$this->leftAs(subject: LegalBasisProposalServiceInterface::CONFIG_KEY . ' ' . $type, slugs: $result['left']));
 
 		if ($result['bases'] !== $bases) {
 			$report['rewritten']++;

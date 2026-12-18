@@ -71,6 +71,12 @@ use RuntimeException;
  *
  * @spec openspec/specs/document-signing/spec.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\NewRequestParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SignerRecordWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningCompletion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDelegation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRequestReads::class)]
 class SigningServiceActingUserTraceTest extends TestCase {
 	use RecordsCalls;
 

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
+use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\TemplateService;
 use OCA\Filinq\Service\TemplateVersionService;
@@ -93,8 +94,7 @@ class TemplateVersionServiceTest extends TestCase {
 		$this->mockAppManager->method('getInstalledApps')->willReturn([]);
 
 		$this->versionService = new TemplateVersionService(
-			$this->mockContainer,
-			$this->mockAppManager,
+			new DocumentObjectServiceResolver(container: $this->mockContainer, appManager: $this->mockAppManager),
 			$this->mockResolver
 		);
 
@@ -117,8 +117,7 @@ class TemplateVersionServiceTest extends TestCase {
 			->willReturn($mockObjectService);
 
 		$this->versionService = new TemplateVersionService(
-			$this->mockContainer,
-			$this->mockAppManager,
+			new DocumentObjectServiceResolver(container: $this->mockContainer, appManager: $this->mockAppManager),
 			$this->mockResolver
 		);
 

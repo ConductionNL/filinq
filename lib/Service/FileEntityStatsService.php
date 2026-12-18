@@ -187,6 +187,20 @@ class FileEntityStatsService {
 	}//end entityCountsByType()
 
 	/**
+	 * Count entity rows per upper-case type through the injected service.
+	 *
+	 * @param array<int, mixed> $entities Entity rows or entities.
+	 *
+	 * @return array<string, int> Per type, the number of rows.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.3
+	 */
+	public function countEntitiesByType(array $entities): array {
+		return self::countByType(entities: $entities);
+
+	}//end countEntitiesByType()
+
+	/**
 	 * Count entity rows per upper-case type, reading the type the way detection
 	 * normalises it.
 	 *

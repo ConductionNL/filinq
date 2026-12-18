@@ -48,6 +48,8 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\PolicyPermissionGate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class PolicyCrudServiceCoverageTest extends TestCase {
 
 	/**

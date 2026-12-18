@@ -38,16 +38,8 @@ export async function validateFile(fileId, documentType) {
  * @spec openspec/specs/document-validation-checks/spec.md
  */
 export function verdictColor(status) {
-	switch (status) {
-		case 'passed':
-			return 'success'
-		case 'warnings':
-			return 'warning'
-		case 'failed':
-			return 'error'
-		default:
-			return 'info'
-	}
+	const colours = { passed: 'success', warnings: 'warning', failed: 'error' }
+	return Object.hasOwn(colours, status) ? colours[status] : 'info'
 }
 
 /**

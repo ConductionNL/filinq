@@ -164,9 +164,8 @@
                 {
                     "built OCA\\Filinq\\Service\\DossierObjectRepository": [
                         "double ContainerInterface",
+                        "double DossierFolderResolver",
                         "double IAppManager",
-                        "double IRootFolder",
-                        "double IUserSession",
                         "double LoggerInterface"
                     ]
                 },
@@ -201,9 +200,8 @@
                 {
                     "built OCA\\Filinq\\Service\\DossierObjectRepository": [
                         "double ContainerInterface",
+                        "double DossierFolderResolver",
                         "double IAppManager",
-                        "double IRootFolder",
-                        "double IUserSession",
                         "double LoggerInterface"
                     ]
                 },
@@ -218,9 +216,8 @@
         {
             "built OCA\\Filinq\\Service\\DossierObjectRepository": [
                 "double ContainerInterface",
+                "double DossierFolderResolver",
                 "double IAppManager",
-                "double IRootFolder",
-                "double IUserSession",
                 "double LoggerInterface"
             ]
         },
@@ -230,9 +227,8 @@
                 {
                     "built OCA\\Filinq\\Service\\DossierObjectRepository": [
                         "double ContainerInterface",
+                        "double DossierFolderResolver",
                         "double IAppManager",
-                        "double IRootFolder",
-                        "double IUserSession",
                         "double LoggerInterface"
                     ]
                 }

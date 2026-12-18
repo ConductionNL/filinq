@@ -48,6 +48,8 @@ use ReflectionProperty;
  * @uses \OCA\Filinq\Service\Audit\DocumentDownloadLog
  * @uses \OCA\Filinq\Service\Review\DocumentReviewService
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\PublicationCatalogController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 final class GuardedControllerAppIdTest extends TestCase {
 
 	/**
@@ -57,7 +59,7 @@ final class GuardedControllerAppIdTest extends TestCase {
 	 */
 	public static function controllers(): array {
 		$cases = [];
-		foreach (['Anonymization', 'Contract', 'Intake', 'Publication', 'Settings', 'Signing', 'SigningFolder', 'SubjectErasure'] as $name) {
+		foreach (['Anonymization', 'Contract', 'Intake', 'Publication', 'PublicationCatalog', 'PublicationDelivery', 'Settings', 'Signing', 'SigningFolder', 'SubjectErasure'] as $name) {
 			$cases[$name] = ['OCA\\Filinq\\Controller\\' . $name . 'Controller'];
 		}
 		return $cases;

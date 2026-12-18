@@ -33,6 +33,7 @@ use setasign\Fpdi\Fpdi;
  * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  * @uses \OCA\Filinq\Service\MpdfHtmlWriter
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\PdfHouseStyle::class)]
 class WaarmerkStampComposerTest extends TestCase {
 
 	/**
