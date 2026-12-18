@@ -131,6 +131,13 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	];
 
 	/**
+	 * Which destination a template maps to, and the metadata a delivery sends.
+	 *
+	 * @var CaseSystemDestinationMatch
+	 */
+	private readonly CaseSystemDestinationMatch $destinationMatch;
+
+	/**
 	 * The most destinations read at once.
 	 */
 	private const DESTINATION_LIMIT = 500;
@@ -140,13 +147,12 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 *
 	 * @param DocumentObjectServiceResolver $objects OpenRegister's ObjectService.
 	 * @param IUserManager|null             $users   Names the generating user as the delivery's author.
-	 * @param CaseSystemDestinationMatch    $match   Which destination a template maps to, and the metadata sent.
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objects,
 		private readonly ?IUserManager $users=null,
-		private readonly CaseSystemDestinationMatch $match = new CaseSystemDestinationMatch(),
 	) {
+		$this->destinationMatch = new CaseSystemDestinationMatch();
 	}//end __construct()
 
 	/**
@@ -190,7 +196,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			return $outcome;
 		}
 
-		$document = $this->match->rowOf(entry: $document) ?? [];
+		$document = $this->destinationMatch->rowOf(entry: $document) ?? [];
 		if ((string) ($document['id'] ?? '') === '') {
 			$outcome['warnings'][] = self::NO_RECORD;
 			return $outcome;
@@ -301,7 +307,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			)
 		);
 
-		return ($this->match->rowOf(entry: $saved) ?? ($destination + ['id' => $id]));
+		return ($this->destinationMatch->rowOf(entry: $saved) ?? ($destination + ['id' => $id]));
 
 	}//end saveDestination()
 
@@ -319,7 +325,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	public function retry(string $id): array {
 		$row = null;
 		if ($id !== '') {
-			$row = $this->match->rowOf(
+			$row = $this->destinationMatch->rowOf(
 				entry: $this->objects->resolve()->find(
 					id: $id,
 					options: new ObjectFindOptions(register: self::REGISTER, schema: self::DELIVERY_SCHEMA),
@@ -348,7 +354,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			)
 		);
 
-		return ($this->match->rowOf(entry: $saved) ?? ($fields + ['id' => $id]));
+		return ($this->destinationMatch->rowOf(entry: $saved) ?? ($fields + ['id' => $id]));
 
 	}//end retry()
 
@@ -411,7 +417,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			)
 		);
 
-		return ($this->match->rowOf(entry: $saved) ?? ($fields + ['id' => $documentId]));
+		return ($this->destinationMatch->rowOf(entry: $saved) ?? ($fields + ['id' => $documentId]));
 
 	}//end link()
 
@@ -430,13 +436,13 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 */
 	public function destinationFor(array $template, ?array $override=null): ?array {
 		if ($override !== null && $override !== []) {
-			return $override + ['id' => $this->match->inlineDestinationId(destination: $override)];
+			return $override + ['id' => $this->destinationMatch->inlineDestinationId(destination: $override)];
 		}
 
 		$active = array_values(array_filter($this->destinations(), static fn (array $d): bool => ($d['active'] ?? false) === true));
 
-		return ($this->match->firstMatch(destinations: $active, template: $template, byTemplate: true)
-			?? $this->match->firstMatch(destinations: $active, template: $template, byTemplate: false));
+		return ($this->destinationMatch->firstMatch(destinations: $active, template: $template, byTemplate: true)
+			?? $this->destinationMatch->firstMatch(destinations: $active, template: $template, byTemplate: false));
 
 	}//end destinationFor()
 
@@ -462,7 +468,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 				continue;
 			}
 
-			if ($this->match->coverSame(first: $destination, second: $other) === true) {
+			if ($this->destinationMatch->coverSame(first: $destination, second: $other) === true) {
 				throw new InvalidArgumentException(self::DUPLICATE_ACTIVE);
 			}
 		}
@@ -494,7 +500,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			'destinationId' => $destinationId,
 			'sourceId' => (string) ($destination['sourceId'] ?? ''),
 			'fileId' => (int) ($document['fileId'] ?? 0),
-			'metadata' => $this->match->metadata(document: $document, destination: $destination, context: $context),
+			'metadata' => $this->destinationMatch->metadata(document: $document, destination: $destination, context: $context),
 			'deliveryStatus' => self::READY,
 			'generatedBy' => (string) ($context['generatedBy'] ?? ''),
 		];
@@ -507,7 +513,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::DELIVERY_SCHEMA))
 		);
 
-		return ($this->match->rowOf(entry: $saved) ?? $delivery);
+		return ($this->destinationMatch->rowOf(entry: $saved) ?? $delivery);
 
 	}//end deliver()
 
@@ -571,7 +577,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 
 		$rows = [];
 		foreach ($found as $entry) {
-			$row = $this->match->rowOf(entry: $entry);
+			$row = $this->destinationMatch->rowOf(entry: $entry);
 			if ($row !== null) {
 				$rows[] = $row;
 			}
