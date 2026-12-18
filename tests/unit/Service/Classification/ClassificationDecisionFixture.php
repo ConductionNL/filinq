@@ -275,8 +275,7 @@ trait ClassificationDecisionFixture {
 
 		return new MetadataService(
 			logger: new NullLogger(),
-			container: $container,
-			appManager: $apps,
+			objects: new \OCA\Filinq\Service\DocumentObjectServiceResolver($container, $apps),
 			textAnalysisService: $this->createMock(TextAnalysisService::class),
 			textExtractor: $this->createMock(DocumentTextExtractor::class),
 		);

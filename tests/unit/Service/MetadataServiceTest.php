@@ -91,8 +91,7 @@ class MetadataServiceTest extends TestCase {
 
 		$this->service = new MetadataService(
 			$this->mockLogger,
-			$this->mockContainer,
-			$this->mockAppManager,
+			new \OCA\Filinq\Service\DocumentObjectServiceResolver($this->mockContainer, $this->mockAppManager),
 			$this->mockTextAnalysis,
 			$this->mockTextExtractor
 		);
