@@ -178,8 +178,7 @@ class AccessibilityConformanceControllerTest extends TestCase {
 		return new AccessibilityConformanceController(
 			$this->createMock(IRequest::class),
 			$service ?? $this->service(),
-			$root,
-			$session,
+			new \OCA\Filinq\Service\OwnFileResolver($root, $session),
 			$l10n,
 			new NullLogger(),
 			new \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState(),
@@ -271,7 +270,7 @@ class AccessibilityConformanceControllerTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->never())->method('getUserFolder');
-		$controller = new AccessibilityConformanceController($this->createMock(IRequest::class), $this->service(), $root, $session, $this->createMock(IL10N::class), new NullLogger());
+		$controller = new AccessibilityConformanceController($this->createMock(IRequest::class), $this->service(), new \OCA\Filinq\Service\OwnFileResolver($root, $session), $this->createMock(IL10N::class), new NullLogger());
 
 		$this->assertSame(404, $controller->check(fileId: 42)->getStatus());
 

@@ -26,15 +26,14 @@ use OCA\Filinq\Service\Validation\AccessibilityChecks;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState;
 use OCA\Filinq\Service\VeraPdf\AccessibleRegenerationService;
+use OCA\Filinq\Service\OwnFileResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,8 +48,7 @@ class AccessibilityConformanceController extends Controller {
 	 *
 	 * @param IRequest                        $request       The request.
 	 * @param AccessibilityConformanceService $accessibility The PDF/UA check.
-	 * @param IRootFolder                     $rootFolder    The file tree.
-	 * @param IUserSession                    $userSession   The session.
+	 * @param OwnFileResolver $ownFiles The caller's own files.
 	 * @param IL10N                           $l10n          Translations.
 	 * @param LoggerInterface                 $logger        The log.
 	 * @param AccessibilityConformanceState   $states        Which accessibility signal is surfaced.
@@ -61,8 +59,7 @@ class AccessibilityConformanceController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly AccessibilityConformanceService $accessibility,
-		private readonly IRootFolder $rootFolder,
-		private readonly IUserSession $userSession,
+		private readonly OwnFileResolver $ownFiles,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 		private readonly AccessibilityConformanceState $states = new AccessibilityConformanceState(),
@@ -186,7 +183,7 @@ class AccessibilityConformanceController extends Controller {
 		}
 
 		try {
-			$result = $this->regeneration->regenerate(file: $file, userId: (string) $this->userSession->getUser()?->getUID());
+			$result = $this->regeneration->regenerate(file: $file, userId: $this->ownFiles->userId());
 		} catch (AccessibleRegenerationRefused $e) {
 			return new JSONResponse(
 				[

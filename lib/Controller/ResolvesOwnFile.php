@@ -42,23 +42,7 @@ trait ResolvesOwnFile {
 	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
 	private function ownFile(int $fileId): ?File {
-		$user = $this->userSession->getUser();
-		if ($user === null || $fileId <= 0) {
-			return null;
-		}
-
-		try {
-			$nodes = $this->rootFolder->getUserFolder($user->getUID())->getById($fileId);
-		} catch (Throwable) {
-			return null;
-		}
-
-		$node = ($nodes[0] ?? null);
-		if ($node instanceof File) {
-			return $node;
-		}
-
-		return null;
+		return $this->ownFiles->find(fileId: $fileId);
 
 	}//end ownFile()
 
