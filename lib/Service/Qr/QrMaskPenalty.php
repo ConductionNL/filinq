@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The mask penalty of a QR code matrix.
+ * The mask patterns of a QR code matrix and their penalty.
  *
  * @category Service
  * @package  OCA\Filinq\Service\Qr
@@ -23,12 +23,36 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Qr;
 
 /**
- * Scores a masked matrix by the QR penalty rules; the encoder keeps the mask
- * with the lowest score.
+ * Which modules each of the eight masks flips, and the QR penalty score of a
+ * masked matrix; the encoder keeps the mask with the lowest score.
  *
  * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
  */
 final class QrMaskPenalty {
+
+	/**
+	 * Whether a mask flips a module.
+	 *
+	 * @param int $mask   The mask number.
+	 * @param int $row    The row.
+	 * @param int $column The column.
+	 *
+	 * @return bool True when the module is flipped.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
+	 */
+	public function flips(int $mask, int $row, int $column): bool {
+		return match ($mask) {
+			0 => (($row + $column) % 2) === 0,
+			1 => ($row % 2) === 0,
+			2 => ($column % 3) === 0,
+			3 => (($row + $column) % 3) === 0,
+			4 => ((intdiv($row, 2) + intdiv($column, 3)) % 2) === 0,
+			5 => ((($row * $column) % 2) + (($row * $column) % 3)) === 0,
+			6 => (((($row * $column) % 2) + (($row * $column) % 3)) % 2) === 0,
+			default => (((($row + $column) % 2) + (($row * $column) % 3)) % 2) === 0,
+		};
+	}//end flips()
 
 	/**
 	 * The ISO 18004 penalty of a masked matrix: runs, 2x2 blocks, finder-like

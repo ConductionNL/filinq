@@ -75,13 +75,6 @@ class QrCodeEncoder {
 	];
 
 	/**
-	 * The format bits of error correction level M.
-	 *
-	 * @var int
-	 */
-	private const LEVEL_M = 0;
-
-	/**
 	 * Module colours of the matrix being built, true = dark, by [row][column].
 	 *
 	 * @var array<int, array<int, bool>>
@@ -301,8 +294,9 @@ class QrCodeEncoder {
 	 * @return void
 	 */
 	private function reserveFormat(): void {
-		$bits = self::formatBits(mask: 0);
-		foreach ($this->formatPositions() as [$row, $column, $bit]) {
+		$format = new QrFormatBits(size: $this->size);
+		$bits   = $format->bits(mask: 0);
+		foreach ($format->positions() as [$row, $column, $bit]) {
 			$this->setFunction(row: $row, column: $column, dark: ((($bits >> $bit) & 1) === 1));
 		}
 
@@ -318,8 +312,9 @@ class QrCodeEncoder {
 	 * @return array<int, array<int, bool>> The matrix with the format written.
 	 */
 	private function drawFormat(array $modules, int $mask): array {
-		$bits = self::formatBits(mask: $mask);
-		foreach ($this->formatPositions() as [$row, $column, $bit]) {
+		$format = new QrFormatBits(size: $this->size);
+		$bits   = $format->bits(mask: $mask);
+		foreach ($format->positions() as [$row, $column, $bit]) {
 			$modules[$row][$column] = ((($bits >> $bit) & 1) === 1);
 		}
 
@@ -327,52 +322,6 @@ class QrCodeEncoder {
 
 		return $modules;
 	}//end drawFormat()
-
-	/**
-	 * The 15 format bits of level M and a mask, BCH-coded and XOR-masked.
-	 *
-	 * @param int $mask The mask number.
-	 *
-	 * @return int The format bits.
-	 */
-	private static function formatBits(int $mask): int {
-		$data = ((self::LEVEL_M << 3) | $mask);
-		$remainder = $data;
-		for ($i = 0; $i < 10; $i++) {
-			$remainder = (($remainder << 1) ^ (($remainder >> 9) * 0x537));
-		}
-
-		return ((($data << 10) | $remainder) ^ 0x5412);
-	}//end formatBits()
-
-	/**
-	 * Every format module as [row, column, bit index], both copies.
-	 *
-	 * @return array<int, array{0: int, 1: int, 2: int}> The positions.
-	 */
-	private function formatPositions(): array {
-		$positions = [];
-		for ($i = 0; $i <= 5; $i++) {
-			$positions[] = [$i, 8, $i];
-		}
-
-		$positions[] = [7, 8, 6];
-		$positions[] = [8, 8, 7];
-		$positions[] = [8, 7, 8];
-		for ($i = 9; $i < 15; $i++) {
-			$positions[] = [8, (14 - $i), $i];
-		}
-
-		for ($i = 0; $i < 8; $i++) {
-			$positions[] = [8, ($this->size - 1 - $i), $i];
-		}
-
-		for ($i = 8; $i < 15; $i++) {
-			$positions[] = [($this->size - 15 + $i), 8, $i];
-		}
-
-		return $positions;
-	}//end formatPositions()
 
 	/**
 	 * Write the 18 version bits, for version 7 and up.
@@ -386,12 +335,7 @@ class QrCodeEncoder {
 			return;
 		}
 
-		$remainder = $version;
-		for ($i = 0; $i < 12; $i++) {
-			$remainder = (($remainder << 1) ^ (($remainder >> 11) * 0x1F25));
-		}
-
-		$bits = (($version << 12) | $remainder);
+		$bits = (new QrFormatBits(size: $this->size))->versionBits(version: $version);
 		for ($i = 0; $i < 18; $i++) {
 			$dark = ((($bits >> $i) & 1) === 1);
 			$near = ($this->size - 11 + ($i % 3));
@@ -468,10 +412,11 @@ class QrCodeEncoder {
 	 * @return array<int, array<int, bool>> The masked matrix.
 	 */
 	private function masked(int $mask): array {
+		$scorer  = new QrMaskPenalty();
 		$modules = $this->modules;
 		for ($row = 0; $row < $this->size; $row++) {
 			for ($column = 0; $column < $this->size; $column++) {
-				if ($this->function[$row][$column] === false && self::flips(mask: $mask, row: $row, column: $column) === true) {
+				if ($this->function[$row][$column] === false && $scorer->flips(mask: $mask, row: $row, column: $column) === true) {
 					$modules[$row][$column] = !$modules[$row][$column];
 				}
 			}
@@ -480,25 +425,4 @@ class QrCodeEncoder {
 		return $this->drawFormat(modules: $modules, mask: $mask);
 	}//end masked()
 
-	/**
-	 * Whether a mask flips a module.
-	 *
-	 * @param int $mask   The mask number.
-	 * @param int $row    The row.
-	 * @param int $column The column.
-	 *
-	 * @return bool True when the module is flipped.
-	 */
-	private static function flips(int $mask, int $row, int $column): bool {
-		return match ($mask) {
-			0 => (($row + $column) % 2) === 0,
-			1 => ($row % 2) === 0,
-			2 => ($column % 3) === 0,
-			3 => (($row + $column) % 3) === 0,
-			4 => ((intdiv($row, 2) + intdiv($column, 3)) % 2) === 0,
-			5 => ((($row * $column) % 2) + (($row * $column) % 3)) === 0,
-			6 => (((($row * $column) % 2) + (($row * $column) % 3)) % 2) === 0,
-			default => (((($row + $column) % 2) + (($row * $column) % 3)) % 2) === 0,
-		};
-	}//end flips()
 }//end class
