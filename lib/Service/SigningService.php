@@ -34,6 +34,7 @@ use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\Signing\FieldValueChecker;
 use OCA\Filinq\Service\Signing\PortalAddress;
 use OCA\Filinq\Service\Signing\PortalSignatureAssurance;
+use OCA\Filinq\Service\Signing\SigningRecordReader;
 use OCA\Filinq\Service\Signing\RecipientRole;
 use OCA\Filinq\Service\Signing\SignerEntries;
 use OCA\Filinq\Service\Signing\SigningAttribution;
@@ -138,7 +139,6 @@ class SigningService implements SigningServiceInterface {
 		private readonly FieldValueChecker $fieldValueChecker = new FieldValueChecker(),
 		private readonly ?ReadableFileResolver $files = null,
 	) {
-
 	}//end __construct()
 
 	/**
@@ -297,13 +297,13 @@ class SigningService implements SigningServiceInterface {
 		$request = $this->outputs->artifactProducer->delegate(request: $request, signers: $signers);
 		$request = (new SigningAttribution(via: $via))->onto(request: $request);
 
-		['register' => $register, 'schema' => $schema] = $this->requireSigningRequestBinding();
+		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
 		$savedRequest = $objectService->saveObject(
 			object: $request,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), actor: new SaveActor(unowned: true)),
 			_rbac: false
 		);
-		$createdRequest = $this->toArray(object: $savedRequest);
+		$createdRequest = $this->records()->toArray(object: $savedRequest);
 
 		$requestId = $createdRequest['id'] ?? $createdRequest['uuid'] ?? '';
 		$createdRequest['signerIds'] = $this->persistSigners(
@@ -420,7 +420,7 @@ class SigningService implements SigningServiceInterface {
 	 */
 	private function persistSigners(string $requestId, SignerEntries $entries): array {
 		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->requireSignerRecordBinding();
+		['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
 
 		$signers = $entries->entries;
 		$links = $entries->links;
@@ -459,7 +459,7 @@ class SigningService implements SigningServiceInterface {
 				$signerRecord['role'] = RecipientRole::ACCEPT;
 			}
 
-			$created = $this->toArray(
+			$created = $this->records()->toArray(
 				object: $objectService->saveObject(
 					object: $signerRecord,
 					options: new ObjectSaveOptions(
@@ -510,7 +510,7 @@ class SigningService implements SigningServiceInterface {
 		// returns null, and this method reports null as "not found". An
 		// unconfigured instance therefore answered 404 for every signing
 		// request that does exist.
-		['register' => $register, 'schema' => $schema] = $this->requireSigningRequestBinding();
+		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
 
 		$object = $objectService->find(id: $requestId, options: new ObjectFindOptions(register: $register, schema: $schema), _rbac: false);
 		if ($object === null) {
@@ -519,7 +519,7 @@ class SigningService implements SigningServiceInterface {
 			return null;
 		}
 
-		$request = $this->toArray(object: $object);
+		$request = $this->records()->toArray(object: $object);
 
 		// WF2 + Wilco #6 fix: scope single-record access to initiator or
 		// signer. Access denied collapses to null (same shape as not-found),
@@ -552,7 +552,7 @@ class SigningService implements SigningServiceInterface {
 	 */
 	public function listRequests(string $callerUserId = ''): array {
 		$objectService = $this->settingsService->getObjectService();
-		['register' => $register, 'schema' => $schema] = $this->requireSigningRequestBinding();
+		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
 
 		// OpenRegister's findAll() resolves the register/schema from its own
 		// context, not from a filters array — passing them as filters yields an
@@ -572,7 +572,7 @@ class SigningService implements SigningServiceInterface {
 
 		$requests = [];
 		foreach ($results as $result) {
-			$item = $this->toArray(object: $result);
+			$item = $this->records()->toArray(object: $result);
 
 			// WF2 security fix: a scoped caller sees only requests they
 			// initiated or are listed as a signer on. Unscoped sees all.
@@ -710,7 +710,7 @@ class SigningService implements SigningServiceInterface {
 
 		// Authorise the signer first, so someone who is not the signer learns
 		// neither whether the request exists nor what its status is.
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->requireSignerRecordBinding();
+		['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
 
 		$signer = $this->actorResolver->loadAuthorisedSigner(
 			requestId: $requestId,
@@ -810,7 +810,7 @@ class SigningService implements SigningServiceInterface {
 			SigningTurn::assertTurn(
 				request: $request,
 				signerId: $signerId,
-				signers: $this->signerRecords(request: $request, known: [$signerId => $signer])
+				signers: $this->records()->signerRecords(request: $request, known: [$signerId => $signer])
 			);
 		}
 
@@ -916,7 +916,7 @@ class SigningService implements SigningServiceInterface {
 	 */
 	public function accept(string $requestId, string $signerId, ?array $verifiedActor = null): array {
 		[$actorUserId, $actorDisplayName] = $this->actorResolver->resolveActingIdentity(verifiedActor: $verifiedActor);
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->requireSignerRecordBinding();
+		['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
 
 		$signer = $this->actorResolver->loadAuthorisedSigner(
 			requestId: $requestId,
@@ -990,14 +990,14 @@ class SigningService implements SigningServiceInterface {
 		}
 
 		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->requireSignerRecordBinding();
+		['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
 		$order = (int)($signer['order'] ?? 0);
 		foreach (($request['signerIds'] ?? []) as $otherId) {
 			if ((string)$otherId === $signerId) {
 				continue;
 			}
 
-			$other = $this->toArray(
+			$other = $this->records()->toArray(
 				object: $objectService->find(
 					id: (string)$otherId,
 					options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
@@ -1097,7 +1097,7 @@ class SigningService implements SigningServiceInterface {
 
 		// Authorise the signer first, so someone who is not the signer learns
 		// neither whether the request exists nor what its status is.
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->requireSignerRecordBinding();
+		['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
 
 		$signer = $this->actorResolver->loadAuthorisedSigner(
 			requestId: $requestId,
@@ -1113,13 +1113,13 @@ class SigningService implements SigningServiceInterface {
 		// COMPLETED/CANCELLED/EXPIRED request could still be flipped to DECLINED).
 		// Same latent defect as getRequest(): unconfigured, find() returns null
 		// and this reports "not found" for a request that exists.
-		['register' => $register, 'schema' => $schema] = $this->requireSigningRequestBinding();
+		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
 		$requestObject = $objectService->find(id: $requestId, options: new ObjectFindOptions(register: $register, schema: $schema), _rbac: false);
 		if ($requestObject === null) {
 			throw new RuntimeException('Signing request not found: ' . $requestId);
 		}
 
-		$request = $this->toArray(object: $requestObject);
+		$request = $this->records()->toArray(object: $requestObject);
 
 		if ($this->isValidTransition(currentStatus: $request['status'] ?? '', newStatus: 'DECLINED') === false) {
 			throw new RuntimeException('Cannot decline request in status: ' . ($request['status'] ?? 'unknown'));
@@ -1195,7 +1195,7 @@ class SigningService implements SigningServiceInterface {
 		[$actorUserId, $actorDisplayName] = $this->actorResolver->resolveActingIdentity();
 
 		$objectService = $this->settingsService->getObjectService();
-		['register' => $register, 'schema' => $schema] = $this->requireSigningRequestBinding();
+		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
 
 		// Use getRequest() so not-found / access-denied collapse to the
 		// same null shape. The controller already gated on initiator/admin
@@ -1349,11 +1349,11 @@ class SigningService implements SigningServiceInterface {
 	private function updateRequestStatus(SigningAct $act): void {
 		$requestId = $act->requestId;
 		$objectService = $this->settingsService->getObjectService();
-		['register' => $register, 'schema' => $schema] = $this->requireSigningRequestBinding();
-		['allSigned' => $allSigned, 'signers' => $signers] = $this->signerProgress(request: $act->request);
+		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
+		['allSigned' => $allSigned, 'signers' => $signers] = $this->records()->signerProgress(request: $act->request);
 
 		$freshObj = $objectService->find(id: $requestId, options: new ObjectFindOptions(register: $register, schema: $schema), _rbac: false);
-		$freshRequest = $this->toArray(object: $freshObj);
+		$freshRequest = $this->records()->toArray(object: $freshObj);
 
 		if ($allSigned === false) {
 			$freshRequest['status'] = 'IN_PROGRESS';
@@ -1379,7 +1379,7 @@ class SigningService implements SigningServiceInterface {
 		// declared `start` edge is taken rather than widening the state machine.
 		if (($freshRequest['status'] ?? '') === 'PENDING') {
 			$freshRequest['status'] = 'IN_PROGRESS';
-			$freshRequest = $this->toArray(
+			$freshRequest = $this->records()->toArray(
 				object: $objectService->saveObject(
 					object: $freshRequest,
 					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
@@ -1464,11 +1464,11 @@ class SigningService implements SigningServiceInterface {
 
 		try {
 			$objectService = $this->settingsService->getObjectService();
-			['register' => $signerRegister, 'schema' => $signerSchema] = $this->requireSignerRecordBinding();
-			['register' => $register, 'schema' => $schema] = $this->requireSigningRequestBinding();
+			['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
+			['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
 			$signers = [];
 			foreach (($request['signerIds'] ?? []) as $signerId) {
-				$signers[(string)$signerId] = $this->toArray(
+				$signers[(string)$signerId] = $this->records()->toArray(
 					object: $objectService->find(
 						id: (string)$signerId,
 						options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
@@ -1507,7 +1507,7 @@ class SigningService implements SigningServiceInterface {
 			return;
 		}
 
-		['register' => $register, 'schema' => $schema] = $this->requireSigningRequestBinding();
+		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
 		$this->outputs->mail->declined(
 			request: $request,
 			declinedBy: SigningTurn::nameOf(signerId: $actorName, signer: $signer),
@@ -1517,93 +1517,31 @@ class SigningService implements SigningServiceInterface {
 	}//end mailDeclined()
 
 	/**
-	 * The signer records listed before one signer on a request, plus that signer, by id.
+	 * The recipients of a request, in order, with their role and state.
 	 *
-	 * Only the signers listed before this one are read: a signer listed after
-	 * it is placed after it unless its own order says otherwise, and reading
-	 * every record on every signature would load the whole request each time.
-	 * A record that cannot be read is kept as UNREADABLE, so it holds the turn
-	 * rather than being skipped.
+	 * The caller has already been allowed to read the request; see
+	 * SigningRecordReader::recipientsOf() for the allow-list projection.
 	 *
-	 * @param array<string, mixed>                $request The signing request.
-	 * @param array<string, array<string, mixed>> $known   The signing signer's record, by id.
+	 * @param array<string, mixed> $request The signing request, as getRequest() returned it.
 	 *
-	 * @return array<string, array<string, mixed>> The records, by id.
+	 * @return list<array<string, mixed>> The recipients.
 	 *
-	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#4-signing
+	 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#4-screens
 	 */
-	private function signerRecords(array $request, array $known): array {
-		$earlier = [];
-		foreach (($request['signerIds'] ?? []) as $signerId) {
-			$signerId = (string)$signerId;
-			if (isset($known[$signerId]) === true) {
-				break;
-			}
+	public function recipientsOf(array $request): array {
+		return $this->records()->recipientsOf(request: $request);
 
-			$earlier[] = $signerId;
-		}
-
-		if ($earlier === []) {
-			return $known;
-		}
-
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->requireSignerRecordBinding();
-
-		$records = [];
-		foreach ($earlier as $signerId) {
-			try {
-				$records[$signerId] = $this->toArray(
-					object: $objectService->find(
-						id: $signerId,
-						options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
-						_rbac: false
-					)
-				);
-			} catch (\Throwable $e) {
-				$records[$signerId] = ['status' => 'UNREADABLE'];
-			}
-		}
-
-		return $records + $known;
-	}//end signerRecords()
+	}//end recipientsOf()
 
 	/**
-	 * Read the signer records of a request in order, stopping at the first that has not signed.
+	 * The reader of signer records and register bindings, stateless, so one per call.
 	 *
-	 * @param array<string, mixed> $request The signing request data.
-	 *
-	 * @return array{allSigned: bool, signers: array<string, array<string, mixed>>} Whether every
-	 *     signer signed, and the records read, keyed by signer ID.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RecipientRole is the stateless rule for a recipient's role
-	 * (sign or accept); an instance would add nothing.
+	 * @return SigningRecordReader The reader.
 	 */
-	private function signerProgress(array $request): array {
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->requireSignerRecordBinding();
-		$allSigned = true;
-		$signers = [];
+	private function records(): SigningRecordReader {
+		return new SigningRecordReader(settingsService: $this->settingsService);
 
-		foreach (($request['signerIds'] ?? []) as $signerId) {
-			$signerObj = $objectService->find(
-				id: $signerId,
-				options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
-				_rbac: false
-			);
-			$signer = $this->toArray(object: $signerObj);
-			$signers[(string)$signerId] = $signer;
-
-			// A signer is done when SIGNED, an accept-only recipient when ACCEPTED (D3).
-			if (RecipientRole::isDone(recipient: $signer) === false) {
-				$allSigned = false;
-				break;
-			}
-		}
-
-		return ['allSigned' => $allSigned, 'signers' => $signers];
-
-	}//end signerProgress()
+	}//end records()
 
 	/**
 	 * Emit a terminal SigningConcludedEvent for an expired request.
@@ -1624,140 +1562,4 @@ class SigningService implements SigningServiceInterface {
 
 	}//end emitExpiredConclusion()
 
-	/**
-	 * The recipients of a request, in order, with their role and state.
-	 *
-	 * The caller has already been allowed to read the request. The projection
-	 * is an allow-list: no e-mail address, IP address or signature data of a
-	 * co-recipient leaves this method. A record that cannot be read is listed
-	 * as UNREADABLE, so the list keeps every place in the order.
-	 *
-	 * @param array<string, mixed> $request The signing request, as getRequest() returned it.
-	 *
-	 * @return list<array<string, mixed>> The recipients.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RecipientRole is the stateless rule for a recipient's role
-	 * (sign or accept); an instance would add nothing.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#4-screens
-	 */
-	public function recipientsOf(array $request): array {
-		$signerIds = (array)($request['signerIds'] ?? []);
-		if ($signerIds === []) {
-			return [];
-		}
-
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->requireSignerRecordBinding();
-
-		$recipients = [];
-		foreach (array_values($signerIds) as $index => $signerId) {
-			$signerId = (string)$signerId;
-			try {
-				$record = $this->toArray(
-					object: $objectService->find(id: $signerId, options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema), _rbac: false)
-				);
-			} catch (\Throwable $e) {
-				$record = [];
-			}
-
-			$accepts = RecipientRole::accepts(recipient: $record);
-			$name    = (string)($record['displayName'] ?? '');
-			if ($name === '') {
-				$name = (string)($record['userId'] ?? '');
-			}
-
-			$at = ($record['signedAt'] ?? '');
-			if ($accepts === true) {
-				$at = ($record['acceptedAt'] ?? '');
-			}
-
-			$role = 'sign';
-			if ($accepts === true) {
-				$role = RecipientRole::ACCEPT;
-			}
-
-			$recipients[] = [
-				'id' => $signerId,
-				'name' => $name,
-				'role' => $role,
-				'status' => (string)($record['status'] ?? 'UNREADABLE'),
-				'order' => (int)($record['order'] ?? $index),
-				'at' => (string)$at,
-			];
-		}//end foreach
-
-		return $recipients;
-	}//end recipientsOf()
-
-	/**
-	 * Normalise an ObjectService result to an array
-	 *
-	 * OpenRegister's ObjectService::saveObject()/find() return an ObjectEntity
-	 * instance, not a plain array. Callers that need array access must serialize
-	 * it first. This helper mirrors the pattern TemplateService already uses.
-	 *
-	 * @param mixed $object The ObjectEntity (or array) to normalise
-	 *
-	 * @return array<string, mixed> The serialized object
-	 */
-	private function toArray(mixed $object): array {
-		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-			return $object->jsonSerialize();
-		}
-
-		return (array)$object;
-	}//end toArray()
-
-	/**
-	 * Resolve the signingRequest binding, failing closed when unconfigured.
-	 *
-	 * Every call site used to read these two keys inline with an empty-string
-	 * default and pass the result straight into saveObject()/find(). On an
-	 * instance where an administrator has not bound them, that wrote signing
-	 * requests — the audit trail behind an eIDAS-level signature — into
-	 * register '' and schema '', silently. SettingsService owns the read;
-	 * this turns "unset" into the same RegisterNotConfiguredException
-	 * SigningController already handles.
-	 *
-	 * @return array{register: string, schema: string} The resolved binding.
-	 *
-	 * @throws RegisterNotConfiguredException When either half is unset.
-	 *
-	 * @spec openspec/specs/document-signing/spec.md
-	 */
-	private function requireSigningRequestBinding(): array {
-		$binding = $this->settingsService->resolveSigningRequestBinding();
-		if ($binding === null) {
-			throw new RegisterNotConfiguredException(
-				message: 'Signing request register/schema not configured'
-			);
-		}
-
-		return $binding;
-	}//end requireSigningRequestBinding()
-
-	/**
-	 * Resolve the signerRecord binding, failing closed when unconfigured.
-	 *
-	 * A signer record carries the identity a signature is attributed to, so an
-	 * unconfigured binding loses exactly the evidence a signature exists to
-	 * provide.
-	 *
-	 * @return array{register: string, schema: string} The resolved binding.
-	 *
-	 * @throws RegisterNotConfiguredException When either half is unset.
-	 *
-	 * @spec openspec/specs/document-signing/spec.md
-	 */
-	private function requireSignerRecordBinding(): array {
-		$binding = $this->settingsService->resolveSignerRecordBinding();
-		if ($binding === null) {
-			throw new RegisterNotConfiguredException(
-				message: 'Signer record register/schema not configured'
-			);
-		}
-
-		return $binding;
-	}//end requireSignerRecordBinding()
 }//end class
