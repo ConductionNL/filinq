@@ -781,28 +781,6 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	}//end anonymizeDocument()
 
 	/**
-	 * Anonymize a document on behalf of a named user.
-	 *
-	 * @param int                         $fileId   The Nextcloud file ID
-	 * @param array<array<string, mixed>> $entities The entities to anonymize
-	 * @param string                      $userId   The acting user.
-	 *
-	 * @return array<string, mixed> Anonymization result
-	 *
-	 * @throws Exception If anonymization fails.
-	 *
-	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-3
-	 */
-	public function anonymizeDocumentAs(int $fileId, array $entities, string $userId): array {
-		return $this->anonymizeDocument(
-			fileId: $fileId,
-			entities: $entities,
-			options: (new AnonymizeOptions())->withUserId(userId: $userId)
-		);
-
-	}//end anonymizeDocumentAs()
-
-	/**
 	 * Anonymize entities in a document AND append the grondslagen summary.
 	 *
 	 * Identical to {@see anonymizeDocument()} except that LegalBasesSummaryService
