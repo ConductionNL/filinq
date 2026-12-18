@@ -42,6 +42,9 @@ use ReflectionMethod;
  * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
  * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryPartsFactory::class)]
 class DossierBasesAggregateGoldenTest extends TestCase {
 
 	/**

@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  */
 #[CoversClass(DossierSummaryDataService::class)]
 #[CoversClass(DossierSummaryParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 final class DossierSummaryDataServicePartsTest extends TestCase {
 
 	/**

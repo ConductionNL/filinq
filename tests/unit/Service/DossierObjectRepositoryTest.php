@@ -47,6 +47,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Filinq\Service\DossierObjectRepository
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 class DossierObjectRepositoryTest extends TestCase {
 
 	/**

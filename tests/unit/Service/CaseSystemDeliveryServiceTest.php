@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 #[CoversClass(CaseSystemDeliveryService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
 class CaseSystemDeliveryServiceTest extends TestCase {
 
 	/**

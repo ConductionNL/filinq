@@ -167,7 +167,9 @@ export function detectionNotice(data) {
  * @spec openspec/changes/archive/2026-11-24-llm-entity-detection-provider/tasks.md#task-3.2
  */
 function fallbackWarning(data) {
-	const sent = typeof data.detectionWarning === 'string' && data.detectionWarning.trim() !== ''
+	const sent =
+		typeof data.detectionWarning === 'string'
+		&& data.detectionWarning.trim() !== ''
 	return sent
 		? data.detectionWarning
 		: t(

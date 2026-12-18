@@ -58,6 +58,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Filinq\Service\ScanBatchRepository::class)]
 #[UsesClass(\OCA\Filinq\Service\StoredRecordFields::class)]
 #[UsesClass(\OCA\Filinq\Service\Support\LanguageMapText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DocumentCopyAudit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\FinalDocumentRows::class)]
 class DocumentCopyServiceTest extends TestCase {
 
 	/**

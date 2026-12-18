@@ -90,6 +90,7 @@ namespace OCA\Filinq\Tests\Unit\Service {
 	 * @covers \OCA\Filinq\Service\DossierPlaceholderRanker
 	 * @uses   \OCA\Filinq\Service\DossierObjectRepository
 	 */
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 	class DossierPlaceholderRankerTest extends TestCase {
 
 		/**

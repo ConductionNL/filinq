@@ -36,6 +36,7 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Controller\Support\AppConfiguration
  * @uses   \OCA\Filinq\Controller\Support\SettingsBackends
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 class SettingsControllerIntegrityScanTest extends TestCase {
 
 	/**

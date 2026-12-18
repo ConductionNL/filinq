@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundLabels
  * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 class BaseLabelResolverTest extends TestCase {
 
 	/**
