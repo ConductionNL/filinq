@@ -163,8 +163,7 @@ class ProhibitionGateService {
 		);
 		$missing = $this->collectMissingMatches(
 			matches: $matches,
-			released: $split['released'],
-			requestEntities: $requestEntities
+			request: ['released' => $split['released'], 'entities' => $requestEntities]
 		);
 
 		if ($missing !== [] || $split['rejected'] !== []) {
@@ -624,15 +623,20 @@ class ProhibitionGateService {
 	/**
 	 * Identify high-confidence matches missing from the to-be-anonymised set.
 	 *
-	 * @param array<int, array<string, mixed>> $matches Prohibition matches for the file.
-	 * @param array<string, array<string, mixed>> $released Overrides released by splitOverrides().
-	 * @param array<int, array<string, mixed>> $requestEntities User-submitted entities[].
+	 * $request carries the overrides released by splitOverrides() (`released`)
+	 * and the user-submitted entities[] (`entities`).
+	 *
+	 * @param array<int, array<string, mixed>>                                                                $matches Prohibition matches.
+	 * @param array{released: array<string, array<string, mixed>>, entities: array<int, array<string, mixed>>} $request Overrides, entities.
 	 *
 	 * @return array<int, array<string, mixed>> Missing entries for the 422 body.
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
 	 */
-	private function collectMissingMatches(array $matches, array $released, array $requestEntities): array {
+	private function collectMissingMatches(array $matches, array $request): array {
+		$released        = $request['released'];
+		$requestEntities = $request['entities'];
+
 		$threshold = $this->getHighConfidenceThreshold();
 
 		// Build the request entity value set for fast lookup.
