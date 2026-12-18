@@ -30,12 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use OCA\Filinq\Service\Support\LanguageMapText;
 use OCA\Filinq\Kernel\Contracts\FinalDocumentRepositoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -58,8 +54,14 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 	/**
 	 * The fields the register declares translatable.
 	 */
-	private const TRANSLATABLE = ['documentName', 'finalReason', 'unfrozenReason'];
 
+
+	/**
+	 * Stores a record and reads a row back into the flat shape.
+	 *
+	 * @var FinalDocumentRows
+	 */
+	private readonly FinalDocumentRows $rows;
 
 	/**
 	 * Constructor.
@@ -68,6 +70,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 	 * @param LoggerInterface $logger Logger for diagnostics.
 	 * @param TemplateLanguageService|null $languages The reader's language; without it only plain dossier names are read.
 	 * @param IUserSession|null $userSession The reader.
+	 * @param FinalDocumentRows|null $rows Stores a record and reads a row back; built from the resolver when omitted.
 	 *
 	 * @return void
 	 */
@@ -76,7 +79,9 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?TemplateLanguageService $languages=null,
 		private readonly ?IUserSession $userSession=null,
+		?FinalDocumentRows $rows=null,
 	) {
+		$this->rows = ($rows ?? new FinalDocumentRows($objectResolver, $logger));
 
 	}//end __construct()
 
@@ -136,7 +141,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 
 		$records = [];
 		foreach ($results as $result) {
-			$records[] = $this->normalise(row: $result);
+			$records[] = $this->rows->normalise(row: $result);
 		}
 
 		return $records;
@@ -212,7 +217,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 
 		$records = [];
 		foreach ($results as $result) {
-			$records[] = $this->normalise(row: $result);
+			$records[] = $this->rows->normalise(row: $result);
 		}
 
 		return $records;
@@ -266,7 +271,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 				$data = $result->jsonSerialize();
 			}
 
-			$fields = $this->normalise(row: $result);
+			$fields = $this->rows->normalise(row: $result);
 			$name   = $this->dossierName(name: $fields['name'] ?? null);
 
 			if (is_array($data) === false || $name === '') {
@@ -352,7 +357,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 
 		$records = [];
 		foreach ($results as $result) {
-			$record = $this->normalise(row: $result);
+			$record = $this->rows->normalise(row: $result);
 			if ($reference->isNamedBy(record: $record) === true) {
 				$records[] = $record;
 			}
@@ -398,7 +403,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 			return null;
 		}
 
-		return $this->normalise(row: $object);
+		return $this->rows->normalise(row: $object);
 
 	}//end findByUuid()
 
@@ -422,14 +427,14 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 		// final straight away made every finalisation fail (live, 25 Nov 2026).
 		$status = (string) ($record['status'] ?? '');
 		if ($uuid === null && $status !== '' && $status !== self::STATUS_DRAFT) {
-			$created = $this->write(record: ['status' => self::STATUS_DRAFT] + $record, uuid: null);
+			$created = $this->rows->write(record: ['status' => self::STATUS_DRAFT] + $record, uuid: null);
 			$uuid = (string) ($created['uuid'] ?? '');
 			if ($uuid === '') {
 				throw new RuntimeException(message: 'Could not store the finalisation record: the draft has no uuid.');
 			}
 		}
 
-		return $this->write(record: $record, uuid: $uuid);
+		return $this->rows->write(record: $record, uuid: $uuid);
 
 	}//end save()
 
@@ -464,7 +469,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 		$this->objectResolver->acrossOrganisations(
 			reason: 'an administrator unfreezes a final document version with a recorded reason (REQ-FDF-05)',
 			operation: function () use ($record, $uuid, &$stored): void {
-				$stored = $this->write(record: $record, uuid: $uuid);
+				$stored = $this->rows->write(record: $record, uuid: $uuid);
 			}
 		);
 
@@ -472,80 +477,4 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 
 	}//end saveUnfrozen()
 
-	/**
-	 * Write one finalisation record as given.
-	 *
-	 * @param array<string, mixed> $record The record to store.
-	 * @param string|null $uuid The uuid to write under, or null to create one.
-	 *
-	 * @return array<string, mixed> The stored record.
-	 *
-	 * @throws RuntimeException When the write fails.
-	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
-	 */
-	private function write(array $record, ?string $uuid): array {
-
-		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $uuid,
-					actor: new SaveActor(unowned: true)
-				),
-				_rbac: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FinalDocumentRepository] could not store a finalisation record',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => ($record['fileId'] ?? null), 'error' => $e->getMessage()]
-			);
-
-			throw new RuntimeException(
-				message: 'Could not store the finalisation record: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
-		}//end try
-
-		$normalised = $this->normalise(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
-
-	}//end write()
-
-	/**
-	 * Read one OpenRegister row into the flat record shape this app uses.
-	 *
-	 * OpenRegister answers with an entity, an array, or an array wrapping the
-	 * data under `object`, depending on the caller and the version. Reading all
-	 * three here keeps every consumer from re-discovering that.
-	 *
-	 * @param mixed $row The row as OpenRegister returned it.
-	 *
-	 * @return array<string, mixed> The flat record, including its `uuid`.
-	 *
-	 * @spec exclude Shape adapter over an OpenRegister response; no behaviour of its own.
-	 */
-	private function normalise(mixed $row): array {
-		$record = (new StoredRecordFields())->read(row: $row);
-
-		// The register declares these translatable, so OpenRegister answers
-		// them as a language map; every reader here wants the text (the
-		// refusal sentence and the final panel showed no reason, and building
-		// the sentence raised "Array to string conversion"; live, 25 Nov 2026).
-		$text = new LanguageMapText();
-		foreach (self::TRANSLATABLE as $field) {
-			if (array_key_exists($field, $record) === true) {
-				$record[$field] = $text->text(value: $record[$field]);
-			}
-		}
-
-		return $record;
-
-	}//end normalise()
 }//end class
