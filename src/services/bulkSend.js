@@ -105,13 +105,17 @@ export function reasonLabel(rejected) {
 	const labels = {
 		'no-recipient': t('filinq', 'No e-mail address or user'),
 		'invalid-email': t('filinq', 'Not a valid e-mail address'),
-		'unknown-user': t('filinq', 'No user {user} on this Nextcloud', { user: detail }),
+		'unknown-user': t('filinq', 'No user {user} on this Nextcloud', {
+			user: detail,
+		}),
 		duplicate: t('filinq', 'Same recipient as {row}', { row: detail }),
 		'creation-failed': t('filinq', 'The request could not be made: {reason}', {
 			reason: detail,
 		}),
 	}
-	return Object.hasOwn(labels, rejected.reason) ? labels[rejected.reason] : rejected.reason
+	return Object.hasOwn(labels, rejected.reason)
+		? labels[rejected.reason]
+		: rejected.reason
 }
 
 /**
