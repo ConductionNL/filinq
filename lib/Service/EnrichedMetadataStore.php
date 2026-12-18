@@ -82,22 +82,15 @@ class EnrichedMetadataStore {
 		string $schema,
 		array $metadata,
 	): mixed {
-		$object = $objectService->find(
-			id: $objectId,
-			options: new ObjectFindOptions(register: $register, schema: $schema)
-		);
-
+		$object = $objectService->find(id: $objectId, options: new ObjectFindOptions(register: $register, schema: $schema));
 		if ($object === null) {
 			throw new DoesNotExistException('Object not found: ' . $objectId);
 		}
 
-		$stored     = array_diff_key($object->getObject(), array_flip($this->readOnlyFields(schema: $schema)));
-		$objectData = array_merge($stored, $metadata);
+		$stored = array_diff_key($object->getObject(), array_flip($this->readOnlyFields(schema: $schema)));
+		$target = new ObjectFindTarget(register: $register, schema: $schema);
 
-		return $objectService->saveObject(
-			object: $objectData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-		);
+		return $objectService->saveObject(object: array_merge($stored, $metadata), options: new ObjectSaveOptions(target: $target));
 
 	}//end persist()
 
@@ -116,6 +109,24 @@ class EnrichedMetadataStore {
 	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-4
 	 */
 	private function readOnlyFields(string $schema): array {
+		$readOnly = array_filter(
+			$this->schemaProperties(schema: $schema),
+			static fn (mixed $property): bool => is_array($property) === true
+				&& (($property['readOnly'] ?? false) === true || isset($property['computed']) === true)
+		);
+
+		return array_map('strval', array_keys($readOnly));
+
+	}//end readOnlyFields()
+
+	/**
+	 * The schema's properties, or none when the schema cannot be read.
+	 *
+	 * @param string $schema The schema id or slug.
+	 *
+	 * @return array<array-key, mixed> The properties, by name.
+	 */
+	private function schemaProperties(string $schema): array {
 		try {
 			$properties = $this->objects->schemaMapper()->find($schema)->getProperties();
 		} catch (\Throwable) {
@@ -126,18 +137,7 @@ class EnrichedMetadataStore {
 			return [];
 		}
 
-		$fields = [];
-		foreach ($properties as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
-			}
+		return $properties;
 
-			if (($property['readOnly'] ?? false) === true || isset($property['computed']) === true) {
-				$fields[] = (string) $name;
-			}
-		}
-
-		return $fields;
-
-	}//end readOnlyFields()
+	}//end schemaProperties()
 }//end class
