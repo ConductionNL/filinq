@@ -100,7 +100,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
 	 */
 	public function download(string $requestId, string $callerScope, string $userId): array {
-		$sealed = $this->sealed(requestId: $requestId, callerScope: $callerScope, userId: $userId);
+		$sealed = $this->sealed(requestId: $requestId, caller: ['scope' => $callerScope, 'userId' => $userId]);
 		$artifact = $sealed['artifact'];
 		$name = $sealed['name'];
 
@@ -126,7 +126,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
 	 */
 	public function copyToDossier(string $requestId, string $callerScope, string $userId): array {
-		$sealed = $this->sealed(requestId: $requestId, callerScope: $callerScope, userId: $userId);
+		$sealed = $this->sealed(requestId: $requestId, caller: ['scope' => $callerScope, 'userId' => $userId]);
 		$artifact = $sealed['artifact'];
 		$name = $sealed['name'];
 		$document = $sealed['document'];
@@ -185,9 +185,8 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	/**
 	 * Read, check and seal the evidence document; nothing is stored yet.
 	 *
-	 * @param string $requestId The signing request id.
-	 * @param string $callerScope The caller's uid, or '' for an admin.
-	 * @param string $userId The caller.
+	 * @param string                                $requestId The signing request id.
+	 * @param array{scope: string, userId: string}  $caller    The caller's uid scope ('' for an admin) and the caller.
 	 *
 	 * @return array{artifact: SealedArtifact, name: string, document: File|null}
 	 *
@@ -196,7 +195,10 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SealedArtifact is a stateless helper or named constructor;
 	 * an instance would add nothing.
 	 */
-	private function sealed(string $requestId, string $callerScope, string $userId): array {
+	private function sealed(string $requestId, array $caller): array {
+		$callerScope = $caller['scope'];
+		$userId      = $caller['userId'];
+
 		$request = $this->signing->getRequest(requestId: $requestId, callerUserId: $callerScope);
 		if ($request === null) {
 			throw new WaarmerkRefusedException(message: 'Signing request not found', status: 404);
