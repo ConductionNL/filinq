@@ -87,10 +87,9 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 	public function declare(string $delegator, string $delegate, string $from, string $until, array $types): array {
 		$delegator = trim($delegator);
 		$delegate = trim($delegate);
-		$input = new SigningDelegationInput();
-		$input->assertParties(delegator: $delegator, delegate: $delegate);
-		$input->assertPeriod(from: $from, until: $until);
-		$cleanTypes = $input->cleanTypes(types: $types);
+		$this->input()->assertParties(delegator: $delegator, delegate: $delegate);
+		$this->input()->assertPeriod(from: $from, until: $until);
+		$cleanTypes = $this->input()->cleanTypes(types: $types);
 
 		$delegation = [
 			'id' => bin2hex(random_bytes(8)),
@@ -108,6 +107,15 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 		return $delegation;
 
 	}//end declare()
+
+	/**
+	 * The checks a delegation's input must pass.
+	 *
+	 * @return SigningDelegationInput The input rules.
+	 */
+	private function input(): SigningDelegationInput {
+		return new SigningDelegationInput();
+	}//end input()
 
 	/**
 	 * Withdraw a delegation the signer gave.

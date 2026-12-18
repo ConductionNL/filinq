@@ -871,12 +871,7 @@ class SigningService implements SigningServiceInterface {
 			throw new RuntimeException('Cannot cancel request in status: ' . ($request['status'] ?? 'unknown'));
 		}
 
-		$cancellation = new RequestCancellation(
-			settingsService: $this->settingsService,
-			outputs: $this->outputs,
-			actorResolver: $this->actorResolver
-		);
-		$request      = $cancellation->conclude(
+		$request = $this->cancellation()->conclude(
 			request: $request,
 			requestId: $requestId,
 			actor: [$actorUserId, $actorDisplayName],
@@ -885,6 +880,19 @@ class SigningService implements SigningServiceInterface {
 
 		return $request;
 	}//end cancelRequest()
+
+	/**
+	 * The steps that conclude a cancelled request.
+	 *
+	 * @return RequestCancellation The cancellation steps.
+	 */
+	private function cancellation(): RequestCancellation {
+		return new RequestCancellation(
+			settingsService: $this->settingsService,
+			outputs: $this->outputs,
+			actorResolver: $this->actorResolver
+		);
+	}//end cancellation()
 
 	/**
 	 * Bulk sign multiple signing requests
