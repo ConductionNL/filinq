@@ -48,7 +48,7 @@ trait SigningArtifactInputs
 	 * @return array<string, mixed> The provider context.
 	 */
 	private function buildContext(array $request, ?array $verifiedActor): array {
-		$context = [
+		return [
 			'signer' => $this->resolveSignerLabel(verifiedActor: $verifiedActor),
 			// Signers and accept-only recipients apart (signing-accept-only-recipient D3).
 			'signers' => (new RecipientSplit(request: $request))->signers(),
@@ -56,37 +56,47 @@ trait SigningArtifactInputs
 			'timestamp' => date(DATE_ATOM),
 			'ip' => $this->request->getRemoteAddress(),
 			'level' => (string)($request['signatureLevel'] ?? 'SES'),
-		];
+		] + $this->recordedEvidence(request: $request) + $this->portalEvidence(verifiedActor: $verifiedActor);
+	}//end buildContext()
 
-		// Guardian consent (signer-identity-rails REQ-DDSIR-010): a signer who
-		// signed under the age of consent, and the guardian who acted for them,
-		// are recorded in the artifact itself. SigningService computed the basis
-		// from the stored signer records; it never comes from request input.
-		if (empty($request['consentBasis']) === false && is_array($request['consentBasis']) === true) {
-			$context['consentBasis'] = $request['consentBasis'];
+	/**
+	 * The evidence the stored signer records and the provider put on the request.
+	 *
+	 * Guardian consent (signer-identity-rails REQ-DDSIR-010) and each signer's
+	 * identity evidence (REQ-DDSIR-004) come from the stored signer records,
+	 * never from request input. A provider that ran the signer flow itself
+	 * (LibreSign) hands back the file it signed as `externalId`.
+	 *
+	 * @param array<string, mixed> $request The completing signing-request array.
+	 *
+	 * @return array<string, mixed> The consentBasis, signerEvidence and externalId that are set.
+	 */
+	private function recordedEvidence(array $request): array {
+		$evidence = [];
+		foreach (['consentBasis', 'signerEvidence'] as $key) {
+			if (empty($request[$key]) === false && is_array($request[$key]) === true) {
+				$evidence[$key] = $request[$key];
+			}
 		}
 
-		// Identity rails (signer-identity-rails REQ-DDSIR-004): each signer's
-		// recorded identity evidence, from the stored signer records.
-		if (empty($request['signerEvidence']) === false && is_array($request['signerEvidence']) === true) {
-			$context['signerEvidence'] = $request['signerEvidence'];
-		}
-
-		// A provider that ran the signer flow itself (LibreSign) hands back
-		// the file it signed for this request.
 		if ((string)($request['externalId'] ?? '') !== '') {
-			$context['externalId'] = (string)$request['externalId'];
+			$evidence['externalId'] = (string)$request['externalId'];
 		}
 
-		if ($verifiedActor === null) {
-			return $context;
-		}
+		return $evidence;
+	}//end recordedEvidence()
 
-		// Portal-signature evidence binding (portal-signing-surface
-		// REQ-DDPSS-004): fold the verified assertion's portal subject
-		// claims into the provider context so they land inside the SAME
-		// MAC as the rest of the assertion. Sourced ONLY from the
-		// already-verified actor (never the request body).
+	/**
+	 * The verified portal subject claims, folded into the same MAC as the rest of the assertion.
+	 *
+	 * Portal-signature evidence binding (portal-signing-surface REQ-DDPSS-004):
+	 * sourced ONLY from the already-verified actor, never the request body.
+	 *
+	 * @param array<string, mixed>|null $verifiedActor The verified external actor, when portal-originated.
+	 *
+	 * @return array<string, string> The portal fields that are set.
+	 */
+	private function portalEvidence(?array $verifiedActor): array {
 		$portalFieldMap = [
 			'subjectRef' => 'portalSubjectRef',
 			'identityRef' => 'portalIdentityRef',
@@ -94,14 +104,15 @@ trait SigningArtifactInputs
 			'jti' => 'portalJti',
 		];
 
+		$evidence = [];
 		foreach ($portalFieldMap as $actorKey => $contextKey) {
 			if (empty($verifiedActor[$actorKey]) === false) {
-				$context[$contextKey] = (string)$verifiedActor[$actorKey];
+				$evidence[$contextKey] = (string)$verifiedActor[$actorKey];
 			}
 		}
 
-		return $context;
-	}//end buildContext()
+		return $evidence;
+	}//end portalEvidence()
 
 	/**
 	 * Resolve the document File node for the signing request.
@@ -144,23 +155,36 @@ trait SigningArtifactInputs
 			$id = (int)$fileId;
 		}
 
-		if ($id > 0 && $initiatorUserId !== '') {
-			try {
-				$nodes = $this->rootFolder->getUserFolder($initiatorUserId)->getById($id);
-			} catch (\Throwable $e) {
-				$nodes = [];
-			}
-
-			foreach ($nodes as $node) {
-				if ($node instanceof File) {
-					return $node;
-				}
+		foreach ($this->initiatorNodes(id: $id, initiatorUserId: $initiatorUserId) as $node) {
+			if ($node instanceof File) {
+				return $node;
 			}
 		}
 
 		throw new RuntimeException('The document is not available to the initiator', 403);
 
 	}//end initiatorDocument()
+
+	/**
+	 * The nodes with this id in the initiator's folder; none for a missing id or user, or a folder that cannot be read.
+	 *
+	 * @param int    $id              The Nextcloud file id, 0 when the request named none.
+	 * @param string $initiatorUserId The user asking for the signatures.
+	 *
+	 * @return array<int, mixed> The nodes.
+	 */
+	private function initiatorNodes(int $id, string $initiatorUserId): array {
+		if ($id <= 0 || $initiatorUserId === '') {
+			return [];
+		}
+
+		try {
+			return $this->rootFolder->getUserFolder($initiatorUserId)->getById($id);
+		} catch (\Throwable $e) {
+			return [];
+		}
+
+	}//end initiatorNodes()
 
 	/**
 	 * Resolve a human label for the completing signer.
