@@ -58,6 +58,8 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Filinq\Controller\Support\ControllerFeedback
  * @uses   \OCA\Filinq\Controller\PrintJobAction
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\TemplateLockController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 class NotAuthenticatedResponseTest extends TestCase {
 
 	/**

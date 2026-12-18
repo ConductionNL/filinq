@@ -43,6 +43,9 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Qr\QrErrorCorrection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Qr\QrFormatBits::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Qr\QrMaskPenalty::class)]
 class VerificationQrStampTest extends TestCase {
 
 	/**

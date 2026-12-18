@@ -48,6 +48,8 @@ use ReflectionProperty;
  * @uses \OCA\Filinq\Service\Audit\DocumentDownloadLog
  * @uses \OCA\Filinq\Service\Review\DocumentReviewService
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\PublicationCatalogController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 final class GuardedControllerAppIdTest extends TestCase {
 
 	/**

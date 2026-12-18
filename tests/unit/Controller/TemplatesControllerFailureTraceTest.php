@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Controller\TemplatesController
  * @uses   \OCA\Filinq\Controller\TemplateRequestHandler
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\TemplateLockController::class)]
 class TemplatesControllerFailureTraceTest extends TestCase {
 
 	private TemplateServiceInterface&MockObject $templates;

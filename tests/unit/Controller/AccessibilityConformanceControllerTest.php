@@ -65,6 +65,8 @@ use RuntimeException;
  * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
  * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfService
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\ResolvesOwnFile::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\OwnFileResolver::class)]
 class AccessibilityConformanceControllerTest extends TestCase {
 	use SubjectErasureDoubles;
 	use VeraPdfDoubles;

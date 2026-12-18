@@ -44,6 +44,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(CaseSystemDeliveryController::class)]
 #[UsesClass(CaseSystemDeliveryService::class)]
 #[UsesClass(BridgeApi::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\DeliveryRetryAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
 class CaseSystemDeliveryControllerTest extends TestCase {
 
 	/**

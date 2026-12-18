@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Controller\Support\SettingsBackends
  * @covers \OCA\Filinq\Controller\Support\AppConfiguration
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 class SettingsControllerIndexTraceTest extends TestCase {
 
 	private const FORGED = ['userId' => 'root', 'requestedBy' => 'root', 'owner' => 'root'];
