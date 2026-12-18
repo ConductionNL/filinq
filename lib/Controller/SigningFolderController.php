@@ -270,17 +270,26 @@ class SigningFolderController extends Controller {
 			return $this->noDelegations(userId: $userId);
 		}
 
-		$delegations = $this->delegations;
 		return $this->guarded(
-			work: function () use ($delegations, $id, $userId): JSONResponse {
-				if ($delegations->withdraw(id: $id, delegator: $userId) === false) {
-					return $this->notFound(message: $this->l10n->t('Delegation not found'));
-				}
-
-				return new JSONResponse(['withdrawn' => true]);
-			},
+			work: fn (): JSONResponse => $this->withdrawnAnswer(id: $id, userId: $userId),
 			failure: 'Failed to withdraw the delegation'
 		);
 
 	}//end withdrawDelegation()
+
+	/**
+	 * Withdraw one delegation the caller gave, answering 404 when there is none.
+	 *
+	 * @param string $id     The delegation.
+	 * @param string $userId The caller, as the delegator.
+	 *
+	 * @return JSONResponse {withdrawn: true}, or 404.
+	 */
+	private function withdrawnAnswer(string $id, string $userId): JSONResponse {
+		if ($this->delegations?->withdraw(id: $id, delegator: $userId) !== true) {
+			return $this->notFound(message: $this->l10n->t('Delegation not found'));
+		}
+
+		return new JSONResponse(['withdrawn' => true]);
+	}//end withdrawnAnswer()
 }//end class
