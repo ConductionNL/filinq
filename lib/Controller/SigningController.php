@@ -23,13 +23,12 @@ namespace OCA\Filinq\Controller;
 
 use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use Exception;
+use OCA\Filinq\Controller\Support\SigningErrorAnswer;
 use OCA\Filinq\Controller\Support\SigningServices;
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
 use OCA\Filinq\Exception\SigningCancellationNotSupportedException;
 use OCA\Filinq\Exception\SigningCancellationRefusedException;
-use OCA\Filinq\Exception\SigningFieldsRefusedException;
 use OCA\Filinq\Exception\SigningRequestWithdrawnException;
-use OCA\Filinq\Exception\StepUpRequiredException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -507,7 +506,7 @@ class SigningController extends Controller {
 	}//end callerScope()
 
 	/**
-	 * Build an error JSON response with logging
+	 * Build an error JSON response with logging; see {@see SigningErrorAnswer}.
 	 *
 	 * @param string $message The log message prefix
 	 * @param Exception $exception The exception
@@ -515,47 +514,7 @@ class SigningController extends Controller {
 	 * @return JSONResponse The error response
 	 */
 	private function errorResponse(string $message, Exception $exception): JSONResponse {
-		// Wilco #6 fix (filinq#100, 2026-06-06): do NOT include the
-		// exception message in the response body. Previously, a not-found
-		// exception ("Signing request not found: <UUID>") and an access-
-		// denied exception ("Access denied: signing request belongs to
-		// another user") both surfaced verbatim in the 500 body — distinct
-		// text confirmed request-ID existence even when the status code
-		// didn't. The body now contains only a generic translated message,
-		// identical regardless of which exception fired. Operators get
-		// the full detail via the logger call.
-		$this->logger->error($message . ': ' . $exception->getMessage(), ['exception' => $exception]);
-
-		// Honour an HTTP status carried on the exception code (e.g. 400 for invalid
-		// input) so client errors are not masked as a generic 500.
-		$statusCode = Http::STATUS_INTERNAL_SERVER_ERROR;
-		if ($exception->getCode() >= 400 && $exception->getCode() < 600) {
-			$statusCode = $exception->getCode();
-		}
-
-		// Wilco #6 fix (filinq#100): the response body carries ONLY the
-		// generic translated message — never the exception text — so it can
-		// no longer act as an existence-probing oracle. The status code is
-		// still honoured from the exception (e.g. 400 for invalid input) so
-		// genuine client errors are not masked as a generic 500.
-		$body = ['error' => $this->l10n->t($message)];
-
-		// Identity rails (signer-identity-rails REQ-DDSIR-003): a refusal for
-		// missing, stale or insufficient identity evidence tells the sign dialog
-		// which assurance to step up to. It is thrown only after the ownership
-		// check, so only the signer the record belongs to ever sees it.
-		if ($exception instanceof StepUpRequiredException) {
-			$body['stepUp'] = $exception->stepUp();
-		}
-
-		// Signer-filled fields (signing-field-validation REQ-SFV-003): the
-		// dialog shows a message on each refused field. Thrown only after the
-		// ownership check, and no message carries what was typed.
-		if ($exception instanceof SigningFieldsRefusedException) {
-			$body['fieldErrors'] = array_map(fn (string $message): string => $this->l10n->t($message), $exception->fieldErrors());
-		}
-
-		return new JSONResponse($body, $statusCode);
+		return (new SigningErrorAnswer(logger: $this->logger, l10n: $this->l10n))->answer(message: $message, exception: $exception);
 
 	}//end errorResponse()
 }//end class
