@@ -389,9 +389,11 @@ class DocumentService implements DocumentServiceInterface {
 	 * @param array $dataRefs The data references the HTML was rendered with.
 	 * @param array $options The generation options (format,
 	 *                       filename, output, huisstijlId, templateVersion, wizardContext, caseId).
-	 * @param array $recordFields Extra fields for the generatedDocument record (draftId, editedBy).
+	 * @param array|null $recordFields Extra fields for the generatedDocument record (draftId, editedBy),
+	 *                                 or null to write no such record, for a caller that records the
+	 *                                 document itself.
 	 *
-	 * @return array<string, mixed> The same result shape as {@see generateDocument()}.
+	 * @return array<string, mixed> The same result shape as {@see generateDocument()}; empty metadata when skipped.
 	 *
 	 * @throws Exception On an unsupported format or output mode, or a storage failure.
 	 *
@@ -402,52 +404,22 @@ class DocumentService implements DocumentServiceInterface {
 		string $html,
 		array $dataRefs = [],
 		array $options = [],
-		array $recordFields = [],
+		?array $recordFields = [],
 	): array {
 		[$run, $outcome] = $this->produceHtmlRun(
-			run: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options, 'recordFields' => $recordFields],
+			run: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options, 'recordFields' => ($recordFields ?? [])],
 			html: $html
 		);
-		$outcome['metadata'] = $this->logGenerated(run: $run, outcome: $outcome);
+		if ($recordFields !== null) {
+			$outcome['metadata'] = $this->logGenerated(run: $run, outcome: $outcome);
+		}
 
 		return $this->generationResult(run: $run, outcome: $outcome);
 
 	}//end generateFromHtml()
 
 	/**
-	 * Produce and file a document from HTML that was already rendered, without writing a generatedDocument record.
-	 *
-	 * For a caller that records the document in its own register, such as a
-	 * finished correspondence draft.
-	 *
-	 * @param string $templateId The template the HTML was rendered from.
-	 * @param string $html The rendered (and edited, sanitised) HTML.
-	 * @param array $dataRefs The data references the HTML was rendered with.
-	 * @param array $options The generation options.
-	 *
-	 * @return array<string, mixed> The same result shape as {@see generateDocument()}, with empty metadata.
-	 *
-	 * @throws Exception On an unsupported format or output mode, or a storage failure.
-	 *
-	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
-	 */
-	public function produceFromHtml(
-		string $templateId,
-		string $html,
-		array $dataRefs = [],
-		array $options = [],
-	): array {
-		[$run, $outcome] = $this->produceHtmlRun(
-			run: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options, 'recordFields' => []],
-			html: $html
-		);
-
-		return $this->generationResult(run: $run, outcome: $outcome);
-
-	}//end produceFromHtml()
-
-	/**
-	 * Produce and file already-rendered HTML: the shared step of generateFromHtml() and produceFromHtml().
+	 * Produce and file already-rendered HTML, without the generatedDocument record.
 	 *
 	 * @param array<string, mixed> $run  The run (templateId, dataRefs, options, recordFields).
 	 * @param string               $html The rendered HTML.

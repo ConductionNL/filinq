@@ -119,7 +119,8 @@ interface DocumentServiceInterface {
 	 * @param string $html The rendered (and edited, sanitised) HTML.
 	 * @param array $dataRefs The data references the HTML was rendered with.
 	 * @param array $options The generation options.
-	 * @param array $recordFields Extra fields for the generatedDocument record.
+	 * @param array|null $recordFields Extra fields for the generatedDocument record, or null to write no
+	 *                                 such record (a caller that records the document itself).
 	 *
 	 * @return array<string, mixed> The generation result.
 	 *
@@ -130,29 +131,9 @@ interface DocumentServiceInterface {
 		string $html,
 		array $dataRefs = [],
 		array $options = [],
-		array $recordFields = [],
+		?array $recordFields = [],
 	): array;
 
-	/**
-	 * Produce and file a document from HTML that was already rendered, without writing a generatedDocument record.
-	 *
-	 * For a caller that records the document in its own register.
-	 *
-	 * @param string $templateId The template the HTML was rendered from.
-	 * @param string $html The rendered (and edited, sanitised) HTML.
-	 * @param array $dataRefs The data references the HTML was rendered with.
-	 * @param array $options The generation options.
-	 *
-	 * @return array<string, mixed> The generation result, with empty metadata.
-	 *
-	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
-	 */
-	public function produceFromHtml(
-		string $templateId,
-		string $html,
-		array $dataRefs = [],
-		array $options = [],
-	): array;
 
 	/**
 	 * Generate an HTML preview of a template without producing final output.
