@@ -31,7 +31,6 @@ use OCA\Filinq\Controller\Support\SettingsBackends;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Settings\FilinqAdmin;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -181,7 +180,7 @@ class SettingsController extends Controller {
 		if ($this->groupManager->isAdmin($user->getUID()) === false) {
 			return new JSONResponse(
 				data: ['error' => 'Admin privileges required'],
-				statusCode: Http::STATUS_FORBIDDEN
+				statusCode: 403
 			);
 		}
 
