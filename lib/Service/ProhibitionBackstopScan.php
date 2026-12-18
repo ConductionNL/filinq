@@ -33,6 +33,11 @@ use Psr\Log\LoggerInterface;
  */
 final class ProhibitionBackstopScan {
 
+	/**
+	 * The warning logged for each un-redacted absolute match the backstop catches.
+	 *
+	 * @var string
+	 */
 	private const BACKSTOP_CAUGHT = 'Prohibition backstop caught an un-redacted absolute match';
 
 	/**
