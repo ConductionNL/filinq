@@ -59,7 +59,7 @@ class FormDocumentFiling {
 	 *
 	 * @var string
 	 */
-	public const DEFAULT_SCHEMA = 'document';
+	public const DEFAULT_SCHEMA = 'managedDocument';
 
 	/**
 	 * The answer for a reference that does not resolve or that the caller may not read.

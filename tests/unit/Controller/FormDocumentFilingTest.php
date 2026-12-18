@@ -183,7 +183,7 @@ class FormDocumentFilingTest extends TestCase {
 		$checked = $this->service->checkReference(reference: ['id' => 'doc-1']);
 
 		$this->assertSame(
-			expected: ['register' => 'filinq', 'schema' => 'document', 'id' => 'doc-1', 'title' => 'Overzicht DigiD-aansluitingen'],
+			expected: ['register' => 'filinq', 'schema' => 'managedDocument', 'id' => 'doc-1', 'title' => 'Overzicht DigiD-aansluitingen'],
 			actual: $checked
 		);
 		$this->assertSame(expected: [], actual: $this->filed, message: 'checking a reference stores no file');
