@@ -37,18 +37,17 @@ use OCA\Filinq\Kernel\JobQueueInterface;
 use OCA\Filinq\Service\Charts\SvgRasterizer;
 use OCA\Filinq\Service\Conversion\HtmlToOfficeConverter;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Support\CorrespondenceHuisstijlLoader;
+use OCA\Filinq\Service\Support\CorrespondenceJobStatusStore;
+use OCA\Filinq\Service\Support\CorrespondenceRegisterLog;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
 use OCA\Filinq\Service\Support\PdfRendering;
 use OCA\Filinq\Service\Support\TemplateSources;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Service for generating correspondence from templates with recipient data
@@ -67,11 +66,6 @@ use RuntimeException;
 class CorrespondenceService implements CorrespondenceServiceInterface {
 
 	/**
-	 * Maximum number of recipients for synchronous batch processing
-	 *
-	 * @var int
-	 */
-	/**
 	 * Where a letter an agent generates is saved in the user's Files: the
 	 * folder My documents shows (see DocumentService::DEFAULT_OUTPUT_FOLDER_PREFIX
 	 * for why it is still called DocuDesk).
@@ -80,6 +74,11 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	 */
 	public const AGENT_LETTER_FOLDER = 'DocuDesk';
 
+	/**
+	 * Maximum number of recipients for synchronous batch processing
+	 *
+	 * @var int
+	 */
 	private const SYNC_BATCH_LIMIT = 10;
 
 	/**
@@ -208,17 +207,6 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 
 		return self::DEFAULT_FORMAT;
 	}//end getDefaultFormat()
-
-	/**
-	 * Get the ObjectService from OpenRegister
-	 *
-	 * @return \OCA\OpenRegister\Service\ObjectService The ObjectService instance
-	 *
-	 * @throws RuntimeException If OpenRegister is not available
-	 */
-	private function getObjectService(): \OCA\OpenRegister\Service\ObjectService {
-		return (new DocumentObjectServiceResolver(container: $this->container, appManager: $this->appManager))->resolve();
-	}//end getObjectService()
 
 	/**
 	 * Who generates the letter: the signed-in user when there is one, else the
@@ -477,7 +465,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 			$requester = $options['userId'];
 		}
 
-		$huisstijl = $this->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null), uid: $requester);
+		$huisstijl = $this->huisstijlLoader()->load(huisstijlId: ($options['huisstijlId'] ?? null), uid: $requester);
 		$pdfOptions = $this->buildPdfOptions(
 			template: $template,
 			huisstijl: $huisstijl,
@@ -758,7 +746,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-rest-endpoints
 	 */
 	public function getJobStatus(string $jobId): ?array {
-		return $this->loadJobStatus(jobId: $jobId);
+		return $this->jobStatusStore()->load(jobId: $jobId);
 	}//end getJobStatus()
 
 	/**
@@ -772,56 +760,17 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
 	public function storeJobStatus(string $jobId, array $data): void {
-		try {
-			$container = $this->container;
-			$config = $container->get(\OCP\IAppConfig::class);
-			$config->setValueString(
-				'filinq',
-				'correspondence_job_' . $jobId,
-				json_encode($data)
-			);
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: 'Failed to store job status: ' . $e->getMessage(),
-				context: ['jobId' => $jobId]
-			);
-		}
-
+		$this->jobStatusStore()->store(jobId: $jobId, data: $data);
 	}//end storeJobStatus()
 
 	/**
-	 * Load the status of a batch job from app config
+	 * The store that keeps batch job status in app config.
 	 *
-	 * @param string $jobId The job UUID
-	 *
-	 * @return array|null The job status or null if not found
-	 *
-	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-rest-endpoints
+	 * @return CorrespondenceJobStatusStore The store
 	 */
-	private function loadJobStatus(string $jobId): ?array {
-		try {
-			$container = $this->container;
-			$config = $container->get(\OCP\IAppConfig::class);
-			$value = $config->getValueString(
-				'filinq',
-				'correspondence_job_' . $jobId,
-				''
-			);
-
-			if (empty($value) === true) {
-				return null;
-			}
-
-			return json_decode($value, true);
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: 'Failed to load job status: ' . $e->getMessage(),
-				context: ['jobId' => $jobId]
-			);
-			return null;
-		}//end try
-
-	}//end loadJobStatus()
+	private function jobStatusStore(): CorrespondenceJobStatusStore {
+		return new CorrespondenceJobStatusStore(container: $this->container, logger: $this->logger);
+	}//end jobStatusStore()
 
 	/**
 	 * Validate the requested output format
@@ -846,75 +795,17 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	}//end validateFormat()
 
 	/**
-	 * Load huisstijl configuration from OpenRegister
+	 * The loader that finds the house style a letter is rendered with.
 	 *
-	 * Without an id the managed house style of the user's thematiq token set
-	 * applies; a named id always wins.
-	 *
-	 * @param string|null $huisstijlId Optional specific huisstijl UUID
-	 * @param string|null $uid The requesting user; null for the signed-in user
-	 *
-	 * @return array|null The huisstijl configuration or null if not found
-	 *
-	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-huisstijl-default-configuration
-	 * @spec openspec/changes/archive/2026-11-25-templates-house-style-from-thematiq/tasks.md#task-2.1
+	 * @return CorrespondenceHuisstijlLoader The loader
 	 */
-	private function loadHuisstijl(?string $huisstijlId, ?string $uid = null): ?array {
-		if ($huisstijlId === null || $huisstijlId === '') {
-			return $this->managedHuisstijl(uid: $uid);
-		}
-
-		try {
-			$objectService = $this->getObjectService();
-			$result = $objectService->find(
-				id: $huisstijlId,
-				options: new ObjectFindOptions(register: 'filinq', schema: 'huisstijl')
-			);
-
-			if (empty($result) === true) {
-				return null;
-			}
-
-			if (is_object($result) === true
-				&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-			) {
-				return $result->jsonSerialize();
-			}
-
-			return $result;
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: 'Failed to load huisstijl: ' . $e->getMessage(),
-				context: ['huisstijlId' => $huisstijlId]
-			);
-			return null;
-		}//end try
-
-	}//end loadHuisstijl()
-
-	/**
-	 * The managed house style of the user's token set, or null without thematiq.
-	 *
-	 * @param string|null $uid The requesting user; null for the signed-in user
-	 *
-	 * @return array|null The managed house style
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-templates-house-style-from-thematiq/tasks.md#task-2.1
-	 */
-	private function managedHuisstijl(?string $uid): ?array {
-		try {
-			$sync = $this->container->get(HuisstijlProfileSync::class);
-		} catch (\Throwable) {
-			return null;
-		}
-
-		if (($sync instanceof HuisstijlProfileSync) === false) {
-			return null;
-		}
-
-		return $sync->syncFor(uid: $uid);
-
-	}//end managedHuisstijl()
+	private function huisstijlLoader(): CorrespondenceHuisstijlLoader {
+		return new CorrespondenceHuisstijlLoader(
+			container: $this->container,
+			objectResolver: new DocumentObjectServiceResolver(container: $this->container, appManager: $this->appManager),
+			logger: $this->logger,
+		);
+	}//end huisstijlLoader()
 
 	/**
 	 * Build PDF options from template, huisstijl, and request options
@@ -1092,9 +983,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	}//end convertToDocx()
 
 	/**
-	 * Log correspondence generation to the document register
-	 *
-	 * The output format is the requested one, or the configured default.
+	 * Log a generated letter to the correspondence register
 	 *
 	 * @param CorrespondenceRequest $request The template and generation options
 	 * @param array                 $outcome templateName, dataRefs, status (generated|failed), errorMessage
@@ -1104,63 +993,13 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-register-logging
 	 */
 	private function logCorrespondence(CorrespondenceRequest $request, array $outcome): array {
-		try {
-			$objectService = $this->getObjectService();
-			$entry = $this->correspondenceEntry(request: $request, outcome: $outcome);
-
-			$result = $objectService->saveObject(
-				object: $entry,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'filinq', schema: 'correspondence'))
-			);
-
-			if (is_object($result) === true
-				&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-			) {
-				return $result->jsonSerialize();
-			}
-
-			return $result;
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: 'Failed to log correspondence: ' . $e->getMessage(),
-				context: ['templateId' => $request->templateId, 'status' => $outcome['status']]
-			);
-			return [];
-		}//end try
-
+		$resolver = new DocumentObjectServiceResolver(container: $this->container, appManager: $this->appManager);
+		return (new CorrespondenceRegisterLog(objectResolver: $resolver, logger: $this->logger))->record(
+			request: $request,
+			outcome: $outcome,
+			defaultFormat: $this->getDefaultFormat()
+		);
 	}//end logCorrespondence()
-
-	/**
-	 * The correspondence log entry for one generated document.
-	 *
-	 * The recipient is the first data reference's id, when it has one.
-	 *
-	 * @param CorrespondenceRequest $request The generation request.
-	 * @param array<string, mixed> $outcome The template name, data refs, status and error of the generation.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private function correspondenceEntry(CorrespondenceRequest $request, array $outcome): array {
-		$options = $request->options;
-		$dataRefs = $outcome['dataRefs'];
-		$recipientId = '';
-		if (empty($dataRefs) === false && isset($dataRefs[0]['id']) === true) {
-			$recipientId = $dataRefs[0]['id'];
-		}
-
-		return [
-			'templateId' => $request->templateId,
-			'templateName' => $outcome['templateName'],
-			'recipientId' => $recipientId,
-			'recipientType' => $options['recipientType'] ?? '',
-			'caseReference' => $options['caseReference'] ?? '',
-			'generatedAt' => date('c'),
-			'format' => ($options['format'] ?? $this->getDefaultFormat()),
-			'status' => $outcome['status'],
-			'generatedBy' => $options['userId'] ?? '',
-			'errorMessage' => $outcome['errorMessage'],
-		] + ($outcome['extra'] ?? []);
-	}//end correspondenceEntry()
 
 	/**
 	 * Generate a unique job ID using a cryptographically secure source
