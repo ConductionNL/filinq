@@ -68,12 +68,8 @@ final class HuisstijlReader {
 	 */
 	public function byId(string $huisstijlId): ?array {
 		try {
-			return $this->rowOf(
-				result: $this->objectResolver->resolve()->find(
-					id: $huisstijlId,
-					options: new ObjectFindOptions(register: 'filinq', schema: 'huisstijl')
-				)
-			);
+			$options = new ObjectFindOptions(register: 'filinq', schema: 'huisstijl');
+			return $this->rowOf(result: $this->objectResolver->resolve()->find(id: $huisstijlId, options: $options));
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: 'Failed to load huisstijl: ' . $e->getMessage(),
