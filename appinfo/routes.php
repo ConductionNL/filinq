@@ -347,8 +347,8 @@ $extra = [
         // update or delete route: an entry is written once.
         ['name' => 'publication#index', 'url' => 'api/publications', 'verb' => 'GET'],
         ['name' => 'publication#create', 'url' => 'api/publications', 'verb' => 'POST'],
-        ['name' => 'publication#categories', 'url' => 'api/publications/categories', 'verb' => 'GET'],
-        ['name' => 'publication#active', 'url' => 'api/publications/active', 'verb' => 'GET'],
+        ['name' => 'publicationCatalog#categories', 'url' => 'api/publications/categories', 'verb' => 'GET'],
+        ['name' => 'publicationCatalog#active', 'url' => 'api/publications/active', 'verb' => 'GET'],
         ['name' => 'publication#bulkMetadata', 'url' => 'api/publications/metadata', 'verb' => 'PUT'],
         ['name' => 'publication#show', 'url' => 'api/publications/{id}', 'verb' => 'GET'],
         ['name' => 'publication#readiness', 'url' => 'api/publications/{id}/readiness', 'verb' => 'POST'],
@@ -356,7 +356,7 @@ $extra = [
         ['name' => 'publication#handoff', 'url' => 'api/publications/{id}/handoff', 'verb' => 'POST'],
         ['name' => 'publication#withdraw', 'url' => 'api/publications/{id}/withdraw', 'verb' => 'POST'],
         ['name' => 'publication#destructionDate', 'url' => 'api/publications/{id}/destruction-date', 'verb' => 'POST'],
-        ['name' => 'publication#download', 'url' => 'api/publications/{id}/download', 'verb' => 'GET'],
+        ['name' => 'publicationDelivery#download', 'url' => 'api/publications/{id}/download', 'verb' => 'GET'],
 
         // Document generation routes (document-creatie-sjablonen).
         ['name' => 'document#generate', 'url' => 'api/documents/generate', 'verb' => 'POST'],
