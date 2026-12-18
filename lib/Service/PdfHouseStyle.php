@@ -67,6 +67,22 @@ final class PdfHouseStyle {
 			return '';
 		}
 
+		$css = $this->fontRules(fonts: $fonts);
+		if ($css === '') {
+			return '';
+		}
+
+		return '<style>' . $css . '</style>';
+	}//end fontStyle()
+
+	/**
+	 * The font-family rules for the body and the headings that name a usable font.
+	 *
+	 * @param array<string, mixed> $fonts The `fonts` option, by role.
+	 *
+	 * @return string The CSS rules, '' when no role names one.
+	 */
+	private function fontRules(array $fonts): string {
 		$css     = '';
 		$targets = ['body' => 'body', 'heading' => 'h1, h2, h3, h4, h5, h6'];
 		foreach ($targets as $role => $selector) {
@@ -76,12 +92,8 @@ final class PdfHouseStyle {
 			}
 		}
 
-		if ($css === '') {
-			return '';
-		}
-
-		return '<style>' . $css . '</style>';
-	}//end fontStyle()
+		return $css;
+	}//end fontRules()
 
 	/**
 	 * The cover page block, or '' without a cover image.

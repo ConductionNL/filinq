@@ -101,10 +101,8 @@ trait ChecksOwnPdf {
 		}
 
 		if ($this->regeneration === null) {
-			return new JSONResponse(
-				['error' => $this->l10n->t('The document could not be made accessible. Try again later.')],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			$message = $this->l10n->t('The document could not be made accessible. Try again later.');
+			return new JSONResponse(['error' => $message], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return $file;

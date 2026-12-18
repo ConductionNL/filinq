@@ -101,18 +101,25 @@ class FeatureToggleReader {
 			// Reversible pseudonymisation: the groups that may restore names,
 			// besides admins. A list that does not decode reads as [] here;
 			// PseudonymRestoreGate reads the raw value and refuses everyone.
-			'pseudonymisation_restore_allowed_groups' => $this->decodeList(
-				raw: $this->config->getValueString($this->appName, 'pseudonymisation_restore_allowed_groups', '[]')
-			),
+			'pseudonymisation_restore_allowed_groups' => $this->groupList(key: 'pseudonymisation_restore_allowed_groups'),
 			// Legal holds: the groups that may place and release them, besides
 			// admins. LegalHoldAuthority reads the raw value and refuses everyone
 			// when it does not decode.
-			'legal_hold_authority_groups' => $this->decodeList(
-				raw: $this->config->getValueString($this->appName, 'legal_hold_authority_groups', '[]')
-			),
+			'legal_hold_authority_groups' => $this->groupList(key: 'legal_hold_authority_groups'),
 		];
 
 	}//end read()
+
+	/**
+	 * A stored list of group ids; a list that does not decode reads as [].
+	 *
+	 * @param string $key The app config key.
+	 *
+	 * @return list<string> The group ids.
+	 */
+	private function groupList(string $key): array {
+		return $this->decodeList(raw: $this->config->getValueString($this->appName, $key, '[]'));
+	}//end groupList()
 
 	/**
 	 * The OCR settings: tenant-wide toggles read by OcrService, and whether
