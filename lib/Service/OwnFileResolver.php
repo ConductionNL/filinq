@@ -27,6 +27,8 @@ use Throwable;
 /**
  * Looks a file up in the caller's own folder only, so one they cannot open
  * answers the same as one that does not exist.
+ *
+ * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
  */
 class OwnFileResolver {
 	/**
@@ -48,6 +50,8 @@ class OwnFileResolver {
 	 * The uid of the caller, or an empty string when there is none.
 	 *
 	 * @return string The uid.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
 	public function userId(): string {
 		return (string) $this->userSession->getUser()?->getUID();
@@ -60,6 +64,8 @@ class OwnFileResolver {
 	 * @param int $fileId The file id.
 	 *
 	 * @return File|null The file, or null when there is no caller or no such file for them.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pdfua-verapdf-matterhorn/specs/pdfua-verapdf-matterhorn/spec.md#requirement-a-persisted-accessibility-conformance-report-is-stored-per-document-and-re-runnable-req-ddpum-002
 	 */
 	public function find(int $fileId): ?File {
 		$user = $this->userSession->getUser();
