@@ -133,13 +133,8 @@ trait ReadsSettingsSources
 			return [];
 		}
 
-		$mode = 'advisory';
-		if ($required === true) {
-			$mode = 'enforced';
-		}
-
 		return [
-			'filinq.review.checked_gate' => $mode,
+			'filinq.review.checked_gate' => ['advisory', 'enforced'][(int) $required],
 			'filinq.review.checked_gate_source' => [
 				'app' => 'openregister',
 				'setting' => 'anonymisation.requireReview',

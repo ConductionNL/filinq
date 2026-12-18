@@ -79,7 +79,19 @@ class PublicationCatalogController extends Controller {
 			return new JSONResponse(['results' => [], 'categories' => []]);
 		}
 
-		$uid = $this->uid();
+		$records = $this->visibleSyncedRecords();
+
+		return new JSONResponse(['results' => $this->flow->active->entries(records: $records), 'categories' => $this->flow->active->categories()]);
+
+	}//end active()
+
+	/**
+	 * The records whose document the caller may see, synced with the publication pipeline.
+	 *
+	 * @return list<array<string, mixed>> The records.
+	 */
+	private function visibleSyncedRecords(): array {
+		$uid     = $this->uid();
 		$records = [];
 		foreach ($this->flow->store->listRecords() as $record) {
 			if ($this->access->maySee(uid: $uid, fileId: (string) ($record['documentFileRef'] ?? '')) === true) {
@@ -87,14 +99,8 @@ class PublicationCatalogController extends Controller {
 			}
 		}
 
-		return new JSONResponse(
-			[
-				'results' => $this->flow->active->entries(records: $records),
-				'categories' => $this->flow->active->categories(),
-			]
-		);
-
-	}//end active()
+		return $records;
+	}//end visibleSyncedRecords()
 
 	/**
 	 * The Woo information categories to choose from.
