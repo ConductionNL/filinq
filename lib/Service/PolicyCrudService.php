@@ -52,6 +52,7 @@ use RuntimeException;
  */
 class PolicyCrudService implements PolicyCrudServiceInterface {
 	use PolicyRuleText;
+	use PolicyRuleShape;
 
 
 
@@ -360,64 +361,10 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
 	 */
 	public function requirePolicyPermission(string $surface, string $action): void {
-		$gate = new PolicyPermissionGate(userSession: $this->userSession, groupManager: $this->groupManager);
-		if ($surface === self::SURFACE_PROHIBITION) {
-			$gate->assertMember(label: 'Prohibition', group: self::PROHIBITION_GROUP, action: $action);
-			return;
-		}
-
-		if ($surface === self::SURFACE_STANDING_CONSENT) {
-			$gate->assertMember(label: 'Standing-consent', group: self::STANDING_CONSENT_GROUP, action: $action);
-			return;
-		}
-
-		throw new InvalidArgumentException(
-			message: 'Unknown policy surface: ' . $surface
-		);
+		(new PolicyPermissionGate(userSession: $this->userSession, groupManager: $this->groupManager))
+			->assertSurface(surface: $surface, action: $action);
 
 	}//end requirePolicyPermission()
-
-	/**
-	 * A rule payload with its `bases` as a list of grondslag slugs: trimmed,
-	 * without blanks or repeats. A payload without `bases` is left as it is.
-	 *
-	 * @param array<string, mixed> $data The rule payload.
-	 *
-	 * @return array<string, mixed> The payload.
-	 *
-	 * @throws InvalidArgumentException When `bases` is not a list of strings.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.2
-	 */
-	public static function withBases(array $data): array {
-		if (array_key_exists('bases', $data) === false) {
-			return $data;
-		}
-
-		$bases = $data['bases'];
-		if ($bases === null) {
-			$bases = [];
-		}
-
-		if (is_array($bases) === false || array_is_list($bases) === false) {
-			throw new InvalidArgumentException('bases must be a list of grondslag slugs');
-		}
-
-		$slugs = [];
-		foreach ($bases as $base) {
-			if (is_string($base) === false) {
-				throw new InvalidArgumentException('bases must be a list of grondslag slugs');
-			}
-
-			$slug = trim($base);
-			if ($slug !== '' && in_array($slug, $slugs, true) === false) {
-				$slugs[] = $slug;
-			}
-		}
-
-		$data['bases'] = $slugs;
-		return $data;
-	}//end withBases()
 
 	/**
 	 * Save a prohibition or standing consent and drop the matcher's cached
@@ -522,44 +469,6 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 
 		return self::withText(row: (array)$object);
 	}//end findOne()
-
-	/**
-	 * Whether a found object belongs to the schema it was looked up under.
-	 *
-	 * OpenRegister finds an object by UUID in any schema, so without this
-	 * check GET /api/policy/prohibitions/{id} answered a standing consent's
-	 * id with that consent, and the consent page then showed a standing
-	 * consent as a locked prohibition.
-	 *
-	 * @param mixed  $object The found object.
-	 * @param string $schema The schema slug it must belong to.
-	 *
-	 * @return bool False only when both schemas are known and differ.
-	 *
-	 * @spec openspec/specs/entity-publication-policies/spec.md
-	 */
-	private function isOfSchema(mixed $object, string $schema): bool {
-		if (is_object($object) === false || method_exists($object, 'getSchema') === false) {
-			return true;
-		}
-
-		$found = (string) $object->getSchema();
-		if ($found === '' || $found === $schema) {
-			return true;
-		}
-
-		if ($this->container === null) {
-			return true;
-		}
-
-		try {
-			$wanted = $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->find(id: $schema);
-		} catch (\Throwable) {
-			return true;
-		}
-
-		return in_array($found, [(string) $wanted->getId(), (string) $wanted->getUuid(), (string) $wanted->getSlug()], true);
-	}//end isOfSchema()
 
 	/**
 	 * Persist a record via ObjectService::saveObject.
