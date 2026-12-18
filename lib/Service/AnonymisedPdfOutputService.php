@@ -118,12 +118,35 @@ class AnonymisedPdfOutputService {
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	private function runPdfCascade(mixed $result, string $outputFormat, int $fileId): mixed {
-		// Capture the native anonymised node BEFORE $result is reassigned to
-		// the converted PDF — 'pdf-only' deletes it after a successful
-		// conversion.
+		// Capture the native anonymised node BEFORE it is replaced by the
+		// converted PDF — 'pdf-only' deletes it after a successful conversion.
 		$nativeIntermediate = $result;
+		$result = $this->convertOrRollBack(result: $result, fileId: $fileId);
+
+		// 'pdf-only': the conversion succeeded and the PDF is the referenced
+		// output, so the native intermediate is now un-redactable leftover.
+		if ($outputFormat === 'pdf-only') {
+			$this->dropIntermediate(nativeIntermediate: $nativeIntermediate, fileId: $fileId);
+		}
+
+		return $result;
+	}//end runPdfCascade()
+
+	/**
+	 * Convert the native intermediate to PDF; on failure delete it and rethrow.
+	 *
+	 * @param mixed $result The native anonymised node.
+	 * @param int   $fileId The source file id (for the log context).
+	 *
+	 * @return mixed The converted PDF node.
+	 *
+	 * @throws ConversionFailedException When the cascade could not convert the intermediate.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function convertOrRollBack(mixed $result, int $fileId): mixed {
 		try {
-			$result = $this->pdfConversion->convertToPdf($result);
+			return $this->pdfConversion->convertToPdf($result);
 		} catch (ConversionFailedException $e) {
 			$this->logger->warning(
 				'PDF conversion failed; rolling back anonymised intermediate.',
@@ -135,9 +158,7 @@ class AnonymisedPdfOutputService {
 			// Best-effort rollback. If delete fails, log and continue —
 			// re-throwing is more important than leaving the operator in a
 			// partial state that they CAN inspect (they sent a PDF outputFormat
-			// and got 422, so the expectation is "no file written"). $result
-			// still points at the un-converted native intermediate here, as the
-			// reassignment above only runs on success.
+			// and got 422, so the expectation is "no file written").
 			try {
 				$result->delete();
 			} catch (Throwable $deleteError) {
@@ -154,26 +175,34 @@ class AnonymisedPdfOutputService {
 			throw $e;
 		}//end try
 
-		// 'pdf-only': the conversion succeeded and the PDF is the referenced
-		// output, so the native intermediate is now un-redactable leftover.
-		// Best-effort delete it; a failure here MUST NOT fail an
-		// otherwise-successful run (mirrors the rollback above). PII-free log
-		// (file id + exception metadata only).
-		if ($outputFormat === 'pdf-only') {
-			try {
-				$nativeIntermediate->delete();
-			} catch (Throwable $deleteError) {
-				$this->logger->warning(
-					'pdf-only: failed to delete native anonymised intermediate; orphaned file remains.',
-					[
-						'fileId' => $fileId,
-						'exception' => get_class($deleteError),
-						'message' => $deleteError->getMessage(),
-					]
-				);
-			}
-		}//end if
+	}//end convertOrRollBack()
 
-		return $result;
-	}//end runPdfCascade()
+	/**
+	 * Delete the native intermediate after a 'pdf-only' conversion, best-effort.
+	 *
+	 * A failure here MUST NOT fail an otherwise-successful run (mirrors the
+	 * rollback). PII-free log (file id + exception metadata only).
+	 *
+	 * @param mixed $nativeIntermediate The native anonymised node.
+	 * @param int   $fileId             The source file id (for the log context).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function dropIntermediate(mixed $nativeIntermediate, int $fileId): void {
+		try {
+			$nativeIntermediate->delete();
+		} catch (Throwable $deleteError) {
+			$this->logger->warning(
+				'pdf-only: failed to delete native anonymised intermediate; orphaned file remains.',
+				[
+					'fileId' => $fileId,
+					'exception' => get_class($deleteError),
+					'message' => $deleteError->getMessage(),
+				]
+			);
+		}
+
+	}//end dropIntermediate()
 }//end class

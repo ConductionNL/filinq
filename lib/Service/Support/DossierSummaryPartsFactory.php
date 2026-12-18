@@ -39,23 +39,35 @@ use Psr\Log\LoggerInterface;
  */
 final class DossierSummaryPartsFactory {
 	/**
+	 * Constructor.
+	 *
+	 * @param IAppManager        $appManager Knows whether OpenRegister is installed
+	 * @param ContainerInterface $container  Resolves OpenRegister services
+	 * @param LoggerInterface    $logger     Structured logger
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly IAppManager $appManager,
+		private readonly ContainerInterface $container,
+		private readonly LoggerInterface $logger,
+	) {
+
+	}//end __construct()
+
+	/**
 	 * The default collaborators, wired on the folder resolver and the OpenRegister container.
 	 *
-	 * @param IAppManager           $appManager Knows whether OpenRegister is installed
-	 * @param ContainerInterface    $container  Resolves OpenRegister services
-	 * @param DossierFolderResolver $folders    Resolves the dossier folder reference
-	 * @param LoggerInterface       $logger     Structured logger
+	 * @param DossierFolderResolver $folders Resolves the dossier folder reference
 	 *
 	 * @return DossierSummaryParts The assembled collaborators.
 	 *
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
-	public function assemble(
-		IAppManager $appManager,
-		ContainerInterface $container,
-		DossierFolderResolver $folders,
-		LoggerInterface $logger,
-	): DossierSummaryParts {
+	public function assemble(DossierFolderResolver $folders): DossierSummaryParts {
+		$appManager = $this->appManager;
+		$container  = $this->container;
+		$logger     = $this->logger;
 		$repository = new DossierObjectRepository(appManager: $appManager, container: $container, folders: $folders, logger: $logger);
 		$labels     = new BaseLabelResolver(
 			repository: $repository,

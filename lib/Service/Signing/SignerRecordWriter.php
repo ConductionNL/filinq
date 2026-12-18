@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Signing;
 
-use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
@@ -35,12 +35,12 @@ class SignerRecordWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService Owns the register bindings and the ObjectService.
+	 * @param SettingsServiceInterface $settingsService Owns the register bindings and the ObjectService.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		private readonly SettingsServiceInterface $settingsService,
 	) {
 
 	}//end __construct()

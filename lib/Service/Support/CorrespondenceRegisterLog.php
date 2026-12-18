@@ -48,12 +48,14 @@ final class CorrespondenceRegisterLog {
 	 *
 	 * @param DocumentObjectServiceResolver $objectResolver Resolver for OpenRegister's ObjectService
 	 * @param LoggerInterface               $logger         Logger for error reporting
+	 * @param string                        $defaultFormat  The format used when the request names none
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objectResolver,
 		private readonly LoggerInterface $logger,
+		private readonly string $defaultFormat='',
 	) {
 
 	}//end __construct()
@@ -61,18 +63,18 @@ final class CorrespondenceRegisterLog {
 	/**
 	 * Log a generated letter to the correspondence register.
 	 *
-	 * @param CorrespondenceRequest $request       The template and generation options
-	 * @param array                 $outcome       templateName, dataRefs, status (generated|failed), errorMessage
-	 * @param string                $defaultFormat The format used when the request names none
+	 * @param CorrespondenceRequest $request The template and generation options
+	 * @param array                 $outcome templateName, dataRefs, status (generated|failed), errorMessage
 	 *
 	 * @return array The created correspondence register entry
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-register-logging
 	 */
-	public function record(CorrespondenceRequest $request, array $outcome, string $defaultFormat): array {
+	public function record(CorrespondenceRequest $request, array $outcome): array {
 		try {
 			$objectService = $this->objectResolver->resolve();
-			$entry = $this->entry(request: $request, outcome: $outcome, defaultFormat: $defaultFormat);
+			$entry = $this->entry(request: $request, outcome: $outcome);
+			$entry['format'] ??= $this->defaultFormat;
 
 			$result = $objectService->saveObject(
 				object: $entry,
@@ -101,13 +103,12 @@ final class CorrespondenceRegisterLog {
 	 *
 	 * The recipient is the first data reference's id, when it has one.
 	 *
-	 * @param CorrespondenceRequest $request       The generation request.
-	 * @param array<string, mixed>  $outcome       The template name, data refs, status and error of the generation.
-	 * @param string                $defaultFormat The format used when the request names none
+	 * @param CorrespondenceRequest $request The generation request.
+	 * @param array<string, mixed>  $outcome The template name, data refs, status and error of the generation.
 	 *
-	 * @return array<string, mixed> The entry.
+	 * @return array<string, mixed> The entry; its format is null when the request names none.
 	 */
-	private function entry(CorrespondenceRequest $request, array $outcome, string $defaultFormat): array {
+	private function entry(CorrespondenceRequest $request, array $outcome): array {
 		$options = $request->options;
 		$dataRefs = $outcome['dataRefs'];
 		$recipientId = '';
@@ -122,7 +123,7 @@ final class CorrespondenceRegisterLog {
 			'recipientType' => $options['recipientType'] ?? '',
 			'caseReference' => $options['caseReference'] ?? '',
 			'generatedAt' => date('c'),
-			'format' => ($options['format'] ?? $defaultFormat),
+			'format' => ($options['format'] ?? null),
 			'status' => $outcome['status'],
 			'generatedBy' => $options['userId'] ?? '',
 			'errorMessage' => $outcome['errorMessage'],

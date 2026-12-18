@@ -23,7 +23,7 @@ namespace OCA\Filinq\Service\Signing;
 use OCA\Filinq\Kernel\SigningAuditActor;
 use OCA\Filinq\Kernel\SigningAuditEvent;
 use OCA\Filinq\Kernel\SigningAuditSubject;
-use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Service\SigningActorResolver;
 use OCA\Filinq\Service\Support\SigningOutputs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -53,14 +53,14 @@ class RequestCancellation {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService      $settingsService Owns the transition engine.
+	 * @param SettingsServiceInterface $settingsService Owns the transition engine.
 	 * @param SigningOutputs       $outputs         The emitter and the audit trail.
 	 * @param SigningActorResolver $actorResolver   The client address for the audit entry.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		private readonly SettingsServiceInterface $settingsService,
 		private readonly SigningOutputs $outputs,
 		private readonly SigningActorResolver $actorResolver,
 	) {

@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Signing;
 
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
-use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Service\SigningActorResolver;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
@@ -35,13 +35,13 @@ class SigningRequestReads {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService       $settingsService Owns the register bindings and the ObjectService.
+	 * @param SettingsServiceInterface $settingsService Owns the register bindings and the ObjectService.
 	 * @param SigningActorResolver  $actorResolver   Decides who may read a request.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		private readonly SettingsServiceInterface $settingsService,
 		private readonly SigningActorResolver $actorResolver,
 	) {
 

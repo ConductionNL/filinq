@@ -994,11 +994,8 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	 */
 	private function logCorrespondence(CorrespondenceRequest $request, array $outcome): array {
 		$resolver = new DocumentObjectServiceResolver(container: $this->container, appManager: $this->appManager);
-		return (new CorrespondenceRegisterLog(objectResolver: $resolver, logger: $this->logger))->record(
-			request: $request,
-			outcome: $outcome,
-			defaultFormat: $this->getDefaultFormat()
-		);
+		return (new CorrespondenceRegisterLog(objectResolver: $resolver, logger: $this->logger, defaultFormat: $this->getDefaultFormat()))
+			->record(request: $request, outcome: $outcome);
 	}//end logCorrespondence()
 
 	/**
