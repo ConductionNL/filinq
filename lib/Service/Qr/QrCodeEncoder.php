@@ -120,19 +120,12 @@ class QrCodeEncoder {
 		$this->drawFunctionPatterns(version: $version);
 		$this->placeData(codewords: $codewords);
 
-		$scorer = new QrMaskPenalty();
-		$best = $this->masked(mask: 0);
-		$bestPenalty = $scorer->penalty(matrix: $best);
-		for ($mask = 1; $mask < 8; $mask++) {
-			$candidate = $this->masked(mask: $mask);
-			$penalty = $scorer->penalty(matrix: $candidate);
-			if ($penalty < $bestPenalty) {
-				$best = $candidate;
-				$bestPenalty = $penalty;
-			}
+		$candidates = [];
+		foreach (range(0, 7) as $mask) {
+			$candidates[] = $this->masked(mask: $mask);
 		}
 
-		return $best;
+		return (new QrMaskPenalty())->lowest(candidates: $candidates);
 	}//end encode()
 
 	/**
@@ -331,17 +324,8 @@ class QrCodeEncoder {
 	 * @return void
 	 */
 	private function drawVersion(int $version): void {
-		if ($version < 7) {
-			return;
-		}
-
-		$bits = (new QrFormatBits(size: $this->size))->versionBits(version: $version);
-		for ($i = 0; $i < 18; $i++) {
-			$dark = ((($bits >> $i) & 1) === 1);
-			$near = ($this->size - 11 + ($i % 3));
-			$far = intdiv($i, 3);
-			$this->setFunction(row: $far, column: $near, dark: $dark);
-			$this->setFunction(row: $near, column: $far, dark: $dark);
+		foreach ((new QrFormatBits(size: $this->size))->versionModules(version: $version) as [$row, $column, $dark]) {
+			$this->setFunction(row: $row, column: $column, dark: $dark);
 		}
 	}//end drawVersion()
 
@@ -412,15 +396,7 @@ class QrCodeEncoder {
 	 * @return array<int, array<int, bool>> The masked matrix.
 	 */
 	private function masked(int $mask): array {
-		$scorer  = new QrMaskPenalty();
-		$modules = $this->modules;
-		for ($row = 0; $row < $this->size; $row++) {
-			for ($column = 0; $column < $this->size; $column++) {
-				if ($this->function[$row][$column] === false && $scorer->flips(mask: $mask, row: $row, column: $column) === true) {
-					$modules[$row][$column] = !$modules[$row][$column];
-				}
-			}
-		}
+		$modules = (new QrMaskPenalty())->apply(modules: $this->modules, function: $this->function, mask: $mask);
 
 		return $this->drawFormat(modules: $modules, mask: $mask);
 	}//end masked()

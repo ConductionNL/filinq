@@ -100,20 +100,35 @@ final class QrFormatBits {
 	}//end positions()
 
 	/**
-	 * The 18 version bits of a version (7 and up), BCH-coded.
+	 * The 18 version modules of a version, both copies, as [row, column, dark];
+	 * none below version 7.
 	 *
 	 * @param int $version The version.
 	 *
-	 * @return int The version bits.
+	 * @return array<int, array{0: int, 1: int, 2: bool}> The modules.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
-	public function versionBits(int $version): int {
+	public function versionModules(int $version): array {
+		if ($version < 7) {
+			return [];
+		}
+
 		$remainder = $version;
 		for ($i = 0; $i < 12; $i++) {
 			$remainder = (($remainder << 1) ^ (($remainder >> 11) * 0x1F25));
 		}
 
-		return (($version << 12) | $remainder);
-	}//end versionBits()
+		$bits    = (($version << 12) | $remainder);
+		$modules = [];
+		for ($i = 0; $i < 18; $i++) {
+			$dark      = ((($bits >> $i) & 1) === 1);
+			$near      = ($this->size - 11 + ($i % 3));
+			$far       = intdiv($i, 3);
+			$modules[] = [$far, $near, $dark];
+			$modules[] = [$near, $far, $dark];
+		}
+
+		return $modules;
+	}//end versionModules()
 }//end class
