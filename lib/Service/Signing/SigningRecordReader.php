@@ -135,36 +135,15 @@ class SigningRecordReader {
 	 * @spec openspec/changes/archive/2026-11-20-finish-half-built-capabilities/tasks.md#4-signing
 	 */
 	public function signerRecords(array $request, array $known): array {
-		$earlier = [];
-		foreach (($request['signerIds'] ?? []) as $signerId) {
-			$signerId = (string)$signerId;
-			if (isset($known[$signerId]) === true) {
-				break;
-			}
-
-			$earlier[] = $signerId;
+		$earlier = $this->signersBefore(request: $request, known: $known);
+		if ($earlier !== []) {
+			// An unconfigured binding is refused, not read as unreadable records.
+			$this->signerBinding();
 		}
-
-		if ($earlier === []) {
-			return $known;
-		}
-
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->signerBinding();
 
 		$records = [];
 		foreach ($earlier as $signerId) {
-			try {
-				$records[$signerId] = $this->toArray(
-					object: $objectService->find(
-						id: $signerId,
-						options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
-						_rbac: false
-					)
-				);
-			} catch (\Throwable $e) {
-				$records[$signerId] = ['status' => 'UNREADABLE'];
-			}
+			$records[$signerId] = $this->readSigner(signerId: $signerId, fallback: ['status' => 'UNREADABLE']);
 		}
 
 		return $records + $known;
@@ -184,28 +163,18 @@ class SigningRecordReader {
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
 	public function signerProgress(array $request): array {
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->signerBinding();
-		$allSigned = true;
 		$signers = [];
-
 		foreach (($request['signerIds'] ?? []) as $signerId) {
-			$signerObj = $objectService->find(
-				id: $signerId,
-				options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
-				_rbac: false
-			);
-			$signer = $this->toArray(object: $signerObj);
+			$signer = $this->findSigner(signerId: (string)$signerId);
 			$signers[(string)$signerId] = $signer;
 
 			// A signer is done when SIGNED, an accept-only recipient when ACCEPTED (D3).
 			if (RecipientRole::isDone(recipient: $signer) === false) {
-				$allSigned = false;
-				break;
+				return ['allSigned' => false, 'signers' => $signers];
 			}
 		}
 
-		return ['allSigned' => $allSigned, 'signers' => $signers];
+		return ['allSigned' => true, 'signers' => $signers];
 
 	}//end signerProgress()
 
@@ -227,50 +196,18 @@ class SigningRecordReader {
 	 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#4-screens
 	 */
 	public function recipientsOf(array $request): array {
-		$signerIds = (array)($request['signerIds'] ?? []);
-		if ($signerIds === []) {
-			return [];
+		$signerIds = array_values((array)($request['signerIds'] ?? []));
+		if ($signerIds !== []) {
+			// An unconfigured binding is refused, not listed as unreadable recipients.
+			$this->signerBinding();
 		}
 
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->signerBinding();
-
 		$recipients = [];
-		foreach (array_values($signerIds) as $index => $signerId) {
-			$signerId = (string)$signerId;
-			try {
-				$record = $this->toArray(
-					object: $objectService->find(id: $signerId, options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema), _rbac: false)
-				);
-			} catch (\Throwable $e) {
-				$record = [];
-			}
-
-			$accepts = RecipientRole::accepts(recipient: $record);
-			$name    = (string)($record['displayName'] ?? '');
-			if ($name === '') {
-				$name = (string)($record['userId'] ?? '');
-			}
-
-			$at = ($record['signedAt'] ?? '');
-			if ($accepts === true) {
-				$at = ($record['acceptedAt'] ?? '');
-			}
-
-			$role = 'sign';
-			if ($accepts === true) {
-				$role = RecipientRole::ACCEPT;
-			}
-
-			$recipients[] = [
-				'id' => $signerId,
-				'name' => $name,
-				'role' => $role,
-				'status' => (string)($record['status'] ?? 'UNREADABLE'),
-				'order' => (int)($record['order'] ?? $index),
-				'at' => (string)$at,
-			];
-		}//end foreach
+		foreach ($signerIds as $index => $signerId) {
+			$record          = $this->readSigner(signerId: (string)$signerId, fallback: []);
+			$record['order'] = ($record['order'] ?? $index);
+			$recipients[]    = $this->project(signerId: (string)$signerId, record: $record);
+		}
 
 		return $recipients;
 	}//end recipientsOf()
@@ -296,24 +233,112 @@ class SigningRecordReader {
 			return;
 		}
 
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->signerBinding();
 		$order = (int)($signer['order'] ?? 0);
-		foreach (($request['signerIds'] ?? []) as $otherId) {
-			if ((string)$otherId === $signerId) {
-				continue;
-			}
-
-			$other = $this->toArray(
-				object: $objectService->find(
-					id: (string)$otherId,
-					options: new ObjectFindOptions(register: $signerRegister, schema: $signerSchema),
-					_rbac: false
-				)
-			);
+		$others = array_diff(array_map('strval', (array)($request['signerIds'] ?? [])), [$signerId]);
+		foreach ($others as $otherId) {
+			$other = $this->findSigner(signerId: $otherId);
 			if ((int)($other['order'] ?? 0) < $order && RecipientRole::isDone(recipient: $other) === false) {
 				throw new RuntimeException('It is not your turn yet: an earlier recipient has not responded', 409);
 			}
 		}
 	}//end assertEarlierRecipientsDone()
+	/**
+	 * The ids of the signers listed before the first known one, in order.
+	 *
+	 * @param array<string, mixed>                $request The signing request.
+	 * @param array<string, array<string, mixed>> $known   The records already read, by id.
+	 *
+	 * @return list<string> The earlier signer ids.
+	 */
+	private function signersBefore(array $request, array $known): array {
+		$earlier = [];
+		foreach (($request['signerIds'] ?? []) as $signerId) {
+			if (isset($known[(string)$signerId]) === true) {
+				break;
+			}
+
+			$earlier[] = (string)$signerId;
+		}
+
+		return $earlier;
+	}//end signersBefore()
+
+	/**
+	 * Read one signer record, without RBAC, from the configured signer binding.
+	 *
+	 * @param string $signerId The signer record ID.
+	 *
+	 * @return array<string, mixed> The record.
+	 *
+	 * @throws RegisterNotConfiguredException When the signer binding is unset.
+	 */
+	private function findSigner(string $signerId): array {
+		$objectService = $this->settingsService->getObjectService();
+		['register' => $register, 'schema' => $schema] = $this->signerBinding();
+
+		return $this->toArray(
+			object: $objectService->find(
+				id: $signerId,
+				options: new ObjectFindOptions(register: $register, schema: $schema),
+				_rbac: false
+			)
+		);
+	}//end findSigner()
+
+	/**
+	 * Read one signer record, or answer the fallback when it cannot be read.
+	 *
+	 * @param string               $signerId The signer record ID.
+	 * @param array<string, mixed> $fallback What an unreadable record reads as.
+	 *
+	 * @return array<string, mixed> The record or the fallback.
+	 */
+	private function readSigner(string $signerId, array $fallback): array {
+		try {
+			return $this->findSigner(signerId: $signerId);
+		} catch (\Throwable $e) {
+			return $fallback;
+		}
+	}//end readSigner()
+	/**
+	 * The allow-listed view of one recipient record: no e-mail, IP or signature data.
+	 *
+	 * @param string               $signerId The signer record ID.
+	 * @param array<string, mixed> $record   The record, with its order filled in.
+	 *
+	 * @return array<string, mixed> The recipient row.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecipientRole is the stateless rule for a recipient's role.
+	 */
+	private function project(string $signerId, array $record): array {
+		[$role, $atKey] = ['sign', 'signedAt'];
+		if (RecipientRole::accepts(recipient: $record) === true) {
+			[$role, $atKey] = [RecipientRole::ACCEPT, 'acceptedAt'];
+		}
+
+		return [
+			'id' => $signerId,
+			'name' => $this->nameOf(record: $record),
+			'role' => $role,
+			'status' => (string)($record['status'] ?? 'UNREADABLE'),
+			'order' => (int)$record['order'],
+			'at' => (string)($record[$atKey] ?? ''),
+		];
+	}//end project()
+
+	/**
+	 * A recipient's display name, falling back to its user ID.
+	 *
+	 * @param array<string, mixed> $record The recipient record.
+	 *
+	 * @return string The name.
+	 */
+	private function nameOf(array $record): string {
+		$name = (string)($record['displayName'] ?? '');
+		if ($name === '') {
+			return (string)($record['userId'] ?? '');
+		}
+
+		return $name;
+	}//end nameOf()
 }//end class
