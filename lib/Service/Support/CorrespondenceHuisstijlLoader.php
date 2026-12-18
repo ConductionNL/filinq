@@ -24,10 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Support;
 
-use Exception;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\HuisstijlProfileSync;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -80,30 +78,7 @@ final class CorrespondenceHuisstijlLoader {
 			return $this->managed(uid: $uid);
 		}
 
-		try {
-			$result = $this->objectResolver->resolve()->find(
-				id: $huisstijlId,
-				options: new ObjectFindOptions(register: 'filinq', schema: 'huisstijl')
-			);
-
-			if (empty($result) === true) {
-				return null;
-			}
-
-			if (is_object($result) === true
-				&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-			) {
-				return $result->jsonSerialize();
-			}
-
-			return $result;
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: 'Failed to load huisstijl: ' . $e->getMessage(),
-				context: ['huisstijlId' => $huisstijlId]
-			);
-			return null;
-		}//end try
+		return (new HuisstijlReader(objectResolver: $this->objectResolver, logger: $this->logger))->byId(huisstijlId: $huisstijlId);
 
 	}//end load()
 
