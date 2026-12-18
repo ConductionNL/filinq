@@ -51,12 +51,6 @@ use Throwable;
 class ProhibitionPolicyService {
 
 	/**
-	 * The warning logged for each un-redacted absolute match the backstop catches.
-	 *
-	 * @var string
-	 */
-
-	/**
 	 * Constructor for ProhibitionPolicyService
 	 *
 	 * `$skipDecisions` is INJECTED rather than constructed here. It used to be
