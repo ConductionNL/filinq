@@ -55,6 +55,13 @@ class TemplatesControllerFailureTraceTest extends TestCase {
 	private TemplatesController $controller;
 
 	/**
+	 * The signed-in session the controllers see.
+	 *
+	 * @var IUserSession
+	 */
+	private IUserSession $session;
+
+	/**
 	 * A controller with a signed-in session and a real request handler.
 	 *
 	 * @return void
@@ -70,6 +77,7 @@ class TemplatesControllerFailureTraceTest extends TestCase {
 		$user->method('getUID')->willReturn('anna');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
+		$this->session = $session;
 
 		$this->controller = new TemplatesController(
 			'filinq',
@@ -209,7 +217,14 @@ class TemplatesControllerFailureTraceTest extends TestCase {
 			->method('error')
 			->with('Failed to lock template: {"lockedBy":"bob"}', $this->anything());
 
-		$response = $this->controller->lock(id: 'tpl-1');
+		$lockController = new \OCA\Filinq\Controller\TemplateLockController(
+			'filinq',
+			$this->request,
+			$this->templates,
+			new TemplateRequestHandler($this->handlerLogger),
+			$this->session
+		);
+		$response = $lockController->lock(id: 'tpl-1');
 
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		$this->assertSame(['error' => '{"lockedBy":"bob"}'], $response->getData());

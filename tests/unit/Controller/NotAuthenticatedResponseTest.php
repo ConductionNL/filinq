@@ -109,8 +109,8 @@ class NotAuthenticatedResponseTest extends TestCase {
 			['TemplatesController', 'update', false],
 			['TemplatesController', 'destroy', false],
 			['TemplatesController', 'duplicate', false],
-			['TemplatesController', 'lock', false],
-			['TemplatesController', 'unlock', false],
+			['TemplateLockController', 'lock', false],
+			['TemplateLockController', 'unlock', false],
 			['ValidationController', 'validate', true],
 		] as [$controller, $method, $translated]) {
 			$cases[$controller . '::' . $method] = ['OCA\\Filinq\\Controller\\' . $controller, $method, $translated];
