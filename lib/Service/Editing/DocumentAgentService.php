@@ -241,13 +241,14 @@ class DocumentAgentService {
 			$requestedMode = null;
 		}
 
-		$editor = $this->editors->attachedTo(fileId: $fileId);
+		$request = new AgentFileRequest(uid: $uid, fileId: $fileId, version: $version, requestedMode: $requestedMode);
+		$editor  = $this->editors->attachedTo(fileId: $fileId);
 		if ($editor !== null) {
-			return $this->deliverThroughEditor(uid: $uid, fileId: $fileId, edits: $edits, version: $version, editor: $editor);
+			return $this->deliverThroughEditor(request: $request, edits: $edits, editor: $editor);
 		}
 
 		$result = $this->editSession->editForAgent(
-			request: new AgentFileRequest(uid: $uid, fileId: $fileId, version: $version, requestedMode: $requestedMode),
+			request: $request,
 			edits: $edits
 		);
 
@@ -276,10 +277,8 @@ class DocumentAgentService {
 	 * saves it under the user's own account and the agent's part would
 	 * otherwise leave no trace.
 	 *
-	 * @param string                                                     $uid     The acting user.
-	 * @param int                                                        $fileId  The file.
+	 * @param AgentFileRequest                                           $request The acting user, the file and the version the anchors were read at.
 	 * @param array<int, array{anchor?: string, action?: string, text?: string}> $edits   The anchored edits.
-	 * @param string                                                     $version The version the anchors were read at.
 	 * @param array{owner: string, suite: string, adapter: string|null}  $editor  The editor holding the file.
 	 *
 	 * @return array<string, mixed> The delivery: suite, adapter and replacements.
@@ -289,7 +288,11 @@ class DocumentAgentService {
 	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
 	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
 	 */
-	private function deliverThroughEditor(string $uid, int $fileId, array $edits, string $version, array $editor): array {
+	private function deliverThroughEditor(AgentFileRequest $request, array $edits, array $editor): array {
+		$uid     = $request->uid;
+		$fileId  = $request->fileId;
+		$version = $request->version;
+
 		// The same gate as a direct write: the editor saves this under the
 		// user's account, so a document the user could not change, or one that
 		// is final, signed, anonymised or macro-bearing, is refused here too.
