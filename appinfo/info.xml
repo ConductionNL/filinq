@@ -33,7 +33,7 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
 
 **Support:** For support, contact support@conduction.nl. For a Service Level Agreement (SLA), contact sales@conduction.nl.
     ]]></description>
-    <version>0.3.0-dev.1</version>
+    <version>0.3.0-dev.20261218130900</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Filinq</namespace>
@@ -139,10 +139,13 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
 
         ORDERING vs. settings initialisation. This app has no InitializeSettings
         repair step — SettingsInitializer runs from RegistrationBootstrap::boot()
-        instead, i.e. only once the app is enabled and loaded for a request,
-        which is strictly after every repair step of the install has run. The
-        migrations therefore still land before the register import reads
-        `configuration_version` out of the app-config namespace. If an
+        instead, i.e. whenever AppManager loads the app. That is NOT strictly
+        after the repair steps: measured on Nextcloud 35 (18 Dec 2026), an
+        upgrade runs the app's database migrations, then loads the app (and so
+        imports the register), and only then runs its repair steps, pre-migration
+        included. Anything that must land before the register import reads
+        `configuration_version` or matches schemas by slug therefore belongs in a
+        lib/Migration step (see Version3000Date20261218000000), not here. If an
         InitializeSettings repair step is ever added, it MUST be listed AFTER
         these two: it would otherwise see an unconfigured app, re-import from
         scratch, and write fresh values that MigrateAppConfigKeys then refuses to
@@ -171,10 +174,10 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
         one. Getting the two orderings the same way round breaks one of them.
 
         WHAT THAT MEANS IN PRACTICE ON THIS APP. The register import runs from
-        RegistrationBootstrap::boot(), i.e. on the first request after the app is
-        enabled — strictly AFTER every repair step. So on the very first pass
-        this step finds no target register (or no target shard tables), SKIPS,
-        and says so; the import then creates them, and the next repair pass
+        RegistrationBootstrap::boot(), whenever AppManager loads the app; on an
+        upgrade that is before the repair steps, on a fresh install it may not
+        be. So if this step finds no target register (or no target shard
+        tables), it SKIPS and says so; the import then creates them, and the next repair pass
         (`occ maintenance:repair`, or the next upgrade) performs the move. That
         is by design: it is idempotent, it never creates a table itself, and
         "not yet" is reported as "nothing moved", never as "done".
@@ -207,8 +210,11 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
                 existed: 231 schemas under `docudesk`, zero under `filinq`.
 
                 It must run BEFORE the register import, which this app triggers
-                from RegistrationBootstrap::boot() — i.e. on the first request
-                after the app is enabled, strictly after every repair step.
+                from RegistrationBootstrap::boot(). That is guaranteed only on
+                the app-id rename path, which Nextcloud treats as a fresh install
+                (<install> block). On an ordinary upgrade Nextcloud 35 loads the
+                app, and so imports, BEFORE the repair steps run; a pre-import
+                rename on that path has to be a lib/Migration step.
 
                 Refuses rather than merges where a slug already has a twin
                 under the new application id, never deletes a schema, and never
@@ -240,8 +246,8 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
                  destination, deletes nothing, and a re-run is a no-op. -->
             <step>OCA\Filinq\Repair\RenameDutchColumns</step>
             <!-- Needs the printJob schema, which the register import creates on
-                 boot after the repair steps: the first pass moves nothing and
-                 keeps the entries, a later pass moves them. -->
+                 boot: when that has not happened yet the pass moves nothing and
+                 keeps the entries, and a later pass moves them. -->
             <step>OCA\Filinq\Repair\MigratePrintJobsOutOfAppConfig</step>
             <!-- grondslagen-read-from-dossiq: re-points stored Woo `base` slugs to dossiq's codes; post-migration only, idempotent, deletes nothing. -->
             <step>OCA\Filinq\Repair\RepointRefusalGrounds</step>
@@ -249,6 +255,13 @@ Create a [feature request](https://github.com/ConductionNL/filinq/issues/new)
             <step>OCA\Filinq\Repair\CarryCheckedGateToTheEngine</step>
             <!-- redaction-guarantees-from-the-engine 4: the term lists and the Woo profile move to OpenRegister; idempotent, deletes nothing. -->
             <step>OCA\Filinq\Repair\MovePoliciesToTheEngine</step>
+            <!-- The `document` / `documentType` -> `managedDocument` /
+                 `managedDocumentType` slug rename. The real run is the
+                 migration Version3000Date20261218000000, which lands before
+                 the register import; here it is a no-op once that has run,
+                 and it warns an administrator when both slugs exist. Renames
+                 in place, filinq's rows only, deletes nothing, never throws. -->
+            <step>OCA\Filinq\Repair\RenameCollidingSchemaSlugs</step>
         </post-migration>
         <install>
             <step>OCA\Filinq\Repair\MigrateAppConfigKeys</step>
