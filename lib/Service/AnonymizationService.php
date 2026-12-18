@@ -37,21 +37,22 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use OCA\Filinq\Service\Review\ImageRedactionService;
-use OCP\Files\File;
 use Exception;
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Exception\DetectionUnavailableException;
-use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Exception\RedactionNotReviewedException;
 use OCA\Filinq\Kernel\Contracts\AnonymizationServiceInterface;
+use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ReviewRenditionService;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
+use OCP\Files\File;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -422,8 +423,13 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// the LLM provider gets its entities added here, or an explicit fallback
 		// warning when it could not run. Before the read-back below, so the LLM
 		// relations are included.
+		$mode = DetectionMode::Keep;
+		if ((bool) $force === true) {
+			$mode = DetectionMode::Reanalyse;
+		}
+
 		$providerFields = $this->runDetectionProvider(
-			request: new DetectionRequest(fileId: $fileId, entityTypes: $entityTypes, force: (bool) $force)
+			request: new DetectionRequest(fileId: $fileId, entityTypes: $entityTypes, mode: $mode)
 		);
 
 		// Custom-dictionary pass (custom-dictionary-recognition, design.md

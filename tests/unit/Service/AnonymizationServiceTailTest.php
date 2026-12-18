@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Detection\DetectionResult;
@@ -123,7 +124,7 @@ class AnonymizationServiceTailTest extends TestCase {
 		$service = $class->newInstanceWithoutConstructor();
 		$class->getProperty('detectionResolver')->setValue($service, $resolver);
 
-		$payload = $class->getMethod('runDetectionProvider')->invoke($service, new DetectionRequest(fileId: 9, force: true));
+		$payload = $class->getMethod('runDetectionProvider')->invoke($service, new DetectionRequest(fileId: 9, mode: DetectionMode::Reanalyse));
 
 		$this->assertSame(['detectionProvider' => 'default', 'detectionFellBack' => true, 'detectionWarning' => 'LLM unreachable'], $payload);
 
