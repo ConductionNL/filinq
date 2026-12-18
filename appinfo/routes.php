@@ -408,8 +408,8 @@ $extra = [
         ['name' => 'templatePreview#previewTemplate', 'url' => 'api/templates/{id}/preview', 'verb' => 'POST'],
         ['name' => 'templates#publish', 'url' => 'api/templates/{id}/publish', 'verb' => 'POST'],
         ['name' => 'templates#duplicate', 'url' => 'api/templates/{id}/duplicate', 'verb' => 'POST'],
-        ['name' => 'templates#lock', 'url' => 'api/templates/{id}/lock', 'verb' => 'POST'],
-        ['name' => 'templates#unlock', 'url' => 'api/templates/{id}/lock', 'verb' => 'DELETE'],
+        ['name' => 'templateLock#lock', 'url' => 'api/templates/{id}/lock', 'verb' => 'POST'],
+        ['name' => 'templateLock#unlock', 'url' => 'api/templates/{id}/lock', 'verb' => 'DELETE'],
         // Office template source, preview and field mapping (office-template-authoring).
         ['name' => 'officeTemplates#newSource', 'url' => 'api/templates/{id}/office', 'verb' => 'POST'],
         ['name' => 'officeTemplates#source', 'url' => 'api/templates/{id}/office/source', 'verb' => 'GET'],
