@@ -49,30 +49,35 @@ trait PolicyRuleShape
 			return $data;
 		}
 
-		$bases = $data['bases'];
-		if ($bases === null) {
-			$bases = [];
-		}
-
+		$bases = ($data['bases'] ?? []);
 		if (is_array($bases) === false || array_is_list($bases) === false) {
 			throw new InvalidArgumentException('bases must be a list of grondslag slugs');
 		}
 
-		$slugs = [];
+		$data['bases'] = self::slugsOf(bases: $bases);
+		return $data;
+	}//end withBases()
+
+	/**
+	 * The grondslag slugs of a `bases` list: trimmed, without blanks or repeats, in their order.
+	 *
+	 * @param list<mixed> $bases The list as sent.
+	 *
+	 * @return list<string> The slugs.
+	 *
+	 * @throws InvalidArgumentException When an entry is not a string.
+	 */
+	private static function slugsOf(array $bases): array {
 		foreach ($bases as $base) {
 			if (is_string($base) === false) {
 				throw new InvalidArgumentException('bases must be a list of grondslag slugs');
 			}
-
-			$slug = trim($base);
-			if ($slug !== '' && in_array($slug, $slugs, true) === false) {
-				$slugs[] = $slug;
-			}
 		}
 
-		$data['bases'] = $slugs;
-		return $data;
-	}//end withBases()
+		$slugs = array_filter(array_map('trim', $bases), static fn (string $slug): bool => $slug !== '');
+
+		return array_values(array_unique($slugs));
+	}//end slugsOf()
 
 	/**
 	 * Whether a found object belongs to the schema it was looked up under.
@@ -90,15 +95,27 @@ trait PolicyRuleShape
 	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	private function isOfSchema(mixed $object, string $schema): bool {
-		if (is_object($object) === false || method_exists($object, 'getSchema') === false) {
-			return true;
+		$found = '';
+		if (is_object($object) === true && method_exists($object, 'getSchema') === true) {
+			$found = (string) $object->getSchema();
 		}
 
-		$found = (string) $object->getSchema();
 		if ($found === '' || $found === $schema) {
 			return true;
 		}
 
+		return $this->namesSchema(found: $found, schema: $schema);
+	}//end isOfSchema()
+
+	/**
+	 * Whether a found schema reference is the id, uuid or slug of the wanted schema.
+	 *
+	 * @param string $found  The schema reference on the found object.
+	 * @param string $schema The schema slug it must belong to.
+	 *
+	 * @return bool True unless the wanted schema can be read and is another one.
+	 */
+	private function namesSchema(string $found, string $schema): bool {
 		if ($this->container === null) {
 			return true;
 		}
@@ -110,5 +127,5 @@ trait PolicyRuleShape
 		}
 
 		return in_array($found, [(string) $wanted->getId(), (string) $wanted->getUuid(), (string) $wanted->getSlug()], true);
-	}//end isOfSchema()
+	}//end namesSchema()
 }//end trait
