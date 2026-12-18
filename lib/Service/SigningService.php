@@ -34,7 +34,9 @@ use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\Signing\FieldValueChecker;
 use OCA\Filinq\Service\Signing\PortalAddress;
 use OCA\Filinq\Service\Signing\PortalSignatureAssurance;
+use OCA\Filinq\Service\Signing\RequestCancellation;
 use OCA\Filinq\Service\Signing\SignerRecordWriter;
+use OCA\Filinq\Service\Signing\SigningRequestReads;
 use OCA\Filinq\Service\Signing\SigningCompletion;
 use OCA\Filinq\Service\Signing\SigningDelegation;
 use OCA\Filinq\Service\Signing\SigningRecordReader;
@@ -96,16 +98,6 @@ class SigningService implements SigningServiceInterface {
 	 * @var string
 	 */
 	private const VIA_MCP = 'mcp';
-
-	/**
-	 * The app a lifecycle move made on filinq's behalf is recorded against.
-	 */
-	private const APP_ID = 'filinq';
-
-	/**
-	 * The `signingRequest` lifecycle's transition to CANCELLED.
-	 */
-	private const CANCEL_TRANSITION = 'cancel';
 
 	/**
 	 * Valid status transitions for signing requests
@@ -431,31 +423,8 @@ class SigningService implements SigningServiceInterface {
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-1
 	 */
 	public function getRequest(string $requestId, string $callerUserId = ''): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		// Gate-50 did not flag this pair (the null-check below sits inside its
-		// window), but it carries the same defect: a find() against register ''
-		// returns null, and this method reports null as "not found". An
-		// unconfigured instance therefore answered 404 for every signing
-		// request that does exist.
-		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
-
-		$object = $objectService->find(id: $requestId, options: new ObjectFindOptions(register: $register, schema: $schema), _rbac: false);
-		if ($object === null) {
-			// The same null as for a request that is not the caller's, so no
-			// answer tells "does not exist" from "not yours".
-			return null;
-		}
-
-		$request = $this->records()->toArray(object: $object);
-
-		// WF2 + Wilco #6 fix: scope single-record access to initiator or
-		// signer. Access denied collapses to null (same shape as not-found),
-		// so the controller can emit one 404 regardless.
-		if ($this->actorResolver->mayRead(request: $request, requestId: $requestId, userId: $callerUserId) === false) {
-			return null;
-		}
-
-		return $request;
+		return (new SigningRequestReads(settingsService: $this->settingsService, actorResolver: $this->actorResolver))
+			->getRequest(requestId: $requestId, callerUserId: $callerUserId);
 	}//end getRequest()
 
 	/**
@@ -478,39 +447,8 @@ class SigningService implements SigningServiceInterface {
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-1
 	 */
 	public function listRequests(string $callerUserId = ''): array {
-		$objectService = $this->settingsService->getObjectService();
-		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
-
-		// OpenRegister's findAll() resolves the register/schema from its own
-		// context, not from a filters array — passing them as filters yields an
-		// empty result ("called without register/schema context"). Use the
-		// canonical buildSearchQuery()+searchObjectsPaginated() surface, which
-		// takes register/schema explicitly, exactly as TemplateService does.
-		$query = $objectService->buildSearchQuery(
-			requestParams: ['_limit' => 1000],
-			register: $register,
-			schema: $schema
-		);
-
-		$paginated = $objectService->searchObjectsPaginated(query: $query, _rbac: false);
-		$results = ($paginated['results'] ?? []);
-
-		$signedRequestIds = $this->actorResolver->requestIdsForSigner(userId: $callerUserId);
-
-		$requests = [];
-		foreach ($results as $result) {
-			$item = $this->records()->toArray(object: $result);
-
-			// WF2 security fix: a scoped caller sees only requests they
-			// initiated or are listed as a signer on. Unscoped sees all.
-			if ($this->actorResolver->isListedFor(request: $item, userId: $callerUserId, signedRequestIds: $signedRequestIds) === false) {
-				continue;
-			}
-
-			$requests[] = $item;
-		}
-
-		return $requests;
+		return (new SigningRequestReads(settingsService: $this->settingsService, actorResolver: $this->actorResolver))
+			->listRequests(callerUserId: $callerUserId);
 	}//end listRequests()
 
 	/**
@@ -1065,59 +1003,20 @@ class SigningService implements SigningServiceInterface {
 			throw new RuntimeException('Cannot cancel request in status: ' . ($request['status'] ?? 'unknown'));
 		}
 
-		$this->moveToCancelled(request: $request, requestId: $requestId, store: [$objectService, $register, $schema]);
-		$request['status'] = 'CANCELLED';
-
-		// Cross-app delegated-signing contract: a cancelled request is terminal
-		// — emit SigningConcludedEvent (status=cancelled) for a delegated request.
-		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'cancelled');
-
-		$this->outputs->auditService->logEvent(
-			event: new SigningAuditEvent(
-				request: new SigningAuditSubject(id: $requestId),
-				action: 'CANCELLED',
-				actor: new SigningAuditActor(userId: $actorUserId, displayName: $actorDisplayName, ipAddress: $this->actorResolver->getClientIp())
-			)
+		$cancellation = new RequestCancellation(
+			settingsService: $this->settingsService,
+			outputs: $this->outputs,
+			actorResolver: $this->actorResolver
+		);
+		$request      = $cancellation->conclude(
+			request: $request,
+			requestId: $requestId,
+			actor: [$actorUserId, $actorDisplayName],
+			store: [$objectService, $register, $schema]
 		);
 
 		return $request;
 	}//end cancelRequest()
-
-	/**
-	 * Move a signing request to CANCELLED through its declared lifecycle.
-	 *
-	 * The `signingRequest` schema declares `x-openregister-lifecycle` with a
-	 * `cancel` transition, so the move belongs there (ADR-031): the lifecycle
-	 * engine applies the named transition, its declared guards and actions, and
-	 * the transitioned event. It runs as the system on filinq's behalf because
-	 * the caller was already checked (SigningCancellationService admits only the
-	 * creator, the bulk and envelope paths their own owner), as the save it
-	 * replaces did with `_rbac: false`. An OpenRegister without the engine gets
-	 * that save, so the request is still cancelled.
-	 *
-	 * @param array<string, mixed>                       $request   The request as read.
-	 * @param string                                     $requestId The request id.
-	 * @param array{0: object, 1: string, 2: string}     $store     The object service, register and schema of the fallback save.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md#requirement-a-cancelled-request-must-be-visibly-cancelled-and-must-not-be-re-signable
-	 */
-	private function moveToCancelled(array $request, string $requestId, array $store): void {
-		$engine = $this->settingsService->getTransitionEngine();
-		if ($engine !== null) {
-			$engine->transitionAsSystem(objectId: $requestId, action: self::CANCEL_TRANSITION, app: self::APP_ID);
-			return;
-		}
-
-		[$objectService, $register, $schema] = $store;
-		$request['status'] = 'CANCELLED';
-		$objectService->saveObject(
-			object: $request,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-			_rbac: false
-		);
-	}//end moveToCancelled()
 
 	/**
 	 * Bulk sign multiple signing requests
