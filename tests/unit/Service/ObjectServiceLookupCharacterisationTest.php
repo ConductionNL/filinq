@@ -22,7 +22,6 @@ use OCA\Filinq\Service\CorrespondenceService;
 use OCA\Filinq\Service\DataResolverService;
 use OCA\Filinq\Service\ListReferenceResolver;
 use OCA\Filinq\Service\TemplateSlugResolver;
-use OCA\Filinq\Service\TemplateVersionService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,7 +55,6 @@ class ObjectServiceLookupCharacterisationTest extends TestCase {
 			'data resolver'    => [DataResolverService::class],
 			'list reference'   => [ListReferenceResolver::class],
 			'template slug'    => [TemplateSlugResolver::class],
-			'template version' => [TemplateVersionService::class],
 		];
 
 	}//end services()
