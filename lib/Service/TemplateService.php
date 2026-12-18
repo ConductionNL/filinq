@@ -33,10 +33,6 @@ use DateTime;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use RuntimeException;
@@ -206,7 +202,7 @@ class TemplateService implements TemplateServiceInterface {
 		try {
 			$result = $objectService->find(
 				id: $id,
-				options: new ObjectFindOptions(register: $config['register'], schema: $config['schema'])
+				options: (new RegisterOptions())->find(register: $config['register'], schema: $config['schema'])
 			);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			throw new Exception(message: 'Template not found', code: 404);
@@ -339,7 +335,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		$result = $objectService->saveObject(
 			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
+			options: (new RegisterOptions())->save(register: $config['register'], schema: $config['schema'])
 		);
 
 		if (is_object($result) === true
@@ -406,7 +402,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		$result = $objectService->saveObject(
 			object: $merged,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
+			options: (new RegisterOptions())->save(register: $config['register'], schema: $config['schema'])
 		);
 
 		// Snapshot the previous state only once the save has gone through, so
@@ -455,7 +451,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		$result = $objectService->saveObject(
 			object: $merged,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
+			options: (new RegisterOptions())->save(register: $config['register'], schema: $config['schema'])
 		);
 
 		if (is_object($result) === true
@@ -546,10 +542,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		try {
 			$objectService->deleteObject(
-				new ObjectDeletion(
-					uuid: $id,
-					target: new ObjectFindTarget(register: $config['register'], schema: $config['schema'])
-				)
+				(new RegisterOptions())->deletion(register: $config['register'], schema: $config['schema'], uuid: $id)
 			);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			throw new Exception(message: 'Template not found', code: 404);
@@ -645,7 +638,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		$result = $objectService->saveObject(
 			object: $duplicateData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
+			options: (new RegisterOptions())->save(register: $config['register'], schema: $config['schema'])
 		);
 
 		if (is_object($result) === true

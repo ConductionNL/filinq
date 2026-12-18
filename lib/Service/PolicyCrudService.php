@@ -35,10 +35,6 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\PolicyCrudServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -246,10 +242,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 
 		$objectService = $this->settingsService->getObjectService();
 		$objectService->deleteObject(
-			new ObjectDeletion(
-				uuid: $uuid,
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA_PROHIBITION)
-			)
+			(new RegisterOptions())->deletion(register: self::REGISTER, schema: self::SCHEMA_PROHIBITION, uuid: $uuid)
 		);
 		$this->matcher?->invalidateCache();
 
@@ -340,10 +333,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 
 		$objectService = $this->settingsService->getObjectService();
 		$objectService->deleteObject(
-			new ObjectDeletion(
-				uuid: $uuid,
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA_CONSENT)
-			)
+			(new RegisterOptions())->deletion(register: self::REGISTER, schema: self::SCHEMA_CONSENT, uuid: $uuid)
 		);
 		$this->matcher?->invalidateCache();
 
@@ -515,7 +505,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 		try {
 			$object = $objectService->find(
 				id: $uuid,
-				options: new ObjectFindOptions(register: $register, schema: $schema)
+				options: (new RegisterOptions())->find(register: $register, schema: $schema)
 			);
 		} catch (DoesNotExistException) {
 			// No record with this id: answer "not found", not a lookup failure.
@@ -593,10 +583,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 			$objectService = $this->settingsService->getObjectService();
 			$saved = $objectService->saveObject(
 				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $uuid
-				)
+				options: (new RegisterOptions())->save(register: $register, schema: $schema, uuid: $uuid)
 			);
 			return self::withText(row: $saved->getObject());
 		} catch (Exception $e) {
