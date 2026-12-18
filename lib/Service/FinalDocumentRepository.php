@@ -70,7 +70,6 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 	 * @param LoggerInterface $logger Logger for diagnostics.
 	 * @param TemplateLanguageService|null $languages The reader's language; without it only plain dossier names are read.
 	 * @param IUserSession|null $userSession The reader.
-	 * @param FinalDocumentRows|null $rows Stores a record and reads a row back; built from the resolver when omitted.
 	 *
 	 * @return void
 	 */
@@ -79,9 +78,8 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?TemplateLanguageService $languages=null,
 		private readonly ?IUserSession $userSession=null,
-		?FinalDocumentRows $rows=null,
 	) {
-		$this->rows = ($rows ?? new FinalDocumentRows($objectResolver, $logger));
+		$this->rows = new FinalDocumentRows($objectResolver, $logger);
 
 	}//end __construct()
 
