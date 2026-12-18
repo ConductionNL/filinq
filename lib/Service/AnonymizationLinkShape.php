@@ -99,16 +99,9 @@ trait AnonymizationLinkShape
 		//
 		// The `@self` literal in linkForRun() belongs to the SAVED OBJECT,
 		// not to a query, and must stay.
-		$results = (new SlugSearch(objects: $objectService))->search(
-			register: 'filinq',
-			schema: 'anonymizationLink',
-			filters: ['sourceFileId' => $fileId]
-		);
-
-		$candidate = null;
-		if (is_array($results) === true) {
-			$candidate = ($results[0] ?? null);
-		}
+		$filters   = ['sourceFileId' => $fileId];
+		$results   = (new SlugSearch(objects: $objectService))->search(register: 'filinq', schema: 'anonymizationLink', filters: $filters);
+		$candidate = (((array) $results)[0] ?? null);
 
 		if (is_array($candidate) === true) {
 			return $candidate;

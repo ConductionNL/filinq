@@ -65,16 +65,10 @@ final class DossierSummaryPartsFactory {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	public function assemble(DossierFolderResolver $folders): DossierSummaryParts {
-		$appManager = $this->appManager;
-		$container  = $this->container;
 		$logger     = $this->logger;
-		$repository = new DossierObjectRepository(appManager: $appManager, container: $container, folders: $folders, logger: $logger);
-		$labels     = new BaseLabelResolver(
-			repository: $repository,
-			logger: $logger,
-			grounds: new RefusalGroundsResolver(appManager: $appManager, container: $container, logger: $logger),
-			legacy: new RefusalGroundsLegacyMap()
-		);
+		$repository = new DossierObjectRepository(appManager: $this->appManager, container: $this->container, folders: $folders, logger: $logger);
+		$grounds    = new RefusalGroundsResolver(appManager: $this->appManager, container: $this->container, logger: $logger);
+		$labels     = new BaseLabelResolver(repository: $repository, logger: $logger, grounds: $grounds, legacy: new RefusalGroundsLegacyMap());
 		$ranker     = new DossierPlaceholderRanker(repository: $repository, logger: $logger);
 
 		return new DossierSummaryParts(
