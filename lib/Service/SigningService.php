@@ -445,7 +445,7 @@ class SigningService implements SigningServiceInterface {
 						'email' => trim((string) ($signerData['email'] ?? '')),
 						'envelopeRef' => (string) ($signerData['envelopeRef'] ?? ''),
 						// Where an accountless signer signs, recorded by the initiating app (signing-turn-mail-carries-a-link 2).
-						'portalUrl' => PortalAddress::absoluteOrEmpty(value: $signerData['portalUrl'] ?? null),
+						'portalUrl' => (new PortalAddress())->absoluteOrEmpty(value: $signerData['portalUrl'] ?? null),
 					]
 				)
 			);

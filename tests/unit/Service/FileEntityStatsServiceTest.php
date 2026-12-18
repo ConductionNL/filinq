@@ -178,4 +178,16 @@ class FileEntityStatsServiceTest extends TestCase {
 
 		$this->assertSame(['EMAIL' => 2, 'UNKNOWN' => 1], FileEntityStatsService::countByType([$entity, $entity, ['type' => ' ']]));
 	}//end testCountByTypeReadsJsonSerializableObjects()
+
+	/**
+	 * The instance entry point gives the same counts as the static one.
+	 *
+	 * @return void
+	 */
+	public function testCountEntitiesByTypeMatchesCountByType(): void {
+		$rows = [['entity_type' => 'person'], ['type' => 'Person'], ['type' => 'bsn']];
+
+		$this->assertSame(FileEntityStatsService::countByType($rows), $this->service->countEntitiesByType($rows));
+		$this->assertSame(['BSN' => 1, 'PERSON' => 2], $this->service->countEntitiesByType($rows));
+	}//end testCountEntitiesByTypeMatchesCountByType()
 }//end class
