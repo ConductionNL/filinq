@@ -113,6 +113,7 @@ class McpGenerationToolsTest extends TestCase {
 			$args[] = match ($type->getName()) {
 				LoggerInterface::class => $this->logger,
 				ContainerInterface::class => $container,
+				FileEntityStatsService::class => new FileEntityStatsService($this->logger, $container, $this->createMock(\OCP\App\IAppManager::class)),
 				default => $this->createMock($type->getName()),
 			};
 		}
