@@ -646,6 +646,8 @@ of a unit as a list, and MUST offer that list as a leaf per ADR-066.
 
 #### Scenario: What is still open
 
+<!-- @e2e exclude covered by tests/unit/Service/PostRegisterReaderTest.php::testTheOpenPostListHoldsTheUndischargedEntriesOldestFirst (phpunit) — the open post list is a service read with no rendered surface; the test asserts a unit's list holds exactly the undischarged inbound entries, oldest first, and drops the discharged one -->
+
 - GIVEN a unit with inbound entries, some discharged and some not
 - WHEN the open post list for that unit is read
 - THEN it holds exactly the undischarged entries, oldest first
