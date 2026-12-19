@@ -258,6 +258,39 @@ class TemplateServiceLockTest extends TestCase {
 	}//end testAnUnreadableLockTimeCountsAsExpired()
 
 	/**
+	 * A lock without a lock time is not a live lock, so another user may take it.
+	 *
+	 * @return void
+	 */
+	public function testALockWithoutATimeIsTakenOver(): void {
+		$result = $this->service(['id' => 'tpl-3', 'lockedBy' => 'bob', 'lockedAt' => ''])->acquireLock('tpl-3', 'alice');
+
+		$this->assertSame('alice', $result['lockedBy']);
+		$this->assertCount(1, $this->saved);
+
+	}//end testALockWithoutATimeIsTakenOver()
+
+	/**
+	 * Duplicating an unknown template propagates the 404 and saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testDuplicatingAnUnknownTemplateIsNotFound(): void {
+		$service = $this->service(null);
+
+		try {
+			$service->duplicateTemplate('missing');
+			$this->fail('A missing template must not be duplicated.');
+		} catch (Exception $exception) {
+			$this->assertSame(404, $exception->getCode());
+			$this->assertSame('Template not found', $exception->getMessage());
+		}
+
+		$this->assertSame([], $this->saved);
+
+	}//end testDuplicatingAnUnknownTemplateIsNotFound()
+
+	/**
 	 * A duplicate carries the content under a "(kopie)" name, with defaults, and no id or lock.
 	 *
 	 * @return void
