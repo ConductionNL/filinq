@@ -400,6 +400,8 @@ The anonymise endpoint payload MUST accept an optional top-level `outputFormat` 
 
 #### Scenario: Explicit `outputFormat: "preserve"` keeps native format
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testPdfConversionGateGuardExists (phpunit) and tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testPreservePathReturns200WithNoConversionAttempt (phpunit) — a server-side output rule with no screen; the gate test asserts the native node is returned untouched and the cascade is never called for preserve, and goes red when preserve starts converting -->
+
 - **GIVEN** an anonymise request with `outputFormat: "preserve"`
 - **AND** an input DOCX file
 - **WHEN** the endpoint processes the request
@@ -473,6 +475,8 @@ The 422 body MUST include:
 
 #### Scenario: 422 lists every backend that was tried
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testReturns422WithStructuredBodyOnConversionFailure (phpunit) — an API response with no rendered surface; the test asserts a 422 whose conversionAttempts is exactly the attempts list in order, and whose fallback names "preserve", and goes red when either is lost -->
+
 - **GIVEN** an anonymise request with `outputFormat: "pdf"` and an input no backend can handle
 - **WHEN** the request is processed
 - **THEN** the response is HTTP 422
@@ -480,6 +484,8 @@ The 422 body MUST include:
 - **AND** `fallback` mentions `outputFormat: "preserve"` as the explicit escape hatch
 
 #### Scenario: 422 does not happen for `preserve`
+
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testPreservePathReturns200WithNoConversionAttempt (phpunit) and tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testPdfConversionGateGuardExists (phpunit) — an API response with no rendered surface; the controller test asserts preserve reaches the service as preserve and answers 200 without conversionAttempts, the gate test asserts the cascade is never called for preserve, and each goes red when that is lost -->
 
 - **GIVEN** an anonymise request with `outputFormat: "preserve"`
 - **WHEN** the request completes
