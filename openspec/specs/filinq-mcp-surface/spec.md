@@ -19,11 +19,15 @@ declared verb configs MUST carry `scope: "read"`, `readOnlyHint: true`, and an a
   `filinq.{schema}.get` for each of the eight allowlisted schemas
 - **AND** each tool reports `readOnlyHint: true` and `scope: read`
 
+@e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testTheEightAllowlistedSchemasGiveSixteenReadTools (phpunit)
+
 #### Scenario: A non-allowlisted schema exposes no tool
 - **WHEN** an agent lists the Filinq tool surface
 - **THEN** no tool exists for `templateVersion`, `signerRecord`, `signingAuditEntry`,
   `signingSession`, `publicationConsent`, `publicationProhibition`, `anonymizationLink`,
   `financialExtraction`, `glAccountBooking`, or `glAccountMappingRule`
+
+@e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testANonAllowlistedSchemaExposesNoTool (phpunit)
 
 ### Requirement: No Filinq schema exposes a derived write verb
 The `create`, `update` and `delete` verbs MUST NOT be enabled on any Filinq schema.
@@ -37,6 +41,8 @@ point of keeping it.
 #### Scenario: An agent cannot create, update or delete a Filinq object
 - **WHEN** an agent enumerates Filinq's derived tools
 - **THEN** no tool name ends in `.create`, `.update` or `.delete`
+
+@e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testNoDerivedToolWrites (phpunit)
 
 #### Scenario: A template cannot be rewritten by an agent
 - **WHEN** an agent attempts to modify the `content` of a `template` object
@@ -64,6 +70,8 @@ tool. The declared filters MUST be: `template` → `category`, `namespace`, `for
 - **WHEN** each declared `search.filters` entry is cross-checked against its schema's
   `properties` map
 - **THEN** every entry is present in that map
+
+@e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testEveryDeclaredFilterIsAProperty (phpunit)
 
 ### Requirement: Filinq exposes one curated document-generation tool
 `CorrespondenceService::generateIntoFiles()` MUST carry `#[McpTool(name: 'generateCorrespondence', scope: 'create', readOnlyHint: false, destructiveHint: false, idempotentHint: false)]`, save the letter in the invoking user's Files and answer its `fileId`, never the rendered bytes. `FilinqScannableServices` MUST include `CorrespondenceService::class`. It MUST stay Filinq's sole curated generation tool; every other curated tool MUST honour this spec's refusals with complete, honest hints.
