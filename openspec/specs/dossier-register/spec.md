@@ -83,6 +83,8 @@ the scenarios below define. Existing objects SHALL NOT be migrated.
 - @e2e exclude schema shape — covered by register-import PHPUnit assertions
 
 #### Scenario: Membership without documents comes from the home folder
+
+<!-- @e2e exclude covered by tests/unit/Service/DossierContextServiceTest.php::testMembershipWithoutDocumentsIsTheHomeFolderAlone + tests/unit/Service/DossierContextServiceTest.php::testMembershipIsAUnionAndNeverListsAFileTwice + tests/unit/Service/DossierContextServiceTest.php::testAnUnresolvableReferenceIsMarkedMissingAndCounted (phpunit) — a service rule with no rendered surface; the tests assert a dossier without documents lists only its home-folder files, the union lists a shared file once, and an unresolvable reference is shown as missing and counted -->
 - **GIVEN** a dossier without `documents`
 - **WHEN** its membership is read
 - **THEN** it is the files in its bound `@self.folder` home folder alone

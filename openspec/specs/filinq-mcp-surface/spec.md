@@ -88,12 +88,16 @@ tool. The declared filters MUST be: `template` → `category`, `namespace`, `for
   `idempotentHint: false`
 
 #### Scenario: Generation is additive, never destructive
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testTheSameAgentCallTwiceWritesTwoNewFilesAndTwoNewEntries (phpunit) — the tool has no rendered surface; the test asserts every correspondence write is a new entry without an id and that no object is ever deleted -->
 - **WHEN** `generateCorrespondence` runs
 - **THEN** it creates a new file and a new `correspondence` register entry
 - **AND** it MUST NOT modify or delete any pre-existing object, so `destructiveHint: false`
   is accurate
 
 #### Scenario: Generation is not idempotent
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testTheSameAgentCallTwiceWritesTwoNewFilesAndTwoNewEntries (phpunit) — the tool has no rendered surface; the test calls generateIntoFiles twice with identical arguments and asserts two stored files with different file ids and two correspondence entries -->
 - **WHEN** `generateCorrespondence` is invoked twice with identical arguments
 - **THEN** two files and two `correspondence` entries are produced, so
   `idempotentHint: false` is accurate and Hermiq MUST treat a repeat call as a new write
@@ -117,11 +121,15 @@ recipient by any channel and MUST NOT apply, request, or advance any signature. 
 draft on official letterhead is recoverable; sending it to a citizen or signing it is not.
 
 #### Scenario: No dispatch
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testTheLetterServiceHasNoWayToSendOrToSign + tests/unit/Service/CorrespondenceServiceTest.php::testAnAgentLetterIsSavedInFilesAndAnsweredByFileId (phpunit) — the tool has no rendered surface; the tests assert the letter service holds and resolves no mailer or notification collaborator, and that the rendered body is stored in the caller's Files and logged -->
 - **WHEN** an agent generates correspondence with `format: "email"`
 - **THEN** the rendered email body is saved in the caller's Files and logged (agent-letter-lands-in-files)
 - **AND** no message is sent to the recipient
 
 #### Scenario: No signature side effect
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testTheLetterServiceHasNoWayToSendOrToSign (phpunit) — the tool has no rendered surface; the test asserts the letter service holds and resolves no signing collaborator, so no signingRequest, signerRecord, signingSession or signingAuditEntry can be written by it -->
 - **WHEN** an agent generates correspondence from a template that is normally signed
 - **THEN** no `signingRequest`, `signerRecord`, `signingSession` or `signingAuditEntry`
   object is created

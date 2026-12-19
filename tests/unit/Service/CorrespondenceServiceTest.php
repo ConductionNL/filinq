@@ -696,6 +696,84 @@ class CorrespondenceServiceTest extends TestCase {
 	}//end testAnAgentLetterIsSavedInFilesAndAnsweredByFileId()
 
 	/**
+	 * An agent's letter is additive and not idempotent: the same call twice
+	 * writes two files and two new correspondence entries, and touches no
+	 * existing object.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 *
+	 * @return void
+	 */
+	public function testTheSameAgentCallTwiceWritesTwoNewFilesAndTwoNewEntries(): void {
+		$this->userSession = $this->sessionOf(uid: 'alice');
+		$this->templateSvc->method('getTemplate')
+			->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => '<p>x</p>', 'format' => 'A4']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturn('<p>x</p>');
+		$this->pdfService->method('renderPdf')->willReturn('%PDF%');
+
+		$saved = [];
+		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn(['id' => 'log-entry']);
+		$this->objectSvc->method('saveObject')->willReturnCallback(
+			function (...$args) use (&$saved, $entity) {
+				$saved[] = (array)($args['object'] ?? $args[0]);
+				return $entity;
+			}
+		);
+		$this->objectSvc->expects($this->never())->method('deleteObject');
+
+		$stored = [];
+		$this->storage->method('store')->willReturnCallback(
+			function (string $userId, string $targetPath, string $filename, string $content) use (&$stored): array {
+				$stored[] = [$targetPath, $filename];
+				return ['fileId' => (4700 + count($stored)), 'path' => '/alice/files/' . $filename, 'name' => $filename, 'size' => strlen($content)];
+			}
+		);
+
+		$first  = $this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf']);
+		$second = $this->service->generateIntoFiles(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf']);
+
+		$this->assertCount(expectedCount: 2, haystack: $stored);
+		$this->assertNotSame(expected: $first['fileId'], actual: $second['fileId']);
+		$this->assertCount(expectedCount: 2, haystack: $saved);
+		foreach ($saved as $entry) {
+			$this->assertArrayNotHasKey(key: 'id', array: $entry, message: 'A new entry, never an update of an existing one.');
+			$this->assertArrayNotHasKey(key: 'uuid', array: $entry);
+		}
+
+	}//end testTheSameAgentCallTwiceWritesTwoNewFilesAndTwoNewEntries()
+
+	/**
+	 * The letter service holds no mailer and no signing collaborator, so an
+	 * agent's letter can neither be sent to the recipient nor start a signing.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
+	 *
+	 * @return void
+	 */
+	public function testTheLetterServiceHasNoWayToSendOrToSign(): void {
+		$types = [];
+		foreach ((new \ReflectionClass(CorrespondenceService::class))->getConstructor()->getParameters() as $parameter) {
+			$types[] = (string)$parameter->getType();
+		}
+
+		$this->assertNotEmpty(actual: $types);
+		foreach ($types as $type) {
+			$this->assertDoesNotMatchRegularExpression('/Mailer|IMessage|Sign|Notification/i', $type, 'collaborator ' . $type);
+		}
+
+		// Nor can it pull one out of the container.
+		$source = (string)file_get_contents((string)(new \ReflectionClass(CorrespondenceService::class))->getFileName());
+		preg_match_all('/container->get\((\\\\?[\w\\\\]+)::class\)/', $source, $resolved);
+		$this->assertNotEmpty(actual: $resolved[1]);
+		foreach ($resolved[1] as $class) {
+			$this->assertDoesNotMatchRegularExpression('/Mailer|IMessage|Sign|Notification/i', $class, 'resolved ' . $class);
+		}
+
+	}//end testTheLetterServiceHasNoWayToSendOrToSign()
+
+	/**
 	 * Without a signed-in user there are no Files to save in: nothing is generated.
 	 *
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
