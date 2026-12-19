@@ -97,14 +97,27 @@ class ConsentStatusEvents {
 			$changes['statusEvents'] = array_merge((array) ($existing['statusEvents'] ?? []), $events);
 		}
 
-		// An objection is dated by the move that records it.
-		if (($changes['consentStatus'] ?? null) === 'objection_received' && ($existing['consentStatus'] ?? 'pending') !== 'objection_received') {
+		return $this->dateObjection(existing: $existing, changes: $changes, now: $now);
+
+	}//end apply()
+
+	/**
+	 * Date an objection by the move that records it.
+	 *
+	 * @param array<string, mixed> $existing The stored record.
+	 * @param array<string, mixed> $changes  The changes.
+	 * @param DateTimeImmutable    $now      The moment of the change.
+	 *
+	 * @return array<string, mixed> The changes, with objectionReceivedAt on the move into objection_received.
+	 */
+	private function dateObjection(array $existing, array $changes, DateTimeImmutable $now): array {
+		$moves = ($changes['consentStatus'] ?? null) === 'objection_received';
+		if ($moves === true && ($existing['consentStatus'] ?? 'pending') !== 'objection_received') {
 			$changes['objectionReceivedAt'] = $now->format(DateTimeInterface::ATOM);
 		}
 
 		return $changes;
-
-	}//end apply()
+	}//end dateObjection()
 
 	/**
 	 * The event for one field, or null when it does not change.
