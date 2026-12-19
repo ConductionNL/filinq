@@ -667,6 +667,8 @@ generator is gap tolerant and never reuses a value after a rollback.
 
 #### Scenario: The series reads end to end
 
+<!-- @e2e exclude covered by tests/unit/Service/PostRegisterReaderTest.php::testTheSeriesIsOrderedAndCarriesEveryWithdrawal (phpunit) — the series read is a service rule with no rendered surface; the test asserts registrations and a withdrawn allocation come back ordered by number with the withdrawal and its reason on the withdrawn one, and that an unnumbered entry is not in the series -->
+
 - GIVEN a unit with registrations and one withdrawn allocation
 - WHEN the series is read from the first number to the last
 - THEN no number is absent, and each is either a registration or a withdrawal with a reason
