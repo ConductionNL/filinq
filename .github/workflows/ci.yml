@@ -48,6 +48,9 @@ jobs:
       enable-playwright: true
       playwright-test-path: tests/e2e
       playwright-seed-command: bash apps/filinq/tests/e2e/ci-seed.sh
+      # 643 tests on one runner did not fit the job's 45-minute cap (main run
+      # 50437175363, cancelled with no tally). Each shard has its own Nextcloud.
+      e2e-shards: 4
       enable-newman: true
       newman-seed-command: bash apps/filinq/tests/e2e/ci-seed.sh api
       enable-coverage-guard: true
