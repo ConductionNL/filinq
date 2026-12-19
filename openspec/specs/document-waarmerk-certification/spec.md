@@ -127,6 +127,8 @@ certificate, returning exactly one of `valid`, `hash-mismatch`, `revoked`,
 
 #### Scenario: A seal outlives its certificate
 
+<!-- @e2e exclude covered by tests/unit/Service/WaarmerkServiceTest.php::testBrokenCmsIsUnknownAndExpiryIsAnAdvisory (phpunit) — verification has no rendered step of its own; the test seals while the certificate is valid, moves the clock past its end and asserts status valid with certificateExpired true (and false before) -->
+
 - GIVEN a document sealed while the certificate was valid
 - WHEN it is verified after the certificate expired
 - THEN the result is `valid` with a `certificateExpired: true` advisory
