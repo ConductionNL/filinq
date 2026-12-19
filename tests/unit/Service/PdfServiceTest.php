@@ -20,6 +20,7 @@
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\PdfHouseStyle;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\TemplateRenderer;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -223,7 +224,7 @@ class PdfServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyHouseStyleSetsTheFontFamilies(): void {
-		$html = $this->service->applyHouseStyle(
+		$html = (new PdfHouseStyle())->apply(
 			html: '<p>Brief</p>',
 			options: ['fonts' => ['heading' => ['family' => 'Fira Sans', 'url' => null], 'body' => ['family' => 'Rijksoverheid Serif', 'url' => '/x']]]
 		);
@@ -243,7 +244,7 @@ class PdfServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyHouseStyleStripsUnsafeFamilyCharacters(): void {
-		$html = $this->service->applyHouseStyle(
+		$html = (new PdfHouseStyle())->apply(
 			html: '<p>x</p>',
 			options: ['fonts' => ['body' => ['family' => 'Evil"; } body { color: red'], 'heading' => ['family' => '  ']]]
 		);
@@ -261,7 +262,7 @@ class PdfServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyHouseStylePutsTheCoverOnItsOwnPage(): void {
-		$html = $this->service->applyHouseStyle(
+		$html = (new PdfHouseStyle())->apply(
 			html: '<p>Brief</p>',
 			options: ['coverImage' => 'https://example.org/cover.png?a=1&b="2"']
 		);
@@ -280,10 +281,10 @@ class PdfServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyHouseStyleLeavesHtmlAloneWithoutAssets(): void {
-		$this->assertSame(expected: '<p>x</p>', actual: $this->service->applyHouseStyle(html: '<p>x</p>', options: []));
+		$this->assertSame(expected: '<p>x</p>', actual: (new PdfHouseStyle())->apply(html: '<p>x</p>', options: []));
 		$this->assertSame(
 			expected: '<p>x</p>',
-			actual: $this->service->applyHouseStyle(html: '<p>x</p>', options: ['fonts' => 'Arial', 'coverImage' => ' '])
+			actual: (new PdfHouseStyle())->apply(html: '<p>x</p>', options: ['fonts' => 'Arial', 'coverImage' => ' '])
 		);
 
 	}//end testApplyHouseStyleLeavesHtmlAloneWithoutAssets()
@@ -386,7 +387,7 @@ class PdfServiceTest extends TestCase {
 	public function testApplyHouseStyleIgnoresMalformedFontRoles(): void {
 		$this->assertSame(
 			'<p>x</p>',
-			$this->service->applyHouseStyle(html: '<p>x</p>', options: ['fonts' => ['body' => 'Arial', 'heading' => ['family' => 7]]])
+			(new PdfHouseStyle())->apply(html: '<p>x</p>', options: ['fonts' => ['body' => 'Arial', 'heading' => ['family' => 7]]])
 		);
 
 	}//end testApplyHouseStyleIgnoresMalformedFontRoles()

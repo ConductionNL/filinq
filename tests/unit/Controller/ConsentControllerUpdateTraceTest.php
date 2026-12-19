@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Filinq\Controller\ConsentController
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\ConsentAccess::class)]
 class ConsentControllerUpdateTraceTest extends TestCase {
 
 	private const CONFIG = ['register' => 'filinq', 'schema' => 'consent'];

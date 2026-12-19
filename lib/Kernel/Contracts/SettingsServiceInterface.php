@@ -49,6 +49,15 @@ interface SettingsServiceInterface {
 	public function getObjectService(): ?ObjectService;
 
 	/**
+	 * OpenRegister's lifecycle transition engine, or null when this OpenRegister has none.
+	 *
+	 * @return object|null The engine, exposing `transitionAsSystem()`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md#requirement-a-cancelled-request-must-be-visibly-cancelled-and-must-not-be-re-signable
+	 */
+	public function getTransitionEngine(): ?object;
+
+	/**
 	 * Initializes the app with all required components
 	 *
 	 * @return array<string, mixed> The initialization results

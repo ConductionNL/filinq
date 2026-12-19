@@ -22,7 +22,7 @@ namespace OCA\Filinq\Controller;
 
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\AppIdentity;
-use OCA\Filinq\Service\Review\ScopeRedactionService;
+use OCA\Filinq\Kernel\Contracts\ScopeRedactionServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -57,7 +57,7 @@ class ScopeRedactionController extends Controller {
 	 * @param IRequest              $request     The request.
 	 * @param IUserSession          $userSession The signed-in user.
 	 * @param IRootFolder           $rootFolder  The file tree.
-	 * @param ScopeRedactionService $scopes      Reads, validates and commits decisions.
+	 * @param ScopeRedactionServiceInterface $scopes      Reads, validates and commits decisions.
 	 * @param LoggerInterface       $logger      Logger for failures.
 	 *
 	 * @return void
@@ -66,7 +66,7 @@ class ScopeRedactionController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly IRootFolder $rootFolder,
-		private readonly ScopeRedactionService $scopes,
+		private readonly ScopeRedactionServiceInterface $scopes,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

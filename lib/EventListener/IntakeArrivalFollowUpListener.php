@@ -22,11 +22,11 @@ declare(strict_types=1);
 namespace OCA\Filinq\EventListener;
 
 use DateTimeImmutable;
-use OCA\Filinq\Service\Intake\AnsweringRegistration;
-use OCA\Filinq\Service\IntakeAcknowledgementService;
-use OCA\Filinq\Service\IntakeDefaultRuleService;
-use OCA\Filinq\Service\IntakeRepository;
-use OCA\Filinq\Service\ReceivedStampService;
+use OCA\Filinq\Kernel\Contracts\AnsweringRegistrationInterface;
+use OCA\Filinq\Kernel\Contracts\IntakeAcknowledgementServiceInterface;
+use OCA\Filinq\Kernel\Contracts\IntakeDefaultRuleServiceInterface;
+use OCA\Filinq\Kernel\Contracts\IntakeRepositoryInterface;
+use OCA\Filinq\Kernel\Contracts\ReceivedStampServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
@@ -47,21 +47,21 @@ class IntakeArrivalFollowUpListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface           $container       Resolves openregister's schema mapper.
-	 * @param IntakeDefaultRuleService     $rules           The rule the document names.
-	 * @param IntakeAcknowledgementService $acknowledgement Tells the sender.
-	 * @param IntakeRepository             $repository      Writes the outcome.
+	 * @param IntakeDefaultRuleServiceInterface     $rules           The rule the document names.
+	 * @param IntakeAcknowledgementServiceInterface $acknowledgement Tells the sender.
+	 * @param IntakeRepositoryInterface             $repository      Writes the outcome.
 	 * @param LoggerInterface              $logger          Records a follow-up that failed.
-	 * @param ReceivedStampService|null    $stamp           Makes the stamped copy; absent, none is made.
-	 * @param AnsweringRegistration|null   $registrations   Finds the inbound registration; absent, the date only.
+	 * @param ReceivedStampServiceInterface|null    $stamp           Makes the stamped copy; absent, none is made.
+	 * @param AnsweringRegistrationInterface|null   $registrations   Finds the inbound registration; absent, the date only.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly IntakeDefaultRuleService $rules,
-		private readonly IntakeAcknowledgementService $acknowledgement,
-		private readonly IntakeRepository $repository,
+		private readonly IntakeDefaultRuleServiceInterface $rules,
+		private readonly IntakeAcknowledgementServiceInterface $acknowledgement,
+		private readonly IntakeRepositoryInterface $repository,
 		private readonly LoggerInterface $logger,
-		private readonly ReceivedStampService|null $stamp = null,
-		private readonly AnsweringRegistration|null $registrations = null,
+		private readonly ReceivedStampServiceInterface|null $stamp = null,
+		private readonly AnsweringRegistrationInterface|null $registrations = null,
 	) {
 	}//end __construct()
 
@@ -264,7 +264,7 @@ class IntakeArrivalFollowUpListener implements IEventListener {
 	 * @return bool
 	 */
 	private function isIntakeDocument(string $schema): bool {
-		if ($schema === IntakeRepository::SCHEMA) {
+		if ($schema === IntakeRepositoryInterface::SCHEMA) {
 			return true;
 		}
 
@@ -273,7 +273,7 @@ class IntakeArrivalFollowUpListener implements IEventListener {
 		}
 
 		try {
-			return $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper')->find($schema)->getSlug() === IntakeRepository::SCHEMA;
+			return $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper')->find($schema)->getSlug() === IntakeRepositoryInterface::SCHEMA;
 		} catch (Throwable) {
 			return false;
 		}

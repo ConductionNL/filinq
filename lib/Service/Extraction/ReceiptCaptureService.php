@@ -33,6 +33,7 @@ namespace OCA\Filinq\Service\Extraction;
 use OCA\Filinq\Exception\ReceiptCaptureRefusedException;
 use OCA\Filinq\Exception\UploadRefusedException;
 use OCA\Filinq\Kernel\Contracts\FinancialExtractionServiceInterface;
+use OCA\Filinq\Kernel\Contracts\ReceiptCaptureServiceInterface;
 use OCA\Filinq\Kernel\Contracts\UploadPolicyServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\Folder;
@@ -43,7 +44,7 @@ use OCP\Files\IRootFolder;
  *
  * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/tasks.md#task-2.1
  */
-class ReceiptCaptureService {
+class ReceiptCaptureService implements ReceiptCaptureServiceInterface {
 
 	/**
 	 * The largest photo taken, in bytes.

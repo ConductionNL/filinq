@@ -37,6 +37,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\SignedArtifactProducer
  * @uses \OCA\Filinq\Service\Signing\RecipientRole
+ * @uses \OCA\Filinq\Service\Signing\RecipientSplit
  */
 class SignedArtifactProducerTailTest extends TestCase {
 

@@ -22,10 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Draft;
 
-use DateInterval;
-use DateTimeInterface;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\CorrespondenceServiceInterface;
+use OCA\Filinq\Kernel\Contracts\DocumentDraftServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
@@ -46,18 +45,12 @@ use OCP\AppFramework\Utility\ITimeFactory;
  *
  * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.1
  */
-class DocumentDraftService {
+class DocumentDraftService implements DocumentDraftServiceInterface {
 
 	/**
 	 * Days a draft lives after its last save.
 	 */
 	public const LIFETIME_DAYS = 30;
-
-	/**
-	 * The register and schema of a draft.
-	 */
-	public const REGISTER = 'filinq';
-	public const SCHEMA   = 'documentDraft';
 
 	/**
 	 * The answer for a template with a plain-language version.
@@ -183,8 +176,7 @@ class DocumentDraftService {
 			html: $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? '')),
 			dataRefs: $dataRefs,
 			options: $options,
-			recordFields: ['draftId' => $draftId, 'editedBy' => $userId],
-			log: $isLetter === false
+			recordFields: $this->unlessLetter(isLetter: $isLetter, fields: ['draftId' => $draftId, 'editedBy' => $userId])
 		);
 
 		$record = $result['metadata'];
@@ -213,6 +205,22 @@ class DocumentDraftService {
 
 		return $result + ['draftId' => $draftId, 'recordId' => $recordId];
 	}//end finish()
+
+	/**
+	 * The generatedDocument fields, or none for a letter: a letter is recorded as correspondence instead.
+	 *
+	 * @param bool                 $isLetter Whether the draft is a letter.
+	 * @param array<string, mixed> $fields   The fields to record.
+	 *
+	 * @return array<string, mixed>|null The fields, or null for a letter.
+	 */
+	private function unlessLetter(bool $isLetter, array $fields): ?array {
+		if ($isLetter === true) {
+			return null;
+		}
+
+		return $fields;
+	}//end unlessLetter()
 
 	/**
 	 * Load a draft through OpenRegister's access rules and require the user to own it.
@@ -295,7 +303,7 @@ class DocumentDraftService {
 	 * @return string ISO 8601.
 	 */
 	private function expiresAt(): string {
-		return $this->time->now()->add(new DateInterval('P' . self::LIFETIME_DAYS . 'D'))->format(DateTimeInterface::ATOM);
+		return $this->time->now()->modify('+' . self::LIFETIME_DAYS . ' days')->format(DATE_ATOM);
 	}//end expiresAt()
 
 	/**

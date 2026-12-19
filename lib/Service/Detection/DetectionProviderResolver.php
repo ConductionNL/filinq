@@ -103,7 +103,7 @@ class DetectionProviderResolver {
 	 */
 	public function run(?string $organisationUuid, DetectionRequest $request): DetectionResult {
 		$provider = $this->forOrganisation(organisationUuid: $organisationUuid);
-		if ($provider->id() !== LlmDetectionProvider::ID) {
+		if ($provider->providerId() !== LlmDetectionProvider::ID) {
 			return $this->defaultProvider->detect(request: $request, text: '');
 		}
 
@@ -228,7 +228,6 @@ class DetectionProviderResolver {
 		return new DetectionResult(
 			entities: $default->entities,
 			providerUsed: $default->providerUsed,
-			fellBack: true,
 			warning: $this->l10n->t('LLM detection unavailable. Fell back to the default detection; results may miss context-dependent entities.')
 		);
 	}//end fallBack()

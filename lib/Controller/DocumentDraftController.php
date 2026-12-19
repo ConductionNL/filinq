@@ -25,7 +25,7 @@ namespace OCA\Filinq\Controller;
 use Exception;
 use OCA\Filinq\Controller\Support\ControllerFeedback;
 use OCA\Filinq\Exception\ErrorDetailsInterface;
-use OCA\Filinq\Service\Draft\DocumentDraftService;
+use OCA\Filinq\Kernel\Contracts\DocumentDraftServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -57,14 +57,14 @@ class DocumentDraftController extends Controller {
 	 *
 	 * @param string               $appName     The app name.
 	 * @param IRequest             $request     The request.
-	 * @param DocumentDraftService $drafts      Creates and finishes drafts.
+	 * @param DocumentDraftServiceInterface $drafts      Creates and finishes drafts.
 	 * @param IUserSession         $userSession The session.
 	 * @param ControllerFeedback   $feedback    Translations and the logger.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly DocumentDraftService $drafts,
+		private readonly DocumentDraftServiceInterface $drafts,
 		private readonly IUserSession $userSession,
 		private readonly ControllerFeedback $feedback,
 	) {

@@ -58,6 +58,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Filinq\Service\ScanBatchRepository::class)]
 #[UsesClass(\OCA\Filinq\Service\StoredRecordFields::class)]
 #[UsesClass(\OCA\Filinq\Service\Support\LanguageMapText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DocumentCopyAudit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\FinalDocumentRows::class)]
 class DocumentCopyServiceTest extends TestCase {
 
 	/**
@@ -199,8 +201,7 @@ class DocumentCopyServiceTest extends TestCase {
 			documents: new FinalDocumentRepository($resolver, $this->createMock(LoggerInterface::class)),
 			rootFolder: $root,
 			userSession: $session,
-			auditTrail: $audit,
-			logger: ($options['logger'] ?? $this->createMock(LoggerInterface::class))
+			audits: new \OCA\Filinq\Service\DocumentCopyAudit($resolver, $audit, ($options['logger'] ?? $this->createMock(LoggerInterface::class)))
 		);
 
 	}//end service()

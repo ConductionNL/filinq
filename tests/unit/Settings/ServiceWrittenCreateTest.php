@@ -67,7 +67,7 @@ class ServiceWrittenCreateTest extends TestCase {
 	 * @var list<string>
 	 */
 	private const UNOWNED_WRITERS = [
-		'lib/Service/FinalDocumentRepository.php',
+		'lib/Service/FinalDocumentRows.php',
 		'lib/Service/Publication/PublicationStore.php',
 		'lib/Service/ProhibitionOverrideCommitter.php',
 		'lib/Service/SigningService.php',

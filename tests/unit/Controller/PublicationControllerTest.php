@@ -20,8 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Controller;
 
+use OCA\Filinq\Controller\PublicationCatalogController;
 use OCA\Filinq\Controller\PublicationController;
+use OCA\Filinq\Controller\PublicationDeliveryController;
 use OCA\Filinq\Controller\Support\PublicationFlow;
+use OCA\Filinq\Controller\Support\PublishedCopyDelivery;
 use OCA\Filinq\Service\Publication\ActivePublicationList;
 use OCA\Filinq\Service\Publication\OpenCatalogiPlatform;
 use OCA\Filinq\Service\Publication\PublicationAccess;
@@ -68,8 +71,10 @@ class PublicationControllerTest extends TestCase {
 	 * @param DownloadAgreementGateInterface|null $agreements The download conditions
 	 * @param DocumentActionAudit|null   $audit      The download audit
 	 * @param bool                       $activeList Whether the active-publication list is wired
+	 * @param bool                       $delivery   Whether to build the delivery controller (download)
+	 * @param bool                       $catalog    Whether to build the catalog controller (categories and active list)
 	 *
-	 * @return PublicationController
+	 * @return PublicationController|PublicationDeliveryController
 	 */
 	private function controller(
 		PublicationPipelineService $pipeline,
@@ -80,8 +85,10 @@ class PublicationControllerTest extends TestCase {
 		?array $records = null,
 		?DownloadAgreementGateInterface $agreements = null,
 		?DocumentActionAudit $audit = null,
-		bool $activeList = true
-	): PublicationController {
+		bool $activeList = true,
+		bool $delivery = false,
+		bool $catalog = false
+	): PublicationController|PublicationDeliveryController|PublicationCatalogController {
 		$store = $this->createMock(PublicationStore::class);
 		$store->method('findRecord')->willReturn($record);
 		$store->method('listRecords')->willReturn($records ?? [['uuid' => 'mine', 'documentFileRef' => '42'], ['uuid' => 'theirs', 'documentFileRef' => '99']]);
@@ -108,15 +115,38 @@ class PublicationControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
 
-		return new PublicationController(
+		if ($catalog === true) {
+			return new PublicationCatalogController(
+				$request,
+				new PublicationFlow(pipeline: $pipeline, store: $store, active: ($activeList === true) ? new ActivePublicationList($config) : null),
+				($platform ?? $this->createMock(OpenCatalogiPlatform::class)),
+				new PublicationAccess(rootFolder: $root, groups: $groups, appConfig: $config),
+				$session
+			);
+		}
+
+		if ($delivery === false) {
+			return new PublicationController(
+				$request,
+				new PublicationFlow(pipeline: $pipeline, store: $store, active: ($activeList === true) ? new ActivePublicationList($config) : null),
+				($platform ?? $this->createMock(OpenCatalogiPlatform::class)),
+				new PublicationAccess(rootFolder: $root, groups: $groups, appConfig: $config),
+				$session,
+				new NullLogger()
+			);
+		}
+
+		return new PublicationDeliveryController(
 			$request,
 			new PublicationFlow(pipeline: $pipeline, store: $store, active: ($activeList === true) ? new ActivePublicationList($config) : null),
-			($platform ?? $this->createMock(OpenCatalogiPlatform::class)),
 			new PublicationAccess(rootFolder: $root, groups: $groups, appConfig: $config),
 			$session,
-			new NullLogger(),
-			$agreements,
-			($audit === null) ? null : new DocumentDownloadLog(new DocumentDownloadRecorder(), $audit, $session, new NullLogger())
+			new PublishedCopyDelivery(
+				($platform ?? $this->createMock(OpenCatalogiPlatform::class)),
+				new NullLogger(),
+				$agreements,
+				($audit === null) ? null : new DocumentDownloadLog(new DocumentDownloadRecorder(), $audit, $session, new NullLogger())
+			)
 		);
 
 	}//end controller()
@@ -173,7 +203,8 @@ class PublicationControllerTest extends TestCase {
 
 		$controller = $this->controller(pipeline: $pipeline, record: ['uuid' => 'mine', 'documentFileRef' => '42'], platform: $platform);
 
-		$this->assertSame('infocat009', $controller->categories()->getData()['results'][0]['code']);
+		$catalog = $this->controller(pipeline: $pipeline, record: ['uuid' => 'mine', 'documentFileRef' => '42'], platform: $platform, catalog: true);
+		$this->assertSame('infocat009', $catalog->categories()->getData()['results'][0]['code']);
 		$this->assertSame('ready', $controller->readiness('mine')->getData()['status']);
 		$this->assertSame(400, $controller->destructionDate('mine')->getStatus());
 
@@ -190,14 +221,20 @@ class PublicationControllerTest extends TestCase {
 	 */
 	public function testNoRouteChangesTheLog(): void {
 		$routes = require __DIR__ . '/../../../appinfo/routes.php';
-		$publication = array_values(array_filter($routes['routes'], static fn (array $r): bool => str_starts_with($r['name'], 'publication#')));
+		$publication = array_values(array_filter($routes['routes'], static fn (array $r): bool => preg_match('/^publication(Delivery|Catalog)?#/', $r['name']) === 1));
 
 		// Each route is declared once and served at its /api/v1/ twin too (ApiPathAliasesTest).
 		$this->assertCount(expectedCount: 24, haystack: $publication);
 		foreach ($publication as $route) {
 			$this->assertStringNotContainsString('log', $route['url']);
 			$this->assertNotSame('DELETE', $route['verb']);
-			$this->assertTrue(method_exists(PublicationController::class, explode('#', $route['name'])[1]), $route['name']);
+			[$name, $method] = explode('#', $route['name']);
+			$class = match ($name) {
+				'publicationDelivery' => PublicationDeliveryController::class,
+				'publicationCatalog' => PublicationCatalogController::class,
+				default => PublicationController::class,
+			};
+			$this->assertTrue(method_exists($class, $method), $route['name']);
 		}
 
 	}//end testNoRouteChangesTheLog()
@@ -321,7 +358,7 @@ class PublicationControllerTest extends TestCase {
 			['uuid' => 'theirs', 'documentFileRef' => '99', 'wooCategory' => 'c_active', 'status' => 'published'],
 		];
 
-		$data = $this->controller(pipeline: $pipeline, record: null, records: $records)->active()->getData();
+		$data = $this->controller(pipeline: $pipeline, record: null, records: $records, catalog: true)->active()->getData();
 
 		$this->assertSame(['c_active'], $data['categories']);
 		$this->assertCount(1, $data['results']);
@@ -359,7 +396,7 @@ class PublicationControllerTest extends TestCase {
 			}
 		);
 
-		$controller = $this->controller(pipeline: $pipeline, record: $record, platform: $platform, agreements: $agreements);
+		$controller = $this->controller(pipeline: $pipeline, record: $record, platform: $platform, agreements: $agreements, delivery: true);
 
 		$refused = $controller->download('mine');
 		$this->assertSame(409, $refused->getStatus());
@@ -373,11 +410,11 @@ class PublicationControllerTest extends TestCase {
 		$this->assertSame('%PDF-redacted', $served->getData());
 		$this->assertStringContainsString('besluit-geanonimiseerd.pdf', (string) ($served->getHeaders()['Content-Disposition'] ?? ''));
 
-		$draft = $this->controller(pipeline: $pipeline, record: ['status' => 'draft'] + $record, platform: $platform, agreements: $agreements);
+		$draft = $this->controller(pipeline: $pipeline, record: ['status' => 'draft'] + $record, platform: $platform, agreements: $agreements, delivery: true);
 		$this->assertSame(404, $draft->download('mine')->getStatus());
-		$theirs = $this->controller(pipeline: $pipeline, record: ['documentFileRef' => '99'] + $record, platform: $platform, agreements: $agreements);
+		$theirs = $this->controller(pipeline: $pipeline, record: ['documentFileRef' => '99'] + $record, platform: $platform, agreements: $agreements, delivery: true);
 		$this->assertSame(404, $theirs->download('mine')->getStatus());
-		$this->assertSame(503, $this->controller(pipeline: $pipeline, record: $record, platform: $platform)->download('mine')->getStatus());
+		$this->assertSame(503, $this->controller(pipeline: $pipeline, record: $record, platform: $platform, delivery: true)->download('mine')->getStatus());
 
 	}//end testADownloadWaitsForTheAcceptedAgreement()
 	/**
@@ -408,12 +445,12 @@ class PublicationControllerTest extends TestCase {
 			$this->callback(static fn (array $context): bool => $context['route'] === 'ui' && $context['identity'] === 'anna' && $context['version'] === '')
 		)->willReturn(true);
 
-		$served = $this->controller(pipeline: $pipeline, record: $record, platform: $platform, agreements: $agreements, audit: $audit)->download('mine');
+		$served = $this->controller(pipeline: $pipeline, record: $record, platform: $platform, agreements: $agreements, audit: $audit, delivery: true)->download('mine');
 		$this->assertSame(200, $served->getStatus());
 
 		$never = $this->createMock(DocumentActionAudit::class);
 		$never->expects($this->never())->method('record');
-		$draft = $this->controller(pipeline: $pipeline, record: ['status' => 'draft'] + $record, platform: $platform, agreements: $agreements, audit: $never);
+		$draft = $this->controller(pipeline: $pipeline, record: ['status' => 'draft'] + $record, platform: $platform, agreements: $agreements, audit: $never, delivery: true);
 		$this->assertSame(404, $draft->download('mine')->getStatus());
 
 	}//end testAServedCopyIsRecordedOnce()
@@ -424,7 +461,7 @@ class PublicationControllerTest extends TestCase {
 	 */
 	public function testTheActiveListIsEmptyWithoutItsConfiguration(): void {
 		$pipeline = $this->createMock(PublicationPipelineService::class);
-		$response = $this->controller(pipeline: $pipeline, record: null, activeList: false)->active();
+		$response = $this->controller(pipeline: $pipeline, record: null, activeList: false, catalog: true)->active();
 
 		$this->assertSame(['results' => [], 'categories' => []], $response->getData());
 
@@ -445,7 +482,7 @@ class PublicationControllerTest extends TestCase {
 		$never = $this->createMock(DocumentActionAudit::class);
 		$never->expects($this->never())->method('record');
 
-		$response = $this->controller(pipeline: $pipeline, record: $record, platform: $platform, agreements: $agreements, audit: $never);
+		$response = $this->controller(pipeline: $pipeline, record: $record, platform: $platform, agreements: $agreements, audit: $never, delivery: true);
 
 		$this->assertSame(404, $response->download('mine')->getStatus());
 

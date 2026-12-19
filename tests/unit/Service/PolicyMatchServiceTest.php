@@ -317,6 +317,32 @@ class PolicyMatchServiceTest extends TestCase {
 	}//end testNormalizedRuleStripsCaseAndAccents()
 
 	/**
+	 * A normalized rule matches a detected name with a double space or stray edge whitespace.
+	 *
+	 * @return void
+	 */
+	public function testNormalizedRuleCollapsesWhitespaceRuns(): void {
+		if (extension_loaded('intl') === false) {
+			self::markTestSkipped('ext-intl not available — accent-stripping normalizer not functional');
+		}
+
+		$svc = $this->buildService([
+			[
+				'@self' => ['id' => 'rule-ws'],
+				'active' => true,
+				'entityType' => 'PERSON',
+				'primaryName' => 'Andre',
+				'matchRules' => [['type' => 'normalized', 'value' => 'andre dupont']],
+			],
+		]);
+
+		self::assertNotNull($svc->match('André  Dupont', 'PERSON'));
+		self::assertNotNull($svc->match("ANDRE\t Dupont ", 'PERSON'));
+		self::assertNull($svc->match('Andre Dupond', 'PERSON'));
+
+	}//end testNormalizedRuleCollapsesWhitespaceRuns()
+
+	/**
 	 * BSN-type rule resolves through resolvedIdentifiers.bsn; missing BSN never matches.
 	 *
 	 * @return void

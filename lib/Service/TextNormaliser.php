@@ -76,12 +76,24 @@ class TextNormaliser {
 		if ($transliterator !== null) {
 			$transliterated = transliterator_transliterate($transliterator, $value);
 			if (is_string($transliterated) === true) {
-				return trim($transliterated);
+				return $this->collapseWhitespace(value: $transliterated);
 			}
 		}
 
-		return trim(mb_strtolower($value));
+		return $this->collapseWhitespace(value: mb_strtolower($value));
 	}//end normalise()
+
+	/**
+	 * Trim a value and fold every run of whitespace into one space.
+	 *
+	 * @param string $value The text to tidy.
+	 *
+	 * @return string The trimmed text with single spaces.
+	 */
+	private function collapseWhitespace(string $value): string {
+		$collapsed = preg_replace('/\s+/u', ' ', $value);
+		return trim($collapsed ?? $value);
+	}//end collapseWhitespace()
 
 	/**
 	 * Resolve the transliterator once per instance.
