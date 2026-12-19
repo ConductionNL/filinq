@@ -65,6 +65,8 @@ Provides CRUD operations for reusable Twig/HTML templates stored as OpenRegister
 Templates are stored as OpenRegister objects with defined properties for name, content, namespace, page configuration, and an optional stable slug for lookup by external callers.
 
 #### Scenario: Template schema in OpenRegister
+
+<!-- @e2e exclude covered by tests/unit/Settings/DocumentProductionSchemaTest.php::testTheTemplateSchemaCarriesItsPropertiesAndIsSearchable (phpunit) — the register file is imported by OpenRegister and has no rendered surface; the test asserts the template schema lists name, description, content, namespace, format, orientation, slug and tenantId, is flagged searchable and is listed on the filinq register -->
 - GIVEN Filinq boots and imports filinq_register.json
 - WHEN the template schema is created
 - THEN it contains properties: name, description, content, namespace, format, orientation, slug, tenantId
@@ -76,11 +78,15 @@ Templates are stored as OpenRegister objects with defined properties for name, c
 - THEN a 400 error is returned with the missing field name
 
 #### Scenario: Page format defaults
+
+<!-- @e2e exclude covered by tests/unit/Settings/DocumentProductionSchemaTest.php::testATemplateWithoutAFormatIsSavedAsA4Portrait (phpunit) — the default is a register schema rule with no rendered surface; the test asserts the template schema defaults format to A4 and orientation to P and requires neither -->
 - GIVEN a template created without format or orientation
 - WHEN the template is saved
 - THEN `format` defaults to `A4` and `orientation` defaults to `P`
 
 #### Scenario: Slug is optional and namespace-scoped
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateSlugResolverTest.php::testAssertAvailableSearchesOnlyTheNamespaceAskedFor + tests/unit/Service/TemplateSlugResolverTest.php::testAssertAvailableAllowsSameSlugForDifferentTenant (phpunit) — no rendered surface; the tests assert the slug availability search is scoped to the asked namespace (and tenant) and that an empty answer accepts the slug -->
 - GIVEN two templates in different namespaces both set `slug: "report-card"`
 - WHEN both are saved
 - THEN both saves succeed (slug uniqueness is per namespace, not global)

@@ -251,11 +251,15 @@ Templates MUST support versioning so that generated documents can reference the 
 The system MUST expose REST API endpoints for single and bulk document generation, preview, and job status.
 
 #### Scenario: Single document generation
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateDocumentPdf (phpunit) — the endpoint is a thin wrapper without a rendered surface; the test asserts a generated PDF comes back with its format, content and metadata -->
 - GIVEN an authenticated user
 - WHEN POST /api/documents/generate is called with templateId and data references
 - THEN the document is generated and returned with metadata
 
 #### Scenario: Bulk document generation
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateBulkAsyncForLargeBatch + tests/unit/Service/DocumentServiceTest.php::testJobStatusIsStoredAndReadBack (phpunit) — no rendered surface; the tests assert a large batch is queued with a job id and total, and that the job status is stored and read back by id -->
 - GIVEN an authenticated user with 20 object IDs
 - WHEN POST /api/documents/generate/bulk is called
 - THEN a job ID is returned for async processing

@@ -212,6 +212,8 @@ make the record not ready when it is `blocking`. A missing report SHALL count
 as not passed.
 
 #### Scenario: a failing PDF warns before hand-off
+
+<!-- @e2e exclude covered by tests/unit/Service/Publication/PublicationReadinessTest.php::testAFailedPdfUaVerdictIsAReason (phpunit) — the readiness rule has no browser-only part; the test asserts readinessReasons names the failing file and its PDF/UA failure and that the record carries the warning gate while staying ready at the default severity -->
 - GIVEN a Woo record whose PDF is tagged `pdfua-niet-conform` and the default severity
 - WHEN readiness is evaluated
 - THEN `readinessReasons` names the file and the PDF/UA failure, and the hand-off shows the warning
