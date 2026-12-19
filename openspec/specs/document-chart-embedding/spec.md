@@ -21,12 +21,16 @@ override, a dangling relationship or a mismatched id produces a document the sui
 
 #### Scenario: The relationship id matches between the rels and the drawing
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/ChartCodecTest.php::testTheRelationshipIdMatchesBetweenRelsAndDrawing (phpunit) — the codec has no rendered surface; the test asserts the same id in the relationships part and in the drawing -->
+
 - **GIVEN** a chart embedded into a document
 - **WHEN** the package is inspected
 - **THEN** the relationships part MUST declare the id
 - **AND** the drawing in the body MUST reference the same id
 
 #### Scenario: The content type is declared
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/ChartCodecTest.php::testTheContentTypeOverrideIsDeclared (phpunit) — the codec has no rendered surface; the test asserts the Override for the chart part and the DrawingML chart content type -->
 
 - **GIVEN** a chart embedded into a document
 - **WHEN** `[Content_Types].xml` is inspected
@@ -41,12 +45,16 @@ document that already has several.
 
 #### Scenario: A document with six relationships gets the seventh
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/ChartCodecTest.php::testAnExistingRelationshipIsNeverOverwritten (phpunit) — the codec has no rendered surface; the test asserts rId7 and that rId1 to rId6 survive -->
+
 - **GIVEN** a document already carrying six relationships
 - **WHEN** a chart is embedded
 - **THEN** the chart MUST take `rId7`
 - **AND** all six pre-existing relationships MUST survive unchanged
 
 #### Scenario: A second chart collides with neither the first nor its relationship
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/ChartCodecTest.php::testASecondChartDoesNotCollideWithTheFirst (phpunit) — the codec has no rendered surface; the test asserts chart2 and a different relationship id, and that chart1 survives -->
 
 - **GIVEN** a document that already contains one embedded chart
 - **WHEN** a second is embedded
@@ -67,11 +75,15 @@ axes opens with a repair prompt.
 
 #### Scenario: A short series is refused
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/ChartCodecTest.php::testAMismatchedSeriesLengthIsRefused (phpunit) — the codec has no rendered surface; the test asserts the refusal names 2 values against 3 categories -->
+
 - **GIVEN** three categories and a series carrying two values
 - **WHEN** the chart is embedded
 - **THEN** the system MUST refuse, naming both counts
 
 #### Scenario: A pie chart carries no axes
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/ChartCodecTest.php::testAPieChartCarriesNoAxes (phpunit) — the codec has no rendered surface; the test asserts the pie chart part holds no axis -->
 
 - **GIVEN** a pie chart
 - **WHEN** the chart part is inspected
@@ -88,11 +100,15 @@ and nothing written.
 
 #### Scenario: An appended chart precedes the section properties
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/ChartCodecTest.php::testTheDrawingIsPlacedBeforeTheSectionProperties (phpunit) — the codec has no rendered surface; the test asserts the drawing sits before the section properties -->
+
 - **GIVEN** a document whose body ends with section properties
 - **WHEN** a chart is appended
 - **THEN** the drawing MUST appear before the section properties
 
 #### Scenario: An unresolvable anchor is refused
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/ChartCodecTest.php::testAnUnresolvableAnchorIsRefused (phpunit) — the codec has no rendered surface; the test asserts the refusal, and the codec returns no bytes when it throws -->
 
 - **GIVEN** an anchor matching no paragraph
 - **WHEN** a chart is embedded
@@ -105,6 +121,8 @@ message naming the limitation, rather than silently returning the document
 unchanged.
 
 #### Scenario: An ODF chart request is refused
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/ChartCodecTest.php::testOdfIsRefusedByName (phpunit) — the codec has no rendered surface; the test asserts the refusal names that an ODF chart is an embedded object -->
 
 - **GIVEN** an `.odt` document
 - **WHEN** a chart is requested

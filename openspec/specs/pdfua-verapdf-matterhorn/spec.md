@@ -164,6 +164,8 @@ one of the PDF/UA system tags on the file, as the scenarios state.
 
 #### Scenario: Exactly one PDF/UA tag per checked file
 
+<!-- @e2e exclude covered by tests/unit/BackgroundJob/PdfUaAttachCheckJobTest.php::testTheTagsAreExclusive, tests/unit/BackgroundJob/PdfUaAttachCheckJobTest.php::testNoValidatorTagsNotChecked and tests/unit/EventListener/PdfUaAttachListenerTest.php::testTheListenerOnlyQueues (phpunit) — the tag job has no rendered surface; the tests assert a rerun leaves exactly one of the three tags, a missing validator tags niet-gecontroleerd, and the listener only queues the job without reading the file -->
+
 - GIVEN a PDF whose attach check has run
 - WHEN its system tags are read
 - THEN it carries exactly one of `pdfua-conform`, `pdfua-niet-conform` or `pdfua-niet-gecontroleerd`, and the job removed the other two
