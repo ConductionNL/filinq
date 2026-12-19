@@ -137,7 +137,6 @@ class RequestCancellation {
 	private function cancelIfPending(SigningRecordReader $reader, string $signerId): void {
 		$objects = $this->settingsService->getObjectService();
 		$binding = $reader->signerBinding();
-		$target  = new ObjectFindTarget(register: $binding['register'], schema: $binding['schema']);
 		$signer  = $reader->toArray(
 			object: $objects->find(
 				id: $signerId,
@@ -147,7 +146,7 @@ class RequestCancellation {
 		);
 		if (($signer['status'] ?? '') === 'PENDING') {
 			$signer['status'] = 'CANCELLED';
-			$objects->saveObject(object: $signer, options: new ObjectSaveOptions(target: $target), _rbac: false);
+			$objects->saveObject(object: $signer, options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])), _rbac: false);
 		}
 	}//end cancelIfPending()
 
