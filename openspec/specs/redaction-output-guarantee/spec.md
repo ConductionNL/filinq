@@ -195,6 +195,8 @@ The review screens SHALL offer the reviewer an explicit action to mark the findi
 A folder or dossier anonymise SHALL send only the files whose findings a person checked, and SHALL list by name the files it left alone because nobody checked them.
 
 #### Scenario: Some files are not checked
+
+<!-- @e2e exclude covered by tests/vitest/folderAnonymizeRun.spec.js::anonymises only the checked files, with the summary (vitest, golden folderAnonymizeRun-checked-files-with-summary.json) — the run logic is asserted without a browser; the golden records anonymise requests for the two checked files only and the unchecked file listed under skippedUnreviewed -->
 - GIVEN a folder with one checked and one unchecked file
 - WHEN the folder is anonymised
 - THEN only the checked file is sent and the unchecked file is listed as still needing a check
