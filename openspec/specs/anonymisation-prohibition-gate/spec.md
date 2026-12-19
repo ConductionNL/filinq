@@ -64,6 +64,8 @@ The threshold (0.85) MUST be configurable via app config key `filinq.prohibition
 
 #### Scenario: Multiple high-confidence prohibitions missing
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRefusalBodyTest.php::testTheRefusalListsEveryMissingMatchAndWritesNothing (phpunit) — with three high-confidence matches and one sent, the gate refuses listing both missing entities, not just the first; the 422 status is the controller's translation of that exception -->
+
 - **GIVEN** a file with three detected entities matching prohibitions at high confidence
 - **AND** the anonymise payload includes only one of the three
 - **WHEN** the endpoint processes the request
@@ -104,6 +106,8 @@ The 422 response body MUST be JSON with shape:
 The `entityName` MUST be the canonical name from the OpenRegister `Entity` record, NOT the literal detected text in the document, NOT the prohibition rule's `primaryName`. The `ruleName` MUST be the prohibition rule's `primaryName`, included to help the operator understand WHY the entity is required to be anonymised.
 
 #### Scenario: 422 body uses canonical entity names
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRefusalBodyTest.php::testTheRefusalUsesTheCanonicalEntityName (phpunit) — the refusal carries the canonical entity name, the rule's primary name, the confidence and the rule id -->
 
 - **GIVEN** a file containing the literal text "P. Jansen" (detected at confidence 0.91), where the OpenRegister Entity record's canonical name is "Pieter Jansen", matching prohibition rule `R-PROHIBIT-1` whose `primaryName` is "Politiemedewerker undercover (Jansen)"
 - **AND** the anonymise payload does not include this entity
@@ -198,6 +202,8 @@ This change is read-only with respect to the `filinq` register. The gate consult
 - **AND** the `publicationProhibition` records are not modified
 
 #### Scenario: 422 creates no publicationConsent
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRefusalBodyTest.php::testTheRefusalListsEveryMissingMatchAndWritesNothing (phpunit) — a refused run performs no object write at all, so no publicationConsent is created or modified -->
 
 - **GIVEN** an anonymise request that fails the gate with 422
 - **WHEN** the response is returned
