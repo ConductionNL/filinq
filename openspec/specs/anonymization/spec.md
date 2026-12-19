@@ -602,6 +602,8 @@ Filinq MUST NOT persist bases locally. Single source of truth: the `EntityRelati
 
 #### Scenario: Stray `bases` field on a payload entry is silently ignored
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeSucceedsWhenBasesIsValidStringArray + tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeIgnoresStrayNonArrayBases (phpunit) — a controller rule with no rendered surface; the tests assert a payload entry carrying a bases field is answered 200 without an error, with the field reported under ignoredFields, and that the controller writes no relation -->
+
 - **GIVEN** a caller still using the old contract sends `entities: [{text: "Jan Janssen", entityType: "PERSON", key: "x", bases: ["uuid-a"]}]`
 - **WHEN** Filinq's controller processes it
 - **THEN** the call MUST succeed
