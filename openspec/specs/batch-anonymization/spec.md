@@ -158,6 +158,8 @@ The system SHALL anonymize all extracted files in a batch via `POST /api/anonymi
 - **THEN** the system returns HTTP 400 with error "No entities provided for anonymization"
 
 #### Scenario: Skip error files during batch anonymization
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchAnonymizeServiceTest.php::testAnonymizeBatchSkipsErrorFiles (phpunit) — a service rule that answers a list, with no screen of its own; the test asserts the error file is never anonymised and that skippedFiles is exactly its file id with the extraction reason, and goes red when the reason is lost -->
 - **WHEN** a batch contains files with status "error" from extraction
 - **THEN** those files are skipped during anonymization
 - **AND** the response includes a skippedFiles array listing the skipped file IDs and reasons
@@ -195,15 +197,21 @@ The system SHALL generate a CSV audit report via `GET /api/anonymization/batch/{
 The system SHALL support pre-configured entity category profiles stored in IAppConfig key `filinq_woo_entity_profiles`. The default WOO profile SHALL anonymize: PERSON, BSN, PHONE, EMAIL, IBAN, ADDRESS. The default WOO profile SHALL keep visible: ORGANIZATION, LOCATION, DATE. Profiles SHALL be retrievable via `GET /api/anonymization/profiles` and configurable by admins via `PUT /api/anonymization/profiles`. The entity review step SHALL pre-select entities based on the active profile.
 
 #### Scenario: Retrieve default WOO profile
+
+<!-- @e2e exclude covered by tests/unit/Service/WooProfileServiceTest.php::testGetProfileReturnsDefaultWhenNotConfigured (phpunit) — a service or controller rule behind an API route, with the review screen only reading its answer; the tests asserts the exact default anonymize and keep lists, and goes red when an entity type leaves the default -->
 - **WHEN** `GET /api/anonymization/profiles` is called and no custom profile exists
 - **THEN** the system returns the default WOO profile with anonymize=[PERSON, BSN, PHONE, EMAIL, IBAN, ADDRESS] and keep=[ORGANIZATION, LOCATION, DATE]
 
 #### Scenario: Admin updates entity profile
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerUpdateProfilesTest.php::testSavesOnlyTheTwoListsAndConfirms, tests/unit/Service/WooProfileServiceTest.php::testSaveProfileCallsSetValueString and tests/unit/Service/WooProfileServiceTest.php::testGetProfileReturnsStoredProfile (phpunit) — a service or controller rule behind an API route, with the review screen only reading its answer; the tests assert the controller saves only the two lists and answers 200, the profile is written to IAppConfig under the profile key, and the stored profile is what is read back -->
 - **WHEN** an admin calls `PUT /api/anonymization/profiles` with a modified profile
 - **THEN** the profile is saved to IAppConfig
 - **AND** subsequent batch reviews use the updated profile for pre-selection
 
 #### Scenario: Non-admin cannot update profiles
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerProfileAuthTest.php::testUpdateProfilesIsAdminOnly and tests/unit/Controller/BatchAnonymizationControllerProfileAuthTest.php::testUpdateProfilesIsNotUserAccessible (phpunit) — a service or controller rule behind an API route, with the review screen only reading its answer; the tests assert the endpoint declares the Filinq admin setting and no user-accessible attribute, so Nextcloud answers 403 to a non-admin before the controller runs -->
 - **WHEN** a non-admin user calls `PUT /api/anonymization/profiles`
 - **THEN** the system returns HTTP 403
 
@@ -300,6 +308,8 @@ An administrator MUST be able to save several anonymisation profiles, each namin
 Rows: `red-profiles` (filinq matrix)
 
 #### Scenario: An invoice uses the invoice profile
+
+<!-- @e2e exclude covered by tests/unit/Service/WooProfileTypeProfilesTest.php::testAnInvoiceUsesTheInvoiceProfile (phpunit) — a service or controller rule behind an API route, with the review screen only reading its answer; the tests asserts bank account numbers are anonymised, organisations are kept and other types are not added, which is the pre-selection the review reads -->
 
 - GIVEN a profile for invoices that keeps organisations and anonymises bank account numbers
 - WHEN a reviewer opens an invoice in review
