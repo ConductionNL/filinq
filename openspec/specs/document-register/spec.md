@@ -224,11 +224,15 @@ The `filinq` register SHALL include the `anonymizationLink` schema. The schema S
 
 #### Scenario: Schema present in document register after version bump
 
+<!-- @e2e exclude covered by tests/unit/Settings/AnonymizationLinkSchemaTest.php::testTheLinkIsOnTheRegisterWithSevenYearsOfRetention (phpunit) — the import is OpenRegister's; the test asserts the shipped register lists anonymizationLink in the filinq register's schemas, which is what the import exposes -->
+
 - **WHEN** `SettingsInitializer::initialize()` runs against a fresh installation with `info.version "5.3.0"`
 - **THEN** the `filinq` register SHALL expose `anonymizationLink` in its `schemas` array
 - **AND** `objectService->getSchemas(register: 'filinq')` SHALL include `anonymizationLink`
 
 #### Scenario: AnonymizationLink archival after 7 years
+
+<!-- @e2e exclude covered by tests/unit/Settings/AnonymizationLinkSchemaTest.php::testTheLinkIsOnTheRegisterWithSevenYearsOfRetention (phpunit) — the retention is a register declaration that OpenRegister's archival job acts on; the test asserts the anonymizationLink schema declares x-openregister-archival with a P7Y default retention and the destroy action, and is listed on the filinq register -->
 
 - **GIVEN** `x-openregister-archival.retention: P7Y` is declared on the `anonymizationLink` schema
 - **WHEN** OR's archival background job runs
