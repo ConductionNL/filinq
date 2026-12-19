@@ -161,4 +161,80 @@ class McpReadDialectTest extends TestCase {
 		}
 
 	}//end testEveryDeclaredFilterIsAProperty()
+
+	/**
+	 * Signing status is answerable from process metadata, with no signature material among the properties read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#signing-status-is-still-answerable
+	 */
+	public function testSigningStatusIsAnswerableFromProcessMetadata(): void {
+		$schema = self::schemas()['signingRequest'];
+		$dialect = self::dialects()['signingRequest'];
+
+		foreach (['status', 'signatureLevel', 'provider', 'deadline'] as $property) {
+			$this->assertArrayHasKey($property, $schema['properties'], $property);
+		}
+
+		foreach (['status', 'signatureLevel', 'provider'] as $filter) {
+			$this->assertContains($filter, $dialect['tools']['search']['filters'], $filter);
+		}
+
+		$this->assertArrayNotHasKey('signerRecord', self::dialects());
+		$this->assertArrayNotHasKey('signingSession', self::dialects());
+
+	}//end testSigningStatusIsAnswerableFromProcessMetadata()
+
+	/**
+	 * Batch progress is read from the job's counts and status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#batch-progress-is-still-readable
+	 */
+	public function testBatchProgressIsReadableFromTheJobCounts(): void {
+		$schema = self::schemas()['batchCorrespondenceJob'];
+
+		foreach (['status', 'recipientCount', 'completedCount', 'errorCount'] as $property) {
+			$this->assertArrayHasKey($property, $schema['properties'], $property);
+		}
+
+		$this->assertSame(['search', 'get'], array_keys(self::dialects()['batchCorrespondenceJob']['tools']));
+
+	}//end testBatchProgressIsReadableFromTheJobCounts()
+
+	/**
+	 * The produced-document schemas carry references and status, never rendered bytes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#a-search-cannot-return-document-content
+	 */
+	public function testAProducedDocumentSchemaCarriesNoRenderedBytes(): void {
+		foreach (['correspondence', 'generatedDocument'] as $name) {
+			foreach (array_keys(self::schemas()[$name]['properties']) as $property) {
+				$this->assertDoesNotMatchRegularExpression('/^(content|body|binary|bytes|base64|documentBinary|html)$/i', $property, $name . '.' . $property);
+			}
+		}
+
+	}//end testAProducedDocumentSchemaCarriesNoRenderedBytes()
+
+	/**
+	 * No tool schema holds the path of an un-anonymised original, and the schema that does has no tool.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#redaction-cannot-be-reversed-through-mcp
+	 */
+	public function testNoToolSchemaCarriesTheSourceFilePathOfAnOriginal(): void {
+		$this->assertArrayHasKey('sourceFilePath', self::schemas()['anonymizationLink']['properties']);
+
+		foreach (array_keys(self::dialects()) as $name) {
+			$this->assertArrayNotHasKey('sourceFilePath', self::schemas()[$name]['properties'], $name);
+		}
+
+		$this->assertArrayNotHasKey('anonymizationLink', self::dialects());
+
+	}//end testNoToolSchemaCarriesTheSourceFilePathOfAnOriginal()
 }//end class
