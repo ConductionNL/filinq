@@ -44,6 +44,8 @@ collected via `require.context`, per ADR-037 — the prerequisite for adopting
 
 #### Scenario: Fragments replace the monolithic manifest.json
 
+<!-- @e2e exclude covered by tests/unit/Architecture/MenuManifestPipelineTest.php::testTheManifestIsSplitIntoFragments (phpunit; npm run check:manifest passes, 68 pages) — a source-level rule with no rendered surface; the test asserts the manifest content is split over several valid JSON fragments under src/manifest.d that the entry file loads -->
+
 - GIVEN the manifest content that previously lived entirely in
   `src/manifest.json`
 - WHEN this change ships
