@@ -76,6 +76,31 @@ class ConsentStatusEventsTest extends TestCase {
 	}//end testAConsentWithEvidenceIsRecorded()
 
 	/**
+	 * Recording an objection dates it and keeps the reason the caller gave.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-record-an-objection
+	 */
+	public function testAnObjectionIsDatedWhenItIsRecorded(): void {
+		$result = $this->apply(
+			changes: ['consentStatus' => 'objection_received', 'objectionReason' => 'I do not agree'],
+			evidence: 'Letter of 2 October'
+		);
+
+		$this->assertSame(expected: 'objection_received', actual: $result['consentStatus']);
+		$this->assertSame(expected: '2026-10-21T12:00:00+00:00', actual: $result['objectionReceivedAt']);
+		$this->assertSame(expected: 'I do not agree', actual: $result['objectionReason']);
+
+		$again = $this->apply(
+			changes: ['consentStatus' => 'objection_received'],
+			existing: ['consentStatus' => 'objection_received', 'objectionReceivedAt' => '2026-10-01T09:00:00+00:00'],
+		);
+		$this->assertArrayNotHasKey(key: 'objectionReceivedAt', array: $again);
+
+	}//end testAnObjectionIsDatedWhenItIsRecorded()
+
+	/**
 	 * Consent or an objection without evidence is refused.
 	 *
 	 * @return void

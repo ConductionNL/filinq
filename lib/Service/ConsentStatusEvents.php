@@ -97,6 +97,11 @@ class ConsentStatusEvents {
 			$changes['statusEvents'] = array_merge((array) ($existing['statusEvents'] ?? []), $events);
 		}
 
+		// An objection is dated by the move that records it.
+		if (($changes['consentStatus'] ?? null) === 'objection_received' && ($existing['consentStatus'] ?? 'pending') !== 'objection_received') {
+			$changes['objectionReceivedAt'] = $now->format(DateTimeInterface::ATOM);
+		}
+
 		return $changes;
 
 	}//end apply()
