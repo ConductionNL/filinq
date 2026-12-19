@@ -79,6 +79,9 @@ tool. The declared filters MUST be: `template` → `category`, `namespace`, `for
 `CorrespondenceService::generateIntoFiles()` MUST carry `#[McpTool(name: 'generateCorrespondence', scope: 'create', readOnlyHint: false, destructiveHint: false, idempotentHint: false)]`, save the letter in the invoking user's Files and answer its `fileId`, never the rendered bytes. `FilinqScannableServices` MUST include `CorrespondenceService::class`. It MUST stay Filinq's sole curated generation tool; every other curated tool MUST honour this spec's refusals with complete, honest hints.
 
 #### Scenario: The generation tool is discovered
+
+<!-- @e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testTheGenerationToolIsDiscoveredWithItsHints (phpunit) — reading FilinqScannableServices as OpenRegister's scanner does, generateCorrespondence is registered with scope create, readOnlyHint false, destructiveHint false, idempotentHint false -->
+
 - **WHEN** OpenRegister scans Filinq's `IMcpScannableServices` implementation
 - **THEN** the tool `filinq.generateCorrespondence` is registered
 - **AND** it reports `scope: create`, `readOnlyHint: false`, `destructiveHint: false`,

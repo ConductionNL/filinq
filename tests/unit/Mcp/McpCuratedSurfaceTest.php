@@ -90,4 +90,23 @@ class McpCuratedSurfaceTest extends TestCase {
 		}
 
 	}//end testNoCuratedToolGeneratesInBatch()
+
+	/**
+	 * The scanner registers generateCorrespondence as a create-scoped write that is neither destructive nor idempotent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#the-generation-tool-is-discovered
+	 */
+	public function testTheGenerationToolIsDiscoveredWithItsHints(): void {
+		$tools = self::tools();
+
+		$this->assertArrayHasKey('generateCorrespondence', $tools);
+		$tool = $tools['generateCorrespondence'];
+		$this->assertSame(
+			['create', false, false, false],
+			[$tool->scope, $tool->readOnlyHint, $tool->destructiveHint, $tool->idempotentHint]
+		);
+
+	}//end testTheGenerationToolIsDiscoveredWithItsHints()
 }//end class
