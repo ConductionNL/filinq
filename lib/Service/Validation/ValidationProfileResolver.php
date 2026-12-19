@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Validation;
 
+use OCA\Filinq\Kernel\Contracts\ValidationProfileResolverInterface;
 use OCA\Filinq\Service\DocumentValidationService;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/document-validation-checks/spec.md
  */
-class ValidationProfileResolver {
+class ValidationProfileResolver implements ValidationProfileResolverInterface {
 
 	/**
 	 * App config key for the validation profiles JSON.

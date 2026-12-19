@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\BackgroundJob;
 
 use OCA\Filinq\Kernel\Contracts\IntakeRepositoryInterface;
-use OCA\Filinq\Service\RegistryEnrichmentService;
+use OCA\Filinq\Kernel\Contracts\RegistryEnrichmentServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -51,7 +51,7 @@ class IntakeRegistryEnrichmentJob extends QueuedJob {
 	 *
 	 * @param ITimeFactory              $clock      The job clock.
 	 * @param IntakeRepositoryInterface $repository The intake document store.
-	 * @param RegistryEnrichmentService $enrichment The registry lookups.
+	 * @param RegistryEnrichmentServiceInterface $enrichment The registry lookups.
 	 * @param LoggerInterface           $logger     Diagnostics.
 	 *
 	 * @return void
@@ -59,7 +59,7 @@ class IntakeRegistryEnrichmentJob extends QueuedJob {
 	public function __construct(
 		ITimeFactory $clock,
 		private readonly IntakeRepositoryInterface $repository,
-		private readonly RegistryEnrichmentService $enrichment,
+		private readonly RegistryEnrichmentServiceInterface $enrichment,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $clock);

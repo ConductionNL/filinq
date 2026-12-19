@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\DocumentObjectServiceResolverInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
@@ -39,7 +40,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
-class DocumentObjectServiceResolver {
+class DocumentObjectServiceResolver implements DocumentObjectServiceResolverInterface {
 	/**
 	 * Constructor.
 	 *

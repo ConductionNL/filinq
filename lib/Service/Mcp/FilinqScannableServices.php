@@ -9,7 +9,7 @@
  * Declares which of Filinq's own service classes OpenRegister's
  * `AttributeToolScanner` may reflect for `#[McpTool]`-attributed methods.
  * Registered under the `OCA\OpenRegister\Mcp\IMcpScannableServices::filinq`
- * DI alias in `RegistrationBootstrap`.
+ * DI alias in `Application::register()`.
  *
  * Filinq ships NO hand-written `IMcpToolProvider`: every read is served by
  * OpenRegister's schema-derived tools from the `x-openregister-mcp` blocks in
@@ -26,8 +26,8 @@
  * write Hermiq holds for human approval. A mail-merge over N recipients is a
  * bulk personal-data operation.
  *
- * @category  Mcp
- * @package   OCA\Filinq\Mcp
+ * @category  Service
+ * @package   OCA\Filinq\Service\Mcp
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -39,7 +39,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Filinq\Mcp;
+namespace OCA\Filinq\Service\Mcp;
 
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\ConsentDecisionAgent;
@@ -52,8 +52,8 @@ use OCA\OpenRegister\Mcp\IMcpScannableServices;
 /**
  * Lists Filinq's `#[McpTool]`-attributed service classes.
  *
- * @category Mcp
- * @package  OCA\Filinq\Mcp
+ * @category Service
+ * @package  OCA\Filinq\Service\Mcp
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app

@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Exception\CorrespondenceSendRefused;
+use OCA\Filinq\Kernel\Contracts\CorrespondenceSendServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IConfig;
 use OCP\Mail\IMailer;
@@ -40,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-24-letter-email-sending/specs/letter-correspondence-generation/spec.md
  */
-class CorrespondenceSendService {
+class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 
 	/**
 	 * The refusal for a request that names no recipient.

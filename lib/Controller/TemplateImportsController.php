@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Controller;
 
 use Exception;
-use OCA\Filinq\Service\OfficeTemplate\TemplateImportService;
+use OCA\Filinq\Kernel\Contracts\TemplateImportServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -51,7 +51,7 @@ class TemplateImportsController extends Controller {
 	 *
 	 * @param string                 $appName        The application name.
 	 * @param IRequest               $request        The request.
-	 * @param TemplateImportService  $imports        Starts and reads imports.
+	 * @param TemplateImportServiceInterface  $imports        Starts and reads imports.
 	 * @param TemplateRequestHandler $requestHandler Shapes error responses.
 	 * @param IUserSession           $userSession    The signed-in user.
 	 *
@@ -60,7 +60,7 @@ class TemplateImportsController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly TemplateImportService $imports,
+		private readonly TemplateImportServiceInterface $imports,
 		private readonly TemplateRequestHandler $requestHandler,
 		private readonly IUserSession $userSession,
 	) {
@@ -113,7 +113,7 @@ class TemplateImportsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @no-admin-idor-exempt the import job is read through OpenRegister with RBAC and
-	 *       multitenancy on (TemplateImportService::get() ->
+	 *       multitenancy on (TemplateImportServiceInterface::get() ->
 	 *       TemplatesRegisterObjects::get()), so a caller who may not read it
 	 *       gets a 404.
 	 *

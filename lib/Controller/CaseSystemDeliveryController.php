@@ -28,8 +28,8 @@ use OCA\Filinq\Controller\Support\DeliveryRetryAnswer;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\BridgeApiInterface;
 use OCA\Filinq\Kernel\Contracts\CaseSystemDeliveryServiceInterface;
+use OCA\Filinq\Kernel\Contracts\CurrentCallerInterface;
 use OCA\Filinq\Settings\FilinqAdmin;
-use OCA\Filinq\Service\CurrentCaller;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -62,7 +62,7 @@ class CaseSystemDeliveryController extends Controller {
 	 *
 	 * @param IRequest                           $request      The request.
 	 * @param CaseSystemDeliveryServiceInterface $deliveries   The deliveries.
-	 * @param CurrentCaller                      $caller       The signed-in user and the admin check.
+	 * @param CurrentCallerInterface                      $caller       The signed-in user and the admin check.
 	 * @param BridgeApiInterface|null            $bridge       The bridge sources, for the panel's source list.
 	 * @param LoggerInterface|null               $logger       Logs a failed source read.
 	 * @param DeliveryRetryAnswer                $retries      Maps a retry to its response.
@@ -72,7 +72,7 @@ class CaseSystemDeliveryController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly CaseSystemDeliveryServiceInterface $deliveries,
-		private readonly CurrentCaller $caller,
+		private readonly CurrentCallerInterface $caller,
 		private readonly ?BridgeApiInterface $bridge = null,
 		private readonly ?LoggerInterface $logger = null,
 		private readonly DeliveryRetryAnswer $retries = new DeliveryRetryAnswer(),

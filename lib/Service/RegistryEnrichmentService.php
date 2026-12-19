@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\RegistryEnrichmentServiceInterface;
 use OCA\Filinq\Service\Intake\RegistryAnswer;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -53,7 +54,7 @@ use Throwable;
  *
  * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
  */
-class RegistryEnrichmentService {
+class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 
 	/**
 	 * The admin setting that allows BRP lookups at all; off unless set to '1'.
