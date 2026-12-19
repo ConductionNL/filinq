@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\BackgroundJob;
 
-use OCA\Filinq\Service\Share\DocumentShareService;
+use OCA\Filinq\Kernel\Contracts\DocumentShareServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -57,7 +57,7 @@ class ExpiredShareCloserJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory         $clock  The clock.
-	 * @param DocumentShareService $shares Closes the lapsed share records.
+	 * @param DocumentShareServiceInterface $shares Closes the lapsed share records.
 	 * @param LoggerInterface      $logger Logs what the run did.
 	 *
 	 * @return void
@@ -66,7 +66,7 @@ class ExpiredShareCloserJob extends TimedJob {
 	 */
 	public function __construct(
 		ITimeFactory $clock,
-		private readonly DocumentShareService $shares,
+		private readonly DocumentShareServiceInterface $shares,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $clock);

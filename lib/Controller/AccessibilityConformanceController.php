@@ -22,10 +22,10 @@ namespace OCA\Filinq\Controller;
 use OCA\Filinq\Exception\AccessibleRegenerationRefused;
 use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Kernel\AppIdentity;
+use OCA\Filinq\Kernel\Contracts\AccessibleRegenerationServiceInterface;
+use OCA\Filinq\Kernel\Contracts\OwnFileResolverInterface;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState;
-use OCA\Filinq\Service\VeraPdf\AccessibleRegenerationService;
-use OCA\Filinq\Service\OwnFileResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,22 +45,22 @@ class AccessibilityConformanceController extends Controller {
 	 *
 	 * @param IRequest                        $request       The request.
 	 * @param AccessibilityConformanceService $accessibility The PDF/UA check.
-	 * @param OwnFileResolver $ownFiles The caller's own files.
+	 * @param OwnFileResolverInterface $ownFiles The caller's own files.
 	 * @param IL10N                           $l10n          Translations.
 	 * @param LoggerInterface                 $logger        The log.
 	 * @param AccessibilityConformanceState   $states        Which accessibility signal is surfaced.
-	 * @param AccessibleRegenerationService|null $regeneration Regenerates a generated PDF as PDF/UA.
+	 * @param AccessibleRegenerationServiceInterface|null $regeneration Regenerates a generated PDF as PDF/UA.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly AccessibilityConformanceService $accessibility,
-		private readonly OwnFileResolver $ownFiles,
+		private readonly OwnFileResolverInterface $ownFiles,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 		private readonly AccessibilityConformanceState $states = new AccessibilityConformanceState(),
-		private readonly ?AccessibleRegenerationService $regeneration = null,
+		private readonly ?AccessibleRegenerationServiceInterface $regeneration = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 

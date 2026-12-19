@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\VeraPdf;
 
 use InvalidArgumentException;
+use OCA\Filinq\Kernel\Contracts\PdfUaVerdictTaggerInterface;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
@@ -37,7 +38,7 @@ use OCP\SystemTag\TagNotFoundException;
 /**
  * Sets one verdict tag on a file and removes the others.
  */
-class PdfUaVerdictTagger {
+class PdfUaVerdictTagger implements PdfUaVerdictTaggerInterface {
 
 	public const CONFORM = 'pdfua-conform';
 

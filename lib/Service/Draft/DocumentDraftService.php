@@ -24,6 +24,7 @@ namespace OCA\Filinq\Service\Draft;
 
 use Exception;
 use OCA\Filinq\Kernel\Contracts\CorrespondenceServiceInterface;
+use OCA\Filinq\Kernel\Contracts\DocumentDraftServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
@@ -44,18 +45,12 @@ use OCP\AppFramework\Utility\ITimeFactory;
  *
  * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.1
  */
-class DocumentDraftService {
+class DocumentDraftService implements DocumentDraftServiceInterface {
 
 	/**
 	 * Days a draft lives after its last save.
 	 */
 	public const LIFETIME_DAYS = 30;
-
-	/**
-	 * The register and schema of a draft.
-	 */
-	public const REGISTER = 'filinq';
-	public const SCHEMA   = 'documentDraft';
 
 	/**
 	 * The answer for a template with a plain-language version.

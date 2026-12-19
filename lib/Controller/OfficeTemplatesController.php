@@ -27,8 +27,8 @@ namespace OCA\Filinq\Controller;
 
 use Exception;
 use OCA\Filinq\Exception\OfficeSourceRefusedException;
+use OCA\Filinq\Kernel\Contracts\OfficeTemplateServiceInterface;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateReading;
-use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -55,7 +55,7 @@ class OfficeTemplatesController extends Controller {
 	 *
 	 * @param string                 $appName        The application name.
 	 * @param IRequest               $request        The request.
-	 * @param OfficeTemplateService  $officeTemplates Creates office templates.
+	 * @param OfficeTemplateServiceInterface  $officeTemplates Creates office templates.
 	 * @param TemplateRequestHandler $requestHandler Shapes error responses.
 	 * @param IUserSession           $userSession    The signed-in user.
 	 * @param OfficeTemplateReading  $reading        Reads, renders and serves a template's office source.
@@ -65,7 +65,7 @@ class OfficeTemplatesController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly OfficeTemplateService $officeTemplates,
+		private readonly OfficeTemplateServiceInterface $officeTemplates,
 		private readonly TemplateRequestHandler $requestHandler,
 		private readonly IUserSession $userSession,
 		private readonly OfficeTemplateReading $reading,
@@ -126,7 +126,7 @@ class OfficeTemplatesController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @no-admin-idor-exempt the template is read and saved through OpenRegister with RBAC
-	 *       and multitenancy on (OfficeTemplateService::replaceSource() ->
+	 *       and multitenancy on (OfficeTemplateServiceInterface::replaceSource() ->
 	 *       TemplateService::getTemplate()), so the template schema's
 	 *       authorisation decides who may replace its source.
 	 *
@@ -263,7 +263,7 @@ class OfficeTemplatesController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @no-admin-idor-exempt the template is read and saved through OpenRegister with RBAC
-	 *       and multitenancy on (OfficeTemplateService::setFieldMap()), so the
+	 *       and multitenancy on (OfficeTemplateServiceInterface::setFieldMap()), so the
 	 *       template schema's authorisation decides who may change it.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005

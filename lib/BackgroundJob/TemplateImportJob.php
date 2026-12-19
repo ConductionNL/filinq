@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\BackgroundJob;
 
-use OCA\Filinq\Service\OfficeTemplate\TemplateImportService;
+use OCA\Filinq\Kernel\Contracts\TemplateImportServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUserManager;
@@ -54,7 +54,7 @@ class TemplateImportJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory          $time        The clock.
-	 * @param TemplateImportService $imports     Runs the import.
+	 * @param TemplateImportServiceInterface $imports     Runs the import.
 	 * @param IUserManager          $users       Finds the user who started it.
 	 * @param IUserSession          $userSession Runs the import as that user.
 	 * @param LoggerInterface       $logger      Logs a failed run.
@@ -63,7 +63,7 @@ class TemplateImportJob extends QueuedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly TemplateImportService $imports,
+		private readonly TemplateImportServiceInterface $imports,
 		private readonly IUserManager $users,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,

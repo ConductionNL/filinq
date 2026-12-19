@@ -29,8 +29,8 @@ use Exception;
 use OCA\Filinq\Controller\Support\AppConfiguration;
 use OCA\Filinq\Controller\Support\SettingsBackends;
 use OCA\Filinq\Kernel\AppIdentity;
+use OCA\Filinq\Kernel\Contracts\CurrentCallerInterface;
 use OCA\Filinq\Settings\FilinqAdmin;
-use OCA\Filinq\Service\CurrentCaller;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -57,7 +57,7 @@ class SettingsController extends Controller {
 	 *
 	 * @param IRequest $request The request object
 	 * @param AppConfiguration $system Installed apps and the system configuration.
-	 * @param CurrentCaller $caller The signed-in user and the admin check
+	 * @param CurrentCallerInterface $caller The signed-in user and the admin check
 	 * @param LoggerInterface $logger Logger for error reporting
 	 * @param SettingsBackends $backends The settings service and the anonymiser backend state.
 	 *
@@ -66,7 +66,7 @@ class SettingsController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly AppConfiguration $system,
-		private readonly CurrentCaller $caller,
+		private readonly CurrentCallerInterface $caller,
 		private readonly LoggerInterface $logger,
 		private readonly SettingsBackends $backends,
 	) {

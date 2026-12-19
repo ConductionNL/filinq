@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\CurrentCallerInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -29,7 +30,7 @@ use OCP\IUserSession;
  *
  * @spec exclude session accessor with no behaviour of its own
  */
-class CurrentCaller {
+class CurrentCaller implements CurrentCallerInterface {
 	/**
 	 * Constructor.
 	 *

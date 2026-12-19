@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\DocumentCopyServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FinalDocumentRepositoryInterface;
 use OCA\Filinq\Exception\DomainLinkRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -50,7 +51,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-6.1
  */
-class DocumentCopyService {
+class DocumentCopyService implements DocumentCopyServiceInterface {
 	use ReadsCurrentUserId;
 
 	/**

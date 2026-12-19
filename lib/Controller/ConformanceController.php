@@ -28,8 +28,8 @@ namespace OCA\Filinq\Controller;
 use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\ConformanceServiceInterface;
+use OCA\Filinq\Kernel\Contracts\OwnFileResolverInterface;
 use OCA\Filinq\Settings\FilinqAdmin;
-use OCA\Filinq\Service\OwnFileResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -51,7 +51,7 @@ class ConformanceController extends Controller {
 	 *
 	 * @param IRequest           $request     The request.
 	 * @param ConformanceServiceInterface $conformance The conformance check.
-	 * @param OwnFileResolver $ownFiles The caller's own files.
+	 * @param OwnFileResolverInterface $ownFiles The caller's own files.
 	 * @param IL10N              $l10n        Translations.
 	 * @param LoggerInterface    $logger      The log.
 	 *
@@ -60,7 +60,7 @@ class ConformanceController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly ConformanceServiceInterface $conformance,
-		private readonly OwnFileResolver $ownFiles,
+		private readonly OwnFileResolverInterface $ownFiles,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 	) {
