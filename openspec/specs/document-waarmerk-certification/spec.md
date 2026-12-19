@@ -94,6 +94,8 @@ referencing the `anonymizationLinkId`.
 
 #### Scenario: The certificate's recorded sources
 
+<!-- @e2e exclude covered by tests/unit/Service/ProcessingCertificateServiceTest.php::testCertificateDataIsMinimised (phpunit) — the certificate data is a service rule with no rendered surface; the test asserts the link's file names, output format, replacement count, run count, time and user travel with the per-type counts and the detection backend, and that no mapping reference or entity value does -->
+
 - GIVEN a completed anonymization run
 - WHEN its processing certificate is generated
 - THEN it reads, per AVG Art. 5(2) accountability, the `anonymizationLink` fields (source and anonymized file name/path, `outputFormat`, `replacementCount`, `runCount`, `anonymizedAt`, `anonymizedBy`), the per-entity-type detection/redaction counts of the run and the configured detection-backend identifier
