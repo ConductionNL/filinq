@@ -264,6 +264,7 @@ The system SHALL provide `GET /api/anonymization/batch/{batchId}/entities` retur
 The batch anonymise endpoint MUST accept `outputFormat` value `"pdf-only"` in addition to `"pdf"` and `"preserve"`. `BatchAnonymizationController::VALID_OUTPUT_FORMATS` MUST be exactly `["pdf-only", "pdf", "preserve"]`. When `outputFormat` is omitted, the batch resolves the tenant default `filinq.anonymisation.default_output_format`, whose default value MUST be `"pdf-only"`. Any value outside the allowed set MUST be rejected with HTTP 400 citing the three allowed values.
 
 #### Scenario: Batch default mode is pdf-only
+
 - **GIVEN** a batch anonymise request with no `outputFormat`
 - **AND** the tenant default resolves to `pdf-only`
 - **WHEN** the batch processes non-PDF inputs
@@ -271,6 +272,8 @@ The batch anonymise endpoint MUST accept `outputFormat` value `"pdf-only"` in ad
 - **AND** each converted output is a PDF/A-3b with no native intermediate left behind
 
 #### Scenario: Batch rejects an invalid value
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerTest.php::testAnInvalidOutputFormatIsRefusedCitingTheAllowedValues (phpunit) — no rendered surface here; the test asserts outputFormat rtf answers 400, the body cites pdf-only, pdf and preserve, and the batch service never runs -->
 - **GIVEN** a batch anonymise request with `outputFormat: "rtf"`
 - **WHEN** the endpoint processes the request
 - **THEN** the response is HTTP 400
