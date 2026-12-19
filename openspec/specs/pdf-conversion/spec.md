@@ -338,6 +338,8 @@ When the redacted HTML body contains `<img src="cid:<contentId>">`, the assembly
 
 #### Scenario: Broken cid reference renders mPDF placeholder
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeRendererTest.php::testRenderResolvesInlineImagesInAnHtmlBody (phpunit) — a service rule with no rendered surface; the test asserts an unresolved cid reference is left in the HTML for mPDF to draw its missing-image placeholder and is logged once at debug level, while the resolvable ones become data URIs, and the EML assembly test asserts the assembled PDF still renders -->
+
 - **GIVEN** redacted HTML referencing `cid:missing@example` with no map entry
 - **WHEN** the assembly runs
 - **THEN** the rendered page shows mPDF's missing-image placeholder
@@ -363,6 +365,8 @@ A `redactedContent` attachment whose MIME is NOT renderable MUST get a placehold
 - **AND** the resulting PDF/A-3b contains NO embedded file attachment for the original bytes
 
 #### Scenario: Redacted image attachment renders as a single page
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testARedactedImageAttachmentIsOneDividerAndOnePage (phpunit) — a service rule with no rendered surface; the test asserts a renderable image attachment adds a divider page and exactly one image page after the envelope -->
 
 - **GIVEN** OR's result with a renderable image attachment carrying `redactedContent`
 - **WHEN** the assembly runs (default config)

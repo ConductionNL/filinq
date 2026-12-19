@@ -403,6 +403,35 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 	}//end testOneCorruptAttachmentAmongThreeLeavesTheOthersRendered()
 
 	/**
+	 * A redacted image attachment is a divider page and a single page showing the image.
+	 *
+	 * @return void
+	 */
+	public function testARedactedImageAttachmentIsOneDividerAndOnePage(): void {
+		$this->buildService();
+		$png = (string)base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true);
+		$result = (object)$this->structure(
+			body: ['plain' => 'body', 'html' => null],
+			attachments: [
+				(object)[
+					'filename' => 'foto.png',
+					'mimeType' => 'image/png',
+					'redactedContent' => $png,
+					'unsupported' => false,
+					'nestedEml' => null,
+				],
+			]
+		);
+
+		$pdf = $this->service->assemble(result: $result);
+
+		$this->assertStringStartsWith('%PDF', $pdf);
+		// Envelope, the divider and the single image page.
+		$this->assertSame(3, (int)preg_match_all('#/Type\s*/Page\b#', $pdf));
+
+	}//end testARedactedImageAttachmentIsOneDividerAndOnePage()
+
+	/**
 	 * append_attachment_pages=false renders only the envelope (renderable
 	 * attachments are not appended); still a valid PDF.
 	 *
