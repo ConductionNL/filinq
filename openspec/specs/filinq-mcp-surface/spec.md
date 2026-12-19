@@ -148,6 +148,8 @@ entry into signing is the approval-gated `filinq.startSigningRequest`.
 - **WHEN** an agent tries to read a signer's `signatureData` or `ipAddress`
 - **THEN** no MCP tool exposes `signerRecord`, `signingSession` or `signingAuditEntry`
 
+@e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testNoCuratedToolExposesSignatureMaterial and tests/unit/Settings/McpReadDialectTest.php::testANonAllowlistedSchemaExposesNoTool (phpunit)
+
 #### Scenario: Signing status is still answerable
 
 - **WHEN** a user asks an agent whether a document has been signed yet
@@ -163,6 +165,8 @@ primitive with a single tool call.
 #### Scenario: No batch tool
 - **WHEN** an agent enumerates Filinq's tool surface
 - **THEN** no tool generates correspondence for more than one recipient per call
+
+@e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testNoCuratedToolGeneratesInBatch and tests/unit/Settings/McpReadDialectTest.php::testNoDerivedToolWrites (phpunit)
 
 #### Scenario: Batch progress is still readable
 - **WHEN** a user asks whether a mail-merge finished
