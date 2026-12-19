@@ -139,6 +139,8 @@ The system SHALL support a huisstijl configuration object stored in OpenRegister
 - **AND** the default margins from the huisstijl configuration are used (unless overridden by the request)
 
 #### Scenario: No huisstijl configured
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testALetterWithoutAHuisstijlHasNoHeaderFooterOrMargin and tests/unit/Service/PdfServiceTest.php::testPageMarginsDefaultToFifteenMillimetres (phpunit) — without a house style the letter is the bare rendered template, the PDF options carry no margin, and the page margins default to 15 mm on every side -->
 - **WHEN** no huisstijl configuration exists in OpenRegister
 - **THEN** the letter is generated with default PdfService margins (15mm all sides)
 - **AND** no header/footer is applied

@@ -833,6 +833,26 @@ class CorrespondenceServiceTest extends TestCase {
 	}//end testANamedHuisstijlWrapsTheLetterAndSetsMargins()
 
 	/**
+	 * Without a house style the letter is the bare rendered template and the PDF options carry no margin or header.
+	 *
+	 * @return void
+	 */
+	public function testALetterWithoutAHuisstijlHasNoHeaderFooterOrMargin(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'BODY']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturnCallback(static fn (string $content): string => '[' . $content . ']');
+
+		$html = $this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html']);
+		$this->assertSame('[BODY]', $html['content']);
+
+		$this->pdfService->expects($this->once())->method('renderPdf')
+			->with('[BODY]', [], $this->callback(static fn (array $options): bool => array_key_exists('margin', $options) === false))
+			->willReturn('%PDF%');
+		$this->service->compose(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'pdf']);
+
+	}//end testALetterWithoutAHuisstijlHasNoHeaderFooterOrMargin()
+
+	/**
 	 * A house style that is not found, is a plain row, or cannot be read.
 	 *
 	 * @return void
