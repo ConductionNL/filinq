@@ -15,6 +15,8 @@ When the anonymise endpoint is called, the controller / service MUST resolve eve
 
 #### Scenario: No prohibitions configured — gate is a no-op
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'nothing prohibited') (phpunit) — the gate is a service rule with no screen of its own; the golden trace asserts that with no matching prohibition the gate passes with no refusal, no log line and no audit entry (it holds no consent writer) -->
+
 - **GIVEN** an anonymise request with a payload of detected entities
 - **AND** zero active `publicationProhibition` records exist in the `filinq` register
 - **WHEN** the endpoint processes the request
@@ -23,6 +25,8 @@ When the anonymise endpoint is called, the controller / service MUST resolve eve
 - **AND** no `publicationConsent` records are created
 
 #### Scenario: Prohibitions exist but no detected entity matches
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'nothing prohibited') (phpunit) — the golden trace asserts a detected entity matching no rule passes the gate untouched, with no audit entry -->
 
 - **GIVEN** active `publicationProhibition` records exist
 - **AND** the file's detected entities match none of them
@@ -37,6 +41,8 @@ For every detected entity in the file with confidence ≥ 0.85 that matches an a
 The threshold (0.85) MUST be configurable via app config key `filinq.prohibition.high_confidence_threshold` (default 0.85). Reads MUST happen at request time; runtime config changes propagate without restart.
 
 #### Scenario: All high-confidence prohibitions are included — request proceeds
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data sets 'a high match in the request' and 'a high match named by text') (phpunit) — the golden traces assert a 0.95 match that is in the to-be-anonymised set, by value or by text, passes the gate -->
 
 - **GIVEN** a file with two detected entities matching prohibitions, both at confidence ≥ 0.85
 - **AND** the anonymise payload includes both
@@ -109,6 +115,8 @@ The `entityName` MUST be the canonical name from the OpenRegister `Entity` recor
   - `ruleId` matching `R-PROHIBIT-1`
 
 #### Scenario: Application logs use IDs, not literal text
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a high match left out') (phpunit) — the golden trace asserts the 422 warning carries fileId, ruleIds and entityIds and no detected text -->
 
 - **GIVEN** the gate fires a 422
 - **WHEN** the application log records the event
@@ -255,6 +263,8 @@ This capability MUST NOT introduce a parallel matcher implementation. The matchi
 
 #### Scenario: Matcher implementation is shared
 
+<!-- @e2e exclude covered by tests/unit/Architecture/ProhibitionMatcherSharedTest.php::testOneMatcherIsConsultedByTheGateAndThePublicationFlow (phpunit) — the test asserts PolicyMatchService is the only class defining matchProhibition, the gate resolves and calls it and ConsentService takes it as its policy matcher -->
+
 - **GIVEN** both this change and `entity-publication-policies` are applied (in either order)
 - **WHEN** code is inspected
 - **THEN** there is exactly one `PolicyMatchService` (or equivalent) in the codebase
@@ -268,6 +278,9 @@ override role (admin or a member of `prohibition_override_groups`). Without it
 the override MUST be rejected and nothing MUST be recorded.
 
 #### Scenario: an editor without the role
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a low match, override without the role') (phpunit) — the golden trace asserts the override is refused as rejected ('only a policy admin may override a publication prohibition') and no audit entry is written -->
+
 - GIVEN a detected person who matches a publish-never rule with confidence 0.5
 - AND a user who can open the file but is not in an override group
 - WHEN the user anonymises the file with an override for that match
@@ -275,6 +288,9 @@ the override MUST be rejected and nothing MUST be recorded.
 - AND no prohibitionOverrideAudit entry is written
 
 #### Scenario: a policy admin
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a low match released') (phpunit) — the golden trace asserts the 0.5 match is released and one prohibitionOverrideAudit entry names user anna, rule R-X and the reason -->
+
 - GIVEN the same match
 - AND a user in an override group
 - WHEN the user anonymises the file with an override and a reason
