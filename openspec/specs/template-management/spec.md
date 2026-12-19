@@ -86,6 +86,8 @@ Templates are stored as OpenRegister objects with defined properties for name, c
 - THEN both saves succeed (slug uniqueness is per namespace, not global)
 
 #### Scenario: Duplicate slug within the same namespace and tenant is rejected
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateSlugResolverTest.php::testAssertAvailableRejectsDuplicateSlugForSameTenant (phpunit) — no rendered surface; the test asserts a 400 error naming the conflicting slug -->
 - GIVEN a template with `namespace: "learniq"`, `tenantId: "school-a"`, `slug: "report-card"` already exists
 - WHEN a second template is created with the same `namespace`, `tenantId`, and `slug`
 - THEN a 400 error is returned naming the conflicting slug
@@ -157,6 +159,8 @@ Templates are scoped to app namespaces with strict validation and immutability a
 - AND the namespace field is silently stripped from update data
 
 #### Scenario: Namespace required on create
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testCreateTemplateThrowsWhenNamespaceMissing (phpunit) — no rendered surface; the test asserts a 400 error with 'Namespace is required' -->
 - GIVEN a template creation request without namespace
 - WHEN createTemplate() is called
 - THEN a 400 error is returned with "Namespace is required"
@@ -186,6 +190,8 @@ TemplateService is injectable via DI, enabling other Nextcloud apps to manage te
 - THEN an Exception with code 404 is thrown
 
 #### Scenario: Create template with validation
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testCreateTemplateThrowsWhenNameMissing, tests/unit/Service/TemplateServiceTest.php::testCreateTemplateThrowsWhenContentMissing and tests/unit/Service/TemplateServiceTest.php::testCreateTemplateThrowsWhenNamespaceMissing (phpunit) — no rendered surface; the tests assert code 400 with the name of the missing field -->
 - GIVEN TemplateService::createTemplate() is called
 - WHEN name, content, or namespace is missing
 - THEN an Exception with code 400 is thrown with the missing field name
@@ -304,17 +310,23 @@ Template objects from OpenRegister are consistently serialized for API responses
 Filinq SHALL resolve a template by `namespace` + `slug`, optionally narrowed by `tenantId`, falling back from a tenant-specific match to a namespace-wide match (no `tenantId` set) when no tenant-specific template exists.
 
 #### Scenario: Resolve a tenant-specific template
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateSlugResolverTest.php::testResolveReturnsTenantSpecificMatch (phpunit) — no rendered surface; the test asserts the tenant-specific template is returned -->
 - GIVEN a template with `namespace: "learniq"`, `slug: "report-card"`, `tenantId: "school-a"`
 - AND a second template with `namespace: "learniq"`, `slug: "report-card"`, no `tenantId`
 - WHEN resolution is requested for `namespace: "learniq"`, `slug: "report-card"`, `tenantId: "school-a"`
 - THEN the tenant-specific template is returned
 
 #### Scenario: Fall back to the namespace-wide default
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateSlugResolverTest.php::testResolveFallsBackToNamespaceDefault (phpunit) — no rendered surface; the test asserts the namespace-wide template is returned when the tenant lookup is empty -->
 - GIVEN only a template with `namespace: "learniq"`, `slug: "report-card"`, no `tenantId` exists
 - WHEN resolution is requested for `namespace: "learniq"`, `slug: "report-card"`, `tenantId: "school-b"`
 - THEN the namespace-wide template is returned
 
 #### Scenario: No match at all
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateSlugResolverTest.php::testResolveThrows404WhenNothingMatches (phpunit) — no rendered surface; the test asserts a not-found error with code 404 -->
 - GIVEN no template exists with the given `namespace` and `slug` in either form
 - WHEN resolution is requested
 - THEN a not-found error (code 404) is raised
