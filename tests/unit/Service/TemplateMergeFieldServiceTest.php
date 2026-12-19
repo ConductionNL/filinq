@@ -119,9 +119,28 @@ class TemplateMergeFieldServiceTest extends TestCase {
 		);
 
 		$this->assertTrue(condition: $result['complete']);
+		$this->assertSame(expected: 'Geachte mevrouw De Vries,', actual: $result['fields'][0]['value']);
+		$this->assertTrue(condition: $result['fields'][0]['filled']);
 		$this->assertSame(expected: 'Lindelaan 14', actual: $result['fields'][1]['value']);
 		$this->assertTrue(condition: $result['fields'][1]['filled']);
 	}//end testEveryFieldFilled()
+
+	/**
+	 * A field the data does not hold at all is not filled and the preview is not complete.
+	 *
+	 * @return void
+	 */
+	public function testAMissingFieldIsNotFilled(): void {
+		$result = $this->service->resolve(
+			template: ['content' => '{{ aanhef }} {{ client.address }}'],
+			data: ['aanhef' => 'Geachte mevrouw De Vries,']
+		);
+
+		$this->assertFalse(condition: $result['complete']);
+		$this->assertTrue(condition: $result['fields'][0]['filled']);
+		$this->assertSame(expected: 'client.address', actual: $result['fields'][1]['path']);
+		$this->assertFalse(condition: $result['fields'][1]['filled']);
+	}//end testAMissingFieldIsNotFilled()
 
 	/**
 	 * An empty field is named and the preview is not complete.
