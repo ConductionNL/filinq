@@ -183,6 +183,9 @@ The review screens SHALL offer the reviewer an explicit action to mark the findi
 - @e2e exclude pinned by the store spec `records the check over exactly the entities the anonymise call sends`
 
 #### Scenario: A file the caller cannot open
+
+<!-- @e2e exclude covered by tests/unit/Controller/RedactionOutputControllerTest.php::testAFileTheCallerCannotOpenIsNotMarked (phpunit) — the route answers 404 for a file outside the caller's reach and the mark is never written -->
+
 - GIVEN a file outside the caller's reach
 - WHEN they post a review mark for it
 - THEN the answer is 404 and nothing is recorded
