@@ -103,6 +103,8 @@ interface ConversionBackendInterface {
 
 #### Scenario: Backend cannot handle unsupported MIME
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/PhpWordBackendTest.php::testCannotHandleXlsxMime (phpunit) — a conversion backend rule below the API, with no screen of its own; the test asserts canHandle is false for the XLSX type and extension, and goes red when canHandle returns true -->
+
 - **GIVEN** the PhpWord backend
 - **AND** an XLSX input
 - **WHEN** `canHandle('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xlsx')` is called
@@ -170,6 +172,8 @@ The PhpWord backend's `canHandle()` MUST return true for `application/vnd.openxm
 
 #### Scenario: PhpWord supports DOCX, ODT, RTF, HTML
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/PhpWordBackendTest.php::testCanHandleDocxMime, testCanHandleOdtMime, testCanHandleRtfMime, testCanHandleTextRtfMime and testCanHandleHtmlMime (phpunit) — a conversion backend rule below the API, with no screen of its own; the tests each assert canHandle is true for its type, and go red when canHandle returns false -->
+
 - **WHEN** `canHandle()` is called for each of those MIME types
 - **THEN** it returns true
 
@@ -203,6 +207,8 @@ The EML backend's `isAvailable()` MUST check whether OpenRegister exposes EML ex
 When the cascade fails, the thrown exception MUST expose a method (e.g. `getAttempts(): array`) returning a list of `{name, available, supports, reason}` per backend. Consumers (e.g. the anonymise endpoint) use this to construct structured 422 response bodies.
 
 #### Scenario: Exception payload lists every attempted backend
+
+<!-- @e2e exclude covered by tests/unit/Service/PdfConversionServiceTest.php::testNoSuccessThrowsAggregateException (phpunit) — a conversion backend rule below the API, with no screen of its own; the test asserts one entry per backend in cascade order with its name, availability, supports flag and the failure reason, and goes red when the supports flag is recorded wrongly -->
 
 - **GIVEN** a conversion that fails because no backend handles the input
 - **WHEN** `ConversionFailedException` is caught
@@ -246,6 +252,8 @@ The Twig envelope template (`lib/Resources/templates/eml/email_envelope.twig`) M
 
 #### Scenario: Standard EML produces full redacted header block
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testTheHeaderBlockHasTheLabelsInOrderWithTheRedactedValues (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test renders the real envelope template and asserts the Dutch labels in the documented order, the redacted values unchanged and the date as YYYY-MM-DD HH:MM; the page layout itself is mPDF's -->
+
 - **GIVEN** OR's anonymise-EML result with redacted From/Reply-To/To/Subject/Date
 - **WHEN** the assembly runs
 - **THEN** the resulting PDF's first page begins with the header block in the documented order
@@ -254,6 +262,8 @@ The Twig envelope template (`lib/Resources/templates/eml/email_envelope.twig`) M
 - **AND** the date is formatted as `YYYY-MM-DD HH:MM`
 
 #### Scenario: Reply-To and Cc omitted from rendering when empty
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testAnEmptyReplyToAndCcAreLeftOut (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts neither the Antwoord aan nor the Cc line is rendered, and goes red when either condition is dropped from the template -->
 
 - **GIVEN** OR's result has no Reply-To and no Cc recipients
 - **WHEN** the assembly runs
@@ -269,6 +279,8 @@ The body section MUST use OR's **redacted** body:
 
 #### Scenario: Redacted HTML body rendered when present
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testTheRedactedHtmlBodyIsPreferredAndKeepsItsMarkup (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts the redacted HTML and its markup are rendered and the plain part is not -->
+
 - **GIVEN** OR's result with both redacted `plain` and redacted `html`
 - **WHEN** the assembly runs
 - **THEN** the rendered body uses the redacted HTML
@@ -276,12 +288,16 @@ The body section MUST use OR's **redacted** body:
 
 #### Scenario: Redacted plain-text fallback when only plain exists
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testAPlainOnlyBodyIsAPreBlockThatKeepsItsLineBreaks (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts one pre block holding the redacted plain text with its line breaks -->
+
 - **GIVEN** OR's result with only redacted `plain` (html null)
 - **WHEN** the assembly runs
 - **THEN** the body section contains a `<pre>`-wrapped block with the redacted plain text
 - **AND** whitespace and linebreaks are preserved
 
 #### Scenario: Empty-body result shows a placeholder
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testAnEmptyBodyShowsTheNoBodyNotice (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts the no-body notice is rendered, and goes red when the notice text changes -->
 
 - **GIVEN** OR's result with both body parts null/empty
 - **WHEN** the assembly runs
@@ -292,6 +308,8 @@ The body section MUST use OR's **redacted** body:
 When the redacted HTML body contains `<img src="cid:<contentId>">`, the assembly MUST resolve the reference against OR's inline-image map (`contentId → redacted bytes`) and substitute a `data:` URL with the matching **redacted** bytes. If no matching entry exists, the broken reference is left as-is and a debug log entry is emitted. DocuDesk substitutes only OR's redacted bytes — never original inline-image content.
 
 #### Scenario: Inline image resolved from the redacted map
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testAnInlineImageSrcBecomesADataUriFromTheRedactedMap (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts the cid src becomes a data URI of the redacted bytes with the sniffed image/png type; that mPDF then draws the image is not asserted -->
 
 - **GIVEN** redacted HTML with `<img src="cid:logo@example">`
 - **AND** OR's inline-image map has `logo@example → <redacted png bytes>` with mimeType `image/png`
@@ -332,6 +350,8 @@ A `redactedContent` attachment whose MIME is NOT renderable MUST get a placehold
 
 #### Scenario: Redacted but non-renderable attachment gets a placeholder
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and tests/unit/Service/EmlAttachmentRendererGoldenTest.php::testDivider (variant non_renderable) (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests assert an xlsx with redacted bytes gets the non_renderable divider with its size and is never rendered, and the recorded wording; each decision goes red when its variant or the setting is changed -->
+
 - **GIVEN** OR's result with a `.xlsx` attachment carrying `redactedContent` (non-renderable MIME)
 - **WHEN** the assembly runs
 - **THEN** a divider/placeholder page references it ("Bijlage <N>: <filename> — geredigeerd maar niet weer te geven")
@@ -339,12 +359,16 @@ A `redactedContent` attachment whose MIME is NOT renderable MUST get a placehold
 
 #### Scenario: Oversized redacted attachment gets a placeholder
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and tests/unit/Service/EmlAttachmentRendererGoldenTest.php::testDivider (variant too_large) (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests assert an attachment over the configured limit gets the too_large divider with its size and is never rendered, and the recorded wording; each decision goes red when its variant or the setting is changed -->
+
 - **GIVEN** a redacted attachment larger than the configured size limit
 - **WHEN** the assembly runs
 - **THEN** the placeholder page shows "Bijlage <N>: <filename> — te groot om weer te geven"
 - **AND** no rendered pages and no embedded bytes exist for the attachment
 
 #### Scenario: append_attachment_pages false — only the redacted envelope renders
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testAppendOffAndRenderFailure (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests asserts that with the setting off a renderable attachment writes no divider and no rendered page, and goes red when the setting is ignored; each decision goes red when its variant or the setting is changed -->
 
 - **GIVEN** the tenant config sets `append_attachment_pages: false`
 - **WHEN** the assembly runs against a result with renderable attachments
@@ -358,6 +382,8 @@ For each `attachments[]` entry OR marks `unsupported: true` (no anonymiser avail
 
 #### Scenario: Unsupported attachment produces placeholder, no content
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and tests/unit/Service/EmlAttachmentRendererGoldenTest.php::testDivider (variant unsupported) (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests assert an unsupported attachment gets the unsupported divider with its 1-based index, that nothing is rendered for it, and the recorded divider wording; each decision goes red when its variant or the setting is changed -->
+
 - **GIVEN** OR's result with an attachment entry `{filename: "verslag.bin", mimeType: "application/octet-stream", unsupported: true}`
 - **WHEN** the assembly runs
 - **THEN** a placeholder page reads "Bijlage <N>: verslag.bin (application/octet-stream) weggelaten — geen anonimiseerder beschikbaar"
@@ -369,6 +395,8 @@ When an attachment is `message/rfc822` and OR's result carries a non-null **reda
 
 #### Scenario: Depth-1 nested EML is recursively assembled from redacted result
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and testANestedMessageStartsOnItsOwnPage (phpunit) — the assembly recurses server-side with no screen of its own; the tests assert the nested message gets its own divider, its attachments are numbered and rendered inside it, and it starts on a page of its own -->
+
 - **GIVEN** OR's result with a nested EML attachment carrying a redacted nested result
 - **WHEN** the assembly runs
 - **THEN** the outer redacted envelope renders normally
@@ -376,6 +404,8 @@ When an attachment is `message/rfc822` and OR's result carries a non-null **reda
 - **AND** the nested EML's redacted envelope + body + attachments render as appended pages
 
 #### Scenario: Beyond-depth nested EML gets a placeholder only
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and tests/unit/Service/EmlAttachmentRendererGoldenTest.php::testDivider (variant depth_limit) (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests assert a nested message without its redacted result gets the depth_limit divider and nothing is rendered, and the recorded wording; each decision goes red when its variant or the setting is changed -->
 
 - **GIVEN** OR returned the depth-3-level nested EML attachment as `unsupported` (depth cap reached)
 - **WHEN** the assembly runs at that level
