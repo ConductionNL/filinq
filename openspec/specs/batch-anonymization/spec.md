@@ -63,6 +63,7 @@ A `batchAnonymizationJob` schema MUST be declared with `x-openregister-lifecycle
 - **WHEN** a user uploads 51 files
 - **THEN** the system returns HTTP 400 "Batch size exceeds maximum of 50 files"
 - **AND** the limit is read from `IAppConfig`, not from `BatchStateService::DEFAULT_MAX_FILES`
+- @e2e exclude API-only upload limit with no screen of its own; asserted by PHPUnit tests/unit/Service/BatchStateServiceTest.php (testGetMaxFilesReturnsConfiguredValue, testGetMaxFilesFallsBackToTheLegacyKeyWhenTheCanonicalOneIsUnset) and tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchUploadRejectsOversizedBatch)
 
 #### Scenario: Batch scheduling via OR Background Jobs
 
@@ -91,11 +92,13 @@ The system SHALL accept multiple files in a single upload request to `POST /api/
 - **AND** all 5 files are stored in the user's Filinq/ folder
 - **AND** the response includes batchId, fileCount, and per-file details (fileId, fileName, status: "uploaded")
 - **AND** batch state is stored in ICache with 2-hour TTL
+- @e2e exclude API endpoint contract (multi-file upload body and response shape); asserted by PHPUnit tests/unit/Service/BatchUploadServiceTest.php (testProcessBatchUploadCreatesBatch) and tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchUploadReturnsBatchMetadata)
 
 #### Scenario: Exceed maximum batch size
 - **WHEN** a user uploads 101 files (exceeding default limit of 100)
 - **THEN** the system returns HTTP 400 with error "Batch size exceeds maximum of 100 files"
 - **AND** no files are stored
+- @e2e exclude API-only refusal; asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchUploadRejectsOversizedBatch) and tests/unit/Service/BatchStateServiceTest.php (testGetMaxFilesReturnsDefault)
 
 #### Scenario: Batch upload requires authentication
 
@@ -113,16 +116,19 @@ The system SHALL extract text and detect entities for each file in a batch seque
 - **AND** entities are detected via OpenRegister EntityRelationMapper
 - **AND** the file's status updates to "extracted" with its entity count
 - **AND** the response includes fileId, fileName, entityCount, and overall batch progress (filesExtracted/totalFiles)
+- @e2e exclude API endpoint driven per file by the client; asserted by PHPUnit tests/unit/Service/BatchExtractionServiceTest.php (testExtractNextProcessesPendingFile) and tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchExtractReturnsPerFileResult)
 
 #### Scenario: All files already extracted
 - **WHEN** `POST /api/anonymization/batch/{batchId}/extract` is called but all files have status "extracted"
 - **THEN** the system returns HTTP 200 with batchStatus "review" and message "All files extracted"
+- @e2e exclude API endpoint state answer; asserted by PHPUnit tests/unit/Service/BatchExtractionServiceTest.php (testExtractNextReturnsReviewWhenAllExtracted)
 
 #### Scenario: Extraction error on single file
 - **WHEN** extraction fails for one file in the batch
 - **THEN** that file's status changes to "error" with the error message
 - **AND** the batch continues — remaining files can still be extracted
 - **AND** the response includes the error details for the failed file
+- @e2e exclude server-side failure handling with no screen; asserted by PHPUnit tests/unit/Service/BatchExtractionServiceTest.php (testExtractNextRecordsErrorOnExtractionFailure, testExtractNextStaysExtractingWhileFilesRemain)
 
 ### Requirement: Batch status endpoint
 The system SHALL provide `GET /api/anonymization/batch/{batchId}/status` returning the current state of the batch: batchId, batchStatus (uploading/extracting/review/anonymizing/completed/error), files array with per-file status, total entity count, and overall progress percentage. Reading batch status SHALL reset the cache TTL, keeping the batch alive as long as it is being actively polled.
@@ -130,10 +136,12 @@ The system SHALL provide `GET /api/anonymization/batch/{batchId}/status` returni
 #### Scenario: Query batch status during extraction
 - **WHEN** a user queries `GET /api/anonymization/batch/{batchId}/status` while extraction is in progress
 - **THEN** the response includes batchStatus "extracting", files array showing each file's current status, and progress as a percentage of files extracted
+- @e2e exclude API-only status endpoint; asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchStatusReturnsAggregatedSnapshot)
 
 #### Scenario: Query expired batch
 - **WHEN** a user queries a batchId whose ICache entry has expired (TTL exceeded)
 - **THEN** the system returns HTTP 404 with error "Batch not found or expired"
+- @e2e exclude API-only refusal; asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchStatusReturnsNotFoundForUnknownBatch) and tests/unit/Service/BatchStateServiceTest.php (testGetBatchReturnsNullOnCacheMiss), and by Newman tests/integration/batch-lifecycle.postman_collection.json "report of an unknown batch (404)"
 
 #### Scenario: TTL is reset on status poll
 
@@ -161,6 +169,7 @@ The system SHALL anonymize all extracted files in a batch via `POST /api/anonymi
 - **WHEN** a batch contains files with status "error" from extraction
 - **THEN** those files are skipped during anonymization
 - **AND** the response includes a skippedFiles array listing the skipped file IDs and reasons
+- @e2e exclude server-side batch rule with no screen; asserted by PHPUnit tests/unit/Service/BatchAnonymizeServiceTest.php (testAnonymizeBatchSkipsErrorFiles)
 
 #### Scenario: Large batch is enqueued instead of processed in-request (REQ-DDRAS-009)
 
@@ -186,10 +195,12 @@ The system SHALL generate a CSV audit report via `GET /api/anonymization/batch/{
 - **WHEN** a user requests `GET /api/anonymization/batch/{batchId}/report` for a completed batch
 - **THEN** the system returns a CSV file with headers: fileName, originalFileId, anonymizedFileId, entityCount, replacementCount, status, timestamp
 - **AND** the Content-Disposition header suggests filename "anonymization-report-{batchId}.csv"
+- @e2e exclude file download contract (CSV body and Content-Disposition); asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchReportReturnsCsvDownload) and tests/unit/Service/BatchReportServiceTest.php (testGenerateReportCsvHasHeaders, testGenerateReportReturnsCsvForCompletedBatch)
 
 #### Scenario: Report for incomplete batch
 - **WHEN** a user requests the report for a batch that is not yet completed
 - **THEN** the system returns HTTP 409 with error "Batch is not yet completed"
+- @e2e exclude API-only refusal; asserted by PHPUnit tests/unit/Service/BatchReportServiceTest.php (testGenerateReportThrowsForIncompleteBatch) and Newman tests/integration/batch-lifecycle.postman_collection.json "report of an unfinished batch"
 
 ### Requirement: WOO entity category profiles
 The system SHALL support pre-configured entity category profiles stored in IAppConfig key `filinq_woo_entity_profiles`. The default WOO profile SHALL anonymize: PERSON, BSN, PHONE, EMAIL, IBAN, ADDRESS. The default WOO profile SHALL keep visible: ORGANIZATION, LOCATION, DATE. Profiles SHALL be retrievable via `GET /api/anonymization/profiles` and configurable by admins via `PUT /api/anonymization/profiles`. The entity review step SHALL pre-select entities based on the active profile.
@@ -197,6 +208,7 @@ The system SHALL support pre-configured entity category profiles stored in IAppC
 #### Scenario: Retrieve default WOO profile
 - **WHEN** `GET /api/anonymization/profiles` is called and no custom profile exists
 - **THEN** the system returns the default WOO profile with anonymize=[PERSON, BSN, PHONE, EMAIL, IBAN, ADDRESS] and keep=[ORGANIZATION, LOCATION, DATE]
+- @e2e exclude API read of a stored default; asserted by PHPUnit tests/unit/Service/WooProfileServiceTest.php (testGetProfileReturnsDefaultWhenNotConfigured) and tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testGetProfilesReturnsActiveProfile)
 
 #### Scenario: Admin updates entity profile
 - **WHEN** an admin calls `PUT /api/anonymization/profiles` with a modified profile
@@ -206,6 +218,7 @@ The system SHALL support pre-configured entity category profiles stored in IAppC
 #### Scenario: Non-admin cannot update profiles
 - **WHEN** a non-admin user calls `PUT /api/anonymization/profiles`
 - **THEN** the system returns HTTP 403
+- @e2e exclude route authorization enforced by Nextcloud's middleware from the method attribute; asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerProfileAuthTest.php (testUpdateProfilesIsAdminOnly, testUpdateProfilesIsNotUserAccessible)
 
 ### Requirement: Batch entity consolidation with partial results
 The system SHALL provide `GET /api/anonymization/batch/{batchId}/entities` returning consolidated entities. The endpoint SHALL be accessible when batch status is "extracting" OR "review" (previously only "review"). The response SHALL include a `complete` boolean (true only when batch status is "review") and `filesProcessed` count alongside the existing `entities` array and `entityCount`. The `minConfidence` query parameter SHALL continue to work as before.
@@ -282,6 +295,7 @@ attribute matching its intended audience, routed as
   inspected
 - THEN at least one of `@NoAdminRequired`, `@PublicPage`, `@NoCSRFRequired`,
   or `#[AuthorizedAdminSetting]` SHALL be present
+- @e2e exclude source-level attribute check with no runtime surface; asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerProfileAuthTest.php (testUpdateProfilesIsAdminOnly, testGetProfilesRemainsUserAccessible)
 
 #### Scenario: Access level is consistent with the sibling read endpoint
 
@@ -415,6 +429,7 @@ The per-document anonymise endpoint (single source file, not a batch / folder fl
 - **WHEN** the operator triggers a single-file anonymise (not via batch)
 - **THEN** the redacted file is at `<some-folder>/report_anonymized.pdf` (existing pre-change behaviour)
 - **AND** no `<some-folder>/anonymised/` subfolder is created
+- @e2e exclude file placement on the server with no screen of its own; asserted by PHPUnit tests/unit/Service/AnonymizeRequestSubfolderTest.php (testASingleFileCallLeavesTheCopyBesideTheSource)
 
 ### Requirement: The grondslagen summary destination MUST be `<source>/<subfolder>/grondslagen.pdf`
 
@@ -437,6 +452,7 @@ The batch and per-file anonymise responses' `anonymizedFilePath` field MUST refl
 - **WHEN** the response is returned
 - **THEN** the file's `anonymizedFilePath` field contains `<dossier>/anonymised/foo.pdf`
 - **AND** clients reading this field can locate the file directly without computing the path themselves
+- @e2e exclude API response field; asserted by PHPUnit tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php (testPostProcessMovePlacesFileAtExpectedPath)
 
 ### Requirement: Move-and-rename failures MUST NOT discard the anonymised file
 
@@ -449,3 +465,4 @@ If the post-process move (or rename) fails (filesystem error, locking conflict, 
 - **THEN** the response is HTTP 200 (or HTTP 207 multi-status for batch)
 - **AND** the file's `anonymizedFilePath` is the legacy path `<source>/<base>_anonymized.<ext>`
 - **AND** a `warning` field on that file indicates the layout was not applied
+- @e2e exclude filesystem failure handling with no screen; asserted by PHPUnit tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php (testMoveFailurePreservesFileAtLegacyPathWithWarning) and tests/unit/Service/AnonymizeRequestSubfolderTest.php (testAFailedMoveKeepsTheLegacyPathWithAWarning)
