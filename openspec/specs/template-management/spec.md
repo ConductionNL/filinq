@@ -454,6 +454,8 @@ The duplicated template name is the original name with the literal Dutch suffix 
 
 #### Scenario: Duplicate does not copy lock or version history
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceLockTest.php::testADuplicateStartsWithoutLockOrVersionHistory (phpunit) — the copy is saved without id, lockedBy, lockedAt or version, and no version snapshot is written for it, so its version listing starts empty -->
+
 - **GIVEN** the source template is locked by user A and has 3 version snapshots
 - **WHEN** the template is duplicated
 - **THEN** the duplicate has no `lockedBy` / `lockedAt`

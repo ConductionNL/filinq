@@ -99,10 +99,11 @@ class TemplateServiceLockTest extends TestCase {
 	 * The service, over a stored template.
 	 *
 	 * @param array<string, mixed>|null $template The stored template, or null for none.
+	 * @param TemplateVersionService|null $versions The version service, or a plain double.
 	 *
 	 * @return TemplateService
 	 */
-	private function service(?array $template): TemplateService {
+	private function service(?array $template, ?TemplateVersionService $versions = null): TemplateService {
 		$this->objectService->method('find')->willReturnCallback(
 			static function () use ($template): ?array {
 				if ($template === null) {
@@ -123,8 +124,10 @@ class TemplateServiceLockTest extends TestCase {
 			['configuration' => ['template_register' => 'reg-t', 'template_schema' => 'sch-t']]
 		);
 
-		$versions = $this->createMock(TemplateVersionService::class);
-		$versions->method('getNextVersionNumber')->willReturn(0);
+		if ($versions === null) {
+			$versions = $this->createMock(TemplateVersionService::class);
+			$versions->method('getNextVersionNumber')->willReturn(0);
+		}
 
 		return new TemplateService(
 			new OpenRegisterAccess($apps, $container),
@@ -319,6 +322,31 @@ class TemplateServiceLockTest extends TestCase {
 		$this->assertSame($expected, $copy);
 
 	}//end testDuplicateSavesAFreshCopy()
+
+	/**
+	 * A copy of a locked, versioned template starts unlocked and with no version snapshot of its own.
+	 *
+	 * @return void
+	 */
+	public function testADuplicateStartsWithoutLockOrVersionHistory(): void {
+		$versions = $this->createMock(TemplateVersionService::class);
+		$versions->method('getNextVersionNumber')->willReturn(4);
+		foreach ((new \ReflectionClass(TemplateVersionService::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+			if ($method->isConstructor() === false && $method->getName() !== 'getNextVersionNumber') {
+				$versions->expects($this->never())->method($method->getName());
+			}
+		}
+
+		$this->service(
+			['id' => 'tpl-1', 'name' => 'Brief', 'content' => '<p>Hallo</p>', 'namespace' => 'filinq', 'lockedBy' => 'bob', 'lockedAt' => $this->minutesAgo(2), 'version' => 3],
+			$versions
+		)->duplicateTemplate('tpl-1');
+
+		$this->assertCount(1, $this->saved);
+		foreach (['id', 'lockedBy', 'lockedAt', 'version'] as $key) {
+			$this->assertArrayNotHasKey($key, $this->saved[0], $key);
+		}
+	}//end testADuplicateStartsWithoutLockOrVersionHistory()
 
 	/**
 	 * A duplicate saved as an entity is returned serialised.
