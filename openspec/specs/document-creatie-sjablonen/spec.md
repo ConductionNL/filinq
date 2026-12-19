@@ -207,6 +207,7 @@ The system MUST generate documents for multiple objects in a single request, wit
 Templates MUST support versioning so that generated documents can reference the exact template version used.
 
 #### Scenario: Template version on update
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testUpdateTemplateSnapshotsExistingStateIntoVersionHistory and tests/unit/Service/TemplateVersionServiceTest.php::testGetVersionReturnsArrayWhenFound and testGetNextVersionNumberReturnsCountPlusOne (phpunit) — versioning is a service rule around the save with no screen of its own; the tests assert the pre-edit state is snapshotted once on update, the earlier version stays retrievable and the next number follows the count, and the first goes red when the snapshot is dropped -->
 - GIVEN template "Vergunningbrief" version 1 exists
 - WHEN the template is updated with new content
 - THEN a new version 2 is created
@@ -974,21 +975,25 @@ independent implementation rather than reusing shared plumbing.
 filinq SHALL offer a merge preview of a template for given data references. It SHALL return the rendered HTML, the warnings, and the template's merge fields. Each field SHALL carry its path, its label, its source, its value, and whether it is filled. The preview SHALL also say whether every field is filled. The merge preview SHALL NOT store a document or write an audit entry.
 
 #### Scenario: every field is filled
+<!-- @e2e exclude covered by tests/unit/Service/TemplateMergeFieldServiceTest.php::testEveryFieldFilled (phpunit) — the merge preview is computed by a service from the template and data, and the screens only list its answer; the test asserts both fields are returned filled with their values and complete is true -->
 - GIVEN a template that prints `{{ aanhef }}` and `{{ client.address }}`, and data that holds both
 - WHEN a caller asks for its merge preview
 - THEN both fields are returned as filled with their values, and the preview reports that all fields are filled
 
 #### Scenario: a field stays empty
+<!-- @e2e exclude covered by tests/unit/Service/TemplateMergeFieldServiceTest.php::testAMissingFieldIsNotFilled and tests/unit/Service/TemplateMergeFieldServiceTest.php::testAnEmptyFieldIsNamed (phpunit) — the merge preview is computed by a service from the template and data, and the screens only list its answer; the tests assert a field the data lacks, or holds empty, is returned as not filled and complete is false; both go red when every field counts as filled -->
 - GIVEN the same template and data without `client.address`
 - WHEN a caller asks for its merge preview
 - THEN `client.address` is returned as not filled, and the preview reports that not all fields are filled
 
 #### Scenario: a template names its fields
+<!-- @e2e exclude covered by tests/unit/Service/TemplateMergeFieldServiceTest.php::testDeclaredFieldsCarryTheirLabels (phpunit) — the merge preview is computed by a service from the template and data, and the screens only list its answer; the test asserts the declared label and source come back, in the declared order, with undeclared fields after them -->
 - GIVEN a template whose `mergeFields` declares `{path: "aanhef", label: "Aanhef", source: "op basis van het opgegeven geslacht"}`
 - WHEN a caller asks for its merge preview
 - THEN that field is returned with the label "Aanhef" and that source, in the declared order
 
 #### Scenario: only printed variables are fields
+<!-- @e2e exclude covered by tests/unit/Service/TemplateMergeFieldServiceTest.php::testOnlyPrintedVariablesAreFields (phpunit) — the merge preview is computed by a service from the template and data, and the screens only list its answer; the test asserts the printed paths are fields in order and the filter, the loop variable and the set variable are not -->
 - GIVEN a template that uses `{{ title|upper }}`, `{{ chart(data) }}` and `{% for row in rows %}{{ row.name }}{% endfor %}`
 - WHEN its merge fields are extracted
 - THEN `title` is a field, and neither the filter, the function nor the loop variable is
