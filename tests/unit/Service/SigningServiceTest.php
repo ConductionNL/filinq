@@ -1789,8 +1789,20 @@ class SigningServiceTest extends TestCase {
 			's1' => ['id' => 's1', 'status' => 'PENDING'],
 			's2' => ['id' => 's2', 'status' => 'SIGNED'],
 			's3' => ['id' => 's3', 'status' => 'PENDING'],
+			's4' => ['id' => 's4', 'status' => 'PENDING'],
 		];
-		$this->objectService->method('find')->willReturnCallback(static fn(mixed ...$args): array => $records[$args['id'] ?? $args[0]]);
+		$records['req-001']['signerIds'][] = 's4';
+		$records['req-001']['signerIds'][] = 's5';
+		$this->objectService->method('find')->willReturnCallback(
+			static function (mixed ...$args) use ($records): array {
+				$id = $args['id'] ?? $args[0];
+				if ($id === 's5') {
+					throw new RuntimeException('signer record unreadable');
+				}
+
+				return $records[$id];
+			}
+		);
 		$saved = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
 			static function (mixed ...$args) use (&$saved): array {
@@ -1806,6 +1818,7 @@ class SigningServiceTest extends TestCase {
 		$this->assertSame('CANCELLED', $result['status']);
 		$this->assertContains(['s1', 'CANCELLED'], $saved);
 		$this->assertContains(['s3', 'CANCELLED'], $saved);
+		$this->assertContains(['s4', 'CANCELLED'], $saved, 'An unreadable record does not stop the rest.');
 		$this->assertNotContains(['s2', 'CANCELLED'], $saved);
 
 	}//end testCancelRequestMarksPendingSignerRecordsCancelled()

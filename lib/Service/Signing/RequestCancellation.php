@@ -116,33 +116,40 @@ class RequestCancellation {
 	 * @spec openspec/specs/document-signing/spec.md#scenario-initiator-cancels-a-signing-request
 	 */
 	private function cancelPendingSigners(array $request): void {
-		$objects = $this->settingsService->getObjectService();
-		$reader  = new SigningRecordReader(settingsService: $this->settingsService);
-		$binding = $reader->signerBinding();
+		$reader = new SigningRecordReader(settingsService: $this->settingsService);
 		foreach (($request['signerIds'] ?? []) as $signerId) {
 			try {
-				$signer = $reader->toArray(
-					object: $objects->find(
-						id: (string)$signerId,
-						options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
-						_rbac: false
-					)
-				);
-				if (($signer['status'] ?? '') !== 'PENDING') {
-					continue;
-				}
-
-				$signer['status'] = 'CANCELLED';
-				$objects->saveObject(
-					object: $signer,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
-					_rbac: false
-				);
+				$this->cancelIfPending(reader: $reader, signerId: (string)$signerId);
 			} catch (\Throwable $e) {
 				continue;
 			}
-		}//end foreach
+		}
 	}//end cancelPendingSigners()
+
+	/**
+	 * Mark one signer record CANCELLED when it is still PENDING.
+	 *
+	 * @param SigningRecordReader $reader   The reader of signer records and bindings.
+	 * @param string              $signerId The signer record id.
+	 *
+	 * @return void
+	 */
+	private function cancelIfPending(SigningRecordReader $reader, string $signerId): void {
+		$objects = $this->settingsService->getObjectService();
+		$binding = $reader->signerBinding();
+		$target  = new ObjectFindTarget(register: $binding['register'], schema: $binding['schema']);
+		$signer  = $reader->toArray(
+			object: $objects->find(
+				id: $signerId,
+				options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
+				_rbac: false
+			)
+		);
+		if (($signer['status'] ?? '') === 'PENDING') {
+			$signer['status'] = 'CANCELLED';
+			$objects->saveObject(object: $signer, options: new ObjectSaveOptions(target: $target), _rbac: false);
+		}
+	}//end cancelIfPending()
 
 	/**
 	 * Move a signing request to CANCELLED through its declared lifecycle.
