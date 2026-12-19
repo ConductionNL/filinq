@@ -1154,11 +1154,15 @@ A detected entity whose winning match is a prohibition MUST NOT be auto-skipped.
 
 #### Scenario: Prohibition precedence over standing consent
 
+<!-- @e2e exclude covered by tests/unit/Service/Review/StandingConsentMatchTest.php::testTheProhibitionWinsWhenBothKindsMatch + tests/unit/Service/AnonymizationServiceTest.php::testApplyPolicyDecisionsFlagsProhibitionsAndSkipsStandingConsents (phpunit) — analysis has no screen of its own; the tests assert an entity matching both kinds carries the prohibition match, no standing-consent match, stays included and no skip flag is written -->
+
 - **GIVEN** an entity matches both a `publicationProhibition` rule and a `standingPublicationConsent` rule
 - **WHEN** extraction completes
 - **THEN** the entity is treated as a prohibition (NOT auto-skipped)
 
 #### Scenario: No standing consents configured — no auto-skip
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testWithoutStandingConsentsNothingIsAutoSkipped (phpunit) — the test asserts that with no matching rule the mapper is never asked to set skipAnonymization and every entity keeps skipAnonymization false -->
 
 - **GIVEN** zero active `standingPublicationConsent` records
 - **WHEN** extraction completes

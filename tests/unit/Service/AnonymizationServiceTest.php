@@ -1183,6 +1183,36 @@ class AnonymizationServiceTest extends TestCase {
 	}//end testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure()
 
 	/**
+	 * With no standing consent (the matcher finds nothing) analysis auto-skips
+	 * no relation: the mapper is never asked to set a skip flag.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-no-standing-consents-configured-no-auto-skip
+	 */
+	public function testWithoutStandingConsentsNothingIsAutoSkipped(): void {
+		$matcher = $this->createMock(PolicyMatchService::class);
+		$matcher->method('highConfidenceThreshold')->willReturn(0.85);
+		$matcher->method('match')->willReturn(null);
+
+		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper->expects($this->never())->method('find');
+		$mapper->expects($this->never())->method('updateDecisionMetadata');
+
+		$result = $this->policyWithMatcher($matcher)->applyPolicyDecisions(
+			entities: [
+				['type' => 'PERSON', 'value' => 'Kuiper', 'confidence' => 0.90, 'relationId' => 8, 'skipAnonymization' => false],
+				['type' => 'ORGANIZATION', 'value' => 'Acme', 'confidence' => 0.70, 'relationId' => 9, 'skipAnonymization' => false],
+			],
+			entityRelationMapper: $mapper
+		);
+
+		$this->assertSame(expected: [false, false], actual: array_column($result, 'skipAnonymization'));
+		$this->assertSame(expected: [null, null], actual: array_column($result, 'prohibitionMatch'));
+
+	}//end testWithoutStandingConsentsNothingIsAutoSkipped()
+
+	/**
 	 * Build the grondslagen summary attacher around a renderer double.
 	 *
 	 * @param LegalBasesSummaryService $summary The renderer double.
