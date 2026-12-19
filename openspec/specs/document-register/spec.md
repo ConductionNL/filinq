@@ -520,6 +520,8 @@ Rows: `wk-case-list` (filinq matrix)
 
 #### Scenario: Sorting by date
 
+<!-- @e2e exclude covered by tests/vitest/documentRowSort.spec.js::sorts on date newest first, then oldest first when chosen again (vitest) — the sort logic is asserted without a browser; the test asserts choosing the date column puts the newest file first and choosing it again puts the oldest first -->
+
 - GIVEN a case whose flat file list holds thirty files
 - WHEN the handler sorts on the date column
 - THEN the newest file is first
@@ -544,6 +546,8 @@ A document detail MUST show an audit trail of every action on the document, with
 Rows: `rec-audit` (filinq matrix)
 
 #### Scenario: The trail of a besluit
+
+<!-- @e2e exclude covered by tests/unit/Service/Audit/DocumentActionAuditTest.php::testTheTrailReadsInTimeOrder (phpunit) — the trail is a service read that the audit controller serves as it is; the test asserts a registered, signed and downloaded document's three actions come back in time order, each with its actor and moment -->
 
 - GIVEN a besluit that was registered, signed and downloaded
 - WHEN the handler opens its audit trail
