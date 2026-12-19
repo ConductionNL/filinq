@@ -120,12 +120,16 @@ Users MUST be able to switch between available translations on detail pages with
 API responses MUST respect language preferences via headers and query parameters.
 
 #### Scenario: Accept-Language header
+
+<!-- @e2e exclude covered by tests/unit/Middleware/LanguageNegotiationMiddlewareTest.php::testAcceptLanguageHeaderResolvesWhenNoQueryOverride + tests/unit/Middleware/LanguageNegotiationMiddlewareTest.php::testAfterControllerAddsContentLanguageHeader (phpunit) — negotiation is a middleware rule with no rendered surface; the tests assert the Accept-Language header selects the language with the accepted list kept, and that the response carries a Content-Language header for the language served -->
 - GIVEN an API request with `Accept-Language: en`
 - WHEN GET /api/templates is called
 - THEN template content is returned in English (if available)
 - AND the response includes `Content-Language: en` header
 
 #### Scenario: Query parameter override
+
+<!-- @e2e exclude covered by tests/unit/Middleware/LanguageNegotiationMiddlewareTest.php::testQueryLangOverridesAcceptLanguage + tests/unit/Middleware/LanguageNegotiationMiddlewareTest.php::testLanguageQueryParameterAliasResolves (phpunit) — negotiation is a middleware rule with no rendered surface; the tests assert a language query parameter wins over the Accept-Language header and is recorded as the query source (the parameter is _lang, with language as an alias) -->
 - GIVEN an API request with `Accept-Language: nl` and `?lang=en`
 - WHEN the API processes the request
 - THEN the `?lang=en` parameter takes precedence
