@@ -241,6 +241,8 @@ SHALL pass `SigningVerificationService::verifyDocument()`.
 - AND a `SigningAuditEntry` records the completion
 
 #### Scenario: The signed reference points at the artifact, not the original
+
+<!-- @e2e exclude covered by tests/unit/Service/SigningServiceTest.php::testCompletingSignatureStoresArtifactAndSetsRef + tests/unit/Service/SigningServiceTest.php::testCompletingADelegatedRequestEmitsTheSignedConclusion (phpunit) — a service rule with no rendered surface; the tests assert signedDocumentRef is the stored artifact's reference (file id, signed marker and content hash), is not the unsigned documentFileId, and that the concluded event is emitted for a delegated request -->
 - GIVEN a completed signing request
 - WHEN the request's `signedDocumentRef` is read (and the cross-app `SigningConcludedEvent` is
   emitted for a delegated request)
