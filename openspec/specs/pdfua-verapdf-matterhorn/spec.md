@@ -152,6 +152,8 @@ NOT be removed or regressed.
 
 #### Scenario: Without the validator, heuristics are labelled as heuristic
 
+<!-- @e2e exclude covered by tests/unit/Service/VeraPdf/AccessibilityConformanceStateTest.php::testWithoutAReportAHeuristicPassOnlyLooksTagged and tests/vitest/accessibilityConformance.spec.js (state texts) — without a validator report a heuristic pass resolves to source heuristic, state looks-tagged, not validated, and the text says it looks tagged and is not a conformance verdict -->
+
 - GIVEN no veraPDF binary and a PDF that passes the wave-1 heuristics
 - WHEN the operator views its accessibility state
 - THEN the state is presented as a heuristic "looks tagged" result, not a PDF/UA conformance verdict
