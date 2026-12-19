@@ -66,6 +66,8 @@ serves nothing.
 
 #### Scenario: The probe never blocks the request that triggered it
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testTheProbeIsBoundedAndNeverRaises (phpunit) — the probe is a service rule with no rendered surface; the test asserts both the WOPI and the discovery probe carry a timeout and connect timeout of at most ten seconds, and resolve absent without raising when the endpoint does not answer -->
+
 - **GIVEN** a WOPI endpoint that does not answer
 - **WHEN** the capability is probed during a user-facing request
 - **THEN** the probe MUST time out within a bounded interval and resolve absent
