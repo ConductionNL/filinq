@@ -273,6 +273,8 @@ The batch anonymise endpoint MUST accept `outputFormat` value `"pdf-only"` in ad
 
 #### Scenario: Batch default mode is pdf-only
 
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerTest.php::testABatchWithoutAnOutputFormatRunsAsPdfOnly (phpunit) and tests/unit/Service/BatchPdfOnlyCleanupTest.php::testEveryNativeIntermediateOfABatchIsDeleted (phpunit) — a request default with no screen; the controller test asserts a body without outputFormat reaches the batch service as pdf-only, the cleanup test asserts the converted PDF is returned and no native intermediate is kept, and each goes red when that is lost -->
+
 - **GIVEN** a batch anonymise request with no `outputFormat`
 - **AND** the tenant default resolves to `pdf-only`
 - **WHEN** the batch processes non-PDF inputs
@@ -292,6 +294,8 @@ The batch anonymise endpoint MUST accept `outputFormat` value `"pdf-only"` in ad
 When the resolved mode is `pdf-only`, every file in the batch that is converted MUST have its native-format intermediate deleted after a successful conversion, per the single-file `pdf-only` requirement. Per-file deletion MUST be best-effort: a cleanup failure for one file MUST NOT fail that file's outcome nor abort the rest of the batch. Already-converted files (and their deletions) are independent across the batch.
 
 #### Scenario: Batch pdf-only deletes each native intermediate
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchPdfOnlyCleanupTest.php::testEveryNativeIntermediateOfABatchIsDeleted (phpunit) — a server-side cleanup rule with no screen; the test asserts each native intermediate is deleted exactly once, the PDF is never deleted and the PDF is what is returned, and goes red when the pdf-only branch is removed -->
 - **GIVEN** a batch with DOCX and ODT inputs resolved to `pdf-only`
 - **AND** conversion backends are available for both
 - **WHEN** the batch completes
@@ -300,6 +304,8 @@ When the resolved mode is `pdf-only`, every file in the batch that is converted 
 - **AND** each `anonymizationLink` relation points at its converted PDF
 
 #### Scenario: One file's cleanup failure does not affect the others
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchPdfOnlyCleanupTest.php::testOneFilesCleanupFailureLeavesTheOthersUntouched (phpunit) — a server-side cleanup rule with no screen; the test asserts the failing file still returns its PDF, one warning names that file, and the next file is cleaned up, and goes red when the delete error is no longer swallowed -->
 - **GIVEN** a batch resolved to `pdf-only` where one file's native-intermediate delete throws after a successful conversion
 - **WHEN** the batch completes
 - **THEN** the affected file still reports a successful outcome with its PDF metadata
