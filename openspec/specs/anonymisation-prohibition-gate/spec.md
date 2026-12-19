@@ -225,6 +225,8 @@ The two persistence side-effects (DD audit + OR PATCH) MUST happen for every val
 
 #### Scenario: OR PATCH fails during override processing
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterSequenceTest.php::testAFailingSecondPatchLeavesTheThirdUntouched and tests/unit/Service/ProhibitionOverrideCommitterTest.php::testAFailedPatchStopsTheRun (phpunit) — a failing patch on the second relation raises code 500, leaves the first committed, the second audited and the third neither audited nor patched; the 500 response and the unforwarded anonymise call follow from the exception propagating -->
+
 - **GIVEN** an anonymise request with three validated overrides for relations R7, R8, R9 (in that order)
 - **AND** OR's `updateDecisionMetadata` succeeds for R7
 - **AND** OR's `updateDecisionMetadata` raises an exception for R8 (e.g. relation no longer exists)
@@ -239,6 +241,8 @@ The two persistence side-effects (DD audit + OR PATCH) MUST happen for every val
 
 #### Scenario: Multiple overrides commit sequentially (happy path)
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterSequenceTest.php::testTwoOverridesCommitSequentiallyAuditFirst (phpunit) — the commit loop has no rendered surface; the two audit writes and the two skip-flag patches happen in submission order, each audit before its patch -->
+
 - **GIVEN** an anonymise request with two validated overrides
 - **AND** OR's `updateDecisionMetadata` succeeds for both
 - **WHEN** the request processes
@@ -247,6 +251,8 @@ The two persistence side-effects (DD audit + OR PATCH) MUST happen for every val
 - **AND** the anonymise call MUST be issued with both relations excluded from redaction
 
 #### Scenario: Retry after partial failure is idempotent
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterSequenceTest.php::testARetryAuditsAndPatchesEveryOverrideAgain (phpunit) — the retry writes a fresh audit entry and a patch for every override, the earlier ones included; the no-op of the repeat patch on OR is OR's own behaviour -->
 
 - **GIVEN** an earlier anonymise request committed the override for R7 (skip=true) and then failed at R8
 - **AND** the operator retries the same request with the same overrides for R7, R8, R9
