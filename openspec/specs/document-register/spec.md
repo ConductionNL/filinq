@@ -390,6 +390,8 @@ the file's bytes and not from its name.
 
 #### Scenario: Too large is too large
 
+<!-- @e2e exclude covered by tests/unit/Service/UploadPolicyServiceTest.php::testAFileOverTheMaximumIsRefused and tests/unit/Service/FileUploadServiceUploadTest.php::testAPolicyRefusalStopsBeforeStorage (phpunit) — the ceiling is a service rule checked on the bytes before any storage call; the tests assert the refusal names the sizes and that no storage is touched, and the first goes red when the size check is removed -->
+
 - GIVEN a policy with a maximum of 200 MB
 - WHEN a 400 MB file is uploaded
 - THEN it is refused before the bytes are stored

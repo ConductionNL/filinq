@@ -628,17 +628,23 @@ The matcher used MUST be the same `PolicyMatchService` consulted by the prohibit
 
 #### Scenario: No prohibition matches — field is null
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchNullWhenNoRuleMatches (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts prohibitionMatch is null when the matcher finds no rule, and goes red when the threshold comparison changes -->
+
 - **GIVEN** a file whose detected entities match no `publicationProhibition` rule
 - **WHEN** the extract endpoint returns the entity list
 - **THEN** every entry has `prohibitionMatch: null`
 
 #### Scenario: High-confidence prohibition match is flagged
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchHighConfidenceWhenAboveThreshold (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts ruleId, ruleName and highConfidence true at 0.96, and goes red when the threshold comparison changes -->
+
 - **GIVEN** a detected entity at confidence 0.96 matching prohibition rule `R-X` whose `primaryName` is "Beschermde Getuige A"
 - **WHEN** the extract endpoint returns the entity
 - **THEN** the entry's `prohibitionMatch` is `{ruleId: "R-X", ruleName: "Beschermde Getuige A", highConfidence: true}`
 
 #### Scenario: Low-confidence prohibition match is flagged with highConfidence false
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchLowConfidenceWhenBelowThreshold (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts highConfidence false at 0.62 against 0.85, and goes red when the threshold comparison changes -->
 
 - **GIVEN** a detected entity at confidence 0.62 matching prohibition rule `R-Y`
 - **AND** the configured high-confidence threshold is 0.85
@@ -1143,11 +1149,15 @@ Each detected entity in the extract response MUST carry a `prohibitionMatch` fie
 
 #### Scenario: No prohibition match — field is null
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchNullWhenNoRuleMatches (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts prohibitionMatch is null when the matcher finds no rule, and goes red when the threshold comparison changes -->
+
 - **GIVEN** a detected entity matching no prohibition rule
 - **WHEN** the extract response is built
 - **THEN** its `prohibitionMatch` is `null`
 
 #### Scenario: High-confidence prohibition match is flagged (extract response MUST include a read-only `prohibitionMatch` per detected)
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchHighConfidenceWhenAboveThreshold (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts ruleId, ruleName and highConfidence true at 0.96, and goes red when the threshold comparison changes -->
 
 - **GIVEN** a detected entity at confidence 0.96 matching prohibition rule `R-X` whose `primaryName` is "Beschermde Getuige A"
 - **AND** the threshold is 0.85
@@ -1155,6 +1165,8 @@ Each detected entity in the extract response MUST carry a `prohibitionMatch` fie
 - **THEN** its `prohibitionMatch` is `{ruleId: "R-X", ruleName: "Beschermde Getuige A", highConfidence: true}`
 
 #### Scenario: Sub-threshold prohibition match sets highConfidence false
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchLowConfidenceWhenBelowThreshold (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts highConfidence false at 0.62 against 0.85, and goes red when the threshold comparison changes -->
 
 - **GIVEN** a detected entity at confidence 0.62 matching a prohibition rule
 - **AND** the threshold is 0.85
@@ -1174,17 +1186,23 @@ The guard evaluates a single occurrence (one relation), so the operator gets the
 
 #### Scenario: Skipping a non-prohibited entity is allowed
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testSkipIsForwardedWhenNoProhibitionMatchResolves (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts the skip is forwarded with status 200 for an unmatched, empty or unknown entity -->
+
 - **GIVEN** a relation whose entity matches no prohibition rule
 - **WHEN** a skip decision (`skipAnonymization = true`) is sent to the endpoint
 - **THEN** the endpoint forwards it to OpenRegister and returns success
 
 #### Scenario: Including a prohibited entity is always allowed
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testIncludingAProhibitedEntityIsAlwaysAllowed (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts an include at confidence 0.97 is forwarded with skipAnonymization false and status 200, and goes red when the guard also applies to includes -->
+
 - **GIVEN** a relation whose entity matches a prohibition rule (any confidence)
 - **WHEN** an include decision (`skipAnonymization = false`) is sent
 - **THEN** the endpoint forwards it to OpenRegister and returns success
 
 #### Scenario: Skipping a high-confidence prohibited entity — 422, force does not help
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testSkipHighConfidenceProhibitedIsBlockedEvenWithForce (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts the 422, absolute true, and that updateDecisionMetadata is never called -->
 
 - **GIVEN** a relation whose entity "Beschermde Getuige A" is detected at confidence 0.97 matching prohibition rule `R-X`
 - **AND** the request sets `force = true`
@@ -1194,6 +1212,8 @@ The guard evaluates a single occurrence (one relation), so the operator gets the
 
 #### Scenario: Skipping a sub-threshold prohibited entity without force — 422
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testSkipSubThresholdProhibitedNeedsForce (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts the 422 with absolute false -->
+
 - **GIVEN** a relation whose entity is detected at confidence 0.62 matching prohibition rule `R-Y`
 - **AND** the request does NOT set `force`
 - **WHEN** a skip decision is sent
@@ -1202,12 +1222,16 @@ The guard evaluates a single occurrence (one relation), so the operator gets the
 
 #### Scenario: Skipping a sub-threshold prohibited entity with force — allowed
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testSkipSubThresholdProhibitedNeedsForce (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts skipAnonymization true is forwarded once with status 200 and an override audit -->
+
 - **GIVEN** the same sub-threshold match
 - **AND** the request sets `force = true`
 - **WHEN** a skip decision is sent
 - **THEN** the endpoint forwards `skipAnonymization = true` to OpenRegister and returns success
 
 #### Scenario: Configurable threshold at 0.90 reclassifies a 0.87 match
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testAHigherConfiguredThresholdReleasesA087MatchWithForce (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts a 0.87 match under a 0.90 threshold is forwarded with force, and goes red when the tier uses a fixed 0.85 -->
 
 - **GIVEN** `filinq.prohibition.high_confidence_threshold = 0.90`
 - **AND** a relation whose entity matches a prohibition at confidence 0.87, with `force = true`
@@ -1236,6 +1260,8 @@ The 422 body from the skip endpoint MUST be JSON of shape:
 `entityName` MUST be the OpenRegister `Entity` record's canonical name, NOT the literal detected text. `threshold` is the high-confidence threshold in effect. `absolute` is `true` when `confidence >= threshold` (not releasable by `force`) and `false` otherwise. The frontend uses `absolute` to decide whether to offer the `force` option — offered only when `absolute: false`. Application logs for a 422 MUST use `ruleId`, `entityId`, and the relation/file id, and MUST NOT log the literal detected text.
 
 #### Scenario: Body uses canonical entity name and marks the tier
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testBlockedSkipAnswersTheFullProhibitionBody (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts the whole 422 body: error, threshold, entityName, ruleId, ruleName, confidence and absolute -->
 
 - **GIVEN** literal text "P. Jansen" (confidence 0.91, canonical Entity name "Pieter Jansen") matching rule `R-X` (`primaryName` "Politiemedewerker undercover (Jansen)"), threshold 0.85
 - **WHEN** a skip decision on that relation is rejected

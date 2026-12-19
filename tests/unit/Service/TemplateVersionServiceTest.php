@@ -232,6 +232,7 @@ class TemplateVersionServiceTest extends TestCase {
 	public function testGetVersionThrowsWhenNotFound(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Version not found');
+		$this->expectExceptionCode(404);
 
 		$mockObjectService = $this->createMock(ObjectService::class);
 		$mockObjectService->method('find')->willReturn(null);

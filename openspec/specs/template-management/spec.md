@@ -363,6 +363,8 @@ Snapshots are stored as OpenRegister objects in the version register/schema retu
 
 #### Scenario: Single version lookup
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateVersionServiceTest.php::testGetVersionThrowsWhenNotFound (phpunit) — a service-level lookup with no rendered surface; the test asserts the Exception carries code 404 and the message, and goes red when the code changes -->
+
 - **WHEN** `TemplateVersionService::getVersion(versionId)` is called for an unknown UUID
 - **THEN** an `Exception` with code `404` is thrown
 
@@ -431,6 +433,8 @@ The duplicated template name is the original name with the literal Dutch suffix 
 
 #### Scenario: Duplicate of missing template returns 404
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceLockTest.php::testDuplicatingAnUnknownTemplateIsNotFound (phpunit) — the 404 comes from the service lookup behind the API route; the test asserts code 404, the message and that nothing is saved -->
+
 - **WHEN** `POST /api/templates/{id}/duplicate` is called with an unknown id
 - **THEN** the underlying `getTemplate()` 404 propagates and is rendered as a 404 JSON error
 
@@ -482,6 +486,8 @@ A lock is represented by two fields on the template object: `lockedBy` (user id)
 - **THEN** an `Exception` with code `403` and message `"Cannot release lock held by another user"` is raised
 
 #### Scenario: Lock-expiry helper
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceLockTest.php::testALockWithoutATimeIsTakenOver (phpunit) — the helper is private (named heldByAnother, not isLockExpired); the tests assert an empty, an unparseable (testAnUnreadableLockTimeCountsAsExpired), an older (testAnExpiredLockIsTakenOver) and a fresh (testALiveForeignLockRefusesAcquiring) lock time, and go red when an empty time counts as live -->
 
 - **WHEN** `TemplateService::isLockExpired(template)` is called
 - **THEN** it returns `true` if `lockedAt` is empty, unparseable, or older than `LOCK_TIMEOUT_MINUTES` (15)

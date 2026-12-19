@@ -666,6 +666,45 @@ class AnonymizationServiceTest extends TestCase {
 	}//end testSkipSubThresholdProhibitedNeedsForce()
 
 	/**
+	 * Including a prohibited entity is always allowed, even above the threshold.
+	 *
+	 * @return void
+	 */
+	public function testIncludingAProhibitedEntityIsAlwaysAllowed(): void {
+		$mapper = $this->mapperWithProhibitedRelation(0.97);
+		$mapper->expects($this->once())->method('updateDecisionMetadata')
+			->with($this->anything(), $this->callback(static fn (array $meta): bool => ($meta['skipAnonymization'] ?? null) === false), $this->anything());
+
+		$result = $this->makeServiceWithMatcher($this->prohibitionMatcher(), $mapper)
+			->applyRelationSkipDecision(relationId: 7, skip: false, bases: null, force: false);
+
+		$this->assertSame(200, $result['status']);
+
+	}//end testIncludingAProhibitedEntityIsAlwaysAllowed()
+
+	/**
+	 * A configured threshold of 0.90 makes a 0.87 match sub-threshold, so force releases it.
+	 *
+	 * @return void
+	 */
+	public function testAHigherConfiguredThresholdReleasesA087MatchWithForce(): void {
+		$matcher = $this->createMock(PolicyMatchService::class);
+		$matcher->method('highConfidenceThreshold')->willReturn(0.90);
+		$matcher->method('matchProhibition')->willReturn(
+			['uuid' => 'R-X', 'kind' => PolicyMatchService::KIND_PROHIBITION, 'entityType' => 'PERSON', 'primaryName' => 'Undercover']
+		);
+		$mapper = $this->mapperWithProhibitedRelation(0.87);
+		$mapper->expects($this->once())->method('updateDecisionMetadata')
+			->with($this->anything(), ['skipAnonymization' => true, 'decision' => 'release'], $this->anything());
+
+		$result = $this->makeServiceWithMatcher($matcher, $mapper)
+			->applyRelationSkipDecision(relationId: 7, skip: true, bases: null, force: true);
+
+		$this->assertSame(200, $result['status']);
+
+	}//end testAHigherConfiguredThresholdReleasesA087MatchWithForce()
+
+	/**
 	 * A blocked skip answers the whole prohibition body: error, threshold and
 	 * the matched entity, rule and confidence.
 	 *
