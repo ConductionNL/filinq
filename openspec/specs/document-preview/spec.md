@@ -51,11 +51,15 @@ When the current file in the anonymisation file viewer is an `.odt` (MIME `appli
 
 #### Scenario: Body text and tables are rendered
 
+<!-- @e2e exclude covered by tests/vitest/odfToHtml.spec.js::renders tables and lists (vitest) — the conversion has no page of its own; the test asserts a paragraph renders as <p> and a table cell as <table><tr><td> -->
+
 - **GIVEN** an ODT whose content.xml has a paragraph and a table cell
 - **WHEN** its content.xml is transformed for preview
 - **THEN** the paragraph renders as `<p>` and the table renders as `<table><tr><td>`
 
 #### Scenario: Document text cannot inject markup
+
+<!-- @e2e exclude covered by tests/vitest/odfToHtml.spec.js::keeps a script written as document text from becoming an element (vitest) — the conversion has no page of its own; the test asserts the literal script text comes out HTML-escaped with no <script element -->
 
 - **GIVEN** an ODT paragraph whose text is the literal string `<script>alert(1)</script>`
 - **WHEN** its content.xml is transformed for preview

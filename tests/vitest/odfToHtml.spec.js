@@ -66,6 +66,15 @@ describe('odfXmlToHtml', () => {
 		).toBe('<p>&lt;b&gt; &amp; co</p>')
 	})
 
+	it('keeps a script written as document text from becoming an element', () => {
+		const html = odfXmlToHtml(
+			doc('<text:p>&lt;script&gt;alert(1)&lt;/script&gt;</text:p>'),
+		)
+
+		expect(html).toBe('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>')
+		expect(html).not.toContain('<script')
+	})
+
 	it('renders unknown elements by their children only', () => {
 		expect(odfXmlToHtml(doc('<text:p><text:span>in</text:span></text:p>'))).toBe(
 			'<p>in</p>',
