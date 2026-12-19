@@ -861,6 +861,9 @@ This delta MUST NOT modify the anonymise endpoint's request payload or its succe
 The anonymise endpoint and `AnonymizationService::anonymizeDocument()` MUST accept `outputFormat` value `"pdf-only"` in addition to `"pdf"` and `"preserve"`. The allowed set MUST be exactly `["pdf-only", "pdf", "preserve"]`. When `outputFormat` is omitted, the endpoint MUST use the tenant default `filinq.anonymisation.default_output_format`, whose default value MUST be `"pdf-only"`. Any value outside the allowed set MUST be rejected with HTTP 400 whose body cites the three allowed values.
 
 #### Scenario: Default mode is pdf-only
+
+<!-- @e2e exclude covered by tests/unit/Controller/Support/OutputFormatChoiceTest.php::testAMalformedTenantDefaultFallsBackToPdfOnly + tests/unit/Service/AnonymizationServiceTest.php::testNativeIntermediateCapturedBeforeReassignment (phpunit) — mode resolution and the output step have no screen of their own; the tests assert an unset tenant default resolves to pdf-only, and that pdf-only converts a Word result, returns the PDF and deletes the native intermediate -->
+
 - **GIVEN** an anonymise request with no `outputFormat` specified
 - **AND** the tenant default is unset (so it resolves to `pdf-only`)
 - **WHEN** the endpoint processes a non-PDF input (e.g. DOCX)
@@ -869,18 +872,27 @@ The anonymise endpoint and `AnonymizationService::anonymizeDocument()` MUST acce
 - **AND** no native-format anonymised intermediate remains in Nextcloud Files
 
 #### Scenario: Invalid value is rejected with the widened allowed set
+
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testReturns400ForInvalidOutputFormat (phpunit) — the test asserts outputFormat rtf answers 400 with allowedValues exactly pdf-only, pdf, preserve and no service call -->
+
 - **GIVEN** an anonymise request with `outputFormat: "rtf"`
 - **WHEN** the endpoint processes the request
 - **THEN** the response is HTTP 400
 - **AND** the body cites the allowed values: `"pdf-only"`, `"pdf"`, `"preserve"`
 
 #### Scenario: Explicit pdf keeps the native intermediate
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testPdfOnlyBestEffortDeletesNativeIntermediate (phpunit) — the test asserts a pdf conversion returns the PDF and never deletes the native intermediate -->
+
 - **GIVEN** an anonymise request with `outputFormat: "pdf"` and a DOCX input
 - **WHEN** the conversion succeeds
 - **THEN** the converted PDF is written to Nextcloud Files
 - **AND** the native-format anonymised intermediate is also kept (today's `pdf` behaviour, unchanged)
 
 #### Scenario: Explicit preserve skips conversion
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure + tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testPreservePathReturns200WithNoConversionAttempt (phpunit) — the tests assert preserve hands back the native DOCX with no conversion and no delete, and the endpoint answers 200 -->
+
 - **GIVEN** an anonymise request with `outputFormat: "preserve"` and a DOCX input
 - **WHEN** the endpoint processes the request
 - **THEN** the resulting file is the native DOCX
@@ -891,6 +903,9 @@ The anonymise endpoint and `AnonymizationService::anonymizeDocument()` MUST acce
 When the resolved mode is `pdf-only` and a conversion actually occurs (the anonymised result is not already a PDF), `AnonymizationService::anonymizeDocument()` MUST, after `PdfConversionService::convertToPdf()` returns successfully, delete the native-format anonymised intermediate that was the conversion's source. The reference to that native node MUST be captured before the converted-PDF node replaces it, so the converted PDF is never the deletion target. The recorded `anonymizationLink.anonymizedFileId` MUST point at the converted PDF (no relation or schema change is required — it already does).
 
 #### Scenario: Successful pdf-only conversion deletes the native intermediate
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testNativeIntermediateCapturedBeforeReassignment (phpunit) — the test asserts the native intermediate is deleted once, the converted PDF is never deleted and is the returned result the link records -->
+
 - **GIVEN** an anonymise request resolved to `pdf-only` with a DOCX input
 - **AND** at least one conversion backend is available and capable
 - **WHEN** the conversion succeeds
@@ -904,6 +919,9 @@ When the resolved mode is `pdf-only` and a conversion actually occurs (the anony
 The native-intermediate deletion MUST mirror the existing conversion-failure rollback pattern: attempt `delete()`, catch `Throwable`, log a PII-free warning, and continue. A deletion failure MUST NOT abort the anonymise run, alter the success response, or change the recorded relation. The run has already succeeded (PDF written, relation recorded) before cleanup runs.
 
 #### Scenario: Deletion failure is swallowed and the run still succeeds
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure (phpunit) — the test asserts a throwing delete is logged as one warning with file id, exception class and message only, and the converted PDF is still returned -->
+
 - **GIVEN** an anonymise request resolved to `pdf-only` with a DOCX input
 - **AND** the conversion succeeds but deleting the native intermediate throws (e.g. a locked or already-removed node)
 - **WHEN** the cleanup runs
@@ -916,6 +934,9 @@ The native-intermediate deletion MUST mirror the existing conversion-failure rol
 When the anonymised result is already a PDF, the conversion gate (guarded by `mime !== "application/pdf"`) is skipped, so no native intermediate is created. In that case `pdf-only` MUST behave identically to `pdf`: the PDF is written, no conversion runs, and there is nothing extra to delete.
 
 #### Scenario: Already-a-PDF input deletes nothing
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure + ::testConversionGateFiresForPdfOnlyAndPdf (phpunit) — the tests assert an already-PDF result is returned as is with no conversion and no delete, in pdf-only as in pdf -->
+
 - **GIVEN** an anonymise request resolved to `pdf-only` whose anonymised result is already `application/pdf`
 - **WHEN** the endpoint processes the request
 - **THEN** no conversion is attempted

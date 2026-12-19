@@ -1144,6 +1144,45 @@ class AnonymizationServiceTest extends TestCase {
 	}//end pdfGate()
 
 	/**
+	 * In pdf-only mode an already-PDF result is not converted and nothing is
+	 * deleted, exactly like pdf; preserve never converts or deletes; and a
+	 * failing pdf-only cleanup is logged as a PII-free warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-already-a-pdf-input-deletes-nothing
+	 * @spec openspec/specs/anonymization/spec.md#scenario-explicit-preserve-skips-conversion
+	 * @spec openspec/specs/anonymization/spec.md#scenario-deletion-failure-is-swallowed-and-the-run-still-succeeds
+	 */
+	public function testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure(): void {
+		$noop = $this->createMock(PdfConversionService::class);
+		$noop->expects($this->never())->method('convertToPdf');
+
+		$alreadyPdf = $this->fileNode('application/pdf');
+		$alreadyPdf->expects($this->never())->method('delete');
+		$this->assertSame(expected: $alreadyPdf, actual: $this->pdfGate($noop)->convertResultToPdf($alreadyPdf, 'pdf-only', 1));
+
+		$docx = $this->fileNode('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+		$docx->expects($this->never())->method('delete');
+		$this->assertSame(expected: $docx, actual: $this->pdfGate($noop)->convertResultToPdf($docx, 'preserve', 1));
+
+		$failing = $this->fileNode('application/msword');
+		$failing->method('delete')->willThrowException(new \RuntimeException('locked'));
+		$converted = $this->fileNode('application/pdf');
+		$cascade = $this->createMock(PdfConversionService::class);
+		$cascade->method('convertToPdf')->willReturn($converted);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'pdf-only: failed to delete native anonymised intermediate; orphaned file remains.',
+			['fileId' => 7, 'exception' => \RuntimeException::class, 'message' => 'locked']
+		);
+
+		$gate = new AnonymisedPdfOutputService(logger: $logger, pdfConversion: $cascade);
+		$this->assertSame(expected: $converted, actual: $gate->convertResultToPdf($failing, 'pdf-only', 7));
+
+	}//end testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure()
+
+	/**
 	 * Build the grondslagen summary attacher around a renderer double.
 	 *
 	 * @param LegalBasesSummaryService $summary The renderer double.
