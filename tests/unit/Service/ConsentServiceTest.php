@@ -414,6 +414,7 @@ class ConsentServiceTest extends TestCase {
 		];
 
 		$bag = $this->buildService(searchResults: [$this->buildSavedObject(data: $existingData)]);
+		$capturedSaveArg = &$bag['capturedSaveArg'];
 		$service = $bag['service'];
 
 		$result = $service->createConsentRequest(
@@ -426,6 +427,8 @@ class ConsentServiceTest extends TestCase {
 		);
 
 		$this->assertTrue(condition: $result['wasUpdated'], message: 'Re-submit should have wasUpdated=true.');
+		$this->assertSame(expected: 'sent', actual: $capturedSaveArg['notificationStatus'] ?? null, message: 'notificationStatus is workflow state and is preserved.');
+		$this->assertSame(expected: '2026-04-01T10:00:00Z', actual: $capturedSaveArg['notificationSentAt'] ?? null, message: 'notificationSentAt is preserved.');
 
 	}//end testCreateConsentRequestUpdatesExistingRecord()
 
@@ -472,6 +475,11 @@ class ConsentServiceTest extends TestCase {
 			expected: '2026-04-15T12:00:00Z',
 			actual: $capturedSaveArg['objectionReceivedAt'] ?? null,
 			message: 'objectionReceivedAt must not be reset on re-submit.'
+		);
+		$this->assertSame(
+			expected: 'Privacy concern',
+			actual: $capturedSaveArg['objectionReason'] ?? null,
+			message: 'objectionReason must not be reset on re-submit.'
 		);
 		$this->assertSame(
 			expected: '2026-04-17T08:00:00Z',
@@ -525,6 +533,7 @@ class ConsentServiceTest extends TestCase {
 			actual: $capturedSaveArg['policyMatch'] ?? null,
 			message: 'policyMatch should be SET when previously null and standing consent matches.'
 		);
+		$this->assertSame(expected: 'pending', actual: $capturedSaveArg['consentStatus'] ?? null, message: 'consentStatus is workflow state and stays unchanged.');
 
 	}//end testPolicyMatchIsSetOnUpdateWhenNewlyApplicable()
 
@@ -566,6 +575,7 @@ class ConsentServiceTest extends TestCase {
 			actual: $capturedSaveArg['policyMatch'] ?? null,
 			message: 'policyMatch must not be cleared when the rule no longer matches.'
 		);
+		$this->assertSame(expected: 'consent_given', actual: $capturedSaveArg['consentStatus'] ?? null, message: 'consentStatus must be preserved.');
 
 	}//end testPolicyMatchIsNotClearedOnUpdateWhenNoLongerMatching()
 

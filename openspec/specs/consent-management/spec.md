@@ -408,12 +408,16 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 
 #### Scenario: First call creates a new record
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testCreateConsentRequestCreatesNewRecordWhenNoneExists (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts a new record for the document is returned with wasUpdated false when none matches -->
+
 - **GIVEN** no existing publicationConsent record matches `(documentId, entityKey, scope: "document")`
 - **WHEN** `createConsentRequest($documentId, "PERSON", "Anneke Jansen", $register, $schema, [entityKey: "X"])` is called
 - **THEN** a new record is created
 - **AND** the result indicates `wasUpdated: false`
 
 #### Scenario: Re-event for the same entity updates the existing record
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testCreateConsentRequestUpdatesExistingRecord (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts the existing record is updated with wasUpdated true and that notificationStatus and notificationSentAt keep their stored values; it goes red when the workflow state is reset -->
 
 - **GIVEN** a publicationConsent record exists with `(documentId: "doc-1", entityKey: "X", scope: "document")`, `legalBasis: "Old basis"`, `notificationStatus: "sent"`, `notificationSentAt: "2026-04-01T10:00:00Z"`
 - **WHEN** another EntityRelation for the same entity on the same document fires `EntityRelationDecisionUpdatedEvent` with `skipAnonymization: false → true`
@@ -424,6 +428,8 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 
 #### Scenario: Workflow state preserved across re-events
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testCreateConsentRequestPreservesWorkflowStateOnUpdate (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts consentStatus, objectionReceivedAt, objectionReason and the objectionDeadline timer keep their stored values, and goes red when they are reset -->
+
 - **GIVEN** a publicationConsent record with `consentStatus: "objection_received"`, `objectionReceivedAt: "2026-04-15T..."`, `objectionReason: "..."`
 - **WHEN** `createConsentRequest` is called for the same `(documentId, entityKey)` again
 - **THEN** `consentStatus`, `objectionReceivedAt`, and `objectionReason` are preserved unchanged
@@ -431,12 +437,16 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 
 #### Scenario: Match falls back to entityText when entityKey is null
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testEntityKeyNullFallsBackToEntityText (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts a legacy record without entityKey is matched by its entityText and updated (wasUpdated true) -->
+
 - **GIVEN** a legacy publicationConsent record with `entityKey: null` and `entityText: "Karin de Vries"`, `scope: "document"`
 - **WHEN** `createConsentRequest` is called for the same documentId with `entityKey: null` and `entityText: "Karin de Vries"`
 - **THEN** the lookup matches by `entityText`
 - **AND** the record is updated rather than duplicated
 
 #### Scenario: scope=entity records are not matched
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testScopeEntityRecordsAreNotMatchedByIdempotencyLookup (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts a scope=entity record never satisfies the lookup, so a new document record is created (wasUpdated false), and goes red when the scope check is removed -->
 
 - **GIVEN** a `scope: "entity"` standing-consent record for "Karin de Vries"
 - **WHEN** `createConsentRequest` is called for documentId X (creating a `scope: "document"` record for the same entity)
@@ -446,6 +456,8 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 
 #### Scenario: policyMatch is set on update when newly applicable
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testPolicyMatchIsSetOnUpdateWhenNewlyApplicable (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts policyMatch becomes the standing-consent UUID while consentStatus stays pending -->
+
 - **GIVEN** a publicationConsent record with `policyMatch: null` and `consentStatus: "pending"`
 - **AND** a new standing-consent record now matches the same entity
 - **WHEN** `createConsentRequest` is called for the existing record's `(documentId, entityKey)`
@@ -453,6 +465,8 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 - **AND** the record's `consentStatus` is unchanged (workflow state preserved)
 
 #### Scenario: policyMatch is not cleared on update when no longer matching
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testPolicyMatchIsNotClearedOnUpdateWhenNoLongerMatching (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts policyMatch keeps its UUID and consentStatus consent_given is preserved -->
 
 - **GIVEN** a publicationConsent record with `policyMatch: "<some uuid>"`, `consentStatus: "consent_given"`
 - **AND** the referenced rule has been deactivated since
@@ -465,6 +479,8 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 When `PolicyMatchService::match()` returns a prohibition match during `createConsentRequest`, the method MUST throw `OCA\Filinq\Exception\PolicyRejectedException` (a new typed exception). The exception MUST carry the rule UUID and rule name so the listener can use them in operator-facing notification text. No publicationConsent record MUST be created or updated.
 
 #### Scenario: Prohibition match throws typed exception
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testPolicyRejectedExceptionCarriesRuleDetails and testAProhibitionIsRefusedBeforeAnyLookupAndIsNotLogged (phpunit) — the refusal is a service rule that throws a typed exception, with no screen of its own; the tests assert PolicyRejectedException carries the rule UUID and name and that nothing is searched or saved -->
 
 - **GIVEN** an active `publicationProhibition` rule matching "Beschermde Getuige A"
 - **WHEN** `createConsentRequest` is called for that entity
@@ -551,6 +567,8 @@ Since a create sends the request at once through the email leaf, a record no lon
 Existing direct callers of `createConsentRequest()` (e.g. via `POST /api/consents`) MUST see behaviour unchanged for inputs that don't match any existing record. The idempotency upgrade is invisible for callers that always provide unique `(documentId, entityKey)` combinations. The listener subscribes to a new event; it does NOT alter any existing event handlers or existing call paths.
 
 #### Scenario: Direct API caller with unique key creates a record as before
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testCreateConsentRequestCreatesNewRecordWhenNoneExists (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts a fresh key creates a new record with wasUpdated false -->
 
 - **GIVEN** a pre-change client calling `POST /api/consents` with a fresh `(documentId, entityKey)` that doesn't match any record
 - **WHEN** the call is made
