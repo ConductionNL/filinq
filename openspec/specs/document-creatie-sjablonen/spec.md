@@ -22,6 +22,8 @@ Generates documents from templates by merging resolved data into a sandboxed Twi
 The system MUST resolve merge data from OpenRegister objects by register, schema, and object UUID, with support for nested resolution and ad-hoc context data.
 
 #### Scenario: Resolve data from a single zaak object
+
+<!-- @e2e exclude covered by tests/unit/Service/DataResolverServiceTest.php::testResolveSingleReference (phpunit) — data resolution has no rendered surface; the test asserts every field of the resolved object is available under its schema key and no error is returned -->
 - GIVEN a zaak object exists in OpenRegister with UUID "abc-123"
 - AND the object contains fields: aanvrager, status, datum
 - WHEN DocumentService resolves data for register "zaken", schema "zaak", object "abc-123"
@@ -38,6 +40,8 @@ The system MUST resolve merge data from OpenRegister objects by register, schema
 - AND resolution stops at 3 levels deep (zaak -> persoon -> adres)
 
 #### Scenario: Data resolution failure
+
+<!-- @e2e exclude covered by tests/unit/Service/DataResolverServiceTest.php::testResolutionFailureProducesError and testPartialResolutionOnFailure (phpunit) — data resolution has no rendered surface; the tests assert a missing object yields an error naming register, schema, id and a non-empty message instead of an exception, and that a reference that resolved is still available beside it -->
 - GIVEN a data reference points to a non-existent object
 - WHEN data resolution is attempted
 - THEN a descriptive error is returned per field (not a generic 500)
@@ -90,6 +94,8 @@ The system MUST render templates by merging resolved data context using the exis
 - AND other conditional blocks for different types are hidden
 
 #### Scenario: Iteration over collections
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateRendererTest.php::testALoopRendersOncePerItemWithEachItemsData (phpunit) — Twig rendering has no rendered surface of its own; the test asserts a for-loop over three activiteiten renders three items with each item's data, through the sandbox that allows the for tag -->
 - GIVEN a template has `{% for activiteit in activiteiten %}` loops
 - WHEN the zaak has 3 activiteiten
 - THEN the loop renders 3 times with each activiteit's data

@@ -136,6 +136,28 @@ class TemplateRendererTest extends TestCase {
 	}//end testConditionalSectionRendersWithData()
 
 	/**
+	 * A for-loop over a collection renders once per item, with each item's own data.
+	 *
+	 * @return void
+	 */
+	public function testALoopRendersOncePerItemWithEachItemsData(): void {
+		$result = $this->renderer->renderTemplate(
+			templateContent: '<ul>{% for activiteit in activiteiten %}<li>{{ activiteit.naam }}</li>{% endfor %}</ul>',
+			data: ['activiteiten' => [['naam' => 'Bouwen'], ['naam' => 'Kappen'], ['naam' => 'Slopen']]]
+		);
+
+		$this->assertSame(3, substr_count($result, '<li>'));
+		$this->assertSame('<ul><li>Bouwen</li><li>Kappen</li><li>Slopen</li></ul>', $result);
+
+		$empty = $this->renderer->renderTemplate(
+			templateContent: '<ul>{% for activiteit in activiteiten %}<li>{{ activiteit.naam }}</li>{% endfor %}</ul>',
+			data: ['activiteiten' => []]
+		);
+		$this->assertSame('<ul></ul>', $empty);
+
+	}//end testALoopRendersOncePerItemWithEachItemsData()
+
+	/**
 	 * Test conditional section is hidden when condition is not met.
 	 *
 	 * @return void
