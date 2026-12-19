@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 /**
- * Accent-stripping, lower-casing text normaliser with an intl-free fallback.
+ * Accent-stripping, lower-casing, whitespace-collapsing text normaliser with an intl-free fallback.
  *
  * @category Service
  * @package  OCA\Filinq\Service
@@ -60,7 +60,7 @@ class TextNormaliser {
 	private bool $lookupAttempted = false;
 
 	/**
-	 * Lower-case and accent-strip a string.
+	 * Lower-case and accent-strip a string, with runs of whitespace reduced to one space.
 	 *
 	 * Falls back to `mb_strtolower()` when the PHP intl extension is not
 	 * available (e.g. bare-CLI CI environments without ext-intl).
@@ -76,12 +76,23 @@ class TextNormaliser {
 		if ($transliterator !== null) {
 			$transliterated = transliterator_transliterate($transliterator, $value);
 			if (is_string($transliterated) === true) {
-				return trim($transliterated);
+				return $this->collapseWhitespace(value: $transliterated);
 			}
 		}
 
-		return trim(mb_strtolower($value));
+		return $this->collapseWhitespace(value: mb_strtolower($value));
 	}//end normalise()
+
+	/**
+	 * Trim a string and reduce every run of whitespace to one space.
+	 *
+	 * @param string $value Source string.
+	 *
+	 * @return string The trimmed string with single spaces.
+	 */
+	private function collapseWhitespace(string $value): string {
+		return trim((string) preg_replace('/\s+/u', ' ', $value));
+	}//end collapseWhitespace()
 
 	/**
 	 * Resolve the transliterator once per instance.
