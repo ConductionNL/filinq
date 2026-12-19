@@ -72,6 +72,8 @@ The system SHALL provide `CorrespondenceService::generateBatch(string $templateI
 - **AND** an array of 5 result objects is returned, each containing `recipientId`, `status`, and `documentBinary` or `error`
 
 #### Scenario: Asynchronous batch for large recipient list
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testBatchAsyncForLargeList and tests/unit/Service/CorrespondenceServiceTest.php::testConfiguredBatchLimitQueuesAndJobStatusRoundTrips (phpunit) — no rendered surface here; the tests assert one background job is added, the answer carries a jobId and status queued, and the job status reads back its total and owner -->
 - **WHEN** `generateBatch()` is called with 50 recipient object UUIDs
 - **THEN** a Nextcloud background job is created via `IJobList::add()`
 - **AND** a JSON response with `jobId` and `status: "queued"` is returned
@@ -273,6 +275,8 @@ template with no counterpart MUST generate the formal rendition only.
 
 #### Scenario: No counterpart, no invention
 
+<!-- @e2e exclude covered by tests/unit/Service/PlainLanguageRenditionServiceTest.php::testNoCounterpartPlansNothing and tests/unit/Service/DocumentServicePlainRenditionTest.php::testNoCounterpartGeneratesTheFormalRenditionOnly (phpunit) — no rendered surface here; the tests assert no plain plan exists and the generation answers a null plain rendition -->
+
 - GIVEN a template with no plain-language counterpart declared
 - WHEN the letter is generated
 - THEN only the formal rendition is produced and nothing is generated in its place
@@ -299,6 +303,8 @@ unaccepted suggestion MUST NOT leave the building through any generation,
 correspondence or portal path.
 
 #### Scenario: The draft waits for a person
+
+<!-- @e2e exclude covered by tests/unit/Service/PlainLanguageRenditionServiceTest.php::testAnUnacceptedMachineDraftIsHeld and tests/unit/Service/PlainRenditionAcceptanceGateTest.php::testAnUnacceptedMachineDraftIsRefused (phpunit) — no rendered surface here; the tests assert an unaccepted machine draft is refused with a message that the draft is still waiting -->
 
 - GIVEN a machine-drafted plain rendition
 - WHEN the letter is sent before anybody has accepted the draft
