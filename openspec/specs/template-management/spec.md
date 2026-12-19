@@ -414,6 +414,8 @@ The duplicated template name is the original name with the literal Dutch suffix 
 
 #### Scenario: Duplicate creates a new template with copied content
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceLockTest.php::testDuplicateSavesAFreshCopy (phpunit) — the lock rule is a service rule behind an API route and the clock is the server's; the test asserts the saved copy is named with (kopie), mirrors the content fields and carries no lock, and goes red when the suffix changes -->
+
 - **WHEN** `POST /api/templates/{id}/duplicate` is called for an existing template
 - **THEN** a new OpenRegister object is saved in the template register/schema with a new UUID
 - **AND** the new object's `name` is `"<original name> (kopie)"`
@@ -451,12 +453,16 @@ A lock is represented by two fields on the template object: `lockedBy` (user id)
 
 #### Scenario: Acquire when another user holds a fresh lock
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceLockTest.php::testALiveForeignLockRefusesAcquiring (phpunit) — the lock rule is a service rule behind an API route and the clock is the server's; the test asserts the 409, the body with lockedBy and lockedAt and that nothing is saved, and goes red when a live lock can be taken over -->
+
 - **GIVEN** the template is locked by user A with `lockedAt` < 15 minutes ago
 - **WHEN** user B calls `POST /api/templates/{id}/lock`
 - **THEN** an `Exception` with code `409` is thrown
 - **AND** the response status is 409 with body `{"error":"Template is locked by another user","lockedBy":"<A>","lockedAt":"<ts>"}`
 
 #### Scenario: Acquire steals an expired lock
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceLockTest.php::testAnExpiredLockIsTakenOver (phpunit) — the lock rule is a service rule behind an API route and the clock is the server's; the test asserts lockedBy becomes the caller with a fresh lockedAt, and goes red when an expired lock blocks -->
 
 - **GIVEN** the template is locked by user A with `lockedAt` more than 15 minutes ago
 - **WHEN** user B calls `POST /api/templates/{id}/lock`
@@ -468,6 +474,8 @@ A lock is represented by two fields on the template object: `lockedBy` (user id)
 - **THEN** `lockedBy` and `lockedAt` are set to `null` and the updated template is returned
 
 #### Scenario: Release rejected for non-holder of an active lock
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceLockTest.php::testReleasingAForeignLiveLockIsForbidden (phpunit) — the lock rule is a service rule behind an API route and the clock is the server's; the test asserts the 403 and the message, and goes red when the holder check or the message changes -->
 
 - **GIVEN** the template is locked by user A with a fresh `lockedAt`
 - **WHEN** user B calls `POST /api/templates/{id}/unlock`
