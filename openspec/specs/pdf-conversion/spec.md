@@ -34,6 +34,8 @@ It MUST accept any Nextcloud `File` and return a converted PDF `File`. The outpu
 
 #### Scenario: Service throws on unsupported input
 
+<!-- @e2e exclude covered by tests/unit/Service/PdfConversionServiceTest.php::testNoSuccessThrowsAggregateException (phpunit) — the cascade has no rendered surface; the test asserts ConversionFailedException carries one attempt per backend in cascade order with its available, supports and reason fields -->
+
 - **GIVEN** an input file whose MIME type no available backend can handle (e.g. an XLSX with no Office app and no LibreOffice installed)
 - **WHEN** `convertToPdf($file)` is called
 - **THEN** the service throws `ConversionFailedException`
@@ -53,6 +55,8 @@ It MUST accept any Nextcloud `File` and return a converted PDF `File`. The outpu
 The default cascade order MUST be: (1) Office app (Collabora / OnlyOffice), (2) LibreOffice headless, (3) PhpWord + mPDF, (4) mPDF directly, (5) OR-EML-extractor + mPDF. The first backend that `isAvailable()` AND `canHandle(mime, ext)` AND `convert()` succeeds wins. The service MUST short-circuit on first success.
 
 #### Scenario: Office app wins for DOCX when configured
+
+<!-- @e2e exclude covered by tests/unit/Service/PdfConversionServiceTest.php::testFirstSuccessShortCircuitsCascade (phpunit) — the cascade has no rendered surface; the test asserts the first available backend converts a DOCX and no later backend is asked whether it is available, can handle it or converts -->
 
 - **GIVEN** Collabora is installed and configured
 - **AND** a DOCX input
