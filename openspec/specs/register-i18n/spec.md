@@ -55,12 +55,16 @@ Filinq-specific fields MUST support multi-language content via OpenRegister's `t
 The system MUST follow Nextcloud user language preference with a defined fallback chain.
 
 #### Scenario: User language available
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateLanguageServiceTest.php::testResolveUserLanguageWithSupportedLanguage + tests/unit/Service/TemplateLanguageServiceTest.php::testResolveFieldValueReturnsPreferredLanguage (phpunit) — language resolution is a service rule; the tests assert a user whose language is en resolves to en and that a field with an English translation returns it in en without a fallback flag -->
 - GIVEN a user with language preference "en"
 - AND the template has an English translation
 - WHEN the template is displayed
 - THEN the English version is shown
 
 #### Scenario: User language not available, fallback to nl
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateLanguageServiceTest.php::testResolveFieldValueFallsBackToNl + tests/unit/Service/TemplateLanguageServiceTest.php::testResolveUserLanguageWithUnsupportedLanguageFallsBack (phpunit) — language resolution is a service rule; the tests assert a German preference over a nl and en field returns the Dutch value with language nl and the fallback flag set that the UI shows as the indicator -->
 - GIVEN a user with language preference "de" (German)
 - AND the template has no German translation but has Dutch
 - WHEN the template is displayed
@@ -68,6 +72,8 @@ The system MUST follow Nextcloud user language preference with a defined fallbac
 - AND a fallback indicator is displayed
 
 #### Scenario: Full fallback chain
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateLanguageServiceTest.php::testResolveFieldValueFallsBackToFirstAvailable (phpunit) — language resolution is a service rule; the test asserts a French preference over a field with only Spanish returns the Spanish value with language es and the fallback flag set that the UI shows as the displayed-language indicator -->
 - GIVEN a user with language preference "fr"
 - AND the template has no French, Dutch, or English translations
 - AND the only available translation is Spanish
