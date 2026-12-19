@@ -114,7 +114,9 @@ class BatchExtractionServiceTest extends TestCase {
 		$result = $this->service->extractNext('abc');
 
 		$this->assertSame('review', $result['batchStatus']);
-		$this->assertArrayHasKey('message', $result);
+		$this->assertSame('All files extracted', $result['message']);
+		$this->assertSame(1, $result['filesExtracted']);
+		$this->assertSame(1, $result['totalFiles']);
 
 	}//end testExtractNextReturnsReviewWhenAllExtracted()
 
@@ -133,14 +135,23 @@ class BatchExtractionServiceTest extends TestCase {
 		];
 
 		$this->mockStateService->method('getBatch')->willReturn($batch);
-		$this->mockStateService->method('updateBatch')->willReturnCallback(fn () => null);
+		$saved = [];
+		$this->mockStateService->method('updateBatch')->willReturnCallback(
+			static function (string $id, array $state) use (&$saved): void {
+				$saved = $state;
+			}
+		);
 		$this->mockAnonService->method('extractAndDetectEntities')
 			->willReturn(['entityCount' => 3]);
 
 		$result = $this->service->extractNext('abc');
 
-		$this->assertArrayHasKey('batchStatus', $result);
-		$this->assertSame(1, $result['fileId']);
+		$this->assertSame('extracted', $saved['files'][0]['status']);
+		$this->assertSame(3, $saved['files'][0]['entityCount']);
+		$this->assertSame(
+			['batchStatus' => 'review', 'fileId' => 1, 'fileName' => 'a.pdf', 'entityCount' => 3, 'error' => null, 'filesExtracted' => 1, 'totalFiles' => 1],
+			$result
+		);
 
 	}//end testExtractNextProcessesPendingFile()
 
@@ -155,17 +166,27 @@ class BatchExtractionServiceTest extends TestCase {
 			'status' => 'uploading',
 			'files' => [
 				['fileId' => 2, 'fileName' => 'b.pdf', 'status' => 'uploaded'],
+				['fileId' => 3, 'fileName' => 'c.pdf', 'status' => 'uploaded'],
 			],
 		];
 
 		$this->mockStateService->method('getBatch')->willReturn($batch);
-		$this->mockStateService->method('updateBatch')->willReturnCallback(fn () => null);
+		$saved = [];
+		$this->mockStateService->method('updateBatch')->willReturnCallback(
+			static function (string $id, array $state) use (&$saved): void {
+				$saved = $state;
+			}
+		);
 		$this->mockAnonService->method('extractAndDetectEntities')
 			->willThrowException(new Exception('Extraction failed'));
 
 		$result = $this->service->extractNext('abc');
 
-		$this->assertNotNull($result['error']);
+		$this->assertSame('Extraction failed', $result['error']);
+		$this->assertSame(2, $result['fileId']);
+		$this->assertSame('error', $saved['files'][0]['status']);
+		$this->assertSame('Extraction failed', $saved['files'][0]['error']);
+		$this->assertSame('uploaded', $saved['files'][1]['status'], 'The next file can still be extracted.');
 
 	}//end testExtractNextRecordsErrorOnExtractionFailure()
 	/**

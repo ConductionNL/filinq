@@ -108,6 +108,8 @@ The system SHALL accept multiple files in a single upload request to `POST /api/
 The system SHALL extract text and detect entities for each file in a batch sequentially via `POST /api/anonymization/batch/{batchId}/extract`. Extraction SHALL process one file per API call (the next unprocessed file) using OpenRegister's TextExtractionService. After each file is extracted, its status SHALL update to "extracted" in the batch state. When all files are extracted, the batch status SHALL change to "review".
 
 #### Scenario: Extract next file in batch
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchExtractionServiceTest.php::testExtractNextProcessesPendingFile (phpunit) — the extraction step is a server-side service answering a progress object, with the review screen only polling it; the test asserts the next uploaded file is extracted, saved as extracted with its entity count, and the answer carries fileId, fileName, entityCount and the filesExtracted over totalFiles progress; the detection itself is the anonymisation service's, mocked here, and goes red when each is changed -->
 - **WHEN** `POST /api/anonymization/batch/{batchId}/extract` is called
 - **THEN** the system extracts the next file with status "uploaded"
 - **AND** entities are detected via OpenRegister EntityRelationMapper
@@ -115,10 +117,14 @@ The system SHALL extract text and detect entities for each file in a batch seque
 - **AND** the response includes fileId, fileName, entityCount, and overall batch progress (filesExtracted/totalFiles)
 
 #### Scenario: All files already extracted
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchExtractionServiceTest.php::testExtractNextReturnsReviewWhenAllExtracted (phpunit) — the extraction step is a server-side service answering a progress object, with the review screen only polling it; the test asserts batchStatus review with the message 'All files extracted'; the HTTP 200 is the controller's, and goes red when each is changed -->
 - **WHEN** `POST /api/anonymization/batch/{batchId}/extract` is called but all files have status "extracted"
 - **THEN** the system returns HTTP 200 with batchStatus "review" and message "All files extracted"
 
 #### Scenario: Extraction error on single file
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchExtractionServiceTest.php::testExtractNextRecordsErrorOnExtractionFailure (phpunit) — the extraction step is a server-side service answering a progress object, with the review screen only polling it; the test asserts the failed file is saved with status error and its message, the answer carries the error, and the next file is still uploaded and can be extracted, and goes red when each is changed -->
 - **WHEN** extraction fails for one file in the batch
 - **THEN** that file's status changes to "error" with the error message
 - **AND** the batch continues — remaining files can still be extracted
@@ -128,6 +134,7 @@ The system SHALL extract text and detect entities for each file in a batch seque
 The system SHALL provide `GET /api/anonymization/batch/{batchId}/status` returning the current state of the batch: batchId, batchStatus (uploading/extracting/review/anonymizing/completed/error), files array with per-file status, total entity count, and overall progress percentage. Reading batch status SHALL reset the cache TTL, keeping the batch alive as long as it is being actively polled.
 
 #### Scenario: Query batch status during extraction
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerContractTest.php::testBatchStatusReturnsAggregatedSnapshot (phpunit) — the status endpoint answers a computed snapshot that the review screen only polls; the test asserts batchStatus extracting, the files array and progress 50 for two of four files in a terminal state, and goes red when the progress is changed -->
 - **WHEN** a user queries `GET /api/anonymization/batch/{batchId}/status` while extraction is in progress
 - **THEN** the response includes batchStatus "extracting", files array showing each file's current status, and progress as a percentage of files extracted
 
