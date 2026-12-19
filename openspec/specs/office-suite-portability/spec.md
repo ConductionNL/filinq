@@ -32,6 +32,8 @@ serves nothing.
 
 #### Scenario: An installed suite with WOPI disabled resolves absent
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testWopiDisabledResolvesAbsent (phpunit) — the probe and scanner have no rendered surface; the test asserts the verdict is not available and the reason records the 404 probe failure -->
+
 - **GIVEN** a running, healthy, reachable suite whose WOPI is disabled
 - **WHEN** the capability is probed
 - **THEN** it MUST resolve absent
@@ -39,11 +41,15 @@ serves nothing.
 
 #### Scenario: A genuine CheckFileInfo success resolves available
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testGenuineCheckFileInfoResolvesAvailable (phpunit) — the probe and scanner have no rendered surface; the test asserts a 200 with BaseFileName and Size resolves available -->
+
 - **GIVEN** the endpoint returns 200 with `BaseFileName` and `Size`
 - **WHEN** the capability is probed
 - **THEN** it MUST resolve available
 
 #### Scenario: A reachable endpoint returning a malformed body resolves absent
+
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testNonJsonBodyResolvesAbsent (phpunit) — the probe and scanner have no rendered surface; the test asserts a 200 with a non-JSON body resolves absent with a non-JSON reason -->
 
 - **GIVEN** the WOPI endpoint answers `200 OK` with a body that is not valid JSON
 - **WHEN** the capability is probed
@@ -51,6 +57,8 @@ serves nothing.
 - **AND** the system MUST NOT treat the 2xx status alone as success
 
 #### Scenario: A 2xx body missing required fields resolves absent
+
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testMissingRequiredFieldResolvesAbsent (phpunit) — the probe and scanner have no rendered surface; the test asserts valid JSON without BaseFileName resolves absent and the reason names the field -->
 
 - **GIVEN** the WOPI endpoint returns valid JSON lacking `BaseFileName`
 - **WHEN** the capability is probed
@@ -78,11 +86,15 @@ is documentation, not a dependency.
 
 #### Scenario: Prose naming a suite is not a dependency
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/SuiteIndependenceTest.php::testProseIsExemptButIdentifiersOnWordyLinesAreNot (phpunit) — the probe and scanner have no rendered surface; the test asserts a help text naming OnlyOffice and Collabora is not flagged while an identifier comparison is -->
+
 - **GIVEN** a translated label listing which suites give the best conversion fidelity
 - **WHEN** the conformance test runs
 - **THEN** it MUST NOT flag that label, because a check that pressures the removal of true documentation is measuring the wrong thing
 
 #### Scenario: A suite app id in executable code is rejected
+
+<!-- @e2e exclude covered by tests/unit/Service/Office/SuiteIndependenceTest.php::testScannerDetectsAnIntroducedDependency (phpunit) — the probe and scanner have no rendered surface; the test asserts the executable line is flagged with its line number and the comment naming the same id is not -->
 
 - **GIVEN** a source file under `lib/` or `src/` names a suite app id in executable code
 - **WHEN** the conformance test runs
