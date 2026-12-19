@@ -46,6 +46,8 @@ The threshold (0.85) MUST be configurable via app config key `filinq.prohibition
 
 #### Scenario: A high-confidence prohibition is missing — 422
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a high match left out') and tests/unit/Service/AnonymizeRequestExecuteTest.php::testTheProhibitionGateAnswers (phpunit) — the gate is a service rule that answers an exception and a 422 body, with no screen of its own; the tests asserts the missing entity with id, canonical name, rule and confidence, no audit entry, and that the endpoint answers 422 without starting the run -->
+
 - **GIVEN** a file with a detected entity "Beschermde Getuige A" (confidence 0.97) matching prohibition rule `R-PROHIBIT-1`
 - **AND** the anonymise payload does NOT include this entity
 - **WHEN** the endpoint processes the request
@@ -63,6 +65,8 @@ The threshold (0.85) MUST be configurable via app config key `filinq.prohibition
 - **AND** the response body lists all two missing entities (not just the first)
 
 #### Scenario: Configurable threshold at 0.90
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testAHigherConfiguredThresholdMakesA087MatchLowConfidence (phpunit) — the gate is a service rule that answers an exception and a 422 body, with no screen of its own; the tests asserts a 0.87 match under a 0.90 threshold passes the gate with no audit, while the default 0.85 refuses it, and goes red when the threshold is fixed -->
 
 - **GIVEN** the app config sets `filinq.prohibition.high_confidence_threshold` to 0.90
 - **AND** a detected entity matches a prohibition at confidence 0.87
@@ -155,6 +159,8 @@ When an override validates, the corresponding prohibition match is treated as "r
 
 #### Scenario: Override for high-confidence match is rejected with 422
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a high match with an override') and tests/unit/Service/AnonymizeRequestExecuteTest.php::testTheProhibitionGateAnswers (phpunit) — the gate is a service rule that answers an exception and a 422 body, with no screen of its own; the tests asserts the 'override not allowed for high-confidence matches' entry in rejectedOverrides beside the missing match, and the 422 body carrying both arrays -->
+
 - **GIVEN** a detected entity at confidence 0.94 matching prohibition rule `R-X`
 - **AND** the payload includes `acknowledgedOverrides: [{ruleId: "R-X", entityId: 7}]`
 - **WHEN** the endpoint processes the request
@@ -163,6 +169,8 @@ When an override validates, the corresponding prohibition match is treated as "r
 - **AND** the body lists `R-X` / entityId 7 in a separate `rejectedOverrides` array (alongside any `missingProhibitionMatches`)
 
 #### Scenario: Override for non-matching combination is silently ignored
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'an override for another entity') (phpunit) — the gate is a service rule that answers an exception and a 422 body, with no screen of its own; the tests asserts an override for another entity adds no rejectedOverrides entry, no audit entry and no warning about the override -->
 
 - **GIVEN** an `acknowledgedOverrides` entry where `(ruleId, entityId)` does NOT correspond to an active prohibition match
 - **WHEN** the endpoint processes the request

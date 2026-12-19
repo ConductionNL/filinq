@@ -73,8 +73,8 @@ class WooProfileServiceTest extends TestCase {
 
 		$this->assertArrayHasKey('anonymize', $profile);
 		$this->assertArrayHasKey('keep', $profile);
-		$this->assertContains(needle: 'PERSON', haystack: $profile['anonymize']);
-		$this->assertContains(needle: 'ORGANIZATION', haystack: $profile['keep']);
+		$this->assertSame(expected: ['PERSON', 'BSN', 'PHONE', 'EMAIL', 'IBAN', 'ADDRESS'], actual: $profile['anonymize']);
+		$this->assertSame(expected: ['ORGANIZATION', 'LOCATION', 'DATE'], actual: $profile['keep']);
 
 	}//end testGetProfileReturnsDefaultWhenNotConfigured()
 
