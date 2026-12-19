@@ -353,6 +353,8 @@ A `redactedContent` attachment whose MIME is NOT renderable MUST get a placehold
 
 #### Scenario: Redacted PDF attachment renders as appended pages, no verbatim embedding
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testARedactedPdfAttachmentAddsADividerAndItsPagesWithoutEmbedding + tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider (phpunit) — a service rule with no rendered surface; the tests assert a divider with the 1-based index and file name is written, the assembled PDF grows by the divider and the attachment's page after the envelope, and carries no embedded file -->
+
 - **GIVEN** OR's result with a renderable PDF attachment `bijlage-1.pdf` carrying `redactedContent`
 - **AND** `append_attachment_pages: true`
 - **WHEN** the assembly runs
@@ -468,6 +470,8 @@ The assembly MUST NOT abandon the entire conversion on partial failures, and MUS
 - @e2e exclude server-side failure path with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testConvertOrFailureThrowsNoFallback, testConvertNonObjectResultThrows)
 
 #### Scenario: One redacted attachment fails to render — others still render
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testOneCorruptAttachmentAmongThreeLeavesTheOthersRendered + tests/unit/Service/EmlPdfAssemblyDividerTest.php::testAppendOffAndRenderFailure (phpunit) — a service rule with no rendered surface; the tests assert a corrupt attachment among three leaves the other two with their divider and page, adds its own divider and notice page, embeds nothing and still returns the assembled PDF -->
 
 - **GIVEN** OR's result with three renderable redacted attachments where one fails to render (e.g. corrupted redacted PDF)
 - **WHEN** the assembly runs
