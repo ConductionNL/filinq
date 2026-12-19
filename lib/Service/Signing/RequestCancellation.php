@@ -145,8 +145,8 @@ class RequestCancellation {
 			)
 		);
 		if (($signer['status'] ?? '') === 'PENDING') {
-			$signer['status'] = 'CANCELLED';
-			$objects->saveObject(object: $signer, options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])), _rbac: false);
+			$target = new ObjectFindTarget(register: $binding['register'], schema: $binding['schema']);
+			$objects->saveObject(object: ['status' => 'CANCELLED'] + $signer, options: new ObjectSaveOptions(target: $target), _rbac: false);
 		}
 	}//end cancelIfPending()
 
