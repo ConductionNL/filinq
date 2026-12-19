@@ -17,6 +17,8 @@ implementations.
 
 #### Scenario: main.js contains no re-implemented pipeline functions
 
+<!-- @e2e exclude covered by tests/unit/Architecture/MenuManifestPipelineTest.php::testMainJsHoldsNoPipelineFunctions (phpunit) — a source-level rule with no rendered surface; the test asserts src/main.js defines none of the four pipeline functions and imports buildManifest from the library -->
+
 - GIVEN `src/main.js` after this change
 - WHEN the file is searched for `function mergeMenuItems`,
   `function applyMenuRelocations`, `function applyMenuRemovals`, or
@@ -58,6 +60,8 @@ Pre-manifest navigation components superseded by the manifest system MUST be
 removed rather than left as dead code.
 
 #### Scenario: Orphaned pre-manifest nav components are removed
+
+<!-- @e2e exclude covered by tests/unit/Architecture/MenuManifestPipelineTest.php::testOrphanedNavComponentsAreGoneAndUnimported (phpunit) — a source-level rule with no rendered surface; the test asserts both files are deleted and no file under src/ imports either (the build gate covers the unresolved-import half) -->
 
 - GIVEN `src/navigation/MainMenu.vue` and
   `src/navigation/FolderFilesNavigation.vue`, neither of which is imported by
