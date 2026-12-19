@@ -19,11 +19,17 @@ The system SHALL persist an instance-global mapping from entity type to grondsla
 - **AND** the value is returned on the next settings read
 
 #### Scenario: Multiple bases for one type
+
+<!-- @e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testTheAnonymisationSectionIsStored + tests/unit/Service/LegalBasisProposalServiceTest.php::testAStoredMappingReadsBackWithOrderAndWithoutUnconfiguredTypes (phpunit) — the stored value is app config behind the settings route; the tests assert the posted object is kept as JSON and two BSN bases read back as an array in their selected order -->
+
 - **WHEN** an administrator selects two bases for `BSN`
 - **THEN** the mapping value for `BSN` is an array containing both base slugs
 - **AND** the order selected is preserved
 
 #### Scenario: Unconfigured type has no entry
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testAStoredMappingReadsBackWithOrderAndWithoutUnconfiguredTypes (phpunit) — the test asserts the read mapping has no EMAIL key and reading EMAIL yields [] -->
+
 - **WHEN** no base has been configured for `EMAIL`
 - **THEN** the mapping contains no `EMAIL` key
 - **AND** reading the mapping for `EMAIL` yields an empty result
@@ -50,6 +56,9 @@ The set of entity types offered in the selector SHALL come from a curated list m
 - **AND** rendering the list requires no call to the anonymiser backend
 
 #### Scenario: Detected type absent from the curated list
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testUncuratedAndEmptyMappedTypesGetNoFallback (phpunit) — detection-time logic with no rendered surface; the test asserts a type outside getSelectableEntityTypes gets no update and its bases stay empty -->
+
 - **GIVEN** a detected entity whose type is not present in the curated list
 - **WHEN** its relation is created
 - **THEN** no mapping exists for that type
@@ -59,17 +68,26 @@ The set of entity types offered in the selector SHALL come from a curated list m
 When entities are detected and their `EntityRelation` records are created or normalized, the system SHALL populate each relation's `bases` from the entity-type mapping for that entity's type, but ONLY when the relation's `bases` is empty. The system SHALL NOT modify a relation whose `bases` already contains one or more entries.
 
 #### Scenario: Empty bases is pre-filled from the mapping
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testApplyProposalsFillsEmptyBases (phpunit) — the test asserts a PERSON relation with empty bases is updated once with the mapped bases -->
+
 - **GIVEN** `PERSON` is mapped to `uitvoering-publiekrechtelijke-taak`
 - **AND** a detected `PERSON` entity's relation has empty `bases`
 - **WHEN** the entity relation is created at detection time
 - **THEN** its `bases` is set to `[uitvoering-publiekrechtelijke-taak]`
 
 #### Scenario: Operator-assigned bases are not clobbered
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testApplyProposalsSkipsNonEmptyBases (phpunit) — the test asserts a relation that already has bases is never updated -->
+
 - **GIVEN** a detected entity's relation already has a non-empty `bases` (assigned by the operator)
 - **WHEN** detection runs again over the same entity
 - **THEN** its `bases` is left unchanged
 
 #### Scenario: All mapped bases are applied
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testAllMappedBasesAreApplied (phpunit) — the test asserts a BSN relation receives both mapped bases in mapping order -->
+
 - **GIVEN** `BSN` is mapped to two bases
 - **AND** a detected `BSN` entity's relation has empty `bases`
 - **WHEN** the relation is created at detection time
@@ -79,6 +97,9 @@ When entities are detected and their `EntityRelation` records are created or nor
 When a detected entity's type has no entry in the mapping, or maps to an empty array, the system SHALL leave that relation's `bases` empty and SHALL NOT apply any default or catch-all grondslag.
 
 #### Scenario: No mapping leaves the relation empty
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testUncuratedAndEmptyMappedTypesGetNoFallback + ::testApplyProposalsSkipsUnmappedType (phpunit) — the tests assert an IBAN relation (mapped to [] or unmapped) is never updated and keeps empty bases, with no fallback -->
+
 - **GIVEN** no base is configured for `IBAN`
 - **WHEN** a `IBAN` entity is detected and its relation created
 - **THEN** the relation's `bases` is empty
@@ -88,11 +109,17 @@ When a detected entity's type has no entry in the mapping, or maps to an empty a
 Changing the entity-type mapping SHALL NOT alter `bases` on existing entity relations. A subsequent analysis run SHALL re-propose only onto relations whose `bases` are empty; relations that already have `bases` SHALL remain unchanged.
 
 #### Scenario: Mapping change does not touch existing relations
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testApplyProposalsDoesNotRefreshFilledRelationAfterMappingChange (phpunit) — the test asserts a relation filled under an earlier mapping keeps old-basis after the mapping changes -->
+
 - **GIVEN** a relation whose `bases` was pre-filled under an earlier mapping
 - **WHEN** the administrator changes the mapping for that entity type
 - **THEN** the existing relation's `bases` is unchanged
 
 #### Scenario: Re-analysis only fills empty relations
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testReAnalysisOnlyFillsTheEmptyRelation (phpunit) — the test asserts a re-run fills only the empty relation and leaves the operator-assigned one unchanged -->
+
 - **GIVEN** one relation with empty `bases` and one with operator-assigned `bases`
 - **WHEN** analysis is re-run with a mapping configured for that type
 - **THEN** the empty relation receives the proposed bases
