@@ -260,6 +260,7 @@ test.describe('Documents shared by link', () => {
 	})
 
 	// @e2e openspec/changes/archive/2026-11-25-share-document-links/tasks.md#3.2
+	// @e2e document-share-links::a-confidential-file-needs-a-confirmation
 	test('a labelled document cannot be shared without the confirmation', async ({
 		page,
 	}) => {
@@ -384,7 +385,7 @@ test.describe('Documents shared by link', () => {
 		).toHaveCount(0)
 	})
 
-	// @e2e %san-archivist-reads-what-left
+	// @e2e document-share-links::an-archivist-reads-what-left
 	test('the Shared links page names what left and never shows a link', async ({
 		page,
 	}) => {
@@ -411,7 +412,7 @@ test.describe('Documents shared by link', () => {
 		expect(html, 'no link or token is shown').not.toMatch(/\/s\/[A-Za-z0-9]{6,}/)
 	})
 
-	// @e2e %sthe-enforced-maximum-wins
+	// @e2e document-share-links::the-enforced-maximum-wins
 	test("Nextcloud's enforced expiry maximum shortens a longer pick and says so", async ({
 		page,
 	}) => {
