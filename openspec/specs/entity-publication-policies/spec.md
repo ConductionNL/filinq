@@ -74,6 +74,8 @@ Inside a publication-clearance flow, for every detected PERSON or ORGANIZATION e
 
 #### Scenario: No policy match falls through to WOO workflow
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — the record is created with scope document, pending consent, notification and decision, a 28-day objection deadline and no policyMatch -->
+
 - **GIVEN** an entity that matches no `publicationProhibition` and no active `scope: "entity"` `publicationConsent`
 - **WHEN** the entity is detected during publication preparation
 - **THEN** a `publicationConsent` record is created with `scope: "document"`, `consentStatus: "pending"`, and the WOO notification workflow starts
