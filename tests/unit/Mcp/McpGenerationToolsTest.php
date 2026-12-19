@@ -17,7 +17,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Mcp;
 
 use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
-use OCA\Filinq\Mcp\FilinqScannableServices;
+use OCA\Filinq\Service\Mcp\FilinqScannableServices;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\FileEntityStatsService;
 use OCA\Filinq\Service\FileListingService;
