@@ -172,6 +172,7 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 		$data = $response->getData();
 		$this->assertArrayHasKey('error', $data);
 		$this->assertArrayHasKey('allowedValues', $data);
+		$this->assertSame(expected: ['pdf-only', 'pdf', 'preserve'], actual: $data['allowedValues']);
 
 	}//end testReturns400ForInvalidOutputFormat()
 

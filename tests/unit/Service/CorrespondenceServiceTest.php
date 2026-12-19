@@ -261,7 +261,8 @@ class CorrespondenceServiceTest extends TestCase {
 		$this->renderer->method('renderTemplate')
 			->willReturn('<h1>Jan</h1>');
 
-		$this->pdfService->method('renderPdf')
+		$this->pdfService->expects($this->once())->method('renderPdf')
+			->with('<h1>Jan</h1>')
 			->willReturn('%PDF-binary-content%');
 
 		$logEntity = $this->createMock(ObjectEntity::class);

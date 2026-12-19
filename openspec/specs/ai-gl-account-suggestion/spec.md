@@ -49,11 +49,15 @@ fields are populated, the system SHALL report no resolvable identity rather than
 
 #### Scenario: KvK preferred over IBAN and name
 
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/SupplierIdentityResolverTest.php::testKvkPreferredOverIbanAndName (phpunit) — a pure resolver with no rendered surface; the test asserts the KvK value and identityType kvk when all three fields are set -->
+
 - **WHEN** an extraction's fields carry `supplierKvk`, `supplierIban`, and `supplierName` all populated
 - **THEN** the resolved identity SHALL be the KvK value
 - **AND** `identityType` SHALL be `kvk`
 
 #### Scenario: IBAN used when KvK absent
+
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/SupplierIdentityResolverTest.php::testIbanUsedWhenKvkAbsent (phpunit) — the test asserts the IBAN value and identityType iban when supplierKvk is null -->
 
 - **WHEN** `supplierKvk` is `null` but `supplierIban` is populated
 - **THEN** the resolved identity SHALL be the IBAN value
@@ -61,11 +65,15 @@ fields are populated, the system SHALL report no resolvable identity rather than
 
 #### Scenario: Normalised name as last resort
 
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/SupplierIdentityResolverTest.php::testNormalisedNameAsLastResort (phpunit) — the test asserts '  Lunchroom   De Hoek  ' resolves to 'lunchroom de hoek' with identityType name -->
+
 - **WHEN** both `supplierKvk` and `supplierIban` are `null` but `supplierName` is `"  Lunchroom De Hoek  "`
 - **THEN** the resolved identity SHALL be the normalised form `"lunchroom de hoek"`
 - **AND** `identityType` SHALL be `name`
 
 #### Scenario: No resolvable identity
+
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/SupplierIdentityResolverTest.php::testNoResolvableIdentityReturnsNull + tests/unit/Service/GlAccountSuggestionServiceTest.php::testSuggestWithUnresolvableIdentityReturnsNone (phpunit) — the tests assert null for three null fields, and that suggest() then never queries history (no fabricated key) and answers source none -->
 
 - **WHEN** `supplierKvk`, `supplierIban`, and `supplierName` are all `null`
 - **THEN** the system SHALL report no resolvable identity
@@ -85,6 +93,8 @@ highest-ranked candidates.
 
 #### Scenario: Dominant account ranked first with rationale
 
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/HistoryRankerTest.php::testDominantAccountRankedFirstWithRationale (phpunit) — a pure ranking function; the test asserts 4300 first with confidence 0.8 and the exact rationale 'Booked to 4300 in 8 of the last 10 invoices from this supplier' -->
+
 - **GIVEN** the last 10 bookings for a supplier include account `4300` eight times and account
   `4200` twice
 - **WHEN** the history ranker runs
@@ -94,6 +104,8 @@ highest-ranked candidates.
 
 #### Scenario: Fewer than 10 bookings uses the available window
 
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/HistoryRankerTest.php::testFewerThanTenBookingsUsesAvailableWindow (phpunit) — the test asserts 5100 at confidence 1.0 and the rationale '... in 3 of the last 3 invoices ...' -->
+
 - **GIVEN** a supplier has only 3 recorded bookings, all to account `5100`
 - **WHEN** the history ranker runs
 - **THEN** `5100` SHALL be ranked with `confidence = 1.0`
@@ -101,12 +113,16 @@ highest-ranked candidates.
 
 #### Scenario: No history yields no history-based candidates
 
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/HistoryRankerTest.php::testNoHistoryYieldsEmptyResultWithoutError (phpunit) — the test asserts an empty list for zero bookings without an exception -->
+
 - **GIVEN** a supplier identity with zero `glAccountBooking` rows
 - **WHEN** the history ranker runs
 - **THEN** it SHALL return an empty candidate list
 - **AND** SHALL NOT raise an error
 
 #### Scenario: Consumer-supplied candidate set constrains ranking
+
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/HistoryRankerTest.php::testCandidateSetConstrainsRanking + tests/unit/Service/GlAccountSuggestionServiceTest.php::testSuggestHonoursCandidateAccountsConstraint (phpunit) — the tests assert only 4300 is ranked when the candidate set holds 4300 and history also has 9999 -->
 
 - **GIVEN** history includes bookings to accounts `4300` and `9999`
 - **AND** the request supplies `candidateAccounts` containing only `4300`
@@ -129,6 +145,8 @@ match exist, the system SHALL return an empty `suggestedAccounts` list rather th
 
 #### Scenario: Keyword rule matches on cold start
 
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/CategoryKeywordMapperTest.php::testKeywordRuleMatchesOnColdStart + ::testColdStartConfidenceLowerThanTypicalHistoryConfidence + tests/unit/Service/GlAccountSuggestionServiceTest.php::testSuggestFallsBackToKeywordRuleOnColdStart (phpunit) — the tests assert one 4400 suggestion with source keyword-rule, the fixed cold-start confidence below a history confidence, and a rationale naming 'lunch' and 4400 -->
+
 - **GIVEN** no booking history exists for a supplier named "Lunchroom De Hoek"
 - **AND** an enabled rule `{keywords: ["lunch"], accountCode: "4400", accountLabel: "Representatiekosten"}` exists
 - **WHEN** a suggestion is requested
@@ -138,11 +156,15 @@ match exist, the system SHALL return an empty `suggestedAccounts` list rather th
 
 #### Scenario: Higher-priority rule wins over a lower-priority match
 
+<!-- @e2e exclude covered by tests/unit/Service/Suggestion/CategoryKeywordMapperTest.php::testHigherPriorityRuleWinsOverLowerPriorityMatch (phpunit) — the test asserts the priority-10 rule's account wins over the priority-5 match -->
+
 - **GIVEN** two enabled rules both match the same document text, with priorities `10` and `5`
 - **WHEN** a suggestion is requested
 - **THEN** the rule with priority `10` SHALL be the one applied
 
 #### Scenario: No history and no rule match returns an honest empty result
+
+<!-- @e2e exclude covered by tests/unit/Service/GlAccountSuggestionServiceTest.php::testSuggestReturnsHonestEmptyResultWhenNothingMatches + tests/unit/Service/Suggestion/CategoryKeywordMapperTest.php::testNoHistoryAndNoRuleMatchReturnsNull (phpunit) — the tests assert suggestedAccounts is [] with source none -->
 
 - **GIVEN** no booking history and no `glAccountMappingRule` matches the supplier/text
 - **WHEN** a suggestion is requested
@@ -162,6 +184,8 @@ the deterministic ranking unchanged, without error.
 
 #### Scenario: AI re-ranks within the existing candidate set
 
+<!-- @e2e exclude covered by tests/unit/Service/GlAccountSuggestionServiceTest.php::testAiReRankNeverIntroducesCodeOutsideCandidateSet (phpunit) — the AI provider is a mocked TaskProcessing manager; the test asserts the AI order 4200, 4300 is applied and the hallucinated 9999 is dropped -->
+
 - **GIVEN** a text-processing provider is registered
 - **AND** the deterministic ranking produced candidates `4300` and `4200`
 - **WHEN** the AI re-rank step runs
@@ -170,12 +194,16 @@ the deterministic ranking unchanged, without error.
 
 #### Scenario: No AI provider — graceful degradation
 
+<!-- @e2e exclude covered by tests/unit/Service/GlAccountSuggestionServiceTest.php::testSuggestWithNoAiProviderReturnsDeterministicResultUnchanged (phpunit) — with no provider in the container the test asserts the deterministic 4300 at 1.0 comes back without an exception -->
+
 - **GIVEN** no text-processing provider is registered
 - **WHEN** a suggestion is requested
 - **THEN** the deterministic ranking SHALL be returned unchanged
 - **AND** no error SHALL be raised
 
 #### Scenario: AI step never runs on an empty candidate set
+
+<!-- @e2e exclude covered by tests/unit/Service/GlAccountSuggestionServiceTest.php::testAiReRankNeverRunsOnEmptyCandidateSet (phpunit) — the test asserts the container is never asked for an AI provider and suggestedAccounts stays [] -->
 
 - **GIVEN** the deterministic ranking (history + cold-start) produced no candidates
 - **WHEN** a suggestion is requested
@@ -196,6 +224,8 @@ alongside the code.
 
 #### Scenario: Correction with a GL account feeds history
 
+<!-- @e2e exclude covered by tests/unit/Controller/ExtractionControllerTest.php::testCorrectionsWithGlAccountCodeDelegatesToRecordBooking + tests/unit/Service/GlAccountSuggestionServiceTest.php::testRecordBookingPersistsHistoryRow (phpunit) — the tests assert the correction is stored through addCorrection with the posted fields and recordBooking saves a glAccountBooking row for the KvK identity with accountCode 4300 -->
+
 - **GIVEN** an existing `financialExtraction` object with a resolvable supplier identity
 - **WHEN** `POST /api/extraction/{id}/corrections` is called with `{fields: {glAccountCode: "4300", glAccountLabel: "Kantoorkosten"}}`
 - **THEN** the correction SHALL be stored in `corrections[]` as before (REQ-FIN-07)
@@ -203,11 +233,15 @@ alongside the code.
 
 #### Scenario: Correction without a GL account does not touch history
 
+<!-- @e2e exclude covered by tests/unit/Controller/ExtractionControllerTest.php::testCorrectionsWithoutGlAccountCodeDoesNotRecordBooking (phpunit) — the test asserts addCorrection stores the posted fields and recordBooking is never called -->
+
 - **WHEN** `POST /api/extraction/{id}/corrections` is called with `{fields: {supplierName: "ACME B.V."}}` (no `glAccountCode`)
 - **THEN** the correction SHALL be stored as before
 - **AND** no `glAccountBooking` row SHALL be created
 
 #### Scenario: Correction with an unresolvable supplier identity does not crash
+
+<!-- @e2e exclude covered by tests/unit/Service/GlAccountSuggestionServiceTest.php::testRecordBookingNoOpWithoutResolvableIdentity + tests/unit/Controller/ExtractionControllerTest.php::testCorrectionsToleratesRecordBookingFailure (phpunit) — the tests assert no booking is saved for empty supplier fields, without an exception, and the correction still answers 200 -->
 
 - **GIVEN** the extraction's fields carry no `supplierKvk`, `supplierIban`, or `supplierName`
 - **WHEN** a correction with `glAccountCode` is posted
@@ -231,12 +265,16 @@ it SHALL NOT be merged into that event's payload, and this change SHALL NOT modi
 
 #### Scenario: Suggestion for an unknown extraction id
 
+<!-- @e2e exclude covered by tests/unit/Service/GlAccountSuggestionServiceTest.php::testSuggestThrows404ForUnknownExtraction (phpunit) — the test asserts code 404 and that no event is dispatched -->
+
 - **WHEN** `POST /api/extraction/{id}/suggest-account` is called for an id with no
   `financialExtraction` object
 - **THEN** the endpoint SHALL return HTTP 404
 - **AND** no event SHALL be dispatched
 
 #### Scenario: Sibling event carries the suggestion payload
+
+<!-- @e2e exclude covered by tests/unit/Service/GlAccountSuggestionServiceTest.php::testTheSuggestedEventCarriesTheWholeResponse (phpunit) — the test asserts one GlAccountSuggestedEvent whose payload equals the response (extractionId, supplierIdentity, identityType, suggestedAccounts, source) plus sourceApp and requestedBy -->
 
 - **GIVEN** a valid extraction id with a history-backed suggestion
 - **WHEN** the suggestion endpoint completes successfully
@@ -245,6 +283,8 @@ it SHALL NOT be merged into that event's payload, and this change SHALL NOT modi
   `suggestedAccounts`, `source`, `sourceApp`, and `requestedBy`
 
 #### Scenario: extraction.completed contract is untouched
+
+<!-- @e2e exclude covered by tests/unit/Event/FinancialExtractionCompletedEventTest.php::testToPayloadBuildsCanonicalShape (phpunit) — the test asserts the exact seven-key payload, so an added suggestedAccounts key turns it red -->
 
 - **WHEN** a financial extraction completes (financial-document-field-extraction, REQ-FIN-05)
 - **THEN** its `nl.conduction.filinq.extraction.completed` payload SHALL remain exactly the
@@ -262,11 +302,15 @@ counts and matches the strings it is given.
 
 #### Scenario: Unrecognised-looking account code is still counted
 
+<!-- @e2e exclude covered by tests/unit/Service/GlAccountSuggestionServiceTest.php::testAnOpaqueAccountCodeIsRecordedExactlyAsGiven (phpunit) — the test asserts CUSTOM-XYZ-001 and its label are saved exactly as given -->
+
 - **WHEN** a correction posts `glAccountCode: "CUSTOM-XYZ-001"` (not a valid RGS code)
 - **THEN** the system SHALL record it as a `glAccountBooking` row exactly as given
 - **AND** SHALL NOT reject it for failing to match a chart-of-accounts format
 
 #### Scenario: No built-in mapping rules ship with the app
+
+<!-- @e2e exclude covered by tests/unit/Settings/GlAccountNoBuiltInChartTest.php::testTheInstallRegisterSeedsNoMappingRulesOrBookings + tests/unit/Service/GlAccountSuggestionServiceTest.php::testZeroMappingRulesFallThroughToAnEmptyResult (phpunit) — the tests assert the install register seeds no glAccountMappingRule or glAccountBooking objects, and that zero rules fall through to [] with source none -->
 
 - **WHEN** Filinq is freshly installed with no admin-authored `glAccountMappingRule` objects
 - **THEN** the cold-start fallback (REQ-GLS-03) SHALL have zero rules to match against

@@ -602,4 +602,132 @@ class LegalBasisProposalServiceTest extends TestCase {
 		$this->assertSame($expected, $out);
 
 	}//end testEnrichEntitiesWithBasesEdgeCases()
+	/**
+	 * A mapping stored the way SettingsService stores it (json_encode of the
+	 * posted object) reads back unchanged: one type, several bases in their
+	 * selected order, and no key for a type that was never configured.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-multiple-bases-for-one-type
+	 */
+	public function testAStoredMappingReadsBackWithOrderAndWithoutUnconfiguredTypes(): void {
+		$stored = json_encode(['PERSON' => ['uitvoering-publiekrechtelijke-taak'], 'BSN' => ['wettelijke-verplichting', 'algemeen-belang'], 'LOCATION' => ['gemeentelijke-verordening']]);
+
+		$mapping = $this->makeService((string)$stored)->getMapping();
+
+		$this->assertSame(expected: ['uitvoering-publiekrechtelijke-taak'], actual: $mapping['PERSON']);
+		$this->assertSame(expected: ['wettelijke-verplichting', 'algemeen-belang'], actual: $mapping['BSN']);
+		$this->assertSame(expected: ['gemeentelijke-verordening'], actual: $mapping['LOCATION']);
+		$this->assertArrayNotHasKey(key: 'EMAIL', array: $mapping);
+		$this->assertSame(expected: [], actual: ($mapping['EMAIL'] ?? []));
+
+	}//end testAStoredMappingReadsBackWithOrderAndWithoutUnconfiguredTypes()
+
+	/**
+	 * Build a mapper that serves the given detections and relations, recording
+	 * every decision-metadata update.
+	 *
+	 * @param array<int, array<string, mixed>> $detections Rows from findEntitiesForFile.
+	 * @param array<int, EntityRelation>       $relations  Relations by id.
+	 * @param array<int, array<string, mixed>> $updates    Receives [relationId => metadata].
+	 *
+	 * @return ContainerInterface
+	 */
+	private function containerFor(array $detections, array $relations, array &$updates): ContainerInterface {
+		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper->method('findEntitiesForFile')->willReturn($detections);
+		$mapper->method('find')->willReturnCallback(static fn (int $id): EntityRelation => $relations[$id]);
+		$mapper->method('updateDecisionMetadata')->willReturnCallback(
+			static function (EntityRelation $relation, array $metadata) use ($relations, &$updates): EntityRelation {
+				$updates[(int)array_search($relation, $relations, true)] = $metadata;
+				return $relation;
+			}
+		);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($mapper);
+
+		return $container;
+
+	}//end containerFor()
+
+	/**
+	 * A type mapped to two bases gets both, in mapping order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-all-mapped-bases-are-applied
+	 */
+	public function testAllMappedBasesAreApplied(): void {
+		$relation = new EntityRelation();
+		$relation->setBases([]);
+		$updates = [];
+		$container = $this->containerFor([['relation_id' => 3, 'entity_type' => 'BSN']], [3 => $relation], $updates);
+
+		$service = $this->makeService('{"BSN":["wettelijke-verplichting","algemeen-belang"]}', $container);
+
+		$this->assertSame(expected: 1, actual: $service->applyProposals(7));
+		$this->assertSame(expected: [3 => ['bases' => ['wettelijke-verplichting', 'algemeen-belang']]], actual: $updates);
+
+	}//end testAllMappedBasesAreApplied()
+
+	/**
+	 * A re-run fills the empty relation and leaves the operator-assigned one alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-re-analysis-only-fills-empty-relations
+	 */
+	public function testReAnalysisOnlyFillsTheEmptyRelation(): void {
+		$empty = new EntityRelation();
+		$empty->setBases(null);
+		$assigned = new EntityRelation();
+		$assigned->setBases(['operator-chosen']);
+		$updates = [];
+		$container = $this->containerFor(
+			[['relation_id' => 1, 'entity_type' => 'PERSON'], ['relation_id' => 2, 'entity_type' => 'PERSON']],
+			[1 => $empty, 2 => $assigned],
+			$updates
+		);
+
+		$service = $this->makeService('{"PERSON":["uitvoering-publiekrechtelijke-taak"]}', $container);
+
+		$this->assertSame(expected: 1, actual: $service->applyProposals(7));
+		$this->assertSame(expected: [1 => ['bases' => ['uitvoering-publiekrechtelijke-taak']]], actual: $updates);
+		$this->assertSame(expected: ['operator-chosen'], actual: $assigned->getBases());
+
+	}//end testReAnalysisOnlyFillsTheEmptyRelation()
+
+	/**
+	 * A type outside the curated list, or a type mapped to an empty list, gets
+	 * no basis and no fallback: nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-detected-type-absent-from-the-curated-list
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-no-mapping-leaves-the-relation-empty
+	 */
+	public function testUncuratedAndEmptyMappedTypesGetNoFallback(): void {
+		$this->assertNotContains(needle: 'HUISDIERNAAM', haystack: $this->makeService('{}')->getSelectableEntityTypes());
+
+		$pet = new EntityRelation();
+		$pet->setBases(null);
+		$iban = new EntityRelation();
+		$iban->setBases(null);
+		$updates = [];
+		$container = $this->containerFor(
+			[['relation_id' => 1, 'entity_type' => 'HUISDIERNAAM'], ['relation_id' => 2, 'entity_type' => 'IBAN']],
+			[1 => $pet, 2 => $iban],
+			$updates
+		);
+
+		$service = $this->makeService('{"PERSON":["uitvoering-publiekrechtelijke-taak"],"IBAN":[]}', $container);
+
+		$this->assertSame(expected: 0, actual: $service->applyProposals(7));
+		$this->assertSame(expected: [], actual: $updates);
+		$this->assertNull($pet->getBases());
+		$this->assertNull($iban->getBases());
+
+	}//end testUncuratedAndEmptyMappedTypesGetNoFallback()
 }//end class

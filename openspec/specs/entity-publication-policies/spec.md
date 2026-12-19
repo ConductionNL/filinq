@@ -13,6 +13,8 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 
 #### Scenario: Schema is registered on app install
 
+<!-- @e2e exclude covered by tests/unit/Settings/PublicationPolicySurfaceTest.php::testTheProhibitionSchemaIsDeclaredWithItsDocumentedProperties (phpunit) — the install register is a JSON file OpenRegister imports; the test asserts the filinq register lists publicationProhibition with all thirteen documented properties and the four supported match types -->
+
 - **GIVEN** a fresh Filinq install
 - **WHEN** the app's register configuration is imported
 - **THEN** the `filinq` register contains a `publicationProhibition` schema with the documented properties: `primaryName`, `entityType`, `matchRules`, `reason`, `legalAuthority`, `caseReference`, `severity`, `jurisdiction`, `addedBy`, `validFrom`, `validUntil`, `active`, `notes`
@@ -29,6 +31,8 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 
 #### Scenario: Exact match
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testExactRuleMatchesLiteralOnly (phpunit) — matching has no rendered surface; the test asserts the literal value matches and the lowercased, double-spaced, initialled and suffixed variants do not -->
+
 - **GIVEN** a `publicationProhibition` rule with `matchRules: [{ type: "exact", value: "Jan Janssen" }]`
 - **WHEN** a document is detected to contain the entity text "Jan Janssen"
 - **THEN** the rule matches
@@ -42,12 +46,16 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 
 #### Scenario: BSN match for PERSON entities
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testBsnRuleMatchesOnlyResolvedIdentifier (phpunit) — the test asserts a PERSON with the resolved BSN matches, and a different or absent BSN does not -->
+
 - **GIVEN** a rule with `entityType: "PERSON"` and `matchRules: [{ type: "bsn", value: "111222333" }]`
 - **WHEN** the detector resolves a detected PERSON entity to BSN `111222333`
 - **THEN** the rule matches
 - **AND** the rule does NOT match if the detected entity has no BSN resolved
 
 #### Scenario: KVK match for ORGANIZATION entities
+
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testKvkRuleMatchesOnlyResolvedIdentifier (phpunit) — the test asserts an ORGANIZATION with the resolved KvK matches and another KvK does not -->
 
 - **GIVEN** a rule with `entityType: "ORGANIZATION"` and `matchRules: [{ type: "kvk", value: "12345678" }]`
 - **WHEN** the detector resolves a detected ORGANIZATION entity to KvK `12345678`
@@ -309,6 +317,8 @@ scope-write RBAC contract is enforced in exactly one place.
 - **AND** the same user CAN still write `scope: "document"` records normally
 
 #### Scenario: No orphaned duplicate create path exists
+
+<!-- @e2e exclude covered by tests/unit/Settings/PublicationPolicySurfaceTest.php::testStandingConsentHasExactlyOneCreatePath (phpunit) — the test scans lib/Service and asserts PolicyCrudService::createStandingConsent is the only entity-consent create method and ConsentService::createEntityConsent does not exist -->
 
 - **GIVEN** the filinq service layer
 - **WHEN** the codebase is scanned for scope=entity consent create methods

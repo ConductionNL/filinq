@@ -64,6 +64,9 @@ The system SHALL expose `POST /api/correspondence/generate` as an authenticated 
 The system SHALL provide `CorrespondenceService::generateBatch(string $templateId, array $recipientIds, array $options): array` that generates one letter per recipient. For batches of 10 or fewer, generation SHALL be synchronous and return an array of results. For batches larger than 10, generation SHALL be dispatched as a Nextcloud background job and return a job ID. Each recipient failure SHALL NOT abort the batch; partial results with per-recipient error details SHALL be returned.
 
 #### Scenario: Synchronous batch for small recipient list
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testBatchSyncForSmallList + tests/unit/Service/CorrespondenceServiceRegisterTest.php::testSyncBatchReportsPerRecipientAndLogsFailures (phpunit) — the tests assert a list under the sync limit is generated inline with one result per recipient carrying recipientId, status and the document (under content, the spec calls it documentBinary) or error -->
+
 - **WHEN** `generateBatch()` is called with 5 recipient object UUIDs
 - **THEN** 5 individual letters are generated synchronously
 - **AND** an array of 5 result objects is returned, each containing `recipientId`, `status`, and `documentBinary` or `error`
@@ -75,6 +78,9 @@ The system SHALL provide `CorrespondenceService::generateBatch(string $templateI
 - **AND** `GET /api/correspondence/jobs/{jobId}` returns progress and partial results
 
 #### Scenario: Individual failure does not abort batch
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceRegisterTest.php::testSyncBatchReportsPerRecipientAndLogsFailures (phpunit) — the test asserts the failing recipient gets status error with its message while the other is generated, and completed/errors count both -->
+
 - **WHEN** a batch of 10 recipients is processed and recipient 3 has missing data
 - **THEN** recipients 1, 2, 4-10 receive successfully generated letters
 - **AND** recipient 3 has `status: "error"` with a descriptive error message
@@ -102,6 +108,9 @@ The system SHALL expose `POST /api/correspondence/generate/batch` for batch gene
 The system SHALL support multiple output formats for correspondence: PDF (default), DOCX (via LibreOffice server-side conversion), HTML (for preview), and email (clean HTML). The format SHALL be selectable per request via the `options.format` field accepting values `pdf`, `docx`, `html`, or `email`.
 
 #### Scenario: PDF output (default)
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testGeneratePdf (phpunit) — a service-level render with no rendered surface; the test asserts that without a format the rendered HTML goes once through PdfService::renderPdf and the answer is format pdf with the PDF bytes -->
+
 - **WHEN** `generate()` is called without specifying a format
 - **THEN** a PDF document is produced via `PdfService::renderPdf()`
 
@@ -111,6 +120,9 @@ The system SHALL support multiple output formats for correspondence: PDF (defaul
 - **AND** if LibreOffice is not available, a 503 error is returned with message "DOCX conversion service unavailable"
 
 #### Scenario: HTML preview output
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testGenerateHtml (phpunit) — the test asserts format html answers the rendered HTML string itself -->
+
 - **WHEN** `generate()` is called with `options.format = "html"`
 - **THEN** the rendered HTML string is returned directly without PDF conversion
 
@@ -134,12 +146,18 @@ The system SHALL support a huisstijl configuration object stored in OpenRegister
 The system SHALL log every generated correspondence as an object in the `filinq` register (schema: `correspondence`, register: `filinq`). Each entry SHALL contain: `templateId` (UUID of template used), `templateName` (human-readable), `recipientId` (UUID of recipient object), `recipientType` (e.g., PERSON, ORGANIZATION), `caseReference` (optional UUID linking to source zaak/case), `generatedAt` (ISO 8601 datetime), `format` (pdf/docx/html), `status` (generated/failed), and `generatedBy` (Nextcloud user ID). The schema SHALL be added to `filinq_register.json`.
 
 #### Scenario: Successful generation creates register entry
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceRegisterTest.php::testGeneratedLetterLogsTheFullEntry (phpunit) — the test asserts one correspondence object is saved with every metadata field and status generated -->
+
 - **WHEN** a letter is successfully generated
 - **THEN** a correspondence object is created in the `filinq` register
 - **AND** the object contains all required metadata fields
 - **AND** `status` is set to "generated"
 
 #### Scenario: Failed generation creates register entry with error
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceRegisterTest.php::testSyncBatchReportsPerRecipientAndLogsFailures (phpunit) — the test asserts the failed recipient still gets a correspondence object with status failed and errorMessage holding the reason -->
+
 - **WHEN** a letter generation fails
 - **THEN** a correspondence object is still created in the `filinq` register
 - **AND** `status` is set to "failed"

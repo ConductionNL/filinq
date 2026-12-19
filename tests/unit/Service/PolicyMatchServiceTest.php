@@ -280,6 +280,8 @@ class PolicyMatchServiceTest extends TestCase {
 		self::assertNotNull($svc->match('Alice Doe', 'PERSON'));
 		self::assertNull($svc->match('alice doe', 'PERSON'));
 		self::assertNull($svc->match('Alice  Doe', 'PERSON'));
+		self::assertNull($svc->match('A. Doe', 'PERSON'));
+		self::assertNull($svc->match('Alice Does', 'PERSON'));
 
 	}//end testExactRuleMatchesLiteralOnly()
 
@@ -309,6 +311,7 @@ class PolicyMatchServiceTest extends TestCase {
 
 		self::assertNotNull($svc->match('pieter de vries', 'PERSON'));
 		self::assertNotNull($svc->match('Piéter dé Vries', 'PERSON'));
+		self::assertNotNull($svc->match('PIETER DE VRIES', 'PERSON'));
 		self::assertNull($svc->match('Jan de Vries', 'PERSON'));
 
 	}//end testNormalizedRuleStripsCaseAndAccents()
