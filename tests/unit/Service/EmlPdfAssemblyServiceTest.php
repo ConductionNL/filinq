@@ -432,6 +432,34 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 	}//end testARedactedImageAttachmentIsOneDividerAndOnePage()
 
 	/**
+	 * The assembled file declares PDF/A-3b in its XMP metadata and holds no embedded attachment file.
+	 *
+	 * @return void
+	 */
+	public function testTheAssembledPdfDeclaresPdfA3bAndEmbedsNothing(): void {
+		$this->buildService();
+		$pdf = $this->service->assemble(
+			result: (object)$this->structure(
+				body: ['plain' => 'body', 'html' => null],
+				attachments: [
+					(object)[
+						'filename' => 'bijlage-1.pdf',
+						'mimeType' => 'application/pdf',
+						'redactedContent' => $this->tinyPdf(),
+						'unsupported' => false,
+						'nestedEml' => null,
+					],
+				]
+			)
+		);
+
+		$this->assertMatchesRegularExpression('#pdfaid:part[>=\s"\']+3#', $pdf);
+		$this->assertMatchesRegularExpression('#pdfaid:conformance[>=\s"\']+B#', $pdf);
+		$this->assertStringNotContainsString('/EmbeddedFile', $pdf);
+
+	}//end testTheAssembledPdfDeclaresPdfA3bAndEmbedsNothing()
+
+	/**
 	 * append_attachment_pages=false renders only the envelope (renderable
 	 * attachments are not appended); still a valid PDF.
 	 *

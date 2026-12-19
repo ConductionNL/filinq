@@ -130,6 +130,8 @@ When the EML backend is the active path, mPDF MUST be configured with the approp
 
 #### Scenario: EML assembly output declares PDF/A-3b
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testTheAssembledPdfDeclaresPdfA3bAndEmbedsNothing (phpunit) — a service rule with no rendered surface; the test reads the assembled PDF's XMP metadata for pdfaid part 3 and conformance B and asserts no embedded attachment file is present -->
+
 - **WHEN** the assembly produces an output file
 - **THEN** the file's PDF metadata indicates PDF/A-3b conformance (verified via `pdfinfo` or `verapdf`)
 - **AND** the PDF contains no embedded original attachment files
