@@ -263,17 +263,23 @@ TemplateService resolves register and schema configuration via OpenRegisterResol
 Template listing supports search, filtering, and pagination via OpenRegister's query builder.
 
 #### Scenario: Paginated listing
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal and tests/unit/Controller/TemplateRequestHandlerTest.php::testParseListParamsWithNamespaceAndSearch (phpunit) — the limit and offset reach the query and the page comes back with its total; the slicing itself is OpenRegister's -->
 - GIVEN 50 templates exist
 - WHEN GET /api/templates?_limit=10&_offset=20 is called
 - THEN 10 templates are returned starting from offset 20
 - AND the total count is 50
 
 #### Scenario: Search by text
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal and tests/unit/Controller/TemplateRequestHandlerTest.php::testParseListParamsWithNamespaceAndSearch (phpunit) — the search text reaches the query; matching names is OpenRegister's search -->
 - GIVEN templates with names "Invoice Template" and "Character Sheet"
 - WHEN GET /api/templates?_search=invoice is called
 - THEN only "Invoice Template" is returned
 
 #### Scenario: Combined filter and search
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal and tests/unit/Controller/TemplateRequestHandlerTest.php::testParseListParamsWithNamespaceAndSearch (phpunit) — the namespace filter and the search text reach the query together; the matching is OpenRegister's -->
 - GIVEN templates in namespaces "larpingapp" and "procest"
 - WHEN GET /api/templates?namespace=larpingapp&_search=character is called
 - THEN only larpingapp templates matching "character" are returned

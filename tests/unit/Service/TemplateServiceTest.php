@@ -642,6 +642,34 @@ class TemplateServiceTest extends TestCase {
 	}//end testGetTemplatesByNamespaceFiltersOnTheNamespaceAndAsksForAHundred()
 
 	/**
+	 * The listing hands the namespace, the search text, the limit and the offset to the query builder and answers the page with its total.
+	 *
+	 * @return void
+	 */
+	public function testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal(): void {
+		$asked = null;
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturnCallback(
+			function (mixed ...$args) use (&$asked): array {
+				$asked = $args;
+				return ['built' => true];
+			}
+		);
+		$page = ['results' => [['id' => 'c-1', 'name' => 'Character Sheet', 'namespace' => 'larpingapp']], 'total' => 50];
+		$mockObjectService->expects($this->once())->method('searchObjectsPaginated')->with(['built' => true])->willReturn($page);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockRegisterResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$result = $this->templateService->getTemplates(filters: ['namespace' => 'larpingapp', '_search' => 'character'], limit: 10, offset: 20);
+
+		$this->assertSame($page, $result);
+		$this->assertSame(
+			['namespace' => 'larpingapp', '_search' => 'character', '_limit' => 10, '_offset' => 20],
+			$asked[0] ?? $asked['requestParams']
+		);
+	}//end testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal()
+
+	/**
 	 * Test getTemplatesByNamespace returns empty array when no results key
 	 *
 	 * @return void
