@@ -113,6 +113,8 @@ and the moment.
 
 #### Scenario: A Woo-publicatielijst composes itself
 
+<!-- @e2e exclude covered by tests/unit/Service/Redaction/PublicationListComposerTest.php::testAPublicationListComposesItself (phpunit) — the composition is a service rule with no rendered surface; the test asserts a saved view of two published documents yields one list that links each document's redacted copy and records the view, the title, the count and the moment -->
+
 - GIVEN a saved view of published Woo documents, each with a redacted copy
 - WHEN the list is composed
 - THEN one document is produced linking each redacted copy, and recording the view and the count
