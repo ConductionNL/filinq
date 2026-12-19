@@ -143,16 +143,22 @@ Full CRUD operations for templates via REST API with pagination and filtering su
 Templates are scoped to app namespaces with strict validation and immutability after creation.
 
 #### Scenario: Valid namespace
+
+<!-- @e2e exclude covered by tests/unit/Service/OpenRegisterResolverBehaviourTest.php::testValidateNamespaceAcceptsLowercaseAlphanumeric (phpunit) — no rendered surface here; the test asserts a lowercase alphanumeric namespace passes validation -->
 - GIVEN a template creation request with namespace "larpingapp"
 - WHEN the namespace is validated
 - THEN it passes (lowercase alphanumeric only)
 
 #### Scenario: Invalid namespace with special characters
+
+<!-- @e2e exclude covered by tests/unit/Service/OpenRegisterResolverBehaviourTest.php::testValidateNamespaceRefusesOtherCharacters (phpunit) — no rendered surface here; the test asserts a namespace with a hyphen or capital is refused with code 400 and 'Invalid namespace' -->
 - GIVEN a template creation request with namespace "my-app"
 - WHEN the namespace is validated against `/^[a-z0-9]+$/`
 - THEN a 400 error is returned with "Invalid namespace"
 
 #### Scenario: Namespace immutable on update
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testAnUpdateKeepsTheNamespaceAndTheFieldsNotSent (phpunit) — no rendered surface here; the test asserts an update naming another namespace and a new name saves the new name under the original namespace -->
 - GIVEN template "abc-123" exists with namespace "larpingapp"
 - WHEN PUT /api/templates/abc-123 is called with `{"namespace": "other", "name": "Updated"}`
 - THEN the name is updated but namespace remains "larpingapp"
@@ -185,6 +191,8 @@ TemplateService is injectable via DI, enabling other Nextcloud apps to manage te
 - AND up to 100 templates are returned
 
 #### Scenario: Get template with not-found handling
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplateThrowsWhenNotFound (phpunit) — no rendered surface here; the test asserts an exception with code 404 when the object is not found -->
 - GIVEN TemplateService::getTemplate() is called with a non-existent UUID
 - WHEN the object is not found in OpenRegister
 - THEN an Exception with code 404 is thrown
@@ -197,6 +205,8 @@ TemplateService is injectable via DI, enabling other Nextcloud apps to manage te
 - THEN an Exception with code 400 is thrown with the missing field name
 
 #### Scenario: Update template preserves existing data
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testAnUpdateKeepsTheNamespaceAndTheFieldsNotSent (phpunit) — no rendered surface here; the test asserts an update sending only a name keeps the stored content, description and namespace -->
 - GIVEN a template exists with name, content, namespace, and description
 - WHEN updateTemplate() is called with only a new name
 - THEN the name is updated
