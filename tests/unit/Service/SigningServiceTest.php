@@ -2199,6 +2199,45 @@ class SigningServiceTest extends TestCase {
 	}//end testBulkSignReturnsResultsPerRequest()
 
 	/**
+	 * A bulk sign runs each request in order, writes one SIGNED audit entry per signed request
+	 * and answers success or failure for every request, whatever happened to the others.
+	 *
+	 * @return void
+	 */
+	public function testBulkSignSignsEachRequestAndAuditsEachOne(): void {
+		$rows = [];
+		foreach (['req-A' => 'sig-A', 'req-B' => 'sig-B'] as $requestId => $signerId) {
+			$rows[$requestId] = ['id' => $requestId, 'status' => 'PENDING', 'signatureLevel' => 'SES', 'provider' => 'native', 'initiatorUserId' => 'bob', 'signerIds' => [$signerId]];
+			$rows[$signerId] = ['id' => $signerId, 'signingRequestId' => $requestId, 'userId' => 'alice', 'status' => 'PENDING'];
+		}
+
+		// req-C names a signer record that belongs to someone else: no signer for alice.
+		$rows['req-C'] = ['id' => 'req-C', 'status' => 'PENDING', 'signatureLevel' => 'SES', 'provider' => 'native', 'initiatorUserId' => 'alice', 'signerIds' => ['sig-C']];
+		$rows['sig-C'] = ['id' => 'sig-C', 'signingRequestId' => 'req-C', 'userId' => 'carol', 'status' => 'PENDING'];
+
+		$this->objectService->method('find')->willReturnCallback(static fn (string $id): ?array => ($rows[$id] ?? null));
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+
+		$audited = [];
+		$this->auditService->method('logEvent')->willReturnCallback(
+			static function (SigningAuditEvent $event) use (&$audited): array {
+				$audited[] = [$event->request->id, $event->action];
+				return [];
+			}
+		);
+
+		$results = $this->service->bulkSign(requestIds: ['req-A', 'req-missing', 'req-C', 'req-B']);
+
+		$this->assertSame(['req-A', 'req-missing', 'req-C', 'req-B'], array_keys($results));
+		$this->assertTrue($results['req-A']['success']);
+		$this->assertTrue($results['req-B']['success']);
+		$this->assertFalse($results['req-missing']['success']);
+		$this->assertFalse($results['req-C']['success']);
+		$this->assertSame([['req-A', 'SIGNED'], ['req-B', 'SIGNED']], $audited);
+
+	}//end testBulkSignSignsEachRequestAndAuditsEachOne()
+
+	/**
 	 * Build a permissive SigningProviderInterface double (supportsLevel: true).
 	 *
 	 * @return \OCA\Filinq\Service\Signing\SigningProviderInterface&MockObject

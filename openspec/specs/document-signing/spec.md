@@ -145,6 +145,8 @@ The system SHALL provide a REST API endpoint to retrieve the current status of a
 The system SHALL allow users to sign multiple pending signing requests in a single authenticated session.
 
 #### Scenario: Bulk sign multiple documents
+
+<!-- @e2e exclude covered by tests/unit/Service/SigningServiceTest.php::testBulkSignSignsEachRequestAndAuditsEachOne (phpunit) — a server-side batch rule with no screen of its own; the test asserts every request is attempted in order as the acting user, each signed request writes its own SIGNED audit entry, and an inaccessible request or one with no signer record for the user answers a failure without stopping the rest, and goes red when the audit entry or the per-request result is lost -->
 - **WHEN** a user sends a POST to `/api/signing/bulk` with an array of signing request IDs
 - **THEN** each document is signed in sequence using the user's current authentication
 - **AND** each individual signing creates its own SigningAuditEntry
