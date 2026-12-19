@@ -175,6 +175,35 @@ class PreferencesController extends Controller {
 	}//end setPreference()
 
 	/**
+	 * Every preference the signed-in user has stored, as `GET /api/preferences/{key}` would answer each.
+	 *
+	 * Keyed by the stored key (`pref_` stripped), each the stored string; a key
+	 * never set is absent, which reads as `{value: null}`. Null when nobody is
+	 * signed in.
+	 *
+	 * @return array<string, string>|null The stored values by key, or null.
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md
+	 */
+	public function storedPreferences(): ?array {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		$values = [];
+		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: $this->appName) as $stored) {
+			$key   = substr($stored, offset: 5);
+			$value = $this->config->getUserValue(userId: $user->getUID(), appName: $this->appName, key: $stored, default: '');
+			if (str_starts_with($stored, 'pref_') === true && $key !== '' && $this->sanitizeKey(key: $key) === $key && $value !== '') {
+				$values[$key] = $value;
+			}
+		}
+
+		return $values;
+	}//end storedPreferences()
+
+	/**
 	 * Reduce a caller-supplied key to a safe, bounded storage key.
 	 *
 	 * Lowercased, restricted to `[a-z0-9-]`, capped at 59 characters (64 with `pref_`, Nextcloud's key limit).

@@ -1521,6 +1521,16 @@ interface IConfig {
 	public function getUserValue(string $userId, string $appName, string $key, string $default = ''): string;
 
 	/**
+	 * Get the keys of the user-level config values one app stored for a user.
+	 *
+	 * @param string $userId User identifier
+	 * @param string $appName App identifier
+	 *
+	 * @return string[]
+	 */
+	public function getUserKeys(string $userId, string $appName): array;
+
+	/**
 	 * Delete a user-level config value.
 	 *
 	 * @param string $userId User identifier
