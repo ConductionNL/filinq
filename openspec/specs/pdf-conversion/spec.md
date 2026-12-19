@@ -65,12 +65,16 @@ The default cascade order MUST be: (1) Office app (Collabora / OnlyOffice), (2) 
 
 #### Scenario: PhpWord wins for ODT on bare install
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/BareInstallCascadeOrderTest.php::testAnOdtOnABareInstallGoesToPhpWord (phpunit) — backend selection has no rendered surface; with the Office app and LibreOffice unavailable, the real PhpWord, TcLib and mPDF backends in registration order (asserted by PdfConversionRegistrarTest) leave PhpWord as the first backend that is available and handles an ODT -->
+
 - **GIVEN** no Office app and no LibreOffice are available
 - **AND** an ODT input
 - **WHEN** the cascade runs
 - **THEN** the PhpWord+mPDF backend handles the conversion
 
 #### Scenario: mPDF handles HTML directly
+
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/BareInstallCascadeOrderTest.php::testHtmlOnABareInstallIsTakenByTheEarliestCapableBackend (phpunit) — backend selection has no rendered surface; on a bare install an HTML input is taken by PhpWord, the earliest of the capable backends (PhpWord, TcLib, mPDF), which the scenario allows -->
 
 - **GIVEN** an HTML input on a bare install (no Office app, no LibreOffice)
 - **AND** PhpWord+mPDF is enabled (it can also handle HTML)
