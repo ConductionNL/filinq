@@ -415,6 +415,8 @@ The anonymise endpoint payload MUST accept an optional top-level `outputFormat` 
 
 #### Scenario: Tenant default `preserve` reverses the default
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testTenantDefaultPreserveAppliedWhenOutputFormatAbsent (phpunit) — a controller rule with no rendered surface; the test asserts an anonymise request without outputFormat under a preserve tenant default runs the service with outputFormat preserve, which keeps the native format -->
+
 - **GIVEN** the tenant default is `preserve` (admin override)
 - **AND** an anonymise request without `outputFormat`
 - **WHEN** the endpoint processes the request

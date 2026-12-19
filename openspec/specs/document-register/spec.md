@@ -501,6 +501,8 @@ left out of the list.
 
 #### Scenario: An object the reader may not read
 
+<!-- @e2e exclude covered by tests/unit/Service/ReadableFileResolverTest.php::testAnObjectsFileTheReaderMayNotReadIsNeverOpened (phpunit) — the resolver both the flat list and the case bundle read files through is a service rule; the test asserts a file under an object the reader may not read resolves to null and is never opened, so both leave it out -->
+
 - GIVEN a document record pointing at a file in the folder of an object the reader may not read
 - WHEN the reader opens the flat file list or builds the case bundle
 - THEN the file is left out

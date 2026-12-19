@@ -74,6 +74,8 @@ categories and retention.
 
 #### Scenario: The NAW block is offered, not filed
 
+<!-- @e2e exclude covered by tests/unit/Service/PartySuggestionServiceTest.php::testTheNawBlockIsOfferedAndNotFiled (phpunit) — the suggestion is a service rule; the test asserts a name and an address in a letter yield one party suggestion with its confidence and source span, flagged unwritten, and that nothing is written -->
+
 - GIVEN an incoming letter whose text carries a name and an address
 - WHEN the intake record is opened
 - THEN a party suggestion is shown with its confidence and the text it came from, and no party record has been written

@@ -359,11 +359,15 @@ checked while an uncertain finding has no explicit decision.
 - @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 
 #### Scenario: an uncertain finding blocks the check until decided
+
+<!-- @e2e exclude covered by tests/unit/Service/Review/DocumentReviewServiceTest.php::testAnUndecidedUncertainFindingBlocksTheCheck (phpunit) — a service rule with no rendered surface; the test asserts the mark is refused naming the undecided finding and writes nothing, and that it succeeds once the finding is decided in the workbench or in OpenRegister -->
 - GIVEN a document with one undecided uncertain finding
 - WHEN the reviewer marks it as reviewed
 - THEN the mark is refused naming the finding, and after the reviewer skips or includes it the mark succeeds
 
 #### Scenario: a certain-from below the floor is refused
+
+<!-- @e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testCertainFromBelowTheFloorIsRefused (phpunit) — a settings rule with no rendered surface; the test asserts saving certain_from 0.5 over a 0.6 floor is refused with a 400 naming the floor and that nothing is stored -->
 - GIVEN OpenRegister's floor at 0.6
 - WHEN an administrator saves `certain_from` 0.5
 - THEN the save is refused naming the floor
