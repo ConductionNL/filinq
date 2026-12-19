@@ -57,7 +57,13 @@ const RECOGNISED_KINDS = new Set([
  */
 // `waarmerkVerify.js` mounts the public waarmerk verification page (a guest
 // page outside the shell, document-waarmerk-certification).
-const ROOT_FILES = ['src/main.js', 'src/settings.js', 'src/dashboard.js', 'src/verify.js', 'src/waarmerkVerify.js']
+const ROOT_FILES = [
+	'src/main.js',
+	'src/settings.js',
+	'src/dashboard.js',
+	'src/verify.js',
+	'src/waarmerkVerify.js',
+]
 
 /**
  * Page-level views the guard must not flag as orphaned, each with a
@@ -168,7 +174,8 @@ function extractRelativeImportSpecifiers(text) {
 	// A dynamic `import('./x.js')` (with or without a webpackChunkName comment)
 	// reaches its target as surely as a static import: an entry may defer a
 	// module until it is needed (src/dashboard.js loads the widgets this way).
-	const dynamicRe = /\bimport\s*\(\s*(?:\/\*[\s\S]*?\*\/\s*)?['"](\.[^'"]+)['"]\s*\)/g
+	const dynamicRe =
+		/\bimport\s*\(\s*(?:\/\*[\s\S]*?\*\/\s*)?['"](\.[^'"]+)['"]\s*\)/g
 	while ((match = dynamicRe.exec(text)) !== null) {
 		specifiers.push(match[1])
 	}
@@ -233,7 +240,7 @@ function buildReachableSet(rootFilesRelative) {
 }
 
 /**
- * Parse `src/registry.js`'s import statements + exported object literal
+ * Parse `src/registry.js`'s import statements (static or lazy) + exported object literal
  * into `{ key: { kind, componentName, resolvedPath } }`. Purely
  * text-based (no execution) — the file's imports are all single-target
  * (`import Name from './path'`) and its entries are all the uniform
@@ -245,10 +252,17 @@ function buildReachableSet(rootFilesRelative) {
  * @return {Record<string, {kind: string, componentName: string, resolvedPath: string|null}>}
  */
 function parseRegistrySource(registryText, registryDir) {
+	// Both a static `import Name from './path'` and a lazy
+	// `const Name = lazy(() => import('./path'))` bind a name to a file.
 	const importRe = /^import\s+(\w+)\s+from\s+['"](\.[^'"]+)['"]/gm
+	const lazyRe =
+		/^const\s+(\w+)\s*=\s*lazy\(\s*\(\)\s*=>\s*import\(\s*['"](\.[^'"]+)['"]/gm
 	const imports = {}
 	let m
 	while ((m = importRe.exec(registryText)) !== null) {
+		imports[m[1]] = m[2]
+	}
+	while ((m = lazyRe.exec(registryText)) !== null) {
 		imports[m[1]] = m[2]
 	}
 
