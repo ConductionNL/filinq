@@ -435,6 +435,8 @@ The configuration key `filinq.anonymisation.output_subfolder_name` MUST be reada
 
 #### Scenario: Tenant can override to a different valid name
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testAConfiguredSubfolderReceivesTheOutputAndLeavesTheOldOneAlone (phpunit) — file placement has no rendered surface; with output_subfolder_name set to redacted the output is moved to <source>/redacted/ and the older anonymised folder is never looked up, read or deleted -->
+
 - **GIVEN** an admin sets `output_subfolder_name` to `redacted`
 - **WHEN** the next batch anonymise runs
 - **THEN** outputs land in `<source>/redacted/`
@@ -466,6 +468,8 @@ The per-document anonymise endpoint (single source file, not a batch / folder fl
 For dossier-level grondslagen summary generation (per the `anonymisation-grondslagen-summary` capability), the destination path MUST be `<source>/<subfolder>/grondslagen.pdf`, using the same configurable subfolder name as redacted files.
 
 #### Scenario: Summary lands in the subfolder
+
+<!-- @e2e exclude covered by tests/unit/Service/GrondslagenPdfWriterDossierSummaryTest.php::testSummaryRefreshesTheOneInTheExistingSubfolder and testSummaryLandsInANewSubfolder (phpunit) — file placement has no rendered surface; the summary is written as grondslagen.pdf inside the configured subfolder of the dossier (the folder holding the redacted files), never in the dossier root -->
 
 - **GIVEN** a dossier with redacted files in `<dossier>/anonymised/`
 - **WHEN** the per-dossier grondslagen summary is regenerated
