@@ -532,6 +532,8 @@ The flag MUST be honoured for both the per-document anonymise endpoint and the b
 
 #### Scenario: appendBasisSummary omitted preserves pre-change behaviour
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeFlagDefaultsToFalse (phpunit) — a controller rule with no rendered surface; the test asserts a request without appendBasisSummary runs only the plain anonymise entry point (never the summary variant), so no summary is rendered, appended or saved -->
+
 - **GIVEN** an anonymise request with no `appendBasisSummary` field (or `appendBasisSummary: false`)
 - **WHEN** the endpoint processes the request
 - **THEN** no summary is rendered
@@ -580,6 +582,8 @@ Pre-change callers that don't set `appendBasisSummary` MUST see behaviour identi
 
 #### Scenario: Pre-change client unaffected
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeFlagDefaultsToFalse (phpunit) — a controller rule with no rendered surface; the test asserts a request that does not send appendBasisSummary runs only the plain anonymise entry point with the unchanged options and answers 200 with the service's result, so no summary work runs -->
+
 - **GIVEN** a pre-change client that doesn't send `appendBasisSummary`
 - **WHEN** the client performs an anonymise call
 - **THEN** the response shape is unchanged
@@ -594,6 +598,8 @@ Filinq MUST ignore any `bases` field that erroneously appears on incoming payloa
 Filinq MUST NOT persist bases locally. Single source of truth: the `EntityRelation` row, written via OR's audited PATCH endpoint.
 
 #### Scenario: Anonymise request without bases works exactly as before
+
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeSucceedsWhenBasesAbsent (phpunit) — a controller rule with no rendered surface; the test asserts a payload entity without a bases field is answered 200 by the plain anonymise path, as before the change -->
 
 - **GIVEN** an anonymise request payload with entities that have no `bases` field
 - **WHEN** Filinq's controller processes it
