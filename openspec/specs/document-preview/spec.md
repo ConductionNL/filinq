@@ -45,6 +45,8 @@ When the current file in the anonymisation file viewer is an `.odt` (MIME `appli
 
 #### Scenario: An uploaded ODT is previewed
 
+<!-- @e2e exclude covered by tests/vitest/viewerRouting.spec.js::keeps pdf, word, odt and text on their own viewers + tests/vitest/viewerRouting.spec.js::maps the other kinds and nothing for an unknown one (vitest) — the viewer choice is asserted without a browser; the tests assert an .odt file resolves to the odt kind and that kind to OdtViewer, while an unsupported type answers null -->
+
 - **GIVEN** the viewer's current file is an `.odt`
 - **WHEN** the viewer resolves the component for the file
 - **THEN** the ODT viewer component is selected (not the unsupported state)
