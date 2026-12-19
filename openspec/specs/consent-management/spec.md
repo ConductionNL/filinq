@@ -564,6 +564,8 @@ This reaffirms existing requirement CONS-049 from the canonical `consent-managem
 - **AND** no SMTP activity is observed (no log entry indicating a send attempt)
 - **AND** `objectionDeadline` is set to the configured period (28 days by default) from the moment the listener created the record
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — the consent write is a service rule with no screen of its own; the test asserts a new record is pending, has no notificationSentAt and no send channel, and a deadline 28 days out; it goes red when the record carries a sent timestamp -->
+
 #### Scenario: Operator advances notification status manually
 
 - **GIVEN** a publicationConsent record whose notification failed (`notificationStatus: "failed"`, e.g. a postal address and no consent letter template configured)
