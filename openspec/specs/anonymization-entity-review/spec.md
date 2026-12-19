@@ -99,6 +99,8 @@ The system SHALL allow users to toggle individual entities on/off via the fronte
 The system SHALL support a configurable confidence threshold. The `GET /api/anonymization/batch/{batchId}/entities` endpoint SHALL accept an optional `minConfidence` query parameter (float 0.0-1.0, default 0.0). Entities below the threshold SHALL have included=false and SHALL be visually flagged as "low confidence" in the frontend. This supports GDPR Article 5(1)(d) accuracy principle — avoiding false-positive anonymization.
 
 #### Scenario: Apply confidence threshold
+
+<!-- @e2e exclude covered by tests/unit/Service/EntityConsolidationServiceTest.php::testConsolidateEntitiesMergesAndSurvivesFailingHints (phpunit) — no rendered surface here; the test asserts an entity below the minimum confidence is not included even though the WOO profile says anonymise, and the one above it is -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities?minConfidence=0.7` is called
 - **THEN** entities with highestConfidence >= 0.7 have included=true (subject to WOO profile)
 - **AND** entities with highestConfidence < 0.7 have included=false regardless of WOO profile
@@ -187,6 +189,8 @@ The field is a hint for the review UI's grondslag picker. The actual `bases[]` c
 
 #### Scenario: Dossier-bound files inherit the dossier's bases
 
+<!-- @e2e exclude covered by tests/unit/Service/BasesResolverServiceTest.php::testDossierBoundBatchReturnsDossierBases and tests/unit/Service/EntityConsolidationProhibitionTest.php::testSuggestedBasesAttachedToEachEntity (phpunit) — no rendered surface here; the tests assert the resolver returns the dossier's two bases for a dossier-bound batch and every consolidated entity carries them -->
+
 - **GIVEN** a batch whose files all belong to a dossier with `bases: ["uuid-base-a", "uuid-base-b"]`
 - **WHEN** the consolidated-entities endpoint is called
 - **THEN** every entity entry has `suggestedBases: ["uuid-base-a", "uuid-base-b"]`
@@ -199,11 +203,15 @@ The field is a hint for the review UI's grondslag picker. The actual `bases[]` c
 
 #### Scenario: Dossier with empty bases yields empty suggestedBases
 
+<!-- @e2e exclude covered by tests/unit/Service/BasesResolverServiceTest.php::testEmptyDossierBasesReturnsEmptyArray (phpunit) — no rendered surface here; the test asserts a dossier with no bases resolves to an empty list -->
+
 - **GIVEN** a batch whose files belong to a dossier with `bases: []` (e.g. a draft dossier)
 - **WHEN** the endpoint is called
 - **THEN** every entity entry has `suggestedBases: []`
 
 #### Scenario: Files spread across dossiers — union of dossier bases
+
+<!-- @e2e exclude covered by tests/unit/Service/BasesResolverServiceTest.php::testMultiDossierUnionIsDeduplicatedAndComplete (phpunit) — no rendered surface here; the test asserts two dossiers with overlapping bases resolve to the deduplicated union A, B, C -->
 
 - **GIVEN** a batch whose files belong to two different dossiers, with bases `["A"]` and `["B", "C"]` respectively
 - **WHEN** the endpoint is called
@@ -231,6 +239,7 @@ entity with a `standingConsentMatch` MUST be pre-set `included: false`. The
 change MUST be additive.
 
 #### Scenario: A pre-change client keeps working
+
 
 - GIVEN a client that reads only the fields the endpoint returned before this change
 - WHEN the consolidated-entities endpoint is called

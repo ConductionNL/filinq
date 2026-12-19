@@ -403,10 +403,10 @@ class EntityConsolidationProhibitionTest extends TestCase {
 		$result = $service->consolidateEntities(batch: $batch);
 
 		$entity = $result[0];
-		$this->assertArrayHasKey('type', $entity);
-		$this->assertArrayHasKey('value', $entity);
-		$this->assertArrayHasKey('highestConfidence', $entity);
-		$this->assertArrayHasKey('fileCount', $entity);
+		$this->assertSame('PERSON', $entity['type']);
+		$this->assertSame('Alice', $entity['value']);
+		$this->assertSame(0.75, $entity['highestConfidence']);
+		$this->assertSame(1, $entity['fileCount']);
 		$this->assertArrayHasKey('included', $entity);
 		// New fields are present too (strict superset).
 		$this->assertArrayHasKey('prohibitionMatch', $entity);
