@@ -46,6 +46,7 @@ It MUST accept any Nextcloud `File` and return a converted PDF `File`. The outpu
 - **WHEN** `convert()` throws (e.g. mPDF runs out of memory, soffice exits non-zero)
 - **THEN** the cascade tries the next backend
 - **AND** if all subsequent backends also fail or don't apply, `ConversionFailedException` is thrown with all attempted backends listed
+- @e2e exclude conversion cascade failure handling with no screen; asserted by PHPUnit tests/unit/Service/PdfConversionServiceTest.php (testConvertExceptionFallsThroughToNextBackend, testNoSuccessThrowsAggregateException)
 
 ### Requirement: The service MUST walk backends in cascade order
 
@@ -93,6 +94,7 @@ interface ConversionBackendInterface {
 - **GIVEN** `filinq.conversion.backends.libreoffice_enabled` is `false`
 - **WHEN** the LibreOffice backend's `isAvailable()` is called
 - **THEN** it returns false without attempting any runtime probe
+- @e2e exclude backend availability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/LibreOfficeHeadlessBackendTest.php (testIsUnavailableWhenFlagFalse)
 
 #### Scenario: Backend reports unavailable when binary missing
 
@@ -100,6 +102,7 @@ interface ConversionBackendInterface {
 - **WHEN** the LibreOffice backend's `isAvailable()` is called
 - **THEN** it returns false
 - **AND** the cascade proceeds to the next backend
+- @e2e exclude backend availability probe with no screen; asserted by PHPUnit tests/unit/Service/Conversion/LibreOfficeHeadlessBackendRuntimeTest.php (testAMissingOrNonExecutableBinaryOnThePathIsUnavailable) and tests/unit/Service/PdfConversionServiceTest.php (testUnavailableBackendFallsThroughToNext)
 
 #### Scenario: Backend cannot handle unsupported MIME
 
@@ -109,6 +112,7 @@ interface ConversionBackendInterface {
 - **AND** an XLSX input
 - **WHEN** `canHandle('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xlsx')` is called
 - **THEN** it returns false
+- @e2e exclude backend capability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/PhpWordBackendTest.php (testCannotHandleXlsxMime)
 
 ### Requirement: Output MUST be PDF/A-3b — backends that cannot guarantee this MUST fall through
 
@@ -144,6 +148,7 @@ The service MUST honour these at request time (no restart needed for config chan
 - **WHEN** a conversion runs with a DOCX input
 - **THEN** the Office app backend is not consulted (no HTTP probe)
 - **AND** the cascade starts at LibreOffice
+- @e2e exclude conversion cascade order with no screen; asserted by PHPUnit tests/unit/Service/PdfConversionServiceTest.php (testUnavailableBackendFallsThroughToNext) and tests/unit/Service/Conversion/OfficeAppBackendTest.php (testIsUnavailableWhenFlagFalse)
 
 #### Scenario: Backend timeout is enforced
 
@@ -153,6 +158,7 @@ The service MUST honour these at request time (no restart needed for config chan
 - **THEN** the conversion attempt is terminated
 - **AND** the backend is treated as failed
 - **AND** the cascade proceeds to the next backend
+- @e2e exclude process timeout on the server with no screen; asserted by PHPUnit tests/unit/Service/Conversion/SofficeProcessRunnerTest.php (testTimeoutKillsAndThrows) and tests/unit/Service/PdfConversionServiceTest.php (testConvertExceptionFallsThroughToNextBackend)
 
 ### Requirement: LibreOffice headless invocations MUST be serialised
 
@@ -176,6 +182,7 @@ The PhpWord backend's `canHandle()` MUST return true for `application/vnd.openxm
 
 - **WHEN** `canHandle()` is called for each of those MIME types
 - **THEN** it returns true
+- @e2e exclude backend capability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/PhpWordBackendTest.php (testCanHandleDocxMime, testCanHandleOdtMime, testCanHandleRtfMime, testCanHandleHtmlMime)
 
 #### Scenario: PhpWord rejects legacy DOC
 
@@ -191,6 +198,7 @@ The EML backend's `isAvailable()` MUST check whether OpenRegister exposes EML ex
 - **GIVEN** OpenRegister's TextExtractionService does not yet support EML
 - **WHEN** the EML backend's `isAvailable()` is called
 - **THEN** it returns false
+- @e2e exclude backend availability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testIsUnavailableWithoutAnOpenRegisterAnonymiseApi)
 
 #### Scenario: EML backend converts via extracted text once OR supports EML
 
@@ -214,6 +222,7 @@ When the cascade fails, the thrown exception MUST expose a method (e.g. `getAtte
 - **WHEN** `ConversionFailedException` is caught
 - **THEN** `getAttempts()` returns an entry for each backend in cascade order
 - **AND** each entry includes the backend name, availability, supports flag, and a human-readable reason
+- @e2e exclude exception payload inside the conversion service; asserted by PHPUnit tests/unit/Service/PdfConversionServiceTest.php (testNoSuccessThrowsAggregateException, testAttemptReasonsAndTheReportedBackend) and tests/unit/Service/Conversion/PdfConversionCascadeTest.php (testAllFailingRecordsEveryAttempt)
 
 ### Requirement: The `EmlBackend` MUST consume OpenRegister's anonymise-EML API and assemble redacted components
 
@@ -237,6 +246,7 @@ When `convert()` runs, the backend MUST call OpenRegister's anonymise-EML API fo
 - **WHEN** `EmlBackend::isAvailable()` is called
 - **THEN** it returns false
 - **AND** the conversion cascade proceeds to the next backend (or 422s if no backend handles EML)
+- @e2e exclude backend availability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testIsUnavailableWhenOrApiAbsent) and tests/unit/Service/PdfConversionServiceTest.php (testUnavailableBackendFallsThroughToNext)
 
 #### Scenario: convert consumes the redacted result, not the raw parse
 
@@ -245,6 +255,7 @@ When `convert()` runs, the backend MUST call OpenRegister's anonymise-EML API fo
 - **THEN** it calls OpenRegister's anonymise-EML API (not `parseEmlStructured`)
 - **AND** passes the redacted result to `EmlPdfAssemblyService::assemble()`
 - **AND** performs no redaction of headers, body, or attachments itself
+- @e2e exclude cross-app service call with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testConvertCallsOrApiAndDelegatesToAssembly)
 
 ### Requirement: The assembled PDF MUST render the redacted header block (From / Reply-To / To / Cc / Subject / Date)
 
@@ -446,6 +457,7 @@ The assembly MUST NOT abandon the entire conversion on partial failures, and MUS
 - **WHEN** the assembly runs
 - **THEN** a `ConversionFailedException` is raised and the cascade falls through (422 for EML)
 - **AND** no raw/unredacted email content is rendered or written
+- @e2e exclude server-side failure path with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testConvertOrFailureThrowsNoFallback, testConvertNonObjectResultThrows)
 
 #### Scenario: One redacted attachment fails to render — others still render
 
