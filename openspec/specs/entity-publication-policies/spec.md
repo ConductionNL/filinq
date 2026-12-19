@@ -63,6 +63,8 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 
 #### Scenario: Unknown match types are rejected
 
+<!-- @e2e exclude covered by tests/unit/Settings/PolicyMatchTypeSchemaTest.php::testOnlyTheFourDocumentedMatchTypesAreAllowed (phpunit) — both policy schemas declare exactly exact, normalized, bsn and kvk as the match type enum, regex excluded; OpenRegister enforces the enum on write -->
+
 - **WHEN** a user attempts to create a rule with `matchRules: [{ type: "regex", value: "/janss?en/i" }]`
 - **THEN** the schema validation rejects the record with an error indicating that `regex` is not a supported match type at this version
 

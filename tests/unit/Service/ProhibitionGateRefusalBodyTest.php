@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Trace tests for the prohibition gate: what it refuses, logs and records.
+ * Unit tests for the refusal body of the prohibition gate.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
