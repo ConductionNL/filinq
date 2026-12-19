@@ -118,11 +118,15 @@ The frontend entity review table SHALL support text search (filtering entities b
 - **AND** the filtered count is displayed (e.g., "3 of 45 entities")
 
 #### Scenario: Filter entities by type
+
+<!-- @e2e exclude covered by tests/vitest/EntityReviewTableFilters.spec.js::shows only the entities of the chosen type (vitest) — the table logic is asserted without a browser; the test asserts choosing PERSON leaves only PERSON entities in the visible list -->
 - **WHEN** a user selects "PERSON" from the type dropdown
 - **THEN** only entities with type "PERSON" are shown
 - **AND** the filtered count updates accordingly
 
 #### Scenario: Combined search and type filter
+
+<!-- @e2e exclude covered by tests/vitest/EntityReviewTableFilters.spec.js::combines the search text and the type, matching the value case-insensitively (vitest) — the table logic is asserted without a browser; the test asserts a search for Jan with the PERSON type leaves only PERSON values containing it -->
 - **WHEN** a user searches "Jan" AND selects type "PERSON"
 - **THEN** only PERSON entities whose value contains "Jan" are shown
 
@@ -148,6 +152,8 @@ The frontend SHALL display the entity review as a table with columns: checkbox (
 - **AND** a summary bar shows selected/total entity counts and file count
 
 #### Scenario: Sort entities by confidence
+
+<!-- @e2e exclude covered by tests/vitest/EntityReviewTableFilters.spec.js::sorts by confidence highest first, and the second click on the header reverses it (vitest) — the table logic is asserted without a browser; the test asserts the default order is highest confidence first and a click on the header reverses it -->
 - **WHEN** a user clicks the "Confidence" column header
 - **THEN** entities are sorted by confidence descending (highest first)
 - **AND** clicking again sorts ascending
