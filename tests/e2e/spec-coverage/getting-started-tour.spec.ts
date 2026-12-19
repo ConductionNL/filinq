@@ -41,6 +41,14 @@ const OCS = { 'OCS-APIRequest': 'true' }
  */
 async function newUser(admin: APIRequestContext): Promise<string> {
 	const id = `tour${Date.now() % 1_000_000}${randomUUID().slice(0, 8)}`
+	// The group is not seeded: only the multi-tenant fixtures create it, and
+	// they run after this spec (or in another shard). Without it the join
+	// below answers 400 and every test here failed in ~100 ms. Creating it is
+	// idempotent: an existing group answers 'group exists', which is fine.
+	await admin.post('/ocs/v2.php/cloud/groups?format=json', {
+		headers: OCS,
+		form: { groupid: TEMPLATE_EDITORS },
+	})
 	const created = await admin.post('/ocs/v2.php/cloud/users?format=json', {
 		headers: OCS,
 		form: { userid: id, password: PASSWORD },
