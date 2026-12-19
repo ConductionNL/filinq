@@ -252,6 +252,7 @@ class DocumentServiceTest extends TestCase {
 
 		$this->renderer->method('renderTemplate')
 			->willReturn('<p>Test</p>');
+		$this->pdfService->expects($this->never())->method('renderPdf');
 
 		$result = $this->service->generatePreview(
 			templateId: 'tmpl-1',

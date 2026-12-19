@@ -196,6 +196,7 @@ class TemplateServiceTest extends TestCase {
 	public function testCreateTemplateThrowsWhenNamespaceMissing(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Namespace is required');
+		$this->expectExceptionCode(400);
 
 		$this->templateService->createTemplate([
 			'name' => 'Test Template',
@@ -232,6 +233,7 @@ class TemplateServiceTest extends TestCase {
 	public function testCreateTemplateThrowsWhenNameMissing(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Name is required');
+		$this->expectExceptionCode(400);
 
 		$this->templateService->createTemplate([
 			'namespace' => 'testapp',
@@ -248,6 +250,7 @@ class TemplateServiceTest extends TestCase {
 	public function testCreateTemplateThrowsWhenContentMissing(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Content is required');
+		$this->expectExceptionCode(400);
 
 		$this->templateService->createTemplate([
 			'namespace' => 'testapp',
