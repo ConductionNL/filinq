@@ -360,6 +360,8 @@ The destination filename in the subfolder MUST be the source file's base name wi
 
 #### Scenario: Legacy `_anonymized`-suffixed source filename strips the suffix
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testOutputMovesIntoNewSubfolderWithCleanName and tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testReAnonymisedLegacyOutputLosesEverySuffix and tests/unit/Service/Conversion/OutputLayoutResolverTest.php::testTrailingAnonymizedIsStripped (phpunit) — the output layout is a server-side file move with no screen of its own; the tests assert foo_anonymized.pdf lands as anonymised/foo.pdf and a double suffix is stripped to foo.pdf too, and go red when the strip pattern or the move changes -->
+
 - **GIVEN** a source file `<dossier>/foo_anonymized.pdf` (left from a pre-change run)
 - **WHEN** the batch anonymise produces a redacted file
 - **THEN** the redacted filename in the subfolder is `foo.pdf` (suffix stripped, not `foo_anonymized.pdf` and not `foo_anonymized_anonymized.pdf`)
@@ -443,6 +445,8 @@ The batch and per-file anonymise responses' `anonymizedFilePath` field MUST refl
 
 #### Scenario: Response reports the subfolder location
 
+<!-- @e2e exclude covered by tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testPostProcessMovePlacesFileAtExpectedPath (phpunit) — the output layout is a server-side file move with no screen of its own; the tests asserts the move target and that the saved file entry carries anonymizedFilePath <dossier>/anonymised/foo.pdf with no warning -->
+
 - **GIVEN** a batch anonymise that successfully wrote to `<dossier>/anonymised/foo.pdf`
 - **WHEN** the response is returned
 - **THEN** the file's `anonymizedFilePath` field contains `<dossier>/anonymised/foo.pdf`
@@ -453,6 +457,8 @@ The batch and per-file anonymise responses' `anonymizedFilePath` field MUST refl
 If the post-process move (or rename) fails (filesystem error, locking conflict, target path exists with a permissions problem), the anonymised file MUST be preserved at OR's original output location (`<source>/<base>_anonymized.<ext>`) and the response MUST include a `warning` indicating the layout could not be applied. The anonymisation itself is treated as successful — the file exists; it's just at the legacy path.
 
 #### Scenario: Filesystem error during move surfaces as a warning
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testMoveFailurePreservesFileAtLegacyPathWithWarning and tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testFailedMoveKeepsLegacyPathWithWarning (phpunit) — the output layout is a server-side file move with no screen of its own; the tests assert a failed move keeps the file at the legacy path, counts it as anonymised and sets a warning with the MOVE_FAILED code and the cause, and go red when the warning is dropped; the HTTP status is the controller's and is not asserted -->
 
 - **GIVEN** a batch anonymise where the post-process move fails (e.g. NC reports a quota error on the destination)
 - **WHEN** the response is returned

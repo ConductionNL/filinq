@@ -492,6 +492,8 @@ When the listener catches `PolicyRejectedException` from `createConsentRequest`,
 
 #### Scenario: Reversal event does not re-trigger the prohibition handler
 
+<!-- @e2e exclude covered by tests/unit/EventListener/EntityRelationDecisionListenerTraceTest.php::testTrace (data set 'not activated') (phpunit) — the listener reacts to a server-side event with no screen of its own; the test asserts a reversal event creates no consent and writes no log line, and goes red when the direction check is changed -->
+
 - **GIVEN** the listener has just reversed a PATCH via `updateDecisionMetadata($relation, ['skipAnonymization' => false], ...)`
 - **WHEN** OR dispatches a new `EntityRelationDecisionUpdatedEvent` for the reversal
 - **THEN** the listener inspects `isSkipAnonymizationActivated()` (returns false)
@@ -659,10 +661,14 @@ The schema MUST add the following properties, populated only when `scope: "entit
 
 #### Scenario: scope=entity write without matchRules is rejected
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentScopeValidatorTest.php::testEntityScopeRejectsMissingMatchRules and tests/unit/Service/ConsentScopeValidatorTest.php::testEntityScopeRejectsEmptyMatchRules (phpunit) — the write rule is validated by a service before the record is saved, with no screen of its own; the tests assert the validator throws for a missing and an empty matchRules list, and go red when the empty list is accepted -->
+
 - **WHEN** a write is attempted with `scope: "entity"` and no `matchRules` (or an empty array)
 - **THEN** the consent service rejects the write with a validation error
 
 #### Scenario: scope=entity write without consentMethod is rejected
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentScopeValidatorTest.php::testEntityScopeRejectsMissingConsentMethod (phpunit) — the write rule is validated by a service before the record is saved, with no screen of its own; the tests asserts the validator throws when consentMethod is missing, and goes red when a default is assumed -->
 
 - **WHEN** a write is attempted with `scope: "entity"` and no `consentMethod`
 - **THEN** the consent service rejects the write with a validation error
