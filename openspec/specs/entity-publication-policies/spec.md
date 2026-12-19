@@ -40,6 +40,8 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 
 #### Scenario: Normalized match strips case and accents
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testNormalizedRuleStripsCaseAndAccents + tests/unit/Service/PolicyMatchServiceTest.php::testNormalizedRuleCollapsesWhitespaceRuns (phpunit) — matching has no rendered surface; the tests assert the accented, upper-case and double-spaced spellings all match the normalized rule -->
+
 - **GIVEN** a rule with `matchRules: [{ type: "normalized", value: "andre dupont" }]`
 - **WHEN** a document detects "André Dupont", "ANDRE DUPONT", or "André  Dupont"
 - **THEN** the rule matches (case-insensitive and accent-stripped)
@@ -346,6 +348,8 @@ This change MUST NOT modify:
 - The WOO workflow for entities that match no policy — runs unchanged for `scope: "document"` records with `policyMatch: null`.
 
 #### Scenario: Existing WOO flow is unaffected for unmatched entities
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — no rendered surface; the test asserts an unmatched entity gets scope document, pending consent, pending notification, a 28-day objection deadline, pending decision and a null policyMatch -->
 
 - **GIVEN** an entity that matches no policy
 - **WHEN** the entity is detected during publication preparation

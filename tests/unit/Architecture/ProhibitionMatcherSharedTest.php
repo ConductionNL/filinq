@@ -61,7 +61,8 @@ class ProhibitionMatcherSharedTest extends TestCase {
 
 		$gate = (string)file_get_contents($lib . '/Service/ProhibitionPolicyService.php');
 		$this->assertStringContainsString(needle: "get('OCA\\Filinq\\Service\\PolicyMatchService')", haystack: $gate);
-		$this->assertStringContainsString(needle: '->matchProhibition(', haystack: $gate);
+		$this->assertStringContainsString(needle: '->matchProhibitionHint(', haystack: $gate);
+		$this->assertStringContainsString(needle: "\$policy['matcher']->match(", haystack: $gate);
 
 		$clearance = (string)file_get_contents($lib . '/Service/ConsentService.php');
 		$this->assertStringContainsString(needle: 'private readonly PolicyMatchService $policyMatcher', haystack: $clearance);

@@ -645,11 +645,15 @@ when that check cannot be made, the boot SHALL initialize as before.
 
 #### Scenario: A request to an up-to-date instance
 
+<!-- @e2e exclude covered by tests/unit/AppInfo/InitializationGateTest.php::testAnUpToDateRequestIsAnsweredFromTheCacheWithoutDecodingTheFile (phpunit) — boot behaviour with no rendered surface; the test asserts an up-to-date instance is answered from the cached version without decoding the register file (the settings initializer is only built when the gate says not up to date) -->
+
 - **GIVEN** an instance that imported and provisioned the shipped version
 - **WHEN** any request boots filinq
 - **THEN** `lib/Settings/filinq_register.json` is not read (its version comes from the local cache) and `SettingsService` is not built
 
 #### Scenario: A new version is shipped
+
+<!-- @e2e exclude covered by tests/unit/AppInfo/InitializationGateTest.php::testANewerShippedVersionIsNotUpToDate + tests/unit/Service/SettingsInitializerFlowTest.php::testImport (phpunit) — boot behaviour with no rendered surface; the tests assert a newer shipped version is not up to date and that the initializer then imports the settings and records the version -->
 
 - **GIVEN** the app was updated and the shipped register's version is newer than the stored one
 - **WHEN** the next request boots filinq
