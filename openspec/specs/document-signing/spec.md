@@ -65,6 +65,8 @@ The system SHALL enforce a strict status machine for signing requests: DRAFT -> 
 - **AND** the document file lock is released
 
 #### Scenario: Initiator cancels a signing request
+
+<!-- @e2e exclude covered by tests/unit/Service/SigningServiceTest.php::testCancelRequestMarksPendingSignerRecordsCancelled + tests/unit/Service/SigningServiceTest.php::testCancelRequestUsesTheDeclaredLifecycleTransition + tests/unit/Controller/SigningControllerCancelTraceTest.php (phpunit) — no rendered surface; the tests assert the request ends CANCELLED, its pending signer records are cancelled (an unreadable one does not stop the rest), the cancellation is audited once, and the DELETE route answers through cancelRequest -->
 - **WHEN** the initiator sends a DELETE to `/api/signing/requests/{id}`
 - **THEN** the SigningRequest status changes to "CANCELLED"
 - **AND** all pending SignerRecords are marked "CANCELLED"
