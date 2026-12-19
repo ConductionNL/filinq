@@ -1777,6 +1777,40 @@ class SigningServiceTest extends TestCase {
 	}//end testCancelRequestTransitionsToCancel()
 
 	/**
+	 * Cancelling a request moves its PENDING signer records to CANCELLED and leaves the others alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-initiator-cancels-a-signing-request
+	 */
+	public function testCancelRequestMarksPendingSignerRecordsCancelled(): void {
+		$records = [
+			'req-001' => ['id' => 'req-001', 'status' => 'PENDING', 'signerIds' => ['s1', 's2', 's3']],
+			's1' => ['id' => 's1', 'status' => 'PENDING'],
+			's2' => ['id' => 's2', 'status' => 'SIGNED'],
+			's3' => ['id' => 's3', 'status' => 'PENDING'],
+		];
+		$this->objectService->method('find')->willReturnCallback(static fn(mixed ...$args): array => $records[$args['id'] ?? $args[0]]);
+		$saved = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (mixed ...$args) use (&$saved): array {
+				$object = $args['object'] ?? $args[0];
+				$saved[] = [$object['id'] ?? '', $object['status'] ?? ''];
+				return $object;
+			}
+		);
+		$this->persistAuditsThroughTheRealService();
+
+		$result = $this->service->cancelRequest(requestId: 'req-001');
+
+		$this->assertSame('CANCELLED', $result['status']);
+		$this->assertContains(['s1', 'CANCELLED'], $saved);
+		$this->assertContains(['s3', 'CANCELLED'], $saved);
+		$this->assertNotContains(['s2', 'CANCELLED'], $saved);
+
+	}//end testCancelRequestMarksPendingSignerRecordsCancelled()
+
+	/**
 	 * With OpenRegister's lifecycle engine, cancelRequest() applies the declared
 	 * `cancel` transition on filinq's behalf instead of hand-setting the status.
 	 *

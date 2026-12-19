@@ -26,6 +26,7 @@ use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Service\SigningActorResolver;
 use OCA\Filinq\Service\Support\SigningOutputs;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -83,6 +84,7 @@ class RequestCancellation {
 		[$requestId, $actor] = [$cancel['id'], $cancel['actor']];
 		$this->moveToCancelled(request: $request, cancel: $cancel);
 		$request['status'] = 'CANCELLED';
+		$this->cancelPendingSigners(request: $request);
 
 		// Cross-app delegated-signing contract: a cancelled request is terminal
 		// — emit SigningConcludedEvent (status=cancelled) for a delegated request.
@@ -99,6 +101,48 @@ class RequestCancellation {
 		return $request;
 
 	}//end conclude()
+
+	/**
+	 * Mark every still-PENDING signer record of a cancelled request CANCELLED.
+	 *
+	 * Without it the daily signing-deadline rule keeps reminding signers of a
+	 * request that no longer exists. A record that cannot be read or saved is
+	 * skipped: the request is already cancelled and that is not undone.
+	 *
+	 * @param array<string, mixed> $request The cancelled request, with its signerIds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-initiator-cancels-a-signing-request
+	 */
+	private function cancelPendingSigners(array $request): void {
+		$objects = $this->settingsService->getObjectService();
+		$reader  = new SigningRecordReader(settingsService: $this->settingsService);
+		$binding = $reader->signerBinding();
+		foreach (($request['signerIds'] ?? []) as $signerId) {
+			try {
+				$signer = $reader->toArray(
+					object: $objects->find(
+						id: (string)$signerId,
+						options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
+						_rbac: false
+					)
+				);
+				if (($signer['status'] ?? '') !== 'PENDING') {
+					continue;
+				}
+
+				$signer['status'] = 'CANCELLED';
+				$objects->saveObject(
+					object: $signer,
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
+					_rbac: false
+				);
+			} catch (\Throwable $e) {
+				continue;
+			}
+		}//end foreach
+	}//end cancelPendingSigners()
 
 	/**
 	 * Move a signing request to CANCELLED through its declared lifecycle.
