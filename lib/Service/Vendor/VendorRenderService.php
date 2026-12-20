@@ -132,20 +132,40 @@ class VendorRenderService {
 			userId: (string) ($run['options']['userId'] ?? '')
 		);
 
-		$entry = $this->log->log(
+		$entry = $this->settle(entry: $this->recordPending(slug: $slug, run: $run, jobId: $jobId), jobId: $jobId, slug: $slug);
+
+		return $this->pendingResult(slug: $slug, run: $run, jobId: $jobId, entry: $entry);
+
+	}//end render()
+
+	/**
+	 * Record the handed-over render as a pending log entry.
+	 *
+	 * @param string               $slug  The source slug.
+	 * @param array<string, mixed> $run   The generation run.
+	 * @param string               $jobId The vendor job id.
+	 *
+	 * @return array<string, mixed> The log entry.
+	 */
+	private function recordPending(string $slug, array $run, string $jobId): array {
+		$userId = (string) ($run['options']['userId'] ?? '');
+		$extra  = array_merge(
+			(array) ($run['recordFields'] ?? []),
+			['vendorJobId' => $jobId, 'engine' => $this->engine->forVendor(slug: $slug)]
+		);
+		$template = [
+			'id' => (string) $run['templateId'],
+			'version' => ($run['template']['version'] ?? null),
+			'name' => (string) ($run['template']['name'] ?? ''),
+		];
+
+		return $this->log->log(
 			generation: new DocumentGenerationRecord(
-				template: [
-					'id' => (string) $run['templateId'],
-					'version' => ($run['template']['version'] ?? null),
-					'name' => (string) ($run['template']['name'] ?? ''),
-				],
+				template: $template,
 				dataRefs: (array) $run['dataRefs'],
 				format: (string) $run['format'],
-				userId: (string) ($run['options']['userId'] ?? ''),
-				extra: array_merge(
-					(array) ($run['recordFields'] ?? []),
-					['vendorJobId' => $jobId, 'engine' => $this->engine->forVendor(slug: $slug)]
-				)
+				userId: $userId,
+				extra: $extra
 			),
 			outcome: [
 				'status' => self::STATUS_PENDING,
@@ -157,12 +177,23 @@ class VendorRenderService {
 			]
 		);
 
+	}//end recordPending()
+
+	/**
+	 * Settle a vendor that finished inside the request, refusing a failed one.
+	 *
+	 * @param array<string, mixed> $entry The pending entry.
+	 * @param string               $jobId The vendor job id.
+	 * @param string               $slug  The source slug.
+	 *
+	 * @return array<string, mixed> The entry, settled when the vendor already answered.
+	 *
+	 * @throws Exception 502 when the vendor failed the render.
+	 */
+	private function settle(array $entry, string $jobId, string $slug): array {
 		// A vendor that settled inside the request announced its outcome
-		// before the entry above existed; settle it now.
-		$settled = $this->outcome?->settleEarly(jobId: $jobId);
-		if ($settled !== null) {
-			$entry = $settled;
-		}
+		// before the entry existed; settle it now.
+		$entry = ($this->outcome?->settleEarly(jobId: $jobId) ?? $entry);
 
 		if (($entry['status'] ?? null) === VendorRenderOutcome::STATUS_FAILED) {
 			throw new Exception(
@@ -171,6 +202,21 @@ class VendorRenderService {
 			);
 		}
 
+		return $entry;
+
+	}//end settle()
+
+	/**
+	 * The generation result of a render that is handed to a vendor.
+	 *
+	 * @param string               $slug  The source slug.
+	 * @param array<string, mixed> $run   The generation run.
+	 * @param string               $jobId The vendor job id.
+	 * @param array<string, mixed> $entry The log entry.
+	 *
+	 * @return array<string, mixed> The generation result.
+	 */
+	private function pendingResult(string $slug, array $run, string $jobId, array $entry): array {
 		return [
 			'status' => (string) ($entry['status'] ?? self::STATUS_PENDING),
 			'engine' => $this->engine->forVendor(slug: $slug),
@@ -190,7 +236,7 @@ class VendorRenderService {
 			],
 		];
 
-	}//end render()
+	}//end pendingResult()
 
 	/**
 	 * The active source of a slug, refusing when integriq or the source is not there.
