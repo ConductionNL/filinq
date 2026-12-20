@@ -455,19 +455,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 				continue;
 			}
 
-			try {
-				$result = $this->anonService->extractAndDetectEntities((int)$file['fileId']);
-				$batch['files'][$i]['status'] = 'extracted';
-				$batch['files'][$i]['entityCount'] = $result['entityCount'];
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					'Shutdown extraction failed for file',
-					['batchId' => $batchId, 'fileId' => $file['fileId'], 'error' => $e->getMessage()]
-				);
-				$batch['files'][$i]['status'] = 'error';
-				$batch['files'][$i]['error'] = $e->getMessage();
-			}
-
+			$batch['files'][$i] = $this->extractedFile(file: $file, batchId: $batchId);
 			$this->stateService->updateBatch($batchId, $batch);
 		}//end foreach
 
@@ -478,6 +466,32 @@ class FolderBatchService implements FolderBatchServiceInterface {
 		$this->jobList->remove(JobQueueInterface::FOLDER_EXTRACTION, ['batchId' => $batchId]);
 
 	}//end extractBatch()
+
+	/**
+	 * One uploaded file after extraction: extracted with its entity count, or in error with the reason.
+	 *
+	 * @param array<string, mixed> $file    The file entry.
+	 * @param string               $batchId The batch, for the log.
+	 *
+	 * @return array<string, mixed> The updated file entry.
+	 */
+	private function extractedFile(array $file, string $batchId): array {
+		try {
+			$result = $this->anonService->extractAndDetectEntities((int)$file['fileId']);
+			$file['status'] = 'extracted';
+			$file['entityCount'] = $result['entityCount'];
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				'Shutdown extraction failed for file',
+				['batchId' => $batchId, 'fileId' => $file['fileId'], 'error' => $e->getMessage()]
+			);
+			$file['status'] = 'error';
+			$file['error'] = $e->getMessage();
+		}
+
+		return $file;
+
+	}//end extractedFile()
 
 	/**
 	 * Get the current user ID
