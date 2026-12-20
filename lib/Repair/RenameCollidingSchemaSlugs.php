@@ -117,15 +117,11 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 				continue;
 			}
 
-			try {
-				$this->db->executeStatement(
-					'UPDATE `*PREFIX*openregister_schemas` SET slug = ? WHERE id = ?',
-					[$to, $old[0]]
-				);
-			} catch (DbException $e) {
+			$error = $this->renameSchema(id: $old[0], slug: $to);
+			if ($error !== null) {
 				$this->logger->error(
 					'RenameCollidingSchemaSlugs: rename failed; the import will create a second schema.',
-					['from' => $from, 'id' => $old[0], 'exception' => $e->getMessage()]
+					['from' => $from, 'id' => $old[0], 'exception' => $error]
 				);
 				$output->warning('RenameCollidingSchemaSlugs: renaming `' . $from . '` failed; see the log.');
 				continue;
@@ -134,6 +130,28 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 			$output->info('RenameCollidingSchemaSlugs: schema ' . $old[0] . ' renamed `' . $from . '` -> `' . $to . '`; its objects stay attached.');
 		}
 	}//end run()
+
+	/**
+	 * Give one schema row a new slug; its objects stay attached by id.
+	 *
+	 * @param mixed  $id   The schema id.
+	 * @param string $slug The new slug.
+	 *
+	 * @return string|null The database error, or null when the rename went through.
+	 */
+	private function renameSchema(mixed $id, string $slug): ?string {
+		try {
+			$this->db->executeStatement(
+				'UPDATE `*PREFIX*openregister_schemas` SET slug = ? WHERE id = ?',
+				[$slug, $id]
+			);
+		} catch (DbException $e) {
+			return $e->getMessage();
+		}
+
+		return null;
+
+	}//end renameSchema()
 
 	/**
 	 * Ids of filinq's schemas carrying the given slug.
