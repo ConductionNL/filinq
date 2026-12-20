@@ -106,6 +106,7 @@ honest-completion gate) rather than mark a document signed without producing one
 - WHEN level "AdES" or "QES" is requested with no external provider configured
 - THEN the request MUST NOT complete with a native SES artifact as a silent substitute
 - AND the requested level's unavailability is reported to the initiator
+- @e2e exclude a server-side refusal; covered by PHPUnit `NativeSigningProviderTest::testProduceSignedArtifactRefusesUnsupportedLevel` (the native provider refuses AdES by name instead of producing an SES artifact)
 
 ### Requirement: Pluggable signing provider interface
 The system SHALL define a SigningProviderInterface that all signing providers implement. The active provider is selected based on admin configuration. The interface SHALL define methods for: initiating a signing flow, checking signing status, downloading the signed document, and cancelling a signing flow.
@@ -114,6 +115,7 @@ The system SHALL define a SigningProviderInterface that all signing providers im
 - **WHEN** the signing provider is set to "native" and a SES signing request is created
 - **THEN** NativeSigningProvider processes the signing locally without external API calls
 - **AND** the signed PDF is returned directly
+- @e2e exclude a server-side signing path; covered by PHPUnit `NativeSigningProviderTest::testProduceSignedArtifactPassesVerifier` (the signed PDF is produced locally and verifies)
 
 #### Scenario: ValidSign provider handles external signing
 
@@ -159,6 +161,7 @@ The system SHALL provide the ability to verify signatures embedded in PDF docume
 - **WHEN** a user sends a GET to `/api/signing/verify/{fileId}`
 - **THEN** the response lists all signatures with: signer identity, timestamp, signature level, and validity status
 - **AND** tampered documents show an "INVALID" status with details
+- @e2e exclude a server-side verification; covered by PHPUnit `SigningVerificationServiceTest::testV2ArtifactVerifiesWhenGenuine` (signer, timestamp, level, valid) and `::testByteFlippedContentFailsVerification` (tampered bytes answer invalid)
 
 ### Requirement: Signing audit trail
 The system SHALL maintain an immutable audit trail for all signing-related events. Audit entries SHALL be stored as OpenRegister objects and SHALL NOT be modifiable or deletable through the API. The retention period SHALL be minimum 10 years per Archiefwet 1995.
