@@ -88,13 +88,41 @@ class FlowOperationRunRepository {
 	public function save(array $run): array {
 		$uuid = (string) ($run['uuid'] ?? '');
 		unset($run['uuid']);
+
+		$fields = $this->storedFields(row: $this->storeRun(run: $run, uuid: $uuid));
+		if ($fields === []) {
+			// A store that answers nothing usable still stored what we sent.
+			$fields = $run;
+		}
+
+		if (($fields['uuid'] ?? '') === '' && $uuid !== '') {
+			$fields['uuid'] = $uuid;
+		}
+
+		return $fields;
+
+	}//end save()
+
+	/**
+	 * Hand one run to OpenRegister, as an update when it has a uuid.
+	 *
+	 * @param array<string, mixed> $run  The run fields, without uuid.
+	 * @param string               $uuid The run uuid, or '' for a new run.
+	 *
+	 * @return mixed What OpenRegister answered.
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the write.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function storeRun(array $run, string $uuid): mixed {
 		$targetUuid = null;
 		if ($uuid !== '') {
 			$targetUuid = $uuid;
 		}
 
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			return $this->objectResolver->resolve()->saveObject(
 				object: $run,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: IntakeRepositoryInterface::REGISTER, schema: self::SCHEMA),
@@ -111,19 +139,7 @@ class FlowOperationRunRepository {
 			);
 		}
 
-		$fields = $this->storedFields(row: $stored);
-		if ($fields === []) {
-			// A store that answers nothing usable still stored what we sent.
-			$fields = $run;
-		}
-
-		if (($fields['uuid'] ?? '') === '' && $uuid !== '') {
-			$fields['uuid'] = $uuid;
-		}
-
-		return $fields;
-
-	}//end save()
+	}//end storeRun()
 
 	/**
 	 * Whether a run of this operation on this file is already queued or running.
