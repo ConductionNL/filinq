@@ -404,6 +404,17 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 			];
 		}
 
+		return $this->inlineTemplate(request: $request);
+	}//end resolveTemplate()
+
+	/**
+	 * The template written out in the request itself.
+	 *
+	 * @param array<string, mixed> $request The validated request (template, templateName, templateNamespace).
+	 *
+	 * @return array{id: string, template: array<string, mixed>, summary: array<string, mixed>}
+	 */
+	private function inlineTemplate(array $request): array {
 		$name = $this->rules->orDefault(
 			value: $this->rules->text(value: ($request['templateName'] ?? null)),
 			default: self::INLINE_TEMPLATE_NAME
@@ -422,7 +433,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 			'template' => $template,
 			'summary' => $this->summary(id: 'inline', template: $template, source: 'inline'),
 		];
-	}//end resolveTemplate()
+	}//end inlineTemplate()
 
 	/**
 	 * What the result and the event say about the template used.
