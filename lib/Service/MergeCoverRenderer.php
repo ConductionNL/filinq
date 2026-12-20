@@ -72,35 +72,11 @@ class MergeCoverRenderer {
 	 * @spec openspec/specs/document-merge/spec.md
 	 */
 	public function render(string $templateRef, array $data = []): string {
-		if ($templateRef === '') {
-			throw new RuntimeException(message: 'A cover page names the template it renders.');
-		}
-
-		try {
-			$template = $this->templates->getTemplate($templateRef);
-		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'The cover template "' . $templateRef . '" could not be read: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
-		}
-
-		$content = (string)($template['content'] ?? '');
-		if ($content === '') {
-			throw new RuntimeException(
-				message: 'The cover template "' . $templateRef . '" holds no content.'
-			);
-		}
-
+		$content = $this->coverContent(templateRef: $templateRef);
 		try {
 			$bytes = $this->pdf->renderPdf($content, $data);
 		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'The cover page did not render: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw new RuntimeException(message: 'The cover page did not render: ' . $e->getMessage(), code: 0, previous: $e);
 		}
 
 		if ($bytes === '') {
@@ -110,4 +86,36 @@ class MergeCoverRenderer {
 		return $bytes;
 
 	}//end render()
+
+	/**
+	 * Read the content of the cover template.
+	 *
+	 * @param string $templateRef The template the merge names.
+	 *
+	 * @return string The template content, never empty.
+	 *
+	 * @throws RuntimeException When no template is named, it cannot be read or it holds no content.
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	private function coverContent(string $templateRef): string {
+		if ($templateRef === '') {
+			throw new RuntimeException(message: 'A cover page names the template it renders.');
+		}
+
+		try {
+			$template = $this->templates->getTemplate($templateRef);
+		} catch (Throwable $e) {
+			$message = 'The cover template "' . $templateRef . '" could not be read: ' . $e->getMessage();
+			throw new RuntimeException(message: $message, code: 0, previous: $e);
+		}
+
+		$content = (string)($template['content'] ?? '');
+		if ($content === '') {
+			throw new RuntimeException(message: 'The cover template "' . $templateRef . '" holds no content.');
+		}
+
+		return $content;
+
+	}//end coverContent()
 }//end class
