@@ -66,7 +66,6 @@ class HuisstijlProfileMapper implements ManagedHuisstijlInterface {
 	public function mapProfile(array $profile): array {
 		$tokenSet = $this->arrayOf(value: ($profile['tokenSet'] ?? null));
 		$footer = $this->arrayOf(value: ($profile['footer'] ?? null));
-		$fonts = $this->arrayOf(value: ($profile['fonts'] ?? null));
 		$lines = $this->footerLines(footer: $footer);
 		$tokenSetId = $this->stringOf(value: ($tokenSet['id'] ?? null));
 		$name = $this->nameOf(profile: $profile, tokenSet: $tokenSet, tokenSetId: $tokenSetId);
@@ -82,22 +81,47 @@ class HuisstijlProfileMapper implements ManagedHuisstijlInterface {
 			'logo' => $logo,
 			'primaryColor' => $primary,
 			'headerHtml' => $this->headerHtml(logo: $logo, colour: $primary, name: $name),
-			'fonts' => [
-				'heading' => $this->fontOf(font: ($fonts['heading'] ?? null)),
-				'body' => $this->fontOf(font: ($fonts['body'] ?? null)),
-			],
+			'fonts' => $this->fontsOf(fonts: $this->arrayOf(value: ($profile['fonts'] ?? null))),
 			'coverImage' => $this->urlOf(asset: ($profile['cover'] ?? null)),
 			'footerLines' => $lines,
-			'footerHtml' => $this->footerHtml(
-				lines: $lines,
-				links: [
-					$this->stringOf(value: ($footer['accessibilityUrl'] ?? null)),
-					$this->stringOf(value: ($footer['privacyUrl'] ?? null)),
-				]
-			),
+			'footerHtml' => $this->footerHtmlOf(footer: $footer, lines: $lines),
 		];
 
 	}//end mapProfile()
+
+	/**
+	 * The heading and body fonts of the profile.
+	 *
+	 * @param array<string, mixed> $fonts The profile's fonts.
+	 *
+	 * @return array{heading: mixed, body: mixed} The fonts as the template reads them.
+	 */
+	private function fontsOf(array $fonts): array {
+		return [
+			'heading' => $this->fontOf(font: ($fonts['heading'] ?? null)),
+			'body' => $this->fontOf(font: ($fonts['body'] ?? null)),
+		];
+
+	}//end fontsOf()
+
+	/**
+	 * The footer as HTML: its lines, then the accessibility and privacy links.
+	 *
+	 * @param array<string, mixed> $footer The profile's footer.
+	 * @param array<int, string>   $lines  The footer lines.
+	 *
+	 * @return string The footer HTML.
+	 */
+	private function footerHtmlOf(array $footer, array $lines): string {
+		return $this->footerHtml(
+			lines: $lines,
+			links: [
+				$this->stringOf(value: ($footer['accessibilityUrl'] ?? null)),
+				$this->stringOf(value: ($footer['privacyUrl'] ?? null)),
+			]
+		);
+
+	}//end footerHtmlOf()
 
 	/**
 	 * The house style's name: the token set's, else the organisation's, else the token set id.
