@@ -579,14 +579,7 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	private function chosenFiles(array $fileIds): array {
 		$readable   = [];
 		$unreadable = [];
-		$seen       = [];
-		foreach ($fileIds as $raw) {
-			$fileId = (int) $raw;
-			if ($fileId <= 0 || isset($seen[$fileId]) === true) {
-				continue;
-			}
-
-			$seen[$fileId] = true;
+		foreach (self::distinctIds(fileIds: $fileIds) as $fileId) {
 			$node = $this->readable->node(fileId: $fileId);
 			if (($node instanceof File) === false) {
 				$unreadable[] = $fileId;
@@ -601,21 +594,49 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			];
 		}
 
-		usort(
-			$readable,
-			static function (array $a, array $b): int {
-				$byName = strnatcasecmp($a['name'], $b['name']);
-				if ($byName !== 0) {
-					return $byName;
-				}
-
-				return ($a['fileId'] <=> $b['fileId']);
-			}
-		);
+		usort($readable, static fn (array $a, array $b): int => self::byNameThenId(a: $a, b: $b));
 
 		return ['readable' => $readable, 'unreadable' => $unreadable];
 
 	}//end chosenFiles()
+
+	/**
+	 * The positive file ids, each once, in the order first chosen.
+	 *
+	 * @param array<int, int|string> $fileIds The chosen files.
+	 *
+	 * @return array<int, int> The distinct ids.
+	 */
+	private static function distinctIds(array $fileIds): array {
+		$ids = [];
+		foreach ($fileIds as $raw) {
+			$fileId = (int) $raw;
+			if ($fileId > 0) {
+				$ids[$fileId] = $fileId;
+			}
+		}
+
+		return array_values($ids);
+
+	}//end distinctIds()
+
+	/**
+	 * Order readable files by name (natural, case-insensitive), then by id.
+	 *
+	 * @param array{fileId: int, name: string} $a One file.
+	 * @param array{fileId: int, name: string} $b The other.
+	 *
+	 * @return int The comparison.
+	 */
+	private static function byNameThenId(array $a, array $b): int {
+		$byName = strnatcasecmp($a['name'], $b['name']);
+		if ($byName !== 0) {
+			return $byName;
+		}
+
+		return ($a['fileId'] <=> $b['fileId']);
+
+	}//end byNameThenId()
 
 	/**
 	 * The files of the object this person can actually read.
