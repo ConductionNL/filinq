@@ -243,12 +243,7 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			throw $e;
 		}
 
-		$manifest['ceilingBytes'] = $ceiling;
-		$manifest['archive']      = [
-			'fileId' => (int) $archive->getId(),
-			'name'   => $archive->getName(),
-			'path'   => $written['path'],
-		];
+		$manifest = $this->withArchive(manifest: $manifest, ceiling: $ceiling, archive: $archive, path: (string) $written['path']);
 
 		return $manifest;
 
@@ -425,11 +420,40 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 		$archive  = $written['file'];
 		$manifest = $written['manifest'];
 
+		$job = $this->recordJob(
+			subject: $subject,
+			request: ['requestedBy' => $userId, 'ceilingBytes' => $ceiling],
+			manifest: $manifest,
+			archive: $archive
+		);
+
+		$manifest = $this->withArchive(manifest: $manifest, ceiling: $ceiling, archive: $archive, path: (string) $written['path']);
+		$manifest['job']          = $job;
+
+		return $manifest;
+
+	}//end buildFromFiles()
+
+	/**
+	 * Store the job of a written archive; when the job cannot be stored the archive is discarded too.
+	 *
+	 * @param array<string, mixed>                          $subject  What the archive bundles.
+	 * @param array{requestedBy: string, ceilingBytes: int} $request  Who asked, and the size ceiling.
+	 * @param array<string, mixed>                          $manifest The manifest as written.
+	 * @param File                                          $archive  The written archive.
+	 *
+	 * @return array<string, mixed> The stored job, with its uuid.
+	 *
+	 * @throws RuntimeException When the job cannot be written (500).
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
+	 */
+	private function recordJob(array $subject, array $request, array $manifest, File $archive): array {
 		$job = [
 			'subject' => $subject,
-			'requestedBy' => $userId,
+			'requestedBy' => $request['requestedBy'],
 			'requestedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'ceilingBytes' => $ceiling,
+			'ceilingBytes' => $request['ceilingBytes'],
 			'includedCount' => count($manifest['included']),
 			'excludedCount' => count(($manifest['excluded'] ?? [])),
 			'totalBytes' => (int) ($manifest['bytes'] ?? 0),
@@ -445,17 +469,33 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			throw $e;
 		}
 
+		return $job;
+
+	}//end recordJob()
+
+	/**
+	 * The manifest as handed back: the ceiling in force and where the archive was written.
+	 *
+	 * @param array<string, mixed> $manifest The manifest as written.
+	 * @param int                  $ceiling  The ceiling in force.
+	 * @param File                 $archive  The written archive.
+	 * @param string               $path     The archive's path in the user's files.
+	 *
+	 * @return array<string, mixed> The manifest with ceilingBytes and archive.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
+	 */
+	private function withArchive(array $manifest, int $ceiling, File $archive, string $path): array {
 		$manifest['ceilingBytes'] = $ceiling;
 		$manifest['archive']      = [
 			'fileId' => (int) $archive->getId(),
 			'name'   => $archive->getName(),
-			'path'   => $written['path'],
+			'path'   => $path,
 		];
-		$manifest['job']          = $job;
 
 		return $manifest;
 
-	}//end buildFromFiles()
+	}//end withArchive()
 
 	/**
 	 * Save one archive job.
