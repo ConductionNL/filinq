@@ -107,21 +107,66 @@ class IntakeService implements IntakeServiceInterface {
 			);
 		}
 
-		$existing = $this->repository->findBySourceRef(sourceRef: $event->getSourceRef());
+		$existing = $this->previousDelivery(event: $event);
 		if ($existing !== null) {
-			$this->logger->info(
-				message: '[IntakeService] the channel delivered this document before, keeping the first intake document',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'sourceRef' => $event->getSourceRef(),
-					'uuid' => ($existing['uuid'] ?? ''),
-				]
-			);
-
 			return $existing;
 		}
 
+		$document = $this->stampedDocument(event: $event, channel: $channel);
+		$document = $this->withSignals(document: $document, event: $event);
+
+		// Reading on arrival: a scan or photo is marked `queued` before it is
+		// stored and read by a background job after, so nobody has to start it.
+		$stored = $this->repository->save(document: $this->filing->ocrQueue->mark(document: $document));
+		$this->filing->ocrQueue->queue(document: $stored);
+		// The base registry lookup runs after the save, in the background: a
+		// slow registry never holds the channel's delivery (registry enrichment D1).
+		$this->filing->registryQueue?->queue(document: $stored);
+
+		return $stored;
+
+	}//end receive()
+
+	/**
+	 * The intake document an earlier delivery under the same source reference made, if any.
+	 *
+	 * @param IntakeDocumentReceivedEvent $event What the channel delivered.
+	 *
+	 * @return array<string, mixed>|null The first intake document, or null for a first delivery.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function previousDelivery(IntakeDocumentReceivedEvent $event): ?array {
+		$existing = $this->repository->findBySourceRef(sourceRef: $event->getSourceRef());
+		if ($existing === null) {
+			return null;
+		}
+
+		$this->logger->info(
+			message: '[IntakeService] the channel delivered this document before, keeping the first intake document',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'sourceRef' => $event->getSourceRef(),
+				'uuid' => ($existing['uuid'] ?? ''),
+			]
+		);
+
+		return $existing;
+
+	}//end previousDelivery()
+
+	/**
+	 * The new intake document with the routing defaults stamped and a party suggestion.
+	 *
+	 * @param IntakeDocumentReceivedEvent $event   What the channel delivered.
+	 * @param string                      $channel The accepted channel.
+	 *
+	 * @return array<string, mixed> The document, not yet stored.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function stampedDocument(IntakeDocumentReceivedEvent $event, string $channel): array {
 		$document = $this->documentFrom(event: $event);
 		$fileId = $event->getFileId();
 
@@ -138,19 +183,9 @@ class IntakeService implements IntakeServiceInterface {
 			$document['partySuggestion'] = $this->routingRules->parties->suggestFor(fileId: $fileId);
 		}
 
-		$document = $this->withSignals(document: $document, event: $event);
+		return $document;
 
-		// Reading on arrival: a scan or photo is marked `queued` before it is
-		// stored and read by a background job after, so nobody has to start it.
-		$stored = $this->repository->save(document: $this->filing->ocrQueue->mark(document: $document));
-		$this->filing->ocrQueue->queue(document: $stored);
-		// The base registry lookup runs after the save, in the background: a
-		// slow registry never holds the channel's delivery (registry enrichment D1).
-		$this->filing->registryQueue?->queue(document: $stored);
-
-		return $stored;
-
-	}//end receive()
+	}//end stampedDocument()
 
 	/**
 	 * The handling deadline and, when the file can be read, the content hash.
