@@ -240,7 +240,7 @@ function buildReachableSet(rootFilesRelative) {
 }
 
 /**
- * Parse `src/registry.js`'s import statements + exported object literal
+ * Parse `src/registry.js`'s import statements (static or lazy) + exported object literal
  * into `{ key: { kind, componentName, resolvedPath } }`. Purely
  * text-based (no execution) — the file's imports are all single-target
  * (`import Name from './path'`) and its entries are all the uniform
@@ -252,10 +252,17 @@ function buildReachableSet(rootFilesRelative) {
  * @return {Record<string, {kind: string, componentName: string, resolvedPath: string|null}>}
  */
 function parseRegistrySource(registryText, registryDir) {
+	// Both a static `import Name from './path'` and a lazy
+	// `const Name = lazy(() => import('./path'))` bind a name to a file.
 	const importRe = /^import\s+(\w+)\s+from\s+['"](\.[^'"]+)['"]/gm
+	const lazyRe =
+		/^const\s+(\w+)\s*=\s*lazy\(\s*\(\)\s*=>\s*import\(\s*['"](\.[^'"]+)['"]/gm
 	const imports = {}
 	let m
 	while ((m = importRe.exec(registryText)) !== null) {
+		imports[m[1]] = m[2]
+	}
+	while ((m = lazyRe.exec(registryText)) !== null) {
 		imports[m[1]] = m[2]
 	}
 

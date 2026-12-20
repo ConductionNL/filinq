@@ -128,6 +128,7 @@ class DashboardController extends Controller {
 	protected function renderIndex(): TemplateResponse {
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsPayload());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
+		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
@@ -191,6 +192,31 @@ class DashboardController extends Controller {
 
 		return ['seen' => $seen, 'progress' => $progress];
 	}//end walkthroughPreferences()
+
+	/**
+	 * Every stored preference in the shape nextcloud-vue reads from the page, or null.
+	 *
+	 * `{values: {<stored key>: <value>}}`, always a JSON object, so the library
+	 * answers the saved-view menu and each list's columns from it. Null means
+	 * the shell asks the endpoint as before.
+	 *
+	 * @return array{values: object}|null The carried preferences, or null.
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md
+	 */
+	private function userPreferences(): ?array {
+		try {
+			$values = $this->container->get(PreferencesController::class)->storedPreferences();
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($values === null) {
+			return null;
+		}
+
+		return ['values' => (object)$values];
+	}//end userPreferences()
 
 	/**
 	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.
