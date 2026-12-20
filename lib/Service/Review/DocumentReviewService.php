@@ -423,8 +423,35 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	private function decisions(int $fileId, float $certainFrom): ?array {
+		$relations = $this->relationsOf(fileId: $fileId);
+		if ($relations === null) {
+			return null;
+		}
+
+		$tally = ['rows' => [], 'manual' => 0, 'uncertain' => 0, 'undecided' => []];
+		foreach ($relations as $relation) {
+			$data = $this->rowOf(relation: $relation);
+			if ($data !== null) {
+				$tally = $this->tally(tally: $tally, data: $data, certainFrom: $certainFrom);
+			}
+		}
+
+		return $this->summaryOf(tally: $tally);
+
+	}//end decisions()
+
+	/**
+	 * The file's entity relations; null when they cannot be read.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return array<int, mixed>|null The relations.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
+	 */
+	private function relationsOf(int $fileId): ?array {
 		try {
-			$relations = $this->locator->get(className: self::RELATION_MAPPER)->findByFileId($fileId);
+			return (array)$this->locator->get(className: self::RELATION_MAPPER)->findByFileId($fileId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[DocumentReviewService] could not read the entity decisions; the document counts as unchecked',
@@ -432,15 +459,19 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 			);
 			return null;
 		}
+	}//end relationsOf()
 
-		$tally = ['rows' => [], 'manual' => 0, 'uncertain' => 0, 'undecided' => []];
-		foreach ((array)$relations as $relation) {
-			$data = $this->rowOf(relation: $relation);
-			if ($data !== null) {
-				$tally = $this->tally(tally: $tally, data: $data, certainFrom: $certainFrom);
-			}
-		}
-
+	/**
+	 * A finished tally as the file's decision summary, rows and undecided findings in a stable order.
+	 *
+	 * @param array{rows: list<array<int, mixed>>, manual: int, uncertain: int, undecided: list<array<string, mixed>>} $tally The tally.
+	 *
+	 * @return array{count: int, manual: int, fingerprint: string, uncertain: int,
+	 *               undecidedUncertain: list<array{relationId: int, entityId: int, confidence: float}>} The summary.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
+	 */
+	private function summaryOf(array $tally): array {
 		$rows = $tally['rows'];
 		$undecided = $tally['undecided'];
 		usort($rows, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
@@ -453,8 +484,7 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 			'uncertain' => $tally['uncertain'],
 			'undecidedUncertain' => $undecided,
 		];
-
-	}//end decisions()
+	}//end summaryOf()
 
 	/**
 	 * Count one relation into the running tally of a file's decisions.
