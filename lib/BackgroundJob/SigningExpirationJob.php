@@ -36,7 +36,6 @@ use OCA\Filinq\Kernel\SigningAuditActor;
 use OCA\Filinq\Kernel\SigningAuditEvent;
 use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\Signing\SigningRecordReader;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -258,38 +257,13 @@ class SigningExpirationJob extends TimedJob {
 		$reader = new SigningRecordReader(settingsService: $this->settingsService);
 		foreach (($request['signerIds'] ?? []) as $signerId) {
 			try {
-				$this->expireIfPending(reader: $reader, signerId: (string)$signerId);
+				$reader->settleIfPending(signerId: (string)$signerId, status: 'EXPIRED');
 			} catch (\Throwable $e) {
 				$this->logger->warning('[SigningExpirationJob] Signer record ' . $signerId . ' not expired: ' . $e->getMessage());
 			}
 		}
 
 	}//end expirePendingSigners()
-
-	/**
-	 * Mark one signer record EXPIRED when it is still PENDING.
-	 *
-	 * @param SigningRecordReader $reader   The reader of signer records and bindings.
-	 * @param string              $signerId The signer record id.
-	 *
-	 * @return void
-	 */
-	private function expireIfPending(SigningRecordReader $reader, string $signerId): void {
-		$objects = $this->settingsService->getObjectService();
-		$binding = $reader->signerBinding();
-		$signer  = $reader->toArray(
-			object: $objects->find(
-				id: $signerId,
-				options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
-				_rbac: false
-			)
-		);
-		if (($signer['status'] ?? '') === 'PENDING') {
-			$target = new ObjectFindTarget(register: $binding['register'], schema: $binding['schema']);
-			$objects->saveObject(object: ['status' => 'EXPIRED'] + $signer, options: new ObjectSaveOptions(target: $target), _rbac: false);
-		}
-
-	}//end expireIfPending()
 
 	/**
 	 * Write the audit event of an expired request; a failed write is logged, not thrown.

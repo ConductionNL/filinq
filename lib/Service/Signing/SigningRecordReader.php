@@ -23,6 +23,8 @@ namespace OCA\Filinq\Service\Signing;
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use RuntimeException;
 
 /**
@@ -346,4 +348,34 @@ class SigningRecordReader {
 
 		return $name;
 	}//end nameOf()
+	/**
+	 * Move one signer record to a final status when it is still PENDING.
+	 *
+	 * Used when a request ends without the signer acting (cancelled or
+	 * expired): the signerRecord schema's daily reminder reaches every PENDING
+	 * record, so one left PENDING would be reminded of a request that ended.
+	 *
+	 * @param string $signerId The signer record id.
+	 * @param string $status   The status to move a PENDING record to (CANCELLED, EXPIRED).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-signing-request-expires
+	 */
+	public function settleIfPending(string $signerId, string $status): void {
+		$objects = $this->settingsService->getObjectService();
+		$binding = $this->signerBinding();
+		$signer  = $this->toArray(
+			object: $objects->find(
+				id: $signerId,
+				options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
+				_rbac: false
+			)
+		);
+		if (($signer['status'] ?? '') === 'PENDING') {
+			$target = new ObjectFindTarget(register: $binding['register'], schema: $binding['schema']);
+			$objects->saveObject(object: ['status' => $status] + $signer, options: new ObjectSaveOptions(target: $target), _rbac: false);
+		}
+
+	}//end settleIfPending()
 }//end class
