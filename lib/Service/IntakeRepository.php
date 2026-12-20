@@ -366,8 +366,30 @@ class IntakeRepository implements IntakeRepositoryInterface {
 		unset($document['uuid']);
 		$document = array_diff_key($document, array_flip(self::READ_ONLY_FIELDS));
 
+		$stored = $this->write(document: $document, uuid: $uuid);
+
+		$normalised = $this->normalise(row: $stored);
+		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
+			$normalised['uuid'] = $uuid;
+		}
+
+		return $normalised;
+
+	}//end save()
+
+	/**
+	 * Writes the intake document through OpenRegister, logging and rethrowing any failure.
+	 *
+	 * @param array<string, mixed> $document The document fields, without uuid or read-only fields.
+	 * @param string|null          $uuid     The uuid to write under, or null for a new document.
+	 *
+	 * @return mixed What OpenRegister stored.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function write(array $document, ?string $uuid): mixed {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			return $this->objectResolver->resolve()->saveObject(
 				object: $document,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
@@ -387,14 +409,7 @@ class IntakeRepository implements IntakeRepositoryInterface {
 			);
 		}//end try
 
-		$normalised = $this->normalise(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
-
-	}//end save()
+	}//end write()
 
 	/**
 	 * Search intake documents on equality filters.
