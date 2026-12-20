@@ -371,16 +371,7 @@ class IntakeService implements IntakeServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
 	 */
 	public function assign(string $uuid, array $target): array {
-		$register = trim((string)($target['register'] ?? ''));
-		$schema = trim((string)($target['schema'] ?? ''));
-		$id = trim((string)($target['id'] ?? ''));
-
-		if ($register === '' || $schema === '' || $id === '') {
-			throw new IntakeRefusedException(
-				message: 'An assignment names the register, the schema and the id of the record it goes to.',
-				status: 400
-			);
-		}
+		[$register, $schema, $id] = $this->assignmentTarget(target: $target);
 
 		$document = $this->waiting(uuid: $uuid);
 		$this->requireWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA);
@@ -398,16 +389,8 @@ class IntakeService implements IntakeServiceInterface {
 			id: $id
 		);
 
-		$document['assignedTo'] = ['register' => $register, 'schema' => $schema, 'id' => $id];
-		$document['assignedBy'] = $this->currentUserId();
-		$document['assignedAt'] = $this->now();
-		$document['status'] = IntakeRepository::STATUS_ASSIGNED;
-		if ($placedAt !== null) {
-			$document['filePath'] = $placedAt;
-		}
-
 		$document = $this->routingRules->routing->apply(
-			document: $document,
+			document: $this->markedAssigned(document: $document, assignedTo: ['register' => $register, 'schema' => $schema, 'id' => $id], placedAt: $placedAt),
 			declaringApp: trim((string)($target['declaringApp'] ?? '')),
 			typeReference: trim((string)($target['typeReference'] ?? ''))
 		);
@@ -422,6 +405,57 @@ class IntakeService implements IntakeServiceInterface {
 		return $assigned;
 
 	}//end assign()
+
+	/**
+	 * The record an assignment goes to, as register, schema and id; all three are required.
+	 *
+	 * @param array<string, mixed> $target The assignment target.
+	 *
+	 * @return array{0: string, 1: string, 2: string} Register, schema and id.
+	 *
+	 * @throws IntakeRefusedException When one of the three is missing (400).
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function assignmentTarget(array $target): array {
+		$register = trim((string)($target['register'] ?? ''));
+		$schema = trim((string)($target['schema'] ?? ''));
+		$id = trim((string)($target['id'] ?? ''));
+
+		if ($register === '' || $schema === '' || $id === '') {
+			throw new IntakeRefusedException(
+				message: 'An assignment names the register, the schema and the id of the record it goes to.',
+				status: 400
+			);
+		}
+
+		return [$register, $schema, $id];
+
+	}//end assignmentTarget()
+
+	/**
+	 * The document marked assigned: where to, by whom, when, and where its file now sits.
+	 *
+	 * @param array<string, mixed>  $document   The waiting document.
+	 * @param array<string, string> $assignedTo The record, as register, schema and id.
+	 * @param string|null           $placedAt   The file's new path, or null when it did not move.
+	 *
+	 * @return array<string, mixed> The assigned document.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function markedAssigned(array $document, array $assignedTo, ?string $placedAt): array {
+		$document['assignedTo'] = $assignedTo;
+		$document['assignedBy'] = $this->currentUserId();
+		$document['assignedAt'] = $this->now();
+		$document['status'] = IntakeRepository::STATUS_ASSIGNED;
+		if ($placedAt !== null) {
+			$document['filePath'] = $placedAt;
+		}
+
+		return $document;
+
+	}//end markedAssigned()
 
 	/**
 	 * Assign one waiting document and everything that arrived with it.
