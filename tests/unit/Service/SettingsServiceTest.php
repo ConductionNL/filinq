@@ -369,6 +369,51 @@ class SettingsServiceTest extends TestCase {
 	}//end testTheAnonymisationSectionIsStored()
 
 	/**
+	 * A saved entity-type mapping is stored under its config key and read back by the
+	 * proposal service on the next read; a LOCATION selection is part of it.
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-save-an-entity-type-mapping
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-selection-persists-to-the-mapping
+	 *
+	 * @return void
+	 */
+	public function testASavedMappingIsReadBackOnTheNextRead(): void {
+		$store = [];
+		$this->mockConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$store): bool {
+				$store[$key] = $value;
+				return true;
+			}
+		);
+		$this->mockConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default='') use (&$store): string {
+				return ($store[$key] ?? $default);
+			}
+		);
+
+		$this->settingsService->updateSettings(
+			['filinq.grondslagen.entity_type_bases' => ['PERSON' => ['uitvoering-publiekrechtelijke-taak'], 'LOCATION' => ['5.1.2.e']]]
+		);
+
+		$this->assertSame(
+			expected: '{"PERSON":["uitvoering-publiekrechtelijke-taak"],"LOCATION":["5.1.2.e"]}',
+			actual: $store['filinq.grondslagen.entity_type_bases']
+		);
+
+		$reader = new LegalBasisProposalService(
+			$this->mockConfig,
+			$this->createMock(\OCP\App\IAppManager::class),
+			$this->createMock(\Psr\Container\ContainerInterface::class),
+			$this->createMock(LoggerInterface::class)
+		);
+		$this->assertSame(
+			expected: ['PERSON' => ['uitvoering-publiekrechtelijke-taak'], 'LOCATION' => ['5.1.2.e']],
+			actual: $reader->getMapping()
+		);
+
+	}//end testASavedMappingIsReadBackOnTheNextRead()
+
+	/**
 	 * The output subfolder name is writable when it is one safe path segment.
 	 *
 	 * @return void

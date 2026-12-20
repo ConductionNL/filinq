@@ -314,6 +314,8 @@ scope-write RBAC contract is enforced in exactly one place.
 
 #### Scenario: Standing-consent write requires standing-consent permission
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyCrudServiceCoverageTest.php::testAConsentOfficerCannotWriteAStandingConsent + tests/unit/Controller/StandingConsentControllerTest.php::testCreateRefusalIsForbidden + tests/unit/Service/ConsentUpdateGuardsTest.php::testAStatusMoveIsRecordedByTheActor (phpunit) — a permission rule below the policy screens; the tests assert a consent officer's entity-scope create is refused citing the standing-consent group with nothing validated or saved, the controller answers that refusal 403, and a document-scope consent write by an ordinary actor goes through a handler that carries no policy group gate -->
+
 - **GIVEN** a user with write permission on `publicationConsent` for
   `scope: "document"` only (i.e., the consent-officer role) and NOT for
   `scope: "entity"`
@@ -358,6 +360,8 @@ This change MUST NOT modify:
 - **AND** the resulting record has `scope: "document"` (the default)
 
 #### Scenario: Generic anonymisation is unaffected
+
+<!-- @e2e exclude covered by tests/unit/Architecture/GenericAnonymisationPolicyBoundaryTest.php::testSanitisationNeverDependsOnTheConsentOrPolicyServices and testSanitisationSourcesNameNoConsentOrPolicyRecord (phpunit) — a dependency boundary with no screen; the tests walk the constructor graph of the sanitisation services and assert no consent or policy service (or its interface) is in it, and that no sanitisation source names createConsentRequest or a policy record type -->
 
 - **GIVEN** a generic anonymisation flow (e.g. file sanitisation prior to email or storage) that does not call `ConsentService::createConsentRequest()`
 - **WHEN** entities are detected and anonymised in that flow

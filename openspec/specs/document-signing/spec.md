@@ -106,6 +106,7 @@ honest-completion gate) rather than mark a document signed without producing one
 - WHEN level "AdES" or "QES" is requested with no external provider configured
 - THEN the request MUST NOT complete with a native SES artifact as a silent substitute
 - AND the requested level's unavailability is reported to the initiator
+- @e2e exclude a server-side refusal; covered by PHPUnit `NativeSigningProviderTest::testProduceSignedArtifactRefusesUnsupportedLevel` (the native provider refuses AdES by name instead of producing an SES artifact)
 
 ### Requirement: Pluggable signing provider interface
 The system SHALL define a SigningProviderInterface that all signing providers implement. The active provider is selected based on admin configuration. The interface SHALL define methods for: initiating a signing flow, checking signing status, downloading the signed document, and cancelling a signing flow.
@@ -114,6 +115,7 @@ The system SHALL define a SigningProviderInterface that all signing providers im
 - **WHEN** the signing provider is set to "native" and a SES signing request is created
 - **THEN** NativeSigningProvider processes the signing locally without external API calls
 - **AND** the signed PDF is returned directly
+- @e2e exclude a server-side signing path; covered by PHPUnit `NativeSigningProviderTest::testProduceSignedArtifactPassesVerifier` (the signed PDF is produced locally and verifies)
 
 #### Scenario: ValidSign provider handles external signing
 
@@ -145,6 +147,8 @@ The system SHALL provide a REST API endpoint to retrieve the current status of a
 The system SHALL allow users to sign multiple pending signing requests in a single authenticated session.
 
 #### Scenario: Bulk sign multiple documents
+
+<!-- @e2e exclude covered by tests/unit/Service/SigningServiceTest.php::testBulkSignSignsEachRequestAndAuditsEachOne (phpunit) — a server-side batch rule with no screen of its own; the test asserts every request is attempted in order as the acting user, each signed request writes its own SIGNED audit entry, and an inaccessible request or one with no signer record for the user answers a failure without stopping the rest, and goes red when the audit entry or the per-request result is lost -->
 - **WHEN** a user sends a POST to `/api/signing/bulk` with an array of signing request IDs
 - **THEN** each document is signed in sequence using the user's current authentication
 - **AND** each individual signing creates its own SigningAuditEntry
@@ -157,6 +161,7 @@ The system SHALL provide the ability to verify signatures embedded in PDF docume
 - **WHEN** a user sends a GET to `/api/signing/verify/{fileId}`
 - **THEN** the response lists all signatures with: signer identity, timestamp, signature level, and validity status
 - **AND** tampered documents show an "INVALID" status with details
+- @e2e exclude a server-side verification; covered by PHPUnit `SigningVerificationServiceTest::testV2ArtifactVerifiesWhenGenuine` (signer, timestamp, level, valid) and `::testByteFlippedContentFailsVerification` (tampered bytes answer invalid)
 
 ### Requirement: Signing audit trail
 The system SHALL maintain an immutable audit trail for all signing-related events. Audit entries SHALL be stored as OpenRegister objects and SHALL NOT be modifiable or deletable through the API. The retention period SHALL be minimum 10 years per Archiefwet 1995.
@@ -537,6 +542,8 @@ Rows: `sig-reminders` (filinq matrix)
 
 #### Scenario: A cancelled request stops reminding
 
+<!-- @e2e exclude covered by tests/unit/Settings/SigningNotificationRulesTest.php::testTheDailyReminderReachesOnlyPendingSigners + tests/unit/Service/SigningServiceTest.php::testCancelRequestMarksPendingSignerRecordsCancelled (phpunit) — no rendered surface; OpenRegister sends the declared daily reminder to PENDING signer records only, and cancelling moves every pending signer record to CANCELLED -->
+
 - GIVEN a request with a daily reminder that was cancelled yesterday
 - WHEN the reminder job runs
 - THEN no signer of that request receives a reminder
@@ -555,6 +562,8 @@ Rows: `sig-notify` (filinq matrix)
 - AND the notification links to the signed document
 
 #### Scenario: A signer hears a document waits
+
+<!-- @e2e exclude covered by tests/unit/Settings/SigningNotificationRulesTest.php::testANewSignerRecordTellsItsSignerADocumentWaits + tests/unit/Service/SigningServiceTest.php::testAParallelRequestStoresEverySignerOutsideAnEnvelope (phpunit) — a Nextcloud notification sent by OpenRegister; the tests assert the created-rule notifies the record's userId outside an envelope, and a parallel request stores every signer's record at once, PENDING, outside an envelope -->
 
 - GIVEN a parallel request for signer A
 - WHEN the request is sent

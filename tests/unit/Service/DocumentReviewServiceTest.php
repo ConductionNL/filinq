@@ -189,6 +189,30 @@ class DocumentReviewServiceTest extends TestCase {
 	}//end testTheDueListHoldsOnlyWhatIsDue()
 
 	/**
+	 * The owner was notified but never looked: the document is still on the due list weeks later,
+	 * and listing it writes nothing back that could clear it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	public function testAnUnreadNotificationLeavesTheDocumentDue(): void {
+		$service = $this->service(
+			documents: [
+				['uuid' => 'doc-1', 'owner' => 'petra', 'reviewInterval' => 'P12M', 'reviewDate' => '2026-03-01T10:00:00+00:00'],
+			]
+		);
+
+		$firstDay = $service->listDue(day: '2026-03-02T09:00:00+00:00');
+		$weeksLater = $service->listDue(day: '2026-04-15T09:00:00+00:00');
+
+		$this->assertSame(['doc-1'], array_column($firstDay, 'uuid'));
+		$this->assertSame(['doc-1'], array_column($weeksLater, 'uuid'));
+		$this->assertSame([], $this->written, 'listing a due document never writes it');
+
+	}//end testAnUnreadNotificationLeavesTheDocumentDue()
+
+	/**
 	 * Reviewing records the moment and sets the next date from the interval.
 	 *
 	 * @return void

@@ -31,7 +31,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+- @e2e exclude an API contract; covered by PHPUnit `SetupControllerTest::testLoadReportsHowMuchLanded` (no posted dataset, the stored `demo` set is loaded and the count reported)
 
 #### Scenario: A failed load leaves the step open
 
@@ -51,4 +51,4 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN an administrator reads `/api/setup/status`
 - THEN `steps` holds an entry for every manifest step id
 - AND the retired load step is not reported
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+- @e2e exclude an API contract; covered by PHPUnit `SetupControllerTest::testStatusReportsEveryManifestStepId` (status ids read from src/manifest.json) and `::testTheDatasetStepLoadsFromItsCards` (the retired `load-demo-data` step is no manifest step)

@@ -104,6 +104,27 @@ class ImageRedactionServiceTest extends TestCase {
 
 	}//end testAScanTheSeamCouldNotReadIsFlaggedWithItsReason()
 
+	/**
+	 * A seam that read the scan but ran no region detector fabricates no SIGNATURE row and says so.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/image-redaction/spec.md
+	 */
+	public function testNoSignatureRowIsFabricatedWhenNoDetectorRan(): void {
+		$this->seam->method('available')->willReturn(true);
+		$this->seam->method('detect')->willReturn(
+			['detected' => true, 'reason' => '', 'regions' => [], 'detectors' => [], 'objectDetection' => 'not-run', 'objectDetectionReason' => 'No region detector ran.']
+		);
+		$rows = [['type' => 'PERSON', 'value' => 'Jan', 'relationId' => 7]];
+
+		$outcome = $this->images()->afterExtraction(file: $this->file(mime: 'image/jpeg'), entities: $rows);
+
+		$this->assertSame([], array_values(array_filter($outcome['entities'], static fn (array $row): bool => ($row['type'] ?? '') === 'SIGNATURE')));
+		$this->assertSame('not-run', $outcome['fields']['objectDetection']);
+
+	}//end testNoSignatureRowIsFabricatedWhenNoDetectorRan()
+
 	public function testASeamFailureIsFlaggedNotThrown(): void {
 		$this->seam->method('available')->willReturn(true);
 		$this->seam->method('detect')->willThrowException(new RuntimeException('timeout'));

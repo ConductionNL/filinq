@@ -687,6 +687,8 @@ class ConsentServiceTest extends TestCase {
 		$this->assertSame(expected: 'document', actual: $capturedSaveArg['scope'] ?? null);
 		$this->assertSame(expected: 'pending', actual: $capturedSaveArg['publicationDecision'] ?? null);
 		$this->assertNull(actual: $capturedSaveArg['policyMatch'] ?? null);
+		$this->assertNull(actual: $capturedSaveArg['notificationSentAt'] ?? null, message: 'A pending record has not been sent.');
+		$this->assertArrayNotHasKey(key: 'notificationChannel', array: $capturedSaveArg, message: 'A pending record names no send channel.');
 
 		// The default objection period is 28 days from the moment of creation.
 		$days = (strtotime((string)$capturedSaveArg['objectionDeadline']) - time()) / 86400;

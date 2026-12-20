@@ -60,6 +60,8 @@ would change a legal control.
 
 #### Scenario: NER anonymisation pipeline is unaffected
 
+<!-- @e2e exclude covered by tests/unit/Architecture/AnonymisationPipelineBoundaryTest.php::testThePipelineClassesKeepTheirEntryPoints and testTheAnonymisationRoutesRemain (phpunit) — an architecture boundary with no rendered surface; the tests assert the three pipeline services stay concrete with their public entry points, reference no OR GDPR service, and that the extract, anonymise and batch-anonymise routes remain -->
+
 - GIVEN filinq's document anonymisation pipeline (`AnonymizationService`,
   `BatchAnonymizeService`, `AnonymiserBackendStateClient`)
 - WHEN the publication-consent boundary is recorded

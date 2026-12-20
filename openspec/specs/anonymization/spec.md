@@ -400,6 +400,8 @@ The anonymise endpoint payload MUST accept an optional top-level `outputFormat` 
 
 #### Scenario: Explicit `outputFormat: "preserve"` keeps native format
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testPdfConversionGateGuardExists (phpunit) and tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testPreservePathReturns200WithNoConversionAttempt (phpunit) — a server-side output rule with no screen; the gate test asserts the native node is returned untouched and the cascade is never called for preserve, and goes red when preserve starts converting -->
+
 - **GIVEN** an anonymise request with `outputFormat: "preserve"`
 - **AND** an input DOCX file
 - **WHEN** the endpoint processes the request
@@ -473,6 +475,8 @@ The 422 body MUST include:
 
 #### Scenario: 422 lists every backend that was tried
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testReturns422WithStructuredBodyOnConversionFailure (phpunit) — an API response with no rendered surface; the test asserts a 422 whose conversionAttempts is exactly the attempts list in order, and whose fallback names "preserve", and goes red when either is lost -->
+
 - **GIVEN** an anonymise request with `outputFormat: "pdf"` and an input no backend can handle
 - **WHEN** the request is processed
 - **THEN** the response is HTTP 422
@@ -480,6 +484,8 @@ The 422 body MUST include:
 - **AND** `fallback` mentions `outputFormat: "preserve"` as the explicit escape hatch
 
 #### Scenario: 422 does not happen for `preserve`
+
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testPreservePathReturns200WithNoConversionAttempt (phpunit) and tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testPdfConversionGateGuardExists (phpunit) — an API response with no rendered surface; the controller test asserts preserve reaches the service as preserve and answers 200 without conversionAttempts, the gate test asserts the cascade is never called for preserve, and each goes red when that is lost -->
 
 - **GIVEN** an anonymise request with `outputFormat: "preserve"`
 - **WHEN** the request completes
@@ -987,6 +993,8 @@ The Filinq admin settings panel MUST expose the tenant default `filinq.anonymisa
 
 #### Scenario: KENTEKEN is carried in a subset whitelist
 
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testASubsetWithKentekenCarriesItInTheWhitelist and tests/unit/Service/AnonymizationServiceTest.php::testKentekenReachesTheDetectorUnchanged (phpunit) — a detector argument with no screen; the tests assert a stored subset with KENTEKEN yields a whitelist holding KENTEKEN, and that the whitelist is handed to OpenRegister's extractFile (the OpenAnonymiser call) with the name unchanged -->
+
 - **GIVEN** the operator enables a subset of entity types that includes `KENTEKEN`
 - **WHEN** the whitelist is handed to the detector
 - **THEN** `KENTEKEN` is present in the whitelist and reaches OpenAnonymiser unchanged
@@ -1144,6 +1152,8 @@ Detection MUST also find business and financial identifiers: Chamber of Commerce
 Rows: `det-business` (filinq matrix)
 
 #### Scenario: A KvK and a VAT number are found
+
+<!-- @e2e exclude covered by tests/unit/Service/EntityDetectionServiceTest.php::testAKvkAndAVatNumberAreFindingsAndAreRedacted (phpunit) — the pattern match itself is OpenRegister's detector; filinq's half has no screen of its own: the test asserts a KvK and a VAT finding keep their own types and values, and both are forwarded for redaction with those types -->
 
 - GIVEN an invoice carrying a KvK number and a VAT number
 - WHEN detection runs on it
@@ -1309,6 +1319,8 @@ The 422 body from the skip endpoint MUST be JSON of shape:
 OpenRegister's generic `/api/entity-relations/{id}` PATCH remains open, so a caller could bypass the Filinq skip endpoint and skip a prohibited relation directly. The Filinq anonymise flow therefore MUST re-check before redaction: if a relation left un-redacted matches a prohibition at confidence ≥ threshold, the anonymise request MUST fail with HTTP 422 (absolute), regardless of `force`. This is a backstop for the primary decision-time guard, not the main enforcement point, so it only enforces the non-releasable (≥ threshold) tier.
 
 #### Scenario: Direct-OR bypass is caught at anonymise
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionBackstopGoldenTest.php::testOnlyConfidentUnredactedMatchesAreReported and tests/unit/Service/AnonymizeRequestExecuteTest.php::testAnAbsoluteProhibitionRefusesBeforeTheRun (phpunit) — a service backstop behind one API route, no screen; the tests assert an un-redacted relation matching a prohibition at or above the threshold is reported however it was skipped, and that such a report answers 422 before the anonymise run is called -->
 
 - **GIVEN** a prohibited relation at confidence 0.97 was skipped by PATCHing OpenRegister directly (bypassing the Filinq skip endpoint)
 - **WHEN** a Filinq anonymise request for the file is processed

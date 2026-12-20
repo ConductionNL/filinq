@@ -447,6 +447,8 @@ Because OR redacts EML components rather than producing a reliably-redacted nati
 
 #### Scenario: preserve for an EML input is overridden to PDF
 
+<!-- @e2e exclude covered by tests/unit/Service/DocumentAnonymizeRunnerRunTest.php::testAnEmlInputNeverTakesTheNativeStandardPathWhateverTheOutputFormat (phpunit) — a server-side routing rule with no screen; the test asserts preserve, pdf-only and pdf all go to the EML service, answer without error and never reach the standard path that would write a native copy, and goes red when preserve is let through -->
+
 - **GIVEN** an anonymise request for an EML input with `outputFormat: "preserve"`
 - **WHEN** the request is processed
 - **THEN** the format is overridden to the PDF cascade and the assembled PDF/A-3b is returned
@@ -454,6 +456,8 @@ Because OR redacts EML components rather than producing a reliably-redacted nati
 - **AND** no native EML output is written
 
 #### Scenario: pdf-only and pdf both produce the assembled PDF for EML
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentAnonymizeRunnerRunTest.php::testAnEmlInputNeverTakesTheNativeStandardPathWhateverTheOutputFormat (phpunit) — a server-side routing rule with no screen; the test asserts pdf-only and pdf hand the EML to the assembling service and the PDF cleanup gate that deletes a native intermediate never runs, so there is none to keep or delete, and goes red when either path changes -->
 
 - **GIVEN** an EML input anonymised with `outputFormat: "pdf-only"` (or `"pdf"`)
 - **WHEN** the EML backend runs

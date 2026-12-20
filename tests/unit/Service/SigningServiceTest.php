@@ -742,6 +742,49 @@ class SigningServiceTest extends TestCase {
 	}//end testCreateRequestStoresTheSignersItIsGiven()
 
 	/**
+	 * A parallel request stores a record for every signer at once, each with the
+	 * signer's user id and outside any envelope, so the signerRecord
+	 * `signingRequested` rule tells every one of them a document waits.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-signer-hears-a-document-waits
+	 */
+	public function testAParallelRequestStoresEverySignerOutsideAnEnvelope(): void {
+		$saved = [];
+		$this->providerFactory->method('getProvider')->willReturn($this->makeSupportingProvider());
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): array {
+				$saved[] = $object;
+				$object['id'] = (isset($object['initiatorUserId']) === true) ? 'req-1220' : 'signer-'.count($saved);
+				return $object;
+			}
+		);
+
+		$this->service->createRequest(
+			data: [
+				'documentFileId' => '1001',
+				'documentName' => 'besluit.pdf',
+				'signatureLevel' => 'SES',
+				'signingMode' => 'parallel',
+				'signers' => [
+					['displayName' => 'Anna', 'userId' => 'anna'],
+					['displayName' => 'Bert', 'userId' => 'bert'],
+					['displayName' => 'Cees', 'userId' => 'cees'],
+				],
+			]
+		);
+
+		$signerRecords = array_values(array_filter($saved, static fn (array $o) => isset($o['signingRequestId']) === true));
+		$this->assertSame(['anna', 'bert', 'cees'], array_column($signerRecords, 'userId'));
+		foreach ($signerRecords as $record) {
+			$this->assertSame('PENDING', $record['status']);
+			$this->assertSame('', (string) ($record['envelopeRef'] ?? ''));
+		}
+
+	}//end testAParallelRequestStoresEverySignerOutsideAnEnvelope()
+
+	/**
 	 * A signer named only by user id is stored without an e-mail key, and
 	 * every field of every stored signer record validates against the real
 	 * signerRecord fragment. Before this fix the record carried `email: ''`,
@@ -2197,6 +2240,45 @@ class SigningServiceTest extends TestCase {
 		$this->assertFalse($results['req-001']['success']);
 
 	}//end testBulkSignReturnsResultsPerRequest()
+
+	/**
+	 * A bulk sign runs each request in order, writes one SIGNED audit entry per signed request
+	 * and answers success or failure for every request, whatever happened to the others.
+	 *
+	 * @return void
+	 */
+	public function testBulkSignSignsEachRequestAndAuditsEachOne(): void {
+		$rows = [];
+		foreach (['req-A' => 'sig-A', 'req-B' => 'sig-B'] as $requestId => $signerId) {
+			$rows[$requestId] = ['id' => $requestId, 'status' => 'PENDING', 'signatureLevel' => 'SES', 'provider' => 'native', 'initiatorUserId' => 'bob', 'signerIds' => [$signerId]];
+			$rows[$signerId] = ['id' => $signerId, 'signingRequestId' => $requestId, 'userId' => 'alice', 'status' => 'PENDING'];
+		}
+
+		// req-C names a signer record that belongs to someone else: no signer for alice.
+		$rows['req-C'] = ['id' => 'req-C', 'status' => 'PENDING', 'signatureLevel' => 'SES', 'provider' => 'native', 'initiatorUserId' => 'alice', 'signerIds' => ['sig-C']];
+		$rows['sig-C'] = ['id' => 'sig-C', 'signingRequestId' => 'req-C', 'userId' => 'carol', 'status' => 'PENDING'];
+
+		$this->objectService->method('find')->willReturnCallback(static fn (string $id): ?array => ($rows[$id] ?? null));
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+
+		$audited = [];
+		$this->auditService->method('logEvent')->willReturnCallback(
+			static function (SigningAuditEvent $event) use (&$audited): array {
+				$audited[] = [$event->request->id, $event->action];
+				return [];
+			}
+		);
+
+		$results = $this->service->bulkSign(requestIds: ['req-A', 'req-missing', 'req-C', 'req-B']);
+
+		$this->assertSame(['req-A', 'req-missing', 'req-C', 'req-B'], array_keys($results));
+		$this->assertTrue($results['req-A']['success']);
+		$this->assertTrue($results['req-B']['success']);
+		$this->assertFalse($results['req-missing']['success']);
+		$this->assertFalse($results['req-C']['success']);
+		$this->assertSame([['req-A', 'SIGNED'], ['req-B', 'SIGNED']], $audited);
+
+	}//end testBulkSignSignsEachRequestAndAuditsEachOne()
 
 	/**
 	 * Build a permissive SigningProviderInterface double (supportsLevel: true).

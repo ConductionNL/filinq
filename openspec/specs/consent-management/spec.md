@@ -564,6 +564,8 @@ This reaffirms existing requirement CONS-049 from the canonical `consent-managem
 - **AND** no SMTP activity is observed (no log entry indicating a send attempt)
 - **AND** `objectionDeadline` is set to the configured period (28 days by default) from the moment the listener created the record
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — the consent write is a service rule with no screen of its own; the test asserts a new record is pending, has no notificationSentAt and no send channel, and a deadline 28 days out; it goes red when the record carries a sent timestamp -->
+
 #### Scenario: Operator advances notification status manually
 
 - **GIVEN** a publicationConsent record whose notification failed (`notificationStatus: "failed"`, e.g. a postal address and no consent letter template configured)
@@ -708,6 +710,8 @@ The schema MUST add the following properties, populated only when `scope: "entit
 
 #### Scenario: scope=entity write with valid fields succeeds
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyCrudServiceCoverageTest.php::testAValidStandingConsentIsSavedAndDropsTheRuleCache and tests/unit/Service/PolicyMatchServiceTest.php::testInvalidateCacheClearsLoadedRules (phpunit) — a write rule below the policy screens; the first asserts a standing-consent admin's full valid payload passes validation, is saved once and only then drops the rule cache, the second that a dropped cache makes the next match load the rules again -->
+
 - **GIVEN** a valid standing-consent payload (`scope: "entity"`, `entityType: "PERSON"`, `entityText: "Burgemeester De Vries"`, `matchRules: [...]`, `consentStatus: "consent_given"`, `consentMethod: "opt_in_form"`, `active: true`, `validFrom`, `validUntil`)
 - **WHEN** a privileged user POSTs the record
 - **THEN** the record is saved
@@ -811,6 +815,8 @@ A `scope: "document"` `publicationConsent` record whose `policyMatch` is non-nul
 
 #### Scenario: Override-up on a standing-consent match is allowed
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentUpdateGuardsTest.php::testOverrideUpKeepsTheGivenConsentAndTheMatch (phpunit) — a consent-update rule below the UI; the test asserts a consent_given standing-consent record takes publicationDecision anonymize while consentStatus, policyMatch and matchKind stay, as exactly one save of the stored record, which is the write OpenRegister's audit trail records -->
+
 - **GIVEN** a `scope: "document"` `publicationConsent` record with `policyMatch` referencing a `scope: "entity"` record and `consentStatus: "consent_given"`
 - **WHEN** the user records a publication-decision override (anonymize anyway)
 - **THEN** `publicationDecision` transitions to `"anonymize"`
@@ -823,6 +829,8 @@ A `scope: "document"` `publicationConsent` record whose `policyMatch` is non-nul
 For detected entities that match no policy rule, the existing consent-management requirements (REQ-CONS-01 through REQ-CONS-08, etc.) MUST continue to apply unchanged for `scope: "document"` records. The `policyMatch` field MUST be `null` on such records.
 
 #### Scenario: Unmatched entity follows the existing flow
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — record creation below the UI; the test asserts scope document, consentStatus/notificationStatus/publicationDecision pending, policyMatch null, no sent timestamp, and an objectionDeadline 28 days out -->
 
 - **GIVEN** a detected entity matching no policy rule
 - **WHEN** detection creates the `publicationConsent` record during publication preparation

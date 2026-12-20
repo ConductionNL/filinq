@@ -44,6 +44,8 @@ folder, or null when it has none.
 
 #### Scenario: A dossier with and without a folder
 
+<!-- @e2e exclude covered by tests/unit/Service/DossierManagementServiceTest.php::testDetailNamesTheHomeFolder and tests/unit/Service/DossierManagementServiceTest.php::testDetailWithoutAHomeFolderNamesNone (phpunit) — a response field with no page of its own; the tests assert the detail of a dossier with home folder 4242 carries folderId 4242 and one without a folder carries folderId null -->
+
 - **GIVEN** a dossier with home folder 4242, and one without
 - **WHEN** each detail is read
 - **THEN** the first carries `folderId: 4242` and the second `folderId: null`

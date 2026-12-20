@@ -119,6 +119,8 @@ The system MUST render templates by merging resolved data context using the exis
 The system MUST support PDF, ODF, and HTML output formats, selectable per request.
 
 #### Scenario: PDF output (default)
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentCreatieOutputAndHuisstijlTest.php::testThePdfFormatIsRenderedByMpdfAndReturnedAsAPdfBinary and tests/unit/Service/DocumentServiceTest.php::testGenerateDocumentPdf (phpunit) — no rendered surface here; the first test asserts the real PdfService (mPDF) returns a one-page PDF binary and no office conversion runs, the second that a request without a format answers format pdf with the PdfService bytes -->
 - GIVEN a template is rendered with data
 - WHEN the format is "pdf" (or not specified)
 - THEN the output is generated via PdfService using mPDF
@@ -150,6 +152,8 @@ The system MUST support PDF, ODF, and HTML output formats, selectable per reques
 Templates MUST be able to reference a corporate identity (huisstijl) configuration for consistent branding.
 
 #### Scenario: Automatic huisstijl application
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentCreatieOutputAndHuisstijlTest.php::testAHuisstijlAppliesLogoColoursFontsHeaderAndFooterWithoutTheTemplateNamingThem (phpunit) — no rendered surface here; the test asserts a body that names no huisstijl is rendered between the huisstijl header (logo, primary colour) and footer, and the huisstijl margins and fonts reach the PDF options -->
 - GIVEN a template references a huisstijl configuration stored in OpenRegister
 - WHEN the document is rendered
 - THEN the logo, colors, fonts, and header/footer are applied automatically
@@ -162,6 +166,8 @@ Templates MUST be able to reference a corporate identity (huisstijl) configurati
 - AND the output matches the municipality's design system
 
 #### Scenario: No huisstijl configured
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentCreatieOutputAndHuisstijlTest.php::testWithoutAHuisstijlDefaultStylingStillGivesAValidReadablePdf (phpunit) — no rendered surface here; the test asserts the body renders alone with the default A4 portrait options and the real PdfService still produces a complete one-page PDF -->
 - GIVEN a template does not reference a huisstijl configuration
 - WHEN the document is rendered
 - THEN default styling is applied
@@ -235,6 +241,8 @@ Templates MUST support versioning so that generated documents can reference the 
 - THEN it includes the template UUID and version number 3
 
 #### Scenario: Re-generate with previous version
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testReGenerationCanChooseTheOriginalVersionOrTheCurrentOne (phpunit) — no rendered surface here; the test asserts a generation pinned to version 3 renders and records version 3 while one without a pin renders and records the current version 4 -->
 - GIVEN a document was originally generated from version 3
 - AND the template is now at version 4
 - WHEN the user requests re-generation
@@ -266,6 +274,8 @@ The system MUST expose REST API endpoints for single and bulk document generatio
 - AND the job can be queried via GET /api/documents/jobs/{jobId}
 
 #### Scenario: HTML preview (document Generation API)
+
+<!-- @e2e exclude covered by tests/unit/Controller/DocumentControllerTest.php::testPreviewReturnsHtmlAndWarnings + tests/unit/Controller/DocumentControllerPreviewTraceTest.php::testPreviewAnswersHtmlAndWarnings + tests/unit/Service/DocumentServiceTest.php::testGeneratePreviewReturnsHtml (phpunit) — an API answer; the tests assert POST api/documents/generate/preview answers 200 with the rendered html and warnings and that the PDF renderer is never called -->
 - GIVEN an authenticated user
 - WHEN POST /api/documents/generate/preview is called
 - THEN the rendered HTML is returned without producing final output
@@ -570,6 +580,7 @@ dialect. The document MUST stay listed as due until somebody reviews it.
 - GIVEN a due document whose owner has not read the notification
 - WHEN the list of due documents is opened
 - THEN the document is still listed as due
+- @e2e exclude a scheduled notification is not driven in a browser; covered by PHPUnit `DocumentReviewServiceTest::testAnUnreadNotificationLeavesTheDocumentDue`
 
 ### Requirement: A file is a value a field can hold, and a form becomes a document (REQ-DFT-05)
 
@@ -1068,7 +1079,7 @@ output MUST stay the existing render passthrough.
 - GIVEN an office template on an instance with a working LibreOffice backend
 - WHEN `GET /api/templates/{id}/formats` is fetched
 - THEN `docx` is offered as the editable passthrough format, `html` is offered (produced via DOCX→HTML), and `pdf`/`odf` are offered
-- @e2e tests/e2e/spec-coverage/multi-format-output.spec.ts
+- @e2e exclude a server-side capability answer; covered by PHPUnit `MultiFormatOfficeOutputTest::testTheMatrixOffersEveryFormatForAnOfficeTemplateWithLibreOffice` (docx, html, pdf and odf offered) and `::testTheMatrixGatesOfficeHtmlOnLibreOffice`
 
 #### Scenario: Office html is LibreOffice-gated in the matrix
 

@@ -27,6 +27,8 @@ Filinq MUST expose `GET /api/anonymization/eml-preview/{fileId}` that returns a 
 
 #### Scenario: Preview returns the rendered original message
 
+<!-- @e2e exclude covered by tests/unit/Controller/EmlPreviewControllerTest.php::testPreviewRendersFileReachableByTheCaller (phpunit) and tests/unit/Service/EmlPreviewServiceTest.php::testRendersTheParsedOriginal (phpunit) — an API response with no rendered surface; the controller test asserts a 200 application/pdf download of the rendered bytes, the service test asserts the parsed structure reaches the assembler unredacted and the source file is never written or deleted, and each goes red when that is lost -->
+
 - **GIVEN** an uploaded `.eml` file with id `F`
 - **WHEN** an authenticated user requests `GET /api/anonymization/eml-preview/F`
 - **THEN** the response is a `application/pdf` download whose content renders the original headers, body and renderable attachments

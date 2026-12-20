@@ -501,6 +501,7 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 		$this->assertSame($attempts, $data['conversionAttempts']);
 		$this->assertSame('pdf', $data['outputFormat']);
 		$this->assertArrayHasKey('fallback', $data);
+		$this->assertStringContainsString('"preserve"', $data['fallback']);
 
 	}//end testReturns422WithStructuredBodyOnConversionFailure()
 
@@ -520,11 +521,14 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 			]
 		);
 
-		$this->mockAnonService->method('anonymizeDocument')
+		$this->mockAnonService->expects($this->once())
+			->method('anonymizeDocument')
+			->with(4, $this->anything(), $this->optionsWith(['outputFormat' => 'preserve']))
 			->willReturn(['replacementCount' => 1, 'anonymizedFileId' => 'p']);
 
 		$response = $this->controller->anonymize(fileId: 4);
 		$this->assertSame(200, $response->getStatus());
+		$this->assertArrayNotHasKey('conversionAttempts', $response->getData());
 
 	}//end testPreservePathReturns200WithNoConversionAttempt()
 

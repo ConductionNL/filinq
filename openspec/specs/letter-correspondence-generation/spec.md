@@ -177,6 +177,9 @@ The system SHALL support generating email body content from templates using the 
 - **AND** the HTML uses inline styles suitable for email clients
 
 #### Scenario: Email templates listed by namespace
+
+<!-- @e2e exclude covered by tests/unit/Controller/TemplateRequestHandlerTest.php::testParseListParamsWithNamespaceAndSearch and tests/unit/Service/TemplateServiceTest.php::testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal (phpunit) — a list endpoint below the UI; the tests assert GET api/templates turns ?namespace= into the namespace filter and that the service hands exactly that filter to OpenRegister's query, which returns only matching templates -->
+
 - **WHEN** `GET /api/templates?namespace=email` is called
 - **THEN** only templates with namespace `email` are returned
 
