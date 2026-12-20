@@ -154,16 +154,34 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 			throw new RuntimeException('The identity broker is not configured');
 		}
 
-		['state' => $state, 'nonce' => $nonce] = $this->pending->open(context: $context);
+		$query = $this->authorizationQuery(pending: $this->pending->open(context: $context), context: $context);
 
+		return new AuthChallenge(
+			provider: self::IDENTIFIER,
+			type: AuthChallenge::TYPE_REDIRECT,
+			url: $this->appendQuery(endpoint: $this->settings->broker(field: 'authorizationEndpoint'), query: $query)
+		);
+
+	}//end initiateAuthentication()
+
+	/**
+	 * The query of the authorization request: the broker's client, the opened
+	 * state and nonce, and the assurance the act needs.
+	 *
+	 * @param array<string, string> $pending The opened `state` and `nonce`.
+	 * @param SignerAuthContext     $context The act being authenticated.
+	 *
+	 * @return array<string, string> The query parameters.
+	 */
+	private function authorizationQuery(array $pending, SignerAuthContext $context): array {
 		$query = [
 			'response_type' => 'code',
-			'client_id' => $this->settings->broker(field: 'clientId'),
-			'redirect_uri' => $this->settings->broker(field: 'redirectUri'),
-			'scope' => $this->settings->broker(field: 'scopes'),
-			'state' => $state,
-			'nonce' => $nonce,
-			'prompt' => 'login',
+			'client_id'     => $this->settings->broker(field: 'clientId'),
+			'redirect_uri'  => $this->settings->broker(field: 'redirectUri'),
+			'scope'         => $this->settings->broker(field: 'scopes'),
+			'state'         => $pending['state'],
+			'nonce'         => $pending['nonce'],
+			'prompt'        => 'login',
 		];
 
 		$acrValues = $this->acrValuesMeeting(required: $context->requiredAssurance);
@@ -171,19 +189,27 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 			$query['acr_values'] = implode(' ', $acrValues);
 		}
 
-		$endpoint = $this->settings->broker(field: 'authorizationEndpoint');
+		return $query;
+
+	}//end authorizationQuery()
+
+	/**
+	 * The endpoint with the query appended, after its own query when it has one.
+	 *
+	 * @param string                $endpoint The authorization endpoint.
+	 * @param array<string, string> $query    The query parameters.
+	 *
+	 * @return string The URL.
+	 */
+	private function appendQuery(string $endpoint, array $query): string {
 		$separator = '?';
 		if (str_contains($endpoint, '?') === true) {
 			$separator = '&';
 		}
 
-		return new AuthChallenge(
-			provider: self::IDENTIFIER,
-			type: AuthChallenge::TYPE_REDIRECT,
-			url: $endpoint . $separator . http_build_query($query, '', '&', PHP_QUERY_RFC3986)
-		);
+		return $endpoint . $separator . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
 
-	}//end initiateAuthentication()
+	}//end appendQuery()
 
 	/**
 	 * The act an open state belongs to, without consuming it.
