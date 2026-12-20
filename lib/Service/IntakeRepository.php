@@ -368,14 +368,41 @@ class IntakeRepository implements IntakeRepositoryInterface {
 
 		$stored = $this->write(document: $document, uuid: $uuid);
 
-		$normalised = $this->normalise(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
+		return $this->keepAskedUuid(document: $this->normalise(row: $stored), uuid: $uuid);
 
 	}//end save()
+
+	/**
+	 * How an intake document is written: into its schema, under the uuid asked for.
+	 *
+	 * @param string|null $uuid The uuid to write under, or null for a new document.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(?string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+			uuid: $uuid
+		);
+
+	}//end saveOptions()
+
+	/**
+	 * The stored document, carrying the uuid asked for when the store answered without one.
+	 *
+	 * @param array<string, mixed> $document The stored document.
+	 * @param string|null          $uuid     The uuid asked for.
+	 *
+	 * @return array<string, mixed> The document.
+	 */
+	private function keepAskedUuid(array $document, ?string $uuid): array {
+		if (($document['uuid'] ?? '') === '' && $uuid !== null) {
+			$document['uuid'] = $uuid;
+		}
+
+		return $document;
+
+	}//end keepAskedUuid()
 
 	/**
 	 * Writes the intake document through OpenRegister, logging and rethrowing any failure.
@@ -391,10 +418,7 @@ class IntakeRepository implements IntakeRepositoryInterface {
 		try {
 			return $this->objectResolver->resolve()->saveObject(
 				object: $document,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $uuid
-				)
+				options: $this->saveOptions(uuid: $uuid)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

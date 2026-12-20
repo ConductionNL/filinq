@@ -79,6 +79,19 @@ class PrintJobRepositoryTest extends TestCase {
 	}//end testSaveTreatsAnEmptyUuidAsNewAndKeepsTheAskedUuid()
 
 	/**
+	 * A uuid the store answers with is kept, even when another was asked for.
+	 *
+	 * @return void
+	 */
+	public function testTheUuidTheStoreAnswersWithWins(): void {
+		$repository = $this->repository();
+		$this->objects->method('saveObject')->willReturn(['status' => 'queued', 'uuid' => 'stored-1']);
+
+		$this->assertSame('stored-1', $repository->save(['status' => 'queued'], 'asked-1')['uuid']);
+
+	}//end testTheUuidTheStoreAnswersWithWins()
+
+	/**
 	 * A failing write is reported with its cause.
 	 *
 	 * @return void
