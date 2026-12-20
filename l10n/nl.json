@@ -312,7 +312,7 @@
         "Batch not found": "Batch niet gevonden",
         "Batch size exceeds maximum": "Batchgrootte overschrijdt het maximum",
         "No files uploaded": "Geen bestanden geüpload",
-        "No entities provided": "Geen entiteiten opgegeven",
+        "No entities provided for anonymization": "Geen entiteiten opgegeven voor anonimisering",
         "appendBasisSummary must be a boolean": "appendBasisSummary moet een boolean zijn",
         "unredactedEntities must be an array": "unredactedEntities moet een array zijn",
         "General": "Algemeen",

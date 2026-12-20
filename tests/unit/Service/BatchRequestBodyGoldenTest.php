@@ -96,6 +96,41 @@ class BatchRequestBodyGoldenTest extends TestCase {
 	}//end testResultMatchesTheRecordedOne()
 
 	/**
+	 * An empty entities array is refused with HTTP 400 and the spec's message, before any file is touched.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-anonymize-batch-with-empty-entity-list
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyEntityListIsRefusedWith400(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		$result = (new BatchRequestService(l10n: $l10n))->validateBody(params: ['entities' => []]);
+
+		$this->assertNull($result['request']);
+		$this->assertSame(400, $result['error']['status']);
+		$this->assertSame(['error' => 'No entities provided for anonymization'], $result['error']['body']);
+
+	}//end testAnEmptyEntityListIsRefusedWith400()
+
+	/**
+	 * A batch where every file failed answers 422, a mixed one 207, a clean one 200.
+	 *
+	 * @return void
+	 */
+	public function testTheBatchStatusFollowsTheOutcome(): void {
+		$service = new BatchRequestService(l10n: $this->createMock(IL10N::class));
+
+		$this->assertSame(422, $service->resolveHttpStatus(result: ['prohibitionSkippedFiles' => 1, 'conversionFailures' => 1, 'processedFiles' => 0, 'totalFiles' => 2]));
+		$this->assertSame(207, $service->resolveHttpStatus(result: ['conversionFailures' => 1, 'processedFiles' => 1, 'totalFiles' => 2]));
+		$this->assertSame(207, $service->resolveHttpStatus(result: ['prohibitionSkippedFiles' => 1, 'processedFiles' => 0, 'totalFiles' => 0]));
+		$this->assertSame(200, $service->resolveHttpStatus(result: ['processedFiles' => 2, 'totalFiles' => 2]));
+		$this->assertSame(202, $service->resolveHttpStatus(result: ['background' => true]));
+
+	}//end testTheBatchStatusFollowsTheOutcome()
+
+	/**
 	 * Only an explicit 'document' scope numbers per document; anything else keeps the dossier default.
 	 *
 	 * @return void
