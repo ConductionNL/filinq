@@ -166,6 +166,7 @@ class PdfPasswordRemovalServiceTest extends TestCase {
 
 		$result = $this->service()->unlock($this->locked(), self::PASSWORD);
 		$this->assertSame('failed', $result['outcome']);
+		$this->assertSame('The password could not be removed from this PDF.', $result['message']);
 		$this->assertStringNotContainsString(self::PASSWORD, (string)json_encode($result));
 	}
 
