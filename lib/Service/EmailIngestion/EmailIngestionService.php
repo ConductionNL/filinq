@@ -209,6 +209,19 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 			return $this->fail(record: $record, reason: $e->getMessage());
 		}
 
+		return $this->recordFiled(record: $record, filed: $filed);
+
+	}//end ingest()
+
+	/**
+	 * Convert a filed email to PDF and store its ingest record as filed.
+	 *
+	 * @param array<string, mixed> $record The ingest record so far.
+	 * @param File                 $filed  The email in the dossier.
+	 *
+	 * @return string filed.
+	 */
+	private function recordFiled(array $record, File $filed): string {
 		$record['sourceFileRef'] = (string) $filed->getId();
 		$pdf = $this->handling->filing->convert(email: $filed);
 		if ($pdf !== '') {
@@ -220,7 +233,7 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 
 		return 'filed';
 
-	}//end ingest()
+	}//end recordFiled()
 
 	/**
 	 * Record a failure; the file stays in the inbox.
