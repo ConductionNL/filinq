@@ -346,7 +346,8 @@ class CustomDictionaryServiceTest extends TestCase {
 
 		$terms = [
 			['id' => 't1', 'value' => 'Foo', 'label' => null, 'dictionary' => 'dict-active'],
-			['id' => 't2', 'value' => '   ', 'label' => null, 'dictionary' => 'dict-inactive'],
+			// A real term, so it is the inactive flag that keeps this dictionary out.
+			['id' => 't2', 'value' => 'Bar', 'label' => null, 'dictionary' => 'dict-inactive'],
 			['id' => 't3', 'value' => '', 'label' => null, 'dictionary' => 'dict-empty'],
 		];
 

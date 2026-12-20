@@ -426,21 +426,11 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 
 			$result = [];
 			foreach ($this->listDictionaries() as $dictionary) {
-				if (($dictionary['active'] ?? false) !== true) {
-					continue;
+				$entry = $this->detectionEntryOf(dictionary: $dictionary);
+				if ($entry !== null) {
+					$result[] = $entry;
 				}
-
-				$termRows = $this->buildDetectionTermRows(dictionary: $dictionary);
-				if (empty($termRows) === true) {
-					continue;
-				}
-
-				$result[] = [
-					'label' => (new LanguageMapText())->text(value: ($dictionary['label'] ?? '')),
-					'matchMode' => $this->normaliser->sanitizeMatchMode(mode: ($dictionary['matchMode'] ?? null)),
-					'terms' => $termRows,
-				];
-			}//end foreach
+			}
 
 			return $result;
 		} catch (Throwable $e) {
@@ -452,6 +442,33 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 		}//end try
 
 	}//end listActiveDictionariesForDetection()
+
+	/**
+	 * The detection entry of one dictionary, or null when it is inactive or holds no terms.
+	 *
+	 * @param array<string, mixed> $dictionary The dictionary.
+	 *
+	 * @return array<string, mixed>|null The entry: label, matchMode and terms.
+	 *
+	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 */
+	private function detectionEntryOf(array $dictionary): ?array {
+		if (($dictionary['active'] ?? false) !== true) {
+			return null;
+		}
+
+		$termRows = $this->buildDetectionTermRows(dictionary: $dictionary);
+		if (empty($termRows) === true) {
+			return null;
+		}
+
+		return [
+			'label' => (new LanguageMapText())->text(value: ($dictionary['label'] ?? '')),
+			'matchMode' => $this->normaliser->sanitizeMatchMode(mode: ($dictionary['matchMode'] ?? null)),
+			'terms' => $termRows,
+		];
+
+	}//end detectionEntryOf()
 
 	/**
 	 * Build one dictionary's detection-shaped term rows: non-blank values
