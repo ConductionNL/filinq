@@ -39,6 +39,25 @@ use OCA\Filinq\Kernel\Contracts\BatchReportServiceInterface;
  */
 class BatchReportService implements BatchReportServiceInterface {
 	/**
+	 * The report's header row; every file row follows this column order.
+	 *
+	 * @var string[]
+	 */
+	private const COLUMNS = [
+		'fileName',
+		'originalFileId',
+		'anonymizedFileId',
+		'entityCount',
+		'replacementCount',
+		'status',
+		'timestamp',
+		'reason',
+		'qaOutcome',
+		'organisationName',
+		'organisationUuid',
+	];
+
+	/**
 	 * Constructor for BatchReportService
 	 *
 	 * @param BatchStateService       $stateService      Service that exposes stored batch state.
@@ -88,40 +107,39 @@ class BatchReportService implements BatchReportServiceInterface {
 		}
 
 		$output = fopen('php://temp', 'r+');
-		$this->putCsvRow(
-			output: $output,
-			row: [
-				'fileName',
-				'originalFileId',
-				'anonymizedFileId',
-				'entityCount',
-				'replacementCount',
-				'status',
-				'timestamp',
-				'reason',
-				'qaOutcome',
-				'organisationName',
-				'organisationUuid',
-			]
-		);
+		$this->putCsvRow(output: $output, row: self::COLUMNS);
 		$timestamp = date('c', $batch['createdAt'] ?? time());
 		foreach ($batch['files'] as $f) {
 			$this->putCsvRow(output: $output, row: $this->fileRow(file: $f, timestamp: $timestamp, organisation: $organisation));
 		}
 
-		$summary = $this->aggregator->summarise(batch: $batch);
-		$summary['qaSampling'] = 'enabled';
-		if (isset($batch['qaSampleRate']) === true && (int)$batch['qaSampleRate'] === 0) {
-			$summary['qaSampling'] = 'disabled';
-		}
-
-		$this->writeSummary(output: $output, summary: $summary);
+		$this->writeSummary(output: $output, summary: $this->summary(batch: $batch));
 
 		rewind($output);
 		$csv = stream_get_contents($output);
 		fclose($output);
 		return (string)$csv;
 	}//end generateReport()
+
+	/**
+	 * The batch's summary block, with whether QA sampling ran.
+	 *
+	 * @param array<string, mixed> $batch The completed batch.
+	 *
+	 * @return array<string, mixed> The summary the report ends with.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-completion-report
+	 */
+	private function summary(array $batch): array {
+		$summary = $this->aggregator->summarise(batch: $batch);
+		$summary['qaSampling'] = 'enabled';
+		if (isset($batch['qaSampleRate']) === true && (int)$batch['qaSampleRate'] === 0) {
+			$summary['qaSampling'] = 'disabled';
+		}
+
+		return $summary;
+
+	}//end summary()
 
 	/**
 	 * One file's row of the report, in the header's column order.

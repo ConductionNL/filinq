@@ -148,6 +148,26 @@ class BatchReportServiceTest extends TestCase {
 		$this->assertStringContainsString('status', $lines[0]);
 
 	}//end testGenerateReportCsvHasHeaders()
+
+	/**
+	 * A batch run with a QA sample rate of 0 says so in the summary; one with sampling does not.
+	 *
+	 * @return void
+	 */
+	public function testSummarySaysWhenQaSamplingWasDisabled(): void {
+		$batch = [
+			'batchId' => 'abc',
+			'status' => 'completed',
+			'createdAt' => time(),
+			'qaSampleRate' => 0,
+			'files' => [],
+		];
+		$this->mockStateService->method('getBatch')->willReturnOnConsecutiveCalls($batch, ['qaSampleRate' => 10] + $batch);
+
+		$this->assertStringContainsString('summary,qaSampling,disabled', $this->service->generateReport('abc'));
+		$this->assertStringNotContainsString('qaSampling', $this->service->generateReport('abc'));
+
+	}//end testSummarySaysWhenQaSamplingWasDisabled()
 	/**
 	 * Every row names the organisation the batch is stamped with, by name and UUID.
 	 *
