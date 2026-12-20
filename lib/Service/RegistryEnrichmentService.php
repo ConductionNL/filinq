@@ -216,40 +216,66 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 			return $found;
 		}
 
+		foreach ($this->relationsOf(fileId: $fileId) as $relation) {
+			$found = self::withIdentifier(found: $found, relation: $relation);
+		}
+
+		return ['kvk' => array_values($found['kvk']), 'bsn' => array_values($found['bsn'])];
+
+	}//end identifiersOf()
+
+	/**
+	 * The entity rows OpenRegister holds for a file, or none when they cannot be read.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return iterable<mixed> The relation rows.
+	 */
+	private function relationsOf(int $fileId): iterable {
 		$mapper = $this->entities->tryGetEntityRelationMapper();
 		if ($mapper === null) {
-			return $found;
+			return [];
 		}
 
 		try {
-			$relations = $mapper->findEntitiesForFile($fileId);
+			return $mapper->findEntitiesForFile($fileId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[RegistryEnrichmentService] could not read the entities of this file',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $e->getMessage()]
 			);
 
-			return $found;
+			return [];
 		}
 
-		foreach ($relations as $relation) {
-			// OpenRegister answers findEntitiesForFile() with rows, not entities: method_exists() on one threw.
-			$row   = new DetectedEntityRow();
-			$type  = $row->type(row: $relation);
-			$value = (string)preg_replace('/\D/', '', $row->value(row: $relation));
+	}//end relationsOf()
 
-			if ($type === 'KVK' && strlen($value) === 8) {
-				$found['kvk'][$value] = $value;
-			}
+	/**
+	 * The identifiers found so far, with this row's KVK (8 digits) or BSN (9 digits) added.
+	 *
+	 * OpenRegister answers findEntitiesForFile() with rows, not entities: method_exists() on one threw.
+	 *
+	 * @param array{kvk: array<string, string>, bsn: array<string, string>} $found    The identifiers so far.
+	 * @param mixed                                                         $relation One relation row.
+	 *
+	 * @return array{kvk: array<string, string>, bsn: array<string, string>} The identifiers.
+	 */
+	private static function withIdentifier(array $found, mixed $relation): array {
+		$row   = new DetectedEntityRow();
+		$type  = $row->type(row: $relation);
+		$value = (string)preg_replace('/\D/', '', $row->value(row: $relation));
 
-			if ($type === 'BSN' && strlen($value) === 9) {
-				$found['bsn'][$value] = $value;
-			}
-		}//end foreach
+		if ($type === 'KVK' && strlen($value) === 8) {
+			$found['kvk'][$value] = $value;
+		}
 
-		return ['kvk' => array_values($found['kvk']), 'bsn' => array_values($found['bsn'])];
+		if ($type === 'BSN' && strlen($value) === 9) {
+			$found['bsn'][$value] = $value;
+		}
 
-	}//end identifiersOf()
+		return $found;
+
+	}//end withIdentifier()
 
 	/**
 	 * Whether the admin switched BRP lookups on. Off by default.
