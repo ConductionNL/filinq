@@ -108,35 +108,7 @@ class CustomDictionaryDetectionRunner {
 		}
 
 		try {
-			$dictionaries = $this->customDictionary->listActiveDictionariesForDetection();
-			if (empty($dictionaries) === true) {
-				return null;
-			}
-
-			$chunkMapper = $this->getOpenRegisterService(className: 'OCA\OpenRegister\Files\Db\ChunkMapper');
-			$chunks = $chunkMapper->findBySource('file', $fileId);
-			if (empty($chunks) === true) {
-				return null;
-			}
-
-			$entityRelationMapper = $this->getOpenRegisterService(
-				className: 'OCA\OpenRegister\Db\EntityRelationMapper'
-			);
-			$gdprEntityMapper = $this->getOpenRegisterService(
-				className: 'OCA\OpenRegister\Db\GdprEntityMapper'
-			);
-
-			$this->clearRelations(fileId: $fileId, entityRelationMapper: $entityRelationMapper);
-
-			$rowsToInsert = $this->matchDictionariesAgainstChunks(
-				chunks: $chunks,
-				scan: new DictionaryMatchScan(dictionaries: $dictionaries, fileId: $fileId, entityMapper: $gdprEntityMapper)
-			);
-
-			if (empty($rowsToInsert) === false) {
-				$entityRelationMapper->insertBatch(rows: $rowsToInsert);
-			}
-
+			$this->detect(fileId: $fileId);
 			return null;
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -144,9 +116,52 @@ class CustomDictionaryDetectionRunner {
 				['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $e->getMessage()]
 			);
 			return 'Custom dictionary matching did not run: ' . $e->getMessage();
-		}//end try
+		}
 
 	}//end run()
+
+	/**
+	 * Match every active dictionary against the file's chunks and store the relations.
+	 *
+	 * @param int $fileId The Nextcloud file ID.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When OpenRegister or a matcher fails.
+	 *
+	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 */
+	private function detect(int $fileId): void {
+		$dictionaries = $this->customDictionary->listActiveDictionariesForDetection();
+		if (empty($dictionaries) === true) {
+			return;
+		}
+
+		$chunkMapper = $this->getOpenRegisterService(className: 'OCA\OpenRegister\Files\Db\ChunkMapper');
+		$chunks = $chunkMapper->findBySource('file', $fileId);
+		if (empty($chunks) === true) {
+			return;
+		}
+
+		$entityRelationMapper = $this->getOpenRegisterService(
+			className: 'OCA\OpenRegister\Db\EntityRelationMapper'
+		);
+		$gdprEntityMapper = $this->getOpenRegisterService(
+			className: 'OCA\OpenRegister\Db\GdprEntityMapper'
+		);
+
+		$this->clearRelations(fileId: $fileId, entityRelationMapper: $entityRelationMapper);
+
+		$rowsToInsert = $this->matchDictionariesAgainstChunks(
+			chunks: $chunks,
+			scan: new DictionaryMatchScan(dictionaries: $dictionaries, fileId: $fileId, entityMapper: $gdprEntityMapper)
+		);
+
+		if (empty($rowsToInsert) === false) {
+			$entityRelationMapper->insertBatch(rows: $rowsToInsert);
+		}
+
+	}//end detect()
 
 	/**
 	 * Run every active dictionary's matcher against every chunk and build
