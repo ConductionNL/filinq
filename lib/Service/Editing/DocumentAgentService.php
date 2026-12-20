@@ -152,38 +152,38 @@ class DocumentAgentService {
 			return $read;
 		}
 
-		// An editor without a delivery is never saved by the page and refuses the edit,
-		// so the agent says that instead of announcing a save that does not happen.
-		if ($editor['adapter'] === null) {
-			return ($read + [
-				'editor' => [
-					'suite' => $editor['suite'],
-					'deliverable' => false,
-					'saveFirst' => false,
-					'announce' => sprintf(
-						'"%s" is open in %s, which cannot take a change while the document is open. Close it first, then the change can be made.',
-						(string)($read['name'] ?? ''),
-						$editor['suite']
-					),
-				],
-			]);
+		return ($read + ['editor' => $this->editorNotice(editor: $editor, name: (string)($read['name'] ?? ''))]);
+	}//end readDocument()
+
+	/**
+	 * What the agent says about the editor the document is open in.
+	 *
+	 * An editor without a delivery is never saved by the page and refuses the edit,
+	 * so the agent says that instead of announcing a save that does not happen. Otherwise
+	 * the page saves the open document before the read reaches the agent; saving commits
+	 * whatever the user had typed, so the agent says so first.
+	 *
+	 * @param array<string, mixed> $editor The attached editor (suite, adapter).
+	 * @param string               $name   The document name.
+	 *
+	 * @return array<string, mixed> The editor notice: suite, deliverable, saveFirst, announce.
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#requirement-edits-address-stable-anchors-never-positional-indexes
+	 */
+	private function editorNotice(array $editor, string $name): array {
+		$deliverable = ($editor['adapter'] !== null);
+		$format = '"%s" is open in %s. Your document will be saved first, so the change is made to exactly what you see.';
+		if ($deliverable === false) {
+			$format = '"%s" is open in %s, which cannot take a change while the document is open. Close it first, then the change can be made.';
 		}
 
-		// The page saves the open document before this read reaches the agent;
-		// saving commits whatever the user had typed, so the agent says so first.
-		return ($read + [
-			'editor' => [
-				'suite' => $editor['suite'],
-				'deliverable' => true,
-				'saveFirst' => true,
-				'announce' => sprintf(
-					'"%s" is open in %s. Your document will be saved first, so the change is made to exactly what you see.',
-					(string)($read['name'] ?? ''),
-					$editor['suite']
-				),
-			],
-		]);
-	}//end readDocument()
+		return [
+			'suite' => $editor['suite'],
+			'deliverable' => $deliverable,
+			'saveFirst' => $deliverable,
+			'announce' => sprintf($format, $name, $editor['suite']),
+		];
+	}//end editorNotice()
 
 	#[McpTool(
 		name: 'editDocument',
