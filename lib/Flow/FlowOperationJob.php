@@ -38,6 +38,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -191,14 +192,35 @@ class FlowOperationJob extends QueuedJob {
 			return FlowOperationOutcome::failed(reason: FlowRunStatus::REASON_OWNER_GONE, message: 'The file owner no longer exists');
 		}
 
+		return $this->runAsOwner(
+			owner: $owner,
+			job: ['operation' => $operation, 'options' => $options, 'uid' => $uid, 'fileId' => (int) ($run['fileId'] ?? 0)]
+		);
+
+	}//end outcome()
+
+	/**
+	 * Run the operation on the file as its owner, and switch back to whoever was active.
+	 *
+	 * @param IUser                $owner The file owner.
+	 * @param array<string, mixed> $job   operation (AbstractFileOperation), options, uid (the owner'''s), fileId.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome and FlowOutputGuard are stateless helpers.
+	 */
+	private function runAsOwner(IUser $owner, array $job): FlowOperationOutcome {
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser($owner);
 		try {
-			$home = $this->rootFolder->getUserFolder($uid);
-			$file = $home->getFirstNodeById((int) ($run['fileId'] ?? 0));
+			$home = $this->rootFolder->getUserFolder($job['uid']);
+			$file = $home->getFirstNodeById($job['fileId']);
 			if ($file instanceof File === false) {
 				return FlowOperationOutcome::failed(reason: FlowRunStatus::REASON_FILE_GONE, message: 'The file is gone');
 			}
+
+			$operation = $job['operation'];
+			$options = $job['options'];
 
 			return FlowOutputGuard::producing(
 				static fn (): FlowOperationOutcome => $operation->execute(file: $file, config: $options, ownerHome: $home)
@@ -207,7 +229,7 @@ class FlowOperationJob extends QueuedJob {
 			$this->userSession->setVolatileActiveUser($previous);
 		}
 
-	}//end outcome()
+	}//end runAsOwner()
 
 	/**
 	 * The current moment, as the register stores it.
