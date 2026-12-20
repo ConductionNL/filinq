@@ -311,16 +311,7 @@ class DocumentComparisonService implements DocumentComparisonServiceInterface {
 	 * @throws ComparisonException 422 (disabled) or 404 (unknown version).
 	 */
 	private function readVersionContent(File $file, int $versionTimestamp): string {
-		if ($this->appManager->isEnabledForUser('files_versions') === false) {
-			throw new ComparisonException(statusCode: 422, reason: 'versions-unavailable', message: 'files_versions disabled');
-		}
-
-		try {
-			$versionManager = $this->container->get('OCA\Files_Versions\Versions\IVersionManager');
-		} catch (Throwable $e) {
-			throw new ComparisonException(statusCode: 422, reason: 'versions-unavailable', message: 'version manager unavailable');
-		}
-
+		$versionManager = $this->versionManager();
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			throw new ComparisonException(statusCode: 404, reason: 'not-found', message: 'version');
@@ -330,12 +321,7 @@ class DocumentComparisonService implements DocumentComparisonServiceInterface {
 			$versions = $versionManager->getVersionsForFile($user, $file);
 			foreach ($versions as $version) {
 				if ((int)$version->getTimestamp() === $versionTimestamp) {
-					$content = $versionManager->read($version);
-					if (is_resource($content) === true) {
-						$content = (string)stream_get_contents($content);
-					}
-
-					return (string)$content;
+					return $this->contentOf(versionManager: $versionManager, version: $version);
 				}
 			}
 		} catch (Throwable $e) {
@@ -344,6 +330,42 @@ class DocumentComparisonService implements DocumentComparisonServiceInterface {
 
 		throw new ComparisonException(statusCode: 404, reason: 'not-found', message: 'version');
 	}//end readVersionContent()
+
+	/**
+	 * The files_versions version manager, resolved lazily.
+	 *
+	 * @return object The IVersionManager.
+	 *
+	 * @throws ComparisonException 422 when files_versions is disabled or its manager unavailable.
+	 */
+	private function versionManager(): object {
+		if ($this->appManager->isEnabledForUser('files_versions') === false) {
+			throw new ComparisonException(statusCode: 422, reason: 'versions-unavailable', message: 'files_versions disabled');
+		}
+
+		try {
+			return $this->container->get('OCA\Files_Versions\Versions\IVersionManager');
+		} catch (Throwable $e) {
+			throw new ComparisonException(statusCode: 422, reason: 'versions-unavailable', message: 'version manager unavailable');
+		}
+	}//end versionManager()
+
+	/**
+	 * Read one version as a string, whether the manager hands back a string or a stream.
+	 *
+	 * @param object $versionManager The IVersionManager.
+	 * @param object $version        The version.
+	 *
+	 * @return string The version content.
+	 */
+	private function contentOf(object $versionManager, object $version): string {
+		$content = $versionManager->read($version);
+		if (is_resource($content) === true) {
+			$content = (string)stream_get_contents($content);
+		}
+
+		return (string)$content;
+	}//end contentOf()
 
 	/**
 	 * Determine whether the extractor can read a mime type as text.
