@@ -218,13 +218,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 
 		$localKey = trim((string) ($input['localKey'] ?? ''));
 		if ($localKey !== '') {
-			if ($custody !== self::CUSTODY_LOCAL || $certificate === null) {
-				throw new WaarmerkRefusedException(message: 'A local key needs local custody and a certificate', status: 400);
-			}
-
-			if (@openssl_x509_check_private_key($certificate->pem, $localKey) !== true) {
-				throw new WaarmerkRefusedException(message: 'The key does not belong to the certificate', status: 400);
-			}
+			$this->checkLocalKey(localKey: $localKey, custody: $custody, certificate: $certificate);
 		}
 
 		if ($certificate !== null) {
@@ -244,4 +238,31 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 		return $this->summary();
 
 	}//end save()
+
+	/**
+	 * Refuse a local key without local custody and a certificate, or one that does not belong to the certificate.
+	 *
+	 * @param string                   $localKey    The uploaded private key (PEM).
+	 * @param string                   $custody     The custody being saved.
+	 * @param WaarmerkCertificate|null $certificate The certificate being saved.
+	 *
+	 * @return void
+	 *
+	 * @throws WaarmerkRefusedException With status 400 when the key cannot be used.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) OpenSSL reports failure through the return value,
+	 * which is checked; the PHP warning it would also raise adds nothing.
+	 *
+	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 */
+	private function checkLocalKey(string $localKey, string $custody, ?WaarmerkCertificate $certificate): void {
+		if ($custody !== self::CUSTODY_LOCAL || $certificate === null) {
+			throw new WaarmerkRefusedException(message: 'A local key needs local custody and a certificate', status: 400);
+		}
+
+		if (@openssl_x509_check_private_key($certificate->pem, $localKey) !== true) {
+			throw new WaarmerkRefusedException(message: 'The key does not belong to the certificate', status: 400);
+		}
+
+	}//end checkLocalKey()
 }//end class
