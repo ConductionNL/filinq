@@ -301,17 +301,7 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 		}
 
 		$record = $this->evaluate(record: $record, actor: $actor);
-		$missing = array_values(
-			array_filter(['officieleTitel', 'wooCategory', 'publicatiedatum'], static fn (string $f): bool => (string) ($record[$f] ?? '') === '')
-		);
-		if ($record['status'] !== 'ready' || $missing !== []) {
-			$reasons = (array) $record['readinessReasons'];
-			if ($missing !== []) {
-				$reasons[] = 'Missing Woo metadata: ' . implode(', ', $missing);
-			}
-
-			throw new PublicationNotReadyException(reasons: $reasons);
-		}
+		self::assertReady(record: $record);
 
 		// The publication carries OpenCatalogi's own category code, which its
 		// category sitemaps match on; a record from before the codes holds the
@@ -345,6 +335,34 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 		return $this->sync(record: $record);
 
 	}//end handoff()
+
+	/**
+	 * Refuse a record that is not ready or lacks its Woo metadata.
+	 *
+	 * @param array<string, mixed> $record The evaluated record.
+	 *
+	 * @return void
+	 *
+	 * @throws PublicationNotReadyException With the readiness reasons and any missing metadata.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.3
+	 */
+	private static function assertReady(array $record): void {
+		$missing = array_values(
+			array_filter(['officieleTitel', 'wooCategory', 'publicatiedatum'], static fn (string $f): bool => (string) ($record[$f] ?? '') === '')
+		);
+		if ($record['status'] === 'ready' && $missing === []) {
+			return;
+		}
+
+		$reasons = (array) $record['readinessReasons'];
+		if ($missing !== []) {
+			$reasons[] = 'Missing Woo metadata: ' . implode(', ', $missing);
+		}
+
+		throw new PublicationNotReadyException(reasons: $reasons);
+
+	}//end assertReady()
 
 	/**
 	 * Hand on the destruction date the retention surface finds for the document.
