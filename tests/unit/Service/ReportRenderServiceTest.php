@@ -249,6 +249,34 @@ class ReportRenderServiceTest extends TestCase {
 	}//end testRenderWithPrintQualityUsesPdfa3Conversion()
 
 	/**
+	 * The print conversion receives the rendered HTML, the template name as title and the template's page setup.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-print-quality-routes-through-pdfa-3-conversion
+	 */
+	public function testPrintConversionCarriesHtmlTitleAndPageSetup(): void {
+		$this->slugResolver->method('resolveForRenderEndpoint')
+			->willReturn(array_merge(self::TEMPLATE, ['name' => 'Jaarrapport', 'format' => 'A3', 'orientation' => 'L']));
+
+		$this->pdfa3Service->expects($this->once())
+			->method('convertHtml')
+			->with(
+				'<h1>Rendered</h1>',
+				['title' => 'Jaarrapport'],
+				[],
+				['format' => 'A3', 'orientation' => 'L']
+			)
+			->willReturn(['content' => '%PDFA3%', 'checksumSha256' => 'x', 'pages' => 1, 'conformance' => 'PDF/A-3b']);
+
+		$this->storageService->method('store')
+			->willReturn(['fileId' => 44, 'path' => '/x', 'name' => 'x.pdf', 'size' => 10]);
+
+		$this->service->render('report-card', null, [], ['userId' => 'admin', 'outputQuality' => 'print']);
+
+	}//end testPrintConversionCarriesHtmlTitleAndPageSetup()
+
+	/**
 	 * No userId in the request and no configured default is a 400.
 	 *
 	 * @return void

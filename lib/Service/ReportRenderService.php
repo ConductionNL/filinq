@@ -280,17 +280,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		);
 
 		if ((string)($job['options']['outputQuality'] ?? 'screen') === 'print') {
-			$converted = $this->pdfa3Service->convertHtml(
-				html: $renderResult['html'],
-				metadata: ['title' => (string)($job['template']['name'] ?? 'Report')],
-				attachments: [],
-				options: [
-					'format' => $job['template']['format'] ?? 'A4',
-					'orientation' => $job['template']['orientation'] ?? 'P',
-				]
-			);
-
-			return $converted['content'];
+			return $this->renderPrintPdf(job: $job, html: $renderResult['html']);
 		}
 
 		$pdfOptions = $this->renderPipeline->buildPdfOptions(
@@ -305,6 +295,30 @@ class ReportRenderService implements ReportRenderServiceInterface {
 			pdfOptions: $pdfOptions
 		);
 	}//end renderOne()
+
+	/**
+	 * Convert rendered HTML to a PDF/A-3 document for the "print" output quality.
+	 *
+	 * @param array{template: array<string,mixed>, options: array<string,mixed>} $job  The template and options.
+	 * @param string                                                              $html Rendered HTML.
+	 *
+	 * @return string PDF/A-3 binary content.
+	 *
+	 * @throws Exception If conversion fails.
+	 */
+	private function renderPrintPdf(array $job, string $html): string {
+		$converted = $this->pdfa3Service->convertHtml(
+			html: $html,
+			metadata: ['title' => (string)($job['template']['name'] ?? 'Report')],
+			attachments: [],
+			options: [
+				'format' => $job['template']['format'] ?? 'A4',
+				'orientation' => $job['template']['orientation'] ?? 'P',
+			]
+		);
+
+		return $converted['content'];
+	}//end renderPrintPdf()
 
 	/**
 	 * Resolve which Nextcloud user's Files area stores the rendered output.
