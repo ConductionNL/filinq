@@ -124,11 +124,8 @@ class FlowOperationRunRepository {
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'Could not store the Flow operation run: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			$message = 'Could not store the Flow operation run: ' . $e->getMessage();
+			throw new RuntimeException(message: $message, code: 0, previous: $e);
 		}
 
 	}//end storeRun()
