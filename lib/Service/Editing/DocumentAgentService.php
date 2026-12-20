@@ -288,31 +288,8 @@ class DocumentAgentService {
 	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
 	 */
 	private function deliverThroughEditor(AgentFileRequest $request, array $edits, array $editor): array {
-		// The same gate as a direct write: the editor saves this under the
-		// user's account, so a document the user could not change, or one that
-		// is final, signed, anonymised or macro-bearing, is refused here too.
-		$this->editSession->assertAgentMayEdit(uid: $request->uid, fileId: $request->fileId);
-
-		$read = $this->editSession->openForAgent(uid: $request->uid, fileId: $request->fileId);
+		$read = $this->readForEditor(request: $request, editor: $editor);
 		$name = (string)($read['name'] ?? '');
-
-		if ($editor['adapter'] === null) {
-			throw new RuntimeException(
-				sprintf(
-					'"%s" is open in %s, which offers no way to apply an edit through the editor, so it was not changed. '
-					. 'With the document closed the edit can be written directly.',
-					$name,
-					$editor['suite']
-				)
-			);
-		}
-
-		if ((string)($read['version'] ?? '') !== $request->version) {
-			throw new RuntimeException(
-				'This document changed since you read it, so it was not edited. '
-				. 'Read it again and re-apply your changes to the current text.'
-			);
-		}
 
 		$replacements = (new EditorEditPlan())->replacements(blocks: (array)($read['blocks'] ?? []), edits: $edits);
 
@@ -342,6 +319,48 @@ class DocumentAgentService {
 				. 'reports which text it could not find and nothing is changed at an approximate place.',
 		];
 	}//end deliverThroughEditor()
+
+	/**
+	 * Read a document for an edit delivered through the editor it is open in, or refuse.
+	 *
+	 * @param AgentFileRequest     $request The agent's request: user, file and the version it read.
+	 * @param array<string, mixed> $editor  The editor the document is open in (suite, adapter).
+	 *
+	 * @return array<string, mixed> The document as read.
+	 *
+	 * @throws RuntimeException When the editor takes no edits or the document changed since the agent read it.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	private function readForEditor(AgentFileRequest $request, array $editor): array {
+		// The same gate as a direct write: the editor saves this under the
+		// user's account, so a document the user could not change, or one that
+		// is final, signed, anonymised or macro-bearing, is refused here too.
+		$this->editSession->assertAgentMayEdit(uid: $request->uid, fileId: $request->fileId);
+
+		$read = $this->editSession->openForAgent(uid: $request->uid, fileId: $request->fileId);
+		$name = (string)($read['name'] ?? '');
+
+		if ($editor['adapter'] === null) {
+			throw new RuntimeException(
+				sprintf(
+					'"%s" is open in %s, which offers no way to apply an edit through the editor, so it was not changed. '
+					. 'With the document closed the edit can be written directly.',
+					$name,
+					$editor['suite']
+				)
+			);
+		}
+
+		if ((string)($read['version'] ?? '') !== $request->version) {
+			throw new RuntimeException(
+				'This document changed since you read it, so it was not edited. '
+				. 'Read it again and re-apply your changes to the current text.'
+			);
+		}
+
+		return $read;
+	}//end readForEditor()
 
 	#[McpTool(
 		name: 'readSpreadsheet',
