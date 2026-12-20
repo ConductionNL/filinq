@@ -117,8 +117,29 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 			return null;
 		}
 
+		$object = $this->readStored(uuid: $uuid);
+		if ($object === null) {
+			return null;
+		}
+
+		return $this->storedFieldsKeepingSelf(row: $object);
+
+	}//end find()
+
+	/**
+	 * Read one stored merge job object, or null when OpenRegister has none.
+	 *
+	 * @param string $uuid The uuid, not empty.
+	 *
+	 * @return mixed The stored object, or null when there is none.
+	 *
+	 * @throws MergeJobStoreUnreadableException When the read failed, as opposed to finding nothing.
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	private function readStored(string $uuid): mixed {
 		try {
-			$object = $this->objectResolver->resolve()->find(
+			return $this->objectResolver->resolve()->find(
 				id: $uuid,
 				options: new ObjectFindOptions(
 					register: IntakeRepository::REGISTER,
@@ -147,13 +168,7 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 			);
 		}//end try
 
-		if ($object === null) {
-			return null;
-		}
-
-		return $this->storedFieldsKeepingSelf(row: $object);
-
-	}//end find()
+	}//end readStored()
 
 	/**
 	 * Every job still queued, oldest first.
