@@ -221,7 +221,22 @@ final class AnonymizeOptions {
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	public function runFor(int $fileId, array $entities): AnonymizeRun {
-		$options = [
+		$options = $this->runOptions();
+		// Only when asked, so a run without the flag carries exactly the options it always did.
+		if ($this->sanitize === true) {
+			$options['sanitize'] = true;
+		}
+
+		return new AnonymizeRun(fileId: $fileId, entities: $entities, overrides: $this->overrides, options: $options);
+	}//end runFor()
+
+	/**
+	 * The options every run carries.
+	 *
+	 * @return array<string, mixed> The run options, without the optional sanitize flag.
+	 */
+	private function runOptions(): array {
+		return [
 			'appendBasisSummary' => $this->appendBasisSummary,
 			'outputFormat' => $this->outputFormat,
 			'unredactedEntities' => $this->unredactedEntities,
@@ -231,13 +246,8 @@ final class AnonymizeOptions {
 			'userId' => $this->userId,
 			'wooCase' => $this->wooCase,
 		];
-		// Only when asked, so a run without the flag carries exactly the options it always did.
-		if ($this->sanitize === true) {
-			$options['sanitize'] = true;
-		}
 
-		return new AnonymizeRun(fileId: $fileId, entities: $entities, overrides: $this->overrides, options: $options);
-	}//end runFor()
+	}//end runOptions()
 
 	/**
 	 * The run for this file and these entities, with the grondslagen summary appended.

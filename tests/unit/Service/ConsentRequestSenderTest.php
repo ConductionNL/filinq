@@ -183,6 +183,23 @@ class ConsentRequestSenderTest extends TestCase {
 	}//end testAPartyWithOnlyAnAddressGetsALetterFromTheConfiguredTemplate()
 
 	/**
+	 * A record that carries a uuid and no id is the letter's data reference by its uuid.
+	 *
+	 * @return void
+	 */
+	public function testTheLetterReferencesARecordWithoutAnIdByItsUuid(): void {
+		$this->config->method('getValueString')->with('filinq', 'consent_letter_template', '')->willReturn('tpl-1');
+		$this->correspondence->expects($this->once())->method('generate')
+			->with('tpl-1', [['register' => 'r', 'schema' => 's', 'id' => 'u-9']], ['format' => 'pdf'])
+			->willReturn([]);
+
+		$outcome = $this->sender->send(record: ['uuid' => 'u-9'], context: $this->context(extra: ['contactAddress' => 'Dorpsstraat 1']));
+
+		$this->assertSame(expected: 'sent', actual: $outcome['notificationStatus']);
+
+	}//end testTheLetterReferencesARecordWithoutAnIdByItsUuid()
+
+	/**
 	 * A letter without a template is not sent and says why.
 	 *
 	 * @return void

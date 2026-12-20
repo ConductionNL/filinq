@@ -183,16 +183,29 @@ class ConsentRequestSender {
 
 		$this->correspondence->generate(
 			templateId: $template,
-			dataRefs: [[
-				'register' => (string)($context['register'] ?? ''),
-				'schema' => (string)($context['schema'] ?? ''),
-				'id' => (string)($record['id'] ?? ($record['uuid'] ?? '')),
-			]],
+			dataRefs: [$this->letterDataRef(record: $record, context: $context)],
 			options: ['format' => 'pdf']
 		);
 
 		return $this->sent(channel: 'letter');
 	}//end sendLetter()
+
+	/**
+	 * The reference to the record a consent letter is generated from.
+	 *
+	 * @param array<string, mixed> $record  The consent record.
+	 * @param array<string, mixed> $context The register and schema the record lives in.
+	 *
+	 * @return array<string, string> The register, schema and id.
+	 */
+	private function letterDataRef(array $record, array $context): array {
+		return [
+			'register' => (string)($context['register'] ?? ''),
+			'schema' => (string)($context['schema'] ?? ''),
+			'id' => (string)($record['id'] ?? ($record['uuid'] ?? '')),
+		];
+
+	}//end letterDataRef()
 
 	/**
 	 * The outcome of a request that went: the channel, now, and the deadline counted from now.

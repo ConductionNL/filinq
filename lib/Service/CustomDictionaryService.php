@@ -261,21 +261,35 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 		$this->accessGate->assertMayMaintain();
 		$dictionary = $this->findDictionaryOrFail(uuid: $dictionaryUuid);
 
-		$value = trim((string)($data['value'] ?? ''));
-		if ($value === '') {
-			throw new InvalidArgumentException('Term value must not be blank.');
-		}
-
 		return $this->repository->save(
 			schema: self::SCHEMA_TERM,
 			data: [
-				'value' => $value,
+				'value' => $this->requiredValue(data: $data),
 				'label' => $this->normaliser->stringOrNull(value: ($data['label'] ?? null)),
 				'dictionary' => (string)($dictionary['id'] ?? $dictionaryUuid),
 			]
 		);
 
 	}//end createTerm()
+
+	/**
+	 * The trimmed value of a term write, which must not be blank.
+	 *
+	 * @param array<string, mixed> $data The term fields.
+	 *
+	 * @return string The value.
+	 *
+	 * @throws InvalidArgumentException When the value is blank.
+	 */
+	private function requiredValue(array $data): string {
+		$value = trim((string)($data['value'] ?? ''));
+		if ($value === '') {
+			throw new InvalidArgumentException('Term value must not be blank.');
+		}
+
+		return $value;
+
+	}//end requiredValue()
 
 	/**
 	 * Delete a single term, verifying it belongs to the given dictionary.
