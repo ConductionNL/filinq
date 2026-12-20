@@ -261,4 +261,53 @@ class SigningExpirationJobTest extends TestCase {
 
 	}//end testRunSkipsWhenOpenRegisterUnavailable()
 
+	/**
+	 * An expired request takes its still-PENDING signers with it: they end
+	 * EXPIRED, so the daily signingDeadline reminder (status PENDING) stops for
+	 * them. A signer who already signed keeps SIGNED, and an unreadable record
+	 * does not stop the rest.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-signing-request-expires
+	 */
+	public function testAnExpiredRequestExpiresItsPendingSigners(): void {
+		$this->settingsService->method('resolveSignerRecordBinding')
+			->willReturn(['register' => 'signing', 'schema' => 'signerRecord']);
+		$records = [
+			's1' => ['id' => 's1', 'status' => 'PENDING'],
+			's2' => ['id' => 's2', 'status' => 'SIGNED'],
+			's4' => ['id' => 's4', 'status' => 'PENDING'],
+		];
+		$this->objectService->method('findAll')->willReturnOnConsecutiveCalls(
+			[['id' => 'req-x', 'status' => 'IN_PROGRESS', 'deadline' => '2020-01-01T00:00:00+00:00', 'signerIds' => ['s1', 's2', 's3', 's4']]],
+			[]
+		);
+		$this->objectService->method('find')->willReturnCallback(
+			static function (mixed ...$args) use ($records): array {
+				$id = $args['id'] ?? $args[0];
+				if (isset($records[$id]) === false) {
+					throw new \RuntimeException('signer record unreadable');
+				}
+
+				return $records[$id];
+			}
+		);
+		$saved = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (mixed ...$args) use (&$saved): array {
+				$object  = $args['object'] ?? $args[0];
+				$saved[] = [$object['id'] ?? '', $object['status'] ?? ''];
+				return $object;
+			}
+		);
+
+		$method = (new ReflectionClass($this->job))->getMethod('run');
+		$method->setAccessible(true);
+		$method->invoke($this->job, []);
+
+		$this->assertSame([['req-x', 'EXPIRED'], ['s1', 'EXPIRED'], ['s4', 'EXPIRED']], $saved);
+
+	}//end testAnExpiredRequestExpiresItsPendingSigners()
+
 }//end class
