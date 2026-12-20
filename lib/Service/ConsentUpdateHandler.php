@@ -510,19 +510,7 @@ class ConsentUpdateHandler {
 				]
 			);
 
-			$consents = [];
-			foreach ($results as $result) {
-				$consent = (array)$result;
-				if (is_object($result) === true
-					&& method_exists($result, 'getObject') === true
-				) {
-					$consent = $result->getObject();
-				}
-
-				$consents[] = $consent;
-			}
-
-			return $consents;
+			return array_map(fn (mixed $result): array => $this->consentData(result: $result), array_values((array) $results));
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Failed to get consents for document: ' . $e->getMessage(),
@@ -539,4 +527,22 @@ class ConsentUpdateHandler {
 		}//end try
 
 	}//end getConsentsByDocument()
+
+	/**
+	 * The data of one search result: an entity's object, or the row itself.
+	 *
+	 * @param mixed $result An ObjectEntity or a plain row.
+	 *
+	 * @return array<string, mixed> The consent record.
+	 *
+	 * @spec openspec/specs/consent-management/spec.md
+	 */
+	private function consentData(mixed $result): array {
+		if (is_object($result) === true && method_exists($result, 'getObject') === true) {
+			return $result->getObject();
+		}
+
+		return (array) $result;
+
+	}//end consentData()
 }//end class
