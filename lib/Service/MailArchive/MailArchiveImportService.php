@@ -137,6 +137,21 @@ class MailArchiveImportService implements MailArchiveImportServiceInterface {
 
 		$this->workspace->releaseCopies();
 
+		return $this->repository->save(record: self::awaitingMapping(record: $record, folders: $folders), uuid: $uuid);
+
+	}//end start()
+
+	/**
+	 * The import with one unmapped row per archive folder, waiting for its mapping.
+	 *
+	 * @param array<string, mixed> $record  The import.
+	 * @param array<string, int>   $folders Message count per archive folder.
+	 *
+	 * @return array<string, mixed> The import in `mapping`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-intake-mailbox-archive-import/tasks.md#3-4
+	 */
+	private static function awaitingMapping(array $record, array $folders): array {
 		$record['folderMap'] = [];
 		foreach ($folders as $folder => $count) {
 			$record['folderMap'][] = ['archiveFolder' => (string) $folder, 'messages' => $count, 'dossier' => ''];
@@ -145,9 +160,9 @@ class MailArchiveImportService implements MailArchiveImportServiceInterface {
 		$record['counts']['found'] = array_sum($folders);
 		$record['status'] = self::STATUS_MAPPING;
 
-		return $this->repository->save(record: $record, uuid: $uuid);
+		return $record;
 
-	}//end start()
+	}//end awaitingMapping()
 
 	/**
 	 * Map the archive's folders to dossiers and start importing.
