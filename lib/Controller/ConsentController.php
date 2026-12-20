@@ -301,19 +301,9 @@ class ConsentController extends Controller {
 			}
 
 			$data = $this->request->getParams();
-			$required = ['documentId', 'entityType', 'entityText'];
-			foreach ($required as $field) {
-				if (empty($data[$field]) === true) {
-					return new JSONResponse(
-						['error' => $this->l10n->t('Missing required field: %s', [$field])],
-						400
-					);
-				}
-			}
-
-			$tooLong = $this->tooLongResponse(data: $data);
-			if ($tooLong !== null) {
-				return $tooLong;
+			$invalid = ($this->missingFieldResponse(data: $data) ?? $this->tooLongResponse(data: $data));
+			if ($invalid !== null) {
+				return $invalid;
 			}
 
 			$config = $this->crudService->getConsentConfig();
@@ -340,6 +330,27 @@ class ConsentController extends Controller {
 		}//end try
 
 	}//end create()
+
+	/**
+	 * The 400 answer for the first required consent field the request leaves empty.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return JSONResponse|null The refusal, or null when every required field is there.
+	 */
+	private function missingFieldResponse(array $data): ?JSONResponse {
+		foreach (['documentId', 'entityType', 'entityText'] as $field) {
+			if (empty($data[$field]) === true) {
+				return new JSONResponse(
+					['error' => $this->l10n->t('Missing required field: %s', [$field])],
+					400
+				);
+			}
+		}
+
+		return null;
+
+	}//end missingFieldResponse()
 
 	/**
 	 * Get a specific consent record

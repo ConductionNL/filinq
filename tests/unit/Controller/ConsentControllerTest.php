@@ -170,6 +170,24 @@ class ConsentControllerTest extends TestCase {
 	}//end testCreateReturns400WhenMissingFields()
 
 	/**
+	 * Each required field is checked: a request without the entity text is refused before anything is created.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md
+	 */
+	public function testCreateRefusesAMissingEntityText(): void {
+		$this->mockRequest->method('getParams')->willReturn(['documentId' => 'doc-1', 'entityType' => 'PERSON']);
+		$this->mockCrudService->expects($this->never())->method('createFromRequest');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertStringContainsString('entityText', (string) json_encode($result->getData()));
+
+	}//end testCreateRefusesAMissingEntityText()
+
+	/**
 	 * A brand-new consent record answers HTTP 201.
 	 *
 	 * Positive control for the 200-on-update test below: without it, a
