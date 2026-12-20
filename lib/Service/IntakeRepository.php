@@ -367,20 +367,11 @@ class IntakeRepository implements IntakeRepositoryInterface {
 		$document = array_diff_key($document, array_flip(self::READ_ONLY_FIELDS));
 
 		try {
-			$arguments = [
-				'object' => $document,
-				'register' => self::REGISTER,
-				'schema' => self::SCHEMA,
-			];
-			if ($uuid !== null) {
-				$arguments['uuid'] = $uuid;
-			}
-
 			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $document,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+					uuid: $uuid
 				)
 			);
 		} catch (Throwable $e) {
