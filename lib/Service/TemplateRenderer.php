@@ -242,10 +242,7 @@ class TemplateRenderer {
 	private function buildChartFunction(?array $huisstijl): TwigFunction {
 		$chartRenderer = $this->chartRenderer;
 
-		$seedColor = null;
-		if (is_array($huisstijl) === true) {
-			$seedColor = ($huisstijl['primaryColor'] ?? null);
-		}
+		$seedColor = (($huisstijl ?? [])['primaryColor'] ?? null);
 
 		$callCount = 0;
 		$maxCharts = self::MAX_CHARTS_PER_DOCUMENT;
@@ -256,12 +253,7 @@ class TemplateRenderer {
 				$callCount++;
 
 				if ($callCount > $maxCharts) {
-					$message = $this->translate(
-						text: 'chart error: document exceeds the maximum of %s charts',
-						parameters: [$maxCharts]
-					);
-					$this->lastRenderWarnings[] = $message;
-					return '<div>[' . $message . ']</div>';
+					return $this->chartLimitPlaceholder(max: $maxCharts);
 				}
 
 				if (is_array($data) === false) {
@@ -281,6 +273,24 @@ class TemplateRenderer {
 		);
 
 	}//end buildChartFunction()
+
+	/**
+	 * The placeholder a chart call over the per-document limit renders, noting a warning for it.
+	 *
+	 * @param int $max The per-document chart limit.
+	 *
+	 * @return string The placeholder markup.
+	 */
+	private function chartLimitPlaceholder(int $max): string {
+		$message = $this->translate(
+			text: 'chart error: document exceeds the maximum of %s charts',
+			parameters: [$max]
+		);
+		$this->lastRenderWarnings[] = $message;
+
+		return '<div>[' . $message . ']</div>';
+
+	}//end chartLimitPlaceholder()
 
 	/**
 	 * A chart call's options, with the huisstijl colour as the palette seed unless the call sets one.
