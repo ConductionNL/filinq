@@ -298,17 +298,6 @@ class AnonymizationPersistenceService {
 	 */
 	private function createOneConsent(array $entry, array $target): array {
 		$entityText = (string)($entry['entityText'] ?? '');
-		$extra = [
-			'publicationBases' => ($entry['publicationBases'] ?? []),
-		];
-
-		if (empty($entry['contactEmail']) === false) {
-			$extra['contactEmail'] = (string)$entry['contactEmail'];
-		}
-
-		if (empty($entry['contactAddress']) === false) {
-			$extra['contactAddress'] = (string)$entry['contactAddress'];
-		}
 
 		try {
 			$consent = $this->consentService->createConsentRequest(
@@ -317,7 +306,7 @@ class AnonymizationPersistenceService {
 				entityText: $entityText,
 				register: $target['register'],
 				schema: $target['schema'],
-				extra: $extra
+				extra: $this->consentExtra(entry: $entry)
 			);
 
 			return [
@@ -342,4 +331,28 @@ class AnonymizationPersistenceService {
 		}//end try
 
 	}//end createOneConsent()
+
+	/**
+	 * The extra fields a consent request carries: the publication bases and any contact details.
+	 *
+	 * @param array<string, mixed> $entry The unredacted-entity entry.
+	 *
+	 * @return array<string, mixed> The extra fields.
+	 */
+	private function consentExtra(array $entry): array {
+		$extra = [
+			'publicationBases' => ($entry['publicationBases'] ?? []),
+		];
+
+		if (empty($entry['contactEmail']) === false) {
+			$extra['contactEmail'] = (string)$entry['contactEmail'];
+		}
+
+		if (empty($entry['contactAddress']) === false) {
+			$extra['contactAddress'] = (string)$entry['contactAddress'];
+		}
+
+		return $extra;
+
+	}//end consentExtra()
 }//end class
