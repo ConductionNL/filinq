@@ -664,7 +664,11 @@ class SigningFolderServiceTest extends TestCase {
 						'signerIndex' => 1, 'page' => 1, 'type' => 'text', 'label' => 'Account for the payment',
 						'required' => true, 'validation' => 'iban-nl', 'x' => 0.1, 'y' => 0.3, 'width' => 0.3, 'height' => 0.04,
 					],
-					['signerIndex' => 1, 'page' => 2, 'type' => 'text', 'x' => 0.1, 'y' => 0.3, 'width' => 0.3, 'height' => 0.04],
+					// A label or validation that is not a string is read as none.
+					[
+						'signerIndex' => 1, 'page' => 2, 'type' => 'text', 'label' => ['x'], 'validation' => 42,
+						'x' => 0.1, 'y' => 0.3, 'width' => 0.3, 'height' => 0.04,
+					],
 				],
 			]
 		);
