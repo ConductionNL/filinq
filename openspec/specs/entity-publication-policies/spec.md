@@ -314,6 +314,8 @@ scope-write RBAC contract is enforced in exactly one place.
 
 #### Scenario: Standing-consent write requires standing-consent permission
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyCrudServiceCoverageTest.php::testAConsentOfficerCannotWriteAStandingConsent + tests/unit/Controller/StandingConsentControllerTest.php::testCreateRefusalIsForbidden + tests/unit/Service/ConsentUpdateGuardsTest.php::testAStatusMoveIsRecordedByTheActor (phpunit) — a permission rule below the policy screens; the tests assert a consent officer's entity-scope create is refused citing the standing-consent group with nothing validated or saved, the controller answers that refusal 403, and a document-scope consent write by an ordinary actor goes through a handler that carries no policy group gate -->
+
 - **GIVEN** a user with write permission on `publicationConsent` for
   `scope: "document"` only (i.e., the consent-officer role) and NOT for
   `scope: "entity"`

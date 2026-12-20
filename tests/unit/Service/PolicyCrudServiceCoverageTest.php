@@ -639,6 +639,27 @@ class PolicyCrudServiceCoverageTest extends TestCase {
 	}//end testCreateStandingConsentRequiresStandingConsentGroup()
 
 	/**
+	 * A consent officer (document-scope work only) is refused an entity-scope
+	 * write, whatever scope the payload names, and nothing is validated or
+	 * saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 */
+	public function testAConsentOfficerCannotWriteAStandingConsent(): void {
+		$this->loginAsMemberOf('filinq-consent-officers');
+		$this->consentService->expects($this->never())->method('validatePublicationConsentData');
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Standing-consent create requires membership in the "filinq-standing-consent-admins" group.');
+
+		$this->service()->createStandingConsent(['scope' => 'entity', 'matchRules' => [['type' => 'exact']], 'consentMethod' => 'opt_in_form']);
+
+	}//end testAConsentOfficerCannotWriteAStandingConsent()
+
+	/**
 	 * Updating merges the change over the existing record, keeps scope=entity
 	 * and saves under the uuid.
 	 *
