@@ -93,6 +93,22 @@ class SubjectErasureRulesTest extends TestCase {
 	}//end testALegalHoldRefusesAndNamesWhoDecides()
 
 	/**
+	 * A hold recorded as a flag or as blank text refuses without an empty
+	 * bracket in its sentence: only recorded text is quoted.
+	 *
+	 * @return void
+	 */
+	public function testAHoldWithoutTextIsNotQuoted(): void {
+		foreach ([true, '   ', ['case' => 'x']] as $standing) {
+			$refusals = $this->rules->refusals(document: ['legal_hold' => $standing]);
+
+			$this->assertCount(1, $refusals);
+			$this->assertStringStartsWith('This document is under a legal hold, so it is kept', $refusals[0]['reason']);
+		}
+	}//end testAHoldWithoutTextIsNotQuoted()
+
+
+	/**
 	 * Each obligation kind refuses and is named, so none is silently skipped.
 	 *
 	 * @return void
