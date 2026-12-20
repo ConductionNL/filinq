@@ -363,19 +363,34 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			];
 		}
 
-		foreach ($rows['unreadable'] as $fileId) {
-			$excluded[] = [
-				'fileId' => $fileId,
-				'name' => '',
-				'record' => '',
-				'reason' => self::REASON_PERMISSION,
-				'explanation' => 'The person asking for the bundle may not read this file.',
-			];
-		}
+		$excluded = array_merge($excluded, $this->unreadableEntries(fileIds: $rows['unreadable']));
 
 		return ['included' => $included, 'excluded' => $excluded, 'bytes' => $bytes];
 
 	}//end manifestForFiles()
+
+	/**
+	 * The manifest entries of chosen files the person asking may not read.
+	 *
+	 * @param array<int, int|string> $fileIds The unreadable file ids.
+	 *
+	 * @return list<array<string, mixed>> One excluded entry per file.
+	 */
+	private function unreadableEntries(array $fileIds): array {
+		return array_values(
+			array_map(
+				static fn (int|string $fileId): array => [
+					'fileId' => $fileId,
+					'name' => '',
+					'record' => '',
+					'reason' => self::REASON_PERMISSION,
+					'explanation' => 'The person asking for the bundle may not read this file.',
+				],
+				$fileIds
+			)
+		);
+
+	}//end unreadableEntries()
 
 	/**
 	 * Build one archive of chosen files with its manifest, recorded as a job.
