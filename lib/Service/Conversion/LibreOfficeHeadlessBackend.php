@@ -513,44 +513,16 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 * @throws ConversionFailedException On soffice failure, timeout, or file I/O error.
 	 */
 	private function exportPdfBytes(SofficeExport $export, SofficeCommand $command): string {
-		$tmpDir = sys_get_temp_dir() . '/filinq_libreoffice_' . bin2hex(random_bytes(8));
-		mkdir($tmpDir, 0700, true);
+		$tmpDir = $this->makeTmpDir();
 
 		$srcPath = $tmpDir . '/' . rtrim(self::INPUT_STEM . '.' . $export->extension, '.');
 
 		try {
 			file_put_contents($srcPath, $export->bytes);
 
-			// The array form of proc_open avoids the `/bin/sh -c` layer entirely.
-			// `--norestore` and `--nofirststartwizard` keep soffice from bringing
-			// up its on-disk profile UI under headless; the input filter, when
-			// there is one, chooses how soffice opens the source.
-			$argv = [
-				$command->binary,
-				'--headless',
-				'--norestore',
-				'--nofirststartwizard',
-				...$command->inputFilter,
-				'--convert-to',
-				$export->convertTo,
-				'--outdir',
-				$tmpDir,
-				$srcPath,
-			];
-
-			$exitCode = $this->processRunner->run(argv: $argv, timeout: $command->timeout, tmpDir: $tmpDir, backendName: $this->name());
+			$exitCode = $this->processRunner->run(argv: $command->argv(export: $export, srcPath: $srcPath), timeout: $command->timeout, tmpDir: $tmpDir, backendName: $this->name());
 			if ($exitCode !== 0) {
-				throw new ConversionFailedException(
-					message: sprintf('soffice exited with code %d.', $exitCode),
-					attempts: [
-						[
-							'name' => $this->name(),
-							'available' => true,
-							'supports' => true,
-							'reason' => sprintf('soffice non-zero exit: %d', $exitCode),
-						],
-					]
-				);
+				throw $this->nonZeroExit(exitCode: $exitCode);
 			}
 
 			return $this->readEmittedPdf(tmpDir: $tmpDir, baseName: self::INPUT_STEM, extension: $export->outputExtension);
@@ -560,6 +532,39 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 		}//end try
 
 	}//end exportPdfBytes()
+
+	/**
+	 * Create a private temp directory for one export.
+	 *
+	 * @return string The directory path.
+	 */
+	private function makeTmpDir(): string {
+		$tmpDir = sys_get_temp_dir() . '/filinq_libreoffice_' . bin2hex(random_bytes(8));
+		mkdir($tmpDir, 0700, true);
+
+		return $tmpDir;
+	}//end makeTmpDir()
+
+	/**
+	 * The failure raised when soffice exits non-zero.
+	 *
+	 * @param int $exitCode The soffice exit code.
+	 *
+	 * @return ConversionFailedException The failure to throw.
+	 */
+	private function nonZeroExit(int $exitCode): ConversionFailedException {
+		return new ConversionFailedException(
+			message: sprintf('soffice exited with code %d.', $exitCode),
+			attempts: [
+				[
+					'name' => $this->name(),
+					'available' => true,
+					'supports' => true,
+					'reason' => sprintf('soffice non-zero exit: %d', $exitCode),
+				],
+			]
+		);
+	}//end nonZeroExit()
 
 	/**
 	 * The node's bytes.

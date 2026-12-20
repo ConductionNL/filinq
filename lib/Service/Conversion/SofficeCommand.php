@@ -55,4 +55,34 @@ final class SofficeCommand {
 	) {
 
 	}//end __construct()
+
+	/**
+	 * The argument vector that converts one source file into the output asked for.
+	 *
+	 * The array form of proc_open avoids the `/bin/sh -c` layer entirely.
+	 * `--norestore` and `--nofirststartwizard` keep soffice from bringing up
+	 * its on-disk profile UI under headless; the input filter, when there is
+	 * one, chooses how soffice opens the source. The output lands beside the source.
+	 *
+	 * @param SofficeExport $export  The source and the output asked for.
+	 * @param string        $srcPath Path of the source file.
+	 *
+	 * @return array<int, string> The argv.
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md
+	 */
+	public function argv(SofficeExport $export, string $srcPath): array {
+		return [
+			$this->binary,
+			'--headless',
+			'--norestore',
+			'--nofirststartwizard',
+			...$this->inputFilter,
+			'--convert-to',
+			$export->convertTo,
+			'--outdir',
+			dirname($srcPath),
+			$srcPath,
+		];
+	}//end argv()
 }//end class
