@@ -70,7 +70,27 @@ class CaseSystemDeliveredFiles implements CaseSystemDeliveredFilesInterface {
 			return [];
 		}
 
-		$found = $this->objects->resolve()->findAll(
+		$delivered = [];
+		foreach ($this->writtenBackRows(asked: $asked) as $entry) {
+			$fileId = $this->deliveredFileId(entry: $entry);
+			if ($fileId !== null) {
+				$delivered[$fileId] = true;
+			}
+		}
+
+		return array_values(array_filter($asked, static fn (int $id): bool => isset($delivered[$id]) === true));
+
+	}//end deliveredFileIds()
+
+	/**
+	 * The written-back deliveries of these files, in one query.
+	 *
+	 * @param array<int, int> $asked The distinct file ids asked for.
+	 *
+	 * @return iterable<mixed> The delivery objects the query returns.
+	 */
+	private function writtenBackRows(array $asked): iterable {
+		return $this->objects->resolve()->findAll(
 			config: [
 				'filters' => [
 					'register'       => CaseSystemDeliveryService::REGISTER,
@@ -83,22 +103,29 @@ class CaseSystemDeliveredFiles implements CaseSystemDeliveredFilesInterface {
 			_rbac: false
 		);
 
-		$delivered = [];
-		foreach ($found as $entry) {
-			$row = $entry;
-			if (is_object($entry) === true && method_exists($entry, 'jsonSerialize') === true) {
-				$row = $entry->jsonSerialize();
-			}
+	}//end writtenBackRows()
 
-			if (is_array($row) === true
-				&& ($row['deliveryStatus'] ?? null) === self::WRITTEN_BACK
-				&& is_numeric($row['fileId'] ?? null) === true
-			) {
-				$delivered[(int)$row['fileId']] = true;
-			}
+	/**
+	 * The file id of one returned delivery, when it really is written back.
+	 *
+	 * @param mixed $entry A delivery object or row as the query returned it.
+	 *
+	 * @return int|null The file id, or null when the row is not a written-back delivery.
+	 */
+	private function deliveredFileId(mixed $entry): ?int {
+		$row = $entry;
+		if (is_object($entry) === true && method_exists($entry, 'jsonSerialize') === true) {
+			$row = $entry->jsonSerialize();
 		}
 
-		return array_values(array_filter($asked, static fn (int $id): bool => isset($delivered[$id]) === true));
+		if (is_array($row) === false
+			|| ($row['deliveryStatus'] ?? null) !== self::WRITTEN_BACK
+			|| is_numeric($row['fileId'] ?? null) === false
+		) {
+			return null;
+		}
 
-	}//end deliveredFileIds()
+		return (int)$row['fileId'];
+
+	}//end deliveredFileId()
 }//end class
