@@ -117,4 +117,27 @@ class MultiFormatOfficeOutputTest extends TestCase {
 		$this->assertFalse($twig['docx']['available']);
 		$this->assertTrue($twig['html']['available']);
 	}//end testTheMatrixGatesOfficeHtmlOnLibreOffice()
+
+	/**
+	 * With a working LibreOffice an office template offers DOCX as its editable
+	 * passthrough, HTML through DOCX to HTML, and PDF and ODF.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	public function testTheMatrixOffersEveryFormatForAnOfficeTemplateWithLibreOffice(): void {
+		$libreOffice = $this->createMock(LibreOfficeHeadlessBackend::class);
+		$libreOffice->method('name')->willReturn('libreoffice_headless');
+		$libreOffice->method('isAvailable')->willReturn(true);
+		$libreOffice->method('canHandle')->willReturn(true);
+		$matrix = new FormatMatrixService(new PdfConversionService([$libreOffice], new \Psr\Log\NullLogger()));
+
+		$office = $matrix->forTemplate(template: ['templateType' => 'office']);
+
+		$this->assertSame(['available' => true], $office['docx']);
+		$this->assertSame(['available' => true], $office['html']);
+		$this->assertSame(['available' => true], $office['pdf']);
+		$this->assertSame(['available' => true], $office['odf']);
+	}//end testTheMatrixOffersEveryFormatForAnOfficeTemplateWithLibreOffice()
 }//end class

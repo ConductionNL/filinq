@@ -1069,7 +1069,7 @@ output MUST stay the existing render passthrough.
 - GIVEN an office template on an instance with a working LibreOffice backend
 - WHEN `GET /api/templates/{id}/formats` is fetched
 - THEN `docx` is offered as the editable passthrough format, `html` is offered (produced via DOCX→HTML), and `pdf`/`odf` are offered
-- @e2e tests/e2e/spec-coverage/multi-format-output.spec.ts
+- @e2e exclude a server-side capability answer; covered by PHPUnit `MultiFormatOfficeOutputTest::testTheMatrixOffersEveryFormatForAnOfficeTemplateWithLibreOffice` (docx, html, pdf and odf offered) and `::testTheMatrixGatesOfficeHtmlOnLibreOffice`
 
 #### Scenario: Office html is LibreOffice-gated in the matrix
 
