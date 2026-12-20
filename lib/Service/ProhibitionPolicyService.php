@@ -351,6 +351,21 @@ class ProhibitionPolicyService {
 			return $entity;
 		}
 
+		return $this->withMatch(entity: $entity, match: $match, policy: $policy);
+	}//end applyPolicyToEntity()
+
+	/**
+	 * Apply what a policy match says: a prohibition includes the entity, a standing consent skips it.
+	 *
+	 * @param array<string, mixed>                                      $entity The normalized entity.
+	 * @param array<string, mixed>                                      $match  The matched rule (kind, uuid, primaryName).
+	 * @param array{matcher: mixed, threshold: float, relations: mixed} $policy The matcher, threshold and relation mapper.
+	 *
+	 * @return array<string, mixed> The entity with the match applied.
+	 *
+	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
+	 */
+	private function withMatch(array $entity, array $match, array $policy): array {
 		if ($match['kind'] === PolicyMatchService::KIND_PROHIBITION) {
 			$entity['prohibitionMatch'] = [
 				'ruleId' => $match['uuid'],
@@ -375,7 +390,7 @@ class ProhibitionPolicyService {
 		}
 
 		return $entity;
-	}//end applyPolicyToEntity()
+	}//end withMatch()
 
 	/**
 	 * Pre-fill the matched rule's grondslagen when the entity has none (fill-only-when-empty).
