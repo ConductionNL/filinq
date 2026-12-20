@@ -75,21 +75,17 @@ class ScanBatchRepository implements ScanBatchRepositoryInterface {
 	public function save(array $batch, string $uuid = ''): array {
 		unset($batch['uuid']);
 
-		try {
-			$arguments = [
-				'object' => $batch,
-				'register' => IntakeRepository::REGISTER,
-				'schema' => ScanBatchService::SCHEMA,
-			];
-			if ($uuid !== '') {
-				$arguments['uuid'] = $uuid;
-			}
+		$target = null;
+		if ($uuid !== '') {
+			$target = $uuid;
+		}
 
+		try {
 			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $batch,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: ScanBatchService::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {
