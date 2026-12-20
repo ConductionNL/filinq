@@ -26,7 +26,6 @@ use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Service\SigningActorResolver;
 use OCA\Filinq\Service\Support\SigningOutputs;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -119,36 +118,12 @@ class RequestCancellation {
 		$reader = new SigningRecordReader(settingsService: $this->settingsService);
 		foreach (($request['signerIds'] ?? []) as $signerId) {
 			try {
-				$this->cancelIfPending(reader: $reader, signerId: (string)$signerId);
+				$reader->settleIfPending(signerId: (string)$signerId, status: 'CANCELLED');
 			} catch (\Throwable $e) {
 				continue;
 			}
 		}
 	}//end cancelPendingSigners()
-
-	/**
-	 * Mark one signer record CANCELLED when it is still PENDING.
-	 *
-	 * @param SigningRecordReader $reader   The reader of signer records and bindings.
-	 * @param string              $signerId The signer record id.
-	 *
-	 * @return void
-	 */
-	private function cancelIfPending(SigningRecordReader $reader, string $signerId): void {
-		$objects = $this->settingsService->getObjectService();
-		$binding = $reader->signerBinding();
-		$signer  = $reader->toArray(
-			object: $objects->find(
-				id: $signerId,
-				options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
-				_rbac: false
-			)
-		);
-		if (($signer['status'] ?? '') === 'PENDING') {
-			$target = new ObjectFindTarget(register: $binding['register'], schema: $binding['schema']);
-			$objects->saveObject(object: ['status' => 'CANCELLED'] + $signer, options: new ObjectSaveOptions(target: $target), _rbac: false);
-		}
-	}//end cancelIfPending()
 
 	/**
 	 * Move a signing request to CANCELLED through its declared lifecycle.
