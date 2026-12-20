@@ -146,24 +146,7 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 			return null;
 		}
 
-		try {
-			$list   = $this->container->get($this->groundsClass);
-			$method = 'list';
-			if ($withRetired === true) {
-				$method = 'listWithRetired';
-			}
-
-			$grounds = $list->$method();
-		} catch (Throwable $e) {
-			$reason = $e->getMessage();
-			if (is_a($e, self::DOSSIQ_UNAVAILABLE) === false) {
-				throw $e;
-			}
-
-			$this->logger->warning('Filinq: dossiq cannot read its refusal grounds, using the snapshot', ['error' => $reason]);
-			return null;
-		}
-
+		$grounds = $this->readDossiqList(withRetired: $withRetired);
 		if (is_array($grounds) === false || $grounds === []) {
 			return null;
 		}
@@ -175,6 +158,36 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 
 		return ['source' => 'dossiq', 'version' => $version, 'grounds' => array_values($grounds)];
 	}//end fromDossiq()
+
+	/**
+	 * What dossiq's list returns, null when dossiq says it cannot read it.
+	 *
+	 * @param bool $withRetired Whether retired grounds are included.
+	 *
+	 * @return mixed The list, or null when dossiq cannot read it.
+	 *
+	 * @throws Throwable Anything other than dossiq saying it cannot read its list.
+	 */
+	private function readDossiqList(bool $withRetired): mixed {
+		try {
+			$list   = $this->container->get($this->groundsClass);
+			$method = 'list';
+			if ($withRetired === true) {
+				$method = 'listWithRetired';
+			}
+
+			return $list->$method();
+		} catch (Throwable $e) {
+			$reason = $e->getMessage();
+			if (is_a($e, self::DOSSIQ_UNAVAILABLE) === false) {
+				throw $e;
+			}
+
+			$this->logger->warning('Filinq: dossiq cannot read its refusal grounds, using the snapshot', ['error' => $reason]);
+			return null;
+		}
+
+	}//end readDossiqList()
 
 	/**
 	 * The snapshot's grounds: the active ones, or all of them with retired ones included.
