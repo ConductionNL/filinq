@@ -497,24 +497,35 @@ class OcrService implements OcrServiceInterface {
 	 * @return array{text: string, confidence: float} The trimmed text and the confidence rounded to one decimal.
 	 */
 	private function pdfOcrResult(string $filePath, PdfOcrRun $run): array {
-		$avgConfidence = $run->averageConfidence();
+		$this->logPdfExtraction(filePath: $filePath, run: $run);
 
+		return [
+			'text' => trim($run->text),
+			'confidence' => round($run->averageConfidence(), 1),
+		];
+
+	}//end pdfOcrResult()
+
+	/**
+	 * Log what a PDF pass extracted.
+	 *
+	 * @param string    $filePath Path to the PDF file.
+	 * @param PdfOcrRun $run      The finished pass.
+	 *
+	 * @return void
+	 */
+	private function logPdfExtraction(string $filePath, PdfOcrRun $run): void {
 		$this->logger->debug(
 			'OCR text extracted from PDF',
 			[
 				'filePath' => $filePath,
 				'pages' => $run->pageCount,
 				'textLength' => strlen($run->text),
-				'confidence' => $avgConfidence,
+				'confidence' => $run->averageConfidence(),
 			]
 		);
 
-		return [
-			'text' => trim($run->text),
-			'confidence' => round($avgConfidence, 1),
-		];
-
-	}//end pdfOcrResult()
+	}//end logPdfExtraction()
 
 	/**
 	 * Process a file for OCR text extraction

@@ -437,23 +437,32 @@ class PrintJobService implements PrintJobServiceInterface {
 	 * @return array<string, mixed> The options for PdfService.
 	 */
 	private function buildPdfOptions(array $template, array $options): array {
-		$pdfOptions = array_merge(
-			[
-				'format' => $template['format'] ?? 'A4',
-				'orientation' => $template['orientation'] ?? 'P',
-				'duplex' => $template['duplex'] ?? false,
-				'color' => $template['color'] ?? true,
-				'paperTray' => $template['paperTray'] ?? 'default',
-				'stapling' => $template['stapling'] ?? false,
-			],
-			$options
-		);
+		$pdfOptions = array_merge($this->templatePrintDefaults(template: $template), $options);
 		$pdfOptions['title'] = $template['name'] ?? 'document';
 		$pdfOptions['pdfa'] = ($options['pdfa'] ?? false) === true;
 
 		return $pdfOptions;
 
 	}//end buildPdfOptions()
+
+	/**
+	 * The print settings a template carries, each with its default.
+	 *
+	 * @param array $template The template
+	 *
+	 * @return array<string, mixed> Format, orientation, duplex, color, paper tray and stapling.
+	 */
+	private function templatePrintDefaults(array $template): array {
+		return [
+			'format' => $template['format'] ?? 'A4',
+			'orientation' => $template['orientation'] ?? 'P',
+			'duplex' => $template['duplex'] ?? false,
+			'color' => $template['color'] ?? true,
+			'paperTray' => $template['paperTray'] ?? 'default',
+			'stapling' => $template['stapling'] ?? false,
+		];
+
+	}//end templatePrintDefaults()
 
 	/**
 	 * Set a job's status and when it changed, and store it.
