@@ -309,13 +309,7 @@ class AnonymizationPersistenceService {
 				extra: $this->consentExtra(entry: $entry)
 			);
 
-			return [
-				'entityId' => ($entry['entityId'] ?? null),
-				'entityText' => $entityText,
-				'consentId' => ($consent['id'] ?? $consent['uuid'] ?? null),
-				'consentStatus' => ($consent['consentStatus'] ?? 'pending'),
-				'action' => 'created',
-			];
+			return self::createdOutcome(entry: $entry, consent: $consent);
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Failed to create consent for unredacted entity: ' . $e->getMessage(),
@@ -331,6 +325,25 @@ class AnonymizationPersistenceService {
 		}//end try
 
 	}//end createOneConsent()
+
+	/**
+	 * The outcome row for a consent request that was created.
+	 *
+	 * @param array<string, mixed> $entry   The unredacted entity.
+	 * @param array<string, mixed> $consent The stored consent request.
+	 *
+	 * @return array<string, mixed> The entity, the consent id and status, and action `created`.
+	 */
+	private static function createdOutcome(array $entry, array $consent): array {
+		return [
+			'entityId' => ($entry['entityId'] ?? null),
+			'entityText' => (string)($entry['entityText'] ?? ''),
+			'consentId' => ($consent['id'] ?? $consent['uuid'] ?? null),
+			'consentStatus' => ($consent['consentStatus'] ?? 'pending'),
+			'action' => 'created',
+		];
+
+	}//end createdOutcome()
 
 	/**
 	 * The extra fields a consent request carries: the publication bases and any contact details.
