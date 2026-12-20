@@ -109,36 +109,7 @@ class ObjectEventRegistrar {
 		$context->registerEventListener(ObjectCreatedEvent::class, FilinqEventListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, FilinqEventListener::class);
 
-		// The PRE-write event, so a registration number already issued cannot be
-		// moved. The past-tense listener above cannot do this: by the time it
-		// fires the number has already changed. Verified rather than assumed:
-		// MagicMapper dispatches ObjectUpdatingEvent before the update and
-		// throws HookStoppedException when a listener stops propagation.
-		$context->registerEventListener(
-			\OCA\OpenRegister\Event\ObjectUpdatingEvent::class,
-			DocumentRegistrationWriteGuard::class
-		);
-		// A house style managed by thematiq is changed only in thematiq
-		// (templates-house-style-from-thematiq); named by string to keep this
-		// class's coupling where it is.
-		$context->registerEventListener(
-			\OCA\OpenRegister\Event\ObjectUpdatingEvent::class,
-			'OCA\\Filinq\\EventListener\\ManagedHuisstijlWriteGuard'
-		);
-		// Grondslagen-read-from-dossiq: a new Woo ground on `base` is refused;
-		// the Woo grounds come from dossiq's list.
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectCreatingEvent',
-			BaseRefusalGroundGuard::class
-		);
-		// A contract saved without a notice deadline gets end date minus
-		// notice period, however it is saved (contract-lifecycle-management).
-		foreach (['ObjectCreatingEvent', 'ObjectUpdatingEvent'] as $preWrite) {
-			$context->registerEventListener(
-				'OCA\\OpenRegister\\Event\\' . $preWrite,
-				'OCA\\Filinq\\EventListener\\ContractNoticeDeadlineListener'
-			);
-		}
+		$this->registerPreWriteGuards(context: $context);
 
 		// A saved intake document is acknowledged to its sender after the save,
 		// never inside receive() (intake-acknowledge-and-stamp D2). Named by
@@ -191,6 +162,49 @@ class ObjectEventRegistrar {
 		);
 
 	}//end register()
+
+	/**
+	 * The listeners on OpenRegister's pre-write events: they refuse or complete a write before it lands.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 */
+	private function registerPreWriteGuards(IRegistrationContext $context): void {
+		// The PRE-write event, so a registration number already issued cannot be
+		// moved. The past-tense listener above cannot do this: by the time it
+		// fires the number has already changed. Verified rather than assumed:
+		// MagicMapper dispatches ObjectUpdatingEvent before the update and
+		// throws HookStoppedException when a listener stops propagation.
+		$context->registerEventListener(
+			\OCA\OpenRegister\Event\ObjectUpdatingEvent::class,
+			DocumentRegistrationWriteGuard::class
+		);
+		// A house style managed by thematiq is changed only in thematiq
+		// (templates-house-style-from-thematiq); named by string to keep this
+		// class's coupling where it is.
+		$context->registerEventListener(
+			\OCA\OpenRegister\Event\ObjectUpdatingEvent::class,
+			'OCA\\Filinq\\EventListener\\ManagedHuisstijlWriteGuard'
+		);
+		// Grondslagen-read-from-dossiq: a new Woo ground on `base` is refused;
+		// the Woo grounds come from dossiq's list.
+		$context->registerEventListener(
+			'OCA\\OpenRegister\\Event\\ObjectCreatingEvent',
+			BaseRefusalGroundGuard::class
+		);
+		// A contract saved without a notice deadline gets end date minus
+		// notice period, however it is saved (contract-lifecycle-management).
+		foreach (['ObjectCreatingEvent', 'ObjectUpdatingEvent'] as $preWrite) {
+			$context->registerEventListener(
+				'OCA\\OpenRegister\\Event\\' . $preWrite,
+				'OCA\\Filinq\\EventListener\\ContractNoticeDeadlineListener'
+			);
+		}
+
+	}//end registerPreWriteGuards()
 
 	/**
 	 * A prohibition or standing consent written or deleted in filinq is kept in
