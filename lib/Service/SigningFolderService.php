@@ -529,24 +529,31 @@ class SigningFolderService implements SigningFolderServiceInterface {
 	 * @return array{placement: int, label: string, required: bool, validation: string|null} The field.
 	 */
 	private static function fieldOf(array $placement, int $index): array {
-		$label = ($placement['label'] ?? '');
-		if (is_string($label) === false) {
-			$label = '';
-		}
-
-		$validation = ($placement['validation'] ?? null);
-		if (is_string($validation) === false) {
-			$validation = null;
-		}
-
 		return [
 			'placement' => $index,
-			'label' => $label,
+			'label' => self::stringOr(value: ($placement['label'] ?? ''), default: ''),
 			'required' => ($placement['required'] ?? false) === true,
-			'validation' => $validation,
+			'validation' => self::stringOr(value: ($placement['validation'] ?? null), default: null),
 		];
 
 	}//end fieldOf()
+
+	/**
+	 * The value when it is a string, else the default.
+	 *
+	 * @param mixed       $value   The value.
+	 * @param string|null $default What a non-string becomes.
+	 *
+	 * @return string|null The string or the default.
+	 */
+	private static function stringOr(mixed $value, ?string $default): ?string {
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		return $default;
+
+	}//end stringOr()
 
 	/**
 	 * When the signature was asked for.
