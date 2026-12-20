@@ -86,9 +86,11 @@ class BatchJobCoordinatorTest extends TestCase {
 	/**
 	 * The coordinator under test.
 	 *
+	 * @param LoggerInterface|null $logger The logger; a silent double when null.
+	 *
 	 * @return BatchJobCoordinator
 	 */
-	private function job(): BatchJobCoordinator {
+	private function job(?LoggerInterface $logger=null): BatchJobCoordinator {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default): string => ($this->config[$key] ?? $default)
@@ -99,7 +101,7 @@ class BatchJobCoordinatorTest extends TestCase {
 			workUnit: $this->unit,
 			routing: $this->routing,
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $logger ?? $this->createMock(LoggerInterface::class)
 		);
 
 	}//end job()
@@ -198,4 +200,25 @@ class BatchJobCoordinatorTest extends TestCase {
 		$this->addToAssertionCount(1);
 
 	}//end testFailuresAreContained()
+
+	/**
+	 * A batch list that cannot be read runs no unit; a unit that ran is logged with its outcome.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableListRunsNoUnitAndADoneUnitIsLogged(): void {
+		$this->state->method('listActiveBackground')->willThrowException(new RuntimeException('no OpenRegister'));
+		$this->unit->expects($this->never())->method('run');
+		self::invokeRun(job: $this->job());
+
+		$this->state = $this->createMock(BatchStateService::class);
+		$this->state->method('listActiveBackground')->willReturn([['batchId' => 'b']]);
+		$this->unit = $this->createMock(BatchWorkUnit::class);
+		$this->unit->method('run')->willReturn(['batchStatus' => 'anonymizing', 'processed' => 3]);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')
+			->with('BatchJobCoordinator: work unit done', ['batchStatus' => 'anonymizing', 'processed' => 3]);
+		self::invokeRun(job: $this->job(logger: $logger));
+
+	}//end testAnUnreadableListRunsNoUnitAndADoneUnitIsLogged()
 }//end class
