@@ -194,17 +194,7 @@ class DocumentAnonymizeRunner {
 			$node = $fileService->getFileById($fileId);
 			$mappedEntities = $this->entityDetection->mapEntitiesForAnonymization($entities);
 
-			$context = [
-				'appendBasisSummary' => $options['appendBasisSummary'],
-				'sourceNode' => $node,
-				'fileId' => $fileId,
-				'redactedValues' => $mappedEntities,
-				'outputMode' => (string)($options['outputFormat'] ?? ''),
-				'reversible' => (($options['reversible'] ?? false) === true),
-				'scope' => (string)($options['scope'] ?? 'document'),
-				'userId' => (string)($options['userId'] ?? ''),
-				'sanitize' => (($options['sanitize'] ?? false) === true),
-			];
+			$context = $this->runContext(fileId: $fileId, node: $node, mappedEntities: $mappedEntities, options: $options);
 
 			// EML branch (eml-pdf-assembly): OR's anonymizeDocument() THROWS on
 			// message/rfc822, so EML is routed to OR's dedicated anonymise-EML
@@ -243,6 +233,33 @@ class DocumentAnonymizeRunner {
 		}//end try
 
 	}//end run()
+
+	/**
+	 * What the rest of the run reads: the source, the values to redact and the run's options.
+	 *
+	 * @param int                  $fileId         The source file.
+	 * @param mixed                $node           The source node.
+	 * @param array<int, mixed>    $mappedEntities The entities mapped for anonymisation.
+	 * @param array<string, mixed> $options        The run's options.
+	 *
+	 * @return array<string, mixed> The run context.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function runContext(int $fileId, mixed $node, array $mappedEntities, array $options): array {
+		return [
+			'appendBasisSummary' => $options['appendBasisSummary'],
+			'sourceNode' => $node,
+			'fileId' => $fileId,
+			'redactedValues' => $mappedEntities,
+			'outputMode' => (string)($options['outputFormat'] ?? ''),
+			'reversible' => (($options['reversible'] ?? false) === true),
+			'scope' => (string)($options['scope'] ?? 'document'),
+			'userId' => (string)($options['userId'] ?? ''),
+			'sanitize' => (($options['sanitize'] ?? false) === true),
+		];
+
+	}//end runContext()
 
 	/**
 	 * OpenRegister's anonymise call, which enforces the review gate (REQ-RWB-02).
