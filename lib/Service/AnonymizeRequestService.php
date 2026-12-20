@@ -337,12 +337,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 			$skip = false;
 			if (array_key_exists('skipAnonymization', $params) === true) {
 				if (is_bool($params['skipAnonymization']) === false) {
-					return [
-						'status' => 400,
-						'body' => [
-							'error' => $this->l10n->t('Invalid skipAnonymization: must be a boolean'),
-						],
-					];
+					return $this->errorResponse(status: 400, message: $this->l10n->t('Invalid skipAnonymization: must be a boolean'));
 				}
 
 				$skip = $params['skipAnonymization'];
@@ -365,15 +360,28 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 				['exception' => $e]
 			);
 
-			return [
-				'status' => 500,
-				'body' => [
-					'error' => $this->l10n->t('Failed to update entity relation decision'),
-				],
-			];
+			return $this->errorResponse(status: 500, message: $this->l10n->t('Failed to update entity relation decision'));
 		}//end try
 
 	}//end applyRelationDecision()
+
+	/**
+	 * An error response payload.
+	 *
+	 * @param int    $status  The HTTP status.
+	 * @param string $message The translated error message.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The response payload.
+	 *
+	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 */
+	private function errorResponse(int $status, string $message): array {
+		return [
+			'status' => $status,
+			'body' => ['error' => $message],
+		];
+
+	}//end errorResponse()
 
 	/**
 	 * Map a refused run with no live detector onto its response payload.
