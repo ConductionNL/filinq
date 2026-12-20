@@ -94,6 +94,46 @@ class PrintJobRepositoryTest extends TestCase {
 	}//end testSaveFailureIsWrapped()
 
 	/**
+	 * The cause of a failing write stays attached to the error raised.
+	 *
+	 * @return void
+	 */
+	public function testSaveFailureKeepsItsCause(): void {
+		$repository = $this->repository();
+		$cause = new \Exception('db down');
+		$this->objects->method('saveObject')->willThrowException($cause);
+
+		try {
+			$repository->save(['status' => 'queued']);
+			$this->fail('The failed write was not raised.');
+		} catch (RuntimeException $e) {
+			$this->assertSame($cause, $e->getPrevious());
+		}
+
+	}//end testSaveFailureKeepsItsCause()
+
+	/**
+	 * A print job is written without an owner of its own, past the schema's cascade.
+	 *
+	 * @return void
+	 */
+	public function testSaveWritesTheJobUnowned(): void {
+		$repository = $this->repository();
+		$actor = null;
+		$this->objects->method('saveObject')->willReturnCallback(
+			static function (array $object, ObjectSaveOptions $options) use (&$actor): array {
+				$actor = $options->actor;
+				return ['status' => 'queued'];
+			}
+		);
+
+		$repository->save(['status' => 'queued']);
+
+		$this->assertTrue($actor->unowned);
+
+	}//end testSaveWritesTheJobUnowned()
+
+	/**
 	 * An empty uuid and a missing record find nothing.
 	 *
 	 * @return void

@@ -300,4 +300,31 @@ class IntakeRepositoryTest extends TestCase {
 		$this->repository->save(['title' => 'Brief']);
 
 	}//end testAFailedWriteIsRaised()
+
+	/**
+	 * A failed write is logged with the uuid asked for and the cause, and the cause stays attached.
+	 *
+	 * @return void
+	 */
+	public function testAFailedWriteIsLoggedWithItsUuidAndKeepsItsCause(): void {
+		$cause = new Exception('refused');
+		$this->objectService->method('saveObject')->willThrowException($cause);
+		$logged = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string|\Stringable $message, array $context = []) use (&$logged): void {
+				$logged = $context;
+			}
+		);
+
+		try {
+			$this->repository->save(['title' => 'Brief'], 'doc-9');
+			$this->fail('The failed write was not raised.');
+		} catch (RuntimeException $e) {
+			$this->assertSame($cause, $e->getPrevious());
+		}
+
+		$this->assertSame('doc-9', $logged['uuid']);
+		$this->assertSame('refused', $logged['error']);
+
+	}//end testAFailedWriteIsLoggedWithItsUuidAndKeepsItsCause()
 }//end class
