@@ -120,13 +120,23 @@ class QrCodeEncoder {
 		$this->drawFunctionPatterns(version: $version);
 		$this->placeData(codewords: $codewords);
 
+		return $this->bestMasked();
+	}//end encode()
+
+	/**
+	 * The placed symbol under each of the eight masks; the one with the lowest penalty.
+	 *
+	 * @return array<int, array<int, bool>> The module matrix.
+	 */
+	private function bestMasked(): array {
 		$candidates = [];
 		foreach (range(0, 7) as $mask) {
 			$candidates[] = $this->masked(mask: $mask);
 		}
 
 		return (new QrMaskPenalty())->lowest(candidates: $candidates);
-	}//end encode()
+
+	}//end bestMasked()
 
 	/**
 	 * The smallest version whose capacity holds this many bytes.
