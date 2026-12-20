@@ -241,33 +241,53 @@ class ProhibitionPolicyService {
 
 		$violations = [];
 		foreach ($unredactedEntities as $entry) {
-			$entityText = (string)($entry['entityText'] ?? '');
-
-			try {
-				$match = $policyService->matchProhibitionHint(
-					entityType: (string)($entry['entityType'] ?? ''),
-					entityValue: $entityText
-				);
-			} catch (Throwable $e) {
-				$this->logger->debug(
-					'PolicyMatchService::matchProhibitionHint threw during unredacted check; skipping',
-					['exception' => $e->getMessage()]
-				);
-				continue;
+			$violation = $this->violationOf(policyService: $policyService, entry: $entry);
+			if ($violation !== null) {
+				$violations[] = $violation;
 			}
-
-			if ($match !== null) {
-				$violations[] = [
-					'entityId' => $entry['entityId'] ?? null,
-					'entityText' => $entityText,
-					'ruleId' => $match['ruleId'] ?? null,
-					'ruleName' => $match['ruleName'] ?? null,
-				];
-			}
-		}//end foreach
+		}
 
 		return $violations;
 	}//end checkUnredactedProhibitions()
+
+	/**
+	 * The prohibition one unredacted entity violates, or null when it violates none or the match failed.
+	 *
+	 * @param mixed                $policyService OpenRegister's PolicyMatchService.
+	 * @param array<string, mixed> $entry         The unredacted entity.
+	 *
+	 * @return array<string, mixed>|null The violation.
+	 *
+	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+	 */
+	private function violationOf(mixed $policyService, array $entry): ?array {
+		$entityText = (string)($entry['entityText'] ?? '');
+
+		try {
+			$match = $policyService->matchProhibitionHint(
+				entityType: (string)($entry['entityType'] ?? ''),
+				entityValue: $entityText
+			);
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				'PolicyMatchService::matchProhibitionHint threw during unredacted check; skipping',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		if ($match === null) {
+			return null;
+		}
+
+		return [
+			'entityId' => $entry['entityId'] ?? null,
+			'entityText' => $entityText,
+			'ruleId' => $match['ruleId'] ?? null,
+			'ruleName' => $match['ruleName'] ?? null,
+		];
+
+	}//end violationOf()
 
 	/**
 	 * Try to get PolicyMatchService from the container without throwing.
