@@ -285,24 +285,7 @@ class DocumentAnonymizeRunner {
 		array $mappedEntities,
 		array $options,
 	): mixed {
-		$fourEyes = (($options['fourEyes'] ?? false) === true);
-		$anonymization = $mappedEntities;
-		if ($this->engine !== null) {
-			$anonymization = $this->engine->anonymization(
-				entities: $mappedEntities,
-				call: [
-					'scope' => (string)$options['scope'],
-					'fileKey' => $options['dossierKey'],
-					'preserveStructure' => $this->runRecords->preserveStructure(),
-					'fourEyes' => $fourEyes,
-				]
-			);
-		} else if ($fourEyes === true) {
-			throw new RedactionNotReviewedException(
-				reason: 'four-eyes-unsupported',
-				message: 'Four eyes are required for this document, and nothing here can enforce them.'
-			);
-		}
+		$anonymization = $this->engineAnonymization(mappedEntities: $mappedEntities, options: $options);
 
 		try {
 			// The fifth argument asks OpenRegister to keep the tag structure; an
@@ -325,6 +308,41 @@ class DocumentAnonymizeRunner {
 		}
 
 	}//end anonymizeThroughTheEngine()
+
+	/**
+	 * What the engine's anonymise call is given: the entities, wrapped with the run's call when the engine is here.
+	 *
+	 * @param array<int, mixed>    $mappedEntities The entities to replace.
+	 * @param array<string, mixed> $options        The run options, with `scope`, `dossierKey` and `fourEyes`.
+	 *
+	 * @return mixed The anonymisation argument.
+	 *
+	 * @throws RedactionNotReviewedException When four eyes are asked for and no engine can enforce them.
+	 */
+	private function engineAnonymization(array $mappedEntities, array $options): mixed {
+		$fourEyes = (($options['fourEyes'] ?? false) === true);
+		if ($this->engine !== null) {
+			return $this->engine->anonymization(
+				entities: $mappedEntities,
+				call: [
+					'scope' => (string)$options['scope'],
+					'fileKey' => $options['dossierKey'],
+					'preserveStructure' => $this->runRecords->preserveStructure(),
+					'fourEyes' => $fourEyes,
+				]
+			);
+		}
+
+		if ($fourEyes === true) {
+			throw new RedactionNotReviewedException(
+				reason: 'four-eyes-unsupported',
+				message: 'Four eyes are required for this document, and nothing here can enforce them.'
+			);
+		}
+
+		return $mappedEntities;
+
+	}//end engineAnonymization()
 
 	/**
 	 * Record what the run did to the file's image content on its link.
