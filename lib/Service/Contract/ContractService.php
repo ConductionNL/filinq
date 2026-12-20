@@ -80,14 +80,7 @@ class ContractService implements ContractServiceInterface {
 	public function renew(string $uuid): array {
 		$contract = $this->activeContract(uuid: $uuid);
 
-		$successor = ['status' => 'draft', 'renews' => $uuid, 'documents' => [], 'keyTermSuggestions' => []];
-		foreach (self::CARRIED_FORWARD as $field) {
-			if (array_key_exists($field, $contract) === true) {
-				$successor[$field] = $contract[$field];
-			}
-		}
-
-		$storedSuccessor = $this->repository->save(contract: $successor);
+		$storedSuccessor = $this->repository->save(contract: $this->draftSuccessor(uuid: $uuid, contract: $contract));
 
 		$contract['status'] = 'renewed';
 		$contract['renewedBy'] = (string) ($storedSuccessor['uuid'] ?? '');
@@ -98,6 +91,26 @@ class ContractService implements ContractServiceInterface {
 		];
 
 	}//end renew()
+
+	/**
+	 * The draft that renews a contract: empty documents, the fields carried forward.
+	 *
+	 * @param string               $uuid     The contract being renewed.
+	 * @param array<string, mixed> $contract The contract being renewed.
+	 *
+	 * @return array<string, mixed> The successor, not yet stored.
+	 */
+	private function draftSuccessor(string $uuid, array $contract): array {
+		$successor = ['status' => 'draft', 'renews' => $uuid, 'documents' => [], 'keyTermSuggestions' => []];
+		foreach (self::CARRIED_FORWARD as $field) {
+			if (array_key_exists($field, $contract) === true) {
+				$successor[$field] = $contract[$field];
+			}
+		}
+
+		return $successor;
+
+	}//end draftSuccessor()
 
 	/**
 	 * End an active contract early. A reason is required and stored.
