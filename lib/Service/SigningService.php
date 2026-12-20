@@ -217,43 +217,7 @@ class SigningService implements SigningServiceInterface {
 
 		$objectService = $this->settingsService->getObjectService();
 
-		// SettingsService owns these keys and defaults ('30', 'SES', 'native'); getFeatureToggles()
-		// is the cheap accessor (plain IAppConfig reads, no register discovery), safe on a write path.
-		$toggles = $this->settingsService->getFeatureToggles();
-		$expiryDays = (int)$toggles['signing_request_expiry_days'];
-		$deadline = (new DateTimeImmutable())->modify('+' . $expiryDays . ' days');
-		$defaultLevel = (string)$toggles['signing_default_level'];
-		$defaultProv = (string)$toggles['signing_provider'];
-
-		$request = [
-			'documentFileId' => $data['documentFileId'] ?? '',
-			'documentName' => $data['documentName'] ?? '',
-			'initiatorUserId' => $initiatorUserId,
-			'signatureLevel' => $data['signatureLevel'] ?? $defaultLevel,
-			'signingMode' => $data['signingMode'] ?? 'sequential',
-			'status' => 'PENDING',
-			'provider' => $data['provider'] ?? $defaultProv,
-			'deadline' => $data['deadline'] ?? $deadline->format(DateTimeInterface::ATOM),
-			'signerIds' => [],
-		];
-
-		$this->guards->validator->validateRequestData(data: $request);
-
-		// Provider/level honesty at creation time (signing-trust-rebuild
-		// REQ-DDSTR-002 point 1): reject an unsupported provider/level pair
-		// with 400 BEFORE any object is persisted, so a QES request can never
-		// be routed to a provider that will later silently complete it with a
-		// lower-assurance (e.g. native SES) artifact.
-		$this->guards->validator->validateProviderLevelPair(provider: (string)$request['provider'], level: (string)$request['signatureLevel']);
-
-		// Guardian consent (signer-identity-rails REQ-DDSIR-008/009): every
-		// request records the age of consent that governs it, and the signer
-		// entries are validated and linked BEFORE anything is persisted. A
-		// request naming a signer under that age without a guardian is refused
-		// with a 400 and leaves no object behind.
-		$request['guardianConsentAge'] = $this->guards->consentGuard->appliedAge(data: $data);
-		// Required assurance, never below the level's floor (REQ-DDSIR-002).
-		$request = $this->guards->assuranceGate->applyToRequest(request: $request, data: $data);
+		$request = $this->draftRequest(data: $data, initiatorUserId: $initiatorUserId);
 		$signers = (array)($data['signers'] ?? []);
 
 		// A request that names nobody who can sign is refused before anything
@@ -263,18 +227,111 @@ class SigningService implements SigningServiceInterface {
 		RecipientRole::assertSomeoneSigns(entries: $signers);
 		$prepared = $this->guards->consentGuard->prepareSigners(signers: $signers, age: $request['guardianConsentAge'], now: new DateTimeImmutable());
 
+		$request = $this->completeRequest(request: $request, data: $data, signers: $signers, via: $via);
+
+		$createdRequest = $this->persistRequest(
+			objectService: $objectService,
+			request: $request,
+			entries: new SignerEntries(entries: $signers, prepared: $prepared)
+		);
+		$createdRequest['assuranceFloor'] = $this->guards->assuranceGate->floorFor(request: $request);
+
+		$this->newParts()->logCreated(
+			request: $request,
+			by: ['requestId' => (string)($createdRequest['id'] ?? $createdRequest['uuid'] ?? ''), 'initiator' => [$initiatorUserId, $initiatorDisplayName], 'via' => $via]
+		);
+		$this->completion()->mailTurn(request: $createdRequest, after: null);
+
+		return $createdRequest;
+	}//end createRequest()
+
+	/**
+	 * Draft a new signing request from the caller's data and the app defaults, and validate it.
+	 *
+	 * Provider/level honesty at creation time (signing-trust-rebuild
+	 * REQ-DDSTR-002 point 1): an unsupported provider/level pair is rejected
+	 * with 400 BEFORE any object is persisted, so a QES request can never be
+	 * routed to a provider that will later silently complete it with a
+	 * lower-assurance (e.g. native SES) artifact.
+	 *
+	 * Guardian consent (signer-identity-rails REQ-DDSIR-008/009): every request
+	 * records the age of consent that governs it; the required assurance is
+	 * never below the level's floor (REQ-DDSIR-002).
+	 *
+	 * @param array<string, mixed> $data            The caller's request data
+	 * @param string               $initiatorUserId The initiating user
+	 *
+	 * @return array<string, mixed> The validated draft request
+	 *
+	 * @throws \InvalidArgumentException When the data or the provider/level pair is invalid.
+	 *
+	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-2
+	 */
+	private function draftRequest(array $data, string $initiatorUserId): array {
+		// SettingsService owns these keys and defaults ('30', 'SES', 'native'); getFeatureToggles()
+		// is the cheap accessor (plain IAppConfig reads, no register discovery), safe on a write path.
+		$toggles = $this->settingsService->getFeatureToggles();
+		$deadline = (new DateTimeImmutable())->modify('+' . (int)$toggles['signing_request_expiry_days'] . ' days');
+
+		$request = [
+			'documentFileId' => $data['documentFileId'] ?? '',
+			'documentName' => $data['documentName'] ?? '',
+			'initiatorUserId' => $initiatorUserId,
+			'signatureLevel' => $data['signatureLevel'] ?? (string)$toggles['signing_default_level'],
+			'signingMode' => $data['signingMode'] ?? 'sequential',
+			'status' => 'PENDING',
+			'provider' => $data['provider'] ?? (string)$toggles['signing_provider'],
+			'deadline' => $data['deadline'] ?? $deadline->format(DateTimeInterface::ATOM),
+			'signerIds' => [],
+		];
+
+		$this->guards->validator->validateRequestData(data: $request);
+		$this->guards->validator->validateProviderLevelPair(provider: (string)$request['provider'], level: (string)$request['signatureLevel']);
+
+		$request['guardianConsentAge'] = $this->guards->consentGuard->appliedAge(data: $data);
+
+		return $this->guards->assuranceGate->applyToRequest(request: $request, data: $data);
+	}//end draftRequest()
+
+	/**
+	 * Add the document, provenance, placements, delegation and attribution to a validated request.
+	 *
+	 * Cross-app delegated-signing contract (filinq-signing-events): when a
+	 * consumer raised this request through DocumentSigningRequestedEvent it
+	 * carries provenance fields, persisted onto the signing-request object
+	 * (additive/optional) so the terminal SigningConcludedEvent can correlate
+	 * back to the originating consumer. Internal requests omit these.
+	 *
+	 * @param array<string, mixed>       $request The validated draft request
+	 * @param array<string, mixed>       $data    The caller's request data
+	 * @param array<int, array<string, mixed>> $signers The signer entries
+	 * @param string                     $via     The channel the request came in through
+	 *
+	 * @return array<string, mixed> The request ready to store
+	 *
+	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-2
+	 */
+	private function completeRequest(array $request, array $data, array $signers, string $via): array {
 		$request = $this->newParts()->withInitiatorDocument(request: $request);
-		// Cross-app delegated-signing contract (filinq-signing-events): when a
-		// consumer raised this request through DocumentSigningRequestedEvent it
-		// carries provenance fields. Persist any present provenance onto the
-		// signing-request object (additive/optional) so the terminal
-		// SigningConcludedEvent can correlate back to the originating consumer.
-		// Internal requests omit these and are unaffected.
 		$request = $this->newParts()->withProvenance(request: $request, data: $data);
 		$request = $this->guards->validator->withPlacements(request: $request, data: $data, producer: $this->outputs->artifactProducer);
 		$request = $this->outputs->artifactProducer->delegate(request: $request, signers: $signers);
-		$request = (new SigningAttribution(via: $via))->onto(request: $request);
 
+		return (new SigningAttribution(via: $via))->onto(request: $request);
+	}//end completeRequest()
+
+	/**
+	 * Store the request, then its signers, then the request again with their IDs.
+	 *
+	 * @param object               $objectService OpenRegister's object service
+	 * @param array<string, mixed> $request       The request ready to store
+	 * @param SignerEntries        $entries       The signer entries and their prepared consent
+	 *
+	 * @return array<string, mixed> The stored request, with its id and signerIds
+	 *
+	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-2
+	 */
+	private function persistRequest(object $objectService, array $request, SignerEntries $entries): array {
 		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
 		$savedRequest = $objectService->saveObject(
 			object: $request,
@@ -283,26 +340,15 @@ class SigningService implements SigningServiceInterface {
 		);
 		$createdRequest = $this->records()->toArray(object: $savedRequest);
 
-		$requestId = $createdRequest['id'] ?? $createdRequest['uuid'] ?? '';
-		$createdRequest['signerIds'] = $this->signerWriter()->persistSigners(
-			requestId: (string)$requestId,
-			entries: new SignerEntries(entries: $signers, prepared: $prepared)
-		);
+		$requestId = (string)($createdRequest['id'] ?? $createdRequest['uuid'] ?? '');
+		$createdRequest['signerIds'] = $this->signerWriter()->persistSigners(requestId: $requestId, entries: $entries);
 		$objectService->saveObject(
 			object: $createdRequest,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
 			_rbac: false
 		);
-		$createdRequest['assuranceFloor'] = $this->guards->assuranceGate->floorFor(request: $request);
-
-		$this->newParts()->logCreated(
-			request: $request,
-			by: ['requestId' => (string)$requestId, 'initiator' => [$initiatorUserId, $initiatorDisplayName], 'via' => $via]
-		);
-		$this->completion()->mailTurn(request: $createdRequest, after: null);
-
 		return $createdRequest;
-	}//end createRequest()
+	}//end persistRequest()
 
 	/**
 	 * Get a signing request by ID
