@@ -157,14 +157,7 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 	 */
 	public function finish(string $draftId, string $userId): array {
 		$draft = $this->ownDraft(draftId: $draftId, userId: $userId);
-		$stage = (string) ($draft['stage'] ?? '');
-		if ($stage === 'finished') {
-			throw new Exception(message: 'This draft is already finished.', code: 409);
-		}
-
-		if ($stage !== 'editing') {
-			throw new Exception(message: 'Open the draft for editing before finishing it.', code: 409);
-		}
+		$this->requireEditing(draft: $draft);
 
 		$templateId = (string) ($draft['templateId'] ?? '');
 		$dataRefs   = (array) ($draft['dataRefs'] ?? []);
@@ -192,6 +185,46 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 		}
 
 		$recordId = $this->idOf(object: (array) $record);
+		$this->markFinished(draft: $draft, draftId: $draftId, recordId: $recordId);
+
+		return $result + ['draftId' => $draftId, 'recordId' => $recordId];
+	}//end finish()
+
+	/**
+	 * Refuse to finish a draft that is not open for editing.
+	 *
+	 * @param array<string, mixed> $draft The draft.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception 409 when the draft is finished already or not being edited.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.3
+	 */
+	private function requireEditing(array $draft): void {
+		$stage = (string) ($draft['stage'] ?? '');
+		if ($stage === 'finished') {
+			throw new Exception(message: 'This draft is already finished.', code: 409);
+		}
+
+		if ($stage !== 'editing') {
+			throw new Exception(message: 'Open the draft for editing before finishing it.', code: 409);
+		}
+
+	}//end requireEditing()
+
+	/**
+	 * Mark a draft finished, pointing at the document it became; it expires as finished drafts do.
+	 *
+	 * @param array<string, mixed> $draft    The draft.
+	 * @param string               $draftId  The draft's id.
+	 * @param string               $recordId The finished document's record id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.3
+	 */
+	private function markFinished(array $draft, string $draftId, string $recordId): void {
 		$this->objectService()->saveObject(
 			object: array_merge(
 				$this->withoutMetadata(draft: $draft),
@@ -203,8 +236,7 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 			)
 		);
 
-		return $result + ['draftId' => $draftId, 'recordId' => $recordId];
-	}//end finish()
+	}//end markFinished()
 
 	/**
 	 * The generatedDocument fields, or none for a letter: a letter is recorded as correspondence instead.
