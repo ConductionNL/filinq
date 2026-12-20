@@ -37,6 +37,7 @@ use OCP\Lock\LockedException;
 use Psr\Log\LoggerInterface;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use SplFileInfo;
 
 /**
  * Replaces inline SVG with PNG before an HTML to ODF or DOCX conversion.
@@ -367,15 +368,27 @@ class SvgRasterizer {
 			RecursiveIteratorIterator::CHILD_FIRST
 		);
 		foreach ($items as $item) {
-			if ($item->isDir() === true) {
-				rmdir($item->getPathname());
-				continue;
-			}
-
-			unlink($item->getPathname());
+			self::removeEntry(item: $item);
 		}
 
 		rmdir($dir);
 
 	}//end removeDir()
+
+	/**
+	 * Remove one entry of a directory walked children first: an emptied subdirectory or a file.
+	 *
+	 * @param SplFileInfo $item The entry.
+	 *
+	 * @return void
+	 */
+	private static function removeEntry(SplFileInfo $item): void {
+		if ($item->isDir() === true) {
+			rmdir($item->getPathname());
+			return;
+		}
+
+		unlink($item->getPathname());
+
+	}//end removeEntry()
 }//end class

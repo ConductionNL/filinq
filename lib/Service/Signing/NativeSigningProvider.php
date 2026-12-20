@@ -386,13 +386,7 @@ class NativeSigningProvider implements SigningProviderInterface {
 	 * @throws RuntimeException When the level is not SES, or when no secret is configured.
 	 */
 	private function signingSecret(string $level): string {
-		if ($this->supportsLevel(level: $level) === false) {
-			throw new RuntimeException(
-				'Native provider cannot produce a signed artifact for unsupported level "' . $level . '": '
-				. 'the native provider only supports SES (REQ-DDSTR-002).'
-			);
-		}
-
+		$this->assertSupportedLevel(level: $level);
 		$secret = $this->config->getValueString('filinq', 'signing_verification_secret', '');
 		if ($secret === '') {
 			throw new RuntimeException(
@@ -403,6 +397,25 @@ class NativeSigningProvider implements SigningProviderInterface {
 
 		return $secret;
 	}//end signingSecret()
+
+	/**
+	 * Refuse a level the native provider cannot produce.
+	 *
+	 * @param string $level The requested level.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the level is not SES.
+	 */
+	private function assertSupportedLevel(string $level): void {
+		if ($this->supportsLevel(level: $level) === false) {
+			throw new RuntimeException(
+				'Native provider cannot produce a signed artifact for unsupported level "' . $level . '": '
+				. 'the native provider only supports SES (REQ-DDSTR-002).'
+			);
+		}
+
+	}//end assertSupportedLevel()
 
 	/**
 	 * The assertion the MAC covers: the signer fields, the portal claims and the non-empty consent and evidence lists.
