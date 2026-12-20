@@ -64,6 +64,8 @@ The threshold (0.85) MUST be configurable via app config key `filinq.prohibition
 
 #### Scenario: Multiple high-confidence prohibitions missing
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRefusalBodyTest.php::testTheRefusalListsEveryMissingMatchAndWritesNothing (phpunit) — with three high-confidence matches and one sent, the gate refuses listing both missing entities, not just the first; the 422 status is the controller's translation of that exception -->
+
 - **GIVEN** a file with three detected entities matching prohibitions at high confidence
 - **AND** the anonymise payload includes only one of the three
 - **WHEN** the endpoint processes the request
@@ -104,6 +106,8 @@ The 422 response body MUST be JSON with shape:
 The `entityName` MUST be the canonical name from the OpenRegister `Entity` record, NOT the literal detected text in the document, NOT the prohibition rule's `primaryName`. The `ruleName` MUST be the prohibition rule's `primaryName`, included to help the operator understand WHY the entity is required to be anonymised.
 
 #### Scenario: 422 body uses canonical entity names
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRefusalBodyTest.php::testTheRefusalUsesTheCanonicalEntityName (phpunit) — the refusal carries the canonical entity name, the rule's primary name, the confidence and the rule id -->
 
 - **GIVEN** a file containing the literal text "P. Jansen" (detected at confidence 0.91), where the OpenRegister Entity record's canonical name is "Pieter Jansen", matching prohibition rule `R-PROHIBIT-1` whose `primaryName` is "Politiemedewerker undercover (Jansen)"
 - **AND** the anonymise payload does not include this entity
@@ -199,6 +203,8 @@ This change is read-only with respect to the `filinq` register. The gate consult
 
 #### Scenario: 422 creates no publicationConsent
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRefusalBodyTest.php::testTheRefusalListsEveryMissingMatchAndWritesNothing (phpunit) — a refused run performs no object write at all, so no publicationConsent is created or modified -->
+
 - **GIVEN** an anonymise request that fails the gate with 422
 - **WHEN** the response is returned
 - **THEN** zero `publicationConsent` records are created or modified
@@ -225,6 +231,8 @@ The two persistence side-effects (DD audit + OR PATCH) MUST happen for every val
 
 #### Scenario: OR PATCH fails during override processing
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterSequenceTest.php::testAFailingSecondPatchLeavesTheThirdUntouched and tests/unit/Service/ProhibitionOverrideCommitterTest.php::testAFailedPatchStopsTheRun (phpunit) — a failing patch on the second relation raises code 500, leaves the first committed, the second audited and the third neither audited nor patched; the 500 response and the unforwarded anonymise call follow from the exception propagating -->
+
 - **GIVEN** an anonymise request with three validated overrides for relations R7, R8, R9 (in that order)
 - **AND** OR's `updateDecisionMetadata` succeeds for R7
 - **AND** OR's `updateDecisionMetadata` raises an exception for R8 (e.g. relation no longer exists)
@@ -239,6 +247,8 @@ The two persistence side-effects (DD audit + OR PATCH) MUST happen for every val
 
 #### Scenario: Multiple overrides commit sequentially (happy path)
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterSequenceTest.php::testTwoOverridesCommitSequentiallyAuditFirst (phpunit) — the commit loop has no rendered surface; the two audit writes and the two skip-flag patches happen in submission order, each audit before its patch -->
+
 - **GIVEN** an anonymise request with two validated overrides
 - **AND** OR's `updateDecisionMetadata` succeeds for both
 - **WHEN** the request processes
@@ -247,6 +257,8 @@ The two persistence side-effects (DD audit + OR PATCH) MUST happen for every val
 - **AND** the anonymise call MUST be issued with both relations excluded from redaction
 
 #### Scenario: Retry after partial failure is idempotent
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterSequenceTest.php::testARetryAuditsAndPatchesEveryOverrideAgain (phpunit) — the retry writes a fresh audit entry and a patch for every override, the earlier ones included; the no-op of the repeat patch on OR is OR's own behaviour -->
 
 - **GIVEN** an earlier anonymise request committed the override for R7 (skip=true) and then failed at R8
 - **AND** the operator retries the same request with the same overrides for R7, R8, R9

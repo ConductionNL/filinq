@@ -42,6 +42,8 @@ a suggestion and MUST NOT overwrite it silently.
 
 #### Scenario: Nothing arrives unclassified
 
+<!-- @e2e exclude covered by tests/unit/Service/IntakeDefaultRuleServiceTest.php::testNothingArrivesUnclassified and tests/unit/Service/IntakeReceiveTraceTest.php (phpunit) — the scan rule stamps documentType brief and confidentiality intern and names itself in defaultRule; the receive path stamps on arrival and its recorded calls contain no classifier run -->
+
 - GIVEN a default rule stamping documentType "brief" and confidentiality "intern" on the scan channel
 - WHEN a scan arrives
 - THEN the intake record carries both values and names the rule, before the classifier has run
@@ -53,6 +55,8 @@ a suggestion and MUST NOT overwrite it silently.
 - THEN the stamped value stands and the suggestion is offered beside it
 
 #### Scenario: No rule matches
+
+<!-- @e2e exclude covered by tests/unit/Service/IntakeDefaultRuleServiceTest.php::testADocumentNoRuleMatchesIsStampedWithNothingAndSaysSo (phpunit) — the document is stamped with empty stampedDefaults and an empty defaultRule instead of failing -->
 
 - GIVEN a channel with no matching default rule
 - WHEN a document arrives

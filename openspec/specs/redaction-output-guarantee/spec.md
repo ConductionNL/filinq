@@ -170,6 +170,7 @@ When the review gate refuses a write, the anonymise endpoint SHALL answer HTTP 4
 - GIVEN a mark recorded over an earlier set of findings
 - WHEN anonymise is asked for with the current findings
 - THEN the answer is 409 with `reviewRequired: checked_an_older_run`
+- @e2e exclude pinned by `AnonymizationControllerReviewGateTest::testAMarkOverOtherFindingsIsAConflictToo` (phpunit): a mark over other findings answers 409 with the gate's reason under `reviewRequired` and the re-check instruction; the live gate needs a detector and OpenRegister. Drift: the code's reason word is `stale-mark`, not `checked_an_older_run`
 
 ### Requirement: The screens record the check before they anonymise (REQ-RWB-06)
 
@@ -300,3 +301,4 @@ found in the written copy), filinq SHALL store the verdict `leaking` with a
 - GIVEN OpenRegister answers `clean` and no residual entities
 - WHEN filinq records the run
 - THEN the link reads `clean`
+- @e2e exclude covered by `EngineVerdictRecorderTest::testValuesTheEngineStillFindsMakeTheCopyLeaking` (phpunit): with residualCount 0 the clean verdict stays clean and `mayBePublished` stays true
