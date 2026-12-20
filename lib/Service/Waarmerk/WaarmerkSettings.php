@@ -192,18 +192,11 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) OpenSSL reports failure through the return value,
 	 * which is checked; the PHP warning it would also raise adds nothing, and a temp-file unlink is
 	 * best-effort cleanup.
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Each branch is an independent check of the saved
-	 * settings that refuses with a 400.
-	 * @SuppressWarnings(PHPMD.NPathComplexity) Each branch is an independent check of the saved
-	 * settings that refuses with a 400.
 	 *
 	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
 	 */
 	public function save(array $input): array {
-		$custody = (string) ($input['custody'] ?? self::CUSTODY_BROKER);
-		if (in_array($custody, [self::CUSTODY_BROKER, self::CUSTODY_LOCAL], true) === false) {
-			throw new WaarmerkRefusedException(message: 'Custody must be broker or local', status: 400);
-		}
+		$custody = $this->custodyOf(input: $input);
 
 		$pem = trim((string) ($input['certificate'] ?? ''));
 		$certificate = $this->certificate();
@@ -211,10 +204,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 			$certificate = WaarmerkCertificate::fromPem(pem: $pem);
 		}
 
-		$credentialRef = trim((string) ($input['credentialRef'] ?? $this->credentialRef()));
-		if (str_contains($credentialRef, 'PRIVATE KEY') === true) {
-			throw new WaarmerkRefusedException(message: 'The credential reference must be a reference, not a key', status: 400);
-		}
+		$credentialRef = $this->credentialRefOf(input: $input);
 
 		$localKey = trim((string) ($input['localKey'] ?? ''));
 		if ($localKey !== '') {
@@ -227,6 +217,65 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 
 		$this->config->setValueString(self::APP, self::KEY_CREDENTIAL_REF, $credentialRef);
 		$this->config->setValueString(self::APP, self::KEY_CUSTODY, $custody);
+		$this->storeLocalKey(localKey: $localKey, custody: $custody);
+
+		return $this->summary();
+
+	}//end save()
+
+	/**
+	 * The custody the input asks for, broker when it names none.
+	 *
+	 * @param array<string, mixed> $input The saved settings.
+	 *
+	 * @return string broker or local.
+	 *
+	 * @throws WaarmerkRefusedException 400 for any other custody.
+	 *
+	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 */
+	private function custodyOf(array $input): string {
+		$custody = (string) ($input['custody'] ?? self::CUSTODY_BROKER);
+		if (in_array($custody, [self::CUSTODY_BROKER, self::CUSTODY_LOCAL], true) === false) {
+			throw new WaarmerkRefusedException(message: 'Custody must be broker or local', status: 400);
+		}
+
+		return $custody;
+
+	}//end custodyOf()
+
+	/**
+	 * The credential reference the input names, the stored one when it names none.
+	 *
+	 * @param array<string, mixed> $input The saved settings.
+	 *
+	 * @return string The credential reference.
+	 *
+	 * @throws WaarmerkRefusedException 400 when a private key is pasted in its place.
+	 *
+	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 */
+	private function credentialRefOf(array $input): string {
+		$credentialRef = trim((string) ($input['credentialRef'] ?? $this->credentialRef()));
+		if (str_contains($credentialRef, 'PRIVATE KEY') === true) {
+			throw new WaarmerkRefusedException(message: 'The credential reference must be a reference, not a key', status: 400);
+		}
+
+		return $credentialRef;
+
+	}//end credentialRefOf()
+
+	/**
+	 * Store a given local key encrypted; under broker custody no local key is kept at all.
+	 *
+	 * @param string $localKey The local key, empty when none was given.
+	 * @param string $custody  broker or local.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 */
+	private function storeLocalKey(string $localKey, string $custody): void {
 		if ($localKey !== '') {
 			$this->config->setValueString(self::APP, self::KEY_LOCAL_KEY, $this->crypto->encrypt($localKey), sensitive: true);
 		}
@@ -235,9 +284,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 			$this->config->deleteKey(self::APP, self::KEY_LOCAL_KEY);
 		}
 
-		return $this->summary();
-
-	}//end save()
+	}//end storeLocalKey()
 
 	/**
 	 * Refuse a local key without local custody and a certificate, or one that does not belong to the certificate.
