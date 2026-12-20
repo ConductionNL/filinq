@@ -69,4 +69,41 @@ class AnonymizeRun {
 	public function isWooRun(): bool {
 		return ($this->options['wooCase'] ?? false) === true || ($this->options['scope'] ?? '') === 'dossier';
 	}//end isWooRun()
+
+	/**
+	 * The run options with four eyes set to what the app's setting applies to this run.
+	 *
+	 * @param bool $fourEyes Whether four eyes apply to this run.
+	 *
+	 * @return array<string, mixed> The options for the engine.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-2
+	 */
+	public function engineOptions(bool $fourEyes): array {
+		return array_merge($this->options, ['fourEyes' => $fourEyes]);
+	}//end engineOptions()
+
+	/**
+	 * What the detector did on this run: backend, entities redacted and the outcome.
+	 *
+	 * @param string $backend The live detector backend.
+	 *
+	 * @return array<string, mixed> The detection record.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	public function detection(string $backend): array {
+		$redacted = count($this->entities);
+		$outcome  = 'redacted';
+		if ($redacted === 0) {
+			$outcome = 'nothing_found';
+		}
+
+		return [
+			'ran' => true,
+			'backend' => $backend,
+			'entitiesRedacted' => $redacted,
+			'outcome' => $outcome,
+		];
+	}//end detection()
 }//end class

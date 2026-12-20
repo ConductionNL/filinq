@@ -855,7 +855,6 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 */
 	private function runAnonymize(AnonymizeRun $run): array {
 		$fileId = $run->fileId;
-		$entities = $run->entities;
 
 		// A document the reviewer withheld in full leaves no copy at all, not
 		// a blacked-out one (image-redaction REQ-DDIMR-009). The batch path
@@ -865,28 +864,8 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			return $withheld;
 		}
 
-		// Pages the reviewer decided are burned into this run's output below;
-		// when they cannot be, the run is refused here, before anything is
-		// written (REQ-DDIMR-009).
-		$this->images?->assertPageScopesBurnable(source: $this->sourceFile(fileId: $fileId));
-
-		// Prohibition gate — runs BEFORE any OR interaction.
-		// Throws ProhibitionGateException when gate fires; passes through otherwise.
-		$this->runProhibitionGate(
-			fileId: $fileId,
-			requestEntities: $entities,
-			overrides: $run->overrides,
-			userId: $run->userId()
-		);
-
-		// 🔴 THE HUMAN GATE IS THE ENGINE'S (REQ-RWB-02). OpenRegister's anonymise
-		// call refuses a document nobody checked for its current detections, so
-		// the API, the batch path, the folder job and every other app meet the
-		// same refusal; the runner hands it back as filinq's with the engine's
-		// message. Four eyes (REQ-RWB-09) are asked of the engine on this run
-		// when filinq's setting applies them to it.
-		$options = $run->options;
-		$options['fourEyes'] = $this->fourEyes->appliesTo(wooRun: $run->isWooRun());
+		$this->refuseUnsafeRun(run: $run);
+		$options = $run->engineOptions(fourEyes: $this->fourEyes->appliesTo(wooRun: $run->isWooRun()));
 
 		// THE DETECTOR GATE. Zero detections from no detector look exactly like
 		// zero detections from a clean document, and the runner would file a
@@ -901,22 +880,11 @@ class AnonymizationService implements AnonymizationServiceInterface {
 
 		$result = $this->anonymizeRunner->run(
 			fileId: $fileId,
-			entities: $entities,
+			entities: $run->entities,
 			options: $options
 		);
 
-		$redacted = count($entities);
-		$outcome = 'redacted';
-		if ($redacted === 0) {
-			$outcome = 'nothing_found';
-		}
-
-		$result['detection'] = [
-			'ran' => true,
-			'backend' => $backend,
-			'entitiesRedacted' => $redacted,
-			'outcome' => $outcome,
-		];
+		$result['detection'] = $run->detection(backend: $backend);
 
 		// The reviewer's page scopes are blanked in the output just written; a
 		// failed burn removes it and marks the link pending (REQ-DDIMR-009).
@@ -930,6 +898,30 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		return array_merge($result, $this->imageRedactionFields(fileId: $fileId, burnedPages: $burnedPages));
 
 	}//end runAnonymize()
+
+	/**
+	 * Refuse a run before anything is written: unburnable page scopes, then the prohibition gate.
+	 *
+	 * @param AnonymizeRun $run The run.
+	 *
+	 * @return void
+	 *
+	 * @throws ProhibitionGateException When the prohibition gate fires.
+	 */
+	private function refuseUnsafeRun(AnonymizeRun $run): void {
+		// Pages the reviewer decided are burned into this run's output later;
+		// when they cannot be, the run is refused here (REQ-DDIMR-009).
+		$this->images?->assertPageScopesBurnable(source: $this->sourceFile(fileId: $run->fileId));
+
+		// Prohibition gate — runs BEFORE any OR interaction.
+		// Throws ProhibitionGateException when gate fires; passes through otherwise.
+		$this->runProhibitionGate(
+			fileId: $run->fileId,
+			requestEntities: $run->entities,
+			overrides: $run->overrides,
+			userId: $run->userId()
+		);
+	}//end refuseUnsafeRun()
 
 	/**
 	 * The image fields of an anonymise run, recorded on its link.
