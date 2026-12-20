@@ -39,4 +39,18 @@ class LanguageMapTextCoverageTest extends TestCase {
 		self::assertSame('', $text->text(['nl' => '', 'en' => ['nested'], 'de' => null]));
 		self::assertSame('Bonjour', $text->text(['nl' => '', 'fr' => 'Bonjour']));
 	}//end testAMapWithoutUsableTextIsEmpty()
+
+	/**
+	 * Dutch wins over English, English over any other language, and a scalar is its own text.
+	 *
+	 * @return void
+	 */
+	public function testDutchWinsThenEnglishThenTheFirst(): void {
+		$text = new LanguageMapText();
+
+		self::assertSame('Hallo', $text->text(['fr' => 'Bonjour', 'en' => 'Hello', 'nl' => 'Hallo']));
+		self::assertSame('Hello', $text->text(['fr' => 'Bonjour', 'en' => 'Hello']));
+		self::assertSame('42', $text->text(42));
+		self::assertSame('', $text->text(null));
+	}//end testDutchWinsThenEnglishThenTheFirst()
 }//end class

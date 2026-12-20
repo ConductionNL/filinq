@@ -72,7 +72,25 @@ class MailArchiveImportRepository {
 	 */
 	public function save(array $record, ?string $uuid = null): array {
 		unset($record['uuid']);
-		$stored = $this->objectResolver->resolve()->saveObject(
+		$normalised = $this->normalise(row: $this->saveObject(record: $record, uuid: $uuid));
+		if ($normalised['uuid'] === '' && $uuid !== null) {
+			$normalised['uuid'] = $uuid;
+		}
+
+		return $normalised;
+
+	}//end save()
+
+	/**
+	 * Write the record through OpenRegister, outside RBAC and multitenancy.
+	 *
+	 * @param array<string, mixed> $record The record, without its uuid.
+	 * @param string|null          $uuid   The uuid to update, or null to create.
+	 *
+	 * @return mixed What OpenRegister stored.
+	 */
+	private function saveObject(array $record, ?string $uuid): mixed {
+		return $this->objectResolver->resolve()->saveObject(
 			object: $record,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
@@ -82,14 +100,7 @@ class MailArchiveImportRepository {
 			_multitenancy: false
 		);
 
-		$normalised = $this->normalise(row: $stored);
-		if ($normalised['uuid'] === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
-
-	}//end save()
+	}//end saveObject()
 
 	/**
 	 * One import.
