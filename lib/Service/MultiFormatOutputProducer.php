@@ -127,23 +127,13 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 			throw new Exception(message: 'options.formats cannot be used for a template with a plain-language counterpart yet; use options.format', code: 400);
 		}
 
-		$office = ($this->officeRenderer !== null && $this->officeRenderer->isOffice(template: $template) === true);
-		// Every format of an office template starts from the one filled DOCX.
-		$render = match ($office) {
-			true => $this->documents->fillOfficeTemplate(template: $template, dataRefs: $dataRefs, options: $options),
-			false => $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options),
-		};
+		$render = $this->renderOnce(template: $template, templateId: $templateId, dataRefs: $dataRefs, options: $options);
 
 		$pdfOptions = $this->renderPipeline->buildPdfOptions(
 			template: $template,
 			huisstijl: $this->renderPipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null)),
 			options: $options
 		);
-		$basename = pathinfo((string) ($options['filename'] ?? 'document'), PATHINFO_FILENAME);
-		if ($basename === '') {
-			$basename = 'document';
-		}
-
 		$job = new MultiFormatJob(template: $template + ['id' => $templateId], dataRefs: $dataRefs, formats: $formats, options: $options);
 		$produced = $this->produce(
 			job: $job,
@@ -157,7 +147,7 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 					explicitTargetPath: ($options['output']['targetPath'] ?? null),
 					template: $template
 				),
-				'basename' => $basename,
+				'basename' => $this->basename(options: $options),
 			]
 		);
 		$warnings = array_values(array_unique(array_merge($render['warnings'], $produced['warnings'])));
@@ -169,6 +159,47 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		];
 
 	}//end generate()
+
+	/**
+	 * Render the template once; every format starts from this render.
+	 *
+	 * @param array  $template   The template.
+	 * @param string $templateId The template's id.
+	 * @param array  $dataRefs   Data references.
+	 * @param array  $options    The request options.
+	 *
+	 * @return array The render: html, warnings and, for an office template, the filled docx.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
+	 */
+	private function renderOnce(array $template, string $templateId, array $dataRefs, array $options): array {
+		$office = ($this->officeRenderer !== null && $this->officeRenderer->isOffice(template: $template) === true);
+		// Every format of an office template starts from the one filled DOCX.
+		return match ($office) {
+			true => $this->documents->fillOfficeTemplate(template: $template, dataRefs: $dataRefs, options: $options),
+			false => $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options),
+		};
+
+	}//end renderOnce()
+
+	/**
+	 * The file name every output shares, without its extension.
+	 *
+	 * @param array $options The request options (`filename`).
+	 *
+	 * @return string The base name; `document` when none is given.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
+	 */
+	private function basename(array $options): string {
+		$basename = pathinfo((string) ($options['filename'] ?? 'document'), PATHINFO_FILENAME);
+		if ($basename === '') {
+			return 'document';
+		}
+
+		return $basename;
+
+	}//end basename()
 
 	/**
 	 * The formats a request asks for, validated and deduplicated.
