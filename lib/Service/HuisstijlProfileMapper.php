@@ -69,15 +69,7 @@ class HuisstijlProfileMapper implements ManagedHuisstijlInterface {
 		$fonts = $this->arrayOf(value: ($profile['fonts'] ?? null));
 		$lines = $this->footerLines(footer: $footer);
 		$tokenSetId = $this->stringOf(value: ($tokenSet['id'] ?? null));
-
-		$name = $this->stringOf(value: ($tokenSet['name'] ?? null));
-		if ($name === '') {
-			$name = $this->stringOf(value: ($profile['organisation'] ?? null));
-		}
-
-		if ($name === '') {
-			$name = $tokenSetId;
-		}
+		$name = $this->nameOf(profile: $profile, tokenSet: $tokenSet, tokenSetId: $tokenSetId);
 
 		$logo = $this->urlOf(asset: ($profile['logo'] ?? null));
 		$primary = $this->stringOrNull(value: ($this->arrayOf(value: ($profile['colours'] ?? null))['primary'] ?? null));
@@ -106,6 +98,29 @@ class HuisstijlProfileMapper implements ManagedHuisstijlInterface {
 		];
 
 	}//end mapProfile()
+
+	/**
+	 * The house style's name: the token set's, else the organisation's, else the token set id.
+	 *
+	 * @param array<string, mixed> $profile    The profile.
+	 * @param array<string, mixed> $tokenSet   The profile's token set.
+	 * @param string               $tokenSetId The token set id.
+	 *
+	 * @return string The name.
+	 */
+	private function nameOf(array $profile, array $tokenSet, string $tokenSetId): string {
+		$name = $this->stringOf(value: ($tokenSet['name'] ?? null));
+		if ($name === '') {
+			$name = $this->stringOf(value: ($profile['organisation'] ?? null));
+		}
+
+		if ($name === '') {
+			return $tokenSetId;
+		}
+
+		return $name;
+
+	}//end nameOf()
 
 	/**
 	 * The letterhead: the token set's logo over a rule in its primary colour.
