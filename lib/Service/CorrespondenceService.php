@@ -444,13 +444,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 
 		[$data, $warnings] = $this->resolveData(dataRefs: $dataRefs, options: $options);
 
-		// Apply huisstijl if configured.
-		$requester = null;
-		if (is_string($options['userId'] ?? null) === true) {
-			$requester = $options['userId'];
-		}
-
-		$huisstijl = $this->huisstijlLoader()->load(huisstijlId: ($options['huisstijlId'] ?? null), uid: $requester);
+		$huisstijl  = $this->huisstijlLoader()->loadFor(options: $options);
 		$pdfOptions = $this->buildPdfOptions(
 			template: $template,
 			huisstijl: $huisstijl,
@@ -464,9 +458,9 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 
 		// LibreOffice drops inline SVG on its way to DOCX, so charts go in as PNG.
 		if ($format === 'docx') {
-			$rasterized = $this->container->get(SvgRasterizer::class)->rasterizeInlineSvg(html: $htmlContent, format: 'docx');
+			$rasterized  = $this->container->get(SvgRasterizer::class)->rasterizeInlineSvg(html: $htmlContent, format: 'docx');
 			$htmlContent = $rasterized['html'];
-			$warnings = array_merge($warnings, $rasterized['warnings']);
+			$warnings    = array_merge($warnings, $rasterized['warnings']);
 		}
 
 		// Produce output in requested format.

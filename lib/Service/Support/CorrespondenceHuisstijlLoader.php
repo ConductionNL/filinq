@@ -60,6 +60,25 @@ final class CorrespondenceHuisstijlLoader {
 	}//end __construct()
 
 	/**
+	 * Load the huisstijl compose options name (or the managed default), for the requesting user when one is given.
+	 *
+	 * @param array<string, mixed> $options The compose options (huisstijlId, userId).
+	 *
+	 * @return array<string, mixed>|null The huisstijl, or null when none applies.
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-huisstijl-default-configuration
+	 */
+	public function loadFor(array $options): ?array {
+		$requester = null;
+		if (is_string($options['userId'] ?? null) === true) {
+			$requester = $options['userId'];
+		}
+
+		return $this->load(huisstijlId: ($options['huisstijlId'] ?? null), uid: $requester);
+
+	}//end loadFor()
+
+	/**
 	 * Load huisstijl configuration from OpenRegister
 	 *
 	 * Without an id the managed house style of the user's thematiq token set
