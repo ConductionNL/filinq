@@ -411,6 +411,27 @@ class SubjectErasureRunTest extends TestCase {
 	}//end testAStoppedRunSaysWhereAndResumes()
 
 	/**
+	 * A first run after the preview starts at the first document, whatever
+	 * progress the request still carries: only a stopped run resumes.
+	 *
+	 * @return void
+	 */
+	public function testAFreshRunIgnoresStaleProgress(): void {
+		$services = $this->erasure();
+		$uuid = $this->placed(services: $services);
+		$services['service']->preview(uuid: $uuid, userId: 'petra');
+		$this->rows['subjectErasureRequest'][$uuid]['progress'] = ['documentsTotal' => 2, 'documentsDone' => 2, 'lastDocument' => '12', 'occurrencesErased' => 3];
+
+		$outcome = $services['run']->run(uuid: $uuid, userId: 'petra');
+
+		$this->assertSame('completed', $outcome['request']['status']);
+		$this->assertStringNotContainsString(self::PERSON, $this->files[11]['content']);
+		$started = array_values(array_filter($this->auditEntries, static fn (array $entry): bool => $entry[0] === SubjectErasureAudit::ACTION_RUN_STARTED));
+		$this->assertSame('', $started[0][2]['resumeAt']);
+
+	}//end testAFreshRunIgnoresStaleProgress()
+
+	/**
 	 * No start entry, no run.
 	 *
 	 * @return void
