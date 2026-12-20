@@ -102,6 +102,25 @@ class IntakeRoutingService implements IntakeRoutingServiceInterface {
 
 		$existing = $this->find(declaringApp: $declaringApp, typeReference: $typeReference);
 
+		$this->store(declaration: $declaration, existing: $existing);
+
+		return $declaration;
+
+	}//end declare()
+
+	/**
+	 * Write a routing declaration, over the one already stored for this record type.
+	 *
+	 * @param array<string, mixed>      $declaration The declaration.
+	 * @param array<string, mixed>|null $existing    The stored declaration, or null when there is none.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the write fails.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
+	 */
+	private function store(array $declaration, ?array $existing): void {
 		try {
 			$arguments = [
 				'object' => $declaration,
@@ -127,9 +146,7 @@ class IntakeRoutingService implements IntakeRoutingServiceInterface {
 			);
 		}
 
-		return $declaration;
-
-	}//end declare()
+	}//end store()
 
 	/**
 	 * The routing that applies to one record type.
