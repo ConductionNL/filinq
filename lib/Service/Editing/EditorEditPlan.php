@@ -77,51 +77,84 @@ class EditorEditPlan {
 
 		$replacements = [];
 		foreach ($edits as $edit) {
-			$anchor = (string)($edit['anchor'] ?? '');
-			$action = (string)($edit['action'] ?? 'replace');
-			if (in_array($action, ['replace', 'delete'], true) === false) {
-				throw new RuntimeException(
-					sprintf(
-						'A "%s" edit cannot be applied through an open editor, only replacing or deleting text can. '
-						. 'Nothing was changed.',
-						$action
-					)
-				);
-			}
-
-			if (array_key_exists($anchor, $texts) === false) {
-				throw new RuntimeException(
-					sprintf('The paragraph "%s" is not in the document as it was read, so nothing was changed. Read it again.', $anchor)
-				);
-			}
-
-			$find = $texts[$anchor];
-			if (trim($find) === '') {
-				throw new RuntimeException(
-					sprintf('The paragraph "%s" has no text to find in the open editor, so nothing was changed.', $anchor)
-				);
-			}
-
-			if ($this->occurrences(needle: $find, texts: $texts) !== 1) {
-				throw new RuntimeException(
-					sprintf(
-						'The text "%s" occurs more than once in the document, so the open editor could change the wrong one. '
-						. 'Nothing was changed.',
-						$find
-					)
-				);
-			}
-
-			$replace = '';
-			if ($action === 'replace') {
-				$replace = (string)($edit['text'] ?? '');
-			}
-
-			$replacements[] = ['find' => $find, 'replace' => $replace];
-		}//end foreach
+			$replacements[] = $this->replacementFor(edit: $edit, texts: $texts);
+		}
 
 		return $replacements;
 	}//end replacements()
+
+	/**
+	 * The replacement for one anchored edit, or a refusal naming why it cannot be delivered.
+	 *
+	 * @param array{anchor?: string, action?: string, text?: string} $edit  The anchored edit.
+	 * @param array<string, string>                                 $texts The block texts, by anchor.
+	 *
+	 * @return array{find: string, replace: string} The replacement.
+	 *
+	 * @throws RuntimeException When the edit cannot be expressed as an unambiguous replacement.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	private function replacementFor(array $edit, array $texts): array {
+		$action = (string)($edit['action'] ?? 'replace');
+		if (in_array($action, ['replace', 'delete'], true) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'A "%s" edit cannot be applied through an open editor, only replacing or deleting text can. '
+					. 'Nothing was changed.',
+					$action
+				)
+			);
+		}
+
+		$find = $this->uniqueText(anchor: (string)($edit['anchor'] ?? ''), texts: $texts);
+
+		$replace = '';
+		if ($action === 'replace') {
+			$replace = (string)($edit['text'] ?? '');
+		}
+
+		return ['find' => $find, 'replace' => $replace];
+	}//end replacementFor()
+
+	/**
+	 * The text of an anchored paragraph, when it can be found exactly once in the editor.
+	 *
+	 * @param string                $anchor The paragraph's anchor.
+	 * @param array<string, string> $texts  The block texts, by anchor.
+	 *
+	 * @return string The paragraph's text.
+	 *
+	 * @throws RuntimeException When the anchor is unknown, the paragraph is empty or its text is not unique.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	private function uniqueText(string $anchor, array $texts): string {
+		if (array_key_exists($anchor, $texts) === false) {
+			throw new RuntimeException(
+				sprintf('The paragraph "%s" is not in the document as it was read, so nothing was changed. Read it again.', $anchor)
+			);
+		}
+
+		$find = $texts[$anchor];
+		if (trim($find) === '') {
+			throw new RuntimeException(
+				sprintf('The paragraph "%s" has no text to find in the open editor, so nothing was changed.', $anchor)
+			);
+		}
+
+		if ($this->occurrences(needle: $find, texts: $texts) !== 1) {
+			throw new RuntimeException(
+				sprintf(
+					'The text "%s" occurs more than once in the document, so the open editor could change the wrong one. '
+					. 'Nothing was changed.',
+					$find
+				)
+			);
+		}
+
+		return $find;
+	}//end uniqueText()
 
 	/**
 	 * How often a text occurs across all blocks, counting overlaps within a block once each.
