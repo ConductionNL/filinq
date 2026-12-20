@@ -387,26 +387,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// manually-added type is still anonymised even when its automatic
 		// detection is disabled here.
 		$entityTypes = $legalBasisProposal->getEntityTypeWhitelist();
-		// OpenRegister refuses a scan without a text layer ("no result"), so its
-		// refusal waits for the OCR fallback: when OCR ran, extraction goes on.
-		$extractionRefusal = null;
-		try {
-			(new OpenRegisterTextExtractionCall())->extractFile(extractor: $textExtractor, fileId: $fileId, force: (bool) $force, entityTypes: $entityTypes);
-		} catch (Exception $e) {
-			$extractionRefusal = $e;
-		}
-
-		// OpenRegister does no OCR, so a scan comes back without text and
-		// would read as "nothing to redact". The fallback runs OCR for it
-		// and says on the result when detection could not see the scan.
-		$ocrFields = $this->ocrFallback->afterExtraction(
-			fileId: $fileId,
-			textExtractor: $textExtractor,
-			force: $force
-		);
-		if ($extractionRefusal !== null && (($ocrFields['ocr']['ran'] ?? false) !== true)) {
-			throw $extractionRefusal;
-		}
+		$ocrFields = $this->extractWithOcrFallback(fileId: $fileId, textExtractor: $textExtractor, force: $force, entityTypes: $entityTypes);
 
 		// The review rendition (REQ-DDARW-012): the one PDF the reviewer sees.
 		// A converted rendition's text replaces the source's own for detection,
@@ -455,6 +436,43 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			$imageFields['fields']
 		);
 	}//end extractAndDetect()
+
+	/**
+	 * Run OpenRegister's extraction, then the OCR fallback for a scan without text.
+	 *
+	 * @param int        $fileId        The file.
+	 * @param mixed      $textExtractor OpenRegister's TextExtractionService.
+	 * @param mixed      $force         Whether to bypass OpenRegister's up-to-date check.
+	 * @param mixed      $entityTypes   The enabled entity types, null for all.
+	 *
+	 * @return array<string, mixed> The OCR fields for the result.
+	 *
+	 * @throws Exception OpenRegister's refusal, when OCR did not run either.
+	 */
+	private function extractWithOcrFallback(int $fileId, mixed $textExtractor, mixed $force, mixed $entityTypes): array {
+		// OpenRegister refuses a scan without a text layer ("no result"), so its
+		// refusal waits for the OCR fallback: when OCR ran, extraction goes on.
+		$extractionRefusal = null;
+		try {
+			(new OpenRegisterTextExtractionCall())->extractFile(extractor: $textExtractor, fileId: $fileId, force: (bool) $force, entityTypes: $entityTypes);
+		} catch (Exception $e) {
+			$extractionRefusal = $e;
+		}
+
+		// OpenRegister does no OCR, so a scan comes back without text and
+		// would read as "nothing to redact". The fallback runs OCR for it
+		// and says on the result when detection could not see the scan.
+		$ocrFields = $this->ocrFallback->afterExtraction(
+			fileId: $fileId,
+			textExtractor: $textExtractor,
+			force: $force
+		);
+		if ($extractionRefusal !== null && (($ocrFields['ocr']['ran'] ?? false) !== true)) {
+			throw $extractionRefusal;
+		}
+
+		return $ocrFields;
+	}//end extractWithOcrFallback()
 
 	/**
 	 * Send the extracted file to the image seam when it carries image content.
