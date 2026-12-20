@@ -88,6 +88,25 @@ class AccessiblePdfRenderer {
 			pdfa: (($options['pdfa'] ?? false) === true)
 		);
 
+		$missing = $this->missingParts(pdf: $pdf);
+		if ($missing !== []) {
+			throw $this->refusal(missing: $missing);
+		}
+
+		return $pdf;
+
+	}//end render()
+
+	/**
+	 * What the PDF lacks to count as accessible output: tags, language, title.
+	 *
+	 * @param string $pdf The PDF bytes.
+	 *
+	 * @return array<int, string> The missing parts, empty when none is.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-pdfua-accessible-output/tasks.md#task-1.3
+	 */
+	private function missingParts(string $pdf): array {
 		$missing = [];
 		if ($this->checks->isTagged(bytes: $pdf) === false) {
 			$missing[] = 'tags';
@@ -101,19 +120,27 @@ class AccessiblePdfRenderer {
 			$missing[] = 'title';
 		}
 
-		if ($missing !== []) {
-			throw new ConversionFailedException(
-				message: 'LibreOffice returned a PDF without ' . implode(', ', $missing) . '; it is not returned as accessible output.',
-				attempts: [
-					['name' => $this->libreOffice->name(), 'available' => true, 'supports' => true, 'reason' => 'output lacks ' . implode(', ', $missing)],
-				],
-				code: 502
-			);
-		}
+		return $missing;
+	}//end missingParts()
 
-		return $pdf;
-
-	}//end render()
+	/**
+	 * The refusal for a PDF that lacks accessibility parts.
+	 *
+	 * @param array<int, string> $missing The missing parts.
+	 *
+	 * @return ConversionFailedException The refusal to throw (502).
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-pdfua-accessible-output/tasks.md#task-1.3
+	 */
+	private function refusal(array $missing): ConversionFailedException {
+		return new ConversionFailedException(
+			message: 'LibreOffice returned a PDF without ' . implode(', ', $missing) . '; it is not returned as accessible output.',
+			attempts: [
+				['name' => $this->libreOffice->name(), 'available' => true, 'supports' => true, 'reason' => 'output lacks ' . implode(', ', $missing)],
+			],
+			code: 502
+		);
+	}//end refusal()
 
 	/**
 	 * The document language: the option, the template's, the instance's.
