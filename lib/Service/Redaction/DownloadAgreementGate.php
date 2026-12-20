@@ -180,15 +180,7 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 		if (trim($version) !== $current) {
 			// They accepted a text that is no longer the one in force, which
 			// happens when the terms change while somebody has the dialog open.
-			return [
-				'mayDownload' => false,
-				'gated' => true,
-				'reason' => self::VERSION_MOVED_ON,
-				'message' => $this->say(
-					message: 'The conditions changed while you were reading them. Read them again and accept.'
-				),
-				'agreement' => $this->shownTerms(agreement: $agreement),
-			];
+			return $this->versionMovedOn(agreement: $agreement);
 		}
 
 		try {
@@ -199,21 +191,57 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 				text: (string)($agreement['text'] ?? '')
 			);
 		} catch (RuntimeException $e) {
-			return [
-				'mayDownload' => false,
-				'gated' => true,
-				'reason' => self::NOT_RECORDED,
-				'message' => $this->say(
-					message: 'Your acceptance could not be recorded, so the file was not downloaded. '
-						.'Try again in a moment.'
-				),
-				'error' => $e->getMessage(),
-			];
+			return $this->notRecorded(error: $e);
 		}
 
 		return ['mayDownload' => true, 'gated' => true, 'acceptedVersion' => $current];
 
 	}//end accept()
+
+	/**
+	 * The refusal for an acceptance of terms that are no longer in force; it shows the current terms.
+	 *
+	 * @param array<string, mixed> $agreement The agreement in force.
+	 *
+	 * @return array<string, mixed> `mayDownload` false, the reason and the terms to read again.
+	 *
+	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 */
+	private function versionMovedOn(array $agreement): array {
+		return [
+			'mayDownload' => false,
+			'gated' => true,
+			'reason' => self::VERSION_MOVED_ON,
+			'message' => $this->say(
+				message: 'The conditions changed while you were reading them. Read them again and accept.'
+			),
+			'agreement' => $this->shownTerms(agreement: $agreement),
+		];
+
+	}//end versionMovedOn()
+
+	/**
+	 * The refusal when an acceptance could not be written: no record, no download.
+	 *
+	 * @param RuntimeException $error Why the write failed.
+	 *
+	 * @return array<string, mixed> `mayDownload` false, the reason and the error.
+	 *
+	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 */
+	private function notRecorded(RuntimeException $error): array {
+		return [
+			'mayDownload' => false,
+			'gated' => true,
+			'reason' => self::NOT_RECORDED,
+			'message' => $this->say(
+				message: 'Your acceptance could not be recorded, so the file was not downloaded. '
+					.'Try again in a moment.'
+			),
+			'error' => $error->getMessage(),
+		];
+
+	}//end notRecorded()
 
 	/**
 	 * The answer when the store could not be read at all.
