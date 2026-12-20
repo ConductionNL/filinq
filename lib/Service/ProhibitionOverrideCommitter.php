@@ -240,6 +240,24 @@ class ProhibitionOverrideCommitter {
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function auditRefusal(array $auditEntry, Throwable $failure): RuntimeException {
+		$this->logAuditFailure(auditEntry: $auditEntry, failure: $failure);
+
+		return new RuntimeException(
+			'ProhibitionGate: refusing to commit override without audit entry: ' . $failure->getMessage(),
+			500,
+			$failure
+		);
+	}//end auditRefusal()
+
+	/**
+	 * Log an audit entry that could not be written.
+	 *
+	 * @param array<string, mixed> $auditEntry The audit record that could not be written.
+	 * @param Throwable            $failure    The write failure.
+	 *
+	 * @return void
+	 */
+	private function logAuditFailure(array $auditEntry, Throwable $failure): void {
 		$this->logger->error(
 			'ProhibitionGate: failed to write audit entry — aborting override commit',
 			[
@@ -250,12 +268,7 @@ class ProhibitionOverrideCommitter {
 			]
 		);
 
-		return new RuntimeException(
-			'ProhibitionGate: refusing to commit override without audit entry: ' . $failure->getMessage(),
-			500,
-			$failure
-		);
-	}//end auditRefusal()
+	}//end logAuditFailure()
 
 	/**
 	 * PATCH the OpenRegister EntityRelation with skipAnonymization=true.

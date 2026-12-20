@@ -109,20 +109,27 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 			return [];
 		}
 
-		$rows = $this->repository->listBySchema(schema: self::SCHEMA_DICTIONARY);
-		$accessible = array_values(
+		return array_map(
+			fn (array $record): array => $this->enrichWithTermCount(dictionary: $record),
+			$this->accessibleDictionaries()
+		);
+
+	}//end listDictionaries()
+
+	/**
+	 * The dictionaries the caller's organisations may see.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function accessibleDictionaries(): array {
+		return array_values(
 			array_filter(
-				$rows,
+				$this->repository->listBySchema(schema: self::SCHEMA_DICTIONARY),
 				fn (array $record): bool => $this->accessGate->callerHasAccess(record: $record)
 			)
 		);
 
-		return array_map(
-			fn (array $record): array => $this->enrichWithTermCount(dictionary: $record),
-			$accessible
-		);
-
-	}//end listDictionaries()
+	}//end accessibleDictionaries()
 
 	/**
 	 * Get a single dictionary, organisation-gated.
