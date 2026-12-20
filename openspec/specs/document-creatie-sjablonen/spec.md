@@ -274,6 +274,8 @@ The system MUST expose REST API endpoints for single and bulk document generatio
 - AND the job can be queried via GET /api/documents/jobs/{jobId}
 
 #### Scenario: HTML preview (document Generation API)
+
+<!-- @e2e exclude covered by tests/unit/Controller/DocumentControllerTest.php::testPreviewReturnsHtmlAndWarnings + tests/unit/Controller/DocumentControllerPreviewTraceTest.php::testPreviewAnswersHtmlAndWarnings + tests/unit/Service/DocumentServiceTest.php::testGeneratePreviewReturnsHtml (phpunit) — an API answer; the tests assert POST api/documents/generate/preview answers 200 with the rendered html and warnings and that the PDF renderer is never called -->
 - GIVEN an authenticated user
 - WHEN POST /api/documents/generate/preview is called
 - THEN the rendered HTML is returned without producing final output
