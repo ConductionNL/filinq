@@ -147,38 +147,85 @@ class EntityCatalogue {
 		}
 
 		try {
-			$count = $this->db->getQueryBuilder();
-			$count->select($count->func()->count('*', 'total'))->from(self::ENTITIES, 'e');
-			$this->scopeTo(qb: $count, scope: $scope);
-			$this->filter(qb: $count, query: $query);
-			$result = $count->executeQuery();
-			$total = (int) $result->fetchOne();
-			$result->closeCursor();
-
-			$rows = $this->db->getQueryBuilder();
-			$rows->select('e.id', 'e.uuid', 'e.type', 'e.value', 'e.category')->from(self::ENTITIES, 'e');
-			$this->scopeTo(qb: $rows, scope: $scope);
-			$this->filter(qb: $rows, query: $query);
-			$rows->orderBy('e.detected_at', 'DESC')->setMaxResults($query->limit)->setFirstResult($query->offset);
-			$result = $rows->executeQuery();
-			$entities = $result->fetchAll();
-			$result->closeCursor();
+			$total = $this->countMatches(scope: $scope, query: $query);
+			$entities = $this->pageOfMatches(scope: $scope, query: $query);
 		} catch (Throwable $e) {
 			throw new EntitySearchRefusedException(
 				reason: EntitySearchRefusedException::REASON_CATALOGUE_UNAVAILABLE,
 				message: 'The entity catalogue could not be searched: ' . $e->getMessage()
 			);
-		}//end try
+		}
 
+		return ['results' => $this->withOccurrences(entities: $entities), 'total' => $total];
+
+	}//end search()
+
+	/**
+	 * Count the entities in scope that match the filters.
+	 *
+	 * @param array<int, string>|null $scope The organisations, null for all.
+	 * @param EntitySearchQuery       $query The filters.
+	 *
+	 * @return int The number of matches.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-entity-search/tasks.md#task-2.1
+	 */
+	private function countMatches(?array $scope, EntitySearchQuery $query): int {
+		$count = $this->db->getQueryBuilder();
+		$count->select($count->func()->count('*', 'total'))->from(self::ENTITIES, 'e');
+		$this->scopeTo(qb: $count, scope: $scope);
+		$this->filter(qb: $count, query: $query);
+		$result = $count->executeQuery();
+		$total = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $total;
+
+	}//end countMatches()
+
+	/**
+	 * Read one page of matching entities, newest detection first.
+	 *
+	 * @param array<int, string>|null $scope The organisations, null for all.
+	 * @param EntitySearchQuery       $query The filters and page.
+	 *
+	 * @return array<int, array<string, mixed>> The entity rows.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-entity-search/tasks.md#task-2.1
+	 */
+	private function pageOfMatches(?array $scope, EntitySearchQuery $query): array {
+		$rows = $this->db->getQueryBuilder();
+		$rows->select('e.id', 'e.uuid', 'e.type', 'e.value', 'e.category')->from(self::ENTITIES, 'e');
+		$this->scopeTo(qb: $rows, scope: $scope);
+		$this->filter(qb: $rows, query: $query);
+		$rows->orderBy('e.detected_at', 'DESC')->setMaxResults($query->limit)->setFirstResult($query->offset);
+		$result = $rows->executeQuery();
+		$entities = $result->fetchAll();
+		$result->closeCursor();
+
+		return $entities;
+
+	}//end pageOfMatches()
+
+	/**
+	 * The public fields of each entity row, with how often it occurs.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The entity rows.
+	 *
+	 * @return array<int, array<string, mixed>> The results.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-entity-search/tasks.md#task-2.1
+	 */
+	private function withOccurrences(array $entities): array {
 		$counts = $this->relationCounts(entityIds: array_map(static fn (array $row): int => (int) $row['id'], $entities));
 		$results = [];
 		foreach ($entities as $row) {
 			$results[] = $this->entityFields(row: $row) + ['occurrences' => ($counts[(int) $row['id']] ?? 0)];
 		}
 
-		return ['results' => $results, 'total' => $total];
+		return $results;
 
-	}//end search()
+	}//end withOccurrences()
 
 	/**
 	 * One entity and its occurrences, or null when the caller may not see it.
