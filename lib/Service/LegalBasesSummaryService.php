@@ -289,27 +289,8 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 		// No second label-resolution pass needed here.
 		$aggregated = $this->aggregateForDossier(perFile: $perFile, labelMap: []);
 
-		// Distinct grondslagen assigned across every file in the dossier, with
-		// their Woo Art. 5 toelichting — rendered as a legend under the table.
-		$allEntities = [];
-		foreach ($perFile as $fileRow) {
-			foreach ($fileRow['entities'] as $entity) {
-				$allEntities[] = $entity;
-			}
-		}
-
 		$pdfBytes = $this->pdfWriter->renderDossierPdf(
-			data: [
-				'dossier' => [
-					'name' => (string)($dossier['name'] ?? ''),
-					'description' => (string)($dossier['description'] ?? ''),
-					'checkedOn' => (string)($dossier['checkedOn'] ?? ''),
-				],
-				'generatedAt' => date('c'),
-				'rows' => $aggregated['rows'],
-				'totals' => $aggregated['totals'],
-				'bases' => $this->collectAssignedBases(entities: $allEntities),
-			],
+			data: $this->dossierPdfData(dossier: $dossier, perFile: $perFile, aggregated: $aggregated),
 			dossierUuid: $dossierUuid
 		);
 
@@ -332,6 +313,41 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 
 		return $summaryFile;
 	}//end renderDossierSummary()
+
+	/**
+	 * The data of a dossier's summary PDF: the dossier, its rows and totals, and the legend of assigned bases.
+	 *
+	 * Distinct grondslagen assigned across every file in the dossier, with
+	 * their Woo Art. 5 toelichting, are rendered as a legend under the table.
+	 *
+	 * @param array<string, mixed>             $dossier    The dossier's context.
+	 * @param array<int, array<string, mixed>> $perFile    The per-file rows, each with its entities.
+	 * @param array<string, mixed>             $aggregated The rows and totals across files.
+	 *
+	 * @return array<string, mixed> The PDF data.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
+	 */
+	private function dossierPdfData(array $dossier, array $perFile, array $aggregated): array {
+		$allEntities = [];
+		foreach ($perFile as $fileRow) {
+			foreach ($fileRow['entities'] as $entity) {
+				$allEntities[] = $entity;
+			}
+		}
+
+		return [
+			'dossier' => [
+				'name' => (string)($dossier['name'] ?? ''),
+				'description' => (string)($dossier['description'] ?? ''),
+				'checkedOn' => (string)($dossier['checkedOn'] ?? ''),
+			],
+			'generatedAt' => date('c'),
+			'rows' => $aggregated['rows'],
+			'totals' => $aggregated['totals'],
+			'bases' => $this->collectAssignedBases(entities: $allEntities),
+		];
+	}//end dossierPdfData()
 
 	/**
 	 * Pair a dossier ranking with localized TYPE labels to form the map.
