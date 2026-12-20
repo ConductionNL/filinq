@@ -80,14 +80,60 @@ class PrintJobRepository implements PrintJobRepositoryInterface {
 			$uuid = null;
 		}
 
+		$stored = $this->write(job: $job, uuid: $uuid);
+
+		return $this->keepAskedUuid(job: $this->storedFields(row: $stored), uuid: $uuid);
+
+	}//end save()
+
+	/**
+	 * How a print job is written: into its schema, under the uuid asked for, without an owner of its own.
+	 *
+	 * @param string|null $uuid The uuid to write under, or null for a new job.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(?string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+			uuid: $uuid,
+			actor: new SaveActor(unowned: true)
+		);
+
+	}//end saveOptions()
+
+	/**
+	 * The stored job, carrying the uuid asked for when the store answered without one.
+	 *
+	 * @param array<string, mixed> $job  The stored job.
+	 * @param string|null          $uuid The uuid asked for.
+	 *
+	 * @return array<string, mixed> The job.
+	 */
+	private function keepAskedUuid(array $job, ?string $uuid): array {
+		if (($job['uuid'] ?? '') === '' && $uuid !== null) {
+			$job['uuid'] = $uuid;
+		}
+
+		return $job;
+
+	}//end keepAskedUuid()
+
+	/**
+	 * Writes the job through OpenRegister, turning any failure into a RuntimeException.
+	 *
+	 * @param array<string, mixed> $job  The job fields, without uuid.
+	 * @param string|null          $uuid The uuid to write under, or null for a new job.
+	 *
+	 * @return mixed What OpenRegister stored.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function write(array $job, ?string $uuid): mixed {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			return $this->objectResolver->resolve()->saveObject(
 				object: $job,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
-					uuid: $uuid,
-					actor: new SaveActor(unowned: true)
-				),
+				options: $this->saveOptions(uuid: $uuid),
 				_rbac: false
 			);
 		} catch (Throwable $e) {
@@ -98,14 +144,7 @@ class PrintJobRepository implements PrintJobRepositoryInterface {
 			);
 		}
 
-		$normalised = $this->storedFields(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
-
-	}//end save()
+	}//end write()
 
 	/**
 	 * Find one job by its uuid.

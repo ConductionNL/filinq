@@ -366,13 +366,59 @@ class IntakeRepository implements IntakeRepositoryInterface {
 		unset($document['uuid']);
 		$document = array_diff_key($document, array_flip(self::READ_ONLY_FIELDS));
 
+		$stored = $this->write(document: $document, uuid: $uuid);
+
+		return $this->keepAskedUuid(document: $this->normalise(row: $stored), uuid: $uuid);
+
+	}//end save()
+
+	/**
+	 * How an intake document is written: into its schema, under the uuid asked for.
+	 *
+	 * @param string|null $uuid The uuid to write under, or null for a new document.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(?string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+			uuid: $uuid
+		);
+
+	}//end saveOptions()
+
+	/**
+	 * The stored document, carrying the uuid asked for when the store answered without one.
+	 *
+	 * @param array<string, mixed> $document The stored document.
+	 * @param string|null          $uuid     The uuid asked for.
+	 *
+	 * @return array<string, mixed> The document.
+	 */
+	private function keepAskedUuid(array $document, ?string $uuid): array {
+		if (($document['uuid'] ?? '') === '' && $uuid !== null) {
+			$document['uuid'] = $uuid;
+		}
+
+		return $document;
+
+	}//end keepAskedUuid()
+
+	/**
+	 * Writes the intake document through OpenRegister, logging and rethrowing any failure.
+	 *
+	 * @param array<string, mixed> $document The document fields, without uuid or read-only fields.
+	 * @param string|null          $uuid     The uuid to write under, or null for a new document.
+	 *
+	 * @return mixed What OpenRegister stored.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function write(array $document, ?string $uuid): mixed {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			return $this->objectResolver->resolve()->saveObject(
 				object: $document,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $uuid
-				)
+				options: $this->saveOptions(uuid: $uuid)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -387,14 +433,7 @@ class IntakeRepository implements IntakeRepositoryInterface {
 			);
 		}//end try
 
-		$normalised = $this->normalise(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
-
-	}//end save()
+	}//end write()
 
 	/**
 	 * Search intake documents on equality filters.
