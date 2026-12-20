@@ -71,12 +71,16 @@ paragraph.
 
 #### Scenario: Unsaved changes are flushed first
 
+<!-- @e2e exclude covered by tests/vitest/editorDelivery.spec.js::reads only after the editor saved + tests/vitest/editorDelivery.spec.js::does not read when the save failed (vitest) — the flush ordering is asserted against a fake connector without a browser; the tests assert the document is read only after the editor's save and not at all when the save is refused -->
+
 - **GIVEN** a document with unsaved changes in the editor
 - **WHEN** an agent is asked to edit it
 - **THEN** the editor MUST be asked to save before the document is read
 - **AND** the edit MUST be computed from the post-flush content
 
 #### Scenario: A stale target fails loudly
+
+<!-- @e2e exclude covered by tests/vitest/editorDelivery.spec.js::fails loudly naming a target that is gone, and changes nothing (vitest) — the delivery logic is asserted against a fake connector without a browser; the test asserts the error names the missing text, nothing was changed and no approximate location was used -->
 
 - **GIVEN** an edit whose target text no longer matches the document
 - **WHEN** delivery is attempted
@@ -93,6 +97,8 @@ edits survive unrelated typing; positional ones silently corrupt the document wh
 anything earlier changes length.
 
 #### Scenario: Typing elsewhere does not misplace the edit
+
+<!-- @e2e exclude covered by tests/vitest/editorDelivery.spec.js::survives typing elsewhere, because it matches text not positions (vitest) — the delivery logic is asserted against a fake connector without a browser; the test types a new sentence before the target and asserts the intended text is still the one replaced -->
 
 - **GIVEN** an edit prepared for a document
 - **AND** the user types in an unrelated paragraph before it is applied

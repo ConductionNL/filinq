@@ -68,6 +68,8 @@ The method SHALL use `OCA\OpenRegister\Service\ObjectService` retrieved via `get
 
 #### Scenario: First anonymisation creates a new link record
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationLinkServiceTest.php::testRecordAnonymizationLinkCreatesNewRecord (phpunit) — a service rule with no rendered surface; the test asserts that with no existing record saveObject receives runCount 1 and sourceFileId 42 and the saved id comes back as anonymizationLinkId (the lookup goes through the slug-based search, not searchObjects with an array query) -->
+
 - **GIVEN** no `anonymizationLink` record exists with `sourceFileId = 42`
 - **WHEN** `anonymizeDocument` completes successfully for file 42
 - **THEN** `recordAnonymizationLink` SHALL call `objectService->searchObjects` with `['@self' => ['register' => 'document', 'schema' => 'anonymizationLink'], 'sourceFileId' => 42]`
@@ -75,6 +77,8 @@ The method SHALL use `OCA\OpenRegister\Service\ObjectService` retrieved via `get
 - **AND** `$resultInfo` SHALL contain an `anonymizationLinkId` key with the saved object's id
 
 #### Scenario: Re-anonymisation updates existing record and increments runCount
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationLinkServiceTest.php::testRecordAnonymizationLinkUpdatesExistingRecord + tests/unit/Service/AnonymizationLinkServiceTest.php::testALinkOfAnotherFileIsNotUpdated (phpunit) — a service rule with no rendered surface; the tests assert the existing @self is kept, runCount goes 1 to 2 and anonymizedFileId, file name, path and replacementCount follow the new run -->
 
 - **GIVEN** an `anonymizationLink` record exists for `sourceFileId = 42` with `runCount: 1`
 - **WHEN** `anonymizeDocument` completes successfully for file 42 a second time

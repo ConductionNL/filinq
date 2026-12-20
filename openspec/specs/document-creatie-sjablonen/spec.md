@@ -251,11 +251,15 @@ Templates MUST support versioning so that generated documents can reference the 
 The system MUST expose REST API endpoints for single and bulk document generation, preview, and job status.
 
 #### Scenario: Single document generation
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateDocumentPdf (phpunit) — the endpoint is a thin wrapper without a rendered surface; the test asserts a generated PDF comes back with its format, content and metadata -->
 - GIVEN an authenticated user
 - WHEN POST /api/documents/generate is called with templateId and data references
 - THEN the document is generated and returned with metadata
 
 #### Scenario: Bulk document generation
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateBulkAsyncForLargeBatch + tests/unit/Service/DocumentServiceTest.php::testJobStatusIsStoredAndReadBack (phpunit) — no rendered surface; the tests assert a large batch is queued with a job id and total, and that the job status is stored and read back by id -->
 - GIVEN an authenticated user with 20 object IDs
 - WHEN POST /api/documents/generate/bulk is called
 - THEN a job ID is returned for async processing
@@ -1087,6 +1091,8 @@ SHALL render through the integriq document generation source of that slug.
 Any other value SHALL be refused with HTTP 400 naming the value.
 
 #### Scenario: no engine renders as before
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceVendorEngineTest.php::testWithoutAnEngineFilinqRenders (phpunit) — a service rule with no rendered surface; the test asserts a generation without options.engine (or with engine filinq) renders with filinq's own renderer, never calls the vendor and logs it as generated -->
 - **GIVEN** a published template
 - **WHEN** a document is generated without `options.engine`
 - **THEN** filinq renders it with its own engine, exactly as before
@@ -1114,6 +1120,8 @@ source. A vendor render SHALL NOT fall back to filinq's own engine.
 - @e2e exclude cross-app typed events; covered by PHPUnit with a stubbed event answer
 
 #### Scenario: integriq refuses
+
+<!-- @e2e exclude covered by tests/unit/Service/Vendor/VendorRenderServiceTest.php::testARefusalRefusesTheCallNamingTheSource (phpunit) — a service rule with no rendered surface; the test asserts a refusal from the source is raised as a 502 naming the source and its reason and that nothing is logged as generated -->
 - **GIVEN** integriq answers the request with a refusal
 - **WHEN** the render runs
 - **THEN** the call is refused naming the source, and nothing is rendered by filinq's engine

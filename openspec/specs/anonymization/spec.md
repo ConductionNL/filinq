@@ -415,6 +415,8 @@ The anonymise endpoint payload MUST accept an optional top-level `outputFormat` 
 
 #### Scenario: Tenant default `preserve` reverses the default
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testTenantDefaultPreserveAppliedWhenOutputFormatAbsent (phpunit) — a controller rule with no rendered surface; the test asserts an anonymise request without outputFormat under a preserve tenant default runs the service with outputFormat preserve, which keeps the native format -->
+
 - **GIVEN** the tenant default is `preserve` (admin override)
 - **AND** an anonymise request without `outputFormat`
 - **WHEN** the endpoint processes the request
@@ -530,6 +532,8 @@ The flag MUST be honoured for both the per-document anonymise endpoint and the b
 
 #### Scenario: appendBasisSummary omitted preserves pre-change behaviour
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeFlagDefaultsToFalse (phpunit) — a controller rule with no rendered surface; the test asserts a request without appendBasisSummary runs only the plain anonymise entry point (never the summary variant), so no summary is rendered, appended or saved -->
+
 - **GIVEN** an anonymise request with no `appendBasisSummary` field (or `appendBasisSummary: false`)
 - **WHEN** the endpoint processes the request
 - **THEN** no summary is rendered
@@ -578,6 +582,8 @@ Pre-change callers that don't set `appendBasisSummary` MUST see behaviour identi
 
 #### Scenario: Pre-change client unaffected
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeFlagDefaultsToFalse (phpunit) — a controller rule with no rendered surface; the test asserts a request that does not send appendBasisSummary runs only the plain anonymise entry point with the unchanged options and answers 200 with the service's result, so no summary work runs -->
+
 - **GIVEN** a pre-change client that doesn't send `appendBasisSummary`
 - **WHEN** the client performs an anonymise call
 - **THEN** the response shape is unchanged
@@ -593,12 +599,16 @@ Filinq MUST NOT persist bases locally. Single source of truth: the `EntityRelati
 
 #### Scenario: Anonymise request without bases works exactly as before
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeSucceedsWhenBasesAbsent (phpunit) — a controller rule with no rendered surface; the test asserts a payload entity without a bases field is answered 200 by the plain anonymise path, as before the change -->
+
 - **GIVEN** an anonymise request payload with entities that have no `bases` field
 - **WHEN** Filinq's controller processes it
 - **THEN** the call MUST succeed
 - **AND** behaviour MUST match the pre-change `anonymization` capability exactly
 
 #### Scenario: Stray `bases` field on a payload entry is silently ignored
+
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeSucceedsWhenBasesIsValidStringArray + tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeIgnoresStrayNonArrayBases (phpunit) — a controller rule with no rendered surface; the tests assert a payload entry carrying a bases field is answered 200 without an error, with the field reported under ignoredFields, and that the controller writes no relation -->
 
 - **GIVEN** a caller still using the old contract sends `entities: [{text: "Jan Janssen", entityType: "PERSON", key: "x", bases: ["uuid-a"]}]`
 - **WHEN** Filinq's controller processes it

@@ -116,6 +116,8 @@ OpenRegister object and the PDF as a file, never as app configuration.
 
 #### Scenario: Somebody else's jobs stay out of the list
 
+<!-- @e2e exclude covered by tests/unit/Service/PrintJobServiceTest.php::testTheListHoldsOnlyTheCallersJobs (phpunit) — the list is a service rule; the test creates a job for each of two handlers and asserts the list for one holds only that handler's job -->
+
 - GIVEN two handlers who each sent a job
 - WHEN one opens the Print jobs page
 - THEN only their own job is listed

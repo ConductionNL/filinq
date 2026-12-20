@@ -63,6 +63,8 @@ Consent records progress through defined status transitions for consent, notific
 - AND the updated record is returned with the new status
 
 #### Scenario: Record an objection
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentStatusEventsTest.php::testAnObjectionIsDatedWhenItIsRecorded (phpunit) — a lifecycle hook with no rendered surface; the test asserts the objection_received status, the objectionReceivedAt datetime and the stored objectionReason -->
 - GIVEN a consent record with pending status
 - WHEN the entity submits an objection with a reason
 - THEN consentStatus transitions to "objection_received"

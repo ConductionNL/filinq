@@ -130,6 +130,8 @@ When the EML backend is the active path, mPDF MUST be configured with the approp
 
 #### Scenario: EML assembly output declares PDF/A-3b
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testTheAssembledPdfDeclaresPdfA3bAndEmbedsNothing (phpunit) — a service rule with no rendered surface; the test reads the assembled PDF's XMP metadata for pdfaid part 3 and conformance B and asserts no embedded attachment file is present -->
+
 - **WHEN** the assembly produces an output file
 - **THEN** the file's PDF metadata indicates PDF/A-3b conformance (verified via `pdfinfo` or `verapdf`)
 - **AND** the PDF contains no embedded original attachment files
@@ -340,6 +342,8 @@ When the redacted HTML body contains `<img src="cid:<contentId>">`, the assembly
 
 #### Scenario: Broken cid reference renders mPDF placeholder
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeRendererTest.php::testRenderResolvesInlineImagesInAnHtmlBody (phpunit) — a service rule with no rendered surface; the test asserts an unresolved cid reference is left in the HTML for mPDF to draw its missing-image placeholder and is logged once at debug level, while the resolvable ones become data URIs, and the EML assembly test asserts the assembled PDF still renders -->
+
 - **GIVEN** redacted HTML referencing `cid:missing@example` with no map entry
 - **WHEN** the assembly runs
 - **THEN** the rendered page shows mPDF's missing-image placeholder
@@ -355,6 +359,8 @@ A `redactedContent` attachment whose MIME is NOT renderable MUST get a placehold
 
 #### Scenario: Redacted PDF attachment renders as appended pages, no verbatim embedding
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testARedactedPdfAttachmentAddsADividerAndItsPagesWithoutEmbedding + tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider (phpunit) — a service rule with no rendered surface; the tests assert a divider with the 1-based index and file name is written, the assembled PDF grows by the divider and the attachment's page after the envelope, and carries no embedded file -->
+
 - **GIVEN** OR's result with a renderable PDF attachment `bijlage-1.pdf` carrying `redactedContent`
 - **AND** `append_attachment_pages: true`
 - **WHEN** the assembly runs
@@ -363,6 +369,8 @@ A `redactedContent` attachment whose MIME is NOT renderable MUST get a placehold
 - **AND** the resulting PDF/A-3b contains NO embedded file attachment for the original bytes
 
 #### Scenario: Redacted image attachment renders as a single page
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testARedactedImageAttachmentIsOneDividerAndOnePage (phpunit) — a service rule with no rendered surface; the test asserts a renderable image attachment adds a divider page and exactly one image page after the envelope -->
 
 - **GIVEN** OR's result with a renderable image attachment carrying `redactedContent`
 - **WHEN** the assembly runs (default config)
@@ -470,6 +478,8 @@ The assembly MUST NOT abandon the entire conversion on partial failures, and MUS
 - @e2e exclude server-side failure path with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testConvertOrFailureThrowsNoFallback, testConvertNonObjectResultThrows)
 
 #### Scenario: One redacted attachment fails to render — others still render
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testOneCorruptAttachmentAmongThreeLeavesTheOthersRendered + tests/unit/Service/EmlPdfAssemblyDividerTest.php::testAppendOffAndRenderFailure (phpunit) — a service rule with no rendered surface; the tests assert a corrupt attachment among three leaves the other two with their divider and page, adds its own divider and notice page, embeds nothing and still returns the assembled PDF -->
 
 - **GIVEN** OR's result with three renderable redacted attachments where one fails to render (e.g. corrupted redacted PDF)
 - **WHEN** the assembly runs

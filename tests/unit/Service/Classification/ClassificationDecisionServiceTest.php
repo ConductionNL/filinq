@@ -164,8 +164,13 @@ class ClassificationDecisionServiceTest extends TestCase {
 		// The dossier's folder exists only in another user's tree.
 		$this->dossierFolder(userId: 'bram', dossier: 'dossier-1', folderId: 900);
 
-		$this->assertSame('recorded', $this->decisions()->confirm(fileId: 1, userId: 'annemarie', choices: [])['filing']);
-		$this->assertSame('recorded', $this->decisions()->confirm(fileId: 2, userId: 'annemarie', choices: [])['filing']);
+		$unreachable = $this->decisions()->confirm(fileId: 1, userId: 'annemarie', choices: []);
+		$gone        = $this->decisions()->confirm(fileId: 2, userId: 'annemarie', choices: []);
+		$this->assertSame('recorded', $unreachable['filing']);
+		$this->assertSame('recorded', $gone['filing']);
+		// The association is kept even though the file stayed where it was.
+		$this->assertSame(['confirmed', 'dossier-1'], [$unreachable['status'], $unreachable['confirmedDossier']]);
+		$this->assertSame(['confirmed', 'dossier-gone'], [$gone['status'], $gone['confirmedDossier']]);
 		$this->assertSame([], $this->moves);
 
 	}//end testAnUnreachableDossierIsRecordedNotMoved()

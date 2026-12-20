@@ -134,12 +134,16 @@ The anonymise request payload MUST accept an optional top-level `acknowledgedOve
 
 #### Scenario: Override array is optional
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizeOverrideListTest.php (phpunit) — a body without acknowledgedOverrides validates without error and carries an empty override list -->
+
 - **GIVEN** a request payload with no `acknowledgedOverrides` field
 - **WHEN** the endpoint processes the request
 - **THEN** the request is treated as having an empty override array
 - **AND** processing continues normally
 
 #### Scenario: Override array sent on first request
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizeOverrideListTest.php (phpunit) — overrides on a first request are validated by the same rules: a well-formed one passes through, a malformed one is refused with 400 -->
 
 - **GIVEN** a request payload that includes `acknowledgedOverrides: [{ruleId: "R-X", entityId: 7, reason: "low confidence false positive"}]`
 - **AND** the operator has not previously hit a 422 for this file

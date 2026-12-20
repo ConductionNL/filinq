@@ -181,6 +181,8 @@ The matcher consulted at this endpoint MUST be the same `PolicyMatchService` use
 
 #### Scenario: Highest-confidence reading is used across the batch
 
+<!-- @e2e exclude covered by tests/unit/Service/EntityConsolidationProhibitionTest.php::testTheHighestConfidenceAcrossTheFilesDecidesHighConfidence (phpunit) — no rendered surface; the test reads one entity at 0.78, 0.91 and 0.62 in three files against a 0.85 threshold and asserts highestConfidence 0.91, fileCount 3 and prohibitionMatch.highConfidence true -->
+
 - **GIVEN** an entity detected in three files within a batch at confidences 0.62, 0.78, 0.91
 - **AND** the entity matches a prohibition rule
 - **AND** the configured threshold is 0.85

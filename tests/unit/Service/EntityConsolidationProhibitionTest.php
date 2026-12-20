@@ -282,6 +282,55 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	}//end testHighConfidenceTrueAtThresholdBoundary()
 
 	/**
+	 * The highest reading across the files of a batch decides high-confidence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md
+	 */
+	public function testTheHighestConfidenceAcrossTheFilesDecidesHighConfidence(): void {
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig->method('getValueFloat')->willReturn(0.85);
+
+		$policyMatch = $this->createMock(PolicyMatchService::class);
+		$policyMatch->method('matchProhibitionHint')->willReturn(['ruleId' => 'R-X', 'ruleName' => 'Beschermde Getuige A']);
+		$basesResolver = $this->createMock(BasesResolverService::class);
+		$basesResolver->method('resolveBasesForBatch')->willReturn([]);
+
+		$mapper = $this->getMockBuilder(\stdClass::class)->addMethods(['findEntitiesForFile'])->getMock();
+		$mapper->method('findEntitiesForFile')->willReturnOnConsecutiveCalls(
+			[['entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen', 'confidence' => 0.78]],
+			[['entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen', 'confidence' => 0.91]],
+			[['entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen', 'confidence' => 0.62]]
+		);
+		$this->container->method('get')->willReturn($mapper);
+		$service = new EntityConsolidationService(
+			openRegister: new OpenRegisterAccess(apps: $this->appManager, container: $this->container),
+			logger: $this->logger,
+			wooProfile: $this->wooProfile,
+			policyMatch: $policyMatch,
+			basesResolver: $basesResolver,
+			appConfig: $this->appConfig
+		);
+
+		$batch = [
+			'status' => 'review',
+			'files'  => [
+				['fileId' => 1, 'status' => 'extracted'],
+				['fileId' => 2, 'status' => 'extracted'],
+				['fileId' => 3, 'status' => 'extracted'],
+			],
+		];
+		$result = $service->consolidateEntities(batch: $batch);
+
+		$this->assertCount(expectedCount: 1, haystack: $result);
+		$this->assertSame(expected: 3, actual: $result[0]['fileCount']);
+		$this->assertEqualsWithDelta(expected: 0.91, actual: $result[0]['highestConfidence'], delta: 0.0001);
+		$this->assertTrue($result[0]['prohibitionMatch']['highConfidence']);
+
+	}//end testTheHighestConfidenceAcrossTheFilesDecidesHighConfidence()
+
+	/**
 	 * The threshold is read under the key the spec and the review screen use:
 	 * at 0.95 there, a 0.90 match is no longer high-confidence.
 	 *

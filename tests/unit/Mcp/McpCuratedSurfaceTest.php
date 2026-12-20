@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Mcp;
 
-use OCA\Filinq\Mcp\FilinqScannableServices;
+use OCA\Filinq\Service\Mcp\FilinqScannableServices;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -32,7 +32,7 @@ use ReflectionClass;
 /**
  * Reads every #[McpTool] on the classes OpenRegister may scan, as its scanner does.
  *
- * @covers \OCA\Filinq\Mcp\FilinqScannableServices
+ * @covers \OCA\Filinq\Service\Mcp\FilinqScannableServices
  */
 class McpCuratedSurfaceTest extends TestCase {
 

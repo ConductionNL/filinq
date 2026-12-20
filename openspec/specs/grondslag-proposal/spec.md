@@ -51,6 +51,8 @@ The Filinq admin settings panel SHALL present, for each available entity type, a
 The set of entity types offered in the selector SHALL come from a curated list maintained within Filinq, seeded from the entity types the configured anonymiser backend is known to emit. The list SHALL be available without contacting the backend. (Sourcing the list live from the backend is a planned enhancement, dependent on the backend exposing a supported-types endpoint; see design.md.)
 
 #### Scenario: Selector lists the curated entity types
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testGetSelectableEntityTypesReturnsCuratedList (phpunit) — a service rule with no rendered surface; the test asserts PERSON, EMAIL, BSN, LOCATION and KENTEKEN are listed by a service built without any anonymiser backend or container -->
 - **WHEN** the administrator opens the grondslag settings
 - **THEN** the curated entity types (e.g. PERSON, LOCATION, ORGANIZATION, EMAIL, BSN) are listed for mapping
 - **AND** rendering the list requires no call to the anonymiser backend

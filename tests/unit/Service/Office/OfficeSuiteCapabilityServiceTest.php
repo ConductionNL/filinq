@@ -161,6 +161,42 @@ class OfficeSuiteCapabilityServiceTest extends TestCase {
 	}//end testTransportFailureResolvesAbsent()
 
 	/**
+	 * REQ: the probe is bounded, so an endpoint that does not answer costs a
+	 * short wait and then resolves absent without raising.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md
+	 */
+	public function testTheProbeIsBoundedAndNeverRaises(): void {
+		$options = [];
+		$client  = $this->createMock(IClient::class);
+		$client->method('get')->willReturnCallback(
+			function (string $uri, array $opts) use (&$options): never {
+				$options[] = $opts;
+				throw new RuntimeException('Operation timed out');
+			}
+		);
+
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+		$service = new OfficeSuiteCapabilityService(clientService: $clientService, logger: $this->createMock(LoggerInterface::class));
+
+		$wopi      = $service->probe(checkFileInfoUrl: 'http://suite/wopi/files/1');
+		$discovery = $service->probeDiscovery(discoveryUrl: 'http://suite/hosting/discovery');
+
+		$this->assertFalse($wopi['available']);
+		$this->assertFalse($discovery['available']);
+		$this->assertCount(expectedCount: 2, haystack: $options);
+		foreach ($options as $opts) {
+			$this->assertGreaterThan(expected: 0, actual: $opts['timeout']);
+			$this->assertLessThanOrEqual(expected: 10, actual: $opts['timeout']);
+			$this->assertLessThanOrEqual(expected: 10, actual: $opts['connect_timeout']);
+		}
+
+	}//end testTheProbeIsBoundedAndNeverRaises()
+
+	/**
 	 * REQ: an unconfigured endpoint resolves absent without a request.
 	 *
 	 * @return void

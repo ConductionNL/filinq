@@ -292,6 +292,8 @@ template with no counterpart MUST generate the formal rendition only.
 
 #### Scenario: A correction takes the twin with it
 
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServicePlainRenditionTest.php::testBothRenditionsComeFromOneGeneration + tests/unit/Service/PlainLanguageRenditionServiceTest.php::testAPlainRenditionLeftBehindReadsAsStale (phpunit) — a service rule with no rendered surface; the tests assert a generation of the formal letter produces the plain rendition in the same act, and that a plain rendition left behind reads as stale -->
+
 - GIVEN a besluit with both renditions
 - WHEN the formal letter is regenerated after a correction
 - THEN the plain rendition is regenerated in the same act, and a stale plain rendition is never left beside a corrected formal one
@@ -313,6 +315,8 @@ correspondence or portal path.
 - THEN the send is refused and the draft is still waiting
 
 #### Scenario: Acceptance is recorded
+
+<!-- @e2e exclude covered by tests/unit/Service/PlainLanguageRenditionServiceTest.php::testAnAcceptedMachineDraftRecordsThePersonAndTheMoment + tests/unit/Service/DocumentServicePlainRenditionTest.php::testBothRenditionsComeFromOneGeneration (phpunit) — a service rule with no rendered surface; the tests assert an accepted draft's plan carries who accepted it and when, and that the generation files the plain rendition beside the formal one -->
 
 - GIVEN a handler who accepts the draft
 - WHEN the letter is generated

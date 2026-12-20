@@ -59,6 +59,8 @@ any block, redaction, gate or enforcement.
 
 #### Scenario: Unlabelled file shows no chip and no fields
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceConfidentialityTest.php::testResultOmitsConfidentialityFieldsWhenNoLabelResolves (phpunit) — the chip is drawn from the confidentiality fields the service returns; the test asserts a file without a label gets neither field while its entities are still returned -->
+
 - GIVEN a file with no confidentiality label (or `files_confidential` absent)
 - WHEN the entity-review context loads
 - THEN the appraisal result omits the confidentiality fields and no confidentiality chip is shown, with entities and risk rendered as before

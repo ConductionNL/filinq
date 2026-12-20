@@ -684,6 +684,14 @@ class ConsentServiceTest extends TestCase {
 			array: $capturedSaveArg,
 			message: 'An unmatched entity must receive a computed objection deadline.'
 		);
+		$this->assertSame(expected: 'document', actual: $capturedSaveArg['scope'] ?? null);
+		$this->assertSame(expected: 'pending', actual: $capturedSaveArg['publicationDecision'] ?? null);
+		$this->assertNull(actual: $capturedSaveArg['policyMatch'] ?? null);
+
+		// The default objection period is 28 days from the moment of creation.
+		$days = (strtotime((string)$capturedSaveArg['objectionDeadline']) - time()) / 86400;
+		$this->assertGreaterThan(expected: 27.9, actual: $days);
+		$this->assertLessThan(expected: 28.1, actual: $days);
 
 	}//end testNoPolicyMatchStillStartsTheWooWorkflowOnCreate()
 
