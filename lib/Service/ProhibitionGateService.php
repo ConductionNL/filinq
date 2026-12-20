@@ -651,14 +651,7 @@ class ProhibitionGateService {
 	private function collectMissingMatches(array $matches, array $request): array {
 		$threshold = $this->getHighConfidenceThreshold();
 
-		// Build the request entity value set for fast lookup.
-		$requestValues = [];
-		foreach ($request['entities'] as $ent) {
-			$val = (string)($ent['value'] ?? $ent['text'] ?? '');
-			if ($val !== '') {
-				$requestValues[mb_strtolower($val)] = true;
-			}
-		}
+		$requestValues = $this->requestValueSet(entities: $request['entities']);
 
 		$missing = [];
 		foreach ($matches as $match) {
@@ -692,6 +685,26 @@ class ProhibitionGateService {
 
 		return $missing;
 	}//end collectMissingMatches()
+
+	/**
+	 * The lower-cased entity values of a request, as a set for fast lookup.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The request's entities[].
+	 *
+	 * @return array<string, bool> Lower-cased value => true.
+	 */
+	private function requestValueSet(array $entities): array {
+		$values = [];
+		foreach ($entities as $ent) {
+			$val = (string)($ent['value'] ?? $ent['text'] ?? '');
+			if ($val !== '') {
+				$values[mb_strtolower($val)] = true;
+			}
+		}
+
+		return $values;
+
+	}//end requestValueSet()
 
 	/**
 	 * Try to get the canonical name of an OR Entity record.
