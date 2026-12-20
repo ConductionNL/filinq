@@ -460,22 +460,8 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		}
 
 		try {
-			$newData = array_merge(
-				$record,
-				[
-					'consentStatus' => 'anonymized',
-					'notificationStatus' => 'skipped',
-					'publicationDecision' => 'anonymize',
-					'objectionDeadline' => null,
-					'policyMatch' => $prohibitionUuid,
-				]
-			);
-
-			// Strip the @self envelope before save — OR adds it back.
-			unset($newData['@self']);
-
 			$this->objectService->saveObject(
-				object: $newData,
+				object: self::anonymizedState(record: $record, prohibitionUuid: $prohibitionUuid),
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: 'filinq', schema: 'publicationConsent'),
 					uuid: $uuid
@@ -495,6 +481,31 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		}//end try
 
 	}//end forceResolveToAnonymized()
+
+	/**
+	 * The record as force-resolved to anonymized, without its @self envelope (OR adds it back).
+	 *
+	 * @param array<string, mixed> $record          The current record data.
+	 * @param string               $prohibitionUuid UUID of the prohibition that triggered this.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 */
+	private static function anonymizedState(array $record, string $prohibitionUuid): array {
+		$newData = array_merge(
+			$record,
+			[
+				'consentStatus' => 'anonymized',
+				'notificationStatus' => 'skipped',
+				'publicationDecision' => 'anonymize',
+				'objectionDeadline' => null,
+				'policyMatch' => $prohibitionUuid,
+			]
+		);
+		unset($newData['@self']);
+
+		return $newData;
+
+	}//end anonymizedState()
 
 	/**
 	 * Pull `bsn` / `kvk` identifiers from a record if present.
