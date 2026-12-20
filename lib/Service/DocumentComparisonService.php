@@ -161,6 +161,25 @@ class DocumentComparisonService implements DocumentComparisonServiceInterface {
 		$rightMime = $rightFile->getMimeType();
 
 		$hunks = $this->differ->diff(leftText: $leftText, rightText: $rightText);
+
+		$response = [
+			'crossFormat' => ($leftMime !== $rightMime),
+			'hunks' => $hunks,
+			'summary' => self::summaryOf(hunks: $hunks),
+		];
+
+		// Redaction annotation: only when right is the anonymised output of left.
+		return $this->withAnnotation(response: $response, sourceFileId: $left['fileId']);
+	}//end compare()
+
+	/**
+	 * How many hunks changed, out of how many.
+	 *
+	 * @param array<int, array<string, mixed>> $hunks The diff hunks.
+	 *
+	 * @return array{changedHunks: int, totalHunks: int} The summary.
+	 */
+	private static function summaryOf(array $hunks): array {
 		$changed = 0;
 		foreach ($hunks as $hunk) {
 			if ($hunk['type'] !== 'unchanged') {
@@ -168,17 +187,18 @@ class DocumentComparisonService implements DocumentComparisonServiceInterface {
 			}
 		}
 
-		$response = [
-			'crossFormat' => ($leftMime !== $rightMime),
-			'hunks' => $hunks,
-			'summary' => [
-				'changedHunks' => $changed,
-				'totalHunks' => count($hunks),
-			],
-		];
+		return ['changedHunks' => $changed, 'totalHunks' => count($hunks)];
+	}//end summaryOf()
 
-		// Redaction annotation: only when right is the anonymised output of left.
-		$sourceFileId = $left['fileId'];
+	/**
+	 * The response with its hunks annotated for redaction, when right is the anonymised output of left.
+	 *
+	 * @param array<string, mixed> $response     The comparison so far.
+	 * @param mixed                $sourceFileId The left file id.
+	 *
+	 * @return array<string, mixed> The response with the annotation status (and unredacted entities when annotated).
+	 */
+	private function withAnnotation(array $response, mixed $sourceFileId): array {
 		$annotation = $this->annotator->annotate(hunks: $response['hunks'], sourceFileId: $sourceFileId);
 		$response['hunks'] = $annotation['hunks'];
 		$response['redactionAnnotation'] = $annotation['status'];
@@ -187,7 +207,7 @@ class DocumentComparisonService implements DocumentComparisonServiceInterface {
 		}
 
 		return $response;
-	}//end compare()
+	}//end withAnnotation()
 
 	/**
 	 * Resolve a file through the requesting user's folder.
