@@ -82,13 +82,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function correct(int $fileId, string $reason): array {
-		$superseded = $this->repository->findCurrent(fileId: $fileId);
-		if ($superseded === null || $this->finalDocuments->isFinal(record: $superseded) === false) {
-			throw new RuntimeException(
-				message: 'Only a final document is corrected by superseding it. This one is not final, '
-					. 'so edit it directly.'
-			);
-		}
+		$superseded = $this->finalRecord(fileId: $fileId);
 
 		$file = $this->finalDocuments->resolveFile(fileId: $fileId);
 		$copy = $this->copyBeside(file: $file);
@@ -117,6 +111,30 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 		];
 
 	}//end correct()
+
+	/**
+	 * The current record of a final document.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return array<string, mixed> The final record.
+	 *
+	 * @throws RuntimeException When the document has no record or is not final.
+	 *
+	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 */
+	private function finalRecord(int $fileId): array {
+		$record = $this->repository->findCurrent(fileId: $fileId);
+		if ($record === null || $this->finalDocuments->isFinal(record: $record) === false) {
+			throw new RuntimeException(
+				message: 'Only a final document is corrected by superseding it. This one is not final, '
+					. 'so edit it directly.'
+			);
+		}
+
+		return $record;
+
+	}//end finalRecord()
 
 	/**
 	 * Record the copy as a draft correction of the final document, and point the final one at it.
