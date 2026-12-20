@@ -386,6 +386,32 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 			return [null, self::NOTE_BSN_INVALID];
 		}
 
+		[$answer, $note] = $this->queryBrp(provider: $provider, bsn: $bsn);
+		if ($answer === null) {
+			return [null, $note];
+		}
+
+		$person = $this->firstRow(answer: $answer);
+		if ($person === null) {
+			return [null, ''];
+		}
+
+		$suggestion = $this->suggestion(source: 'brp', identifier: self::maskBsn(bsn: $bsn), fields: RegistryAnswer::person(person: $person));
+		$suggestion['purpose'] = $purpose;
+
+		return [$suggestion, ''];
+
+	}//end lookupPerson()
+
+	/**
+	 * Ask the BRP for one BSN and read whether it answered.
+	 *
+	 * @param object $provider The BRP provider, which has lookupByBsn().
+	 * @param string $bsn      The validated 9-digit number.
+	 *
+	 * @return array{0: array<mixed>|null, 1: string} The answer or null, and a note or ''.
+	 */
+	private function queryBrp(object $provider, string $bsn): array {
 		try {
 			$answer = $provider->lookupByBsn($bsn);
 		} catch (Throwable $e) {
@@ -407,17 +433,9 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 			return [null, $unavailable];
 		}
 
-		$person = $this->firstRow(answer: $answer);
-		if ($person === null) {
-			return [null, ''];
-		}
+		return [$answer, ''];
 
-		$suggestion = $this->suggestion(source: 'brp', identifier: self::maskBsn(bsn: $bsn), fields: RegistryAnswer::person(person: $person));
-		$suggestion['purpose'] = $purpose;
-
-		return [$suggestion, ''];
-
-	}//end lookupPerson()
+	}//end queryBrp()
 
 	/**
 	 * The purpose the document's stamped rule declares for a BRP lookup.
