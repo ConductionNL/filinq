@@ -158,6 +158,7 @@ when that entity's decision bases are empty (the proposal semantics).
 - GIVEN a prohibition or standing-consent rule
 - WHEN its category is read
 - THEN it is still the existing `entityType` property, and its enum is not widened by this change
+- @e2e exclude a register shape; covered by PHPUnit `ReviewWorkbenchRegisterShapeTest::testTheRuleCategoryIsStillTheEntityTypeEnum`
 
 #### Scenario: Admin adds a grondslag to a prohibition rule
 
@@ -221,6 +222,7 @@ the document as unchecked until re-checked.
 - GIVEN a document marked as reviewed
 - WHEN its `documentReview` object is read
 - THEN it carries `fileId` (the idempotency key), `checkedOn`, `checkedBy`, `entityCountAtCheck`, `manualEntityCount` and an optional `note`
+- @e2e exclude a register shape; covered by PHPUnit `ReviewWorkbenchRegisterShapeTest::testTheDocumentReviewCarriesItsFields`
 
 #### Scenario: Reviewer marks a document as checked
 
