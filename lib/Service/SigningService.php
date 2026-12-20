@@ -721,22 +721,36 @@ class SigningService implements SigningServiceInterface {
 			_rbac: false
 		);
 
-		$this->outputs->auditService->logEvent(
-			event: new SigningAuditEvent(
-				request: new SigningAuditSubject(
-					id: $requestId,
-					signatureLevel: $request['signatureLevel'] ?? 'SES',
-					provider: $request['provider'] ?? 'native'
-				),
-				action: 'ACCEPTED',
-				actor: new SigningAuditActor(userId: $actorUserId, displayName: $actorDisplayName, ipAddress: $signer['ipAddress']),
-				metadata: $this->actorResolver->actorAuditMetadata(verifiedActor: $verifiedActor)
-			)
-		);
+		$this->logAccepted(act: $act, ipAddress: $signer['ipAddress']);
 		$this->completion()->updateRequestStatus(act: $act);
 
 		return $signer;
 	}//end accept()
+
+	/**
+	 * Write the ACCEPTED audit entry.
+	 *
+	 * @param SigningAct $act       The accept act
+	 * @param string     $ipAddress The recipient's client IP, as stored on the record
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#2-service-and-routes
+	 */
+	private function logAccepted(SigningAct $act, string $ipAddress): void {
+		$this->outputs->auditService->logEvent(
+			event: new SigningAuditEvent(
+				request: new SigningAuditSubject(
+					id: $act->requestId,
+					signatureLevel: $act->request['signatureLevel'] ?? 'SES',
+					provider: $act->request['provider'] ?? 'native'
+				),
+				action: 'ACCEPTED',
+				actor: new SigningAuditActor(userId: $act->actor['userId'], displayName: $act->actor['displayName'], ipAddress: $ipAddress),
+				metadata: $this->actorResolver->actorAuditMetadata(verifiedActor: $act->verifiedActor)
+			)
+		);
+	}//end logAccepted()
 
 	/**
 	 * Load a signing request that can still be signed.
