@@ -395,6 +395,22 @@ class PeriodicDocumentServiceTest extends TestCase {
 	}
 
 	/**
+	 * A schedule carrying only a plain `id` is written back under that id.
+	 *
+	 * @return void
+	 */
+	public function testAScheduleWithOnlyAPlainIdIsWrittenBackUnderIt(): void {
+		$fields = $this->schedule(['id' => 'plain-id']);
+		unset($fields['uuid']);
+		$this->stored = [$fields];
+
+		$summary = $this->service(records: [['id' => 'a']])->runDue(now: new DateTimeImmutable('2026-09-28T10:00:00+00:00'));
+
+		$this->assertSame(['ran' => 1, 'failed' => 0, 'skipped' => 0], $summary);
+		$this->assertSame('plain-id', $this->scheduleWrites[0][0]);
+	}
+
+	/**
 	 * An owner that is not a string counts as no owner.
 	 *
 	 * @return void

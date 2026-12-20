@@ -161,6 +161,23 @@ class WaitingWorkServiceTest extends TestCase {
 	}//end testOnlyThePersonsOwnWorkIsListed()
 
 	/**
+	 * A document with no routing group is never the person's, whatever the group manager says about the empty name.
+	 *
+	 * @return void
+	 */
+	public function testADocumentWithoutARoutingGroupIsNeverListed(): void {
+		$this->folder->method('folder')->willReturn(['entries' => []]);
+		$this->intake->method('findByStatus')->willReturn(
+			[['uuid' => 'not-routed', 'routing' => '', 'acceptance' => ['required' => true, 'acceptedBy' => '']]]
+		);
+		$this->groups->method('isInGroup')->willReturn(true);
+		$this->reviews->method('listDue')->willReturn([]);
+
+		$this->assertSame([], $this->service->listFor(userId: 'bea'));
+
+	}//end testADocumentWithoutARoutingGroupIsNeverListed()
+
+	/**
 	 * A source that cannot be read is left out and logged; the others still show.
 	 *
 	 * @return void
