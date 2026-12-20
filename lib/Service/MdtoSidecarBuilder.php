@@ -168,9 +168,25 @@ final class MdtoSidecarBuilder {
 		$this->writer->optionalText(parent: $object, name: 'taal', content: (self::textOf(value: ($supplement['taal'] ?? null)) ?? 'nl'));
 		$this->addAppraisal(parent: $object, retention: $retention);
 
+		$this->addReferences(parent: $object, input: $input);
+		$this->addArchiefvormer(parent: $object, input: $input);
+		$this->addParties(parent: $object, supplement: $supplement);
+		$this->addRestrictions(parent: $object, supplement: $supplement);
+
+	}//end addInformatieobject()
+
+	/**
+	 * The references to the object's parts and to its file representations.
+	 *
+	 * @param DOMElement       $parent The informatieobject.
+	 * @param MdtoSidecarInput $input  The input.
+	 *
+	 * @return void
+	 */
+	private function addReferences(DOMElement $parent, MdtoSidecarInput $input): void {
 		foreach ($input->members as $member) {
 			$this->writer->verwijzing(
-				parent: $object,
+				parent: $parent,
 				name: 'bevatOnderdeel',
 				naam: (string) (self::textOf(value: ($member['title'] ?? ($member['naam'] ?? null))) ?? ''),
 				kenmerk: (string) ($member['uuid'] ?? ''),
@@ -180,7 +196,7 @@ final class MdtoSidecarBuilder {
 
 		foreach ($input->files as $file) {
 			$this->writer->verwijzing(
-				parent: $object,
+				parent: $parent,
 				name: 'heeftRepresentatie',
 				naam: (string) $file['name'],
 				kenmerk: strtolower((string) $file['checksum']),
@@ -188,11 +204,7 @@ final class MdtoSidecarBuilder {
 			);
 		}
 
-		$this->addArchiefvormer(parent: $object, input: $input);
-		$this->addParties(parent: $object, supplement: $supplement);
-		$this->addRestrictions(parent: $object, supplement: $supplement);
-
-	}//end addInformatieobject()
+	}//end addReferences()
 
 	/**
 	 * The coverage in time, when the supplement holds a start date.
