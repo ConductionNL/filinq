@@ -376,20 +376,13 @@ class EmlPdfAssemblyService {
 			return;
 		}
 
-		// Oversize → placeholder.
-		if ($size > $run->maxSize) {
-			$this->writePlaceholder(run: $run, divider: ['size' => $size, 'variant' => 'too_large'] + $meta);
+		// Oversize or non-renderable → a placeholder only; renderable → a
+		// divider, then the rendered pages from the REDACTED bytes.
+		$variant = $this->dividerVariant(run: $run, meta: $meta);
+		$this->writePlaceholder(run: $run, divider: ['size' => $size, 'variant' => $variant] + $meta);
+		if ($variant !== 'default') {
 			return;
 		}
-
-		// Non-renderable MIME → placeholder.
-		if ($this->attachmentRenderer->isRenderable(mimeType: $meta['mimeType']) === false) {
-			$this->writePlaceholder(run: $run, divider: ['size' => $size, 'variant' => 'non_renderable'] + $meta);
-			return;
-		}
-
-		// Renderable → divider + rendered pages from the REDACTED bytes.
-		$this->writePlaceholder(run: $run, divider: ['size' => $size, 'variant' => 'default'] + $meta);
 
 		try {
 			$this->attachmentRenderer->renderBytes(
@@ -411,6 +404,27 @@ class EmlPdfAssemblyService {
 		}//end try
 
 	}//end renderRedactedBytes()
+
+	/**
+	 * Which divider an attachment with redacted bytes gets: too_large, non_renderable, or default (rendered).
+	 *
+	 * @param EmlRenderRun         $run  The attachment settings (maxSize).
+	 * @param array<string, mixed> $meta The attachment: redacted bytes and mimeType.
+	 *
+	 * @return string The divider variant.
+	 */
+	private function dividerVariant(EmlRenderRun $run, array $meta): string {
+		if (strlen((string)$meta['redacted']) > $run->maxSize) {
+			return 'too_large';
+		}
+
+		if ($this->attachmentRenderer->isRenderable(mimeType: $meta['mimeType']) === false) {
+			return 'non_renderable';
+		}
+
+		return 'default';
+
+	}//end dividerVariant()
 
 	/**
 	 * Write one divider/placeholder page for an attachment.
