@@ -251,14 +251,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 
 		$message = '';
 		if ($matches === false) {
-			$message = sprintf(
-				'The file behind this final version has changed on the storage. It was frozen on %s '
-				. 'with checksum %s and now reads %s. Filinq refuses writes to a final version, so this '
-				. 'change was made outside Filinq.',
-				$this->readableMoment(value: (string)($record['finalisedAt'] ?? '')),
-				$this->shortChecksum(value: $recorded),
-				$this->shortChecksum(value: $current)
-			);
+			$message = $this->changedMessage(record: $record, checksums: ['recorded' => $recorded, 'current' => $current]);
 		}
 
 		return [
@@ -270,6 +263,26 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 		];
 
 	}//end verifyChecksum()
+
+	/**
+	 * What the reader is told when a final version's file changed on the storage.
+	 *
+	 * @param array<string, mixed>  $record    The final record (finalisedAt).
+	 * @param array<string, string> $checksums recorded and current.
+	 *
+	 * @return string The message.
+	 */
+	private function changedMessage(array $record, array $checksums): string {
+		return sprintf(
+			'The file behind this final version has changed on the storage. It was frozen on %s '
+			. 'with checksum %s and now reads %s. Filinq refuses writes to a final version, so this '
+			. 'change was made outside Filinq.',
+			$this->readableMoment(value: (string)($record['finalisedAt'] ?? '')),
+			$this->shortChecksum(value: $checksums['recorded']),
+			$this->shortChecksum(value: $checksums['current'])
+		);
+
+	}//end changedMessage()
 
 	/**
 	 * Whether a record sits in the final state.
