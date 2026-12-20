@@ -309,13 +309,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		$this->registerResolver->validateNamespace(namespace: $data['namespace']);
 
-		if (empty($data['name']) === true) {
-			throw new Exception(message: 'Name is required', code: 400);
-		}
-
-		if (empty($data['content']) === true) {
-			throw new Exception(message: 'Content is required', code: 400);
-		}
+		$this->assertNameAndContent(data: $data);
 
 		if (empty($data['slug']) === false && $this->slugResolver !== null) {
 			$this->slugResolver->assertAvailable(
@@ -346,6 +340,26 @@ class TemplateService implements TemplateServiceInterface {
 
 		return $result;
 	}//end createTemplate()
+
+	/**
+	 * Refuse a template that has no name or no content.
+	 *
+	 * @param array $data Template data.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception With code 400 when the name or the content is missing.
+	 */
+	private function assertNameAndContent(array $data): void {
+		if (empty($data['name']) === true) {
+			throw new Exception(message: 'Name is required', code: 400);
+		}
+
+		if (empty($data['content']) === true) {
+			throw new Exception(message: 'Content is required', code: 400);
+		}
+
+	}//end assertNameAndContent()
 
 	/**
 	 * Update an existing template with version history
