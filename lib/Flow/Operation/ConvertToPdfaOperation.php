@@ -205,8 +205,22 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 			$this->discard(intermediate: $intermediate);
 		}
 
-		$producedFileId = (int) $output->getId();
+		return self::succeeded(producedFileId: (int) $output->getId(), converted: $converted);
 
+	}//end execute()
+
+	/**
+	 * The success outcome, summarising the PDF/A copy.
+	 *
+	 * @param int                  $producedFileId The copy's file id.
+	 * @param array<string, mixed> $converted      The converter's answer.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless helper or named
+	 * constructor; an instance would add nothing.
+	 */
+	private static function succeeded(int $producedFileId, array $converted): FlowOperationOutcome {
 		return FlowOperationOutcome::succeeded(
 			summary: [
 				'producedFileId' => $producedFileId,
@@ -217,7 +231,7 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 			producedFileId: $producedFileId
 		);
 
-	}//end execute()
+	}//end succeeded()
 
 	/**
 	 * The name of the PDF/A copy.
