@@ -388,33 +388,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 			return array_values(
 				array_filter(
 					$records,
-					function (array $r) use ($entityType, $organisation): bool {
-						if (($r['scope'] ?? 'document') !== 'document') {
-							return false;
-						}
-
-						// The load runs as the system, which lifts organisation
-						// filtering; another organisation's consents stay as they are.
-						if ((string)($r['@self']['organisation'] ?? '') !== $organisation) {
-							return false;
-						}
-
-						$status = (string)($r['consentStatus'] ?? '');
-						if (in_array($status, self::IN_FLIGHT_STATUSES, true) === false) {
-							return false;
-						}
-
-						// `!== null` dropped: isset() already excludes null. The
-						// `!== ''` stays — isset() is true for an empty string.
-						if (isset($r['policyMatch']) === true
-							&& $r['policyMatch'] !== ''
-						) {
-							return false;
-						}
-
-						$recordType = (string)($r['entityType'] ?? '');
-						return $recordType === $entityType || $entityType === 'OTHER';
-					}
+					fn (array $r): bool => $this->isRetroactiveCandidate(record: $r, entityType: $entityType, organisation: $organisation)
 				)
 			);
 		} catch (Exception $e) {
@@ -426,6 +400,44 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		}//end try
 
 	}//end loadInFlightDocumentRecords()
+
+	/**
+	 * Whether one consent record is an in-flight document record this policy may still claim.
+	 *
+	 * @param array<string, mixed> $record       The publicationConsent record.
+	 * @param string               $entityType   The policy's entity type; OTHER matches every type.
+	 * @param string               $organisation The organisation the policy belongs to.
+	 *
+	 * @return bool True when the record is in scope.
+	 */
+	private function isRetroactiveCandidate(array $record, string $entityType, string $organisation): bool {
+		if (($record['scope'] ?? 'document') !== 'document') {
+			return false;
+		}
+
+		// The load runs as the system, which lifts organisation
+		// filtering; another organisation's consents stay as they are.
+		if ((string)($record['@self']['organisation'] ?? '') !== $organisation) {
+			return false;
+		}
+
+		$status = (string)($record['consentStatus'] ?? '');
+		if (in_array($status, self::IN_FLIGHT_STATUSES, true) === false) {
+			return false;
+		}
+
+		// `!== null` dropped: isset() already excludes null. The
+		// `!== ''` stays — isset() is true for an empty string.
+		if (isset($record['policyMatch']) === true
+			&& $record['policyMatch'] !== ''
+		) {
+			return false;
+		}
+
+		$recordType = (string)($record['entityType'] ?? '');
+		return $recordType === $entityType || $entityType === 'OTHER';
+
+	}//end isRetroactiveCandidate()
 
 	/**
 	 * Persist the force-resolved state on a single record.
