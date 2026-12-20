@@ -570,6 +570,7 @@ dialect. The document MUST stay listed as due until somebody reviews it.
 - GIVEN a due document whose owner has not read the notification
 - WHEN the list of due documents is opened
 - THEN the document is still listed as due
+- @e2e exclude a scheduled notification is not driven in a browser; covered by PHPUnit `DocumentReviewServiceTest::testAnUnreadNotificationLeavesTheDocumentDue`
 
 ### Requirement: A file is a value a field can hold, and a form becomes a document (REQ-DFT-05)
 
