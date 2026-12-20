@@ -127,6 +127,24 @@ class PseudonymMapService implements PseudonymMapServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.1
 	 */
 	public function readPairs(string $linkId): array {
+		$uuid = $this->linkMapUuid(linkId: $linkId);
+
+		return ['uuid' => $uuid, 'pairs' => array_values($this->restorablePairs(uuid: $uuid))];
+
+	}//end readPairs()
+
+	/**
+	 * The uuid of the map kept for the link.
+	 *
+	 * @param string $linkId The anonymisation link uuid.
+	 *
+	 * @return string The map uuid.
+	 *
+	 * @throws PseudonymRestoreRefusedException When the link kept no map.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.1
+	 */
+	private function linkMapUuid(string $linkId): string {
 		$map = $this->repository->findForLink(linkId: $linkId);
 		if ($map === null || ($map['uuid'] ?? '') === '') {
 			throw new PseudonymRestoreRefusedException(
@@ -135,26 +153,52 @@ class PseudonymMapService implements PseudonymMapServiceInterface {
 			);
 		}
 
+		return (string) $map['uuid'];
+
+	}//end linkMapUuid()
+
+	/**
+	 * The decrypted pairs of a map, for the restore path.
+	 *
+	 * @param string $uuid The map uuid.
+	 *
+	 * @return array<int|string, mixed> The pairs.
+	 *
+	 * @throws PseudonymRestoreRefusedException When the map cannot be decrypted or holds no list.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.1
+	 */
+	private function restorablePairs(string $uuid): array {
 		try {
-			$plaintext = $this->crypto->decrypt($this->repository->readCiphertext(uuid: (string) $map['uuid']));
-			$pairs = json_decode(json: $plaintext, associative: true, flags: JSON_THROW_ON_ERROR);
+			$pairs = json_decode(json: $this->crypto->decrypt($this->repository->readCiphertext(uuid: $uuid)), associative: true, flags: JSON_THROW_ON_ERROR);
 		} catch (Throwable $e) {
-			throw new PseudonymRestoreRefusedException(
-				reason: PseudonymRestoreRefusedException::REASON_MAP_UNREADABLE,
-				message: 'The key of this anonymisation could not be decrypted: ' . $e->getMessage()
-			);
+			throw self::unreadable(why: 'could not be decrypted: ' . $e->getMessage());
 		}
 
 		if (is_array($pairs) === false) {
-			throw new PseudonymRestoreRefusedException(
-				reason: PseudonymRestoreRefusedException::REASON_MAP_UNREADABLE,
-				message: 'The key of this anonymisation decrypted to something that is not a list of pairs.'
-			);
+			throw self::unreadable(why: 'decrypted to something that is not a list of pairs.');
 		}
 
-		return ['uuid' => (string) $map['uuid'], 'pairs' => array_values($pairs)];
+		return $pairs;
 
-	}//end readPairs()
+	}//end restorablePairs()
+
+	/**
+	 * The refusal for a map the restore path cannot read.
+	 *
+	 * @param string $why What went wrong, completing "The key of this anonymisation ...".
+	 *
+	 * @return PseudonymRestoreRefusedException The refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.1
+	 */
+	private static function unreadable(string $why): PseudonymRestoreRefusedException {
+		return new PseudonymRestoreRefusedException(
+			reason: PseudonymRestoreRefusedException::REASON_MAP_UNREADABLE,
+			message: 'The key of this anonymisation ' . $why
+		);
+
+	}//end unreadable()
 
 	/**
 	 * Destroy the entries for these values in every map kept for one source
@@ -177,40 +221,86 @@ class PseudonymMapService implements PseudonymMapServiceInterface {
 		$needles = array_map(static fn (string $value): string => mb_strtolower(trim($value)), $values);
 		$result = ['maps' => [], 'entriesDestroyed' => 0, 'mapsDeleted' => 0];
 		foreach ($this->repository->findForSource(sourceFileId: $sourceFileId) as $map) {
-			$uuid = (string) $map['uuid'];
-			try {
-				$pairs = json_decode(json: $this->crypto->decrypt($this->repository->readCiphertext(uuid: $uuid)), associative: true, flags: JSON_THROW_ON_ERROR);
-			} catch (Throwable $e) {
-				throw new RuntimeException(message: 'The pseudonym map ' . $uuid . ' could not be decrypted: ' . $e->getMessage(), code: 0, previous: $e);
-			}
-
-			$kept = array_values(
-				array_filter(
-					(array) $pairs,
-					static fn (mixed $pair): bool => in_array(mb_strtolower(trim((string) ($pair['originalValue'] ?? ''))), $needles, true) === false
-				)
-			);
-			$removed = (count((array) $pairs) - count($kept));
-			if ($removed === 0) {
+			$pairs = $this->decryptMap(uuid: (string) $map['uuid']);
+			$kept = self::keptPairs(pairs: $pairs, needles: $needles);
+			if (count($kept) === count($pairs)) {
 				continue;
 			}
 
-			$result['maps'][] = $uuid;
-			$result['entriesDestroyed'] += $removed;
-			if ($kept === []) {
-				$this->repository->delete(uuid: $uuid);
-				$result['mapsDeleted']++;
-				continue;
-			}
-
-			$map['mappings'] = $this->crypto->encrypt(json_encode(value: $kept, flags: JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
-			$map['entryCount'] = count($kept);
-			$this->repository->save(row: $map, uuid: $uuid);
-		}//end foreach
+			$result['maps'][] = (string) $map['uuid'];
+			$result['entriesDestroyed'] += (count($pairs) - count($kept));
+			$result['mapsDeleted'] += $this->rewriteWith(map: $map, kept: $kept);
+		}
 
 		return $result;
 
 	}//end forgetValues()
+
+	/**
+	 * The decrypted pairs of one stored map.
+	 *
+	 * @param string $uuid The map uuid.
+	 *
+	 * @return array<int|string, mixed> The pairs.
+	 *
+	 * @throws RuntimeException When the map cannot be read or decrypted.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-3.3
+	 */
+	private function decryptMap(string $uuid): array {
+		try {
+			$pairs = json_decode(json: $this->crypto->decrypt($this->repository->readCiphertext(uuid: $uuid)), associative: true, flags: JSON_THROW_ON_ERROR);
+		} catch (Throwable $e) {
+			throw new RuntimeException(message: 'The pseudonym map ' . $uuid . ' could not be decrypted: ' . $e->getMessage(), code: 0, previous: $e);
+		}
+
+		return (array) $pairs;
+
+	}//end decryptMap()
+
+	/**
+	 * The pairs whose original value is none of the erased values.
+	 *
+	 * @param array<int|string, mixed> $pairs   The map's pairs.
+	 * @param array<int, string>       $needles The erased values, lower-cased and trimmed.
+	 *
+	 * @return array<int, mixed> The pairs kept.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-3.3
+	 */
+	private static function keptPairs(array $pairs, array $needles): array {
+		return array_values(
+			array_filter(
+				$pairs,
+				static fn (mixed $pair): bool => in_array(mb_strtolower(trim((string) ($pair['originalValue'] ?? ''))), $needles, true) === false
+			)
+		);
+
+	}//end keptPairs()
+
+	/**
+	 * Delete the map when nothing is kept, else store it re-encrypted with the kept pairs.
+	 *
+	 * @param array<string, mixed> $map  The stored map row.
+	 * @param array<int, mixed>    $kept The pairs kept.
+	 *
+	 * @return int 1 when the map was deleted, 0 when it was rewritten.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-3.3
+	 */
+	private function rewriteWith(array $map, array $kept): int {
+		$uuid = (string) $map['uuid'];
+		if ($kept === []) {
+			$this->repository->delete(uuid: $uuid);
+			return 1;
+		}
+
+		$map['mappings'] = $this->crypto->encrypt(json_encode(value: $kept, flags: JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+		$map['entryCount'] = count($kept);
+		$this->repository->save(row: $map, uuid: $uuid);
+		return 0;
+
+	}//end rewriteWith()
 
 	/**
 	 * Delete the link's map, if it has one.
