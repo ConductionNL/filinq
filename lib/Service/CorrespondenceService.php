@@ -442,22 +442,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		// Fetch template.
 		$template = $this->templateService->getTemplate(id: $templateId);
 
-		// Resolve data from OpenRegister.
-		// listRefs fill a template's tables from related records, as on the
-		// document generation path (REQ-DDLR-001).
-		$resolution = $this->dataResolver->resolve(
-			dataRefs: $dataRefs,
-			listRefs: ($options['listRefs'] ?? []),
-			adHocData: ($options['adHocData'] ?? [])
-		);
-		$data = $resolution['data'];
-		$warnings = $resolution['warnings'];
-
-		// Check for resolution errors (add as warnings, don't abort).
-		foreach ($resolution['errors'] as $error) {
-			$ref = $error['register'] . '/' . $error['schema'] . '/' . $error['id'];
-			$warnings[] = "Data resolution failed for {$ref}: {$error['message']}";
-		}
+		[$data, $warnings] = $this->resolveData(dataRefs: $dataRefs, options: $options);
 
 		// Apply huisstijl if configured.
 		$requester = null;
@@ -499,6 +484,36 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		];
 
 	}//end compose()
+
+	/**
+	 * Resolve the template's data from OpenRegister; a failed reference becomes a warning, not an abort.
+	 *
+	 * The listRefs fill a template's tables from related records, as on the
+	 * document generation path (REQ-DDLR-001).
+	 *
+	 * @param array<int, array<string, mixed>> $dataRefs The data references.
+	 * @param array<string, mixed>             $options  The compose options (listRefs, adHocData).
+	 *
+	 * @return array{0: array<string, mixed>, 1: list<string>} The data and the warnings.
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-generation-api
+	 */
+	private function resolveData(array $dataRefs, array $options): array {
+		$resolution = $this->dataResolver->resolve(
+			dataRefs: $dataRefs,
+			listRefs: ($options['listRefs'] ?? []),
+			adHocData: ($options['adHocData'] ?? [])
+		);
+		$warnings = $resolution['warnings'];
+
+		foreach ($resolution['errors'] as $error) {
+			$ref = $error['register'] . '/' . $error['schema'] . '/' . $error['id'];
+			$warnings[] = "Data resolution failed for {$ref}: {$error['message']}";
+		}
+
+		return [$resolution['data'], $warnings];
+
+	}//end resolveData()
 
 	/**
 	 * Log a letter sent by email, or a send that failed.
