@@ -410,16 +410,10 @@ class SigningTaskListener implements IEventListener {
 			return;
 		}
 
-		$decider = null;
-		$rawDecider = $this->read(subject: $event, getter: 'getDecider');
-		if ($rawDecider !== null) {
-			$decider = (string) $rawDecider;
-		}
-
 		$this->translator->onSequenceCompleted(
 			sequenceUuid: $sequenceUuid,
 			finalTaskUuid: (string) ($this->read(subject: $finalTask, getter: 'getUuid') ?? ''),
-			userId: $decider,
+			userId: $this->nullableString(subject: $event, getter: 'getDecider'),
 			statusOnApprove: (string) ($this->read(subject: $event, getter: 'getStatusOnApprove') ?? ''),
 			objectUuid: $objectUuid
 		);
