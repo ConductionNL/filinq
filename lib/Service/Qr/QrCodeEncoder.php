@@ -185,11 +185,7 @@ class QrCodeEncoder {
 		[$total, $blocks, $ecPerBlock] = self::VERSIONS[$version];
 		$capacity = (($total - ($blocks * $ecPerBlock)) * 8);
 
-		$bits = '0100' . str_pad(decbin(strlen($text)), self::countBits(version: $version), '0', STR_PAD_LEFT);
-		foreach (str_split($text) as $byte) {
-			$bits .= str_pad(decbin(ord($byte)), 8, '0', STR_PAD_LEFT);
-		}
-
+		$bits = $this->byteModeBits(text: $text, version: $version);
 		$bits .= str_repeat('0', min(4, ($capacity - strlen($bits))));
 		$bits .= str_repeat('0', ((8 - (strlen($bits) % 8)) % 8));
 
@@ -201,6 +197,24 @@ class QrCodeEncoder {
 
 		return array_map('intval', $codewords);
 	}//end dataCodewords()
+
+	/**
+	 * The byte-mode header and the bytes of the text, as a bit string.
+	 *
+	 * @param string $text    The text to encode.
+	 * @param int    $version The symbol version.
+	 *
+	 * @return string The bits: mode, length, then each byte.
+	 */
+	private function byteModeBits(string $text, int $version): string {
+		$bits = '0100' . str_pad(decbin(strlen($text)), self::countBits(version: $version), '0', STR_PAD_LEFT);
+		foreach (str_split($text) as $byte) {
+			$bits .= str_pad(decbin(ord($byte)), 8, '0', STR_PAD_LEFT);
+		}
+
+		return $bits;
+
+	}//end byteModeBits()
 
 	/**
 	 * Split the data into blocks, add each block's Reed-Solomon codewords, and interleave.

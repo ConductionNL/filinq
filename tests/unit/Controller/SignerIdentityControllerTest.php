@@ -57,10 +57,11 @@ class SignerIdentityControllerTest extends TestCase {
 	 * The controller with the given request params.
 	 *
 	 * @param array<string, string> $params The params.
+	 * @param LoggerInterface|null  $logger The logger; a silent double by default.
 	 *
 	 * @return SignerIdentityController
 	 */
-	private function controller(array $params): SignerIdentityController {
+	private function controller(array $params, ?LoggerInterface $logger=null): SignerIdentityController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => $params[$key] ?? $default);
 		$urls = $this->createMock(IURLGenerator::class);
@@ -70,7 +71,7 @@ class SignerIdentityControllerTest extends TestCase {
 			request: $request,
 			stepUp: $this->stepUp,
 			urlGenerator: $urls,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 
 	}//end controller()
@@ -145,6 +146,37 @@ class SignerIdentityControllerTest extends TestCase {
 		$this->assertSame('/index.php/apps/filinq/signing-folder?stepUp=failed', $response->getRedirectURL());
 
 	}//end testAFailedCallbackSaysSo()
+
+	/**
+	 * A failed step-up is logged with its cause for the admin, never shown to the signer.
+	 *
+	 * @return void
+	 */
+	public function testAFailedCallbackIsLoggedWithItsCause(): void {
+		$this->stepUp->method('authorizeCallback')->willThrowException(new RuntimeException('ID token failed the nonce check'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with('Filinq: signer step-up failed: ID token failed the nonce check');
+
+		$response = $this->controller(['code' => 'x', 'state' => 'y'], $logger)->callback();
+
+		$this->assertStringNotContainsString('nonce', $response->getRedirectURL());
+
+	}//end testAFailedCallbackIsLoggedWithItsCause()
+
+	/**
+	 * The ids in the return url are encoded, so an id with a slash or a space cannot change the path.
+	 *
+	 * @return void
+	 */
+	public function testTheReturnUrlEncodesTheIds(): void {
+		$this->stepUp->method('authorizeCallback')
+			->willReturn(['requestId' => 'req/1 x', 'signerId' => 'sig&ner', 'assurance' => 'substantial']);
+
+		$response = $this->controller(['code' => 'c', 'state' => 's'])->callback();
+
+		$this->assertSame('/index.php/apps/filinq/signing/req%2F1%20x?stepUp=done&signerId=sig%26ner', $response->getRedirectURL());
+
+	}//end testTheReturnUrlEncodesTheIds()
 
 	/**
 	 * Both endpoints are for signed-in users; only the broker's redirect skips the CSRF token.
