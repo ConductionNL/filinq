@@ -81,17 +81,7 @@ class BatchUploadService implements BatchUploadServiceInterface {
 			$file = $request->getUploadedFile('files' . $index);
 			if (empty($file) === true || isset($file['tmp_name']) === false) {
 				if ($index === 0) {
-					$arr = $request->getUploadedFile('files');
-					if (empty($arr) === false && is_array($arr['tmp_name']) === true) {
-						$fileCount = count($arr['tmp_name']);
-						for ($i = 0; $i < $fileCount; $i++) {
-							$files[] = [
-								'name' => (string)$arr['name'][$i],
-								'tmp_name' => (string)$arr['tmp_name'][$i],
-								'error' => (int)$arr['error'][$i],
-							];
-						}
-					}
+					return self::arrayUploads(upload: $request->getUploadedFile('files'));
 				}
 
 				break;
@@ -107,6 +97,32 @@ class BatchUploadService implements BatchUploadServiceInterface {
 
 		return $files;
 	}//end collectFiles()
+
+	/**
+	 * The files of one `files[]` upload field, which PHP hands over as parallel arrays.
+	 *
+	 * @param mixed $upload The uploaded `files` field, or null when there is none.
+	 *
+	 * @return array<int, array{name: string, tmp_name: string, error: int}> The files.
+	 */
+	private static function arrayUploads(mixed $upload): array {
+		if (empty($upload) === true || is_array($upload['tmp_name']) === false) {
+			return [];
+		}
+
+		$files = [];
+		$count = count($upload['tmp_name']);
+		for ($i = 0; $i < $count; $i++) {
+			$files[] = [
+				'name' => (string)$upload['name'][$i],
+				'tmp_name' => (string)$upload['tmp_name'][$i],
+				'error' => (int)$upload['error'][$i],
+			];
+		}
+
+		return $files;
+
+	}//end arrayUploads()
 
 	/**
 	 * Persist a set of uploaded files and create a new batch record.
