@@ -195,16 +195,10 @@ class SigningAssuranceGate {
 			now: $now
 		);
 
-		$registered = $this->providers->has(identifier: $evidence->provider)
-			|| ($verifiedActor !== null && $evidence->provider === self::PORTAL_PROVIDER);
-		$reason = '';
-		if ($registered === false) {
-			$reason = 'unregistered';
-		} else if ($evidence->isFreshAt(now: $now, maxAgeSeconds: $this->settings->evidenceMaxAgeSeconds()) === false) {
-			$reason = 'stale';
-		} else if ($this->levels->meets(held: $evidence->assurance, required: $required) === false) {
-			$reason = 'insufficient';
-		}
+		$reason = $this->refusalReason(
+			evidence: $evidence,
+			check: ['portal' => $verifiedActor !== null, 'now' => $now, 'required' => $required]
+		);
 
 		if ($reason !== '') {
 			throw new StepUpRequiredException(
@@ -218,6 +212,48 @@ class SigningAssuranceGate {
 		return $evidence;
 
 	}//end evidenceForAct()
+
+	/**
+	 * Why evidence does not carry an act: unregistered, stale, insufficient, or '' when it does.
+	 *
+	 * @param IdentityEvidence     $evidence The evidence the act would rest on.
+	 * @param array<string, mixed> $check    portal (a verified portal actor acts), now, required assurance.
+	 *
+	 * @return string The refusal reason, or '' when the evidence carries the act.
+	 */
+	private function refusalReason(IdentityEvidence $evidence, array $check): string {
+		if ($this->isRegistered(evidence: $evidence, portal: $check['portal'] === true) === false) {
+			return 'unregistered';
+		}
+
+		if ($evidence->isFreshAt(now: $check['now'], maxAgeSeconds: $this->settings->evidenceMaxAgeSeconds()) === false) {
+			return 'stale';
+		}
+
+		if ($this->levels->meets(held: $evidence->assurance, required: (string)$check['required']) === false) {
+			return 'insufficient';
+		}
+
+		return '';
+
+	}//end refusalReason()
+
+	/**
+	 * Whether the evidence comes from a registered provider, or from the portal when a verified portal actor acts.
+	 *
+	 * @param IdentityEvidence $evidence The evidence.
+	 * @param bool             $portal   Whether a verified portal actor acts.
+	 *
+	 * @return bool True when the provider may carry the act.
+	 */
+	private function isRegistered(IdentityEvidence $evidence, bool $portal): bool {
+		if ($this->providers->has(identifier: $evidence->provider) === true) {
+			return true;
+		}
+
+		return $portal === true && $evidence->provider === self::PORTAL_PROVIDER;
+
+	}//end isRegistered()
 
 	/**
 	 * Forget the step-up evidence of an act that has used it.
