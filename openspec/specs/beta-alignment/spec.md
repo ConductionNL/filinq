@@ -22,6 +22,8 @@ or rewritten to describe what is actually implemented.
 
 #### Scenario: A claim references a service that does not exist in lib/
 
+<!-- @e2e exclude covered by tests/unit/AppInfo/BetaAlignmentTest.php::testNoDocsPageClaimsAWcagServiceLibDoesNotHave (phpunit) — with no WCAG class or wcagService in lib/, no docs page may describe $wcagService->checkCompliance(); a planted claim turns it red -->
+
 - GIVEN a docs page asserts `$wcagService->checkCompliance(...)` performs
   WCAG document validation
 - AND no `wcagService`, WCAG-related class, or WCAG string reference exists
@@ -69,6 +71,8 @@ translation, not the English string copied verbatim or machine-transliterated.
 
 #### Scenario: info.xml has a single language-less summary
 
+<!-- @e2e exclude covered by tests/unit/AppInfo/BetaAlignmentTest.php::testTheSummaryIsSplitIntoEnglishAndDutch (phpunit) — every <summary> carries lang, en and nl are both present and the Dutch text differs from the English -->
+
 - GIVEN `appinfo/info.xml` contains `<summary>` with no `lang` attribute
 - WHEN the beta-alignment audit is run
 - THEN it SHALL be flagged and split into `<summary lang="en">` and
@@ -81,6 +85,8 @@ is actually deployed and current, not a decommissioned or superseded
 location.
 
 #### Scenario: info.xml points at a dead docs host
+
+<!-- @e2e exclude covered by tests/unit/AppInfo/BetaAlignmentTest.php::testTheDocumentationLinksPointAtTheLiveDocsSite (phpunit) — every <documentation> link starts with the url docs/docusaurus.config.js deploys to and none points at gitbook.io -->
 
 - GIVEN `appinfo/info.xml` `<documentation>` links to
   `conduction.gitbook.io/docudesk-nextcloud/`

@@ -80,6 +80,9 @@ provider cannot currently produce a signed artifact SHALL fail loudly at signing
 honest-completion gate) rather than mark a document signed without producing one.
 
 #### Scenario: Simple Electronic Signature (SES)
+
+<!-- @e2e exclude covered by tests/unit/Service/Signing/NativeSesRoundTripTest.php (phpunit) — the native provider's SES artifact embeds a /DocuDesk-Signature marker with a 64-hex mac; verifyDocument() reports it valid with the signer, timestamp and IP; rewriting signer, timestamp or IP, a content byte, or the secret fails verification -->
+
 - WHEN the signature that completes a request is applied at level "SES"
 - THEN the native provider produces a signed PDF that embeds a `/DocuDesk-Signature(...)` marker
   binding the signer's Nextcloud user identity, timestamp, and IP address
