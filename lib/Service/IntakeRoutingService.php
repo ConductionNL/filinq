@@ -122,20 +122,16 @@ class IntakeRoutingService implements IntakeRoutingServiceInterface {
 	 */
 	private function store(array $declaration, ?array $existing): void {
 		try {
-			$arguments = [
-				'object' => $declaration,
-				'register' => IntakeRepository::REGISTER,
-				'schema' => self::SCHEMA,
-			];
+			$target = null;
 			if ($existing !== null && ($existing['uuid'] ?? '') !== '') {
-				$arguments['uuid'] = (string)$existing['uuid'];
+				$target = (string)$existing['uuid'];
 			}
 
 			$this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $declaration,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {

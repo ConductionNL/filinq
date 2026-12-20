@@ -172,20 +172,16 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 		try {
 			$objectService = $this->objectResolver->resolve();
 			$uuid = (string)($existing['uuid'] ?? '');
-			$arguments = [
-				'object'   => $record,
-				'register' => self::REGISTER,
-				'schema'   => self::SCHEMA,
-			];
+			$target = null;
 			if ($uuid !== '') {
-				$arguments['uuid'] = $uuid;
+				$target = $uuid;
 			}
 
 			$stored = $objectService->saveObject(
-				object: $arguments['object'],
+				object: $record,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {
