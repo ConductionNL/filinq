@@ -109,40 +109,52 @@ class LineChartRenderer extends CartesianChartRenderer {
 	 * @return string SVG markup fragment.
 	 */
 	private function drawOneSeries(ChartRequest $chart, array $plot): string {
-		$values = ($chart->normalized['series'][$plot['series']]['values'] ?? []);
-		$numLabels = count($chart->normalized['labels']);
 		$color = $chart->color(index: $plot['series']);
+		$segments = $this->segmentsOf(chart: $chart, plot: $plot);
 		$parts = [];
-		$points = [];
-		$segment = [];
-
-		for ($i = 0; $i < $numLabels; $i++) {
-			$value = $values[$i] ?? null;
-			if ($value === null) {
-				if ($segment !== []) {
-					$parts[] = $this->svg->polylineEl(points: $segment, color: $color);
-					$segment = [];
-				}
-
-				continue;
-			}
-
-			$x = $plot['marginLeft'] + ($i * $plot['stepX']);
-			$y = $plot['baselineY'] - (($value / $plot['niceMax']) * $plot['plotHeight']);
-			$segment[] = [$x, $y];
-			$points[] = [$x, $y];
-		}
-
-		if ($segment !== []) {
+		foreach ($segments as $segment) {
 			$parts[] = $this->svg->polylineEl(points: $segment, color: $color);
 		}
 
-		foreach ($points as [$px, $py]) {
+		foreach (array_merge([], ...$segments) as [$px, $py]) {
 			$parts[] = $this->svg->circleEl(circle: new SvgCircle(center: new SvgPoint(x: $px, y: $py), radius: 2.5), color: $color);
 		}
 
 		return implode('', $parts);
 	}//end drawOneSeries()
+
+	/**
+	 * The plotted points of one series, as runs of consecutive values (a missing value ends a run).
+	 *
+	 * @param ChartRequest $chart The normalized series and labels.
+	 * @param array $plot The plot from {@see drawSeries()} plus the index `series` to draw.
+	 *
+	 * @return array<int, array<int, array{0: float|int, 1: float|int}>> The runs of [x, y] points.
+	 */
+	private function segmentsOf(ChartRequest $chart, array $plot): array {
+		$values = ($chart->normalized['series'][$plot['series']]['values'] ?? []);
+		$numLabels = count($chart->normalized['labels']);
+		$segments = [];
+		$segment = [];
+
+		for ($i = 0; $i < $numLabels; $i++) {
+			$value = $values[$i] ?? null;
+			if ($value === null) {
+				$segments[] = $segment;
+				$segment = [];
+				continue;
+			}
+
+			$segment[] = [
+				$plot['marginLeft'] + ($i * $plot['stepX']),
+				$plot['baselineY'] - (($value / $plot['niceMax']) * $plot['plotHeight']),
+			];
+		}
+
+		$segments[] = $segment;
+
+		return array_values(array_filter($segments, static fn (array $run): bool => $run !== []));
+	}//end segmentsOf()
 
 	/**
 	 * Draw the x-axis category labels, bounded by the label-volume cap.
