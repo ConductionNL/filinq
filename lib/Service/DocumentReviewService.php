@@ -240,24 +240,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	public function markReviewed(string $uuid): array {
-		try {
-			$found = $this->objectResolver->resolve()->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'Could not read that document: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
-		}
-
-		if ($found === null) {
-			throw new RuntimeException(message: 'There is no generated document with that id.');
-		}
-
-		$document = $this->storedFieldsKeepingSelf(row: $found);
+		$document = $this->storedFieldsKeepingSelf(row: $this->generatedDocument(uuid: $uuid));
 		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 		$document['reviewedAt'] = $now;
 
@@ -294,5 +277,38 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 		return $document;
 
 	}//end markReviewed()
+
+	/**
+	 * Read one generated document.
+	 *
+	 * @param string $uuid The document.
+	 *
+	 * @return mixed The stored row.
+	 *
+	 * @throws RuntimeException When it cannot be read, or there is no such document.
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	private function generatedDocument(string $uuid): mixed {
+		try {
+			$found = $this->objectResolver->resolve()->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException(
+				message: 'Could not read that document: ' . $e->getMessage(),
+				code: 0,
+				previous: $e
+			);
+		}
+
+		if ($found === null) {
+			throw new RuntimeException(message: 'There is no generated document with that id.');
+		}
+
+		return $found;
+
+	}//end generatedDocument()
 
 }//end class
