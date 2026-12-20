@@ -57,6 +57,23 @@ class ObjectEventRegistrar {
 	private ?LoggerInterface $logger = null;
 
 	/**
+	 * The translator that turns document writes into outward events. A string, to keep this registrar's coupling where it is.
+	 *
+	 * @var string
+	 */
+	private const DOCUMENT_EVENT_TRANSLATOR = 'OCA\\Filinq\\EventListener\\DocumentEventTranslator';
+
+	/**
+	 * The writes that raise outward document events: event class => schemas, so the translator is never built for another write.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private const DOCUMENT_EVENT_SCHEMAS = [
+		'OCA\\OpenRegister\\Event\\ObjectTransitionedEvent' => ['signingRequest'],
+		ObjectCreatedEvent::class => ['anonymizationLink', 'generatedDocument', 'documentRegistration'],
+	];
+
+	/**
 	 * The document events handed to OpenRegister's webhooks: class => [name, description].
 	 *
 	 * @var array<string, array{0: string, 1: string}>
@@ -251,32 +268,33 @@ class ObjectEventRegistrar {
 			appName: $appName
 		);
 
-		// Outward document events (connect-document-webhooks): a completed
-		// signing request, and a newly created anonymisation link, generated
-		// document or registration. Narrowed to those four schemas so the
-		// translator is never built for any other write. Both names are
-		// strings to keep this registrar's coupling where it is.
-		$translator = 'OCA\\Filinq\\EventListener\\DocumentEventTranslator';
-		$this->registerFilteredObjectListener(
-			dispatcher: $dispatcher,
-			event: 'OCA\\OpenRegister\\Event\\ObjectTransitionedEvent',
-			listener: $translator,
-			registers: ['filinq'],
-			schemas: ['signingRequest'],
-			appName: $appName
-		);
-		$this->registerFilteredObjectListener(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: $translator,
-			registers: ['filinq'],
-			schemas: ['anonymizationLink', 'generatedDocument', 'documentRegistration'],
-			appName: $appName
-		);
-
+		$this->registerDocumentEventTranslator(dispatcher: $dispatcher, appName: $appName);
 		$this->declareWebhookEvents(dispatcher: $dispatcher);
 
 	}//end boot()
+
+	/**
+	 * Route the writes that raise outward document events to the translator.
+	 *
+	 * @param IEventDispatcher $dispatcher The event dispatcher.
+	 * @param string           $appName    The app id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-filinq-raises-four-document-events-whatever-path-wrote-the-record-req-cdw-001
+	 */
+	private function registerDocumentEventTranslator(IEventDispatcher $dispatcher, string $appName): void {
+		foreach (self::DOCUMENT_EVENT_SCHEMAS as $event => $schemas) {
+			$this->registerFilteredObjectListener(
+				dispatcher: $dispatcher,
+				event: $event,
+				listener: self::DOCUMENT_EVENT_TRANSLATOR,
+				registers: ['filinq'],
+				schemas: $schemas,
+				appName: $appName
+			);
+		}
+	}//end registerDocumentEventTranslator()
 
 	/**
 	 * Hand the four document events to OpenRegister's webhook delivery.
