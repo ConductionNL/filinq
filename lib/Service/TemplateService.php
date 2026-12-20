@@ -644,24 +644,7 @@ class TemplateService implements TemplateServiceInterface {
 	public function duplicateTemplate(string $id): array {
 		$original = $this->getTemplate(id: $id);
 
-		$duplicateData = [
-			'name' => $original['name'] . ' (kopie)',
-			'description' => $original['description'] ?? '',
-			'content' => $original['content'] ?? '',
-			'namespace' => $original['namespace'],
-			'format' => $original['format'] ?? 'A4',
-			'orientation' => $original['orientation'] ?? 'P',
-			'category' => $original['category'] ?? '',
-			'tags' => $original['tags'] ?? [],
-		];
-		// An office template's copy points at the same source file: sources are
-		// stored once per checksum and never change, so the copy and the original
-		// can each be edited without touching the other's file.
-		foreach (self::OFFICE_FIELDS as $officeField) {
-			if (array_key_exists($officeField, $original) === true && $original[$officeField] !== null) {
-				$duplicateData[$officeField] = $original[$officeField];
-			}
-		}
+		$duplicateData = self::copyOf(original: $original);
 
 		$objectService = $this->getObjectService();
 		$config = $this->registerResolver->getRegisterAndSchema();
@@ -679,6 +662,37 @@ class TemplateService implements TemplateServiceInterface {
 
 		return $result;
 	}//end duplicateTemplate()
+
+	/**
+	 * The fields of a template's copy: its own fields under a "(kopie)" name, and its office source.
+	 *
+	 * @param array<string, mixed> $original The template copied.
+	 *
+	 * @return array<string, mixed> The copy's fields.
+	 */
+	private static function copyOf(array $original): array {
+		$copy = [
+			'name' => $original['name'] . ' (kopie)',
+			'description' => $original['description'] ?? '',
+			'content' => $original['content'] ?? '',
+			'namespace' => $original['namespace'],
+			'format' => $original['format'] ?? 'A4',
+			'orientation' => $original['orientation'] ?? 'P',
+			'category' => $original['category'] ?? '',
+			'tags' => $original['tags'] ?? [],
+		];
+		// An office template's copy points at the same source file: sources are
+		// stored once per checksum and never change, so the copy and the original
+		// can each be edited without touching the other's file.
+		foreach (self::OFFICE_FIELDS as $officeField) {
+			if (array_key_exists($officeField, $original) === true && $original[$officeField] !== null) {
+				$copy[$officeField] = $original[$officeField];
+			}
+		}
+
+		return $copy;
+
+	}//end copyOf()
 
 	/**
 	 * Acquire an edit lock on a template
