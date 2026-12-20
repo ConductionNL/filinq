@@ -25,6 +25,7 @@ use InvalidArgumentException;
 use JsonSerializable;
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\PolicyCrudService;
+use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
@@ -542,6 +543,51 @@ class PolicyCrudServiceCoverageTest extends TestCase {
 		);
 
 	}//end testCreateStandingConsentForcesEntityScopeAndValidates()
+
+	/**
+	 * A privileged user's valid standing-consent payload is saved as given,
+	 * and only after the save is the rule cache dropped, so the next match
+	 * loads the rule set again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md
+	 */
+	public function testAValidStandingConsentIsSavedAndDropsTheRuleCache(): void {
+		$this->loginAsMemberOf('filinq-standing-consent-admins');
+		$payload = [
+			'scope'         => 'entity',
+			'entityType'    => 'PERSON',
+			'entityText'    => 'Burgemeester De Vries',
+			'matchRules'    => [['type' => 'exact', 'value' => 'Burgemeester De Vries']],
+			'consentStatus' => 'consent_given',
+			'consentMethod' => 'opt_in_form',
+			'active'        => true,
+			'validFrom'     => '2026-01-01',
+			'validUntil'    => '2027-01-01',
+		];
+		$order = [];
+		$this->consentService->expects($this->once())->method('validatePublicationConsentData')->with($payload);
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (...$arguments) use (&$order): ObjectEntity {
+				$order[] = 'save';
+				return $this->saved(['id' => 'sc-9', 'entityText' => 'Burgemeester De Vries']);
+			}
+		);
+		$matcher = $this->createMock(PolicyMatchService::class);
+		$matcher->expects($this->once())->method('invalidateCache')->willReturnCallback(
+			static function () use (&$order): void {
+				$order[] = 'invalidate';
+			}
+		);
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objectService);
+		$service = new PolicyCrudService($settings, $this->consentService, $this->groupManager, $this->userSession, $this->logger, $matcher);
+
+		$this->assertSame(['id' => 'sc-9', 'entityText' => 'Burgemeester De Vries'], $service->createStandingConsent($payload));
+		$this->assertSame(['save', 'invalidate'], $order);
+
+	}//end testAValidStandingConsentIsSavedAndDropsTheRuleCache()
 
 	/**
 	 * A validation failure prevents the save.

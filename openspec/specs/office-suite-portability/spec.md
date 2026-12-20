@@ -145,6 +145,8 @@ default, and MUST start neither suite by default.
 
 #### Scenario: Neither suite starts by default
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteDefaultProfileTest.php::testNeitherSuiteStartsWithoutAProfile (phpunit) — a development-environment rule with no screen; the test parses docker-compose.yml (no office suite image) and docker-compose.office.yml (every onlyoffice, euro-office, collabora and libreoffice service carries a profile, so a plain up starts none) -->
+
 - **GIVEN** the environment is started with no profile selected
 - **WHEN** running containers are listed
 - **THEN** neither office suite MUST be running

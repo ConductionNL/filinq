@@ -710,6 +710,8 @@ The schema MUST add the following properties, populated only when `scope: "entit
 
 #### Scenario: scope=entity write with valid fields succeeds
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyCrudServiceCoverageTest.php::testAValidStandingConsentIsSavedAndDropsTheRuleCache and tests/unit/Service/PolicyMatchServiceTest.php::testInvalidateCacheClearsLoadedRules (phpunit) — a write rule below the policy screens; the first asserts a standing-consent admin's full valid payload passes validation, is saved once and only then drops the rule cache, the second that a dropped cache makes the next match load the rules again -->
+
 - **GIVEN** a valid standing-consent payload (`scope: "entity"`, `entityType: "PERSON"`, `entityText: "Burgemeester De Vries"`, `matchRules: [...]`, `consentStatus: "consent_given"`, `consentMethod: "opt_in_form"`, `active: true`, `validFrom`, `validUntil`)
 - **WHEN** a privileged user POSTs the record
 - **THEN** the record is saved
@@ -812,6 +814,8 @@ A `scope: "document"` `publicationConsent` record whose `policyMatch` is non-nul
 - **AND** the rejection error cites the policy-pre-empted state and references the matching rule UUID
 
 #### Scenario: Override-up on a standing-consent match is allowed
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentUpdateGuardsTest.php::testOverrideUpKeepsTheGivenConsentAndTheMatch (phpunit) — a consent-update rule below the UI; the test asserts a consent_given standing-consent record takes publicationDecision anonymize while consentStatus, policyMatch and matchKind stay, as exactly one save of the stored record, which is the write OpenRegister's audit trail records -->
 
 - **GIVEN** a `scope: "document"` `publicationConsent` record with `policyMatch` referencing a `scope: "entity"` record and `consentStatus: "consent_given"`
 - **WHEN** the user records a publication-decision override (anonymize anyway)

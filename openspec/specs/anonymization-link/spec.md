@@ -152,6 +152,8 @@ GET /api/objects?register=filinq&schema=anonymizationLink&anonymizedFileId=<NC_F
 
 #### Scenario: Lookup returns empty when no link exists
 
+<!-- @e2e exclude covered by tests/unit/Service/Redaction/AnonymizationLinkReaderTest.php::testALookupWithoutALinkIsEmptyAndQuiet (phpunit) — a register read with no rendered surface; the test asserts the search is filtered on sourceFileId 777 (and anonymizedFileId 777), answers no rows, and the reader returns no link without logging an error -->
+
 - **GIVEN** no `anonymizationLink` record exists for `sourceFileId: 777`
 - **WHEN** the OR search API is queried with `sourceFileId=777`
 - **THEN** the response SHALL return an empty results array
