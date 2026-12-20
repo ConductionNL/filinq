@@ -695,16 +695,7 @@ class DocumentAgentService {
 		$uid = $this->requireUid();
 		$source = $this->resolveReadableFile(uid: $uid, fileId: $fileId);
 
-		try {
-			$converted = $this->pdfConversion->convertToPdfReporting(source: $source);
-		} catch (Throwable $e) {
-			throw new RuntimeException(
-				sprintf('"%s" could not be converted to PDF: %s', $source->getName(), $e->getMessage()),
-				0,
-				$e
-			);
-		}
-
+		$converted = $this->convertOrRefuse(source: $source);
 		$pdf = $converted['file'];
 		$this->marker->mark(fileId: $pdf->getId());
 
@@ -730,6 +721,28 @@ class DocumentAgentService {
 		];
 
 	}//end convertDocumentToPdf()
+
+	/**
+	 * Convert through the cascade, refusing with the file's name when no backend can.
+	 *
+	 * @param File $source The readable source file.
+	 *
+	 * @return array<string, mixed> The conversion: file (the PDF) and backend.
+	 *
+	 * @throws RuntimeException When no backend in the cascade can convert this file.
+	 */
+	private function convertOrRefuse(File $source): array {
+		try {
+			return $this->pdfConversion->convertToPdfReporting(source: $source);
+		} catch (Throwable $e) {
+			throw new RuntimeException(
+				sprintf('"%s" could not be converted to PDF: %s', $source->getName(), $e->getMessage()),
+				0,
+				$e
+			);
+		}
+
+	}//end convertOrRefuse()
 
 	/**
 	 * Record the produced artefact in the generated-document audit trail.
