@@ -133,20 +133,33 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 	public function summarise(string $pdfContent): array {
 		$summaries = [];
 		foreach ($this->extractSignatures(pdfContent: $pdfContent) as $signature) {
-			$verified = ($signature['status'] === 'verified');
-			$summaries[] = [
-				'status' => (string)$signature['status'],
-				'level' => (string)$signature['level'],
-				'method' => (string)$signature['method'],
-				'signerAsserted' => (string)$signature['signer'],
-				'signedAt' => (string)$signature['timestamp'],
-				'integrityVerified' => $verified,
-				'identityBound' => $verified,
-			];
+			$summaries[] = $this->summaryOf(signature: $signature);
 		}
 
 		return $summaries;
 	}//end summarise()
+
+	/**
+	 * The public summary of one signature found in a PDF.
+	 *
+	 * @param array<string, mixed> $signature The extracted signature.
+	 *
+	 * @return array<string, mixed> Status, level, method, the asserted signer and time, and the two bound flags.
+	 */
+	private function summaryOf(array $signature): array {
+		$verified = ($signature['status'] === 'verified');
+
+		return [
+			'status' => (string)$signature['status'],
+			'level' => (string)$signature['level'],
+			'method' => (string)$signature['method'],
+			'signerAsserted' => (string)$signature['signer'],
+			'signedAt' => (string)$signature['timestamp'],
+			'integrityVerified' => $verified,
+			'identityBound' => $verified,
+		];
+
+	}//end summaryOf()
 
 	/**
 	 * The public verdict of a stored verification record, without a user or a file.

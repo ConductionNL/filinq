@@ -594,14 +594,27 @@ class IntakeService implements IntakeServiceInterface {
 		$document = $this->waiting(uuid: $uuid);
 		$this->requireWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA);
 
+		return $this->repository->save(document: $this->rejected(document: $document, reason: $reason), uuid: $uuid);
+
+	}//end reject()
+
+	/**
+	 * The document marked rejected, by the current user, now.
+	 *
+	 * @param array<string, mixed> $document The waiting document.
+	 * @param string               $reason   Why it does not belong here.
+	 *
+	 * @return array<string, mixed> The document with its rejection.
+	 */
+	private function rejected(array $document, string $reason): array {
 		$document['rejectReason'] = $reason;
 		$document['rejectedBy'] = $this->currentUserId();
 		$document['rejectedAt'] = $this->now();
 		$document['status'] = IntakeRepository::STATUS_REJECTED;
 
-		return $this->repository->save(document: $document, uuid: $uuid);
+		return $document;
 
-	}//end reject()
+	}//end rejected()
 
 	/**
 	 * Read one document that is still waiting, or refuse.

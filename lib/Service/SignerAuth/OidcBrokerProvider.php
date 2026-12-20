@@ -174,15 +174,7 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 	 * @return array<string, string> The query parameters.
 	 */
 	private function authorizationQuery(array $pending, SignerAuthContext $context): array {
-		$query = [
-			'response_type' => 'code',
-			'client_id'     => $this->settings->broker(field: 'clientId'),
-			'redirect_uri'  => $this->settings->broker(field: 'redirectUri'),
-			'scope'         => $this->settings->broker(field: 'scopes'),
-			'state'         => $pending['state'],
-			'nonce'         => $pending['nonce'],
-			'prompt'        => 'login',
-		];
+		$query = $this->brokerQuery(pending: $pending);
 
 		$acrValues = $this->acrValuesMeeting(required: $context->requiredAssurance);
 		if ($acrValues !== []) {
@@ -192,6 +184,26 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 		return $query;
 
 	}//end authorizationQuery()
+
+	/**
+	 * The authorization query without any assurance request.
+	 *
+	 * @param array $pending The pending login: its state and nonce.
+	 *
+	 * @return array<string, string> The query parameters, in the order the broker is sent them.
+	 */
+	private function brokerQuery(array $pending): array {
+		return [
+			'response_type' => 'code',
+			'client_id'     => $this->settings->broker(field: 'clientId'),
+			'redirect_uri'  => $this->settings->broker(field: 'redirectUri'),
+			'scope'         => $this->settings->broker(field: 'scopes'),
+			'state'         => $pending['state'],
+			'nonce'         => $pending['nonce'],
+			'prompt'        => 'login',
+		];
+
+	}//end brokerQuery()
 
 	/**
 	 * The endpoint with the query appended, after its own query when it has one.
