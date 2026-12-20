@@ -1620,4 +1620,29 @@ class DocumentServiceTest extends TestCase {
 		$this->assertSame('DocuDesk/default', $this->service->buildOutputTargetPath(templateId: 'tmpl-x', explicitTargetPath: null));
 
 	}//end testAnUnreadableTemplateTargetsTheDefaultNamespace()
+
+	/**
+	 * A document first made from version 3 can be made again from version 3
+	 * or from the current version 4: the caller chooses (DCS-052).
+	 *
+	 * @return void
+	 */
+	public function testReGenerationCanChooseTheOriginalVersionOrTheCurrentOne(): void {
+		$this->templateSvc->method($this->matchesRegularExpression('/^get(Published)?Template$/'))
+			->willReturn(['id' => 'tmpl-1', 'name' => 'Beschikking', 'content' => '<p>versie 4</p>', 'format' => 'A4', 'version' => 4]);
+		$this->templateSvc->method('getTemplateAtVersion')->with('tmpl-1', 3)
+			->willReturn(['id' => 'tmpl-1', 'name' => 'Beschikking', 'content' => '<p>versie 3</p>', 'format' => 'A4', 'version' => 3]);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturnArgument(0);
+		$logEntity = $this->createMock(ObjectEntity::class);
+		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-1']);
+		$this->objectSvc->method('saveObject')->willReturn($logEntity);
+
+		$original = $this->service->generateDocument(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html', 'userId' => 'u', 'templateVersion' => 3]);
+		$current = $this->service->generateDocument(templateId: 'tmpl-1', dataRefs: [], options: ['format' => 'html', 'userId' => 'u']);
+
+		$this->assertSame(['<p>versie 3</p>', 3], [$original['content'], $original['templateVersion']]);
+		$this->assertSame(['<p>versie 4</p>', 4], [$current['content'], $current['templateVersion']]);
+
+	}//end testReGenerationCanChooseTheOriginalVersionOrTheCurrentOne()
 }//end class
