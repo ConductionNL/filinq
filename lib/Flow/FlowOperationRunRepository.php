@@ -116,18 +116,10 @@ class FlowOperationRunRepository {
 	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	private function storeRun(array $run, string $uuid): mixed {
-		$targetUuid = null;
-		if ($uuid !== '') {
-			$targetUuid = $uuid;
-		}
-
 		try {
 			return $this->objectResolver->resolve()->saveObject(
 				object: $run,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepositoryInterface::REGISTER, schema: self::SCHEMA),
-					uuid: $targetUuid
-				),
+				options: $this->saveOptions(uuid: $uuid),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -140,6 +132,28 @@ class FlowOperationRunRepository {
 		}
 
 	}//end storeRun()
+
+	/**
+	 * The save options for one run: the runs schema, and the uuid to update when there is one.
+	 *
+	 * @param string $uuid The run uuid, or '' for a new run.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function saveOptions(string $uuid): ObjectSaveOptions {
+		$targetUuid = null;
+		if ($uuid !== '') {
+			$targetUuid = $uuid;
+		}
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: IntakeRepositoryInterface::REGISTER, schema: self::SCHEMA),
+			uuid: $targetUuid
+		);
+
+	}//end saveOptions()
 
 	/**
 	 * Whether a run of this operation on this file is already queued or running.
