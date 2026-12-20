@@ -38,4 +38,71 @@ class CorrespondenceRequest {
 		public readonly array $options,
 	) {
 	}//end __construct()
+
+	/**
+	 * The data reference that points one recipient's object in the request's register and schema.
+	 *
+	 * @param string $recipientId The recipient UUID
+	 *
+	 * @return array<int, array{register: mixed, schema: mixed, id: string}> The data references
+	 */
+	public function recipientRefs(string $recipientId): array {
+		return [
+			[
+				'register' => ($this->options['register'] ?? ''),
+				'schema' => ($this->options['schema'] ?? ''),
+				'id' => $recipientId,
+			],
+		];
+	}//end recipientRefs()
+
+	/**
+	 * A recipient's batch result after a successful generation.
+	 *
+	 * @param string               $recipientId The recipient UUID
+	 * @param array<string, mixed> $result      The generation result (content, warnings)
+	 *
+	 * @return array<string, mixed> The batch result
+	 */
+	public function batchSuccess(string $recipientId, array $result): array {
+		return [
+			'recipientId' => $recipientId,
+			'status' => 'success',
+			'content' => $result['content'],
+			'warnings' => $result['warnings'],
+		];
+	}//end batchSuccess()
+
+	/**
+	 * A recipient's batch result after a failed generation.
+	 *
+	 * @param string $recipientId The recipient UUID
+	 * @param string $message     The failure message
+	 *
+	 * @return array<string, mixed> The batch result
+	 */
+	public function batchError(string $recipientId, string $message): array {
+		return [
+			'recipientId' => $recipientId,
+			'status' => 'error',
+			'error' => $message,
+		];
+	}//end batchError()
+
+	/**
+	 * The log outcome for a recipient whose generation failed.
+	 *
+	 * @param array<int, mixed> $dataRefs The recipient's data references
+	 * @param string            $message  The failure message
+	 *
+	 * @return array<string, mixed> The outcome to log
+	 */
+	public function failedOutcome(array $dataRefs, string $message): array {
+		return [
+			'templateName' => '',
+			'dataRefs'     => $dataRefs,
+			'status'       => 'failed',
+			'errorMessage' => $message,
+		];
+	}//end failedOutcome()
 }//end class

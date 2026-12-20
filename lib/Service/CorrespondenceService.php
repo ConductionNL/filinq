@@ -659,13 +659,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
 	private function generateForRecipient(CorrespondenceRequest $request, string $recipientId): array {
-		$dataRefs = [
-			[
-				'register' => ($request->options['register'] ?? ''),
-				'schema' => ($request->options['schema'] ?? ''),
-				'id' => $recipientId,
-			],
-		];
+		$dataRefs = $request->recipientRefs(recipientId: $recipientId);
 
 		try {
 			$result = $this->generate(
@@ -673,27 +667,13 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 				dataRefs: $dataRefs,
 				options: $request->options
 			);
-			return [
-				'recipientId' => $recipientId,
-				'status' => 'success',
-				'content' => $result['content'],
-				'warnings' => $result['warnings'],
-			];
+			return $request->batchSuccess(recipientId: $recipientId, result: $result);
 		} catch (Exception $e) {
 			$this->logCorrespondence(
 				request: $request,
-				outcome: [
-					'templateName' => '',
-					'dataRefs'     => $dataRefs,
-					'status'       => 'failed',
-					'errorMessage' => $e->getMessage(),
-				]
+				outcome: $request->failedOutcome(dataRefs: $dataRefs, message: $e->getMessage())
 			);
-			return [
-				'recipientId' => $recipientId,
-				'status' => 'error',
-				'error' => $e->getMessage(),
-			];
+			return $request->batchError(recipientId: $recipientId, message: $e->getMessage());
 		}//end try
 
 	}//end generateForRecipient()
