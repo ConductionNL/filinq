@@ -168,16 +168,8 @@ class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 			$message->attach($this->mailer->createAttachment($pdf['content'], self::pdfName(subject: $subject), 'application/pdf'));
 		}
 
-		$failure = $this->deliver(message: $message);
-		$sentAt  = null;
-		$sending = ['status' => 'failed', 'errorMessage' => $failure];
-		if ($failure === null) {
-			$sentAt  = date('c');
-			$sending = [
-				'status' => 'sent',
-				'extra' => ['sentAt' => $sentAt, 'sentTo' => $address, 'sentBy' => (string)($options['userId'] ?? '')],
-			];
-		}
+		$sending = self::sendingOutcome(failure: $this->deliver(message: $message), address: $address, options: $options);
+		$sentAt  = ($sending['extra']['sentAt'] ?? null);
 
 		$entry = $this->correspondence->logSent(
 			templateId: $templateId,
@@ -197,6 +189,29 @@ class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 		];
 
 	}//end send()
+
+	/**
+	 * The sending fields the register entry records for one delivery attempt.
+	 *
+	 * @param string|null $failure Why delivery failed, or null when it was sent.
+	 * @param string      $address The recipient's address.
+	 * @param array       $options The send options (userId is the sender).
+	 *
+	 * @return array{status: string, errorMessage?: string, extra?: array{sentAt: string, sentTo: string, sentBy: string}} The outcome.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-letter-email-sending/specs/letter-correspondence-generation/spec.md#requirement-a-composed-letter-can-be-sent-by-email-req-lcs-01
+	 */
+	private static function sendingOutcome(?string $failure, string $address, array $options): array {
+		if ($failure !== null) {
+			return ['status' => 'failed', 'errorMessage' => $failure];
+		}
+
+		return [
+			'status' => 'sent',
+			'extra' => ['sentAt' => date('c'), 'sentTo' => $address, 'sentBy' => (string)($options['userId'] ?? '')],
+		];
+
+	}//end sendingOutcome()
 
 	/**
 	 * The recipient's data reference: the first one, with register, schema and id.
