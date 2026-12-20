@@ -127,7 +127,22 @@ class FieldSuggestionDecisions {
 		$suggestion['decidedBy'] = $userId;
 		$suggestion['decidedAt'] = $now;
 		$suggestion['status']    = 'decided';
+		$this->saveDecided(id: $id, suggestion: $suggestion);
 
+		return $suggestion;
+
+	}//end decide()
+
+
+	/**
+	 * Store the decided suggestion back under its own id.
+	 *
+	 * @param string               $id         The suggestion.
+	 * @param array<string, mixed> $suggestion The decided suggestion.
+	 *
+	 * @return void
+	 */
+	private function saveDecided(string $id, array $suggestion): void {
 		$object = $suggestion;
 		unset($object['uuid'], $object['@self'], $object['id']);
 		$this->objectResolver->resolve()->saveObject(
@@ -138,9 +153,7 @@ class FieldSuggestionDecisions {
 			)
 		);
 
-		return $suggestion;
-
-	}//end decide()
+	}//end saveDecided()
 
 
 	/**
