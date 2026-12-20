@@ -1186,6 +1186,44 @@ class DocumentService implements DocumentServiceInterface {
 			return ['rendition' => null, 'record' => [], 'warnings' => []];
 		}
 
+		[$content, $renderWarnings, $stored] = $this->renderAndStorePlain(plan: $plan, run: $run, formal: $formal);
+
+		$record = $this->plainRendition->recordFields(
+			plan: $plan,
+			formal: $formal['stored'],
+			plainFile: $stored,
+			moment: date('c')
+		);
+
+		return [
+			'rendition' => [
+				'content' => $content,
+				'format' => $run['format'],
+				'templateId' => $plan['templateId'],
+				'explains' => $record['plainRenditionExplains'],
+				'source' => $plan['source'],
+				'acceptedBy' => $plan['acceptedBy'],
+				'acceptedAt' => $plan['acceptedAt'],
+				'fileId' => $stored['fileId'],
+				'path' => $stored['path'],
+			],
+			'record' => $record,
+			'warnings' => array_merge($renderWarnings, $stored['warnings']),
+		];
+	}//end producePlainRendition()
+
+	/**
+	 * Render the plain-language template with the formal document's data and huisstijl, and store it beside it.
+	 *
+	 * @param array<string, mixed> $plan   The accepted plain rendition plan.
+	 * @param array<string, mixed> $run    The generation run.
+	 * @param array<string, mixed> $formal The formal document's data, huisstijl and pdf options.
+	 *
+	 * @return array{0: string, 1: list<string>, 2: array<string, mixed>} The content, the render warnings and the stored file.
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-documents-in-and-out-of-the-building/specs/letter-correspondence-generation/spec.md
+	 */
+	private function renderAndStorePlain(array $plan, array $run, array $formal): array {
 		$rendered = $this->production->pipeline->renderWithHuisstijl(
 			templateContent: $plan['content'],
 			data: $formal['data'],
@@ -1208,29 +1246,8 @@ class DocumentService implements DocumentServiceInterface {
 			output: ['content' => $content, 'warnings' => $this->production->pipeline->getLastOutputWarnings()]
 		);
 
-		$record = $this->plainRendition->recordFields(
-			plan: $plan,
-			formal: $formal['stored'],
-			plainFile: $stored,
-			moment: date('c')
-		);
-
-		return [
-			'rendition' => [
-				'content' => $content,
-				'format' => $run['format'],
-				'templateId' => $plan['templateId'],
-				'explains' => $record['plainRenditionExplains'],
-				'source' => $plan['source'],
-				'acceptedBy' => $plan['acceptedBy'],
-				'acceptedAt' => $plan['acceptedAt'],
-				'fileId' => $stored['fileId'],
-				'path' => $stored['path'],
-			],
-			'record' => $record,
-			'warnings' => array_merge($rendered['warnings'], $stored['warnings']),
-		];
-	}//end producePlainRendition()
+		return [$content, $rendered['warnings'], $stored];
+	}//end renderAndStorePlain()
 
 	/**
 	 * File the rendered bytes when the caller asked for them to be stored.
