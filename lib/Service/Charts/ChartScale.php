@@ -93,16 +93,10 @@ class ChartScale {
 		$magnitude = 10 ** floor(log10($value));
 		$normalized = $value / $magnitude;
 
-		if ($normalized <= 1.0) {
-			return 1.0 * $magnitude;
-		}
-
-		if ($normalized <= 2.0) {
-			return 2.0 * $magnitude;
-		}
-
-		if ($normalized <= 5.0) {
-			return 5.0 * $magnitude;
+		foreach ([1.0, 2.0, 5.0] as $step) {
+			if ($normalized <= $step) {
+				return $step * $magnitude;
+			}
 		}
 
 		return 10.0 * $magnitude;
