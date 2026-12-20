@@ -217,14 +217,7 @@ class SigningExpirationJob extends TimedJob {
 			return false;
 		}
 
-		$request['status'] = 'EXPIRED';
-		$sweep['objectService']->saveObject(
-			object: $request,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $sweep['register'], schema: $sweep['schema'])),
-			_rbac: false
-		);
-
-		$this->expirePendingSigners(request: $request);
+		$request = $this->markExpired(request: $request, sweep: $sweep);
 
 		// Cross-app delegated-signing contract (filinq-signing-events): an
 		// expired request is terminal — emit SigningConcludedEvent
@@ -238,6 +231,29 @@ class SigningExpirationJob extends TimedJob {
 		return true;
 
 	}//end maybeExpire()
+
+	/**
+	 * Save the request as EXPIRED and take its still-PENDING signers with it.
+	 *
+	 * @param array<string, mixed> $request The overdue request.
+	 * @param array<string, mixed> $sweep   The sweep: objectService, register, schema.
+	 *
+	 * @return array<string, mixed> The request, now EXPIRED.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-signing-request-expires
+	 */
+	private function markExpired(array $request, array $sweep): array {
+		$request['status'] = 'EXPIRED';
+		$sweep['objectService']->saveObject(
+			object: $request,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $sweep['register'], schema: $sweep['schema'])),
+			_rbac: false
+		);
+		$this->expirePendingSigners(request: $request);
+
+		return $request;
+
+	}//end markExpired()
 
 	/**
 	 * Mark every still-PENDING signer record of an expired request EXPIRED.
