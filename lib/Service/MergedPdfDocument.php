@@ -79,6 +79,13 @@ class MergedPdfDocument extends Fpdi {
 	private int $outlineRoot = 0;
 
 	/**
+	 * The object number of the first outline entry, while the outlines are written.
+	 *
+	 * @var int
+	 */
+	private int $outlineFirst = 0;
+
+	/**
 	 * Add one bookmark, pointing at a page.
 	 *
 	 * @param string $label What the entry says.
@@ -121,37 +128,46 @@ class MergedPdfDocument extends Fpdi {
 			return;
 		}
 
-		$firstObject = ($this->n + 1);
+		$this->outlineFirst = ($this->n + 1);
 		foreach ($this->outlines as $index => $entry) {
-			$this->_newobj();
-			$this->_put('<</Title ' . $this->_textstring($entry['t']));
-			$this->_put('/Parent ' . ($firstObject + $count) . ' 0 R');
-			if ($index > 0) {
-				$this->_put('/Prev ' . ($firstObject + $index - 1) . ' 0 R');
-			}
-
-			if ($index < ($count - 1)) {
-				$this->_put('/Next ' . ($firstObject + $index + 1) . ' 0 R');
-			}
-
-			$this->_put(
-				sprintf(
-					'/Dest [%d 0 R /XYZ 0 %.2F null]',
-					(1 + (2 * $entry['p'])),
-					(($this->h - $entry['y']) * $this->k)
-				)
-			);
-			$this->_put('/Count 0>>');
-			$this->_put('endobj');
-		}//end foreach
+			$this->putOutlineEntry(index: $index, entry: $entry);
+		}
 
 		$this->_newobj();
 		$this->outlineRoot = $this->n;
-		$this->_put('<</Type /Outlines /First ' . $firstObject . ' 0 R');
-		$this->_put('/Last ' . ($firstObject + $count - 1) . ' 0 R>>');
+		$this->_put('<</Type /Outlines /First ' . $this->outlineFirst . ' 0 R');
+		$this->_put('/Last ' . ($this->outlineFirst + $count - 1) . ' 0 R>>');
 		$this->_put('endobj');
 
 	}//end putOutlines()
+
+	/**
+	 * Write one outline entry, linked to the root and to its neighbours.
+	 *
+	 * @param int                  $index The entry's position among the outlines.
+	 * @param array<string, mixed> $entry The entry: title `t`, page `p`, height `y`.
+	 *
+	 * @return void
+	 */
+	private function putOutlineEntry(int $index, array $entry): void {
+		$count = count($this->outlines);
+		$first = $this->outlineFirst;
+		$this->_newobj();
+		$this->_put('<</Title ' . $this->_textstring($entry['t']));
+		$this->_put('/Parent ' . ($first + $count) . ' 0 R');
+		if ($index > 0) {
+			$this->_put('/Prev ' . ($first + $index - 1) . ' 0 R');
+		}
+
+		if ($index < ($count - 1)) {
+			$this->_put('/Next ' . ($first + $index + 1) . ' 0 R');
+		}
+
+		$this->_put(sprintf('/Dest [%d 0 R /XYZ 0 %.2F null]', (1 + (2 * $entry['p'])), (($this->h - $entry['y']) * $this->k)));
+		$this->_put('/Count 0>>');
+		$this->_put('endobj');
+
+	}//end putOutlineEntry()
 
 	/**
 	 * Hook the outline objects into the document's resource pass.
