@@ -131,20 +131,7 @@ class SpreadsheetCodec {
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function applyCellEdits(string $packageBytes, string $extension, array $edits): array {
-		if ($edits === []) {
-			throw new RuntimeException('At least one cell edit is required.');
-		}
-
-		if (count($edits) > self::MAX_CELLS_PER_CALL) {
-			throw new RuntimeException(
-				sprintf(
-					'This call writes %d cells; the limit is %d. The call is refused rather than '
-					. 'truncated — a partial bulk write reports success for edits it never made.',
-					count($edits),
-					self::MAX_CELLS_PER_CALL
-				)
-			);
-		}
+		self::assertEditCount(edits: $edits);
 
 		$codec = $this->requireCodec(extension: $extension);
 		$xml = $this->io->readPart(packageBytes: $packageBytes, part: $codec->valuePart());
@@ -172,6 +159,33 @@ class SpreadsheetCodec {
 			'erroredDependents' => $this->erroredDependents(existing: $existing, stale: $stale),
 		];
 	}//end applyCellEdits()
+
+	/**
+	 * Refuse an empty call, and a call over the per-call cell limit rather than truncating it.
+	 *
+	 * @param array $edits The edits of one call.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When there are none or too many.
+	 */
+	private static function assertEditCount(array $edits): void {
+		if ($edits === []) {
+			throw new RuntimeException('At least one cell edit is required.');
+		}
+
+		if (count($edits) > self::MAX_CELLS_PER_CALL) {
+			throw new RuntimeException(
+				sprintf(
+					'This call writes %d cells; the limit is %d. The call is refused rather than '
+					. 'truncated — a partial bulk write reports success for edits it never made.',
+					count($edits),
+					self::MAX_CELLS_PER_CALL
+				)
+			);
+		}
+
+	}//end assertEditCount()
 
 	/**
 	 * The codec for an extension, or null.
