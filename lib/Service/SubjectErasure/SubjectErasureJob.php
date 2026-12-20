@@ -143,12 +143,33 @@ class SubjectErasureJob {
 	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/specs/anonymization-link/spec.md
 	 */
 	public function accountOf(array $progress, string $dueAt = ''): array {
+		$account = $this->countsOf(progress: $progress);
+		if ($account['status'] === self::COMPLETED) {
+			$account['message'] = 'Every document in scope was reached.';
+
+			return $account;
+		}
+
+		$account['message'] = $this->unansweredMessage(account: $account, dueAt: $dueAt);
+
+		return $account;
+	}//end accountOf()
+
+	/**
+	 * The counts of a run: status, documents done, total and remaining, and where it resumes.
+	 *
+	 * @param array<string, mixed> $progress What was recorded.
+	 *
+	 * @return array<string, mixed> The account without its message.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/specs/anonymization-link/spec.md
+	 */
+	private function countsOf(array $progress): array {
 		$total = (int)($progress['documentsTotal'] ?? 0);
 		$done = (int)($progress['documentsDone'] ?? 0);
-		$status = $this->statusFor(total: $total, done: $done);
 
-		$account = [
-			'status' => $status,
+		return [
+			'status' => $this->statusFor(total: $total, done: $done),
 			'documentsDone' => $done,
 			'documentsTotal' => $total,
 			'documentsRemaining' => max(0, ($total - $done)),
@@ -156,29 +177,33 @@ class SubjectErasureJob {
 			'occurrencesErased' => (int)($progress['occurrencesErased'] ?? 0),
 			'rolledBack' => false,
 		];
+	}//end countsOf()
 
-		if ($status === self::COMPLETED) {
-			$account['message'] = 'Every document in scope was reached.';
-
-			return $account;
-		}
-
+	/**
+	 * The message for a run that stopped before every document was reached.
+	 *
+	 * @param array<string, mixed> $account The counts of the run.
+	 * @param string               $dueAt   When the request is due, or ''.
+	 *
+	 * @return string The message.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/specs/anonymization-link/spec.md
+	 */
+	private function unansweredMessage(array $account, string $dueAt): string {
 		$due = '';
 		if ($dueAt !== '') {
 			$due = ' and is due '.$dueAt;
 		}
 
-		$account['message'] = sprintf(
+		return sprintf(
 			'%d of %d documents were erased and stay erased; nothing is rolled back, because rolling an '
 			.'erasure back puts the name back into a record somebody asked to be removed from. The '
 			.'remaining %d are untouched and the run resumes at "%s". This request is NOT answered yet%s.',
-			$done,
-			$total,
-			max(0, ($total - $done)),
+			$account['documentsDone'],
+			$account['documentsTotal'],
+			$account['documentsRemaining'],
 			$account['resumePoint'],
 			$due
 		);
-
-		return $account;
-	}//end accountOf()
+	}//end unansweredMessage()
 }//end class
