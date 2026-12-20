@@ -114,35 +114,12 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-2.2
 	 */
 	public function applyProhibitionMutation(array $prohibition): int {
-		if ($this->isProhibitionEligible(prohibition: $prohibition) === false) {
+		$scope = $this->sweepScope(prohibition: $prohibition);
+		if ($scope === null) {
 			return 0;
 		}
 
-		$prohibitionUuid = $this->readRecordUuid(record: $prohibition);
-		if ($prohibitionUuid === '') {
-			$this->logger->warning(
-				'PolicyRetroactiveService: prohibition has no UUID; skipping retroactive sweep'
-			);
-			return 0;
-		}
-
-		$matchRules = ($prohibition['matchRules'] ?? []);
-		if (is_array($matchRules) === false || count($matchRules) === 0) {
-			return 0;
-		}
-
-		// The pass resolves consents of the prohibition's own organisation
-		// only, as the organisation-scoped load did before it ran through the
-		// seam. The organisation is read in the saving user's own context; a
-		// prohibition that resolves to none sweeps nothing (fail-closed).
-		$organisation = $this->prohibitionOrganisation(prohibitionUuid: $prohibitionUuid);
-		if ($organisation === '') {
-			$this->logger->warning(
-				'PolicyRetroactiveService: prohibition has no organisation; skipping retroactive sweep',
-				['prohibitionUuid' => $prohibitionUuid]
-			);
-			return 0;
-		}
+		[$prohibitionUuid, $matchRules, $organisation] = $scope;
 
 		// The prohibition admins who may save a prohibition hold no read or
 		// update of document consents. So the pass runs through the one logged
@@ -173,6 +150,49 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 
 		return $resolved;
 	}//end applyProhibitionMutation()
+
+	/**
+	 * What a saved prohibition sweeps: its uuid, its match rules and its organisation, or null when it sweeps nothing.
+	 *
+	 * @param array<string, mixed> $prohibition The saved prohibition.
+	 *
+	 * @return array{0: string, 1: array<mixed>, 2: string}|null The uuid, match rules and organisation, or null.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 */
+	private function sweepScope(array $prohibition): ?array {
+		if ($this->isProhibitionEligible(prohibition: $prohibition) === false) {
+			return null;
+		}
+
+		$prohibitionUuid = $this->readRecordUuid(record: $prohibition);
+		if ($prohibitionUuid === '') {
+			$this->logger->warning(
+				'PolicyRetroactiveService: prohibition has no UUID; skipping retroactive sweep'
+			);
+			return null;
+		}
+
+		$matchRules = ($prohibition['matchRules'] ?? []);
+		if (is_array($matchRules) === false || count($matchRules) === 0) {
+			return null;
+		}
+
+		// The pass resolves consents of the prohibition's own organisation
+		// only, as the organisation-scoped load did before it ran through the
+		// seam. The organisation is read in the saving user's own context; a
+		// prohibition that resolves to none sweeps nothing (fail-closed).
+		$organisation = $this->prohibitionOrganisation(prohibitionUuid: $prohibitionUuid);
+		if ($organisation === '') {
+			$this->logger->warning(
+				'PolicyRetroactiveService: prohibition has no organisation; skipping retroactive sweep',
+				['prohibitionUuid' => $prohibitionUuid]
+			);
+			return null;
+		}
+
+		return [$prohibitionUuid, $matchRules, $organisation];
+	}//end sweepScope()
 
 	/**
 	 * Force-resolve every in-flight record the given rules now match.
