@@ -198,28 +198,9 @@ class DossierObjectRepository {
 				_rbac: false,
 				_multitenancy: false
 			);
-			if ($object === null) {
-				return;
+			if ($object !== null) {
+				$this->saveGrondslagen(objectService: $objectService, object: $object, dossierUuid: $dossierUuid, summaryFileId: $summaryFileId);
 			}
-
-			$payload = $this->withGrondslagenConfiguration(
-				payload: $this->payloadOf(object: $object),
-				summaryFileId: $summaryFileId
-			);
-
-			$objectService->saveObject(
-				object: $this->withPreservedFolderRef(
-					object: $object,
-					payload: $payload,
-					dossierUuid: $dossierUuid
-				),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'filinq', schema: 'dossier'),
-					uuid: $dossierUuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'LegalBasesSummaryService: failed to update dossier configuration.grondslagen',
@@ -228,6 +209,40 @@ class DossierObjectRepository {
 		}//end try
 
 	}//end updateDossierConfiguration()
+
+	/**
+	 * Write the dossier back with its grondslagen configuration, keeping its folder reference.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService.
+	 * @param mixed  $object        The dossier object as found.
+	 * @param string $dossierUuid   The OR dossier object UUID.
+	 * @param int    $summaryFileId The newly-written summary file's NC node id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#requirement-a-per-dossier-summary-endpoint-must-exist
+	 */
+	private function saveGrondslagen(object $objectService, mixed $object, string $dossierUuid, int $summaryFileId): void {
+		$payload = $this->withGrondslagenConfiguration(
+			payload: $this->payloadOf(object: $object),
+			summaryFileId: $summaryFileId
+		);
+
+		$objectService->saveObject(
+			object: $this->withPreservedFolderRef(
+				object: $object,
+				payload: $payload,
+				dossierUuid: $dossierUuid
+			),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'filinq', schema: 'dossier'),
+				uuid: $dossierUuid
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+	}//end saveGrondslagen()
 
 	/**
 	 * Resolve one dossier object with RBAC disabled, or throw.
