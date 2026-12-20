@@ -194,6 +194,32 @@ class GenerateDocumentNodeTest extends TestCase {
 	}//end testExecuteGeneratesOneDocumentPerItemAgainstItsObject()
 
 	/**
+	 * An item without an `@self` block is filed on its own `id`, else its `uuid`.
+	 *
+	 * @return void
+	 */
+	public function testAnItemWithoutSelfIsFiledOnItsOwnIdThenUuid(): void {
+		$seen = [];
+		$this->documents->expects($this->exactly(2))
+			->method('generateFromTemplate')
+			->willReturnCallback(
+				function (string $templateId, array $template, array $dataRefs) use (&$seen): array {
+					$seen[] = $dataRefs[0]['id'];
+					return $this->stored(fileId: (count($seen) + 100));
+				}
+			);
+
+		$this->node->execute(new FlowNodeCall(
+			items: [['json' => ['id' => 'plain-id', 'uuid' => 'not-this']], ['json' => ['uuid' => 'plain-uuid']]],
+			config: ['template' => 'x', 'register' => '5', 'schema' => '7'],
+			context: []
+		));
+
+		$this->assertSame(['plain-id', 'plain-uuid'], $seen);
+	}//end testAnItemWithoutSelfIsFiledOnItsOwnIdThenUuid()
+
+
+	/**
 	 * Configured register/schema/objectId win over the item, and output is renamed.
 	 *
 	 * @return void

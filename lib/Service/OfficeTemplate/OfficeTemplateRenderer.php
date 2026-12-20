@@ -153,22 +153,34 @@ class OfficeTemplateRenderer {
 	 */
 	public function fill(array $template, array $data): array {
 		$source = $this->source(template: $template);
-		$slugs = $this->filler->fragmentSlugs(tags: $this->reader->tags(docx: $source));
-		$texts = [];
-		if ($slugs !== []) {
-			$texts = $this->fragments->texts(slugs: $slugs, namespace: (string) ($template['namespace'] ?? ''));
-		}
-
 		$filled = $this->filler->fill(
 			docx: $source,
 			data: $data,
-			fragments: $texts,
+			fragments: $this->fragmentTexts(template: $template, source: $source),
 			fieldMap: $this->fieldMap(template: $template)
 		);
 		$filled['html'] = $this->textHtml(docx: $filled['docx']);
 
 		return $filled;
 	}//end fill()
+
+	/**
+	 * The text of every fragment the template's source refers to.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param string               $source   The template's DOCX bytes.
+	 *
+	 * @return array<string, string> The fragment texts by slug; [] when the source refers to none.
+	 */
+	private function fragmentTexts(array $template, string $source): array {
+		$slugs = $this->filler->fragmentSlugs(tags: $this->reader->tags(docx: $source));
+		if ($slugs === []) {
+			return [];
+		}
+
+		return $this->fragments->texts(slugs: $slugs, namespace: (string) ($template['namespace'] ?? ''));
+
+	}//end fragmentTexts()
 
 	/**
 	 * Replace the fragment references of a Twig template by their text.

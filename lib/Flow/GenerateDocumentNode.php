@@ -407,17 +407,30 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 		return [
 			'register' => $this->first(values: [$config['register'] ?? null, $self['register'] ?? null]),
 			'schema' => $this->first(values: [$config['schema'] ?? null, $self['schema'] ?? null]),
-			'id' => $this->first(
-				values: [
-					$config['objectId'] ?? null,
-					$self['id'] ?? null,
-					$self['uuid'] ?? null,
-					$json['id'] ?? null,
-					$json['uuid'] ?? null,
-				]
-			),
+			'id' => $this->first(values: self::idCandidates(json: $json, config: $config)),
 		];
 	}//end objectOf()
+
+	/**
+	 * The places an item's object id can come from, in the order they win.
+	 *
+	 * @param array<string, mixed> $json   The item's record.
+	 * @param array<string, mixed> $config The step configuration, or [] on a direct run.
+	 *
+	 * @return array<int, mixed> The candidates.
+	 */
+	private static function idCandidates(array $json, array $config): array {
+		$self = (array) ($json['@self'] ?? []);
+
+		return [
+			$config['objectId'] ?? null,
+			$self['id'] ?? null,
+			$self['uuid'] ?? null,
+			$json['id'] ?? null,
+			$json['uuid'] ?? null,
+		];
+
+	}//end idCandidates()
 
 	/**
 	 * The first non-empty scalar, as text.
