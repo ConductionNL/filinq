@@ -224,23 +224,38 @@ class ProhibitionOverrideCommitter {
 				_rbac: false
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'ProhibitionGate: failed to write audit entry — aborting override commit',
-				[
-					'ruleId' => $auditEntry['ruleId'],
-					'relationId' => $auditEntry['entityRelationId'],
-					'fileId' => $auditEntry['fileId'],
-					'error' => $e->getMessage(),
-				]
-			);
-			throw new RuntimeException(
-				'ProhibitionGate: refusing to commit override without audit entry: ' . $e->getMessage(),
-				500,
-				$e
-			);
+			throw $this->auditRefusal(auditEntry: $auditEntry, failure: $e);
 		}//end try
 
 	}//end writeAudit()
+
+	/**
+	 * Log a failed audit write and build the refusal that aborts the override commit.
+	 *
+	 * @param array<string, mixed> $auditEntry The audit record that could not be written.
+	 * @param Throwable            $failure    The write failure.
+	 *
+	 * @return RuntimeException The refusal to throw.
+	 *
+	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 */
+	private function auditRefusal(array $auditEntry, Throwable $failure): RuntimeException {
+		$this->logger->error(
+			'ProhibitionGate: failed to write audit entry — aborting override commit',
+			[
+				'ruleId' => $auditEntry['ruleId'],
+				'relationId' => $auditEntry['entityRelationId'],
+				'fileId' => $auditEntry['fileId'],
+				'error' => $failure->getMessage(),
+			]
+		);
+
+		return new RuntimeException(
+			'ProhibitionGate: refusing to commit override without audit entry: ' . $failure->getMessage(),
+			500,
+			$failure
+		);
+	}//end auditRefusal()
 
 	/**
 	 * PATCH the OpenRegister EntityRelation with skipAnonymization=true.
