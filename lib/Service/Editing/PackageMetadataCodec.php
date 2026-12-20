@@ -185,21 +185,7 @@ class PackageMetadataCodec {
 	public function writeMetadata(string $packageBytes, string $extension, array $values): array {
 		$package = $this->packageFor(extension: $extension);
 
-		if ($values === []) {
-			throw new RuntimeException('At least one metadata field is required.');
-		}
-
-		foreach (array_keys($values) as $field) {
-			if (isset($package['fields'][$field]) === false) {
-				throw new RuntimeException(
-					sprintf(
-						'Unknown metadata field "%s". This document supports: %s.',
-						(string)$field,
-						implode(', ', array_keys($package['fields']))
-					)
-				);
-			}
-		}
+		self::assertKnownFields(package: $package, values: $values);
 
 		$xml = $this->existingOrEmpty(packageBytes: $packageBytes, package: $package);
 
@@ -222,6 +208,35 @@ class PackageMetadataCodec {
 			'written' => $written,
 		];
 	}//end writeMetadata()
+
+	/**
+	 * Refuse an empty write, and any field the package does not carry, before anything is written.
+	 *
+	 * @param array<string, mixed>  $package The package description (part, fields).
+	 * @param array<string, string> $values  Field name => new value.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When there are no values or a field is unknown.
+	 */
+	private static function assertKnownFields(array $package, array $values): void {
+		if ($values === []) {
+			throw new RuntimeException('At least one metadata field is required.');
+		}
+
+		foreach (array_keys($values) as $field) {
+			if (isset($package['fields'][$field]) === false) {
+				throw new RuntimeException(
+					sprintf(
+						'Unknown metadata field "%s". This document supports: %s.',
+						(string)$field,
+						implode(', ', array_keys($package['fields']))
+					)
+				);
+			}
+		}
+
+	}//end assertKnownFields()
 
 	/**
 	 * Return the existing metadata part, or a minimal well-formed one.
