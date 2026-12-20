@@ -81,24 +81,11 @@ class BridgeDossierPickUp {
 	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
 	public function attach(string $dossierUuid, array $documentIds): array {
-		$documentIds = array_values(
-			array_unique(array_filter(array_map('strval', $documentIds), static fn (string $id): bool => trim($id) !== ''))
-		);
-		if ($documentIds === []) {
-			throw new InvalidArgumentException('Name at least one staged document to attach.');
-		}
-
+		$documentIds = $this->namedIds(documentIds: $documentIds);
 		$folder   = $this->dossierFolder(dossierUuid: $dossierUuid);
 		$attached = [];
 		foreach ($this->plan(documentIds: $documentIds) as $plan) {
-			$file   = $plan['file'];
-			$name = trim((string)($plan['document']['filename'] ?? ''));
-			if ($name === '') {
-				$name = $file->getName();
-			}
-
-			$target = $folder->getNonExistingName($name);
-			$copy   = $file->copy(rtrim($folder->getPath(), '/').'/'.$target);
+			$copy = $this->copyInto(folder: $folder, plan: $plan);
 			try {
 				$saved = $this->bridge->pickedUp(document: $plan['document'], dossierRef: $dossierUuid, dossierFileRef: (int)$copy->getId());
 			} catch (Throwable $e) {
@@ -114,6 +101,48 @@ class BridgeDossierPickUp {
 
 		return $attached;
 	}//end attach()
+
+	/**
+	 * The named document ids, trimmed of blanks and repeats.
+	 *
+	 * @param array<int, string> $documentIds The ids as given.
+	 *
+	 * @return array<int, string> The ids to attach.
+	 *
+	 * @throws InvalidArgumentException When none is named.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
+	 */
+	private function namedIds(array $documentIds): array {
+		$named = array_values(
+			array_unique(array_filter(array_map('strval', $documentIds), static fn (string $id): bool => trim($id) !== ''))
+		);
+		if ($named === []) {
+			throw new InvalidArgumentException('Name at least one staged document to attach.');
+		}
+
+		return $named;
+	}//end namedIds()
+
+	/**
+	 * Copy a staged file into the dossier folder under the document's own name, or the file's.
+	 *
+	 * @param Folder                                            $folder The dossier folder.
+	 * @param array{document: array<string, mixed>, file: File} $plan   The staged document and its file.
+	 *
+	 * @return File The copy.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
+	 */
+	private function copyInto(Folder $folder, array $plan): File {
+		$file = $plan['file'];
+		$name = trim((string)($plan['document']['filename'] ?? ''));
+		if ($name === '') {
+			$name = $file->getName();
+		}
+
+		return $file->copy(rtrim($folder->getPath(), '/').'/'.$folder->getNonExistingName($name));
+	}//end copyInto()
 
 	/**
 	 * Every named document with its staged file, read before anything is copied.
