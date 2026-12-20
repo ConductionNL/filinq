@@ -263,6 +263,8 @@ class ProhibitionPolicyService {
 	private function violationOf(mixed $policyService, array $entry): ?array {
 		$entityText = (string)($entry['entityText'] ?? '');
 
+		// A matcher that throws leaves the entity unmatched: it is skipped, not a violation.
+		$match = null;
 		try {
 			$match = $policyService->matchProhibitionHint(
 				entityType: (string)($entry['entityType'] ?? ''),
@@ -273,7 +275,6 @@ class ProhibitionPolicyService {
 				'PolicyMatchService::matchProhibitionHint threw during unredacted check; skipping',
 				['exception' => $e->getMessage()]
 			);
-			return null;
 		}
 
 		if ($match === null) {
