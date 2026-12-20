@@ -324,6 +324,17 @@ class TemplateService implements TemplateServiceInterface {
 		$data['status'] = self::STATUS_DRAFT;
 		unset($data['publishedVersion']);
 
+		return $this->saveTemplate(data: $data);
+	}//end createTemplate()
+
+	/**
+	 * Store a template in the configured register and schema.
+	 *
+	 * @param array $data The template fields.
+	 *
+	 * @return array The stored template.
+	 */
+	private function saveTemplate(array $data): array {
 		$objectService = $this->getObjectService();
 		$config = $this->registerResolver->getRegisterAndSchema();
 
@@ -339,7 +350,7 @@ class TemplateService implements TemplateServiceInterface {
 		}
 
 		return $result;
-	}//end createTemplate()
+	}//end saveTemplate()
 
 	/**
 	 * Refuse a template that has no name or no content.
@@ -644,23 +655,8 @@ class TemplateService implements TemplateServiceInterface {
 	public function duplicateTemplate(string $id): array {
 		$original = $this->getTemplate(id: $id);
 
-		$duplicateData = self::copyOf(original: $original);
+		return $this->saveTemplate(data: self::copyOf(original: $original));
 
-		$objectService = $this->getObjectService();
-		$config = $this->registerResolver->getRegisterAndSchema();
-
-		$result = $objectService->saveObject(
-			object: $duplicateData,
-			options: (new RegisterOptions())->save(register: $config['register'], schema: $config['schema'])
-		);
-
-		if (is_object($result) === true
-			&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-		) {
-			return $result->jsonSerialize();
-		}
-
-		return $result;
 	}//end duplicateTemplate()
 
 	/**
