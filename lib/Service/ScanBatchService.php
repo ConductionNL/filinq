@@ -397,26 +397,41 @@ class ScanBatchService implements ScanBatchServiceInterface {
 			)
 		);
 
+		return $this->delivered(segment: $segment, scannerId: $scannerId, fileId: $file->getId(), name: $name);
+
+	}//end deliver()
+
+	/**
+	 * Log a delivered segment and say what the batch records about it.
+	 *
+	 * @param array<string, mixed> $segment   The segment.
+	 * @param string               $scannerId The scanner.
+	 * @param int                  $fileId    The written file.
+	 * @param string               $name      Its name.
+	 *
+	 * @return array<string, mixed> What the batch records about this segment.
+	 */
+	private function delivered(array $segment, string $scannerId, int $fileId, string $name): array {
 		$this->logger->info(
 			message: '[ScanBatchService] a segment of a scanned batch reached the intake inbox',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'scannerId' => $scannerId,
-				'fileId' => $file->getId(),
+				'fileId' => $fileId,
 				'pages' => count($segment['pages']),
 			]
 		);
 
 		return [
-			'fileId' => $file->getId(),
+			'fileId' => $fileId,
 			'name' => $name,
 			'firstPage' => (int)($segment['firstPage'] ?? 0),
 			'pages' => count($segment['pages']),
 			'sourceRef' => (string)($segment['caseNumber'] ?? ''),
 		];
 
-	}//end deliver()
+	}//end delivered()
 
 	/**
 	 * The segment's pages as one PDF.
