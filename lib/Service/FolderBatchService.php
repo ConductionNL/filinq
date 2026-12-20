@@ -202,19 +202,10 @@ class FolderBatchService implements FolderBatchServiceInterface {
 		$path = $this->pathFor(fileCount: count($files));
 		$batchFiles = $this->startingFileRecords(files: $files, root: $node, recursive: $recursive);
 
-		// Canonical identifiers captured from the resolved node — stored and
-		// returned regardless of which input method the caller used.
-		$folderFields = [
-			'sourceType' => 'folder',
-			'folderId' => $node->getId(),
-			'folderPath' => ($userFolder->getRelativePath($node->getPath()) ?? $node->getPath()),
-		];
-
-		if ($recursive === true) {
-			$folderFields['recursive'] = true;
-		}
-
-		$batch = array_merge($this->stateService->createBatch($userId, $batchFiles), $folderFields);
+		$batch = array_merge(
+			$this->stateService->createBatch($userId, $batchFiles),
+			$this->folderFields(folder: $node, userFolder: $userFolder, recursive: $recursive)
+		);
 		if ($path === BatchRouting::BACKGROUND) {
 			return $this->startInBackground(batch: $batch);
 		}
@@ -228,19 +219,55 @@ class FolderBatchService implements FolderBatchServiceInterface {
 		$this->jobList->add(JobQueueInterface::FOLDER_EXTRACTION, ['batchId' => $batch['batchId']]);
 		$this->scheduleExtraction(batchId: $batch['batchId']);
 
+		$this->logCreated(batch: $batch, fileCount: count($batchFiles), byId: $source['folderId'] !== null);
+
+		return $batch;
+	}//end createBatchFromFolder()
+
+	/**
+	 * The folder's canonical identifiers, stored and returned whichever input method the caller used.
+	 *
+	 * @param Folder $folder     The resolved folder.
+	 * @param Folder $userFolder The user's root folder.
+	 * @param bool   $recursive  Whether subfolders are included.
+	 *
+	 * @return array<string, mixed> The source type, folder id and path, and `recursive` when set.
+	 */
+	private function folderFields(Folder $folder, Folder $userFolder, bool $recursive): array {
+		$fields = [
+			'sourceType' => 'folder',
+			'folderId' => $folder->getId(),
+			'folderPath' => ($userFolder->getRelativePath($folder->getPath()) ?? $folder->getPath()),
+		];
+
+		if ($recursive === true) {
+			$fields['recursive'] = true;
+		}
+
+		return $fields;
+	}//end folderFields()
+
+	/**
+	 * Log a folder batch whose extraction job was fired.
+	 *
+	 * @param array<string, mixed> $batch     The batch.
+	 * @param int                  $fileCount The number of files in it.
+	 * @param bool                 $byId      Whether the caller named the folder by id rather than by path.
+	 *
+	 * @return void
+	 */
+	private function logCreated(array $batch, int $fileCount, bool $byId): void {
 		$inputMethod = 'path';
-		if ($source['folderId'] !== null) {
+		if ($byId === true) {
 			$inputMethod = 'id';
 		}
 
 		$this->logger->info(
 			'Folder batch created, extraction job fired',
 			['batchId' => $batch['batchId'], 'folderId' => $batch['folderId'], 'folderPath' => $batch['folderPath']]
-				+ ['fileCount' => count($batchFiles), 'inputMethod' => $inputMethod]
+				+ ['fileCount' => $fileCount, 'inputMethod' => $inputMethod]
 		);
-
-		return $batch;
-	}//end createBatchFromFolder()
+	}//end logCreated()
 
 	/**
 	 * The folder's files, refused when there are none.
