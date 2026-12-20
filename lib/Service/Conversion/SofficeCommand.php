@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Conversion;
 
+use OCA\Filinq\Exception\ConversionFailedException;
+
 /**
  * The soffice binary, the timeout in seconds and the extra arguments that
  * choose how soffice opens the source.
@@ -85,4 +87,28 @@ final class SofficeCommand {
 			$srcPath,
 		];
 	}//end argv()
+
+	/**
+	 * The failure to throw when soffice exits non-zero.
+	 *
+	 * @param string $backend  The backend name.
+	 * @param int    $exitCode The soffice exit code.
+	 *
+	 * @return ConversionFailedException The failure.
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md
+	 */
+	public function failure(string $backend, int $exitCode): ConversionFailedException {
+		return new ConversionFailedException(
+			message: sprintf('soffice exited with code %d.', $exitCode),
+			attempts: [
+				[
+					'name' => $backend,
+					'available' => true,
+					'supports' => true,
+					'reason' => sprintf('soffice non-zero exit: %d', $exitCode),
+				],
+			]
+		);
+	}//end failure()
 }//end class
