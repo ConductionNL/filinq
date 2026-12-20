@@ -185,6 +185,8 @@ Templates are scoped to app namespaces with strict validation and immutability a
 TemplateService is injectable via DI, enabling other Nextcloud apps to manage templates programmatically.
 
 #### Scenario: Consumer app fetches templates
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplatesByNamespaceFiltersOnTheNamespaceAndAsksForAHundred (phpunit) — the service has no rendered surface; the test asserts the lookup is filtered on the namespace, asks for 100 templates from offset 0 and returns the results array -->
 - GIVEN LarpingApp resolves TemplateService from the Nextcloud DI container
 - WHEN it calls `getTemplatesByNamespace('larpingapp')`
 - THEN it receives an array of template objects scoped to its namespace
@@ -373,11 +375,15 @@ Snapshots are stored as OpenRegister objects in the version register/schema retu
 
 #### Scenario: Snapshotting creates a numbered version
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateVersionServiceTest.php::testASnapshotIsNumberedAboveTheExistingTotalAndStoresEditorAndChangelog (phpunit) — the snapshot service has no rendered surface; the test asserts the saved object carries the captured fields, editor and changelog (empty when omitted) and a version equal to the existing total plus one -->
+
 - **WHEN** `TemplateVersionService::createVersion(templateId, state, editor, changelog?)` is called
 - **THEN** an OpenRegister object is saved in the version schema containing the captured fields, `editor`, and `changelog` (empty string if omitted)
 - **AND** the object's `version` field equals `getNextVersionNumber(templateId)` (existing total + 1)
 
 #### Scenario: Paginated version history
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateVersionServiceTest.php::testTheHistoryIsOrderedNewestFirstAndPaginatedWithDefaults (phpunit) — the history query has no rendered surface; the test asserts order version desc, limit 20 and offset 0 by default, caller values passed through, and the results plus total returned -->
 
 - **WHEN** `GET /api/templates/{id}/versions?_limit=L&_offset=O` is called
 - **THEN** versions are returned ordered by `version` descending, paginated by `L`/`O` (defaults `20` / `0`)
@@ -564,6 +570,8 @@ A new or changed template version MUST start as a draft. The author MUST be able
 Rows: `tpl-test` (filinq matrix)
 
 #### Scenario: A draft is not offered to users
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplatePublishedVersionTest.php::testADraftIsRenderedFromTheLastPublishedVersion (phpunit) — picking the version to render has no rendered surface; the test asserts a draft answers with the content and number of its last published version, not the draft head -->
 
 - GIVEN a template whose new version is a draft
 - WHEN a handler picks the template to generate a letter

@@ -21,6 +21,8 @@ and filinq exposes none of OR's data-subject-rights verbs.
 
 #### Scenario: Consent CRUD stays on the app-local publication-consent service
 
+<!-- @e2e exclude covered by tests/unit/Architecture/ConsentCrudBoundaryTest.php::testConsentCrudIsServedByTheAppLocalServices and tests/unit/Architecture/ConsentCrudBoundaryTest.php::testNoOpenRegisterGdprServiceOrBridgeIsUsed (phpunit) — a routing boundary has no rendered surface; the tests assert every api/consents route is a consent# route of ConsentController, which takes ConsentCrudServiceInterface, whose implementation takes ConsentService, and that no lib/ file references DataSubjectRequestService, the OR Gdpr namespace or an OrGdprBridge -->
+
 - GIVEN a consent officer creating, listing, viewing, or updating a publication-consent
   record via `/api/consents/*`
 - WHEN the request is handled

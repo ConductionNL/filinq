@@ -224,6 +224,83 @@ class TemplateVersionServiceTest extends TestCase {
 	}//end testGetVersionsReturnsPaginatedResult()
 
 	/**
+	 * A snapshot stores the captured fields, the editor and the changelog, numbered one above the existing total.
+	 *
+	 * @return void
+	 */
+	public function testASnapshotIsNumberedAboveTheExistingTotalAndStoresEditorAndChangelog(): void {
+		$saved = [];
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturn([]);
+		$mockObjectService->method('searchObjectsPaginated')->willReturn(['results' => [], 'total' => 4]);
+		$mockObjectService->expects($this->exactly(2))
+			->method('saveObject')
+			->willReturnCallback(
+				function (mixed ...$args) use (&$saved) {
+					$saved[] = $args[0];
+					return ['id' => 'ver-x'];
+				}
+			);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockResolver->method('getVersionRegisterAndSchema')
+			->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
+
+		$this->versionService->createVersion(
+			templateId: 'tmpl-1',
+			templateState: ['content' => '<p>Hi</p>', 'name' => 'Brief', 'description' => 'D', 'format' => 'A5', 'orientation' => 'L'],
+			editor: 'alice',
+			changelog: 'Fixed the greeting'
+		);
+		$this->versionService->createVersion(templateId: 'tmpl-1', templateState: [], editor: 'bob');
+
+		$this->assertSame(5, $saved[0]['version']);
+		$this->assertSame('tmpl-1', $saved[0]['templateId']);
+		$this->assertSame('<p>Hi</p>', $saved[0]['content']);
+		$this->assertSame('Brief', $saved[0]['name']);
+		$this->assertSame('D', $saved[0]['description']);
+		$this->assertSame('A5', $saved[0]['format']);
+		$this->assertSame('L', $saved[0]['orientation']);
+		$this->assertSame('alice', $saved[0]['editor']);
+		$this->assertSame('Fixed the greeting', $saved[0]['changelog']);
+		$this->assertSame('', $saved[1]['changelog'], 'An omitted changelog is stored as an empty string.');
+		$this->assertSame('bob', $saved[1]['editor']);
+
+	}//end testASnapshotIsNumberedAboveTheExistingTotalAndStoresEditorAndChangelog()
+
+	/**
+	 * The history is asked newest first, with a limit of 20 and an offset of 0 unless the caller says otherwise.
+	 *
+	 * @return void
+	 */
+	public function testTheHistoryIsOrderedNewestFirstAndPaginatedWithDefaults(): void {
+		$asked = [];
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturnCallback(
+			function (mixed ...$args) use (&$asked): array {
+				$asked[] = $args[0];
+				return [];
+			}
+		);
+		$mockObjectService->method('searchObjectsPaginated')->willReturn(['results' => [['id' => 'v3'], ['id' => 'v2']], 'total' => 7]);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockResolver->method('getVersionRegisterAndSchema')
+			->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
+
+		$default = $this->versionService->getVersions(templateId: 'tmpl-1');
+		$this->versionService->getVersions(templateId: 'tmpl-1', limit: 5, offset: 10);
+
+		$this->assertSame(['version' => 'desc'], $asked[0]['_order']);
+		$this->assertSame(20, $asked[0]['_limit']);
+		$this->assertSame(0, $asked[0]['_offset']);
+		$this->assertSame('tmpl-1', $asked[0]['templateId']);
+		$this->assertSame(5, $asked[1]['_limit']);
+		$this->assertSame(10, $asked[1]['_offset']);
+		$this->assertSame(7, $default['total']);
+		$this->assertCount(2, $default['results']);
+
+	}//end testTheHistoryIsOrderedNewestFirstAndPaginatedWithDefaults()
+
+	/**
 	 * Test getVersion throws when version not found
 	 *
 	 * @return void

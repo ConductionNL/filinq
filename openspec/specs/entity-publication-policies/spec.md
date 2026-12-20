@@ -208,6 +208,8 @@ When a prohibition or standing consent is deleted, deactivated, or expires (`val
 
 #### Scenario: Prohibition deletion does not retroactively unmask past records
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyRetroactiveServiceTest.php::testRuleRemovalOnlyInvalidatesCache (phpunit) — rule removal has no rendered surface; the test asserts no consent record is saved, updated or deleted, and tests/unit/Service/PolicyMatchServiceTest.php::testADeletedProhibitionNoLongerMatchesAfterInvalidation asserts a later detection of the same entity no longer matches the deleted rule -->
+
 - **GIVEN** a `scope: "document"` `publicationConsent` record with `consentStatus: "anonymized"` and `policyMatch` referencing prohibition `R-PROHIBIT-X`
 - **WHEN** rule `R-PROHIBIT-X` is deleted
 - **THEN** the existing record remains `consentStatus: "anonymized"`

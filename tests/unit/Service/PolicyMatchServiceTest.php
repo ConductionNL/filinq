@@ -512,6 +512,41 @@ class PolicyMatchServiceTest extends TestCase {
 	}//end testLowerUuidWinsOnMultiMatch()
 
 	/**
+	 * After a prohibition is deleted and the cache is invalidated, the same entity no longer matches it.
+	 *
+	 * @return void
+	 */
+	public function testADeletedProhibitionNoLongerMatchesAfterInvalidation(): void {
+		$rules = [
+			[
+				'@self' => ['id' => 'R-PROHIBIT-X'],
+				'active' => true,
+				'entityType' => 'PERSON',
+				'primaryName' => 'Jan Janssen',
+				'matchRules' => [['type' => 'exact', 'value' => 'Jan Janssen']],
+			],
+		];
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+		$objects->method('searchObjectsBySlug')->willReturnCallback(
+			static function (string $registerSlug, string $schemaSlug) use (&$rules): array {
+				return $schemaSlug === 'publicationProhibition' ? $rules : [];
+			}
+		);
+		$svc = new PolicyMatchService($this->createMock(LoggerInterface::class), $this->createMock(IAppConfig::class), $objects);
+
+		$before = $svc->match('Jan Janssen', 'PERSON');
+		self::assertNotNull($before);
+		self::assertSame('R-PROHIBIT-X', $before['uuid']);
+
+		$rules = [];
+		$svc->invalidateCache();
+
+		self::assertNull($svc->match('Jan Janssen', 'PERSON'), 'A deleted prohibition must not match future detections.');
+
+	}//end testADeletedProhibitionNoLongerMatchesAfterInvalidation()
+
+	/**
 	 * `matchProhibitionHint` convenience wrapper returns the ruleId + ruleName shape.
 	 *
 	 * @return void

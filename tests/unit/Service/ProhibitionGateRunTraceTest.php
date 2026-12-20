@@ -155,6 +155,27 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	}//end testAHigherConfiguredThresholdMakesA087MatchLowConfidence()
 
 	/**
+	 * A match at exactly the configured 0.85 threshold counts as high confidence at the gate: it is refused when left out.
+	 *
+	 * @return void
+	 */
+	public function testAMatchAtExactlyTheThresholdIsHighConfidenceAtTheGate(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+
+		try {
+			$this->gate(['confidence' => 0.85, 'threshold' => 0.85], $logger)->run(fileId: 99, requestEntities: [], overrides: [], userId: 'anna');
+			$this->fail('A match at the threshold must be treated as high confidence.');
+		} catch (ProhibitionGateException $e) {
+			$this->assertCount(1, $e->getMissingProhibitionMatches());
+			$this->assertSame([], $e->getRejectedOverrides());
+		}
+
+		$this->gate(['confidence' => 0.8499, 'threshold' => 0.85], $logger)->run(fileId: 99, requestEntities: [], overrides: [], userId: 'anna');
+		$this->assertSame([], $this->audits);
+
+	}//end testAMatchAtExactlyTheThresholdIsHighConfidenceAtTheGate()
+
+	/**
 	 * The gate over doubles.
 	 *
 	 * @param array<string, mixed> $world  How the collaborators answer.

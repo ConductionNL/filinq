@@ -653,6 +653,8 @@ The matcher used MUST be the same `PolicyMatchService` consulted by the prohibit
 
 #### Scenario: Same threshold is applied at extract and at the gate
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchThresholdIsInclusive and tests/unit/Service/ProhibitionGateRunTraceTest.php::testAMatchAtExactlyTheThresholdIsHighConfidenceAtTheGate (phpunit) — the threshold comparison has no rendered surface; at 0.85 the extract answers highConfidence true and the gate refuses the left-out match, while 0.8499 passes the gate -->
+
 - **GIVEN** the threshold is configured at 0.85
 - **AND** an entity is detected at confidence 0.85 exactly
 - **WHEN** the extract endpoint returns the entity

@@ -613,6 +613,35 @@ class TemplateServiceTest extends TestCase {
 	}//end testGetTemplatesByNamespaceDelegatesToGetTemplates()
 
 	/**
+	 * A consumer app's lookup is scoped to its namespace and asks for up to 100 templates.
+	 *
+	 * @return void
+	 */
+	public function testGetTemplatesByNamespaceFiltersOnTheNamespaceAndAsksForAHundred(): void {
+		$asked = null;
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturnCallback(
+			function (mixed ...$args) use (&$asked): array {
+				$asked = $args[0];
+				return [];
+			}
+		);
+		$mockObjectService->method('searchObjectsPaginated')
+			->willReturn(['results' => [['id' => '1', 'namespace' => 'larpingapp']], 'total' => 1]);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockRegisterResolver->method('getRegisterAndSchema')
+			->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$result = $this->templateService->getTemplatesByNamespace('larpingapp');
+
+		$this->assertSame('larpingapp', $asked['namespace']);
+		$this->assertSame(100, $asked['_limit']);
+		$this->assertSame(0, $asked['_offset']);
+		$this->assertSame([['id' => '1', 'namespace' => 'larpingapp']], $result);
+
+	}//end testGetTemplatesByNamespaceFiltersOnTheNamespaceAndAsksForAHundred()
+
+	/**
 	 * Test getTemplatesByNamespace returns empty array when no results key
 	 *
 	 * @return void
