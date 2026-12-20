@@ -338,15 +338,7 @@ class DocumentGuard {
 				return false;
 			}
 
-			$found = false;
-			for ($i = 0; $i < $zip->numFiles; $i++) {
-				$name = strtolower((string)$zip->getNameIndex($i));
-				if (str_contains($name, 'vbaproject.bin') === true) {
-					$found = true;
-					break;
-				}
-			}
-
+			$found = $this->hasVbaProject(zip: $zip);
 			$zip->close();
 
 			return $found;
@@ -369,4 +361,23 @@ class DocumentGuard {
 			}
 		}
 	}//end carriesMacros()
+
+	/**
+	 * Whether an open package lists a `vbaProject.bin` part, in any folder or casing.
+	 *
+	 * @param ZipArchive $zip The open package.
+	 *
+	 * @return bool True when a VBA project part is present.
+	 */
+	private function hasVbaProject(ZipArchive $zip): bool {
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$name = strtolower((string)$zip->getNameIndex($i));
+			if (str_contains($name, 'vbaproject.bin') === true) {
+				return true;
+			}
+		}
+
+		return false;
+
+	}//end hasVbaProject()
 }//end class
