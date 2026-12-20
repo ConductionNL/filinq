@@ -125,19 +125,34 @@ class SubjectErasureObligations {
 		}
 
 		$document['name'] = $node->getName();
-		$document['unreadable'] = $this->unreadableReason(node: $node);
-		if ($document['unreadable'] === '') {
-			$final = $this->isFinal(fileId: $fileId);
-			if ($final === null) {
-				$document['unreadable'] = 'The finalisation record of this document could not be read.';
-			}
 
-			$document['finalVersion'] = ($final === true);
-		}
-
-		return $document;
+		return array_merge($document, $this->readability(node: $node, fileId: $fileId));
 
 	}//end assessFile()
+
+	/**
+	 * Whether a found file can be read and whether its final version is registered.
+	 *
+	 * @param File $node   The file.
+	 * @param int  $fileId The file's id.
+	 *
+	 * @return array{unreadable: string, finalVersion: bool} The reason it is unreadable ('' when readable) and the final flag.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.1
+	 */
+	private function readability(File $node, int $fileId): array {
+		$unreadable = $this->unreadableReason(node: $node);
+		if ($unreadable !== '') {
+			return ['unreadable' => $unreadable, 'finalVersion' => false];
+		}
+
+		$final = $this->isFinal(fileId: $fileId);
+
+		return [
+			'unreadable' => ($final === null) ? 'The finalisation record of this document could not be read.' : '',
+			'finalVersion' => ($final === true),
+		];
+	}//end readability()
 
 	/**
 	 * Two standings as one, false when neither stands.
