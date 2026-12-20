@@ -167,21 +167,7 @@ class ProhibitionGateService {
 		);
 
 		if ($missing !== [] || $split['rejected'] !== []) {
-			$this->logger->warning(
-				'ProhibitionGate: 422 — prohibition gate fired',
-				[
-					'fileId' => $fileId,
-					'missingCount' => count($missing),
-					'rejectedOverrideCount' => count($split['rejected']),
-					'ruleIds' => array_column($missing, 'ruleId'),
-					'entityIds' => array_column($missing, 'entityId'),
-				]
-			);
-
-			throw new ProhibitionGateException(
-				missingMatches: $missing,
-				rejectedOverrides: $split['rejected']
-			);
+			$this->refuse(fileId: $fileId, missing: $missing, rejected: $split['rejected']);
 		}
 
 		// Gate passes — commit validated overrides.
@@ -194,6 +180,35 @@ class ProhibitionGateService {
 		}
 
 	}//end run()
+
+	/**
+	 * Log the fired gate and refuse the anonymisation with a 422.
+	 *
+	 * @param int                              $fileId   Nextcloud file ID.
+	 * @param array<int, array<string, mixed>> $missing  The prohibition matches the request leaves unredacted.
+	 * @param array<int, array<string, mixed>> $rejected The overrides the user may not release.
+	 *
+	 * @return never
+	 *
+	 * @throws ProhibitionGateException Always.
+	 */
+	private function refuse(int $fileId, array $missing, array $rejected): never {
+		$this->logger->warning(
+			'ProhibitionGate: 422 — prohibition gate fired',
+			[
+				'fileId' => $fileId,
+				'missingCount' => count($missing),
+				'rejectedOverrideCount' => count($rejected),
+				'ruleIds' => array_column($missing, 'ruleId'),
+				'entityIds' => array_column($missing, 'entityId'),
+			]
+		);
+
+		throw new ProhibitionGateException(
+			missingMatches: $missing,
+			rejectedOverrides: $rejected
+		);
+	}//end refuse()
 
 	/**
 	 * The file's prohibition matches, or none when the gate fails open.
