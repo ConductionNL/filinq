@@ -72,12 +72,7 @@ class MailArchiveImportRepository {
 	 */
 	public function save(array $record, ?string $uuid = null): array {
 		unset($record['uuid']);
-		$normalised = $this->normalise(row: $this->saveObject(record: $record, uuid: $uuid));
-		if ($normalised['uuid'] === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
+		return self::withUuid(record: $this->normalise(row: $this->saveObject(record: $record, uuid: $uuid)), uuid: $uuid);
 
 	}//end save()
 
@@ -122,14 +117,26 @@ class MailArchiveImportRepository {
 			return null;
 		}
 
-		$record = $this->normalise(row: $row);
-		if ($record['uuid'] === '') {
+		return self::withUuid(record: $this->normalise(row: $row), uuid: $uuid);
+
+	}//end find()
+
+	/**
+	 * The record with the known uuid filled in when OpenRegister's row carried none.
+	 *
+	 * @param array<string, mixed> $record The normalised record.
+	 * @param string|null          $uuid   The uuid written or asked for; null on a create.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private static function withUuid(array $record, ?string $uuid): array {
+		if ($record['uuid'] === '' && $uuid !== null) {
 			$record['uuid'] = $uuid;
 		}
 
 		return $record;
 
-	}//end find()
+	}//end withUuid()
 
 	/**
 	 * Imports matching equality filters.
