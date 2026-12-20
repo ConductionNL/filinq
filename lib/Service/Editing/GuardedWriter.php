@@ -169,13 +169,7 @@ class GuardedWriter {
 			// this check compare equal on a document that changed underneath
 			// the caller, and CI caught it doing exactly that. See
 			// versionOf() above for the measurement.
-			$current = $this->versionOf(packageBytes: $bytes);
-			if ($current !== $version) {
-				throw new RuntimeException(
-					'This document changed since you read it, so it was not edited. '
-					. 'Read it again and re-apply your changes to the current text.'
-				);
-			}
+			$this->assertUnchanged(bytes: $bytes, version: $version);
 
 			$written = $this->write(uid: $uid, target: $this->targetFor(file: $file, mode: $mode), bytes: $edited['bytes'], lock: $lock);
 
@@ -197,6 +191,26 @@ class GuardedWriter {
 		}//end try
 
 	}//end runSession()
+
+	/**
+	 * Refuse the write when the bytes just read are not the version the caller read.
+	 *
+	 * @param string $bytes   The package bytes this session just read.
+	 * @param string $version The version the caller read.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the document changed since the caller read it.
+	 */
+	private function assertUnchanged(string $bytes, string $version): void {
+		if ($this->versionOf(packageBytes: $bytes) !== $version) {
+			throw new RuntimeException(
+				'This document changed since you read it, so it was not edited. '
+				. 'Read it again and re-apply your changes to the current text.'
+			);
+		}
+
+	}//end assertUnchanged()
 
 	/**
 	 * Write the edited bytes, marking the artefact before it becomes visible.
