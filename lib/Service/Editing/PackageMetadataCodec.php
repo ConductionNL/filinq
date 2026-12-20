@@ -281,25 +281,16 @@ class PackageMetadataCodec {
 		$escaped = htmlspecialchars($value, (ENT_QUOTES | ENT_XML1), 'UTF-8');
 		$quoted = preg_quote($element, '#');
 
-		$existing = sprintf('#<%s(?:\s[^>]*)?>.*?</%s>#s', $quoted, $quoted);
-		if (preg_match($existing, $xml) === 1) {
-			return (string)preg_replace(
-				$existing,
-				sprintf('<%s>%s</%s>', $element, $escaped, $element),
-				$xml,
-				1
-			);
-		}
-
-		// Self-closing form, which is what an empty field is often serialised as.
-		$selfClosing = sprintf('#<%s(?:\s[^>]*)?/>#', $quoted);
-		if (preg_match($selfClosing, $xml) === 1) {
-			return (string)preg_replace(
-				$selfClosing,
-				sprintf('<%s>%s</%s>', $element, $escaped, $element),
-				$xml,
-				1
-			);
+		// The element with content, else its self-closing form, which is what an
+		// empty field is often serialised as.
+		$present = [
+			sprintf('#<%s(?:\s[^>]*)?>.*?</%s>#s', $quoted, $quoted),
+			sprintf('#<%s(?:\s[^>]*)?/>#', $quoted),
+		];
+		foreach ($present as $pattern) {
+			if (preg_match($pattern, $xml) === 1) {
+				return (string)preg_replace($pattern, sprintf('<%s>%s</%s>', $element, $escaped, $element), $xml, 1);
+			}
 		}
 
 		// A metadata part can carry a SELF-CLOSING root — `<cp:coreProperties/>` is
