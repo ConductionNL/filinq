@@ -95,19 +95,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 
 		$actor = $this->finalDocuments->resolveActor(actorId: null, actorName: null);
 
-		$correction = $this->repository->save(
-			record: [
-				'fileId' => $copy->getId(),
-				'versionLabel' => '',
-				'documentName' => $copy->getName(),
-				'status' => FinalDocumentRepository::STATUS_DRAFT,
-				'supersedes' => (string)($superseded['uuid'] ?? ''),
-				'finalReason' => $reason,
-				'unfrozen' => false,
-			]
-		);
-
-		$this->linkBack(superseded: $superseded, correctionUuid: (string)($correction['uuid'] ?? ''));
+		$correction = $this->recordCorrection(copy: $copy, superseded: $superseded, reason: $reason);
 
 		$this->logger->info(
 			message: '[FinalDocumentCorrectionService] a final document was superseded by a correction',
@@ -129,6 +117,36 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 		];
 
 	}//end correct()
+
+	/**
+	 * Record the copy as a draft correction of the final document, and point the final one at it.
+	 *
+	 * @param File                 $copy       The copy beside the final document.
+	 * @param array<string, mixed> $superseded The final document's version record.
+	 * @param string               $reason     Why the correction was issued.
+	 *
+	 * @return array<string, mixed> The correction's version record.
+	 *
+	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 */
+	private function recordCorrection(File $copy, array $superseded, string $reason): array {
+		$correction = $this->repository->save(
+			record: [
+				'fileId' => $copy->getId(),
+				'versionLabel' => '',
+				'documentName' => $copy->getName(),
+				'status' => FinalDocumentRepository::STATUS_DRAFT,
+				'supersedes' => (string)($superseded['uuid'] ?? ''),
+				'finalReason' => $reason,
+				'unfrozen' => false,
+			]
+		);
+
+		$this->linkBack(superseded: $superseded, correctionUuid: (string)($correction['uuid'] ?? ''));
+
+		return $correction;
+
+	}//end recordCorrection()
 
 	/**
 	 * The chain a version belongs to, read from either end.
