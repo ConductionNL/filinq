@@ -60,25 +60,11 @@ class IntakeNotificationReach implements IntakeNotificationReachInterface {
 	 * @spec openspec/changes/archive/2026-10-09-intake-failure-reaches-someone/specs/filinq-notifications/spec.md
 	 */
 	public function describe(int $failureCount, int $groupMembers): array {
-		$staffed = ($groupMembers > 0);
-
 		if ($failureCount === 0) {
-			$warning = '';
-			if ($staffed === false) {
-				$warning = $this->unstaffedWarning(failureCount: 0);
-			}
-
-			return [
-				'notificationReaches' => $groupMembers,
-				'staffed' => $staffed,
-				// 🔴 SAID EVEN WITH NOTHING FAILING. An unstaffed rule is worth
-				// knowing about BEFORE the night it is needed, and an inbox
-				// that only mentions it once something has already gone
-				// unnoticed is telling somebody too late.
-				'warning' => $warning,
-				'needsAPerson' => ($staffed === false),
-			];
+			return $this->withoutFailures(groupMembers: $groupMembers);
 		}
+
+		$staffed = ($groupMembers > 0);
 
 		if ($staffed === true) {
 			return [
@@ -96,6 +82,35 @@ class IntakeNotificationReach implements IntakeNotificationReachInterface {
 			'needsAPerson' => true,
 		];
 	}//end describe()
+
+	/**
+	 * The reach of a rule while nothing has failed; an unstaffed rule is still warned about.
+	 *
+	 * @param int $groupMembers How many people the rule's group holds.
+	 *
+	 * @return array<string, mixed> The reach.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-intake-failure-reaches-someone/specs/filinq-notifications/spec.md
+	 */
+	private function withoutFailures(int $groupMembers): array {
+		$staffed = ($groupMembers > 0);
+		$warning = '';
+		if ($staffed === false) {
+			$warning = $this->unstaffedWarning(failureCount: 0);
+		}
+
+		return [
+			'notificationReaches' => $groupMembers,
+			'staffed' => $staffed,
+			// 🔴 SAID EVEN WITH NOTHING FAILING. An unstaffed rule is worth
+			// knowing about BEFORE the night it is needed, and an inbox
+			// that only mentions it once something has already gone
+			// unnoticed is telling somebody too late.
+			'warning' => $warning,
+			'needsAPerson' => ($staffed === false),
+		];
+
+	}//end withoutFailures()
 
 	/**
 	 * What the inbox says when nobody is in the group.
