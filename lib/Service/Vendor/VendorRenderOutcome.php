@@ -286,15 +286,7 @@ class VendorRenderOutcome {
 			);
 		}
 
-		$folder = trim((string) ($entry['outputFolder'] ?? ''));
-		if ($folder === '') {
-			$folder = self::DEFAULT_FOLDER;
-		}
-
-		$name = trim((string) ($entry['outputName'] ?? ''));
-		if ($name === '') {
-			$name = 'document.' . self::extensionOf(format: (string) ($entry['format'] ?? ''));
-		}
+		[$folder, $name] = self::targetOf(entry: $entry);
 
 		try {
 			$stored = $this->storage->store(userId: $userId, targetPath: $folder, filename: $name, content: $document);
@@ -316,6 +308,28 @@ class VendorRenderOutcome {
 		);
 
 	}//end file()
+
+	/**
+	 * Where a rendered document is filed: the entry's folder and name, or the defaults.
+	 *
+	 * @param array<string, mixed> $entry The render entry.
+	 *
+	 * @return array{0: string, 1: string} The folder and the file name.
+	 */
+	private static function targetOf(array $entry): array {
+		$folder = trim((string) ($entry['outputFolder'] ?? ''));
+		if ($folder === '') {
+			$folder = self::DEFAULT_FOLDER;
+		}
+
+		$name = trim((string) ($entry['outputName'] ?? ''));
+		if ($name === '') {
+			$name = 'document.' . self::extensionOf(format: (string) ($entry['format'] ?? ''));
+		}
+
+		return [$folder, $name];
+
+	}//end targetOf()
 
 	/**
 	 * The error written for a failure, a sentence when integriq gave none.

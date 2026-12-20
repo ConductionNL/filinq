@@ -107,25 +107,44 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 				_rbac: false
 			);
 			foreach ($found as $result) {
-				$request = $this->toArray(result: $result);
-				if (($request['provider'] ?? '') !== LibreSignProvider::IDENTIFIER || (string)($request['externalId'] ?? '') === '') {
-					continue;
-				}
-
-				try {
-					$concluded += $this->sync(request: $request, provider: $provider, objects: $objects, binding: $binding);
-				} catch (Throwable $e) {
-					$this->logger->error(
-						'LibreSign request ' . (string)($request['id'] ?? '') . ' could not be concluded: ' . $e->getMessage(),
-						['exception' => $e]
-					);
-				}
+				$concluded += $this->syncOne(
+					request: $this->toArray(result: $result),
+					run: ['provider' => $provider, 'objects' => $objects, 'binding' => $binding]
+				);
 			}
 		}//end foreach
 
 		return $concluded;
 
 	}//end syncAll()
+
+	/**
+	 * Read one request back from LibreSign; a request of another provider, or not yet sent, is left alone.
+	 *
+	 * A failure is logged and counts as not concluded, so one broken request does not stop the sweep.
+	 *
+	 * @param array<string, mixed> $request The signing request.
+	 * @param array<string, mixed> $run     provider, objects (OR's ObjectService) and binding.
+	 *
+	 * @return int 1 when the request concluded, else 0.
+	 */
+	private function syncOne(array $request, array $run): int {
+		if (($request['provider'] ?? '') !== LibreSignProvider::IDENTIFIER || (string)($request['externalId'] ?? '') === '') {
+			return 0;
+		}
+
+		try {
+			return $this->sync(request: $request, provider: $run['provider'], objects: $run['objects'], binding: $run['binding']);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'LibreSign request ' . (string)($request['id'] ?? '') . ' could not be concluded: ' . $e->getMessage(),
+				['exception' => $e]
+			);
+		}
+
+		return 0;
+
+	}//end syncOne()
 
 	/**
 	 * Conclude one request if LibreSign has.
@@ -142,14 +161,7 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 		$metadata = ['externalId' => $request['externalId'], 'libresignSigners' => $state['signers']];
 
 		if ($state['status'] === 'CANCELLED') {
-			$request['status'] = 'CANCELLED';
-			$objects->saveObject(
-				object: $request,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
-				_rbac: false
-			);
-			$this->record(request: $request, action: 'CANCELLED', metadata: $metadata);
-			$this->emitter->emitIfDelegated(request: $request, status: 'cancelled');
+			$this->cancel(request: $request, objects: $objects, binding: $binding, metadata: $metadata);
 			return 1;
 		}
 
@@ -183,6 +195,28 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 		return 1;
 
 	}//end sync()
+
+	/**
+	 * Mark a request LibreSign cancelled as CANCELLED, record it and tell its delegate.
+	 *
+	 * @param array<string, mixed>                    $request  The open request
+	 * @param object                                  $objects  OpenRegister's object service
+	 * @param array{register: string, schema: string} $binding  Where requests are kept
+	 * @param array<string, mixed>                    $metadata The audit metadata
+	 *
+	 * @return void
+	 */
+	private function cancel(array $request, object $objects, array $binding, array $metadata): void {
+		$request['status'] = 'CANCELLED';
+		$objects->saveObject(
+			object: $request,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
+			_rbac: false
+		);
+		$this->record(request: $request, action: 'CANCELLED', metadata: $metadata);
+		$this->emitter->emitIfDelegated(request: $request, status: 'cancelled');
+
+	}//end cancel()
 
 	/**
 	 * Write the audit entry for a conclusion.

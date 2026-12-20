@@ -150,6 +150,40 @@ class DataResolverService implements DataResolverServiceInterface {
 	 */
 	public function resolve(array $dataRefs, array $listRefs = [], array $adHocData = []): array {
 		$this->resolvedCache = [];
+		['data' => $resolved, 'errors' => $errors] = $this->resolveDataRefs(dataRefs: $dataRefs);
+
+		// Resolve listRefs (collections) after dataRefs and before adHocData,
+		// per the documented precedence. Guardrail violations throw and
+		// abort the whole request; per-item search failures are collected
+		// as soft errors, mirroring dataRefs.
+		$listResolution = $this->getListReferenceResolver()->resolve(
+			listRefs: $listRefs,
+			reservedKeys: array_keys($resolved)
+		);
+		$resolved = array_merge($resolved, $listResolution['data']);
+		$errors = array_merge($errors, $listResolution['errors']);
+
+		// Merge ad-hoc data on top of resolved data.
+		$mergedData = array_merge($resolved, $adHocData);
+
+		return [
+			'data' => $mergedData,
+			'errors' => $errors,
+			'warnings' => [],
+		];
+
+	}//end resolve()
+
+	/**
+	 * Resolve each single-object reference, grouped by schema; a failing reference becomes a soft error.
+	 *
+	 * @param array $dataRefs Array of data references
+	 *
+	 * @return array{data: array, errors: array} The resolved data per schema and the per-reference errors
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-generation-api
+	 */
+	private function resolveDataRefs(array $dataRefs): array {
 		$resolved = [];
 		$errors = [];
 
@@ -175,27 +209,9 @@ class DataResolverService implements DataResolverServiceInterface {
 			}//end try
 		}//end foreach
 
-		// Resolve listRefs (collections) after dataRefs and before adHocData,
-		// per the documented precedence. Guardrail violations throw and
-		// abort the whole request; per-item search failures are collected
-		// as soft errors, mirroring dataRefs.
-		$listResolution = $this->getListReferenceResolver()->resolve(
-			listRefs: $listRefs,
-			reservedKeys: array_keys($resolved)
-		);
-		$resolved = array_merge($resolved, $listResolution['data']);
-		$errors = array_merge($errors, $listResolution['errors']);
+		return ['data' => $resolved, 'errors' => $errors];
 
-		// Merge ad-hoc data on top of resolved data.
-		$mergedData = array_merge($resolved, $adHocData);
-
-		return [
-			'data' => $mergedData,
-			'errors' => $errors,
-			'warnings' => [],
-		];
-
-	}//end resolve()
+	}//end resolveDataRefs()
 
 	/**
 	 * Validate that a data reference has the required fields
@@ -301,44 +317,50 @@ class DataResolverService implements DataResolverServiceInterface {
 	 */
 	private function resolveNestedReferences(array $data, int $depth): array {
 		foreach ($data as $key => $value) {
-			if (is_string($value) === false) {
+			// Only UUID-valued fields that are not the object's own id/uuid are references.
+			if (is_string($value) === false || $key === 'id' || $key === 'uuid' || $this->isUuid(value: $value) === false) {
 				continue;
 			}
 
-			// Check if the value looks like a UUID.
-			if ($this->isUuid(value: $value) === false) {
-				continue;
-			}
-
-			// Check if this looks like a reference field (skip id fields).
-			if ($key === 'id' || $key === 'uuid') {
-				continue;
-			}
-
-			// Attempt to resolve as a nested object reference.
-			try {
-				$nestedRef = [
-					'register' => $data['_register'] ?? '',
-					'schema' => $key,
-					'id' => $value,
-				];
-
-				if (empty($nestedRef['register']) === true) {
-					continue;
-				}
-
-				$nestedData = $this->resolveReference(ref: $nestedRef, depth: ($depth + 1));
+			$nestedData = $this->resolveNested(data: $data, key: $key, depth: $depth);
+			if ($nestedData !== null) {
 				$data[$key] = $nestedData;
-			} catch (Exception $e) {
-				// Not a valid reference; keep original value.
-				$this->logger->debug(
-					message: "Nested reference resolution skipped for {$key}: {$e->getMessage()}"
-				);
-			}//end try
-		}//end foreach
+			}
+		}
 
 		return $data;
 	}//end resolveNestedReferences()
+
+	/**
+	 * Resolve one UUID-valued field as a reference into the object's own register.
+	 *
+	 * @param array      $data  The object data holding the field.
+	 * @param string|int $key   The field name, used as the schema slug.
+	 * @param int        $depth Current recursion depth.
+	 *
+	 * @return array|null The resolved object, or null when the field stays as it was.
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-generation-api
+	 */
+	private function resolveNested(array $data, string|int $key, int $depth): ?array {
+		if (empty($data['_register'] ?? '') === true) {
+			return null;
+		}
+
+		try {
+			return $this->resolveReference(
+				ref: ['register' => $data['_register'], 'schema' => $key, 'id' => $data[$key]],
+				depth: ($depth + 1)
+			);
+		} catch (Exception $e) {
+			// Not a valid reference; keep original value.
+			$this->logger->debug(
+				message: "Nested reference resolution skipped for {$key}: {$e->getMessage()}"
+			);
+
+			return null;
+		}
+	}//end resolveNested()
 
 	/**
 	 * Check if a string looks like a UUID

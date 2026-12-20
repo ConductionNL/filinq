@@ -122,31 +122,46 @@ class DocumentStorageService {
 			);
 		}
 
-		$segments = explode('/', $targetPath);
-		foreach ($segments as $segment) {
-			if ($segment === '') {
-				throw new Exception(
-					message: 'options.output.targetPath must not contain empty path segments',
-					code: self::ERROR_CODE_INVALID_PATH
-				);
-			}
-
-			if ($segment === '.' || $segment === '..') {
-				throw new Exception(
-					message: 'options.output.targetPath must not contain "." or ".." path segments',
-					code: self::ERROR_CODE_INVALID_PATH
-				);
-			}
-
-			if (preg_match(self::SEGMENT_PATTERN, $segment) !== 1) {
-				throw new Exception(
-					message: "options.output.targetPath segment '{$segment}' contains disallowed characters",
-					code: self::ERROR_CODE_INVALID_PATH
-				);
-			}
-		}//end foreach
+		foreach (explode('/', $targetPath) as $segment) {
+			$this->validateSegment(segment: $segment);
+		}
 
 	}//end validateTargetPath()
+
+	/**
+	 * Validate one segment of a targetPath: not empty, not `.` or `..`, and only allowed characters.
+	 *
+	 * @param string $segment The path segment
+	 *
+	 * @return void
+	 *
+	 * @throws Exception Code 400 if the segment is invalid
+	 *
+	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-1
+	 */
+	private function validateSegment(string $segment): void {
+		if ($segment === '') {
+			throw new Exception(
+				message: 'options.output.targetPath must not contain empty path segments',
+				code: self::ERROR_CODE_INVALID_PATH
+			);
+		}
+
+		if ($segment === '.' || $segment === '..') {
+			throw new Exception(
+				message: 'options.output.targetPath must not contain "." or ".." path segments',
+				code: self::ERROR_CODE_INVALID_PATH
+			);
+		}
+
+		if (preg_match(self::SEGMENT_PATTERN, $segment) !== 1) {
+			throw new Exception(
+				message: "options.output.targetPath segment '{$segment}' contains disallowed characters",
+				code: self::ERROR_CODE_INVALID_PATH
+			);
+		}
+
+	}//end validateSegment()
 
 	/**
 	 * Store generated document bytes in a user's Files.

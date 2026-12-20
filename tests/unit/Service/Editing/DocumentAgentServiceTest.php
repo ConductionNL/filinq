@@ -20,7 +20,7 @@
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
-use OCA\Filinq\Mcp\FilinqScannableServices;
+use OCA\Filinq\Service\Mcp\FilinqScannableServices;
 use OCA\Filinq\Service\CorrespondenceService;
 use OCA\Filinq\Service\Editing\AgentArtefactMarker;
 use OCA\Filinq\Service\Editing\AgentFileRequest;

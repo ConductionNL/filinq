@@ -53,6 +53,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Filinq\Service\Charts\TableCellFormatter
  * @uses \OCA\Filinq\Service\Charts\TableHtmlRenderer
  * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
+ * @uses \OCA\Filinq\Service\Support\HuisstijlReader
  */
 class DocumentRenderPipelineHuisstijlTest extends TestCase {
 	/**
@@ -217,4 +219,19 @@ class DocumentRenderPipelineHuisstijlTest extends TestCase {
 		$this->assertSame(['top' => 25], $options['margin']);
 		$this->assertSame('A5', $options['format']);
 	}//end testTheHuisstijlMarginsBecomeThePdfMargins()
+
+	/**
+	 * The house style's header and footer wrap the body and can read the house style itself.
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderAndFooterReadTheHuisstijl(): void {
+		$rendered = $this->pipelineFinding(static fn (): ?array => null)->renderWithHuisstijl(
+			templateContent: '<p>{{ name }}</p>',
+			data: ['name' => 'Jan'],
+			huisstijl: ['headerHtml' => '<h1>{{ huisstijl.primaryColor }}</h1>', 'footerHtml' => '<i>{{ huisstijl.primaryColor }}</i>', 'primaryColor' => '#004b87']
+		);
+
+		$this->assertSame('<h1>#004b87</h1><p>Jan</p><i>#004b87</i>', $rendered['html']);
+	}//end testTheHeaderAndFooterReadTheHuisstijl()
 }//end class

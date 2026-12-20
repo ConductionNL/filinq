@@ -17,7 +17,10 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), put: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 jest.mock('@nextcloud/vue', () => ({
@@ -102,7 +105,9 @@ test('a refused load is reported and the loading state ends', async () => {
 	const page = await render()
 
 	expect(page.vm.loading).toBe(false)
-	expect(showError).toHaveBeenCalledWith('Could not load the signer identity settings')
+	expect(showError).toHaveBeenCalledWith(
+		'Could not load the signer identity settings',
+	)
 	page.unmount()
 })
 
@@ -113,23 +118,42 @@ test('the provider and assurance selects offer their choices by id', async () =>
 	const selects = page.stubs.filter((stub) => stub.name === 'NcSelect')
 	const last = selects.slice(-2)
 
-	expect(last[0].attrs.options.map((option) => option.id)).toEqual(['nextcloud-session', 'oidc-broker'])
-	expect(last[1].attrs.options.map((option) => option.id)).toEqual(['low', 'substantial', 'high'])
-	expect(last[0].attrs.reduce({ id: 'oidc-broker', label: 'x' })).toBe('oidc-broker')
+	expect(last[0].attrs.options.map((option) => option.id)).toEqual([
+		'nextcloud-session',
+		'oidc-broker',
+	])
+	expect(last[1].attrs.options.map((option) => option.id)).toEqual([
+		'low',
+		'substantial',
+		'high',
+	])
+	expect(last[0].attrs.reduce({ id: 'oidc-broker', label: 'x' })).toBe(
+		'oidc-broker',
+	)
 	expect(page.html()).toContain('urn:your-broker:idin')
 	page.unmount()
 })
 
 test('saving sends the provider with every field and shows what the server stored', async () => {
 	axios.get.mockResolvedValue({ data: {} })
-	axios.put.mockResolvedValue({ data: { provider: 'oidc-broker', clientId: 'stored', evidenceMaxAgeMinutes: 30 } })
+	axios.put.mockResolvedValue({
+		data: {
+			provider: 'oidc-broker',
+			clientId: 'stored',
+			evidenceMaxAgeMinutes: 30,
+		},
+	})
 	const page = await render()
 	page.vm.provider = 'oidc-broker'
 	page.vm.form.clientId = 'typed'
 
 	await page.vm.save()
 
-	expect(axios.put).toHaveBeenCalledWith(URL, { provider: 'oidc-broker', ...EMPTY_FORM, clientId: 'typed' })
+	expect(axios.put).toHaveBeenCalledWith(URL, {
+		provider: 'oidc-broker',
+		...EMPTY_FORM,
+		clientId: 'typed',
+	})
 	expect(page.vm.form.clientId).toBe('stored')
 	expect(page.vm.form.evidenceMaxAgeMinutes).toBe('30')
 	expect(page.vm.saving).toBe(false)
@@ -148,6 +172,8 @@ test('a refused save is reported and the typed values stay', async () => {
 	expect(page.vm.form.issuer).toBe('not a url')
 	expect(page.vm.saving).toBe(false)
 	expect(showSuccess).not.toHaveBeenCalled()
-	expect(showError).toHaveBeenCalledWith('Check the signer identity settings: one value is not valid')
+	expect(showError).toHaveBeenCalledWith(
+		'Check the signer identity settings: one value is not valid',
+	)
 	page.unmount()
 })

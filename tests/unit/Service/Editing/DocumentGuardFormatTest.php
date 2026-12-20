@@ -112,6 +112,23 @@ class DocumentGuardFormatTest extends TestCase {
 	}//end testAMacroPackageRenamedToDocxIsStillRefused()
 
 	/**
+	 * Inspecting a package leaves no temporary copy of its bytes behind.
+	 *
+	 * @return void
+	 */
+	public function testTheInspectedPackageCopyIsRemoved(): void {
+		$before = glob(sys_get_temp_dir() . '/ddmacro*');
+		$file = $this->file(
+			'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+			['word/document.xml', 'word/vbaProject.bin']
+		);
+
+		$this->guard->formatRefusal(file: $file);
+
+		$this->assertSame($before, glob(sys_get_temp_dir() . '/ddmacro*'));
+	}//end testTheInspectedPackageCopyIsRemoved()
+
+	/**
 	 * A PDF is refused for CONTENT editing; annotation and form-fill are a
 	 * different capability.
 	 *

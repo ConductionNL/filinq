@@ -140,9 +140,67 @@ class SubjectErasureService implements SubjectErasureServiceInterface {
 	public function create(array $input, string $userId): array {
 		$this->assertMayErase(userId: $userId);
 
+		$row = $this->receivedRow(input: $input, userId: $userId);
+		$request = $this->store->save(schema: SubjectErasureStore::REQUEST, row: $row);
+
+		$this->audit->record(
+			requestUuid: (string) $request['uuid'],
+			action: SubjectErasureAudit::ACTION_REQUESTED,
+			userId: $userId,
+			details: ['identifierCount' => count($row['identifiers']), 'ground' => $row['ground']]
+		);
+
+		return $request;
+
+	}//end create()
+
+	/**
+	 * Validate the input and build the row of a freshly received erasure request.
+	 *
+	 * @param array<string, mixed> $input  The request input.
+	 * @param string               $userId The requesting user.
+	 *
+	 * @return array<string, mixed> The row to store.
+	 *
+	 * @throws SubjectErasureRefusedException With REASON_INVALID.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-1.1
+	 */
+	private function receivedRow(array $input, string $userId): array {
 		$subject = trim((string) ($input['subject'] ?? ''));
 		$ground = trim((string) ($input['ground'] ?? ''));
 		$identifiers = $this->locator->clean(identifiers: array_merge([$subject], (array) ($input['identifiers'] ?? [])));
+		self::assertSubjectAndGround(subject: $subject, ground: $ground);
+
+		$now = $this->time->getDateTime();
+
+		return [
+			'subject' => $subject,
+			'identifiers' => $identifiers,
+			'ground' => $ground,
+			'requester' => mb_substr(trim((string) ($input['requester'] ?? $userId)), 0, 255),
+			'requestedAt' => $now->format(format: DateTimeInterface::ATOM),
+			'dueAt' => $this->dueAt(input: (string) ($input['dueAt'] ?? ''), from: new DateTimeImmutable($now->format(format: DateTimeInterface::ATOM))),
+			'status' => 'received',
+			'progress' => ['documentsTotal' => 0, 'documentsDone' => 0, 'lastDocument' => '', 'occurrencesErased' => 0],
+			'excluded' => [],
+			'results' => [],
+		];
+	}//end receivedRow()
+
+	/**
+	 * Refuse a request without a subject or a legal ground, or with either over 255 characters.
+	 *
+	 * @param string $subject The trimmed subject.
+	 * @param string $ground  The trimmed legal ground.
+	 *
+	 * @return void
+	 *
+	 * @throws SubjectErasureRefusedException With REASON_INVALID.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-1.1
+	 */
+	private static function assertSubjectAndGround(string $subject, string $ground): void {
 		if ($subject === '' || $ground === '' || mb_strlen($subject) > 255 || mb_strlen($ground) > 255) {
 			throw new SubjectErasureRefusedException(
 				reason: SubjectErasureRefusedException::REASON_INVALID,
@@ -150,33 +208,7 @@ class SubjectErasureService implements SubjectErasureServiceInterface {
 			);
 		}
 
-		$now = $this->time->getDateTime();
-		$request = $this->store->save(
-			schema: SubjectErasureStore::REQUEST,
-			row: [
-				'subject' => $subject,
-				'identifiers' => $identifiers,
-				'ground' => $ground,
-				'requester' => mb_substr(trim((string) ($input['requester'] ?? $userId)), 0, 255),
-				'requestedAt' => $now->format(format: DateTimeInterface::ATOM),
-				'dueAt' => $this->dueAt(input: (string) ($input['dueAt'] ?? ''), from: new DateTimeImmutable($now->format(format: DateTimeInterface::ATOM))),
-				'status' => 'received',
-				'progress' => ['documentsTotal' => 0, 'documentsDone' => 0, 'lastDocument' => '', 'occurrencesErased' => 0],
-				'excluded' => [],
-				'results' => [],
-			]
-		);
-
-		$this->audit->record(
-			requestUuid: (string) $request['uuid'],
-			action: SubjectErasureAudit::ACTION_REQUESTED,
-			userId: $userId,
-			details: ['identifierCount' => count($identifiers), 'ground' => $ground]
-		);
-
-		return $request;
-
-	}//end create()
+	}//end assertSubjectAndGround()
 
 	/**
 	 * Build the preview. Nothing is written but the counts on the request.

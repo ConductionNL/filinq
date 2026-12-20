@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\IntakeDefaultRuleServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -44,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
  */
-class IntakeDefaultRuleService {
+class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 
 	/**
 	 * The schema holding the rules.
@@ -262,25 +263,53 @@ class IntakeDefaultRuleService {
 
 		$rules = [];
 		foreach ($results as $result) {
-			$data = $result;
-			if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-				$data = $result->jsonSerialize();
+			$rule = $this->ruleOf(result: $result);
+			if ($rule !== null) {
+				$rules[] = $rule;
 			}
-
-			if (is_array($data) === false) {
-				continue;
-			}
-
-			$fields = $data;
-			if (isset($data['object']) === true && is_array($data['object']) === true) {
-				$fields = $data['object'];
-			}
-
-			$fields['uuid'] = (string)($fields['uuid'] ?? ($data['uuid'] ?? ($data['@self']['id'] ?? ($data['id'] ?? ''))));
-			$rules[] = $fields;
 		}
 
 		return $rules;
 
 	}//end rules()
+
+	/**
+	 * One rule's fields from a search row, with its uuid; null when the row is no object.
+	 *
+	 * @param mixed $result A search row: an entity or an array, the fields bare or under `object`.
+	 *
+	 * @return array<string, mixed>|null The rule's fields.
+	 */
+	private function ruleOf(mixed $result): ?array {
+		$data = $result;
+		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
+			$data = $result->jsonSerialize();
+		}
+
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		$fields = $this->fieldsOf(data: $data);
+		$fields['uuid'] = (string)($fields['uuid'] ?? ($data['uuid'] ?? ($data['@self']['id'] ?? ($data['id'] ?? ''))));
+
+		return $fields;
+
+	}//end ruleOf()
+
+	/**
+	 * A row's own fields: those under `object` when the row wraps them, else the row.
+	 *
+	 * @param array<string, mixed> $data The row.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function fieldsOf(array $data): array {
+		if (isset($data['object']) === true && is_array($data['object']) === true) {
+			return $data['object'];
+		}
+
+		return $data;
+
+	}//end fieldsOf()
 }//end class

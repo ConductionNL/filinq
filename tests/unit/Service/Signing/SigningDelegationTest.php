@@ -75,6 +75,10 @@ use RuntimeException;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDelegation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDelegationInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRequestReads::class)]
 class SigningDelegationTest extends TestCase {
 	use \OCA\Filinq\Tests\Unit\Service\SignerAuth\AssuranceGateHarness;
 

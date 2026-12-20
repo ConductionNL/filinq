@@ -163,26 +163,11 @@ class ProhibitionGateService {
 		);
 		$missing = $this->collectMissingMatches(
 			matches: $matches,
-			released: $split['released'],
-			requestEntities: $requestEntities
+			request: ['released' => $split['released'], 'entities' => $requestEntities]
 		);
 
 		if ($missing !== [] || $split['rejected'] !== []) {
-			$this->logger->warning(
-				'ProhibitionGate: 422 — prohibition gate fired',
-				[
-					'fileId' => $fileId,
-					'missingCount' => count($missing),
-					'rejectedOverrideCount' => count($split['rejected']),
-					'ruleIds' => array_column($missing, 'ruleId'),
-					'entityIds' => array_column($missing, 'entityId'),
-				]
-			);
-
-			throw new ProhibitionGateException(
-				missingMatches: $missing,
-				rejectedOverrides: $split['rejected']
-			);
+			$this->refuse(fileId: $fileId, missing: $missing, rejected: $split['rejected']);
 		}
 
 		// Gate passes — commit validated overrides.
@@ -195,6 +180,35 @@ class ProhibitionGateService {
 		}
 
 	}//end run()
+
+	/**
+	 * Log the fired gate and refuse the anonymisation with a 422.
+	 *
+	 * @param int                              $fileId   Nextcloud file ID.
+	 * @param array<int, array<string, mixed>> $missing  The prohibition matches the request leaves unredacted.
+	 * @param array<int, array<string, mixed>> $rejected The overrides the user may not release.
+	 *
+	 * @return never
+	 *
+	 * @throws ProhibitionGateException Always.
+	 */
+	private function refuse(int $fileId, array $missing, array $rejected): never {
+		$this->logger->warning(
+			'ProhibitionGate: 422 — prohibition gate fired',
+			[
+				'fileId' => $fileId,
+				'missingCount' => count($missing),
+				'rejectedOverrideCount' => count($rejected),
+				'ruleIds' => array_column($missing, 'ruleId'),
+				'entityIds' => array_column($missing, 'entityId'),
+			]
+		);
+
+		throw new ProhibitionGateException(
+			missingMatches: $missing,
+			rejectedOverrides: $rejected
+		);
+	}//end refuse()
 
 	/**
 	 * The file's prohibition matches, or none when the gate fails open.
@@ -624,25 +638,20 @@ class ProhibitionGateService {
 	/**
 	 * Identify high-confidence matches missing from the to-be-anonymised set.
 	 *
-	 * @param array<int, array<string, mixed>> $matches Prohibition matches for the file.
-	 * @param array<string, array<string, mixed>> $released Overrides released by splitOverrides().
-	 * @param array<int, array<string, mixed>> $requestEntities User-submitted entities[].
+	 * $request carries the overrides released by splitOverrides() (`released`)
+	 * and the user-submitted entities[] (`entities`).
+	 *
+	 * @param array<int, array<string, mixed>>                                                                $matches Prohibition matches.
+	 * @param array{released: array<string, array<string, mixed>>, entities: array<int, array<string, mixed>>} $request Overrides, entities.
 	 *
 	 * @return array<int, array<string, mixed>> Missing entries for the 422 body.
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
 	 */
-	private function collectMissingMatches(array $matches, array $released, array $requestEntities): array {
+	private function collectMissingMatches(array $matches, array $request): array {
 		$threshold = $this->getHighConfidenceThreshold();
 
-		// Build the request entity value set for fast lookup.
-		$requestValues = [];
-		foreach ($requestEntities as $ent) {
-			$val = (string)($ent['value'] ?? $ent['text'] ?? '');
-			if ($val !== '') {
-				$requestValues[mb_strtolower($val)] = true;
-			}
-		}
+		$requestValues = $this->requestValueSet(entities: $request['entities']);
 
 		$missing = [];
 		foreach ($matches as $match) {
@@ -650,7 +659,7 @@ class ProhibitionGateService {
 
 			// Released by a valid override, or low-confidence with no override:
 			// not required in entities[].
-			if (isset($released[$key]) === true || (float)$match['confidence'] < $threshold) {
+			if (isset($request['released'][$key]) === true || (float)$match['confidence'] < $threshold) {
 				continue;
 			}
 
@@ -676,6 +685,26 @@ class ProhibitionGateService {
 
 		return $missing;
 	}//end collectMissingMatches()
+
+	/**
+	 * The lower-cased entity values of a request, as a set for fast lookup.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The request's entities[].
+	 *
+	 * @return array<string, bool> Lower-cased value => true.
+	 */
+	private function requestValueSet(array $entities): array {
+		$values = [];
+		foreach ($entities as $ent) {
+			$val = (string)($ent['value'] ?? $ent['text'] ?? '');
+			if ($val !== '') {
+				$values[mb_strtolower($val)] = true;
+			}
+		}
+
+		return $values;
+
+	}//end requestValueSet()
 
 	/**
 	 * Try to get the canonical name of an OR Entity record.

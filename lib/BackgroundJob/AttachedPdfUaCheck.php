@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\BackgroundJob;
 
-use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Kernel\Contracts\DocumentObjectServiceResolverInterface;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCP\Files\File;
 
@@ -44,13 +44,13 @@ class AttachedPdfUaCheck {
 	 * Constructor.
 	 *
 	 * @param AccessibilityConformanceService $conformance The PDF/UA-1 check.
-	 * @param DocumentObjectServiceResolver   $objects     Reaches the logged SystemContextSeam.
+	 * @param DocumentObjectServiceResolverInterface   $objects     Reaches the logged SystemContextSeam.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly AccessibilityConformanceService $conformance,
-		private readonly DocumentObjectServiceResolver $objects,
+		private readonly DocumentObjectServiceResolverInterface $objects,
 	) {
 
 	}//end __construct()

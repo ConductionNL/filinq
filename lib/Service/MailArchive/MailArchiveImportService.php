@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\MailArchive;
 
 use InvalidArgumentException;
+use OCA\Filinq\Kernel\Contracts\MailArchiveImportServiceInterface;
 use OCA\Filinq\Service\IntakeAuthorizationGate;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -43,7 +44,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-11-25-intake-mailbox-archive-import/specs/mailbox-archive-import/spec.md#requirement-a-large-archive-drains-in-resumable-units-req-mai-004
  */
-class MailArchiveImportService {
+class MailArchiveImportService implements MailArchiveImportServiceInterface {
 
 	public const STATUS_RECEIVED = 'received';
 
@@ -110,18 +111,7 @@ class MailArchiveImportService {
 			throw new InvalidArgumentException('file_not_found', 404);
 		}
 
-		$record = $this->repository->save(
-			record: [
-				'file' => $fileId,
-				'fileName' => mb_substr($archive->getName(), 0, 255),
-				'status' => self::STATUS_RECEIVED,
-				'requestedBy' => $userId,
-				'folderMap' => [],
-				'counts' => $this->zeroCounts(),
-				'failures' => [],
-				'startedAt' => $this->now(),
-			]
-		);
+		$record = $this->received(archive: $archive, origin: ['userId' => $userId, 'fileId' => $fileId]);
 		$uuid = (string) $record['uuid'];
 
 		try {
@@ -136,6 +126,45 @@ class MailArchiveImportService {
 
 		$this->workspace->releaseCopies();
 
+		return $this->repository->save(record: self::awaitingMapping(record: $record, folders: $folders), uuid: $uuid);
+
+	}//end start()
+
+	/**
+	 * Stores the import as received, before anything is read from the archive.
+	 *
+	 * @param File                  $archive The archive file.
+	 * @param array<string, mixed> $origin  Who asked (`userId`) and for which file (`fileId`).
+	 *
+	 * @return array<string, mixed> The stored record.
+	 */
+	private function received(File $archive, array $origin): array {
+		return $this->repository->save(
+			record: [
+				'file'        => $origin['fileId'],
+				'fileName'    => mb_substr($archive->getName(), 0, 255),
+				'status'      => self::STATUS_RECEIVED,
+				'requestedBy' => $origin['userId'],
+				'folderMap'   => [],
+				'counts'      => $this->zeroCounts(),
+				'failures'    => [],
+				'startedAt'   => $this->now(),
+			]
+		);
+
+	}//end received()
+
+	/**
+	 * The import with one unmapped row per archive folder, waiting for its mapping.
+	 *
+	 * @param array<string, mixed> $record  The import.
+	 * @param array<string, int>   $folders Message count per archive folder.
+	 *
+	 * @return array<string, mixed> The import in `mapping`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-intake-mailbox-archive-import/tasks.md#3-4
+	 */
+	private static function awaitingMapping(array $record, array $folders): array {
 		$record['folderMap'] = [];
 		foreach ($folders as $folder => $count) {
 			$record['folderMap'][] = ['archiveFolder' => (string) $folder, 'messages' => $count, 'dossier' => ''];
@@ -144,9 +173,9 @@ class MailArchiveImportService {
 		$record['counts']['found'] = array_sum($folders);
 		$record['status'] = self::STATUS_MAPPING;
 
-		return $this->repository->save(record: $record, uuid: $uuid);
+		return $record;
 
-	}//end start()
+	}//end awaitingMapping()
 
 	/**
 	 * Map the archive's folders to dossiers and start importing.

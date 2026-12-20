@@ -45,7 +45,9 @@ jest.mock('../../services/conformance.js', () => ({
  * @return {jest.Mock} The mock.
  */
 function mockFetch() {
-	const fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }))
+	const fetch = jest.fn(() =>
+		Promise.resolve({ ok: true, json: () => Promise.resolve({}) }),
+	)
 	global.fetch = fetch
 	return fetch
 }
@@ -57,7 +59,13 @@ beforeEach(() => {
 test('saveConfig sends the request token', () => {
 	const fetch = mockFetch()
 	const context = {
-		sections: { anonymization: { loading: false, selectedRegister: { value: '1' }, selectedSchema: { value: '2' } } },
+		sections: {
+			anonymization: {
+				loading: false,
+				selectedRegister: { value: '1' },
+				selectedSchema: { value: '2' },
+			},
+		},
 		saving: false,
 	}
 

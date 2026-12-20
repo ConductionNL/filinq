@@ -97,25 +97,10 @@ class GrondslagenSummaryAttacher {
 		$isPdf = ($mime === 'application/pdf');
 
 		try {
-			if ($isPdf === true) {
-				$this->grondslagenSummary->appendSummaryToPdf(
-					anonymisedFile: $anonymisedNode,
-					sourceFileId: $sourceFileId,
-					placeholderMap: $placeholderMap
-				);
-				$resultInfo['summaryAppended'] = true;
-
-				return $resultInfo;
-			}
-
-			$summaryFile = $this->grondslagenSummary->renderSummaryBesideFile(
-				anonymisedFile: $anonymisedNode,
-				sourceFileId: $sourceFileId,
-				placeholderMap: $placeholderMap
+			return array_merge(
+				$resultInfo,
+				$this->attach(anonymisedFile: $anonymisedNode, isPdf: $isPdf, sourceFileId: $sourceFileId, placeholderMap: $placeholderMap)
 			);
-			$resultInfo['summaryAppended'] = false;
-			$resultInfo['summaryFileId'] = $summaryFile->getId();
-			$resultInfo['summaryFilePath'] = $summaryFile->getPath();
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'Grondslagen summary attach failed',
@@ -131,4 +116,41 @@ class GrondslagenSummaryAttacher {
 
 		return $resultInfo;
 	}//end attachGrondslagenSummary()
+
+	/**
+	 * Append the summary to a PDF, or write it beside any other file.
+	 *
+	 * @param File                  $anonymisedFile The anonymised file.
+	 * @param bool                  $isPdf          Whether the file is a PDF.
+	 * @param int                   $sourceFileId   The pre-anonymisation source file id.
+	 * @param array<string, string> $placeholderMap OpenRegister's per-entity placeholder map.
+	 *
+	 * @return array<string, mixed> The result-info fields the summary adds.
+	 *
+	 * @throws Exception When the summary cannot be written.
+	 */
+	private function attach(File $anonymisedFile, bool $isPdf, int $sourceFileId, array $placeholderMap): array {
+		if ($isPdf === true) {
+			$this->grondslagenSummary->appendSummaryToPdf(
+				anonymisedFile: $anonymisedFile,
+				sourceFileId: $sourceFileId,
+				placeholderMap: $placeholderMap
+			);
+
+			return ['summaryAppended' => true];
+		}
+
+		$summaryFile = $this->grondslagenSummary->renderSummaryBesideFile(
+			anonymisedFile: $anonymisedFile,
+			sourceFileId: $sourceFileId,
+			placeholderMap: $placeholderMap
+		);
+
+		return [
+			'summaryAppended' => false,
+			'summaryFileId' => $summaryFile->getId(),
+			'summaryFilePath' => $summaryFile->getPath(),
+		];
+
+	}//end attach()
 }//end class

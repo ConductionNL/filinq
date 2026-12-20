@@ -100,6 +100,31 @@ class WizardAnswers {
 	public function translate(array $wizard, array $answers): array {
 		$questions = $this->questions(wizard: $wizard);
 		$kept = $this->keptAnswers(questions: $questions, answers: $answers);
+		$placed = $this->placed(questions: $questions, kept: $kept);
+
+		return [
+			'dataRefs' => $placed['dataRefs'],
+			'adHocData' => $placed['adHocData'],
+			'wizardContext' => [
+				'wizardId' => (string) ($wizard['uuid'] ?? ''),
+				'wizardVersion' => (string) ($wizard['version'] ?? ''),
+				'answers' => $kept,
+			],
+		];
+
+	}//end translate()
+
+	/**
+	 * Place each kept answer: register-object answers as dataRefs, the rest at the path they map to.
+	 *
+	 * @param array<int, array<string, mixed>> $questions The questions.
+	 * @param array<string, mixed>             $kept      The kept answers by question key.
+	 *
+	 * @return array{dataRefs: array<int, array<string, string>>, adHocData: array<string, mixed>} The placed answers.
+	 *
+	 * @spec openspec/changes/archive/2026-10-01-guided-document-wizard/tasks.md#2-3
+	 */
+	private function placed(array $questions, array $kept): array {
 		$dataRefs = [];
 		$adHocData = [];
 		foreach ($questions as $question) {
@@ -119,17 +144,8 @@ class WizardAnswers {
 			}
 		}//end foreach
 
-		return [
-			'dataRefs' => $dataRefs,
-			'adHocData' => $adHocData,
-			'wizardContext' => [
-				'wizardId' => (string) ($wizard['uuid'] ?? ''),
-				'wizardVersion' => (string) ($wizard['version'] ?? ''),
-				'answers' => $kept,
-			],
-		];
-
-	}//end translate()
+		return ['dataRefs' => $dataRefs, 'adHocData' => $adHocData];
+	}//end placed()
 
 	/**
 	 * The answers of the visible, answered questions, by key, in question order.

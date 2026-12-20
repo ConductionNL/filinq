@@ -84,16 +84,7 @@ class PdfDocumentFactory {
 
 		try {
 			file_put_contents($temp, $pdf);
-			$pages = $document->setSourceFile($temp);
-
-			for ($page = 1; $page <= $pages; $page++) {
-				$template = $document->importPage($page);
-				$size = $document->getTemplateSize($template);
-				$document->AddPage($size['orientation'], [$size['width'], $size['height']]);
-				$document->useTemplate($template);
-			}
-
-			return $pages;
+			return $this->importEveryPage(document: $document, file: $temp);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'Could not read this document as a PDF: ' . $e->getMessage(),
@@ -107,6 +98,30 @@ class PdfDocumentFactory {
 		}//end try
 
 	}//end appendPages()
+
+	/**
+	 * Import every page of a PDF file into the document, each at its own size and orientation.
+	 *
+	 * @param MergedPdfDocument $document The document under construction.
+	 * @param string            $file     Path of the PDF file to read.
+	 *
+	 * @return int How many pages were appended.
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	private function importEveryPage(MergedPdfDocument $document, string $file): int {
+		$pages = $document->setSourceFile($file);
+
+		for ($page = 1; $page <= $pages; $page++) {
+			$template = $document->importPage($page);
+			$size = $document->getTemplateSize($template);
+			$document->AddPage($size['orientation'], [$size['width'], $size['height']]);
+			$document->useTemplate($template);
+		}
+
+		return $pages;
+
+	}//end importEveryPage()
 
 	/**
 	 * Put the cover page on the front, with its bookmark.

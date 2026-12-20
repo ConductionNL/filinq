@@ -29,7 +29,12 @@ import {
 	dismissOverlays,
 	waitForAppReady,
 } from '../spec-coverage/_helpers.ts'
-import { createDavFile, createDavFolder, harvestToken, TEST_FAMILY } from './_fixtures.ts'
+import {
+	createDavFile,
+	createDavFolder,
+	harvestToken,
+	TEST_FAMILY,
+} from './_fixtures.ts'
 
 test.describe.configure({ mode: 'serial', timeout: 240_000 })
 
@@ -43,7 +48,8 @@ const FILINQ_SETTINGS = '/index.php/apps/filinq/api/settings'
 // (A legacy `<base>_anonymized.<ext>` file is not offered here: the folder
 // scan leaves such files out as earlier outputs, FolderFileEnumerator.)
 const SOURCES: Record<string, string> = {
-	'contract.txt': 'Beste heer, mail ons op jan.jansen@example.com over het contract.',
+	'contract.txt':
+		'Beste heer, mail ons op jan.jansen@example.com over het contract.',
 	'nota_anonymized_v2.txt': 'Nota, vragen aan klaas.klaassen@example.com graag.',
 }
 
@@ -58,7 +64,11 @@ let previousFourEyes: string | null = null
  * @param folder  Folder path relative to the admin's files root.
  * @return {Promise<string[]>} Entry names (folders end in '/').
  */
-async function listFolder(request: APIRequestContext, token: string, folder: string): Promise<string[]> {
+async function listFolder(
+	request: APIRequestContext,
+	token: string,
+	folder: string,
+): Promise<string[]> {
 	const res = await request.fetch(`${DAV}/${folder}/`, {
 		method: 'PROPFIND',
 		headers: { Depth: '1', requesttoken: token },
@@ -83,8 +93,14 @@ async function listFolder(request: APIRequestContext, token: string, folder: str
  * @param path    Path relative to the admin's files root.
  * @return {Promise<Buffer>} The body.
  */
-async function readFile(request: APIRequestContext, token: string, path: string): Promise<Buffer> {
-	const res = await request.get(`${DAV}/${path}`, { headers: { requesttoken: token } })
+async function readFile(
+	request: APIRequestContext,
+	token: string,
+	path: string,
+): Promise<Buffer> {
+	const res = await request.get(`${DAV}/${path}`, {
+		headers: { requesttoken: token },
+	})
 	expect(res.status(), `GET ${path}`).toBe(200)
 	return res.body()
 }
@@ -99,7 +115,9 @@ async function anonymiseFolderInUi(page: Page): Promise<void> {
 	await page.goto(APP, { waitUntil: 'domcontentloaded' })
 	await waitForAppReady(page)
 	await dismissOverlays(page)
-	await page.goto(await appUrl(page, 'folder-anonymization'), { waitUntil: 'domcontentloaded' })
+	await page.goto(await appUrl(page, 'folder-anonymization'), {
+		waitUntil: 'domcontentloaded',
+	})
 	await waitForAppReady(page)
 	await dismissOverlays(page)
 
@@ -115,16 +133,24 @@ async function anonymiseFolderInUi(page: Page): Promise<void> {
 	for (let i = 0; i < Object.keys(SOURCES).length; i++) {
 		const item = items.nth(i)
 		await item.getByRole('button', { name: /Mark as checked/ }).click()
-		await expect(item.locator('.folder-review__state--done')).toBeVisible({ timeout: 30_000 })
+		await expect(item.locator('.folder-review__state--done')).toBeVisible({
+			timeout: 30_000,
+		})
 	}
 
 	await page.getByRole('button', { name: /^Anonymize \d+ entit/ }).click()
-	await expect(page.locator('.completed-section')).toBeVisible({ timeout: 180_000 })
-	await expect(page.locator('.completed-section')).toContainText(/separate subfolder next to the originals/)
+	await expect(page.locator('.completed-section')).toBeVisible({
+		timeout: 180_000,
+	})
+	await expect(page.locator('.completed-section')).toContainText(
+		/separate subfolder next to the originals/,
+	)
 }
 
 test.beforeAll(async ({ request }) => {
-	const current = await request.get(OR_FILE_SETTINGS, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await request.get(OR_FILE_SETTINGS, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(current.ok(), 'OpenRegister file settings are readable').toBe(true)
 	previousSettings = await current.json()
 	const patch = await request.patch(OR_FILE_SETTINGS, {
@@ -133,7 +159,9 @@ test.beforeAll(async ({ request }) => {
 	})
 	expect(patch.ok(), 'regex entity detection can be switched on').toBe(true)
 
-	const filinq = await request.get(FILINQ_SETTINGS, { headers: { 'OCS-APIRequest': 'true' } })
+	const filinq = await request.get(FILINQ_SETTINGS, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(filinq.ok(), 'Filinq settings are readable').toBe(true)
 	const body = await filinq.json()
 	previousFourEyes = (body.config ?? body).redaction_four_eyes ?? 'woo'
@@ -150,8 +178,10 @@ test.afterAll(async ({ request }) => {
 			.patch(OR_FILE_SETTINGS, {
 				headers: { 'OCS-APIRequest': 'true' },
 				data: {
-					entityRecognitionEnabled: previousSettings.entityRecognitionEnabled ?? false,
-					entityRecognitionMethod: previousSettings.entityRecognitionMethod ?? 'auto',
+					entityRecognitionEnabled:
+						previousSettings.entityRecognitionEnabled ?? false,
+					entityRecognitionMethod:
+						previousSettings.entityRecognitionMethod ?? 'auto',
 				},
 			})
 			.catch(() => {})
@@ -179,7 +209,12 @@ test('anonymising a folder in the UI writes PDF copies into <folder>/anonymised/
 	const token = await harvestToken(page)
 	expect(await createDavFolder(page.request, token, FOLDER)).toBe(201)
 	for (const [name, body] of Object.entries(SOURCES)) {
-		const created = await createDavFile(page.request, token, `${FOLDER}/${name}`, body)
+		const created = await createDavFile(
+			page.request,
+			token,
+			`${FOLDER}/${name}`,
+			body,
+		)
 		expect(created.status, `upload ${name}`).toBeLessThan(300)
 	}
 	// GIVEN the folder has no subfolder yet.
@@ -189,20 +224,34 @@ test('anonymising a folder in the UI writes PDF copies into <folder>/anonymised/
 
 	// THEN the default subfolder exists and holds one PDF per source, named
 	// by the source's base name (an inner `_anonymized` is kept).
-	const inSubfolder = (await listFolder(page.request, token, `${FOLDER}/anonymised`)).sort()
+	const inSubfolder = (
+		await listFolder(page.request, token, `${FOLDER}/anonymised`)
+	).sort()
 	expect(inSubfolder).toEqual(['contract.pdf', 'nota_anonymized_v2.pdf'])
 	for (const name of inSubfolder) {
-		const bytes = await readFile(page.request, token, `${FOLDER}/anonymised/${name}`)
+		const bytes = await readFile(
+			page.request,
+			token,
+			`${FOLDER}/anonymised/${name}`,
+		)
 		expect(bytes.subarray(0, 5).toString(), `${name} is a PDF`).toBe('%PDF-')
 	}
 
 	// AND no `_anonymized`-suffixed output is left behind in the folder root.
 	const root = await listFolder(page.request, token, FOLDER)
-	expect(root.filter((n) => /_anonymized\.[a-z]+$/.test(n) && !Object.keys(SOURCES).includes(n))).toEqual([])
+	expect(
+		root.filter(
+			(n) =>
+				/_anonymized\.[a-z]+$/.test(n) && !Object.keys(SOURCES).includes(n),
+		),
+	).toEqual([])
 
 	// AND the originals are unchanged.
 	for (const [name, body] of Object.entries(SOURCES)) {
-		expect((await readFile(page.request, token, `${FOLDER}/${name}`)).toString(), `${name} unchanged`).toBe(body)
+		expect(
+			(await readFile(page.request, token, `${FOLDER}/${name}`)).toString(),
+			`${name} unchanged`,
+		).toBe(body)
 	}
 })
 
@@ -214,11 +263,16 @@ test('a second run reuses the subfolder: it overwrites its own outputs and leave
 	const token = await harvestToken(page)
 	const stalePath = `${FOLDER}/anonymised/old-file.pdf`
 	const staleBody = '%PDF-1.4 stale output from an earlier run'
-	expect((await createDavFile(page.request, token, stalePath, staleBody)).status).toBeLessThan(300)
+	expect(
+		(await createDavFile(page.request, token, stalePath, staleBody)).status,
+	).toBeLessThan(300)
 
 	// Mark the previous output so an overwrite is visible.
 	const priorPath = `${FOLDER}/anonymised/contract.pdf`
-	expect((await createDavFile(page.request, token, priorPath, '%PDF-1.4 prior run')).status).toBeLessThan(300)
+	expect(
+		(await createDavFile(page.request, token, priorPath, '%PDF-1.4 prior run'))
+			.status,
+	).toBeLessThan(300)
 
 	await anonymiseFolderInUi(page)
 
@@ -227,6 +281,12 @@ test('a second run reuses the subfolder: it overwrites its own outputs and leave
 	expect(current.toString()).not.toBe('%PDF-1.4 prior run')
 	expect(current.subarray(0, 5).toString()).toBe('%PDF-')
 	// AND the stale file is still there, unchanged.
-	expect((await readFile(page.request, token, stalePath)).toString()).toBe(staleBody)
-	await expect(page.locator('.completed-section [role="alert"], .completed-section .notecard--error')).toHaveCount(0)
+	expect((await readFile(page.request, token, stalePath)).toString()).toBe(
+		staleBody,
+	)
+	await expect(
+		page.locator(
+			'.completed-section [role="alert"], .completed-section .notecard--error',
+		),
+	).toHaveCount(0)
 })

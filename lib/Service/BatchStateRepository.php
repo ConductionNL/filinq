@@ -203,6 +203,19 @@ class BatchStateRepository {
 			return [];
 		}
 
+		return $this->batchesOldestFirst(rows: $rows);
+	}//end findAll()
+
+	/**
+	 * The batches stored in the given rows, rows without a batch id left out, oldest first.
+	 *
+	 * @param array<int|string, mixed> $rows The stored rows.
+	 *
+	 * @return array<int, array<string, mixed>> The batches, oldest first.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 */
+	private function batchesOldestFirst(array $rows): array {
 		$batches = [];
 		foreach ($rows as $row) {
 			$batch = $this->fromStoredShape(stored: $this->toArray(value: $row));
@@ -216,7 +229,7 @@ class BatchStateRepository {
 			static fn (array $a, array $b): int => ((int)($a['createdAt'] ?? 0) <=> (int)($b['createdAt'] ?? 0))
 		);
 		return $batches;
-	}//end findAll()
+	}//end batchesOldestFirst()
 
 	/**
 	 * Persist a batch record, creating it when it does not exist yet.

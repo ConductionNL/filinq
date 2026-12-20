@@ -67,7 +67,8 @@ const OCS = { 'OCS-APIRequest': 'true' }
 const API = '/index.php/apps/filinq/api'
 
 /** Where generations are logged. */
-const GENERATED_API = '/index.php/apps/openregister/api/objects/filinq/generatedDocument'
+const GENERATED_API =
+	'/index.php/apps/openregister/api/objects/filinq/generatedDocument'
 
 /** The import job class the tests run instead of waiting for cron. */
 const IMPORT_JOB = 'OCA\\Filinq\\BackgroundJob\\TemplateImportJob'
@@ -79,14 +80,21 @@ const NAMESPACE = 'filinq'
 const BOUND = { boundRegister: 'dossier', boundSchema: 'dossier' }
 
 /** The house-style sample and its media type. */
-const SAMPLE = readFileSync(resolve(process.cwd(), 'tests/sample-documents/beschikking-parkeervergunning.docx'))
-const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const SAMPLE = readFileSync(
+	resolve(
+		process.cwd(),
+		'tests/sample-documents/beschikking-parkeervergunning.docx',
+	),
+)
+const DOCX =
+	'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 /** One run stamp for every name this file makes; lower case, so it fits a slug. */
 const STAMP = `e2eota-${Date.now()}`
 
 /** What the reason for a skip without occ says. */
-const NO_OCC = 'occ is not reachable (set FILINQ_E2E_OCC or FILINQ_E2E_CONTAINER): the import job cannot be run without waiting for cron'
+const NO_OCC =
+	'occ is not reachable (set FILINQ_E2E_OCC or FILINQ_E2E_CONTAINER): the import job cannot be run without waiting for cron'
 
 /**
  * Run occ on the instance under test.
@@ -99,7 +107,11 @@ function occ(args: string[]): string {
 	// A bare `php occ` runs from the server root, two levels above this app.
 	const cwd = bin === 'php' ? resolve(process.cwd(), '../..') : process.cwd()
 
-	return execFileSync(bin, [...prefix, ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+	return execFileSync(bin, [...prefix, ...args], {
+		cwd,
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'pipe'],
+	})
 }
 
 let occChecked: boolean | null = null
@@ -128,7 +140,9 @@ function occWorks(): boolean {
  * @return How many jobs were run.
  */
 function runImportJobs(): number {
-	const jobs = JSON.parse(occ(['background-job:list', `--class=${IMPORT_JOB}`, '--output=json'])) as Array<{ id: number | string }>
+	const jobs = JSON.parse(
+		occ(['background-job:list', `--class=${IMPORT_JOB}`, '--output=json']),
+	) as Array<{ id: number | string }>
 	for (const job of jobs) {
 		occ(['background-job:execute', String(job.id), '--force-execute'])
 	}
@@ -184,7 +198,12 @@ async function uploadOffice(
 ): Promise<{ status: number; body: any }> {
 	const res = await request.post(`${API}/templates/office`, {
 		headers: OCS,
-		multipart: { file: { name: `${name}.docx`, mimeType: DOCX, buffer: bytes }, name, namespace: NAMESPACE, ...fields },
+		multipart: {
+			file: { name: `${name}.docx`, mimeType: DOCX, buffer: bytes },
+			name,
+			namespace: NAMESPACE,
+			...fields,
+		},
 	})
 
 	return { status: res.status(), body: await res.json().catch(() => ({})) }
@@ -199,9 +218,17 @@ async function uploadOffice(
  * @param fields Further form fields.
  * @return The created template.
  */
-async function createOffice(request: APIRequestContext, name: string, bytes: Buffer, fields: Record<string, string> = {}): Promise<any> {
+async function createOffice(
+	request: APIRequestContext,
+	name: string,
+	bytes: Buffer,
+	fields: Record<string, string> = {},
+): Promise<any> {
 	const created = await uploadOffice(request, name, bytes, fields)
-	expect(created.status, `POST /api/templates/office: ${JSON.stringify(created.body)}`).toBe(201)
+	expect(
+		created.status,
+		`POST /api/templates/office: ${JSON.stringify(created.body)}`,
+	).toBe(201)
 	expect(created.body.template?.id).toBeTruthy()
 
 	return created.body.template
@@ -228,8 +255,13 @@ async function readTemplate(request: APIRequestContext, id: string): Promise<any
  * @param id The template id.
  */
 async function publish(request: APIRequestContext, id: string): Promise<void> {
-	const res = await request.post(`${API}/templates/${id}/publish`, { headers: OCS })
-	expect(res.ok(), `publish ${id} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${API}/templates/${id}/publish`, {
+		headers: OCS,
+	})
+	expect(
+		res.ok(),
+		`publish ${id} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -238,9 +270,14 @@ async function publish(request: APIRequestContext, id: string): Promise<void> {
  * @param request The authenticated request context.
  * @param id The template id.
  */
-async function deleteTemplate(request: APIRequestContext, id: string): Promise<void> {
+async function deleteTemplate(
+	request: APIRequestContext,
+	id: string,
+): Promise<void> {
 	if (id) {
-		await request.delete(`${API}/templates/${id}`, { headers: OCS }).catch(() => undefined)
+		await request
+			.delete(`${API}/templates/${id}`, { headers: OCS })
+			.catch(() => undefined)
 	}
 }
 
@@ -261,10 +298,19 @@ async function generate(
 ): Promise<{ status: number; type: string; bytes: Buffer }> {
 	const res = await request.post(`${API}/documents/generate`, {
 		headers: OCS,
-		data: { templateId, dataRefs: [], filename: `${STAMP}-document`, options: { format, adHocData } },
+		data: {
+			templateId,
+			dataRefs: [],
+			filename: `${STAMP}-document`,
+			options: { format, adHocData },
+		},
 	})
 
-	return { status: res.status(), type: res.headers()['content-type'] ?? '', bytes: await res.body() }
+	return {
+		status: res.status(),
+		type: res.headers()['content-type'] ?? '',
+		bytes: await res.body(),
+	}
 }
 
 /**
@@ -297,11 +343,15 @@ test.describe('office templates', () => {
 			await deleteTemplate(request, id)
 		}
 		for (const id of fragments) {
-			await request.delete(`${API}/text-fragments/${id}`, { headers: OCS }).catch(() => undefined)
+			await request
+				.delete(`${API}/text-fragments/${id}`, { headers: OCS })
+				.catch(() => undefined)
 		}
 	})
 
-	test('a DOCX house-style template uploads with its source, checksum and merge tags, and is listed beside Twig templates', async ({ request }) => {
+	test('a DOCX house-style template uploads with its source, checksum and merge tags, and is listed beside Twig templates', async ({
+		request,
+	}) => {
 		const name = `${STAMP}-huisstijl`
 		const created = await uploadOffice(request, name, SAMPLE)
 		expect(created.status, JSON.stringify(created.body)).toBe(201)
@@ -309,21 +359,32 @@ test.describe('office templates', () => {
 		made.push(template.id)
 
 		expect(template.templateType).toBe('office')
-		expect(Number.isInteger(template.sourceFileId) && template.sourceFileId > 0).toBe(true)
+		expect(
+			Number.isInteger(template.sourceFileId) && template.sourceFileId > 0,
+		).toBe(true)
 		expect(template.contentHash).toMatch(/^[0-9a-f]{64}$/)
 		const paths = (template.mergeFields ?? []).map((field: any) => field.path)
-		expect(paths).toEqual(expect.arrayContaining(['aanvrager.naam', 'besluit.datum']))
+		expect(paths).toEqual(
+			expect.arrayContaining(['aanvrager.naam', 'besluit.datum']),
+		)
 		expect(created.body.converted).toBe(false)
 
 		const twig = await request.post(`${API}/templates`, {
 			headers: OCS,
-			data: { name: `${STAMP}-twig`, content: '<p>{{ naam }}</p>', namespace: NAMESPACE },
+			data: {
+				name: `${STAMP}-twig`,
+				content: '<p>{{ naam }}</p>',
+				namespace: NAMESPACE,
+			},
 		})
 		expect(twig.ok(), await twig.text()).toBeTruthy()
 		const twigId = String((await twig.json()).id)
 		made.push(twigId)
 
-		const listed = await request.get(`${API}/templates?_search=${encodeURIComponent(STAMP)}&_limit=100`, { headers: OCS })
+		const listed = await request.get(
+			`${API}/templates?_search=${encodeURIComponent(STAMP)}&_limit=100`,
+			{ headers: OCS },
+		)
 		expect(listed.status()).toBe(200)
 		const rows = ((await listed.json()).results ?? []) as any[]
 		const office = rows.find((row) => row.id === template.id)
@@ -333,7 +394,9 @@ test.describe('office templates', () => {
 		expect(plain.templateType ?? 'twig').toBe('twig')
 	})
 
-	test('the office template object carries its source reference, hash and merge fields', async ({ request }) => {
+	test('the office template object carries its source reference, hash and merge fields', async ({
+		request,
+	}) => {
 		const template = await createOffice(request, `${STAMP}-object`, SAMPLE)
 		made.push(template.id)
 
@@ -343,16 +406,27 @@ test.describe('office templates', () => {
 		expect(fetched.sourceFileId).toBe(template.sourceFileId)
 		expect(fetched.contentHash).toBe(template.contentHash)
 		expect((fetched.mergeFields ?? []).map((field: any) => field.path)).toEqual(
-			expect.arrayContaining(['aanvrager.naam', 'aanvrager.adres', 'besluit.datum', 'fragment:ondertekening-burgemeester']),
+			expect.arrayContaining([
+				'aanvrager.naam',
+				'aanvrager.adres',
+				'besluit.datum',
+				'fragment:ondertekening-burgemeester',
+			]),
 		)
 
 		// The stored source is the uploaded file.
-		const source = await request.get(`${API}/templates/${template.id}/office/source`, { headers: OCS })
+		const source = await request.get(
+			`${API}/templates/${template.id}/office/source`,
+			{ headers: OCS },
+		)
 		expect(source.status()).toBe(200)
 		expect(Buffer.compare(await source.body(), SAMPLE)).toBe(0)
 	})
 
-	test('a misspelt tag on a bound template is reported unknown and shown on the Word file tab', async ({ page, request }) => {
+	test('a misspelt tag on a bound template is reported unknown and shown on the Word file tab', async ({
+		page,
+		request,
+	}) => {
 		const bytes = await docxWith([['${aanvrager.naam}', '${aanvraagr.naam}']])
 		const created = await uploadOffice(request, `${STAMP}-typo`, bytes, BOUND)
 		expect(created.status, JSON.stringify(created.body)).toBe(201)
@@ -360,23 +434,45 @@ test.describe('office templates', () => {
 		made.push(template.id)
 
 		const report = template.tagReport
-		expect(report.validated, `the ${BOUND.boundSchema} schema was read: ${report.notice ?? ''}`).toBe(true)
+		expect(
+			report.validated,
+			`the ${BOUND.boundSchema} schema was read: ${report.notice ?? ''}`,
+		).toBe(true)
 		expect(report.severity).toBe('warning')
 		expect(report.unknown).toContain('aanvraagr.naam')
-		expect(report.tags).toContainEqual({ tag: 'aanvraagr.naam', status: 'unknown' })
-		expect(report.tags).toContainEqual({ tag: 'fragment:ondertekening-burgemeester', status: 'fragment' })
+		expect(report.tags).toContainEqual({
+			tag: 'aanvraagr.naam',
+			status: 'unknown',
+		})
+		expect(report.tags).toContainEqual({
+			tag: 'fragment:ondertekening-burgemeester',
+			status: 'fragment',
+		})
 
 		await go(page, `templates/${template.id}`)
 		await page.getByTestId('template-tab-office').click()
 		const panel = page.locator('.office-template-panel')
 		await expect(panel).toBeVisible({ timeout: 30_000 })
-		await expect(panel.getByText(/(merge tags? (is|are) not (a field|fields) of the schema|invulvelden? (is|zijn) geen velden? van het schema): .*aanvraagr\.naam/)).toBeVisible()
-		const tagRow = panel.locator('.office-template-panel__tags li').filter({ hasText: '${aanvraagr.naam}' })
-		await expect(tagRow.locator('.office-template-panel__status--unknown')).toHaveText(/Unknown|Onbekend/)
+		await expect(
+			panel.getByText(
+				/(merge tags? (is|are) not (a field|fields) of the schema|invulvelden? (is|zijn) geen velden? van het schema): .*aanvraagr\.naam/,
+			),
+		).toBeVisible()
+		const tagRow = panel
+			.locator('.office-template-panel__tags li')
+			.filter({ hasText: '${aanvraagr.naam}' })
+		await expect(
+			tagRow.locator('.office-template-panel__status--unknown'),
+		).toHaveText(/Unknown|Onbekend/)
 	})
 
-	test('an office template generates a PDF through the cascade and logs the generation with its type', async ({ request }) => {
-		test.skip(!(await libreOfficeAvailable(request)), 'LibreOffice is not available on this instance: the filled DOCX cannot be converted to PDF')
+	test('an office template generates a PDF through the cascade and logs the generation with its type', async ({
+		request,
+	}) => {
+		test.skip(
+			!(await libreOfficeAvailable(request)),
+			'LibreOffice is not available on this instance: the filled DOCX cannot be converted to PDF',
+		)
 
 		const template = await createOffice(request, `${STAMP}-pdf`, SAMPLE)
 		made.push(template.id)
@@ -388,16 +484,26 @@ test.describe('office templates', () => {
 		expect(out.type).toContain('application/pdf')
 		expect(out.bytes.subarray(0, 5).toString()).toBe('%PDF-')
 
-		const logged = await request.get(`${GENERATED_API}?templateId=${template.id}&_limit=20`, { headers: OCS })
+		const logged = await request.get(
+			`${GENERATED_API}?templateId=${template.id}&_limit=20`,
+			{ headers: OCS },
+		)
 		expect(logged.ok()).toBeTruthy()
-		const entries = (((await logged.json()).results ?? []) as any[]).filter((row) => row.templateId === template.id)
-		expect(entries.length, 'one generatedDocument entry for the run').toBeGreaterThanOrEqual(1)
+		const entries = (((await logged.json()).results ?? []) as any[]).filter(
+			(row) => row.templateId === template.id,
+		)
+		expect(
+			entries.length,
+			'one generatedDocument entry for the run',
+		).toBeGreaterThanOrEqual(1)
 		expect(entries[0].templateType).toBe('office')
 		expect(entries[0].format).toBe('pdf')
 		expect(entries[0].templateVersion ?? null).toBe(published.version ?? null)
 	})
 
-	test('a referenced text fragment is filled in, with the fields inside it, from the same data', async ({ request }) => {
+	test('a referenced text fragment is filled in, with the fields inside it, from the same data', async ({
+		request,
+	}) => {
 		const slug = `${STAMP}-ondertekening`
 		const fragment = await request.post(`${API}/text-fragments`, {
 			headers: OCS,
@@ -405,54 +511,92 @@ test.describe('office templates', () => {
 				name: `${STAMP} ondertekening`,
 				slug,
 				namespace: NAMESPACE,
-				content: 'De burgemeester van Demostad, namens deze: ${ondertekenaar.naam}',
+				content:
+					'De burgemeester van Demostad, namens deze: ${ondertekenaar.naam}',
 			},
 		})
 		expect(fragment.status(), await fragment.text()).toBe(201)
 		fragments.push(String((await fragment.json()).id))
 
-		const bytes = await docxWith([['${fragment:ondertekening-burgemeester}', `\${fragment:${slug}}`]])
+		const bytes = await docxWith([
+			['${fragment:ondertekening-burgemeester}', `\${fragment:${slug}}`],
+		])
 		const template = await createOffice(request, `${STAMP}-fragment`, bytes)
 		made.push(template.id)
 		await publish(request, template.id)
 
-		const out = await generate(request, template.id, 'docx', { ...DATA, ondertekenaar: { naam: 'M. Burgemeester' } })
+		const out = await generate(request, template.id, 'docx', {
+			...DATA,
+			ondertekenaar: { naam: 'M. Burgemeester' },
+		})
 		expect(out.status, out.bytes.toString('utf8', 0, 300)).toBe(200)
 		const xml = await bodyOf(out.bytes)
-		expect(xml).toContain('De burgemeester van Demostad, namens deze: M. Burgemeester')
+		expect(xml).toContain(
+			'De burgemeester van Demostad, namens deze: M. Burgemeester',
+		)
 		expect(xml).toContain('A. de Vries')
 		expect(xml).not.toContain('${fragment:')
 		expect(xml).not.toContain('ontbrekende bouwsteen')
 	})
 
-	test('a new source version is snapshotted and restoring it brings back its source and hash', async ({ request }) => {
+	test('a new source version is snapshotted and restoring it brings back its source and hash', async ({
+		request,
+	}) => {
 		const template = await createOffice(request, `${STAMP}-versions`, SAMPLE)
 		made.push(template.id)
-		const revisionA = { sourceFileId: template.sourceFileId, contentHash: template.contentHash }
+		const revisionA = {
+			sourceFileId: template.sourceFileId,
+			contentHash: template.contentHash,
+		}
 
 		const versionsOf = async (): Promise<any[]> => {
-			const res = await request.get(`${API}/templates/${template.id}/versions?_limit=50`, { headers: OCS })
+			const res = await request.get(
+				`${API}/templates/${template.id}/versions?_limit=50`,
+				{ headers: OCS },
+			)
 			expect(res.status()).toBe(200)
 			return ((await res.json()).results ?? []) as any[]
 		}
 
-		const revisionB = await docxWith([['Uw aanvraag voor een parkeervergunning is toegekend.', 'Uw aanvraag is gewijzigd toegekend.']])
-		const replaced = await request.post(`${API}/templates/${template.id}/office`, {
-			headers: OCS,
-			multipart: { file: { name: 'revisie-b.docx', mimeType: DOCX, buffer: revisionB }, changelog: 'Revisie B' },
-		})
+		const revisionB = await docxWith([
+			[
+				'Uw aanvraag voor een parkeervergunning is toegekend.',
+				'Uw aanvraag is gewijzigd toegekend.',
+			],
+		])
+		const replaced = await request.post(
+			`${API}/templates/${template.id}/office`,
+			{
+				headers: OCS,
+				multipart: {
+					file: {
+						name: 'revisie-b.docx',
+						mimeType: DOCX,
+						buffer: revisionB,
+					},
+					changelog: 'Revisie B',
+				},
+			},
+		)
 		expect(replaced.status(), await replaced.text()).toBe(200)
 		const afterB = (await replaced.json()).template
 		expect(afterB.contentHash).not.toBe(revisionA.contentHash)
 
 		// The snapshot of A was written when B took effect.
 		const beforeRestore = await versionsOf()
-		const snapshotA = beforeRestore.find((version) => version.contentHash === revisionA.contentHash)
+		const snapshotA = beforeRestore.find(
+			(version) => version.contentHash === revisionA.contentHash,
+		)
 		expect(snapshotA, 'a version pins revision A').toBeTruthy()
 		expect(Number(snapshotA.sourceFileId)).toBe(revisionA.sourceFileId)
 
-		const versionId = String(snapshotA.id ?? snapshotA.uuid ?? snapshotA['@self']?.id)
-		const restored = await request.post(`${API}/templates/${template.id}/versions/${versionId}/restore`, { headers: OCS })
+		const versionId = String(
+			snapshotA.id ?? snapshotA.uuid ?? snapshotA['@self']?.id,
+		)
+		const restored = await request.post(
+			`${API}/templates/${template.id}/versions/${versionId}/restore`,
+			{ headers: OCS },
+		)
 		expect(restored.status(), await restored.text()).toBe(200)
 
 		const now = await readTemplate(request, template.id)
@@ -462,28 +606,47 @@ test.describe('office templates', () => {
 		// The restore auto-snapshotted B first.
 		const afterRestore = await versionsOf()
 		expect(afterRestore.length).toBe(beforeRestore.length + 1)
-		expect(afterRestore.some((version) => version.contentHash === afterB.contentHash)).toBe(true)
+		expect(
+			afterRestore.some(
+				(version) => version.contentHash === afterB.contentHash,
+			),
+		).toBe(true)
 	})
 
-	test('the office preview fills the tag with the preview data through the cascade', async ({ request }) => {
-		test.skip(!(await libreOfficeAvailable(request)), 'LibreOffice is not available on this instance: the preview cannot be converted to PDF')
+	test('the office preview fills the tag with the preview data through the cascade', async ({
+		request,
+	}) => {
+		test.skip(
+			!(await libreOfficeAvailable(request)),
+			'LibreOffice is not available on this instance: the preview cannot be converted to PDF',
+		)
 
 		const template = await createOffice(request, `${STAMP}-preview`, SAMPLE)
 		made.push(template.id)
 
-		const preview = await request.post(`${API}/templates/${template.id}/office/preview`, {
-			headers: OCS,
-			data: { adHocData: { aanvrager: { naam: 'A. de Vries' } } },
-		})
+		const preview = await request.post(
+			`${API}/templates/${template.id}/office/preview`,
+			{
+				headers: OCS,
+				data: { adHocData: { aanvrager: { naam: 'A. de Vries' } } },
+			},
+		)
 		expect(preview.status(), await preview.text()).toBe(200)
 		expect(preview.headers()['content-type']).toContain('application/pdf')
 		expect((await preview.body()).subarray(0, 5).toString()).toBe('%PDF-')
-		const warnings = JSON.parse(preview.headers()['x-filinq-warnings'] ?? '[]') as string[]
-		expect(warnings.join(' '), 'the tag was filled').not.toContain('"aanvrager.naam"')
+		const warnings = JSON.parse(
+			preview.headers()['x-filinq-warnings'] ?? '[]',
+		) as string[]
+		expect(warnings.join(' '), 'the tag was filled').not.toContain(
+			'"aanvrager.naam"',
+		)
 
 		// Control: without the data the same tag is reported empty, so the
 		// assertion above is about the data and not about a silent preview.
-		const bare = await request.post(`${API}/templates/${template.id}/office/preview`, { headers: OCS, data: { adHocData: { x: 1 } } })
+		const bare = await request.post(
+			`${API}/templates/${template.id}/office/preview`,
+			{ headers: OCS, data: { adHocData: { x: 1 } } },
+		)
 		expect(bare.status()).toBe(200)
 		expect(bare.headers()['x-filinq-warnings'] ?? '').toContain('aanvrager.naam')
 	})
@@ -494,17 +657,43 @@ test.describe('office templates', () => {
 		 *
 		 * @return The ZIP bytes and the entry names.
 		 */
-		async function estate(): Promise<{ zip: Buffer; templates: string[]; fragments: string[] }> {
+		async function estate(): Promise<{
+			zip: Buffer
+			templates: string[]
+			fragments: string[]
+		}> {
 			const archive = new JSZip()
-			const templates = [`${STAMP}-brief-a.docx`, `${STAMP}-brief-b.docx`, `${STAMP}-brief-c.docx`]
+			const templates = [
+				`${STAMP}-brief-a.docx`,
+				`${STAMP}-brief-b.docx`,
+				`${STAMP}-brief-c.docx`,
+			]
 			archive.file(templates[0], SAMPLE)
-			archive.file(templates[1], await docxWith([['${aanvrager.naam}', '${naam_aanvrager}']]))
-			archive.file(templates[2], await docxWith([['Beschikking parkeervergunning', 'Beschikking ontheffing']]))
-			const fragmentNames = [`fragments/${STAMP}-groet.txt`, `fragments/${STAMP}-slot.txt`]
+			archive.file(
+				templates[1],
+				await docxWith([['${aanvrager.naam}', '${naam_aanvrager}']]),
+			)
+			archive.file(
+				templates[2],
+				await docxWith([
+					['Beschikking parkeervergunning', 'Beschikking ontheffing'],
+				]),
+			)
+			const fragmentNames = [
+				`fragments/${STAMP}-groet.txt`,
+				`fragments/${STAMP}-slot.txt`,
+			]
 			archive.file(fragmentNames[0], 'Geachte heer, mevrouw,')
-			archive.file(fragmentNames[1], 'Met vriendelijke groet,\nGemeente Demostad')
+			archive.file(
+				fragmentNames[1],
+				'Met vriendelijke groet,\nGemeente Demostad',
+			)
 
-			return { zip: await archive.generateAsync({ type: 'nodebuffer' }), templates, fragments: fragmentNames }
+			return {
+				zip: await archive.generateAsync({ type: 'nodebuffer' }),
+				templates,
+				fragments: fragmentNames,
+			}
 		}
 
 		/**
@@ -514,13 +703,19 @@ test.describe('office templates', () => {
 		 * @param jobId The job id.
 		 * @return The finished job.
 		 */
-		async function finished(request: APIRequestContext, jobId: string): Promise<any> {
+		async function finished(
+			request: APIRequestContext,
+			jobId: string,
+		): Promise<any> {
 			let job: any = {}
 			await expect
 				.poll(
 					async () => {
 						runImportJobs()
-						const res = await request.get(`${API}/templates/import/${jobId}`, { headers: OCS })
+						const res = await request.get(
+							`${API}/templates/import/${jobId}`,
+							{ headers: OCS },
+						)
 						expect(res.status()).toBe(200)
 						job = await res.json()
 						return job.status
@@ -548,13 +743,23 @@ test.describe('office templates', () => {
 			}
 		}
 
-		test('a ZIP of three templates and two fragments imports as a job with a report per file', async ({ request }) => {
+		test('a ZIP of three templates and two fragments imports as a job with a report per file', async ({
+			request,
+		}) => {
 			test.skip(!occWorks(), NO_OCC)
 
 			const { zip, templates, fragments: fragmentNames } = await estate()
 			const started = await request.post(`${API}/templates/import`, {
 				headers: OCS,
-				multipart: { file: { name: `${STAMP}.zip`, mimeType: 'application/zip', buffer: zip }, namespace: NAMESPACE, ...BOUND },
+				multipart: {
+					file: {
+						name: `${STAMP}.zip`,
+						mimeType: 'application/zip',
+						buffer: zip,
+					},
+					namespace: NAMESPACE,
+					...BOUND,
+				},
 			})
 			expect(started.status(), await started.text()).toBe(202)
 			const queued = await started.json()
@@ -578,32 +783,61 @@ test.describe('office templates', () => {
 				const stored = await readTemplate(request, row.id)
 				expect(stored.templateType).toBe('office')
 			}
-			expect(rows.find((line) => line.file === templates[1]).unknown).toContain('naam_aanvrager')
+			expect(
+				rows.find((line) => line.file === templates[1]).unknown,
+			).toContain('naam_aanvrager')
 
 			for (const file of fragmentNames) {
 				const row = rows.find((line) => line.file === file)
 				expect(row, `a report row for ${file}`).toBeTruthy()
 				expect(row.status).toBe('imported')
 				expect(row.kind).toBe('fragment')
-				const stored = await request.get(`${API}/text-fragments/${row.id}`, { headers: OCS })
+				const stored = await request.get(`${API}/text-fragments/${row.id}`, {
+					headers: OCS,
+				})
 				expect(stored.status()).toBe(200)
 			}
 		})
 
-		test('the operator maps an unknown tag in the import wizard and the next generation fills it', async ({ page, request }) => {
+		test('the operator maps an unknown tag in the import wizard and the next generation fills it', async ({
+			page,
+			request,
+		}) => {
 			test.skip(!occWorks(), NO_OCC)
 
 			const { zip, templates } = await estate()
 			await go(page, 'templates-import')
-			await expect(page.getByRole('heading', { name: /Import Word templates|Word-sjablonen importeren/ })).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page.getByRole('heading', {
+					name: /Import Word templates|Word-sjablonen importeren/,
+				}),
+			).toBeVisible({ timeout: 30_000 })
 
-			await page.locator('#template-import-zip').setInputFiles({ name: `${STAMP}.zip`, mimeType: 'application/zip', buffer: zip })
+			await page.locator('#template-import-zip').setInputFiles({
+				name: `${STAMP}.zip`,
+				mimeType: 'application/zip',
+				buffer: zip,
+			})
 			await page.getByLabel(/^Namespace/).fill(NAMESPACE)
-			await page.getByLabel(/Register to check the tags against|Register om de invulvelden tegen te controleren/).fill(BOUND.boundRegister)
-			await page.getByLabel(/Schema to check the tags against|Schema om de invulvelden tegen te controleren/).fill(BOUND.boundSchema)
+			await page
+				.getByLabel(
+					/Register to check the tags against|Register om de invulvelden tegen te controleren/,
+				)
+				.fill(BOUND.boundRegister)
+			await page
+				.getByLabel(
+					/Schema to check the tags against|Schema om de invulvelden tegen te controleren/,
+				)
+				.fill(BOUND.boundSchema)
 
-			const startedResponse = page.waitForResponse((res) => res.request().method() === 'POST' && /\/api\/templates\/import$/.test(res.url()))
-			await page.getByRole('button', { name: /Start import|Import starten/ }).click()
+			const startedResponse = page.waitForResponse(
+				(res) =>
+					res.request().method() === 'POST'
+					&& /\/api\/templates\/import$/.test(res.url()),
+			)
+			await page
+				.getByRole('button', { name: /Start import|Import starten/ })
+				.click()
 			const started = await startedResponse
 			expect(started.status()).toBe(202)
 			const job = await finished(request, String((await started.json()).id))
@@ -611,22 +845,40 @@ test.describe('office templates', () => {
 			expect(job.status).toBe('completed')
 
 			// The page polls the job and shows the report.
-			const row = page.locator('.template-import__report tr').filter({ hasText: templates[1] })
+			const row = page
+				.locator('.template-import__report tr')
+				.filter({ hasText: templates[1] })
 			await expect(row).toBeVisible({ timeout: 30_000 })
 			await expect(row).toContainText('naam_aanvrager')
-			await row.getByRole('button', { name: /Map tags|Velden koppelen/ }).click()
+			await row
+				.getByRole('button', { name: /Map tags|Velden koppelen/ })
+				.click()
 
-			await page.getByLabel(/(Field for|Veld voor) naam_aanvrager/).fill('aanvrager.naam')
-			const savedResponse = page.waitForResponse((res) => res.request().method() === 'PUT' && /\/field-map$/.test(res.url()))
-			await page.getByRole('button', { name: /Save field mapping|Veldkoppeling opslaan/ }).click()
+			await page
+				.getByLabel(/(Field for|Veld voor) naam_aanvrager/)
+				.fill('aanvrager.naam')
+			const savedResponse = page.waitForResponse(
+				(res) =>
+					res.request().method() === 'PUT'
+					&& /\/field-map$/.test(res.url()),
+			)
+			await page
+				.getByRole('button', {
+					name: /Save field mapping|Veldkoppeling opslaan/,
+				})
+				.click()
 			expect((await savedResponse).status()).toBe(200)
 
-			const templateId = String((job.report as any[]).find((line) => line.file === templates[1]).id)
+			const templateId = String(
+				(job.report as any[]).find((line) => line.file === templates[1]).id,
+			)
 			const stored = await readTemplate(request, templateId)
 			expect(stored.fieldMap?.naam_aanvrager).toBe('aanvrager.naam')
 
 			await publish(request, templateId)
-			const out = await generate(request, templateId, 'docx', { aanvrager: { naam: 'B. Jansen' } })
+			const out = await generate(request, templateId, 'docx', {
+				aanvrager: { naam: 'B. Jansen' },
+			})
 			expect(out.status, out.bytes.toString('utf8', 0, 300)).toBe(200)
 			const xml = await bodyOf(out.bytes)
 			expect(xml).toContain('Aan: B. Jansen')

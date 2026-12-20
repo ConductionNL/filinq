@@ -521,36 +521,10 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 		try {
 			file_put_contents($srcPath, $export->bytes);
 
-			// The array form of proc_open avoids the `/bin/sh -c` layer entirely.
-			// `--norestore` and `--nofirststartwizard` keep soffice from bringing
-			// up its on-disk profile UI under headless; the input filter, when
-			// there is one, chooses how soffice opens the source.
-			$argv = [
-				$command->binary,
-				'--headless',
-				'--norestore',
-				'--nofirststartwizard',
-				...$command->inputFilter,
-				'--convert-to',
-				$export->convertTo,
-				'--outdir',
-				$tmpDir,
-				$srcPath,
-			];
-
+			$argv     = $command->argv(export: $export, srcPath: $srcPath);
 			$exitCode = $this->processRunner->run(argv: $argv, timeout: $command->timeout, tmpDir: $tmpDir, backendName: $this->name());
 			if ($exitCode !== 0) {
-				throw new ConversionFailedException(
-					message: sprintf('soffice exited with code %d.', $exitCode),
-					attempts: [
-						[
-							'name' => $this->name(),
-							'available' => true,
-							'supports' => true,
-							'reason' => sprintf('soffice non-zero exit: %d', $exitCode),
-						],
-					]
-				);
+				throw $command->failure(backend: $this->name(), exitCode: $exitCode);
 			}
 
 			return $this->readEmittedPdf(tmpDir: $tmpDir, baseName: self::INPUT_STEM, extension: $export->outputExtension);

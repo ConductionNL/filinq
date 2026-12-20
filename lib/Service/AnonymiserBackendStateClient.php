@@ -102,6 +102,20 @@ class AnonymiserBackendStateClient implements AnonymiserBackendStateClientInterf
 			return $this->unknownState();
 		}
 
+		return self::knownState(raw: $raw);
+
+	}//end getState()
+
+	/**
+	 * The state OpenRegister answered, in filinq's shape.
+	 *
+	 * @param array<string, mixed> $raw OpenRegister's state, with an effectiveMethod.
+	 *
+	 * @return array<string, mixed> The known state.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-1
+	 */
+	private static function knownState(array $raw): array {
 		$backends = (array)($raw['backends'] ?? []);
 		$effective = (string)$raw['effectiveMethod'];
 
@@ -114,7 +128,7 @@ class AnonymiserBackendStateClient implements AnonymiserBackendStateClientInterf
 			'backends' => $backends,
 		];
 
-	}//end getState()
+	}//end knownState()
 
 	/**
 	 * Why an anonymisation run must be refused under this state, or null when a

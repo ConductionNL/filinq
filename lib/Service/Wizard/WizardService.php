@@ -220,27 +220,18 @@ class WizardService implements WizardServiceInterface {
 	 */
 	public function prefill(string $uuid, array $entry): array {
 		$wizard = $this->requireWizard(uuid: $uuid);
-		$ref = [
-			'register' => trim((string) ($entry['register'] ?? '')),
-			'schema' => trim((string) ($entry['schema'] ?? '')),
-			'id' => trim((string) ($entry['id'] ?? '')),
-		];
-		if (in_array('', $ref, true) === true) {
-			throw new WizardRefused(message: 'The entry object needs register, schema and id', code: 422);
-		}
-
+		$ref        = $this->entryRef(entry: $entry);
 		$resolution = $this->resolver->resolve(dataRefs: [$ref]);
-		$found = $resolution['errors'] === [];
-		$data = (array) ($resolution['data'] ?? []);
-		$answers = [];
+		$context    = [
+			'ref'   => $ref,
+			'found' => $resolution['errors'] === [],
+			'data'  => (array) ($resolution['data'] ?? []),
+		];
+		$answers    = [];
 		$unresolved = [];
 		foreach ((array) ($wizard['questions'] ?? []) as $question) {
-			$key = (string) ($question['key'] ?? '');
-			$value = null;
-			if ($found === true) {
-				$value = $this->answers->suggestion(question: (array) $question, ref: $ref, data: $data);
-			}
-
+			$key   = (string) ($question['key'] ?? '');
+			$value = $this->suggestion(question: (array) $question, context: $context);
 			if ($value === null) {
 				$unresolved[] = $key;
 				continue;
@@ -252,6 +243,46 @@ class WizardService implements WizardServiceInterface {
 		return ['answers' => $answers, 'unresolved' => $unresolved];
 
 	}//end prefill()
+
+	/**
+	 * The reference of the entry object a wizard starts from.
+	 *
+	 * @param array<string, mixed> $entry The entry object as sent.
+	 *
+	 * @return array<string, string> Register, schema and id.
+	 *
+	 * @throws WizardRefused When one of the three is missing.
+	 */
+	private function entryRef(array $entry): array {
+		$ref = [
+			'register' => trim((string) ($entry['register'] ?? '')),
+			'schema'   => trim((string) ($entry['schema'] ?? '')),
+			'id'       => trim((string) ($entry['id'] ?? '')),
+		];
+		if (in_array('', $ref, true) === true) {
+			throw new WizardRefused(message: 'The entry object needs register, schema and id', code: 422);
+		}
+
+		return $ref;
+
+	}//end entryRef()
+
+	/**
+	 * What the entry object suggests as the answer to one question, null when nothing.
+	 *
+	 * @param array<string, mixed> $question The question.
+	 * @param array<string, mixed> $context  The entry reference, whether it resolved, and its data.
+	 *
+	 * @return mixed The suggested answer, or null.
+	 */
+	private function suggestion(array $question, array $context): mixed {
+		if ($context['found'] !== true) {
+			return null;
+		}
+
+		return $this->answers->suggestion(question: $question, ref: $context['ref'], data: $context['data']);
+
+	}//end suggestion()
 
 	/**
 	 * The fields of a wizard as stored.

@@ -107,16 +107,7 @@ class BatchPrintJob extends QueuedJob {
 			}
 
 			$this->userSession->setVolatileActiveUser($requester);
-			$job = $this->printJobSvc->renderJob(
-				jobId: $jobId,
-				templateId: $templateId,
-				items: (array) ($argument['items'] ?? []),
-				options: (array) ($argument['options'] ?? [])
-			);
-			$this->logger->info(
-				message: 'BatchPrintJob rendered ' . (int) ($job['rendered'] ?? 0) . ' of ' . (int) ($job['total'] ?? 0) . ' letters',
-				context: ['jobId' => $jobId, 'status' => $job['status'] ?? '']
-			);
+			$this->render(jobId: $jobId, templateId: $templateId, argument: $argument);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: 'BatchPrintJob failed: ' . $e->getMessage(),
@@ -127,6 +118,31 @@ class BatchPrintJob extends QueuedJob {
 		}//end try
 
 	}//end run()
+
+	/**
+	 * Render the job's letters in the current session and log how many rendered.
+	 *
+	 * @param string $jobId      The job uuid
+	 * @param string $templateId The template
+	 * @param mixed  $argument   {items, options}
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When rendering fails.
+	 */
+	private function render(string $jobId, string $templateId, mixed $argument): void {
+		$job = $this->printJobSvc->renderJob(
+			jobId: $jobId,
+			templateId: $templateId,
+			items: (array) ($argument['items'] ?? []),
+			options: (array) ($argument['options'] ?? [])
+		);
+		$this->logger->info(
+			message: 'BatchPrintJob rendered ' . (int) ($job['rendered'] ?? 0) . ' of ' . (int) ($job['total'] ?? 0) . ' letters',
+			context: ['jobId' => $jobId, 'status' => $job['status'] ?? '']
+		);
+
+	}//end render()
 
 	/**
 	 * The user who asked for a job.

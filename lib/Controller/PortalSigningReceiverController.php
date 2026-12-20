@@ -470,12 +470,7 @@ class PortalSigningReceiverController extends Controller {
 	 * @return array<string, mixed>|null The resolved signerRecord, or null.
 	 */
 	private function resolveInvitedSigner(string $email, string $signingRequestId): ?array {
-		try {
-			$objectService = $this->settingsService->getObjectService();
-		} catch (Throwable $e) {
-			$objectService = null;
-		}
-
+		$objectService = $this->objectServiceOrNull();
 		if ($objectService === null) {
 			return null;
 		}
@@ -532,6 +527,20 @@ class PortalSigningReceiverController extends Controller {
 
 		return null;
 	}//end resolveInvitedSigner()
+
+	/**
+	 * OpenRegister's ObjectService, or null when it cannot be had; the lookup then answers null.
+	 *
+	 * @return object|null The ObjectService.
+	 */
+	private function objectServiceOrNull(): ?object {
+		try {
+			return $this->settingsService->getObjectService();
+		} catch (Throwable $e) {
+			return null;
+		}
+
+	}//end objectServiceOrNull()
 
 	/**
 	 * Normalise an OpenRegister result (array or ObjectEntity) to an array.

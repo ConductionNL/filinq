@@ -72,10 +72,18 @@ export default {
 			)
 		},
 
+		/**
+		 * Whether the new deadline is a date and a reason is given.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/intake-worklist-signals/spec.md#requirement-every-waiting-document-has-a-handling-deadline-req-iws-001
+		 */
 		canSubmit() {
-			return !this.saving
+			return (
+				!this.saving
 				&& /^\d{4}-\d{2}-\d{2}$/.test(this.deadline)
 				&& this.reason.trim() !== ''
+			)
 		},
 	},
 

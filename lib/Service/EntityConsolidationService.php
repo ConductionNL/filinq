@@ -128,16 +128,7 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.1
 	 */
 	public function consolidateEntities(array $batch, float $minConfidence = 0.0): array {
-		$map = [];
-		foreach ($batch['files'] as $file) {
-			if ($file['status'] !== 'extracted') {
-				continue;
-			}
-
-			foreach ($this->getEntitiesForFile(fileId: (int)$file['fileId']) as $entity) {
-				$map = $this->mergeEntity(map: $map, entity: $entity);
-			}
-		}
+		$map = $this->extractedEntityMap(batch: $batch);
 
 		foreach ($map as $k => $e) {
 			if ($e['highestConfidence'] < $minConfidence) {
@@ -170,6 +161,31 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 
 		return $result;
 	}//end consolidateEntities()
+
+	/**
+	 * The entities of every extracted file in the batch, merged into one consolidation map.
+	 *
+	 * @param array<string, mixed> $batch The batch, with its files.
+	 *
+	 * @return array<string, array<string, mixed>> The consolidation map.
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-consolidated-entity-list-endpoint
+	 */
+	private function extractedEntityMap(array $batch): array {
+		$map = [];
+		foreach ($batch['files'] as $file) {
+			if ($file['status'] !== 'extracted') {
+				continue;
+			}
+
+			foreach ($this->getEntitiesForFile(fileId: (int)$file['fileId']) as $entity) {
+				$map = $this->mergeEntity(map: $map, entity: $entity);
+			}
+		}
+
+		return $map;
+
+	}//end extractedEntityMap()
 
 	/**
 	 * Merge a single entity detection into the running consolidation map.

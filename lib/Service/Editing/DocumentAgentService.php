@@ -152,38 +152,38 @@ class DocumentAgentService {
 			return $read;
 		}
 
-		// An editor without a delivery is never saved by the page and refuses the edit,
-		// so the agent says that instead of announcing a save that does not happen.
-		if ($editor['adapter'] === null) {
-			return ($read + [
-				'editor' => [
-					'suite' => $editor['suite'],
-					'deliverable' => false,
-					'saveFirst' => false,
-					'announce' => sprintf(
-						'"%s" is open in %s, which cannot take a change while the document is open. Close it first, then the change can be made.',
-						(string)($read['name'] ?? ''),
-						$editor['suite']
-					),
-				],
-			]);
+		return ($read + ['editor' => $this->editorNotice(editor: $editor, name: (string)($read['name'] ?? ''))]);
+	}//end readDocument()
+
+	/**
+	 * What the agent says about the editor the document is open in.
+	 *
+	 * An editor without a delivery is never saved by the page and refuses the edit,
+	 * so the agent says that instead of announcing a save that does not happen. Otherwise
+	 * the page saves the open document before the read reaches the agent; saving commits
+	 * whatever the user had typed, so the agent says so first.
+	 *
+	 * @param array<string, mixed> $editor The attached editor (suite, adapter).
+	 * @param string               $name   The document name.
+	 *
+	 * @return array<string, mixed> The editor notice: suite, deliverable, saveFirst, announce.
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#requirement-edits-address-stable-anchors-never-positional-indexes
+	 */
+	private function editorNotice(array $editor, string $name): array {
+		$deliverable = ($editor['adapter'] !== null);
+		$format = '"%s" is open in %s. Your document will be saved first, so the change is made to exactly what you see.';
+		if ($deliverable === false) {
+			$format = '"%s" is open in %s, which cannot take a change while the document is open. Close it first, then the change can be made.';
 		}
 
-		// The page saves the open document before this read reaches the agent;
-		// saving commits whatever the user had typed, so the agent says so first.
-		return ($read + [
-			'editor' => [
-				'suite' => $editor['suite'],
-				'deliverable' => true,
-				'saveFirst' => true,
-				'announce' => sprintf(
-					'"%s" is open in %s. Your document will be saved first, so the change is made to exactly what you see.',
-					(string)($read['name'] ?? ''),
-					$editor['suite']
-				),
-			],
-		]);
-	}//end readDocument()
+		return [
+			'suite' => $editor['suite'],
+			'deliverable' => $deliverable,
+			'saveFirst' => $deliverable,
+			'announce' => sprintf($format, $name, $editor['suite']),
+		];
+	}//end editorNotice()
 
 	#[McpTool(
 		name: 'editDocument',
@@ -243,7 +243,7 @@ class DocumentAgentService {
 
 		$editor = $this->editors->attachedTo(fileId: $fileId);
 		if ($editor !== null) {
-			return $this->deliverThroughEditor(uid: $uid, fileId: $fileId, edits: $edits, version: $version, editor: $editor);
+			return $this->deliverThroughEditor(request: new AgentFileRequest(uid: $uid, fileId: $fileId, version: $version), edits: $edits, editor: $editor);
 		}
 
 		$result = $this->editSession->editForAgent(
@@ -276,10 +276,8 @@ class DocumentAgentService {
 	 * saves it under the user's own account and the agent's part would
 	 * otherwise leave no trace.
 	 *
-	 * @param string                                                     $uid     The acting user.
-	 * @param int                                                        $fileId  The file.
+	 * @param AgentFileRequest                                           $request The acting user, the file and the version the anchors were read at.
 	 * @param array<int, array{anchor?: string, action?: string, text?: string}> $edits   The anchored edits.
-	 * @param string                                                     $version The version the anchors were read at.
 	 * @param array{owner: string, suite: string, adapter: string|null}  $editor  The editor holding the file.
 	 *
 	 * @return array<string, mixed> The delivery: suite, adapter and replacements.
@@ -289,13 +287,58 @@ class DocumentAgentService {
 	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
 	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
 	 */
-	private function deliverThroughEditor(string $uid, int $fileId, array $edits, string $version, array $editor): array {
+	private function deliverThroughEditor(AgentFileRequest $request, array $edits, array $editor): array {
+		$read = $this->readForEditor(request: $request, editor: $editor);
+		$name = (string)($read['name'] ?? '');
+
+		$replacements = (new EditorEditPlan())->replacements(blocks: (array)($read['blocks'] ?? []), edits: $edits);
+
+		$this->record(
+			uid: $request->uid,
+			fileId: $request->fileId,
+			path: (string)($read['path'] ?? ''),
+			format: 'docx',
+			note: sprintf(
+				'Agent edit of file %d proposed by the document agent (MCP editDocument) for delivery through %s; '
+				. 'saved by the editor under the user\'s account',
+				$request->fileId,
+				$editor['suite']
+			)
+		);
+
+		return [
+			'fileId' => $request->fileId,
+			'name' => $name,
+			'delivery' => 'editor',
+			'written' => false,
+			'suite' => $editor['suite'],
+			'adapter' => $editor['adapter'],
+			'replacements' => $replacements,
+			'instructions' => 'The document is open in an editor, so this change is applied there, where the user can see '
+				. 'and undo it. Each replacement must find its text exactly once; if one does not, the editor page '
+				. 'reports which text it could not find and nothing is changed at an approximate place.',
+		];
+	}//end deliverThroughEditor()
+
+	/**
+	 * Read a document for an edit delivered through the editor it is open in, or refuse.
+	 *
+	 * @param AgentFileRequest     $request The agent's request: user, file and the version it read.
+	 * @param array<string, mixed> $editor  The editor the document is open in (suite, adapter).
+	 *
+	 * @return array<string, mixed> The document as read.
+	 *
+	 * @throws RuntimeException When the editor takes no edits or the document changed since the agent read it.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	private function readForEditor(AgentFileRequest $request, array $editor): array {
 		// The same gate as a direct write: the editor saves this under the
 		// user's account, so a document the user could not change, or one that
 		// is final, signed, anonymised or macro-bearing, is refused here too.
-		$this->editSession->assertAgentMayEdit(uid: $uid, fileId: $fileId);
+		$this->editSession->assertAgentMayEdit(uid: $request->uid, fileId: $request->fileId);
 
-		$read = $this->editSession->openForAgent(uid: $uid, fileId: $fileId);
+		$read = $this->editSession->openForAgent(uid: $request->uid, fileId: $request->fileId);
 		$name = (string)($read['name'] ?? '');
 
 		if ($editor['adapter'] === null) {
@@ -309,41 +352,15 @@ class DocumentAgentService {
 			);
 		}
 
-		if ((string)($read['version'] ?? '') !== $version) {
+		if ((string)($read['version'] ?? '') !== $request->version) {
 			throw new RuntimeException(
 				'This document changed since you read it, so it was not edited. '
 				. 'Read it again and re-apply your changes to the current text.'
 			);
 		}
 
-		$replacements = (new EditorEditPlan())->replacements(blocks: (array)($read['blocks'] ?? []), edits: $edits);
-
-		$this->record(
-			uid: $uid,
-			fileId: $fileId,
-			path: (string)($read['path'] ?? ''),
-			format: 'docx',
-			note: sprintf(
-				'Agent edit of file %d proposed by the document agent (MCP editDocument) for delivery through %s; '
-				. 'saved by the editor under the user\'s account',
-				$fileId,
-				$editor['suite']
-			)
-		);
-
-		return [
-			'fileId' => $fileId,
-			'name' => $name,
-			'delivery' => 'editor',
-			'written' => false,
-			'suite' => $editor['suite'],
-			'adapter' => $editor['adapter'],
-			'replacements' => $replacements,
-			'instructions' => 'The document is open in an editor, so this change is applied there, where the user can see '
-				. 'and undo it. Each replacement must find its text exactly once; if one does not, the editor page '
-				. 'reports which text it could not find and nothing is changed at an approximate place.',
-		];
-	}//end deliverThroughEditor()
+		return $read;
+	}//end readForEditor()
 
 	#[McpTool(
 		name: 'readSpreadsheet',
@@ -678,16 +695,7 @@ class DocumentAgentService {
 		$uid = $this->requireUid();
 		$source = $this->resolveReadableFile(uid: $uid, fileId: $fileId);
 
-		try {
-			$converted = $this->pdfConversion->convertToPdfReporting(source: $source);
-		} catch (Throwable $e) {
-			throw new RuntimeException(
-				sprintf('"%s" could not be converted to PDF: %s', $source->getName(), $e->getMessage()),
-				0,
-				$e
-			);
-		}
-
+		$converted = $this->convertOrRefuse(source: $source);
 		$pdf = $converted['file'];
 		$this->marker->mark(fileId: $pdf->getId());
 
@@ -713,6 +721,28 @@ class DocumentAgentService {
 		];
 
 	}//end convertDocumentToPdf()
+
+	/**
+	 * Convert through the cascade, refusing with the file's name when no backend can.
+	 *
+	 * @param File $source The readable source file.
+	 *
+	 * @return array<string, mixed> The conversion: file (the PDF) and backend.
+	 *
+	 * @throws RuntimeException When no backend in the cascade can convert this file.
+	 */
+	private function convertOrRefuse(File $source): array {
+		try {
+			return $this->pdfConversion->convertToPdfReporting(source: $source);
+		} catch (Throwable $e) {
+			throw new RuntimeException(
+				sprintf('"%s" could not be converted to PDF: %s', $source->getName(), $e->getMessage()),
+				0,
+				$e
+			);
+		}
+
+	}//end convertOrRefuse()
 
 	/**
 	 * Record the produced artefact in the generated-document audit trail.

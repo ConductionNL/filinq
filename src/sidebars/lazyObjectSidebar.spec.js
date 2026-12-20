@@ -12,13 +12,17 @@ import LazyObjectSidebar, { loadObjectSidebar } from './lazyObjectSidebar.js'
 
 const mockSidebar = { name: 'CnObjectSidebar' }
 
-jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({
-	__esModule: true,
-	default: mockSidebar,
-}), { virtual: true })
+jest.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js',
+	() => ({
+		__esModule: true,
+		default: mockSidebar,
+	}),
+	{ virtual: true },
+)
 
 describe('lazyObjectSidebar', () => {
-	it('resolves to the library sidebar module\'s component', async () => {
+	it("resolves to the library sidebar module's component", async () => {
 		await expect(loadObjectSidebar()).resolves.toBe(mockSidebar)
 	})
 

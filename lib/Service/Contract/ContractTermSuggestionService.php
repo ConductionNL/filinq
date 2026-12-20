@@ -91,30 +91,19 @@ class ContractTermSuggestionService implements ContractTermSuggestionServiceInte
 		}
 
 		$suggestions = array_values((array) ($contract['keyTermSuggestions'] ?? []));
-		$known = [];
-		foreach ($suggestions as $existing) {
-			$known[($existing['field'] ?? '') . '|' . ($existing['value'] ?? '')] = true;
-		}
-
-		$added = 0;
+		$known       = self::knownKeys(suggestions: $suggestions);
+		$before      = count($suggestions);
 		foreach ((array) ($contract['documents'] ?? []) as $reference) {
-			if (ctype_digit((string) $reference) === false) {
-				continue;
-			}
-
-			$found = $this->extractor->extract(text: $this->text->textOf(userId: $userId, fileId: (int) $reference));
-			foreach ($found as $term) {
+			foreach ($this->termsOf(reference: $reference, userId: $userId) as $term) {
 				$key = $term['field'] . '|' . $term['value'];
-				if (isset($known[$key]) === true) {
-					continue;
+				if (isset($known[$key]) === false) {
+					$known[$key]   = true;
+					$suggestions[] = $term;
 				}
-
-				$known[$key] = true;
-				$suggestions[] = $term + ['source' => 'file:' . $reference, 'status' => 'proposed'];
-				$added++;
 			}
 		}
 
+		$added = (count($suggestions) - $before);
 		if ($added === 0) {
 			return ['contract' => $contract, 'added' => 0, 'enabled' => true];
 		}
@@ -125,4 +114,43 @@ class ContractTermSuggestionService implements ContractTermSuggestionServiceInte
 		return ['contract' => $this->repository->save(contract: $contract, uuid: $uuid), 'added' => $added, 'enabled' => true];
 
 	}//end suggest()
+
+	/**
+	 * The field|value keys of the suggestions the contract already carries.
+	 *
+	 * @param array<int, mixed> $suggestions The stored suggestions.
+	 *
+	 * @return array<string, true> The keys, so a term found again is not proposed twice.
+	 */
+	private static function knownKeys(array $suggestions): array {
+		$known = [];
+		foreach ($suggestions as $existing) {
+			$known[($existing['field'] ?? '') . '|' . ($existing['value'] ?? '')] = true;
+		}
+
+		return $known;
+
+	}//end knownKeys()
+
+	/**
+	 * The terms found in one referenced file, each marked as a proposal from that file.
+	 *
+	 * @param mixed  $reference A document reference on the contract; only a file id is read.
+	 * @param string $userId    The user whose files are read.
+	 *
+	 * @return array<int, array<string, mixed>> The proposed terms, or none for a reference that is not a file id.
+	 */
+	private function termsOf(mixed $reference, string $userId): array {
+		if (ctype_digit((string) $reference) === false) {
+			return [];
+		}
+
+		$found = $this->extractor->extract(text: $this->text->textOf(userId: $userId, fileId: (int) $reference));
+
+		return array_map(
+			static fn (array $term): array => $term + ['source' => 'file:' . $reference, 'status' => 'proposed'],
+			$found
+		);
+
+	}//end termsOf()
 }//end class

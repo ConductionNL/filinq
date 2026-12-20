@@ -61,16 +61,19 @@ OpenRegister's own detection.
 							'The address of the Hermiq instance that runs the agentflow.',
 						)
 					" />
-				<NcTextField
-					v-model="agentflow"
-					:label="t('filinq', 'Agentflow')" />
+				<NcTextField v-model="agentflow" :label="t('filinq', 'Agentflow')" />
 			</div>
 
 			<NcCheckboxRadioSwitch
 				v-model="requireLocal"
 				type="switch"
 				data-testid="detection-settings-require-local">
-				{{ t('filinq', 'Only allow an endpoint on this server or the local network') }}
+				{{
+					t(
+						'filinq',
+						'Only allow an endpoint on this server or the local network',
+					)
+				}}
 			</NcCheckboxRadioSwitch>
 
 			<div class="detection-settings__actions">
@@ -200,9 +203,8 @@ export default {
 		this.applySettings(settings.data)
 		if (organisations.ok) {
 			this.organisations = organisations.data.organisations
-			this.organisation = organisations.data.active
-				?? this.organisations[0]?.uuid
-				?? ''
+			this.organisation =
+				organisations.data.active ?? this.organisations[0]?.uuid ?? ''
 		}
 		this.provider = providerFor(this.providers, this.organisation)
 	},
@@ -247,7 +249,10 @@ export default {
 			if (!result.ok) {
 				showError(
 					result.status === 400
-						? t('filinq', 'The detection settings were not saved: check that the endpoint is an http or https address.')
+						? t(
+								'filinq',
+								'The detection settings were not saved: check that the endpoint is an http or https address.',
+							)
 						: t('filinq', 'The detection settings could not be saved.'),
 				)
 				return

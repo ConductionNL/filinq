@@ -21,9 +21,9 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\BackgroundJob;
 
-use OCA\Filinq\Service\BatchRouting;
-use OCA\Filinq\Service\BatchStateService;
-use OCA\Filinq\Service\BatchWorkUnit;
+use OCA\Filinq\Kernel\Contracts\BatchRoutingInterface;
+use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
+use OCA\Filinq\Kernel\Contracts\BatchWorkUnitInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -60,9 +60,9 @@ class BatchJobCoordinator extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory      $time         The clock.
-	 * @param BatchStateService $stateService Lists the batches with work left.
-	 * @param BatchWorkUnit     $workUnit     Runs one unit of a batch.
-	 * @param BatchRouting      $routing      The engine switch.
+	 * @param BatchStateServiceInterface $stateService Lists the batches with work left.
+	 * @param BatchWorkUnitInterface     $workUnit     Runs one unit of a batch.
+	 * @param BatchRoutingInterface      $routing      The engine switch.
 	 * @param IAppConfig        $appConfig    The tick budgets.
 	 * @param LoggerInterface   $logger       Logger.
 	 *
@@ -70,9 +70,9 @@ class BatchJobCoordinator extends TimedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly BatchStateService $stateService,
-		private readonly BatchWorkUnit $workUnit,
-		private readonly BatchRouting $routing,
+		private readonly BatchStateServiceInterface $stateService,
+		private readonly BatchWorkUnitInterface $workUnit,
+		private readonly BatchRoutingInterface $routing,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -129,18 +129,48 @@ class BatchJobCoordinator extends TimedJob {
 			return;
 		}
 
+		$batchId = $this->nextBatchId();
+		if ($batchId === null) {
+			return;
+		}
+
+		$this->runUnit(batchId: $batchId);
+
+	}//end run()
+
+	/**
+	 * The active background batch to work on this tick, or null when there is none or the list failed.
+	 *
+	 * @return string|null The batch id.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 */
+	private function nextBatchId(): ?string {
 		try {
 			$batches = $this->stateService->listActiveBackground();
 		} catch (Throwable $e) {
 			$this->logger->warning('BatchJobCoordinator: could not list background batches', ['error' => $e->getMessage()]);
-			return;
+			return null;
 		}
 
 		if ($batches === []) {
-			return;
+			return null;
 		}
 
-		$batchId = (string)$batches[0]['batchId'];
+		return (string)$batches[0]['batchId'];
+
+	}//end nextBatchId()
+
+	/**
+	 * Run one bounded work unit of the batch and log how it went.
+	 *
+	 * @param string $batchId The batch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 */
+	private function runUnit(string $batchId): void {
 		try {
 			$outcome = $this->workUnit->run(
 				batchId: $batchId,
@@ -157,5 +187,5 @@ class BatchJobCoordinator extends TimedJob {
 
 		$this->logger->info('BatchJobCoordinator: work unit done', $outcome);
 
-	}//end run()
+	}//end runUnit()
 }//end class

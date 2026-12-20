@@ -163,6 +163,26 @@ class ReplacementVerificationService {
 			];
 		}
 
+		$search = $this->search(mappedEntities: $mappedEntities, originalText: $originalText);
+
+		return [
+			'replacementsAttempted' => $attempted,
+			'replacementsApplied' => $search['applied'],
+			'replacementsVerified' => true,
+			'unmatchedEntities' => $search['unmatched'],
+		];
+
+	}//end verify()
+
+	/**
+	 * Look each entity's text up in the original: count the ones found, list the ones not.
+	 *
+	 * @param array<int, array<string, mixed>> $mappedEntities The entities sent for replacement.
+	 * @param string                           $originalText   The text before anonymisation.
+	 *
+	 * @return array{applied: int, unmatched: array<int, array{text: string, entityType: string}>} The tally.
+	 */
+	private function search(array $mappedEntities, string $originalText): array {
 		$applied = 0;
 		$unmatched = [];
 
@@ -189,14 +209,9 @@ class ReplacementVerificationService {
 			];
 		}//end foreach
 
-		return [
-			'replacementsAttempted' => $attempted,
-			'replacementsApplied' => $applied,
-			'replacementsVerified' => true,
-			'unmatchedEntities' => $unmatched,
-		];
+		return ['applied' => $applied, 'unmatched' => $unmatched];
 
-	}//end verify()
+	}//end search()
 
 	/**
 	 * Log the run's replacement statistics, warning on a discrepancy.

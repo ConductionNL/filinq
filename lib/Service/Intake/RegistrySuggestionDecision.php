@@ -31,6 +31,7 @@ namespace OCA\Filinq\Service\Intake;
 use OCA\Filinq\Exception\IntakeRefusedException;
 use OCA\Filinq\Kernel\Contracts\IntakeRepositoryInterface;
 use OCA\Filinq\Kernel\Contracts\PartySuggestionServiceInterface;
+use OCA\Filinq\Kernel\Contracts\RegistrySuggestionDecisionInterface;
 use OCA\Filinq\Service\IntakeAuthorizationGate;
 use OCA\Filinq\Service\IntakeRepository;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -47,7 +48,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
  */
-class RegistrySuggestionDecision {
+class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface {
 
 	/**
 	 * The decisions a registrar can take.
@@ -125,16 +126,8 @@ class RegistrySuggestionDecision {
 			);
 		}
 
-		$suggestions = $document['registrySuggestion'] ?? [];
-		if (is_array($suggestions) === false || is_array($suggestions[$index] ?? null) === false) {
-			throw new IntakeRefusedException(message: 'This document has no such registry suggestion.', status: 404);
-		}
-
-		$suggestion = $suggestions[$index];
-		if (($suggestion['written'] ?? false) === true || ($suggestion['dismissed'] ?? false) === true) {
-			throw new IntakeRefusedException(message: 'This registry suggestion was already decided.', status: 409);
-		}
-
+		$suggestions = (array) $document['registrySuggestion'];
+		$suggestion  = self::undecided(document: $document, index: $index);
 		$suggestion['decidedBy'] = $userId;
 		$suggestion['decidedAt'] = $this->clock->getDateTime()->format(DATE_ATOM);
 		if ($decision === 'dismissed') {
@@ -151,6 +144,31 @@ class RegistrySuggestionDecision {
 		return $this->repository->save(document: $document, uuid: $uuid);
 
 	}//end decide()
+
+	/**
+	 * The document's registry suggestion at $index, while nobody has decided it.
+	 *
+	 * @param array<string, mixed> $document The intake document.
+	 * @param int                  $index    The suggestion's position.
+	 *
+	 * @return array<string, mixed> The suggestion.
+	 *
+	 * @throws IntakeRefusedException 404 for no such suggestion, 409 when it was already decided.
+	 */
+	private static function undecided(array $document, int $index): array {
+		$suggestions = $document['registrySuggestion'] ?? [];
+		if (is_array($suggestions) === false || is_array($suggestions[$index] ?? null) === false) {
+			throw new IntakeRefusedException(message: 'This document has no such registry suggestion.', status: 404);
+		}
+
+		$suggestion = $suggestions[$index];
+		if (($suggestion['written'] ?? false) === true || ($suggestion['dismissed'] ?? false) === true) {
+			throw new IntakeRefusedException(message: 'This registry suggestion was already decided.', status: 409);
+		}
+
+		return $suggestion;
+
+	}//end undecided()
 
 	/**
 	 * Write the accepted fields as the document's party and mark the suggestion written.

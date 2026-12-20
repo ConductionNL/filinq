@@ -85,7 +85,10 @@ class MailArchiveSplitter {
 	 * @spec openspec/changes/archive/2026-11-25-intake-mailbox-archive-import/tasks.md#2-1
 	 */
 	public function detectFormat(string $path, string $fileName): string {
-		$head = (string) @file_get_contents($path, false, null, 0, 5);
+		$head = '';
+		if (is_file($path) === true && is_readable($path) === true) {
+			$head = (string) file_get_contents($path, false, null, 0, 5);
+		}
 		if (str_starts_with($head, '!BDN') === true) {
 			return self::FORMAT_PST;
 		}
@@ -216,11 +219,7 @@ class MailArchiveSplitter {
 	 * @return array{messages: list<array<string, string>>, cursor: array<string, int>, done: bool} The unit.
 	 */
 	private function nextFromMbox(string $path, MailArchiveRead $read): array {
-		$handle = @fopen($path, 'rb');
-		if ($handle === false) {
-			throw new MailArchiveRefused(self::UNREADABLE);
-		}
-
+		$handle   = $this->openMbox(path: $path);
 		$position = (int) ($read->cursor()['offset'] ?? 0);
 		$ordinal = (int) ($read->cursor()['ordinal'] ?? 0);
 		fseek($handle, $position);
@@ -256,6 +255,29 @@ class MailArchiveSplitter {
 		return ['messages' => $messages, 'cursor' => ['offset' => $position, 'ordinal' => $ordinal], 'done' => true];
 
 	}//end nextFromMbox()
+
+	/**
+	 * Open an MBOX file for reading.
+	 *
+	 * @param string $path The MBOX file.
+	 *
+	 * @return resource The open handle.
+	 *
+	 * @throws MailArchiveRefused When the file is missing or unreadable.
+	 */
+	private function openMbox(string $path) {
+		$handle = false;
+		if (is_file($path) === true && is_readable($path) === true) {
+			$handle = fopen($path, 'rb');
+		}
+
+		if ($handle === false) {
+			throw new MailArchiveRefused(self::UNREADABLE);
+		}
+
+		return $handle;
+
+	}//end openMbox()
 
 	/**
 	 * One MBOX message, without the blank separator line before the next `From `.
@@ -297,8 +319,9 @@ class MailArchiveSplitter {
 		}
 
 		$messages = [];
+		$taken = 0;
 		$index = (int) ($read->cursor()['index'] ?? 0);
-		for (; $index < $zip->numFiles && count($messages) < $read->limit; $index++) {
+		for (; $index < $zip->numFiles && $taken < $read->limit; $index++) {
 			$name = (string) $zip->getNameIndex($index);
 			if ($name === '' || str_ends_with($name, '/') === true) {
 				continue;
@@ -309,6 +332,7 @@ class MailArchiveSplitter {
 				read: $read,
 				bytes: static fn (): string => (string) $zip->getFromIndex($index)
 			);
+			$taken++;
 		}
 
 		$done = $index >= $zip->numFiles;
@@ -344,16 +368,19 @@ class MailArchiveSplitter {
 
 		$index = (int) ($read->cursor()['index'] ?? 0);
 		$messages = [];
-		for (; $index < count($files) && count($messages) < $read->limit; $index++) {
+		$total = count($files);
+		$taken = 0;
+		for (; $index < $total && $taken < $read->limit; $index++) {
 			$relative = $files[$index];
 			$messages[] = $this->entry(
 				relativePath: $relative,
 				read: $read,
 				bytes: static fn (): string => (string) file_get_contents($base . $relative)
 			);
+			$taken++;
 		}
 
-		return ['messages' => $messages, 'cursor' => ['index' => $index], 'done' => $index >= count($files)];
+		return ['messages' => $messages, 'cursor' => ['index' => $index], 'done' => $index >= $total];
 
 	}//end nextFromDirectory()
 

@@ -130,9 +130,6 @@ class FlowOperationTrigger {
 	 * @param IRuleMatcher          $ruleMatcher The matcher.
 	 *
 	 * @return string|null The queued run's uuid, or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOutputGuard is a stateless helper or named
-	 * constructor; an instance would add nothing.
 	 */
 	private function queue(AbstractFileOperation $operation, string $eventName, Event $event, IRuleMatcher $ruleMatcher): ?string {
 		$file = $this->fileOf(event: $event);
@@ -161,18 +158,54 @@ class FlowOperationTrigger {
 			'resultSummary' => [],
 		];
 
-		if (FlowOutputGuard::isProducing() === true || $this->runs->isProducedFile(fileId: $fileId) === true) {
-			$this->runs->save(
-				run: $run + ['status' => FlowRunStatus::SKIPPED, 'statusReason' => FlowRunStatus::REASON_OWN_OUTPUT]
-			);
+		if ($this->skippedAsOwnOutput(run: $run) === true
+			|| $this->runs->hasRunInFlight(operation: $operation->key(), fileId: $fileId) === true
+		) {
 			return null;
 		}
 
-		if ($this->runs->hasRunInFlight(operation: $operation->key(), fileId: $fileId) === true) {
-			return null;
+		return $this->enqueue(operation: $operation, run: $run, flows: $flows);
+
+	}//end queue()
+
+	/**
+	 * Record a skipped run when the file is one of Filinq's own flow outputs, so a flow never feeds itself.
+	 *
+	 * @param array<string, mixed> $run The run as it would be stored.
+	 *
+	 * @return bool True when the file is Filinq's own output and the run was recorded as skipped.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOutputGuard is a process-wide flag.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function skippedAsOwnOutput(array $run): bool {
+		if (FlowOutputGuard::isProducing() === false && $this->runs->isProducedFile(fileId: (int) $run['fileId']) === false) {
+			return false;
 		}
 
-		// One run per {operation, file}: the first matching rule's options win.
+		$this->runs->save(
+			run: $run + ['status' => FlowRunStatus::SKIPPED, 'statusReason' => FlowRunStatus::REASON_OWN_OUTPUT]
+		);
+
+		return true;
+
+	}//end skippedAsOwnOutput()
+
+	/**
+	 * Store the run as queued and hand it to the background job.
+	 *
+	 * One run per {operation, file}: the first matching rule's options win.
+	 *
+	 * @param AbstractFileOperation $operation The operation.
+	 * @param array<string, mixed>  $run       The run as it would be stored.
+	 * @param array<mixed>          $flows     The matching flows.
+	 *
+	 * @return string The stored run's uuid.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function enqueue(AbstractFileOperation $operation, array $run, array $flows): string {
 		$first = reset($flows);
 		$config = '';
 		if (is_array($first) === true) {
@@ -191,7 +224,7 @@ class FlowOperationTrigger {
 
 		return (string) ($stored['uuid'] ?? '');
 
-	}//end queue()
+	}//end enqueue()
 
 	/**
 	 * The file an event is about, or null for a folder, a non-file object or an unknown event shape.

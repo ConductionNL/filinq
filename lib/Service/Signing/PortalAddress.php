@@ -56,23 +56,45 @@ final class PortalAddress {
 	 *
 	 * @spec openspec/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
 	 */
-	public static function of(mixed $value): string {
+	public function absoluteOrEmpty(mixed $value): string {
 		if (is_string($value) === false) {
 			return '';
 		}
 
 		$address = trim($value);
-		if ($address === '' || strlen($address) > self::MAX_LENGTH || preg_match('/\s/', $address) === 1) {
-			return '';
-		}
-
-		$scheme = strtolower((string)parse_url($address, PHP_URL_SCHEME));
-		$host   = (string)parse_url($address, PHP_URL_HOST);
-		if (in_array($scheme, ['http', 'https'], true) === false || $host === '') {
+		if (self::isOneBoundedWord(address: $address) === false || self::hasWebHost(address: $address) === false) {
 			return '';
 		}
 
 		return $address;
+	}//end absoluteOrEmpty()
 
-	}//end of()
+	/**
+	 * Whether the text is non-empty, at most MAX_LENGTH long and free of whitespace.
+	 *
+	 * @param string $address The trimmed text.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
+	 */
+	private static function isOneBoundedWord(string $address): bool {
+		return $address !== '' && strlen($address) <= self::MAX_LENGTH && preg_match('/\s/', $address) !== 1;
+	}//end isOneBoundedWord()
+
+	/**
+	 * Whether the address has an http(s) scheme and a host.
+	 *
+	 * @param string $address The trimmed address.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
+	 */
+	private static function hasWebHost(string $address): bool {
+		$scheme = strtolower((string)parse_url($address, PHP_URL_SCHEME));
+		$host   = (string)parse_url($address, PHP_URL_HOST);
+
+		return in_array($scheme, ['http', 'https'], true) === true && $host !== '';
+	}//end hasWebHost()
 }//end class

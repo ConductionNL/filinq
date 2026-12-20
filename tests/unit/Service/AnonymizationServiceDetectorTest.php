@@ -233,6 +233,37 @@ class AnonymizationServiceDetectorTest extends TestCase {
 	}//end testBothEntryPointsHandTheRunnerTheRunOptions()
 
 	/**
+	 * The four-eyes setting decides the runner's `fourEyes` option: a Woo run in `woo` mode and every run in `always` mode ask the engine for them, a plain run in `woo` mode does not.
+	 *
+	 * @return void
+	 */
+	public function testTheFourEyesSettingReachesTheRunner(): void {
+		$seen   = [];
+		$runner = $this->getMockBuilder(DocumentAnonymizeRunner::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['run'])
+			->getMock();
+		$runner->method('run')->willReturnCallback(
+			static function (int $fileId, array $entities, array $options) use (&$seen): array {
+				$seen[] = $options['fourEyes'];
+				return ['anonymizedFileId' => 99];
+			}
+		);
+		$state = DetectionStates::orState(enabled: true, active: 'presidio', effective: 'presidio', available: ['presidio' => true]);
+
+		foreach (['always' => false, 'woo' => true, 'off' => true] as $mode => $wooCase) {
+			$this->serviceOver(state: $state, runner: $runner, extra: ['fourEyes' => $this->fourEyesPolicy(mode: $mode)])
+				->anonymizeDocument(42, self::FOUR, (new AnonymizeOptions())->withWooCase(wooCase: $wooCase));
+		}
+
+		$this->serviceOver(state: $state, runner: $runner, extra: ['fourEyes' => $this->fourEyesPolicy(mode: 'woo')])
+			->anonymizeDocument(42, self::FOUR, (new AnonymizeOptions())->withWooCase(wooCase: false));
+
+		$this->assertSame([true, true, false, false], $seen);
+
+	}//end testTheFourEyesSettingReachesTheRunner()
+
+	/**
 	 * The entry point hands its overrides and acting user to the prohibition gate: the released match is audited for that user.
 	 *
 	 * @return void
@@ -302,12 +333,15 @@ class AnonymizationServiceDetectorTest extends TestCase {
 	 *
 	 * @return AnonymizationService The service.
 	 */
-	private function serviceOver(?BackendState $state, DocumentAnonymizeRunner $runner): AnonymizationService {
+	private function serviceOver(?BackendState $state, DocumentAnonymizeRunner $runner, array $extra = []): AnonymizationService {
 		return $this->makeAnonymizationServiceFrom(
-			deps: [
-				'anonymizeRunner' => $runner,
-				'backendState' => DetectionStates::clientOver($state),
-			]
+			deps: array_merge(
+				[
+					'anonymizeRunner' => $runner,
+					'backendState' => DetectionStates::clientOver($state),
+				],
+				$extra
+			)
 		);
 
 	}//end serviceOver()

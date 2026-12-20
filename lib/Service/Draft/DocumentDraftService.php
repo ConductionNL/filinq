@@ -22,10 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Draft;
 
-use DateInterval;
-use DateTimeInterface;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\CorrespondenceServiceInterface;
+use OCA\Filinq\Kernel\Contracts\DocumentDraftServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
@@ -46,18 +45,12 @@ use OCP\AppFramework\Utility\ITimeFactory;
  *
  * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.1
  */
-class DocumentDraftService {
+class DocumentDraftService implements DocumentDraftServiceInterface {
 
 	/**
 	 * Days a draft lives after its last save.
 	 */
 	public const LIFETIME_DAYS = 30;
-
-	/**
-	 * The register and schema of a draft.
-	 */
-	public const REGISTER = 'filinq';
-	public const SCHEMA   = 'documentDraft';
 
 	/**
 	 * The answer for a template with a plain-language version.
@@ -164,6 +157,69 @@ class DocumentDraftService {
 	 */
 	public function finish(string $draftId, string $userId): array {
 		$draft = $this->ownDraft(draftId: $draftId, userId: $userId);
+		$this->requireEditing(draft: $draft);
+
+		$request = ['draftId' => $draftId, 'userId' => $userId, 'options' => $this->finishOptions(draft: $draft, userId: $userId)];
+
+		[$result, $record] = $this->generateAndRecord(draft: $draft, request: $request);
+
+		$recordId = $this->idOf(object: (array) $record);
+		$this->markFinished(draft: $draft, draftId: $draftId, recordId: $recordId);
+
+		return $result + ['draftId' => $draftId, 'recordId' => $recordId];
+	}//end finish()
+
+	/**
+	 * Generates the document from the edited HTML and returns it with its record:
+	 * the generated document's metadata, or the correspondence entry for a letter.
+	 *
+	 * @param array<string, mixed> $draft   The draft being finished.
+	 * @param array<string, mixed> $request The `draftId`, the `userId` and the generation `options`.
+	 *
+	 * @return array{0: array<string, mixed>, 1: mixed} The generation result and its record.
+	 */
+	private function generateAndRecord(array $draft, array $request): array {
+		$templateId = (string) ($draft['templateId'] ?? '');
+		$dataRefs   = (array) ($draft['dataRefs'] ?? []);
+		$isLetter   = ($draft['origin'] ?? '') === 'correspondence';
+
+		$result = $this->documents->generateFromHtml(
+			templateId: $templateId,
+			html: $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? '')),
+			dataRefs: $dataRefs,
+			options: $request['options'],
+			recordFields: $this->unlessLetter(isLetter: $isLetter, fields: ['draftId' => $request['draftId'], 'editedBy' => $request['userId']])
+		);
+
+		if ($isLetter === false) {
+			return [$result, $result['metadata']];
+		}
+
+		$record = $this->correspondence->logFinishedDraft(
+			templateId: $templateId,
+			templateName: (string) ($draft['templateName'] ?? ''),
+			dataRefs: $dataRefs,
+			options: $request['options'],
+			draftId: $request['draftId'],
+			editedBy: $request['userId']
+		);
+
+		return [$result, $record];
+
+	}//end generateAndRecord()
+
+	/**
+	 * Refuse to finish a draft that is not open for editing.
+	 *
+	 * @param array<string, mixed> $draft The draft.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception 409 when the draft is finished already or not being edited.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.3
+	 */
+	private function requireEditing(array $draft): void {
 		$stage = (string) ($draft['stage'] ?? '');
 		if ($stage === 'finished') {
 			throw new Exception(message: 'This draft is already finished.', code: 409);
@@ -173,33 +229,20 @@ class DocumentDraftService {
 			throw new Exception(message: 'Open the draft for editing before finishing it.', code: 409);
 		}
 
-		$templateId = (string) ($draft['templateId'] ?? '');
-		$dataRefs   = (array) ($draft['dataRefs'] ?? []);
-		$options    = $this->finishOptions(draft: $draft, userId: $userId);
-		$isLetter   = ($draft['origin'] ?? '') === 'correspondence';
+	}//end requireEditing()
 
-		$result = $this->documents->generateFromHtml(
-			templateId: $templateId,
-			html: $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? '')),
-			dataRefs: $dataRefs,
-			options: $options,
-			recordFields: ['draftId' => $draftId, 'editedBy' => $userId],
-			log: $isLetter === false
-		);
-
-		$record = $result['metadata'];
-		if ($isLetter === true) {
-			$record = $this->correspondence->logFinishedDraft(
-				templateId: $templateId,
-				templateName: (string) ($draft['templateName'] ?? ''),
-				dataRefs: $dataRefs,
-				options: $options,
-				draftId: $draftId,
-				editedBy: $userId
-			);
-		}
-
-		$recordId = $this->idOf(object: (array) $record);
+	/**
+	 * Mark a draft finished, pointing at the document it became; it expires as finished drafts do.
+	 *
+	 * @param array<string, mixed> $draft    The draft.
+	 * @param string               $draftId  The draft's id.
+	 * @param string               $recordId The finished document's record id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.3
+	 */
+	private function markFinished(array $draft, string $draftId, string $recordId): void {
 		$this->objectService()->saveObject(
 			object: array_merge(
 				$this->withoutMetadata(draft: $draft),
@@ -211,8 +254,23 @@ class DocumentDraftService {
 			)
 		);
 
-		return $result + ['draftId' => $draftId, 'recordId' => $recordId];
-	}//end finish()
+	}//end markFinished()
+
+	/**
+	 * The generatedDocument fields, or none for a letter: a letter is recorded as correspondence instead.
+	 *
+	 * @param bool                 $isLetter Whether the draft is a letter.
+	 * @param array<string, mixed> $fields   The fields to record.
+	 *
+	 * @return array<string, mixed>|null The fields, or null for a letter.
+	 */
+	private function unlessLetter(bool $isLetter, array $fields): ?array {
+		if ($isLetter === true) {
+			return null;
+		}
+
+		return $fields;
+	}//end unlessLetter()
 
 	/**
 	 * Load a draft through OpenRegister's access rules and require the user to own it.
@@ -295,7 +353,7 @@ class DocumentDraftService {
 	 * @return string ISO 8601.
 	 */
 	private function expiresAt(): string {
-		return $this->time->now()->add(new DateInterval('P' . self::LIFETIME_DAYS . 'D'))->format(DateTimeInterface::ATOM);
+		return $this->time->now()->modify('+' . self::LIFETIME_DAYS . ' days')->format(DATE_ATOM);
 	}//end expiresAt()
 
 	/**

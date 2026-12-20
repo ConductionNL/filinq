@@ -6,11 +6,7 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<CnDialog
-		:open="show"
-		:name="title"
-		size="normal"
-		@closing="close">
+	<CnDialog :open="show" :name="title" size="normal" @closing="close">
 		<div class="waarmerk-seal" data-testid="waarmerk-seal">
 			<template v-if="!result">
 				<p>{{ explanation }}</p>
@@ -18,8 +14,16 @@ SPDX-License-Identifier: EUPL-1.2
 					v-if="mode === 'seal' && sanitized === false"
 					type="warning"
 					data-testid="waarmerk-seal-not-sanitized">
-					{{ t('filinq', 'This file is not a sanitized copy: comments, tracked changes or author names may still be hidden in it. Sanitize it first and add the waarmerk to the clean copy, because a sanitized copy of a sealed file carries no seal.') }}
-					<NcButton variant="tertiary" data-testid="waarmerk-seal-sanitize-first" @click="sanitizeFirst">
+					{{
+						t(
+							'filinq',
+							'This file is not a sanitized copy: comments, tracked changes or author names may still be hidden in it. Sanitize it first and add the waarmerk to the clean copy, because a sanitized copy of a sealed file carries no seal.',
+						)
+					}}
+					<NcButton
+						variant="tertiary"
+						data-testid="waarmerk-seal-sanitize-first"
+						@click="sanitizeFirst">
 						{{ t('filinq', 'Sanitize first') }}
 					</NcButton>
 				</NcNoteCard>
@@ -30,7 +34,12 @@ SPDX-License-Identifier: EUPL-1.2
 					{{ t('filinq', 'This is a sanitized copy, the one to seal.') }}
 				</NcNoteCard>
 				<p class="waarmerk-seal__muted">
-					{{ t('filinq', 'A waarmerk is an organisation seal, not a qualified electronic seal.') }}
+					{{
+						t(
+							'filinq',
+							'A waarmerk is an organisation seal, not a qualified electronic seal.',
+						)
+					}}
 				</p>
 				<NcNoteCard v-if="error" type="error">
 					{{ error }}
@@ -38,7 +47,13 @@ SPDX-License-Identifier: EUPL-1.2
 			</template>
 			<template v-else>
 				<NcNoteCard type="success">
-					{{ t('filinq', 'Saved as {name} next to the original. The original is unchanged.', { name: result.fileName }) }}
+					{{
+						t(
+							'filinq',
+							'Saved as {name} next to the original. The original is unchanged.',
+							{ name: result.fileName },
+						)
+					}}
 				</NcNoteCard>
 				<dl class="waarmerk-seal__facts">
 					<dt>{{ t('filinq', 'Verification code') }}</dt>
@@ -55,11 +70,19 @@ SPDX-License-Identifier: EUPL-1.2
 				<NcButton @click="close">
 					{{ t('filinq', 'Cancel') }}
 				</NcButton>
-				<NcButton variant="primary" :disabled="busy" data-testid="waarmerk-seal-confirm" @click="run">
+				<NcButton
+					variant="primary"
+					:disabled="busy"
+					data-testid="waarmerk-seal-confirm"
+					@click="run">
 					<template v-if="busy" #icon>
 						<NcLoadingIcon :size="20" />
 					</template>
-					{{ mode === 'certificate' ? t('filinq', 'Create certificate') : t('filinq', 'Add waarmerk') }}
+					{{
+						mode === 'certificate'
+							? t('filinq', 'Create certificate')
+							: t('filinq', 'Add waarmerk')
+					}}
 				</NcButton>
 			</template>
 			<NcButton v-else variant="primary" @click="close">
@@ -124,8 +147,15 @@ export default {
 		 */
 		explanation() {
 			return this.mode === 'certificate'
-				? t('filinq', 'Creates a PDF certificate of this anonymisation: what was replaced per type of data, when, by which method and by whom. It contains no personal data from the document. The certificate gets the organisation waarmerk.')
-				: t('filinq', 'Adds a waarmerk page with a verification code and QR code to a copy of {name}. Anyone holding the document can check it.', { name: this.fileName })
+				? t(
+						'filinq',
+						'Creates a PDF certificate of this anonymisation: what was replaced per type of data, when, by which method and by whom. It contains no personal data from the document. The certificate gets the organisation waarmerk.',
+					)
+				: t(
+						'filinq',
+						'Adds a waarmerk page with a verification code and QR code to a copy of {name}. Anyone holding the document can check it.',
+						{ name: this.fileName },
+					)
 		},
 	},
 
@@ -166,12 +196,15 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				this.result = this.mode === 'certificate'
-					? await certifyRun(this.linkId)
-					: await sealFile(this.fileId)
+				this.result =
+					this.mode === 'certificate'
+						? await certifyRun(this.linkId)
+						: await sealFile(this.fileId)
 				this.$emit('sealed', this.result)
 			} catch (error) {
-				this.error = error?.response?.data?.error || t('filinq', 'The waarmerk could not be added')
+				this.error =
+					error?.response?.data?.error
+					|| t('filinq', 'The waarmerk could not be added')
 			} finally {
 				this.busy = false
 			}

@@ -110,6 +110,9 @@ class BatchExtractionServiceTest extends TestCase {
 		];
 
 		$this->mockStateService->method('getBatch')->willReturn($batch);
+		$this->mockStateService->expects($this->once())
+			->method('updateBatch')
+			->with('abc', $this->callback(static fn (array $stored): bool => $stored['status'] === 'review'));
 
 		$result = $this->service->extractNext('abc');
 

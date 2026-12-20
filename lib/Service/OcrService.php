@@ -278,28 +278,8 @@ class OcrService implements OcrServiceInterface {
 		}
 
 		try {
-			$ocr = new TesseractOCR($filePath);
-			$ocr->lang(...explode('+', $languages));
-			$ocr->dpi($dpi);
-
-			$text = $ocr->run();
-
-			// Get confidence by running with configfile to get detailed output.
+			$text       = $this->runImageOcr(filePath: $filePath, languages: $languages, dpi: $dpi);
 			$confidence = $this->tesseract->confidence(filePath: $filePath, languages: $languages, dpi: $dpi);
-
-			$this->logger->debug(
-				'OCR text extracted from image',
-				[
-					'filePath' => $filePath,
-					'textLength' => strlen($text),
-					'confidence' => $confidence,
-				]
-			);
-
-			return [
-				'text' => $text,
-				'confidence' => $confidence,
-			];
 		} catch (Exception $e) {
 			$this->logger->error(
 				'OCR extraction failed for image',
@@ -309,9 +289,46 @@ class OcrService implements OcrServiceInterface {
 				]
 			);
 			throw new Exception('OCR extraction failed: ' . $e->getMessage(), 0, $e);
-		}//end try
+		}
+
+		$this->logger->debug(
+			'OCR text extracted from image',
+			[
+				'filePath' => $filePath,
+				'textLength' => strlen($text),
+				'confidence' => $confidence,
+			]
+		);
+
+		return [
+			'text' => $text,
+			'confidence' => $confidence,
+		];
 
 	}//end extractTextFromImage()
+
+	/**
+	 * Run Tesseract on one image and return its text
+	 *
+	 * @param string $filePath Path to the image file
+	 * @param string $languages Tesseract language string
+	 * @param int $dpi DPI setting
+	 *
+	 * @return string The recognised text
+	 *
+	 * @throws Exception If Tesseract fails
+	 *
+	 * @spec openspec/specs/ocr-document-scanning/spec.md
+	 */
+	private function runImageOcr(string $filePath, string $languages, int $dpi): string
+	{
+		$ocr = new TesseractOCR($filePath);
+		$ocr->lang(...explode('+', $languages));
+		$ocr->dpi($dpi);
+
+		return $ocr->run();
+
+	}//end runImageOcr()
 
 	/**
 	 * Extract text from a PDF by converting pages to images and running OCR

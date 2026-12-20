@@ -33,6 +33,7 @@ use RuntimeException;
  * The fallback's edges.
  *
  * @covers \OCA\Filinq\Service\Ocr\OcrExtractionFallback
+ * @uses \OCA\Filinq\Service\OpenRegisterTextExtractionCall
  */
 class OcrExtractionFallbackTest extends TestCase {
 

@@ -307,10 +307,15 @@ test('An editor makes a heading bold, saves, and the template keeps the change a
 		name: `${TEST_PREFIX}-bold-heading`,
 		content: ORIGINAL,
 	})
-	expect((await versions(req, token, tmpl.id)).results, 'a fresh template has no history').toHaveLength(0)
+	expect(
+		(await versions(req, token, tmpl.id)).results,
+		'a fresh template has no history',
+	).toHaveLength(0)
 
 	// The detail page hydrates from the route since the Templates index links to it.
-	await page.goto(await appUrl(page, `templates/${tmpl.id}`), { waitUntil: 'domcontentloaded' })
+	await page.goto(await appUrl(page, `templates/${tmpl.id}`), {
+		waitUntil: 'domcontentloaded',
+	})
 	await waitForAppReady(page)
 	await dismissOverlays(page)
 	const detail = page.locator('.template-detail')
@@ -319,11 +324,16 @@ test('An editor makes a heading bold, saves, and the template keeps the change a
 
 	// Select the heading's text and press Bold in the toolbar.
 	await surface.locator('h1').click({ clickCount: 3 })
-	await detail.getByRole('toolbar').getByRole('button', { name: 'Bold', exact: true }).click()
+	await detail
+		.getByRole('toolbar')
+		.getByRole('button', { name: 'Bold', exact: true })
+		.click()
 	await expect(surface.locator('h1').locator('b, strong')).toHaveText(HEADING)
 
 	const saved = page.waitForResponse(
-		(r) => r.request().method() === 'PUT' && r.url().includes(`/api/templates/${tmpl.id}`),
+		(r) =>
+			r.request().method() === 'PUT'
+			&& r.url().includes(`/api/templates/${tmpl.id}`),
 	)
 	await detail.getByRole('button', { name: 'Save', exact: true }).click()
 	expect((await saved).status()).toBe(200)
@@ -331,7 +341,9 @@ test('An editor makes a heading bold, saves, and the template keeps the change a
 	// The template's content holds the change …
 	const reread = await getTemplate(req, token, tmpl.id)
 	expect(reread.status).toBe(200)
-	expect(String(reread.body.content)).toMatch(new RegExp(`<h1>\\s*<(b|strong)>${HEADING}</(b|strong)>\\s*</h1>`))
+	expect(String(reread.body.content)).toMatch(
+		new RegExp(`<h1>\\s*<(b|strong)>${HEADING}</(b|strong)>\\s*</h1>`),
+	)
 	expect(String(reread.body.content)).toContain('Dear {{name}}.')
 
 	// … and a new version is kept: the state before the save.
@@ -340,10 +352,14 @@ test('An editor makes a heading bold, saves, and the template keeps the change a
 	expect(history.results[0].content).toBe(ORIGINAL)
 
 	// The editor shows that version on its Versions tab.
-	await page.goto(await appUrl(page, `templates/${tmpl.id}`), { waitUntil: 'domcontentloaded' })
+	await page.goto(await appUrl(page, `templates/${tmpl.id}`), {
+		waitUntil: 'domcontentloaded',
+	})
 	await waitForAppReady(page)
 	await detail.getByRole('button', { name: 'Versions', exact: true }).click()
-	await expect(detail.locator('.template-detail__versions-table tbody tr')).toHaveCount(1)
+	await expect(
+		detail.locator('.template-detail__versions-table tbody tr'),
+	).toHaveCount(1)
 
 	await deleteTemplate(req, token, tmpl.id)
 })
@@ -375,11 +391,17 @@ test('A template locked by another user opens with "Locked by" and a disabled Sa
 	expect(made.ok(), `create ${other.userid} -> ${made.status()}`).toBeTruthy()
 	// Taking the lock writes the template, which OpenRegister allows only to a
 	// user who may update the template schema: an administrator.
-	const grouped = await req.post(`/ocs/v1.php/cloud/users/${other.userid}/groups`, {
-		headers: OCS,
-		form: { groupid: 'admin' },
-	})
-	expect(grouped.ok(), `add ${other.userid} to admin -> ${grouped.status()}`).toBeTruthy()
+	const grouped = await req.post(
+		`/ocs/v1.php/cloud/users/${other.userid}/groups`,
+		{
+			headers: OCS,
+			form: { groupid: 'admin' },
+		},
+	)
+	expect(
+		grouped.ok(),
+		`add ${other.userid} to admin -> ${grouped.status()}`,
+	).toBeTruthy()
 
 	const tmpl = await createTemplate(req, token, {
 		name: `${TEST_PREFIX}-locked`,
@@ -391,12 +413,21 @@ test('A template locked by another user opens with "Locked by" and a disabled Sa
 			baseURL: baseURL ?? undefined,
 			// Not the admin's saved session: the holder is a different user.
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: other.userid, password: other.password, send: 'always' },
+			httpCredentials: {
+				username: other.userid,
+				password: other.password,
+				send: 'always',
+			},
 			extraHTTPHeaders: { ...OCS, Accept: 'application/json' },
 		})
 		const locked = await holder.post(`${API}/templates/${tmpl.id}/lock`)
-		expect(locked.status(), `the other user takes the lock: ${await locked.text()}`).toBe(200)
-		expect((await locked.json()).lockedBy, await locked.text()).toBe(other.userid)
+		expect(
+			locked.status(),
+			`the other user takes the lock: ${await locked.text()}`,
+		).toBe(200)
+		expect((await locked.json()).lockedBy, await locked.text()).toBe(
+			other.userid,
+		)
 		await holder.dispose()
 
 		await page.goto(await appUrl(page, `templates/${tmpl.id}`), {

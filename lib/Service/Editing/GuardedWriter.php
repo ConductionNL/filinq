@@ -169,15 +169,9 @@ class GuardedWriter {
 			// this check compare equal on a document that changed underneath
 			// the caller, and CI caught it doing exactly that. See
 			// versionOf() above for the measurement.
-			$current = $this->versionOf(packageBytes: $bytes);
-			if ($current !== $version) {
-				throw new RuntimeException(
-					'This document changed since you read it, so it was not edited. '
-					. 'Read it again and re-apply your changes to the current text.'
-				);
-			}
+			$this->assertUnchanged(bytes: $bytes, version: $version);
 
-			$written = $this->write(uid: $uid, file: $file, bytes: $edited['bytes'], mode: $mode, lock: $lock);
+			$written = $this->write(uid: $uid, target: $this->targetFor(file: $file, mode: $mode), bytes: $edited['bytes'], lock: $lock);
 
 			return ([
 				'fileId' => $written['fileId'],
@@ -199,28 +193,42 @@ class GuardedWriter {
 	}//end runSession()
 
 	/**
+	 * Refuse the write when the bytes just read are not the version the caller read.
+	 *
+	 * @param string $bytes   The package bytes this session just read.
+	 * @param string $version The version the caller read.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the document changed since the caller read it.
+	 */
+	private function assertUnchanged(string $bytes, string $version): void {
+		if ($this->versionOf(packageBytes: $bytes) !== $version) {
+			throw new RuntimeException(
+				'This document changed since you read it, so it was not edited. '
+				. 'Read it again and re-apply your changes to the current text.'
+			);
+		}
+
+	}//end assertUnchanged()
+
+	/**
 	 * Write the edited bytes, marking the artefact before it becomes visible.
 	 *
 	 * The mark goes on FIRST and is rolled back if the write then fails, so
 	 * neither an unmarked agent artefact nor a mark on an unchanged file can
 	 * survive this method.
 	 *
-	 * @param string $uid The acting user id.
-	 * @param File $file The source file.
-	 * @param string $bytes The edited package bytes.
-	 * @param string $mode The output mode.
-	 * @param LockContext $lock The held lock, so our own write is not refused by it.
+	 * @param string      $uid    The acting user id.
+	 * @param File        $target The file to write: the source, or its new sibling (targetFor()).
+	 * @param string      $bytes  The edited package bytes.
+	 * @param LockContext $lock   The held lock, so our own write is not refused by it.
 	 *
 	 * @return array{fileId: int, name: string, path: string, version: string}
 	 *
 	 * @throws RuntimeException When marking or writing fails.
 	 */
-	private function write(string $uid, File $file, string $bytes, string $mode, LockContext $lock): array {
-		$target = $file;
-		if ($mode === self::MODE_SIBLING) {
-			$target = $this->sibling(file: $file);
-		}
-
+	private function write(string $uid, File $target, string $bytes, LockContext $lock): array {
 		$added = $this->marker->mark(fileId: $target->getId());
 
 		try {
@@ -248,6 +256,25 @@ class GuardedWriter {
 		];
 
 	}//end write()
+
+	/**
+	 * The file an edit is written into: the source itself, or a new sibling.
+	 *
+	 * @param File   $file The source file.
+	 * @param string $mode The output mode.
+	 *
+	 * @return File The file to write.
+	 *
+	 * @throws RuntimeException When the sibling cannot be created.
+	 */
+	private function targetFor(File $file, string $mode): File {
+		if ($mode === self::MODE_SIBLING) {
+			return $this->sibling(file: $file);
+		}
+
+		return $file;
+
+	}//end targetFor()
 
 	/**
 	 * Create the empty sibling file the edited bytes will be written into.

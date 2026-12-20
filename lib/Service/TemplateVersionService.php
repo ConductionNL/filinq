@@ -31,8 +31,6 @@ use OCA\Filinq\Kernel\Contracts\TemplateVersionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\App\IAppManager;
-use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
@@ -48,15 +46,13 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 	/**
 	 * Constructor for TemplateVersionService
 	 *
-	 * @param ContainerInterface $container Container for dependency injection
-	 * @param IAppManager $appManager App manager interface
+	 * @param DocumentObjectServiceResolver $objectResolver Resolver for OpenRegister's ObjectService
 	 * @param OpenRegisterResolver $registerResolver Resolver for register/schema config
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly IAppManager $appManager,
+		private readonly DocumentObjectServiceResolver $objectResolver,
 		private readonly OpenRegisterResolver $registerResolver,
 	) {
 
@@ -70,7 +66,7 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 	 * @throws \RuntimeException If OpenRegister is not available
 	 */
 	private function getObjectService(): \OCA\OpenRegister\Service\ObjectService {
-		return (new DocumentObjectServiceResolver(container: $this->container, appManager: $this->appManager))->resolve();
+		return $this->objectResolver->resolve();
 	}//end getObjectService()
 
 	/**
@@ -108,13 +104,7 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 			'editor' => $editor,
 			'changelog' => $changelog ?? '',
 		];
-		// An office template's version points at its own immutable source file
-		// (office-template-authoring REQ-DDOTA-006); a Twig snapshot is unchanged.
-		foreach (['sourceFileId', 'contentHash'] as $sourceField) {
-			if (empty($templateState[$sourceField]) === false) {
-				$versionData[$sourceField] = $templateState[$sourceField];
-			}
-		}
+		$versionData = $this->withSourceFile(versionData: $versionData, templateState: $templateState);
 
 		$result = $objectService->saveObject(
 			object: $versionData,
@@ -129,6 +119,30 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 
 		return $result;
 	}//end createVersion()
+
+	/**
+	 * Point an office template's version at its own immutable source file.
+	 *
+	 * Office-template-authoring REQ-DDOTA-006; a Twig snapshot carries neither
+	 * field and is returned unchanged.
+	 *
+	 * @param array $versionData   The version object being built.
+	 * @param array $templateState The template data being captured.
+	 *
+	 * @return array The version object with `sourceFileId` and `contentHash` when the template has them.
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 */
+	private function withSourceFile(array $versionData, array $templateState): array {
+		foreach (['sourceFileId', 'contentHash'] as $sourceField) {
+			if (empty($templateState[$sourceField]) === false) {
+				$versionData[$sourceField] = $templateState[$sourceField];
+			}
+		}
+
+		return $versionData;
+
+	}//end withSourceFile()
 
 	/**
 	 * List versions for a template, ordered by version number descending

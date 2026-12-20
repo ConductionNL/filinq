@@ -513,27 +513,40 @@ class SigningFolderService implements SigningFolderServiceInterface {
 				continue;
 			}
 
-			$label = ($placement['label'] ?? '');
-			if (is_string($label) === false) {
-				$label = '';
-			}
-
-			$validation = ($placement['validation'] ?? null);
-			if (is_string($validation) === false) {
-				$validation = null;
-			}
-
-			$fields[] = [
-				'placement' => (int)$index,
-				'label' => $label,
-				'required' => ($placement['required'] ?? false) === true,
-				'validation' => $validation,
-			];
+			$fields[] = self::fieldOf(placement: $placement, index: (int)$index);
 		}
 
 		return $fields;
 
 	}//end fieldsOf()
+
+	/**
+	 * One text field a signer fills in, as the signing page shows it.
+	 *
+	 * @param array<string, mixed> $placement The field placement.
+	 * @param int                  $index     Its position among the request's placements.
+	 *
+	 * @return array{placement: int, label: string, required: bool, validation: string|null} The field.
+	 */
+	private static function fieldOf(array $placement, int $index): array {
+		$label = ($placement['label'] ?? '');
+		if (is_string($label) === false) {
+			$label = '';
+		}
+
+		$validation = ($placement['validation'] ?? null);
+		if (is_string($validation) === false) {
+			$validation = null;
+		}
+
+		return [
+			'placement' => $index,
+			'label' => $label,
+			'required' => ($placement['required'] ?? false) === true,
+			'validation' => $validation,
+		];
+
+	}//end fieldOf()
 
 	/**
 	 * When the signature was asked for.

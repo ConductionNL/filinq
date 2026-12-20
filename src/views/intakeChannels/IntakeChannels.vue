@@ -40,14 +40,21 @@ through the scan profile routes; declaring is for administrators only.
 						v-model="form.label"
 						:label="t('filinq', 'Name')"
 						:error="Boolean(errors.label)"
-						:helperText="errors.label ? t('filinq', 'Give the profile a name.') : ''" />
+						:helperText="
+							errors.label
+								? t('filinq', 'Give the profile a name.')
+								: ''
+						" />
 					<NcTextField
 						v-model="form.watchedFolder"
 						:label="t('filinq', 'Watched folder')"
 						:error="Boolean(errors.watchedFolder)"
 						:helperText="
 							errors.watchedFolder
-								? t('filinq', 'Name the folder the scanner writes to.')
+								? t(
+										'filinq',
+										'Name the folder the scanner writes to.',
+									)
 								: ''
 						" />
 					<NcTextField
@@ -57,7 +64,10 @@ through the scan profile routes; declaring is for administrators only.
 						:error="Boolean(errors.resolution)"
 						:helperText="
 							errors.resolution
-								? t('filinq', 'Choose a resolution from 75 to 1200 dpi.')
+								? t(
+										'filinq',
+										'Choose a resolution from 75 to 1200 dpi.',
+									)
 								: ''
 						" />
 					<NcSelect

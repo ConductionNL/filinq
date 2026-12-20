@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Controller;
 
 use OCA\Filinq\Kernel\AppIdentity;
-use OCA\Filinq\Service\SigningSourceTally;
+use OCA\Filinq\Kernel\Contracts\SigningSourceTallyInterface;
 use OCA\Filinq\Settings\FilinqAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -48,14 +48,14 @@ class SigningSourcesSettingsController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest           $request The request.
-	 * @param SigningSourceTally $tally   Counts the requests per source app.
+	 * @param SigningSourceTallyInterface $tally   Counts the requests per source app.
 	 * @param LoggerInterface    $logger  Logs a count that failed.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly SigningSourceTally $tally,
+		private readonly SigningSourceTallyInterface $tally,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

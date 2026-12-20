@@ -9,7 +9,9 @@
 				{{ t('filinq', 'Review workbench') }}
 				<span class="review-workbench__file">{{ original.fileName }}</span>
 			</h2>
-			<nav class="review-workbench__rules" :aria-label="t('filinq', 'Rule lists')">
+			<nav
+				class="review-workbench__rules"
+				:aria-label="t('filinq', 'Rule lists')">
 				<router-link :to="{ name: 'Prohibitions' }">
 					{{ t('filinq', 'Always anonymise (publish-never rules)') }}
 				</router-link>
@@ -28,14 +30,30 @@
 				{{ stateText }}
 			</p>
 			<p v-if="review && review.review" class="review-workbench__by">
-				{{ t('filinq', 'Last marked by {user} on {date}', { user: review.review.checkedBy, date: checkedOnText }) }}
+				{{
+					t('filinq', 'Last marked by {user} on {date}', {
+						user: review.review.checkedBy,
+						date: checkedOnText,
+					})
+				}}
 			</p>
-			<p v-if="rendition" class="review-workbench__rendition" data-testid="review-rendition">
+			<p
+				v-if="rendition"
+				class="review-workbench__rendition"
+				data-testid="review-rendition">
 				{{ renditionText }}
 			</p>
 			<template v-if="noTextLayer && state !== 'reviewed'">
-				<p class="review-workbench__unreadable" role="status" data-testid="no-text-layer">
-					{{ t('filinq', 'Detection could not read the pages of this document, so it found nothing on them. Read every page yourself.') }}
+				<p
+					class="review-workbench__unreadable"
+					role="status"
+					data-testid="no-text-layer">
+					{{
+						t(
+							'filinq',
+							'Detection could not read the pages of this document, so it found nothing on them. Read every page yourself.',
+						)
+					}}
 				</p>
 				<NcCheckboxRadioSwitch v-model="byEye" data-testid="by-eye">
 					{{ t('filinq', 'I read every page of this document by eye') }}
@@ -44,10 +62,19 @@
 			<NcButton
 				v-if="state !== 'reviewed'"
 				variant="primary"
-				:disabled="busy || !entry || (entry.status !== 'extracted' && !noTextLayer) || (noTextLayer && !byEye)"
+				:disabled="
+					busy
+					|| !entry
+					|| (entry.status !== 'extracted' && !noTextLayer)
+					|| (noTextLayer && !byEye)
+				"
 				data-testid="mark-reviewed"
 				@click="markReviewed">
-				{{ state === 'stale' ? t('filinq', 'Review again and mark as reviewed') : t('filinq', 'Mark as reviewed') }}
+				{{
+					state === 'stale'
+						? t('filinq', 'Review again and mark as reviewed')
+						: t('filinq', 'Mark as reviewed')
+				}}
 			</NcButton>
 			<NcButton
 				v-else
@@ -71,11 +98,21 @@
 				<DocumentCompare
 					:original="originalPane"
 					:delivered="anonymized"
-					:labels="{ original: t('filinq', 'Original'), delivered: t('filinq', 'Anonymised') }"
-					:pendingText="t('filinq', 'Anonymisation has not been committed for this document yet.')" />
+					:labels="{
+						original: t('filinq', 'Original'),
+						delivered: t('filinq', 'Anonymised'),
+					}"
+					:pendingText="
+						t(
+							'filinq',
+							'Anonymisation has not been committed for this document yet.',
+						)
+					" />
 			</div>
 
-			<aside class="review-workbench__panel" :aria-label="t('filinq', 'Findings')">
+			<aside
+				class="review-workbench__panel"
+				:aria-label="t('filinq', 'Findings')">
 				<NcButton
 					variant="secondary"
 					:disabled="!selectedText || !entry"
@@ -84,7 +121,12 @@
 					{{ t('filinq', 'Add selection as entity') }}
 				</NcButton>
 				<p class="review-workbench__legend">
-					{{ t('filinq', 'Rules pre-apply: an always-anonymise rule pre-selects a finding, a never-anonymise rule pre-excludes it. Your choice overrides both.') }}
+					{{
+						t(
+							'filinq',
+							'Rules pre-apply: an always-anonymise rule pre-selects a finding, a never-anonymise rule pre-excludes it. Your choice overrides both.',
+						)
+					}}
 				</p>
 				<p v-if="loading" class="review-workbench__loading">
 					{{ t('filinq', 'Loading findings…') }}
@@ -154,7 +196,13 @@ const REFRESH_DELAY_MS = 800
 export default {
 	name: 'ReviewWorkbench',
 
-	components: { AddManualEntityModal, DocumentCompare, EntityReviewTable, NcButton, NcCheckboxRadioSwitch },
+	components: {
+		AddManualEntityModal,
+		DocumentCompare,
+		EntityReviewTable,
+		NcButton,
+		NcCheckboxRadioSwitch,
+	},
 
 	data() {
 		return {
@@ -194,9 +242,20 @@ export default {
 			const query = this.$route?.query || {}
 			return {
 				fileId: this.fileId,
-				fileName: String(query.name || this.link?.sourceFileName || this.entry?.name || ''),
+				fileName: String(
+					query.name
+						|| this.link?.sourceFileName
+						|| this.entry?.name
+						|| '',
+				),
+
 				mimeType: String(query.mime || ''),
-				path: String(query.path || this.link?.sourceFilePath || this.entry?.filePath || ''),
+				path: String(
+					query.path
+						|| this.link?.sourceFilePath
+						|| this.entry?.filePath
+						|| '',
+				),
 			}
 		},
 
@@ -252,7 +311,10 @@ export default {
 			if (iso === '' || Number.isNaN(date.getTime())) {
 				return iso
 			}
-			return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+			return date.toLocaleString(undefined, {
+				dateStyle: 'medium',
+				timeStyle: 'short',
+			})
 		},
 
 		/**
@@ -264,14 +326,25 @@ export default {
 		renditionText() {
 			const r = this.rendition || {}
 			switch (r.kind) {
-			case 'converted':
-				return t('filinq', 'Reviewed as a PDF converted by {backend}: {name}', { backend: r.backend || '?', name: r.fileName || '' })
-			case 'ocr-text-layer':
-				return r.textLayer === 'ocr'
-					? t('filinq', 'Reviewed as a scan with a text layer recognised by OCR ({backend})', { backend: r.backend || '?' })
-					: t('filinq', 'Reviewed as a scan without a text layer')
-			default:
-				return t('filinq', 'Reviewed as the PDF itself, with its own text layer')
+				case 'converted':
+					return t(
+						'filinq',
+						'Reviewed as a PDF converted by {backend}: {name}',
+						{ backend: r.backend || '?', name: r.fileName || '' },
+					)
+				case 'ocr-text-layer':
+					return r.textLayer === 'ocr'
+						? t(
+								'filinq',
+								'Reviewed as a scan with a text layer recognised by OCR ({backend})',
+								{ backend: r.backend || '?' },
+							)
+						: t('filinq', 'Reviewed as a scan without a text layer')
+				default:
+					return t(
+						'filinq',
+						'Reviewed as the PDF itself, with its own text layer',
+					)
 			}
 		},
 
@@ -303,14 +376,20 @@ export default {
 		 */
 		stateText() {
 			switch (this.state) {
-			case 'reviewed':
-				return t('filinq', 'This document is marked as reviewed.')
-			case 'stale':
-				return t('filinq', 'The findings changed after the last review. Review the document again before it is anonymised.')
-			case 'unchecked':
-				return t('filinq', 'This document has not been marked as reviewed yet.')
-			default:
-				return t('filinq', 'The review state could not be read.')
+				case 'reviewed':
+					return t('filinq', 'This document is marked as reviewed.')
+				case 'stale':
+					return t(
+						'filinq',
+						'The findings changed after the last review. Review the document again before it is anonymised.',
+					)
+				case 'unchecked':
+					return t(
+						'filinq',
+						'This document has not been marked as reviewed yet.',
+					)
+				default:
+					return t('filinq', 'The review state could not be read.')
 			}
 		},
 	},
@@ -359,7 +438,9 @@ export default {
 		 */
 		async fetchProposalMapping() {
 			try {
-				const response = await axios.get(generateUrl('/apps/filinq/api/settings'))
+				const response = await axios.get(
+					generateUrl('/apps/filinq/api/settings'),
+				)
 				return response.data?.['filinq.grondslagen.entity_type_bases'] || {}
 			} catch {
 				return {}
@@ -389,7 +470,10 @@ export default {
 		 */
 		scheduleRefresh() {
 			clearTimeout(this.refreshTimer)
-			this.refreshTimer = setTimeout(() => this.refreshReview(), REFRESH_DELAY_MS)
+			this.refreshTimer = setTimeout(
+				() => this.refreshReview(),
+				REFRESH_DELAY_MS,
+			)
 		},
 
 		/**
@@ -424,7 +508,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		captureSelection() {
-			const pane = this.$refs.compare?.querySelector?.('[data-testid="document-compare-original"]') || null
+			const pane =
+				this.$refs.compare?.querySelector?.(
+					'[data-testid="document-compare-original"]',
+				) || null
 			const text = selectedTextIn(window.getSelection?.() || null, pane)
 			if (text !== '' || !this.addOpen) {
 				this.selectedText = text
@@ -441,8 +528,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		async saveManualEntity(payload) {
-			const data = await anonymizationStore.addManualEntity(this.entry, payload)
-			const found = Number(data?.matchCount ?? (Array.isArray(data?.relations) ? data.relations.length : 0))
+			const data = await anonymizationStore.addManualEntity(
+				this.entry,
+				payload,
+			)
+			const found = Number(
+				data?.matchCount
+					?? (Array.isArray(data?.relations) ? data.relations.length : 0),
+			)
 			if (found === 0 && Array.isArray(this.entry.entities)) {
 				this.entry.entities = this.entry.entities.slice(1)
 				this.entry.entityCount = this.entry.entities.length
@@ -463,7 +556,10 @@ export default {
 			try {
 				this.review = await checkReview(this.fileId, '', {
 					byEye: this.noTextLayer && this.byEye,
-					decided: decidedUncertainRelationIds(this.entry?.entities, this.thresholds?.certainFrom),
+					decided: decidedUncertainRelationIds(
+						this.entry?.entities,
+						this.thresholds?.certainFrom,
+					),
 				})
 				await anonymizationStore.markEntryChecked(this.entry)
 				if (this.entry?.reviewError) {
@@ -490,7 +586,13 @@ export default {
 				return message
 			}
 			const names = findingValues(this.entry?.entities, data.undecidedFindings)
-			return message + ' ' + t('filinq', 'Undecided: {findings}', { findings: names.join(', ') })
+			return (
+				message
+				+ ' '
+				+ t('filinq', 'Undecided: {findings}', {
+					findings: names.join(', '),
+				})
+			)
 		},
 
 		/**

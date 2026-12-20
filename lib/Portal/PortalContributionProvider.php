@@ -93,6 +93,21 @@ use Throwable;
  * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
  */
 class PortalContributionProvider {
+
+	/**
+	 * The fields of a signing request the portal reads.
+	 *
+	 * @var list<string>
+	 */
+	private const SIGNING_REQUEST_FIELDS = [
+		'documentName',
+		'signatureLevel',
+		'signingMode',
+		'status',
+		'deadline',
+		'provider',
+	];
+
 	/**
 	 * The OpenRegister register slug holding the consent surfaces.
 	 *
@@ -187,6 +202,26 @@ class PortalContributionProvider {
 	 * @var list<string>
 	 */
 	public const OPEN_REQUEST_STATUSES = ['PENDING', 'IN_PROGRESS'];
+
+	/**
+	 * The publicationConsent fields a data subject reads about themselves; the rest stays inside Filinq.
+	 *
+	 * @var array<int, string>
+	 */
+	private const SUBJECT_CONSENT_FIELDS = [
+		'scope',
+		'consentStatus',
+		'objectionDeadline',
+		'objectionReceivedAt',
+		'objectionReason',
+		'publicationDecision',
+		'legalBasis',
+		'validFrom',
+		'validUntil',
+		'consentScope',
+		'consentMethod',
+		'active',
+	];
 
 	/**
 	 * Constructor.
@@ -452,20 +487,7 @@ class PortalContributionProvider {
 					'label' => $this->translate(text: 'My publication consents'),
 					'listable' => true,
 					'minTrust' => 'substantial',
-					'fields' => [
-						'scope',
-						'consentStatus',
-						'objectionDeadline',
-						'objectionReceivedAt',
-						'objectionReason',
-						'publicationDecision',
-						'legalBasis',
-						'validFrom',
-						'validUntil',
-						'consentScope',
-						'consentMethod',
-						'active',
-					],
+					'fields' => self::SUBJECT_CONSENT_FIELDS,
 				],
 				$this->subjectDocumentsCollection(),
 			],
@@ -639,24 +661,29 @@ class PortalContributionProvider {
 			'label' => $this->translate(text: 'Documents awaiting my signature'),
 			'listable' => true,
 			'minTrust' => 'substantial',
-			'fields' => [
-				'documentName',
-				'signatureLevel',
-				'signingMode',
-				'status',
-				'deadline',
-				'provider',
-			],
-			// What the signer reads: the document, where it stands and by when; the rest stays in the detail.
-			'columns' => [
-				['field' => 'documentName', 'label' => $this->translate(text: 'Document'), 'render' => 'text'],
-				['field' => 'status', 'label' => $this->translate(text: 'Status'), 'render' => 'badge', 'valueLabels' => $this->requestStatusLabels()],
-				['field' => 'deadline', 'label' => $this->translate(text: 'Sign before'), 'render' => 'date'],
-			],
+			'fields' => self::SIGNING_REQUEST_FIELDS,
+			'columns' => $this->signingRequestColumns(),
 			'rowActions' => $this->signingActs(),
 		];
 
 	}//end signerSigningRequestsCollection()
+
+	/**
+	 * The columns of the awaiting-signature list: what the signer reads, the
+	 * document, where it stands and by when; the rest stays in the detail.
+	 *
+	 * @return list<array<string, mixed>> The columns.
+	 *
+	 * @spec openspec/specs/portal-signing-surface/spec.md
+	 */
+	private function signingRequestColumns(): array {
+		return [
+			['field' => 'documentName', 'label' => $this->translate(text: 'Document'), 'render' => 'text'],
+			['field' => 'status', 'label' => $this->translate(text: 'Status'), 'render' => 'badge', 'valueLabels' => $this->requestStatusLabels()],
+			['field' => 'deadline', 'label' => $this->translate(text: 'Sign before'), 'render' => 'date'],
+		];
+
+	}//end signingRequestColumns()
 
 	/**
 	 * How each signing request status reads to the signer.
@@ -705,41 +732,36 @@ class PortalContributionProvider {
 	 */
 	private function signingActs(): array {
 		return [
-			[
-				'id' => 'sign',
-				'label' => $this->translate(text: 'Sign'),
-				'endpoint' => self::SIGN_ENDPOINT,
-				'method' => 'POST',
-				'minTrust' => self::SIGNING_MIN_TRUST,
-				'fields' => ['consent'],
-			],
-			[
-				'id' => 'decline',
-				'label' => $this->translate(text: 'Decline to sign'),
-				'endpoint' => self::DECLINE_ENDPOINT,
-				'method' => 'POST',
-				'minTrust' => self::SIGNING_MIN_TRUST,
-				'fields' => ['reason'],
-			],
-			[
-				'id' => 'accept',
-				'label' => $this->translate(text: 'Accept'),
-				'endpoint' => self::ACCEPT_ENDPOINT,
-				'method' => 'POST',
-				'minTrust' => self::SIGNING_MIN_TRUST,
-				'fields' => [],
-			],
-			[
-				'id' => 'viewDocument',
-				'label' => $this->translate(text: 'View document'),
-				'endpoint' => self::VIEW_DOCUMENT_ENDPOINT,
-				'method' => 'GET',
-				'minTrust' => self::SIGNING_MIN_TRUST,
-				'fields' => [],
-			],
+			$this->signingAct(id: 'sign', label: 'Sign', endpoint: self::SIGN_ENDPOINT, method: 'POST', fields: ['consent']),
+			$this->signingAct(id: 'decline', label: 'Decline to sign', endpoint: self::DECLINE_ENDPOINT, method: 'POST', fields: ['reason']),
+			$this->signingAct(id: 'accept', label: 'Accept', endpoint: self::ACCEPT_ENDPOINT, method: 'POST', fields: []),
+			$this->signingAct(id: 'viewDocument', label: 'View document', endpoint: self::VIEW_DOCUMENT_ENDPOINT, method: 'GET', fields: []),
 		];
 
 	}//end signingActs()
+
+	/**
+	 * One endpoint-forward signing action, gated at the signing trust floor.
+	 *
+	 * @param string       $id       The action id.
+	 * @param string       $label    The English label, translated here.
+	 * @param string       $endpoint The relative endpoint.
+	 * @param string       $method   The HTTP method.
+	 * @param list<string> $fields   The fields the action posts.
+	 *
+	 * @return array<string, mixed> The action.
+	 */
+	private function signingAct(string $id, string $label, string $endpoint, string $method, array $fields): array {
+		return [
+			'id' => $id,
+			'label' => $this->translate(text: $label),
+			'endpoint' => $endpoint,
+			'method' => $method,
+			'minTrust' => self::SIGNING_MIN_TRUST,
+			'fields' => $fields,
+		];
+
+	}//end signingAct()
 
 	/**
 	 * The actions on the `signer` manifest.

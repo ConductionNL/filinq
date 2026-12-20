@@ -7,14 +7,22 @@
 		<h3>{{ t('filinq', 'Delegated signing') }}</h3>
 
 		<form class="signing-delegations__form" @submit.prevent="declare">
-			<label for="delegation-delegate">{{ t('filinq', 'Colleague (user ID)') }}</label>
-			<input id="delegation-delegate" v-model.trim="form.delegate" type="text" required>
+			<label for="delegation-delegate">{{
+				t('filinq', 'Colleague (user ID)')
+			}}</label>
+			<input
+				id="delegation-delegate"
+				v-model.trim="form.delegate"
+				type="text"
+				required />
 			<label for="delegation-from">{{ t('filinq', 'From') }}</label>
-			<input id="delegation-from" v-model="form.from" type="date" required>
+			<input id="delegation-from" v-model="form.from" type="date" required />
 			<label for="delegation-until">{{ t('filinq', 'Until') }}</label>
-			<input id="delegation-until" v-model="form.until" type="date" required>
-			<label for="delegation-types">{{ t('filinq', 'Document types (app/schema, comma separated)') }}</label>
-			<input id="delegation-types" v-model="form.types" type="text" required>
+			<input id="delegation-until" v-model="form.until" type="date" required />
+			<label for="delegation-types">{{
+				t('filinq', 'Document types (app/schema, comma separated)')
+			}}</label>
+			<input id="delegation-types" v-model="form.types" type="text" required />
 			<NcButton type="submit" variant="primary" :disabled="busy">
 				{{ t('filinq', 'Delegate') }}
 			</NcButton>
@@ -30,7 +38,10 @@
 		<ul v-else>
 			<li v-for="delegation in given" :key="delegation.id">
 				{{ describe(delegation, delegation.delegate) }}
-				<NcButton variant="tertiary" :disabled="busy" @click="withdraw(delegation.id)">
+				<NcButton
+					variant="tertiary"
+					:disabled="busy"
+					@click="withdraw(delegation.id)">
 					{{ t('filinq', 'Withdraw') }}
 				</NcButton>
 			</li>
@@ -110,12 +121,17 @@ export default {
 					delegate: this.form.delegate,
 					from: this.form.from,
 					until: this.form.until,
-					types: this.form.types.split(',').map((type) => type.trim()).filter((type) => type !== ''),
+					types: this.form.types
+						.split(',')
+						.map((type) => type.trim())
+						.filter((type) => type !== ''),
 				})
 				this.form = { delegate: '', from: '', until: '', types: '' }
 				await this.load()
 			} catch (e) {
-				this.error = e?.response?.data?.error ?? t('filinq', 'Failed to record the delegation')
+				this.error =
+					e?.response?.data?.error
+					?? t('filinq', 'Failed to record the delegation')
 			} finally {
 				this.busy = false
 			}

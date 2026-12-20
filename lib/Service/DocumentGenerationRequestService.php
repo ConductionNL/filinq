@@ -170,6 +170,38 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	public function generate(array $request, string $requestingApp): array {
 		$this->validate(request: $request);
 
+		$job = $this->jobFor(request: $request, requestingApp: $requestingApp);
+		$job['generated'] = $this->documents->generateFromTemplate(
+			templateId: $job['resolved']['id'],
+			template: $job['resolved']['template'],
+			dataRefs: array_filter([$job['object']]),
+			options: $this->generationOptions(job: $job)
+		);
+
+		$document = $this->documentResult(job: $job);
+		if ($job['targetField'] !== '' && $job['object'] !== null) {
+			$document = $this->withTargetField(job: $job, document: $document);
+		}
+
+		$this->eventDispatcher->dispatchTyped(
+			new DocumentGeneratedEvent(document: $document, requestingApp: $requestingApp)
+		);
+
+		return $document;
+	}//end generate()
+
+	/**
+	 * The generation job of a request: its target field, object, resolved template and render data.
+	 *
+	 * @param array<string, mixed> $request       The validated request.
+	 * @param string               $requestingApp The app asking.
+	 *
+	 * @return array<string, mixed> request, resolved, object, targetField, adHocData, requestingApp.
+	 *
+	 * @throws RuntimeException When the field has no object to go to.
+	 * @throws \Exception When the template cannot be found.
+	 */
+	private function jobFor(array $request, string $requestingApp): array {
 		$targetField = $this->rules->text(value: ($request['targetField'] ?? null));
 		$object = $this->rules->objectRef(value: ($request['object'] ?? null));
 		$data = (array)($request['data'] ?? []);
@@ -188,7 +220,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 		// whose name a top-level helper shadows. A resolved object reference
 		// is ALSO passed as a dataRef: that puts the stored object under its
 		// schema key and, more to the point, names it in the audit record.
-		$job = [
+		return [
 			'request' => $request,
 			'resolved' => $resolved,
 			'object' => $object,
@@ -196,24 +228,8 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 			'adHocData' => array_merge($data, ['item' => $data]),
 			'requestingApp' => $requestingApp,
 		];
-		$job['generated'] = $this->documents->generateFromTemplate(
-			templateId: $resolved['id'],
-			template: $resolved['template'],
-			dataRefs: array_filter([$object]),
-			options: $this->generationOptions(job: $job)
-		);
 
-		$document = $this->documentResult(job: $job);
-		if ($targetField !== '' && $object !== null) {
-			$document = $this->withTargetField(job: $job, document: $document);
-		}
-
-		$this->eventDispatcher->dispatchTyped(
-			new DocumentGeneratedEvent(document: $document, requestingApp: $requestingApp)
-		);
-
-		return $document;
-	}//end generate()
+	}//end jobFor()
 
 	/**
 	 * The render data, checked against the template's declared data contract.
@@ -404,6 +420,17 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 			];
 		}
 
+		return $this->inlineTemplate(request: $request);
+	}//end resolveTemplate()
+
+	/**
+	 * The template written out in the request itself.
+	 *
+	 * @param array<string, mixed> $request The validated request (template, templateName, templateNamespace).
+	 *
+	 * @return array{id: string, template: array<string, mixed>, summary: array<string, mixed>}
+	 */
+	private function inlineTemplate(array $request): array {
 		$name = $this->rules->orDefault(
 			value: $this->rules->text(value: ($request['templateName'] ?? null)),
 			default: self::INLINE_TEMPLATE_NAME
@@ -422,7 +449,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 			'template' => $template,
 			'summary' => $this->summary(id: 'inline', template: $template, source: 'inline'),
 		];
-	}//end resolveTemplate()
+	}//end inlineTemplate()
 
 	/**
 	 * What the result and the event say about the template used.

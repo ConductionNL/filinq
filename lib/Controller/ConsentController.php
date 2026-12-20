@@ -30,7 +30,7 @@ namespace OCA\Filinq\Controller;
 use Exception;
 use OCA\Filinq\Exception\PolicyRejectedException;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
-use OCA\Filinq\Service\ConsentOfficers;
+use OCA\Filinq\Service\ConsentAccess;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -55,13 +55,6 @@ class ConsentController extends Controller {
 	use AnswersNotAuthenticated;
 
 	/**
-	 * Groups that handle consent records, besides admins.
-	 *
-	 * @var list<string>
-	 */
-	private const OFFICER_GROUPS = ConsentOfficers::GROUPS;
-
-	/**
 	 * Longest value each text field of a publicationConsent may hold, as the
 	 * register's schema declares it (lib/Settings/filinq_register.json). The
 	 * store has columns of exactly that width, so a longer value is refused
@@ -78,6 +71,14 @@ class ConsentController extends Controller {
 		'legalBasis'      => 500,
 		'notes'           => 2000,
 	];
+
+	/**
+	 * Who may read and change which consent record.
+	 *
+	 * @var ConsentAccess
+	 */
+	private readonly ConsentAccess $access;
+
 	/**
 	 * Constructor for ConsentController
 	 *
@@ -98,68 +99,12 @@ class ConsentController extends Controller {
 		private readonly ConsentCrudServiceInterface $crudService,
 		private readonly IL10N $l10n,
 		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
+		IGroupManager $groupManager,
 	) {
 		parent::__construct(appName: $appName, request: $request);
+		$this->access = new ConsentAccess(userSession: $userSession, groupManager: $groupManager);
 
 	}//end __construct()
-
-	/**
-	 * Check whether the current user may access a consent record
-	 *
-	 * Enforces per-object ownership for non-admin users (security finding
-	 * #283). OpenRegister reads are default-open, so a controller-level
-	 * ownership guard is required to keep consent records isolated between
-	 * users. Administrators retain full access.
-	 *
-	 * @param array<string, mixed> $consent The consent record to check
-	 *
-	 * @return bool True if the current user may access the record
-	 */
-	private function canAccessConsent(array $consent): bool {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		if ($this->isConsentOfficer(uid: $user->getUID()) === true) {
-			return true;
-		}
-
-		$owner = $consent['@self']['owner'] ?? ($consent['owner'] ?? null);
-		if (is_array($owner) === true) {
-			$owner = $owner['id'] ?? ($owner['uid'] ?? null);
-		}
-
-		return $owner !== null && (string)$owner === $user->getUID();
-	}//end canAccessConsent()
-
-	/**
-	 * Whether the user handles consent: an admin, a consent officer or a policy admin.
-	 *
-	 * Only they may change a consent record; the person who opened a request
-	 * may read it but not record its outcome.
-	 *
-	 * @param string $uid The user.
-	 *
-	 * @return bool True when the user may change any consent record.
-	 *
-	 * @spec openspec/specs/consent-management/spec.md
-	 */
-	private function isConsentOfficer(string $uid): bool {
-		if ($this->groupManager->isAdmin($uid) === true) {
-			return true;
-		}
-
-		foreach (self::OFFICER_GROUPS as $group) {
-			if ($this->groupManager->isInGroup($uid, $group) === true) {
-				return true;
-			}
-		}
-
-		return false;
-
-	}//end isConsentOfficer()
 
 	/**
 	 * Build an error JSON response with logging
@@ -231,23 +176,6 @@ class ConsentController extends Controller {
 	}//end signedInConsentRequest()
 
 	/**
-	 * The owner a consent list is scoped to: the caller, or nobody (every
-	 * record) for a consent officer.
-	 *
-	 * @param string $uid The signed-in caller.
-	 *
-	 * @return string|null The owner uid, or null for an officer.
-	 */
-	private function ownerFilter(string $uid): ?string {
-		if ($this->isConsentOfficer(uid: $uid) === true) {
-			return null;
-		}
-
-		return $uid;
-
-	}//end ownerFilter()
-
-	/**
 	 * The 404 for a consent record that does not exist or that the caller may
 	 * not see; both answer the same so existence cannot be probed.
 	 *
@@ -286,7 +214,7 @@ class ConsentController extends Controller {
 				$this->crudService->listConsents(
 					$config['register'],
 					$config['schema'],
-					$this->ownerFilter(uid: $request['user']->getUID())
+					$this->access->ownerFilter(uid: $request['user']->getUID())
 				)
 			);
 		} catch (Exception $e) {
@@ -373,19 +301,9 @@ class ConsentController extends Controller {
 			}
 
 			$data = $this->request->getParams();
-			$required = ['documentId', 'entityType', 'entityText'];
-			foreach ($required as $field) {
-				if (empty($data[$field]) === true) {
-					return new JSONResponse(
-						['error' => $this->l10n->t('Missing required field: %s', [$field])],
-						400
-					);
-				}
-			}
-
-			$tooLong = $this->tooLongResponse(data: $data);
-			if ($tooLong !== null) {
-				return $tooLong;
+			$invalid = ($this->missingFieldResponse(data: $data) ?? $this->tooLongResponse(data: $data));
+			if ($invalid !== null) {
+				return $invalid;
 			}
 
 			$config = $this->crudService->getConsentConfig();
@@ -412,6 +330,27 @@ class ConsentController extends Controller {
 		}//end try
 
 	}//end create()
+
+	/**
+	 * The 400 answer for the first required consent field the request leaves empty.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return JSONResponse|null The refusal, or null when every required field is there.
+	 */
+	private function missingFieldResponse(array $data): ?JSONResponse {
+		foreach (['documentId', 'entityType', 'entityText'] as $field) {
+			if (empty($data[$field]) === true) {
+				return new JSONResponse(
+					['error' => $this->l10n->t('Missing required field: %s', [$field])],
+					400
+				);
+			}
+		}
+
+		return null;
+
+	}//end missingFieldResponse()
 
 	/**
 	 * Get a specific consent record
@@ -441,7 +380,7 @@ class ConsentController extends Controller {
 
 			// Per-object ownership guard (security finding #283): return 404
 			// (not 403) so non-owners cannot probe for record existence.
-			if ($this->canAccessConsent(consent: $consent) === false) {
+			if ($this->access->canAccess(consent: $consent) === false) {
 				return $this->consentNotFound();
 			}
 
@@ -475,11 +414,11 @@ class ConsentController extends Controller {
 			// Per-object ownership guard (security finding #283): a non-owner
 			// must not be able to overwrite another user's consent record.
 			$existing = $this->crudService->getConsent($id, $config['register'], $config['schema']);
-			if ($existing === null || $this->canAccessConsent(consent: $existing) === false) {
+			if ($existing === null || $this->access->canAccess(consent: $existing) === false) {
 				return $this->consentNotFound();
 			}
 
-			if ($this->isConsentOfficer(uid: $this->userSession->getUser()->getUID()) === false) {
+			if ($this->access->isOfficer(uid: $this->userSession->getUser()->getUID()) === false) {
 				return new JSONResponse(
 					['error' => $this->l10n->t('Only a consent officer can record the outcome of a consent request.')],
 					Http::STATUS_FORBIDDEN
@@ -588,7 +527,7 @@ class ConsentController extends Controller {
 				$documentId,
 				$config['register'],
 				$config['schema'],
-				$this->ownerFilter(uid: $request['user']->getUID())
+				$this->access->ownerFilter(uid: $request['user']->getUID())
 			);
 
 			return new JSONResponse($consents);

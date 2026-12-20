@@ -8,11 +8,16 @@ Confirms cancelling a running batch. A cancel stops the batch between files; the
 -->
 
 <template>
-	<CnDialog
-		:name="t('filinq', 'Cancel this batch?')"
-		@closing="$emit('cancel')">
+	<CnDialog :name="t('filinq', 'Cancel this batch?')" @closing="$emit('cancel')">
 		<template #default>
-			<p>{{ t('filinq', 'The file in progress is finished, and no further file is started. Files already anonymized are kept.') }}</p>
+			<p>
+				{{
+					t(
+						'filinq',
+						'The file in progress is finished, and no further file is started. Files already anonymized are kept.',
+					)
+				}}
+			</p>
 		</template>
 		<template #actions>
 			<CnDialogActions

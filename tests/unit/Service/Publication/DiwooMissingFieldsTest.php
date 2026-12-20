@@ -52,12 +52,12 @@ class DiwooMissingFieldsTest extends TestCase {
 	public function testEveryEmptyMandatoryFieldIsNamedInOrder(): void {
 		$missing = new DiwooMissingFields();
 
-		$this->assertSame([], $missing->of(record: self::COMPLETE));
+		$this->assertSame([], $missing->missingIn(record: self::COMPLETE));
 		$this->assertSame(
 			['documentsoort', 'publisher', 'publicatiedatum'],
-			$missing->of(record: ['documentsoort' => '  ', 'publisher' => ['not', 'a', 'value'], 'publicatiedatum' => null] + self::COMPLETE)
+			$missing->missingIn(record: ['documentsoort' => '  ', 'publisher' => ['not', 'a', 'value'], 'publicatiedatum' => null] + self::COMPLETE)
 		);
-		$this->assertSame(DiwooMissingFields::MANDATORY, $missing->of(record: []));
+		$this->assertSame(DiwooMissingFields::MANDATORY, $missing->missingIn(record: []));
 
 	}//end testEveryEmptyMandatoryFieldIsNamedInOrder()
 
@@ -90,7 +90,7 @@ class DiwooMissingFieldsTest extends TestCase {
 		$bySlug = [];
 		foreach ($register['components']['objects'] as $object) {
 			if (($object['@self']['schema'] ?? '') === 'publicationRecord') {
-				$bySlug[$object['@self']['slug']] = (new DiwooMissingFields())->of(record: $object);
+				$bySlug[$object['@self']['slug']] = (new DiwooMissingFields())->missingIn(record: $object);
 			}
 		}
 

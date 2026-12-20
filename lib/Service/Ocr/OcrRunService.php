@@ -110,6 +110,35 @@ class OcrRunService implements OcrRunServiceInterface {
 			return $this->skipped(reason: $reason);
 		}
 
+		$recognised = $this->recognise(file: $file);
+		if ($recognised === null) {
+			return $this->skipped(reason: self::SKIP_FAILED);
+		}
+
+		if ($recognised['text'] === '') {
+			return $this->skipped(reason: self::SKIP_NO_TEXT);
+		}
+
+		$recognised['triggeredBy'] = $trigger;
+		$result = $this->results->saveForFile(result: $this->resultFields(file: $file, recognised: $recognised));
+
+		// The recognised text goes back into the file, so the file itself is searchable (REQ-FHB-01).
+		$textLayer = $this->textLayer?->apply(file: $file, languages: $recognised['languages'], dpi: $recognised['dpi']);
+
+		return ['processed' => true, 'reason' => null, 'text' => $recognised['text'], 'result' => $result, 'textLayer' => $textLayer];
+
+	}//end run()
+
+	/**
+	 * Recognise the text of one file, trimmed; a failing engine is logged and answers null.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return array<string, mixed>|null The recognition (text, confidence, languages, dpi), or null when it failed.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-ocr-trigger-surface/tasks.md#task-2.1
+	 */
+	private function recognise(File $file): ?array {
 		try {
 			$recognised = $this->ocr->processNode(file: $file);
 		} catch (Throwable $e) {
@@ -117,33 +146,37 @@ class OcrRunService implements OcrRunServiceInterface {
 				'OCR failed',
 				['fileId' => $file->getId(), 'exception' => $e->getMessage()]
 			);
-			return $this->skipped(reason: self::SKIP_FAILED);
+			return null;
 		}
 
-		$text = trim($recognised['text']);
-		if ($text === '') {
-			return $this->skipped(reason: self::SKIP_NO_TEXT);
-		}
+		$recognised['text'] = trim($recognised['text']);
+		return $recognised;
 
-		$result = $this->results->saveForFile(
-			result: [
-				'fileId' => (int) $file->getId(),
-				'confidence' => round(max(0.0, min(100.0, $recognised['confidence'])), 1),
-				'languages' => $recognised['languages'],
-				'dpi' => $recognised['dpi'],
-				'textLength' => mb_strlen($text),
-				'ocrProcessedAt' => $this->time->getDateTime()->format(DATE_ATOM),
-				'triggeredBy' => $trigger,
-				'engineVersion' => $this->engineVersion(),
-			]
-		);
+	}//end recognise()
 
-		// The recognised text goes back into the file, so the file itself is searchable (REQ-FHB-01).
-		$textLayer = $this->textLayer?->apply(file: $file, languages: $recognised['languages'], dpi: $recognised['dpi']);
+	/**
+	 * The stored OCR result fields for one recognised file.
+	 *
+	 * @param File                 $file       The file.
+	 * @param array<string, mixed> $recognised The recognition, with its trimmed text and triggeredBy.
+	 *
+	 * @return array<string, mixed> The result fields.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-ocr-trigger-surface/tasks.md#task-2.1
+	 */
+	private function resultFields(File $file, array $recognised): array {
+		return [
+			'fileId' => (int) $file->getId(),
+			'confidence' => round(max(0.0, min(100.0, $recognised['confidence'])), 1),
+			'languages' => $recognised['languages'],
+			'dpi' => $recognised['dpi'],
+			'textLength' => mb_strlen($recognised['text']),
+			'ocrProcessedAt' => $this->time->getDateTime()->format(DATE_ATOM),
+			'triggeredBy' => $recognised['triggeredBy'],
+			'engineVersion' => $this->engineVersion(),
+		];
 
-		return ['processed' => true, 'reason' => null, 'text' => $text, 'result' => $result, 'textLayer' => $textLayer];
-
-	}//end run()
+	}//end resultFields()
 
 	/**
 	 * Why OCR cannot run on a file of this type now, or null when it can.

@@ -131,7 +131,20 @@ class BatchQaOutcomes {
 			return self::PENDING;
 		}
 
-		$review = $rows[0];
+		return self::outcomeOfReview(review: $rows[0]);
+
+	}//end outcomeFor()
+
+	/**
+	 * The QA outcome a stored review records: corrected when the reviewer added entities, else confirmed.
+	 *
+	 * @param mixed $review The stored review, an object or an array.
+	 *
+	 * @return string corrected or confirmed.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+	 */
+	private static function outcomeOfReview(mixed $review): string {
 		if (is_object($review) === true && method_exists($review, 'jsonSerialize') === true) {
 			$review = $review->jsonSerialize();
 		}
@@ -142,5 +155,5 @@ class BatchQaOutcomes {
 
 		return self::CONFIRMED;
 
-	}//end outcomeFor()
+	}//end outcomeOfReview()
 }//end class

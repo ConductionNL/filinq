@@ -63,6 +63,23 @@ class IntegrationLeafRegistrar {
 	public const LEAF_EVENT = 'OCA\\OpenRegister\\Event\\RegisterLeafProvidersEvent';
 
 	/**
+	 * The listener of each integration leaf, in registration order.
+	 *
+	 * RegisterTemplatesLeafListener is template-library-leaf REQ-TMPL-14: the templates that apply to a host object.
+	 *
+	 * @var array<int, class-string>
+	 */
+	private const LISTENERS = [
+		RegisterDocumentsLeafListener::class,
+		RegisterMergeToPdfLeafListener::class,
+		RegisterGenerateDocumentLeafListener::class,
+		RegisterDownloadAllFilesLeafListener::class,
+		RegisterSigningFolderLeafListener::class,
+		RegisterDocumentIntakeLeafListener::class,
+		RegisterTemplatesLeafListener::class,
+	];
+
+	/**
 	 * Register the server-side half of every Filinq integration leaf.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -76,41 +93,9 @@ class IntegrationLeafRegistrar {
 			return;
 		}
 
-		$context->registerEventListener(
-			event: self::LEAF_EVENT,
-			listener: RegisterDocumentsLeafListener::class
-		);
-
-		$context->registerEventListener(
-			event: self::LEAF_EVENT,
-			listener: RegisterMergeToPdfLeafListener::class
-		);
-
-		$context->registerEventListener(
-			event: self::LEAF_EVENT,
-			listener: RegisterGenerateDocumentLeafListener::class
-		);
-
-		$context->registerEventListener(
-			event: self::LEAF_EVENT,
-			listener: RegisterDownloadAllFilesLeafListener::class
-		);
-
-		$context->registerEventListener(
-			event: self::LEAF_EVENT,
-			listener: RegisterSigningFolderLeafListener::class
-		);
-
-		$context->registerEventListener(
-			event: self::LEAF_EVENT,
-			listener: RegisterDocumentIntakeLeafListener::class
-		);
-
-		// Template-library-leaf REQ-TMPL-14: the templates that apply to a host object.
-		$context->registerEventListener(
-			event: self::LEAF_EVENT,
-			listener: RegisterTemplatesLeafListener::class
-		);
+		foreach (self::LISTENERS as $listener) {
+			$context->registerEventListener(event: self::LEAF_EVENT, listener: $listener);
+		}
 
 	}//end register()
 }//end class

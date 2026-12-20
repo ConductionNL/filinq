@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Kernel\Contracts\DocumentObjectServiceResolverInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
-use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Container\ContainerInterface;
@@ -59,7 +59,7 @@ class FormDocumentFiling {
 	 *
 	 * @var string
 	 */
-	public const DEFAULT_SCHEMA = 'document';
+	public const DEFAULT_SCHEMA = 'managedDocument';
 
 	/**
 	 * The answer for a reference that does not resolve or that the caller may not read.
@@ -85,7 +85,7 @@ class FormDocumentFiling {
 	/**
 	 * Constructor.
 	 *
-	 * @param DocumentObjectServiceResolver $objects   Resolver for OpenRegister's ObjectService.
+	 * @param DocumentObjectServiceResolverInterface $objects   Resolver for OpenRegister's ObjectService.
 	 * @param ContainerInterface            $container Resolves OpenRegister's FileService.
 	 * @param DocumentServiceInterface      $documents filinq's template render.
 	 * @param LoggerInterface               $logger    Logger for diagnostics.
@@ -93,7 +93,7 @@ class FormDocumentFiling {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly DocumentObjectServiceResolver $objects,
+		private readonly DocumentObjectServiceResolverInterface $objects,
 		private readonly ContainerInterface $container,
 		private readonly DocumentServiceInterface $documents,
 		private readonly LoggerInterface $logger,
@@ -151,17 +151,7 @@ class FormDocumentFiling {
 	 * @spec openspec/changes/archive/2026-11-24-forms-as-documents/tasks.md#1-build
 	 */
 	public function renderSubmission(array $submission): array {
-		$templateId = trim((string) ($submission['templateId'] ?? ''));
-		$values     = ($submission['values'] ?? null);
-		$record     = $this->normaliseReference(reference: (array) ($submission['record'] ?? []), defaults: false);
-		$format     = (string) ($submission['format'] ?? 'pdf');
-		if ($templateId === '' || is_array($values) === false || $record === null) {
-			throw new FormDocumentRefused(message: 'A submitted form needs a templateId, the record and its values.', code: 400);
-		}
-
-		if (in_array($format, self::FORMATS, true) === false) {
-			throw new FormDocumentRefused(message: 'A submitted form is filed as pdf, docx, odf or html.', code: 400);
-		}
+		[$templateId, $values, $record, $format] = $this->wellFormed(submission: $submission);
 
 		$this->readAsCaller(ref: $record, message: 'The record to file the form on could not be found, or you do not have access to it.');
 		$references = $this->checkDocumentFields(values: $values, fields: (array) ($submission['documentFields'] ?? []));
@@ -189,6 +179,32 @@ class FormDocumentFiling {
 		];
 
 	}//end renderSubmission()
+
+	/**
+	 * A submission's template, values, record and format, refused when one is missing or the format is unknown.
+	 *
+	 * @param array<string, mixed> $submission The submission.
+	 *
+	 * @return array{0: string, 1: array, 2: array<string, mixed>, 3: string} templateId, values, record, format.
+	 *
+	 * @throws FormDocumentRefused 400 when the submission is malformed.
+	 */
+	private function wellFormed(array $submission): array {
+		$templateId = trim((string) ($submission['templateId'] ?? ''));
+		$values     = ($submission['values'] ?? null);
+		$record     = $this->normaliseReference(reference: (array) ($submission['record'] ?? []), defaults: false);
+		$format     = (string) ($submission['format'] ?? 'pdf');
+		if ($templateId === '' || is_array($values) === false || $record === null) {
+			throw new FormDocumentRefused(message: 'A submitted form needs a templateId, the record and its values.', code: 400);
+		}
+
+		if (in_array($format, self::FORMATS, true) === false) {
+			throw new FormDocumentRefused(message: 'A submitted form is filed as pdf, docx, odf or html.', code: 400);
+		}
+
+		return [$templateId, $values, $record, $format];
+
+	}//end wellFormed()
 
 	/**
 	 * Check every document field of a submission and return its references by field.

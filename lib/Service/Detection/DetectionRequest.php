@@ -32,13 +32,19 @@ namespace OCA\Filinq\Service\Detection;
 final class DetectionRequest {
 
 	/**
+	 * Whether this is a re-analysis. Without it, a file that already has LLM
+	 * relations keeps them, with the operator's decisions on them.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $force;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param int                     $fileId      The Nextcloud file.
 	 * @param array<int, string>|null $entityTypes The enabled entity types, or null for all.
-	 * @param bool                    $force       A re-analysis. Without it, a file that already has
-	 *                                             LLM relations keeps them, with the operator's
-	 *                                             decisions on them.
+	 * @param DetectionMode           $mode        Keep the LLM relations a file has, or re-analyse it.
 	 *
 	 * @return void
 	 *
@@ -47,7 +53,8 @@ final class DetectionRequest {
 	public function __construct(
 		public readonly int $fileId,
 		public readonly ?array $entityTypes=null,
-		public readonly bool $force=false,
+		DetectionMode $mode=DetectionMode::Keep,
 	) {
+		$this->force = $mode === DetectionMode::Reanalyse;
 	}//end __construct()
 }//end class

@@ -236,19 +236,7 @@ class BulkSigningRecipientParser {
 	 * @throws InvalidArgumentException 400 when the file is not a readable workbook
 	 */
 	private function readXlsx(string $content): array {
-		$path = tempnam(sys_get_temp_dir(), 'filinq-bulk');
-		file_put_contents($path, $content);
-		$zip = new ZipArchive();
-		$opened = $zip->open($path, ZipArchive::RDONLY);
-		$sheet = false;
-		$strings = false;
-		if ($opened === true) {
-			$sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
-			$strings = $zip->getFromName('xl/sharedStrings.xml');
-			$zip->close();
-		}
-
-		unlink($path);
+		[$sheet, $strings] = $this->workbookParts(content: $content);
 		$xml = false;
 		if (is_string($sheet) === true) {
 			$xml = simplexml_load_string($sheet, SimpleXMLElement::class, LIBXML_NONET);
@@ -258,7 +246,44 @@ class BulkSigningRecipientParser {
 			throw new InvalidArgumentException(message: 'The .xlsx file could not be read', code: 400);
 		}
 
-		$shared = $this->sharedStrings(xml: $strings);
+		return $this->gridOf(xml: $xml, shared: $this->sharedStrings(xml: $strings));
+
+	}//end readXlsx()
+
+	/**
+	 * The first worksheet and the shared strings of an XLSX file, false for a part it lacks.
+	 *
+	 * @param string $content The file bytes
+	 *
+	 * @return array{0: string|false, 1: string|false} The sheet XML and the shared strings XML.
+	 */
+	private function workbookParts(string $content): array {
+		$path = tempnam(sys_get_temp_dir(), 'filinq-bulk');
+		file_put_contents($path, $content);
+		$zip = new ZipArchive();
+		$sheet = false;
+		$strings = false;
+		if ($zip->open($path, ZipArchive::RDONLY) === true) {
+			$sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+			$strings = $zip->getFromName('xl/sharedStrings.xml');
+			$zip->close();
+		}
+
+		unlink($path);
+
+		return [$sheet, $strings];
+
+	}//end workbookParts()
+
+	/**
+	 * The cell texts of a worksheet, by row number and column index.
+	 *
+	 * @param SimpleXMLElement   $xml    The worksheet.
+	 * @param array<int, string> $shared The shared strings.
+	 *
+	 * @return array<int, array<int, string>>
+	 */
+	private function gridOf(SimpleXMLElement $xml, array $shared): array {
 		$grid = [];
 		foreach ($xml->sheetData->row as $row) {
 			$cells = [];
@@ -271,7 +296,7 @@ class BulkSigningRecipientParser {
 
 		return $grid;
 
-	}//end readXlsx()
+	}//end gridOf()
 
 	/**
 	 * The text of one cell: shared, inline, or the cached value of a formula.

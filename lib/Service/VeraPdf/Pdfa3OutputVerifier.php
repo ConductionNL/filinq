@@ -114,6 +114,23 @@ class Pdfa3OutputVerifier {
 			return self::VERIFIED;
 		}
 
+		return $this->failedOutput(report: $report, sourceFileId: $sourceFileId);
+
+	}//end verify()
+
+	/**
+	 * Log an output that fails PDF/A; refuse it in strict mode.
+	 *
+	 * @param array<string, mixed> $report       The veraPDF report.
+	 * @param int|null             $sourceFileId The converted file.
+	 *
+	 * @return string NOT_VERIFIED.
+	 *
+	 * @throws Pdfa3ConversionException In strict mode.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-2.5
+	 */
+	private function failedOutput(array $report, ?int $sourceFileId): string {
 		$this->logger->warning(
 			message: '[Pdfa3OutputVerifier] conversion output fails PDF/A',
 			context: [
@@ -128,7 +145,7 @@ class Pdfa3OutputVerifier {
 
 		return self::NOT_VERIFIED;
 
-	}//end verify()
+	}//end failedOutput()
 
 	/**
 	 * Whether strict verification is on.

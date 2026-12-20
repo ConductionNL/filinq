@@ -104,25 +104,33 @@ test.describe('grondslagen read from dossiq', () => {
 		request,
 	}) => {
 		const answer = await groundsAnswer(request)
-		test.skip(answer.source !== 'snapshot', 'dossiq answers on this instance; the dossiq test covers it')
+		test.skip(
+			answer.source !== 'snapshot',
+			'dossiq answers on this instance; the dossiq test covers it',
+		)
 
 		await openGroundsSettings(page)
 		const section = page.getByTestId('woo-grounds-source')
 		await expect(section).toContainText(answer.version)
 		await expect(section).toContainText(/dossiq/)
-		await expect(section.locator('li').filter({ hasText: CODE }).first()).toBeVisible()
+		await expect(
+			section.locator('li').filter({ hasText: CODE }).first(),
+		).toBeVisible()
 
 		// Read-only: nothing in the section adds, edits or deletes.
 		await expect(section.locator('button')).toHaveCount(0)
 		await expect(section.locator('input, textarea, select')).toHaveCount(0)
 	})
 
-	test('with dossiq the settings link to dossiq\'s grounds page and offer no editor', async ({
+	test("with dossiq the settings link to dossiq's grounds page and offer no editor", async ({
 		page,
 		request,
 	}) => {
 		const answer = await groundsAnswer(request)
-		test.skip(answer.source !== 'dossiq', 'dossiq is absent or disabled; the snapshot test covers it')
+		test.skip(
+			answer.source !== 'dossiq',
+			'dossiq is absent or disabled; the snapshot test covers it',
+		)
 
 		await openGroundsSettings(page)
 		const section = page.getByTestId('woo-grounds-source')
@@ -137,7 +145,10 @@ test.describe('grondslagen read from dossiq', () => {
 		page,
 		request,
 	}) => {
-		test.skip(REVIEW_FOLDER === '', 'FILINQ_E2E_REVIEW_FOLDER is not set: no analysed documents to review')
+		test.skip(
+			REVIEW_FOLDER === '',
+			'FILINQ_E2E_REVIEW_FOLDER is not set: no analysed documents to review',
+		)
 
 		const answer = await groundsAnswer(request)
 		const ground = answer.grounds.find((row: any) => row.code === CODE)
@@ -145,14 +156,24 @@ test.describe('grondslagen read from dossiq', () => {
 
 		await go(page, '/folder-anonymization')
 		await page.locator('.folder-path-input').fill(REVIEW_FOLDER)
-		await page.getByRole('button', { name: /Analy[sz]e Folder|Map analyseren/i }).click()
+		await page
+			.getByRole('button', { name: /Analy[sz]e Folder|Map analyseren/i })
+			.click()
 
 		const table = page.locator('.entity-table')
 		await expect(table).toBeVisible({ timeout: 120_000 })
-		const cell = table.locator('td.bases-cell').filter({
-			has: page.locator('.vs__dropdown-toggle:not([aria-disabled="true"])'),
-		}).first()
-		test.skip((await cell.count()) === 0, 'no detected entity with a stored relation in that folder')
+		const cell = table
+			.locator('td.bases-cell')
+			.filter({
+				has: page.locator(
+					'.vs__dropdown-toggle:not([aria-disabled="true"])',
+				),
+			})
+			.first()
+		test.skip(
+			(await cell.count()) === 0,
+			'no detected entity with a stored relation in that folder',
+		)
 
 		await cell.locator('.vs__dropdown-toggle').click()
 		const option = page.getByRole('option', { name: optionLabel(ground) })

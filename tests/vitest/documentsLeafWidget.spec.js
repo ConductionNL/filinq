@@ -14,10 +14,14 @@ import { createInstance, loadSfcOptions } from './sfc/sfcOptions.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => '[t] ' + text,
-	translatePlural: (app, one, many, count, vars) => (count === 1 ? one : many).replace('%n', String(count)).replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')),
+	translatePlural: (app, one, many, count, vars) =>
+		(count === 1 ? one : many)
+			.replace('%n', String(count))
+			.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')),
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (_, k) => String(params[k])),
+	generateUrl: (url, params = {}) =>
+		'/index.php' + url.replace(/\{(\w+)\}/g, (_, k) => String(params[k])),
 }))
 
 const calls = []
@@ -31,9 +35,19 @@ const calls = []
  * @return {Promise<object>} The instance.
  */
 async function leaf(props = {}) {
-	const options = await loadSfcOptions(join(import.meta.dirname, '../../src/integrations/CnFilinqDocumentsWidget.vue'))
-	const merged = { ...options, mixins: [options.extends, ...(options.mixins || [])] }
-	const vm = createInstance(merged, { props: { register: 'zaken', schema: 'zaak', objectId: 'z-1', ...props } })
+	const options = await loadSfcOptions(
+		join(
+			import.meta.dirname,
+			'../../src/integrations/CnFilinqDocumentsWidget.vue',
+		),
+	)
+	const merged = {
+		...options,
+		mixins: [options.extends, ...(options.mixins || [])],
+	}
+	const vm = createInstance(merged, {
+		props: { register: 'zaken', schema: 'zaak', objectId: 'z-1', ...props },
+	})
 	vm.requestToken = () => 'token-1'
 	return vm
 }
@@ -63,8 +77,12 @@ describe('documents leaf', () => {
 		const vm = await leaf()
 		await vm.$hook('mounted')
 		await vi.waitFor(() => expect(vm.loading).toBe(false))
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-documents/files?register=zaken&schema=zaak&id=z-1')
-		expect(calls[0].init).toEqual({ headers: { requesttoken: 'token-1', Accept: 'application/json' } })
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-documents/files?register=zaken&schema=zaak&id=z-1',
+		)
+		expect(calls[0].init).toEqual({
+			headers: { requesttoken: 'token-1', Accept: 'application/json' },
+		})
 		expect(vm.rows).toEqual([{ fileId: 1, name: 'a.pdf', dossier: null }])
 		expect(vm.error).toBe(false)
 	})
@@ -109,8 +127,16 @@ describe('documents leaf', () => {
 			emptyLabel: '[t] No documents yet',
 			noun: '[t] documents',
 			rows: [
-				{ label: 'Dossier "Fietspad" (2 documents)', href: '/index.php/apps/filinq/dossiers/d1', icon: 'FolderOutline' },
-				{ label: 'c.pdf', href: '/index.php/f/3', icon: 'FileDocumentOutline' },
+				{
+					label: 'Dossier "Fietspad" (2 documents)',
+					href: '/index.php/apps/filinq/dossiers/d1',
+					icon: 'FolderOutline',
+				},
+				{
+					label: 'c.pdf',
+					href: '/index.php/f/3',
+					icon: 'FileDocumentOutline',
+				},
 			],
 		})
 	})
@@ -120,7 +146,9 @@ describe('documents leaf', () => {
 		const row = { fileId: 1, name: 'a.pdf', record: { uuid: 'rec-1' } }
 		vm.rows = [row, { fileId: 2, name: 'b.pdf', record: { uuid: 'rec-2' } }]
 		await vm.removeLink(row)
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-documents/rec-1/domains?register=zaken&schema=zaak&id=z-1')
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-documents/rec-1/domains?register=zaken&schema=zaak&id=z-1',
+		)
 		expect(calls[0].init.method).toBe('DELETE')
 		expect(vm.rows.map((one) => one.fileId)).toEqual([2])
 	})
@@ -132,7 +160,9 @@ describe('documents leaf', () => {
 		vm.rows = [row]
 		await vm.removeLink(row)
 		expect(vm.rows).toEqual([row])
-		expect(vm.linkMessage).toBe('[t] You may not change the documents of that record.')
+		expect(vm.linkMessage).toBe(
+			'[t] You may not change the documents of that record.',
+		)
 	})
 
 	it('links a document to the record the form names', async () => {
@@ -143,7 +173,9 @@ describe('documents leaf', () => {
 		expect(vm.linking).toBe('rec-1')
 		vm.linkForm = { register: 'zaken', schema: 'zaak', id: 'z-2' }
 		await vm.linkToRecord(row)
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-documents/rec-1/domains?register=zaken&schema=zaak&id=z-2')
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-documents/rec-1/domains?register=zaken&schema=zaak&id=z-2',
+		)
 		expect(calls[0].init.method).toBe('POST')
 		expect(vm.linking).toBe('')
 	})
@@ -156,7 +188,9 @@ describe('documents leaf', () => {
 		vm.linkForm = { register: 'zaken', schema: '', id: 'z-2' }
 		await vm.linkToRecord(row)
 		expect(calls).toHaveLength(0)
-		expect(vm.linkMessage).toBe('[t] Name the register, the record type and the ID of the record.')
+		expect(vm.linkMessage).toBe(
+			'[t] Name the register, the record type and the ID of the record.',
+		)
 	})
 
 	it('copies a document to the record the form names and keeps it here', async () => {
@@ -168,7 +202,9 @@ describe('documents leaf', () => {
 		expect(vm.linkMode).toBe('copy')
 		vm.linkForm = { register: 'zaken', schema: 'zaak', id: 'z-2' }
 		await vm.copyToOtherRecord(row)
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-documents/copy?fileId=5&sourceRegister=zaken&sourceSchema=zaak&sourceId=z-1&register=zaken&schema=zaak&id=z-2')
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-documents/copy?fileId=5&sourceRegister=zaken&sourceSchema=zaak&sourceId=z-1&register=zaken&schema=zaak&id=z-2',
+		)
 		expect(vm.rows).toEqual([row])
 		expect(vm.linking).toBe('')
 	})
@@ -180,18 +216,29 @@ describe('documents leaf', () => {
 		vm.toggleLinkForm(row, 'copy')
 		vm.linkForm = { register: 'zaken', schema: 'zaak', id: 'z-2' }
 		await vm.copyToOtherRecord(row)
-		expect(vm.linkMessage).toBe('[t] You may not copy this document to that record.')
+		expect(vm.linkMessage).toBe(
+			'[t] You may not copy this document to that record.',
+		)
 	})
 
-	it('searches the record\'s documents by name and content and marks the words in a snippet', async () => {
+	it("searches the record's documents by name and content and marks the words in a snippet", async () => {
 		answerWith(200, {
-			results: [{ fileId: 7, name: 'Besluit.pdf', match: 'content', snippet: 'over de Parkeervergunning' }],
+			results: [
+				{
+					fileId: 7,
+					name: 'Besluit.pdf',
+					match: 'content',
+					snippet: 'over de Parkeervergunning',
+				},
+			],
 			content: { available: true, unread: 0 },
 		})
 		const vm = await leaf()
 		vm.searchWords = '  parkeervergunning '
 		await vm.searchContent()
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-documents/files?register=zaken&schema=zaak&id=z-1&mode=content&search=parkeervergunning')
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-documents/files?register=zaken&schema=zaak&id=z-1&mode=content&search=parkeervergunning',
+		)
 		expect(vm.searchedWords).toBe('parkeervergunning')
 		expect(vm.rows).toHaveLength(1)
 		expect(vm.contentNotSearched).toBe(false)
@@ -220,17 +267,24 @@ describe('documents leaf', () => {
 		expect(vm.searchWords).toBe('')
 		expect(vm.searchedWords).toBe('')
 		expect(vm.contentNotSearched).toBe(false)
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-documents/files?register=zaken&schema=zaak&id=z-1')
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-documents/files?register=zaken&schema=zaak&id=z-1',
+		)
 
 		calls.length = 0
 		vm.searchWords = '   '
 		await vm.searchContent()
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-documents/files?register=zaken&schema=zaak&id=z-1')
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-documents/files?register=zaken&schema=zaak&id=z-1',
+		)
 		expect(vm.rows).toEqual([{ fileId: 1, name: 'a.pdf' }])
 	})
 
 	it('lists the documents not read yet and reads them, then searches again', async () => {
-		answerWith(200, { results: [], content: { available: true, unread: 2, unreadFileIds: [8, 9] } })
+		answerWith(200, {
+			results: [],
+			content: { available: true, unread: 2, unreadFileIds: [8, 9] },
+		})
 		const vm = await leaf()
 		vm.searchWords = 'vergunning'
 		await vm.searchContent()
@@ -253,7 +307,9 @@ describe('documents leaf', () => {
 		vm.searchedWords = 'vergunning'
 		vm.unread = [8]
 		await vm.readUnread()
-		expect(vm.readMessage).toBe('%n document could not be read'.replace('%n', '1'))
+		expect(vm.readMessage).toBe(
+			'%n document could not be read'.replace('%n', '1'),
+		)
 	})
 
 	it('forgets the unread documents when the search is cleared', async () => {

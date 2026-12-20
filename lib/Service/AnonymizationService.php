@@ -37,21 +37,22 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use OCA\Filinq\Service\Review\ImageRedactionService;
-use OCP\Files\File;
 use Exception;
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Exception\DetectionUnavailableException;
-use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Exception\RedactionNotReviewedException;
 use OCA\Filinq\Kernel\Contracts\AnonymizationServiceInterface;
+use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
 use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ReviewRenditionService;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
+use OCP\Files\File;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -236,7 +237,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			return ['status' => 'failed', 'entityCounts' => [], 'reviewRequired' => false];
 		}
 
-		$counts = FileEntityStatsService::countByType(entities: (array)($detected['entities'] ?? []));
+		$counts = $this->fileEntityStats->countEntitiesByType(entities: (array)($detected['entities'] ?? []));
 
 		if ($this->prohibited(fileId: $fileId) === true) {
 			return [
@@ -386,26 +387,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// manually-added type is still anonymised even when its automatic
 		// detection is disabled here.
 		$entityTypes = $legalBasisProposal->getEntityTypeWhitelist();
-		// OpenRegister refuses a scan without a text layer ("no result"), so its
-		// refusal waits for the OCR fallback: when OCR ran, extraction goes on.
-		$extractionRefusal = null;
-		try {
-			(new OpenRegisterTextExtractionCall())->extractFile(extractor: $textExtractor, fileId: $fileId, force: (bool) $force, entityTypes: $entityTypes);
-		} catch (Exception $e) {
-			$extractionRefusal = $e;
-		}
-
-		// OpenRegister does no OCR, so a scan comes back without text and
-		// would read as "nothing to redact". The fallback runs OCR for it
-		// and says on the result when detection could not see the scan.
-		$ocrFields = $this->ocrFallback->afterExtraction(
-			fileId: $fileId,
-			textExtractor: $textExtractor,
-			force: $force
-		);
-		if ($extractionRefusal !== null && (($ocrFields['ocr']['ran'] ?? false) !== true)) {
-			throw $extractionRefusal;
-		}
+		$ocrFields = $this->extractWithOcrFallback(fileId: $fileId, textExtractor: $textExtractor, force: $force, entityTypes: $entityTypes);
 
 		// The review rendition (REQ-DDARW-012): the one PDF the reviewer sees.
 		// A converted rendition's text replaces the source's own for detection,
@@ -423,7 +405,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// warning when it could not run. Before the read-back below, so the LLM
 		// relations are included.
 		$providerFields = $this->runDetectionProvider(
-			request: new DetectionRequest(fileId: $fileId, entityTypes: $entityTypes, force: (bool) $force)
+			request: new DetectionRequest(fileId: $fileId, entityTypes: $entityTypes, mode: [DetectionMode::Keep, DetectionMode::Reanalyse][(int)(bool)$force])
 		);
 
 		// Custom-dictionary pass (custom-dictionary-recognition, design.md
@@ -454,6 +436,43 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			$imageFields['fields']
 		);
 	}//end extractAndDetect()
+
+	/**
+	 * Run OpenRegister's extraction, then the OCR fallback for a scan without text.
+	 *
+	 * @param int        $fileId        The file.
+	 * @param mixed      $textExtractor OpenRegister's TextExtractionService.
+	 * @param mixed      $force         Whether to bypass OpenRegister's up-to-date check.
+	 * @param mixed      $entityTypes   The enabled entity types, null for all.
+	 *
+	 * @return array<string, mixed> The OCR fields for the result.
+	 *
+	 * @throws Exception OpenRegister's refusal, when OCR did not run either.
+	 */
+	private function extractWithOcrFallback(int $fileId, mixed $textExtractor, mixed $force, mixed $entityTypes): array {
+		// OpenRegister refuses a scan without a text layer ("no result"), so its
+		// refusal waits for the OCR fallback: when OCR ran, extraction goes on.
+		$extractionRefusal = null;
+		try {
+			(new OpenRegisterTextExtractionCall())->extractFile(extractor: $textExtractor, fileId: $fileId, force: (bool) $force, entityTypes: $entityTypes);
+		} catch (Exception $e) {
+			$extractionRefusal = $e;
+		}
+
+		// OpenRegister does no OCR, so a scan comes back without text and
+		// would read as "nothing to redact". The fallback runs OCR for it
+		// and says on the result when detection could not see the scan.
+		$ocrFields = $this->ocrFallback->afterExtraction(
+			fileId: $fileId,
+			textExtractor: $textExtractor,
+			force: $force
+		);
+		if ($extractionRefusal !== null && (($ocrFields['ocr']['ran'] ?? false) !== true)) {
+			throw $extractionRefusal;
+		}
+
+		return $ocrFields;
+	}//end extractWithOcrFallback()
 
 	/**
 	 * Send the extracted file to the image seam when it carries image content.
@@ -775,28 +794,6 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	}//end anonymizeDocument()
 
 	/**
-	 * Anonymize a document on behalf of a named user.
-	 *
-	 * @param int                         $fileId   The Nextcloud file ID
-	 * @param array<array<string, mixed>> $entities The entities to anonymize
-	 * @param string                      $userId   The acting user.
-	 *
-	 * @return array<string, mixed> Anonymization result
-	 *
-	 * @throws Exception If anonymization fails.
-	 *
-	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-3
-	 */
-	public function anonymizeDocumentAs(int $fileId, array $entities, string $userId): array {
-		return $this->anonymizeDocument(
-			fileId: $fileId,
-			entities: $entities,
-			options: (new AnonymizeOptions())->withUserId(userId: $userId)
-		);
-
-	}//end anonymizeDocumentAs()
-
-	/**
 	 * Anonymize entities in a document AND append the grondslagen summary.
 	 *
 	 * Identical to {@see anonymizeDocument()} except that LegalBasesSummaryService
@@ -858,7 +855,6 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 */
 	private function runAnonymize(AnonymizeRun $run): array {
 		$fileId = $run->fileId;
-		$entities = $run->entities;
 
 		// A document the reviewer withheld in full leaves no copy at all, not
 		// a blacked-out one (image-redaction REQ-DDIMR-009). The batch path
@@ -868,28 +864,8 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			return $withheld;
 		}
 
-		// Pages the reviewer decided are burned into this run's output below;
-		// when they cannot be, the run is refused here, before anything is
-		// written (REQ-DDIMR-009).
-		$this->images?->assertPageScopesBurnable(source: $this->sourceFile(fileId: $fileId));
-
-		// Prohibition gate — runs BEFORE any OR interaction.
-		// Throws ProhibitionGateException when gate fires; passes through otherwise.
-		$this->runProhibitionGate(
-			fileId: $fileId,
-			requestEntities: $entities,
-			overrides: $run->overrides,
-			userId: $run->userId()
-		);
-
-		// 🔴 THE HUMAN GATE IS THE ENGINE'S (REQ-RWB-02). OpenRegister's anonymise
-		// call refuses a document nobody checked for its current detections, so
-		// the API, the batch path, the folder job and every other app meet the
-		// same refusal; the runner hands it back as filinq's with the engine's
-		// message. Four eyes (REQ-RWB-09) are asked of the engine on this run
-		// when filinq's setting applies them to it.
-		$options = $run->options;
-		$options['fourEyes'] = $this->fourEyes->appliesTo(wooRun: $run->isWooRun());
+		$this->refuseUnsafeRun(run: $run);
+		$options = $run->engineOptions(fourEyes: $this->fourEyes->appliesTo(wooRun: $run->isWooRun()));
 
 		// THE DETECTOR GATE. Zero detections from no detector look exactly like
 		// zero detections from a clean document, and the runner would file a
@@ -904,22 +880,11 @@ class AnonymizationService implements AnonymizationServiceInterface {
 
 		$result = $this->anonymizeRunner->run(
 			fileId: $fileId,
-			entities: $entities,
+			entities: $run->entities,
 			options: $options
 		);
 
-		$redacted = count($entities);
-		$outcome = 'redacted';
-		if ($redacted === 0) {
-			$outcome = 'nothing_found';
-		}
-
-		$result['detection'] = [
-			'ran' => true,
-			'backend' => $backend,
-			'entitiesRedacted' => $redacted,
-			'outcome' => $outcome,
-		];
+		$result['detection'] = $run->detection(backend: $backend);
 
 		// The reviewer's page scopes are blanked in the output just written; a
 		// failed burn removes it and marks the link pending (REQ-DDIMR-009).
@@ -933,6 +898,30 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		return array_merge($result, $this->imageRedactionFields(fileId: $fileId, burnedPages: $burnedPages));
 
 	}//end runAnonymize()
+
+	/**
+	 * Refuse a run before anything is written: unburnable page scopes, then the prohibition gate.
+	 *
+	 * @param AnonymizeRun $run The run.
+	 *
+	 * @return void
+	 *
+	 * @throws ProhibitionGateException When the prohibition gate fires.
+	 */
+	private function refuseUnsafeRun(AnonymizeRun $run): void {
+		// Pages the reviewer decided are burned into this run's output later;
+		// when they cannot be, the run is refused here (REQ-DDIMR-009).
+		$this->images?->assertPageScopesBurnable(source: $this->sourceFile(fileId: $run->fileId));
+
+		// Prohibition gate — runs BEFORE any OR interaction.
+		// Throws ProhibitionGateException when gate fires; passes through otherwise.
+		$this->runProhibitionGate(
+			fileId: $run->fileId,
+			requestEntities: $run->entities,
+			overrides: $run->overrides,
+			userId: $run->userId()
+		);
+	}//end refuseUnsafeRun()
 
 	/**
 	 * The image fields of an anonymise run, recorded on its link.

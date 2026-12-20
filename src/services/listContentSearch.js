@@ -22,7 +22,13 @@ export function listedFileIds(documents) {
 	const ids = []
 	for (const doc of documents || []) {
 		const id = Number(doc && doc.fileId)
-		if (doc && !doc.isFolder && Number.isInteger(id) && id > 0 && !ids.includes(id)) {
+		if (
+			doc
+			&& !doc.isFolder
+			&& Number.isInteger(id)
+			&& id > 0
+			&& !ids.includes(id)
+		) {
 			ids.push(id)
 		}
 	}
@@ -44,14 +50,22 @@ export async function searchListContent(words, documents) {
 		return { available: true, failed: false, hits: [], unread: [] }
 	}
 	try {
-		const { data } = await axios.post(generateUrl('/apps/filinq/api/documents/content-search'), { words: search, fileIds })
+		const { data } = await axios.post(
+			generateUrl('/apps/filinq/api/documents/content-search'),
+			{ words: search, fileIds },
+		)
 		return {
 			available: data?.available !== false,
 			failed: false,
 			hits: (Array.isArray(data?.hits) ? data.hits : [])
-				.map((hit) => ({ fileId: Number(hit.fileId), snippet: String(hit.snippet ?? '') }))
+				.map((hit) => ({
+					fileId: Number(hit.fileId),
+					snippet: String(hit.snippet ?? ''),
+				}))
 				.filter((hit) => fileIds.includes(hit.fileId)),
-			unread: (Array.isArray(data?.unread) ? data.unread : []).map(Number).filter((id) => fileIds.includes(id)),
+			unread: (Array.isArray(data?.unread) ? data.unread : [])
+				.map(Number)
+				.filter((id) => fileIds.includes(id)),
 		}
 	} catch {
 		return { available: false, failed: true, hits: [], unread: [] }
@@ -69,16 +83,25 @@ export async function searchListContent(words, documents) {
  * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
  */
 export function nameThenContent(documents, query, hits) {
-	const needle = String(query ?? '').trim().toLowerCase()
+	const needle = String(query ?? '')
+		.trim()
+		.toLowerCase()
 	const docs = documents || []
-	const byName = docs.filter((doc) => needle !== '' && (doc.fileName || '').toLowerCase().includes(needle))
+	const byName = docs.filter(
+		(doc) =>
+			needle !== '' && (doc.fileName || '').toLowerCase().includes(needle),
+	)
 	const named = new Set(byName.map((doc) => Number(doc.fileId)))
 	const byId = new Map(docs.map((doc) => [Number(doc.fileId), doc]))
 	const snippets = {}
 	const byContent = []
 	for (const hit of hits || []) {
 		const doc = byId.get(Number(hit.fileId))
-		if (doc && !named.has(Number(hit.fileId)) && !(String(hit.fileId) in snippets)) {
+		if (
+			doc
+			&& !named.has(Number(hit.fileId))
+			&& !(String(hit.fileId) in snippets)
+		) {
 			byContent.push(doc)
 			snippets[String(hit.fileId)] = hit.snippet
 		}
@@ -100,7 +123,11 @@ export async function readListFiles(fileIds) {
 	let failed = 0
 	for (const fileId of fileIds || []) {
 		try {
-			await axios.post(generateUrl('/apps/openregister/api/files/{id}/extract', { id: fileId }))
+			await axios.post(
+				generateUrl('/apps/openregister/api/files/{id}/extract', {
+					id: fileId,
+				}),
+			)
 			read++
 		} catch {
 			failed++

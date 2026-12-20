@@ -82,8 +82,8 @@ class ContractSigningLink implements ContractSigningLinkInterface {
 		$request = $this->readRequest(requestId: $signingRequestId);
 		$updated = $contract;
 		$updated['signingRequestRef'] = $signingRequestId;
-		$signed = ($request['status'] ?? '') === 'COMPLETED';
-		if ($signed === true) {
+		$view = $this->requestView(requestId: $signingRequestId, request: $request);
+		if ($view['signed'] === true) {
 			$updated['signedDocumentRef'] = $this->signedReference(request: $request);
 		}
 
@@ -91,17 +91,28 @@ class ContractSigningLink implements ContractSigningLinkInterface {
 			$updated = $this->contracts->save(contract: $updated, uuid: $uuid);
 		}
 
-		return [
-			'contract'       => $updated,
-			'signingRequest' => [
-				'id'           => $signingRequestId,
-				'status'       => (string) ($request['status'] ?? ''),
-				'documentName' => (string) ($request['documentName'] ?? ''),
-				'signed'       => $signed,
-			],
-		];
+		return ['contract' => $updated, 'signingRequest' => $view];
 
 	}//end link()
+
+	/**
+	 * What the contract detail shows of a signing request.
+	 *
+	 * @param string               $requestId The request id.
+	 * @param array<string, mixed> $request   The request as read.
+	 *
+	 * @return array{id: string, status: string, documentName: string, signed: bool} The request view.
+	 *
+	 * @spec openspec/changes/archive/2026-09-30-contract-lifecycle-management/tasks.md#3-1
+	 */
+	private function requestView(string $requestId, array $request): array {
+		return [
+			'id'           => $requestId,
+			'status'       => (string) ($request['status'] ?? ''),
+			'documentName' => (string) ($request['documentName'] ?? ''),
+			'signed'       => ($request['status'] ?? '') === 'COMPLETED',
+		];
+	}//end requestView()
 
 	/**
 	 * Read the request as the caller; not found and not allowed read the same.

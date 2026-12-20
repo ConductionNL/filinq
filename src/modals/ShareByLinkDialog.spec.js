@@ -16,7 +16,11 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one, many, count) => (count === 1 ? one : many),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
-jest.mock('@nextcloud/axios', () => ({ post: jest.fn(), get: jest.fn(), delete: jest.fn() }))
+jest.mock('@nextcloud/axios', () => ({
+	post: jest.fn(),
+	get: jest.fn(),
+	delete: jest.fn(),
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {} }))
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: {},
@@ -53,7 +57,9 @@ async function settle() {
  */
 async function open(documents, preflight) {
 	axios.post.mockResolvedValueOnce({ data: preflight })
-	rendered = await renderStubbed(ShareByLinkDialog, { props: { show: true, documents } })
+	rendered = await renderStubbed(ShareByLinkDialog, {
+		props: { show: true, documents },
+	})
 	await settle()
 	return rendered
 }
@@ -65,7 +71,9 @@ async function open(documents, preflight) {
  */
 function shareButton() {
 	const buttons = rendered.stubs.filter((s) => s.name === 'NcButton')
-	return buttons.filter((s) => s.attrs['data-testid'] === 'share-by-link-submit').pop().attrs
+	return buttons
+		.filter((s) => s.attrs['data-testid'] === 'share-by-link-submit')
+		.pop().attrs
 }
 
 const preflight = {
@@ -91,7 +99,11 @@ describe('ShareByLinkDialog', () => {
 
 		const html = rendered.html()
 		expect(html).not.toMatch(/label-?outside/i)
-		for (const label of ['Link works until', 'Password (optional)', 'Who is the link for?']) {
+		for (const label of [
+			'Link works until',
+			'Password (optional)',
+			'Who is the link for?',
+		]) {
 			expect(html).toContain(`label="${label}"`)
 		}
 	})
@@ -99,18 +111,27 @@ describe('ShareByLinkDialog', () => {
 	it('asks the preflight on open and takes its default expiry', async () => {
 		await open([42], preflight)
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/filinq/api/shares/preflight', { fileIds: [42] })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/filinq/api/shares/preflight',
+			{ fileIds: [42] },
+		)
 		expect(rendered.vm.expiresOn).toBe('2026-11-28')
 		expect(shareButton().disabled).toBe(false)
 	})
 
 	it('keeps the share button disabled for a labelled document until the clerk confirms', async () => {
-		await open([42], { ...preflight, labels: [{ fileId: 42, label: 'Confidential' }] })
+		await open([42], {
+			...preflight,
+			labels: [{ fileId: 42, label: 'Confidential' }],
+		})
 
 		expect(rendered.html()).toContain('share-by-link-label')
 		expect(shareButton().disabled).toBe(true)
 
-		rendered.stubs.filter((s) => s.name === 'NcCheckboxRadioSwitch').pop().attrs['onUpdate:modelValue'](true)
+		rendered.stubs
+			.filter((s) => s.name === 'NcCheckboxRadioSwitch')
+			.pop()
+			.attrs['onUpdate:modelValue'](true)
 		await settle()
 
 		expect(shareButton().disabled).toBe(false)
@@ -119,7 +140,13 @@ describe('ShareByLinkDialog', () => {
 	it('needs a bundle name for several documents and says when the bundle goes over the ceiling', async () => {
 		await open([7, 8], {
 			...preflight,
-			bundle: { files: 2, bytes: 3145728, ceilingBytes: 2097152, exceedsCeiling: true, excluded: [{ name: 'b.pdf', reason: 'ceiling' }] },
+			bundle: {
+				files: 2,
+				bytes: 3145728,
+				ceilingBytes: 2097152,
+				exceedsCeiling: true,
+				excluded: [{ name: 'b.pdf', reason: 'ceiling' }],
+			},
 		})
 
 		expect(rendered.html()).toContain('share-by-link-ceiling')
@@ -134,7 +161,12 @@ describe('ShareByLinkDialog', () => {
 	it('shares once, shows the link and tells the parent', async () => {
 		await open([42], preflight)
 		axios.post.mockResolvedValueOnce({
-			data: { share: { uuid: 's-1' }, url: 'https://cloud.example/s/x', expiresAt: '2026-11-28', expiryShortened: false },
+			data: {
+				share: { uuid: 's-1' },
+				url: 'https://cloud.example/s/x',
+				expiresAt: '2026-11-28',
+				expiryShortened: false,
+			},
 		})
 
 		shareButton().onClick()
@@ -152,7 +184,9 @@ describe('ShareByLinkDialog', () => {
 
 	it("keeps Nextcloud's refusal in the dialog and shows no link", async () => {
 		await open([42], preflight)
-		axios.post.mockRejectedValueOnce({ response: { status: 403, data: { error: 'Sharing is not allowed' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { status: 403, data: { error: 'Sharing is not allowed' } },
+		})
 
 		shareButton().onClick()
 		await settle()

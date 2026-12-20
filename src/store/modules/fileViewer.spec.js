@@ -105,7 +105,18 @@ describe('fileViewer store — add mode & highlight state', () => {
 	// @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-4.1
 	it('setImageRegions() replaces the overlays, guards non-arrays, and close() clears them', () => {
 		const store = useFileViewerStore()
-		const list = [{ index: 0, page: 1, x: 0.1, y: 0.2, w: 0.3, h: 0.1, type: 'BSN', state: 'redact' }]
+		const list = [
+			{
+				index: 0,
+				page: 1,
+				x: 0.1,
+				y: 0.2,
+				w: 0.3,
+				h: 0.1,
+				type: 'BSN',
+				state: 'redact',
+			},
+		]
 		store.setImageRegions(list)
 		expect(store.imageRegions).toEqual(list)
 

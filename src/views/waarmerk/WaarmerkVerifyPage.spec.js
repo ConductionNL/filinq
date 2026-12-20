@@ -12,7 +12,10 @@ import WaarmerkVerifyPage from './WaarmerkVerifyPage.vue'
 import { renderStubbed } from '../../../tests/jest/renderGolden.js'
 import { sha256Hex } from './sha256.js'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { post: jest.fn() },
+}))
 jest.mock('@nextcloud/initial-state', () => ({ loadState: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
@@ -25,9 +28,17 @@ beforeEach(() => {
 })
 
 test('an active seal shows its facts and the check; only the hash is posted', async () => {
-	loadState.mockReturnValue({ status: 'active', code: CODE, organisation: 'Gemeente Demostad', sealedAt: '2026-11-14T10:00:00+00:00', documentName: 'besluit.pdf' })
+	loadState.mockReturnValue({
+		status: 'active',
+		code: CODE,
+		organisation: 'Gemeente Demostad',
+		sealedAt: '2026-11-14T10:00:00+00:00',
+		documentName: 'besluit.pdf',
+	})
 	sha256Hex.mockResolvedValue('ab'.repeat(32))
-	axios.post.mockResolvedValue({ data: { status: 'valid', certificateExpired: false } })
+	axios.post.mockResolvedValue({
+		data: { status: 'valid', certificateExpired: false },
+	})
 	const file = { name: 'besluit.pdf' }
 	const page = await renderStubbed(WaarmerkVerifyPage)
 
@@ -36,7 +47,10 @@ test('an active seal shows its facts and the check; only the hash is posted', as
 	await page.vm.check({ target: { files: [file] } })
 
 	expect(sha256Hex).toHaveBeenCalledWith(file)
-	expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/waarmerk/verify', { code: CODE, sha256: 'ab'.repeat(32) })
+	expect(axios.post).toHaveBeenCalledWith(
+		'/index.php/apps/filinq/api/waarmerk/verify',
+		{ code: CODE, sha256: 'ab'.repeat(32) },
+	)
 	expect(page.vm.resultTitle).toBe('Valid')
 	page.unmount()
 })
@@ -44,7 +58,9 @@ test('an active seal shows its facts and the check; only the hash is posted', as
 test('a mismatch, a failure and an unknown code read as not valid', async () => {
 	loadState.mockReturnValue({ status: 'active', code: CODE })
 	sha256Hex.mockResolvedValue('00'.repeat(32))
-	axios.post.mockResolvedValueOnce({ data: { status: 'hash-mismatch' } }).mockRejectedValueOnce(new Error('429'))
+	axios.post
+		.mockResolvedValueOnce({ data: { status: 'hash-mismatch' } })
+		.mockRejectedValueOnce(new Error('429'))
 	const page = await renderStubbed(WaarmerkVerifyPage)
 
 	await page.vm.check({ target: { files: [{}] } })
@@ -62,7 +78,12 @@ test('a mismatch, a failure and an unknown code read as not valid', async () => 
 })
 
 test('a revoked seal shows the revocation and offers no check', async () => {
-	loadState.mockReturnValue({ status: 'revoked', code: CODE, revokedAt: '2026-11-15', revocationReason: 'document withdrawn after objection' })
+	loadState.mockReturnValue({
+		status: 'revoked',
+		code: CODE,
+		revokedAt: '2026-11-15',
+		revocationReason: 'document withdrawn after objection',
+	})
 	const page = await renderStubbed(WaarmerkVerifyPage)
 
 	expect(page.html()).toContain('This waarmerk has been revoked')

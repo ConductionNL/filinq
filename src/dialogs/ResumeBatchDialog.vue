@@ -8,11 +8,16 @@ Confirms resuming an errored or cancelled batch. Only the files that did not suc
 -->
 
 <template>
-	<CnDialog
-		:name="t('filinq', 'Resume this batch?')"
-		@closing="$emit('cancel')">
+	<CnDialog :name="t('filinq', 'Resume this batch?')" @closing="$emit('cancel')">
 		<template #default>
-			<p>{{ t('filinq', 'Only the files that did not succeed are processed again. Files already anonymized are not anonymized a second time.') }}</p>
+			<p>
+				{{
+					t(
+						'filinq',
+						'Only the files that did not succeed are processed again. Files already anonymized are not anonymized a second time.',
+					)
+				}}
+			</p>
 		</template>
 		<template #actions>
 			<CnDialogActions

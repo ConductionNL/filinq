@@ -82,21 +82,7 @@ class ContentHasher {
 				return null;
 			}
 
-			$handle = $node->fopen('r');
-			if (is_resource($handle) === false) {
-				return null;
-			}
-
-			try {
-				$context = hash_init('sha256');
-				while (hash_update_stream($context, $handle, self::CHUNK_BYTES) > 0) {
-					// Each pass hashes the next chunk.
-				}
-
-				return hash_final($context);
-			} finally {
-				fclose($handle);
-			}
+			return $this->streamHash(file: $node);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ContentHasher] could not read the file to hash it, keeping the document without a hash',
@@ -106,4 +92,32 @@ class ContentHasher {
 		}//end try
 
 	}//end hashOf()
+
+	/**
+	 * The sha256 of a file's content, read in chunks; null when it cannot be opened.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return string|null The hex digest.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-intake-worklist-deadline-and-duplicates/specs/intake-worklist-signals/spec.md#requirement-an-arrival-whose-content-came-before-is-marked-never-refused-req-iws-003
+	 */
+	private function streamHash(File $file): ?string {
+		$handle = $file->fopen('r');
+		if (is_resource($handle) === false) {
+			return null;
+		}
+
+		try {
+			$context = hash_init('sha256');
+			while (hash_update_stream($context, $handle, self::CHUNK_BYTES) > 0) {
+				// Each pass hashes the next chunk.
+			}
+
+			return hash_final($context);
+		} finally {
+			fclose($handle);
+		}
+
+	}//end streamHash()
 }//end class

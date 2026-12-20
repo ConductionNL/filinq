@@ -95,26 +95,8 @@ class SofficeProcessRunner {
 		$exitCode = proc_close($proc);
 
 		if ($outcome['timedOut'] === true) {
-			$this->logger->warning(
-				'[LibreOfficeHeadlessBackend] soffice timed out',
-				[
-					'timeout' => $timeout,
-					'tmpDir' => $tmpDir,
-					'stderr' => substr($stderr, 0, 500),
-				]
-			);
-			throw new ConversionFailedException(
-				message: sprintf('soffice timed out after %d seconds.', $timeout),
-				attempts: [
-					[
-						'name' => $backendName,
-						'available' => true,
-						'supports' => true,
-						'reason' => sprintf('timeout after %d seconds', $timeout),
-					],
-				]
-			);
-		}//end if
+			$this->failOnTimeout(timeout: $timeout, tmpDir: $tmpDir, backendName: $backendName, stderr: $stderr);
+		}
 
 		if ($stderr !== '') {
 			$this->logger->debug(
@@ -129,6 +111,40 @@ class SofficeProcessRunner {
 
 		return $exitCode;
 	}//end run()
+
+	/**
+	 * Log a timed-out soffice run and refuse the conversion.
+	 *
+	 * @param int    $timeout     Timeout in seconds.
+	 * @param string $tmpDir      Temp directory (for logging only).
+	 * @param string $backendName Backend identifier for attempt records.
+	 * @param string $stderr      What soffice wrote on stderr.
+	 *
+	 * @return never
+	 *
+	 * @throws ConversionFailedException Always.
+	 */
+	private function failOnTimeout(int $timeout, string $tmpDir, string $backendName, string $stderr): never {
+		$this->logger->warning(
+			'[LibreOfficeHeadlessBackend] soffice timed out',
+			[
+				'timeout' => $timeout,
+				'tmpDir' => $tmpDir,
+				'stderr' => substr($stderr, 0, 500),
+			]
+		);
+		throw new ConversionFailedException(
+			message: sprintf('soffice timed out after %d seconds.', $timeout),
+			attempts: [
+				[
+					'name' => $backendName,
+					'available' => true,
+					'supports' => true,
+					'reason' => sprintf('timeout after %d seconds', $timeout),
+				],
+			]
+		);
+	}//end failOnTimeout()
 
 	/**
 	 * Launch the subprocess and put its output pipes in non-blocking mode.

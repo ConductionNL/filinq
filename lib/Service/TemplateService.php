@@ -33,10 +33,6 @@ use DateTime;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use RuntimeException;
@@ -206,7 +202,7 @@ class TemplateService implements TemplateServiceInterface {
 		try {
 			$result = $objectService->find(
 				id: $id,
-				options: new ObjectFindOptions(register: $config['register'], schema: $config['schema'])
+				options: (new RegisterOptions())->find(register: $config['register'], schema: $config['schema'])
 			);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			throw new Exception(message: 'Template not found', code: 404);
@@ -313,13 +309,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		$this->registerResolver->validateNamespace(namespace: $data['namespace']);
 
-		if (empty($data['name']) === true) {
-			throw new Exception(message: 'Name is required', code: 400);
-		}
-
-		if (empty($data['content']) === true) {
-			throw new Exception(message: 'Content is required', code: 400);
-		}
+		$this->assertNameAndContent(data: $data);
 
 		if (empty($data['slug']) === false && $this->slugResolver !== null) {
 			$this->slugResolver->assertAvailable(
@@ -334,12 +324,23 @@ class TemplateService implements TemplateServiceInterface {
 		$data['status'] = self::STATUS_DRAFT;
 		unset($data['publishedVersion']);
 
+		return $this->saveTemplate(data: $data);
+	}//end createTemplate()
+
+	/**
+	 * Store a template in the configured register and schema.
+	 *
+	 * @param array $data The template fields.
+	 *
+	 * @return array The stored template.
+	 */
+	private function saveTemplate(array $data): array {
 		$objectService = $this->getObjectService();
 		$config = $this->registerResolver->getRegisterAndSchema();
 
 		$result = $objectService->saveObject(
 			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
+			options: (new RegisterOptions())->save(register: $config['register'], schema: $config['schema'])
 		);
 
 		if (is_object($result) === true
@@ -349,7 +350,27 @@ class TemplateService implements TemplateServiceInterface {
 		}
 
 		return $result;
-	}//end createTemplate()
+	}//end saveTemplate()
+
+	/**
+	 * Refuse a template that has no name or no content.
+	 *
+	 * @param array $data Template data.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception With code 400 when the name or the content is missing.
+	 */
+	private function assertNameAndContent(array $data): void {
+		if (empty($data['name']) === true) {
+			throw new Exception(message: 'Name is required', code: 400);
+		}
+
+		if (empty($data['content']) === true) {
+			throw new Exception(message: 'Content is required', code: 400);
+		}
+
+	}//end assertNameAndContent()
 
 	/**
 	 * Update an existing template with version history
@@ -383,6 +404,41 @@ class TemplateService implements TemplateServiceInterface {
 			throw new Exception(message: 'Template is locked by another user', code: 409);
 		}
 
+		$merged = self::mergedDraft(existing: $existing, data: $data, id: $id);
+
+		$result = $objectService->saveObject(
+			object: $merged,
+			options: (new RegisterOptions())->save(register: $config['register'], schema: $config['schema'])
+		);
+
+		// Snapshot the previous state only once the save has gone through, so
+		// a refused save leaves no version row behind.
+		$this->versionService->createVersion(
+			templateId: $id,
+			templateState: $existing,
+			editor: $editor,
+			changelog: $changelog
+		);
+
+		if (is_object($result) === true
+			&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
+		) {
+			return $result->jsonSerialize();
+		}
+
+		return $result;
+	}//end updateTemplate()
+
+	/**
+	 * The edited template as it is saved: the changes over the stored one, as an unlocked draft.
+	 *
+	 * @param array  $existing The stored template.
+	 * @param array  $data     The changes.
+	 * @param string $id       The template.
+	 *
+	 * @return array The template to save.
+	 */
+	private static function mergedDraft(array $existing, array $data, string $id): array {
 		// Namespace is immutable after creation.
 		unset($data['namespace']);
 		// Only publishTemplate() moves the published version.
@@ -404,28 +460,9 @@ class TemplateService implements TemplateServiceInterface {
 		$merged['lockedBy'] = null;
 		$merged['lockedAt'] = null;
 
-		$result = $objectService->saveObject(
-			object: $merged,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
-		);
+		return $merged;
 
-		// Snapshot the previous state only once the save has gone through, so
-		// a refused save leaves no version row behind.
-		$this->versionService->createVersion(
-			templateId: $id,
-			templateState: $existing,
-			editor: $editor,
-			changelog: $changelog
-		);
-
-		if (is_object($result) === true
-			&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-		) {
-			return $result->jsonSerialize();
-		}
-
-		return $result;
-	}//end updateTemplate()
+	}//end mergedDraft()
 
 	/**
 	 * Update a template without creating a version (used for restore operations)
@@ -455,7 +492,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		$result = $objectService->saveObject(
 			object: $merged,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
+			options: (new RegisterOptions())->save(register: $config['register'], schema: $config['schema'])
 		);
 
 		if (is_object($result) === true
@@ -546,10 +583,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		try {
 			$objectService->deleteObject(
-				new ObjectDeletion(
-					uuid: $id,
-					target: new ObjectFindTarget(register: $config['register'], schema: $config['schema'])
-				)
+				(new RegisterOptions())->deletion(register: $config['register'], schema: $config['schema'], uuid: $id)
 			);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			throw new Exception(message: 'Template not found', code: 404);
@@ -621,7 +655,19 @@ class TemplateService implements TemplateServiceInterface {
 	public function duplicateTemplate(string $id): array {
 		$original = $this->getTemplate(id: $id);
 
-		$duplicateData = [
+		return $this->saveTemplate(data: self::copyOf(original: $original));
+
+	}//end duplicateTemplate()
+
+	/**
+	 * The fields of a template's copy: its own fields under a "(kopie)" name, and its office source.
+	 *
+	 * @param array<string, mixed> $original The template copied.
+	 *
+	 * @return array<string, mixed> The copy's fields.
+	 */
+	private static function copyOf(array $original): array {
+		$copy = [
 			'name' => $original['name'] . ' (kopie)',
 			'description' => $original['description'] ?? '',
 			'content' => $original['content'] ?? '',
@@ -636,26 +682,13 @@ class TemplateService implements TemplateServiceInterface {
 		// can each be edited without touching the other's file.
 		foreach (self::OFFICE_FIELDS as $officeField) {
 			if (array_key_exists($officeField, $original) === true && $original[$officeField] !== null) {
-				$duplicateData[$officeField] = $original[$officeField];
+				$copy[$officeField] = $original[$officeField];
 			}
 		}
 
-		$objectService = $this->getObjectService();
-		$config = $this->registerResolver->getRegisterAndSchema();
+		return $copy;
 
-		$result = $objectService->saveObject(
-			object: $duplicateData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
-		);
-
-		if (is_object($result) === true
-			&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-		) {
-			return $result->jsonSerialize();
-		}
-
-		return $result;
-	}//end duplicateTemplate()
+	}//end copyOf()
 
 	/**
 	 * Acquire an edit lock on a template

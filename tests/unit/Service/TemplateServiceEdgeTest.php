@@ -39,9 +39,11 @@ use Psr\Container\ContainerInterface;
 
 /**
  * @covers \OCA\Filinq\Service\TemplateService
+ * @uses \OCA\Filinq\Service\Support\OpenRegisterAccess
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class TemplateServiceEdgeTest extends TestCase {
 
 	/**

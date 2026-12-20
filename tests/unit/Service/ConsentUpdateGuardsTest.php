@@ -121,8 +121,7 @@ class ConsentUpdateGuardsTest extends TestCase {
 
 		return new ConsentUpdateHandler(
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $container,
-			appManager: $appManager
+			objects: new \OCA\Filinq\Service\DocumentObjectServiceResolver($container, $appManager)
 		);
 	}//end handler()
 

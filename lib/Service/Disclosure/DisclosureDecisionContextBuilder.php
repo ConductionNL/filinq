@@ -111,8 +111,34 @@ class DisclosureDecisionContextBuilder {
 			$documents = [];
 		}
 
+		[$built, $documentProblems] = $this->documents(documents: $documents, allowRetiredGrounds: $allowRetiredGrounds);
+		$problems = array_merge($problems, $documentProblems);
+
+		if ($problems !== []) {
+			throw new DisclosureDecisionContractException(problems: array_values(array_unique($problems)));
+		}
+
+		$wooDecision['documents'] = $built;
+
+		return $wooDecision;
+	}//end build()
+
+	/**
+	 * Every document checked, its grounds resolved, and inventory numbers checked for reuse.
+	 *
+	 * @param array<int, mixed> $documents           The decision's documents.
+	 * @param bool              $allowRetiredGrounds Whether a retired ground may be cited.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, string>} The documents and their problems.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Passed through to document(); see build().
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-woo-request-workflow/specs/woo-request-workflow/spec.md#requirement-the-woo-decision-data-contract-is-checked-before-anything-is-rendered-req-ddwrw-010
+	 */
+	private function documents(array $documents, bool $allowRetiredGrounds): array {
 		$seen = [];
 		$built = [];
+		$problems = [];
 		foreach ($documents as $position => $document) {
 			$label = 'Document ' . ($position + 1);
 			if (is_array($document) === false) {
@@ -135,14 +161,8 @@ class DisclosureDecisionContextBuilder {
 			$built[] = $document;
 		}//end foreach
 
-		if ($problems !== []) {
-			throw new DisclosureDecisionContractException(problems: array_values(array_unique($problems)));
-		}
-
-		$wooDecision['documents'] = $built;
-
-		return $wooDecision;
-	}//end build()
+		return [$built, $problems];
+	}//end documents()
 
 	/**
 	 * The problems with the decision's own keys.
@@ -204,7 +224,28 @@ class DisclosureDecisionContextBuilder {
 			$problems[] = $label . ' is assessed ' . $assessment . ' but cites no ground.';
 		}
 
-		$document['grounds'] = [];
+		[$document['grounds'], $groundProblems] = $this->resolvedGrounds(label: $label, codes: $codes, allowRetiredGrounds: $allowRetiredGrounds);
+		$problems = array_merge($problems, $groundProblems);
+
+		return [$document, $problems];
+	}//end document()
+
+	/**
+	 * The cited grounds resolved to code, article and label; an unknown or retired one is a problem.
+	 *
+	 * @param string             $label               How the problems name the document.
+	 * @param array<int, string> $codes               The cited ground codes.
+	 * @param bool               $allowRetiredGrounds Whether a retired ground may be cited.
+	 *
+	 * @return array{0: array<int, array{code: string, article: string, label: string}>, 1: array<int, string>} The grounds and the problems.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Passed through from build(); see there.
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-woo-request-workflow/specs/woo-request-workflow/spec.md#requirement-grounds-are-printed-by-label-and-article-never-as-a-bare-code-req-ddwrw-011
+	 */
+	private function resolvedGrounds(string $label, array $codes, bool $allowRetiredGrounds): array {
+		$grounds  = [];
+		$problems = [];
 		foreach ($codes as $code) {
 			$ground = $this->grounds->byCode(code: $code);
 			if ($ground === null) {
@@ -217,15 +258,15 @@ class DisclosureDecisionContextBuilder {
 				continue;
 			}
 
-			$document['grounds'][] = [
+			$grounds[] = [
 				'code' => $code,
 				'article' => (string)($ground['article'] ?? ''),
 				'label' => (string)($ground['label'] ?? ''),
 			];
 		}
 
-		return [$document, $problems];
-	}//end document()
+		return [$grounds, $problems];
+	}//end resolvedGrounds()
 
 	/**
 	 * Whether a value is a date (`Y-m-d`, optionally with a time).

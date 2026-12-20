@@ -166,35 +166,7 @@ class FileListingService implements FileListingServiceInterface {
 	 */
 	public function listProcessedFiles(): array {
 		try {
-			// Ensures the user is authenticated (throws otherwise).
-			$this->fileUploadService->getCurrentUserId();
-			$filinqFolder = $this->fileUploadService->getFilinqFolder();
-
-			$files = $filinqFolder->getDirectoryListing();
-			$entityRelationMapper = $this->entityStatsService->tryGetEntityRelationMapper();
-			$riskLevelService = $this->entityStatsService->tryGetRiskLevelService();
-
-			$result = [];
-			foreach ($files as $file) {
-				if ($file instanceof \OCP\Files\File === false) {
-					continue;
-				}
-
-				$result[] = $this->buildFileInfo(
-					file: $file,
-					entityRelationMapper: $entityRelationMapper,
-					riskLevelService: $riskLevelService
-				);
-			}
-
-			usort(
-				$result,
-				function ($left, $right) {
-					return $right['modified'] - $left['modified'];
-				}
-			);
-
-			return $result;
+			return $this->processedFileInfos();
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Failed to list processed files: ' . $e->getMessage(),
@@ -205,9 +177,51 @@ class FileListingService implements FileListingServiceInterface {
 				$e->getCode(),
 				$e
 			);
-		}//end try
+		}
 
 	}//end listProcessedFiles()
+
+	/**
+	 * The file info of every file in the current user's Filinq folder, newest first.
+	 *
+	 * @return array<int, array<string, mixed>> Array of file info
+	 *
+	 * @throws Exception When the user is not authenticated or the folder cannot be read.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function processedFileInfos(): array {
+		// Ensures the user is authenticated (throws otherwise).
+		$this->fileUploadService->getCurrentUserId();
+		$filinqFolder = $this->fileUploadService->getFilinqFolder();
+
+		$files = $filinqFolder->getDirectoryListing();
+		$entityRelationMapper = $this->entityStatsService->tryGetEntityRelationMapper();
+		$riskLevelService = $this->entityStatsService->tryGetRiskLevelService();
+
+		$result = [];
+		foreach ($files as $file) {
+			if ($file instanceof \OCP\Files\File === false) {
+				continue;
+			}
+
+			$result[] = $this->buildFileInfo(
+				file: $file,
+				entityRelationMapper: $entityRelationMapper,
+				riskLevelService: $riskLevelService
+			);
+		}
+
+		usort(
+			$result,
+			function ($left, $right) {
+				return $right['modified'] - $left['modified'];
+			}
+		);
+
+		return $result;
+
+	}//end processedFileInfos()
 
 	#[McpTool(
 		name: 'getDocumentStatus',

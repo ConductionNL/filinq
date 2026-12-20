@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
 use OCA\Filinq\Service\Redaction\EngineRedactionProfile;
 use OCP\IAppConfig;
@@ -175,7 +176,7 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	 * @param string                                               $documentType The document type.
 	 * @param array{anonymize: array<string>, keep: array<string>} $profile      The profile.
 	 *
-	 * @throws \InvalidArgumentException When the type is empty or the profile lacks its two lists.
+	 * @throws InvalidArgumentException When the type is empty or the profile lacks its two lists.
 	 *
 	 * @return void
 	 *
@@ -185,7 +186,7 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 		$type = trim($documentType);
 		$normalised = $this->normalised(candidate: $profile);
 		if ($type === '' || $normalised === null) {
-			throw new \InvalidArgumentException('A profile needs a document type and both an anonymize and a keep list');
+			throw new InvalidArgumentException('A profile needs a document type and both an anonymize and a keep list');
 		}
 
 		$profiles = $this->typeProfiles();

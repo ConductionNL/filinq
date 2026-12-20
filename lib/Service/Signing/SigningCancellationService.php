@@ -124,16 +124,7 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 		}
 
 		if ($this->requests->isValidTransition(currentStatus: $status, newStatus: 'CANCELLED') === false) {
-			$this->recordAttempt(uid: $uid, requestId: $requestId, outcome: 'refused-final-state', detail: $status);
-			$state = 'is ' . strtolower($status);
-			if ($status === '') {
-				$state = 'has no status';
-			}
-
-			throw new SigningCancellationRefusedException(
-				message: 'This signing request ' . $state . ' and can no longer be withdrawn.',
-				code: SigningCancellationRefusedException::FINAL_STATE
-			);
+			$this->refuseFinalState(uid: $uid, requestId: $requestId, status: $status);
 		}
 
 		$this->withdrawAtProvider(uid: $uid, requestId: $requestId, request: $request);
@@ -159,6 +150,33 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 			'alreadyCancelled' => false,
 		];
 	}//end cancel()
+
+	/**
+	 * Record and refuse a withdrawal of a request whose state no longer allows it.
+	 *
+	 * @param string $uid       The acting user id.
+	 * @param string $requestId The signing request id.
+	 * @param string $status    The request's status, upper case.
+	 *
+	 * @return never
+	 *
+	 * @throws SigningCancellationRefusedException Always, with code FINAL_STATE.
+	 *
+	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 */
+	private function refuseFinalState(string $uid, string $requestId, string $status): never {
+		$this->recordAttempt(uid: $uid, requestId: $requestId, outcome: 'refused-final-state', detail: $status);
+		$state = 'is ' . strtolower($status);
+		if ($status === '') {
+			$state = 'has no status';
+		}
+
+		throw new SigningCancellationRefusedException(
+			message: 'This signing request ' . $state . ' and can no longer be withdrawn.',
+			code: SigningCancellationRefusedException::FINAL_STATE
+		);
+
+	}//end refuseFinalState()
 
 	/**
 	 * The request, when the actor created it; otherwise the one refusal, recorded.

@@ -4,7 +4,10 @@
 -->
 <template>
 	<section class="waiting-for-me" data-testid="waiting-for-me">
-		<div class="waiting-for-me__choice" role="group" :aria-label="t('filinq', 'Show')">
+		<div
+			class="waiting-for-me__choice"
+			role="group"
+			:aria-label="t('filinq', 'Show')">
 			<NcButton
 				:variant="view === 'mine' ? 'primary' : 'secondary'"
 				:aria-pressed="view === 'mine' ? 'true' : 'false'"
@@ -31,10 +34,15 @@
 				{{ t('filinq', 'Nothing is waiting for you') }}
 			</p>
 			<ul v-else>
-				<li v-for="row in waiting" :key="row.key" class="waiting-for-me__item">
+				<li
+					v-for="row in waiting"
+					:key="row.key"
+					class="waiting-for-me__item">
 					<span>{{ row.name }}</span>
 					<span class="waiting-for-me__reason">{{ row.reason }}</span>
-					<span v-if="row.since" class="waiting-for-me__since">{{ row.since }}</span>
+					<span v-if="row.since" class="waiting-for-me__since">{{
+						row.since
+					}}</span>
 				</li>
 			</ul>
 		</template>
@@ -43,11 +51,21 @@
 				{{ t('filinq', 'You have not created any document records yet') }}
 			</p>
 			<ul v-else>
-				<li v-for="row in records" :key="row.key" class="waiting-for-me__item">
+				<li
+					v-for="row in records"
+					:key="row.key"
+					class="waiting-for-me__item">
 					<span>{{ row.name }}</span>
 					<span class="waiting-for-me__reason">{{ row.status }}</span>
 					<span class="waiting-for-me__since">
-						{{ n('filinq', 'On %n record', 'On %n records', row.linkedTo) }}
+						{{
+							n(
+								'filinq',
+								'On %n record',
+								'On %n records',
+								row.linkedTo,
+							)
+						}}
 					</span>
 				</li>
 			</ul>
@@ -110,10 +128,14 @@ export default {
 			this.error = ''
 			try {
 				if (this.view === 'waiting') {
-					const { data } = await axios.get(generateUrl('/apps/filinq/api/documents/waiting'))
+					const { data } = await axios.get(
+						generateUrl('/apps/filinq/api/documents/waiting'),
+					)
 					this.waiting = waitingRows(data.results)
 				} else {
-					const { data } = await axios.get(generateUrl('/apps/filinq/api/case-documents/mine'))
+					const { data } = await axios.get(
+						generateUrl('/apps/filinq/api/case-documents/mine'),
+					)
 					this.records = recordRows(data.results)
 				}
 			} catch {

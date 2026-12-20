@@ -331,25 +331,7 @@ class DocumentGuard {
 
 		try {
 			file_put_contents($path, $file->getContent());
-
-			$zip = new ZipArchive();
-			if ($zip->open($path) !== true) {
-				// Not a zip at all: no OOXML package, so no vbaProject to find.
-				return false;
-			}
-
-			$found = false;
-			for ($i = 0; $i < $zip->numFiles; $i++) {
-				$name = strtolower((string)$zip->getNameIndex($i));
-				if (str_contains($name, 'vbaproject.bin') === true) {
-					$found = true;
-					break;
-				}
-			}
-
-			$zip->close();
-
-			return $found;
+			return $this->packageHasVbaProject(path: $path);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[DocumentGuard] could not inspect a package for macros; treating it as macro-bearing',
@@ -358,15 +340,67 @@ class DocumentGuard {
 
 			return true;
 		} finally {
-			// The temp file is ours and may already be gone if the write never
-			// happened; a failure to remove it is not a reason to fail the
-			// guard, but suppressing the diagnostic entirely hides a full disk.
-			if (file_exists($path) === true && unlink($path) === false) {
-				$this->logger->warning(
-					message: '[DocumentGuard] could not remove a temporary package copy',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'path' => $path]
-				);
-			}
+			$this->removeTemp(path: $path);
 		}
 	}//end carriesMacros()
+
+	/**
+	 * Whether the package at a path holds a vbaProject; a file that is not a zip holds none.
+	 *
+	 * @param string $path The package copy.
+	 *
+	 * @return bool True when a vbaProject is present.
+	 */
+	private function packageHasVbaProject(string $path): bool {
+		$zip = new ZipArchive();
+		if ($zip->open($path) !== true) {
+			// Not a zip at all: no OOXML package, so no vbaProject to find.
+			return false;
+		}
+
+		$found = $this->hasVbaProject(zip: $zip);
+		$zip->close();
+
+		return $found;
+
+	}//end packageHasVbaProject()
+
+	/**
+	 * Remove a temporary package copy, logging (not failing) when it cannot be removed.
+	 *
+	 * @param string $path The temp file.
+	 *
+	 * @return void
+	 */
+	private function removeTemp(string $path): void {
+		// The temp file is ours and may already be gone if the write never
+		// happened; a failure to remove it is not a reason to fail the
+		// guard, but suppressing the diagnostic entirely hides a full disk.
+		if (file_exists($path) === true && unlink($path) === false) {
+			$this->logger->warning(
+				message: '[DocumentGuard] could not remove a temporary package copy',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'path' => $path]
+			);
+		}
+
+	}//end removeTemp()
+
+	/**
+	 * Whether an open package lists a `vbaProject.bin` part, in any folder or casing.
+	 *
+	 * @param ZipArchive $zip The open package.
+	 *
+	 * @return bool True when a VBA project part is present.
+	 */
+	private function hasVbaProject(ZipArchive $zip): bool {
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$name = strtolower((string)$zip->getNameIndex($i));
+			if (str_contains($name, 'vbaproject.bin') === true) {
+				return true;
+			}
+		}
+
+		return false;
+
+	}//end hasVbaProject()
 }//end class

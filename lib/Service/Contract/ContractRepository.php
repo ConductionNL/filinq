@@ -108,21 +108,17 @@ class ContractRepository implements ContractRepositoryInterface {
 	 */
 	public function save(array $contract, ?string $uuid=null): array {
 		unset($contract['uuid'], $contract['@self'], $contract['id']);
-		$arguments = [
-			'object'   => $contract,
-			'register' => IntakeRepository::REGISTER,
-			'schema'   => self::SCHEMA,
-		];
-		if ($uuid !== null && $uuid !== '') {
-			$arguments['uuid'] = $uuid;
+		$target = $uuid;
+		if ($uuid === '') {
+			$target = null;
 		}
 
 		try {
 			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $contract,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {

@@ -242,11 +242,15 @@ describe('destruction lists', () => {
 			return Promise.resolve({ id: 47, title: ' ' })
 		})
 
-		expect(await loadTitles('schemas', ['45', '45', '46', '47', '', 9], read)).toEqual({
+		expect(
+			await loadTitles('schemas', ['45', '45', '46', '47', '', 9], read),
+		).toEqual({
 			45: 'Generated Document',
 		})
 		expect(read).toHaveBeenCalledTimes(3)
-		expect(read).toHaveBeenCalledWith('/index.php/apps/openregister/api/schemas/45')
+		expect(read).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/schemas/45',
+		)
 		expect(await loadTitles('registers', null, read)).toEqual({})
 	})
 
@@ -254,8 +258,12 @@ describe('destruction lists', () => {
 	it('reads titles through OpenRegister by default', async () => {
 		get.mockResolvedValueOnce({ data: { title: 'Filinq Register' } })
 
-		expect(await loadTitles('registers', ['26'])).toEqual({ 26: 'Filinq Register' })
-		expect(get).toHaveBeenCalledWith('/index.php/apps/openregister/api/registers/26')
+		expect(await loadTitles('registers', ['26'])).toEqual({
+			26: 'Filinq Register',
+		})
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/registers/26',
+		)
 	})
 
 	// @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-5.1

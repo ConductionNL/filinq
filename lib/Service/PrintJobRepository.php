@@ -180,8 +180,23 @@ class PrintJobRepository implements PrintJobRepositoryInterface {
 			);
 		}
 
+		return $this->ownJobsNewestFirst(rows: (array) $results, userId: $userId);
+
+	}//end findForUser()
+
+	/**
+	 * The jobs among the rows that the user requested, newest first.
+	 *
+	 * @param array<int|string, mixed> $rows   The rows the search returned.
+	 * @param string                   $userId The requester, not empty.
+	 *
+	 * @return array<int, array<string, mixed>> The user's own jobs, newest first.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-print-jobs-in-the-app/tasks.md#task-1.3
+	 */
+	private function ownJobsNewestFirst(array $rows, string $userId): array {
 		$jobs = [];
-		foreach ((array) $results as $result) {
+		foreach ($rows as $result) {
 			$job = $this->storedFields(row: $result);
 			// The filter is the search's; the owner check is ours, so a search
 			// that ignored the filter still lists nobody else's job.
@@ -197,5 +212,5 @@ class PrintJobRepository implements PrintJobRepositoryInterface {
 
 		return $jobs;
 
-	}//end findForUser()
+	}//end ownJobsNewestFirst()
 }//end class

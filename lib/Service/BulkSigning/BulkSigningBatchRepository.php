@@ -82,17 +82,17 @@ class BulkSigningBatchRepository {
 	 */
 	public function save(array $batch, ?string $uuid = null): array {
 		unset($batch['uuid']);
-		$arguments = ['object' => $batch, 'register' => IntakeRepository::REGISTER, 'schema' => self::SCHEMA];
+		$target = null;
 		if ($uuid !== null && $uuid !== '') {
-			$arguments['uuid'] = $uuid;
+			$target = $uuid;
 		}
 
 		try {
 			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $batch,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {

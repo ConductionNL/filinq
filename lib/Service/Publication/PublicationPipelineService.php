@@ -52,20 +52,6 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 	public const CFG_DEFAULT_PUBLISHER = 'woo.default_publisher';
 
 	/**
-	 * The fields one bulk action may set on a selection.
-	 *
-	 * @var array<int, string>
-	 */
-	public const BULK_FIELDS = ['wooCategory', 'documentsoort', 'publisher'];
-
-	/**
-	 * Statuses past handoff: a bulk change skips them.
-	 *
-	 * @var array<int, string>
-	 */
-	public const PAST_HANDOFF = ['handed_off', 'published', 'depublication_requested', 'depublished'];
-
-	/**
 	 * Why a hand-off is refused by an OpenCatalogi whose publication has no document type field.
 	 *
 	 * @var string
@@ -87,6 +73,13 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 	];
 
 	/**
+	 * The rules of a bulk change and of the destroyed-source match.
+	 *
+	 * @var PublicationRecordRules
+	 */
+	private readonly PublicationRecordRules $selection;
+
+	/**
 	 * Constructor
 	 *
 	 * @param PublicationStore           $store      Records, log and the platform object
@@ -106,6 +99,7 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 		private readonly ITimeFactory $clock,
 		private readonly ?PublicationPipelineSources $sources = null,
 	) {
+		$this->selection = new PublicationRecordRules();
 
 	}//end __construct()
 
@@ -137,7 +131,7 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 				'documentFileRef' => $documentFileRef,
 				'dossierRef' => $dossierRef,
 				'status' => 'draft',
-			] + $this->defaultPublisher()
+			] + ($this->sources?->defaultPublisher() ?? [])
 		);
 		$this->log(record: $record, action: 'created', actor: $actor, details: '');
 
@@ -229,56 +223,18 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-a-coordinator-fills-one-value-on-a-selection-req-wmw-002
 	 */
 	public function updateMetadataMany(array $records, array $values, string $actor): array {
-		$metadata = $this->bulkValues(values: $values);
+		$metadata = $this->selection->values(values: $values);
 		$this->assertKnownCategory(category: (string) ($metadata['wooCategory'] ?? ''));
 
-		$outcome = ['updated' => [], 'skipped' => []];
-		foreach ($records as $record) {
-			$uuid = (string) ($record['uuid'] ?? '');
-			if (in_array((string) ($record['status'] ?? ''), self::PAST_HANDOFF, true) === true) {
-				$outcome['skipped'][] = ['uuid' => $uuid, 'reason' => 'already handed off'];
-				continue;
-			}
-
-			$outcome['updated'][] = $this->updateMetadata(record: $record, metadata: $metadata, actor: $actor);
+		$selection = $this->selection->partition(records: $records);
+		$updated   = [];
+		foreach ($selection['targets'] as $record) {
+			$updated[] = $this->updateMetadata(record: $record, metadata: $metadata, actor: $actor);
 		}
 
-		return $outcome;
+		return ['updated' => $updated, 'skipped' => $selection['skipped']];
 
 	}//end updateMetadataMany()
-
-	/**
-	 * The values a bulk action may set, checked before any record is touched.
-	 *
-	 * @param array<string, mixed> $values The requested values.
-	 *
-	 * @return array<string, string> The values to write.
-	 *
-	 * @throws InvalidArgumentException When a field is not bulk-settable or a value is blank.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-a-coordinator-fills-one-value-on-a-selection-req-wmw-002
-	 */
-	private function bulkValues(array $values): array {
-		if ($values === []) {
-			throw new InvalidArgumentException('Name at least one field to set', 400);
-		}
-
-		$metadata = [];
-		foreach ($values as $field => $value) {
-			if (in_array($field, self::BULK_FIELDS, true) === false) {
-				throw new InvalidArgumentException('This field cannot be set on a selection: ' . $field, 400);
-			}
-
-			if (is_scalar($value) === false || trim((string) $value) === '') {
-				throw new InvalidArgumentException('A value for ' . $field . ' is required', 400);
-			}
-
-			$metadata[$field] = trim((string) $value);
-		}
-
-		return $metadata;
-
-	}//end bulkValues()
 
 	/**
 	 * Refuse a Woo category that is not in OpenCatalogi's TOOI list.
@@ -292,34 +248,12 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-a-coordinator-fills-one-value-on-a-selection-req-wmw-002
 	 */
 	private function assertKnownCategory(string $category): void {
-		$codes = array_column($this->platform->categories(), 'code');
-		if ($category !== '' && $codes !== [] && in_array($category, $codes, true) === false) {
-			throw new InvalidArgumentException('Unknown Woo information category: ' . $category, 400);
-		}
+		$this->selection->assertKnownCategory(
+			category: $category,
+			codes: array_column($this->platform->categories(), 'code')
+		);
 
 	}//end assertKnownCategory()
-
-	/**
-	 * The default publisher for a new record, when an admin set one.
-	 *
-	 * @return array<string, string> `['publisher' => uri]`, or [] when none is set.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-new-records-start-with-the-organisations-publisher-req-wmw-003
-	 */
-	private function defaultPublisher(): array {
-		$config = $this->sources?->config;
-		if ($config === null) {
-			return [];
-		}
-
-		$publisher = trim($config->getValueString('filinq', self::CFG_DEFAULT_PUBLISHER, ''));
-		if ($publisher === '') {
-			return [];
-		}
-
-		return ['publisher' => $publisher];
-
-	}//end defaultPublisher()
 
 	/**
 	 * A handed-off record whose category changed moves its publication to
@@ -367,17 +301,7 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 		}
 
 		$record = $this->evaluate(record: $record, actor: $actor);
-		$missing = array_values(
-			array_filter(['officieleTitel', 'wooCategory', 'publicatiedatum'], static fn (string $f): bool => (string) ($record[$f] ?? '') === '')
-		);
-		if ($record['status'] !== 'ready' || $missing !== []) {
-			$reasons = (array) $record['readinessReasons'];
-			if ($missing !== []) {
-				$reasons[] = 'Missing Woo metadata: ' . implode(', ', $missing);
-			}
-
-			throw new PublicationNotReadyException(reasons: $reasons);
-		}
+		self::assertReady(record: $record);
 
 		// The publication carries OpenCatalogi's own category code, which its
 		// category sitemaps match on; a record from before the codes holds the
@@ -411,6 +335,34 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 		return $this->sync(record: $record);
 
 	}//end handoff()
+
+	/**
+	 * Refuse a record that is not ready or lacks its Woo metadata.
+	 *
+	 * @param array<string, mixed> $record The evaluated record.
+	 *
+	 * @return void
+	 *
+	 * @throws PublicationNotReadyException With the readiness reasons and any missing metadata.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.3
+	 */
+	private static function assertReady(array $record): void {
+		$missing = array_values(
+			array_filter(['officieleTitel', 'wooCategory', 'publicatiedatum'], static fn (string $f): bool => (string) ($record[$f] ?? '') === '')
+		);
+		if ($record['status'] === 'ready' && $missing === []) {
+			return;
+		}
+
+		$reasons = (array) $record['readinessReasons'];
+		if ($missing !== []) {
+			$reasons[] = 'Missing Woo metadata: ' . implode(', ', $missing);
+		}
+
+		throw new PublicationNotReadyException(reasons: $reasons);
+
+	}//end assertReady()
 
 	/**
 	 * Hand on the destruction date the retention surface finds for the document.
@@ -501,17 +453,7 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 
 		$reason = trim('Source document destroyed ' . trim($detail));
 		$withdrawn = [];
-		foreach ($this->store->listRecords() as $record) {
-			$document = (string) ($record['documentFileRef'] ?? '');
-			$dossier = (string) ($record['dossierRef'] ?? '');
-			if (in_array($document, $refs, true) === false && in_array($dossier, $refs, true) === false) {
-				continue;
-			}
-
-			if (in_array($record['status'] ?? '', ['handed_off', 'published'], true) === false) {
-				continue;
-			}
-
+		foreach ($this->selection->referencing(records: $this->store->listRecords(), refs: $refs) as $record) {
 			$withdrawn[] = $this->withdraw(record: $record, reason: $reason, actor: 'system');
 		}
 
@@ -565,18 +507,10 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.4
 	 */
 	public function sync(array $record): array {
-		$today = $this->now()->format('Y-m-d');
-		$status = (string) ($record['status'] ?? '');
-		$next = null;
-		if ($status === 'handed_off' && (string) ($record['publicatiedatum'] ?? '9999') <= $today) {
-			$next = 'published';
-		}
-
-		$requestedAt = (string) ($record['depublicationRequestedAt'] ?? '9999');
-		if ($status === 'depublication_requested' && $requestedAt <= $this->now()->format(DateTimeInterface::ATOM)) {
-			$next = 'depublished';
-		}
-
+		$next = $this->selection->nextStatus(
+			record: $record,
+			clock: ['today' => $this->now()->format('Y-m-d'), 'now' => $this->now()->format(DateTimeInterface::ATOM)]
+		);
 		if ($next === null) {
 			return $record;
 		}

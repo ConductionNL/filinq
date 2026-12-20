@@ -411,6 +411,27 @@ class SubjectErasureRunTest extends TestCase {
 	}//end testAStoppedRunSaysWhereAndResumes()
 
 	/**
+	 * A first run after the preview starts at the first document, whatever
+	 * progress the request still carries: only a stopped run resumes.
+	 *
+	 * @return void
+	 */
+	public function testAFreshRunIgnoresStaleProgress(): void {
+		$services = $this->erasure();
+		$uuid = $this->placed(services: $services);
+		$services['service']->preview(uuid: $uuid, userId: 'petra');
+		$this->rows['subjectErasureRequest'][$uuid]['progress'] = ['documentsTotal' => 2, 'documentsDone' => 2, 'lastDocument' => '12', 'occurrencesErased' => 3];
+
+		$outcome = $services['run']->run(uuid: $uuid, userId: 'petra');
+
+		$this->assertSame('completed', $outcome['request']['status']);
+		$this->assertStringNotContainsString(self::PERSON, $this->files[11]['content']);
+		$started = array_values(array_filter($this->auditEntries, static fn (array $entry): bool => $entry[0] === SubjectErasureAudit::ACTION_RUN_STARTED));
+		$this->assertSame('', $started[0][2]['resumeAt']);
+
+	}//end testAFreshRunIgnoresStaleProgress()
+
+	/**
 	 * No start entry, no run.
 	 *
 	 * @return void
@@ -507,6 +528,57 @@ class SubjectErasureRunTest extends TestCase {
 		$this->assertSame([], $this->rows['subjectErasureRequest'][$uuid]['excluded']);
 
 	}//end testAMalformedExclusionIsRefused()
+
+	/**
+	 * A received request audits how many identifiers and which ground it holds, and names the requester.
+	 *
+	 * @return void
+	 */
+	public function testAReceivedRequestIsAuditedWithItsIdentifierCountAndGround(): void {
+		$services = $this->erasure();
+		$uuid = $this->placed(services: $services);
+
+		[$action, , $context] = $this->auditEntries[0];
+		$this->assertSame(SubjectErasureAudit::ACTION_REQUESTED, $action);
+		$this->assertSame(2, $context['identifierCount']);
+		$this->assertSame('AVG artikel 17 lid 1 onder a', $context['ground']);
+		$this->assertSame('petra', $this->rows['subjectErasureRequest'][$uuid]['requester']);
+
+	}//end testAReceivedRequestIsAuditedWithItsIdentifierCountAndGround()
+
+	/**
+	 * A named requester is kept but capped at 255 characters.
+	 *
+	 * @return void
+	 */
+	public function testANamedRequesterIsCappedAt255Characters(): void {
+		$services = $this->erasure();
+		$request = $services['service']->create(
+			input: ['subject' => self::PERSON, 'ground' => 'art. 17', 'requester' => str_repeat('r', 300)],
+			userId: 'petra'
+		);
+
+		$this->assertSame(str_repeat('r', 255), $this->rows['subjectErasureRequest'][(string) $request['uuid']]['requester']);
+
+	}//end testANamedRequesterIsCappedAt255Characters()
+
+	/**
+	 * A request without a subject or a legal ground is refused and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testARequestWithoutSubjectOrGroundIsRefused(): void {
+		$services = $this->erasure();
+
+		foreach ([['subject' => ' ', 'ground' => 'art. 17'], ['subject' => self::PERSON, 'ground' => ' ']] as $input) {
+			$refusal = $this->refusal(fn () => $services['service']->create(input: $input, userId: 'petra'));
+
+			$this->assertSame(SubjectErasureRefusedException::REASON_INVALID, $refusal->getReason());
+		}
+
+		$this->assertSame([], ($this->rows['subjectErasureRequest'] ?? []));
+
+	}//end testARequestWithoutSubjectOrGroundIsRefused()
 
 	/**
 	 * Asking for the certificate before the run is refused as not found.

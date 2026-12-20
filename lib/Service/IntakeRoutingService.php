@@ -102,21 +102,36 @@ class IntakeRoutingService implements IntakeRoutingServiceInterface {
 
 		$existing = $this->find(declaringApp: $declaringApp, typeReference: $typeReference);
 
+		$this->store(declaration: $declaration, existing: $existing);
+
+		return $declaration;
+
+	}//end declare()
+
+	/**
+	 * Write a routing declaration, over the one already stored for this record type.
+	 *
+	 * @param array<string, mixed>      $declaration The declaration.
+	 * @param array<string, mixed>|null $existing    The stored declaration, or null when there is none.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the write fails.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
+	 */
+	private function store(array $declaration, ?array $existing): void {
 		try {
-			$arguments = [
-				'object' => $declaration,
-				'register' => IntakeRepository::REGISTER,
-				'schema' => self::SCHEMA,
-			];
+			$target = null;
 			if ($existing !== null && ($existing['uuid'] ?? '') !== '') {
-				$arguments['uuid'] = (string)$existing['uuid'];
+				$target = (string)$existing['uuid'];
 			}
 
 			$this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $declaration,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {
@@ -127,9 +142,7 @@ class IntakeRoutingService implements IntakeRoutingServiceInterface {
 			);
 		}
 
-		return $declaration;
-
-	}//end declare()
+	}//end store()
 
 	/**
 	 * The routing that applies to one record type.

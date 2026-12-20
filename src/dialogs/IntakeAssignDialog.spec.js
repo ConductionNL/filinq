@@ -13,7 +13,9 @@ const { nextTick } = require('vue')
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			key in vars ? String(vars[key]) : m,
+		),
 }))
 jest.mock('@nextcloud/router', () => ({
 	generateUrl: (url, params = {}) =>
@@ -54,7 +56,12 @@ async function mountDialog(props = {}) {
 	const onConfirm = jest.fn()
 	const onCancel = jest.fn()
 	rendered = await renderStubbed(IntakeAssignDialog, {
-		props: { document: { subject: 'Invoice 12' }, onConfirm, onCancel, ...props },
+		props: {
+			document: { subject: 'Invoice 12' },
+			onConfirm,
+			onCancel,
+			...props,
+		},
 	})
 	return { ...rendered, onConfirm, onCancel }
 }
@@ -70,7 +77,9 @@ const child = (wrapper, name) => wrapper.stubs.find((s) => s.name === name).attr
 const select = (wrapper) => child(wrapper, 'NcSelect')
 const actions = (wrapper) => child(wrapper, 'CnDialogActions')
 const picker = (wrapper) => child(wrapper, 'CnRegisterSchemaSelect')
-const text = (wrapper, selector) => wrapper.vm.$el.querySelector(selector)?.textContent.trim()
+function text(wrapper, selector) {
+	return wrapper.vm.$el.querySelector(selector)?.textContent.trim()
+}
 
 /**
  * Pick a register and a schema through the picker.
@@ -111,7 +120,9 @@ describe('IntakeAssignDialog', () => {
 		const wrapper = await mountDialog()
 
 		expect(text(wrapper, 'p')).toBe('Pick the record "Invoice 12" belongs to.')
-		expect(select(wrapper).placeholder).toBe('Pick a register and a schema first')
+		expect(select(wrapper).placeholder).toBe(
+			'Pick a register and a schema first',
+		)
 		expect(select(wrapper).disabled).toBe(true)
 		expect(actions(wrapper).canSubmit).toBe(false)
 		expect(axios.get).not.toHaveBeenCalled()
@@ -124,7 +135,9 @@ describe('IntakeAssignDialog', () => {
 
 	it('falls back to "this document" when the document has no subject', async () => {
 		const wrapper = await mountDialog({ document: {} })
-		expect(text(wrapper, 'p')).toBe('Pick the record "this document" belongs to.')
+		expect(text(wrapper, 'p')).toBe(
+			'Pick the record "this document" belongs to.',
+		)
 	})
 
 	it('fetches the records of the picked schema and offers them by name', async () => {
@@ -165,7 +178,11 @@ describe('IntakeAssignDialog', () => {
 
 	it('shows the loading placeholder while the records are on their way', async () => {
 		let answer
-		axios.get.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		axios.get.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		const wrapper = await mountDialog()
 		await pickRegisterAndSchema(wrapper)
 
@@ -198,9 +215,16 @@ describe('IntakeAssignDialog', () => {
 
 	it('pre-selects the record the separator sheet named', async () => {
 		axios.get.mockResolvedValue({
-			data: { results: [{ id: 'r1', name: 'Z-2026-001' }, { id: 'r2', name: 'Z-2026-002' }] },
+			data: {
+				results: [
+					{ id: 'r1', name: 'Z-2026-001' },
+					{ id: 'r2', name: 'Z-2026-002' },
+				],
+			},
 		})
-		const wrapper = await mountDialog({ document: { subject: 'Scan', sourceRef: ' 2026-002 ' } })
+		const wrapper = await mountDialog({
+			document: { subject: 'Scan', sourceRef: ' 2026-002 ' },
+		})
 		await pickRegisterAndSchema(wrapper)
 
 		expect(select(wrapper).modelValue).toEqual({ id: 'r2', label: 'Z-2026-002' })
@@ -208,7 +232,9 @@ describe('IntakeAssignDialog', () => {
 	})
 
 	it('pre-selects a record whose id is the reference', async () => {
-		axios.get.mockResolvedValue({ data: { results: [{ id: 'abc', name: 'Case' }] } })
+		axios.get.mockResolvedValue({
+			data: { results: [{ id: 'abc', name: 'Case' }] },
+		})
 		const wrapper = await mountDialog({ document: { sourceRef: 'abc' } })
 		await pickRegisterAndSchema(wrapper)
 
@@ -216,7 +242,9 @@ describe('IntakeAssignDialog', () => {
 	})
 
 	it('leaves the record open when the reference matches nothing', async () => {
-		axios.get.mockResolvedValue({ data: { results: [{ id: 'r1', name: 'Case' }] } })
+		axios.get.mockResolvedValue({
+			data: { results: [{ id: 'r1', name: 'Case' }] },
+		})
 		const wrapper = await mountDialog({ document: { sourceRef: 'Z-9' } })
 		await pickRegisterAndSchema(wrapper)
 
@@ -224,7 +252,9 @@ describe('IntakeAssignDialog', () => {
 	})
 
 	it('picking another register clears the schema, the record and the list', async () => {
-		axios.get.mockResolvedValue({ data: { results: [{ id: 'r1', name: 'Case' }] } })
+		axios.get.mockResolvedValue({
+			data: { results: [{ id: 'r1', name: 'Case' }] },
+		})
 		const wrapper = await mountDialog()
 		await pickRegisterAndSchema(wrapper)
 		await chooseRecord(wrapper, { id: 'r1', label: 'Case' })
@@ -238,7 +268,9 @@ describe('IntakeAssignDialog', () => {
 	})
 
 	it('sends the register, schema and record id on Assign', async () => {
-		axios.get.mockResolvedValue({ data: { results: [{ id: 'r1', name: 'Case' }] } })
+		axios.get.mockResolvedValue({
+			data: { results: [{ id: 'r1', name: 'Case' }] },
+		})
 		const wrapper = await mountDialog()
 		await pickRegisterAndSchema(wrapper)
 		await chooseRecord(wrapper, { id: 'r1', label: 'Case' })
@@ -246,7 +278,11 @@ describe('IntakeAssignDialog', () => {
 		actions(wrapper).onSubmit()
 
 		expect(wrapper.onConfirm).toHaveBeenCalledTimes(1)
-		expect(wrapper.onConfirm).toHaveBeenCalledWith({ register: 'zaken', schema: 'zaak', id: 'r1' })
+		expect(wrapper.onConfirm).toHaveBeenCalledWith({
+			register: 'zaken',
+			schema: 'zaak',
+			id: 'r1',
+		})
 	})
 
 	it('sends nothing on Assign without a record', async () => {
@@ -263,9 +299,14 @@ describe('IntakeAssignDialog', () => {
 	})
 
 	it('shows the server refusal and locks the pickers while saving', async () => {
-		const wrapper = await mountDialog({ saving: true, error: 'You may not write to this schema.' })
+		const wrapper = await mountDialog({
+			saving: true,
+			error: 'You may not write to this schema.',
+		})
 
-		expect(text(wrapper, '.intake-assign__error')).toBe('You may not write to this schema.')
+		expect(text(wrapper, '.intake-assign__error')).toBe(
+			'You may not write to this schema.',
+		)
 		expect(picker(wrapper).disabled).toBe(true)
 		expect(actions(wrapper).saving).toBe(true)
 	})

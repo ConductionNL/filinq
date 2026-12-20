@@ -23,7 +23,8 @@ vi.mock('@nextcloud/axios', () => ({
 	},
 }))
 
-const { fetchCaseSystemFiles } = await import('../../src/services/caseSystemFiles.js')
+const { fetchCaseSystemFiles } =
+	await import('../../src/services/caseSystemFiles.js')
 
 beforeEach(() => {
 	calls.length = 0
@@ -43,7 +44,11 @@ describe('fetchCaseSystemFiles', () => {
 		const delivered = await fetchCaseSystemFiles([3, 5, 9])
 
 		expect(calls).toEqual([
-			['get', '/index.php/apps/filinq/api/bridge/case-system/files', { params: { fileIds: '3,5,9' } }],
+			[
+				'get',
+				'/index.php/apps/filinq/api/bridge/case-system/files',
+				{ params: { fileIds: '3,5,9' } },
+			],
 		])
 		expect(delivered).toEqual({ 3: true, 9: true })
 	})
@@ -55,7 +60,9 @@ describe('fetchCaseSystemFiles', () => {
 })
 
 describe('documents report', () => {
-	const page = effectiveManifest().pages.find((p) => p.id === 'ProducedDocumentsReport')
+	const page = effectiveManifest().pages.find(
+		(p) => p.id === 'ProducedDocumentsReport',
+	)
 	const widget = (id) => page.config.widgets.find((w) => w.id === id)
 
 	it('counts the deliveries waiting for and failed to reach the case system', () => {
@@ -65,7 +72,9 @@ describe('documents report', () => {
 			metric: 'count',
 			filter: { deliveryStatus: 'ready_for_writeback' },
 		})
-		expect(widget('deliveries-failed').content.source.filter).toEqual({ deliveryStatus: 'writeback_failed' })
+		expect(widget('deliveries-failed').content.source.filter).toEqual({
+			deliveryStatus: 'writeback_failed',
+		})
 	})
 
 	it('lays both out on their own row without overlapping another widget', () => {
@@ -76,8 +85,12 @@ describe('documents report', () => {
 		for (const a of cells) {
 			for (const b of cells) {
 				if (a === b) continue
-				const overlapX = a.gridX < b.gridX + b.gridWidth && b.gridX < a.gridX + a.gridWidth
-				const overlapY = a.gridY < b.gridY + b.gridHeight && b.gridY < a.gridY + a.gridHeight
+				const overlapX =
+					a.gridX < b.gridX + b.gridWidth
+					&& b.gridX < a.gridX + a.gridWidth
+				const overlapY =
+					a.gridY < b.gridY + b.gridHeight
+					&& b.gridY < a.gridY + a.gridHeight
 				expect(overlapX && overlapY).toBe(false)
 			}
 		}

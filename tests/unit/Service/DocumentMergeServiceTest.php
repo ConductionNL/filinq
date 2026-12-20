@@ -322,6 +322,9 @@ class DocumentMergeServiceTest extends TestCase {
 			$this->assertStringContainsString($label, $merged, $label . ' must be a bookmark in the result.');
 		}
 
+		$this->assertSame(2, substr_count($merged, '/Prev '), 'Every bookmark but the first links to the one before it.');
+		$this->assertSame(2, substr_count($merged, '/Next '), 'Every bookmark but the last links to the one after it.');
+
 	}//end testThreeFilesBecomeOnePdfInTheChosenOrder()
 
 	/**

@@ -211,15 +211,8 @@ class IntakeController extends Controller {
 		unset($body['withAttachments']);
 
 		try {
-			if ($withAttachments === true) {
-				return new JSONResponse(
-					data: $this->handling->intake->assignWithAttachments(uuid: $uuid, target: $body),
-					statusCode: Http::STATUS_OK
-				);
-			}
-
 			return new JSONResponse(
-				data: $this->handling->intake->assign(uuid: $uuid, target: $body),
+				data: $this->assignTo(uuid: $uuid, target: $body, withAttachments: $withAttachments),
 				statusCode: Http::STATUS_OK
 			);
 		} catch (Throwable $e) {
@@ -227,6 +220,28 @@ class IntakeController extends Controller {
 		}
 
 	}//end assign()
+
+	/**
+	 * Assign one document, with its attachments when asked.
+	 *
+	 * @param string               $uuid            The intake document.
+	 * @param array<string, mixed> $target          register, schema, id, declaringApp, typeReference.
+	 * @param bool                 $withAttachments Whether the attachments go along.
+	 *
+	 * @return array<string, mixed> The assigned document.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The request's withAttachments flag picks the service call.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function assignTo(string $uuid, array $target, bool $withAttachments): array {
+		if ($withAttachments === true) {
+			return $this->handling->intake->assignWithAttachments(uuid: $uuid, target: $target);
+		}
+
+		return $this->handling->intake->assign(uuid: $uuid, target: $target);
+
+	}//end assignTo()
 
 	/**
 	 * Reject one waiting document.

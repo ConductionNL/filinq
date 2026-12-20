@@ -257,6 +257,8 @@ class SubjectErasureEraserTest extends TestCase {
 
 		$this->assertSame('Besluit op de aanvraag van Jan Jansen', $this->files[11]['content']);
 		$this->assertCount(1, $this->rows['documentVersion']);
+		// The erased copy is discarded: only the final document is left.
+		$this->assertSame([11], array_keys(array_filter($this->files, static fn (array $f): bool => $f['deleted'] === false)));
 
 	}//end testAFinalWhoseSuccessorCannotBeWrittenIsLeftAlone()
 

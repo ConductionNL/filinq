@@ -367,8 +367,7 @@ class EmlPdfAssemblyService {
 	 * @return void
 	 */
 	private function renderRedactedBytes(EmlRenderRun $run, array $meta): void {
-		$redacted = (string)$meta['redacted'];
-		$size = strlen($redacted);
+		$size = strlen((string)$meta['redacted']);
 
 		// Append disabled → render nothing for renderable attachments.
 		// Placeholders above still appear because they carry no content.
@@ -376,25 +375,31 @@ class EmlPdfAssemblyService {
 			return;
 		}
 
-		// Oversize → placeholder.
-		if ($size > $run->maxSize) {
-			$this->writePlaceholder(run: $run, divider: ['size' => $size, 'variant' => 'too_large'] + $meta);
+		// Oversize or non-renderable → a placeholder only; renderable → a
+		// divider, then the rendered pages from the REDACTED bytes.
+		$variant = $this->dividerVariant(run: $run, meta: $meta);
+		$this->writePlaceholder(run: $run, divider: ['size' => $size, 'variant' => $variant] + $meta);
+		if ($variant !== 'default') {
 			return;
 		}
 
-		// Non-renderable MIME → placeholder.
-		if ($this->attachmentRenderer->isRenderable(mimeType: $meta['mimeType']) === false) {
-			$this->writePlaceholder(run: $run, divider: ['size' => $size, 'variant' => 'non_renderable'] + $meta);
-			return;
-		}
+		$this->renderPages(run: $run, meta: $meta);
 
-		// Renderable → divider + rendered pages from the REDACTED bytes.
-		$this->writePlaceholder(run: $run, divider: ['size' => $size, 'variant' => 'default'] + $meta);
+	}//end renderRedactedBytes()
 
+	/**
+	 * Render the pages of a renderable attachment from its redacted bytes; a failed render becomes a placeholder.
+	 *
+	 * @param EmlRenderRun         $run  The render run.
+	 * @param array<string, mixed> $meta The attachment, its redacted bytes under `redacted`.
+	 *
+	 * @return void
+	 */
+	private function renderPages(EmlRenderRun $run, array $meta): void {
 		try {
 			$this->attachmentRenderer->renderBytes(
 				mpdf: $run->mpdf,
-				attachment: ['bytes' => $redacted, 'mimeType' => $meta['mimeType'], 'filename' => $meta['filename']],
+				attachment: ['bytes' => (string)$meta['redacted'], 'mimeType' => $meta['mimeType'], 'filename' => $meta['filename']],
 				options: $run->options
 			);
 		} catch (Throwable $e) {
@@ -407,10 +412,31 @@ class EmlPdfAssemblyService {
 					'message' => $e->getMessage(),
 				]
 			);
-			$this->writePlaceholder(run: $run, divider: ['size' => $size, 'variant' => 'render_failed'] + $meta);
+			$this->writePlaceholder(run: $run, divider: ['size' => strlen((string)$meta['redacted']), 'variant' => 'render_failed'] + $meta);
 		}//end try
 
-	}//end renderRedactedBytes()
+	}//end renderPages()
+
+	/**
+	 * Which divider an attachment with redacted bytes gets: too_large, non_renderable, or default (rendered).
+	 *
+	 * @param EmlRenderRun         $run  The attachment settings (maxSize).
+	 * @param array<string, mixed> $meta The attachment: redacted bytes and mimeType.
+	 *
+	 * @return string The divider variant.
+	 */
+	private function dividerVariant(EmlRenderRun $run, array $meta): string {
+		if (strlen((string)$meta['redacted']) > $run->maxSize) {
+			return 'too_large';
+		}
+
+		if ($this->attachmentRenderer->isRenderable(mimeType: $meta['mimeType']) === false) {
+			return 'non_renderable';
+		}
+
+		return 'default';
+
+	}//end dividerVariant()
 
 	/**
 	 * Write one divider/placeholder page for an attachment.

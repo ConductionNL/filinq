@@ -171,6 +171,27 @@ class BasesResolverServiceTest extends TestCase {
 	}//end testDossierBoundBatchReturnsDossierBases()
 
 	/**
+	 * Every dossier in the folder contributes its bases; empty and non-string references are dropped.
+	 *
+	 * @return void
+	 */
+	public function testEveryDossierContributesOnlyRealBaseReferences(): void {
+		$resolver = $this->buildResolver(
+			dossiers: [
+				['bases' => ['uuid-base-a', '', 7]],
+				['bases' => 'not-a-list'],
+				['bases' => ['uuid-base-b']],
+			]
+		);
+
+		$result = $resolver->resolveBasesForBatch(batch: ['folderId' => 42, 'files' => []]);
+
+		sort($result);
+		$this->assertSame(['uuid-base-a', 'uuid-base-b'], $result);
+
+	}//end testEveryDossierContributesOnlyRealBaseReferences()
+
+	/**
 	 * Orphan batch: no folderId and no user session → empty suggestedBases.
 	 *
 	 * @return void

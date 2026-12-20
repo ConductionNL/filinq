@@ -127,38 +127,12 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 			throw new Exception(message: 'options.formats cannot be used for a template with a plain-language counterpart yet; use options.format', code: 400);
 		}
 
-		$office = ($this->officeRenderer !== null && $this->officeRenderer->isOffice(template: $template) === true);
-		// Every format of an office template starts from the one filled DOCX.
-		$render = match ($office) {
-			true => $this->documents->fillOfficeTemplate(template: $template, dataRefs: $dataRefs, options: $options),
-			false => $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options),
-		};
+		$render = $this->renderOnce(template: $template, templateId: $templateId, dataRefs: $dataRefs, options: $options);
 
-		$pdfOptions = $this->renderPipeline->buildPdfOptions(
-			template: $template,
-			huisstijl: $this->renderPipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null)),
-			options: $options
-		);
-		$basename = pathinfo((string) ($options['filename'] ?? 'document'), PATHINFO_FILENAME);
-		if ($basename === '') {
-			$basename = 'document';
-		}
-
-		$job = new MultiFormatJob(template: $template + ['id' => $templateId], dataRefs: $dataRefs, formats: $formats, options: $options);
+		$job      = new MultiFormatJob(template: $template + ['id' => $templateId], dataRefs: $dataRefs, formats: $formats, options: $options);
 		$produced = $this->produce(
 			job: $job,
-			rendering: [
-				'html' => $render['html'],
-				'docx' => ($render['docx'] ?? null),
-				'options' => $options,
-				'pdfOptions' => $pdfOptions,
-				'targetPath' => $this->documents->buildOutputTargetPath(
-					templateId: $templateId,
-					explicitTargetPath: ($options['output']['targetPath'] ?? null),
-					template: $template
-				),
-				'basename' => $basename,
-			]
+			rendering: $this->renderingFor(render: $render, template: $template, templateId: $templateId, options: $options)
 		);
 		$warnings = array_values(array_unique(array_merge($render['warnings'], $produced['warnings'])));
 
@@ -169,6 +143,81 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		];
 
 	}//end generate()
+
+	/**
+	 * What every format is produced from: the render, the PDF options, the target folder and the file basename.
+	 *
+	 * @param array  $render     The render (html, docx).
+	 * @param array  $template   The template.
+	 * @param string $templateId The template's id.
+	 * @param array  $options    The request options.
+	 *
+	 * @return array The rendering handed to produce().
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
+	 */
+	private function renderingFor(array $render, array $template, string $templateId, array $options): array {
+		$pdfOptions = $this->renderPipeline->buildPdfOptions(
+			template: $template,
+			huisstijl: $this->renderPipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null)),
+			options: $options
+		);
+
+		return [
+			'html' => $render['html'],
+			'docx' => ($render['docx'] ?? null),
+			'options' => $options,
+			'pdfOptions' => $pdfOptions,
+			'targetPath' => $this->documents->buildOutputTargetPath(
+				templateId: $templateId,
+				explicitTargetPath: ($options['output']['targetPath'] ?? null),
+				template: $template
+			),
+			'basename' => $this->basename(options: $options),
+		];
+
+	}//end renderingFor()
+
+	/**
+	 * Render the template once; every format starts from this render.
+	 *
+	 * @param array  $template   The template.
+	 * @param string $templateId The template's id.
+	 * @param array  $dataRefs   Data references.
+	 * @param array  $options    The request options.
+	 *
+	 * @return array The render: html, warnings and, for an office template, the filled docx.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
+	 */
+	private function renderOnce(array $template, string $templateId, array $dataRefs, array $options): array {
+		$office = ($this->officeRenderer !== null && $this->officeRenderer->isOffice(template: $template) === true);
+		// Every format of an office template starts from the one filled DOCX.
+		return match ($office) {
+			true => $this->documents->fillOfficeTemplate(template: $template, dataRefs: $dataRefs, options: $options),
+			false => $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options),
+		};
+
+	}//end renderOnce()
+
+	/**
+	 * The file name every output shares, without its extension.
+	 *
+	 * @param array $options The request options (`filename`).
+	 *
+	 * @return string The base name; `document` when none is given.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
+	 */
+	private function basename(array $options): string {
+		$basename = pathinfo((string) ($options['filename'] ?? 'document'), PATHINFO_FILENAME);
+		if ($basename === '') {
+			return 'document';
+		}
+
+		return $basename;
+
+	}//end basename()
 
 	/**
 	 * The formats a request asks for, validated and deduplicated.
@@ -275,24 +324,15 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		foreach ($job->formats as $format) {
 			$output = ['format' => $format, 'status' => 'generated', 'fileId' => null, 'fileName' => null, 'path' => null, 'size' => null];
 			try {
-				$fromDocx = (($rendering['docx'] ?? null) !== null && $this->officeRenderer !== null);
-				$content  = match ($fromDocx) {
-					true => $this->officeRenderer->convert(docx: $rendering['docx'], format: $format, options: $rendering['options']),
-					false => $this->renderPipeline->produceOutput(htmlContent: $rendering['html'], format: $format, pdfOptions: $rendering['pdfOptions']),
-				};
-				if ($fromDocx === false) {
-					$warnings = array_merge($warnings, $this->renderPipeline->getLastOutputWarnings());
-				}
-				$stored = $this->storage->store(
+				$made     = $this->contentFor(format: $format, rendering: $rendering);
+				$warnings = [...$warnings, ...$made['warnings']];
+				$stored   = $this->storage->store(
 					userId: $job->userId(),
 					targetPath: $rendering['targetPath'],
 					filename: $rendering['basename'] . self::EXTENSIONS[$format],
-					content: $content
+					content: $made['content']
 				);
-				$output['fileId'] = $stored['fileId'];
-				$output['fileName'] = $stored['name'];
-				$output['path'] = $stored['path'];
-				$output['size'] = $stored['size'];
+				$output = [...$output, ...self::storedFields(stored: $stored)];
 			} catch (Throwable $e) {
 				$output['status'] = 'failed';
 				$output['error'] = $e->getMessage();
@@ -304,6 +344,45 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		return ['outputs' => $outputs, 'warnings' => $warnings];
 
 	}//end produce()
+
+	/**
+	 * One format's bytes: converted from the office rendering when there is one, else from the HTML.
+	 *
+	 * @param string $format    The output format.
+	 * @param array  $rendering The rendering produce() was given.
+	 *
+	 * @return array{content: string, warnings: array} The bytes and the HTML pipeline's warnings for them.
+	 */
+	private function contentFor(string $format, array $rendering): array {
+		if (($rendering['docx'] ?? null) !== null && $this->officeRenderer !== null) {
+			return [
+				'content'  => $this->officeRenderer->convert(docx: $rendering['docx'], format: $format, options: $rendering['options']),
+				'warnings' => [],
+			];
+		}
+
+		$content = $this->renderPipeline->produceOutput(htmlContent: $rendering['html'], format: $format, pdfOptions: $rendering['pdfOptions']);
+
+		return ['content' => $content, 'warnings' => $this->renderPipeline->getLastOutputWarnings()];
+
+	}//end contentFor()
+
+	/**
+	 * The output fields a stored file fills in.
+	 *
+	 * @param array $stored The storage's answer.
+	 *
+	 * @return array{fileId: mixed, fileName: mixed, path: mixed, size: mixed} The fields.
+	 */
+	private static function storedFields(array $stored): array {
+		return [
+			'fileId'   => $stored['fileId'],
+			'fileName' => $stored['name'],
+			'path'     => $stored['path'],
+			'size'     => $stored['size'],
+		];
+
+	}//end storedFields()
 
 	/**
 	 * One manifest entry: the file's WebDAV address to download it, so the

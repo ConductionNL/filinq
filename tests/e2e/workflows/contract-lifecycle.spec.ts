@@ -208,13 +208,19 @@ test.describe('contract lifecycle', () => {
 		await page.getByTestId('contract-generate-template').click()
 		// Matched on text: the select's ellipsised option splits its accessible
 		// name in two ("Raamover eenkomst").
-		await page.getByRole('option').filter({ hasText: 'Raamovereenkomst' }).click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: 'Raamovereenkomst' })
+			.click()
 		await page.getByTestId('cn-dialog-actions-submit').click()
 		await expect(page.getByTestId('contract-documents')).toContainText('File 88')
 		expect(contracts['c-1'].documents).toEqual(['88'])
 
 		await page.getByTestId('contract-send-for-signature').click()
-		await page.getByTestId('contract-sign-user').locator('xpath=descendant-or-self::input').fill('admin')
+		await page
+			.getByTestId('contract-sign-user')
+			.locator('xpath=descendant-or-self::input')
+			.fill('admin')
 		await page.getByTestId('cn-dialog-actions-submit').click()
 		await expect(page.getByTestId('contract-signing-status')).toContainText(
 			'DRAFT',

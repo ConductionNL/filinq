@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\BackgroundJob;
 
-use OCA\Filinq\Service\MailArchive\MailArchiveImportService;
+use OCA\Filinq\Kernel\Contracts\MailArchiveImportServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -42,7 +42,7 @@ class MailArchiveImportJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory             $clock   The clock.
-	 * @param MailArchiveImportService $imports The imports.
+	 * @param MailArchiveImportServiceInterface $imports The imports.
 	 * @param LoggerInterface          $logger  The logger.
 	 * @param ActingUser               $acting  Runs the unit as the user who started the import.
 	 *
@@ -50,7 +50,7 @@ class MailArchiveImportJob extends TimedJob {
 	 */
 	public function __construct(
 		ITimeFactory $clock,
-		private readonly MailArchiveImportService $imports,
+		private readonly MailArchiveImportServiceInterface $imports,
 		private readonly LoggerInterface $logger,
 		private readonly ActingUser $acting,
 	) {

@@ -340,8 +340,7 @@ class LegalBasesSummaryServiceTest extends TestCase {
 	 */
 	private function dataService(): DossierSummaryDataService {
 		return new DossierSummaryDataService(
-			rootFolder: $this->mockRootFolder,
-			userSession: $this->mockUserSession,
+			folders: new \OCA\Filinq\Service\DossierFolderResolver($this->mockRootFolder, $this->mockUserSession),
 			appManager: $this->mockAppManager,
 			container: $this->mockContainer,
 			logger: $this->mockLogger

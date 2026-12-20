@@ -164,29 +164,11 @@ class DocumentEventTranslator implements IEventListener {
 		$actor = $this->userSession->getUser()?->getUID();
 
 		if ($this->has(data: $data, keys: ['direction', 'unit', 'document']) === true) {
-			return new DocumentRegisteredEvent(
-				subject: $this->subject(entity: $entity, fileId: ($data['document'] ?? null), name: null),
-				actor: $actor,
-				details: [
-					'direction' => $this->stringOrNull(value: ($data['direction'] ?? null)),
-					'unit' => $this->stringOrNull(value: ($data['unit'] ?? null)),
-					'registrationNumber' => $this->stringOrNull(value: ($data['registrationNumber'] ?? null)),
-				],
-				occurredAt: $this->now()
-			);
+			return $this->registered(entity: $entity, data: $data, actor: $actor);
 		}
 
 		if ($this->has(data: $data, keys: ['sourceFileId', 'anonymizedFileId']) === true) {
-			return new DocumentAnonymisedEvent(
-				subject: $this->subject(entity: $entity, fileId: ($data['sourceFileId'] ?? null), name: ($data['sourceFileName'] ?? null)),
-				actor: $actor,
-				details: [
-					'sourceFileId' => $data['sourceFileId'],
-					'anonymisedFileId' => $data['anonymizedFileId'],
-					'verificationVerdict' => $this->stringOrNull(value: ($data['verificationVerdict'] ?? null)),
-				],
-				occurredAt: $this->now()
-			);
+			return $this->anonymised(entity: $entity, data: $data, actor: $actor);
 		}
 
 		if ($this->has(data: $data, keys: ['templateId', 'format', 'status']) === true) {
@@ -196,6 +178,52 @@ class DocumentEventTranslator implements IEventListener {
 		return null;
 
 	}//end fromCreation()
+
+	/**
+	 * A registered document: its direction, unit and registration number.
+	 *
+	 * @param object               $entity The OpenRegister object entity.
+	 * @param array<string, mixed> $data   Its data.
+	 * @param string|null          $actor  The user who caused it.
+	 *
+	 * @return DocumentRegisteredEvent The registered event.
+	 */
+	private function registered(object $entity, array $data, ?string $actor): DocumentRegisteredEvent {
+		return new DocumentRegisteredEvent(
+			subject: $this->subject(entity: $entity, fileId: ($data['document'] ?? null), name: null),
+			actor: $actor,
+			details: [
+				'direction' => $this->stringOrNull(value: ($data['direction'] ?? null)),
+				'unit' => $this->stringOrNull(value: ($data['unit'] ?? null)),
+				'registrationNumber' => $this->stringOrNull(value: ($data['registrationNumber'] ?? null)),
+			],
+			occurredAt: $this->now()
+		);
+
+	}//end registered()
+
+	/**
+	 * An anonymised document: its source, its anonymised copy and the verification verdict.
+	 *
+	 * @param object               $entity The OpenRegister object entity.
+	 * @param array<string, mixed> $data   Its data.
+	 * @param string|null          $actor  The user who caused it.
+	 *
+	 * @return DocumentAnonymisedEvent The anonymised event.
+	 */
+	private function anonymised(object $entity, array $data, ?string $actor): DocumentAnonymisedEvent {
+		return new DocumentAnonymisedEvent(
+			subject: $this->subject(entity: $entity, fileId: ($data['sourceFileId'] ?? null), name: ($data['sourceFileName'] ?? null)),
+			actor: $actor,
+			details: [
+				'sourceFileId' => $data['sourceFileId'],
+				'anonymisedFileId' => $data['anonymizedFileId'],
+				'verificationVerdict' => $this->stringOrNull(value: ($data['verificationVerdict'] ?? null)),
+			],
+			occurredAt: $this->now()
+		);
+
+	}//end anonymised()
 
 	/**
 	 * A generated document, but only one whose generation succeeded.

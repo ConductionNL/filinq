@@ -175,6 +175,8 @@ The PhpWord backend's `canHandle()` MUST return true for `application/vnd.openxm
 
 #### Scenario: PhpWord rejects legacy DOC
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/PhpWordBackendTest.php::testRejectsLegacyDoc (phpunit) — a conversion backend rule below the API, with no screen of its own; the test asserts canHandle is false for application/msword and for the .doc extension, and goes red when PhpWord claims legacy DOC again -->
+
 - **WHEN** `canHandle('application/msword', 'doc')` is called
 - **THEN** it returns false (cascade continues to next backend, or 422 if none)
 

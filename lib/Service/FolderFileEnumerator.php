@@ -337,16 +337,7 @@ class FolderFileEnumerator {
 			$sources[$name][] = (int) $node->getId();
 		}
 
-		$renditionIds = [];
-		foreach (array_intersect_key($sources, $pdfs) as $name => $sourceIds) {
-			foreach ($sourceIds as $sourceId) {
-				$rendition = $this->renditions->findFor(sourceFileId: $sourceId);
-				if ((int) ($rendition['fileId'] ?? 0) === $pdfs[$name]) {
-					$renditionIds[$pdfs[$name]] = true;
-				}
-			}
-		}
-
+		$renditionIds = $this->renditionIdsAmong(sources: $sources, pdfs: $pdfs);
 		if ($renditionIds === []) {
 			return $nodes;
 		}
@@ -358,6 +349,31 @@ class FolderFileEnumerator {
 			)
 		);
 	}//end withoutRenditions()
+
+	/**
+	 * The PDFs that are the recorded review rendition of a same-named sibling.
+	 *
+	 * @param array<string, array<int, int>> $sources Source file ids per name without extension.
+	 * @param array<string, int>             $pdfs    PDF file id per name without extension.
+	 *
+	 * @return array<int, true> The rendition file ids, as keys.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 */
+	private function renditionIdsAmong(array $sources, array $pdfs): array {
+		$renditionIds = [];
+		foreach (array_intersect_key($sources, $pdfs) as $name => $sourceIds) {
+			foreach ($sourceIds as $sourceId) {
+				$rendition = $this->renditions?->findFor(sourceFileId: $sourceId);
+				if ((int) ($rendition['fileId'] ?? 0) === $pdfs[$name]) {
+					$renditionIds[$pdfs[$name]] = true;
+				}
+			}
+		}
+
+		return $renditionIds;
+
+	}//end renditionIdsAmong()
 
 	/**
 	 * Optionally reorder enumerated files by confidentiality level.

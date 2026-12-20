@@ -26,7 +26,9 @@ function recorder(name) {
 	return async (...args) => {
 		world.calls.push([name, ...args])
 		if (world.failing === name) {
-			throw Object.assign(new Error('x'), { response: { data: { error: name + ' refused' } } })
+			throw Object.assign(new Error('x'), {
+				response: { data: { error: name + ' refused' } },
+			})
 		}
 		if (world.failing === name + '-bare') {
 			throw new Error('x')
@@ -64,7 +66,13 @@ describe('versions panel reason dialog golden', () => {
 	it('the copy per dialog', async () => {
 		const vm = await panel()
 		const copy = {}
-		for (const prompt of ['finalise', 'correct', 'unfreeze', '', 'constructor']) {
+		for (const prompt of [
+			'finalise',
+			'correct',
+			'unfreeze',
+			'',
+			'constructor',
+		]) {
 			vm.prompt = prompt
 			copy[prompt || '(none)'] = vm.promptCopy
 		}

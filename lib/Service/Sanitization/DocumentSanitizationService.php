@@ -87,11 +87,7 @@ class DocumentSanitizationService implements DocumentSanitizationServiceInterfac
 		$result = $this->runEngine(engine: $engine, fileId: $fileId);
 		$derivative = $this->writeAndDiscard(source: $file, tempPath: $result->path);
 
-		$report = $result->report->jsonSerialize();
-		if ($engineName === 'PdfDocumentSanitizer') {
-			$report = self::pdfReport(report: $report);
-		}
-
+		$report = $this->reportOf(result: $result, engineName: $engineName);
 		$record = $this->records->save(
 			record: [
 				'fileId'          => $fileId,
@@ -104,20 +100,58 @@ class DocumentSanitizationService implements DocumentSanitizationServiceInterfac
 			]
 		);
 
+		return $this->outcome(
+			derivative: $derivative,
+			base: [
+				'fileId'   => $fileId,
+				'report'   => $report,
+				'recordId' => (string) ($record['uuid'] ?? ''),
+			]
+		);
+
+	}//end sanitize()
+
+	/**
+	 * The engine's report as stored: a PDF engine's report is reshaped to the PDF fields.
+	 *
+	 * @param mixed  $result     The engine run (path + report).
+	 * @param string $engineName The engine's name.
+	 *
+	 * @return array<string, mixed> The report.
+	 */
+	private function reportOf(mixed $result, string $engineName): array {
+		$report = $result->report->jsonSerialize();
+		if ($engineName === 'PdfDocumentSanitizer') {
+			$report = self::pdfReport(report: $report);
+		}
+
+		return $report;
+
+	}//end reportOf()
+
+	/**
+	 * The answer of a sanitize run that wrote a derivative.
+	 *
+	 * @param File                 $derivative The clean copy.
+	 * @param array<string, mixed> $base       fileId, report and recordId.
+	 *
+	 * @return array<string, mixed> The sanitize answer.
+	 */
+	private function outcome(File $derivative, array $base): array {
 		return [
 			'sanitized'         => true,
 			'sanitizationSkipped' => false,
-			'fileId'            => $fileId,
+			'fileId'            => $base['fileId'],
 			'sanitizedFileId'   => $derivative->getId(),
 			'sanitizedFileName' => $derivative->getName(),
-			'report'            => $report,
-			'recordId'          => (string) ($record['uuid'] ?? ''),
+			'report'            => $base['report'],
+			'recordId'          => $base['recordId'],
 			// The clean copy never carries the source's seal: the caller warns
 			// that it must be sealed again (REQ-DDSAN-005). A warning, not a refusal.
-			'sourceSealed'      => $this->seals?->hasActiveSeal(fileId: $fileId) === true,
+			'sourceSealed'      => $this->seals?->hasActiveSeal(fileId: $base['fileId']) === true,
 		];
 
-	}//end sanitize()
+	}//end outcome()
 
 	/**
 	 * The engine for a mime type and its name.

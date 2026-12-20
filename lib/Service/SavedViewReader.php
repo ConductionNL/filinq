@@ -138,12 +138,7 @@ class SavedViewReader {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	private function queryOf(string $view, string $owner): ?array {
-		if (in_array(
-			needle: 'openregister',
-			haystack: $this->appManager->getInstalledApps(),
-			strict: true
-		) === false
-		) {
+		if ($this->openRegisterInstalled() === false) {
 			return null;
 		}
 
@@ -159,11 +154,33 @@ class SavedViewReader {
 			return null;
 		}
 
-		if ($found === null) {
-			return null;
-		}
+		return self::queryFrom(found: $found);
 
-		if (method_exists($found, 'getQuery') === false) {
+	}//end queryOf()
+
+	/**
+	 * Whether OpenRegister, which holds the views, is installed.
+	 *
+	 * @return bool True when it is.
+	 */
+	private function openRegisterInstalled(): bool {
+		return in_array(
+			needle: 'openregister',
+			haystack: $this->appManager->getInstalledApps(),
+			strict: true
+		);
+
+	}//end openRegisterInstalled()
+
+	/**
+	 * The query a found view carries, or null when there is no view or no array query.
+	 *
+	 * @param mixed $found The view the view service found, or null.
+	 *
+	 * @return array<string, mixed>|null The query.
+	 */
+	private static function queryFrom(mixed $found): ?array {
+		if ($found === null || method_exists($found, 'getQuery') === false) {
 			return null;
 		}
 
@@ -174,5 +191,5 @@ class SavedViewReader {
 
 		return $query;
 
-	}//end queryOf()
+	}//end queryFrom()
 }//end class

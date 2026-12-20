@@ -48,7 +48,12 @@ export function multipart(file, fields = {}) {
  * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
  */
 export function uploadOfficeTemplate(file, fields) {
-	return answer(axios.post(generateUrl('/apps/filinq/api/templates/office'), multipart(file, fields)))
+	return answer(
+		axios.post(
+			generateUrl('/apps/filinq/api/templates/office'),
+			multipart(file, fields),
+		),
+	)
 }
 
 /**
@@ -61,7 +66,12 @@ export function uploadOfficeTemplate(file, fields) {
  * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
  */
 export function uploadNewSource(id, file, changelog = '') {
-	return answer(axios.post(generateUrl('/apps/filinq/api/templates/{id}/office', { id }), multipart(file, { changelog })))
+	return answer(
+		axios.post(
+			generateUrl('/apps/filinq/api/templates/{id}/office', { id }),
+			multipart(file, { changelog }),
+		),
+	)
 }
 
 /**
@@ -95,7 +105,11 @@ export function previewUrl(id) {
  * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
  */
 export function saveFieldMap(id, fieldMap) {
-	return answer(axios.put(generateUrl('/apps/filinq/api/templates/{id}/field-map', { id }), { fieldMap }))
+	return answer(
+		axios.put(generateUrl('/apps/filinq/api/templates/{id}/field-map', { id }), {
+			fieldMap,
+		}),
+	)
 }
 
 /**
@@ -107,7 +121,12 @@ export function saveFieldMap(id, fieldMap) {
  * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
  */
 export function startImport(file, fields) {
-	return answer(axios.post(generateUrl('/apps/filinq/api/templates/import'), multipart(file, fields)))
+	return answer(
+		axios.post(
+			generateUrl('/apps/filinq/api/templates/import'),
+			multipart(file, fields),
+		),
+	)
 }
 
 /**
@@ -118,7 +137,11 @@ export function startImport(file, fields) {
  * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
  */
 export function fetchImport(jobId) {
-	return answer(axios.get(generateUrl('/apps/filinq/api/templates/import/{jobId}', { jobId })))
+	return answer(
+		axios.get(
+			generateUrl('/apps/filinq/api/templates/import/{jobId}', { jobId }),
+		),
+	)
 }
 
 /**
@@ -131,8 +154,12 @@ export function fetchImport(jobId) {
  */
 export function unknownTags(template) {
 	const map = (template && template.fieldMap) || {}
-	const unknown = (template && template.tagReport && template.tagReport.unknown) || []
-	return unknown.map((tag) => ({ tag, path: typeof map[tag] === 'string' ? map[tag] : '' }))
+	const unknown =
+		(template && template.tagReport && template.tagReport.unknown) || []
+	return unknown.map((tag) => ({
+		tag,
+		path: typeof map[tag] === 'string' ? map[tag] : '',
+	}))
 }
 
 /**

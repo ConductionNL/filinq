@@ -81,17 +81,7 @@ class BatchUploadService implements BatchUploadServiceInterface {
 			$file = $request->getUploadedFile('files' . $index);
 			if (empty($file) === true || isset($file['tmp_name']) === false) {
 				if ($index === 0) {
-					$arr = $request->getUploadedFile('files');
-					if (empty($arr) === false && is_array($arr['tmp_name']) === true) {
-						$fileCount = count($arr['tmp_name']);
-						for ($i = 0; $i < $fileCount; $i++) {
-							$files[] = [
-								'name' => (string)$arr['name'][$i],
-								'tmp_name' => (string)$arr['tmp_name'][$i],
-								'error' => (int)$arr['error'][$i],
-							];
-						}
-					}
+					return self::arrayUploads(upload: $request->getUploadedFile('files'));
 				}
 
 				break;
@@ -109,6 +99,32 @@ class BatchUploadService implements BatchUploadServiceInterface {
 	}//end collectFiles()
 
 	/**
+	 * The files of one `files[]` upload field, which PHP hands over as parallel arrays.
+	 *
+	 * @param mixed $upload The uploaded `files` field, or null when there is none.
+	 *
+	 * @return array<int, array{name: string, tmp_name: string, error: int}> The files.
+	 */
+	private static function arrayUploads(mixed $upload): array {
+		if (empty($upload) === true || is_array($upload['tmp_name']) === false) {
+			return [];
+		}
+
+		$files = [];
+		$count = count($upload['tmp_name']);
+		for ($i = 0; $i < $count; $i++) {
+			$files[] = [
+				'name' => (string)$upload['name'][$i],
+				'tmp_name' => (string)$upload['tmp_name'][$i],
+				'error' => (int)$upload['error'][$i],
+			];
+		}
+
+		return $files;
+
+	}//end arrayUploads()
+
+	/**
 	 * Persist a set of uploaded files and create a new batch record.
 	 *
 	 * Each entry is uploaded through FileUploadService. Failures are recorded
@@ -124,38 +140,45 @@ class BatchUploadService implements BatchUploadServiceInterface {
 	public function processBatchUpload(string $userId, array $files): array {
 		$batchFiles = [];
 		foreach ($files as $uploaded) {
-			$base = [
-				'fileId' => null,
-				'fileName' => $uploaded['name'],
-				'status' => 'error',
-				'entityCount' => 0,
-				'replacementCount' => 0,
-				'error' => null,
-			];
-			if ($uploaded['error'] !== UPLOAD_ERR_OK) {
-				$base['error'] = 'Upload error: ' . $uploaded['error'];
-				$batchFiles[] = $base;
-				continue;
-			}
-
-			$content = file_get_contents($uploaded['tmp_name']);
-			if ($content === false) {
-				$base['error'] = 'Failed to read file';
-				$batchFiles[] = $base;
-				continue;
-			}
-
-			$result = $this->uploadService->uploadFile($uploaded['name'], $content);
-			$batchFiles[] = [
-				'fileId' => $result['fileId'],
-				'fileName' => $result['fileName'],
-				'status' => 'uploaded',
-				'entityCount' => 0,
-				'replacementCount' => 0,
-				'error' => null,
-			];
-		}//end foreach
+			$batchFiles[] = $this->batchFileOf(uploaded: $uploaded);
+		}
 
 		return $this->stateService->createBatch($userId, $batchFiles);
 	}//end processBatchUpload()
+
+	/**
+	 * The batch file entry of one upload: stored and `uploaded`, or `error` with why.
+	 *
+	 * @param array<string, mixed> $uploaded One raw uploaded file entry (name, tmp_name, error).
+	 *
+	 * @return array<string, mixed> The batch file entry.
+	 */
+	private function batchFileOf(array $uploaded): array {
+		$entry = [
+			'fileId' => null,
+			'fileName' => $uploaded['name'],
+			'status' => 'error',
+			'entityCount' => 0,
+			'replacementCount' => 0,
+			'error' => null,
+		];
+		if ($uploaded['error'] !== UPLOAD_ERR_OK) {
+			$entry['error'] = 'Upload error: ' . $uploaded['error'];
+			return $entry;
+		}
+
+		$content = file_get_contents($uploaded['tmp_name']);
+		if ($content === false) {
+			$entry['error'] = 'Failed to read file';
+			return $entry;
+		}
+
+		$result = $this->uploadService->uploadFile($uploaded['name'], $content);
+
+		return array_merge(
+			$entry,
+			['fileId' => $result['fileId'], 'fileName' => $result['fileName'], 'status' => 'uploaded']
+		);
+
+	}//end batchFileOf()
 }//end class

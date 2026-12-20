@@ -511,6 +511,8 @@ class SchemaFieldFillServiceTest extends TestCase {
 		$this->assertSame([12500], array_values(array_filter(array_column($result['decisions'], 'suggested'), 'is_int')));
 		$this->assertSame(['filinq', 'fieldSuggestion', 'sug-1'], [$this->saved[1]['register'], $this->saved[1]['schema'], $this->saved[1]['uuid']]);
 		$this->assertSame('decided', $this->saved[1]['object']['status']);
+		// The id travels as the save's uuid, never inside the object body.
+		$this->assertSame([], array_intersect(['uuid', '@self', 'id'], array_keys($this->saved[1]['object'])));
 
 	}//end testOnlyAcceptedAndChangedValuesAreWritten()
 

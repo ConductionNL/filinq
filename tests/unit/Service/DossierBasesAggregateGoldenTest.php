@@ -42,6 +42,9 @@ use ReflectionMethod;
  * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
  * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryPartsFactory::class)]
 class DossierBasesAggregateGoldenTest extends TestCase {
 
 	/**
@@ -90,8 +93,7 @@ class DossierBasesAggregateGoldenTest extends TestCase {
 			pdfWriter: $this->createMock(GrondslagenPdfWriter::class),
 			userSession: $this->createMock(IUserSession::class),
 			data: new DossierSummaryDataService(
-				rootFolder: $this->createMock(IRootFolder::class),
-				userSession: $this->createMock(IUserSession::class),
+				folders: new \OCA\Filinq\Service\DossierFolderResolver($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
 				appManager: $this->createMock(IAppManager::class),
 				container: $this->createMock(ContainerInterface::class),
 				logger: new NullLogger()

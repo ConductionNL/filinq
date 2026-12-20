@@ -39,14 +39,19 @@ describe('the settings calls', () => {
 
 		const result = await loadDetectionSettings()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/detection-provider/settings')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/detection-provider/settings',
+		)
 		expect(result).toEqual({ ok: true, data: { providers: {} } })
 	})
 
 	test('saving puts exactly the given fields', async () => {
 		axios.put.mockResolvedValue({ data: { providers: { org: 'llm' } } })
 
-		const result = await saveDetectionSettings({ organisation: 'org', provider: 'llm' })
+		const result = await saveDetectionSettings({
+			organisation: 'org',
+			provider: 'llm',
+		})
 
 		expect(axios.put).toHaveBeenCalledWith(
 			'/index.php/apps/filinq/api/detection-provider/settings',
@@ -56,7 +61,9 @@ describe('the settings calls', () => {
 	})
 
 	test('a refused save carries the status', async () => {
-		axios.put.mockRejectedValue({ response: { status: 400, data: { error: 'endpoint' } } })
+		axios.put.mockRejectedValue({
+			response: { status: 400, data: { error: 'endpoint' } },
+		})
 
 		const result = await saveDetectionSettings({ endpoint: 'ftp://x' })
 
@@ -64,11 +71,15 @@ describe('the settings calls', () => {
 	})
 
 	test('the connectivity test posts to the test route', async () => {
-		axios.post.mockResolvedValue({ data: { available: false, reason: 'unreachable' } })
+		axios.post.mockResolvedValue({
+			data: { available: false, reason: 'unreachable' },
+		})
 
 		const result = await testDetectionProvider()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/detection-provider/test')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/detection-provider/test',
+		)
 		expect(result.data).toEqual({ available: false, reason: 'unreachable' })
 	})
 })
@@ -78,29 +89,49 @@ describe('loadOrganisations', () => {
 		axios.get.mockResolvedValue({
 			data: {
 				active: { uuid: 'b' },
-				results: [{ uuid: 'a', name: 'Alpha' }, { uuid: 'b' }, { name: 'no id' }, null],
+				results: [
+					{ uuid: 'a', name: 'Alpha' },
+					{ uuid: 'b' },
+					{ name: 'no id' },
+					null,
+				],
 			},
 		})
 
 		const result = await loadOrganisations()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/organisations')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/organisations',
+		)
 		expect(result).toEqual({
 			ok: true,
-			data: { organisations: [{ uuid: 'a', name: 'Alpha' }, { uuid: 'b', name: 'b' }], active: 'b' },
+			data: {
+				organisations: [
+					{ uuid: 'a', name: 'Alpha' },
+					{ uuid: 'b', name: 'b' },
+				],
+				active: 'b',
+			},
 		})
 	})
 
 	test('an answer without results lists none and no active one', async () => {
 		axios.get.mockResolvedValue({ data: {} })
 
-		expect(await loadOrganisations()).toEqual({ ok: true, data: { organisations: [], active: null } })
+		expect(await loadOrganisations()).toEqual({
+			ok: true,
+			data: { organisations: [], active: null },
+		})
 	})
 
 	test('a refusal is passed on', async () => {
 		axios.get.mockRejectedValue({ response: { status: 403, data: {} } })
 
-		expect(await loadOrganisations()).toEqual({ ok: false, status: 403, error: '' })
+		expect(await loadOrganisations()).toEqual({
+			ok: false,
+			status: 403,
+			error: '',
+		})
 	})
 })
 
@@ -124,28 +155,54 @@ describe('wording', () => {
 	})
 
 	test('each test result reads as its own sentence', () => {
-		expect(testResultText({ available: true, reason: null })).toBe('The language model provider answers and can be used.')
-		expect(testResultText({ available: false, reason: 'unconfigured' })).toContain('not set up')
-		expect(testResultText({ available: false, reason: 'not-local' })).toContain('only local endpoints')
-		expect(testResultText({ available: false, reason: 'unreachable' })).toContain('did not answer')
-		expect(testResultText({ available: false, reason: 'new' })).toBe('The language model provider cannot be used.')
-		expect(testResultText(null)).toBe('The language model provider cannot be used.')
+		expect(testResultText({ available: true, reason: null })).toBe(
+			'The language model provider answers and can be used.',
+		)
+		expect(
+			testResultText({ available: false, reason: 'unconfigured' }),
+		).toContain('not set up')
+		expect(testResultText({ available: false, reason: 'not-local' })).toContain(
+			'only local endpoints',
+		)
+		expect(
+			testResultText({ available: false, reason: 'unreachable' }),
+		).toContain('did not answer')
+		expect(testResultText({ available: false, reason: 'new' })).toBe(
+			'The language model provider cannot be used.',
+		)
+		expect(testResultText(null)).toBe(
+			'The language model provider cannot be used.',
+		)
 	})
 })
 
 describe('detectionNotice', () => {
 	test('a language-model run names its provider and carries no warning', () => {
-		expect(detectionNotice({ detectionProvider: 'llm', detectionFellBack: false, detectionWarning: null }))
-			.toEqual({ provider: 'llm', fellBack: false, warning: null })
+		expect(
+			detectionNotice({
+				detectionProvider: 'llm',
+				detectionFellBack: false,
+				detectionWarning: null,
+			}),
+		).toEqual({ provider: 'llm', fellBack: false, warning: null })
 	})
 
 	test('a fallback carries the server warning', () => {
-		expect(detectionNotice({ detectionProvider: 'default', detectionFellBack: true, detectionWarning: 'Fell back.' }))
-			.toEqual({ provider: 'default', fellBack: true, warning: 'Fell back.' })
+		expect(
+			detectionNotice({
+				detectionProvider: 'default',
+				detectionFellBack: true,
+				detectionWarning: 'Fell back.',
+			}),
+		).toEqual({ provider: 'default', fellBack: true, warning: 'Fell back.' })
 	})
 
 	test('a fallback without a server warning still warns', () => {
-		const notice = detectionNotice({ detectionProvider: 'default', detectionFellBack: true, detectionWarning: '  ' })
+		const notice = detectionNotice({
+			detectionProvider: 'default',
+			detectionFellBack: true,
+			detectionWarning: '  ',
+		})
 
 		expect(notice.fellBack).toBe(true)
 		expect(notice.warning).toContain('default detection was used')
@@ -154,15 +211,25 @@ describe('detectionNotice', () => {
 	test('an answer without a provider has no notice', () => {
 		const none = { provider: null, fellBack: false, warning: null }
 		expect(detectionNotice({ entities: [] })).toEqual(none)
-		expect(detectionNotice({ detectionProvider: '', detectionFellBack: true })).toEqual(none)
+		expect(
+			detectionNotice({ detectionProvider: '', detectionFellBack: true }),
+		).toEqual(none)
 		expect(detectionNotice(null)).toEqual(none)
 	})
 
 	test('the notice is copied onto a queue entry', () => {
 		const entry = { detectionWarning: 'stale' }
 
-		applyDetectionNotice(entry, { detectionProvider: 'default', detectionFellBack: true, detectionWarning: 'Fell back.' })
+		applyDetectionNotice(entry, {
+			detectionProvider: 'default',
+			detectionFellBack: true,
+			detectionWarning: 'Fell back.',
+		})
 
-		expect(entry).toEqual({ detectionProvider: 'default', detectionFellBack: true, detectionWarning: 'Fell back.' })
+		expect(entry).toEqual({
+			detectionProvider: 'default',
+			detectionFellBack: true,
+			detectionWarning: 'Fell back.',
+		})
 	})
 })

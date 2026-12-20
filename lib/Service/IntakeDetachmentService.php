@@ -86,23 +86,7 @@ class IntakeDetachmentService implements IntakeDetachmentServiceInterface {
 	 */
 	public function detach(int $fileId, string $reason, string $documentName = ''): array {
 		$reason = trim($reason);
-		if ($reason === '') {
-			throw new IntakeRefusedException(
-				message: 'Detaching a document says why it does not belong on that record.',
-				status: 400
-			);
-		}
-
-		if ($this->gate->mayWrite(
-			register: IntakeRepository::REGISTER,
-			schema: IntakeRepository::SCHEMA
-		) === false
-		) {
-			throw new IntakeRefusedException(
-				message: 'You may not write the intake register.',
-				status: 403
-			);
-		}
+		$this->refuseUnlessAllowed(reason: $reason);
 
 		$existing = $this->repository->findByFile(fileId: $fileId);
 		if ($existing === null) {
@@ -126,6 +110,38 @@ class IntakeDetachmentService implements IntakeDetachmentServiceInterface {
 		return $this->repository->save(document: $document, uuid: $uuid);
 
 	}//end detach()
+
+	/**
+	 * Refuse a detach without a reason, or by a user who may not write the intake register.
+	 *
+	 * @param string $reason The trimmed reason.
+	 *
+	 * @return void
+	 *
+	 * @throws IntakeRefusedException When there is no reason, or the user may not write the intake register.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
+	 */
+	private function refuseUnlessAllowed(string $reason): void {
+		if ($reason === '') {
+			throw new IntakeRefusedException(
+				message: 'Detaching a document says why it does not belong on that record.',
+				status: 400
+			);
+		}
+
+		if ($this->gate->mayWrite(
+			register: IntakeRepository::REGISTER,
+			schema: IntakeRepository::SCHEMA
+		) === false
+		) {
+			throw new IntakeRefusedException(
+				message: 'You may not write the intake register.',
+				status: 403
+			);
+		}
+
+	}//end refuseUnlessAllowed()
 
 	/**
 	 * Store a new intake record the way the lifecycle lets it reach `detached`.

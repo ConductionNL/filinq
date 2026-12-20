@@ -12,7 +12,12 @@ SPDX-License-Identifier: EUPL-1.2
 		</p>
 		<template v-else>
 			<p class="field-map-editor__help">
-				{{ t('filinq', 'For each unknown merge tag, enter the field it should be filled from, such as applicant.name. Leave it empty to fill it from data of the same name.') }}
+				{{
+					t(
+						'filinq',
+						'For each unknown merge tag, enter the field it should be filled from, such as applicant.name. Leave it empty to fill it from data of the same name.',
+					)
+				}}
 			</p>
 			<table class="field-map-editor__table">
 				<thead>
@@ -27,11 +32,15 @@ SPDX-License-Identifier: EUPL-1.2
 				</thead>
 				<tbody>
 					<tr v-for="row in rows" :key="row.tag">
-						<td><code>{{ '${' + row.tag + '}' }}</code></td>
+						<td>
+							<code>{{ '${' + row.tag + '}' }}</code>
+						</td>
 						<td>
 							<NcTextField
 								v-model="row.path"
-								:label="t('filinq', 'Field for {tag}', { tag: row.tag })"
+								:label="
+									t('filinq', 'Field for {tag}', { tag: row.tag })
+								"
 								:disabled="readOnly"
 								placeholder="aanvrager.naam" />
 						</td>
@@ -41,10 +50,7 @@ SPDX-License-Identifier: EUPL-1.2
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
 			</NcNoteCard>
-			<NcButton
-				variant="primary"
-				:disabled="readOnly || saving"
-				@click="save">
+			<NcButton variant="primary" :disabled="readOnly || saving" @click="save">
 				{{ t('filinq', 'Save field mapping') }}
 			</NcButton>
 		</template>
@@ -54,7 +60,11 @@ SPDX-License-Identifier: EUPL-1.2
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard, NcTextField } from '@nextcloud/vue'
-import { fieldMapFrom, saveFieldMap, unknownTags } from '../../services/officeTemplates.js'
+import {
+	fieldMapFrom,
+	saveFieldMap,
+	unknownTags,
+} from '../../services/officeTemplates.js'
 
 export default {
 	name: 'FieldMapEditor',
@@ -94,10 +104,15 @@ export default {
 		async save() {
 			this.saving = true
 			this.error = ''
-			const result = await saveFieldMap(this.template.id, fieldMapFrom(this.rows, this.template.fieldMap))
+			const result = await saveFieldMap(
+				this.template.id,
+				fieldMapFrom(this.rows, this.template.fieldMap),
+			)
 			this.saving = false
 			if (!result.ok) {
-				this.error = result.error || t('filinq', 'The field mapping could not be saved.')
+				this.error =
+					result.error
+					|| t('filinq', 'The field mapping could not be saved.')
 				return
 			}
 			this.$emit('saved', result.data)

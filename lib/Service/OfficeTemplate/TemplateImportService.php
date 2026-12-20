@@ -30,6 +30,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\OpenRegisterResolverInterface;
+use OCA\Filinq\Kernel\Contracts\TemplateImportServiceInterface;
 use OCA\Filinq\Kernel\JobQueueInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -54,7 +55,7 @@ use ZipArchive;
  *
  * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005
  */
-class TemplateImportService {
+class TemplateImportService implements TemplateImportServiceInterface {
 
 	/**
 	 * The schema slug of an import job.
@@ -232,12 +233,45 @@ class TemplateImportService {
 		try {
 			$entries = $this->entries(job: $job);
 		} catch (Throwable $e) {
-			$job['status'] = 'failed';
-			$job['report'][] = ['file' => '', 'status' => 'failed', 'reason' => 'The import source could not be read: '.$e->getMessage()];
-			$job['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-			return $this->save(job: $job);
+			return $this->failedToRead(job: $job, error: $e);
 		}
 
+		$job = $this->importAll(job: $job, entries: $entries);
+		$job['status'] = 'completed';
+		$job['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+
+		return $this->save(job: $job);
+	}//end run()
+
+	/**
+	 * Close the job as failed because its source could not be read.
+	 *
+	 * @param array<string, mixed> $job   The running job.
+	 * @param Throwable            $error Why the source could not be read.
+	 *
+	 * @return array<string, mixed> The saved job.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005
+	 */
+	private function failedToRead(array $job, Throwable $error): array {
+		$job['status'] = 'failed';
+		$job['report'][] = ['file' => '', 'status' => 'failed', 'reason' => 'The import source could not be read: '.$error->getMessage()];
+		$job['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		return $this->save(job: $job);
+
+	}//end failedToRead()
+
+	/**
+	 * Import every entry, counting and reporting each, and save the job every SAVE_EVERY files.
+	 *
+	 * @param array<string, mixed>   $job     The running job.
+	 * @param array<string, callable> $entries The readers of the source files, by name.
+	 *
+	 * @return array<string, mixed> The job with its totals and report.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005
+	 */
+	private function importAll(array $job, array $entries): array {
 		$job['totalFiles'] = count($entries);
 		$count = 0;
 		foreach ($entries as $name => $read) {
@@ -250,11 +284,9 @@ class TemplateImportService {
 			}
 		}
 
-		$job['status'] = 'completed';
-		$job['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		return $job;
 
-		return $this->save(job: $job);
-	}//end run()
+	}//end importAll()
 
 	/**
 	 * Import one file and describe the outcome.

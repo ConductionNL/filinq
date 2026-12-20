@@ -108,13 +108,7 @@ class ScanPageReader {
 
 			$pages = [];
 			for ($page = 1; $page <= $count; $page++) {
-				$single = $this->documents->create();
-				$single->setSourceFile($temp);
-				$template = $single->importPage($page);
-				$size = $single->getTemplateSize($template);
-				$single->AddPage($size['orientation'], [$size['width'], $size['height']]);
-				$single->useTemplate($template);
-				$pages[] = $this->documents->output(document: $single);
+				$pages[] = $this->singlePage(source: $temp, page: $page);
 			}
 
 			return $pages;
@@ -131,6 +125,25 @@ class ScanPageReader {
 		}//end try
 
 	}//end pages()
+
+	/**
+	 * One page of the batch as a PDF of its own, at the page's own size and orientation.
+	 *
+	 * @param string $source The path of the batch PDF.
+	 * @param int    $page   The 1-based page number.
+	 *
+	 * @return string The page as PDF bytes.
+	 */
+	private function singlePage(string $source, int $page): string {
+		$single = $this->documents->create();
+		$single->setSourceFile($source);
+		$template = $single->importPage($page);
+		$size     = $single->getTemplateSize($template);
+		$single->AddPage($size['orientation'], [$size['width'], $size['height']]);
+		$single->useTemplate($template);
+		return $this->documents->output(document: $single);
+
+	}//end singlePage()
 
 	/**
 	 * The text on one page.

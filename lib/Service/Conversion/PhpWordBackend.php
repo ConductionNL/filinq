@@ -86,7 +86,6 @@ class PhpWordBackend implements ConversionBackendInterface {
 	 * @var array<string, string>
 	 */
 	private const READER_BY_EXT = [
-		'doc' => 'MsDoc',
 		'docx' => 'Word2007',
 		'odt' => 'ODText',
 		'rtf' => 'RTF',
@@ -162,7 +161,6 @@ class PhpWordBackend implements ConversionBackendInterface {
 		}
 
 		$mimeMap = [
-			'application/msword' => true,
 			'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => true,
 			'application/vnd.oasis.opendocument.text' => true,
 			'application/rtf' => true,
@@ -265,15 +263,7 @@ class PhpWordBackend implements ConversionBackendInterface {
 			);
 		}
 
-		$bytes = $source->getContent();
-		if (is_string($bytes) === false) {
-			throw (new BackendFailure(
-				message: 'PhpWord backend could not read source content.',
-				reason: 'getContent returned non-string'
-			))->exception(backendName: $this->name());
-		}
-
-		file_put_contents($sourceTmp, $bytes);
+		file_put_contents($sourceTmp, $source->getContent());
 
 		return $sourceTmp;
 	}//end materialiseSource()
@@ -357,36 +347,44 @@ class PhpWordBackend implements ConversionBackendInterface {
 				]
 			);
 		} catch (Throwable $e) {
-			throw new ConversionFailedException(
+			throw $this->renderFailure(
 				message: 'PdfService failed to render PhpWord-HTML: ' . $e->getMessage(),
-				attempts: [
-					[
-						'name' => $this->name(),
-						'available' => true,
-						'supports' => true,
-						'reason' => 'PdfService::generatePdfFromHtml failed: ' . $e->getMessage(),
-					],
-				],
+				reason: 'PdfService::generatePdfFromHtml failed: ' . $e->getMessage(),
 				previous: $e
 			);
-		}//end try
+		}
 
 		if ($pdfBytes === '') {
-			throw new ConversionFailedException(
-				message: 'PdfService returned empty PDF bytes.',
-				attempts: [
-					[
-						'name' => $this->name(),
-						'available' => true,
-						'supports' => true,
-						'reason' => 'generatePdfFromHtml returned empty string',
-					],
-				]
-			);
+			throw $this->renderFailure(message: 'PdfService returned empty PDF bytes.', reason: 'generatePdfFromHtml returned empty string');
 		}
 
 		return $pdfBytes;
 	}//end renderPdf()
+
+	/**
+	 * The refusal for a PDF render that failed, with this backend's attempt record.
+	 *
+	 * @param string         $message  The exception message.
+	 * @param string         $reason   The attempt's reason.
+	 * @param Throwable|null $previous The renderer's own failure, if any.
+	 *
+	 * @return ConversionFailedException The refusal.
+	 */
+	private function renderFailure(string $message, string $reason, ?Throwable $previous = null): ConversionFailedException {
+		return new ConversionFailedException(
+			message: $message,
+			attempts: [
+				[
+					'name' => $this->name(),
+					'available' => true,
+					'supports' => true,
+					'reason' => $reason,
+				],
+			],
+			previous: $previous
+		);
+
+	}//end renderFailure()
 
 	/**
 	 * Strip CSS `@page` rules emitted by PhpWord's HTML writer.

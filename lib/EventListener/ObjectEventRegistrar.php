@@ -57,6 +57,23 @@ class ObjectEventRegistrar {
 	private ?LoggerInterface $logger = null;
 
 	/**
+	 * The translator that turns document writes into outward events. A string, to keep this registrar's coupling where it is.
+	 *
+	 * @var string
+	 */
+	private const DOCUMENT_EVENT_TRANSLATOR = 'OCA\\Filinq\\EventListener\\DocumentEventTranslator';
+
+	/**
+	 * The writes that raise outward document events: event class => schemas, so the translator is never built for another write.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private const DOCUMENT_EVENT_SCHEMAS = [
+		'OCA\\OpenRegister\\Event\\ObjectTransitionedEvent' => ['signingRequest'],
+		ObjectCreatedEvent::class => ['anonymizationLink', 'generatedDocument', 'documentRegistration'],
+	];
+
+	/**
 	 * The document events handed to OpenRegister's webhooks: class => [name, description].
 	 *
 	 * @var array<string, array{0: string, 1: string}>
@@ -109,36 +126,7 @@ class ObjectEventRegistrar {
 		$context->registerEventListener(ObjectCreatedEvent::class, FilinqEventListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, FilinqEventListener::class);
 
-		// The PRE-write event, so a registration number already issued cannot be
-		// moved. The past-tense listener above cannot do this: by the time it
-		// fires the number has already changed. Verified rather than assumed:
-		// MagicMapper dispatches ObjectUpdatingEvent before the update and
-		// throws HookStoppedException when a listener stops propagation.
-		$context->registerEventListener(
-			\OCA\OpenRegister\Event\ObjectUpdatingEvent::class,
-			DocumentRegistrationWriteGuard::class
-		);
-		// A house style managed by thematiq is changed only in thematiq
-		// (templates-house-style-from-thematiq); named by string to keep this
-		// class's coupling where it is.
-		$context->registerEventListener(
-			\OCA\OpenRegister\Event\ObjectUpdatingEvent::class,
-			'OCA\\Filinq\\EventListener\\ManagedHuisstijlWriteGuard'
-		);
-		// Grondslagen-read-from-dossiq: a new Woo ground on `base` is refused;
-		// the Woo grounds come from dossiq's list.
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectCreatingEvent',
-			BaseRefusalGroundGuard::class
-		);
-		// A contract saved without a notice deadline gets end date minus
-		// notice period, however it is saved (contract-lifecycle-management).
-		foreach (['ObjectCreatingEvent', 'ObjectUpdatingEvent'] as $preWrite) {
-			$context->registerEventListener(
-				'OCA\\OpenRegister\\Event\\' . $preWrite,
-				'OCA\\Filinq\\EventListener\\ContractNoticeDeadlineListener'
-			);
-		}
+		$this->registerPreWriteGuards(context: $context);
 
 		// A saved intake document is acknowledged to its sender after the save,
 		// never inside receive() (intake-acknowledge-and-stamp D2). Named by
@@ -193,6 +181,49 @@ class ObjectEventRegistrar {
 	}//end register()
 
 	/**
+	 * The listeners on OpenRegister's pre-write events: they refuse or complete a write before it lands.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 */
+	private function registerPreWriteGuards(IRegistrationContext $context): void {
+		// The PRE-write event, so a registration number already issued cannot be
+		// moved. The past-tense listener above cannot do this: by the time it
+		// fires the number has already changed. Verified rather than assumed:
+		// MagicMapper dispatches ObjectUpdatingEvent before the update and
+		// throws HookStoppedException when a listener stops propagation.
+		$context->registerEventListener(
+			\OCA\OpenRegister\Event\ObjectUpdatingEvent::class,
+			DocumentRegistrationWriteGuard::class
+		);
+		// A house style managed by thematiq is changed only in thematiq
+		// (templates-house-style-from-thematiq); named by string to keep this
+		// class's coupling where it is.
+		$context->registerEventListener(
+			\OCA\OpenRegister\Event\ObjectUpdatingEvent::class,
+			'OCA\\Filinq\\EventListener\\ManagedHuisstijlWriteGuard'
+		);
+		// Grondslagen-read-from-dossiq: a new Woo ground on `base` is refused;
+		// the Woo grounds come from dossiq's list.
+		$context->registerEventListener(
+			'OCA\\OpenRegister\\Event\\ObjectCreatingEvent',
+			BaseRefusalGroundGuard::class
+		);
+		// A contract saved without a notice deadline gets end date minus
+		// notice period, however it is saved (contract-lifecycle-management).
+		foreach (['ObjectCreatingEvent', 'ObjectUpdatingEvent'] as $preWrite) {
+			$context->registerEventListener(
+				'OCA\\OpenRegister\\Event\\' . $preWrite,
+				'OCA\\Filinq\\EventListener\\ContractNoticeDeadlineListener'
+			);
+		}
+
+	}//end registerPreWriteGuards()
+
+	/**
 	 * A prohibition or standing consent written or deleted in filinq is kept in
 	 * OpenRegister's always and never lists (redaction-guarantees-from-the-engine 4,
 	 * REQ-RWB-10). Named by string, like the listeners above, to keep this class's coupling.
@@ -237,32 +268,33 @@ class ObjectEventRegistrar {
 			appName: $appName
 		);
 
-		// Outward document events (connect-document-webhooks): a completed
-		// signing request, and a newly created anonymisation link, generated
-		// document or registration. Narrowed to those four schemas so the
-		// translator is never built for any other write. Both names are
-		// strings to keep this registrar's coupling where it is.
-		$translator = 'OCA\\Filinq\\EventListener\\DocumentEventTranslator';
-		$this->registerFilteredObjectListener(
-			dispatcher: $dispatcher,
-			event: 'OCA\\OpenRegister\\Event\\ObjectTransitionedEvent',
-			listener: $translator,
-			registers: ['filinq'],
-			schemas: ['signingRequest'],
-			appName: $appName
-		);
-		$this->registerFilteredObjectListener(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: $translator,
-			registers: ['filinq'],
-			schemas: ['anonymizationLink', 'generatedDocument', 'documentRegistration'],
-			appName: $appName
-		);
-
+		$this->registerDocumentEventTranslator(dispatcher: $dispatcher, appName: $appName);
 		$this->declareWebhookEvents(dispatcher: $dispatcher);
 
 	}//end boot()
+
+	/**
+	 * Route the writes that raise outward document events to the translator.
+	 *
+	 * @param IEventDispatcher $dispatcher The event dispatcher.
+	 * @param string           $appName    The app id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-filinq-raises-four-document-events-whatever-path-wrote-the-record-req-cdw-001
+	 */
+	private function registerDocumentEventTranslator(IEventDispatcher $dispatcher, string $appName): void {
+		foreach (self::DOCUMENT_EVENT_SCHEMAS as $event => $schemas) {
+			$this->registerFilteredObjectListener(
+				dispatcher: $dispatcher,
+				event: $event,
+				listener: self::DOCUMENT_EVENT_TRANSLATOR,
+				registers: ['filinq'],
+				schemas: $schemas,
+				appName: $appName
+			);
+		}
+	}//end registerDocumentEventTranslator()
 
 	/**
 	 * Hand the four document events to OpenRegister's webhook delivery.

@@ -179,9 +179,21 @@ class OfficeSuiteAvailabilityService implements OfficeSuiteAvailabilityServiceIn
 			];
 		}
 
+		return $this->probePaths(base: rtrim($base, '/'), paths: $suite['paths']);
+	}//end resolveSuite()
+
+	/**
+	 * Probe the discovery paths under a configured base in turn; the first that answers wins.
+	 *
+	 * @param string             $base  The configured base URL, without a trailing slash.
+	 * @param array<int, string> $paths The discovery paths to try, in order.
+	 *
+	 * @return array{available: bool, configured: bool, reason: string, suite: string|null} The suite's verdict.
+	 */
+	private function probePaths(string $base, array $paths): array {
 		$reason = 'no path answered';
-		foreach ($suite['paths'] as $path) {
-			$verdict = $this->capability->probeDiscovery(discoveryUrl: rtrim($base, '/') . $path);
+		foreach ($paths as $path) {
+			$verdict = $this->capability->probeDiscovery(discoveryUrl: $base . $path);
 			if ($verdict['available'] === true) {
 				return [
 					'available' => true,
@@ -200,5 +212,6 @@ class OfficeSuiteAvailabilityService implements OfficeSuiteAvailabilityServiceIn
 			'reason' => $reason,
 			'suite' => null,
 		];
-	}//end resolveSuite()
+
+	}//end probePaths()
 }//end class

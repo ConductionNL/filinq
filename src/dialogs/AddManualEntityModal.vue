@@ -33,7 +33,12 @@
 				:placeholder="t('filinq', 'Pick grondslagen…')"
 				@update:modelValue="onBasesChange" />
 			<p v-if="basesProposed" class="add-manual-entity__proposed">
-				{{ t('filinq', 'Proposed for this entity type; change it if another ground applies.') }}
+				{{
+					t(
+						'filinq',
+						'Proposed for this entity type; change it if another ground applies.',
+					)
+				}}
 			</p>
 			<p v-if="notice" class="add-manual-entity__notice" role="status">
 				{{ notice }}
@@ -110,7 +115,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-3.2
 		 */
 		typeOptions() {
-			return ENTITY_TYPES.map((value) => ({ value, label: entityTypeLabel(value) }))
+			return ENTITY_TYPES.map((value) => ({
+				value,
+				label: entityTypeLabel(value),
+			}))
 		},
 
 		/**
@@ -192,15 +200,21 @@ export default {
 			this.notice = ''
 			this.error = ''
 			try {
-				const found = await this.save(manualEntityPayload(this.value, this.type, this.bases))
+				const found = await this.save(
+					manualEntityPayload(this.value, this.type, this.bases),
+				)
 				if (found === 0) {
-					this.notice = t('filinq', 'This text was not found in the document, so nothing was added.')
+					this.notice = t(
+						'filinq',
+						'This text was not found in the document, so nothing was added.',
+					)
 					return
 				}
 				this.$emit('added', found)
 				this.$emit('update:open', false)
 			} catch (err) {
-				this.error = err?.message || t('filinq', 'Failed to add the selected text')
+				this.error =
+					err?.message || t('filinq', 'Failed to add the selected text')
 			} finally {
 				this.saving = false
 			}

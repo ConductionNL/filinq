@@ -18,7 +18,10 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), put: jest.fn(), post: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 jest.mock('@nextcloud/vue', () => ({
@@ -53,7 +56,9 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 function answerLoads(settings, organisations) {
 	axios.get.mockImplementation((url) => {
 		const answer = url === SETTINGS ? settings : organisations
-		return answer instanceof Error ? Promise.reject(answer) : Promise.resolve({ data: answer })
+		return answer instanceof Error
+			? Promise.reject(answer)
+			: Promise.resolve({ data: answer })
 	})
 }
 
@@ -77,7 +82,9 @@ async function render() {
  * @return {object} The stub.
  */
 function button(page, testId) {
-	return page.stubs.filter((stub) => stub.name === 'NcButton').find((stub) => stub.attrs['data-testid'] === testId)
+	return page.stubs
+		.filter((stub) => stub.name === 'NcButton')
+		.find((stub) => stub.attrs['data-testid'] === testId)
 }
 
 beforeEach(() => {
@@ -87,7 +94,10 @@ beforeEach(() => {
 test('the settings load and the active organisation shows its own provider', async () => {
 	answerLoads(STORED, {
 		active: { uuid: 'org-b' },
-		results: [{ uuid: 'org-a', name: 'A' }, { uuid: 'org-b', name: 'B' }],
+		results: [
+			{ uuid: 'org-a', name: 'A' },
+			{ uuid: 'org-b', name: 'B' },
+		],
 	})
 
 	const page = await render()
@@ -100,7 +110,10 @@ test('the settings load and the active organisation shows its own provider', asy
 	expect(page.vm.endpoint).toBe('http://127.0.0.1:8080')
 	expect(page.vm.agentflow).toBe('detect-entities')
 	expect(page.vm.requireLocal).toBe(true)
-	expect(page.vm.providerOptions.map((option) => option.id)).toEqual(['default', 'llm'])
+	expect(page.vm.providerOptions.map((option) => option.id)).toEqual([
+		'default',
+		'llm',
+	])
 	expect(showError).not.toHaveBeenCalled()
 	page.unmount()
 })
@@ -118,8 +131,14 @@ test('every provider picker carries an input label', async () => {
 	page.unmount()
 })
 
-test('choosing another organisation shows that organisation\'s provider', async () => {
-	answerLoads(STORED, { active: null, results: [{ uuid: 'org-a', name: 'A' }, { uuid: 'org-b', name: 'B' }] })
+test("choosing another organisation shows that organisation's provider", async () => {
+	answerLoads(STORED, {
+		active: null,
+		results: [
+			{ uuid: 'org-a', name: 'A' },
+			{ uuid: 'org-b', name: 'B' },
+		],
+	})
 	const page = await render()
 	expect(page.vm.organisation).toBe('org-a')
 	expect(page.vm.provider).toBe('default')
@@ -132,30 +151,49 @@ test('choosing another organisation shows that organisation\'s provider', async 
 })
 
 test('a refused settings load is reported', async () => {
-	answerLoads(Object.assign(new Error('no'), { response: { status: 403, data: {} } }), { results: [] })
+	answerLoads(
+		Object.assign(new Error('no'), { response: { status: 403, data: {} } }),
+		{ results: [] },
+	)
 
 	const page = await render()
 
 	expect(page.vm.loading).toBe(false)
-	expect(showError).toHaveBeenCalledWith('The detection settings could not be loaded.')
+	expect(showError).toHaveBeenCalledWith(
+		'The detection settings could not be loaded.',
+	)
 	page.unmount()
 })
 
 test('without the organisation list the organisation is typed in', async () => {
-	answerLoads(STORED, Object.assign(new Error('no'), { response: { status: 500, data: {} } }))
+	answerLoads(
+		STORED,
+		Object.assign(new Error('no'), { response: { status: 500, data: {} } }),
+	)
 
 	const page = await render()
 
 	expect(page.vm.organisations).toEqual([])
 	expect(page.vm.organisation).toBe('')
-	expect(page.stubs.some((stub) => stub.name === 'NcTextField' && stub.attrs.label === 'Organisation ID')).toBe(true)
+	expect(
+		page.stubs.some(
+			(stub) =>
+				stub.name === 'NcTextField'
+				&& stub.attrs.label === 'Organisation ID',
+		),
+	).toBe(true)
 	expect(showError).not.toHaveBeenCalled()
 	page.unmount()
 })
 
-test('saving sends the organisation\'s provider and the trimmed Hermiq settings', async () => {
-	answerLoads(STORED, { active: { uuid: 'org-a' }, results: [{ uuid: 'org-a', name: 'A' }] })
-	axios.put.mockResolvedValue({ data: { ...STORED, providers: { 'org-a': 'llm', 'org-b': 'llm' } } })
+test("saving sends the organisation's provider and the trimmed Hermiq settings", async () => {
+	answerLoads(STORED, {
+		active: { uuid: 'org-a' },
+		results: [{ uuid: 'org-a', name: 'A' }],
+	})
+	axios.put.mockResolvedValue({
+		data: { ...STORED, providers: { 'org-a': 'llm', 'org-b': 'llm' } },
+	})
 	const page = await render()
 	page.vm.provider = 'llm'
 	page.vm.endpoint = ' http://localhost:9000 '
@@ -178,7 +216,7 @@ test('saving sends the organisation\'s provider and the trimmed Hermiq settings'
 	page.unmount()
 })
 
-test('saving without an organisation leaves every organisation\'s provider alone', async () => {
+test("saving without an organisation leaves every organisation's provider alone", async () => {
 	answerLoads(STORED, { results: [] })
 	axios.put.mockResolvedValue({ data: STORED })
 	const page = await render()
@@ -195,7 +233,9 @@ test('saving without an organisation leaves every organisation\'s provider alone
 
 test('an invalid save is reported and the stored settings stay', async () => {
 	answerLoads(STORED, { results: [] })
-	axios.put.mockRejectedValue({ response: { status: 400, data: { error: 'endpoint' } } })
+	axios.put.mockRejectedValue({
+		response: { status: 400, data: { error: 'endpoint' } },
+	})
 	const page = await render()
 	page.vm.endpoint = 'ftp://x'
 
@@ -217,19 +257,25 @@ test('a save refused otherwise says it could not be saved', async () => {
 
 	await page.vm.save()
 
-	expect(showError).toHaveBeenCalledWith('The detection settings could not be saved.')
+	expect(showError).toHaveBeenCalledWith(
+		'The detection settings could not be saved.',
+	)
 	page.unmount()
 })
 
 test('the connectivity test result is shown', async () => {
 	answerLoads(STORED, { results: [] })
-	axios.post.mockResolvedValue({ data: { available: false, reason: 'unreachable' } })
+	axios.post.mockResolvedValue({
+		data: { available: false, reason: 'unreachable' },
+	})
 	const page = await render()
 
 	button(page, 'detection-settings-test').attrs.onClick()
 	await flush()
 
-	expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/detection-provider/test')
+	expect(axios.post).toHaveBeenCalledWith(
+		'/index.php/apps/filinq/api/detection-provider/test',
+	)
 	expect(page.vm.testResult).toEqual({ available: false, reason: 'unreachable' })
 	expect(page.vm.testText).toContain('did not answer')
 	expect(page.vm.testing).toBe(false)

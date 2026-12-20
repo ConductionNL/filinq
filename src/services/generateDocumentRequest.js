@@ -46,7 +46,9 @@ export function buildGenerateRequest({ template, host }) {
  * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
  */
 export function canGenerate(template, host) {
-	return Boolean(template && template.id && host.register && host.schema && host.objectId)
+	return Boolean(
+		template && template.id && host.register && host.schema && host.objectId,
+	)
 }
 
 /**

@@ -159,30 +159,21 @@ class WizardRepository {
 	 */
 	public function save(array $wizard, ?string $uuid=null): array {
 		unset($wizard['uuid'], $wizard['@self'], $wizard['id'], $wizard['version']);
-		$arguments = [
-			'object' => $wizard,
-			'register' => IntakeRepository::REGISTER,
-			'schema' => self::SCHEMA,
-		];
-		if ($uuid !== null && $uuid !== '') {
-			$arguments['uuid'] = $uuid;
+		$target = $uuid;
+		if ($uuid === '') {
+			$target = null;
 		}
 
 		try {
 			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $wizard,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {
-			$code = 422;
-			if (in_array($e->getCode(), [401, 403], true) === true) {
-				$code = 403;
-			}
-
-			throw new RuntimeException(message: 'The wizard could not be saved: ' . $e->getMessage(), code: $code, previous: $e);
+			throw self::saveFailure(error: $e);
 		}
 
 		$normalised = $this->normalise(row: $stored);
@@ -193,6 +184,23 @@ class WizardRepository {
 		return $normalised;
 
 	}//end save()
+
+	/**
+	 * The refusal for a failed save: 403 when OpenRegister refused the caller, else 422.
+	 *
+	 * @param Throwable $error What the save threw.
+	 *
+	 * @return RuntimeException The refusal, carrying the cause.
+	 */
+	private static function saveFailure(Throwable $error): RuntimeException {
+		$code = 422;
+		if (in_array($error->getCode(), [401, 403], true) === true) {
+			$code = 403;
+		}
+
+		return new RuntimeException(message: 'The wizard could not be saved: ' . $error->getMessage(), code: $code, previous: $error);
+
+	}//end saveFailure()
 
 	/**
 	 * Delete a wizard.

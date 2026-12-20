@@ -94,9 +94,7 @@ class CaseArchiveWriter {
 	public function write(string $userId, array $domain, array $manifest, int $ceiling): array {
 		return $this->writeArchive(
 			userId: $userId,
-			subject: $domain,
-			manifest: $manifest,
-			ceiling: $ceiling,
+			content: ['subject' => $domain, 'manifest' => $manifest, 'ceiling' => $ceiling],
 			folderPath: self::BUNDLE_FOLDER,
 			archiveName: $this->archiveName(domain: $domain)
 		);
@@ -134,9 +132,7 @@ class CaseArchiveWriter {
 	): array {
 		return $this->writeArchive(
 			userId: $userId,
-			subject: $subject,
-			manifest: $manifest,
-			ceiling: $ceiling,
+			content: ['subject' => $subject, 'manifest' => $manifest, 'ceiling' => $ceiling],
 			folderPath: $folderPath,
 			archiveName: $this->zipName(name: $archiveName)
 		);
@@ -185,25 +181,20 @@ class CaseArchiveWriter {
 	/**
 	 * Build the zip in a temporary file and store it in the folder.
 	 *
-	 * @param string               $userId      The requester.
-	 * @param array<string, mixed> $subject     What the archive is of.
-	 * @param array<string, mixed> $manifest    The manifest to honour.
-	 * @param int                  $ceiling     The ceiling in force.
-	 * @param string               $folderPath  The folder, relative to the requester's Files root.
-	 * @param string               $archiveName The file name.
+	 * $content carries what the archive is of (`subject`), the manifest to honour
+	 * (`manifest`) and the ceiling in force (`ceiling`).
+	 *
+	 * @param string                                                                     $userId      The requester.
+	 * @param array{subject: array<string, mixed>, manifest: array<string, mixed>, ceiling: int} $content     Subject, manifest and ceiling.
+	 * @param string                                                                     $folderPath  The folder, relative to the requester's Files root.
+	 * @param string                                                                     $archiveName The file name.
 	 *
 	 * @return array{file: File, manifest: array<string, mixed>, path: string} The archive, the manifest as written, and its path.
 	 *
 	 * @throws RuntimeException When the archive cannot be written.
 	 */
-	private function writeArchive(
-		string $userId,
-		array $subject,
-		array $manifest,
-		int $ceiling,
-		string $folderPath,
-		string $archiveName
-	): array {
+	private function writeArchive(string $userId, array $content, string $folderPath, string $archiveName): array {
+		$manifest   = $content['manifest'];
 		$userFolder = $this->rootFolder->getUserFolder($userId);
 		$zipPath    = $this->tempPath(suffix: '.zip');
 
@@ -213,20 +204,7 @@ class CaseArchiveWriter {
 		}
 
 		$manifest = $this->addFiles(zip: $zip, manifest: $manifest);
-		$zip->addFromString(
-			'manifest.json',
-			(string) json_encode(
-				[
-					'subject' => $subject,
-					'requestedBy' => $userId,
-					'requestedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-					'ceilingBytes' => $ceiling,
-					'included' => $manifest['included'],
-					'excluded' => ($manifest['excluded'] ?? []),
-				],
-				(JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
-			)
-		);
+		$zip->addFromString('manifest.json', self::manifestJson(userId: $userId, content: $content, manifest: $manifest));
 		if ($zip->close() !== true) {
 			throw new RuntimeException('Could not write the archive', 500);
 		}
@@ -246,6 +224,30 @@ class CaseArchiveWriter {
 		];
 
 	}//end writeArchive()
+
+	/**
+	 * The archive's manifest.json: what it is of, who asked, and what it holds.
+	 *
+	 * @param string                                                     $userId   The requester.
+	 * @param array{subject: array<string, mixed>, ceiling: int}         $content  Subject and ceiling.
+	 * @param array<string, mixed>                                       $manifest The manifest as written.
+	 *
+	 * @return string The JSON.
+	 */
+	private static function manifestJson(string $userId, array $content, array $manifest): string {
+		return (string) json_encode(
+			[
+				'subject' => $content['subject'],
+				'requestedBy' => $userId,
+				'requestedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'ceilingBytes' => $content['ceiling'],
+				'included' => $manifest['included'],
+				'excluded' => ($manifest['excluded'] ?? []),
+			],
+			(JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+		);
+
+	}//end manifestJson()
 
 	/**
 	 * Delete an archive that must not be handed over, logging a failure.

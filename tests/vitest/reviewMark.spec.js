@@ -58,8 +58,14 @@ describe('redactionPayload', () => {
 
 describe('reviewSignature and reviewIsCurrent', () => {
 	it('does not depend on the order of the entities', () => {
-		const a = [{ type: 'PER', value: 'Jan' }, { type: 'ADR', value: 'Dorp' }]
-		const b = [{ type: 'ADR', value: 'Dorp' }, { type: 'PER', value: 'Jan' }]
+		const a = [
+			{ type: 'PER', value: 'Jan' },
+			{ type: 'ADR', value: 'Dorp' },
+		]
+		const b = [
+			{ type: 'ADR', value: 'Dorp' },
+			{ type: 'PER', value: 'Jan' },
+		]
 		expect(reviewSignature(a)).toBe(reviewSignature(b))
 		expect(reviewSignature(a)).toBe('["ADR:Dorp","PER:Jan"]')
 	})
@@ -86,7 +92,11 @@ describe('markChecked', () => {
 		const mark = await markChecked(42, entities)
 
 		expect(calls).toEqual([
-			['post', '/index.php/apps/filinq/api/redaction/documents/42/checked', { entities }],
+			[
+				'post',
+				'/index.php/apps/filinq/api/redaction/documents/42/checked',
+				{ entities },
+			],
 		])
 		expect(mark).toEqual({
 			checkedBy: 'anna',
@@ -115,7 +125,11 @@ describe('fetchReviewMarks', () => {
 		const marks = await fetchReviewMarks([1, 2])
 
 		expect(calls).toEqual([
-			['get', '/index.php/apps/filinq/api/redaction/documents/checked', { params: { fileIds: '1,2' } }],
+			[
+				'get',
+				'/index.php/apps/filinq/api/redaction/documents/checked',
+				{ params: { fileIds: '1,2' } },
+			],
 		])
 		expect(marks).toEqual({ 1: { checkedBy: 'anna' } })
 	})

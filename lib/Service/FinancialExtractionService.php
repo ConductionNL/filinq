@@ -271,6 +271,28 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 			$payload = $payload + $outcome->toStored();
 		}
 
+		$savedArray = $this->persistExtraction(payload: $payload);
+
+		if ($request['callbackEvent'] === true) {
+			$this->dispatchCompletionEvent(payload: $payload);
+			if ($outcome !== null) {
+				$this->dispatchVerdictEvent(saved: $savedArray, payload: $payload, outcome: $outcome);
+			}
+		}
+
+		return $savedArray;
+	}//end extractFinancial()
+
+	/**
+	 * Store a financial extraction in the configured register and schema.
+	 *
+	 * @param array<string, mixed> $payload The extraction object.
+	 *
+	 * @return array<string, mixed> The stored object.
+	 *
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
+	 */
+	private function persistExtraction(array $payload): array {
 		$objectService = $this->settingsService->getObjectService();
 		// Fails closed when unbound. An administrator sets these in the admin
 		// settings UI and nothing auto-provisions them; unbound, the write
@@ -284,17 +306,10 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 			object: $payload,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 		);
-		$savedArray = $this->toArray(object: $saved);
 
-		if ($request['callbackEvent'] === true) {
-			$this->dispatchCompletionEvent(payload: $payload);
-			if ($outcome !== null) {
-				$this->dispatchVerdictEvent(saved: $savedArray, payload: $payload, outcome: $outcome);
-			}
-		}
+		return $this->toArray(object: $saved);
 
-		return $savedArray;
-	}//end extractFinancial()
+	}//end persistExtraction()
 
 	/**
 	 * The unattended verdict of a pipeline result, or null when no verdict service is wired.

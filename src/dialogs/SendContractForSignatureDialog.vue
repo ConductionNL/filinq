@@ -88,12 +88,7 @@ SPDX-License-Identifier: EUPL-1.2
 <script>
 import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcButton,
-	NcNoteCard,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import { linkSigningRequest } from '../services/contracts.js'
 import { useSigningStore } from '../store/modules/signing.js'
 import {

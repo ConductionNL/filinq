@@ -63,22 +63,32 @@ const STAMP = `e2eleaf-${Date.now()}`
  * @param schema The schema slug in the filinq register it is scoped to.
  * @return The template id.
  */
-async function scopedTemplate(request: APIRequestContext, name: string, schema: string): Promise<string> {
+async function scopedTemplate(
+	request: APIRequestContext,
+	name: string,
+	schema: string,
+): Promise<string> {
 	const created = await request.post(`${API}/templates`, {
 		headers: OCS,
 		data: {
 			name,
 			namespace: 'filinq',
 			description: `Brief op een ${schema}`,
-			content: '<h1>Brief</h1><p>Betreft: {{ dossier.name|default(\'uw dossier\') }}</p>',
+			content:
+				"<h1>Brief</h1><p>Betreft: {{ dossier.name|default('uw dossier') }}</p>",
 			scope: [{ register: HOST.register, schema }],
 		},
 	})
-	expect(created.ok(), `POST /api/templates -> ${created.status()} ${await created.text()}`).toBeTruthy()
+	expect(
+		created.ok(),
+		`POST /api/templates -> ${created.status()} ${await created.text()}`,
+	).toBeTruthy()
 	const id = String((await created.json()).id ?? '')
 	expect(id).not.toBe('')
 
-	const published = await request.post(`${API}/templates/${id}/publish`, { headers: OCS })
+	const published = await request.post(`${API}/templates/${id}/publish`, {
+		headers: OCS,
+	})
 	expect(published.ok(), `publish ${id} -> ${published.status()}`).toBeTruthy()
 
 	return id
@@ -92,12 +102,15 @@ async function scopedTemplate(request: APIRequestContext, name: string, schema: 
  * @return The file id.
  */
 async function folderId(request: APIRequestContext, path: string): Promise<number> {
-	const res = await request.fetch(`/remote.php/dav/files/${USER}/${encodeURI(path)}`, {
-		method: 'PROPFIND',
-		// A session cookie alone is refused by WebDAV for anything but GET: the OCS header stands in for the CSRF token.
-		headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
-		data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
-	})
+	const res = await request.fetch(
+		`/remote.php/dav/files/${USER}/${encodeURI(path)}`,
+		{
+			method: 'PROPFIND',
+			// A session cookie alone is refused by WebDAV for anything but GET: the OCS header stands in for the CSRF token.
+			headers: { ...OCS, Depth: '0', 'Content-Type': 'application/xml' },
+			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
+		},
+	)
 	expect(res.status(), `PROPFIND ${path}`).toBe(207)
 
 	return Number(/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await res.text())?.[1] ?? 0)
@@ -116,11 +129,22 @@ function relativePath(absolute: string): string {
 test.describe('the generate-document leaf on a host object', () => {
 	test.setTimeout(180_000)
 
-	test('the widget lists the templates scoped to the host and generates one into a filinq document on it', async ({ page, request }) => {
-		const madeDossier = await request.post(`${API}/dossiers`, { headers: OCS, data: { name: `${STAMP} zaak` } })
-		expect(madeDossier.status(), `POST /api/dossiers -> ${await madeDossier.text()}`).toBe(201)
+	test('the widget lists the templates scoped to the host and generates one into a filinq document on it', async ({
+		page,
+		request,
+	}) => {
+		const madeDossier = await request.post(`${API}/dossiers`, {
+			headers: OCS,
+			data: { name: `${STAMP} zaak` },
+		})
+		expect(
+			madeDossier.status(),
+			`POST /api/dossiers -> ${await madeDossier.text()}`,
+		).toBe(201)
 		const dossier = await madeDossier.json()
-		const hostId = String(dossier.id ?? dossier.uuid ?? dossier['@self']?.id ?? '')
+		const hostId = String(
+			dossier.id ?? dossier.uuid ?? dossier['@self']?.id ?? '',
+		)
 		expect(hostId).not.toBe('')
 
 		const onDossier = `${STAMP} brief op de zaak`
@@ -132,34 +156,55 @@ test.describe('the generate-document leaf on a host object', () => {
 			templateIds.push(await scopedTemplate(request, onContract, 'contract'))
 
 			// The list the widget reads: the dossier template, not the contract one.
-			const rows = await request.get(`${API}/templates/for-object?register=${HOST.register}&schema=${HOST.schema}&id=${hostId}`, { headers: OCS })
+			const rows = await request.get(
+				`${API}/templates/for-object?register=${HOST.register}&schema=${HOST.schema}&id=${hostId}`,
+				{ headers: OCS },
+			)
 			expect(rows.status()).toBe(200)
-			const results = ((await rows.json()).results ?? []) as Array<Record<string, unknown>>
+			const results = ((await rows.json()).results ?? []) as Array<
+				Record<string, unknown>
+			>
 			const row = results.find((entry) => entry.id === templateIds[0])
 			expect(row, 'the scoped template applies to the dossier').toBeTruthy()
-			expect(Object.keys(row!).sort()).toEqual(['description', 'format', 'id', 'name'])
-			expect(results.some((entry) => entry.id === templateIds[1]), 'a contract template does not apply').toBe(false)
+			expect(Object.keys(row!).sort()).toEqual([
+				'description',
+				'format',
+				'id',
+				'name',
+			])
+			expect(
+				results.some((entry) => entry.id === templateIds[1]),
+				'a contract template does not apply',
+			).toBe(false)
 
 			// Mount the widget the way a host app does.
 			await go(page, '')
 			const mounted = await page.evaluate(
 				({ leafId, props }) => {
 					const registry = (window as any).OCA?.OpenRegister?.integrations
-					const entry = registry?.get?.(leafId) ?? registry?._queue?.find((queued: any) => queued.id === leafId)
+					const entry =
+						registry?.get?.(leafId)
+						?? registry?._queue?.find(
+							(queued: any) => queued.id === leafId,
+						)
 					if (!entry || typeof entry.mount !== 'function') {
 						return false
 					}
 					const el = document.createElement('div')
 					el.id = 'e2e-generate-leaf'
 					// Fixed, so it must scroll itself: an instance with example templates lists more than one screen.
-					el.style.cssText = 'position:fixed;top:60px;right:16px;width:360px;max-height:calc(100vh - 80px);overflow-y:auto;z-index:100000;background:var(--color-main-background);padding:8px;'
+					el.style.cssText =
+						'position:fixed;top:60px;right:16px;width:360px;max-height:calc(100vh - 80px);overflow-y:auto;z-index:100000;background:var(--color-main-background);padding:8px;'
 					document.body.appendChild(el)
 					entry.mount(el, props)
 					return true
 				},
 				{ leafId: LEAF_ID, props: { ...HOST, objectId: hostId } },
 			)
-			expect(mounted, `the ${LEAF_ID} leaf is registered with a mount hand-off`).toBe(true)
+			expect(
+				mounted,
+				`the ${LEAF_ID} leaf is registered with a mount hand-off`,
+			).toBe(true)
 
 			const widget = page.locator('#e2e-generate-leaf .filinq-generate-leaf')
 			const choice = widget.getByRole('radio', { name: new RegExp(onDossier) })
@@ -167,7 +212,11 @@ test.describe('the generate-document leaf on a host object', () => {
 			await expect(widget).not.toContainText(onContract)
 
 			await choice.check()
-			const generated = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes('/api/documents/generate'))
+			const generated = page.waitForResponse(
+				(res) =>
+					res.request().method() === 'POST'
+					&& res.url().includes('/api/documents/generate'),
+			)
 			await widget.getByRole('button', { name: /^(Generate|Maken)$/ }).click()
 			const response = await generated
 			expect(response.status(), await response.text()).toBe(200)
@@ -177,34 +226,59 @@ test.describe('the generate-document leaf on a host object', () => {
 			expect(Number(body.fileId)).toBeGreaterThan(0)
 			storedPath = relativePath(String(body.path ?? ''))
 
-			await expect(widget.getByRole('status')).toHaveText(/Generated .+|.+ is gegenereerd/)
+			await expect(widget.getByRole('status')).toHaveText(
+				/Generated .+|.+ is gegenereerd/,
+			)
 
 			// A filinq document whose sourceObject is the host.
-			const logged = await request.get(`${OR}/generatedDocument?fileId=${body.fileId}&_limit=20`, { headers: OCS })
+			const logged = await request.get(
+				`${OR}/generatedDocument?fileId=${body.fileId}&_limit=20`,
+				{ headers: OCS },
+			)
 			expect(logged.ok()).toBeTruthy()
-			const entry = (((await logged.json()).results ?? []) as any[]).find((doc) => Number(doc.fileId) === Number(body.fileId))
+			const entry = (((await logged.json()).results ?? []) as any[]).find(
+				(doc) => Number(doc.fileId) === Number(body.fileId),
+			)
 			expect(entry, 'the generation is logged').toBeTruthy()
 			expect(entry.templateId).toBe(templateIds[0])
 			expect(entry.sourceObject).toEqual({ ...HOST, id: hostId })
 
 			// In the host's folder, when the host has one.
-			const host = await request.get(`${OR}/${HOST.schema}/${hostId}`, { headers: OCS })
+			const host = await request.get(`${OR}/${HOST.schema}/${hostId}`, {
+				headers: OCS,
+			})
 			expect(host.ok()).toBeTruthy()
 			const hostFolder = Number((await host.json())['@self']?.folder)
 			if (Number.isInteger(hostFolder) && hostFolder > 0) {
 				const parent = storedPath.split('/').slice(0, -1).join('/')
-				expect(await folderId(request, parent), 'the document is in the host\'s folder').toBe(hostFolder)
+				expect(
+					await folderId(request, parent),
+					"the document is in the host's folder",
+				).toBe(hostFolder)
 			} else {
-				test.info().annotations.push({ type: 'note', description: 'the host has no folder, so the document stays in the default folder' })
+				test.info().annotations.push({
+					type: 'note',
+					description:
+						'the host has no folder, so the document stays in the default folder',
+				})
 			}
 		} finally {
 			if (storedPath !== '') {
-				await request.delete(`/remote.php/dav/files/${USER}/${encodeURI(storedPath)}`, { headers: OCS }).catch(() => undefined)
+				await request
+					.delete(
+						`/remote.php/dav/files/${USER}/${encodeURI(storedPath)}`,
+						{ headers: OCS },
+					)
+					.catch(() => undefined)
 			}
 			for (const id of templateIds) {
-				await request.delete(`${API}/templates/${id}`, { headers: OCS }).catch(() => undefined)
+				await request
+					.delete(`${API}/templates/${id}`, { headers: OCS })
+					.catch(() => undefined)
 			}
-			await request.delete(`${OR}/${HOST.schema}/${hostId}`, { headers: OCS }).catch(() => undefined)
+			await request
+				.delete(`${OR}/${HOST.schema}/${hostId}`, { headers: OCS })
+				.catch(() => undefined)
 		}
 	})
 })

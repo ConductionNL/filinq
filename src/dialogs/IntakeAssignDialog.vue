@@ -110,7 +110,11 @@ copy of that judgement.
 </template>
 
 <script>
-import { CnDialog, CnDialogActions, CnRegisterSchemaSelect } from '@conduction/nextcloud-vue'
+import {
+	CnDialog,
+	CnDialogActions,
+	CnRegisterSchemaSelect,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -127,7 +131,13 @@ import {
 
 export default {
 	name: 'IntakeAssignDialog',
-	components: { CnDialogActions, CnRegisterSchemaSelect, IntakeSuggestionCard, CnDialog, NcSelect },
+	components: {
+		CnDialogActions,
+		CnRegisterSchemaSelect,
+		IntakeSuggestionCard,
+		CnDialog,
+		NcSelect,
+	},
 
 	props: {
 		// The document being assigned, for the sentence above the pickers.
@@ -266,8 +276,11 @@ export default {
 		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.2
 		 */
 		registryTitle(suggestion) {
-			const source = suggestion.source === 'brp' ? t('filinq', 'BRP') : t('filinq', 'KvK')
-			return suggestion.identifier ? `${source}: ${suggestion.identifier}` : source
+			const source =
+				suggestion.source === 'brp' ? t('filinq', 'BRP') : t('filinq', 'KvK')
+			return suggestion.identifier
+				? `${source}: ${suggestion.identifier}`
+				: source
 		},
 
 		/**
@@ -278,7 +291,11 @@ export default {
 		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
 		 */
 		partyTitle(suggestion) {
-			return suggestion.party.name || suggestion.party.email || t('filinq', 'Sender')
+			return (
+				suggestion.party.name
+				|| suggestion.party.email
+				|| t('filinq', 'Sender')
+			)
 		},
 
 		/**
@@ -291,7 +308,14 @@ export default {
 		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.2
 		 */
 		async decideRegistry(suggestion, decision, fields = {}) {
-			await this.decide(`registry-${suggestion.index}`, decision, () => decideRegistrySuggestion(this.document.uuid, suggestion.index, decision, fields))
+			await this.decide(`registry-${suggestion.index}`, decision, () =>
+				decideRegistrySuggestion(
+					this.document.uuid,
+					suggestion.index,
+					decision,
+					fields,
+				),
+			)
 		},
 
 		/**
@@ -304,7 +328,11 @@ export default {
 		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
 		 */
 		async decideParty(suggestion, choice, fields = null) {
-			await this.decide(`party-${suggestion.index}`, choice === 'dismiss' ? 'dismissed' : 'accepted', () => decidePartyChoice(this.document, suggestion, choice, fields))
+			await this.decide(
+				`party-${suggestion.index}`,
+				choice === 'dismiss' ? 'dismissed' : 'accepted',
+				() => decidePartyChoice(this.document, suggestion, choice, fields),
+			)
 		},
 
 		/**
@@ -326,7 +354,9 @@ export default {
 				this.decisions = { ...this.decisions, [key]: state }
 			} catch (error) {
 				const answer = error?.response?.data
-				this.suggestionError = (answer && (answer.error || answer.message)) || t('filinq', 'The suggestion could not be saved.')
+				this.suggestionError =
+					(answer && (answer.error || answer.message))
+					|| t('filinq', 'The suggestion could not be saved.')
 			} finally {
 				this.deciding = ''
 			}

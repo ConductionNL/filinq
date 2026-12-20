@@ -427,20 +427,16 @@ class PageLayoutService implements PageLayoutServiceInterface {
 		unset($layout['uuid'], $layout['id'], $layout['@self']);
 
 		try {
-			$arguments = [
-				'object' => $layout,
-				'register' => IntakeRepository::REGISTER,
-				'schema' => self::SCHEMA,
-			];
+			$target = null;
 			if ($uuid !== '') {
-				$arguments['uuid'] = $uuid;
+				$target = $uuid;
 			}
 
 			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $layout,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {

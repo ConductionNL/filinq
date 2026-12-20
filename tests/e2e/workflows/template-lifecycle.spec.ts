@@ -38,28 +38,56 @@ test.afterAll(async ({ request }) => {
 
 // @e2e openspec/specs/template-management/spec.md#acquire-on-an-unlocked-template
 // @e2e openspec/specs/template-management/spec.md#release-by-the-holder
-test('Opening an unlocked template takes the lock for the user and Cancel gives it back', async ({ page }) => {
+test('Opening an unlocked template takes the lock for the user and Cancel gives it back', async ({
+	page,
+}) => {
 	const token = await harvestToken(page)
 	const req = page.request
-	const tmpl = await createTemplate(req, token, { name: `${TEST_PREFIX}-ownlock`, content: '<p>x</p>' })
+	const tmpl = await createTemplate(req, token, {
+		name: `${TEST_PREFIX}-ownlock`,
+		content: '<p>x</p>',
+	})
 	try {
-		expect((await getTemplate(req, token, tmpl.id)).body.lockedBy ?? null).toBeNull()
+		expect(
+			(await getTemplate(req, token, tmpl.id)).body.lockedBy ?? null,
+		).toBeNull()
 
-		await page.goto(await appUrl(page, `templates/${tmpl.id}`), { waitUntil: 'domcontentloaded' })
+		await page.goto(await appUrl(page, `templates/${tmpl.id}`), {
+			waitUntil: 'domcontentloaded',
+		})
 		await waitForAppReady(page)
 		await dismissOverlays(page)
 		const detail = page.locator('.template-detail')
-		await expect(detail.getByRole('button', { name: 'Save', exact: true })).toBeEnabled({ timeout: 30_000 })
-		await expect(detail.locator('.template-detail__lock-warning'), 'my own lock shows no warning').toHaveCount(0)
-		await expect.poll(async () => (await getTemplate(req, token, tmpl.id)).body.lockedBy).toBe('admin')
+		await expect(
+			detail.getByRole('button', { name: 'Save', exact: true }),
+		).toBeEnabled({ timeout: 30_000 })
+		await expect(
+			detail.locator('.template-detail__lock-warning'),
+			'my own lock shows no warning',
+		).toHaveCount(0)
+		await expect
+			.poll(async () => (await getTemplate(req, token, tmpl.id)).body.lockedBy)
+			.toBe('admin')
 		const held = (await getTemplate(req, token, tmpl.id)).body
-		expect(Number.isNaN(Date.parse(held.lockedAt)), 'lockedAt is a timestamp').toBe(false)
+		expect(
+			Number.isNaN(Date.parse(held.lockedAt)),
+			'lockedAt is a timestamp',
+		).toBe(false)
 
 		await detail.getByRole('button', { name: 'Cancel', exact: true }).click()
-		await expect(page.getByRole('heading', { name: 'Templates', exact: true })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Templates', exact: true }),
+		).toBeVisible()
 		expect(page.url()).not.toContain(tmpl.id)
-		await expect.poll(async () => (await getTemplate(req, token, tmpl.id)).body.lockedBy ?? null).toBeNull()
-		expect((await getTemplate(req, token, tmpl.id)).body.lockedAt ?? null).toBeNull()
+		await expect
+			.poll(
+				async () =>
+					(await getTemplate(req, token, tmpl.id)).body.lockedBy ?? null,
+			)
+			.toBeNull()
+		expect(
+			(await getTemplate(req, token, tmpl.id)).body.lockedAt ?? null,
+		).toBeNull()
 	} finally {
 		await deleteTemplate(req, token, tmpl.id)
 	}

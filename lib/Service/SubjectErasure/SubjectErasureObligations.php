@@ -85,45 +85,75 @@ class SubjectErasureObligations {
 		$held = $this->heldFiles();
 		$documents = [];
 		foreach ($located as $file) {
-			$fileId = (int) $file['fileId'];
-			$node = $this->file(fileId: $fileId);
-			$document = [
-				'id' => (string) $fileId,
-				'name' => '',
-				'occurrences' => (int) $file['occurrences'],
-				'values' => $file['values'],
-				'finalVersion' => false,
-				'unreadable' => '',
-			];
-
-			$document['legal_hold'] = $this->holdOn(held: $held, fileId: $fileId);
-			$record = $this->records->forFile(node: $node);
-			$document['legal_hold'] = $this->joined(first: $document['legal_hold'], second: $record['legal_hold']);
-			$document['retention'] = $record['retention'];
-
-			if ($node === null) {
-				$document['unreadable'] = 'The file no longer exists.';
-				$documents[] = $document;
-				continue;
-			}
-
-			$document['name'] = $node->getName();
-			$document['unreadable'] = $this->unreadableReason(node: $node);
-			if ($document['unreadable'] === '') {
-				$final = $this->isFinal(fileId: $fileId);
-				if ($final === null) {
-					$document['unreadable'] = 'The finalisation record of this document could not be read.';
-				}
-
-				$document['finalVersion'] = ($final === true);
-			}
-
-			$documents[] = $document;
-		}//end foreach
+			$documents[] = $this->assessFile(file: $file, held: $held);
+		}
 
 		return $documents;
 
 	}//end assess()
+
+	/**
+	 * The document shape for one located file.
+	 *
+	 * @param array{fileId: int, occurrences: int, values: array<int, string>} $file The located file.
+	 * @param array<int, array<int, string>>|null                                $held The held files (null: hold register unreadable).
+	 *
+	 * @return array<string, mixed> The file's id, name, occurrences, values, finalVersion, unreadable, legal_hold and retention.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.1
+	 */
+	private function assessFile(array $file, ?array $held): array {
+		$fileId = (int) $file['fileId'];
+		$node = $this->file(fileId: $fileId);
+		$document = [
+			'id' => (string) $fileId,
+			'name' => '',
+			'occurrences' => (int) $file['occurrences'],
+			'values' => $file['values'],
+			'finalVersion' => false,
+			'unreadable' => '',
+		];
+
+		$document['legal_hold'] = $this->holdOn(held: $held, fileId: $fileId);
+		$record = $this->records->forFile(node: $node);
+		$document['legal_hold'] = $this->joined(first: $document['legal_hold'], second: $record['legal_hold']);
+		$document['retention'] = $record['retention'];
+
+		if ($node === null) {
+			$document['unreadable'] = 'The file no longer exists.';
+			return $document;
+		}
+
+		$document['name'] = $node->getName();
+
+		return array_merge($document, $this->readability(node: $node, fileId: $fileId));
+
+	}//end assessFile()
+
+	/**
+	 * Whether a found file can be read and whether its final version is registered.
+	 *
+	 * @param File $node   The file.
+	 * @param int  $fileId The file's id.
+	 *
+	 * @return array{unreadable: string, finalVersion: bool} The reason it is unreadable ('' when readable) and the final flag.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.1
+	 */
+	private function readability(File $node, int $fileId): array {
+		$unreadable = $this->unreadableReason(node: $node);
+		if ($unreadable !== '') {
+			return ['unreadable' => $unreadable, 'finalVersion' => false];
+		}
+
+		$final = $this->isFinal(fileId: $fileId);
+		$unreadable = '';
+		if ($final === null) {
+			$unreadable = 'The finalisation record of this document could not be read.';
+		}
+
+		return ['unreadable' => $unreadable, 'finalVersion' => ($final === true)];
+	}//end readability()
 
 	/**
 	 * Two standings as one, false when neither stands.

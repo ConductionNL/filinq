@@ -194,17 +194,7 @@ class DocumentAnonymizeRunner {
 			$node = $fileService->getFileById($fileId);
 			$mappedEntities = $this->entityDetection->mapEntitiesForAnonymization($entities);
 
-			$context = [
-				'appendBasisSummary' => $options['appendBasisSummary'],
-				'sourceNode' => $node,
-				'fileId' => $fileId,
-				'redactedValues' => $mappedEntities,
-				'outputMode' => (string)($options['outputFormat'] ?? ''),
-				'reversible' => (($options['reversible'] ?? false) === true),
-				'scope' => (string)($options['scope'] ?? 'document'),
-				'userId' => (string)($options['userId'] ?? ''),
-				'sanitize' => (($options['sanitize'] ?? false) === true),
-			];
+			$context = $this->runContext(fileId: $fileId, node: $node, mappedEntities: $mappedEntities, options: $options);
 
 			// EML branch (eml-pdf-assembly): OR's anonymizeDocument() THROWS on
 			// message/rfc822, so EML is routed to OR's dedicated anonymise-EML
@@ -245,6 +235,33 @@ class DocumentAnonymizeRunner {
 	}//end run()
 
 	/**
+	 * What the rest of the run reads: the source, the values to redact and the run's options.
+	 *
+	 * @param int                  $fileId         The source file.
+	 * @param mixed                $node           The source node.
+	 * @param array<int, mixed>    $mappedEntities The entities mapped for anonymisation.
+	 * @param array<string, mixed> $options        The run's options.
+	 *
+	 * @return array<string, mixed> The run context.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function runContext(int $fileId, mixed $node, array $mappedEntities, array $options): array {
+		return [
+			'appendBasisSummary' => $options['appendBasisSummary'],
+			'sourceNode' => $node,
+			'fileId' => $fileId,
+			'redactedValues' => $mappedEntities,
+			'outputMode' => (string)($options['outputFormat'] ?? ''),
+			'reversible' => (($options['reversible'] ?? false) === true),
+			'scope' => (string)($options['scope'] ?? 'document'),
+			'userId' => (string)($options['userId'] ?? ''),
+			'sanitize' => (($options['sanitize'] ?? false) === true),
+		];
+
+	}//end runContext()
+
+	/**
 	 * OpenRegister's anonymise call, which enforces the review gate (REQ-RWB-02).
 	 *
 	 * A run under four eyes asks the engine for them on this run. The engine's
@@ -268,24 +285,7 @@ class DocumentAnonymizeRunner {
 		array $mappedEntities,
 		array $options,
 	): mixed {
-		$fourEyes = (($options['fourEyes'] ?? false) === true);
-		$anonymization = $mappedEntities;
-		if ($this->engine !== null) {
-			$anonymization = $this->engine->anonymization(
-				entities: $mappedEntities,
-				call: [
-					'scope' => (string)$options['scope'],
-					'fileKey' => $options['dossierKey'],
-					'preserveStructure' => $this->runRecords->preserveStructure(),
-					'fourEyes' => $fourEyes,
-				]
-			);
-		} else if ($fourEyes === true) {
-			throw new RedactionNotReviewedException(
-				reason: 'four-eyes-unsupported',
-				message: 'Four eyes are required for this document, and nothing here can enforce them.'
-			);
-		}
+		$anonymization = $this->engineAnonymization(mappedEntities: $mappedEntities, options: $options);
 
 		try {
 			// The fifth argument asks OpenRegister to keep the tag structure; an
@@ -308,6 +308,41 @@ class DocumentAnonymizeRunner {
 		}
 
 	}//end anonymizeThroughTheEngine()
+
+	/**
+	 * What the engine's anonymise call is given: the entities, wrapped with the run's call when the engine is here.
+	 *
+	 * @param array<int, mixed>    $mappedEntities The entities to replace.
+	 * @param array<string, mixed> $options        The run options, with `scope`, `dossierKey` and `fourEyes`.
+	 *
+	 * @return mixed The anonymisation argument.
+	 *
+	 * @throws RedactionNotReviewedException When four eyes are asked for and no engine can enforce them.
+	 */
+	private function engineAnonymization(array $mappedEntities, array $options): mixed {
+		$fourEyes = (($options['fourEyes'] ?? false) === true);
+		if ($this->engine !== null) {
+			return $this->engine->anonymization(
+				entities: $mappedEntities,
+				call: [
+					'scope' => (string)$options['scope'],
+					'fileKey' => $options['dossierKey'],
+					'preserveStructure' => $this->runRecords->preserveStructure(),
+					'fourEyes' => $fourEyes,
+				]
+			);
+		}
+
+		if ($fourEyes === true) {
+			throw new RedactionNotReviewedException(
+				reason: 'four-eyes-unsupported',
+				message: 'Four eyes are required for this document, and nothing here can enforce them.'
+			);
+		}
+
+		return $mappedEntities;
+
+	}//end engineAnonymization()
 
 	/**
 	 * Record what the run did to the file's image content on its link.
@@ -366,23 +401,10 @@ class DocumentAnonymizeRunner {
 			mappedEntities: $mappedEntities,
 			options: $options + ['fileId' => $fileId]
 		);
-		$context['structureReport'] = $this->locator->lastStructurePreservation(fileService: $fileService);
-		$context['sanitizationReport'] = $this->locator->lastSanitizationReport(fileService: $fileService);
-		// The engine's verdict on the copy it wrote (REQ-RWB-01); filinq has no verifier of its own.
-		$context['engineVerification'] = $this->locator->lastVerification(fileService: $fileService);
+		[$context, $residualEntities] = $this->withEngineReports(context: $context, fileService: $fileService);
 
-		$residualEntities = $this->locator->lastResidualEntities(fileService: $fileService);
-		$context['placeholderMap'] = $this->locator->lastPlaceholderMap(fileService: $fileService);
-
-		$verification = $this->replacementVerifier->verify(
-			mappedEntities: $mappedEntities,
-			originalText: $originalText
-		);
-		$this->replacementVerifier->logStats(
-			fileId: $fileId,
-			verification: $verification,
-			residualCount: count($residualEntities)
-		);
+		$verification = $this->replacementVerifier->verify(mappedEntities: $mappedEntities, originalText: $originalText);
+		$this->replacementVerifier->logStats(fileId: $fileId, verification: $verification, residualCount: count($residualEntities));
 
 		$result = $this->pdfOutput->convertResultToPdf(
 			result: $result,
@@ -391,21 +413,57 @@ class DocumentAnonymizeRunner {
 		);
 		$context['anonymisedNode'] = $result;
 
-		$resultInfo = $this->buildResultInfo(
-			result: $result,
-			verification: $verification,
-			residualEntities: $residualEntities
+		$resultInfo = $this->withConsentRequests(
+			resultInfo: $this->buildResultInfo(result: $result, verification: $verification, residualEntities: $residualEntities),
+			options: $options
 		);
-
-		if (empty($options['unredactedEntities']) === false) {
-			$resultInfo = $this->persistence->createConsentsForUnredactedEntities(
-				resultInfo: $resultInfo,
-				unredactedEntities: $options['unredactedEntities']
-			);
-		}
 
 		return $this->finaliseResult(resultInfo: $resultInfo, context: $context);
 	}//end anonymizeStandardDocument()
+
+	/**
+	 * Carry the engine's reports on the copy it just wrote into the context.
+	 *
+	 * @param array<string, mixed> $context     The run context.
+	 * @param mixed                $fileService OpenRegister's file service.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<int, mixed>} The context with the
+	 *         structure, sanitization, verification and placeholder reports, and the residual entities.
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
+	 */
+	private function withEngineReports(array $context, mixed $fileService): array {
+		$context['structureReport'] = $this->locator->lastStructurePreservation(fileService: $fileService);
+		$context['sanitizationReport'] = $this->locator->lastSanitizationReport(fileService: $fileService);
+		// The engine's verdict on the copy it wrote (REQ-RWB-01); filinq has no verifier of its own.
+		$context['engineVerification'] = $this->locator->lastVerification(fileService: $fileService);
+
+		$residualEntities = $this->locator->lastResidualEntities(fileService: $fileService);
+		$context['placeholderMap'] = $this->locator->lastPlaceholderMap(fileService: $fileService);
+
+		return [$context, $residualEntities];
+	}//end withEngineReports()
+
+	/**
+	 * Ask for publication consent for every entity the caller chose to leave unredacted.
+	 *
+	 * @param array<string, mixed> $resultInfo The result info.
+	 * @param array<string, mixed> $options    The run options; unredactedEntities may be set.
+	 *
+	 * @return array<string, mixed> The result info, with the consent requests when any were made.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function withConsentRequests(array $resultInfo, array $options): array {
+		if (empty($options['unredactedEntities']) === true) {
+			return $resultInfo;
+		}
+
+		return $this->persistence->createConsentsForUnredactedEntities(
+			resultInfo: $resultInfo,
+			unredactedEntities: $options['unredactedEntities']
+		);
+	}//end withConsentRequests()
 
 	/**
 	 * Assemble the anonymise response payload.

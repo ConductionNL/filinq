@@ -153,18 +153,33 @@ class UploadFragmentReaper implements UploadFragmentReaperInterface {
 			}
 		}//end foreach
 
+		$result = ['removed' => $removed, 'bytes' => $bytes, 'kept' => $kept, 'refused' => $refused];
+		$this->logSweep(result: $result);
+
+		return $result;
+
+	}//end reap()
+
+	/**
+	 * Log what a sweep did: one summary line, and one warning per refused fragment.
+	 *
+	 * @param array{removed: int, bytes: int, kept: int, refused: array<int, array{path: string, reason: string}>} $result What the sweep did.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function logSweep(array $result): void {
 		$this->logger->info(
 			'filinq.upload-fragments.reaped',
-			['removed' => $removed, 'bytes' => $bytes, 'kept' => $kept, 'refused' => count($refused)]
+			['removed' => $result['removed'], 'bytes' => $result['bytes'], 'kept' => $result['kept'], 'refused' => count($result['refused'])]
 		);
 
-		foreach ($refused as $entry) {
+		foreach ($result['refused'] as $entry) {
 			$this->logger->warning('filinq.upload-fragments.refused', $entry);
 		}
 
-		return ['removed' => $removed, 'bytes' => $bytes, 'kept' => $kept, 'refused' => $refused];
-
-	}//end reap()
+	}//end logSweep()
 
 	/**
 	 * Every fragment in a tree, depth first.

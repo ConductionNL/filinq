@@ -102,33 +102,52 @@ class PaperOriginalImport implements PaperOriginalImportInterface {
 		$imported = 0;
 		$failures = [];
 		foreach ($lines as ['number' => $number, 'text' => $text]) {
-			$cells = self::cells(line: $text);
-			if (count($cells) !== count($header)) {
-				$failures[] = ['line' => $number, 'reason' => sprintf('expected %d columns, found %d', count($header), count($cells))];
-				continue;
-			}
-
-			$row = array_combine($header, $cells);
-			$reason = self::missing(row: $row);
+			$reason = $this->importRow(projectId: $projectId, header: $header, text: $text);
 			if ($reason !== null) {
 				$failures[] = ['line' => $number, 'reason' => $reason];
 				continue;
 			}
 
-			try {
-				$this->objectService->saveObject(
-					object: self::original(projectId: $projectId, row: $row),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA))
-				);
-				$imported++;
-			} catch (Throwable $e) {
-				$failures[] = ['line' => $number, 'reason' => $e->getMessage()];
-			}
+			$imported++;
 		}
 
 		return ['imported' => $imported, 'failures' => $failures];
 
 	}//end import()
+
+	/**
+	 * Save one row of the list as a registered original.
+	 *
+	 * @param string             $projectId The digitisationProject the original belongs to.
+	 * @param array<int, string> $header    The column names.
+	 * @param string             $text      The row's line.
+	 *
+	 * @return string|null Why the row was not saved, or null when it was.
+	 */
+	private function importRow(string $projectId, array $header, string $text): ?string {
+		$cells = self::cells(line: $text);
+		if (count($cells) !== count($header)) {
+			return sprintf('expected %d columns, found %d', count($header), count($cells));
+		}
+
+		$row = array_combine($header, $cells);
+		$reason = self::missing(row: $row);
+		if ($reason !== null) {
+			return $reason;
+		}
+
+		try {
+			$this->objectService->saveObject(
+				object: self::original(projectId: $projectId, row: $row),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA))
+			);
+		} catch (Throwable $e) {
+			return $e->getMessage();
+		}
+
+		return null;
+
+	}//end importRow()
 
 	/**
 	 * The non-empty lines of the list with their 1-based line numbers.

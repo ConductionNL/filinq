@@ -96,8 +96,8 @@ export function progressPercent(counts = {}) {
 	if (found <= 0) {
 		return 0
 	}
-	const handled
-		= (Number(counts.filed) || 0)
+	const handled =
+		(Number(counts.filed) || 0)
 		+ (Number(counts.toInbox) || 0)
 		+ (Number(counts.skippedDuplicate) || 0)
 		+ (Number(counts.failed) || 0)
@@ -176,8 +176,7 @@ export function canCancel(row) {
 export function mappingPayload(folderMap = [], picked = {}) {
 	return folderMap.map((row) => {
 		const choice = picked[row.archiveFolder]
-		const dossier
-			= choice && typeof choice === 'object' ? choice.id : choice
+		const dossier = choice && typeof choice === 'object' ? choice.id : choice
 		return {
 			archiveFolder: row.archiveFolder,
 			dossier: String(dossier || '').trim(),

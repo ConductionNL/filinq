@@ -371,16 +371,7 @@ class ChartCodec {
 			$series .= $this->buildSeries(index: (int)$index, entry: $entry, categories: $chart['categories']);
 		}
 
-		$body = sprintf('<%s>', $element);
-		if ($chart['type'] === 'bar') {
-			$body .= '<c:barDir val="col"/><c:grouping val="clustered"/>';
-		}
-
-		if ($chart['type'] === 'line') {
-			$body .= '<c:grouping val="standard"/>';
-		}
-
-		$body .= '<c:varyColors val="0"/>' . $series;
+		$body = sprintf('<%s>', $element) . self::groupingXml(type: $chart['type']) . '<c:varyColors val="0"/>' . $series;
 
 		$axes = '';
 		if (in_array($chart['type'], self::AXIAL_TYPES, true) === true) {
@@ -390,14 +381,7 @@ class ChartCodec {
 
 		$body .= sprintf('</%s>', $element);
 
-		$title = '';
-		if ($chart['title'] !== '') {
-			$title = sprintf(
-				'<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>%s</a:t></a:r></a:p></c:rich></c:tx>'
-				. '<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>',
-				$this->escape(value: $chart['title'])
-			);
-		}
+		$title = $this->titleXml(title: (string)$chart['title']);
 
 		return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 			. '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
@@ -406,6 +390,46 @@ class ChartCodec {
 			. '<c:chart>' . $title . '<c:plotArea><c:layout/>' . $body . $axes . '</c:plotArea>'
 			. '<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>';
 	}//end buildChartXml()
+
+	/**
+	 * The grouping elements a chart type carries: a clustered column bar, a standard line, nothing else.
+	 *
+	 * @param string $type The chart type.
+	 *
+	 * @return string The grouping XML.
+	 */
+	private static function groupingXml(string $type): string {
+		if ($type === 'bar') {
+			return '<c:barDir val="col"/><c:grouping val="clustered"/>';
+		}
+
+		if ($type === 'line') {
+			return '<c:grouping val="standard"/>';
+		}
+
+		return '';
+
+	}//end groupingXml()
+
+	/**
+	 * The chart title XML, or '' when the chart has no title.
+	 *
+	 * @param string $title The chart title.
+	 *
+	 * @return string The title XML.
+	 */
+	private function titleXml(string $title): string {
+		if ($title === '') {
+			return '';
+		}
+
+		return sprintf(
+			'<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>%s</a:t></a:r></a:p></c:rich></c:tx>'
+			. '<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>',
+			$this->escape(value: $title)
+		);
+
+	}//end titleXml()
 
 	/**
 	 * Build one series element.

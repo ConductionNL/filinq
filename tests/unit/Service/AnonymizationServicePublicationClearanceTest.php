@@ -165,6 +165,13 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 				'entityType' => 'PERSON',
 				'publicationBases' => ['basis-b'],
 			],
+			// No rule matches this one, so it is no violation.
+			[
+				'entityId' => 3,
+				'entityText' => 'Gewone Persoon',
+				'entityType' => 'PERSON',
+				'publicationBases' => ['basis-b'],
+			],
 		];
 
 		$result = $service->checkUnredactedProhibitions(unredactedEntities: $unredacted);

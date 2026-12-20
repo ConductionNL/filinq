@@ -35,6 +35,8 @@ use RuntimeException;
  * A relation count that fails refuses the search as catalogue-unavailable.
  *
  * @covers \OCA\Filinq\Service\EntitySearch\EntityCatalogue
+ * @uses \OCA\Filinq\Exception\EntitySearchRefusedException
+ * @uses \OCA\Filinq\Kernel\EntitySearchQuery
  */
 class EntityCatalogueCountsTest extends TestCase {
 

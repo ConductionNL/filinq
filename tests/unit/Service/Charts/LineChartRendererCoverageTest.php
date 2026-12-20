@@ -25,6 +25,24 @@ use PHPUnit\Framework\TestCase;
  * A line chart labels its categories up to the cap and none beyond it.
  *
  * @covers \OCA\Filinq\Service\Charts\LineChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\CartesianFrame
+ * @uses \OCA\Filinq\Service\Charts\ChartDataNormalizer
+ * @uses \OCA\Filinq\Service\Charts\ChartInput
+ * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
+ * @uses \OCA\Filinq\Service\Charts\ChartLegendRenderer
+ * @uses \OCA\Filinq\Service\Charts\ChartPalette
+ * @uses \OCA\Filinq\Service\Charts\ChartRequest
+ * @uses \OCA\Filinq\Service\Charts\ChartScale
+ * @uses \OCA\Filinq\Service\Charts\ChartSvgRenderer
+ * @uses \OCA\Filinq\Service\Charts\PieChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\SvgCircle
+ * @uses \OCA\Filinq\Service\Charts\SvgPoint
+ * @uses \OCA\Filinq\Service\Charts\SvgPrimitives
+ * @uses \OCA\Filinq\Service\Charts\SvgSegment
+ * @uses \OCA\Filinq\Service\Charts\SvgText
+ * @uses \OCA\Filinq\Service\Charts\SvgTextStyle
+ * @uses \OCA\Filinq\Service\Charts\ThousandsFormatter
  */
 class LineChartRendererCoverageTest extends TestCase {
 
@@ -60,4 +78,22 @@ class LineChartRendererCoverageTest extends TestCase {
 		self::assertStringNotContainsString('>Week' . ($cap + 1) . '<', $pastCap);
 		self::assertStringContainsString('<circle', $pastCap);
 	}//end testCategoryLabelsStopPastTheCap()
+
+	/**
+	 * Gaps in a series split it into runs: one polyline per run of values, none for a gap, a marker per value.
+	 *
+	 * @return void
+	 */
+	public function testGapsSplitTheLineIntoRunsWithoutEmptyPolylines(): void {
+		$data = [
+			'labels' => ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+			'series' => [['name' => 'Zaken', 'values' => [null, 1, null, null, 2, 3, null]]],
+		];
+
+		$svg = (new ChartSvgRenderer())->render(type: 'line', data: $data, options: ['showLegend' => false]);
+
+		self::assertSame(2, substr_count($svg, '<polyline'));
+		self::assertSame(0, substr_count($svg, '<polyline points=""'));
+		self::assertSame(3, substr_count($svg, '<circle'));
+	}//end testGapsSplitTheLineIntoRunsWithoutEmptyPolylines()
 }//end class

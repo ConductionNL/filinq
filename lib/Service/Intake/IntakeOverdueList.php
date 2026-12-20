@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Intake;
 
+use OCA\Filinq\Kernel\Contracts\IntakeOverdueListInterface;
 use OCA\Filinq\Kernel\Contracts\IntakeRepositoryInterface;
 use OCA\Filinq\Service\IntakeDefaultRuleService;
 
@@ -32,7 +33,7 @@ use OCA\Filinq\Service\IntakeDefaultRuleService;
  *
  * @spec openspec/changes/archive/2026-11-25-intake-worklist-deadline-and-duplicates/specs/intake-worklist-signals/spec.md#requirement-the-worklist-shows-what-is-overdue-req-iws-002
  */
-class IntakeOverdueList {
+class IntakeOverdueList implements IntakeOverdueListInterface {
 
 	/**
 	 * Constructor.

@@ -15,9 +15,18 @@
 			{{ t('filinq', 'No documents are due for review') }}
 		</p>
 		<ul v-else>
-			<li v-for="document in documents" :key="uuidOf(document)" class="due-for-review__item">
-				<span>{{ document.templateName || document.filePath || uuidOf(document) }}</span>
-				<span class="due-for-review__date">{{ t('filinq', 'Review by {date}', { date: document.reviewDate || '' }) }}</span>
+			<li
+				v-for="document in documents"
+				:key="uuidOf(document)"
+				class="due-for-review__item">
+				<span>{{
+					document.templateName || document.filePath || uuidOf(document)
+				}}</span>
+				<span class="due-for-review__date">{{
+					t('filinq', 'Review by {date}', {
+						date: document.reviewDate || '',
+					})
+				}}</span>
 				<NcButton
 					v-if="isMine(document)"
 					variant="secondary"
@@ -82,7 +91,9 @@ export default {
 		 * @return {boolean}
 		 */
 		isMine(document) {
-			return Boolean(document.owner) && document.owner === getCurrentUser()?.uid
+			return (
+				Boolean(document.owner) && document.owner === getCurrentUser()?.uid
+			)
 		},
 
 		/**
@@ -94,10 +105,15 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const { data } = await axios.get(generateUrl('/apps/filinq/api/documents/due-for-review'))
+				const { data } = await axios.get(
+					generateUrl('/apps/filinq/api/documents/due-for-review'),
+				)
 				this.documents = data.results ?? []
 			} catch {
-				this.error = t('filinq', 'The documents due for review could not be loaded')
+				this.error = t(
+					'filinq',
+					'The documents due for review could not be loaded',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -113,10 +129,16 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				await axios.post(generateUrl('/apps/filinq/api/documents/{uuid}/reviewed', { uuid: this.uuidOf(document) }))
+				await axios.post(
+					generateUrl('/apps/filinq/api/documents/{uuid}/reviewed', {
+						uuid: this.uuidOf(document),
+					}),
+				)
 				await this.load()
 			} catch (e) {
-				this.error = e?.response?.data?.error ?? t('filinq', 'The document could not be marked reviewed')
+				this.error =
+					e?.response?.data?.error
+					?? t('filinq', 'The document could not be marked reviewed')
 			} finally {
 				this.busy = false
 			}

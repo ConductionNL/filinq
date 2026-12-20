@@ -210,10 +210,7 @@ class VeraPdfService {
 			throw new VeraPdfException(reason: VeraPdfException::REASON_UNAVAILABLE, message: 'veraPDF is not installed or is switched off.');
 		}
 
-		$path = $this->temp->getTemporaryFile('.pdf');
-		if ($path === false || file_put_contents($path, $bytes) === false) {
-			throw new VeraPdfException(reason: VeraPdfException::REASON_FAILED, message: 'No temporary file could be written for validation.');
-		}
+		$path = $this->writeTemporary(bytes: $bytes);
 
 		$started = hrtime(true);
 		try {
@@ -224,6 +221,42 @@ class VeraPdfService {
 			}
 		}
 
+		$verdict = $this->verdictOf(run: $run);
+		$verdict['elapsedMs'] = (int) round(((float)hrtime(true) - (float)$started) / 1e6);
+
+		return $verdict;
+
+	}//end validateBytes()
+
+	/**
+	 * Write the bytes to a temporary PDF file for veraPDF to read.
+	 *
+	 * @param string $bytes The PDF bytes.
+	 *
+	 * @return string The temporary path.
+	 *
+	 * @throws VeraPdfException When no temporary file could be written.
+	 */
+	private function writeTemporary(string $bytes): string {
+		$path = $this->temp->getTemporaryFile('.pdf');
+		if ($path === false || file_put_contents($path, $bytes) === false) {
+			throw new VeraPdfException(reason: VeraPdfException::REASON_FAILED, message: 'No temporary file could be written for validation.');
+		}
+
+		return $path;
+
+	}//end writeTemporary()
+
+	/**
+	 * The verdict of a finished veraPDF run.
+	 *
+	 * @param array<string, mixed> $run The run: timedOut, stdout, exitCode.
+	 *
+	 * @return array<string, mixed> The parsed verdict.
+	 *
+	 * @throws VeraPdfException When the run timed out or its output could not be read.
+	 */
+	private function verdictOf(array $run): array {
 		if ($run['timedOut'] === true) {
 			throw new VeraPdfException(
 				reason: VeraPdfException::REASON_TIMEOUT,
@@ -241,11 +274,9 @@ class VeraPdfService {
 			);
 		}
 
-		$verdict['elapsedMs'] = (int) round(((float)hrtime(true) - (float)$started) / 1e6);
-
 		return $verdict;
 
-	}//end validateBytes()
+	}//end verdictOf()
 
 	/**
 	 * The command line for one run.

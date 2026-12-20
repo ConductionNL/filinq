@@ -807,8 +807,10 @@ class SettingsServiceTest extends TestCase {
 		$this->mockConfig->expects($this->never())
 			->method('setValueString');
 
+		// Logged as an empty key, not as a key outside the allowlist.
 		$this->mockLogger->expects($this->once())
-			->method('warning');
+			->method('warning')
+			->with('Skipping empty key in updateSettings', ['value' => 'value']);
 
 		$result = $this->settingsService->updateSettings(['' => 'value']);
 		$this->assertArrayHasKey('', $result);

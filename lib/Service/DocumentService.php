@@ -195,20 +195,9 @@ class DocumentService implements DocumentServiceInterface {
 		$this->resolveOutputMode(options: $options);
 		$vendorSlug = $this->vendorSlugOf(options: $options);
 
-		$template = null;
-		if (isset($options['templateVersion']) === true) {
-			$template = $this->sources->templates->getTemplateAtVersion(id: $templateId, version: (int) $options['templateVersion']);
-		}
+		$template = $this->publishedTemplateFor(templateId: $templateId, options: $options);
 
-		// Users generate from the last published version, never from a draft (REQ-SCR-015).
-		$template ??= $this->sources->templates->getPublishedTemplate(id: $templateId);
-
-		if (isset($options['wizardContext']) === true && $this->wizardGate !== null) {
-			// A wizard run: the answers are checked against the stored wizard before
-			// anything renders, and the entry records the interview (REQ-DDGDW-005/008).
-			$wizardFields = $this->wizardGate->check(templateId: $templateId, dataRefs: $dataRefs, context: $options['wizardContext']);
-			$recordFields = array_merge($recordFields, $wizardFields);
-		}
+		$recordFields = $this->withWizardFields(templateId: $templateId, dataRefs: $dataRefs, options: $options, recordFields: $recordFields);
 
 		if ($vendorSlug !== null) {
 			return $this->renderThroughVendor(
@@ -233,6 +222,49 @@ class DocumentService implements DocumentServiceInterface {
 		);
 
 	}//end generateDocument()
+
+	/**
+	 * The template a generation renders: the version asked for, else the last published one.
+	 *
+	 * @param string $templateId The template.
+	 * @param array  $options    Generation options; `templateVersion` pins a version.
+	 *
+	 * @return array The template.
+	 */
+	private function publishedTemplateFor(string $templateId, array $options): array {
+		$template = null;
+		if (isset($options['templateVersion']) === true) {
+			$template = $this->sources->templates->getTemplateAtVersion(id: $templateId, version: (int) $options['templateVersion']);
+		}
+
+		// Users generate from the last published version, never from a draft (REQ-SCR-015).
+		return $template ?? $this->sources->templates->getPublishedTemplate(id: $templateId);
+
+	}//end publishedTemplateFor()
+
+	/**
+	 * Add the wizard interview to a generation's record fields.
+	 *
+	 * A wizard run: the answers are checked against the stored wizard before
+	 * anything renders, and the entry records the interview (REQ-DDGDW-005/008).
+	 *
+	 * @param string $templateId   The template.
+	 * @param array  $dataRefs     The data references.
+	 * @param array  $options      Generation options; `wizardContext` marks a wizard run.
+	 * @param array  $recordFields The record fields so far.
+	 *
+	 * @return array The record fields, with the wizard's when this is a wizard run.
+	 */
+	private function withWizardFields(string $templateId, array $dataRefs, array $options, array $recordFields): array {
+		if (isset($options['wizardContext']) === false || $this->wizardGate === null) {
+			return $recordFields;
+		}
+
+		$wizardFields = $this->wizardGate->check(templateId: $templateId, dataRefs: $dataRefs, context: $options['wizardContext']);
+
+		return array_merge($recordFields, $wizardFields);
+
+	}//end withWizardFields()
 
 	/**
 	 * The vendor source slug `options.engine` names, or null when filinq renders.
@@ -344,7 +376,7 @@ class DocumentService implements DocumentServiceInterface {
 		];
 		$this->validateFormat(format: $run['format']);
 		$run['outputMode'] = $this->resolveOutputMode(options: $options);
-		CaseSystemDeliveryService::assertStoredMode(options: $options, mode: $run['outputMode']);
+		$this->assertStoredMode(options: $options, mode: $run['outputMode']);
 
 		$resolved = $this->resolveTemplateData(run: $run);
 
@@ -378,30 +410,24 @@ class DocumentService implements DocumentServiceInterface {
 	}//end generateFromTemplate()
 
 	/**
-	 * Produce, file and log a document from HTML that was already rendered.
+	 * Produce, file and log a document from HTML that was already rendered, without rendering it again.
 	 *
-	 * The tail of {@see generateFromTemplate()} for a draft a clerk edited:
-	 * the HTML is turned into bytes by the same `produceOutput()`, filed by
-	 * the same `storeOutputIfRequested()` and logged by the same logger. It
-	 * is never rendered through Twig again, so braces a clerk typed stay
-	 * text. A wizard draft's `options.wizardContext` runs through the same
-	 * wizard check as a direct generation. Pass `$log` false when the caller
-	 * logs the result in a register of its own (a correspondence draft).
+	 * The finish of a document draft. It runs the same produce, file and log steps
+	 * as {@see generateDocument()}, so a finished draft and a direct generation
+	 * cannot drift apart.
 	 *
 	 * @param string $templateId The template the HTML was rendered from.
 	 * @param string $html The rendered (and edited, sanitised) HTML.
-	 * @param array $dataRefs The data references the HTML was rendered with, for the record.
-	 * @param array $options The same options {@see generateDocument()} takes (format, userId,
+	 * @param array $dataRefs The data references the HTML was rendered with.
+	 * @param array $options The generation options (format,
 	 *                       filename, output, huisstijlId, templateVersion, wizardContext, caseId).
-	 * @param array $recordFields Extra fields for the generatedDocument record (draftId, editedBy).
-	 * @param bool $log Whether to write the generatedDocument record.
+	 * @param array|null $recordFields Extra fields for the generatedDocument record (draftId, editedBy),
+	 *                                 or null to write no such record, for a caller that records the
+	 *                                 document itself.
 	 *
-	 * @return array<string, mixed> The same result shape as {@see generateDocument()}.
+	 * @return array<string, mixed> The same result shape as {@see generateDocument()}; empty metadata when skipped.
 	 *
 	 * @throws Exception On an unsupported format or output mode, or a storage failure.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `$log` only chooses the register the
-	 *   record goes to; production and filing are the same either way.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
 	 */
@@ -410,48 +436,78 @@ class DocumentService implements DocumentServiceInterface {
 		string $html,
 		array $dataRefs = [],
 		array $options = [],
-		array $recordFields = [],
-		bool $log = true,
+		?array $recordFields = [],
 	): array {
-		$run = [
-			'templateId' => $templateId,
-			'dataRefs' => $dataRefs,
-			'options' => $options,
-			'format' => ($options['format'] ?? self::DEFAULT_FORMAT),
-		];
-		$this->validateFormat(format: $run['format']);
-		$run['outputMode'] = $this->resolveOutputMode(options: $options);
-		$run['template'] = $this->templateFor(templateId: $templateId, options: $options);
-
-		if (isset($options['wizardContext']) === true && $this->wizardGate !== null) {
-			$recordFields = array_merge(
-				$recordFields,
-				$this->wizardGate->check(templateId: $templateId, dataRefs: $dataRefs, context: $options['wizardContext'])
-			);
-		}
-
-		$run['recordFields'] = $recordFields;
-
-		$huisstijl  = $this->production->pipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null));
-		$pdfOptions = $this->production->pipeline->buildPdfOptions(template: $run['template'], huisstijl: $huisstijl, options: $options);
-		$content    = $this->production->pipeline->produceOutput(htmlContent: $html, format: $run['format'], pdfOptions: $pdfOptions);
-		$rendered   = ['html' => $html, 'content' => $content, 'warnings' => $this->production->pipeline->getLastOutputWarnings()];
-		$stored     = $this->storeOutputIfRequested(run: $run, output: $rendered);
-
-		$outcome = [
-			'rendered' => $rendered,
-			'stored' => $stored,
-			'plain' => ['rendition' => null, 'record' => [], 'warnings' => []],
-			'warnings' => $stored['warnings'],
-			'metadata' => [],
-		];
-		if ($log === true) {
+		[$run, $outcome] = $this->produceHtmlRun(
+			run: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options, 'recordFields' => ($recordFields ?? [])],
+			html: $html
+		);
+		if ($recordFields !== null) {
 			$outcome['metadata'] = $this->logGenerated(run: $run, outcome: $outcome);
 		}
 
 		return $this->generationResult(run: $run, outcome: $outcome);
 
 	}//end generateFromHtml()
+
+	/**
+	 * Produce and file already-rendered HTML, without the generatedDocument record.
+	 *
+	 * @param array<string, mixed> $run  The run (templateId, dataRefs, options, recordFields).
+	 * @param string               $html The rendered HTML.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The completed run and its outcome.
+	 *
+	 * @throws Exception On an unsupported format or output mode, or a storage failure.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
+	 */
+	private function produceHtmlRun(array $run, string $html): array {
+		$run      = $this->prepareHtmlRun(run: $run);
+		$options  = $run['options'];
+		$pipeline = $this->production->pipeline;
+
+		$huisstijl  = $pipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null));
+		$pdfOptions = $pipeline->buildPdfOptions(template: $run['template'], huisstijl: $huisstijl, options: $options);
+		$content    = $pipeline->produceOutput(htmlContent: $html, format: $run['format'], pdfOptions: $pdfOptions);
+		$rendered   = ['html' => $html, 'content' => $content, 'warnings' => $pipeline->getLastOutputWarnings()];
+		$stored     = $this->storeOutputIfRequested(run: $run, output: $rendered);
+
+		$plain   = ['rendition' => null, 'record' => [], 'warnings' => []];
+		$outcome = ['rendered' => $rendered, 'stored' => $stored, 'plain' => $plain, 'warnings' => $stored['warnings'], 'metadata' => []];
+
+		return [$run, $outcome];
+
+	}//end produceHtmlRun()
+
+	/**
+	 * Settle a run's format, output mode and template, and its wizard fields.
+	 *
+	 * @param array<string, mixed> $run The run (templateId, dataRefs, options, recordFields).
+	 *
+	 * @return array<string, mixed> The run with format, outputMode and template set.
+	 *
+	 * @throws Exception On an unsupported format or output mode.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.2
+	 */
+	private function prepareHtmlRun(array $run): array {
+		$options       = $run['options'];
+		$run['format'] = ($options['format'] ?? self::DEFAULT_FORMAT);
+		$this->validateFormat(format: $run['format']);
+		$run['outputMode'] = $this->resolveOutputMode(options: $options);
+		$run['template']   = $this->templateFor(templateId: $run['templateId'], options: $options);
+
+		$run['recordFields'] = $this->withWizardFields(
+			templateId: $run['templateId'],
+			dataRefs: $run['dataRefs'],
+			options: $options,
+			recordFields: $run['recordFields']
+		);
+
+		return $run;
+
+	}//end prepareHtmlRun()
 
 	/**
 	 * The template of a generation: the stored version the options name, else the head.
@@ -1020,6 +1076,26 @@ class DocumentService implements DocumentServiceInterface {
 	}//end resolveOutputMode()
 
 	/**
+	 * Refuse a request that names a case-system destination but files nothing (design D3).
+	 *
+	 * @param array<string, mixed> $options The generation options (`output.caseSystem`).
+	 * @param string               $mode    The resolved output mode.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception Code 400 when `output.caseSystem` is set with mode `return`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-a-stored-document-gets-a-delivery-for-its-destination-req-gsc-002
+	 */
+	private function assertStoredMode(array $options, string $mode): void {
+		$override = ($options['output']['caseSystem'] ?? null);
+		if ($mode === 'return' && is_array($override) === true && $override !== []) {
+			throw new Exception(message: CaseSystemDeliveryService::MUST_STORE, code: 400);
+		}
+
+	}//end assertStoredMode()
+
+	/**
 	 * Build the effective storage target path for a generation.
 	 *
 	 * An explicit `options.output.targetPath` always wins. Otherwise the
@@ -1142,6 +1218,44 @@ class DocumentService implements DocumentServiceInterface {
 			return ['rendition' => null, 'record' => [], 'warnings' => []];
 		}
 
+		[$content, $renderWarnings, $stored] = $this->renderAndStorePlain(plan: $plan, run: $run, formal: $formal);
+
+		$record = $this->plainRendition->recordFields(
+			plan: $plan,
+			formal: $formal['stored'],
+			plainFile: $stored,
+			moment: date('c')
+		);
+
+		return [
+			'rendition' => [
+				'content' => $content,
+				'format' => $run['format'],
+				'templateId' => $plan['templateId'],
+				'explains' => $record['plainRenditionExplains'],
+				'source' => $plan['source'],
+				'acceptedBy' => $plan['acceptedBy'],
+				'acceptedAt' => $plan['acceptedAt'],
+				'fileId' => $stored['fileId'],
+				'path' => $stored['path'],
+			],
+			'record' => $record,
+			'warnings' => array_merge($renderWarnings, $stored['warnings']),
+		];
+	}//end producePlainRendition()
+
+	/**
+	 * Render the plain-language template with the formal document's data and huisstijl, and store it beside it.
+	 *
+	 * @param array<string, mixed> $plan   The accepted plain rendition plan.
+	 * @param array<string, mixed> $run    The generation run.
+	 * @param array<string, mixed> $formal The formal document's data, huisstijl and pdf options.
+	 *
+	 * @return array{0: string, 1: list<string>, 2: array<string, mixed>} The content, the render warnings and the stored file.
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-documents-in-and-out-of-the-building/specs/letter-correspondence-generation/spec.md
+	 */
+	private function renderAndStorePlain(array $plan, array $run, array $formal): array {
 		$rendered = $this->production->pipeline->renderWithHuisstijl(
 			templateContent: $plan['content'],
 			data: $formal['data'],
@@ -1164,29 +1278,8 @@ class DocumentService implements DocumentServiceInterface {
 			output: ['content' => $content, 'warnings' => $this->production->pipeline->getLastOutputWarnings()]
 		);
 
-		$record = $this->plainRendition->recordFields(
-			plan: $plan,
-			formal: $formal['stored'],
-			plainFile: $stored,
-			moment: date('c')
-		);
-
-		return [
-			'rendition' => [
-				'content' => $content,
-				'format' => $run['format'],
-				'templateId' => $plan['templateId'],
-				'explains' => $record['plainRenditionExplains'],
-				'source' => $plan['source'],
-				'acceptedBy' => $plan['acceptedBy'],
-				'acceptedAt' => $plan['acceptedAt'],
-				'fileId' => $stored['fileId'],
-				'path' => $stored['path'],
-			],
-			'record' => $record,
-			'warnings' => array_merge($rendered['warnings'], $stored['warnings']),
-		];
-	}//end producePlainRendition()
+		return [$content, $rendered['warnings'], $stored];
+	}//end renderAndStorePlain()
 
 	/**
 	 * File the rendered bytes when the caller asked for them to be stored.

@@ -100,7 +100,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
 	 */
 	public function download(string $requestId, string $callerScope, string $userId): array {
-		$sealed = $this->sealed(requestId: $requestId, callerScope: $callerScope, userId: $userId);
+		$sealed = $this->sealed(requestId: $requestId, caller: ['scope' => $callerScope, 'userId' => $userId]);
 		$artifact = $sealed['artifact'];
 		$name = $sealed['name'];
 
@@ -126,7 +126,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
 	 */
 	public function copyToDossier(string $requestId, string $callerScope, string $userId): array {
-		$sealed = $this->sealed(requestId: $requestId, callerScope: $callerScope, userId: $userId);
+		$sealed = $this->sealed(requestId: $requestId, caller: ['scope' => $callerScope, 'userId' => $userId]);
 		$artifact = $sealed['artifact'];
 		$name = $sealed['name'];
 		$document = $sealed['document'];
@@ -185,9 +185,8 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	/**
 	 * Read, check and seal the evidence document; nothing is stored yet.
 	 *
-	 * @param string $requestId The signing request id.
-	 * @param string $callerScope The caller's uid, or '' for an admin.
-	 * @param string $userId The caller.
+	 * @param string                                $requestId The signing request id.
+	 * @param array{scope: string, userId: string}  $caller    The caller's uid scope ('' for an admin) and the caller.
 	 *
 	 * @return array{artifact: SealedArtifact, name: string, document: File|null}
 	 *
@@ -196,27 +195,14 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SealedArtifact is a stateless helper or named constructor;
 	 * an instance would add nothing.
 	 */
-	private function sealed(string $requestId, string $callerScope, string $userId): array {
-		$request = $this->signing->getRequest(requestId: $requestId, callerUserId: $callerScope);
+	private function sealed(string $requestId, array $caller): array {
+		$request = $this->signing->getRequest(requestId: $requestId, callerUserId: $caller['scope']);
 		if ($request === null) {
 			throw new WaarmerkRefusedException(message: 'Signing request not found', status: 404);
 		}
 
 		$signers = $this->signers(request: $request);
-		if (in_array((string) ($request['status'] ?? ''), self::TERMINAL, true) === false) {
-			$open = [];
-			foreach ($signers as $signer) {
-				if (in_array((string) ($signer['status'] ?? 'PENDING'), ['SIGNED', 'DECLINED'], true) === false) {
-					$open[] = (string) ($signer['displayName'] ?? $signer['email'] ?? $signer['userId'] ?? '');
-				}
-			}
-
-			throw new WaarmerkRefusedException(
-				message: 'The signing request is still open; the evidence document exists once every signer has acted',
-				status: 409,
-				details: ['openSigners' => $open]
-			);
-		}
+		self::assertSettled(request: $request, signers: $signers);
 
 		$document = $this->files->node(fileId: (int) ($request['documentFileId'] ?? 0));
 		if (($document instanceof File) === false) {
@@ -232,11 +218,39 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 		);
 
 		$name = SealedArtifact::siblingName(sourceName: (string) ($request['documentName'] ?? 'document'), suffix: 'bewijsdocument');
-		$artifact = $this->waarmerk->prepare(pdf: $pdf, documentName: $name, userId: $userId, sealType: 'signing-evidence');
+		$artifact = $this->waarmerk->prepare(pdf: $pdf, documentName: $name, userId: $caller['userId'], sealType: 'signing-evidence');
 
 		return ['artifact' => $artifact, 'name' => $name, 'document' => $document];
 
 	}//end sealed()
+
+	/**
+	 * Refuse a request that is still open, naming the signers who have not acted.
+	 *
+	 * @param array<string, mixed>             $request The signing request.
+	 * @param array<int, array<string, mixed>> $signers Its signer records.
+	 *
+	 * @return void
+	 *
+	 * @throws WaarmerkRefusedException 409 while the request is not terminal.
+	 */
+	private static function assertSettled(array $request, array $signers): void {
+		if (in_array((string) ($request['status'] ?? ''), self::TERMINAL, true) === false) {
+			$open = [];
+			foreach ($signers as $signer) {
+				if (in_array((string) ($signer['status'] ?? 'PENDING'), ['SIGNED', 'DECLINED'], true) === false) {
+					$open[] = (string) ($signer['displayName'] ?? $signer['email'] ?? $signer['userId'] ?? '');
+				}
+			}
+
+			throw new WaarmerkRefusedException(
+				message: 'The signing request is still open; the evidence document exists once every signer has acted',
+				status: 409,
+				details: ['openSigners' => $open]
+			);
+		}
+
+	}//end assertSettled()
 
 	/**
 	 * The request's signer records.

@@ -254,6 +254,22 @@ class FolderExtractionJobTest extends TestCase {
 	}//end testABatchInReviewIsNotExtractedAgain()
 
 	/**
+	 * A batch interrupted mid-extraction is extracted further.
+	 *
+	 * @return void
+	 */
+	public function testABatchAlreadyExtractingIsResumed(): void {
+		$this->store(count: 2, extra: ['status' => 'extracting']);
+		$this->anon->method('extractAndDetectEntities')->willReturn(['entityCount' => 1]);
+
+		$this->runJob(argument: ['batchId' => 'b-1']);
+
+		$this->assertSame('review', $this->stored['status']);
+		$this->assertSame(['extracted', 'extracted'], array_column($this->stored['files'], 'status'));
+
+	}//end testABatchAlreadyExtractingIsResumed()
+
+	/**
 	 * A missing batch id or an unknown batch is logged as an error.
 	 *
 	 * @return void
@@ -262,6 +278,9 @@ class FolderExtractionJobTest extends TestCase {
 		$this->logger->expects($this->exactly(2))->method('error')->with(
 			$this->logicalOr('FolderExtractionJob: missing batchId', 'FolderExtractionJob: batch not found')
 		);
+
+		// Neither run reaches the extraction loop, so neither reports a completed run.
+		$this->logger->expects($this->never())->method('info');
 
 		$this->runJob(argument: []);
 		$this->runJob(argument: ['batchId' => 'gone']);

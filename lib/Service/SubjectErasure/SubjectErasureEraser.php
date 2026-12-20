@@ -121,14 +121,7 @@ class SubjectErasureEraser {
 	 */
 	public function eraseFinal(File $file, array $values, array $record, string $requestUuid): array {
 		$copy = $this->erasedCopy(file: $file, values: $values);
-		try {
-			$parent = $file->getParent();
-			$name = $parent->getNonExistingName($this->supersedingName(name: $file->getName()));
-			$successor = $parent->newFile($name, $copy->getContent());
-		} catch (Throwable $e) {
-			$this->discard(copy: $copy);
-			throw new RuntimeException('The new version could not be written beside the final document: ' . $e->getMessage(), 0, $e);
-		}
+		$successor = $this->writeSuccessor(file: $file, copy: $copy);
 
 		$supersededUuid = (string) ($record['uuid'] ?? '');
 		$successorRecord = $this->finalDocuments->save(
@@ -163,6 +156,29 @@ class SubjectErasureEraser {
 		return ['versionsDeleted' => $deleted, 'newVersionFileId' => (int) $successor->getId()];
 
 	}//end eraseFinal()
+
+	/**
+	 * Write the erased copy as the new version beside the final document.
+	 *
+	 * @param File $file The final document.
+	 * @param File $copy The erased copy, discarded when the write fails.
+	 *
+	 * @return File The new version.
+	 *
+	 * @throws RuntimeException When the new version cannot be written.
+	 */
+	private function writeSuccessor(File $file, File $copy): File {
+		try {
+			$parent = $file->getParent();
+			$name = $parent->getNonExistingName($this->supersedingName(name: $file->getName()));
+
+			return $parent->newFile($name, $copy->getContent());
+		} catch (Throwable $e) {
+			$this->discard(copy: $copy);
+			throw new RuntimeException('The new version could not be written beside the final document: ' . $e->getMessage(), 0, $e);
+		}
+
+	}//end writeSuccessor()
 
 	/**
 	 * The erased copy beside the file, checked to hold none of the values.

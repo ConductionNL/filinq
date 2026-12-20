@@ -228,6 +228,23 @@ class UploadPolicyService implements UploadPolicyServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
 	 */
 	public function activePolicy(): ?array {
+		$results = $this->activePolicyRows();
+		if (is_array($results) === false || $results === []) {
+			return null;
+		}
+
+		return $this->policyOf(row: $results[0]);
+
+	}//end activePolicy()
+
+	/**
+	 * The stored rows of the active upload policy; null when they cannot be read.
+	 *
+	 * @return mixed The search result, or null after a failed read.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function activePolicyRows(): mixed {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// `searchObjects` answers a slug with zero rows and no error, so
@@ -248,11 +265,19 @@ class UploadPolicyService implements UploadPolicyServiceInterface {
 			return null;
 		}
 
-		if (is_array($results) === false || $results === []) {
-			return null;
-		}
+		return $results;
+	}//end activePolicyRows()
 
-		$row = $results[0];
+	/**
+	 * The policy fields of one stored row, whether it is an entity, an array or an envelope around `object`.
+	 *
+	 * @param mixed $row The first search row.
+	 *
+	 * @return array<string, mixed>|null The policy, or null when the row is not one.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function policyOf(mixed $row): ?array {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 			$row = $row->jsonSerialize();
 		}
@@ -266,8 +291,7 @@ class UploadPolicyService implements UploadPolicyServiceInterface {
 		}
 
 		return $row;
-
-	}//end activePolicy()
+	}//end policyOf()
 
 	/**
 	 * The media type of some bytes.

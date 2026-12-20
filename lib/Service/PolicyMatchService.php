@@ -355,27 +355,48 @@ class PolicyMatchService {
 			return $this->rulesCache;
 		}
 
-		$rules = [];
+		[$organisation, $withConsents] = $this->ruleScope();
+		$this->rulesCache = $this->loadRulesAsSystem(organisation: $organisation, withConsents: $withConsents);
+		return $this->rulesCache;
+	}//end loadRules()
 
-		// The seam lifts organisation filtering, so the rules are kept to the
-		// user's own organisation here (REQ-DDMTH-003). Without a user session
-		// (a background job) every organisation's rules apply. A user whose
-		// organisation cannot be resolved gets every organisation's
-		// prohibitions and no standing consent: a deny-list fails closed.
+	/**
+	 * The organisation the rules are kept to, and whether standing consents apply.
+	 *
+	 * The seam lifts organisation filtering, so the rules are kept to the
+	 * user's own organisation here (REQ-DDMTH-003). Without a user session
+	 * (a background job) every organisation's rules apply. A user whose
+	 * organisation cannot be resolved gets every organisation's
+	 * prohibitions and no standing consent: a deny-list fails closed.
+	 *
+	 * @return array{0: ?string, 1: bool} The organisation (null: every one) and the consent flag.
+	 */
+	private function ruleScope(): array {
 		$organisation = $this->scope?->organisation();
-		$withConsents = true;
 		if ($organisation === '') {
 			$this->logger->info('PolicyMatchService: no active organisation; every prohibition and no standing consent applies');
-			$organisation = null;
-			$withConsents = false;
+			return [null, false];
 		}
 
+		return [$organisation, true];
+	}//end ruleScope()
+
+	/**
+	 * Load and fold both rule sources as the system, or no rules when the load fails.
+	 *
+	 * The rules are a safety policy, not data the user reads: the schemas
+	 * grant read to policy admins only, and an ordinary user's anonymisation
+	 * must still apply every prohibition and standing consent of their
+	 * organisation. So the load runs as the system, through the one logged
+	 * seam, instead of passing bypass flags.
+	 *
+	 * @param string|null $organisation The organisation the rules are kept to, null for every one.
+	 * @param bool        $withConsents Whether standing consents are loaded.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function loadRulesAsSystem(?string $organisation, bool $withConsents): array {
 		try {
-			// The rules are a safety policy, not data the user reads: the
-			// schemas grant read to policy admins only, and an ordinary
-			// user's anonymisation must still apply every prohibition and
-			// standing consent of their organisation. So the load runs as the
-			// system, through the one logged seam, instead of passing bypass flags.
 			$loaded = $this->seam->run(
 				objectService: $this->objectService,
 				reason: 'anonymisation applies every prohibition and standing consent, whatever the user may read',
@@ -388,19 +409,20 @@ class PolicyMatchService {
 					withConsents: $withConsents
 				)
 			);
-			if (is_array($loaded) === true) {
-				$rules = $loaded;
-			}
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'PolicyMatchService: failed to load rules — falling through to no-match',
 				['error' => $e->getMessage()]
 			);
+			return [];
 		}
 
-		$this->rulesCache = $rules;
-		return $rules;
-	}//end loadRules()
+		if (is_array($loaded) === true) {
+			return $loaded;
+		}
+
+		return [];
+	}//end loadRulesAsSystem()
 
 	/**
 	 * OpenRegister's term rules, the always and never lists every path redacts by (REQ-RWB-10).

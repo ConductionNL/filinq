@@ -22,7 +22,7 @@ namespace OCA\Filinq\Tests\Unit\Settings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The `document` and `documentType` schemas: the register lists them, the
+ * The `managedDocument` and `managedDocumentType` schemas: the register lists them, the
  * lifecycle is one OpenRegister accepts (field, initial and transitions over
  * the status enum), retention is declared, relations are references resolved
  * at read time, and the seeds classify their documents with seeded types.
@@ -70,13 +70,13 @@ class DocumentRegisterSchemaTest extends TestCase {
 		$register = $this->register();
 		$schemas = $register['components']['schemas'];
 
-		$this->assertContains('document', $register['components']['registers']['filinq']['schemas']);
-		$this->assertContains('documentType', $register['components']['registers']['filinq']['schemas']);
+		$this->assertContains('managedDocument', $register['components']['registers']['filinq']['schemas']);
+		$this->assertContains('managedDocumentType', $register['components']['registers']['filinq']['schemas']);
 		$this->assertTrue(version_compare($register['info']['version'], '8.52.0', '>='));
-		$this->assertTrue($schemas['document']['hardValidation']);
-		$this->assertTrue($schemas['documentType']['hardValidation']);
-		$this->assertSame('title', $schemas['document']['configuration']['objectNameField']);
-		$this->assertSame('name', $schemas['documentType']['configuration']['objectNameField']);
+		$this->assertTrue($schemas['managedDocument']['hardValidation']);
+		$this->assertTrue($schemas['managedDocumentType']['hardValidation']);
+		$this->assertSame('title', $schemas['managedDocument']['configuration']['objectNameField']);
+		$this->assertSame('name', $schemas['managedDocumentType']['configuration']['objectNameField']);
 
 	}//end testTheRegisterCarriesBothSchemas()
 
@@ -86,7 +86,7 @@ class DocumentRegisterSchemaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDocumentFieldsFollowTheInformationObject(): void {
-		$document = $this->register()['components']['schemas']['document'];
+		$document = $this->register()['components']['schemas']['managedDocument'];
 		$properties = $document['properties'];
 
 		$this->assertSame(
@@ -96,7 +96,7 @@ class DocumentRegisterSchemaTest extends TestCase {
 		$this->assertContains('title', $document['required']);
 		$this->assertSame(['openbaar', 'intern', 'vertrouwelijk', 'geheim'], $properties['confidentiality']['enum']);
 		$this->assertSame('intern', $properties['confidentiality']['default']);
-		$this->assertSame(['type' => 'string', '$ref' => 'case', 'x-external-register' => 'procest'], $properties['relatedCases']['items']);
+		$this->assertSame(['type' => 'string', 'x-external-register' => 'procest'], $properties['relatedCases']['items']);
 		$this->assertSame(['type' => 'string'], $properties['relatedObjects']['items']);
 		$this->assertSame('string', $properties['documentType']['type']);
 		$this->assertArrayNotHasKey('$ref', $properties['documentType']);
@@ -109,7 +109,7 @@ class DocumentRegisterSchemaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLifecycleIsOneOpenRegisterAccepts(): void {
-		$document = $this->register()['components']['schemas']['document'];
+		$document = $this->register()['components']['schemas']['managedDocument'];
 		$lifecycle = $document['x-openregister-lifecycle'];
 		$enum = $document['properties']['status']['enum'];
 
@@ -144,13 +144,13 @@ class DocumentRegisterSchemaTest extends TestCase {
 	 */
 	public function testRetentionIsDeclaredAndTypesAreUnique(): void {
 		$schemas = $this->register()['components']['schemas'];
-		$archive = $schemas['document']['archive'];
+		$archive = $schemas['managedDocument']['archive'];
 
-		$this->assertArrayNotHasKey(key: 'x-openregister-archival', array: $schemas['document']);
+		$this->assertArrayNotHasKey(key: 'x-openregister-archival', array: $schemas['managedDocument']);
 		$this->assertSame(expected: 'P10Y', actual: $archive['defaultBewaartermijn']);
 		$this->assertSame(expected: 'vernietigen', actual: $archive['defaultNominatie']);
-		$this->assertSame([['identifier']], $schemas['documentType']['x-openregister-unique']);
-		$this->assertTrue($schemas['documentType']['properties']['active']['default']);
+		$this->assertSame([['identifier']], $schemas['managedDocumentType']['x-openregister-unique']);
+		$this->assertTrue($schemas['managedDocumentType']['properties']['active']['default']);
 
 	}//end testRetentionIsDeclaredAndTypesAreUnique()
 
@@ -165,8 +165,8 @@ class DocumentRegisterSchemaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCanonicalTypesAreSeeded(): void {
-		$types = $this->seeds(schema: 'documentType');
-		$pattern = '/' . $this->register()['components']['schemas']['documentType']['properties']['retentionPeriod']['pattern'] . '/';
+		$types = $this->seeds(schema: 'managedDocumentType');
+		$pattern = '/' . $this->register()['components']['schemas']['managedDocumentType']['properties']['retentionPeriod']['pattern'] . '/';
 
 		foreach (['brief', 'besluit', 'rapport', 'factuur', 'contract', 'notulen', 'beleidsstuk'] as $slug) {
 			$this->assertArrayHasKey($slug, $types);
@@ -192,10 +192,10 @@ class DocumentRegisterSchemaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSampleDocumentsAreClassifiedAndRelated(): void {
-		$documents = $this->seeds(schema: 'document');
-		$types = $this->seeds(schema: 'documentType');
+		$documents = $this->seeds(schema: 'managedDocument');
+		$types = $this->seeds(schema: 'managedDocumentType');
 		$dossiers = $this->seeds(schema: 'dossier');
-		$schema = $this->register()['components']['schemas']['document'];
+		$schema = $this->register()['components']['schemas']['managedDocument'];
 
 		$this->assertGreaterThanOrEqual(3, count($documents));
 		$this->assertLessThanOrEqual(5, count($documents));

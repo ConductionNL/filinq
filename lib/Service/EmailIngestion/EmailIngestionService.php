@@ -89,7 +89,7 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 					return $summary;
 				}
 
-				$outcome = $this->ingest(email: $email, dossierRef: $inbox['dossierRef'], source: $source);
+				$outcome = $this->ingest(email: $email, route: ['dossierRef' => $inbox['dossierRef'], 'source' => $source]);
 				$summary['processed']++;
 				$summary[$outcome]++;
 			}
@@ -174,18 +174,17 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 	/**
 	 * File one email.
 	 *
-	 * @param File   $email      The email in its inbox.
-	 * @param string $dossierRef The dossier.
-	 * @param string $source     How it arrived.
+	 * @param File                                       $email The email in its inbox.
+	 * @param array{dossierRef: string, source: string} $route The dossier it goes to and how it arrived.
 	 *
 	 * @return string filed, failed or duplicates.
 	 */
-	private function ingest(File $email, string $dossierRef, string $source): string {
+	private function ingest(File $email, array $route): string {
 		$record = [
 			'sourceFileRef' => (string) $email->getId(),
-			'dossierRef' => $dossierRef,
+			'dossierRef' => $route['dossierRef'],
 			'contentHash' => $this->handling->reader->contentHash(file: $email),
-			'ingestSource' => $source,
+			'ingestSource' => $route['source'],
 			'ingestedAt' => $this->now(),
 		];
 
@@ -196,7 +195,7 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 
 			$record += $this->handling->reader->read(file: $email);
 			$duplicate = $this->repository->findFiledDuplicate(
-				dossierRef: $dossierRef,
+				dossierRef: $route['dossierRef'],
 				contentHash: $record['contentHash'],
 				messageId: (string) ($record['messageId'] ?? '')
 			);
@@ -205,11 +204,24 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 				return 'duplicates';
 			}
 
-			$filed = $this->handling->filing->file(email: $email, dossierRef: $dossierRef);
+			$filed = $this->handling->filing->file(email: $email, dossierRef: $route['dossierRef']);
 		} catch (EmailNotFiled $e) {
 			return $this->fail(record: $record, reason: $e->getMessage());
 		}
 
+		return $this->recordFiled(record: $record, filed: $filed);
+
+	}//end ingest()
+
+	/**
+	 * Convert a filed email to PDF and store its ingest record as filed.
+	 *
+	 * @param array<string, mixed> $record The ingest record so far.
+	 * @param File                 $filed  The email in the dossier.
+	 *
+	 * @return string filed.
+	 */
+	private function recordFiled(array $record, File $filed): string {
 		$record['sourceFileRef'] = (string) $filed->getId();
 		$pdf = $this->handling->filing->convert(email: $filed);
 		if ($pdf !== '') {
@@ -221,7 +233,7 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 
 		return 'filed';
 
-	}//end ingest()
+	}//end recordFiled()
 
 	/**
 	 * Record a failure; the file stays in the inbox.

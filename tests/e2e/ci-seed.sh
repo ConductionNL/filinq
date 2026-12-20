@@ -489,6 +489,19 @@ php "${NC_ROOT}/occ" config:app:set filinq signing_verification_secret \
 	--value="$SIGNING_SECRET" --output=plain > /dev/null
 echo "[ci-seed] provisioned signing_verification_secret (${#SIGNING_SECRET} chars, ephemeral)."
 
+# The API run sends many deliberately bad portal assertions (every 401 case of
+# sign, decline, accept and viewDocument, across collections), and each one is
+# registered with the brute-force throttler under one action from one IP.
+# Nextcloud answers 429 with an HTML page once `auth.bruteforce.max-attempts`
+# (default 10) is passed, so the later 401 cases measured the throttler's cap,
+# not Filinq's refusal (main run 49474855978: "expected 401 but got 429").
+# Raised for the API run only, on this throwaway instance; the throttling still
+# runs and still delays, and the e2e mode keeps the default.
+if [ "$SEED_MODE" = api ]; then
+	php "${NC_ROOT}/occ" config:system:set auth.bruteforce.max-attempts --type=integer --value=1000 > /dev/null
+	echo "[ci-seed] auth.bruteforce.max-attempts raised to 1000 for the API run."
+fi
+
 # Filinq refuses to anonymise while OpenRegister's entity recognition is off,
 # and a fresh OpenRegister has it off. Switch it on with the regex detector,
 # the one backend a runner has without an ExApp, as an administrator would.

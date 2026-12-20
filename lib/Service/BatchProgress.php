@@ -49,6 +49,35 @@ final class BatchProgress {
 	 */
 	public function figuresFor(array $batch, int $now): array {
 		$files = (array)($batch['files'] ?? []);
+		[$succeeded, $failed, $extracted] = self::statusCounts(files: $files);
+
+		$total = count($files);
+		$done = ($succeeded + $failed);
+		if (($batch['status'] ?? '') === 'extracting') {
+			$done += $extracted;
+		}
+
+		return [
+			'filesSucceeded' => $succeeded,
+			'filesFailed' => $failed,
+			'filesPending' => ($total - $succeeded - $failed),
+			'progressPercent' => self::percentOf(done: $done, total: $total),
+			'documentsPerHour' => $this->perHour(batch: $batch, succeeded: $succeeded, now: $now),
+			'startedOn' => $this->startedOn(batch: $batch),
+		];
+
+	}//end figuresFor()
+
+	/**
+	 * How many files are anonymized, failed and extracted.
+	 *
+	 * @param array<int|string, mixed> $files The batch's files.
+	 *
+	 * @return array{0: int, 1: int, 2: int} Anonymized, failed and extracted counts.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 */
+	private static function statusCounts(array $files): array {
 		$succeeded = 0;
 		$failed = 0;
 		$extracted = 0;
@@ -59,27 +88,28 @@ final class BatchProgress {
 			$extracted += (int)($status === 'extracted');
 		}
 
-		$total = count($files);
-		$done = ($succeeded + $failed);
-		if (($batch['status'] ?? '') === 'extracting') {
-			$done += $extracted;
+		return [$succeeded, $failed, $extracted];
+
+	}//end statusCounts()
+
+	/**
+	 * The share of files done, in percent to one decimal; 0 for an empty batch.
+	 *
+	 * @param int $done  Files done.
+	 * @param int $total Files in the batch.
+	 *
+	 * @return float The percentage.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 */
+	private static function percentOf(int $done, int $total): float {
+		if ($total === 0) {
+			return 0.0;
 		}
 
-		$percent = 0.0;
-		if ($total > 0) {
-			$percent = round((((float)$done / (float)$total) * 100.0), 1);
-		}
+		return round((((float)$done / (float)$total) * 100.0), 1);
 
-		return [
-			'filesSucceeded' => $succeeded,
-			'filesFailed' => $failed,
-			'filesPending' => ($total - $succeeded - $failed),
-			'progressPercent' => $percent,
-			'documentsPerHour' => $this->perHour(batch: $batch, succeeded: $succeeded, now: $now),
-			'startedOn' => $this->startedOn(batch: $batch),
-		];
-
-	}//end figuresFor()
+	}//end percentOf()
 
 	/**
 	 * Documents per hour since the batch started, or null before a minute has passed.

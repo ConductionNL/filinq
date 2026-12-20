@@ -16,8 +16,8 @@ SPDX-License-Identifier: EUPL-1.2
 			{{ t('filinq', 'Envelope: {title}', { title: envelope.title }) }}
 		</h3>
 		<p>
-			<strong>{{ t('filinq', 'Status') }}</strong
-			>: {{ statusLabel(envelope.status) }}
+			<strong>{{ t('filinq', 'Status') }}</strong>:
+			{{ statusLabel(envelope.status) }}
 		</p>
 		<table class="signing-envelope-panel__members">
 			<thead>
@@ -47,9 +47,15 @@ SPDX-License-Identifier: EUPL-1.2
 		</table>
 		<p v-if="summary" role="status">
 			{{
-				n('filinq', 'You signed {count} document.', 'You signed {count} documents.', summary.signed, {
-					count: summary.signed,
-				})
+				n(
+					'filinq',
+					'You signed {count} document.',
+					'You signed {count} documents.',
+					summary.signed,
+					{
+						count: summary.signed,
+					},
+				)
 			}}
 		</p>
 		<NcNoteCard v-if="summary && summary.refused.length" type="warning">

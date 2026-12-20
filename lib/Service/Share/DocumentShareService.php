@@ -27,6 +27,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Filinq\BackgroundJob\UploadFragmentReaperJob;
+use OCA\Filinq\Kernel\Contracts\DocumentShareServiceInterface;
 use OCA\Filinq\Service\CaseArchiveService;
 use OCA\Filinq\Service\CaseArchiveWriter;
 use OCA\Filinq\Service\ConfidentialityLabelService;
@@ -54,7 +55,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.2
  */
-class DocumentShareService {
+class DocumentShareService implements DocumentShareServiceInterface {
 
 	/**
 	 * Days a link stays open when the sharer picks nothing else.
@@ -343,28 +344,11 @@ class DocumentShareService {
 			throw $e;
 		}
 
-		$record = [
-			'kind' => 'bundle',
-			'files' => $this->bundleFiles(included: $built['included'], labels: $labels),
-			'shareId' => $link['id'],
-			'archiveJob' => (string) ($built['job']['uuid'] ?? ''),
-			'archiveFileId' => $archiveFileId,
-			'sharedBy' => $uid,
-			'sharedAt' => $this->now()->format(DateTimeInterface::ATOM),
-			'expiresAt' => $expires->format('Y-m-d'),
-			'note' => trim($note),
-			'labelConfirmed' => $this->labelled(labels: $labels) !== [],
-			'status' => 'active',
-		];
-
-		try {
-			$record = $this->store->save(record: $record);
-		} catch (Throwable $e) {
-			// A link nobody can see in the history must not stay open.
-			$this->links->delete(shareId: $link['id']);
-			$this->archiveFiles->discardById(userId: $uid, fileId: $archiveFileId);
-			throw new RuntimeException('The share could not be recorded, so the link was taken back again', 500, $e);
-		}
+		$record = $this->recordBundle(
+			record: $this->bundleRecord(built: $built, labels: $labels, link: $link, uid: $uid, expires: $expires, note: $note),
+			shareId: (string) $link['id'],
+			uid: $uid
+		);
 
 		return [
 			'share' => $record,
@@ -375,6 +359,62 @@ class DocumentShareService {
 		];
 
 	}//end shareBundle()
+
+	/**
+	 * The history record of a bundle share, before it is written.
+	 *
+	 * @param array<string, mixed>  $built   The archive CaseArchiveService built (archive, job, included).
+	 * @param array<int, string>	$labels  The labels per file id.
+	 * @param array<string, mixed>  $link	The link Nextcloud made (id, url).
+	 * @param string				$uid	 The sharer.
+	 * @param DateTimeImmutable	 $expires The link's last day.
+	 * @param string				$note	Who the link is for.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
+	 */
+	private function bundleRecord(array $built, array $labels, array $link, string $uid, DateTimeImmutable $expires, string $note): array {
+		return [
+			'kind' => 'bundle',
+			'files' => $this->bundleFiles(included: $built['included'], labels: $labels),
+			'shareId' => $link['id'],
+			'archiveJob' => (string) ($built['job']['uuid'] ?? ''),
+			'archiveFileId' => (int) $built['archive']['fileId'],
+			'sharedBy' => $uid,
+			'sharedAt' => $this->now()->format(DateTimeInterface::ATOM),
+			'expiresAt' => $expires->format('Y-m-d'),
+			'note' => trim($note),
+			'labelConfirmed' => $this->labelled(labels: $labels) !== [],
+			'status' => 'active',
+		];
+
+	}//end bundleRecord()
+
+	/**
+	 * Write a bundle share's record; when that fails, take the link and the archive back.
+	 *
+	 * @param array<string, mixed> $record  The record to save (carries archiveFileId).
+	 * @param string			   $shareId The Nextcloud share id of the link.
+	 * @param string			   $uid	 The sharer, whose Files hold the archive.
+	 *
+	 * @return array<string, mixed> The saved record.
+	 *
+	 * @throws RuntimeException When the record cannot be written (500); the link and archive are gone then.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
+	 */
+	private function recordBundle(array $record, string $shareId, string $uid): array {
+		try {
+			return $this->store->save(record: $record);
+		} catch (Throwable $e) {
+			// A link nobody can see in the history must not stay open.
+			$this->links->delete(shareId: $shareId);
+			$this->archiveFiles->discardById(userId: $uid, fileId: (int) $record['archiveFileId']);
+			throw new RuntimeException('The share could not be recorded, so the link was taken back again', 500, $e);
+		}
+
+	}//end recordBundle()
 
 	/**
 	 * The expiry a new link gets under Nextcloud's rules, after checking its password rule.

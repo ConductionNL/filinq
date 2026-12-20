@@ -280,20 +280,29 @@ class BasesResolverService {
 
 		$bases = [];
 		foreach ($this->extractObjects(result: $result) as $dossier) {
-			$dossierBases = $dossier['bases'] ?? null;
-			if (is_array($dossierBases) === false) {
-				continue;
-			}
-
-			foreach ($dossierBases as $base) {
-				if (is_string($base) === true && $base !== '') {
-					$bases[] = $base;
-				}
-			}
+			$bases = [...$bases, ...self::basesOf(dossier: $dossier)];
 		}
 
 		return $bases;
 	}//end loadDossierBasesForFolder()
+
+	/**
+	 * The non-empty base references one dossier carries.
+	 *
+	 * @param array<string, mixed> $dossier One dossier object.
+	 *
+	 * @return array<int, string> Its base references, in stored order.
+	 */
+	private static function basesOf(array $dossier): array {
+		$dossierBases = $dossier['bases'] ?? null;
+		if (is_array($dossierBases) === false) {
+			return [];
+		}
+
+		return array_values(
+			array_filter($dossierBases, static fn (mixed $base): bool => is_string($base) === true && $base !== '')
+		);
+	}//end basesOf()
 
 	/**
 	 * Extract plain-array objects from an ObjectService findAll result.

@@ -178,16 +178,7 @@ class MailArchiveWorkspace {
 				return $uri;
 			}
 
-			$copy = $this->root() . '/filinq-mail-archive-copy-' . $fileId . '-' . bin2hex(random_bytes(4));
-			$target = fopen($copy, 'wb');
-			if (is_resource($target) === false) {
-				fclose($source);
-				throw new MailArchiveRefused(MailArchiveSplitter::UNREADABLE);
-			}
-
-			stream_copy_to_stream($source, $target);
-			fclose($source);
-			fclose($target);
+			$copy = $this->copyStream(source: $source, fileId: $fileId);
 		} catch (MailArchiveRefused $e) {
 			throw $e;
 		} catch (Throwable $e) {
@@ -199,6 +190,32 @@ class MailArchiveWorkspace {
 		return $copy;
 
 	}//end localPath()
+
+	/**
+	 * Copy an open stream into a fresh file in the workspace, closing the stream.
+	 *
+	 * @param resource $source The open source stream.
+	 * @param int      $fileId The archive's file id, for the copy's name.
+	 *
+	 * @return string The copy's path.
+	 *
+	 * @throws MailArchiveRefused When the copy cannot be opened.
+	 */
+	private function copyStream($source, int $fileId): string {
+		$copy = $this->root() . '/filinq-mail-archive-copy-' . $fileId . '-' . bin2hex(random_bytes(4));
+		$target = fopen($copy, 'wb');
+		if (is_resource($target) === false) {
+			fclose($source);
+			throw new MailArchiveRefused(MailArchiveSplitter::UNREADABLE);
+		}
+
+		stream_copy_to_stream($source, $target);
+		fclose($source);
+		fclose($target);
+
+		return $copy;
+
+	}//end copyStream()
 
 	/**
 	 * Write one message as an `.eml` into the archive's messages folder, below its archive folder.

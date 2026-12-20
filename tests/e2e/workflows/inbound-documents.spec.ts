@@ -66,13 +66,23 @@ async function seed(
 	// OpenRegister starts an intake document in received and refuses any
 	// other state on create; assigned is reached by its transition.
 	if (fields.status !== undefined && fields.status !== 'received') {
-		const stored = await (await req.get(`${OR_INTAKE}/${uuid}`, { headers: jsonHeaders(token) })).json()
-		const own = Object.fromEntries(Object.entries(stored).filter(([key, value]) => !key.startsWith('@') && key !== 'daysLeft' && value !== null))
+		const stored = await (
+			await req.get(`${OR_INTAKE}/${uuid}`, { headers: jsonHeaders(token) })
+		).json()
+		const own = Object.fromEntries(
+			Object.entries(stored).filter(
+				([key, value]) =>
+					!key.startsWith('@') && key !== 'daysLeft' && value !== null,
+			),
+		)
 		const moved = await req.put(`${OR_INTAKE}/${uuid}`, {
 			headers: jsonHeaders(token),
 			data: { ...own, ...fields },
 		})
-		expect(moved.status(), `moving the seed to ${String(fields.status)}: ${await moved.text()}`).toBeLessThan(300)
+		expect(
+			moved.status(),
+			`moving the seed to ${String(fields.status)}: ${await moved.text()}`,
+		).toBeLessThan(300)
 	}
 	return uuid
 }

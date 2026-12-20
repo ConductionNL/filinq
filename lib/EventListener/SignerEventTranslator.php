@@ -151,14 +151,7 @@ class SignerEventTranslator {
 		}
 
 		if ($decision->isApproving === false || trim((string) $decision->userId) === '') {
-			$this->logger->warning(
-				'SigningTaskListener: completed task without an approving outcome and signer; no signer event dispatched',
-				[
-					'sequenceUuid' => $task->sequenceUuid,
-					'taskUuid' => $task->taskUuid,
-					'objectUuid' => $task->objectUuid,
-				]
-			);
+			$this->warnNoSigner(task: $task);
 			return;
 		}
 
@@ -174,6 +167,25 @@ class SignerEventTranslator {
 		);
 
 	}//end onTaskDecided()
+
+	/**
+	 * Log a completed task that names no approving signer: no signer event is dispatched for it.
+	 *
+	 * @param SignerStepTask $task The completed task.
+	 *
+	 * @return void
+	 */
+	private function warnNoSigner(SignerStepTask $task): void {
+		$this->logger->warning(
+			'SigningTaskListener: completed task without an approving outcome and signer; no signer event dispatched',
+			[
+				'sequenceUuid' => $task->sequenceUuid,
+				'taskUuid' => $task->taskUuid,
+				'objectUuid' => $task->objectUuid,
+			]
+		);
+
+	}//end warnNoSigner()
 
 	/**
 	 * Handle a sequence completing (final position approved).

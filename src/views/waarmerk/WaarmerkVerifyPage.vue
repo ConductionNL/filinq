@@ -8,10 +8,18 @@
 			{{ t('filinq', 'Check a waarmerk') }}
 		</h1>
 		<p class="waarmerk-verify__intro">
-			{{ t('filinq', 'This page checks whether a document carries a valid waarmerk of the organisation that sealed it. Choose your copy of the document: it is checked on your own device and is not sent.') }}
+			{{
+				t(
+					'filinq',
+					'This page checks whether a document carries a valid waarmerk of the organisation that sealed it. Choose your copy of the document: it is checked on your own device and is not sent.',
+				)
+			}}
 		</p>
 
-		<section class="waarmerk-verify__card" :class="'waarmerk-verify__card--' + page.status" aria-labelledby="waarmerk-seal">
+		<section
+			class="waarmerk-verify__card"
+			:class="'waarmerk-verify__card--' + page.status"
+			aria-labelledby="waarmerk-seal">
 			<h2 id="waarmerk-seal">
 				{{ statusTitle }}
 			</h2>
@@ -30,11 +38,15 @@
 				</template>
 			</dl>
 			<p class="waarmerk-verify__code">
-				{{ t('filinq', 'Verification code') }}: <span class="waarmerk-verify__mono">{{ page.code }}</span>
+				{{ t('filinq', 'Verification code') }}:
+				<span class="waarmerk-verify__mono">{{ page.code }}</span>
 			</p>
 		</section>
 
-		<section v-if="page.status === 'active'" class="waarmerk-verify__check" aria-labelledby="waarmerk-check">
+		<section
+			v-if="page.status === 'active'"
+			class="waarmerk-verify__check"
+			aria-labelledby="waarmerk-check">
 			<h2 id="waarmerk-check">
 				{{ t('filinq', 'Check your copy') }}
 			</h2>
@@ -47,18 +59,32 @@
 				accept="application/pdf,.pdf"
 				class="waarmerk-verify__file"
 				:disabled="checking"
-				@change="check">
-			<div v-if="result" class="waarmerk-verify__result" :class="'waarmerk-verify__result--' + result.status" role="status">
+				@change="check" />
+			<div
+				v-if="result"
+				class="waarmerk-verify__result"
+				:class="'waarmerk-verify__result--' + result.status"
+				role="status">
 				<strong>{{ resultTitle }}</strong>
 				<p>{{ resultText }}</p>
 				<p v-if="result.status === 'valid' && result.certificateExpired">
-					{{ t('filinq', 'The organisation certificate has expired since. The seal was made while it was valid, so it still holds.') }}
+					{{
+						t(
+							'filinq',
+							'The organisation certificate has expired since. The seal was made while it was valid, so it still holds.',
+						)
+					}}
 				</p>
 			</div>
 		</section>
 
 		<p class="waarmerk-verify__note">
-			{{ t('filinq', 'A waarmerk is an organisation seal, not a qualified electronic seal. It confirms that the document, including its waarmerk page, is unchanged since it was sealed.') }}
+			{{
+				t(
+					'filinq',
+					'A waarmerk is an organisation seal, not a qualified electronic seal. It confirms that the document, including its waarmerk page, is unchanged since it was sealed.',
+				)
+			}}
 		</p>
 	</main>
 </template>
@@ -107,12 +133,14 @@ export default {
 		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		resultTitle() {
-			return {
-				valid: t('filinq', 'Valid'),
-				'hash-mismatch': t('filinq', 'Not the sealed document'),
-				revoked: t('filinq', 'Revoked'),
-				unknown: t('filinq', 'Could not be verified'),
-			}[this.result.status] || t('filinq', 'Could not be verified')
+			return (
+				{
+					valid: t('filinq', 'Valid'),
+					'hash-mismatch': t('filinq', 'Not the sealed document'),
+					revoked: t('filinq', 'Revoked'),
+					unknown: t('filinq', 'Could not be verified'),
+				}[this.result.status] || t('filinq', 'Could not be verified')
+			)
 		},
 
 		/**
@@ -123,12 +151,23 @@ export default {
 		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		resultText() {
-			return {
-				valid: t('filinq', 'Your copy is exactly the document that was sealed.'),
-				'hash-mismatch': t('filinq', 'Your copy differs from the sealed document. It may have been changed after sealing.'),
-				revoked: t('filinq', 'The organisation revoked this waarmerk.'),
-				unknown: t('filinq', 'The waarmerk could not be confirmed.'),
-			}[this.result.status] || t('filinq', 'The waarmerk could not be confirmed.')
+			return (
+				{
+					valid: t(
+						'filinq',
+						'Your copy is exactly the document that was sealed.',
+					),
+
+					'hash-mismatch': t(
+						'filinq',
+						'Your copy differs from the sealed document. It may have been changed after sealing.',
+					),
+
+					revoked: t('filinq', 'The organisation revoked this waarmerk.'),
+					unknown: t('filinq', 'The waarmerk could not be confirmed.'),
+				}[this.result.status]
+				|| t('filinq', 'The waarmerk could not be confirmed.')
+			)
 		},
 	},
 
@@ -152,7 +191,10 @@ export default {
 			this.result = null
 			try {
 				const sha256 = await sha256Hex(file)
-				const { data } = await axios.post(generateUrl('/apps/filinq/api/waarmerk/verify'), { code: this.page.code, sha256 })
+				const { data } = await axios.post(
+					generateUrl('/apps/filinq/api/waarmerk/verify'),
+					{ code: this.page.code, sha256 },
+				)
 				this.result = data
 			} catch {
 				this.result = { status: 'unknown' }

@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Controller;
 
 use InvalidArgumentException;
-use OCA\Filinq\Service\Share\DocumentShareService;
+use OCA\Filinq\Kernel\Contracts\DocumentShareServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -54,13 +54,13 @@ class DocumentShareController extends Controller {
 	 *
 	 * @param string               $appName The app id.
 	 * @param IRequest             $request The request.
-	 * @param DocumentShareService $shares  Makes and takes back links.
+	 * @param DocumentShareServiceInterface $shares  Makes and takes back links.
 	 * @param LoggerInterface      $logger  Logs what went wrong unexpectedly.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly DocumentShareService $shares,
+		private readonly DocumentShareServiceInterface $shares,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
