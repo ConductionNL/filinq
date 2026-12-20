@@ -789,31 +789,56 @@ class SigningService implements SigningServiceInterface {
 			action: 'decline'
 		);
 
-		// Gate the terminal-state status machine BEFORE any signer/request
-		// mutation (signing-trust-rebuild REQ-DDSTR-003, closing the #282
-		// residual where decline() skipped isValidTransition() entirely — a
-		// COMPLETED/CANCELLED/EXPIRED request could still be flipped to DECLINED).
-		// Same latent defect as getRequest(): unconfigured, find() returns null
-		// and this reports "not found" for a request that exists.
-		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
-		$requestObject = $objectService->find(id: $requestId, options: new ObjectFindOptions(register: $register, schema: $schema), _rbac: false);
-		if ($requestObject === null) {
-			throw new RuntimeException('Signing request not found: ' . $requestId);
-		}
+		$requestBinding = $this->records()->requestBinding();
+		$request = $this->loadDeclinableRequest(requestId: $requestId, objectService: $objectService, binding: $requestBinding);
 
-		$request = $this->records()->toArray(object: $requestObject);
+		$act = new SigningAct(
+			request: $request,
+			target: ['requestId' => $requestId, 'signerId' => $signerId],
+			actor: ['userId' => $actorUserId, 'displayName' => $actorDisplayName, 'verified' => $verifiedActor],
+			signatureData: null
+		);
+		$signer = $this->declineSigner(act: $act, signer: $signer, reason: $reason, store: [$objectService, $signerRegister, $signerSchema]);
 
-		if ($this->isValidTransition(currentStatus: $request['status'] ?? '', newStatus: 'DECLINED') === false) {
-			throw new RuntimeException('Cannot decline request in status: ' . ($request['status'] ?? 'unknown'));
-		}
+		$request['status'] = 'DECLINED';
+		$objectService->saveObject(
+			object: $request,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $requestBinding['register'], schema: $requestBinding['schema'])),
+			_rbac: false
+		);
 
-		// The same identity gate as sign() (REQ-DDSIR-003), before any write.
+		// Cross-app delegated-signing contract: a declined request is terminal —
+		// emit SigningConcludedEvent (status=declined) for a delegated request.
+		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
+		$this->completion()->mailDeclined(request: $request + ['id' => $requestId], decline: [$signer, $actorDisplayName, $reason]);
+
+		$this->logDeclined(act: $act, reason: $reason, identityEvidence: $signer['identityEvidence']);
+
+		return $signer;
+	}//end decline()
+
+	/**
+	 * Record the signer's decline: the identity gate, then the DECLINED status.
+	 *
+	 * The same identity gate as sign() (REQ-DDSIR-003) runs before any write.
+	 *
+	 * @param SigningAct           $act    The decline act
+	 * @param array<string, mixed> $signer The authorised signer record
+	 * @param string               $reason The decline reason
+	 * @param array{0: object, 1: mixed, 2: mixed} $store The object service, signer register and schema
+	 *
+	 * @return array<string, mixed> The saved signer record
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function declineSigner(SigningAct $act, array $signer, string $reason, array $store): array {
+		[$objectService, $signerRegister, $signerSchema] = $store;
 		$signer['identityEvidence'] = $this->guards->assuranceGate->evidenceForAct(
-			request: $request + ['id' => $requestId],
-			signer: $signer + ['id' => $signerId],
-			verifiedActor: $verifiedActor,
-			actorUserId: $actorUserId,
-			now: new DateTimeImmutable()
+			request: $act->request + ['id' => $act->requestId],
+			signer: $signer + ['id' => $act->signerId],
+			verifiedActor: $act->verifiedActor,
+			actorUserId: $act->actor['userId'],
+			now: $act->now
 		)->toArray();
 
 		$signer['status'] = 'DECLINED';
@@ -824,36 +849,81 @@ class SigningService implements SigningServiceInterface {
 			_rbac: false
 		);
 
-		$signatureLevel = $request['signatureLevel'] ?? 'SES';
-		$provider = $request['provider'] ?? 'native';
+		return $signer;
+	}//end declineSigner()
 
-		$request['status'] = 'DECLINED';
-		$objectService->saveObject(
-			object: $request,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
+	/**
+	 * Load a signing request whose status may still move to DECLINED.
+	 *
+	 * Gates the terminal-state status machine BEFORE any signer/request
+	 * mutation (signing-trust-rebuild REQ-DDSTR-003, closing the #282 residual
+	 * where decline() skipped isValidTransition() entirely — a
+	 * COMPLETED/CANCELLED/EXPIRED request could still be flipped to DECLINED).
+	 * Same latent defect as getRequest(): unconfigured, find() returns null and
+	 * this reports "not found" for a request that exists.
+	 *
+	 * @param string               $requestId     The signing request ID
+	 * @param object               $objectService OpenRegister's object service
+	 * @param array<string, mixed> $binding       The request register and schema
+	 *
+	 * @return array<string, mixed> The signing request
+	 *
+	 * @throws RuntimeException When the request does not exist or cannot be declined.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function loadDeclinableRequest(string $requestId, object $objectService, array $binding): array {
+		$requestObject = $objectService->find(
+			id: $requestId,
+			options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
 			_rbac: false
 		);
+		if ($requestObject === null) {
+			throw new RuntimeException('Signing request not found: ' . $requestId);
+		}
 
-		// Cross-app delegated-signing contract: a declined request is terminal —
-		// emit SigningConcludedEvent (status=declined) for a delegated request.
-		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
-		$this->completion()->mailDeclined(request: $request + ['id' => $requestId], decline: [$signer, $actorDisplayName, $reason]);
+		$request = $this->records()->toArray(object: $requestObject);
 
-		$metadata = $this->actorResolver->actorAuditMetadata(verifiedActor: $verifiedActor);
+		if ($this->isValidTransition(currentStatus: $request['status'] ?? '', newStatus: 'DECLINED') === false) {
+			throw new RuntimeException('Cannot decline request in status: ' . ($request['status'] ?? 'unknown'));
+		}
+
+		return $request;
+	}//end loadDeclinableRequest()
+
+	/**
+	 * Write the DECLINED audit entry.
+	 *
+	 * @param SigningAct           $act              The decline act
+	 * @param string               $reason           The decline reason
+	 * @param array<string, mixed> $identityEvidence The identity evidence recorded on the signer
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function logDeclined(SigningAct $act, string $reason, array $identityEvidence): void {
+		$metadata = $this->actorResolver->actorAuditMetadata(verifiedActor: $act->verifiedActor);
 		$metadata['reason'] = $reason;
-		$metadata['identityEvidence'] = $signer['identityEvidence'];
+		$metadata['identityEvidence'] = $identityEvidence;
 
 		$this->outputs->auditService->logEvent(
 			event: new SigningAuditEvent(
-				request: new SigningAuditSubject(id: $requestId, signatureLevel: $signatureLevel, provider: $provider),
+				request: new SigningAuditSubject(
+					id: $act->requestId,
+					signatureLevel: $act->request['signatureLevel'] ?? 'SES',
+					provider: $act->request['provider'] ?? 'native'
+				),
 				action: 'DECLINED',
-				actor: new SigningAuditActor(userId: $actorUserId, displayName: $actorDisplayName, ipAddress: $this->actorResolver->getClientIp()),
+				actor: new SigningAuditActor(
+					userId: $act->actor['userId'],
+					displayName: $act->actor['displayName'],
+					ipAddress: $this->actorResolver->getClientIp()
+				),
 				metadata: $metadata
 			)
 		);
-
-		return $signer;
-	}//end decline()
+	}//end logDeclined()
 
 	/**
 	 * Cancel a signing request
