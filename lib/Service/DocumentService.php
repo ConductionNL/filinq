@@ -195,20 +195,9 @@ class DocumentService implements DocumentServiceInterface {
 		$this->resolveOutputMode(options: $options);
 		$vendorSlug = $this->vendorSlugOf(options: $options);
 
-		$template = null;
-		if (isset($options['templateVersion']) === true) {
-			$template = $this->sources->templates->getTemplateAtVersion(id: $templateId, version: (int) $options['templateVersion']);
-		}
+		$template = $this->publishedTemplateFor(templateId: $templateId, options: $options);
 
-		// Users generate from the last published version, never from a draft (REQ-SCR-015).
-		$template ??= $this->sources->templates->getPublishedTemplate(id: $templateId);
-
-		if (isset($options['wizardContext']) === true && $this->wizardGate !== null) {
-			// A wizard run: the answers are checked against the stored wizard before
-			// anything renders, and the entry records the interview (REQ-DDGDW-005/008).
-			$wizardFields = $this->wizardGate->check(templateId: $templateId, dataRefs: $dataRefs, context: $options['wizardContext']);
-			$recordFields = array_merge($recordFields, $wizardFields);
-		}
+		$recordFields = $this->withWizardFields(templateId: $templateId, dataRefs: $dataRefs, options: $options, recordFields: $recordFields);
 
 		if ($vendorSlug !== null) {
 			return $this->renderThroughVendor(
@@ -233,6 +222,49 @@ class DocumentService implements DocumentServiceInterface {
 		);
 
 	}//end generateDocument()
+
+	/**
+	 * The template a generation renders: the version asked for, else the last published one.
+	 *
+	 * @param string $templateId The template.
+	 * @param array  $options    Generation options; `templateVersion` pins a version.
+	 *
+	 * @return array The template.
+	 */
+	private function publishedTemplateFor(string $templateId, array $options): array {
+		$template = null;
+		if (isset($options['templateVersion']) === true) {
+			$template = $this->sources->templates->getTemplateAtVersion(id: $templateId, version: (int) $options['templateVersion']);
+		}
+
+		// Users generate from the last published version, never from a draft (REQ-SCR-015).
+		return $template ?? $this->sources->templates->getPublishedTemplate(id: $templateId);
+
+	}//end publishedTemplateFor()
+
+	/**
+	 * Add the wizard interview to a generation's record fields.
+	 *
+	 * A wizard run: the answers are checked against the stored wizard before
+	 * anything renders, and the entry records the interview (REQ-DDGDW-005/008).
+	 *
+	 * @param string $templateId   The template.
+	 * @param array  $dataRefs     The data references.
+	 * @param array  $options      Generation options; `wizardContext` marks a wizard run.
+	 * @param array  $recordFields The record fields so far.
+	 *
+	 * @return array The record fields, with the wizard's when this is a wizard run.
+	 */
+	private function withWizardFields(string $templateId, array $dataRefs, array $options, array $recordFields): array {
+		if (isset($options['wizardContext']) === false || $this->wizardGate === null) {
+			return $recordFields;
+		}
+
+		$wizardFields = $this->wizardGate->check(templateId: $templateId, dataRefs: $dataRefs, context: $options['wizardContext']);
+
+		return array_merge($recordFields, $wizardFields);
+
+	}//end withWizardFields()
 
 	/**
 	 * The vendor source slug `options.engine` names, or null when filinq renders.
@@ -466,12 +498,12 @@ class DocumentService implements DocumentServiceInterface {
 		$run['outputMode'] = $this->resolveOutputMode(options: $options);
 		$run['template']   = $this->templateFor(templateId: $run['templateId'], options: $options);
 
-		if (isset($options['wizardContext']) === true && $this->wizardGate !== null) {
-			$run['recordFields'] = array_merge(
-				$run['recordFields'],
-				$this->wizardGate->check(templateId: $run['templateId'], dataRefs: $run['dataRefs'], context: $options['wizardContext'])
-			);
-		}
+		$run['recordFields'] = $this->withWizardFields(
+			templateId: $run['templateId'],
+			dataRefs: $run['dataRefs'],
+			options: $options,
+			recordFields: $run['recordFields']
+		);
 
 		return $run;
 
