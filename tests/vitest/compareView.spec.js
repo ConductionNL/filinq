@@ -138,7 +138,7 @@ describe('mountCompare', () => {
 				{ original: pdf, delivered: docx },
 				{ createApp, component: {} },
 			),
-		).toThrow('pass the element to render into')
+		).toThrow(new TypeError('mountCompare: pass the element to render into'))
 		expect(createApp).not.toHaveBeenCalled()
 	})
 
@@ -146,7 +146,27 @@ describe('mountCompare', () => {
 		const { createApp } = fakeVue()
 		expect(() =>
 			mountCompare(el, { original: pdf }, { createApp, component: {} }),
+		).toThrow(TypeError)
+		expect(() =>
+			mountCompare(el, { original: pdf }, { createApp, component: {} }),
 		).toThrow('delivered')
 		expect(createApp).not.toHaveBeenCalled()
+	})
+
+	it('hands the component no listener, so the host owns its dialog and calls unmount itself', () => {
+		const { createApp } = fakeVue()
+		const component = { name: 'DocumentCompare' }
+		mountCompare(
+			el,
+			{ original: pdf, delivered: docx },
+			{ createApp, component },
+		)
+		const [, props] = createApp.mock.calls[0]
+		expect(Object.keys(props).sort()).toEqual([
+			'delivered',
+			'labels',
+			'original',
+		])
+		expect(Object.keys(props).some((key) => /^on[A-Z]/.test(key))).toBe(false)
 	})
 })

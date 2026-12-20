@@ -45,17 +45,23 @@ When the current file in the anonymisation file viewer is an `.odt` (MIME `appli
 
 #### Scenario: An uploaded ODT is previewed
 
+<!-- @e2e exclude covered by tests/vitest/viewerRouting.spec.js::keeps pdf, word, odt and text on their own viewers + tests/vitest/viewerRouting.spec.js::maps the other kinds and nothing for an unknown one (vitest) — the viewer choice is asserted without a browser; the tests assert an .odt file resolves to the odt kind and that kind to OdtViewer, while an unsupported type answers null -->
+
 - **GIVEN** the viewer's current file is an `.odt`
 - **WHEN** the viewer resolves the component for the file
 - **THEN** the ODT viewer component is selected (not the unsupported state)
 
 #### Scenario: Body text and tables are rendered
 
+<!-- @e2e exclude covered by tests/vitest/odfToHtml.spec.js::renders tables and lists (vitest) — the conversion has no page of its own; the test asserts a paragraph renders as <p> and a table cell as <table><tr><td> -->
+
 - **GIVEN** an ODT whose content.xml has a paragraph and a table cell
 - **WHEN** its content.xml is transformed for preview
 - **THEN** the paragraph renders as `<p>` and the table renders as `<table><tr><td>`
 
 #### Scenario: Document text cannot inject markup
+
+<!-- @e2e exclude covered by tests/vitest/odfToHtml.spec.js::keeps a script written as document text from becoming an element (vitest) — the conversion has no page of its own; the test asserts the literal script text comes out HTML-escaped with no <script element -->
 
 - **GIVEN** an ODT paragraph whose text is the literal string `<script>alert(1)</script>`
 - **WHEN** its content.xml is transformed for preview
@@ -67,6 +73,8 @@ When the current file in the anonymisation file viewer is an `.odt` (MIME `appli
 `extractDocumentText()` MUST extract an `.odt`'s visible text by unzipping the container and reading `content.xml` (and `styles.xml`), NOT by fetching the ZIP's transport bytes as text. This is what lets an anonymised `.odt` be scanned for `[<TYPE>: <id>]` placeholders.
 
 #### Scenario: ODT text extraction returns readable content
+
+<!-- @e2e exclude covered by tests/vitest/extractOdtText.spec.js::returns the readable text of content.xml, not the ZIP transport bytes (vitest) — the extraction has no page of its own; the test builds a real ODT with JSZip and asserts extractDocumentText returns Jan Jansen and 123456789 and none of the ZIP bytes or XML tags -->
 
 - **GIVEN** an `.odt` whose content.xml contains the text `Jan Jansen` and `123456789`
 - **WHEN** `extractDocumentText()` is called for the file

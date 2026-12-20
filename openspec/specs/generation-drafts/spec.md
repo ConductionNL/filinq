@@ -85,6 +85,8 @@ Rows: `gen-draft` (filinq matrix)
 
 #### Scenario: A wizard run resumes at the question it stopped at
 
+<!-- @e2e exclude covered by tests/vitest/wizardDrafts.spec.js::continues a saved run at question four with the first three answers, without prefilling (vitest) — the resume logic is asserted without a browser; the test loads a saved draft and asserts the wizard opens at step four with the first three answers filled in and the saved format -->
+
 - GIVEN a clerk who answered three of five wizard questions and chose "Save and finish later"
 - WHEN the clerk opens the draft from `/drafts`
 - THEN the wizard opens at question four with the first three answers filled in

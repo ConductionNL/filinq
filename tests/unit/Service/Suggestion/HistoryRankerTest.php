@@ -78,9 +78,7 @@ class HistoryRankerTest extends TestCase {
 
 		$this->assertSame('4300', $result[0]['code']);
 		$this->assertSame(0.8, $result[0]['confidence']);
-		$this->assertStringContainsString('4300', $result[0]['rationale']);
-		$this->assertStringContainsString('8', $result[0]['rationale']);
-		$this->assertStringContainsString('10', $result[0]['rationale']);
+		$this->assertSame('Booked to 4300 in 8 of the last 10 invoices from this supplier', $result[0]['rationale']);
 
 	}//end testDominantAccountRankedFirstWithRationale()
 
@@ -110,7 +108,7 @@ class HistoryRankerTest extends TestCase {
 
 		$this->assertSame('5100', $result[0]['code']);
 		$this->assertSame(1.0, $result[0]['confidence']);
-		$this->assertStringContainsString('3', $result[0]['rationale']);
+		$this->assertSame('Booked to 5100 in 3 of the last 3 invoices from this supplier', $result[0]['rationale']);
 
 	}//end testFewerThanTenBookingsUsesAvailableWindow()
 

@@ -178,8 +178,10 @@ terms.
 - WHEN they open the custom dictionaries page
 - THEN they see the dictionaries
 - AND no Add or Delete action is shown
+- @e2e exclude covered by jest `src/views/customDictionary/CustomDictionaryMaintainActions.spec.js` (index without Add/Delete, detail without Import/Add term/Remove) and PHPUnit `CustomDictionaryCapabilitiesControllerTest::testCanMaintainFollowsTheRole`
 
 #### Scenario: a maintainer
 - GIVEN a user in `filinq-policy-admins`
 - WHEN they open a dictionary
 - THEN Import, Add term and term delete are shown
+- @e2e exclude covered by jest `src/views/customDictionary/CustomDictionaryMaintainActions.spec.js` (Import, Add term and Remove shown) and PHPUnit `CustomDictionaryCapabilitiesControllerTest::testCanMaintainFollowsTheRole`

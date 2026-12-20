@@ -185,6 +185,27 @@ class DocumentAnonymizeRunnerRunTest extends TestCase {
 	}//end testAnEmlInputIsAnonymisedThroughTheEmlService()
 
 	/**
+	 * Whatever the output format, an EML input is assembled into a PDF by the EML service:
+	 * the standard path, which would write a native EML copy, never runs.
+	 *
+	 * @return void
+	 */
+	public function testAnEmlInputNeverTakesTheNativeStandardPathWhateverTheOutputFormat(): void {
+		// The standard path calls OpenRegister's anonymise, which this double makes fail loudly.
+		$this->fileService->throws = new \RuntimeException('the standard path must not run for an EML input');
+		$this->eml->method('isEmlInput')->willReturn(true);
+		$this->eml->expects($this->exactly(3))->method('anonymize')
+			->willReturn(['node' => 'eml-node', 'placeholderMap' => [], 'resultInfo' => ['fileId' => 70]]);
+		$this->pdf->expects($this->never())->method('convertResultToPdf');
+
+		foreach (['preserve', 'pdf-only', 'pdf'] as $format) {
+			$result = $this->runner()->run(7, [['type' => 'PERSON', 'value' => 'Jan']], self::options(['outputFormat' => $format]));
+
+			$this->assertSame(['fileId' => 70, 'recordedFor' => 7], $result, $format);
+		}
+	}//end testAnEmlInputNeverTakesTheNativeStandardPathWhateverTheOutputFormat()
+
+	/**
 	 * Unredacted entities get consents after the standard run.
 	 *
 	 * @return void

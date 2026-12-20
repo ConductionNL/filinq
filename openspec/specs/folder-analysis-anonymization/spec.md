@@ -15,6 +15,8 @@ The folder analysis flow (orchestrating extraction + anonymisation across all fi
 
 #### Scenario: Folder analysis flow uses the same layout as batch
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizeRequestSubfolderTest.php::testTheFolderFlowMovesTheCopyAndItsDerivative + tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testPostProcessMovePlacesFileAtExpectedPath (phpunit) — placement is a service rule with no rendered surface; both tests assert the redacted copy lands under the dossier's anonymised subfolder with the clean base name -->
+
 - **GIVEN** a target folder `<dossier>` containing source files
 - **WHEN** the folder analysis triggers anonymisation across the folder
 - **THEN** redacted files are written to `<dossier>/anonymised/<cleanBase>.<ext>`
@@ -32,6 +34,8 @@ The folder analysis flow (orchestrating extraction + anonymisation across all fi
 When a target folder contains legacy `_anonymized`-suffixed redactions from a pre-change run, the folder flow MUST NOT treat those legacy files as new sources to re-redact. Re-running the folder flow MUST produce a clean subfolder containing only the current anonymised version of each true source file. Legacy files in the source folder are left as-is for operator cleanup.
 
 #### Scenario: Legacy `_anonymized`-suffixed files in source are not re-anonymised
+
+<!-- @e2e exclude covered by tests/unit/Service/FolderBatchServiceTest.php::testEnumerateFilesExcludesLegacyAnonymizedOutputs + tests/unit/Service/AnonymizeRequestSubfolderTest.php::testTheFolderFlowMovesTheCopyAndItsDerivative (phpunit) — source discovery and output placement are service rules with no rendered surface; the tests assert a folder holding report.pdf and report_anonymized.pdf enqueues only report.pdf, and the folder flow moves the new copy into the anonymised subfolder -->
 
 - **GIVEN** a folder containing `foo.pdf` and `foo_anonymized.pdf` (the latter from a prior pre-change run)
 - **WHEN** the folder analysis runs

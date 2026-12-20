@@ -57,6 +57,25 @@ class AnonymizationLinkSchemaTest extends TestCase {
 	}//end schema()
 
 	/**
+	 * The link is listed on the filinq register and declares seven years of
+	 * retention, so OpenRegister's archival job can pick it up.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md
+	 */
+	public function testTheLinkIsOnTheRegisterWithSevenYearsOfRetention(): void {
+		$parsed = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Settings/filinq_register.json'), true);
+
+		$this->assertContains('anonymizationLink', $parsed['components']['registers']['filinq']['schemas']);
+
+		$archival = $this->schema()['configuration']['x-openregister-archival'] ?? $this->schema()['x-openregister-archival'] ?? [];
+		$this->assertSame('P7Y', $archival['retention']['default']);
+		$this->assertSame('destroy', $archival['action']);
+
+	}//end testTheLinkIsOnTheRegisterWithSevenYearsOfRetention()
+
+	/**
 	 * The copy's file id may be absent: a withheld document has none.
 	 *
 	 * @return void

@@ -125,10 +125,13 @@ class ObjectionDeadlineCheckerTest extends TestCase {
 		$this->mockConfig->method('getValueString')
 			->willReturn('28');
 
+		$before = new \DateTime('+28 days -5 seconds');
 		$deadline = $this->checker->calculateDeadline();
-		$now = new \DateTime();
+		$after = new \DateTime('+28 days +5 seconds');
 
-		$this->assertGreaterThan($now, $deadline);
+		$this->assertGreaterThan(new \DateTime(), $deadline);
+		$this->assertGreaterThanOrEqual($before, $deadline);
+		$this->assertLessThanOrEqual($after, $deadline);
 
 	}//end testCalculateDeadlineReturnsFutureDate()
 
