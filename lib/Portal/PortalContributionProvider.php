@@ -705,41 +705,36 @@ class PortalContributionProvider {
 	 */
 	private function signingActs(): array {
 		return [
-			[
-				'id' => 'sign',
-				'label' => $this->translate(text: 'Sign'),
-				'endpoint' => self::SIGN_ENDPOINT,
-				'method' => 'POST',
-				'minTrust' => self::SIGNING_MIN_TRUST,
-				'fields' => ['consent'],
-			],
-			[
-				'id' => 'decline',
-				'label' => $this->translate(text: 'Decline to sign'),
-				'endpoint' => self::DECLINE_ENDPOINT,
-				'method' => 'POST',
-				'minTrust' => self::SIGNING_MIN_TRUST,
-				'fields' => ['reason'],
-			],
-			[
-				'id' => 'accept',
-				'label' => $this->translate(text: 'Accept'),
-				'endpoint' => self::ACCEPT_ENDPOINT,
-				'method' => 'POST',
-				'minTrust' => self::SIGNING_MIN_TRUST,
-				'fields' => [],
-			],
-			[
-				'id' => 'viewDocument',
-				'label' => $this->translate(text: 'View document'),
-				'endpoint' => self::VIEW_DOCUMENT_ENDPOINT,
-				'method' => 'GET',
-				'minTrust' => self::SIGNING_MIN_TRUST,
-				'fields' => [],
-			],
+			$this->signingAct(id: 'sign', label: 'Sign', endpoint: self::SIGN_ENDPOINT, method: 'POST', fields: ['consent']),
+			$this->signingAct(id: 'decline', label: 'Decline to sign', endpoint: self::DECLINE_ENDPOINT, method: 'POST', fields: ['reason']),
+			$this->signingAct(id: 'accept', label: 'Accept', endpoint: self::ACCEPT_ENDPOINT, method: 'POST', fields: []),
+			$this->signingAct(id: 'viewDocument', label: 'View document', endpoint: self::VIEW_DOCUMENT_ENDPOINT, method: 'GET', fields: []),
 		];
 
 	}//end signingActs()
+
+	/**
+	 * One endpoint-forward signing action, gated at the signing trust floor.
+	 *
+	 * @param string       $id       The action id.
+	 * @param string       $label    The English label, translated here.
+	 * @param string       $endpoint The relative endpoint.
+	 * @param string       $method   The HTTP method.
+	 * @param list<string> $fields   The fields the action posts.
+	 *
+	 * @return array<string, mixed> The action.
+	 */
+	private function signingAct(string $id, string $label, string $endpoint, string $method, array $fields): array {
+		return [
+			'id' => $id,
+			'label' => $this->translate(text: $label),
+			'endpoint' => $endpoint,
+			'method' => $method,
+			'minTrust' => self::SIGNING_MIN_TRUST,
+			'fields' => $fields,
+		];
+
+	}//end signingAct()
 
 	/**
 	 * The actions on the `signer` manifest.
