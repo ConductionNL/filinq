@@ -103,14 +103,7 @@ class MergeCoverRenderer {
 			throw new RuntimeException(message: 'A cover page names the template it renders.');
 		}
 
-		try {
-			$template = $this->templates->getTemplate($templateRef);
-		} catch (Throwable $e) {
-			$message = 'The cover template "' . $templateRef . '" could not be read: ' . $e->getMessage();
-			throw new RuntimeException(message: $message, code: 0, previous: $e);
-		}
-
-		$content = (string)($template['content'] ?? '');
+		$content = $this->templateText(templateRef: $templateRef);
 		if ($content === '') {
 			throw new RuntimeException(message: 'The cover template "' . $templateRef . '" holds no content.');
 		}
@@ -118,4 +111,27 @@ class MergeCoverRenderer {
 		return $content;
 
 	}//end coverContent()
+
+	/**
+	 * Read the text of one template.
+	 *
+	 * @param string $templateRef The template the merge names.
+	 *
+	 * @return string The template content, '' when it holds none.
+	 *
+	 * @throws RuntimeException When the template cannot be read.
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	private function templateText(string $templateRef): string {
+		try {
+			$template = $this->templates->getTemplate($templateRef);
+		} catch (Throwable $e) {
+			$message = 'The cover template "' . $templateRef . '" could not be read: ' . $e->getMessage();
+			throw new RuntimeException(message: $message, code: 0, previous: $e);
+		}
+
+		return (string)($template['content'] ?? '');
+
+	}//end templateText()
 }//end class
