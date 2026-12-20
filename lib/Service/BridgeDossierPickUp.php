@@ -88,19 +88,9 @@ class BridgeDossierPickUp {
 			throw new InvalidArgumentException('Name at least one staged document to attach.');
 		}
 
-		$folder  = $this->dossierFolder(dossierUuid: $dossierUuid);
-		$planned = [];
-		foreach ($documentIds as $id) {
-			$document = $this->bridge->find(id: $id);
-			if ((string)($document['processingStatus'] ?? '') !== 'staged') {
-				throw new InvalidArgumentException(sprintf('Document %s is not staged, so it cannot be attached.', $id));
-			}
-
-			$planned[] = ['document' => $document, 'file' => $this->stagedFile(document: $document)];
-		}
-
+		$folder   = $this->dossierFolder(dossierUuid: $dossierUuid);
 		$attached = [];
-		foreach ($planned as $plan) {
+		foreach ($this->plan(documentIds: $documentIds) as $plan) {
 			$file   = $plan['file'];
 			$name = trim((string)($plan['document']['filename'] ?? ''));
 			if ($name === '') {
@@ -124,6 +114,30 @@ class BridgeDossierPickUp {
 
 		return $attached;
 	}//end attach()
+
+	/**
+	 * Every named document with its staged file, read before anything is copied.
+	 *
+	 * @param array<int, string> $documentIds The staged documents.
+	 *
+	 * @return array<int, array{document: array<string, mixed>, file: File}> The plan.
+	 *
+	 * @throws InvalidArgumentException When one is not staged or its file cannot be read.
+	 */
+	private function plan(array $documentIds): array {
+		$planned = [];
+		foreach ($documentIds as $id) {
+			$document = $this->bridge->find(id: $id);
+			if ((string)($document['processingStatus'] ?? '') !== 'staged') {
+				throw new InvalidArgumentException(sprintf('Document %s is not staged, so it cannot be attached.', $id));
+			}
+
+			$planned[] = ['document' => $document, 'file' => $this->stagedFile(document: $document)];
+		}
+
+		return $planned;
+
+	}//end plan()
 
 	/**
 	 * The dossier's folder, under the operator's view.
