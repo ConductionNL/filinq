@@ -90,24 +90,8 @@ class FolderExtractionJob extends QueuedJob {
 			return;
 		}
 
-		$batch = $this->stateService->getBatch($batchId);
-		if ($batch === null) {
-			$this->logger->error('FolderExtractionJob: batch not found', ['batchId' => $batchId]);
+		if ($this->startExtracting(batchId: $batchId) === false) {
 			return;
-		}
-
-		if (($batch['background'] ?? false) === true) {
-			return;
-		}
-
-		$status = (string)($batch['status'] ?? '');
-		if (in_array($status, ['uploading', 'uploaded', 'extracting'], true) === false) {
-			return;
-		}
-
-		if ($status !== 'extracting') {
-			$batch['status'] = 'extracting';
-			$this->stateService->updateBatch($batchId, $batch);
 		}
 
 		// Unit after unit, so the per-file writes and the cancel check of the
@@ -123,4 +107,52 @@ class FolderExtractionJob extends QueuedJob {
 		);
 
 	}//end run()
+
+	/**
+	 * Move the batch into extraction, or say it is not one this job extracts.
+	 *
+	 * @param string $batchId The batch id, not empty.
+	 *
+	 * @return bool True when the batch is now extracting and the units may run.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+	 */
+	private function startExtracting(string $batchId): bool {
+		$batch = $this->stateService->getBatch($batchId);
+		if ($batch === null) {
+			$this->logger->error('FolderExtractionJob: batch not found', ['batchId' => $batchId]);
+			return false;
+		}
+
+		if ($this->isExtractable(batch: $batch) === false) {
+			return false;
+		}
+
+		if (($batch['status'] ?? '') !== 'extracting') {
+			$batch['status'] = 'extracting';
+			$this->stateService->updateBatch($batchId, $batch);
+		}
+
+		return true;
+
+	}//end startExtracting()
+
+	/**
+	 * Whether this job extracts the batch: a foreground batch still uploading or extracting.
+	 *
+	 * @param array<string, mixed> $batch The batch.
+	 *
+	 * @return bool True when the job extracts it.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+	 */
+	private function isExtractable(array $batch): bool {
+		if (($batch['background'] ?? false) === true) {
+			return false;
+		}
+
+		$status = (string)($batch['status'] ?? '');
+		return in_array($status, ['uploading', 'uploaded', 'extracting'], true);
+
+	}//end isExtractable()
 }//end class
