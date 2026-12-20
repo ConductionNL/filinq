@@ -520,7 +520,8 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 		try {
 			file_put_contents($srcPath, $export->bytes);
 
-			$exitCode = $this->processRunner->run(argv: $command->argv(export: $export, srcPath: $srcPath), timeout: $command->timeout, tmpDir: $tmpDir, backendName: $this->name());
+			$argv     = $command->argv(export: $export, srcPath: $srcPath);
+			$exitCode = $this->processRunner->run(argv: $argv, timeout: $command->timeout, tmpDir: $tmpDir, backendName: $this->name());
 			if ($exitCode !== 0) {
 				throw $this->nonZeroExit(exitCode: $exitCode);
 			}
