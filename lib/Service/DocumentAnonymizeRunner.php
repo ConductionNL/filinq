@@ -366,23 +366,10 @@ class DocumentAnonymizeRunner {
 			mappedEntities: $mappedEntities,
 			options: $options + ['fileId' => $fileId]
 		);
-		$context['structureReport'] = $this->locator->lastStructurePreservation(fileService: $fileService);
-		$context['sanitizationReport'] = $this->locator->lastSanitizationReport(fileService: $fileService);
-		// The engine's verdict on the copy it wrote (REQ-RWB-01); filinq has no verifier of its own.
-		$context['engineVerification'] = $this->locator->lastVerification(fileService: $fileService);
+		[$context, $residualEntities] = $this->withEngineReports(context: $context, fileService: $fileService);
 
-		$residualEntities = $this->locator->lastResidualEntities(fileService: $fileService);
-		$context['placeholderMap'] = $this->locator->lastPlaceholderMap(fileService: $fileService);
-
-		$verification = $this->replacementVerifier->verify(
-			mappedEntities: $mappedEntities,
-			originalText: $originalText
-		);
-		$this->replacementVerifier->logStats(
-			fileId: $fileId,
-			verification: $verification,
-			residualCount: count($residualEntities)
-		);
+		$verification = $this->replacementVerifier->verify(mappedEntities: $mappedEntities, originalText: $originalText);
+		$this->replacementVerifier->logStats(fileId: $fileId, verification: $verification, residualCount: count($residualEntities));
 
 		$result = $this->pdfOutput->convertResultToPdf(
 			result: $result,
@@ -391,21 +378,57 @@ class DocumentAnonymizeRunner {
 		);
 		$context['anonymisedNode'] = $result;
 
-		$resultInfo = $this->buildResultInfo(
-			result: $result,
-			verification: $verification,
-			residualEntities: $residualEntities
+		$resultInfo = $this->withConsentRequests(
+			resultInfo: $this->buildResultInfo(result: $result, verification: $verification, residualEntities: $residualEntities),
+			options: $options
 		);
-
-		if (empty($options['unredactedEntities']) === false) {
-			$resultInfo = $this->persistence->createConsentsForUnredactedEntities(
-				resultInfo: $resultInfo,
-				unredactedEntities: $options['unredactedEntities']
-			);
-		}
 
 		return $this->finaliseResult(resultInfo: $resultInfo, context: $context);
 	}//end anonymizeStandardDocument()
+
+	/**
+	 * Carry the engine's reports on the copy it just wrote into the context.
+	 *
+	 * @param array<string, mixed> $context     The run context.
+	 * @param mixed                $fileService OpenRegister's file service.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<int, mixed>} The context with the
+	 *         structure, sanitization, verification and placeholder reports, and the residual entities.
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
+	 */
+	private function withEngineReports(array $context, mixed $fileService): array {
+		$context['structureReport'] = $this->locator->lastStructurePreservation(fileService: $fileService);
+		$context['sanitizationReport'] = $this->locator->lastSanitizationReport(fileService: $fileService);
+		// The engine's verdict on the copy it wrote (REQ-RWB-01); filinq has no verifier of its own.
+		$context['engineVerification'] = $this->locator->lastVerification(fileService: $fileService);
+
+		$residualEntities = $this->locator->lastResidualEntities(fileService: $fileService);
+		$context['placeholderMap'] = $this->locator->lastPlaceholderMap(fileService: $fileService);
+
+		return [$context, $residualEntities];
+	}//end withEngineReports()
+
+	/**
+	 * Ask for publication consent for every entity the caller chose to leave unredacted.
+	 *
+	 * @param array<string, mixed> $resultInfo The result info.
+	 * @param array<string, mixed> $options    The run options; unredactedEntities may be set.
+	 *
+	 * @return array<string, mixed> The result info, with the consent requests when any were made.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function withConsentRequests(array $resultInfo, array $options): array {
+		if (empty($options['unredactedEntities']) === true) {
+			return $resultInfo;
+		}
+
+		return $this->persistence->createConsentsForUnredactedEntities(
+			resultInfo: $resultInfo,
+			unredactedEntities: $options['unredactedEntities']
+		);
+	}//end withConsentRequests()
 
 	/**
 	 * Assemble the anonymise response payload.
