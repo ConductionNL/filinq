@@ -268,15 +268,7 @@ class TemplateRenderer {
 					$data = [];
 				}
 
-				if (is_array($options) === false) {
-					$options = [];
-				}
-
-				if ($seedColor !== null && isset($options['huisstijlPrimaryColor']) === false) {
-					$options['huisstijlPrimaryColor'] = $seedColor;
-				}
-
-				$svg = $chartRenderer->render(type: (string)$type, data: $data, options: $options);
+				$svg = $chartRenderer->render(type: (string)$type, data: $data, options: self::chartOptions(options: $options, seedColor: $seedColor));
 
 				$warning = $chartRenderer->getLastWarning();
 				if ($warning !== null) {
@@ -289,6 +281,27 @@ class TemplateRenderer {
 		);
 
 	}//end buildChartFunction()
+
+	/**
+	 * A chart call's options, with the huisstijl colour as the palette seed unless the call sets one.
+	 *
+	 * @param mixed $options   The options the template passed.
+	 * @param mixed $seedColor The huisstijl primary colour, or null.
+	 *
+	 * @return array The options.
+	 */
+	private static function chartOptions(mixed $options, mixed $seedColor): array {
+		if (is_array($options) === false) {
+			$options = [];
+		}
+
+		if ($seedColor !== null && isset($options['huisstijlPrimaryColor']) === false) {
+			$options['huisstijlPrimaryColor'] = $seedColor;
+		}
+
+		return $options;
+
+	}//end chartOptions()
 
 	/**
 	 * Build the sandbox-registered `data_table(collection, columns, options)`
