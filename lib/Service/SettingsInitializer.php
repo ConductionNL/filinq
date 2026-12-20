@@ -369,22 +369,7 @@ class SettingsInitializer {
 		}
 
 		try {
-			$registerService = $this->container->get('OCA\OpenRegister\Service\RegisterService');
-			$schemaMapper = $this->container->get('OCA\OpenRegister\Db\SchemaMapper');
-
-			$registers = $registerService->findAll(
-				limit: null,
-				offset: null,
-				filters: [],
-				searchConditions: [],
-				searchParams: []
-			);
-
-			$location = $this->resolveTemplateVersionLocation(
-				registers: $registers,
-				schemaMapper: $schemaMapper
-			);
-
+			$location = $this->locateTemplateVersion();
 			if ($location !== null) {
 				$this->writeTemplateVersionConfig(
 					registerId: $location['registerId'],
@@ -405,6 +390,32 @@ class SettingsInitializer {
 		}//end try
 
 	}//end provisionTemplateVersionConfig()
+
+	/**
+	 * Ask OpenRegister which register and schema hold templateVersion objects.
+	 *
+	 * @return array{registerId: string, schemaId: string}|null The location, or null when none holds the schema.
+	 *
+	 * @throws Exception When OpenRegister cannot be asked.
+	 */
+	private function locateTemplateVersion(): ?array {
+		$registerService = $this->container->get('OCA\OpenRegister\Service\RegisterService');
+		$schemaMapper = $this->container->get('OCA\OpenRegister\Db\SchemaMapper');
+
+		$registers = $registerService->findAll(
+			limit: null,
+			offset: null,
+			filters: [],
+			searchConditions: [],
+			searchParams: []
+		);
+
+		return $this->resolveTemplateVersionLocation(
+			registers: $registers,
+			schemaMapper: $schemaMapper
+		);
+
+	}//end locateTemplateVersion()
 
 	/**
 	 * Locate the register + schema IDs that should hold templateVersion objects
