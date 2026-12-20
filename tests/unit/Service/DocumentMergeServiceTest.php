@@ -325,6 +325,15 @@ class DocumentMergeServiceTest extends TestCase {
 		$this->assertSame(2, substr_count($merged, '/Prev '), 'Every bookmark but the first links to the one before it.');
 		$this->assertSame(2, substr_count($merged, '/Next '), 'Every bookmark but the last links to the one after it.');
 
+		$this->assertSame(1, preg_match('~/Type /Outlines /First (\d+) 0 R\s*/Last (\d+) 0 R~', $merged, $root));
+		$first = (int) $root[1];
+		$this->assertSame($first + 2, (int) $root[2]);
+		$this->assertSame(3, substr_count($merged, '/Parent ' . ($first + 3) . ' 0 R'), 'Every bookmark hangs under the outline root.');
+		$this->assertSame(1, substr_count($merged, '/Prev ' . $first . ' 0 R'));
+		$this->assertSame(1, substr_count($merged, '/Prev ' . ($first + 1) . ' 0 R'));
+		$this->assertSame(1, substr_count($merged, '/Next ' . ($first + 1) . ' 0 R'));
+		$this->assertSame(1, substr_count($merged, '/Next ' . ($first + 2) . ' 0 R'));
+
 	}//end testThreeFilesBecomeOnePdfInTheChosenOrder()
 
 	/**

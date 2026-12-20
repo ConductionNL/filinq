@@ -250,7 +250,21 @@ class LegalHoldCaseController extends Controller {
 	 */
 	private function refused(LegalHoldRefusedException $refusal): JSONResponse {
 		$reason = $refusal->getReason();
-		$messages = [
+
+		return new JSONResponse(
+			['error' => ($this->refusalMessages()[$reason] ?? $this->l10n->t('The legal hold could not be saved. Try again later.')), 'reason' => $reason],
+			(self::STATUS[$reason] ?? Http::STATUS_INTERNAL_SERVER_ERROR)
+		);
+
+	}//end refused()
+
+	/**
+	 * The translated message of each refusal reason.
+	 *
+	 * @return array<string, string> The message by reason.
+	 */
+	private function refusalMessages(): array {
+		return [
 			LegalHoldRefusedException::REASON_NOT_ALLOWED => $this->l10n->t('You are not allowed to place or release legal holds.'),
 			LegalHoldRefusedException::REASON_CONFIG_UNREADABLE => $this->l10n->t('You are not allowed to place or release legal holds.'),
 			LegalHoldRefusedException::REASON_NOT_FOUND => $this->l10n->t('Not found'),
@@ -260,10 +274,5 @@ class LegalHoldCaseController extends Controller {
 			LegalHoldRefusedException::REASON_RELEASED => $this->l10n->t('This legal hold is released. A released hold is final: open a new one.'),
 		];
 
-		return new JSONResponse(
-			['error' => ($messages[$reason] ?? $this->l10n->t('The legal hold could not be saved. Try again later.')), 'reason' => $reason],
-			(self::STATUS[$reason] ?? Http::STATUS_INTERNAL_SERVER_ERROR)
-		);
-
-	}//end refused()
+	}//end refusalMessages()
 }//end class
