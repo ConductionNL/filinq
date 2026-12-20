@@ -220,21 +220,35 @@ class MpdfBackend implements ConversionBackendInterface {
 		try {
 			return $this->renderPdf(html: $html, title: $this->stripExtension(name: $source->getName()));
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'[' . $this->name() . '] PDF rendering failed',
-				[
-					'source' => $source->getPath(),
-					'exception' => get_class($e),
-					'message' => $e->getMessage(),
-				]
-			);
-			throw (new BackendFailure(
-				message: $this->name() . ' rendering threw: ' . $e->getMessage(),
-				reason: $this->name() . ' render exception: ' . $e->getMessage()
-			))->exception(backendName: $this->name(), previous: $e);
-		}//end try
+			throw $this->renderFailure(source: $source, error: $e);
+		}
 
 	}//end renderOrFail()
+
+	/**
+	 * Log a render that threw and wrap it as this backend's failure.
+	 *
+	 * @param File      $source The source being converted.
+	 * @param Throwable $error  What the render threw.
+	 *
+	 * @return ConversionFailedException The failure to throw.
+	 */
+	private function renderFailure(File $source, Throwable $error): ConversionFailedException {
+		$this->logger->error(
+			'[' . $this->name() . '] PDF rendering failed',
+			[
+				'source' => $source->getPath(),
+				'exception' => get_class($error),
+				'message' => $error->getMessage(),
+			]
+		);
+
+		return (new BackendFailure(
+			message: $this->name() . ' rendering threw: ' . $error->getMessage(),
+			reason: $this->name() . ' render exception: ' . $error->getMessage()
+		))->exception(backendName: $this->name(), previous: $error);
+
+	}//end renderFailure()
 
 	/**
 	 * Render HTML to PDF/A-3b bytes through the shared PdfService.

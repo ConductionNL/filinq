@@ -248,13 +248,7 @@ class VendorRenderService {
 	 * @throws Exception 503 without integriq, 400 when no active source carries the slug.
 	 */
 	private function source(string $slug): array {
-		if ($this->sources->isAvailable() === false || class_exists($this->requestEvent) === false) {
-			throw new Exception(
-				message: 'Source "' . $slug . '" renders through integriq, which is not enabled on this instance.',
-				code: 503
-			);
-		}
-
+		$this->assertIntegriqEnabled(slug: $slug);
 		$source = $this->sources->bySlug(slug: $slug);
 		if ($source === null) {
 			throw new Exception(
@@ -266,6 +260,25 @@ class VendorRenderService {
 		return $source;
 
 	}//end source()
+
+	/**
+	 * Refuse when integriq, which renders every vendor source, is not enabled here.
+	 *
+	 * @param string $slug The source slug, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception 503 when integriq is not enabled.
+	 */
+	private function assertIntegriqEnabled(string $slug): void {
+		if ($this->sources->isAvailable() === false || class_exists($this->requestEvent) === false) {
+			throw new Exception(
+				message: 'Source "' . $slug . '" renders through integriq, which is not enabled on this instance.',
+				code: 503
+			);
+		}
+
+	}//end assertIntegriqEnabled()
 
 	/**
 	 * Dispatch the render command and read integriq's answer.

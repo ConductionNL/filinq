@@ -233,11 +233,7 @@ class OfficeTemplateService implements OfficeTemplateServiceInterface {
 	 */
 	private function checkedSource(array $upload, string $boundSchema): array {
 		$kind = $this->tools->guard->inspect(fileName: $upload['fileName'], bytes: $upload['bytes'], maxBytes: $this->maxBytes());
-		$docx = $upload['bytes'];
-		if ($kind === 'odt') {
-			$docx = $this->tools->libreOffice->convertDocument(bytes: $upload['bytes'], fromExtension: 'odt', toExtension: 'docx');
-		}
-
+		$docx = $this->docxOf(bytes: $upload['bytes'], kind: $kind);
 		$tags = $this->tools->reader->tags(docx: $docx);
 		$report = $this->tagReport(tags: $tags, boundSchema: $boundSchema);
 		if ($this->tools->classifier->blocks(report: $report) === true) {
@@ -250,6 +246,23 @@ class OfficeTemplateService implements OfficeTemplateServiceInterface {
 
 		return ['kind' => $kind, 'docx' => $docx, 'tags' => $tags, 'report' => $report];
 	}//end checkedSource()
+
+	/**
+	 * The upload as DOCX: an ODT is converted, a DOCX is taken as it is.
+	 *
+	 * @param string $bytes The uploaded bytes.
+	 * @param string $kind  The kind the guard found (`docx` or `odt`).
+	 *
+	 * @return string The DOCX bytes.
+	 */
+	private function docxOf(string $bytes, string $kind): string {
+		if ($kind !== 'odt') {
+			return $bytes;
+		}
+
+		return $this->tools->libreOffice->convertDocument(bytes: $bytes, fromExtension: 'odt', toExtension: 'docx');
+
+	}//end docxOf()
 
 	/**
 	 * Store a checked source and describe it as template fields.

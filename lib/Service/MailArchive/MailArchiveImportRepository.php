@@ -72,7 +72,20 @@ class MailArchiveImportRepository {
 	 */
 	public function save(array $record, ?string $uuid = null): array {
 		unset($record['uuid']);
-		$stored = $this->objectResolver->resolve()->saveObject(
+		return self::withUuid(record: $this->normalise(row: $this->saveObject(record: $record, uuid: $uuid)), uuid: $uuid);
+
+	}//end save()
+
+	/**
+	 * Write the record through OpenRegister, outside RBAC and multitenancy.
+	 *
+	 * @param array<string, mixed> $record The record, without its uuid.
+	 * @param string|null          $uuid   The uuid to update, or null to create.
+	 *
+	 * @return mixed What OpenRegister stored.
+	 */
+	private function saveObject(array $record, ?string $uuid): mixed {
+		return $this->objectResolver->resolve()->saveObject(
 			object: $record,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
@@ -82,14 +95,7 @@ class MailArchiveImportRepository {
 			_multitenancy: false
 		);
 
-		$normalised = $this->normalise(row: $stored);
-		if ($normalised['uuid'] === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
-
-	}//end save()
+	}//end saveObject()
 
 	/**
 	 * One import.
@@ -111,14 +117,26 @@ class MailArchiveImportRepository {
 			return null;
 		}
 
-		$record = $this->normalise(row: $row);
-		if ($record['uuid'] === '') {
+		return self::withUuid(record: $this->normalise(row: $row), uuid: $uuid);
+
+	}//end find()
+
+	/**
+	 * The record with the known uuid filled in when OpenRegister's row carried none.
+	 *
+	 * @param array<string, mixed> $record The normalised record.
+	 * @param string|null          $uuid   The uuid written or asked for; null on a create.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private static function withUuid(array $record, ?string $uuid): array {
+		if ($record['uuid'] === '' && $uuid !== null) {
 			$record['uuid'] = $uuid;
 		}
 
 		return $record;
 
-	}//end find()
+	}//end withUuid()
 
 	/**
 	 * Imports matching equality filters.

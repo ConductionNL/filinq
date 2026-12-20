@@ -329,6 +329,26 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 	}//end assertCheckable()
 
 	/**
+	 * The uncertain findings whose relation id is not among the decided ones.
+	 *
+	 * @param array<int, array<string, mixed>> $uncertain The uncertain findings.
+	 * @param array<int, mixed>                $decided   The relation ids decided on.
+	 *
+	 * @return array<int, array<string, mixed>> The findings still undecided.
+	 */
+	private static function undecidedAmong(array $uncertain, array $decided): array {
+		$decidedIds = array_map('intval', $decided);
+
+		return array_values(
+			array_filter(
+				$uncertain,
+				static fn (array $finding): bool => in_array($finding['relationId'], $decidedIds, true) === false
+			)
+		);
+
+	}//end undecidedAmong()
+
+	/**
 	 * Refuse a check of a rendition detection could not read, unless the reviewer read it by eye.
 	 *
 	 * @param array<string, mixed>|null $rendition The current rendition.
@@ -371,13 +391,7 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	private function assertUncertainDecided(array $undecidedUncertain, array $decided): void {
-		$decidedIds = array_map('intval', $decided);
-		$undecided = array_values(
-			array_filter(
-				$undecidedUncertain,
-				static fn (array $finding): bool => in_array($finding['relationId'], $decidedIds, true) === false
-			)
-		);
+		$undecided = self::undecidedAmong(uncertain: $undecidedUncertain, decided: $decided);
 		if ($undecided !== []) {
 			throw new DocumentReviewRefusedException(
 				reason: 'uncertain_undecided',

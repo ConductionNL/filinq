@@ -92,14 +92,23 @@ final class InitializationGate {
 			return false;
 		}
 
-		if ($this->config->getValueString(self::APP, 'templateVersion_register', '') === ''
-			|| $this->config->getValueString(self::APP, 'templateVersion_schema', '') === ''
-		) {
+		if ($this->templateVersionSet() === false) {
 			return false;
 		}
 
 		return $this->config->getValueString(self::APP, 'object_type_bindings_version', '') === $shipped;
 	}//end upToDate()
+
+	/**
+	 * Whether the templateVersion register and schema are both set.
+	 *
+	 * @return bool True when both are set.
+	 */
+	private function templateVersionSet(): bool {
+		return $this->config->getValueString(self::APP, 'templateVersion_register', '') !== ''
+			&& $this->config->getValueString(self::APP, 'templateVersion_schema', '') !== '';
+
+	}//end templateVersionSet()
 
 	/**
 	 * The info.version of the shipped register file, decoded once per file

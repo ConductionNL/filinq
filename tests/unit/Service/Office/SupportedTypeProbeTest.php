@@ -61,6 +61,20 @@ class SupportedTypeProbeTest extends TestCase {
 	}//end testAnAdvertisedEditActionIsReported()
 
 	/**
+	 * An extension advertised in upper case is the same type as its lower-case form.
+	 *
+	 * @return void
+	 */
+	public function testAnUpperCaseExtensionIsTheSameType(): void {
+		$xml = '<wopi-discovery><action name="edit" ext="XLSX" urlsrc="x"/><action ext="ODP" name="edit" urlsrc="x"/></wopi-discovery>';
+
+		$d = $this->probe->declare($xml, 'collabora', '2026-08-18T00:00:00+00:00', 'http://suite/');
+
+		$this->assertTrue($d['types']['xlsx']['edit']);
+		$this->assertTrue($d['types']['odp']['edit']);
+	}//end testAnUpperCaseExtensionIsTheSameType()
+
+	/**
 	 * 🔴 The control: a type the suite does NOT advertise must come back
 	 * unsupported. Without this, every assertion above passes on a probe that
 	 * simply says yes to everything.

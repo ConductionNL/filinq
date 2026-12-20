@@ -135,6 +135,19 @@ class PdfUaChecks {
 				'checks' => implode(', ', $checkpoints),
 			]
 		);
+		return self::withGuidance(finding: $finding, report: $report);
+
+	}//end nonConformant()
+
+	/**
+	 * The finding with the report's guidance key added, when the report names one.
+	 *
+	 * @param array<string, mixed> $finding The finding.
+	 * @param array<string, mixed> $report  The conformance report.
+	 *
+	 * @return array<string, mixed> The finding.
+	 */
+	private static function withGuidance(array $finding, array $report): array {
 		$guidance = (string) ($report['guidance'] ?? '');
 		if ($guidance !== '') {
 			$finding['guidance'] = $guidance;
@@ -142,7 +155,7 @@ class PdfUaChecks {
 
 		return $finding;
 
-	}//end nonConformant()
+	}//end withGuidance()
 
 	/**
 	 * The "not validated" finding: always a warning, never escalated.

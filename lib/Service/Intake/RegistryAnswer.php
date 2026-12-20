@@ -125,11 +125,7 @@ final class RegistryAnswer {
 	 * @return string The name, or ''.
 	 */
 	private static function personName(array $person): string {
-		$naam = [];
-		if (is_array($person['naam'] ?? null) === true) {
-			$naam = $person['naam'];
-		}
-
+		$naam = self::naamOf(person: $person);
 		$name = self::text(value: ($naam['volledigeNaam'] ?? ''));
 		if ($name !== '') {
 			return $name;
@@ -144,6 +140,22 @@ final class RegistryAnswer {
 		);
 
 	}//end personName()
+
+	/**
+	 * The person's `naam` block, or [] when the registry sent none.
+	 *
+	 * @param array<string, mixed> $person The registry's person.
+	 *
+	 * @return array<string, mixed> The naam block.
+	 */
+	private static function naamOf(array $person): array {
+		if (is_array($person['naam'] ?? null) === true) {
+			return $person['naam'];
+		}
+
+		return [];
+
+	}//end naamOf()
 
 	/**
 	 * One address line: street and number, then postcode and place.

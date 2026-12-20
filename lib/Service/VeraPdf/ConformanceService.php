@@ -187,13 +187,7 @@ class ConformanceService implements ConformanceServiceInterface {
 	 */
 	private function report(array $check, array $verdict): array {
 		return [
-			'fileId' => $check['fileId'],
-			'subject' => $check['subject'],
-			'flavour' => (string) $verdict['flavour'],
-			'compliant' => (bool) $verdict['compliant'],
-			'failedRuleCount' => (int) $verdict['failedRuleCount'],
-			'failedRules' => array_values((array) $verdict['failedRules']),
-			'fontsNotEmbedded' => array_values((array) $verdict['fontsNotEmbedded']),
+			...self::checkedAndVerdict(check: $check, verdict: $verdict),
 			'guidance' => $check['guidance'],
 			'validatorVersion' => (string) $verdict['validatorVersion'],
 			'validatedAt' => $this->time->getDateTime()->format(DateTimeInterface::ATOM),
@@ -203,4 +197,25 @@ class ConformanceService implements ConformanceServiceInterface {
 		];
 
 	}//end report()
+
+	/**
+	 * The report's leading fields: the file and subject checked, then the verdict's findings, typed.
+	 *
+	 * @param array{fileId: int, subject: string, trigger: string, guidance: string, bytes: string} $check   The check.
+	 * @param array<string, mixed>                                                               $verdict The verdict.
+	 *
+	 * @return array<string, mixed> The leading report fields, in report order.
+	 */
+	private static function checkedAndVerdict(array $check, array $verdict): array {
+		return [
+			'fileId' => $check['fileId'],
+			'subject' => $check['subject'],
+			'flavour' => (string) $verdict['flavour'],
+			'compliant' => (bool) $verdict['compliant'],
+			'failedRuleCount' => (int) $verdict['failedRuleCount'],
+			'failedRules' => array_values((array) $verdict['failedRules']),
+			'fontsNotEmbedded' => array_values((array) $verdict['fontsNotEmbedded']),
+		];
+
+	}//end checkedAndVerdict()
 }//end class

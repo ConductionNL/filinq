@@ -162,13 +162,8 @@ class SigningRetentionCheck implements SigningRetentionCheckInterface {
 	 * @return int|null The days, or null for an absent or unparseable duration.
 	 */
 	private function daysOf(mixed $duration): ?int {
-		if (is_string($duration) === false || $duration === '') {
-			return null;
-		}
-
-		try {
-			$interval = new DateInterval($duration);
-		} catch (Throwable) {
+		$interval = self::intervalOf(duration: $duration);
+		if ($interval === null) {
 			return null;
 		}
 
@@ -180,4 +175,24 @@ class SigningRetentionCheck implements SigningRetentionCheckInterface {
 
 		return $days;
 	}//end daysOf()
+
+	/**
+	 * An ISO 8601 duration as an interval, or null when it is not one.
+	 *
+	 * @param mixed $duration The stored duration.
+	 *
+	 * @return DateInterval|null The interval.
+	 */
+	private static function intervalOf(mixed $duration): ?DateInterval {
+		if (is_string($duration) === false || $duration === '') {
+			return null;
+		}
+
+		try {
+			return new DateInterval($duration);
+		} catch (Throwable) {
+			return null;
+		}
+
+	}//end intervalOf()
 }//end class

@@ -214,21 +214,33 @@ class PhpWordBackend implements ConversionBackendInterface {
 	private function resolveReaderName(string $extension): string {
 		$readerName = self::READER_BY_EXT[$extension] ?? null;
 		if ($readerName === null) {
-			throw new ConversionFailedException(
-				message: 'PhpWord backend reached convert() for unsupported extension ' . $extension,
-				attempts: [
-					[
-						'name' => $this->name(),
-						'available' => true,
-						'supports' => false,
-						'reason' => 'No PhpWord reader mapped for .' . $extension,
-					],
-				]
-			);
+			throw $this->unsupported(extension: $extension);
 		}
 
 		return $readerName;
 	}//end resolveReaderName()
+
+	/**
+	 * The refusal for an extension no PhpWord reader is mapped for.
+	 *
+	 * @param string $extension The source extension.
+	 *
+	 * @return ConversionFailedException The refusal, with this backend's attempt.
+	 */
+	private function unsupported(string $extension): ConversionFailedException {
+		return new ConversionFailedException(
+			message: 'PhpWord backend reached convert() for unsupported extension ' . $extension,
+			attempts: [
+				[
+					'name' => $this->name(),
+					'available' => true,
+					'supports' => false,
+					'reason' => 'No PhpWord reader mapped for .' . $extension,
+				],
+			]
+		);
+
+	}//end unsupported()
 
 	/**
 	 * Write the source bytes to a Nextcloud-managed temp file.

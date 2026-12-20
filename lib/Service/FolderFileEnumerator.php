@@ -321,13 +321,28 @@ class FolderFileEnumerator {
 			return $nodes;
 		}
 
-		$pdfs = [];
-		$sources = [];
-		foreach ($nodes as $node) {
-			if ($node instanceof File === false) {
-				continue;
-			}
+		[$pdfs, $sources] = self::pdfsAndSources(nodes: $nodes);
+		$renditionIds     = $this->renditionIdsAmong(sources: $sources, pdfs: $pdfs);
+		if ($renditionIds === []) {
+			return $nodes;
+		}
 
+		return array_values(
+			array_filter($nodes, static fn (Node $node): bool => isset($renditionIds[(int) $node->getId()]) === false)
+		);
+	}//end withoutRenditions()
+
+	/**
+	 * The listing's files split into PDFs and the other files, by name without extension.
+	 *
+	 * @param array<int, Node> $nodes The folder's listing.
+	 *
+	 * @return array{0: array<string, int>, 1: array<string, array<int, int>>} PDF id per name, source ids per name.
+	 */
+	private static function pdfsAndSources(array $nodes): array {
+		$pdfs    = [];
+		$sources = [];
+		foreach (array_filter($nodes, static fn (Node $node): bool => $node instanceof File) as $node) {
 			$name = pathinfo($node->getName(), PATHINFO_FILENAME);
 			if (strtolower(pathinfo($node->getName(), PATHINFO_EXTENSION)) === 'pdf') {
 				$pdfs[$name] = (int) $node->getId();
@@ -337,18 +352,9 @@ class FolderFileEnumerator {
 			$sources[$name][] = (int) $node->getId();
 		}
 
-		$renditionIds = $this->renditionIdsAmong(sources: $sources, pdfs: $pdfs);
-		if ($renditionIds === []) {
-			return $nodes;
-		}
+		return [$pdfs, $sources];
 
-		return array_values(
-			array_filter(
-				$nodes,
-				static fn (Node $node): bool => isset($renditionIds[(int) $node->getId()]) === false
-			)
-		);
-	}//end withoutRenditions()
+	}//end pdfsAndSources()
 
 	/**
 	 * The PDFs that are the recorded review rendition of a same-named sibling.

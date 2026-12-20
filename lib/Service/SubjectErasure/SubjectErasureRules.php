@@ -229,11 +229,7 @@ class SubjectErasureRules {
 	 * @return string The sentence.
 	 */
 	private function reasonFor(string $obligation, mixed $standing): string {
-		$detail = '';
-		if (is_string($standing) === true && trim($standing) !== '') {
-			$detail = ' ('.trim($standing).')';
-		}
-
+		$detail = self::detailOf(standing: $standing);
 		if ($obligation === self::LEGAL_HOLD) {
 			return 'This document is under a legal hold'.$detail.', so it is kept exactly as it is. '
 				.'A hold says somebody may still need it, and that includes the name.';
@@ -247,4 +243,20 @@ class SubjectErasureRules {
 		return 'This document is inside its retention term'.$detail.'. The term is a legal obligation '
 			.'to keep it, and it outranks the request until it expires or is set aside.';
 	}//end reasonFor()
+
+	/**
+	 * What the document records about an obligation, in brackets, or nothing when it records no text.
+	 *
+	 * @param mixed $standing What the document records about it.
+	 *
+	 * @return string The bracketed detail with a leading space, or ''.
+	 */
+	private static function detailOf(mixed $standing): string {
+		if (is_string($standing) === false || trim($standing) === '') {
+			return '';
+		}
+
+		return ' ('.trim($standing).')';
+
+	}//end detailOf()
 }//end class

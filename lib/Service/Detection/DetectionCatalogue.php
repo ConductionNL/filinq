@@ -227,6 +227,17 @@ class DetectionCatalogue {
 			return (int) $existing->getId();
 		}
 
+		return (int) $entityMapper->insert(self::newEntity(entity: $entity))->getId();
+	}//end entityId()
+
+	/**
+	 * A new OpenRegister GdprEntity for an entity's value, type and category, detected now.
+	 *
+	 * @param array<string, mixed> $entity The mapped entity.
+	 *
+	 * @return object The unsaved GdprEntity.
+	 */
+	private static function newEntity(array $entity): object {
 		// By FQCN string, so this class loads without OpenRegister installed.
 		$entityClass = 'OCA\OpenRegister\Db\GdprEntity';
 		$now         = new DateTime();
@@ -238,8 +249,9 @@ class DetectionCatalogue {
 		$record->setDetectedAt($now);
 		$record->setUpdatedAt($now);
 
-		return (int) $entityMapper->insert($record)->getId();
-	}//end entityId()
+		return $record;
+
+	}//end newEntity()
 
 	/**
 	 * An OpenRegister service or mapper.
