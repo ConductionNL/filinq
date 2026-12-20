@@ -194,6 +194,32 @@ class TemplateImportServiceTest extends TestCase {
 	}//end testARunImportsTemplatesAndFragmentsAndReportsEachFile()
 
 	/**
+	 * Inside the fragments folder only a text file is a fragment: an office
+	 * file there is still a template, and any other file is skipped.
+	 *
+	 * @return void
+	 */
+	public function testOnlyATextFileInTheFragmentsFolderIsAFragment(): void {
+		$zip = OfficeFixtures::package(entries: [
+			'fragments/brief.docx' => 'docx-1',
+			'fragments/logo.png' => 'png',
+		]);
+		$this->objects->method('get')->willReturn(['id' => 'job-1', 'status' => 'queued', 'namespace' => 'filinq', 'boundSchema' => 'dossier', 'startedBy' => 'anne', 'archiveFileId' => 31]);
+		$this->store->method('read')->with(31)->willReturn($zip);
+		$this->templates->method('create')->willReturn(
+			['template' => ['id' => 't-1', 'mergeFields' => []], 'converted' => false, 'tagReport' => ['unknown' => []]]
+		);
+		$this->fragments->expects($this->never())->method('create');
+
+		$job = $this->service()->run(jobId: 'job-1');
+
+		$byFile = array_column($job['report'], null, 'file');
+		$this->assertSame('template', $byFile['fragments/brief.docx']['kind']);
+		$this->assertSame('skipped', $byFile['fragments/logo.png']['status']);
+	}//end testOnlyATextFileInTheFragmentsFolderIsAFragment()
+
+
+	/**
 	 * A finished job is not run again.
 	 *
 	 * @return void

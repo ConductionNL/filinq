@@ -325,21 +325,34 @@ class TemplateImportService implements TemplateImportServiceInterface {
 		$folders = explode('/', trim($name, '/'));
 		$fileName = (string) array_pop($folders);
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-		$kind = null;
-		if (in_array($extension, self::TEMPLATE_EXTENSIONS, true) === true) {
-			$kind = 'template';
-		}
-
-		if (in_array(self::FRAGMENTS_FOLDER, array_map('strtolower', $folders), true) === true
-			&& in_array($extension, self::FRAGMENT_EXTENSIONS, true) === true
-		) {
-			$kind = 'fragment';
-		}
-
+		$kind = self::kindOf(extension: $extension, folders: $folders);
 		$title = trim((string) pathinfo($fileName, PATHINFO_FILENAME));
 
 		return ['name' => $name, 'fileName' => $fileName, 'extension' => $extension, 'title' => $title, 'folders' => $folders, 'kind' => $kind];
 	}//end entry()
+
+	/**
+	 * An entry's kind: a fragment inside the fragments folder, else a template by its extension, else none.
+	 *
+	 * @param string             $extension The entry's extension, lower case.
+	 * @param array<int, string> $folders   The folders the entry sits in.
+	 *
+	 * @return string|null `fragment`, `template`, or null.
+	 */
+	private static function kindOf(string $extension, array $folders): ?string {
+		if (in_array(self::FRAGMENTS_FOLDER, array_map('strtolower', $folders), true) === true
+			&& in_array($extension, self::FRAGMENT_EXTENSIONS, true) === true
+		) {
+			return 'fragment';
+		}
+
+		if (in_array($extension, self::TEMPLATE_EXTENSIONS, true) === true) {
+			return 'template';
+		}
+
+		return null;
+
+	}//end kindOf()
 
 	/**
 	 * Create one template from an entry, in the first folder's category.
