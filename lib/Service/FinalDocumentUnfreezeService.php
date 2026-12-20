@@ -83,19 +83,8 @@ class FinalDocumentUnfreezeService implements FinalDocumentUnfreezeServiceInterf
 	public function unfreeze(int $fileId, string $reason): array {
 		$actor = $this->requireRight();
 
-		if (trim($reason) === '') {
-			throw new RuntimeException(
-				message: 'Unfreezing a final document needs a reason. It is written into the record and '
-					. 'stays there, which is the whole point of allowing it at all.'
-			);
-		}
-
-		$record = $this->repository->findCurrent(fileId: $fileId);
-		if ($record === null || $this->finalDocuments->isFinal(record: $record) === false) {
-			throw new RuntimeException(
-				message: 'This document is not final, so there is nothing to unfreeze.'
-			);
-		}
+		$this->refuseEmptyReason(reason: $reason);
+		$record = $this->finalRecordOf(fileId: $fileId);
 
 		$uuid = (string)($record['uuid'] ?? '');
 		if ($uuid === '') {
@@ -121,6 +110,46 @@ class FinalDocumentUnfreezeService implements FinalDocumentUnfreezeServiceInterf
 		return $stored;
 
 	}//end unfreeze()
+
+	/**
+	 * Refuse an unfreeze without a reason: the reason is written into the record and stays there.
+	 *
+	 * @param string $reason The reason given.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the reason is blank.
+	 */
+	private function refuseEmptyReason(string $reason): void {
+		if (trim($reason) === '') {
+			throw new RuntimeException(
+				message: 'Unfreezing a final document needs a reason. It is written into the record and '
+					. 'stays there, which is the whole point of allowing it at all.'
+			);
+		}
+
+	}//end refuseEmptyReason()
+
+	/**
+	 * The current finalisation record of a file, when the document is final.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return array<string, mixed> The current record.
+	 *
+	 * @throws RuntimeException When the document is not final.
+	 */
+	private function finalRecordOf(int $fileId): array {
+		$record = $this->repository->findCurrent(fileId: $fileId);
+		if ($record === null || $this->finalDocuments->isFinal(record: $record) === false) {
+			throw new RuntimeException(
+				message: 'This document is not final, so there is nothing to unfreeze.'
+			);
+		}
+
+		return $record;
+
+	}//end finalRecordOf()
 
 	/**
 	 * Refuse an attempt to clear the mark.
