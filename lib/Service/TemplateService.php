@@ -379,26 +379,7 @@ class TemplateService implements TemplateServiceInterface {
 			throw new Exception(message: 'Template is locked by another user', code: 409);
 		}
 
-		// Namespace is immutable after creation.
-		unset($data['namespace']);
-		// Only publishTemplate() moves the published version.
-		unset($data['status'], $data['publishedVersion']);
-
-		$data['id'] = $id;
-		$merged = array_merge($existing, $data);
-		// The version is read from the chain, never stored on the template.
-		unset($merged['version']);
-		// A changed version starts as a draft; users keep the last published one.
-		$merged['status'] = self::STATUS_DRAFT;
-		// A template users could generate from (published, or without a status
-		// because it predates drafts) stays generatable at the version it was on.
-		if (($existing['status'] ?? self::STATUS_PUBLISHED) !== self::STATUS_DRAFT && is_int($existing['version'] ?? null) === true) {
-			$merged['publishedVersion'] = $existing['version'];
-		}
-
-		// Release lock after successful save.
-		$merged['lockedBy'] = null;
-		$merged['lockedAt'] = null;
+		$merged = self::mergedDraft(existing: $existing, data: $data, id: $id);
 
 		$result = $objectService->saveObject(
 			object: $merged,
@@ -422,6 +403,41 @@ class TemplateService implements TemplateServiceInterface {
 
 		return $result;
 	}//end updateTemplate()
+
+	/**
+	 * The edited template as it is saved: the changes over the stored one, as an unlocked draft.
+	 *
+	 * @param array  $existing The stored template.
+	 * @param array  $data     The changes.
+	 * @param string $id       The template.
+	 *
+	 * @return array The template to save.
+	 */
+	private static function mergedDraft(array $existing, array $data, string $id): array {
+		// Namespace is immutable after creation.
+		unset($data['namespace']);
+		// Only publishTemplate() moves the published version.
+		unset($data['status'], $data['publishedVersion']);
+
+		$data['id'] = $id;
+		$merged = array_merge($existing, $data);
+		// The version is read from the chain, never stored on the template.
+		unset($merged['version']);
+		// A changed version starts as a draft; users keep the last published one.
+		$merged['status'] = self::STATUS_DRAFT;
+		// A template users could generate from (published, or without a status
+		// because it predates drafts) stays generatable at the version it was on.
+		if (($existing['status'] ?? self::STATUS_PUBLISHED) !== self::STATUS_DRAFT && is_int($existing['version'] ?? null) === true) {
+			$merged['publishedVersion'] = $existing['version'];
+		}
+
+		// Release lock after successful save.
+		$merged['lockedBy'] = null;
+		$merged['lockedAt'] = null;
+
+		return $merged;
+
+	}//end mergedDraft()
 
 	/**
 	 * Update a template without creating a version (used for restore operations)
