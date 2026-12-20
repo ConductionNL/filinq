@@ -111,18 +111,7 @@ class MailArchiveImportService implements MailArchiveImportServiceInterface {
 			throw new InvalidArgumentException('file_not_found', 404);
 		}
 
-		$record = $this->repository->save(
-			record: [
-				'file' => $fileId,
-				'fileName' => mb_substr($archive->getName(), 0, 255),
-				'status' => self::STATUS_RECEIVED,
-				'requestedBy' => $userId,
-				'folderMap' => [],
-				'counts' => $this->zeroCounts(),
-				'failures' => [],
-				'startedAt' => $this->now(),
-			]
-		);
+		$record = $this->received(archive: $archive, origin: ['userId' => $userId, 'fileId' => $fileId]);
 		$uuid = (string) $record['uuid'];
 
 		try {
@@ -140,6 +129,30 @@ class MailArchiveImportService implements MailArchiveImportServiceInterface {
 		return $this->repository->save(record: self::awaitingMapping(record: $record, folders: $folders), uuid: $uuid);
 
 	}//end start()
+
+	/**
+	 * Stores the import as received, before anything is read from the archive.
+	 *
+	 * @param File                  $archive The archive file.
+	 * @param array<string, mixed> $origin  Who asked (`userId`) and for which file (`fileId`).
+	 *
+	 * @return array<string, mixed> The stored record.
+	 */
+	private function received(File $archive, array $origin): array {
+		return $this->repository->save(
+			record: [
+				'file'        => $origin['fileId'],
+				'fileName'    => mb_substr($archive->getName(), 0, 255),
+				'status'      => self::STATUS_RECEIVED,
+				'requestedBy' => $origin['userId'],
+				'folderMap'   => [],
+				'counts'      => $this->zeroCounts(),
+				'failures'    => [],
+				'startedAt'   => $this->now(),
+			]
+		);
+
+	}//end received()
 
 	/**
 	 * The import with one unmapped row per archive folder, waiting for its mapping.
