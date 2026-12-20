@@ -103,21 +103,12 @@ class ProhibitionOverrideCommitter {
 	public function commit(array $released, int $fileId, string $userId): void {
 		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 
-		try {
-			$objectService = $this->locator->get(
-				className: 'OCA\OpenRegister\Service\ObjectService'
-			);
-			$entityRelationMapper = $this->locator->get(
-				className: 'OCA\OpenRegister\Db\EntityRelationMapper'
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'ProhibitionGate: OR services unavailable — skipping override commit',
-				['error' => $e->getMessage()]
-			);
+		$services = $this->openRegisterServices();
+		if ($services === null) {
 			return;
 		}
 
+		[$objectService, $entityRelationMapper] = $services;
 		foreach ($released as $override) {
 			$match = $override['match'];
 			$relationId = (int)($match['entityRelationId'] ?? 0);
@@ -143,6 +134,27 @@ class ProhibitionOverrideCommitter {
 		}//end foreach
 
 	}//end commit()
+
+	/**
+	 * OpenRegister's object service and EntityRelation mapper, or null (logged) when OpenRegister is unavailable.
+	 *
+	 * @return array{0: mixed, 1: mixed}|null The two services.
+	 */
+	private function openRegisterServices(): ?array {
+		try {
+			return [
+				$this->locator->get(className: 'OCA\OpenRegister\Service\ObjectService'),
+				$this->locator->get(className: 'OCA\OpenRegister\Db\EntityRelationMapper'),
+			];
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'ProhibitionGate: OR services unavailable — skipping override commit',
+				['error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+	}//end openRegisterServices()
 
 	/**
 	 * Record one release made outside the anonymise call, before it is applied.
