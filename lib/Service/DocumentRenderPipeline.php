@@ -244,15 +244,9 @@ class DocumentRenderPipeline {
 			$warnings = $decision['warnings'];
 		}
 
-		if ($huisstijl !== null && empty($huisstijl['headerHtml']) === false) {
-			$headerData = array_merge($data, ['huisstijl' => $huisstijl]);
-			$fullContent .= $this->templateRenderer->renderTemplate(
-				templateContent: $huisstijl['headerHtml'],
-				data: $headerData,
-				huisstijl: $huisstijl
-			);
-			$warnings = array_merge($warnings, $this->templateRenderer->getLastRenderWarnings());
-		}
+		[$header, $headerWarnings] = $this->huisstijlPart(huisstijl: $huisstijl, part: 'headerHtml', data: $data);
+		$fullContent .= $header;
+		$warnings = array_merge($warnings, $headerWarnings);
 
 		$fullContent .= $this->templateRenderer->renderTemplate(
 			templateContent: $templateContent,
@@ -261,15 +255,9 @@ class DocumentRenderPipeline {
 		);
 		$warnings = array_merge($warnings, $this->templateRenderer->getLastRenderWarnings());
 
-		if ($huisstijl !== null && empty($huisstijl['footerHtml']) === false) {
-			$footerData = array_merge($data, ['huisstijl' => $huisstijl]);
-			$fullContent .= $this->templateRenderer->renderTemplate(
-				templateContent: $huisstijl['footerHtml'],
-				data: $footerData,
-				huisstijl: $huisstijl
-			);
-			$warnings = array_merge($warnings, $this->templateRenderer->getLastRenderWarnings());
-		}
+		[$footer, $footerWarnings] = $this->huisstijlPart(huisstijl: $huisstijl, part: 'footerHtml', data: $data);
+		$fullContent .= $footer;
+		$warnings = array_merge($warnings, $footerWarnings);
 
 		return [
 			'html' => $fullContent,
@@ -277,6 +265,34 @@ class DocumentRenderPipeline {
 		];
 
 	}//end renderWithHuisstijl()
+
+	/**
+	 * Render the house style's header or footer, with the house style in the data.
+	 *
+	 * @param array<string, mixed>|null $huisstijl The house style, or null for none.
+	 * @param string                    $part      `headerHtml` or `footerHtml`.
+	 * @param array<string, mixed>      $data      The template data.
+	 *
+	 * @return array{0: string, 1: string[]} The HTML (empty when the house style has none) and its warnings.
+	 *
+	 * @throws Exception If rendering fails
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	private function huisstijlPart(?array $huisstijl, string $part, array $data): array {
+		if ($huisstijl === null || empty($huisstijl[$part]) === true) {
+			return ['', []];
+		}
+
+		$html = $this->templateRenderer->renderTemplate(
+			templateContent: $huisstijl[$part],
+			data: array_merge($data, ['huisstijl' => $huisstijl]),
+			huisstijl: $huisstijl
+		);
+
+		return [$html, $this->templateRenderer->getLastRenderWarnings()];
+
+	}//end huisstijlPart()
 
 	/**
 	 * Produce output in the requested format.
