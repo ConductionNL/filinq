@@ -189,6 +189,26 @@ class PortalContributionProvider {
 	public const OPEN_REQUEST_STATUSES = ['PENDING', 'IN_PROGRESS'];
 
 	/**
+	 * The publicationConsent fields a data subject reads about themselves; the rest stays inside Filinq.
+	 *
+	 * @var array<int, string>
+	 */
+	private const SUBJECT_CONSENT_FIELDS = [
+		'scope',
+		'consentStatus',
+		'objectionDeadline',
+		'objectionReceivedAt',
+		'objectionReason',
+		'publicationDecision',
+		'legalBasis',
+		'validFrom',
+		'validUntil',
+		'consentScope',
+		'consentMethod',
+		'active',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * Optional, so the provider still builds plain. Labels are translated
@@ -452,20 +472,7 @@ class PortalContributionProvider {
 					'label' => $this->translate(text: 'My publication consents'),
 					'listable' => true,
 					'minTrust' => 'substantial',
-					'fields' => [
-						'scope',
-						'consentStatus',
-						'objectionDeadline',
-						'objectionReceivedAt',
-						'objectionReason',
-						'publicationDecision',
-						'legalBasis',
-						'validFrom',
-						'validUntil',
-						'consentScope',
-						'consentMethod',
-						'active',
-					],
+					'fields' => self::SUBJECT_CONSENT_FIELDS,
 				],
 				$this->subjectDocumentsCollection(),
 			],
