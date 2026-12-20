@@ -159,36 +159,54 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 		$draft = $this->ownDraft(draftId: $draftId, userId: $userId);
 		$this->requireEditing(draft: $draft);
 
-		$templateId = (string) ($draft['templateId'] ?? '');
-		$dataRefs   = (array) ($draft['dataRefs'] ?? []);
-		$options    = $this->finishOptions(draft: $draft, userId: $userId);
-		$isLetter   = ($draft['origin'] ?? '') === 'correspondence';
+		$request = ['draftId' => $draftId, 'userId' => $userId, 'options' => $this->finishOptions(draft: $draft, userId: $userId)];
 
-		$result = $this->documents->generateFromHtml(
-			templateId: $templateId,
-			html: $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? '')),
-			dataRefs: $dataRefs,
-			options: $options,
-			recordFields: $this->unlessLetter(isLetter: $isLetter, fields: ['draftId' => $draftId, 'editedBy' => $userId])
-		);
-
-		$record = $result['metadata'];
-		if ($isLetter === true) {
-			$record = $this->correspondence->logFinishedDraft(
-				templateId: $templateId,
-				templateName: (string) ($draft['templateName'] ?? ''),
-				dataRefs: $dataRefs,
-				options: $options,
-				draftId: $draftId,
-				editedBy: $userId
-			);
-		}
+		[$result, $record] = $this->generateAndRecord(draft: $draft, request: $request);
 
 		$recordId = $this->idOf(object: (array) $record);
 		$this->markFinished(draft: $draft, draftId: $draftId, recordId: $recordId);
 
 		return $result + ['draftId' => $draftId, 'recordId' => $recordId];
 	}//end finish()
+
+	/**
+	 * Generates the document from the edited HTML and returns it with its record:
+	 * the generated document's metadata, or the correspondence entry for a letter.
+	 *
+	 * @param array<string, mixed> $draft   The draft being finished.
+	 * @param array<string, mixed> $request The `draftId`, the `userId` and the generation `options`.
+	 *
+	 * @return array{0: array<string, mixed>, 1: mixed} The generation result and its record.
+	 */
+	private function generateAndRecord(array $draft, array $request): array {
+		$templateId = (string) ($draft['templateId'] ?? '');
+		$dataRefs   = (array) ($draft['dataRefs'] ?? []);
+		$isLetter   = ($draft['origin'] ?? '') === 'correspondence';
+
+		$result = $this->documents->generateFromHtml(
+			templateId: $templateId,
+			html: $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? '')),
+			dataRefs: $dataRefs,
+			options: $request['options'],
+			recordFields: $this->unlessLetter(isLetter: $isLetter, fields: ['draftId' => $request['draftId'], 'editedBy' => $request['userId']])
+		);
+
+		if ($isLetter === false) {
+			return [$result, $result['metadata']];
+		}
+
+		$record = $this->correspondence->logFinishedDraft(
+			templateId: $templateId,
+			templateName: (string) ($draft['templateName'] ?? ''),
+			dataRefs: $dataRefs,
+			options: $request['options'],
+			draftId: $request['draftId'],
+			editedBy: $request['userId']
+		);
+
+		return [$result, $record];
+
+	}//end generateAndRecord()
 
 	/**
 	 * Refuse to finish a draft that is not open for editing.
