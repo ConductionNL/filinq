@@ -90,18 +90,13 @@ class DocumentDraftExpiryJob extends TimedJob {
 			return 0;
 		}
 
-		$now     = $this->clock->now();
-		$deleted = 0;
-		try {
-			$drafts = $objectService->findAll(
-				['filters' => ['register' => DocumentDraftServiceInterface::REGISTER, 'schema' => DocumentDraftServiceInterface::SCHEMA]],
-				_rbac: false
-			);
-		} catch (Exception $e) {
-			$this->logger->error('[DocumentDraftExpiryJob] Could not list drafts: ' . $e->getMessage(), ['exception' => $e]);
+		$drafts = $this->listDrafts(objectService: $objectService);
+		if ($drafts === null) {
 			return 0;
 		}
 
+		$now     = $this->clock->now();
+		$deleted = 0;
 		foreach ($drafts as $draft) {
 			$fields = $this->toArray(result: $draft);
 			$uuid   = (string) ($fields['@self']['id'] ?? ($fields['id'] ?? ''));
@@ -118,6 +113,26 @@ class DocumentDraftExpiryJob extends TimedJob {
 
 		return $deleted;
 	}//end sweep()
+
+	/**
+	 * Every stored draft, across users: the sweep runs as the system.
+	 *
+	 * @param mixed $objectService OpenRegister's object service.
+	 *
+	 * @return array|null The drafts, or null when they cannot be listed.
+	 */
+	private function listDrafts(mixed $objectService): ?array {
+		try {
+			return $objectService->findAll(
+				['filters' => ['register' => DocumentDraftServiceInterface::REGISTER, 'schema' => DocumentDraftServiceInterface::SCHEMA]],
+				_rbac: false
+			);
+		} catch (Exception $e) {
+			$this->logger->error('[DocumentDraftExpiryJob] Could not list drafts: ' . $e->getMessage(), ['exception' => $e]);
+			return null;
+		}
+
+	}//end listDrafts()
 
 	/**
 	 * Delete one expired draft; a failure is logged and the sweep goes on.
