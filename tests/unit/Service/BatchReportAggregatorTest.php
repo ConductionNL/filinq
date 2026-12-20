@@ -111,6 +111,29 @@ class BatchReportAggregatorTest extends TestCase {
 	}//end testMissingInputsGiveNullAndACategoryWins()
 
 	/**
+	 * The largest failure group comes first whatever order the files failed in,
+	 * and a sampled file that failed is no QA sample.
+	 *
+	 * @return void
+	 */
+	public function testTheLargestFailureGroupLeadsAndAFailedFileIsNoQaSample(): void {
+		$summary = (new BatchReportAggregator())->summarise(
+			[
+				'files' => [
+					['fileId' => 1, 'status' => 'error', 'errorCategory' => 'rare'],
+					['fileId' => 2, 'status' => 'error', 'errorCategory' => 'common', 'qaSampled' => true],
+					['fileId' => 3, 'status' => 'error', 'errorCategory' => 'common'],
+					['fileId' => 4, 'status' => 'anonymized', 'qaSampled' => true, 'qaOutcome' => 'approved'],
+				],
+			]
+		);
+
+		$this->assertSame(['common' => 2, 'rare' => 1], $summary['failures']);
+		$this->assertSame(['4' => 'approved'], $summary['qaSamples']);
+		$this->assertSame(1, $summary['succeeded']);
+	}//end testTheLargestFailureGroupLeadsAndAFailedFileIsNoQaSample()
+
+	/**
 	 * The CSV carries each failed row's reason, the summary and the samples,
 	 * and never an entity value.
 	 *
