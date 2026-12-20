@@ -65,10 +65,7 @@ class PortalSignatureAssurance {
 	 * @spec openspec/specs/portal-signing-surface/spec.md
 	 */
 	public function levelFor(string $requestedLevel, string $trust): string {
-		$cap = 'SES';
-		if (in_array($trust, self::AES_TRUST, true) === true) {
-			$cap = 'AES';
-		}
+		$cap = self::capFor(trust: $trust);
 
 		// A QES request is capped, not refused here: the portal never delivers
 		// a qualified signature, so the most it can honestly record is the cap.
@@ -87,6 +84,22 @@ class PortalSignatureAssurance {
 		return self::LEVELS[min((int)$requestedIndex, $capIndex)];
 
 	}//end levelFor()
+
+	/**
+	 * The highest level a portal identity of this trust can record: AES for the trusted ones, else SES.
+	 *
+	 * @param string $trust The identity's trust.
+	 *
+	 * @return string `AES` or `SES`.
+	 */
+	private static function capFor(string $trust): string {
+		if (in_array($trust, self::AES_TRUST, true) === true) {
+			return 'AES';
+		}
+
+		return 'SES';
+
+	}//end capFor()
 
 	/**
 	 * Record the capped level on a signer a portal actor is signing as.

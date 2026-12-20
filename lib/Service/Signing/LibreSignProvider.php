@@ -161,6 +161,23 @@ class LibreSignProvider implements SigningProviderInterface {
 		$data = $this->client->validate(uuid: $externalId);
 		$libreSignStatus = (int) ($data['status'] ?? -1);
 
+		return [
+			'status' => (self::STATUS_MAP[$libreSignStatus] ?? 'PENDING'),
+			'libresignStatus' => $libreSignStatus,
+			'nodeId' => (int) ($data['nodeId'] ?? 0),
+			'signers' => self::signersOf(data: $data),
+		];
+
+	}//end checkStatus()
+
+	/**
+	 * The signers LibreSign reports, as display name and signing date.
+	 *
+	 * @param array<string, mixed> $data LibreSign's validate answer.
+	 *
+	 * @return array<int, array{displayName: string, signedAt: mixed}> The signers.
+	 */
+	private static function signersOf(array $data): array {
 		$signers = [];
 		foreach ((array) ($data['signers'] ?? []) as $signer) {
 			$signers[] = [
@@ -169,14 +186,9 @@ class LibreSignProvider implements SigningProviderInterface {
 			];
 		}
 
-		return [
-			'status' => (self::STATUS_MAP[$libreSignStatus] ?? 'PENDING'),
-			'libresignStatus' => $libreSignStatus,
-			'nodeId' => (int) ($data['nodeId'] ?? 0),
-			'signers' => $signers,
-		];
+		return $signers;
 
-	}//end checkStatus()
+	}//end signersOf()
 
 	/**
 	 * The signed PDF, only once LibreSign reports the request signed.
