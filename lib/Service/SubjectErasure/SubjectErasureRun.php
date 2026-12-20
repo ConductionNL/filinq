@@ -141,9 +141,9 @@ class SubjectErasureRun implements SubjectErasureRunInterface {
 	 *
 	 * A failure leaves the request partially_completed with the progress so far, then rethrows.
 	 *
-	 * @param array{request: array<string, mixed>, progress: array<string, mixed>, results: array<string, mixed>} $run       The run so far.
-	 * @param array<string, array<string, mixed>>                                                                $documents The documents in scope, by id.
-	 * @param array{requestUuid: string, userId: string}                                                        $who       The request and the caller.
+	 * @param array<string, array<string, mixed>>        $run       The run so far: request, progress and results.
+	 * @param array<string, array<string, mixed>>        $documents The documents in scope, by id.
+	 * @param array{requestUuid: string, userId: string} $who       The request and the caller.
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, mixed>} Request, progress, results.
 	 *

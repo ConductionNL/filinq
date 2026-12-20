@@ -32,6 +32,7 @@ use OCA\Filinq\Kernel\SigningAuditActor;
 use OCA\Filinq\Kernel\SigningAuditEvent;
 use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\Signing\FieldValueChecker;
+use OCA\Filinq\Service\Signing\NewRequestDraft;
 use OCA\Filinq\Service\Signing\NewRequestParts;
 use OCA\Filinq\Service\Signing\PortalAddress;
 use OCA\Filinq\Service\Signing\PortalSignatureAssurance;
@@ -39,6 +40,7 @@ use OCA\Filinq\Service\Signing\RequestCancellation;
 use OCA\Filinq\Service\Signing\SignerRecordWriter;
 use OCA\Filinq\Service\Signing\SigningRequestReads;
 use OCA\Filinq\Service\Signing\SigningCompletion;
+use OCA\Filinq\Service\Signing\SigningDeclineRecord;
 use OCA\Filinq\Service\Signing\SigningDelegation;
 use OCA\Filinq\Service\Signing\SigningRecordReader;
 use OCA\Filinq\Service\Signing\RecipientRole;
@@ -217,7 +219,7 @@ class SigningService implements SigningServiceInterface {
 
 		$objectService = $this->settingsService->getObjectService();
 
-		$request = $this->draftRequest(data: $data, initiatorUserId: $initiatorUserId);
+		$request = $this->drafts()->draft(data: $data, initiatorUserId: $initiatorUserId);
 		$signers = (array)($data['signers'] ?? []);
 
 		// A request that names nobody who can sign is refused before anything
@@ -227,7 +229,7 @@ class SigningService implements SigningServiceInterface {
 		RecipientRole::assertSomeoneSigns(entries: $signers);
 		$prepared = $this->guards->consentGuard->prepareSigners(signers: $signers, age: $request['guardianConsentAge'], now: new DateTimeImmutable());
 
-		$request = $this->completeRequest(request: $request, data: $data, signers: $signers, via: $via);
+		$request = $this->drafts()->complete(request: $request, data: $data, signers: $signers, via: $via);
 
 		$createdRequest = $this->persistRequest(
 			objectService: $objectService,
@@ -238,87 +240,16 @@ class SigningService implements SigningServiceInterface {
 
 		$this->newParts()->logCreated(
 			request: $request,
-			by: ['requestId' => (string)($createdRequest['id'] ?? $createdRequest['uuid'] ?? ''), 'initiator' => [$initiatorUserId, $initiatorDisplayName], 'via' => $via]
+			by: [
+				'requestId' => (string)($createdRequest['id'] ?? $createdRequest['uuid'] ?? ''),
+				'initiator' => [$initiatorUserId, $initiatorDisplayName],
+				'via' => $via,
+			]
 		);
 		$this->completion()->mailTurn(request: $createdRequest, after: null);
 
 		return $createdRequest;
 	}//end createRequest()
-
-	/**
-	 * Draft a new signing request from the caller's data and the app defaults, and validate it.
-	 *
-	 * Provider/level honesty at creation time (signing-trust-rebuild
-	 * REQ-DDSTR-002 point 1): an unsupported provider/level pair is rejected
-	 * with 400 BEFORE any object is persisted, so a QES request can never be
-	 * routed to a provider that will later silently complete it with a
-	 * lower-assurance (e.g. native SES) artifact.
-	 *
-	 * Guardian consent (signer-identity-rails REQ-DDSIR-008/009): every request
-	 * records the age of consent that governs it; the required assurance is
-	 * never below the level's floor (REQ-DDSIR-002).
-	 *
-	 * @param array<string, mixed> $data            The caller's request data
-	 * @param string               $initiatorUserId The initiating user
-	 *
-	 * @return array<string, mixed> The validated draft request
-	 *
-	 * @throws \InvalidArgumentException When the data or the provider/level pair is invalid.
-	 *
-	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-2
-	 */
-	private function draftRequest(array $data, string $initiatorUserId): array {
-		// SettingsService owns these keys and defaults ('30', 'SES', 'native'); getFeatureToggles()
-		// is the cheap accessor (plain IAppConfig reads, no register discovery), safe on a write path.
-		$toggles = $this->settingsService->getFeatureToggles();
-		$deadline = (new DateTimeImmutable())->modify('+' . (int)$toggles['signing_request_expiry_days'] . ' days');
-
-		$request = [
-			'documentFileId' => $data['documentFileId'] ?? '',
-			'documentName' => $data['documentName'] ?? '',
-			'initiatorUserId' => $initiatorUserId,
-			'signatureLevel' => $data['signatureLevel'] ?? (string)$toggles['signing_default_level'],
-			'signingMode' => $data['signingMode'] ?? 'sequential',
-			'status' => 'PENDING',
-			'provider' => $data['provider'] ?? (string)$toggles['signing_provider'],
-			'deadline' => $data['deadline'] ?? $deadline->format(DateTimeInterface::ATOM),
-			'signerIds' => [],
-		];
-
-		$this->guards->validator->validateRequestData(data: $request);
-		$this->guards->validator->validateProviderLevelPair(provider: (string)$request['provider'], level: (string)$request['signatureLevel']);
-
-		$request['guardianConsentAge'] = $this->guards->consentGuard->appliedAge(data: $data);
-
-		return $this->guards->assuranceGate->applyToRequest(request: $request, data: $data);
-	}//end draftRequest()
-
-	/**
-	 * Add the document, provenance, placements, delegation and attribution to a validated request.
-	 *
-	 * Cross-app delegated-signing contract (filinq-signing-events): when a
-	 * consumer raised this request through DocumentSigningRequestedEvent it
-	 * carries provenance fields, persisted onto the signing-request object
-	 * (additive/optional) so the terminal SigningConcludedEvent can correlate
-	 * back to the originating consumer. Internal requests omit these.
-	 *
-	 * @param array<string, mixed>       $request The validated draft request
-	 * @param array<string, mixed>       $data    The caller's request data
-	 * @param array<int, array<string, mixed>> $signers The signer entries
-	 * @param string                     $via     The channel the request came in through
-	 *
-	 * @return array<string, mixed> The request ready to store
-	 *
-	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-2
-	 */
-	private function completeRequest(array $request, array $data, array $signers, string $via): array {
-		$request = $this->newParts()->withInitiatorDocument(request: $request);
-		$request = $this->newParts()->withProvenance(request: $request, data: $data);
-		$request = $this->guards->validator->withPlacements(request: $request, data: $data, producer: $this->outputs->artifactProducer);
-		$request = $this->outputs->artifactProducer->delegate(request: $request, signers: $signers);
-
-		return (new SigningAttribution(via: $via))->onto(request: $request);
-	}//end completeRequest()
 
 	/**
 	 * Store the request, then its signers, then the request again with their IDs.
@@ -858,7 +789,12 @@ class SigningService implements SigningServiceInterface {
 			actor: ['userId' => $actorUserId, 'displayName' => $actorDisplayName, 'verified' => $verifiedActor],
 			signatureData: null
 		);
-		$signer = $this->declineSigner(act: $act, signer: $signer, reason: $reason, store: [$objectService, $signerRegister, $signerSchema]);
+		$signer = $this->declines()->declineSigner(act: $act, signer: $signer, reason: $reason);
+		$objectService->saveObject(
+			object: $signer,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $signerRegister, schema: $signerSchema)),
+			_rbac: false
+		);
 
 		$request['status'] = 'DECLINED';
 		$objectService->saveObject(
@@ -872,55 +808,16 @@ class SigningService implements SigningServiceInterface {
 		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
 		$this->completion()->mailDeclined(request: $request + ['id' => $requestId], decline: [$signer, $actorDisplayName, $reason]);
 
-		$this->logDeclined(act: $act, reason: $reason, identityEvidence: $signer['identityEvidence']);
+		$this->declines()->logDeclined(act: $act, reason: $reason, identityEvidence: $signer['identityEvidence']);
 
 		return $signer;
 	}//end decline()
 
 	/**
-	 * Record the signer's decline: the identity gate, then the DECLINED status.
-	 *
-	 * The same identity gate as sign() (REQ-DDSIR-003) runs before any write.
-	 *
-	 * @param SigningAct           $act    The decline act
-	 * @param array<string, mixed> $signer The authorised signer record
-	 * @param string               $reason The decline reason
-	 * @param array{0: object, 1: mixed, 2: mixed} $store The object service, signer register and schema
-	 *
-	 * @return array<string, mixed> The saved signer record
-	 *
-	 * @spec openspec/specs/document-signing/spec.md
-	 */
-	private function declineSigner(SigningAct $act, array $signer, string $reason, array $store): array {
-		[$objectService, $signerRegister, $signerSchema] = $store;
-		$signer['identityEvidence'] = $this->guards->assuranceGate->evidenceForAct(
-			request: $act->request + ['id' => $act->requestId],
-			signer: $signer + ['id' => $act->signerId],
-			verifiedActor: $act->verifiedActor,
-			actorUserId: $act->actor['userId'],
-			now: $act->now
-		)->toArray();
-
-		$signer['status'] = 'DECLINED';
-		$signer['declineReason'] = $reason;
-		$objectService->saveObject(
-			object: $signer,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $signerRegister, schema: $signerSchema)),
-			_rbac: false
-		);
-
-		return $signer;
-	}//end declineSigner()
-
-	/**
 	 * Load a signing request whose status may still move to DECLINED.
 	 *
-	 * Gates the terminal-state status machine BEFORE any signer/request
-	 * mutation (signing-trust-rebuild REQ-DDSTR-003, closing the #282 residual
-	 * where decline() skipped isValidTransition() entirely — a
-	 * COMPLETED/CANCELLED/EXPIRED request could still be flipped to DECLINED).
-	 * Same latent defect as getRequest(): unconfigured, find() returns null and
-	 * this reports "not found" for a request that exists.
+	 * Gates the status machine BEFORE any mutation (REQ-DDSTR-003, #282: a COMPLETED, CANCELLED or
+	 * EXPIRED request could be flipped to DECLINED). Unconfigured, find() returns null: "not found".
 	 *
 	 * @param string               $requestId     The signing request ID
 	 * @param object               $objectService OpenRegister's object service
@@ -950,40 +847,6 @@ class SigningService implements SigningServiceInterface {
 
 		return $request;
 	}//end loadDeclinableRequest()
-
-	/**
-	 * Write the DECLINED audit entry.
-	 *
-	 * @param SigningAct           $act              The decline act
-	 * @param string               $reason           The decline reason
-	 * @param array<string, mixed> $identityEvidence The identity evidence recorded on the signer
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/document-signing/spec.md
-	 */
-	private function logDeclined(SigningAct $act, string $reason, array $identityEvidence): void {
-		$metadata = $this->actorResolver->actorAuditMetadata(verifiedActor: $act->verifiedActor);
-		$metadata['reason'] = $reason;
-		$metadata['identityEvidence'] = $identityEvidence;
-
-		$this->outputs->auditService->logEvent(
-			event: new SigningAuditEvent(
-				request: new SigningAuditSubject(
-					id: $act->requestId,
-					signatureLevel: $act->request['signatureLevel'] ?? 'SES',
-					provider: $act->request['provider'] ?? 'native'
-				),
-				action: 'DECLINED',
-				actor: new SigningAuditActor(
-					userId: $act->actor['userId'],
-					displayName: $act->actor['displayName'],
-					ipAddress: $this->actorResolver->getClientIp()
-				),
-				metadata: $metadata
-			)
-		);
-	}//end logDeclined()
 
 	/**
 	 * Cancel a signing request
@@ -1137,6 +1000,26 @@ class SigningService implements SigningServiceInterface {
 		return new NewRequestParts(outputs: $this->outputs, actorResolver: $this->actorResolver);
 
 	}//end newParts()
+
+	/**
+	 * The drafting of a new request's own fields.
+	 *
+	 * @return NewRequestDraft
+	 */
+	private function drafts(): NewRequestDraft {
+		return new NewRequestDraft(settingsService: $this->settingsService, guards: $this->guards, outputs: $this->outputs, parts: $this->newParts());
+
+	}//end drafts()
+
+	/**
+	 * The signer record and audit entry of a decline.
+	 *
+	 * @return SigningDeclineRecord
+	 */
+	private function declines(): SigningDeclineRecord {
+		return new SigningDeclineRecord(actorResolver: $this->actorResolver, guards: $this->guards, outputs: $this->outputs);
+
+	}//end declines()
 
 	/**
 	 * The delegation rules of a delegated signature, built per call.
