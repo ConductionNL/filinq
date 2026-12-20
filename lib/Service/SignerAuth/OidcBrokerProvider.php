@@ -228,15 +228,7 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 			throw new RuntimeException('Unknown or already used authentication state');
 		}
 
-		$bound = [$entry['requestId'], $entry['signerId'], $entry['userId']];
-		$claimed = [
-			(string)($callbackData['requestId'] ?? ''),
-			(string)($callbackData['signerId'] ?? ''),
-			(string)($callbackData['userId'] ?? ''),
-		];
-		if ($bound !== $claimed) {
-			throw new RuntimeException('This authentication was started for another signing act');
-		}
+		$this->assertStartedForThisAct(entry: $entry, callbackData: $callbackData);
 
 		$idToken = $this->exchange->idTokenFor(code: $code);
 		$issuer = $this->settings->broker(field: 'issuer');
@@ -260,6 +252,29 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 		);
 
 	}//end completeAuthentication()
+
+	/**
+	 * Refuse a callback that names another signing act than the one the state was issued for.
+	 *
+	 * @param array<string, mixed> $entry        The pending entry the state resolved to.
+	 * @param array<string, mixed> $callbackData The callback data.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the request, signer or user differs from the bound ones.
+	 */
+	private function assertStartedForThisAct(array $entry, array $callbackData): void {
+		$bound = [$entry['requestId'], $entry['signerId'], $entry['userId']];
+		$claimed = [
+			(string)($callbackData['requestId'] ?? ''),
+			(string)($callbackData['signerId'] ?? ''),
+			(string)($callbackData['userId'] ?? ''),
+		];
+		if ($bound !== $claimed) {
+			throw new RuntimeException('This authentication was started for another signing act');
+		}
+
+	}//end assertStartedForThisAct()
 
 	/**
 	 * When the signer authenticated at the broker.
