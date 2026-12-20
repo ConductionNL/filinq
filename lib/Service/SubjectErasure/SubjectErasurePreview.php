@@ -76,14 +76,12 @@ class SubjectErasurePreview {
 	public function build(array $documents, int $cap = self::CAP): array {
 		$listed = [];
 		$unprocessable = [];
-		$occurrences = 0;
-		$erasable = 0;
-		$refused = 0;
+		$tally = ['occurrences' => 0, 'erasable' => 0, 'refused' => 0];
 
-		foreach ($documents as $index => $document) {
+		foreach ($documents as $document) {
 			$id = (string)($document['id'] ?? '');
 			$count = (int)($document['occurrences'] ?? 0);
-			$occurrences += $count;
+			$tally['occurrences'] += $count;
 
 			$reason = trim((string)($document['unreadable'] ?? ''));
 			if ($reason !== '') {
@@ -95,13 +93,12 @@ class SubjectErasurePreview {
 			}
 
 			$obligations = $this->rules->refusals(document: $document);
+			$verdict = 'refused';
 			if ($obligations === []) {
-				$erasable++;
+				$verdict = 'erasable';
 			}
 
-			if ($obligations !== []) {
-				$refused++;
-			}
+			$tally[$verdict]++;
 
 			if (count($listed) < $cap) {
 				$listed[] = [
@@ -111,27 +108,39 @@ class SubjectErasurePreview {
 					'obligations' => $obligations,
 				];
 			}
-
-			unset($index);
 		}//end foreach
 
-		$total = count($documents);
+		return $this->summary(listed: $listed, unprocessable: $unprocessable, tally: $tally, scope: ['total' => count($documents), 'cap' => $cap]);
+	}//end build()
 
+	/**
+	 * The preview as handed back: what was listed, and the totals beside it.
+	 *
+	 * @param list<array<string, mixed>>                            $listed        The listed documents.
+	 * @param list<array{document: string, reason: string}>         $unprocessable The documents nobody can read.
+	 * @param array{occurrences: int, erasable: int, refused: int}  $tally         The counts over every document.
+	 * @param array{total: int, cap: int}                           $scope         How many documents, and the listing cap.
+	 *
+	 * @return array<string, mixed> The preview.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-2.2
+	 */
+	private function summary(array $listed, array $unprocessable, array $tally, array $scope): array {
 		return [
 			'documents' => $listed,
 			// 🔴 BOTH NUMBERS, ALWAYS. A cap that reports only what it listed
 			// reads as the whole answer.
 			'listed' => count($listed),
-			'documentsTotal' => $total,
-			'truncated' => (count($listed) < ($total - count($unprocessable))),
-			'cap' => $cap,
-			'occurrencesTotal' => $occurrences,
-			'erasableDocuments' => $erasable,
-			'refusedDocuments' => $refused,
+			'documentsTotal' => $scope['total'],
+			'truncated' => (count($listed) < ($scope['total'] - count($unprocessable))),
+			'cap' => $scope['cap'],
+			'occurrencesTotal' => $tally['occurrences'],
+			'erasableDocuments' => $tally['erasable'],
+			'refusedDocuments' => $tally['refused'],
 			'unprocessable' => $unprocessable,
 			'unprocessableCount' => count($unprocessable),
 		];
-	}//end build()
+	}//end summary()
 
 	/**
 	 * Apply an operator's exclusions to a preview.
