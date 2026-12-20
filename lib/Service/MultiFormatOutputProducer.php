@@ -129,26 +129,10 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 
 		$render = $this->renderOnce(template: $template, templateId: $templateId, dataRefs: $dataRefs, options: $options);
 
-		$pdfOptions = $this->renderPipeline->buildPdfOptions(
-			template: $template,
-			huisstijl: $this->renderPipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null)),
-			options: $options
-		);
-		$job = new MultiFormatJob(template: $template + ['id' => $templateId], dataRefs: $dataRefs, formats: $formats, options: $options);
+		$job      = new MultiFormatJob(template: $template + ['id' => $templateId], dataRefs: $dataRefs, formats: $formats, options: $options);
 		$produced = $this->produce(
 			job: $job,
-			rendering: [
-				'html' => $render['html'],
-				'docx' => ($render['docx'] ?? null),
-				'options' => $options,
-				'pdfOptions' => $pdfOptions,
-				'targetPath' => $this->documents->buildOutputTargetPath(
-					templateId: $templateId,
-					explicitTargetPath: ($options['output']['targetPath'] ?? null),
-					template: $template
-				),
-				'basename' => $this->basename(options: $options),
-			]
+			rendering: $this->renderingFor(render: $render, template: $template, templateId: $templateId, options: $options)
 		);
 		$warnings = array_values(array_unique(array_merge($render['warnings'], $produced['warnings'])));
 
@@ -159,6 +143,40 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		];
 
 	}//end generate()
+
+	/**
+	 * What every format is produced from: the render, the PDF options, the target folder and the file basename.
+	 *
+	 * @param array  $render     The render (html, docx).
+	 * @param array  $template   The template.
+	 * @param string $templateId The template's id.
+	 * @param array  $options    The request options.
+	 *
+	 * @return array The rendering handed to produce().
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
+	 */
+	private function renderingFor(array $render, array $template, string $templateId, array $options): array {
+		$pdfOptions = $this->renderPipeline->buildPdfOptions(
+			template: $template,
+			huisstijl: $this->renderPipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null)),
+			options: $options
+		);
+
+		return [
+			'html' => $render['html'],
+			'docx' => ($render['docx'] ?? null),
+			'options' => $options,
+			'pdfOptions' => $pdfOptions,
+			'targetPath' => $this->documents->buildOutputTargetPath(
+				templateId: $templateId,
+				explicitTargetPath: ($options['output']['targetPath'] ?? null),
+				template: $template
+			),
+			'basename' => $this->basename(options: $options),
+		];
+
+	}//end renderingFor()
 
 	/**
 	 * Render the template once; every format starts from this render.
