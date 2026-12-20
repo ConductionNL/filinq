@@ -68,8 +68,28 @@ final class MdtoRestrictionProposer {
 	 * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/specs/tmlo-mdto-metadata/spec.md#requirement-filinq-context-prefills-the-supplement-as-confirmable-proposals-req-ddtmm-003
 	 */
 	public function propose(MdtoRestrictionSources $sources, string $today): array {
+		$entries = array_merge(
+			self::fromConsents(consents: $sources->consents),
+			self::fromProhibitions(prohibitions: $sources->prohibitions, today: $today),
+			self::fromRenditions(renditions: $sources->renditions)
+		);
+
+		return array_values(array_unique($entries, SORT_REGULAR));
+
+	}//end propose()
+
+	/**
+	 * A personal-data restriction per consent whose status restricts publication.
+	 *
+	 * @param array<int, array<string, mixed>> $consents The consent records.
+	 *
+	 * @return array<int, array<string, mixed>> The proposed entries.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/specs/tmlo-mdto-metadata/spec.md#requirement-filinq-context-prefills-the-supplement-as-confirmable-proposals-req-ddtmm-003
+	 */
+	private static function fromConsents(array $consents): array {
 		$entries = [];
-		foreach ($sources->consents as $consent) {
+		foreach ($consents as $consent) {
 			if (in_array((string) ($consent['consentStatus'] ?? ''), self::RESTRICTING_CONSENT, true) === true) {
 				$entries[] = self::entry(
 					type: 'avg-persoonsgegevens',
@@ -79,7 +99,23 @@ final class MdtoRestrictionProposer {
 			}
 		}
 
-		foreach ($sources->prohibitions as $prohibition) {
+		return $entries;
+
+	}//end fromConsents()
+
+	/**
+	 * A Woo exception per prohibition active on the reference date.
+	 *
+	 * @param array<int, array<string, mixed>> $prohibitions The matching prohibitions.
+	 * @param string                           $today        Y-m-d.
+	 *
+	 * @return array<int, array<string, mixed>> The proposed entries.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/specs/tmlo-mdto-metadata/spec.md#requirement-filinq-context-prefills-the-supplement-as-confirmable-proposals-req-ddtmm-003
+	 */
+	private static function fromProhibitions(array $prohibitions, string $today): array {
+		$entries = [];
+		foreach ($prohibitions as $prohibition) {
 			if (self::isActive(prohibition: $prohibition, today: $today) === true) {
 				$entries[] = self::entry(
 					type: 'woo-uitzondering',
@@ -89,7 +125,22 @@ final class MdtoRestrictionProposer {
 			}
 		}
 
-		foreach ($sources->renditions as $rendition) {
+		return $entries;
+
+	}//end fromProhibitions()
+
+	/**
+	 * A personal-data restriction per anonymised rendition, naming the public version.
+	 *
+	 * @param array<int, array<string, mixed>> $renditions The anonymised renditions.
+	 *
+	 * @return array<int, array<string, mixed>> The proposed entries.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/specs/tmlo-mdto-metadata/spec.md#requirement-filinq-context-prefills-the-supplement-as-confirmable-proposals-req-ddtmm-003
+	 */
+	private static function fromRenditions(array $renditions): array {
+		$entries = [];
+		foreach ($renditions as $rendition) {
 			$name = self::textOr(value: ($rendition['anonymizedFileName'] ?? null), fallback: '');
 			if ($name !== '') {
 				$entry = self::entry(type: 'avg-persoonsgegevens', grondslag: self::AVG_FALLBACK, source: 'anonymisation');
@@ -98,9 +149,9 @@ final class MdtoRestrictionProposer {
 			}
 		}
 
-		return array_values(array_unique($entries, SORT_REGULAR));
+		return $entries;
 
-	}//end propose()
+	}//end fromRenditions()
 
 	/**
 	 * Whether a prohibition is active on the reference date.
