@@ -260,8 +260,16 @@ describe('the upload dialog confirm, edge paths', () => {
 		vm.dossierName = 'Zaak'
 		await vm.confirmDossier()
 		console.error = original
-		expect(calls.map((c) => c[0])).toEqual(['addFilesAsDossier', 'bindDossier', 'fetchDocuments', 'open'])
-		expect(logged).toEqual(['Failed to bind dossier to OpenRegister:', 'Failed to open dossier folder:'])
+		expect(calls.map((c) => c[0])).toEqual([
+			'addFilesAsDossier',
+			'bindDossier',
+			'fetchDocuments',
+			'open',
+		])
+		expect(logged).toEqual([
+			'Failed to bind dossier to OpenRegister:',
+			'Failed to open dossier folder:',
+		])
 		expect(vm.showDossierDialog).toBe(false)
 		expect(vm.dossierError).toBe('')
 	})
@@ -278,7 +286,11 @@ describe('the upload dialog confirm, edge paths', () => {
 	})
 
 	it('only looks at the entries this upload added', async () => {
-		stores.anonymizationStore.files.push({ name: 'old.pdf', status: 'error', error: 'old' })
+		stores.anonymizationStore.files.push({
+			name: 'old.pdf',
+			status: 'error',
+			error: 'old',
+		})
 		const vm = await widget(false)
 		vm.dispatchFiles([file('new.pdf')])
 		await vm.confirmDossier()
@@ -300,18 +312,27 @@ describe('the upload dialog confirm, edge paths', () => {
 	})
 
 	it.each([
-		['the server message', Object.assign(new Error('x'), { response: { data: { error: 'Quota' } } }), 'Quota'],
+		[
+			'the server message',
+			Object.assign(new Error('x'), {
+				response: { data: { error: 'Quota' } },
+			}),
+			'Quota',
+		],
 		['the error message', new Error('offline'), 'offline'],
 		['a generic message', {}, 'Failed to upload'],
-	])('a throwing upload shows %s and keeps the dialog', async (_, thrown, shown) => {
-		stores.anonymizationStore.addFiles = async () => {
-			throw thrown
-		}
-		const vm = await widget(false)
-		vm.dispatchFiles([file('t.pdf')])
-		await vm.confirmDossier()
-		expect(vm.dossierError).toBe(shown)
-		expect(vm.dossierSubmitting).toBe(false)
-		expect(vm.showDossierDialog).toBe(true)
-	})
+	])(
+		'a throwing upload shows %s and keeps the dialog',
+		async (_, thrown, shown) => {
+			stores.anonymizationStore.addFiles = async () => {
+				throw thrown
+			}
+			const vm = await widget(false)
+			vm.dispatchFiles([file('t.pdf')])
+			await vm.confirmDossier()
+			expect(vm.dossierError).toBe(shown)
+			expect(vm.dossierSubmitting).toBe(false)
+			expect(vm.showDossierDialog).toBe(true)
+		},
+	)
 })

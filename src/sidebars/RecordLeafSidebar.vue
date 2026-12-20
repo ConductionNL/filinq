@@ -80,7 +80,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 */
 		hiddenTabs() {
-			return hiddenLeafTabs(this.state.hiddenTabs, this.integrations || [], this.enabled)
+			return hiddenLeafTabs(
+				this.state.hiddenTabs,
+				this.integrations || [],
+				this.enabled,
+			)
 		},
 
 		/**
@@ -90,7 +94,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
 		 */
 		visible() {
-			return this.state.active === true && !!this.state.objectType && !!this.state.objectId
+			return (
+				this.state.active === true
+				&& !!this.state.objectType
+				&& !!this.state.objectId
+			)
 		},
 	},
 }

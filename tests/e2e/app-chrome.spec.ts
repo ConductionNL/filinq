@@ -116,7 +116,10 @@ test.describe('app chrome (ADR-114)', () => {
 		const content = page.locator('#app-content-vue, #app-content').first()
 		for (const label of ['Signing', 'Anonymisation', 'Documents produced']) {
 			await expect(
-				content.getByText(label, { exact: false }).filter({ visible: true }).first(),
+				content
+					.getByText(label, { exact: false })
+					.filter({ visible: true })
+					.first(),
 			).toBeVisible({ timeout: 15_000 })
 		}
 	})

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Detection\DetectionResult;
@@ -34,6 +35,26 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Filinq\Service\AnonymizationService
+ * @uses \OCA\Filinq\Service\AnonymisationRunRecords
+ * @uses \OCA\Filinq\Service\AnonymisedPdfOutputService
+ * @uses \OCA\Filinq\Service\AnonymiserBackendStateClient
+ * @uses \OCA\Filinq\Service\AnonymizationPersistenceService
+ * @uses \OCA\Filinq\Service\Detection\DetectionRequest
+ * @uses \OCA\Filinq\Service\Detection\DetectionResult
+ * @uses \OCA\Filinq\Service\DocumentAnonymizeRunner
+ * @uses \OCA\Filinq\Service\EmlAnonymizationService
+ * @uses \OCA\Filinq\Service\EntityDetectionService
+ * @uses \OCA\Filinq\Service\GrondslagenSummaryAttacher
+ * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
+ * @uses \OCA\Filinq\Service\ProhibitionGateService
+ * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
+ * @uses \OCA\Filinq\Service\ProhibitionPolicyService
+ * @uses \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder
+ * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
+ * @uses \OCA\Filinq\Service\RelationSkipDecisionService
+ * @uses \OCA\Filinq\Service\ReplacementVerificationService
+ * @uses \OCA\Filinq\Service\Support\AnonymisationRecords
+ * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
  */
 class AnonymizationServiceTailTest extends TestCase {
 	use BuildsAnonymizationService;
@@ -98,12 +119,12 @@ class AnonymizationServiceTailTest extends TestCase {
 		$resolver = $this->createMock(DetectionProviderResolver::class);
 		$resolver->expects($this->once())->method('runForActiveOrganisation')
 			->with($this->callback(static fn (DetectionRequest $request): bool => $request->fileId === 9 && $request->force === true))
-			->willReturn(new DetectionResult(entities: [], providerUsed: 'default', fellBack: true, warning: 'LLM unreachable'));
+			->willReturn(new DetectionResult(entities: [], providerUsed: 'default', warning: 'LLM unreachable'));
 		$class = new ReflectionClass(AnonymizationService::class);
 		$service = $class->newInstanceWithoutConstructor();
 		$class->getProperty('detectionResolver')->setValue($service, $resolver);
 
-		$payload = $class->getMethod('runDetectionProvider')->invoke($service, new DetectionRequest(fileId: 9, force: true));
+		$payload = $class->getMethod('runDetectionProvider')->invoke($service, new DetectionRequest(fileId: 9, mode: DetectionMode::Reanalyse));
 
 		$this->assertSame(['detectionProvider' => 'default', 'detectionFellBack' => true, 'detectionWarning' => 'LLM unreachable'], $payload);
 

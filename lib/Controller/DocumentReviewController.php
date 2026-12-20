@@ -22,7 +22,7 @@ namespace OCA\Filinq\Controller;
 
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
-use OCA\Filinq\Service\Review\DocumentReviewService;
+use OCA\Filinq\Kernel\Contracts\DocumentCheckServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -56,7 +56,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @param string                           $appName     The app name.
 	 * @param IRequest                         $request     The request.
-	 * @param DocumentReviewService            $reviews     The checked mark.
+	 * @param DocumentCheckServiceInterface            $reviews     The checked mark.
 	 * @param IUserSession                     $userSession The current session.
 	 * @param AnonymizeRequestServiceInterface $access      The per-file access check.
 	 * @param IL10N                            $l10n        The translator.
@@ -67,7 +67,7 @@ class DocumentReviewController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly DocumentReviewService $reviews,
+		private readonly DocumentCheckServiceInterface $reviews,
 		private readonly IUserSession $userSession,
 		private readonly AnonymizeRequestServiceInterface $access,
 		private readonly IL10N $l10n,

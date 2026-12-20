@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use Exception;
 use OCA\Filinq\Controller\Support\TranslatedErrorAnswer;
 use OCA\Filinq\Exception\ReceiptCaptureRefusedException;
@@ -33,7 +33,7 @@ use OCA\Filinq\Exception\UploadRefusedException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\FinancialExtractionServiceInterface;
 use OCA\Filinq\Kernel\Contracts\GlAccountSuggestionServiceInterface;
-use OCA\Filinq\Service\Extraction\ReceiptCaptureService;
+use OCA\Filinq\Kernel\Contracts\ReceiptCaptureServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
  *     correcting and capturing, each with the refusals it answers.
  */
 class ExtractionController extends Controller {
+
+	use AnswersMissingRecord;
 	use AnswersNotAuthenticated;
 
 	/**
@@ -68,7 +70,7 @@ class ExtractionController extends Controller {
 	 * @param IUserSession $userSession User session for authentication.
 	 * @param IL10N $l10n Localization service.
 	 * @param LoggerInterface $logger Logger.
-	 * @param ReceiptCaptureService $receiptCapture Stores and extracts a receipt photo (REQ-ERP-001).
+	 * @param ReceiptCaptureServiceInterface $receiptCapture Stores and extracts a receipt photo (REQ-ERP-001).
 	 *
 	 * @return void
 	 */
@@ -79,7 +81,7 @@ class ExtractionController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
-		private readonly ReceiptCaptureService $receiptCapture,
+		private readonly ReceiptCaptureServiceInterface $receiptCapture,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -213,7 +215,7 @@ class ExtractionController extends Controller {
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}

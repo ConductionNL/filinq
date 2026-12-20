@@ -38,6 +38,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-a-deliverys-outcome-is-visible-and-a-failure-can-be-retried-req-gsc-003
  */
 #[CoversClass(CaseSystemDeliveryService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
 final class CaseSystemDeliveryAdminTest extends TestCase {
 
 	/**

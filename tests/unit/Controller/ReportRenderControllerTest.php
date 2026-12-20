@@ -132,6 +132,50 @@ class ReportRenderControllerTest extends TestCase {
 	}//end testRenderRejectsInvalidToken()
 
 	/**
+	 * A request without a bearer token, or with an Authorization header that is
+	 * not a bearer token, is rejected with 401 before the service is called.
+	 *
+	 * @param string $header The Authorization header the request carries.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider missingTokenProvider
+	 */
+	public function testRenderRejectsAMissingToken(string $header): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->with('Authorization')->willReturn($header);
+
+		$this->renderService->expects($this->never())->method('render');
+		$this->renderService->expects($this->never())->method('renderBatch');
+
+		$controller = new ReportRenderController(
+			'filinq',
+			$request,
+			$this->renderService,
+			$this->appConfig,
+			$this->createMock(LoggerInterface::class)
+		);
+
+		$this->assertSame(expected: 401, actual: $controller->render()->getStatus());
+		$this->assertSame(expected: 401, actual: $controller->renderBatch()->getStatus());
+
+	}//end testRenderRejectsAMissingToken()
+
+	/**
+	 * Authorization headers that carry no usable bearer token.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function missingTokenProvider(): array {
+		return [
+			'no header'     => [''],
+			'empty bearer'  => ['Bearer '],
+			'basic auth'    => ['Basic dXNlcjpwYXNz'],
+		];
+
+	}//end missingTokenProvider()
+
+	/**
 	 * An unconfigured token rejects every call (fails closed).
 	 *
 	 * @return void
@@ -277,6 +321,7 @@ class ReportRenderControllerTest extends TestCase {
 		$result = $this->controller->render();
 
 		$this->assertEquals(404, $result->getStatus());
+		$this->assertStringContainsString('does-not-exist', $result->getData()['error']);
 
 	}//end testRenderPropagates404FromService()
 

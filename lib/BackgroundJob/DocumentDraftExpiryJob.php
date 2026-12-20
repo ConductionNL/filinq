@@ -25,8 +25,8 @@ namespace OCA\Filinq\BackgroundJob;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Exception;
+use OCA\Filinq\Kernel\Contracts\DocumentDraftServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Filinq\Service\Draft\DocumentDraftService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -94,7 +94,7 @@ class DocumentDraftExpiryJob extends TimedJob {
 		$deleted = 0;
 		try {
 			$drafts = $objectService->findAll(
-				['filters' => ['register' => DocumentDraftService::REGISTER, 'schema' => DocumentDraftService::SCHEMA]],
+				['filters' => ['register' => DocumentDraftServiceInterface::REGISTER, 'schema' => DocumentDraftServiceInterface::SCHEMA]],
 				_rbac: false
 			);
 		} catch (Exception $e) {
@@ -113,7 +113,7 @@ class DocumentDraftExpiryJob extends TimedJob {
 				$objectService->deleteObject(
 					new ObjectDeletion(
 						uuid: $uuid,
-						target: new ObjectFindTarget(register: DocumentDraftService::REGISTER, schema: DocumentDraftService::SCHEMA)
+						target: new ObjectFindTarget(register: DocumentDraftServiceInterface::REGISTER, schema: DocumentDraftServiceInterface::SCHEMA)
 					),
 					_rbac: false
 				);

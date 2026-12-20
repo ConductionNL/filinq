@@ -54,7 +54,7 @@ final class MissingRecord {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	public static function in(Throwable $exception): bool {
+	public function isMissing(Throwable $exception): bool {
 		$current = $exception;
 		while ($current !== null) {
 			if ($current instanceof DoesNotExistException || $current instanceof NotFoundException) {
@@ -70,7 +70,7 @@ final class MissingRecord {
 
 		return false;
 
-	}//end in()
+	}//end isMissing()
 
 	/**
 	 * The 404 answer for a not-found failure, or null for any other failure.
@@ -82,8 +82,8 @@ final class MissingRecord {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	public static function answer(Throwable $exception, string $message = 'Not found'): ?JSONResponse {
-		if (self::in(exception: $exception) === false) {
+	public function answer(Throwable $exception, string $message = 'Not found'): ?JSONResponse {
+		if ($this->isMissing(exception: $exception) === false) {
 			return null;
 		}
 

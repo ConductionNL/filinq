@@ -304,19 +304,19 @@ export default {
 			)
 			this.results = recipient
 				? [
-					{
-						requestId: entry.requestId,
-						documentName: entry.documentName,
-						accepted: true,
-					},
-				]
+						{
+							requestId: entry.requestId,
+							documentName: entry.documentName,
+							accepted: true,
+						},
+					]
 				: [
-					{
-						requestId: entry.requestId,
-						signed: false,
-						reason: t('filinq', 'Failed to accept the document'),
-					},
-				]
+						{
+							requestId: entry.requestId,
+							signed: false,
+							reason: t('filinq', 'Failed to accept the document'),
+						},
+					]
 			await this.signingStore.fetchSigningFolder()
 		},
 

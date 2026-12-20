@@ -39,7 +39,10 @@ import { defineStore } from 'pinia'
 import { applyDetectionNotice } from '../../services/detectionProvider.js'
 import { extractDocumentText } from '../../services/fileViewerService.js'
 import { FOUR_EYES_REASONS } from '../../services/fourEyes.js'
-import { applyImageFlags, applyImageRedactionResult } from '../../services/imageRedaction.js'
+import {
+	applyImageFlags,
+	applyImageRedactionResult,
+} from '../../services/imageRedaction.js'
 import { applyOcrFlags } from '../../services/ocr.js'
 import {
 	markChecked,
@@ -228,9 +231,7 @@ async function uploadToDocuDesk(entry) {
  */
 async function extractEntities(entry) {
 	const extractResponse = await axios.post(
-		generateUrl(
-			`/apps/filinq/api/anonymization/extract/${entry.fileId}`,
-		),
+		generateUrl(`/apps/filinq/api/anonymization/extract/${entry.fileId}`),
 	)
 	return applyExtractResponse(entry, extractResponse.data)
 }
@@ -245,7 +246,13 @@ async function extractEntities(entry) {
  */
 function makeEntry(file, dossier) {
 	return {
-		...queueEntry({ name: file.name, status: 'queued', fileId: null, filePath: null, dossier }),
+		...queueEntry({
+			name: file.name,
+			status: 'queued',
+			fileId: null,
+			filePath: null,
+			dossier,
+		}),
 		_file: file,
 	}
 }
@@ -472,9 +479,10 @@ async function withSourceValues(rows, sourceFileId) {
 			} catch (err) {
 				return {
 					...row,
-					_resolveError: err.response?.status === 404
-						? 'Entity no longer exists'
-						: err.response?.data?.message || err.message,
+					_resolveError:
+						err.response?.status === 404
+							? 'Entity no longer exists'
+							: err.response?.data?.message || err.message,
 				}
 			}
 		}),
@@ -1060,7 +1068,8 @@ function applyAnonymizeResult(entry, data) {
 	entry.anonymizedFileName = data.anonymizedFileName
 	entry.anonymizedFilePath = data.anonymizedFilePath
 	// The run's record, for its processing certificate (document-waarmerk-certification).
-	entry.anonymizationLinkId = data.anonymizationLinkId || entry.anonymizationLinkId || null
+	entry.anonymizationLinkId =
+		data.anonymizationLinkId || entry.anonymizationLinkId || null
 	entry.replacementCount = data.replacementCount || 0
 	entry.complete = data.complete !== false
 	entry.residualCount = data.residualCount || 0

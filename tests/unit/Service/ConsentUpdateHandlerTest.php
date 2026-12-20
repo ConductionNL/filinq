@@ -85,8 +85,7 @@ class ConsentUpdateHandlerTest extends TestCase {
 
 		$this->handler = new ConsentUpdateHandler(
 			logger: $this->mockLogger,
-			container: $this->mockContainer,
-			appManager: $this->mockAppManager
+			objects: new \OCA\Filinq\Service\DocumentObjectServiceResolver($this->mockContainer, $this->mockAppManager)
 		);
 
 	}//end setUp()
@@ -463,4 +462,51 @@ class ConsentUpdateHandlerTest extends TestCase {
 		$this->handler->updateConsentStatus(consent: new RegisterObjectRef(id: 'c-1', register: 'filinq', schema: 'publicationConsent'), change: new ConsentStatusChange(data: ['consentStatus' => 'consent_given'], actor: 'ingrid'));
 
 	}//end testAConsentWithoutEvidenceIsNotSaved()
+
+	/**
+	 * An override-up on a standing-consent match flips only the decision and keeps the consent and its policy link.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md
+	 */
+	public function testAnOverrideUpOnAStandingConsentMatchKeepsTheConsentAndThePolicyLink(): void {
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject(
+			[
+				'scope' => 'document',
+				'policyMatch' => 'sc-uuid-1',
+				'matchKind' => 'standing_consent',
+				'consentStatus' => 'consent_given',
+				'publicationDecision' => 'publish_with_consent',
+			]
+		);
+
+		$saved = [];
+		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects->method('find')->willReturn($stored);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object = [], ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true) use (&$saved) {
+				$saved[] = $object;
+				$entity = new \OCA\OpenRegister\Db\ObjectEntity();
+				$entity->setObject($object);
+				return $entity;
+			}
+		);
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->willReturn($objects);
+
+		$result = $this->handler->updateConsentStatus(
+			consent: new RegisterObjectRef(id: 'c-1', register: 'filinq', schema: 'publicationConsent'),
+			change: new ConsentStatusChange(data: ['publicationDecision' => 'anonymize'], actor: 'ingrid')
+		);
+
+		$this->assertCount(1, $saved);
+		$this->assertSame('anonymize', $saved[0]['publicationDecision']);
+		$this->assertSame('consent_given', $saved[0]['consentStatus']);
+		$this->assertSame('sc-uuid-1', $saved[0]['policyMatch']);
+		$this->assertSame('standing_consent', $saved[0]['matchKind']);
+		$this->assertSame('anonymize', $result['publicationDecision']);
+
+	}//end testAnOverrideUpOnAStandingConsentMatchKeepsTheConsentAndThePolicyLink()
 }//end class

@@ -88,7 +88,10 @@ export function stateText(conformance) {
 		case 'conformant':
 			return t('filinq', 'Conforms to PDF/UA-1 according to the validator')
 		case 'non-conformant':
-			return t('filinq', 'Does not conform to PDF/UA-1 according to the validator')
+			return t(
+				'filinq',
+				'Does not conform to PDF/UA-1 according to the validator',
+			)
 		case 'heuristic-issues':
 			return t(
 				'filinq',

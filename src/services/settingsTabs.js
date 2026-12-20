@@ -33,6 +33,8 @@ export function settingsTabs() {
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-groups-its-sections-in-tabs
  */
 export function initialTab() {
-	const id = (typeof window === 'undefined' ? '' : window.location.hash || '').replace(/^#/, '')
+	const id = (
+		typeof window === 'undefined' ? '' : window.location.hash || ''
+	).replace(/^#/, '')
 	return settingsTabs().some((tab) => tab.id === id) ? id : 'general'
 }

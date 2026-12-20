@@ -36,7 +36,9 @@ async function openTab(page: Page, tab: string, ready: RegExp): Promise<void> {
 
 /** The four-eyes radio group. */
 function fourEyes(page: Page) {
-	const group = page.locator('.setting-item').filter({ hasText: 'Four eyes when anonymising' })
+	const group = page
+		.locator('.setting-item')
+		.filter({ hasText: 'Four eyes when anonymising' })
 	return {
 		woo: group.getByRole('radio', { name: 'Only for Woo cases' }),
 		always: group.getByRole('radio', { name: 'Always' }),
@@ -77,7 +79,9 @@ async function saveAll(page: Page): Promise<void> {
 test.describe('admin-settings — four eyes', () => {
 	test.setTimeout(120_000)
 
-	test('an install that never set four eyes selects "Only for Woo cases"', async ({ page }) => {
+	test('an install that never set four eyes selects "Only for Woo cases"', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/admin-settings/spec.md#a-fresh-install-requires-four-eyes-for-woo-cases
 		await page.route(SETTINGS, async (route) => {
 			const response = await route.fetch()
@@ -94,7 +98,9 @@ test.describe('admin-settings — four eyes', () => {
 
 	test('picking "Off" and saving stores off', async ({ page }) => {
 		// @e2e openspec/specs/admin-settings/spec.md#the-administrator-switches-it-off
-		await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq', {
+			waitUntil: 'domcontentloaded',
+		})
 		const before = await read(page)
 		try {
 			await write(page, { redaction_four_eyes: 'woo' })
@@ -107,7 +113,9 @@ test.describe('admin-settings — four eyes', () => {
 			await saveAll(page)
 			expect((await read(page)).redaction_four_eyes).toBe('off')
 		} finally {
-			await write(page, { redaction_four_eyes: String(before.redaction_four_eyes || 'woo') })
+			await write(page, {
+				redaction_four_eyes: String(before.redaction_four_eyes || 'woo'),
+			})
 		}
 	})
 })
@@ -115,9 +123,13 @@ test.describe('admin-settings — four eyes', () => {
 test.describe('admin-settings — signing', () => {
 	test.setTimeout(120_000)
 
-	test('choosing the native provider shows no extra fields and stores native', async ({ page }) => {
+	test('choosing the native provider shows no extra fields and stores native', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/admin-settings/spec.md#configure-native-signing-provider
-		await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq', {
+			waitUntil: 'domcontentloaded',
+		})
 		const before = await read(page)
 		try {
 			await write(page, { signing_provider: 'validsign' })
@@ -128,18 +140,24 @@ test.describe('admin-settings — signing', () => {
 			await provider.selectOption('native')
 			await expect(provider).toHaveValue('native')
 			// Native needs nothing more: no provider-specific field or warning.
-			await expect(page.getByText('LibreSign certificate is qualified')).toHaveCount(0)
+			await expect(
+				page.getByText('LibreSign certificate is qualified'),
+			).toHaveCount(0)
 			await expect(page.getByText(/LibreSign is chosen but/)).toHaveCount(0)
 			await saveAll(page)
 			expect((await read(page)).signing_provider).toBe('native')
 		} finally {
-			await write(page, { signing_provider: String(before.signing_provider || 'native') })
+			await write(page, {
+				signing_provider: String(before.signing_provider || 'native'),
+			})
 		}
 	})
 
 	test('the chosen default signature level is stored', async ({ page }) => {
 		// @e2e openspec/specs/admin-settings/spec.md#configure-default-signature-level
-		await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq', {
+			waitUntil: 'domcontentloaded',
+		})
 		const before = await read(page)
 		try {
 			await write(page, { signing_default_level: 'SES' })
@@ -152,9 +170,14 @@ test.describe('admin-settings — signing', () => {
 
 			// A reload reads the stored level back into the select.
 			await openTab(page, 'signing', /Default Signature Level/)
-			await expect(page.locator('#signing-default-level')).toHaveValue('AdES', { timeout: 30_000 })
+			await expect(page.locator('#signing-default-level')).toHaveValue(
+				'AdES',
+				{ timeout: 30_000 },
+			)
 		} finally {
-			await write(page, { signing_default_level: String(before.signing_default_level || 'SES') })
+			await write(page, {
+				signing_default_level: String(before.signing_default_level || 'SES'),
+			})
 		}
 	})
 })

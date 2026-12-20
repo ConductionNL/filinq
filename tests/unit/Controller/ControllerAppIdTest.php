@@ -46,6 +46,7 @@ use ReflectionProperty;
  * @uses \OCA\Filinq\Kernel\AppIdentity
  * @uses \OCA\Filinq\Service\Extraction\ReceiptCaptureService
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\OwnFileResolver::class)]
 final class ControllerAppIdTest extends TestCase {
 
 	/**

@@ -19,13 +19,21 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
  */
 export function batchUrl(batchId, action) {
-	return generateUrl(`/apps/filinq/api/anonymization/batch/${encodeURIComponent(batchId)}/${action}`)
+	return generateUrl(
+		`/apps/filinq/api/anonymization/batch/${encodeURIComponent(batchId)}/${action}`,
+	)
 }
 
 /**
  * The batch statuses a worker is busy in, or that can still start.
  */
-export const CANCELLABLE = ['uploading', 'queued', 'extracting', 'review', 'anonymizing']
+export const CANCELLABLE = [
+	'uploading',
+	'queued',
+	'extracting',
+	'review',
+	'anonymizing',
+]
 
 /**
  * The batch statuses a resume picks up again.
@@ -63,7 +71,10 @@ export function canResume(status, files = []) {
 	if (RESUMABLE.includes(status)) {
 		return true
 	}
-	return status === 'completed' && (files || []).some((file) => file?.status === 'error')
+	return (
+		status === 'completed'
+		&& (files || []).some((file) => file?.status === 'error')
+	)
 }
 
 /**

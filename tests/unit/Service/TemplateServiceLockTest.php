@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Filinq\Service\OpenRegisterResolver
  * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class TemplateServiceLockTest extends TestCase {
 
 	/**
@@ -99,10 +100,11 @@ class TemplateServiceLockTest extends TestCase {
 	 * The service, over a stored template.
 	 *
 	 * @param array<string, mixed>|null $template The stored template, or null for none.
+	 * @param TemplateVersionService|null $versions The version service, or a plain double.
 	 *
 	 * @return TemplateService
 	 */
-	private function service(?array $template): TemplateService {
+	private function service(?array $template, ?TemplateVersionService $versions = null): TemplateService {
 		$this->objectService->method('find')->willReturnCallback(
 			static function () use ($template): ?array {
 				if ($template === null) {
@@ -123,8 +125,10 @@ class TemplateServiceLockTest extends TestCase {
 			['configuration' => ['template_register' => 'reg-t', 'template_schema' => 'sch-t']]
 		);
 
-		$versions = $this->createMock(TemplateVersionService::class);
-		$versions->method('getNextVersionNumber')->willReturn(0);
+		if ($versions === null) {
+			$versions = $this->createMock(TemplateVersionService::class);
+			$versions->method('getNextVersionNumber')->willReturn(0);
+		}
 
 		return new TemplateService(
 			new OpenRegisterAccess($apps, $container),
@@ -258,6 +262,39 @@ class TemplateServiceLockTest extends TestCase {
 	}//end testAnUnreadableLockTimeCountsAsExpired()
 
 	/**
+	 * A lock without a lock time is not a live lock, so another user may take it.
+	 *
+	 * @return void
+	 */
+	public function testALockWithoutATimeIsTakenOver(): void {
+		$result = $this->service(['id' => 'tpl-3', 'lockedBy' => 'bob', 'lockedAt' => ''])->acquireLock('tpl-3', 'alice');
+
+		$this->assertSame('alice', $result['lockedBy']);
+		$this->assertCount(1, $this->saved);
+
+	}//end testALockWithoutATimeIsTakenOver()
+
+	/**
+	 * Duplicating an unknown template propagates the 404 and saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testDuplicatingAnUnknownTemplateIsNotFound(): void {
+		$service = $this->service(null);
+
+		try {
+			$service->duplicateTemplate('missing');
+			$this->fail('A missing template must not be duplicated.');
+		} catch (Exception $exception) {
+			$this->assertSame(404, $exception->getCode());
+			$this->assertSame('Template not found', $exception->getMessage());
+		}
+
+		$this->assertSame([], $this->saved);
+
+	}//end testDuplicatingAnUnknownTemplateIsNotFound()
+
+	/**
 	 * A duplicate carries the content under a "(kopie)" name, with defaults, and no id or lock.
 	 *
 	 * @return void
@@ -286,6 +323,31 @@ class TemplateServiceLockTest extends TestCase {
 		$this->assertSame($expected, $copy);
 
 	}//end testDuplicateSavesAFreshCopy()
+
+	/**
+	 * A copy of a locked, versioned template starts unlocked and with no version snapshot of its own.
+	 *
+	 * @return void
+	 */
+	public function testADuplicateStartsWithoutLockOrVersionHistory(): void {
+		$versions = $this->createMock(TemplateVersionService::class);
+		$versions->method('getNextVersionNumber')->willReturn(4);
+		foreach ((new \ReflectionClass(TemplateVersionService::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+			if ($method->isConstructor() === false && $method->getName() !== 'getNextVersionNumber') {
+				$versions->expects($this->never())->method($method->getName());
+			}
+		}
+
+		$this->service(
+			['id' => 'tpl-1', 'name' => 'Brief', 'content' => '<p>Hallo</p>', 'namespace' => 'filinq', 'lockedBy' => 'bob', 'lockedAt' => $this->minutesAgo(2), 'version' => 3],
+			$versions
+		)->duplicateTemplate('tpl-1');
+
+		$this->assertCount(1, $this->saved);
+		foreach (['id', 'lockedBy', 'lockedAt', 'version'] as $key) {
+			$this->assertArrayNotHasKey($key, $this->saved[0], $key);
+		}
+	}//end testADuplicateStartsWithoutLockOrVersionHistory()
 
 	/**
 	 * A duplicate saved as an entity is returned serialised.

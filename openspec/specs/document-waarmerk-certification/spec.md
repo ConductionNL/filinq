@@ -94,6 +94,8 @@ referencing the `anonymizationLinkId`.
 
 #### Scenario: The certificate's recorded sources
 
+<!-- @e2e exclude covered by tests/unit/Service/ProcessingCertificateServiceTest.php::testCertificateDataIsMinimised (phpunit) — the certificate data is a service rule with no rendered surface; the test asserts the link's file names, output format, replacement count, run count, time and user travel with the per-type counts and the detection backend, and that no mapping reference or entity value does -->
+
 - GIVEN a completed anonymization run
 - WHEN its processing certificate is generated
 - THEN it reads, per AVG Art. 5(2) accountability, the `anonymizationLink` fields (source and anonymized file name/path, `outputFormat`, `replacementCount`, `runCount`, `anonymizedAt`, `anonymizedBy`), the per-entity-type detection/redaction counts of the run and the configured detection-backend identifier
@@ -126,6 +128,8 @@ certificate, returning exactly one of `valid`, `hash-mismatch`, `revoked`,
 - AND the public endpoints are rate-limited against brute force, verification codes are high-entropy and non-enumerable, and the response for a non-matching code is no existence oracle
 
 #### Scenario: A seal outlives its certificate
+
+<!-- @e2e exclude covered by tests/unit/Service/WaarmerkServiceTest.php::testBrokenCmsIsUnknownAndExpiryIsAnAdvisory (phpunit) — verification has no rendered step of its own; the test seals while the certificate is valid, moves the clock past its end and asserts status valid with certificateExpired true (and false before) -->
 
 - GIVEN a document sealed while the certificate was valid
 - WHEN it is verified after the certificate expired

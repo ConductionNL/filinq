@@ -36,6 +36,8 @@ use RuntimeException;
  * A signature is refused loudly when the document cannot be found, read or stored.
  *
  * @covers \OCA\Filinq\Service\SignedArtifactProducer
+ * @uses \OCA\Filinq\Service\Signing\RecipientRole
+ * @uses \OCA\Filinq\Service\Signing\RecipientSplit
  */
 class SignedArtifactProducerTailTest extends TestCase {
 

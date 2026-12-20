@@ -44,7 +44,11 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 					<DdSearchBar
 						v-model="searchQuery"
 						class="my-documents-search"
-						:placeholder="searchMode === 'content' ? t('filinq', 'Search by name and content') : t('filinq', 'Search by name')"
+						:placeholder="
+							searchMode === 'content'
+								? t('filinq', 'Search by name and content')
+								: t('filinq', 'Search by name')
+						"
 						:clearLabel="t('filinq', 'Clear search')" />
 					<div
 						class="my-documents-search-mode"
@@ -56,7 +60,9 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 							:key="mode.key"
 							type="button"
 							class="my-documents-search-mode__button"
-							:aria-pressed="searchMode === mode.key ? 'true' : 'false'"
+							:aria-pressed="
+								searchMode === mode.key ? 'true' : 'false'
+							"
 							:data-testid="'my-documents-search-mode-' + mode.key"
 							@click="setSearchMode(mode.key)">
 							{{ mode.label }}
@@ -75,7 +81,11 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 							:disabled="contentReading"
 							data-testid="my-documents-read-now"
 							@click="readUnreadDocuments">
-							{{ contentReading ? t('filinq', 'Reading documents') : t('filinq', 'Read them now') }}
+							{{
+								contentReading
+									? t('filinq', 'Reading documents')
+									: t('filinq', 'Read them now')
+							}}
 						</button>
 					</p>
 				</template>
@@ -91,7 +101,12 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 							v-if="sealedIds[String(row.fileId)]"
 							class="my-documents-ocr-badge"
 							data-testid="waarmerk-badge"
-							:title="t('filinq', 'This file carries an organisation waarmerk')">
+							:title="
+								t(
+									'filinq',
+									'This file carries an organisation waarmerk',
+								)
+							">
 							{{ t('filinq', 'Waarmerk') }}
 						</span>
 						<span
@@ -108,8 +123,12 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 						<span
 							v-if="row.notesCount > 0"
 							class="my-documents-notes-count"
-							:title="n('filinq', '%n note', '%n notes', row.notesCount)"
-							:aria-label="n('filinq', '%n note', '%n notes', row.notesCount)"
+							:title="
+								n('filinq', '%n note', '%n notes', row.notesCount)
+							"
+							:aria-label="
+								n('filinq', '%n note', '%n notes', row.notesCount)
+							"
 							data-testid="my-documents-notes-count">
 							<CommentTextOutline :size="16" />
 							{{ row.notesCount }}
@@ -118,23 +137,34 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 							v-if="caseSystemFiles[String(row.fileId)]"
 							class="my-documents-case-system-badge"
 							data-testid="my-documents-case-system-badge"
-							:title="t('filinq', 'The case system holds this document')">
+							:title="
+								t('filinq', 'The case system holds this document')
+							">
 							{{ t('filinq', 'In the case system') }}
 						</span>
 						<span
 							v-if="sourceBadges[String(row.fileId)]"
 							class="my-documents-case-system-badge"
 							data-testid="my-documents-source-badge"
-							:title="t('filinq', 'The master record of this document is in the case system')">
+							:title="
+								t(
+									'filinq',
+									'The master record of this document is in the case system',
+								)
+							">
 							{{ sourceBadgeLabel(sourceBadges[String(row.fileId)]) }}
 						</span>
 						<span
 							v-if="snippetFor(row).length > 0"
 							class="my-documents-snippet"
-							:data-testid="'my-documents-snippet-' + row.fileId"><component
-							:is="part.marked ? 'mark' : 'span'"
-							v-for="(part, index) in snippetFor(row)"
-							:key="index">{{ part.text }}</component></span>
+							:data-testid="'my-documents-snippet-' + row.fileId"
+							><component
+								:is="part.marked ? 'mark' : 'span'"
+								v-for="(part, index) in snippetFor(row)"
+								:key="index"
+								>{{ part.text }}</component
+							></span
+						>
 					</div>
 				</template>
 
@@ -449,7 +479,11 @@ import { ocrRun } from '../../mixins/ocrRun.js'
 import { fetchSourceBadges, sourceBadgeLabel } from '../../services/bridge.js'
 import { fetchCaseSystemFiles } from '../../services/caseSystemFiles.js'
 import { openLinkedFile } from '../../services/fileDeepLink.js'
-import { nameThenContent, readListFiles, searchListContent } from '../../services/listContentSearch.js'
+import {
+	nameThenContent,
+	readListFiles,
+	searchListContent,
+} from '../../services/listContentSearch.js'
 import { fetchOcrStatus, isOcrCandidate, ocrBadgeLabel } from '../../services/ocr.js'
 import { fetchReviewMarks } from '../../services/reviewMark.js'
 import { sanitizeFile } from '../../services/sanitization.js'
@@ -637,10 +671,19 @@ export default {
 		 */
 		contentMatches() {
 			const words = this.searchQuery.trim()
-			if (this.searchMode !== 'content' || words === '' || !this.contentAnswer || this.contentWords !== words) {
+			if (
+				this.searchMode !== 'content'
+				|| words === ''
+				|| !this.contentAnswer
+				|| this.contentWords !== words
+			) {
 				return null
 			}
-			return nameThenContent(myDocumentsStore.visibleDocuments, words, this.contentAnswer.hits)
+			return nameThenContent(
+				myDocumentsStore.visibleDocuments,
+				words,
+				this.contentAnswer.hits,
+			)
 		},
 
 		/**
@@ -655,17 +698,33 @@ export default {
 				return ''
 			}
 			if (this.contentReadFailed > 0) {
-				return n('filinq', '%n document could not be read', '%n documents could not be read', this.contentReadFailed)
+				return n(
+					'filinq',
+					'%n document could not be read',
+					'%n documents could not be read',
+					this.contentReadFailed,
+				)
 			}
 			if (this.contentAnswer.failed) {
-				return t('filinq', 'The content could not be searched; only names were matched.')
+				return t(
+					'filinq',
+					'The content could not be searched; only names were matched.',
+				)
 			}
 			if (!this.contentAnswer.available) {
-				return t('filinq', 'The content of documents cannot be searched here; only names were matched.')
+				return t(
+					'filinq',
+					'The content of documents cannot be searched here; only names were matched.',
+				)
 			}
 			const unread = this.contentAnswer.unread.length
 			return unread > 0
-				? n('filinq', '%n document has not been read yet and cannot be found by content', '%n documents have not been read yet and cannot be found by content', unread)
+				? n(
+						'filinq',
+						'%n document has not been read yet and cannot be found by content',
+						'%n documents have not been read yet and cannot be found by content',
+						unread,
+					)
 				: ''
 		},
 
@@ -762,7 +821,7 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
 		 */
-		'$route.query.file': function() {
+		'$route.query.file': function () {
 			this.openFromRoute()
 		},
 
@@ -841,7 +900,10 @@ export default {
 			if (this.searchMode !== 'content' || words === '') {
 				return
 			}
-			const answer = await searchListContent(words, myDocumentsStore.visibleDocuments)
+			const answer = await searchListContent(
+				words,
+				myDocumentsStore.visibleDocuments,
+			)
 			if (this.searchQuery.trim() !== words) {
 				return
 			}
@@ -860,7 +922,9 @@ export default {
 		 */
 		async readUnreadDocuments() {
 			this.contentReading = true
-			const outcome = await readListFiles(this.contentAnswer ? this.contentAnswer.unread : [])
+			const outcome = await readListFiles(
+				this.contentAnswer ? this.contentAnswer.unread : [],
+			)
 			this.contentReading = false
 			await this.runContentSearch()
 			this.contentReadFailed = outcome.failed
@@ -874,7 +938,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.1
 		 */
 		snippetFor(row) {
-			const snippet = this.contentMatches ? this.contentMatches.snippets[String(row.fileId)] : undefined
+			const snippet = this.contentMatches
+				? this.contentMatches.snippets[String(row.fileId)]
+				: undefined
 			return snippet ? markedSnippet(snippet, this.contentWords) : []
 		},
 
@@ -887,8 +953,16 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-work-content-search/specs/document-content-search/spec.md#requirement-unified-search-finds-document-content-through-openregister-req-wcs-004
 		 */
 		async openFromRoute() {
-			if (await openLinkedFile(this.$route?.query, fileViewerStore) === 'missing') {
-				showError(t('filinq', 'The linked document could not be found, or you do not have access to it.'))
+			if (
+				(await openLinkedFile(this.$route?.query, fileViewerStore))
+				=== 'missing'
+			) {
+				showError(
+					t(
+						'filinq',
+						'The linked document could not be found, or you do not have access to it.',
+					),
+				)
 			}
 		},
 
@@ -901,7 +975,9 @@ export default {
 		async loadSealedIds() {
 			try {
 				const ids = await sealedFileIds()
-				this.sealedIds = Object.fromEntries([...ids].map((id) => [String(id), true]))
+				this.sealedIds = Object.fromEntries(
+					[...ids].map((id) => [String(id), true]),
+				)
 			} catch {
 				this.sealedIds = {}
 			}
@@ -915,7 +991,11 @@ export default {
 		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		openWaarmerk(row) {
-			this.waarmerk = { show: true, fileId: Number(row.fileId), fileName: this.displayName(row) }
+			this.waarmerk = {
+				show: true,
+				fileId: Number(row.fileId),
+				fileName: this.displayName(row),
+			}
 		},
 
 		/**
@@ -1127,15 +1207,27 @@ export default {
 				const failed = await myDocumentsStore.deleteDocuments(names)
 				if (failed.length > 0) {
 					showError(
-						n('filinq', 'Failed to delete {count} item', 'Failed to delete {count} items', failed.length, {
-							count: failed.length,
-						}),
+						n(
+							'filinq',
+							'Failed to delete {count} item',
+							'Failed to delete {count} items',
+							failed.length,
+							{
+								count: failed.length,
+							},
+						),
 					)
 				} else {
 					showSuccess(
-						n('filinq', 'Deleted {count} item', 'Deleted {count} items', names.length, {
-							count: names.length,
-						}),
+						n(
+							'filinq',
+							'Deleted {count} item',
+							'Deleted {count} items',
+							names.length,
+							{
+								count: names.length,
+							},
+						),
 					)
 				}
 			} catch (err) {
@@ -1384,7 +1476,11 @@ export default {
 			this.validation.status = copy.validationStatus || ''
 			this.validation.findings = copy.validationFindings || []
 			this.validation.show = true
-			showSuccess(t('filinq', 'Unlocked copy saved as {name}', { name: copy.name || '' }))
+			showSuccess(
+				t('filinq', 'Unlocked copy saved as {name}', {
+					name: copy.name || '',
+				}),
+			)
 			await myDocumentsStore.fetchDocuments()
 		},
 
@@ -1540,7 +1636,10 @@ export default {
 				return
 			}
 			try {
-				this.sourceBadges = { ...this.sourceBadges, ...(await fetchSourceBadges(ids)) }
+				this.sourceBadges = {
+					...this.sourceBadges,
+					...(await fetchSourceBadges(ids)),
+				}
 			} catch {
 				// No answer: no badge. The list itself still shows.
 			}

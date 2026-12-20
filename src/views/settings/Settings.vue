@@ -211,7 +211,12 @@
 						<template #icon>
 							<OpenInNew :size="20" />
 						</template>
-						{{ t('filinq', 'Open the redaction settings in OpenRegister') }}
+						{{
+							t(
+								'filinq',
+								'Open the redaction settings in OpenRegister',
+							)
+						}}
 					</NcButton>
 				</div>
 
@@ -239,7 +244,10 @@
 				<div class="setting-item">
 					<div class="setting-label">
 						{{
-							t('filinq', 'Default output format for anonymised documents')
+							t(
+								'filinq',
+								'Default output format for anonymised documents',
+							)
 						}}
 					</div>
 					<NcCheckboxRadioSwitch
@@ -353,9 +361,16 @@
 					<NcTextField
 						:modelValue="settings['woo.default_publisher']"
 						:label="t('filinq', 'Publisher (TOOI identifier)')"
-						:helperText="t('filinq', 'A new publication starts with this publisher.')"
+						:helperText="
+							t(
+								'filinq',
+								'A new publication starts with this publisher.',
+							)
+						"
 						data-testid="settings-woo-default-publisher"
-						@update:modelValue="settings['woo.default_publisher'] = $event" />
+						@update:modelValue="
+							settings['woo.default_publisher'] = $event
+						" />
 				</div>
 			</NcSettingsSection>
 
@@ -416,7 +431,10 @@
 			<NcSettingsSection
 				:name="t('filinq', 'Consent Settings')"
 				:description="
-					t('filinq', 'Configure GDPR publication consent tracking settings')
+					t(
+						'filinq',
+						'Configure GDPR publication consent tracking settings',
+					)
 				">
 				<div class="setting-item">
 					<div class="input-field">
@@ -425,7 +443,9 @@
 						}}</label>
 						<input
 							id="objection-period"
-							v-model.number="settings.publication_objection_period_days"
+							v-model.number="
+								settings.publication_objection_period_days
+							"
 							type="number"
 							min="1"
 							max="365"
@@ -482,8 +502,13 @@
 					<NcNoteCard :type="qpdfStatus.available ? 'success' : 'warning'">
 						{{
 							qpdfStatus.available
-								? t('filinq', 'qpdf is installed: {version}', { version: qpdfStatus.version || 'unknown' })
-								: t('filinq', 'qpdf is not installed. Install qpdf on the server to remove the password of a locked PDF.')
+								? t('filinq', 'qpdf is installed: {version}', {
+										version: qpdfStatus.version || 'unknown',
+									})
+								: t(
+										'filinq',
+										'qpdf is not installed. Install qpdf on the server to remove the password of a locked PDF.',
+									)
 						}}
 					</NcNoteCard>
 				</div>
@@ -581,9 +606,13 @@
 				<div class="setting-item" data-testid="verapdf-status">
 					<NcNoteCard v-if="veraPdfStatus.available" type="success">
 						{{
-							t('filinq', 'The PDF/A validator is installed: {version}', {
-								version: veraPdfStatus.version,
-							})
+							t(
+								'filinq',
+								'The PDF/A validator is installed: {version}',
+								{
+									version: veraPdfStatus.version,
+								},
+							)
 						}}
 					</NcNoteCard>
 					<NcNoteCard v-else-if="!veraPdfStatus.enabled" type="info">
@@ -608,7 +637,10 @@
 			<NcSettingsSection
 				:name="t('filinq', 'Metadata Enrichment')"
 				:description="
-					t('filinq', 'Configure automatic metadata enrichment for documents')
+					t(
+						'filinq',
+						'Configure automatic metadata enrichment for documents',
+					)
 				">
 				<SettingSwitchRow
 					v-model="settings.enable_language_detection"
@@ -668,12 +700,19 @@
 					data-testid="settings-brp-lookup" />
 				<div class="setting-item">
 					<NcTextField
-						:modelValue="String(settings.extraction_unattended_threshold)"
+						:modelValue="
+							String(settings.extraction_unattended_threshold)
+						"
 						type="number"
 						min="0.6"
 						max="1"
 						step="0.01"
-						:label="t('filinq', 'Confidence for unattended receipts and invoices')"
+						:label="
+							t(
+								'filinq',
+								'Confidence for unattended receipts and invoices',
+							)
+						"
 						:error="!!unattendedThresholdError"
 						:helperText="
 							unattendedThresholdError
@@ -683,7 +722,9 @@
 							)
 						"
 						data-testid="settings-unattended-threshold"
-						@update:modelValue="settings.extraction_unattended_threshold = $event" />
+						@update:modelValue="
+							settings.extraction_unattended_threshold = $event
+						" />
 				</div>
 			</NcSettingsSection>
 
@@ -793,7 +834,12 @@
 								{{ t('filinq', 'SES: Simple Electronic Signature') }}
 							</option>
 							<option value="AdES">
-								{{ t('filinq', 'AdES: Advanced Electronic Signature') }}
+								{{
+									t(
+										'filinq',
+										'AdES: Advanced Electronic Signature',
+									)
+								}}
 							</option>
 							<option value="QES">
 								{{
@@ -877,13 +923,23 @@
 			<NcSettingsSection
 				v-if="isAdmin"
 				:name="t('filinq', 'Archiefbeheer')"
-				:description="t('filinq', 'Where OpenRegister looks up selectielijst categories and keeps its destruction lists.')">
+				:description="
+					t(
+						'filinq',
+						'Where OpenRegister looks up selectielijst categories and keeps its destruction lists.',
+					)
+				">
 				<ArchivalWiringSettings :registers="availableRegisters" />
 			</NcSettingsSection>
 
 			<NcSettingsSection
 				:name="t('filinq', 'Woo refusal grounds')"
-				:description="t('filinq', 'Where the Woo refusal grounds used for redaction come from.')">
+				:description="
+					t(
+						'filinq',
+						'Where the Woo refusal grounds used for redaction come from.',
+					)
+				">
 				<RefusalGroundsSource />
 			</NcSettingsSection>
 
@@ -997,7 +1053,9 @@
 							}}
 						</div>
 						<div class="processing-export-actions">
-							<NcButton variant="primary" @click="openProcessingExport">
+							<NcButton
+								variant="primary"
+								@click="openProcessingExport">
 								<template #icon>
 									<FileExportOutline :size="20" />
 								</template>
@@ -1121,10 +1179,7 @@ function anonymisationActivity() {
 			'Pseudonymise / redact personal data detected in documents for Wet Open Overheid publication.',
 		),
 
-		retention: t(
-			'filinq',
-			'P7Y (selectielijst category to be confirmed)',
-		),
+		retention: t('filinq', 'P7Y (selectielijst category to be confirmed)'),
 	}
 }
 
@@ -1178,10 +1233,7 @@ function signingActivity() {
 			'Maintain a tamper-evident audit trail of electronic signing activities.',
 		),
 
-		retention: t(
-			'filinq',
-			'P10Y (Archiefwet 1995 selectielijst cat. 5.1.3)',
-		),
+		retention: t('filinq', 'P10Y (Archiefwet 1995 selectielijst cat. 5.1.3)'),
 	}
 }
 
@@ -1284,9 +1336,13 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-groups-its-sections-in-tabs
 		 */
 		breadcrumbs() {
-			const open = this.tabs.find((tab) => tab.id === this.activeTab) || this.tabs[0]
+			const open =
+				this.tabs.find((tab) => tab.id === this.activeTab) || this.tabs[0]
 			return [
-				{ label: t('filinq', 'Administration settings'), href: generateUrl('/settings/admin') },
+				{
+					label: t('filinq', 'Administration settings'),
+					href: generateUrl('/settings/admin'),
+				},
 				{ label: 'Filinq' },
 				{ label: open.label },
 			]
@@ -1299,7 +1355,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/tasks.md#task-3.3
 		 */
 		unattendedThresholdError() {
-			const raw = String(this.settings.extraction_unattended_threshold ?? '').trim()
+			const raw = String(
+				this.settings.extraction_unattended_threshold ?? '',
+			).trim()
 			const value = Number(raw)
 			if (raw === '' || !Number.isFinite(value) || value < 0.6 || value > 1) {
 				return t('filinq', 'Choose a value between 0.6 and 1.0.')
@@ -1464,7 +1522,9 @@ export default {
 		 */
 		fetchAll() {
 			this.loading = true
-			fetch('/index.php/apps/filinq/api/settings?include=registers', { method: 'GET' })
+			fetch('/index.php/apps/filinq/api/settings?include=registers', {
+				method: 'GET',
+			})
 				.then((response) => response.json())
 				.then((data) => {
 					this.openRegisterInstalled = data.openRegisters
@@ -1495,7 +1555,8 @@ export default {
 						data.enable_inbound_classification ?? true
 					this.settings.ocr_enabled = data.ocr_enabled ?? true
 					this.settings.ocr_on_arrival = data.ocr_on_arrival ?? true
-					this.settings['intake.brp_lookup_enabled'] = data['intake.brp_lookup_enabled'] === true
+					this.settings['intake.brp_lookup_enabled'] =
+						data['intake.brp_lookup_enabled'] === true
 					this.settings.ocr_dpi = data.ocr_dpi ?? 300
 					// Signing settings
 					this.settings.signing_enabled =
@@ -1520,9 +1581,11 @@ export default {
 						data['anonymisation.output_subfolder_name'] || 'anonymised'
 					this.settings['filinq.review.certain_from'] =
 						data['filinq.review.certain_from'] ?? 0.85
-					this.settings.redaction_four_eyes = ['woo', 'always', 'off'].includes(
-						data.redaction_four_eyes,
-					)
+					this.settings.redaction_four_eyes = [
+						'woo',
+						'always',
+						'off',
+					].includes(data.redaction_four_eyes)
 						? data.redaction_four_eyes
 						: 'woo'
 					this.settings['woo.default_publisher'] =
@@ -1656,7 +1719,10 @@ export default {
 
 			fetch('/index.php/apps/filinq/api/settings', {
 				method: 'POST',
-				headers: { requesttoken: getRequestToken(), 'Content-Type': 'application/json' },
+				headers: {
+					requesttoken: getRequestToken(),
+					'Content-Type': 'application/json',
+				},
 				body: JSON.stringify(payload),
 			})
 				.then((response) => response.json())
@@ -1728,7 +1794,12 @@ export default {
 
 				ocr_enabled: this.settings.ocr_enabled ? '1' : '0',
 				ocr_on_arrival: this.settings.ocr_on_arrival ? '1' : '0',
-				'intake.brp_lookup_enabled': this.settings['intake.brp_lookup_enabled'] ? '1' : '0',
+				'intake.brp_lookup_enabled': this.settings[
+					'intake.brp_lookup_enabled'
+				]
+					? '1'
+					: '0',
+
 				ocr_languages: ocrLangs,
 				ocr_dpi: String(this.settings.ocr_dpi),
 				signing_enabled: this.settings.signing_enabled ? '1' : '0',
@@ -1761,10 +1832,15 @@ export default {
 					this.settings['anonymisation.output_subfolder_name'],
 
 				// Refused by the backend below OpenRegister's detection floor.
-				'filinq.review.certain_from': Number(this.settings['filinq.review.certain_from']),
+				'filinq.review.certain_from': Number(
+					this.settings['filinq.review.certain_from'],
+				),
+
 				redaction_four_eyes: this.settings.redaction_four_eyes || 'woo',
 
-				'woo.default_publisher': (this.settings['woo.default_publisher'] || '').trim(),
+				'woo.default_publisher': (
+					this.settings['woo.default_publisher'] || ''
+				).trim(),
 
 				// Sent as an object; the backend json-encodes it for storage.
 				'filinq.grondslagen.entity_type_bases': this.entityTypeBases,
@@ -1801,7 +1877,10 @@ export default {
 
 			fetch('/index.php/apps/filinq/api/settings', {
 				method: 'POST',
-				headers: { requesttoken: getRequestToken(), 'Content-Type': 'application/json' },
+				headers: {
+					requesttoken: getRequestToken(),
+					'Content-Type': 'application/json',
+				},
 				body: JSON.stringify(payload),
 			})
 				.then(async (response) => {

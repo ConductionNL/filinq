@@ -27,6 +27,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Filinq\BackgroundJob\UploadFragmentReaperJob;
+use OCA\Filinq\Kernel\Contracts\DocumentShareServiceInterface;
 use OCA\Filinq\Service\CaseArchiveService;
 use OCA\Filinq\Service\CaseArchiveWriter;
 use OCA\Filinq\Service\ConfidentialityLabelService;
@@ -54,7 +55,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.2
  */
-class DocumentShareService {
+class DocumentShareService implements DocumentShareServiceInterface {
 
 	/**
 	 * Days a link stays open when the sharer picks nothing else.

@@ -668,7 +668,7 @@ test.describe('anonymization-entity-review — review table UI', () => {
 		// since changing the selection asks for a new check.
 		const checkPerFile = page.getByRole('region', { name: 'Check per file' })
 		const marks = checkPerFile.getByRole('button', { name: 'Mark as checked' })
-		while (await marks.count() > 0) {
+		while ((await marks.count()) > 0) {
 			const before = await marks.count()
 			await marks.first().click()
 			await expect(marks).toHaveCount(before - 1)

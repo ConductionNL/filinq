@@ -99,7 +99,9 @@ export function formatGroupCounts(value, _row, _property, options = {}) {
 				declared ?? Object.keys(group).filter((key) => key !== countKey)
 			const name = keys
 				.map((key) =>
-					titled[key] ? titleOf(titled[key], group[key]) : textOf(group[key]),
+					titled[key]
+						? titleOf(titled[key], group[key])
+						: textOf(group[key]),
 				)
 				.filter((text) => text !== '')
 				.join(' / ')
@@ -128,7 +130,11 @@ export function formatRowField(_value, row, _property, options = {}) {
 	}
 	let current = row
 	for (const segment of path.split('.')) {
-		if (current === null || typeof current !== 'object' || Array.isArray(current)) {
+		if (
+			current === null
+			|| typeof current !== 'object'
+			|| Array.isArray(current)
+		) {
 			return ''
 		}
 		current = current[segment]

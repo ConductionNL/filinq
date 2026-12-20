@@ -59,7 +59,9 @@ verdict and never claims the document is certified.
 						class="pdfua-report__checks"
 						data-testid="pdfua-failed-checks">
 						<caption class="hidden-visually">
-							{{ t('filinq', 'Matterhorn checkpoints that failed') }}
+							{{
+								t('filinq', 'Matterhorn checkpoints that failed')
+							}}
 						</caption>
 						<thead>
 							<tr>
@@ -75,7 +77,9 @@ verdict and never claims the document is certified.
 							</tr>
 						</thead>
 						<tbody>
-							<tr v-for="failed in failedChecks" :key="failed.checkpoint">
+							<tr
+								v-for="failed in failedChecks"
+								:key="failed.checkpoint">
 								<td>{{ failed.clause }}</td>
 								<td>{{ failed.testNumber }}</td>
 								<td>{{ failed.checkpoint }}</td>
@@ -98,8 +102,16 @@ verdict and never claims the document is certified.
 					data-testid="pdfua-heuristics">
 					<h3>{{ t('filinq', 'Quick check') }}</h3>
 					<ul class="pdfua-report__heuristic-list">
-						<li v-for="finding in heuristicFindings" :key="finding.checkId">
-							{{ t('filinq', finding.message || '', finding.params || {}) }}
+						<li
+							v-for="finding in heuristicFindings"
+							:key="finding.checkId">
+							{{
+								t(
+									'filinq',
+									finding.message || '',
+									finding.params || {},
+								)
+							}}
 						</li>
 					</ul>
 				</section>
@@ -111,13 +123,13 @@ verdict and never claims the document is certified.
 					{{
 						regenerated.replaced
 							? t(
-								'filinq',
-								'A new accessible version was stored. It conforms to PDF/UA-1 according to the validator.',
-							)
+									'filinq',
+									'A new accessible version was stored. It conforms to PDF/UA-1 according to the validator.',
+								)
 							: t(
-								'filinq',
-								'The new copy still does not conform to PDF/UA-1, so it was discarded. The document is unchanged.',
-							)
+									'filinq',
+									'The new copy still does not conform to PDF/UA-1, so it was discarded. The document is unchanged.',
+								)
 					}}
 				</NcNoteCard>
 			</template>
@@ -268,7 +280,10 @@ export default {
 			} catch (e) {
 				this.error =
 					e?.response?.data?.error
-					|| t('filinq', 'The document could not be checked against PDF/UA.')
+					|| t(
+						'filinq',
+						'The document could not be checked against PDF/UA.',
+					)
 			} finally {
 				this.checking = false
 			}
@@ -290,7 +305,10 @@ export default {
 			} catch (e) {
 				this.error =
 					e?.response?.data?.error
-					|| t('filinq', 'The document could not be made accessible. Try again later.')
+					|| t(
+						'filinq',
+						'The document could not be made accessible. Try again later.',
+					)
 			} finally {
 				this.regenerating = false
 			}
@@ -356,5 +374,4 @@ export default {
 	list-style: disc;
 	padding-inline-start: 20px;
 }
-
 </style>

@@ -103,7 +103,7 @@ class BridgeService {
 	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge
 	 */
 	public function sources(): array {
-		$now = DateTimeImmutable::createFromMutable($this->time->getDateTime('now', new DateTimeZone('UTC')));
+		$now = new DateTimeImmutable($this->time->getDateTime('now', new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.uP'));
 		$sources = [];
 		foreach ($this->search(schema: self::SCHEMA_SOURCE, filters: []) as $source) {
 			$sources[] = $source + ['health' => self::health(source: $source, now: $now)];

@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Controller;
 
 use Exception;
-use OCA\Filinq\Service\OfficeTemplate\TextFragmentService;
+use OCA\Filinq\Kernel\Contracts\TextFragmentServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -59,7 +59,7 @@ class TextFragmentsController extends Controller {
 	 *
 	 * @param string                 $appName        The application name.
 	 * @param IRequest               $request        The request.
-	 * @param TextFragmentService    $fragments      The fragments.
+	 * @param TextFragmentServiceInterface    $fragments      The fragments.
 	 * @param TemplateRequestHandler $requestHandler Shapes error responses.
 	 * @param IUserSession           $userSession    The signed-in user.
 	 *
@@ -68,7 +68,7 @@ class TextFragmentsController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly TextFragmentService $fragments,
+		private readonly TextFragmentServiceInterface $fragments,
 		private readonly TemplateRequestHandler $requestHandler,
 		private readonly IUserSession $userSession,
 	) {
@@ -84,6 +84,10 @@ class TextFragmentsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt the fragments are listed through OpenRegister with RBAC and
+	 *       multitenancy on (TemplatesRegisterObjects::search()), so a caller
+	 *       sees only the textFragment objects the schema lets them read.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-reusable-text-fragments-bouwstenen-resolve-in-templates-req-ddota-004
 	 */
@@ -112,6 +116,10 @@ class TextFragmentsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt the fragment is read through OpenRegister with RBAC and
+	 *       multitenancy on (TemplatesRegisterObjects::get()), so a caller who
+	 *       may not read it gets a 404.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-reusable-text-fragments-bouwstenen-resolve-in-templates-req-ddota-004
 	 */
@@ -161,6 +169,10 @@ class TextFragmentsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt the fragment is read and then deleted through OpenRegister with
+	 *       RBAC and multitenancy on (TemplatesRegisterObjects::delete()), so
+	 *       the textFragment schema's authorisation decides who may delete it.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-reusable-text-fragments-bouwstenen-resolve-in-templates-req-ddota-004
 	 */

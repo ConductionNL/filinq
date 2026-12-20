@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Filinq\Service\Review\ScopeRedactionService
  * @covers \OCA\Filinq\Service\Review\ScopeDecisionRefusedException
+ * @uses \OCA\Filinq\Service\Review\DocumentPageCounter
  */
 class ScopeRedactionServiceTest extends TestCase {
 

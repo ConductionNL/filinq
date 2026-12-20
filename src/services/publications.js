@@ -124,6 +124,9 @@ export async function downloadPublication(id) {
  * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-3.3
  */
 export async function acceptDownloadAgreement(document, version) {
-	const response = await axios.post(generateUrl('/apps/filinq/api/redaction/agreement/accept'), { document, version })
+	const response = await axios.post(
+		generateUrl('/apps/filinq/api/redaction/agreement/accept'),
+		{ document, version },
+	)
 	return response.data
 }

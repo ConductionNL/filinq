@@ -10,7 +10,9 @@
 
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-vi.mock('@nextcloud/axios', () => ({ default: { get: () => Promise.reject(new Error('no network')) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: () => Promise.reject(new Error('no network')) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 import {
@@ -75,13 +77,23 @@ describe('cell formatters', () => {
 			{ schema: 12, classification: '1.1', count: 3 },
 			{ schema: 14, classification: '2.1', count: 1 },
 		]
-		const options = { keys: ['schema', 'classification'], titles: { schema: 'schemas' } }
+		const options = {
+			keys: ['schema', 'classification'],
+			titles: { schema: 'schemas' },
+		}
 
-		expect(formatGroupCounts(groups, {}, {}, options)).toBe('12 / 1.1: 3; 14 / 2.1: 1')
+		expect(formatGroupCounts(groups, {}, {}, options)).toBe(
+			'12 / 1.1: 3; 14 / 2.1: 1',
+		)
 		await new Promise((resolve) => setTimeout(resolve, 0))
 
-		expect(formatGroupCounts(groups, {}, {}, options)).toBe('Brief / 1.1: 3; 14 / 2.1: 1')
-		expect(asked).toEqual([['schemas', '12'], ['schemas', '14']])
+		expect(formatGroupCounts(groups, {}, {}, options)).toBe(
+			'Brief / 1.1: 3; 14 / 2.1: 1',
+		)
+		expect(asked).toEqual([
+			['schemas', '12'],
+			['schemas', '14'],
+		])
 	})
 
 	it('ignores a title kind it does not know and writes the value as it is', () => {
@@ -90,16 +102,25 @@ describe('cell formatters', () => {
 		})
 
 		expect(
-			formatGroupCounts([{ schema: 12, count: 1 }], {}, {}, { titles: { schema: 'objects' } }),
+			formatGroupCounts(
+				[{ schema: 12, count: 1 }],
+				{},
+				{},
+				{ titles: { schema: 'objects' } },
+			),
 		).toBe('12: 1')
-		expect(formatGroupCounts([{ schema: 12, count: 1 }], {}, {}, { titles: null })).toBe('12: 1')
+		expect(
+			formatGroupCounts([{ schema: 12, count: 1 }], {}, {}, { titles: null }),
+		).toBe('12: 1')
 	})
 
 	it('names the schema on the certificates page by its title', () => {
 		const page = effectiveManifest().pages.find(
 			(entry) => entry.id === 'DestructionCertificates',
 		)
-		const column = page.config.columns.find((entry) => entry.formatter === 'groupCounts')
+		const column = page.config.columns.find(
+			(entry) => entry.formatter === 'groupCounts',
+		)
 
 		expect(column.formatterOptions.titles).toEqual({ schema: 'schemas' })
 	})
@@ -127,7 +148,11 @@ describe('cell formatters', () => {
 			'/apps/openregister/api/archival/certificates',
 		)
 		expect(named).toEqual(['date', 'groupCounts', 'joinedList', 'joinedList'])
-		expect(Object.keys(CELL_FORMATTERS)).toEqual(['joinedList', 'groupCounts', 'rowField'])
+		expect(Object.keys(CELL_FORMATTERS)).toEqual([
+			'joinedList',
+			'groupCounts',
+			'rowField',
+		])
 		const app = readFileSync(
 			new URL('../../src/App.vue', import.meta.url),
 			'utf8',
@@ -137,35 +162,57 @@ describe('cell formatters', () => {
 	})
 
 	it('reads a value further down the row by its dotted path', () => {
-		const row = { retention: { archiefactiedatum: '2020-01-01', bewaartermijn: 20 } }
+		const row = {
+			retention: { archiefactiedatum: '2020-01-01', bewaartermijn: 20 },
+		}
 
-		expect(formatRowField(undefined, row, {}, { path: 'retention.archiefactiedatum' })).toBe('2020-01-01')
-		expect(formatRowField(undefined, row, {}, { path: 'retention.bewaartermijn' })).toBe('20')
+		expect(
+			formatRowField(
+				undefined,
+				row,
+				{},
+				{ path: 'retention.archiefactiedatum' },
+			),
+		).toBe('2020-01-01')
+		expect(
+			formatRowField(undefined, row, {}, { path: 'retention.bewaartermijn' }),
+		).toBe('20')
 	})
 
 	it('writes nothing when the path leads nowhere, to no scalar, or is not given', () => {
 		const row = { retention: { classification: ['1.1'] }, name: 'x' }
 
-		expect(formatRowField(undefined, row, {}, { path: 'retention.missing' })).toBe('')
+		expect(
+			formatRowField(undefined, row, {}, { path: 'retention.missing' }),
+		).toBe('')
 		expect(formatRowField(undefined, row, {}, { path: 'name.deeper' })).toBe('')
-		expect(formatRowField(undefined, row, {}, { path: 'retention.classification' })).toBe('')
+		expect(
+			formatRowField(undefined, row, {}, { path: 'retention.classification' }),
+		).toBe('')
 		expect(formatRowField(undefined, row, {}, { path: 'retention' })).toBe('')
 		expect(formatRowField(undefined, row, {}, {})).toBe('')
 		expect(formatRowField(undefined, null, {}, { path: 'name' })).toBe('')
 	})
 
 	it('lists the records due for transfer from OpenRegister, the dates read by path', () => {
-		const page = effectiveManifest().pages.find((entry) => entry.id === 'TransferDue')
+		const page = effectiveManifest().pages.find(
+			(entry) => entry.id === 'TransferDue',
+		)
 
 		expect(page.type).toBe('index')
 		expect(page.route).toBe('/transfer-due')
 		expect(page.config.entitySource).toBe('endpoint')
-		expect(page.config.sourceConfig.url).toBe('/apps/openregister/api/transfers/eligible')
+		expect(page.config.sourceConfig.url).toBe(
+			'/apps/openregister/api/transfers/eligible',
+		)
 		expect(page.config.sourceConfig.rowsPath).toBe('results')
 		const byPath = page.config.columns
 			.filter((column) => column.formatter === 'rowField')
 			.map((column) => column.formatterOptions.path)
-		expect(byPath).toEqual(['retention.archiefactiedatum', 'retention.classification'])
+		expect(byPath).toEqual([
+			'retention.archiefactiedatum',
+			'retention.classification',
+		])
 		const keys = page.config.columns.map((column) => column.key)
 		expect(new Set(keys).size).toBe(keys.length)
 	})

@@ -58,6 +58,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Filinq\Service\ScanBatchRepository::class)]
 #[UsesClass(\OCA\Filinq\Service\StoredRecordFields::class)]
 #[UsesClass(\OCA\Filinq\Service\Support\LanguageMapText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DocumentCopyAudit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\FinalDocumentRows::class)]
 class DocumentCopyServiceTest extends TestCase {
 
 	/**
@@ -141,6 +143,8 @@ class DocumentCopyServiceTest extends TestCase {
 		$source->method('getName')->willReturn('Samengevoegd.pdf');
 		$source->method('getContent')->willReturn('%PDF-merged');
 		$source->method('isReadable')->willReturn(true);
+		// A copy leaves the original where it is.
+		$source->expects($this->never())->method('delete');
 
 		$copy = $this->createMock(File::class);
 		$copy->method('getId')->willReturn(99);
@@ -197,8 +201,7 @@ class DocumentCopyServiceTest extends TestCase {
 			documents: new FinalDocumentRepository($resolver, $this->createMock(LoggerInterface::class)),
 			rootFolder: $root,
 			userSession: $session,
-			auditTrail: $audit,
-			logger: ($options['logger'] ?? $this->createMock(LoggerInterface::class))
+			audits: new \OCA\Filinq\Service\DocumentCopyAudit($resolver, $audit, ($options['logger'] ?? $this->createMock(LoggerInterface::class)))
 		);
 
 	}//end service()

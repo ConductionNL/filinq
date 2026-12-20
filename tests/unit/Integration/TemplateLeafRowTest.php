@@ -34,7 +34,7 @@ class TemplateLeafRowTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnArrayTemplateKeepsFourFields(): void {
-		$row = TemplateLeafRow::fromTemplate(template: ['id' => 7, 'name' => 'Brief', 'format' => 'docx', 'description' => 'D', 'secret' => 'x']);
+		$row = (new TemplateLeafRow())->fromTemplate(template: ['id' => 7, 'name' => 'Brief', 'format' => 'docx', 'description' => 'D', 'secret' => 'x']);
 
 		self::assertSame(expected: ['id' => '7', 'name' => 'Brief', 'format' => 'docx', 'description' => 'D'], actual: $row);
 	}//end testAnArrayTemplateKeepsFourFields()
@@ -48,6 +48,6 @@ class TemplateLeafRowTest extends TestCase {
 		$template = new \stdClass();
 		$template->uuid = 'u-1';
 
-		self::assertSame(expected: ['id' => 'u-1', 'name' => '', 'format' => '', 'description' => ''], actual: TemplateLeafRow::fromTemplate(template: $template));
+		self::assertSame(expected: ['id' => 'u-1', 'name' => '', 'format' => '', 'description' => ''], actual: (new TemplateLeafRow())->fromTemplate(template: $template));
 	}//end testAnObjectTemplateFallsBackToUuid()
 }//end class

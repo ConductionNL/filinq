@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\EventListener;
 
 use OCA\Filinq\Event\Webhook\DocumentSignedEvent;
-use OCA\Filinq\Service\Audit\DocumentActionAudit;
+use OCA\Filinq\Kernel\Contracts\DocumentActionAuditInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Events\Node\AbstractNodeEvent;
@@ -60,13 +60,13 @@ class DocumentFileActionListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param DocumentActionAudit $audit  The document trail.
+	 * @param DocumentActionAuditInterface $audit  The document trail.
 	 * @param LoggerInterface     $logger Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly DocumentActionAudit $audit,
+		private readonly DocumentActionAuditInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
 

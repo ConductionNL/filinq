@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Kernel\Contracts\DocumentObjectServiceResolverInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
-use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Container\ContainerInterface;
@@ -59,7 +59,7 @@ class FormDocumentFiling {
 	 *
 	 * @var string
 	 */
-	public const DEFAULT_SCHEMA = 'document';
+	public const DEFAULT_SCHEMA = 'managedDocument';
 
 	/**
 	 * The answer for a reference that does not resolve or that the caller may not read.
@@ -85,7 +85,7 @@ class FormDocumentFiling {
 	/**
 	 * Constructor.
 	 *
-	 * @param DocumentObjectServiceResolver $objects   Resolver for OpenRegister's ObjectService.
+	 * @param DocumentObjectServiceResolverInterface $objects   Resolver for OpenRegister's ObjectService.
 	 * @param ContainerInterface            $container Resolves OpenRegister's FileService.
 	 * @param DocumentServiceInterface      $documents filinq's template render.
 	 * @param LoggerInterface               $logger    Logger for diagnostics.
@@ -93,7 +93,7 @@ class FormDocumentFiling {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly DocumentObjectServiceResolver $objects,
+		private readonly DocumentObjectServiceResolverInterface $objects,
 		private readonly ContainerInterface $container,
 		private readonly DocumentServiceInterface $documents,
 		private readonly LoggerInterface $logger,

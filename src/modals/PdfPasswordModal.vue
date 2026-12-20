@@ -17,7 +17,12 @@ is held only while the dialog is open and is cleared on every close.
 		@closing="close">
 		<form class="pdf-password-modal" @submit.prevent="submit">
 			<p>
-				{{ t('filinq', 'Type the password of the PDF. The original stays as it is; an unlocked copy is saved beside it.') }}
+				{{
+					t(
+						'filinq',
+						'Type the password of the PDF. The original stays as it is; an unlocked copy is saved beside it.',
+					)
+				}}
 			</p>
 			<NcPasswordField
 				v-model="password"
@@ -32,7 +37,11 @@ is held only while the dialog is open and is cleared on every close.
 				variant="primary"
 				:disabled="busy || password === ''"
 				data-testid="pdf-password-submit">
-				{{ busy ? t('filinq', 'Removing password…') : t('filinq', 'Remove password') }}
+				{{
+					busy
+						? t('filinq', 'Removing password…')
+						: t('filinq', 'Remove password')
+				}}
 			</NcButton>
 		</form>
 	</CnDialog>
@@ -41,7 +50,11 @@ is held only while the dialog is open and is cleared on every close.
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
-import { removeIntakePassword, removePassword, removePasswordError } from '../services/pdfPassword.js'
+import {
+	removeIntakePassword,
+	removePassword,
+	removePasswordError,
+} from '../services/pdfPassword.js'
 
 export default {
 	name: 'PdfPasswordModal',
@@ -67,7 +80,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-intake-pdf-password-removal/tasks.md#2-screens
 		 */
 		async submit() {
-			if (this.busy || this.password === '' || (!this.fileId && !this.intakeUuid)) {
+			if (
+				this.busy
+				|| this.password === ''
+				|| (!this.fileId && !this.intakeUuid)
+			) {
 				return
 			}
 			this.busy = true

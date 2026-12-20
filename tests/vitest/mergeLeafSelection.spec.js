@@ -13,10 +13,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createInstance, loadSfcOptions } from './sfc/sfcOptions.js'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => '[t] ' + text.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')),
+	translate: (app, text, vars) =>
+		'[t] ' + text.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')),
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (_, k) => String(params[k])),
+	generateUrl: (url, params = {}) =>
+		'/index.php' + url.replace(/\{(\w+)\}/g, (_, k) => String(params[k])),
 }))
 
 const calls = []
@@ -28,8 +30,15 @@ const calls = []
  * @return {Promise<object>} The instance.
  */
 async function leaf(state = {}) {
-	const options = await loadSfcOptions(join(import.meta.dirname, '../../src/integrations/CnFilinqMergeToPdfWidget.vue'))
-	const vm = createInstance(options, { props: { register: 'zaken', schema: 'zaak', objectId: 'z-1' } })
+	const options = await loadSfcOptions(
+		join(
+			import.meta.dirname,
+			'../../src/integrations/CnFilinqMergeToPdfWidget.vue',
+		),
+	)
+	const vm = createInstance(options, {
+		props: { register: 'zaken', schema: 'zaak', objectId: 'z-1' },
+	})
 	vm.requestToken = () => 'token-1'
 	return Object.assign(vm, state)
 }
@@ -92,14 +101,24 @@ describe('merge leaf: selection', () => {
 
 	it('builds the payload in the chosen order, bound to the host object', async () => {
 		const vm = await leaf({
-			rows: [{ fileId: 1, name: 'a.pdf' }, { fileId: 2, name: 'b.pdf' }],
+			rows: [
+				{ fileId: 1, name: 'a.pdf' },
+				{ fileId: 2, name: 'b.pdf' },
+			],
 			selection: [2, 1, 99],
 			bookmarks: false,
 		})
 		const payload = vm.mergePayload()
-		expect(payload.inputs).toEqual([{ fileId: 2, label: 'b.pdf' }, { fileId: 1, label: 'a.pdf' }])
+		expect(payload.inputs).toEqual([
+			{ fileId: 2, label: 'b.pdf' },
+			{ fileId: 1, label: 'a.pdf' },
+		])
 		expect(payload.options).toEqual({ bookmarks: false })
-		expect(payload.hostObject).toEqual({ register: 'zaken', schema: 'zaak', id: 'z-1' })
+		expect(payload.hostObject).toEqual({
+			register: 'zaken',
+			schema: 'zaak',
+			id: 'z-1',
+		})
 	})
 })
 
@@ -115,8 +134,13 @@ describe('merge leaf: cover templates', () => {
 		const vm = await leaf()
 		await vm.loadTemplates()
 		expect(calls[0].url).toBe('/index.php/apps/filinq/api/templates')
-		expect(calls[0].init).toEqual({ headers: { requesttoken: 'token-1', Accept: 'application/json' } })
-		expect(vm.templates).toEqual([{ ref: 'u-1', name: 'Voorblad' }, { ref: '4', name: '' }])
+		expect(calls[0].init).toEqual({
+			headers: { requesttoken: 'token-1', Accept: 'application/json' },
+		})
+		expect(vm.templates).toEqual([
+			{ ref: 'u-1', name: 'Voorblad' },
+			{ ref: '4', name: '' },
+		])
 	})
 
 	it('offers no templates when the answer has no list', async () => {
@@ -153,7 +177,9 @@ describe('merge leaf: describe', () => {
 
 	it('treats a 200 without a result file as a failure with its last error', async () => {
 		const vm = await leaf()
-		expect(vm.describe(200, { status: 'failed', lastError: 'Corrupt input' })).toEqual({
+		expect(
+			vm.describe(200, { status: 'failed', lastError: 'Corrupt input' }),
+		).toEqual({
 			failed: true,
 			message: '[t] The merge failed: Corrupt input',
 			link: '',
@@ -162,7 +188,9 @@ describe('merge leaf: describe', () => {
 
 	it('falls back to a generic reason', async () => {
 		const vm = await leaf()
-		expect(vm.describe(500, {}).message).toBe('[t] The merge failed: [t] no reason was given')
+		expect(vm.describe(500, {}).message).toBe(
+			'[t] The merge failed: [t] no reason was given',
+		)
 	})
 
 	it('reads the documents and the templates when mounted', async () => {
@@ -180,23 +208,36 @@ describe('merge leaf: describe', () => {
 describe('merge leaf: copy the finished PDF to another record', () => {
 	it('copies the result from this record to the one the form names', async () => {
 		answerWith(200, { fileId: 99 })
-		const vm = await leaf({ outcome: { failed: false, message: '', link: '', fileId: 77 }, copyForm: { register: 'zaken', schema: 'zaak', id: 'z-2' } })
+		const vm = await leaf({
+			outcome: { failed: false, message: '', link: '', fileId: 77 },
+			copyForm: { register: 'zaken', schema: 'zaak', id: 'z-2' },
+		})
 		await vm.copyMergedPdf()
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-documents/copy?fileId=77&sourceRegister=zaken&sourceSchema=zaak&sourceId=z-1&register=zaken&schema=zaak&id=z-2')
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-documents/copy?fileId=77&sourceRegister=zaken&sourceSchema=zaak&sourceId=z-1&register=zaken&schema=zaak&id=z-2',
+		)
 		expect(calls[0].init.method).toBe('POST')
 		expect(vm.copyMessage).toBe('[t] The PDF is now also on the other record.')
 	})
 
 	it('says so when the other record may not be written', async () => {
 		answerWith(403, { error: 'no' })
-		const vm = await leaf({ outcome: { failed: false, message: '', link: '', fileId: 77 }, copyForm: { register: 'zaken', schema: 'zaak', id: 'z-2' } })
+		const vm = await leaf({
+			outcome: { failed: false, message: '', link: '', fileId: 77 },
+			copyForm: { register: 'zaken', schema: 'zaak', id: 'z-2' },
+		})
 		await vm.copyMergedPdf()
-		expect(vm.copyMessage).toBe('[t] You may not copy this document to that record.')
+		expect(vm.copyMessage).toBe(
+			'[t] You may not copy this document to that record.',
+		)
 	})
 
 	it('asks nothing while the form does not name a whole record', async () => {
 		answerWith(200, {})
-		const vm = await leaf({ outcome: { failed: false, message: '', link: '', fileId: 77 }, copyForm: { register: 'zaken', schema: 'zaak', id: '' } })
+		const vm = await leaf({
+			outcome: { failed: false, message: '', link: '', fileId: 77 },
+			copyForm: { register: 'zaken', schema: 'zaak', id: '' },
+		})
 		await vm.copyMergedPdf()
 		expect(calls).toHaveLength(0)
 	})

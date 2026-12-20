@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\MdtoTransferServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -49,7 +50,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/specs/tmlo-mdto-metadata/spec.md#requirement-e-depot-handoff-rides-openregisters-transfer-stack-req-ddtmm-006
  */
-class MdtoTransferService {
+class MdtoTransferService implements MdtoTransferServiceInterface {
 
 	/**
 	 * OpenRegister's e-depot services.

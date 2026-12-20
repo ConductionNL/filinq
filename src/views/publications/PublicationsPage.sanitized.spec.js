@@ -12,13 +12,38 @@ import PublicationsPage from './PublicationsPage.vue'
 import { renderStubbed } from '../../../tests/jest/renderGolden.js'
 
 // The record is set by the test; every request stays pending so nothing overwrites it.
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(() => new Promise(() => {})), put: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: {
+		get: jest.fn(() => new Promise(() => {})),
+		put: jest.fn(),
+		post: jest.fn(),
+	},
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-jest.mock('@nextcloud/vue', () => ({ NcButton: {}, NcEmptyContent: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcTextField: {}, NcDialog: {}, NcCheckboxRadioSwitch: {}, NcSelect: {} }))
-jest.mock('@conduction/nextcloud-vue', () => ({ CnStatusBadge: {}, CnDialogActions: {} }))
+jest.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcTextField: {},
+	NcDialog: {},
+	NcCheckboxRadioSwitch: {},
+	NcSelect: {},
+}))
+jest.mock('@conduction/nextcloud-vue', () => ({
+	CnStatusBadge: {},
+	CnDialogActions: {},
+}))
 
-const RECORD = { uuid: 'r-1', status: 'ready', officieleTitel: 'Besluit', documentFileRef: '42', redactedFileRef: '43' }
+const RECORD = {
+	uuid: 'r-1',
+	status: 'ready',
+	officieleTitel: 'Besluit',
+	documentFileRef: '42',
+	redactedFileRef: '43',
+}
 
 /**
  * The page on one record, with the given sanitized signal.
@@ -28,7 +53,10 @@ const RECORD = { uuid: 'r-1', status: 'ready', officieleTitel: 'Besluit', docume
  */
 async function pageWith(sanitized) {
 	const page = await renderStubbed(PublicationsPage, {
-		globals: { $route: { params: { id: 'r-1' }, query: {} }, $router: { push: jest.fn() } },
+		globals: {
+			$route: { params: { id: 'r-1' }, query: {} },
+			$router: { push: jest.fn() },
+		},
 		data: { record: RECORD, sanitized },
 	})
 	await page.vm.$nextTick()

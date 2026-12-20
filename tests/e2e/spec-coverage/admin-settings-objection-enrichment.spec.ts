@@ -72,9 +72,13 @@ function enrichment(page: Page, name: string) {
 test.describe('admin-settings — WOO objection period', () => {
 	test.setTimeout(120_000)
 
-	test('changing the objection period to 42 days and saving stores 42', async ({ page }) => {
+	test('changing the objection period to 42 days and saving stores 42', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/admin-settings/spec.md#adjust-objection-period-to-42-days
-		await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq', {
+			waitUntil: 'domcontentloaded',
+		})
 		const before = await read(page)
 		try {
 			await write(page, { publication_objection_period_days: '28' })
@@ -84,17 +88,25 @@ test.describe('admin-settings — WOO objection period', () => {
 			await field.fill('42')
 			await expect(field).toHaveValue('42')
 			await saveAll(page)
-			expect(String((await read(page)).publication_objection_period_days)).toBe('42')
+			expect(
+				String((await read(page)).publication_objection_period_days),
+			).toBe('42')
 		} finally {
 			await write(page, {
-				publication_objection_period_days: String(before.publication_objection_period_days ?? '28'),
+				publication_objection_period_days: String(
+					before.publication_objection_period_days ?? '28',
+				),
 			})
 		}
 	})
 
-	test('14 days is accepted and the field points at the 4-week WOO minimum', async ({ page }) => {
+	test('14 days is accepted and the field points at the 4-week WOO minimum', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/admin-settings/spec.md#objection-period-below-minimum
-		await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq', {
+			waitUntil: 'domcontentloaded',
+		})
 		const before = await read(page)
 		try {
 			await write(page, { publication_objection_period_days: '28' })
@@ -110,12 +122,18 @@ test.describe('admin-settings — WOO objection period', () => {
 			// The 1-365 range is the input's, so 14 is a valid value, not an error.
 			await expect(field).toHaveAttribute('min', '1')
 			await expect(field).toHaveAttribute('max', '365')
-			expect(await field.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true)
+			expect(
+				await field.evaluate((el: HTMLInputElement) => el.validity.valid),
+			).toBe(true)
 			await saveAll(page)
-			expect(String((await read(page)).publication_objection_period_days)).toBe('14')
+			expect(
+				String((await read(page)).publication_objection_period_days),
+			).toBe('14')
 		} finally {
 			await write(page, {
-				publication_objection_period_days: String(before.publication_objection_period_days ?? '28'),
+				publication_objection_period_days: String(
+					before.publication_objection_period_days ?? '28',
+				),
 			})
 		}
 	})
@@ -124,7 +142,9 @@ test.describe('admin-settings — WOO objection period', () => {
 test.describe('admin-settings — metadata enrichment toggles', () => {
 	test.setTimeout(120_000)
 
-	test('a settings response without the toggles shows all three switches on', async ({ page }) => {
+	test('a settings response without the toggles shows all three switches on', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/admin-settings/spec.md#all-enrichment-features-enabled-by-default
 		await page.route(SETTINGS, async (route) => {
 			const response = await route.fetch()
@@ -135,14 +155,20 @@ test.describe('admin-settings — metadata enrichment toggles', () => {
 			await route.fulfill({ response, json: body })
 		})
 		await openTab(page, 'documents', /Metadata Enrichment/)
-		await expect(enrichment(page, 'Language Detection')).toBeChecked({ timeout: 30_000 })
+		await expect(enrichment(page, 'Language Detection')).toBeChecked({
+			timeout: 30_000,
+		})
 		await expect(enrichment(page, 'Keyword Extraction')).toBeChecked()
 		await expect(enrichment(page, 'Topic Classification')).toBeChecked()
 	})
 
-	test('switching keyword extraction off and saving stores 0 and leaves the other two on', async ({ page }) => {
+	test('switching keyword extraction off and saving stores 0 and leaves the other two on', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/admin-settings/spec.md#disable-keyword-extraction
-		await page.goto('/index.php/settings/admin/filinq', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq', {
+			waitUntil: 'domcontentloaded',
+		})
 		const before = await read(page)
 		try {
 			await write(page, {
@@ -164,7 +190,9 @@ test.describe('admin-settings — metadata enrichment toggles', () => {
 			await write(page, {
 				enable_language_detection: boolStr(before.enable_language_detection),
 				enable_keyword_extraction: boolStr(before.enable_keyword_extraction),
-				enable_topic_classification: boolStr(before.enable_topic_classification),
+				enable_topic_classification: boolStr(
+					before.enable_topic_classification,
+				),
 			})
 		}
 	})

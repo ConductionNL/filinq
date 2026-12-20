@@ -46,7 +46,10 @@ use RuntimeException;
  * @covers \OCA\Filinq\Controller\SigningController
  * @uses   \OCA\Filinq\Controller\Support\SigningServices
  * @uses   \OCA\Filinq\Controller\AnswersNotAuthenticated
+ * @uses \OCA\Filinq\Controller\Support\MissingRecord
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\SigningErrorAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\TranslatedErrorAnswer::class)]
 class SigningControllerActionsTraceTest extends TestCase {
 
 	private SigningServiceInterface&MockObject $signing;

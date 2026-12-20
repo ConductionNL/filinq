@@ -31,7 +31,9 @@ const {
  * @return {string} The XML.
  */
 function multistatus(entries) {
-	const responses = entries.map((e) => `<d:response>
+	const responses = entries
+		.map(
+			(e) => `<d:response>
 		<d:href>${e.href}</d:href>
 		<d:propstat><d:prop>
 			<d:displayname>${e.name ?? ''}</d:displayname>
@@ -39,7 +41,9 @@ function multistatus(entries) {
 			<d:resourcetype>${e.folder ? '<d:collection/>' : ''}</d:resourcetype>
 			<oc:fileid>${e.id}</oc:fileid>
 		</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>
-	</d:response>`).join('')
+	</d:response>`,
+		)
+		.join('')
 	return `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">${responses}</d:multistatus>`
 }
 
@@ -72,12 +76,14 @@ describe('the SEARCH request', () => {
 
 describe('the SEARCH answer', () => {
 	it('gives the viewer descriptor of the file', () => {
-		const xml = multistatus([{
-			href: '/remote.php/dav/files/anna/DocuDesk/Besluit%202026.pdf',
-			name: 'Besluit 2026.pdf',
-			mime: 'application/pdf',
-			id: 42,
-		}])
+		const xml = multistatus([
+			{
+				href: '/remote.php/dav/files/anna/DocuDesk/Besluit%202026.pdf',
+				name: 'Besluit 2026.pdf',
+				mime: 'application/pdf',
+				id: 42,
+			},
+		])
 		expect(descriptorFromSearch(xml, 'anna', 42)).toEqual({
 			fileId: 42,
 			fileName: 'Besluit 2026.pdf',
@@ -87,14 +93,22 @@ describe('the SEARCH answer', () => {
 	})
 
 	it('takes the name from the path when the answer has none', () => {
-		const xml = multistatus([{ href: '/remote.php/dav/files/anna/a.txt', id: 5, mime: 'text/plain' }])
+		const xml = multistatus([
+			{ href: '/remote.php/dav/files/anna/a.txt', id: 5, mime: 'text/plain' },
+		])
 		expect(descriptorFromSearch(xml, 'anna', 5)?.fileName).toBe('a.txt')
 	})
 
 	it('gives nothing for a folder, another id, another user or no match', () => {
-		const folder = multistatus([{ href: '/remote.php/dav/files/anna/DocuDesk/', id: 3, folder: true }])
-		const other = multistatus([{ href: '/remote.php/dav/files/anna/b.pdf', id: 8 }])
-		const elsewhere = multistatus([{ href: '/remote.php/dav/files/bob/b.pdf', id: 8 }])
+		const folder = multistatus([
+			{ href: '/remote.php/dav/files/anna/DocuDesk/', id: 3, folder: true },
+		])
+		const other = multistatus([
+			{ href: '/remote.php/dav/files/anna/b.pdf', id: 8 },
+		])
+		const elsewhere = multistatus([
+			{ href: '/remote.php/dav/files/bob/b.pdf', id: 8 },
+		])
 		expect(descriptorFromSearch(folder, 'anna', 3)).toBeNull()
 		expect(descriptorFromSearch(other, 'anna', 9)).toBeNull()
 		expect(descriptorFromSearch(elsewhere, 'anna', 8)).toBeNull()
@@ -104,7 +118,9 @@ describe('the SEARCH answer', () => {
 	})
 
 	it('keeps a segment that does not decode', () => {
-		const xml = multistatus([{ href: '/remote.php/dav/files/anna/100%.pdf', id: 6 }])
+		const xml = multistatus([
+			{ href: '/remote.php/dav/files/anna/100%.pdf', id: 6 },
+		])
 		expect(descriptorFromSearch(xml, 'anna', 6)?.path).toBe('/100%.pdf')
 	})
 })
@@ -117,10 +133,22 @@ describe('resolving a file id', () => {
 
 	it('sends one SEARCH and answers the file', async () => {
 		axios.mockResolvedValue({
-			data: multistatus([{ href: '/remote.php/dav/files/anna/x.pdf', name: 'x.pdf', mime: 'application/pdf', id: 11 }]),
+			data: multistatus([
+				{
+					href: '/remote.php/dav/files/anna/x.pdf',
+					name: 'x.pdf',
+					mime: 'application/pdf',
+					id: 11,
+				},
+			]),
 		})
 		const file = await resolveFileById(11)
-		expect(file).toEqual({ fileId: 11, fileName: 'x.pdf', mimeType: 'application/pdf', path: '/x.pdf' })
+		expect(file).toEqual({
+			fileId: 11,
+			fileName: 'x.pdf',
+			mimeType: 'application/pdf',
+			path: '/x.pdf',
+		})
 		expect(axios).toHaveBeenCalledTimes(1)
 		const request = axios.mock.calls[0][0]
 		expect(request.method).toBe('SEARCH')
@@ -150,11 +178,23 @@ describe('opening the linked document', () => {
 
 	it('opens the viewer on the file the query names', async () => {
 		axios.mockResolvedValue({
-			data: multistatus([{ href: '/remote.php/dav/files/anna/x.pdf', name: 'x.pdf', mime: 'application/pdf', id: 11 }]),
+			data: multistatus([
+				{
+					href: '/remote.php/dav/files/anna/x.pdf',
+					name: 'x.pdf',
+					mime: 'application/pdf',
+					id: 11,
+				},
+			]),
 		})
 		const viewer = { currentFile: null, open: vi.fn() }
 		expect(await openLinkedFile({ file: '11' }, viewer)).toBe('opened')
-		expect(viewer.open).toHaveBeenCalledWith({ fileId: 11, fileName: 'x.pdf', mimeType: 'application/pdf', path: '/x.pdf' })
+		expect(viewer.open).toHaveBeenCalledWith({
+			fileId: 11,
+			fileName: 'x.pdf',
+			mimeType: 'application/pdf',
+			path: '/x.pdf',
+		})
 	})
 
 	it('says missing and opens nothing for a file the caller has not', async () => {

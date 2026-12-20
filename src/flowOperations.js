@@ -28,7 +28,11 @@ const NAMESPACE = 'OCA\\Filinq\\Flow\\Operation\\'
 export function decodeOptions(value) {
 	try {
 		const decoded = JSON.parse(value || '{}')
-		if (decoded !== null && typeof decoded === 'object' && !Array.isArray(decoded)) {
+		if (
+			decoded !== null
+			&& typeof decoded === 'object'
+			&& !Array.isArray(decoded)
+		) {
 			return decoded
 		}
 	} catch {
@@ -68,14 +72,20 @@ export function optionEditors() {
 			tag: 'oca-filinq-flow-pdfa-options',
 			key: 'targetFolder',
 			label: t('filinq', 'Target folder'),
-			hint: t('filinq', 'A folder in your own files for the PDF/A copy, created when missing. Leave empty to save the copy next to the original.'),
+			hint: t(
+				'filinq',
+				'A folder in your own files for the PDF/A copy, created when missing. Leave empty to save the copy next to the original.',
+			),
 		},
 		{
 			operation: 'RunValidationOperation',
 			tag: 'oca-filinq-flow-validate-options',
 			key: 'documentType',
 			label: t('filinq', 'Document type'),
-			hint: t('filinq', 'The document type whose validation profile is checked. Leave empty for the default profile.'),
+			hint: t(
+				'filinq',
+				'The document type whose validation profile is checked. Leave empty for the default profile.',
+			),
 		},
 	]
 }
@@ -86,9 +96,20 @@ export function optionEditors() {
  * @return {Array<object>} The operator descriptors.
  */
 export function filinqOperators() {
-	const elements = Object.fromEntries(optionEditors().map((editor) => [editor.operation, editor.tag]))
-	return ['AnonymizeDocumentOperation', 'RunOcrOperation', 'ConvertToPdfaOperation', 'RunValidationOperation'].map((name) => {
-		const operator = { id: NAMESPACE + name, operation: '', color: 'var(--color-primary-element)' }
+	const elements = Object.fromEntries(
+		optionEditors().map((editor) => [editor.operation, editor.tag]),
+	)
+	return [
+		'AnonymizeDocumentOperation',
+		'RunOcrOperation',
+		'ConvertToPdfaOperation',
+		'RunValidationOperation',
+	].map((name) => {
+		const operator = {
+			id: NAMESPACE + name,
+			operation: '',
+			color: 'var(--color-primary-element)',
+		}
 		if (elements[name] !== undefined) {
 			operator.element = elements[name]
 		}
@@ -105,7 +126,6 @@ export function filinqOperators() {
  */
 export function optionElement(editor, Base) {
 	return class FilinqFlowOption extends Base {
-
 		constructor() {
 			super()
 			this.stored = ''
@@ -119,7 +139,9 @@ export function optionElement(editor, Base) {
 		set modelValue(value) {
 			this.stored = typeof value === 'string' ? value : ''
 			if (this.input !== null) {
-				this.input.value = String(decodeOptions(this.stored)[editor.key] ?? '')
+				this.input.value = String(
+					decodeOptions(this.stored)[editor.key] ?? '',
+				)
 			}
 		}
 
@@ -131,11 +153,13 @@ export function optionElement(editor, Base) {
 			const label = this.ownerDocument.createElement('label')
 			label.htmlFor = id
 			label.textContent = editor.label
-			label.style.cssText = 'display:block;font-weight:bold;color:var(--color-main-text);'
+			label.style.cssText =
+				'display:block;font-weight:bold;color:var(--color-main-text);'
 			const hint = this.ownerDocument.createElement('p')
 			hint.id = id + '-hint'
 			hint.textContent = editor.hint
-			hint.style.cssText = 'margin:2px 0 6px;color:var(--color-text-maxcontrast);'
+			hint.style.cssText =
+				'margin:2px 0 6px;color:var(--color-text-maxcontrast);'
 			this.input = this.ownerDocument.createElement('input')
 			this.input.type = 'text'
 			this.input.id = id
@@ -144,11 +168,12 @@ export function optionElement(editor, Base) {
 			this.input.value = String(decodeOptions(this.stored)[editor.key] ?? '')
 			this.input.addEventListener('input', () => {
 				this.stored = encodeOption(this.stored, editor.key, this.input.value)
-				this.dispatchEvent(new CustomEvent('update:model-value', { detail: [this.stored] }))
+				this.dispatchEvent(
+					new CustomEvent('update:model-value', { detail: [this.stored] }),
+				)
 			})
 			this.append(label, hint, this.input)
 		}
-
 	}
 }
 
@@ -178,5 +203,9 @@ export function registerFilinqOperators(engine, registry, Base) {
 }
 
 if (typeof window !== 'undefined') {
-	registerFilinqOperators(window.OCA?.WorkflowEngine, window.customElements, window.HTMLElement)
+	registerFilinqOperators(
+		window.OCA?.WorkflowEngine,
+		window.customElements,
+		window.HTMLElement,
+	)
 }

@@ -46,41 +46,72 @@ test.describe('organisation stamping and scoped counters', () => {
 		await tearDownTenants(tenants)
 	})
 
+	// @e2e multi-tenant-hardening::new-objects-are-stamped-with-the-creators-active-organisation
 	test('a consent, a template and a dossier made in A carry organisation A', async () => {
 		const tag = `E2E-STAMP-${tenants.stamp}`
 		const consent = await createConsent(tenants.adminA, tag)
 		const consentId = String(consent.id ?? consent.uuid ?? '')
 
-		const template = await call(tenants.adminA.api, 'POST', `${OBJECTS}/template`, {
-			name: `Template ${tag}`,
-			content: `<p>${tag}</p>`,
-			namespace: `e2e-${tag}`,
-		})
+		const template = await call(
+			tenants.adminA.api,
+			'POST',
+			`${OBJECTS}/template`,
+			{
+				name: `Template ${tag}`,
+				content: `<p>${tag}</p>`,
+				namespace: `e2e-${tag}`,
+			},
+		)
 		expect(template.status).toBeLessThan(400)
-		const dossier = await call(tenants.adminA.api, 'POST', `${OBJECTS}/dossier`, { name: `Dossier ${tag}` })
+		const dossier = await call(
+			tenants.adminA.api,
+			'POST',
+			`${OBJECTS}/dossier`,
+			{ name: `Dossier ${tag}` },
+		)
 		expect(dossier.status).toBeLessThan(400)
 
-		const storedConsent = await call(tenants.adminA.api, 'GET', `${OBJECTS}/publicationConsent/${consentId}`)
+		const storedConsent = await call(
+			tenants.adminA.api,
+			'GET',
+			`${OBJECTS}/publicationConsent/${consentId}`,
+		)
 		expect(storedConsent.status).toBe(200)
 		for (const [what, object] of [
 			['consent', storedConsent.body],
 			['template', template.body],
 			['dossier', dossier.body],
 		] as const) {
-			expect(organisationOf(object), `the ${what}'s envelope carries organisation A`).toBe(tenants.orgA)
+			expect(
+				organisationOf(object),
+				`the ${what}'s envelope carries organisation A`,
+			).toBe(tenants.orgA)
 		}
 		// No schema property carries the organisation: only the envelope does.
-		expect(Object.keys(template.body).filter((k) => /organi[sz]ation|tenant/i.test(k))).toEqual([])
+		expect(
+			Object.keys(template.body).filter((k) =>
+				/organi[sz]ation|tenant/i.test(k),
+			),
+		).toEqual([])
 	})
 
-	test('the dashboard counts 3 pending consents in A while B holds 5', async ({ browser }) => {
+	// @e2e multi-tenant-hardening::dashboard-counts-only-the-active-organisation
+	test('the dashboard counts 3 pending consents in A while B holds 5', async ({
+		browser,
+	}) => {
 		const tag = `E2E-COUNT-${tenants.stamp}`
-		for (let i = 0; i < 3; i++) await createConsent(tenants.adminA, `${tag}-A${i}`)
-		for (let i = 0; i < 5; i++) await createConsent(tenants.adminB, `${tag}-B${i}`)
+		for (let i = 0; i < 3; i++)
+			await createConsent(tenants.adminA, `${tag}-A${i}`)
+		for (let i = 0; i < 5; i++)
+			await createConsent(tenants.adminB, `${tag}-B${i}`)
 
 		// A is new: its pending consents are these 3 plus the one the stamping
 		// test made, and none of B's 5.
-		const listed = await call(tenants.adminA.api, 'GET', `${OBJECTS}/publicationConsent?consentStatus=pending&_limit=100`)
+		const listed = await call(
+			tenants.adminA.api,
+			'GET',
+			`${OBJECTS}/publicationConsent?consentStatus=pending&_limit=100`,
+		)
 		const rows = (listed.body.results ?? []) as unknown[]
 		const pendingA = rows.length
 		const text = JSON.stringify(rows)
@@ -89,15 +120,21 @@ test.describe('organisation stamping and scoped counters', () => {
 
 		const context = await userBrowser(browser, tenants.adminA)
 		const page = await context.newPage()
-		await page.goto('/index.php/apps/filinq/', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+		await page.goto('/index.php/apps/filinq/', {
+			waitUntil: 'domcontentloaded',
+			timeout: 45_000,
+		})
 		await expect(page.locator('#content-vue')).toBeVisible({ timeout: 20_000 })
-		const kpi = page.getByRole('link', { name: /Pending consents/ })
+		const kpi = page
+			.getByRole('link', { name: /Pending consents/ })
 			.or(page.getByRole('button', { name: /Pending consents/ }))
 			.or(page.getByLabel(/Pending consents/))
 			.first()
 		await expect(kpi).toBeVisible({ timeout: 20_000 })
 		await expect(kpi).toContainText(String(pendingA), { timeout: 20_000 })
-		expect(pendingA, 'A holds only the consents made in it').toBeLessThanOrEqual(4)
+		expect(pendingA, 'A holds only the consents made in it').toBeLessThanOrEqual(
+			4,
+		)
 		await context.close()
 	})
 })

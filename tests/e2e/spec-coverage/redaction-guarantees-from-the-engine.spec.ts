@@ -48,8 +48,12 @@ import { go } from './_helpers.ts'
 const BATCH_API = '/index.php/apps/filinq/api/anonymization/batch'
 
 /** One document's detection, and one relation's include or skip. */
-const extractApi = (fileId: string) => `/index.php/apps/filinq/api/anonymization/extract/${fileId}`
-const relationApi = (id: number) => `/index.php/apps/filinq/api/anonymization/relations/${id}`
+function extractApi(fileId: string) {
+	return `/index.php/apps/filinq/api/anonymization/extract/${fileId}`
+}
+function relationApi(id: number) {
+	return `/index.php/apps/filinq/api/anonymization/relations/${id}`
+}
 
 /** The anonymizationLink records in OpenRegister. */
 const LINKS_API = '/index.php/apps/openregister/api/objects/filinq/anonymizationLink'
@@ -78,10 +82,15 @@ interface DocumentOutcome {
  * @return The consolidated entities.
  */
 async function batchEntities(request: APIRequestContext): Promise<unknown[]> {
-	const res = await request.get(`${BATCH_API}/${BATCH_ID}/entities`, { headers: OCS })
+	const res = await request.get(`${BATCH_API}/${BATCH_ID}/entities`, {
+		headers: OCS,
+	})
 	expect(res.status()).toBe(200)
 	const entities = (await res.json()).entities
-	expect(Array.isArray(entities) && entities.length > 0, 'the batch has reviewed entities').toBe(true)
+	expect(
+		Array.isArray(entities) && entities.length > 0,
+		'the batch has reviewed entities',
+	).toBe(true)
 
 	return entities
 }
@@ -93,8 +102,14 @@ async function batchEntities(request: APIRequestContext): Promise<unknown[]> {
  * @param entities The reviewed entity list.
  * @return The status and body of the answer.
  */
-async function runBatch(request: APIRequestContext, entities: unknown[]): Promise<{ status: number; body: any }> {
-	const res = await request.post(`${BATCH_API}/${BATCH_ID}/anonymize`, { headers: OCS, data: { entities } })
+async function runBatch(
+	request: APIRequestContext,
+	entities: unknown[],
+): Promise<{ status: number; body: any }> {
+	const res = await request.post(`${BATCH_API}/${BATCH_ID}/anonymize`, {
+		headers: OCS,
+		data: { entities },
+	})
 
 	return { status: res.status(), body: await res.json().catch(() => ({})) }
 }
@@ -106,12 +121,23 @@ async function runBatch(request: APIRequestContext, entities: unknown[]): Promis
  * @param fileId The source file.
  * @return The link record.
  */
-async function linkOf(request: APIRequestContext, fileId: string): Promise<any | null> {
-	const res = await request.get(LINKS_API, { headers: OCS, params: { sourceFileId: fileId } })
+async function linkOf(
+	request: APIRequestContext,
+	fileId: string,
+): Promise<any | null> {
+	const res = await request.get(LINKS_API, {
+		headers: OCS,
+		params: { sourceFileId: fileId },
+	})
 	expect(res.status()).toBe(200)
 	const rows = (await res.json()).results ?? []
 
-	return rows.find((row: { sourceFileId?: number | string }) => String(row.sourceFileId) === fileId) ?? null
+	return (
+		rows.find(
+			(row: { sourceFileId?: number | string }) =>
+				String(row.sourceFileId) === fileId,
+		) ?? null
+	)
 }
 
 /**
@@ -125,8 +151,14 @@ async function relationIds(request: APIRequestContext): Promise<number[]> {
 	expect(res.status()).toBe(200)
 	const ids: number[] = []
 	for (const entity of (await res.json()).entities ?? []) {
-		const own = Array.isArray(entity.relationIds) ? entity.relationIds : [entity.relationId]
-		ids.push(...own.filter((id: unknown) => id !== null && id !== undefined).map(Number))
+		const own = Array.isArray(entity.relationIds)
+			? entity.relationIds
+			: [entity.relationId]
+		ids.push(
+			...own
+				.filter((id: unknown) => id !== null && id !== undefined)
+				.map(Number),
+		)
 	}
 	expect(ids.length, 'the undecided document has detections').toBeGreaterThan(0)
 
@@ -141,7 +173,9 @@ async function relationIds(request: APIRequestContext): Promise<number[]> {
  * @return The outcome entry.
  */
 function outcomeFor(body: any, fileId: string): DocumentOutcome | null {
-	const lists = [body.skippedFiles, body.refusedFiles, body.files].filter(Array.isArray) as DocumentOutcome[][]
+	const lists = [body.skippedFiles, body.refusedFiles, body.files].filter(
+		Array.isArray,
+	) as DocumentOutcome[][]
 	for (const list of lists) {
 		const hit = list.find((entry) => String(entry.fileId) === fileId)
 		if (hit) {
@@ -155,57 +189,104 @@ function outcomeFor(body: any, fileId: string): DocumentOutcome | null {
 test.describe('the engine enforces the review, filinq shows why', () => {
 	test.setTimeout(300_000)
 
-	test('an undecided document is refused by the engine in a batch, then passes once decided and reviewed', async ({ page, request }) => {
+	test('an undecided document is refused by the engine in a batch, then passes once decided and reviewed', async ({
+		page,
+		request,
+	}) => {
 		test.skip(
 			BATCH_ID === '' || FILE_ID === '' || FILE_PATH === '',
 			'FILINQ_E2E_ENGINE_BATCH_ID / FILINQ_E2E_ENGINE_FILE_ID / FILINQ_E2E_ENGINE_FILE_PATH are not set: no prepared batch on this instance',
 		)
-		test.skip(!REQUIRE_REVIEW, 'FILINQ_E2E_ENGINE_REQUIRE_REVIEW is not 1: OpenRegister\'s anonymisation.requireReview is not known to be on')
+		test.skip(
+			!REQUIRE_REVIEW,
+			"FILINQ_E2E_ENGINE_REQUIRE_REVIEW is not 1: OpenRegister's anonymisation.requireReview is not known to be on",
+		)
 
 		const entities = await batchEntities(request)
 
 		await test.step('the batch runs, and the engine refuses the undecided document only', async () => {
 			const first = await runBatch(request, entities)
-			expect(first.body.reason, 'filinq no longer refuses the whole batch itself').not.toBe('documents_not_reviewed')
+			expect(
+				first.body.reason,
+				'filinq no longer refuses the whole batch itself',
+			).not.toBe('documents_not_reviewed')
 			expect(first.status, JSON.stringify(first.body)).not.toBe(409)
 
 			const outcome = outcomeFor(first.body, FILE_ID)
-			expect(outcome, `the result names document ${FILE_ID}: ${JSON.stringify(first.body)}`).not.toBeNull()
-			const message = String(outcome?.message ?? outcome?.error ?? outcome?.reason ?? '')
-			expect(message.trim(), 'filinq passes on the engine\'s message for that document').not.toBe('')
+			expect(
+				outcome,
+				`the result names document ${FILE_ID}: ${JSON.stringify(first.body)}`,
+			).not.toBeNull()
+			const message = String(
+				outcome?.message ?? outcome?.error ?? outcome?.reason ?? '',
+			)
+			expect(
+				message.trim(),
+				"filinq passes on the engine's message for that document",
+			).not.toBe('')
 
 			const link = await linkOf(request, FILE_ID)
-			expect(link?.anonymizedFileId ?? null, 'no redacted copy of the refused document was written').toBeNull()
+			expect(
+				link?.anonymizedFileId ?? null,
+				'no redacted copy of the refused document was written',
+			).toBeNull()
 		})
 
 		await test.step('the reviewer decides every detection and marks the document reviewed in the workbench', async () => {
 			for (const id of await relationIds(request)) {
-				const res = await request.patch(relationApi(id), { headers: OCS, data: { skipAnonymization: false } })
+				const res = await request.patch(relationApi(id), {
+					headers: OCS,
+					data: { skipAnonymization: false },
+				})
 				expect(res.status(), `include relation ${id}`).toBe(200)
 			}
 
 			const name = FILE_PATH.split('/').pop() ?? ''
-			await go(page, `review/${FILE_ID}?name=${encodeURIComponent(name)}&path=${encodeURIComponent(FILE_PATH)}`)
+			await go(
+				page,
+				`review/${FILE_ID}?name=${encodeURIComponent(name)}&path=${encodeURIComponent(FILE_PATH)}`,
+			)
 			const status = page.getByTestId('review-status')
-			await expect(page.getByTestId('mark-reviewed')).toBeEnabled({ timeout: 60_000 })
-			for (const confirm of await page.getByTestId('confirm-uncertain').all()) {
+			await expect(page.getByTestId('mark-reviewed')).toBeEnabled({
+				timeout: 60_000,
+			})
+			for (const confirm of await page
+				.getByTestId('confirm-uncertain')
+				.all()) {
 				await confirm.click()
 			}
 			await page.getByTestId('mark-reviewed').click()
-			await expect(status).toContainText('This document is marked as reviewed.', { timeout: 30_000 })
+			await expect(status).toContainText(
+				'This document is marked as reviewed.',
+				{ timeout: 30_000 },
+			)
 		})
 
-		await test.step('the batch runs again and the link reads the engine\'s clean verdict', async () => {
+		await test.step("the batch runs again and the link reads the engine's clean verdict", async () => {
 			const again = await runBatch(request, entities)
 			expect([200, 202], JSON.stringify(again.body)).toContain(again.status)
-			expect(outcomeFor(again.body, FILE_ID)?.reason ?? null, 'the document is no longer refused').toBeNull()
+			expect(
+				outcomeFor(again.body, FILE_ID)?.reason ?? null,
+				'the document is no longer refused',
+			).toBeNull()
 
 			await expect
-				.poll(async () => (await linkOf(request, FILE_ID))?.verificationVerdict ?? null, { timeout: 180_000, intervals: [10_000] })
+				.poll(
+					async () =>
+						(await linkOf(request, FILE_ID))?.verificationVerdict
+						?? null,
+					{ timeout: 180_000, intervals: [10_000] },
+				)
 				.toBe('clean')
 			const link = await linkOf(request, FILE_ID)
-			expect(link.anonymizedFileId, 'the redacted copy now exists').toBeTruthy()
-			expect(link.verifiedAt, 'the verdict carries when the engine verified it').toBeTruthy()
+			expect(
+				link.anonymizedFileId,
+				'the redacted copy now exists',
+			).toBeTruthy()
+			expect(
+				link.verifiedAt,
+				'the verdict carries when the engine verified it',
+			).toBeTruthy()
 		})
 	})
 })

@@ -33,6 +33,8 @@ for.
 
 #### Scenario: No editor open keeps the direct path
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testWithoutAnEditorTheDirectPathIsUsed (phpunit) — no rendered surface here; the test asserts editForAgent runs once and the result carries a file artefact with no editor delivery -->
+
 - **GIVEN** a document that is not open anywhere
 - **WHEN** an agent edits it
 - **THEN** the existing in-process file edit MUST be used, lock included
@@ -43,6 +45,8 @@ The system MUST NOT write to the file, take the editor's lock, or bypass it whil
 an editor session holds the document.
 
 #### Scenario: The file layer is not used while an editor is attached
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testAnOpenDocumentIsEditedThroughTheEditor (phpunit) — no rendered surface here; the test asserts delivery editor, written false, the text replacements, and that editForAgent is never called -->
 
 - **GIVEN** an editor session holding the document
 - **WHEN** an agent edit is applied
@@ -67,12 +71,16 @@ paragraph.
 
 #### Scenario: Unsaved changes are flushed first
 
+<!-- @e2e exclude covered by tests/vitest/editorDelivery.spec.js::reads only after the editor saved + tests/vitest/editorDelivery.spec.js::does not read when the save failed (vitest) — the flush ordering is asserted against a fake connector without a browser; the tests assert the document is read only after the editor's save and not at all when the save is refused -->
+
 - **GIVEN** a document with unsaved changes in the editor
 - **WHEN** an agent is asked to edit it
 - **THEN** the editor MUST be asked to save before the document is read
 - **AND** the edit MUST be computed from the post-flush content
 
 #### Scenario: A stale target fails loudly
+
+<!-- @e2e exclude covered by tests/vitest/editorDelivery.spec.js::fails loudly naming a target that is gone, and changes nothing (vitest) — the delivery logic is asserted against a fake connector without a browser; the test asserts the error names the missing text, nothing was changed and no approximate location was used -->
 
 - **GIVEN** an edit whose target text no longer matches the document
 - **WHEN** delivery is attempted
@@ -89,6 +97,8 @@ edits survive unrelated typing; positional ones silently corrupt the document wh
 anything earlier changes length.
 
 #### Scenario: Typing elsewhere does not misplace the edit
+
+<!-- @e2e exclude covered by tests/vitest/editorDelivery.spec.js::survives typing elsewhere, because it matches text not positions (vitest) — the delivery logic is asserted against a fake connector without a browser; the test types a new sentence before the target and asserts the intended text is still the one replaced -->
 
 - **GIVEN** an edit prepared for a document
 - **AND** the user types in an unrelated paragraph before it is applied
@@ -114,6 +124,8 @@ document open there MUST NOT announce a save, because nothing on the page saves 
 
 #### Scenario: A suite whose server offers no connector is refused by name
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testAnEditorWithoutAnAdapterRefusesByName and tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testAReadOfADocumentOpenWithoutADeliveryAnnouncesNoSave (phpunit) — no rendered surface here; the tests assert the read says the document cannot take a change and announces no save, and the edit is refused naming the suite with editForAgent never called -->
+
 - **GIVEN** a document open in Euro-Office, declared without an adapter
 - **WHEN** the agent reads it
 - **THEN** the read MUST say the document cannot take a change while it is open, and MUST NOT announce a save
@@ -122,11 +134,15 @@ document open there MUST NOT announce a save, because nothing on the page saves 
 
 #### Scenario: Manipulation logic sees no suite
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/EditorEditPlanTest.php::testTheManipulationCodeNamesNoSuite (phpunit) — no rendered surface here; the test tokenises the edit-computing code and asserts none of the declared suites is named -->
+
 - **GIVEN** the code that computes a document edit
 - **WHEN** it is reviewed
 - **THEN** it MUST contain no reference to any office suite
 
 #### Scenario: An unknown suite refuses rather than guesses
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testAnEditorWithoutAnAdapterRefusesByName (phpunit) — no rendered surface here; the test asserts the refusal names the suite and says the edit can be written directly with the document closed -->
 
 - **GIVEN** a document open in a suite with no delivery adapter
 - **WHEN** an agent edit is attempted
@@ -144,6 +160,8 @@ authorship disappears exactly when the feature becomes the normal route.
 
 #### Scenario: Editor-delivered edits are audited
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testAnEditorDeliveredEditIsAudited (phpunit) — no rendered surface here; the test asserts the generation record is made under the user and says the document agent proposed it through the suite -->
+
 - **GIVEN** an agent edit delivered through an open editor
 - **WHEN** the audit trail is read
 - **THEN** it MUST record that an agent proposed the change, and which agent
@@ -156,6 +174,8 @@ Force-saving commits whatever the user had typed. That is usually welcome and it
 still a side effect the agent caused without being asked for it.
 
 #### Scenario: The flush is announced
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testAReadOfAnOpenDocumentAnnouncesTheSave (phpunit) — no rendered surface here; the test asserts the read of an open document says the document will be saved first -->
 
 - **GIVEN** a document with unsaved changes
 - **WHEN** the agent prepares to edit it

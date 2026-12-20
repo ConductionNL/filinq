@@ -212,6 +212,28 @@ class InitializationGateTest extends TestCase {
 	}//end testTheShippedVersionIsDecodedOncePerFileVersion()
 
 	/**
+	 * An up-to-date instance answers from the cache: a file that is no longer valid JSON is not decoded.
+	 *
+	 * @return void
+	 */
+	public function testAnUpToDateRequestIsAnsweredFromTheCacheWithoutDecodingTheFile(): void {
+		$gate = $this->gate();
+		$this->assertTrue(condition: $gate->upToDate());
+		$this->assertCount(expectedCount: 1, haystack: $this->cached);
+
+		// Same size and mtime, but not JSON any more: only a decode would notice.
+		$size  = filesize(filename: $this->file);
+		$mtime = filemtime(filename: $this->file);
+		file_put_contents(filename: $this->file, data: str_repeat(string: 'x', times: $size));
+		touch(filename: $this->file, mtime: $mtime);
+		clearstatcache();
+
+		$this->assertTrue(condition: $this->gate()->upToDate());
+		$this->assertCount(expectedCount: 1, haystack: $this->cached);
+
+	}//end testAnUpToDateRequestIsAnsweredFromTheCacheWithoutDecodingTheFile()
+
+	/**
 	 * The shipped file is the register the initializer imports.
 	 *
 	 * @return void

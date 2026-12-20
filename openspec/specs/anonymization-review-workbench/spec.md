@@ -158,6 +158,7 @@ when that entity's decision bases are empty (the proposal semantics).
 - GIVEN a prohibition or standing-consent rule
 - WHEN its category is read
 - THEN it is still the existing `entityType` property, and its enum is not widened by this change
+- @e2e exclude a register shape; covered by PHPUnit `ReviewWorkbenchRegisterShapeTest::testTheRuleCategoryIsStillTheEntityTypeEnum`
 
 #### Scenario: Admin adds a grondslag to a prohibition rule
 
@@ -221,6 +222,7 @@ the document as unchecked until re-checked.
 - GIVEN a document marked as reviewed
 - WHEN its `documentReview` object is read
 - THEN it carries `fileId` (the idempotency key), `checkedOn`, `checkedBy`, `entityCountAtCheck`, `manualEntityCount` and an optional `note`
+- @e2e exclude a register shape; covered by PHPUnit `ReviewWorkbenchRegisterShapeTest::testTheDocumentReviewCarriesItsFields`
 
 #### Scenario: Reviewer marks a document as checked
 
@@ -359,11 +361,15 @@ checked while an uncertain finding has no explicit decision.
 - @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 
 #### Scenario: an uncertain finding blocks the check until decided
+
+<!-- @e2e exclude covered by tests/unit/Service/Review/DocumentReviewServiceTest.php::testAnUndecidedUncertainFindingBlocksTheCheck (phpunit) — a service rule with no rendered surface; the test asserts the mark is refused naming the undecided finding and writes nothing, and that it succeeds once the finding is decided in the workbench or in OpenRegister -->
 - GIVEN a document with one undecided uncertain finding
 - WHEN the reviewer marks it as reviewed
 - THEN the mark is refused naming the finding, and after the reviewer skips or includes it the mark succeeds
 
 #### Scenario: a certain-from below the floor is refused
+
+<!-- @e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testCertainFromBelowTheFloorIsRefused (phpunit) — a settings rule with no rendered surface; the test asserts saving certain_from 0.5 over a 0.6 floor is refused with a 400 naming the floor and that nothing is stored -->
 - GIVEN OpenRegister's floor at 0.6
 - WHEN an administrator saves `certain_from` 0.5
 - THEN the save is refused naming the floor
@@ -379,12 +385,16 @@ from a self-contained bundle `js/filinq-compare.js` (no shared chunks), with
 the argument contract the scenarios state.
 
 #### Scenario: the mount arguments
+
+<!-- @e2e exclude covered by tests/vitest/compareView.spec.js::comparePane (path read over WebDAV, url from a same-origin URL) and tests/vitest/compareView.spec.js::mountCompare (labels), with assertCompareFiles refusing a file with neither (vitest) — the mount contract has no page of its own; the tests assert a file given by path is read from the user's storage, one given by url from that url, the labels reach the component, and a side with neither is refused -->
 - GIVEN a host app calling `mountCompare`
 - WHEN it describes the two files
 - THEN a file is `{ fileName, mimeType, path?, url?, downloadUrl? }`: `path` is read over WebDAV from the user's files, `url` from a same-origin URL for a file outside them, and one of the two is given
 - AND `labels` optionally names the two panes
 
 #### Scenario: refusal, unmount and the host's dialog
+
+<!-- @e2e exclude covered by tests/vitest/compareView.spec.js::mountCompare (non-element and unusable file refused with a TypeError naming the side before an app is created, unmount runs once, no listener is handed to the component) (vitest) — the mount contract has no page of its own; the tests assert the TypeError refusals, the single unmount and that the component is given only original, delivered and labels -->
 - GIVEN a host app calling `mountCompare`
 - WHEN the argument is not an element, or a side is missing or names neither a path nor a URL
 - THEN it is refused with a `TypeError` naming the side, before anything is mounted
@@ -404,6 +414,8 @@ the argument contract the scenarios state.
 - @e2e exclude argument validation; covered by Vitest `tests/vitest/compareView.spec.js`
 
 #### Scenario: a type no viewer renders
+
+<!-- @e2e exclude covered by src/components/compare/DocumentCompare.spec.js::says a type cannot be previewed and still offers the download (jest) and tests/vitest/compareView.spec.js::comparePane has no viewer for a type nothing renders (vitest) — the mount contract has no page of its own; the tests assert the pane shows 'This file type cannot be previewed.' with no viewer and keeps its download link -->
 - GIVEN a delivered file of a type no in-app viewer renders
 - WHEN the view is mounted
 - THEN that pane says "This file type cannot be previewed." and offers the file through the pane's download link

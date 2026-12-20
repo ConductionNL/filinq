@@ -30,6 +30,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\OpenRegisterResolverInterface;
+use OCA\Filinq\Kernel\Contracts\TemplateImportServiceInterface;
 use OCA\Filinq\Kernel\JobQueueInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -54,7 +55,7 @@ use ZipArchive;
  *
  * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005
  */
-class TemplateImportService {
+class TemplateImportService implements TemplateImportServiceInterface {
 
 	/**
 	 * The schema slug of an import job.

@@ -22,6 +22,8 @@ Generates documents from templates by merging resolved data into a sandboxed Twi
 The system MUST resolve merge data from OpenRegister objects by register, schema, and object UUID, with support for nested resolution and ad-hoc context data.
 
 #### Scenario: Resolve data from a single zaak object
+
+<!-- @e2e exclude covered by tests/unit/Service/DataResolverServiceTest.php::testResolveSingleReference (phpunit) — data resolution has no rendered surface; the test asserts every field of the resolved object is available under its schema key and no error is returned -->
 - GIVEN a zaak object exists in OpenRegister with UUID "abc-123"
 - AND the object contains fields: aanvrager, status, datum
 - WHEN DocumentService resolves data for register "zaken", schema "zaak", object "abc-123"
@@ -38,6 +40,8 @@ The system MUST resolve merge data from OpenRegister objects by register, schema
 - AND resolution stops at 3 levels deep (zaak -> persoon -> adres)
 
 #### Scenario: Data resolution failure
+
+<!-- @e2e exclude covered by tests/unit/Service/DataResolverServiceTest.php::testResolutionFailureProducesError and testPartialResolutionOnFailure (phpunit) — data resolution has no rendered surface; the tests assert a missing object yields an error naming register, schema, id and a non-empty message instead of an exception, and that a reference that resolved is still available beside it -->
 - GIVEN a data reference points to a non-existent object
 - WHEN data resolution is attempted
 - THEN a descriptive error is returned per field (not a generic 500)
@@ -82,12 +86,16 @@ The system MUST render templates by merging resolved data context using the exis
 - AND document metadata is stored in the `filinq` register
 
 #### Scenario: Conditional sections in template
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateRendererTest.php::testConditionalSectionRendersWithData and tests/unit/Service/TemplateRendererTest.php::testConditionalSectionHiddenWhenNotMet (phpunit) — no rendered surface here; the tests assert the block shows for a matching zaaktype and is hidden for another -->
 - GIVEN a template has `{% if zaaktype == 'omgevingsvergunning' %}` blocks
 - WHEN the zaak has type "omgevingsvergunning"
 - THEN the conditional block is rendered
 - AND other conditional blocks for different types are hidden
 
 #### Scenario: Iteration over collections
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateRendererTest.php::testALoopRendersOncePerItemWithEachItemsData (phpunit) — Twig rendering has no rendered surface of its own; the test asserts a for-loop over three activiteiten renders three items with each item's data, through the sandbox that allows the for tag -->
 - GIVEN a template has `{% for activiteit in activiteiten %}` loops
 - WHEN the zaak has 3 activiteiten
 - THEN the loop renders 3 times with each activiteit's data
@@ -111,6 +119,8 @@ The system MUST render templates by merging resolved data context using the exis
 The system MUST support PDF, ODF, and HTML output formats, selectable per request.
 
 #### Scenario: PDF output (default)
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentCreatieOutputAndHuisstijlTest.php::testThePdfFormatIsRenderedByMpdfAndReturnedAsAPdfBinary and tests/unit/Service/DocumentServiceTest.php::testGenerateDocumentPdf (phpunit) — no rendered surface here; the first test asserts the real PdfService (mPDF) returns a one-page PDF binary and no office conversion runs, the second that a request without a format answers format pdf with the PdfService bytes -->
 - GIVEN a template is rendered with data
 - WHEN the format is "pdf" (or not specified)
 - THEN the output is generated via PdfService using mPDF
@@ -123,6 +133,8 @@ The system MUST support PDF, ODF, and HTML output formats, selectable per reques
 - AND the file conforms to ODF 1.2 specification (ISO/IEC 26300:2015)
 
 #### Scenario: HTML preview
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGeneratePreviewReturnsHtml (phpunit) — no rendered surface here; the test asserts the rendered HTML and warnings come back and that the PDF renderer is never called -->
 - GIVEN a template needs to be previewed before final generation
 - WHEN the format is "html"
 - THEN the rendered HTML is returned without PDF/ODF conversion
@@ -140,6 +152,8 @@ The system MUST support PDF, ODF, and HTML output formats, selectable per reques
 Templates MUST be able to reference a corporate identity (huisstijl) configuration for consistent branding.
 
 #### Scenario: Automatic huisstijl application
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentCreatieOutputAndHuisstijlTest.php::testAHuisstijlAppliesLogoColoursFontsHeaderAndFooterWithoutTheTemplateNamingThem (phpunit) — no rendered surface here; the test asserts a body that names no huisstijl is rendered between the huisstijl header (logo, primary colour) and footer, and the huisstijl margins and fonts reach the PDF options -->
 - GIVEN a template references a huisstijl configuration stored in OpenRegister
 - WHEN the document is rendered
 - THEN the logo, colors, fonts, and header/footer are applied automatically
@@ -152,6 +166,8 @@ Templates MUST be able to reference a corporate identity (huisstijl) configurati
 - AND the output matches the municipality's design system
 
 #### Scenario: No huisstijl configured
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentCreatieOutputAndHuisstijlTest.php::testWithoutAHuisstijlDefaultStylingStillGivesAValidReadablePdf (phpunit) — no rendered surface here; the test asserts the body renders alone with the default A4 portrait options and the real PdfService still produces a complete one-page PDF -->
 - GIVEN a template does not reference a huisstijl configuration
 - WHEN the document is rendered
 - THEN default styling is applied
@@ -176,6 +192,8 @@ The system MUST generate documents for multiple objects in a single request, wit
 - AND GET /api/documents/jobs/{jobId} returns progress
 
 #### Scenario: Partial failure in bulk generation
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testBulkPartialFailureDoesNotAbort and tests/unit/Service/DocumentServiceTest.php::testSyncBulkItemsAndFailedEntryGolden (phpunit) — no rendered surface here; the tests assert the batch continues past a failing object (2 of 3 completed) and the failed entry carries its error message -->
 - GIVEN 50 objects are being processed in bulk
 - AND 3 objects have missing required data
 - WHEN bulk generation runs
@@ -190,6 +208,8 @@ The system MUST generate documents for multiple objects in a single request, wit
 - AND the merged PDF is returned as a single download
 
 #### Scenario: Small batch synchronous processing
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateBulkSyncForSmallBatch (phpunit) — no rendered surface here; the test asserts three objects give three results in the response with no errors -->
 - GIVEN 5 objects are submitted for bulk generation
 - WHEN the batch size is <= 10
 - THEN processing is synchronous
@@ -207,17 +227,22 @@ The system MUST generate documents for multiple objects in a single request, wit
 Templates MUST support versioning so that generated documents can reference the exact template version used.
 
 #### Scenario: Template version on update
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testUpdateTemplateSnapshotsExistingStateIntoVersionHistory and tests/unit/Service/TemplateVersionServiceTest.php::testGetVersionReturnsArrayWhenFound and testGetNextVersionNumberReturnsCountPlusOne (phpunit) — versioning is a service rule around the save with no screen of its own; the tests assert the pre-edit state is snapshotted once on update, the earlier version stays retrievable and the next number follows the count, and the first goes red when the snapshot is dropped -->
 - GIVEN template "Vergunningbrief" version 1 exists
 - WHEN the template is updated with new content
 - THEN a new version 2 is created
 - AND version 1 is retained and retrievable
 
 #### Scenario: Document references template version
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testDocumentMetadataIncludesTemplateVersion (phpunit) — no rendered surface here; the test asserts the stored generation record carries the template id and version 3 -->
 - GIVEN a document is generated from template version 3
 - WHEN the document metadata is stored
 - THEN it includes the template UUID and version number 3
 
 #### Scenario: Re-generate with previous version
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testReGenerationCanChooseTheOriginalVersionOrTheCurrentOne (phpunit) — no rendered surface here; the test asserts a generation pinned to version 3 renders and records version 3 while one without a pin renders and records the current version 4 -->
 - GIVEN a document was originally generated from version 3
 - AND the template is now at version 4
 - WHEN the user requests re-generation
@@ -234,17 +259,23 @@ Templates MUST support versioning so that generated documents can reference the 
 The system MUST expose REST API endpoints for single and bulk document generation, preview, and job status.
 
 #### Scenario: Single document generation
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateDocumentPdf (phpunit) — the endpoint is a thin wrapper without a rendered surface; the test asserts a generated PDF comes back with its format, content and metadata -->
 - GIVEN an authenticated user
 - WHEN POST /api/documents/generate is called with templateId and data references
 - THEN the document is generated and returned with metadata
 
 #### Scenario: Bulk document generation
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateBulkAsyncForLargeBatch + tests/unit/Service/DocumentServiceTest.php::testJobStatusIsStoredAndReadBack (phpunit) — no rendered surface; the tests assert a large batch is queued with a job id and total, and that the job status is stored and read back by id -->
 - GIVEN an authenticated user with 20 object IDs
 - WHEN POST /api/documents/generate/bulk is called
 - THEN a job ID is returned for async processing
 - AND the job can be queried via GET /api/documents/jobs/{jobId}
 
 #### Scenario: HTML preview (document Generation API)
+
+<!-- @e2e exclude covered by tests/unit/Controller/DocumentControllerTest.php::testPreviewReturnsHtmlAndWarnings + tests/unit/Controller/DocumentControllerPreviewTraceTest.php::testPreviewAnswersHtmlAndWarnings + tests/unit/Service/DocumentServiceTest.php::testGeneratePreviewReturnsHtml (phpunit) — an API answer; the tests assert POST api/documents/generate/preview answers 200 with the rendered html and warnings and that the PDF renderer is never called -->
 - GIVEN an authenticated user
 - WHEN POST /api/documents/generate/preview is called
 - THEN the rendered HTML is returned without producing final output
@@ -549,6 +580,7 @@ dialect. The document MUST stay listed as due until somebody reviews it.
 - GIVEN a due document whose owner has not read the notification
 - WHEN the list of due documents is opened
 - THEN the document is still listed as due
+- @e2e exclude a scheduled notification is not driven in a browser; covered by PHPUnit `DocumentReviewServiceTest::testAnUnreadNotificationLeavesTheDocumentDue`
 
 ### Requirement: A file is a value a field can hold, and a form becomes a document (REQ-DFT-05)
 
@@ -974,21 +1006,25 @@ independent implementation rather than reusing shared plumbing.
 filinq SHALL offer a merge preview of a template for given data references. It SHALL return the rendered HTML, the warnings, and the template's merge fields. Each field SHALL carry its path, its label, its source, its value, and whether it is filled. The preview SHALL also say whether every field is filled. The merge preview SHALL NOT store a document or write an audit entry.
 
 #### Scenario: every field is filled
+<!-- @e2e exclude covered by tests/unit/Service/TemplateMergeFieldServiceTest.php::testEveryFieldFilled (phpunit) — the merge preview is computed by a service from the template and data, and the screens only list its answer; the test asserts both fields are returned filled with their values and complete is true -->
 - GIVEN a template that prints `{{ aanhef }}` and `{{ client.address }}`, and data that holds both
 - WHEN a caller asks for its merge preview
 - THEN both fields are returned as filled with their values, and the preview reports that all fields are filled
 
 #### Scenario: a field stays empty
+<!-- @e2e exclude covered by tests/unit/Service/TemplateMergeFieldServiceTest.php::testAMissingFieldIsNotFilled and tests/unit/Service/TemplateMergeFieldServiceTest.php::testAnEmptyFieldIsNamed (phpunit) — the merge preview is computed by a service from the template and data, and the screens only list its answer; the tests assert a field the data lacks, or holds empty, is returned as not filled and complete is false; both go red when every field counts as filled -->
 - GIVEN the same template and data without `client.address`
 - WHEN a caller asks for its merge preview
 - THEN `client.address` is returned as not filled, and the preview reports that not all fields are filled
 
 #### Scenario: a template names its fields
+<!-- @e2e exclude covered by tests/unit/Service/TemplateMergeFieldServiceTest.php::testDeclaredFieldsCarryTheirLabels (phpunit) — the merge preview is computed by a service from the template and data, and the screens only list its answer; the test asserts the declared label and source come back, in the declared order, with undeclared fields after them -->
 - GIVEN a template whose `mergeFields` declares `{path: "aanhef", label: "Aanhef", source: "op basis van het opgegeven geslacht"}`
 - WHEN a caller asks for its merge preview
 - THEN that field is returned with the label "Aanhef" and that source, in the declared order
 
 #### Scenario: only printed variables are fields
+<!-- @e2e exclude covered by tests/unit/Service/TemplateMergeFieldServiceTest.php::testOnlyPrintedVariablesAreFields (phpunit) — the merge preview is computed by a service from the template and data, and the screens only list its answer; the test asserts the printed paths are fields in order and the filter, the loop variable and the set variable are not -->
 - GIVEN a template that uses `{{ title|upper }}`, `{{ chart(data) }}` and `{% for row in rows %}{{ row.name }}{% endfor %}`
 - WHEN its merge fields are extracted
 - THEN `title` is a field, and neither the filter, the function nor the loop variable is
@@ -1043,7 +1079,7 @@ output MUST stay the existing render passthrough.
 - GIVEN an office template on an instance with a working LibreOffice backend
 - WHEN `GET /api/templates/{id}/formats` is fetched
 - THEN `docx` is offered as the editable passthrough format, `html` is offered (produced via DOCX→HTML), and `pdf`/`odf` are offered
-- @e2e tests/e2e/spec-coverage/multi-format-output.spec.ts
+- @e2e exclude a server-side capability answer; covered by PHPUnit `MultiFormatOfficeOutputTest::testTheMatrixOffersEveryFormatForAnOfficeTemplateWithLibreOffice` (docx, html, pdf and odf offered) and `::testTheMatrixGatesOfficeHtmlOnLibreOffice`
 
 #### Scenario: Office html is LibreOffice-gated in the matrix
 
@@ -1066,6 +1102,8 @@ SHALL render through the integriq document generation source of that slug.
 Any other value SHALL be refused with HTTP 400 naming the value.
 
 #### Scenario: no engine renders as before
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceVendorEngineTest.php::testWithoutAnEngineFilinqRenders (phpunit) — a service rule with no rendered surface; the test asserts a generation without options.engine (or with engine filinq) renders with filinq's own renderer, never calls the vendor and logs it as generated -->
 - **GIVEN** a published template
 - **WHEN** a document is generated without `options.engine`
 - **THEN** filinq renders it with its own engine, exactly as before
@@ -1093,6 +1131,8 @@ source. A vendor render SHALL NOT fall back to filinq's own engine.
 - @e2e exclude cross-app typed events; covered by PHPUnit with a stubbed event answer
 
 #### Scenario: integriq refuses
+
+<!-- @e2e exclude covered by tests/unit/Service/Vendor/VendorRenderServiceTest.php::testARefusalRefusesTheCallNamingTheSource (phpunit) — a service rule with no rendered surface; the test asserts a refusal from the source is raised as a 502 naming the source and its reason and that nothing is logged as generated -->
 - **GIVEN** integriq answers the request with a refusal
 - **WHEN** the render runs
 - **THEN** the call is refused naming the source, and nothing is rendered by filinq's engine

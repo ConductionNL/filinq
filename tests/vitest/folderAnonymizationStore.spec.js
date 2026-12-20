@@ -50,7 +50,12 @@ describe('startFolderBatch', () => {
 	it('stores the batch, defaults the dossier name to the folder basename and starts polling', async () => {
 		vi.useFakeTimers()
 		vi.mocked(axios.post).mockResolvedValue({
-			data: { batchId: 'b-1', folderId: 77, files: [{ fileId: 1 }, { fileId: 2 }], fileCount: 5 },
+			data: {
+				batchId: 'b-1',
+				folderId: 77,
+				files: [{ fileId: 1 }, { fileId: 2 }],
+				fileCount: 5,
+			},
 		})
 		const store = useFolderAnonymizationStore()
 
@@ -74,7 +79,9 @@ describe('startFolderBatch', () => {
 
 	it('falls back to the file count of the list and keeps a dossier name already typed', async () => {
 		vi.useFakeTimers()
-		vi.mocked(axios.post).mockResolvedValue({ data: { batchId: 'b-2', files: [{ fileId: 3 }] } })
+		vi.mocked(axios.post).mockResolvedValue({
+			data: { batchId: 'b-2', files: [{ fileId: 3 }] },
+		})
 		const store = useFolderAnonymizationStore()
 		store.dossier.name = 'My dossier'
 
@@ -102,14 +109,18 @@ describe('startFolderBatch', () => {
 describe('polling', () => {
 	it('polls the status endpoint every three seconds until stopped', async () => {
 		vi.useFakeTimers()
-		vi.mocked(axios.get).mockResolvedValue({ data: { batchStatus: 'extracting', progress: 40 } })
+		vi.mocked(axios.get).mockResolvedValue({
+			data: { batchStatus: 'extracting', progress: 40 },
+		})
 		const store = useFolderAnonymizationStore()
 		store.batchId = 'b-3'
 
 		store.startPolling()
 		await vi.advanceTimersByTimeAsync(3000)
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/anonymization/batch/b-3/status')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/anonymization/batch/b-3/status',
+		)
 		expect(store.progress).toBe(40)
 
 		store.stopPolling()
@@ -127,7 +138,9 @@ describe('polling', () => {
 	})
 
 	it('keeps the previous files and totals when the status omits them', async () => {
-		vi.mocked(axios.get).mockResolvedValue({ data: { batchStatus: 'extracting' } })
+		vi.mocked(axios.get).mockResolvedValue({
+			data: { batchStatus: 'extracting' },
+		})
 		const store = useFolderAnonymizationStore()
 		store.batchId = 'b-4'
 		store.files = [{ fileId: 9 }]
@@ -144,8 +157,20 @@ describe('polling', () => {
 	it('stops polling and loads the entities once the batch reaches review', async () => {
 		vi.useFakeTimers()
 		vi.mocked(axios.get)
-			.mockResolvedValueOnce({ data: { batchStatus: 'review', files: [{ fileId: 1, status: 'extracted' }], progress: 100, totalFiles: 1 } })
-			.mockResolvedValueOnce({ data: { entities: [{ type: 'PERSON', value: 'Jan' }], entityCount: 1 } })
+			.mockResolvedValueOnce({
+				data: {
+					batchStatus: 'review',
+					files: [{ fileId: 1, status: 'extracted' }],
+					progress: 100,
+					totalFiles: 1,
+				},
+			})
+			.mockResolvedValueOnce({
+				data: {
+					entities: [{ type: 'PERSON', value: 'Jan' }],
+					entityCount: 1,
+				},
+			})
 		const store = useFolderAnonymizationStore()
 		store.batchId = 'b-5'
 		store.startPolling()
@@ -153,7 +178,9 @@ describe('polling', () => {
 		await store.pollStatus()
 
 		expect(store.pollTimer).toBeNull()
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/filinq/api/anonymization/batch/b-5/entities')
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/filinq/api/anonymization/batch/b-5/entities',
+		)
 		expect(store.batchStatus).toBe('review')
 		expect(store.entities).toHaveLength(1)
 		expect(store.totalEntities).toBe(1)
@@ -173,7 +200,10 @@ describe('polling', () => {
 describe('fetchEntities', () => {
 	it('adds the confidence filter and seeds the per-entity review state', async () => {
 		vi.mocked(axios.get).mockResolvedValue({
-			data: { entities: [{ type: 'EMAIL', value: 'a@b.nl', relationIds: [4] }], entityCount: 1 },
+			data: {
+				entities: [{ type: 'EMAIL', value: 'a@b.nl', relationIds: [4] }],
+				entityCount: 1,
+			},
 		})
 		const store = useFolderAnonymizationStore()
 		store.batchId = 'b-7'
@@ -181,16 +211,20 @@ describe('fetchEntities', () => {
 
 		await store.fetchEntities()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/anonymization/batch/b-7/entities?minConfidence=0.6')
-		expect(store.entities).toEqual([{
-			type: 'EMAIL',
-			value: 'a@b.nl',
-			relationIds: [4],
-			included: true,
-			_decisionBases: [],
-			_decisionSkip: false,
-			_patchError: null,
-		}])
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/anonymization/batch/b-7/entities?minConfidence=0.6',
+		)
+		expect(store.entities).toEqual([
+			{
+				type: 'EMAIL',
+				value: 'a@b.nl',
+				relationIds: [4],
+				included: true,
+				_decisionBases: [],
+				_decisionSkip: false,
+				_patchError: null,
+			},
+		])
 		expect(store.selectedEntityCount).toBe(1)
 	})
 
@@ -225,9 +259,30 @@ describe('entity review controls', () => {
 	function seeded() {
 		const store = useFolderAnonymizationStore()
 		store.entities = [
-			{ type: 'PERSON', value: 'Jan', included: true, _decisionBases: [], _decisionSkip: false, _patchError: 'old' },
-			{ type: 'PERSON', value: 'Piet', included: true, _decisionBases: [], _decisionSkip: false, _patchError: 'old' },
-			{ type: 'IBAN', value: 'NL01', included: false, _decisionBases: [], _decisionSkip: false, _patchError: null },
+			{
+				type: 'PERSON',
+				value: 'Jan',
+				included: true,
+				_decisionBases: [],
+				_decisionSkip: false,
+				_patchError: 'old',
+			},
+			{
+				type: 'PERSON',
+				value: 'Piet',
+				included: true,
+				_decisionBases: [],
+				_decisionSkip: false,
+				_patchError: 'old',
+			},
+			{
+				type: 'IBAN',
+				value: 'NL01',
+				included: false,
+				_decisionBases: [],
+				_decisionSkip: false,
+				_patchError: null,
+			},
 		]
 		return store
 	}
@@ -281,13 +336,20 @@ describe('entity review controls', () => {
 
 describe('markFileChecked and the review getters', () => {
 	it('records the mark for the included entities and moves the file to reviewed', async () => {
-		vi.mocked(axios.post).mockResolvedValue({ data: { checkedBy: 'alice', checkedAt: '2026-11-13T10:00:00Z' } })
+		vi.mocked(axios.post).mockResolvedValue({
+			data: { checkedBy: 'alice', checkedAt: '2026-11-13T10:00:00Z' },
+		})
 		const store = useFolderAnonymizationStore()
 		store.entities = [
 			{ type: 'PERSON', value: 'Jan', highestConfidence: 0.9, included: true },
 			{ type: 'IBAN', value: 'NL01', highestConfidence: 0.8, included: false },
 		]
-		const file = { fileId: 12, fileName: 'a.pdf', status: 'extracted', reviewMark: null }
+		const file = {
+			fileId: 12,
+			fileName: 'a.pdf',
+			status: 'extracted',
+			reviewMark: null,
+		}
 		store.files = [file, { fileId: 13, fileName: 'b.pdf', status: 'extracting' }]
 		expect(store.unreviewedFiles.map((f) => f.fileId)).toEqual([12])
 
@@ -348,7 +410,9 @@ describe('createDossier', () => {
 
 		await store.createDossier()
 
-		expect(store.dossier.error).toBe('No folder bound yet — start the folder batch first.')
+		expect(store.dossier.error).toBe(
+			'No folder bound yet — start the folder batch first.',
+		)
 		expect(axios.post).not.toHaveBeenCalled()
 	})
 
@@ -363,7 +427,12 @@ describe('createDossier', () => {
 
 		expect(axios.post).toHaveBeenCalledWith(
 			'/index.php/apps/openregister/api/objects/filinq/dossier',
-			{ name: '/Projects/Woo', description: 'Request 12', bases: ['art-5-1-2-e'], '@self': { folder: '77' } },
+			{
+				name: '/Projects/Woo',
+				description: 'Request 12',
+				bases: ['art-5-1-2-e'],
+				'@self': { folder: '77' },
+			},
 		)
 		expect(store.dossier.uuid).toBe('d-1')
 		expect(store.dossier.error).toBeNull()
@@ -380,7 +449,10 @@ describe('createDossier', () => {
 		await store.createDossier()
 
 		expect(vi.mocked(axios.post).mock.calls[0][1]).toEqual({
-			name: 'Dossier', description: '', bases: [], '@self': { folder: '5' },
+			name: 'Dossier',
+			description: '',
+			bases: [],
+			'@self': { folder: '5' },
 		})
 		expect(store.dossier.uuid).toBe('d-2')
 	})
@@ -393,7 +465,9 @@ describe('createDossier', () => {
 		await store.createDossier()
 
 		expect(store.dossier.uuid).toBeNull()
-		expect(store.dossier.error).toBe('Dossier created but UUID not found in response.')
+		expect(store.dossier.error).toBe(
+			'Dossier created but UUID not found in response.',
+		)
 	})
 
 	it('records the server error', async () => {
@@ -425,8 +499,14 @@ describe('generateDossierReport', () => {
 
 		await store.generateDossierReport()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/anonymization/dossier/d-3/grondslagen-pdf')
-		expect(store.report).toEqual({ generating: false, result: { fileId: 99 }, error: null })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/anonymization/dossier/d-3/grondslagen-pdf',
+		)
+		expect(store.report).toEqual({
+			generating: false,
+			result: { fileId: 99 },
+			error: null,
+		})
 	})
 
 	it('records the server error', async () => {
@@ -436,7 +516,11 @@ describe('generateDossierReport', () => {
 
 		await store.generateDossierReport()
 
-		expect(store.report).toEqual({ generating: false, result: null, error: 'Render failed' })
+		expect(store.report).toEqual({
+			generating: false,
+			result: null,
+			error: 'Render failed',
+		})
 	})
 })
 
@@ -445,20 +529,38 @@ describe('decision writes during anonymizeFolder', () => {
 		vi.mocked(axios.post).mockResolvedValue({ data: { anonymizedFileId: 'x' } })
 		const store = useFolderAnonymizationStore()
 		const entities = [
-			{ type: 'PERSON', value: 'Jan', included: true, _decisionBases: ['art-5-1-2-e'], _decisionSkip: false, relationIds: [] },
-			{ type: 'PERSON', value: 'Piet', included: true, _decisionBases: [], _decisionSkip: false, relationIds: [3] },
+			{
+				type: 'PERSON',
+				value: 'Jan',
+				included: true,
+				_decisionBases: ['art-5-1-2-e'],
+				_decisionSkip: false,
+				relationIds: [],
+			},
+			{
+				type: 'PERSON',
+				value: 'Piet',
+				included: true,
+				_decisionBases: [],
+				_decisionSkip: false,
+				relationIds: [3],
+			},
 		]
 		store.entities = entities
-		store.files = [{
-			fileId: 20,
-			status: 'extracted',
-			reviewMark: { signature: reviewSignature(entities) },
-		}]
+		store.files = [
+			{
+				fileId: 20,
+				status: 'extracted',
+				reviewMark: { signature: reviewSignature(entities) },
+			},
+		]
 
 		await store.anonymizeFolder()
 
 		expect(axios.patch).not.toHaveBeenCalled()
-		expect(store.entities[0]._patchError).toBe('No relation ids — decisions cannot persist.')
+		expect(store.entities[0]._patchError).toBe(
+			'No relation ids — decisions cannot persist.',
+		)
 		expect(store.batchStatus).toBe('completed')
 	})
 })

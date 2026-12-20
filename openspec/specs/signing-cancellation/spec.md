@@ -26,6 +26,8 @@ provider" error, so the caller can tell the user the truth.
 
 #### Scenario: A provider that cannot reach its backend fails loudly
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testAProviderFailureSaysTheRequestIsStillLive (phpunit) — the provider backend is a test double; the test asserts the cancel throws 'could not be withdrawn ... still live' and the request is never transitioned to CANCELLED -->
+
 - **GIVEN** a provider whose backend is unreachable
 - **WHEN** a cancellation is attempted
 - **THEN** the operation MUST throw
@@ -34,11 +36,15 @@ provider" error, so the caller can tell the user the truth.
 
 #### Scenario: A stub implementation cannot satisfy the contract
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/LibreSignProviderTest.php::testCancelDeletesTheLibreSignRequest + tests/unit/Service/Signing/ValidSignProviderTest.php::testCancelSigningRefusesRatherThanClaimingSuccess (phpunit) — the provider tests assert the backend delete call is actually made (or an explicit refusal), so an implementation that does nothing fails them -->
+
 - **GIVEN** a provider implementation that performs no call to its backend
 - **WHEN** the contract test for that provider runs
 - **THEN** it MUST fail, because a provider that always succeeds is indistinguishable from one that never does anything
 
 #### Scenario: A provider that does not support cancellation says so
+
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testAnUnsupportedProviderSurfacesAsUnsupported + tests/unit/Service/Signing/ValidSignProviderTest.php::testCancelSigningRefusesRatherThanClaimingSuccess (phpunit) — the tests assert SigningCancellationNotSupportedException with a message naming the ValidSign provider and that it cannot withdraw a signing request -->
 
 - **GIVEN** a provider with no cancellation capability
 - **WHEN** a cancellation is attempted
@@ -61,6 +67,8 @@ adding a second caller cannot accidentally introduce a second, laxer rule.
 
 #### Scenario: An app administrator is refused
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testAnAdministratorIsRefused (phpunit) — the test asserts root is refused with a message naming alice and the provider is never contacted -->
+
 - **GIVEN** a signing request created by user `alice`
 - **AND** an app administrator `root` who did not create it
 - **WHEN** `root` attempts to cancel it
@@ -68,6 +76,8 @@ adding a second caller cannot accidentally introduce a second, laxer rule.
 - **AND** the provider MUST NOT be contacted
 
 #### Scenario: Write access to the document does not confer cancellation
+
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testWriteAccessToTheDocumentDoesNotConferCancellation (phpunit) — the test asserts a user with write access to the document is refused, the provider is not contacted and nothing transitions -->
 
 - **GIVEN** a signing request created by `alice` over a document shared with `bob` with write permission
 - **WHEN** `bob` attempts to cancel it
@@ -81,11 +91,15 @@ adding a second caller cannot accidentally introduce a second, laxer rule.
 
 #### Scenario: An unauthorised actor is refused before the provider is contacted
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testTheProviderIsNotContactedOnRefusal (phpunit) — the test asserts a non-creator is refused and cancelSigning is never called -->
+
 - **GIVEN** an actor who is not the creator
 - **WHEN** they attempt to cancel
 - **THEN** the provider MUST NOT be contacted, so no partial cancellation can occur
 
 #### Scenario: The authorisation check runs before the request is resolved
+
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testUnknownAndUnauthorisedAreIndistinguishable (phpunit) — the test asserts an unknown id and another person's request give the same 'Only the person who created' refusal -->
 
 - **GIVEN** a cancellation that is both unauthorised and names an unknown request id
 - **WHEN** it is processed
@@ -109,11 +123,15 @@ returns through the back door.
 
 #### Scenario: The refusal says who can do it
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testAnAdministratorIsRefused + ::testWriteAccessToTheDocumentDoesNotConferCancellation (phpunit) — the tests assert the refusal names alice as the creator who can withdraw it -->
+
 - **GIVEN** a signing request created by `alice`
 - **WHEN** `bob` attempts to cancel it
 - **THEN** the refusal MUST name `alice` as the only user who can cancel it
 
 #### Scenario: No administrative override exists
+
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testNoConfigurationOptionCanPermitAnAdministrativeOverride (phpunit) — the test asserts the service reads no config source, no override key exists under lib/, and an administrator is refused -->
 
 - **GIVEN** a signing request whose creator's account is disabled
 - **WHEN** an administrator attempts to cancel it
@@ -142,6 +160,8 @@ A state change that leaves the signing link working is not a cancellation.
 
 #### Scenario: A completed request cannot be cancelled
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testACompletedRequestIsRefusedWithoutContactingTheProvider (phpunit) — the test asserts a 409 naming the completed state, no provider call and no transition -->
+
 - **GIVEN** a signing request every signatory has already signed
 - **WHEN** cancellation is attempted
 - **THEN** it MUST be refused, naming the completed state
@@ -157,6 +177,8 @@ reconstruct, and "the request is cancelled but nobody knows who did it" is not a
 acceptable end state for a legal artefact.
 
 #### Scenario: A failed cancellation is recorded as failed
+
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testAFailedCancellationIsRecordedAsFailed (phpunit) — the test asserts one 'signing cancellation failed' record with the actor, the request id and the failure, and no transition to CANCELLED -->
 
 - **GIVEN** a cancellation whose provider call fails
 - **WHEN** the failure is handled

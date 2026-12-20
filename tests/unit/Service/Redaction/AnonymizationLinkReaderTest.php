@@ -126,6 +126,38 @@ class AnonymizationLinkReaderTest extends TestCase {
 	}//end testAFailedRedactedCopyLookupIsLogged()
 
 	/**
+	 * A source with no link: the search filtered on its id answers no rows,
+	 * and the reader answers "no link", quietly, in both directions.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md
+	 */
+	public function testALookupWithoutALinkIsEmptyAndQuiet(): void {
+		$asked = [];
+		$this->objects->expects($this->exactly(2))->method('searchObjectsBySlug')
+			->willReturnCallback(
+				static function (string $register, string $schema, array $filters) use (&$asked): array {
+					$asked[] = [$register, $schema, $filters];
+					return [];
+				}
+			);
+		$this->logger->expects($this->never())->method('warning');
+		$reader = $this->reader();
+
+		$this->assertNull($reader->forSource(sourceFileId: 777));
+		$this->assertNull($reader->forAnonymized(anonymizedFileId: 777));
+		$this->assertSame(
+			[
+				[IntakeRepository::REGISTER, AnonymizationLinkReader::SCHEMA, ['sourceFileId' => 777]],
+				[IntakeRepository::REGISTER, AnonymizationLinkReader::SCHEMA, ['anonymizedFileId' => 777]],
+			],
+			$asked
+		);
+
+	}//end testALookupWithoutALinkIsEmptyAndQuiet()
+
+	/**
 	 * An id the register cannot find yields null from both id lookups, with
 	 * an informational log line each.
 	 *

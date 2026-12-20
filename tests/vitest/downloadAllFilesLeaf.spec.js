@@ -18,7 +18,8 @@ vi.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one, many, count) => '[n] ' + (count === 1 ? one : many),
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (_, k) => String(params[k])),
+	generateUrl: (url, params = {}) =>
+		'/index.php' + url.replace(/\{(\w+)\}/g, (_, k) => String(params[k])),
 }))
 
 const calls = []
@@ -30,8 +31,15 @@ const calls = []
  * @return {Promise<object>} The instance.
  */
 async function leaf(props = {}) {
-	const options = await loadSfcOptions(join(import.meta.dirname, '../../src/integrations/CnFilinqDownloadAllFilesWidget.vue'))
-	const vm = createInstance(options, { props: { register: 'zaken', schema: 'zaak', objectId: 'z-1', ...props } })
+	const options = await loadSfcOptions(
+		join(
+			import.meta.dirname,
+			'../../src/integrations/CnFilinqDownloadAllFilesWidget.vue',
+		),
+	)
+	const vm = createInstance(options, {
+		props: { register: 'zaken', schema: 'zaak', objectId: 'z-1', ...props },
+	})
 	vm.requestToken = () => 'token-1'
 	return vm
 }
@@ -75,21 +83,35 @@ describe('download-all-files leaf: preflight', () => {
 	})
 
 	it('reads the preflight for the host object when mounted', async () => {
-		const preflight = { files: 4, bytes: 3145728, ceilingBytes: 1048576, exceedsCeiling: true }
+		const preflight = {
+			files: 4,
+			bytes: 3145728,
+			ceilingBytes: 1048576,
+			exceedsCeiling: true,
+		}
 		answerWith(200, preflight)
 		const vm = await leaf()
 		await vm.$hook('mounted')
 		await vi.waitFor(() => expect(vm.loading).toBe(false))
 		expect(calls).toHaveLength(1)
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-archive/preflight?register=zaken&schema=zaak&id=z-1')
-		expect(calls[0].init).toEqual({ headers: { requesttoken: 'token-1', Accept: 'application/json' } })
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-archive/preflight?register=zaken&schema=zaak&id=z-1',
+		)
+		expect(calls[0].init).toEqual({
+			headers: { requesttoken: 'token-1', Accept: 'application/json' },
+		})
 		expect(vm.preflight).toEqual(preflight)
 		expect(vm.warn).toBe(true)
 		expect(vm.error).toBe(false)
 	})
 
 	it('does not warn when the files fit under the ceiling', async () => {
-		answerWith(200, { files: 1, bytes: 10, ceilingBytes: 100, exceedsCeiling: false })
+		answerWith(200, {
+			files: 1,
+			bytes: 10,
+			ceilingBytes: 100,
+			exceedsCeiling: false,
+		})
 		const vm = await leaf()
 		await vm.load()
 		expect(vm.warn).toBe(false)
@@ -126,13 +148,20 @@ describe('download-all-files leaf: download', () => {
 		})
 		const vm = await leaf()
 		await vm.download()
-		expect(calls[0].url).toBe('/index.php/apps/filinq/api/case-archive/manifest?register=zaken&schema=zaak&id=z-1')
+		expect(calls[0].url).toBe(
+			'/index.php/apps/filinq/api/case-archive/manifest?register=zaken&schema=zaak&id=z-1',
+		)
 		expect(calls[0].init.method).toBe('POST')
 		expect(vm.busy).toBe(false)
 		expect(vm.result).toEqual({
 			failed: false,
 			included: 2,
-			excluded: { ceiling: ['big.zip'], permission: ['secret.pdf'], missing: [], other: ['odd.txt'] },
+			excluded: {
+				ceiling: ['big.zip'],
+				permission: ['secret.pdf'],
+				missing: [],
+				other: ['odd.txt'],
+			},
 			link: '/index.php/f/42',
 		})
 	})
@@ -140,14 +169,25 @@ describe('download-all-files leaf: download', () => {
 	it('groups only the non-empty reasons, each under its sentence', async () => {
 		answerWith(200, {
 			included: [],
-			excluded: [{ name: 'gone.pdf', reason: 'missing' }, { name: 'x', reason: 'other' }],
+			excluded: [
+				{ name: 'gone.pdf', reason: 'missing' },
+				{ name: 'x', reason: 'other' },
+			],
 			archive: { fileId: 7 },
 		})
 		const vm = await leaf()
 		await vm.download()
 		expect(vm.leftOut).toEqual([
-			{ reason: 'missing', label: '[t] Left out because the file no longer exists', names: ['gone.pdf'] },
-			{ reason: 'other', label: '[t] Left out for another reason', names: ['x'] },
+			{
+				reason: 'missing',
+				label: '[t] Left out because the file no longer exists',
+				names: ['gone.pdf'],
+			},
+			{
+				reason: 'other',
+				label: '[t] Left out for another reason',
+				names: ['x'],
+			},
 		])
 	})
 
@@ -174,7 +214,10 @@ describe('download-all-files leaf: download', () => {
 		answerWith(500, new Error('html'))
 		const vm = await leaf()
 		await vm.download()
-		expect(vm.result).toEqual({ failed: true, reason: '[t] no reason was given' })
+		expect(vm.result).toEqual({
+			failed: true,
+			reason: '[t] no reason was given',
+		})
 	})
 
 	it('says the server could not be reached when the request throws', async () => {
@@ -183,7 +226,10 @@ describe('download-all-files leaf: download', () => {
 		})
 		const vm = await leaf()
 		await vm.download()
-		expect(vm.result).toEqual({ failed: true, reason: '[t] the server could not be reached' })
+		expect(vm.result).toEqual({
+			failed: true,
+			reason: '[t] the server could not be reached',
+		})
 		expect(vm.busy).toBe(false)
 	})
 

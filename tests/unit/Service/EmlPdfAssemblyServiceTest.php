@@ -335,6 +335,131 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 	}//end testRenderablePdfAttachmentImports()
 
 	/**
+	 * A redacted PDF attachment adds a divider page and its own pages after the
+	 * envelope, and the original is never embedded as a file.
+	 *
+	 * @return void
+	 */
+	public function testARedactedPdfAttachmentAddsADividerAndItsPagesWithoutEmbedding(): void {
+		$this->buildService();
+		$make = fn (): object => (object)$this->structure(
+			body: ['plain' => 'body', 'html' => null],
+			attachments: [
+				(object)[
+					'filename' => 'bijlage-1.pdf',
+					'mimeType' => 'application/pdf',
+					'redactedContent' => $this->tinyPdf(),
+					'unsupported' => false,
+					'nestedEml' => null,
+				],
+			]
+		);
+
+		$with = $this->service->assemble(result: $make());
+		$pages = static fn (string $pdf): int => (int)preg_match_all('#/Type\s*/Page\b#', $pdf);
+
+		$this->assertStringStartsWith('%PDF', $with);
+		$this->assertGreaterThanOrEqual(3, $pages($with), 'envelope, divider and the attachment page');
+		$this->assertStringNotContainsString('/EmbeddedFile', $with);
+
+		$without = $this->service->assemble(result: (object)$this->structure(body: ['plain' => 'body', 'html' => null], attachments: []));
+		$this->assertSame(1, $pages($without), 'the envelope alone is one page');
+		$this->assertSame($pages($without) + 2, $pages($with), 'a divider page and the one attachment page follow');
+
+	}//end testARedactedPdfAttachmentAddsADividerAndItsPagesWithoutEmbedding()
+
+	/**
+	 * One corrupt redacted attachment among three does not stop the others: the two good ones add a
+	 * divider and their pages, the failing one a divider with a notice, and nothing is embedded.
+	 *
+	 * @return void
+	 */
+	public function testOneCorruptAttachmentAmongThreeLeavesTheOthersRendered(): void {
+		$this->buildService();
+		$attachment = static fn (string $name, string $mime, string $content): object => (object)[
+			'filename' => $name,
+			'mimeType' => $mime,
+			'redactedContent' => $content,
+			'unsupported' => false,
+			'nestedEml' => null,
+		];
+		$result = (object)$this->structure(
+			body: ['plain' => 'body', 'html' => null],
+			attachments: [
+				$attachment('one.pdf', 'application/pdf', $this->tinyPdf()),
+				$attachment('corrupt.pdf', 'application/pdf', 'this is not a valid pdf'),
+				$attachment('three.pdf', 'application/pdf', $this->tinyPdf()),
+			]
+		);
+
+		$pdf   = $this->service->assemble(result: $result);
+		$pages = (int)preg_match_all('#/Type\s*/Page\b#', $pdf);
+
+		$this->assertStringStartsWith('%PDF', $pdf);
+		// Envelope, two good attachments (divider + page each), and the failed one's divider + notice page.
+		$this->assertSame(1 + 2 + 2 + 2, $pages);
+		$this->assertStringNotContainsString('/EmbeddedFile', $pdf);
+
+	}//end testOneCorruptAttachmentAmongThreeLeavesTheOthersRendered()
+
+	/**
+	 * A redacted image attachment is a divider page and a single page showing the image.
+	 *
+	 * @return void
+	 */
+	public function testARedactedImageAttachmentIsOneDividerAndOnePage(): void {
+		$this->buildService();
+		$png = (string)base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true);
+		$result = (object)$this->structure(
+			body: ['plain' => 'body', 'html' => null],
+			attachments: [
+				(object)[
+					'filename' => 'foto.png',
+					'mimeType' => 'image/png',
+					'redactedContent' => $png,
+					'unsupported' => false,
+					'nestedEml' => null,
+				],
+			]
+		);
+
+		$pdf = $this->service->assemble(result: $result);
+
+		$this->assertStringStartsWith('%PDF', $pdf);
+		// Envelope, the divider and the single image page.
+		$this->assertSame(3, (int)preg_match_all('#/Type\s*/Page\b#', $pdf));
+
+	}//end testARedactedImageAttachmentIsOneDividerAndOnePage()
+
+	/**
+	 * The assembled file declares PDF/A-3b in its XMP metadata and holds no embedded attachment file.
+	 *
+	 * @return void
+	 */
+	public function testTheAssembledPdfDeclaresPdfA3bAndEmbedsNothing(): void {
+		$this->buildService();
+		$pdf = $this->service->assemble(
+			result: (object)$this->structure(
+				body: ['plain' => 'body', 'html' => null],
+				attachments: [
+					(object)[
+						'filename' => 'bijlage-1.pdf',
+						'mimeType' => 'application/pdf',
+						'redactedContent' => $this->tinyPdf(),
+						'unsupported' => false,
+						'nestedEml' => null,
+					],
+				]
+			)
+		);
+
+		$this->assertMatchesRegularExpression('#pdfaid:part[>=\s"\']+3#', $pdf);
+		$this->assertMatchesRegularExpression('#pdfaid:conformance[>=\s"\']+B#', $pdf);
+		$this->assertStringNotContainsString('/EmbeddedFile', $pdf);
+
+	}//end testTheAssembledPdfDeclaresPdfA3bAndEmbedsNothing()
+
+	/**
 	 * append_attachment_pages=false renders only the envelope (renderable
 	 * attachments are not appended); still a valid PDF.
 	 *

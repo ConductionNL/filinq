@@ -330,7 +330,7 @@ class DocumentShareServiceTest extends TestCase {
 			$this->assertSame(['Sharing is not allowed', 403], [$e->getMessage(), $e->getCode()]);
 		}
 
-		$this->assertSame([], $this->saved);
+		$this->assertSame([[], []], [$this->links->shares, $this->saved], "Nextcloud's refusal leaves no link and no share record");
 	}
 
 	public function testAFileTheClerkCannotReadOrNoUserIsRefused(): void {
@@ -561,9 +561,11 @@ class DocumentShareServiceTest extends TestCase {
 		);
 		$this->archives->method('ceiling')->willReturn(1000);
 		$this->archives->expects($this->once())->method('preflightFiles')->with([7, 8], 1000)
-			->willReturn(['files' => 2, 'bytes' => 1200, 'ceilingBytes' => 1000, 'exceedsCeiling' => true, 'included' => [], 'excluded' => []]);
+			->willReturn(['files' => 2, 'bytes' => 1200, 'ceilingBytes' => 1000, 'exceedsCeiling' => true, 'included' => [], 'excluded' => [['name' => 'b.pdf', 'reason' => 'ceiling']]]);
+		$this->archives->expects($this->never())->method('buildFromFiles');
 
 		$preflight = $this->service()->preflight([7, 8]);
+		$this->assertSame([['name' => 'b.pdf', 'reason' => 'ceiling']], $preflight['bundle']['excluded'], 'the preflight names what would be left out before anything is built');
 
 		$this->assertSame(
 			[7, true, '2026-11-20', [['fileId' => 8, 'label' => 'Confidential']], true],

@@ -30,8 +30,8 @@ use Exception;
 use OCA\Filinq\Service\Charts\SvgRasterizer;
 use OCA\Filinq\Service\Conversion\HtmlToOfficeConverter;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Support\HuisstijlReader;
 use OCA\Filinq\Service\Support\PdfRendering;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 use setasign\Fpdi\Fpdi;
 
@@ -128,31 +128,7 @@ class DocumentRenderPipeline {
 			return $this->profileSync?->syncFor(uid: $uid) ?? $this->soleOrganisationHuisstijl();
 		}
 
-		try {
-			$objectService = $this->objectResolver->resolve();
-			$result = $objectService->find(
-				id: $huisstijlId,
-				options: new ObjectFindOptions(register: 'filinq', schema: 'huisstijl')
-			);
-
-			if (empty($result) === true) {
-				return null;
-			}
-
-			if (is_object($result) === true
-				&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-			) {
-				return $result->jsonSerialize();
-			}
-
-			return $result;
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: 'Failed to load huisstijl: ' . $e->getMessage(),
-				context: ['huisstijlId' => $huisstijlId]
-			);
-			return null;
-		}//end try
+		return (new HuisstijlReader(objectResolver: $this->objectResolver, logger: $this->logger))->byId(huisstijlId: (string) $huisstijlId);
 
 	}//end loadHuisstijl()
 

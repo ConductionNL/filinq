@@ -27,6 +27,8 @@ SHALL NOT be mutable.
 
 #### Scenario: A consumer dispatches a request and reads back the signing-request id
 
+<!-- @e2e exclude covered by tests/unit/EventListener/DocumentSigningRequestedListenerTest.php::testHandleSuccessWritesResultSlot (phpunit) — an in-process PHP event contract between apps, with no rendered surface; the test hands the listener a shillinq-provenance event and asserts getSigningRequestId() returns the created id and isHandled() is true -->
+
 - GIVEN shillinq holds an invoice/contract object requiring a signature
 - WHEN shillinq constructs a `DocumentSigningRequestedEvent` with `sourceApp=shillinq`, the
   subject reference, a `documentReference`, a `signers` list, a `signatureLevel`, and an
@@ -35,6 +37,8 @@ SHALL NOT be mutable.
   Filinq created and `isHandled()` is true
 
 #### Scenario: Request getters are immutable
+
+<!-- @e2e exclude covered by tests/unit/Event/SigningEventsTest.php::testRequestedEventGettersAndResultSlot + ::testTheRequestEventExposesOnlyTheResultSlotAsWritable (phpunit) — the tests assert every getter returns the constructed value, every request field is a private readonly property and the only setters are the result slot -->
 
 - GIVEN a constructed `DocumentSigningRequestedEvent`
 - WHEN its request fields are read through the getters
@@ -52,6 +56,8 @@ reaches a terminal outcome. The event SHALL carry, all immutable, the subject/pr
 listen for this event to perform their own downstream side effects.
 
 #### Scenario: Concluded event exposes the outcome envelope to consumers
+
+<!-- @e2e exclude covered by tests/unit/Event/SigningEventsTest.php::testConcludedEventFromRequest (phpunit) — the test asserts the event carries signingRequestId, status, signedDocumentRef, signers, signedAt and the full subject reference -->
 
 - GIVEN Filinq dispatches a `SigningConcludedEvent` for a concluded delegated signing request
 - WHEN a consumer's listener reads the event
@@ -75,6 +81,8 @@ log and leave the event unhandled, and no exception SHALL escape into the dispat
 
 #### Scenario: Requested event creates a provenance-carrying signing request
 
+<!-- @e2e exclude covered by tests/unit/EventListener/DocumentSigningRequestedListenerTest.php::testHandleSuccessWritesResultSlot + tests/unit/Service/SigningServiceTest.php::testCreateRequestPersistsProvenance (phpunit) — the tests assert the listener threads sourceApp and subjectId into createRequest, the result slot holds the created id, and createRequest stores sourceApp, subjectId, externalReference and correlationId -->
+
 - GIVEN Filinq is installed and a consumer dispatches a `DocumentSigningRequestedEvent` with a
   complete subject reference and provenance
 - WHEN the listener handles it
@@ -82,6 +90,8 @@ log and leave the event unhandled, and no exception SHALL escape into the dispat
   and the event's `signingRequestId` result slot holds the created id
 
 #### Scenario: Service failure does not throw into the dispatcher
+
+<!-- @e2e exclude covered by tests/unit/EventListener/DocumentSigningRequestedListenerTest.php::testHandleFailureLeavesEventUnhandled (phpunit) — the test asserts a throwing createRequest leaves isHandled() false and getSigningRequestId() null without an exception -->
 
 - GIVEN `createRequest` raises (e.g. invalid signature level / missing document reference)
 - WHEN the listener handles the event
@@ -98,6 +108,8 @@ SHALL be unaffected and SHALL carry no `sourceApp`. The persisted provenance SHA
 from which the terminal `SigningConcludedEvent` is built.
 
 #### Scenario: Internal request carries no provenance
+
+<!-- @e2e exclude covered by tests/unit/Service/SigningServiceTest.php::testCreateRequestInternalHasNoProvenance (phpunit) — the test asserts a request created without provenance is stored without sourceApp -->
 
 - GIVEN Filinq's own UI creates a signing request without provenance fields
 - WHEN the request is persisted
@@ -118,6 +130,8 @@ terminal transition.
 
 #### Scenario: A completed delegated request emits the event
 
+<!-- @e2e exclude covered by tests/unit/Service/SigningServiceTest.php::testCompletingADelegatedRequestEmitsTheSignedConclusion (phpunit) — the test signs the last signer of a shillinq request and asserts one SigningConcludedEvent with status signed, the provenance and the stored signedDocumentRef -->
+
 - GIVEN a signing request raised by a consumer (with `sourceApp` set) has all its signers sign
 - WHEN the request transitions to COMPLETED
 - THEN Filinq dispatches a `SigningConcludedEvent` with `status=signed` carrying the provenance
@@ -125,12 +139,16 @@ terminal transition.
 
 #### Scenario: A declined or cancelled delegated request emits the event
 
+<!-- @e2e exclude covered by tests/unit/Service/SigningServiceTest.php::testDecliningADelegatedRequestEmitsTheDeclinedConclusion + ::testCancellingADelegatedRequestEmitsTheConclusion (phpunit) — the tests assert one SigningConcludedEvent with status declined, respectively cancelled, carrying the shillinq provenance -->
+
 - GIVEN a signing request raised by a consumer (with `sourceApp` set)
 - WHEN a signer declines it (DECLINED) or the initiator cancels it (CANCELLED)
 - THEN Filinq dispatches a `SigningConcludedEvent` with `status=declined` respectively
   `status=cancelled` carrying the provenance
 
 #### Scenario: An internal request does not emit
+
+<!-- @e2e exclude covered by tests/unit/Service/SigningConclusionEmitterTest.php::testAnInternalRequestEmitsNothing + tests/unit/Service/SigningServiceTest.php::testCancellingAnInternalRequestEmitsNothing (phpunit) — the tests assert no SigningConcludedEvent is dispatched for a request without sourceApp -->
 
 - GIVEN an internal signing request with no `sourceApp`
 - WHEN it reaches a terminal outcome (COMPLETED / DECLINED / CANCELLED / EXPIRED)

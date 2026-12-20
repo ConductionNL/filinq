@@ -19,7 +19,9 @@ vi.mock('@nextcloud/axios', () => {
 	const axios = vi.fn(async () => ({ data: {} }))
 	axios.patch = vi.fn(async (url, body) => {
 		calls.push(['PATCH', url, body])
-		const failure = Object.entries(patchFailures).find(([fragment]) => url.endsWith(fragment))
+		const failure = Object.entries(patchFailures).find(([fragment]) =>
+			url.endsWith(fragment),
+		)
 		if (failure) {
 			throw failure[1]
 		}
@@ -62,7 +64,11 @@ describe('anonymization store entity decisions', () => {
 
 		expect(result).toEqual({ ok: true, status: 200, body: { saved: true } })
 		expect(calls).toEqual([
-			['PATCH', '/index.php/apps/filinq/api/anonymization/relations/7', { skipAnonymization: true, force: false, bases: ['5.1.2e'] }],
+			[
+				'PATCH',
+				'/index.php/apps/filinq/api/anonymization/relations/7',
+				{ skipAnonymization: true, force: false, bases: ['5.1.2e'] },
+			],
 		])
 	})
 
@@ -71,28 +77,52 @@ describe('anonymization store entity decisions', () => {
 
 		const result = await store.setRelationSkip(8, false, true)
 
-		expect(result).toEqual({ ok: false, status: 409, body: { error: 'confirm' } })
+		expect(result).toEqual({
+			ok: false,
+			status: 409,
+			body: { error: 'confirm' },
+		})
 		expect(calls[0][2]).toEqual({ skipAnonymization: false, force: true })
 	})
 
 	it('setRelationSkip reports status 0 for a network failure', async () => {
 		patchFailures = { '/relations/9': new Error('offline') }
 
-		expect(await store.setRelationSkip(9, true)).toEqual({ ok: false, status: 0, body: {} })
+		expect(await store.setRelationSkip(9, true)).toEqual({
+			ok: false,
+			status: 0,
+			body: {},
+		})
 	})
 
 	it('toggleEntity flips an included entity to skipped on every relation', async () => {
-		const entity = { type: 'PERSON', value: 'Jan', included: true, relationIds: [1, 2] }
+		const entity = {
+			type: 'PERSON',
+			value: 'Jan',
+			included: true,
+			relationIds: [1, 2],
+		}
 		const entry = { entities: [entity] }
 
 		const result = await store.toggleEntity(entry, 0, true)
 
 		expect(result).toEqual({ ok: true, status: 200, body: {} })
 		expect(calls.map((c) => [c[1], c[2]])).toEqual([
-			['/index.php/apps/filinq/api/anonymization/relations/1', { skipAnonymization: true, force: true }],
-			['/index.php/apps/filinq/api/anonymization/relations/2', { skipAnonymization: true, force: true }],
+			[
+				'/index.php/apps/filinq/api/anonymization/relations/1',
+				{ skipAnonymization: true, force: true },
+			],
+			[
+				'/index.php/apps/filinq/api/anonymization/relations/2',
+				{ skipAnonymization: true, force: true },
+			],
 		])
-		expect(entity).toMatchObject({ included: false, skipAnonymization: true, _decisionSkip: true, _patchError: null })
+		expect(entity).toMatchObject({
+			included: false,
+			skipAnonymization: true,
+			_decisionSkip: true,
+			_patchError: null,
+		})
 	})
 
 	it('a refused relation keeps the entity as it was and records the error', async () => {
@@ -101,7 +131,11 @@ describe('anonymization store entity decisions', () => {
 
 		const result = await store.setEntitySkip({ entities: [entity] }, 0, true)
 
-		expect(result).toEqual({ ok: false, status: 403, body: { error: 'Not allowed' } })
+		expect(result).toEqual({
+			ok: false,
+			status: 403,
+			body: { error: 'Not allowed' },
+		})
 		expect(entity.included).toBe(true)
 		expect(entity._patchError).toBe('Not allowed')
 	})
@@ -118,7 +152,9 @@ describe('anonymization store entity decisions', () => {
 	it('an entity without relations or index cannot be decided', async () => {
 		const none = { ok: false, status: 0, body: {} }
 
-		expect(await store.setEntitySkip({ entities: [{ included: true }] }, 0, true)).toEqual(none)
+		expect(
+			await store.setEntitySkip({ entities: [{ included: true }] }, 0, true),
+		).toEqual(none)
 		expect(await store.setEntitySkip({ entities: [] }, 3, true)).toEqual(none)
 		expect(await store.toggleEntity(null, 0)).toEqual(none)
 		expect(await store.setEntityBases({ entities: [] }, 0, ['x'])).toEqual(none)
@@ -126,11 +162,20 @@ describe('anonymization store entity decisions', () => {
 	})
 
 	it('setEntityBases stores the bases and keeps the current skip decision', async () => {
-		const entity = { included: true, relationId: 5, _decisionSkip: false, bases: [] }
+		const entity = {
+			included: true,
+			relationId: 5,
+			_decisionSkip: false,
+			bases: [],
+		}
 
 		await store.setEntityBases({ entities: [entity] }, 0, ['5.1.1d', '5.1.2e'])
 
-		expect(calls[0][2]).toEqual({ skipAnonymization: false, force: false, bases: ['5.1.1d', '5.1.2e'] })
+		expect(calls[0][2]).toEqual({
+			skipAnonymization: false,
+			force: false,
+			bases: ['5.1.1d', '5.1.2e'],
+		})
 		expect(entity.bases).toEqual(['5.1.1d', '5.1.2e'])
 		expect(entity._decisionBases).toEqual(['5.1.1d', '5.1.2e'])
 		expect(entity.included).toBe(true)
@@ -141,12 +186,22 @@ describe('anonymization store entity decisions', () => {
 
 		await store.setEntityBases({ entities: [entity] }, 0, 'loose')
 
-		expect(calls[0][2]).toEqual({ skipAnonymization: true, force: false, bases: [] })
+		expect(calls[0][2]).toEqual({
+			skipAnonymization: true,
+			force: false,
+			bases: [],
+		})
 		expect(entity.bases).toEqual([])
 	})
 
 	it('setVisibleEntities sets inclusion only on existing visible rows', () => {
-		const entry = { entities: [{ included: false }, { included: false }, { included: false }] }
+		const entry = {
+			entities: [
+				{ included: false },
+				{ included: false },
+				{ included: false },
+			],
+		}
 
 		store.setVisibleEntities(entry, [0, 2, 9], 1)
 
@@ -155,16 +210,41 @@ describe('anonymization store entity decisions', () => {
 	})
 
 	it('addManualEntity posts the entity, sets its bases and puts it on top', async () => {
-		postAnswer = { entity: { type: 'PERSON', value: 'Piet' }, relations: [{ id: 31 }, { id: null }, { id: 32 }] }
+		postAnswer = {
+			entity: { type: 'PERSON', value: 'Piet' },
+			relations: [{ id: 31 }, { id: null }, { id: 32 }],
+		}
 		const entry = { fileId: 12, entities: [{ type: 'EMAIL', value: 'a@b.nl' }] }
 
-		const data = await store.addManualEntity(entry, { value: '  Piet ', type: 'PERSON', wholeWord: false, bases: ['5.1.2e'] })
+		const data = await store.addManualEntity(entry, {
+			value: '  Piet ',
+			type: 'PERSON',
+			wholeWord: false,
+			bases: ['5.1.2e'],
+		})
 
 		expect(data).toBe(postAnswer)
 		expect(calls).toEqual([
-			['POST', '/index.php/apps/openregister/api/files/12/manual-entities', { value: 'Piet', type: 'PERSON', wholeWord: false, caseSensitive: true }],
-			['PATCH', '/index.php/apps/openregister/api/entity-relations/31', { bases: ['5.1.2e'], skipAnonymization: false }],
-			['PATCH', '/index.php/apps/openregister/api/entity-relations/32', { bases: ['5.1.2e'], skipAnonymization: false }],
+			[
+				'POST',
+				'/index.php/apps/openregister/api/files/12/manual-entities',
+				{
+					value: 'Piet',
+					type: 'PERSON',
+					wholeWord: false,
+					caseSensitive: true,
+				},
+			],
+			[
+				'PATCH',
+				'/index.php/apps/openregister/api/entity-relations/31',
+				{ bases: ['5.1.2e'], skipAnonymization: false },
+			],
+			[
+				'PATCH',
+				'/index.php/apps/openregister/api/entity-relations/32',
+				{ bases: ['5.1.2e'], skipAnonymization: false },
+			],
 		])
 		expect(entry.entityCount).toBe(2)
 		expect(entry.entities[0]).toEqual({
@@ -190,9 +270,19 @@ describe('anonymization store entity decisions', () => {
 		patchFailures = { '/entity-relations/40': new Error('down') }
 		const entry = { fileId: 12, entities: [] }
 
-		await store.addManualEntity(entry, { value: 'Zuidas', type: 'LOCATION', bases: ['x'] })
+		await store.addManualEntity(entry, {
+			value: 'Zuidas',
+			type: 'LOCATION',
+			bases: ['x'],
+		})
 
-		expect(entry.entities[0]).toMatchObject({ type: 'LOCATION', value: 'Zuidas', bases: [], _decisionBases: ['x'], count: 1 })
+		expect(entry.entities[0]).toMatchObject({
+			type: 'LOCATION',
+			value: 'Zuidas',
+			bases: [],
+			_decisionBases: ['x'],
+			count: 1,
+		})
 		expect(console.error).toHaveBeenCalled()
 	})
 
@@ -203,21 +293,39 @@ describe('anonymization store entity decisions', () => {
 		await store.addManualEntity(entry, { value: 'Zuidas', type: 'LOCATION' })
 
 		expect(calls.map((c) => c[0])).toEqual(['POST'])
-		expect(entry.entities[0]).toMatchObject({ relationId: null, relationIds: [], count: 1 })
+		expect(entry.entities[0]).toMatchObject({
+			relationId: null,
+			relationIds: [],
+			count: 1,
+		})
 	})
 
 	it('addManualEntity refuses an entry without a file or a blank value', async () => {
-		await expect(store.addManualEntity({ entities: [] }, { value: 'x', type: 'PERSON' }))
-			.rejects.toMatchObject({ message: 'Entry has no fileId yet.', status: 0 })
-		await expect(store.addManualEntity({ fileId: 1, entities: [] }, { value: '   ', type: 'PERSON' }))
-			.rejects.toMatchObject({ message: 'A value and a type are required.', status: 0 })
-		await expect(store.addManualEntity({ fileId: 1, entities: [] }, { value: 'x' }))
-			.rejects.toThrow('A value and a type are required.')
+		await expect(
+			store.addManualEntity({ entities: [] }, { value: 'x', type: 'PERSON' }),
+		).rejects.toMatchObject({ message: 'Entry has no fileId yet.', status: 0 })
+		await expect(
+			store.addManualEntity(
+				{ fileId: 1, entities: [] },
+				{ value: '   ', type: 'PERSON' },
+			),
+		).rejects.toMatchObject({
+			message: 'A value and a type are required.',
+			status: 0,
+		})
+		await expect(
+			store.addManualEntity({ fileId: 1, entities: [] }, { value: 'x' }),
+		).rejects.toThrow('A value and a type are required.')
 		expect(calls).toEqual([])
 	})
 
 	it('clearCompleted drops finished and failed files only', () => {
-		store.files = [{ status: 'completed' }, { status: 'error' }, { status: 'queued' }, { status: 'extracted' }]
+		store.files = [
+			{ status: 'completed' },
+			{ status: 'error' },
+			{ status: 'queued' },
+			{ status: 'extracted' },
+		]
 
 		store.clearCompleted()
 
@@ -228,18 +336,33 @@ describe('anonymization store entity decisions', () => {
 		store.files = [{ status: 'queued' }]
 		store.processing = true
 		store.dossiers = [{ folderName: 'a' }]
-		store.batch = { running: true, total: 3, done: 1, failed: 1, unreviewed: [{ fileId: 1 }] }
+		store.batch = {
+			running: true,
+			total: 3,
+			done: 1,
+			failed: 1,
+			unreviewed: [{ fileId: 1 }],
+		}
 
 		store.reset()
 
 		expect(store.files).toEqual([])
 		expect(store.processing).toBe(false)
 		expect(store.dossiers).toEqual([])
-		expect(store.batch).toEqual({ running: false, total: 0, done: 0, failed: 0, unreviewed: [] })
+		expect(store.batch).toEqual({
+			running: false,
+			total: 0,
+			done: 0,
+			failed: 0,
+			unreviewed: [],
+		})
 	})
 
 	it('findDossier finds a dossier by folder name', () => {
-		store.dossiers = [{ folderName: 'a', uuid: 'u-a' }, { folderName: 'b', uuid: 'u-b' }]
+		store.dossiers = [
+			{ folderName: 'a', uuid: 'u-a' },
+			{ folderName: 'b', uuid: 'u-b' },
+		]
 
 		expect(store.findDossier('b')).toEqual({ folderName: 'b', uuid: 'u-b' })
 		expect(store.findDossier('c')).toBeUndefined()

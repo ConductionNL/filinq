@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * The relay is loaded on the signed-in pages of the declared editor apps and of Files, nowhere else.
  *
  * @covers \OCA\Filinq\EventListener\EditorRelayScriptListener
+ * @uses \OCA\Filinq\Service\Editing\EditorDeliveryRegistry
  *
  * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */

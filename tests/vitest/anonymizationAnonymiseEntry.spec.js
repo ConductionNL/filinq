@@ -37,7 +37,9 @@ vi.mock('@nextcloud/axios', () => {
 			if (fail.CHECKED) {
 				throw fail.CHECKED
 			}
-			return { data: { checkedBy: 'alice', checkedAt: '2026-11-13T10:00:00+00:00' } }
+			return {
+				data: { checkedBy: 'alice', checkedAt: '2026-11-13T10:00:00+00:00' },
+			}
 		}
 		if (fail.POST) {
 			throw fail.POST
@@ -73,7 +75,11 @@ function checkedEntry(entities) {
 		fileId: 12,
 		status: 'extracted',
 		entities,
-		reviewMark: { checkedBy: 'alice', checkedAt: 'x', signature: reviewSignature(included) },
+		reviewMark: {
+			checkedBy: 'alice',
+			checkedAt: 'x',
+			signature: reviewSignature(included),
+		},
 	}
 }
 
@@ -83,7 +89,9 @@ describe('anonymization store anonymiseEntry', () => {
 	beforeEach(() => {
 		setActivePinia(createPinia())
 		store = useAnonymizationStore()
-		store.loadAnonymizedEntities = vi.fn(async () => ({ entities: [{ entityId: 1, type: 'PERSON' }] }))
+		store.loadAnonymizedEntities = vi.fn(async () => ({
+			entities: [{ entityId: 1, type: 'PERSON' }],
+		}))
 		calls.length = 0
 		fail = {}
 		anonymizeAnswer = {
@@ -116,27 +124,69 @@ describe('anonymization store anonymiseEntry', () => {
 	})
 
 	it('sends changed decisions, then anonymises the included entities, and records the result', async () => {
-		const changed = { type: 'PERSON', value: 'Jan', confidence: 0.9, relationIds: [1, 2], bases: [], _decisionBases: ['5.1.2e'], _decisionSkip: false }
-		const unchanged = { type: 'EMAIL', value: 'a@b.nl', confidence: 0.8, relationId: 3, bases: ['x'], _decisionBases: ['x'] }
-		const skipped = { type: 'LOC', value: 'Utrecht', included: false, relationId: 4, skipAnonymization: false, _decisionSkip: true }
+		const changed = {
+			type: 'PERSON',
+			value: 'Jan',
+			confidence: 0.9,
+			relationIds: [1, 2],
+			bases: [],
+			_decisionBases: ['5.1.2e'],
+			_decisionSkip: false,
+		}
+		const unchanged = {
+			type: 'EMAIL',
+			value: 'a@b.nl',
+			confidence: 0.8,
+			relationId: 3,
+			bases: ['x'],
+			_decisionBases: ['x'],
+		}
+		const skipped = {
+			type: 'LOC',
+			value: 'Utrecht',
+			included: false,
+			relationId: 4,
+			skipAnonymization: false,
+			_decisionSkip: true,
+		}
 		const entry = checkedEntry([changed, unchanged, skipped])
 
-		await store.anonymiseEntry(entry, { appendBasisSummary: true, outputFormat: 'pdf', reversible: true })
+		await store.anonymiseEntry(entry, {
+			appendBasisSummary: true,
+			outputFormat: 'pdf',
+			reversible: true,
+		})
 
 		expect(calls).toEqual([
-			['PATCH', '/index.php/apps/filinq/api/anonymization/relations/1', { bases: ['5.1.2e'], skipAnonymization: false }],
-			['PATCH', '/index.php/apps/filinq/api/anonymization/relations/2', { bases: ['5.1.2e'], skipAnonymization: false }],
-			['PATCH', '/index.php/apps/filinq/api/anonymization/relations/4', { bases: [], skipAnonymization: true }],
-			['POST', '/index.php/apps/filinq/api/anonymization/anonymize/12', {
-				entities: [
-					{ type: 'EMAIL', value: 'a@b.nl', confidence: 0.8 },
-					{ type: 'PERSON', value: 'Jan', confidence: 0.9 },
-				],
-				scope: 'document',
-				appendBasisSummary: true,
-				outputFormat: 'pdf',
-				reversible: true,
-			}],
+			[
+				'PATCH',
+				'/index.php/apps/filinq/api/anonymization/relations/1',
+				{ bases: ['5.1.2e'], skipAnonymization: false },
+			],
+			[
+				'PATCH',
+				'/index.php/apps/filinq/api/anonymization/relations/2',
+				{ bases: ['5.1.2e'], skipAnonymization: false },
+			],
+			[
+				'PATCH',
+				'/index.php/apps/filinq/api/anonymization/relations/4',
+				{ bases: [], skipAnonymization: true },
+			],
+			[
+				'POST',
+				'/index.php/apps/filinq/api/anonymization/anonymize/12',
+				{
+					entities: [
+						{ type: 'EMAIL', value: 'a@b.nl', confidence: 0.8 },
+						{ type: 'PERSON', value: 'Jan', confidence: 0.9 },
+					],
+					scope: 'document',
+					appendBasisSummary: true,
+					outputFormat: 'pdf',
+					reversible: true,
+				},
+			],
 		])
 		expect(changed.bases).toEqual(['5.1.2e'])
 		expect(skipped.skipAnonymization).toBe(true)
@@ -150,31 +200,52 @@ describe('anonymization store anonymiseEntry', () => {
 			residualEntities: [],
 			pseudonymisation: null,
 			reanonymize: false,
-			resolvedEntities: [{ entityId: 1, type: 'PERSON' }],
 		})
-		expect(store.loadAnonymizedEntities).toHaveBeenCalledWith(
-			{ fileId: 99, fileName: 'brief (geanonimiseerd).pdf', path: '/DocuDesk/brief (geanonimiseerd).pdf' },
-			{ push: false },
-		)
+		// The result lists the run's own entities (#2787): a placeholder's
+		// [TYPE: n] number is scope-local, not an entity id, so the produced
+		// file's markers are no longer looked up.
+		expect(entry.resolvedEntities).toBeUndefined()
+		expect(store.loadAnonymizedEntities).not.toHaveBeenCalled()
 	})
 
 	it('leaves the basis summary out without an output format, and keeps an incomplete result', async () => {
-		anonymizeAnswer = { anonymizedFileId: 5, complete: false, residualCount: 2, residualEntities: ['Jan'] }
+		anonymizeAnswer = {
+			anonymizedFileId: 5,
+			complete: false,
+			residualCount: 2,
+			residualEntities: ['Jan'],
+		}
 		store.loadAnonymizedEntities = vi.fn(async () => ({ entities: [] }))
 		const entry = checkedEntry([])
 
 		await store.anonymiseEntry(entry, { appendBasisSummary: true })
 
 		expect(calls).toEqual([
-			['POST', '/index.php/apps/filinq/api/anonymization/anonymize/12', { entities: [], scope: 'document' }],
+			[
+				'POST',
+				'/index.php/apps/filinq/api/anonymization/anonymize/12',
+				{ entities: [], scope: 'document' },
+			],
 		])
-		expect(entry).toMatchObject({ status: 'completed', complete: false, residualCount: 2, residualEntities: ['Jan'], replacementCount: 0 })
+		expect(entry).toMatchObject({
+			status: 'completed',
+			complete: false,
+			residualCount: 2,
+			residualEntities: ['Jan'],
+			replacementCount: 0,
+		})
 		expect(entry.resolvedEntities).toBeUndefined()
 	})
 
 	it('a failed decision PATCH is recorded on the entity and anonymising goes on', async () => {
 		fail.PATCH = httpError(403, { error: 'Locked' })
-		const entity = { type: 'PERSON', value: 'Jan', relationId: 1, bases: [], _decisionBases: ['x'] }
+		const entity = {
+			type: 'PERSON',
+			value: 'Jan',
+			relationId: 1,
+			bases: [],
+			_decisionBases: ['x'],
+		}
 		const entry = checkedEntry([entity])
 
 		await store.anonymiseEntry(entry)
@@ -184,7 +255,7 @@ describe('anonymization store anonymiseEntry', () => {
 		expect(entry.status).toBe('completed')
 	})
 
-	it('a marker lookup that throws still completes the entry', async () => {
+	it('completes the entry without reading the produced file back', async () => {
 		store.loadAnonymizedEntities = vi.fn(async () => {
 			throw new Error('no text')
 		})
@@ -193,7 +264,7 @@ describe('anonymization store anonymiseEntry', () => {
 		await store.anonymiseEntry(entry)
 
 		expect(entry.status).toBe('completed')
-		expect(console.error).toHaveBeenCalled()
+		expect(store.loadAnonymizedEntities).not.toHaveBeenCalled()
 	})
 
 	it('a refusal that asks for a review sends the entry back to review', async () => {
@@ -202,7 +273,12 @@ describe('anonymization store anonymiseEntry', () => {
 
 		await store.anonymiseEntry(entry)
 
-		expect(entry).toMatchObject({ status: 'extracted', reviewRequired: true, reviewMark: null, error: 'Review first' })
+		expect(entry).toMatchObject({
+			status: 'extracted',
+			reviewRequired: true,
+			reviewMark: null,
+			error: 'Review first',
+		})
 	})
 
 	it('any other failure marks the entry as failed with the message', async () => {
@@ -226,22 +302,37 @@ describe('anonymization store markEntryChecked', () => {
 	})
 
 	it('records the review mark for the included entities', async () => {
-		const entry = { fileId: 12, status: 'extracted', reviewRequired: true, error: 'old', entities: [
-			{ type: 'PERSON', value: 'Jan', confidence: 1 },
-			{ type: 'LOC', value: 'Utrecht', included: false },
-		] }
+		const entry = {
+			fileId: 12,
+			status: 'extracted',
+			reviewRequired: true,
+			error: 'old',
+			entities: [
+				{ type: 'PERSON', value: 'Jan', confidence: 1 },
+				{ type: 'LOC', value: 'Utrecht', included: false },
+			],
+		}
 
 		await store.markEntryChecked(entry)
 
 		expect(calls).toEqual([
-			['POST', '/index.php/apps/filinq/api/redaction/documents/12/checked', { entities: [{ type: 'PERSON', value: 'Jan', confidence: 1 }] }],
+			[
+				'POST',
+				'/index.php/apps/filinq/api/redaction/documents/12/checked',
+				{ entities: [{ type: 'PERSON', value: 'Jan', confidence: 1 }] },
+			],
 		])
 		expect(entry.reviewMark).toEqual({
 			checkedBy: 'alice',
 			checkedAt: '2026-11-13T10:00:00+00:00',
 			signature: reviewSignature([{ type: 'PERSON', value: 'Jan' }]),
 		})
-		expect(entry).toMatchObject({ reviewRequired: false, error: null, reviewing: false, reviewError: null })
+		expect(entry).toMatchObject({
+			reviewRequired: false,
+			error: null,
+			reviewing: false,
+			reviewError: null,
+		})
 	})
 
 	it('a refused mark is shown as a review error', async () => {
@@ -284,7 +375,9 @@ describe('anonymization store dossier folders and queue', () => {
 	it('createDossierFolder raises any other failure', async () => {
 		fail.MKCOL = httpError(403, {})
 
-		await expect(store.createDossierFolder('Dossier A')).rejects.toThrow('HTTP 403')
+		await expect(store.createDossierFolder('Dossier A')).rejects.toThrow(
+			'HTTP 403',
+		)
 	})
 
 	it('processQueue does not start a second run while one is processing', async () => {
@@ -319,7 +412,9 @@ describe('anonymization store dossier folders and queue', () => {
 
 		await store.addFiles([file, { name: 'nota.docx' }])
 
-		expect(store.files.map((f) => [f.name, f.status, f.dossier, f._file])).toEqual([
+		expect(
+			store.files.map((f) => [f.name, f.status, f.dossier, f._file]),
+		).toEqual([
 			['brief.pdf', 'queued', null, file],
 			['nota.docx', 'queued', null, { name: 'nota.docx' }],
 		])

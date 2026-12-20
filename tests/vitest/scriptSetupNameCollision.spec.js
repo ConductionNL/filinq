@@ -48,19 +48,25 @@ export function collidingNames(source) {
 	if (!/^<script setup[^>]*>/m.test(source)) {
 		return []
 	}
-	const plain = source.match(/^<script(?![^>]*\bsetup\b)[^>]*>([\s\S]*?)^<\/script>/m)
+	const plain = source.match(
+		/^<script(?![^>]*\bsetup\b)[^>]*>([\s\S]*?)^<\/script>/m,
+	)
 	if (!plain) {
 		return []
 	}
 	const body = plain[1]
-	const functions = [...body.matchAll(/^(?:async\s+)?function\s+([A-Za-z0-9_$]+)/gm)].map((m) => m[1])
+	const functions = [
+		...body.matchAll(/^(?:async\s+)?function\s+([A-Za-z0-9_$]+)/gm),
+	].map((m) => m[1])
 	const dataStart = body.search(/^\tdata\(\)\s*\{/m)
 	if (dataStart < 0) {
 		return []
 	}
 	const dataEnd = body.indexOf('\n\t},', dataStart)
 	const dataBody = body.slice(dataStart, dataEnd < 0 ? undefined : dataEnd)
-	const keys = new Set([...dataBody.matchAll(/^\t{3}([A-Za-z0-9_$]+):/gm)].map((m) => m[1]))
+	const keys = new Set(
+		[...dataBody.matchAll(/^\t{3}([A-Za-z0-9_$]+):/gm)].map((m) => m[1]),
+	)
 	return functions.filter((name) => keys.has(name))
 }
 
@@ -77,8 +83,18 @@ export function setupOnlyPathWatchers(source) {
 		return []
 	}
 	const imported = new Set(
-		[...setup[1].matchAll(/^import\s+(?:\{([^}]*)\}|([A-Za-z0-9_$]+))/gm)].flatMap((m) =>
-			(m[1] ?? m[2]).split(',').map((name) => name.trim().split(/\s+as\s+/).pop()).filter(Boolean),
+		[
+			...setup[1].matchAll(/^import\s+(?:\{([^}]*)\}|([A-Za-z0-9_$]+))/gm),
+		].flatMap((m) =>
+			(m[1] ?? m[2])
+				.split(',')
+				.map((name) =>
+					name
+						.trim()
+						.split(/\s+as\s+/)
+						.pop(),
+				)
+				.filter(Boolean),
 		),
 	)
 	return [...source.matchAll(/^\t\t'([A-Za-z0-9_$]+)\.[A-Za-z0-9_$.]+'\s*[:(]/gm)]
@@ -107,7 +123,11 @@ describe('script setup name collisions', () => {
 			'</script>',
 		].join('\n')
 		expect(collidingNames(source)).toEqual(['statusOptions'])
-		expect(collidingNames(source.replace(/^<script setup>[\s\S]*?<\/script>\n/m, ''))).toEqual([])
+		expect(
+			collidingNames(
+				source.replace(/^<script setup>[\s\S]*?<\/script>\n/m, ''),
+			),
+		).toEqual([])
 	})
 
 	it('finds a path watcher on a name imported in script setup only', () => {
@@ -131,14 +151,18 @@ describe('script setup name collisions', () => {
 
 	it('no view watches a path that is not on this', () => {
 		const found = vueFiles(SRC).flatMap((path) =>
-			setupOnlyPathWatchers(readFileSync(path, 'utf8')).map((key) => relative(SRC, path) + ': ' + key),
+			setupOnlyPathWatchers(readFileSync(path, 'utf8')).map(
+				(key) => relative(SRC, path) + ': ' + key,
+			),
 		)
 		expect(found).toEqual([])
 	})
 
 	it('no view hands its template a function where data is meant', () => {
 		const found = vueFiles(SRC).flatMap((path) =>
-			collidingNames(readFileSync(path, 'utf8')).map((name) => relative(SRC, path) + ': ' + name),
+			collidingNames(readFileSync(path, 'utf8')).map(
+				(name) => relative(SRC, path) + ': ' + name,
+			),
 		)
 		expect(found).toEqual([])
 	})

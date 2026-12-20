@@ -1,0 +1,234 @@
+# ADR-141: the facts ConductionNL/.github's app-workflow-sync renders this app's ci.yml, release.yml
+# and mirror.yml from. quality: is code-quality.yml's `with:` verbatim (18 Dec 2026).
+quality:
+  app-name: filinq
+  php-version: "8.4"
+  # No `nextcloud-test-refs` override: the shared quality.yml derives the
+  # Nextcloud matrix from appinfo/info.xml (min-version..max-version), so
+  # every declared major — stable35 included — gets a leg and the tested
+  # range cannot drift from the declared one.
+  enable-psalm: true
+  enable-phpstan: true
+  enable-phpmetrics: true
+  enable-frontend: true
+  enable-eslint: true
+  # `enable-frontend` only buys eslint + stylelint. The repo's own frontend
+  # suites are opt-in through `frontend-checks`, which was never set — so
+  # the 77-test Jest suite, the 45-test Vitest suite, the manifest schema
+  # validation and the l10n key check had NEVER executed on a pull request.
+  # Each entry becomes its own "Frontend Check (<script>)" job and must
+  # exist in package.json and be self-contained.
+  #
+  # `format` (prettier --check) is listed because the shared workflow has NO
+  # prettier job of its own — `quality.yml` runs eslint and stylelint and
+  # mentions prettier ZERO times. This repo already carries
+  # `@nextcloud/prettier-config` and a `format` script, so without this leg
+  # `npm run format` never runs outside a developer's editor and the tree
+  # drifts straight back out of format between merges — the same inert-
+  # formatter failure mode that made the old `.prettierrc` worth deleting.
+  # Centralising the config never stopped drift; the gate does.
+  # Measured on this tree before enabling: PASSES, 174 of 203 tracked
+  # frontend files in scope (phpmetrics/, docs/ and l10n/ excluded via
+  # .prettierignore — phpmetrics/ is tracked despite being gitignored, so
+  # the explicit entry is what keeps 15 generated report files out).
+  # `check:schema-l10n` is a RATCHET, not a gate. Every string inside a form
+  # comes from the schema and is a key in THIS app's catalogue; an absent key
+  # renders the English source inside an otherwise translated form, silently.
+  # The fleet had 30,459 such strings, so this records the current count and
+  # fails only when it GROWS — burning it down stays an ordinary PR.
+  # `check:backend-l10n` fails on a t()/n() call in lib/ whose key is not a
+  # literal and is not declared in scripts/backend-l10n-dynamic-sites.json,
+  # so the server's catalogue can later hold only the keys PHP translates.
+  frontend-checks: '["test", "test:unit", "check:manifest", "test:l10n", "format", "check:schema-l10n", "check:l10n-js", "check:backend-l10n"]'
+  enable-phpunit: true
+  # OpenRegister is a hard dependency: Filinq stores every template,
+  # signing request and consent record as an OpenRegister object, and
+  # `tests/e2e/ci-seed.sh` provisions the registers through OpenRegister's
+  # own admin importer. Tracking `development` rather than `beta` so CI
+  # exercises the same OpenRegister the rest of the fleet integrates
+  # against; `beta` lags and the importer contract this seed relies on
+  # (`POST /api/configurations/import`) is read from `development`.
+  additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"}]'
+  # Shared `E2E Tests (Playwright)` job.
+  #
+  # `playwright-test-path` does double duty: it is where the job looks for
+  # spec files AND the first place it looks for a config. The workflow runs
+  # `npx playwright test --config=<path>/playwright.config.ts` with NO
+  # `--project`, so every project in whichever config it picks would run.
+  # Pointing it at `tests/e2e` selects the CI-only config declared there,
+  # which has just the regression project — the root `playwright.config.ts`
+  # also declares `docs-capture` (owned by the Journeydoc job) and `visual`
+  # (whose PNG baselines are host-font/GPU specific and cannot byte-match on
+  # a CI Linux runner).
+  enable-playwright: true
+  playwright-test-path: tests/e2e
+  # Provisions the OpenRegister registers/schemas and the app-config
+  # object-type bindings Filinq needs, then gates on the frontend bundle
+  # actually serving as JavaScript. Runs with cwd = Nextcloud server root.
+  playwright-seed-command: 'bash apps/filinq/tests/e2e/ci-seed.sh'
+
+  # ── Integration tests ────────────────────────────────────────────────
+  # `enable-newman` defaults to FALSE and this caller never set it, so
+  # tests/integration/filinq.postman_collection.json had never executed in
+  # CI. It sits at the default `newman-collection-path` (tests/integration),
+  # which is both the directory the validator counts collections in and the
+  # directory the run step globs `*.postman_collection.json` in — flat, not
+  # recursively.
+  #
+  # THAT FLATNESS HID A SECOND SUITE. `tests/newman/` held two more
+  # collections that no CI step has ever executed, because the glob only
+  # ever visits ONE directory and `newman-collection-path` is never set
+  # away from its default. Measured 2026-08-09:
+  #
+  #   tests/newman/filinq-api.postman_collection.json
+  #       50 requests / 107 pm.test assertions. NOT ONE request declared
+  #       `OCS-APIRequest`, so all 39 of its writes (34 POST + 5 DELETE)
+  #       would have been rejected 412 by Nextcloud middleware before
+  #       reaching a controller — it had never exercised a write path.
+  #   tests/newman/filinq-api-collection.json
+  #       8 requests / 15 assertions, and invisible even to the validator:
+  #       its name does not match `*.postman_collection.json`. Its own
+  #       `baseUrl` variable was the literal string "{{baseUrl}}".
+  #
+  # Both are now repaired and moved INTO tests/integration, so the existing
+  # flat glob runs all three. Keeping the default path (rather than
+  # repointing it at tests/newman) is deliberate: repointing would have
+  # de-selected the one collection that does run today.
+  enable-newman: true
+
+  # The Newman job needs the SAME provisioning the Playwright job gets, and
+  # for the same reason: Filinq resolves every template / consent /
+  # signing write through app-config bindings
+  # (`<schemaSlug>_register` / `_schema`) that an ADMINISTRATOR sets in the
+  # admin settings UI. Nothing auto-provisions them on a fresh install
+  # except `templateVersion_*`. `newman-seed-command` was never set, so the
+  # collection ran against an instance where they were all empty.
+  #
+  # Measured on run 31074205317 (job 92528887929, branch development):
+  # 19 of 66 assertions failed, and every one of them traced to that.
+  # `OpenRegisterResolver::getRegisterAndSchema()` throws
+  # RegisterNotConfiguredException with code 0, so
+  # `TemplateRequestHandler::buildErrorResponse()` maps it to 500 — hence
+  # the 500s on template create/show/update/delete and on signing
+  # create/show/cancel. Consent has its own shape:
+  # `ConsentController::notConfiguredResponse()` answers 400, which is the
+  # two `/api/consents` failures. The two endpoints that DID pass
+  # (`GET /api/templates`, `GET /api/signing/requests`) are precisely the
+  # two that catch RegisterNotConfiguredException and return an empty
+  # `notConfigured: true` list — a green assertion over a store the
+  # collection could never write to.
+  #
+  # `ci-seed.sh` already documents and performs exactly this provisioning
+  # for Playwright; the `api` argument reuses it verbatim and only skips
+  # the closing SPA-bundle gate, which would `exit 1` here because the
+  # Newman job has no frontend build step.
+  newman-seed-command: 'bash apps/filinq/tests/e2e/ci-seed.sh api'
+
+  # ── Coverage ratchet ─────────────────────────────────────────────────
+  # `enable-coverage-guard` defaults to FALSE, which is why both
+  # "Coverage Baseline Protection" and "Coverage Baseline Check" have only
+  # ever reported `skipped`. It needs two inputs this repo did not have,
+  # both added in this commit: `scripts/coverage-guard.php` (byte-identical
+  # to openregister's) and `.coverage-baseline` = 52.88, this repo's own
+  # measured coverage (5796 of 10961 statements) read from clover.xml in the
+  # `coverage-report` artifact of run 30911556572.
+  enable-coverage-guard: true
+
+  # ── Hydra mechanical gates ───────────────────────────────────────────
+  # `enable-hydra-gates` defaults to FALSE, so this tier has never executed
+  # here — the job reported `skipped`, which the Quality Report renders
+  # identically to a pass.
+  # `enable-axe` was deliberately NOT set, on the grounds that "a vanilla
+  # Nextcloud 34 already carries serious/critical violations on core's OWN
+  # routes that DOM scoping does not remove". That reasoning was correct
+  # when it was written and is now out of date: ConductionNL/.github#161
+  # ("scope axe to the app's own DOM, and prove the scope is not a mute"),
+  # re-landed as #168, gives the runner an AxeBuilder.include scope, and it
+  # measured /apps/openregister/ 2 serious/critical -> 0 and /apps/hermiq/
+  # 1 -> 0, with every violation removed being core's. So the exclusion the
+  # opt-out was hand-rolling now exists upstream.
+  #
+  # It is a SCOPE, not a mute, and the runner proves that on every run: it
+  # injects a deliberate violation INSIDE the container and asserts axe
+  # reports it, then injects the same violation OUTSIDE and asserts axe does
+  # not. A selector list matching nothing is a hard failure rather than an
+  # empty pass. That is why this is safe to turn on without also taking a
+  # baseline — and a rule/fingerprint baseline would be the wrong tool
+  # anyway: DOM scoping excludes TERRITORY, while a baseline suppresses
+  # FINDINGS, including future ones on our own markup.
+  enable-axe: true
+
+  # NOT the `#content-vue, #content` default. Filinq mounts on a dedicated
+  # host element — `templates/index.php` renders exactly
+  # `<div id="filinq-app"></div>` and `src/main.js` mounts there — for a
+  # documented reason: Vue 3's mount() renders INSIDE the match, so mounting
+  # on `#content` would nest the app inside Nextcloud's own wrapper from
+  # layout.user.php and leave two `#content` elements, with which one gets
+  # matched undefined.
+  #
+  # Core's layout wraps that div in `#content`, so the default selector
+  # WOULD match — and would drag core's chrome (navigation, header, app
+  # menu) back inside the scope, re-attributing core's violations to this
+  # app. `#filinq-app` is exactly this app's own rendered DOM and nothing
+  # else, which is what the input is for.
+  axe-include-selector: '#filinq-app'
+  enable-hydra-gates: true
+  # Gate 122 (SIG unit ratchet) blocks: a unit this change adds or makes
+  # worse must stay at NLOC 60, McCabe 10 and at most 4 parameters, and a
+  # new duplicated fragment of 6+ lines fails. Units the change does not
+  # touch, or touches without making worse, are inherited and do not count.
+  hydra-gates-sig-blocking: true
+  # Maintainability floor: no rating in .maintainability-floor.json may drop
+  # more than 0.01 against the merge base (pull request) or below the
+  # committed floor (push). The floor is raised after improving merges.
+  enable-maintainability-floor: true
+  # No `hydra-gates-ref` here on purpose. The shared workflow defaults it
+  # to @main, and this workflow is itself consumed at @main, so the two
+  # sides move together and a gate fix reaches this repo without a commit
+  # in this repo. A pin is a silent expiry date: 22 repos sat on v1.0.1 and
+  # 16 gates were dead fleet-wide while every one reported PASS (.github#159),
+  # and a default flipped at @main later reached those old runners and made
+  # them red on gates they had no subject matter for (.github#173).
+  # To hold this repo still for a specific reason, set the input explicitly
+  # and say why — it is still honoured. To roll back for everyone, revert on
+  # ConductionNL/.github main.
+  #
+  # THIRD CAUSE, and the one that is failing this repo RIGHT NOW
+  # (.github#177): quality.yml@main began executing three gate helpers BY
+  # NAME — check_spec_anchors.py, check_form_labels.py and
+  # check_license_triangle.py — which exist in NO tag before v1.5.0.
+  # Verified by DIRECTORY LISTING of each tag, not by per-file lookups:
+  # those answered "present" uniformly across v1.0.0..v1.5.0, and the
+  # uniformity across independent inputs was the tell that the instrument
+  # was wrong. So the Hydra Gates job here fails at "Verify the pinned gates
+  # package satisfies this workflow", before a single gate runs, with the
+  # workflow's own words: "This is NOT a code-quality finding about your
+  # repository." Removing the pin is the repair.
+  #
+  # Unpinning also picks up v1.5.1's push scoping (.github#179): on a push to
+  # `development`, `origin/development` IS `HEAD`, so the diff was empty by
+  # construction — <= v1.4.0 passed over it (permanently green) and v1.5.0
+  # refused with exit 99 (permanently red). The scope is now
+  # `github.event.before...HEAD`, what the push actually changed.
+  # ── Cost controls (see ConductionNL/.github#596, #599) ───────────────
+  # Run PHPUnit and Playwright only when the diff could change their
+  # verdict. Fails safe TOWARDS running: an unreadable diff, a force-push,
+  # a branch creation or a dispatch all run everything, and a filtered
+  # skip is a declared state in the Quality Report, not a missing one.
+  enable-path-filtering: true
+  # PR-time PHPUnit runs the primary PHP against the newest declared
+  # Nextcloud; the full matrix still runs on every push to a default
+  # branch and on the release PR into beta. Breadth moves from
+  # per-commit to per-merge, it is not dropped.
+  reduce-pr-matrix: true
+checks:
+  l10n: true
+release:
+  previous-app-id: docudesk
+keep:
+- backport.yml
+- container-image.yml
+- documentation.yml
+- issue-triage.yml
+- openspec-sync.yml
+- scorecard.yml

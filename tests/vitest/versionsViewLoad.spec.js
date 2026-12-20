@@ -22,7 +22,11 @@ vi.mock('../../src/services/versionService.js', () => ({
 	versionDownloadUrl: () => '',
 	listVersions: async (fileId) => {
 		world.calls.push(['listVersions', fileId])
-		if (world.answer instanceof Error || world.answer === null || world.answer?.thrown) {
+		if (
+			world.answer instanceof Error
+			|| world.answer === null
+			|| world.answer?.thrown
+		) {
 			throw world.answer?.thrown ?? world.answer
 		}
 		return world.answer
@@ -44,10 +48,38 @@ vi.mock('../../src/services/finalDocumentService.js', () => ({
 const CASES = {
 	'a list': [{ versions: [{ id: 1 }, { id: 2 }] }, { final: true, version: 2 }],
 	'no versions key': [{}, 'fail'],
-	'versions unavailable': [{ thrown: Object.assign(new Error('x'), { response: { data: { reason: 'versions-unavailable' } } }) }, null],
-	'an error message': [{ thrown: Object.assign(new Error('x'), { response: { data: { error: 'Denied' } } }) }, null],
-	'a reason and an error': [{ thrown: Object.assign(new Error('x'), { response: { data: { reason: 'other', error: 'Other' } } }) }, null],
-	'an empty error': [{ thrown: Object.assign(new Error('x'), { response: { data: { error: '' } } }) }, null],
+	'versions unavailable': [
+		{
+			thrown: Object.assign(new Error('x'), {
+				response: { data: { reason: 'versions-unavailable' } },
+			}),
+		},
+		null,
+	],
+	'an error message': [
+		{
+			thrown: Object.assign(new Error('x'), {
+				response: { data: { error: 'Denied' } },
+			}),
+		},
+		null,
+	],
+	'a reason and an error': [
+		{
+			thrown: Object.assign(new Error('x'), {
+				response: { data: { reason: 'other', error: 'Other' } },
+			}),
+		},
+		null,
+	],
+	'an empty error': [
+		{
+			thrown: Object.assign(new Error('x'), {
+				response: { data: { error: '' } },
+			}),
+		},
+		null,
+	],
 	'no data': [{ thrown: Object.assign(new Error('x'), { response: {} }) }, null],
 	'no response': [new Error('network'), null],
 	'a thrown null': [null, null],
@@ -60,7 +92,10 @@ describe('versions panel load golden', () => {
 			world.answer = answer
 			world.final = final
 			const options = await loadSfcOptions(
-				join(import.meta.dirname, '../../src/views/versions/VersionsView.vue'),
+				join(
+					import.meta.dirname,
+					'../../src/views/versions/VersionsView.vue',
+				),
 			)
 			const vm = createInstance(options, { props: { initialFileId: 7 } })
 			vm.error = 'stale'

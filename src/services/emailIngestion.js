@@ -59,30 +59,28 @@ export function stateLabel(state) {
  * @spec openspec/changes/archive/2026-10-01-email-ingestion/tasks.md#4-3
  */
 export function failureText(reason) {
-	switch (reason) {
-		case 'unsupported-format':
-			return t(
-				'filinq',
-				'Outlook .msg files cannot be read. Save the email as .eml and put it in the inbox again.',
-			)
-		case 'unparseable':
-			return t(
-				'filinq',
-				'This file could not be read as an email. Export it again as .eml.',
-			)
-		case 'dossier-folder-unavailable':
-			return t(
-				'filinq',
-				'The dossier of this inbox has no folder that can be reached. Check the inbox mapping.',
-			)
-		case 'filing-failed':
-			return t(
-				'filinq',
-				'The email could not be moved into the dossier folder.',
-			)
-		default:
-			return reason || t('filinq', 'Unknown reason')
+	const texts = {
+		'unsupported-format': t(
+			'filinq',
+			'Outlook .msg files cannot be read. Save the email as .eml and put it in the inbox again.',
+		),
+		unparseable: t(
+			'filinq',
+			'This file could not be read as an email. Export it again as .eml.',
+		),
+		'dossier-folder-unavailable': t(
+			'filinq',
+			'The dossier of this inbox has no folder that can be reached. Check the inbox mapping.',
+		),
+		'filing-failed': t(
+			'filinq',
+			'The email could not be moved into the dossier folder.',
+		),
 	}
+	if (Object.hasOwn(texts, reason)) {
+		return texts[reason]
+	}
+	return reason || t('filinq', 'Unknown reason')
 }
 
 /**

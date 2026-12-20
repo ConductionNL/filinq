@@ -40,6 +40,8 @@ use RuntimeException;
  * @link     https://www.filinq.app
  *
  * @covers \OCA\Filinq\Service\DossierEntityCollector
+ * @uses \OCA\Filinq\Service\DossierPlaceholderRanker
+ * @uses \OCA\Filinq\Service\EntityGroupingRun
  */
 class DossierEntityCollectorTest extends TestCase {
 

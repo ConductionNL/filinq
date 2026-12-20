@@ -13,7 +13,9 @@ const { nextTick } = require('vue')
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			key in vars ? String(vars[key]) : m,
+		),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 jest.mock('@nextcloud/axios', () => ({ post: jest.fn() }))
@@ -62,7 +64,11 @@ async function mountDialog(props = {}) {
 const child = (wrapper, name) => wrapper.stubs.find((s) => s.name === name).attrs
 const actions = (wrapper) => child(wrapper, 'CnDialogActions')
 const pdf = (wrapper) => child(wrapper, 'NcCheckboxRadioSwitch')
-const text = (wrapper, testid) => wrapper.vm.$el.querySelector(`[data-testid="${testid}"]`)?.textContent.trim()
+function text(wrapper, testid) {
+	return wrapper.vm.$el
+		.querySelector(`[data-testid="${testid}"]`)
+		?.textContent.trim()
+}
 
 beforeEach(() => {
 	axios.post.mockReset()
@@ -75,22 +81,36 @@ afterEach(() => {
 
 describe('CorrespondenceSendDialog', () => {
 	it('asks the server for the address and the subject and shows them', async () => {
-		axios.post.mockResolvedValue({ data: { to: 'j.jansen@example.nl', subject: 'Uitnodiging gesprek' } })
+		axios.post.mockResolvedValue({
+			data: { to: 'j.jansen@example.nl', subject: 'Uitnodiging gesprek' },
+		})
 		const wrapper = await mountDialog()
 
 		expect(axios.post).toHaveBeenCalledTimes(1)
-		expect(axios.post).toHaveBeenCalledWith('/apps/filinq/api/correspondence/send/preview', REQUEST)
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/filinq/api/correspondence/send/preview',
+			REQUEST,
+		)
 		expect(text(wrapper, 'correspondence-send-to')).toBe('j.jansen@example.nl')
-		expect(text(wrapper, 'correspondence-send-subject')).toBe('Uitnodiging gesprek')
+		expect(text(wrapper, 'correspondence-send-subject')).toBe(
+			'Uitnodiging gesprek',
+		)
 		expect(actions(wrapper).canSubmit).toBe(true)
 		expect(text(wrapper, 'correspondence-send-error')).toBeUndefined()
 	})
 
 	it('shows a refused preview and keeps Send off', async () => {
-		axios.post.mockRejectedValue({ response: { status: 422, data: { error: 'Deze ontvanger heeft geen e-mailadres.' } } })
+		axios.post.mockRejectedValue({
+			response: {
+				status: 422,
+				data: { error: 'Deze ontvanger heeft geen e-mailadres.' },
+			},
+		})
 		const wrapper = await mountDialog()
 
-		expect(text(wrapper, 'correspondence-send-error')).toBe('Deze ontvanger heeft geen e-mailadres.')
+		expect(text(wrapper, 'correspondence-send-error')).toBe(
+			'Deze ontvanger heeft geen e-mailadres.',
+		)
 		expect(actions(wrapper).canSubmit).toBe(false)
 		expect(pdf(wrapper).disabled).toBe(true)
 	})
@@ -99,11 +119,15 @@ describe('CorrespondenceSendDialog', () => {
 		axios.post.mockRejectedValue(new Error('Network Error'))
 		const wrapper = await mountDialog()
 
-		expect(text(wrapper, 'correspondence-send-error')).toBe('The recipient could not be looked up.')
+		expect(text(wrapper, 'correspondence-send-error')).toBe(
+			'The recipient could not be looked up.',
+		)
 	})
 
 	it('hands the PDF choice to the page on Send', async () => {
-		axios.post.mockResolvedValue({ data: { to: 'j.jansen@example.nl', subject: 'Uitnodiging gesprek' } })
+		axios.post.mockResolvedValue({
+			data: { to: 'j.jansen@example.nl', subject: 'Uitnodiging gesprek' },
+		})
 		const wrapper = await mountDialog()
 
 		pdf(wrapper)['onUpdate:modelValue'](true)
@@ -116,15 +140,23 @@ describe('CorrespondenceSendDialog', () => {
 	})
 
 	it('shows what the server said about a refused send, and stays open', async () => {
-		axios.post.mockResolvedValue({ data: { to: 'j.jansen@example.nl', subject: 'Uitnodiging gesprek' } })
-		const wrapper = await mountDialog({ error: 'De brief is niet verstuurd: de mailserver heeft hem niet aangenomen.' })
+		axios.post.mockResolvedValue({
+			data: { to: 'j.jansen@example.nl', subject: 'Uitnodiging gesprek' },
+		})
+		const wrapper = await mountDialog({
+			error: 'De brief is niet verstuurd: de mailserver heeft hem niet aangenomen.',
+		})
 
-		expect(text(wrapper, 'correspondence-send-error')).toBe('De brief is niet verstuurd: de mailserver heeft hem niet aangenomen.')
+		expect(text(wrapper, 'correspondence-send-error')).toBe(
+			'De brief is niet verstuurd: de mailserver heeft hem niet aangenomen.',
+		)
 		expect(wrapper.onCancel).not.toHaveBeenCalled()
 	})
 
 	it('cancels without sending', async () => {
-		axios.post.mockResolvedValue({ data: { to: 'j.jansen@example.nl', subject: 'S' } })
+		axios.post.mockResolvedValue({
+			data: { to: 'j.jansen@example.nl', subject: 'S' },
+		})
 		const wrapper = await mountDialog()
 
 		actions(wrapper).onCancel()

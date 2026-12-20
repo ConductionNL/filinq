@@ -19,10 +19,21 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => '[t] ' + text,
 	translatePlural: (app, one, many) => '[n] ' + one + '|' + many,
 }))
-vi.mock('@nextcloud/axios', () => ({ default: { get: async () => ({ data: {} }), post: async () => ({ data: {} }) } }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url, generateOcsUrl: (url) => url }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: async () => ({ data: {} }), post: async () => ({ data: {} }) },
+}))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (url) => url,
+	generateOcsUrl: (url) => url,
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showError: () => {}, showSuccess: () => {} }))
-vi.mock('../../src/store/store.js', () => ({ consentStore: {}, settingsStore: {}, anonymizationStore: {}, fileViewerStore: {}, myDocumentsStore: {} }))
+vi.mock('../../src/store/store.js', () => ({
+	consentStore: {},
+	settingsStore: {},
+	anonymizationStore: {},
+	fileViewerStore: {},
+	myDocumentsStore: {},
+}))
 
 /**
  * The options of one view.
@@ -49,6 +60,9 @@ describe('fixed view content golden', () => {
 		// The settings page uses Nextcloud's global t().
 		globalThis.t = (app, text) => '[t] ' + text
 		const options = await view('settings/Settings.vue')
-		golden('viewStaticContent-processing-activities', options.computed.processingActivities.call({}))
+		golden(
+			'viewStaticContent-processing-activities',
+			options.computed.processingActivities.call({}),
+		)
 	})
 })

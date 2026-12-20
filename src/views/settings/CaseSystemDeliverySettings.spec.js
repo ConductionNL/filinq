@@ -19,9 +19,15 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), post: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => text.replace(/{(\w+)}/g, (match, key) => (vars && key in vars ? vars[key] : match)),
+	translate: (app, text, vars) =>
+		text.replace(/{(\w+)}/g, (match, key) =>
+			vars && key in vars ? vars[key] : match,
+		),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 jest.mock('@nextcloud/vue', () => ({
@@ -68,7 +74,9 @@ async function render() {
 
 beforeEach(() => {
 	jest.clearAllMocks()
-	axios.get.mockResolvedValue({ data: { destinations: [DESTINATION], deliveries: [FAILED] } })
+	axios.get.mockResolvedValue({
+		data: { destinations: [DESTINATION], deliveries: [FAILED] },
+	})
 })
 
 test('the destinations and the open deliveries are loaded from the panel endpoint', async () => {
@@ -79,11 +87,15 @@ test('the destinations and the open deliveries are loaded from the panel endpoin
 	expect(page.vm.destinations).toEqual([DESTINATION])
 	expect(page.vm.deliveries).toEqual([FAILED])
 	expect(page.vm.scopeOf(DESTINATION)).toBe('Namespace hrmq')
-	expect(page.vm.scopeOf({ templateId: 'template-1', templateNamespace: 'hrmq' })).toBe('Template template-1')
+	expect(
+		page.vm.scopeOf({ templateId: 'template-1', templateNamespace: 'hrmq' }),
+	).toBe('Template template-1')
 	expect(page.vm.documentName(FAILED)).toBe('Contract.pdf')
 	expect(page.vm.documentName({ generatedDocumentId: 'doc-2' })).toBe('doc-2')
 	expect(page.vm.statusLabel(FAILED)).toBe('Failed')
-	expect(page.vm.statusLabel({ deliveryStatus: 'ready_for_writeback' })).toBe('Waiting')
+	expect(page.vm.statusLabel({ deliveryStatus: 'ready_for_writeback' })).toBe(
+		'Waiting',
+	)
 })
 
 test('a refused load is reported and the panel stops loading', async () => {
@@ -104,13 +116,16 @@ test('a destination is saved, the form emptied and the list reloaded', async () 
 
 	await page.vm.save()
 
-	expect(axios.post).toHaveBeenCalledWith(BASE + 'destinations', expect.objectContaining({
-		id: '',
-		templateNamespace: 'finance',
-		sourceId: 'zgw-delft',
-		vertrouwelijkheidaanduiding: 'vertrouwelijk',
-		active: true,
-	}))
+	expect(axios.post).toHaveBeenCalledWith(
+		BASE + 'destinations',
+		expect.objectContaining({
+			id: '',
+			templateNamespace: 'finance',
+			sourceId: 'zgw-delft',
+			vertrouwelijkheidaanduiding: 'vertrouwelijk',
+			active: true,
+		}),
+	)
 	expect(showSuccess).toHaveBeenCalledWith('Destination saved')
 	expect(page.vm.form.templateNamespace).toBe('')
 	expect(axios.get).toHaveBeenCalledTimes(2)
@@ -118,14 +133,25 @@ test('a destination is saved, the form emptied and the list reloaded', async () 
 })
 
 test('the refusal of a second active destination shows the server reason', async () => {
-	axios.post.mockRejectedValue({ response: { data: { error: 'An active destination for this template already exists.' } } })
+	axios.post.mockRejectedValue({
+		response: {
+			data: {
+				error: 'An active destination for this template already exists.',
+			},
+		},
+	})
 	const page = await render()
 	page.vm.edit(DESTINATION)
 
 	await page.vm.save()
 
-	expect(axios.post).toHaveBeenCalledWith(BASE + 'destinations', expect.objectContaining({ id: 'ns', templateNamespace: 'hrmq' }))
-	expect(showError).toHaveBeenCalledWith('An active destination for this template already exists.')
+	expect(axios.post).toHaveBeenCalledWith(
+		BASE + 'destinations',
+		expect.objectContaining({ id: 'ns', templateNamespace: 'hrmq' }),
+	)
+	expect(showError).toHaveBeenCalledWith(
+		'An active destination for this template already exists.',
+	)
 	expect(page.vm.form.id).toBe('ns')
 	expect(axios.get).toHaveBeenCalledTimes(1)
 })
@@ -142,7 +168,13 @@ test('editing fills the form and cancelling empties it', async () => {
 })
 
 test('retrying a failed delivery shows it waiting again in place', async () => {
-	axios.post.mockResolvedValue({ data: { ...FAILED, deliveryStatus: 'ready_for_writeback', errorMessage: undefined } })
+	axios.post.mockResolvedValue({
+		data: {
+			...FAILED,
+			deliveryStatus: 'ready_for_writeback',
+			errorMessage: undefined,
+		},
+	})
 	const page = await render()
 
 	await page.vm.retry(FAILED)
