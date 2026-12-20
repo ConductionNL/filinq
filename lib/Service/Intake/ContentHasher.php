@@ -77,12 +77,7 @@ class ContentHasher {
 		}
 
 		try {
-			$node = $this->rootFolder->getFirstNodeById($fileId);
-			if (($node instanceof File) === false) {
-				return null;
-			}
-
-			return $this->streamHash(file: $node);
+			return $this->hashOfNode(fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ContentHasher] could not read the file to hash it, keeping the document without a hash',
@@ -92,6 +87,23 @@ class ContentHasher {
 		}//end try
 
 	}//end hashOf()
+
+	/**
+	 * The hash of the file with this id, or null when the id names no file.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return string|null The hash.
+	 */
+	private function hashOfNode(int $fileId): ?string {
+		$node = $this->rootFolder->getFirstNodeById($fileId);
+		if (($node instanceof File) === false) {
+			return null;
+		}
+
+		return $this->streamHash(file: $node);
+
+	}//end hashOfNode()
 
 	/**
 	 * The sha256 of a file's content, read in chunks; null when it cannot be opened.
