@@ -221,20 +221,11 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 		unset($job['uuid']);
 
 		try {
-			$arguments = [
-				'object' => $job,
-				'register' => IntakeRepository::REGISTER,
-				'schema' => DocumentMergeService::SCHEMA,
-			];
-			if ($uuid !== null) {
-				$arguments['uuid'] = $uuid;
-			}
-
 			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $job,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: DocumentMergeService::SCHEMA),
+					uuid: $uuid
 				)
 			);
 		} catch (Throwable $e) {
