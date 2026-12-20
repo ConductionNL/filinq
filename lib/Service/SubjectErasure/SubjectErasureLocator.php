@@ -74,25 +74,7 @@ class SubjectErasureLocator {
 	 */
 	public function locate(array $identifiers): array {
 		try {
-			if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
-				throw new RuntimeException('OpenRegister is not installed.');
-			}
-
-			$entities = $this->container->get(self::ENTITY_MAPPER);
-			$relations = $this->container->get(self::RELATION_MAPPER);
-			$files = [];
-			foreach ($this->clean(identifiers: $identifiers) as $identifier) {
-				foreach (self::TYPES as $type) {
-					$entity = $entities->findOneByValueAndType($identifier, $type);
-					if ($entity === null) {
-						continue;
-					}
-
-					foreach ($relations->findByEntityId((int) $entity->getId()) as $relation) {
-						$files = $this->count(files: $files, fileId: (int) $relation->getFileId(), value: $identifier);
-					}
-				}
-			}
+			$files = $this->filesHolding(identifiers: $identifiers);
 		} catch (Throwable $e) {
 			throw new SubjectErasureRefusedException(
 				reason: SubjectErasureRefusedException::REASON_CATALOGUE_UNAVAILABLE,
@@ -105,6 +87,40 @@ class SubjectErasureLocator {
 		return array_values($files);
 
 	}//end locate()
+
+	/**
+	 * The files the identifiers are catalogued in, keyed by file id, with their counts.
+	 *
+	 * @param array<int, string> $identifiers The request's declared identifiers.
+	 *
+	 * @return array<int, array{fileId: int, occurrences: int, values: array<int, string>}> Per file id.
+	 *
+	 * @throws Throwable When OpenRegister or its catalogue cannot be read.
+	 */
+	private function filesHolding(array $identifiers): array {
+		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
+			throw new RuntimeException('OpenRegister is not installed.');
+		}
+
+		$entities = $this->container->get(self::ENTITY_MAPPER);
+		$relations = $this->container->get(self::RELATION_MAPPER);
+		$files = [];
+		foreach ($this->clean(identifiers: $identifiers) as $identifier) {
+			foreach (self::TYPES as $type) {
+				$entity = $entities->findOneByValueAndType($identifier, $type);
+				if ($entity === null) {
+					continue;
+				}
+
+				foreach ($relations->findByEntityId((int) $entity->getId()) as $relation) {
+					$files = $this->count(files: $files, fileId: (int) $relation->getFileId(), value: $identifier);
+				}
+			}
+		}
+
+		return $files;
+
+	}//end filesHolding()
 
 	/**
 	 * The identifiers, trimmed, non-empty and unique.

@@ -96,14 +96,7 @@ class SavedViewReader {
 			return null;
 		}
 
-		if ($owner === '') {
-			$user = $this->userSession->getUser();
-			if ($user !== null) {
-				$owner = $user->getUID();
-			}
-		}
-
-		$query = $this->queryOf(view: $view, owner: $owner);
+		$query = $this->queryOf(view: $view, owner: $this->ownerOrSession(owner: $owner));
 		if ($query === null) {
 			return null;
 		}
@@ -126,6 +119,27 @@ class SavedViewReader {
 		return $results;
 
 	}//end records()
+
+	/**
+	 * The owner a view is read as: the one given, else the session user, else none.
+	 *
+	 * @param string $owner The owner given, or an empty string.
+	 *
+	 * @return string The owner.
+	 */
+	private function ownerOrSession(string $owner): string {
+		if ($owner !== '') {
+			return $owner;
+		}
+
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return '';
+		}
+
+		return $user->getUID();
+
+	}//end ownerOrSession()
 
 	/**
 	 * The query one view holds, or null when the view does not resolve.
