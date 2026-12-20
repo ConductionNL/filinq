@@ -470,21 +470,17 @@ class SigningService implements SigningServiceInterface {
 		$requestId     = $act['requestId'];
 		$signerId      = $act['signerId'];
 		$verifiedActor = $act['verifiedActor'];
-		$signatureData = $act['signatureData'];
 		$onBehalfOf    = $act['onBehalfOf'];
-		$fields        = $act['fields'] ?? null;
 		[$actorUserId, $actorDisplayName] = $this->actorResolver->resolveActingIdentity(verifiedActor: $verifiedActor);
 
 		// A delegated signature is refused before anything is read unless a
 		// delegation from the signer to this user covers today (REQ-SCR-003).
 		$signerUserId = $this->delegation()->signerUserId(onBehalfOf: $onBehalfOf, actorUserId: $actorUserId);
 
-		$objectService = $this->settingsService->getObjectService();
+		$store = ['objects' => $this->settingsService->getObjectService(), 'binding' => $this->records()->signerBinding()];
 
 		// Authorise the signer first, so someone who is not the signer learns
 		// neither whether the request exists nor what its status is.
-		['register' => $signerRegister, 'schema' => $signerSchema] = $this->records()->signerBinding();
-
 		$signer = $this->actorResolver->loadAuthorisedSigner(
 			requestId: $requestId,
 			signerId: $signerId,
@@ -509,18 +505,45 @@ class SigningService implements SigningServiceInterface {
 			$this->guards->mandateService->assertMaySign(request: $request, userId: $signerUserId);
 		}
 
-		$act = new SigningAct(
+		$signingAct = new SigningAct(
 			request: $request,
 			target: ['requestId' => $requestId, 'signerId' => $signerId],
 			actor: ['userId' => $actorUserId, 'displayName' => $actorDisplayName, 'verified' => $verifiedActor],
-			signatureData: $signatureData
+			signatureData: $act['signatureData']
 		);
 
 		if (($signer['status'] ?? '') !== 'PENDING') {
 			throw new RuntimeException('Signer has already responded to this request');
 		}
 
-		$typed = $this->checkBeforeWrite(request: $request, signer: $signer + ['id' => $signerId], fields: $fields);
+		return $this->recordSignature(
+			act: $signingAct,
+			signer: $signer,
+			store: $store,
+			given: ['fields' => ($act['fields'] ?? null), 'onBehalfOf' => $onBehalfOf]
+		);
+	}//end signAct()
+
+	/**
+	 * Take the evidence and consent for a signature, save the signed signer and complete the request.
+	 *
+	 * @param SigningAct           $act        The act being signed.
+	 * @param array<string, mixed> $signer     The authorised, still pending signer.
+	 * @param array<string, mixed> $store      The object service and the signer register binding.
+	 * @param array<string, mixed> $given      The typed `fields` and the `onBehalfOf` signer a delegate acts for.
+	 *
+	 * @return array<string, mixed> The updated signer record
+	 */
+	private function recordSignature(SigningAct $act, array $signer, array $store, array $given): array {
+		$requestId     = $act->requestId;
+		$signerId      = $act->signerId;
+		$request       = $act->request;
+		$verifiedActor = $act->verifiedActor;
+		$actorUserId   = $act->actor['userId'];
+		$onBehalfOf    = $given['onBehalfOf'];
+		['register' => $signerRegister, 'schema' => $signerSchema] = $store['binding'];
+
+		$typed = $this->checkBeforeWrite(request: $request, signer: $signer + ['id' => $signerId], fields: $given['fields']);
 
 		$signer['identityEvidence'] = $this->guards->assuranceGate->evidenceForAct(
 			request: $request + ['id' => $requestId],
@@ -543,7 +566,7 @@ class SigningService implements SigningServiceInterface {
 		$signer    = $this->delegation()->stamp(signer: $signer, acting: ['onBehalfOf' => $onBehalfOf, 'actorUserId' => $actorUserId]);
 		$delegated = array_filter(['signedOnBehalfOf' => $onBehalfOf], static fn ($value): bool => $value !== null);
 
-		$objectService->saveObject(
+		$store['objects']->saveObject(
 			object: $signer,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $signerRegister, schema: $signerSchema)),
 			_rbac: false
@@ -554,7 +577,7 @@ class SigningService implements SigningServiceInterface {
 		$this->completion()->updateRequestStatus(act: $act);
 
 		return $signer;
-	}//end signAct()
+	}//end recordSignature()
 
 	/**
 	 * What a signature checks before any evidence is taken or anything is
