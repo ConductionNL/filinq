@@ -441,23 +441,7 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 	private function buildDossierRows(array $grouped): array {
 		$rows = [];
 		foreach ($grouped as $group) {
-			$files = array_keys($group['filenames']);
-			sort($files);
-			$labels = array_keys($group['baseLabels']);
-
-			$rows[] = [
-				'placeholder' => $group['placeholder'],
-				'count' => $group['count'],
-				// Joined distinct filenames — the entity may span several files
-				// in the dossier; the twig renders this list in the "Bestanden"
-				// column.
-				'filename' => implode(', ', $files),
-				'fileCount' => count($files),
-				'baseLabels' => $labels,
-				'basesText' => implode(', ', $labels),
-				'entityType' => $group['entityType'],
-				'entityId' => $group['entityId'],
-			];
+			$rows[] = self::dossierRow(group: $group);
 		}
 
 		$data = $this->data;
@@ -476,6 +460,34 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 
 		return $rows;
 	}//end buildDossierRows()
+
+	/**
+	 * The summary row of one grouped entity, its files sorted and joined.
+	 *
+	 * @param array<string, mixed> $group The grouped entity.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function dossierRow(array $group): array {
+		$files = array_keys($group['filenames']);
+		sort($files);
+		$labels = array_keys($group['baseLabels']);
+
+		return [
+			'placeholder' => $group['placeholder'],
+			'count' => $group['count'],
+			// Joined distinct filenames — the entity may span several files
+			// in the dossier; the twig renders this list in the "Bestanden"
+			// column.
+			'filename' => implode(', ', $files),
+			'fileCount' => count($files),
+			'baseLabels' => $labels,
+			'basesText' => implode(', ', $labels),
+			'entityType' => $group['entityType'],
+			'entityId' => $group['entityId'],
+		];
+
+	}//end dossierRow()
 
 	/**
 	 * Resolve a list of `base` references (slugs or UUIDs) to human-readable labels.
