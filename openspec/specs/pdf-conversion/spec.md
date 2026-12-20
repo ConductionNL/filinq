@@ -120,7 +120,6 @@ interface ConversionBackendInterface {
 - **AND** an XLSX input
 - **WHEN** `canHandle('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xlsx')` is called
 - **THEN** it returns false
-- @e2e exclude backend capability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/PhpWordBackendTest.php (testCannotHandleXlsxMime)
 
 ### Requirement: Output MUST be PDF/A-3b — backends that cannot guarantee this MUST fall through
 
@@ -190,7 +189,6 @@ The PhpWord backend's `canHandle()` MUST return true for `application/vnd.openxm
 
 - **WHEN** `canHandle()` is called for each of those MIME types
 - **THEN** it returns true
-- @e2e exclude backend capability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/PhpWordBackendTest.php (testCanHandleDocxMime, testCanHandleOdtMime, testCanHandleRtfMime, testCanHandleHtmlMime)
 
 #### Scenario: PhpWord rejects legacy DOC
 
@@ -232,7 +230,6 @@ When the cascade fails, the thrown exception MUST expose a method (e.g. `getAtte
 - **WHEN** `ConversionFailedException` is caught
 - **THEN** `getAttempts()` returns an entry for each backend in cascade order
 - **AND** each entry includes the backend name, availability, supports flag, and a human-readable reason
-- @e2e exclude exception payload inside the conversion service; asserted by PHPUnit tests/unit/Service/PdfConversionServiceTest.php (testNoSuccessThrowsAggregateException, testAttemptReasonsAndTheReportedBackend) and tests/unit/Service/Conversion/PdfConversionCascadeTest.php (testAllFailingRecordsEveryAttempt)
 
 ### Requirement: The `EmlBackend` MUST consume OpenRegister's anonymise-EML API and assemble redacted components
 

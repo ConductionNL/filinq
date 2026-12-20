@@ -414,7 +414,6 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 - **WHEN** `createConsentRequest($documentId, "PERSON", "Anneke Jansen", $register, $schema, [entityKey: "X"])` is called
 - **THEN** a new record is created
 - **AND** the result indicates `wasUpdated: false`
-- @e2e exclude backend service method with no screen; asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testCreateConsentRequestCreatesNewRecordWhenNoneExists)
 
 #### Scenario: Re-event for the same entity updates the existing record
 
@@ -426,7 +425,6 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 - **AND** the existing record is matched-and-updated rather than duplicated
 - **AND** workflow state (`notificationStatus`, `notificationSentAt`) is preserved
 - **AND** the result indicates `wasUpdated: true`
-- @e2e exclude event-driven backend path with no screen; asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testCreateConsentRequestUpdatesExistingRecord) and PHPUnit tests/unit/EventListener/EntityRelationDecisionListenerTest.php (testSkipActivationCreatesAConsentRequest)
 
 #### Scenario: Workflow state preserved across re-events
 
@@ -436,7 +434,6 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 - **WHEN** `createConsentRequest` is called for the same `(documentId, entityKey)` again
 - **THEN** `consentStatus`, `objectionReceivedAt`, and `objectionReason` are preserved unchanged
 - **AND** the WOO timer (`objectionDeadline`) is NOT reset
-- @e2e exclude backend service method with no screen; asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testCreateConsentRequestPreservesWorkflowStateOnUpdate)
 
 #### Scenario: Match falls back to entityText when entityKey is null
 
@@ -446,7 +443,6 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 - **WHEN** `createConsentRequest` is called for the same documentId with `entityKey: null` and `entityText: "Karin de Vries"`
 - **THEN** the lookup matches by `entityText`
 - **AND** the record is updated rather than duplicated
-- @e2e exclude backend lookup with no screen; asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testEntityKeyNullFallsBackToEntityText)
 
 #### Scenario: scope=entity records are not matched
 
@@ -457,7 +453,6 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 - **THEN** the standing-consent record is NOT matched
 - **AND** a new `scope: "document"` record is created
 - **AND** the standing-consent record is still consulted by `PolicyMatchService` and MAY produce a `policyMatch` reference on the new record (per `entity-publication-policies`)
-- @e2e exclude backend lookup with no screen; asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testScopeEntityRecordsAreNotMatchedByIdempotencyLookup)
 
 #### Scenario: policyMatch is set on update when newly applicable
 
@@ -468,7 +463,6 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 - **WHEN** `createConsentRequest` is called for the existing record's `(documentId, entityKey)`
 - **THEN** the record's `policyMatch` is SET to the standing-consent UUID
 - **AND** the record's `consentStatus` is unchanged (workflow state preserved)
-- @e2e exclude field written by the service on no form; asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testPolicyMatchIsSetOnUpdateWhenNewlyApplicable)
 
 #### Scenario: policyMatch is not cleared on update when no longer matching
 
@@ -479,7 +473,6 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 - **WHEN** `createConsentRequest` is called again for the same `(documentId, entityKey)`
 - **THEN** the record's `policyMatch` is NOT cleared
 - **AND** the record's `consentStatus` is preserved
-- @e2e exclude field written by the service on no form; asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testPolicyMatchIsNotClearedOnUpdateWhenNoLongerMatching)
 
 ### Requirement: Prohibition match MUST throw `PolicyRejectedException`
 
@@ -494,7 +487,6 @@ When `PolicyMatchService::match()` returns a prohibition match during `createCon
 - **THEN** `PolicyMatchService::match()` returns a prohibition outcome
 - **AND** `createConsentRequest` throws `PolicyRejectedException` with the rule UUID and rule name
 - **AND** no publicationConsent record is created or updated
-- @e2e exclude typed exception inside a backend service; asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testProhibitionMatchThrowsPolicyRejectedException, testPolicyRejectedExceptionCarriesRuleDetails, testAProhibitionIsRefusedBeforeAnyLookupAndIsNotLogged)
 
 ### Requirement: Listener MUST handle PolicyRejectedException by reversing the PATCH and notifying
 
@@ -523,7 +515,6 @@ When the listener catches `PolicyRejectedException` from `createConsentRequest`,
 - **THEN** the listener inspects `isSkipAnonymizationActivated()` (returns false)
 - **AND** the listener takes no action on the reversal event
 - **AND** no infinite loop occurs
-- @e2e exclude event listener with no screen; asserted by PHPUnit tests/unit/EventListener/EntityRelationDecisionListenerTest.php (testReversalCreatesNothing)
 
 ### Requirement: Listener failure MUST NOT roll back the PATCH
 
@@ -583,7 +574,6 @@ Existing direct callers of `createConsentRequest()` (e.g. via `POST /api/consent
 - **WHEN** the call is made
 - **THEN** a new record is created
 - **AND** behaviour is identical to pre-change
-- @e2e exclude API contract with no consent-creation UI (REQ-CONS-07); asserted by Newman tests/integration/filinq-api-consent-flow.postman_collection.json "create a consent for a document (201, pending)" and PHPUnit tests/unit/Service/ConsentCrudServiceTest.php (testCreateFromRequestDelegatesToConsentService)
 
 #### Scenario: Existing event handlers are unaffected
 
@@ -694,7 +684,6 @@ The schema MUST add the following properties, populated only when `scope: "entit
 
 - **WHEN** a write is attempted with `scope: "entity"` and no `matchRules` (or an empty array)
 - **THEN** the consent service rejects the write with a validation error
-- @e2e exclude server-side write validation no form can trigger (the standing-consent form requires match rules); asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testValidateRejectsScopeEntityWithoutMatchRules)
 
 #### Scenario: scope=entity write without consentMethod is rejected
 
@@ -702,7 +691,6 @@ The schema MUST add the following properties, populated only when `scope: "entit
 
 - **WHEN** a write is attempted with `scope: "entity"` and no `consentMethod`
 - **THEN** the consent service rejects the write with a validation error
-- @e2e exclude server-side write validation no form can trigger; asserted by PHPUnit tests/unit/Service/ConsentServiceTest.php (testValidateRejectsScopeEntityWithoutConsentMethod)
 
 #### Scenario: scope=entity write with valid fields succeeds
 
