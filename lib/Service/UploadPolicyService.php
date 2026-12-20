@@ -257,16 +257,28 @@ class UploadPolicyService implements UploadPolicyServiceInterface {
 				filters: ['active' => true]
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[UploadPolicyService] could not read the upload policy',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+			$this->logUnreadablePolicy(failure: $e);
 
 			return null;
 		}
 
 		return $results;
 	}//end activePolicyRows()
+
+	/**
+	 * Log an upload policy that could not be read.
+	 *
+	 * @param Throwable $failure The read failure.
+	 *
+	 * @return void
+	 */
+	private function logUnreadablePolicy(Throwable $failure): void {
+		$this->logger->warning(
+			message: '[UploadPolicyService] could not read the upload policy',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $failure->getMessage()]
+		);
+
+	}//end logUnreadablePolicy()
 
 	/**
 	 * The policy fields of one stored row, whether it is an entity, an array or an envelope around `object`.
