@@ -365,25 +365,16 @@ class SettingsService implements SettingsServiceInterface {
 
 		try {
 			foreach ($data as $key => $value) {
-				if (empty($key) === true) {
-					$this->logger->warning(
-						'Skipping empty key in updateSettings',
-						['value' => $value]
-					);
+				if ($this->isWritableKey(key: $key, value: $value) === false) {
+					// An empty key stays in the answer as given; a key outside the allowlist is dropped from it.
+					if (empty($key) === false) {
+						unset($data[$key]);
+					}
+
 					continue;
 				}
 
-				if (in_array($key, self::WRITABLE_KEYS, true) === false) {
-					$this->logger->warning(
-						'Skipping non-allowlisted key in updateSettings',
-						['key' => $key]
-					);
-					unset($data[$key]);
-					continue;
-				}
-
-				$stringValue = $this->convertValueToString(value: $value);
-				$this->config->setValueString($this->appName, $key, $stringValue);
+				$this->config->setValueString($this->appName, $key, $this->convertValueToString(value: $value));
 				$data[$key] = $this->config->getValueString($this->appName, $key);
 			}//end foreach
 
@@ -398,6 +389,31 @@ class SettingsService implements SettingsServiceInterface {
 		}//end try
 
 	}//end updateSettings()
+
+	/**
+	 * Whether a key may be written; an empty or non-allowlisted key is logged and skipped.
+	 *
+	 * @param int|string $key   The settings key.
+	 * @param mixed      $value Its value, logged for an empty key.
+	 *
+	 * @return bool True when the key is on the allowlist.
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
+	 */
+	private function isWritableKey(int|string $key, mixed $value): bool {
+		if (empty($key) === true) {
+			$this->logger->warning('Skipping empty key in updateSettings', ['value' => $value]);
+			return false;
+		}
+
+		if (in_array($key, self::WRITABLE_KEYS, true) === false) {
+			$this->logger->warning('Skipping non-allowlisted key in updateSettings', ['key' => $key]);
+			return false;
+		}
+
+		return true;
+
+	}//end isWritableKey()
 
 	/**
 	 * When the person who checked a document may not also anonymise it.
