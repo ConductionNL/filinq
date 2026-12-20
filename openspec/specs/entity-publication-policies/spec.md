@@ -359,6 +359,8 @@ This change MUST NOT modify:
 
 #### Scenario: Generic anonymisation is unaffected
 
+<!-- @e2e exclude covered by tests/unit/Architecture/GenericAnonymisationPolicyBoundaryTest.php::testSanitisationNeverDependsOnTheConsentOrPolicyServices and testSanitisationSourcesNameNoConsentOrPolicyRecord (phpunit) — a dependency boundary with no screen; the tests walk the constructor graph of the sanitisation services and assert no consent or policy service (or its interface) is in it, and that no sanitisation source names createConsentRequest or a policy record type -->
+
 - **GIVEN** a generic anonymisation flow (e.g. file sanitisation prior to email or storage) that does not call `ConsentService::createConsentRequest()`
 - **WHEN** entities are detected and anonymised in that flow
 - **THEN** no `publicationConsent` records are created

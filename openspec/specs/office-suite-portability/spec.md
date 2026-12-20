@@ -82,6 +82,8 @@ is documentation, not a dependency.
 
 #### Scenario: Reading and editing work with no office suite installed
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/PackageCodecTest.php::testReadingYieldsTheVisibleTextOfEachParagraph and testReplacementKeepsTheParagraphsOwnFormatting (phpunit) — the in-package codec has no screen; the tests read a DOCX's paragraphs and replace one straight from the package bytes, with no office suite configured or reachable in the unit run -->
+
 - **GIVEN** no office suite is installed
 - **WHEN** a document is read and a paragraph edited
 - **THEN** both MUST succeed through the in-package codec
@@ -114,11 +116,15 @@ When no suite is reachable the test MUST report **not run** and MUST NOT pass.
 
 #### Scenario: A vacuous round-trip is rejected
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/AnchorRoundTripHarnessTest.php::testAPassthroughSuiteIsRejectedAsVacuous (phpunit) — a test-harness rule with no screen; it points AnchorRoundTripTest at a local passthrough suite that returns the document unchanged and asserts the run fails naming the round-trip vacuous, without reporting on anchors -->
+
 - **GIVEN** the suite returned a package whose `word/document.xml` is byte-identical to the input
 - **WHEN** the test runs
 - **THEN** it MUST fail, naming the round-trip as vacuous, rather than reporting that anchors survived
 
 #### Scenario: An absent suite yields "not run", never a pass
+
+<!-- @e2e exclude covered by tests/unit/Service/Office/AnchorRoundTripHarnessTest.php::testAnAbsentSuiteIsReportedAsNotRun (phpunit) — a test-harness rule with no screen; it runs AnchorRoundTripTest in a child PHPUnit with no suite configured and asserts a skipped NOT MEASURED result, not a plain pass -->
 
 - **GIVEN** no suite is reachable
 - **WHEN** the test runs

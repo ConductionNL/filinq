@@ -826,6 +826,8 @@ For detected entities that match no policy rule, the existing consent-management
 
 #### Scenario: Unmatched entity follows the existing flow
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — record creation below the UI; the test asserts scope document, consentStatus/notificationStatus/publicationDecision pending, policyMatch null, no sent timestamp, and an objectionDeadline 28 days out -->
+
 - **GIVEN** a detected entity matching no policy rule
 - **WHEN** detection creates the `publicationConsent` record during publication preparation
 - **THEN** `scope: "document"`, `consentStatus: "pending"`, `notificationStatus: "pending"`, `publicationDecision: "pending"`
