@@ -264,29 +264,42 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 
 		$index = new DossierFileIndex();
 		foreach ((array) $results as $result) {
-			$data = $result;
-			if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-				$data = $result->jsonSerialize();
-			}
-
-			$fields = $this->rows->normalise(row: $result);
-			$name   = $this->dossierName(name: $fields['name'] ?? null);
-
-			if (is_array($data) === false || $name === '') {
-				continue;
-			}
-
-			$self = (array) ($data['@self'] ?? []);
-			$index->add(
-				dossier: ['id' => (string) $fields['uuid'], 'name' => $name],
-				members: array_merge((array) ($self['files'] ?? []), (array) ($fields['documents'] ?? [])),
-				folder: (int) ($self['folder'] ?? 0)
-			);
+			$this->addDossier(index: $index, result: $result);
 		}
 
 		return $index;
 
 	}//end dossierIndex()
+
+	/**
+	 * Add one dossier search row to the index, by its member files and its folder; skip a row with no name.
+	 *
+	 * @param DossierFileIndex $index  The index being built.
+	 * @param mixed            $result The search row.
+	 *
+	 * @return void
+	 */
+	private function addDossier(DossierFileIndex $index, mixed $result): void {
+		$data = $result;
+		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
+			$data = $result->jsonSerialize();
+		}
+
+		$fields = $this->rows->normalise(row: $result);
+		$name   = $this->dossierName(name: $fields['name'] ?? null);
+
+		if (is_array($data) === false || $name === '') {
+			return;
+		}
+
+		$self = (array) ($data['@self'] ?? []);
+		$index->add(
+			dossier: ['id' => (string) $fields['uuid'], 'name' => $name],
+			members: array_merge((array) ($self['files'] ?? []), (array) ($fields['documents'] ?? [])),
+			folder: (int) ($self['folder'] ?? 0)
+		);
+
+	}//end addDossier()
 
 	/**
 	 * A dossier's display name: a plain name, or a translatable name resolved
