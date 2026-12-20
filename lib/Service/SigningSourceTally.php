@@ -80,19 +80,8 @@ class SigningSourceTally implements SigningSourceTallyInterface {
 		$counts    = [];
 		$truncated = true;
 		for ($page = 1; $page <= self::MAX_PAGES; $page++) {
-			$query   = $objectService->buildSearchQuery(
-				requestParams: ['_limit' => self::PAGE_SIZE, '_page' => $page],
-				register: $binding['register'],
-				schema: $binding['schema']
-			);
-			$results = ($objectService->searchObjectsPaginated(query: $query, _rbac: false)['results'] ?? []);
-			foreach ($results as $result) {
-				$app = trim((string)(self::asArray(object: $result)['sourceApp'] ?? ''));
-				if ($app !== '') {
-					$counts[$app] = (($counts[$app] ?? 0) + 1);
-				}
-			}
-
+			$results = $this->searchPage(target: [$objectService, $binding], page: $page);
+			$counts  = $this->tally(counts: $counts, results: $results);
 			if (count($results) < self::PAGE_SIZE) {
 				$truncated = false;
 				break;
@@ -104,6 +93,47 @@ class SigningSourceTally implements SigningSourceTallyInterface {
 		return ['sources' => $sources, 'total' => array_sum($counts), 'truncated' => $truncated];
 
 	}//end bySourceApp()
+
+	/**
+	 * One page of signing requests.
+	 *
+	 * @param array{0: object, 1: array{register: mixed, schema: mixed}} $target The object service and the signingRequest binding.
+	 * @param int                                                          $page   The page to read.
+	 *
+	 * @return array<int, mixed> The results on that page.
+	 */
+	private function searchPage(array $target, int $page): array {
+		[$objectService, $binding] = $target;
+
+		$query = $objectService->buildSearchQuery(
+			requestParams: ['_limit' => self::PAGE_SIZE, '_page' => $page],
+			register: $binding['register'],
+			schema: $binding['schema']
+		);
+
+		return ($objectService->searchObjectsPaginated(query: $query, _rbac: false)['results'] ?? []);
+
+	}//end searchPage()
+
+	/**
+	 * The counts with one page of results added.
+	 *
+	 * @param array<string, int> $counts  Request count per source app so far.
+	 * @param array<int, mixed>  $results The results of one page.
+	 *
+	 * @return array<string, int> The counts including this page.
+	 */
+	private function tally(array $counts, array $results): array {
+		foreach ($results as $result) {
+			$app = trim((string)(self::asArray(object: $result)['sourceApp'] ?? ''));
+			if ($app !== '') {
+				$counts[$app] = (($counts[$app] ?? 0) + 1);
+			}
+		}
+
+		return $counts;
+
+	}//end tally()
 
 	/**
 	 * The counted source apps, most requests first, then by name.
