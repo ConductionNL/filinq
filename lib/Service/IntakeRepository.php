@@ -438,18 +438,46 @@ class IntakeRepository implements IntakeRepositoryInterface {
 
 			return [];
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[IntakeRepository] could not read the intake inbox',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-
-			throw new RuntimeException(
-				message: 'Could not read the intake inbox: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw $this->inboxUnreadable(error: $e);
 		}
 
+		return $this->normaliseAll(results: $results);
+
+	}//end search()
+
+	/**
+	 * Log a failed inbox read and wrap it for the caller.
+	 *
+	 * @param Throwable $error What the read threw.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function inboxUnreadable(Throwable $error): RuntimeException {
+		$this->logger->warning(
+			message: '[IntakeRepository] could not read the intake inbox',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+
+		return new RuntimeException(
+			message: 'Could not read the intake inbox: ' . $error->getMessage(),
+			code: 0,
+			previous: $error
+		);
+
+	}//end inboxUnreadable()
+
+	/**
+	 * Normalise every row a search answered; anything but a list answers no documents.
+	 *
+	 * @param mixed $results What the search answered.
+	 *
+	 * @return array<int, array<string, mixed>> The documents.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function normaliseAll(mixed $results): array {
 		if (is_array($results) === false) {
 			return [];
 		}
@@ -461,7 +489,7 @@ class IntakeRepository implements IntakeRepositoryInterface {
 
 		return $documents;
 
-	}//end search()
+	}//end normaliseAll()
 
 	/**
 	 * Read one OpenRegister row into the flat shape this app uses.
