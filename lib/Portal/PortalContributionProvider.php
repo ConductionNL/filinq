@@ -93,6 +93,21 @@ use Throwable;
  * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
  */
 class PortalContributionProvider {
+
+	/**
+	 * The fields of a signing request the portal reads.
+	 *
+	 * @var list<string>
+	 */
+	private const SIGNING_REQUEST_FIELDS = [
+		'documentName',
+		'signatureLevel',
+		'signingMode',
+		'status',
+		'deadline',
+		'provider',
+	];
+
 	/**
 	 * The OpenRegister register slug holding the consent surfaces.
 	 *
@@ -646,24 +661,29 @@ class PortalContributionProvider {
 			'label' => $this->translate(text: 'Documents awaiting my signature'),
 			'listable' => true,
 			'minTrust' => 'substantial',
-			'fields' => [
-				'documentName',
-				'signatureLevel',
-				'signingMode',
-				'status',
-				'deadline',
-				'provider',
-			],
-			// What the signer reads: the document, where it stands and by when; the rest stays in the detail.
-			'columns' => [
-				['field' => 'documentName', 'label' => $this->translate(text: 'Document'), 'render' => 'text'],
-				['field' => 'status', 'label' => $this->translate(text: 'Status'), 'render' => 'badge', 'valueLabels' => $this->requestStatusLabels()],
-				['field' => 'deadline', 'label' => $this->translate(text: 'Sign before'), 'render' => 'date'],
-			],
+			'fields' => self::SIGNING_REQUEST_FIELDS,
+			'columns' => $this->signingRequestColumns(),
 			'rowActions' => $this->signingActs(),
 		];
 
 	}//end signerSigningRequestsCollection()
+
+	/**
+	 * The columns of the awaiting-signature list: what the signer reads, the
+	 * document, where it stands and by when; the rest stays in the detail.
+	 *
+	 * @return list<array<string, mixed>> The columns.
+	 *
+	 * @spec openspec/specs/portal-signing-surface/spec.md
+	 */
+	private function signingRequestColumns(): array {
+		return [
+			['field' => 'documentName', 'label' => $this->translate(text: 'Document'), 'render' => 'text'],
+			['field' => 'status', 'label' => $this->translate(text: 'Status'), 'render' => 'badge', 'valueLabels' => $this->requestStatusLabels()],
+			['field' => 'deadline', 'label' => $this->translate(text: 'Sign before'), 'render' => 'date'],
+		];
+
+	}//end signingRequestColumns()
 
 	/**
 	 * How each signing request status reads to the signer.
