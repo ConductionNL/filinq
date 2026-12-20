@@ -174,13 +174,8 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		$outcome = ['document' => $document, 'delivery' => null, 'warnings' => []];
 		$options = (array) ($generation['options'] ?? []);
 
-		$override = ($options['output']['caseSystem'] ?? null);
-		if (is_array($override) === false) {
-			$override = null;
-		}
-
 		try {
-			$destination = $this->destinationFor(template: $template, override: $override);
+			$destination = $this->destinationFor(template: $template, override: self::overrideOf(options: $options));
 		} catch (Throwable $e) {
 			$outcome['warnings'][] = self::NOT_RECORDED . $e->getMessage();
 			return $outcome;
@@ -217,6 +212,23 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		return $outcome;
 
 	}//end recordGeneration()
+
+	/**
+	 * The case-system destination a generation's options name, or null.
+	 *
+	 * @param array<string, mixed> $options The generation options.
+	 *
+	 * @return array<string, mixed>|null The override.
+	 */
+	private static function overrideOf(array $options): ?array {
+		$override = ($options['output']['caseSystem'] ?? null);
+		if (is_array($override) === false) {
+			return null;
+		}
+
+		return $override;
+
+	}//end overrideOf()
 
 	/**
 	 * The fields an admin may set on a destination.
