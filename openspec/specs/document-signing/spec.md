@@ -542,6 +542,8 @@ Rows: `sig-reminders` (filinq matrix)
 
 #### Scenario: A cancelled request stops reminding
 
+<!-- @e2e exclude covered by tests/unit/Settings/SigningNotificationRulesTest.php::testTheDailyReminderReachesOnlyPendingSigners + tests/unit/Service/SigningServiceTest.php::testCancelRequestMarksPendingSignerRecordsCancelled (phpunit) — no rendered surface; OpenRegister sends the declared daily reminder to PENDING signer records only, and cancelling moves every pending signer record to CANCELLED -->
+
 - GIVEN a request with a daily reminder that was cancelled yesterday
 - WHEN the reminder job runs
 - THEN no signer of that request receives a reminder
@@ -560,6 +562,8 @@ Rows: `sig-notify` (filinq matrix)
 - AND the notification links to the signed document
 
 #### Scenario: A signer hears a document waits
+
+<!-- @e2e exclude covered by tests/unit/Settings/SigningNotificationRulesTest.php::testANewSignerRecordTellsItsSignerADocumentWaits + tests/unit/Service/SigningServiceTest.php::testAParallelRequestStoresEverySignerOutsideAnEnvelope (phpunit) — a Nextcloud notification sent by OpenRegister; the tests assert the created-rule notifies the record's userId outside an envelope, and a parallel request stores every signer's record at once, PENDING, outside an envelope -->
 
 - GIVEN a parallel request for signer A
 - WHEN the request is sent

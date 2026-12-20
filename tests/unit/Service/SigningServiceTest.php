@@ -742,6 +742,49 @@ class SigningServiceTest extends TestCase {
 	}//end testCreateRequestStoresTheSignersItIsGiven()
 
 	/**
+	 * A parallel request stores a record for every signer at once, each with the
+	 * signer's user id and outside any envelope, so the signerRecord
+	 * `signingRequested` rule tells every one of them a document waits.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-signer-hears-a-document-waits
+	 */
+	public function testAParallelRequestStoresEverySignerOutsideAnEnvelope(): void {
+		$saved = [];
+		$this->providerFactory->method('getProvider')->willReturn($this->makeSupportingProvider());
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): array {
+				$saved[] = $object;
+				$object['id'] = (isset($object['initiatorUserId']) === true) ? 'req-1220' : 'signer-'.count($saved);
+				return $object;
+			}
+		);
+
+		$this->service->createRequest(
+			data: [
+				'documentFileId' => '1001',
+				'documentName' => 'besluit.pdf',
+				'signatureLevel' => 'SES',
+				'signingMode' => 'parallel',
+				'signers' => [
+					['displayName' => 'Anna', 'userId' => 'anna'],
+					['displayName' => 'Bert', 'userId' => 'bert'],
+					['displayName' => 'Cees', 'userId' => 'cees'],
+				],
+			]
+		);
+
+		$signerRecords = array_values(array_filter($saved, static fn (array $o) => isset($o['signingRequestId']) === true));
+		$this->assertSame(['anna', 'bert', 'cees'], array_column($signerRecords, 'userId'));
+		foreach ($signerRecords as $record) {
+			$this->assertSame('PENDING', $record['status']);
+			$this->assertSame('', (string) ($record['envelopeRef'] ?? ''));
+		}
+
+	}//end testAParallelRequestStoresEverySignerOutsideAnEnvelope()
+
+	/**
 	 * A signer named only by user id is stored without an e-mail key, and
 	 * every field of every stored signer record validates against the real
 	 * signerRecord fragment. Before this fix the record carried `email: ''`,
