@@ -107,25 +107,44 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 				_rbac: false
 			);
 			foreach ($found as $result) {
-				$request = $this->toArray(result: $result);
-				if (($request['provider'] ?? '') !== LibreSignProvider::IDENTIFIER || (string)($request['externalId'] ?? '') === '') {
-					continue;
-				}
-
-				try {
-					$concluded += $this->sync(request: $request, provider: $provider, objects: $objects, binding: $binding);
-				} catch (Throwable $e) {
-					$this->logger->error(
-						'LibreSign request ' . (string)($request['id'] ?? '') . ' could not be concluded: ' . $e->getMessage(),
-						['exception' => $e]
-					);
-				}
+				$concluded += $this->syncOne(
+					request: $this->toArray(result: $result),
+					run: ['provider' => $provider, 'objects' => $objects, 'binding' => $binding]
+				);
 			}
 		}//end foreach
 
 		return $concluded;
 
 	}//end syncAll()
+
+	/**
+	 * Read one request back from LibreSign; a request of another provider, or not yet sent, is left alone.
+	 *
+	 * A failure is logged and counts as not concluded, so one broken request does not stop the sweep.
+	 *
+	 * @param array<string, mixed> $request The signing request.
+	 * @param array<string, mixed> $run     provider, objects (OR's ObjectService) and binding.
+	 *
+	 * @return int 1 when the request concluded, else 0.
+	 */
+	private function syncOne(array $request, array $run): int {
+		if (($request['provider'] ?? '') !== LibreSignProvider::IDENTIFIER || (string)($request['externalId'] ?? '') === '') {
+			return 0;
+		}
+
+		try {
+			return $this->sync(request: $request, provider: $run['provider'], objects: $run['objects'], binding: $run['binding']);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'LibreSign request ' . (string)($request['id'] ?? '') . ' could not be concluded: ' . $e->getMessage(),
+				['exception' => $e]
+			);
+		}
+
+		return 0;
+
+	}//end syncOne()
 
 	/**
 	 * Conclude one request if LibreSign has.
