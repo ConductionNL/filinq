@@ -112,18 +112,46 @@ class DocumentFileActionListener implements IEventListener {
 		}
 
 		if ($event instanceof ShareCreatedEvent) {
-			$share = $event->getShare();
-			if ($share->getNodeType() !== 'file') {
-				return [0, '', []];
-			}
-
-			return [$share->getNodeId(), 'shared', []];
+			return $this->sharedOf(event: $event);
 		}
 
-		if (($event instanceof AbstractNodeEvent) === false) {
+		if ($event instanceof AbstractNodeEvent) {
+			return $this->nodeActionOf(event: $event);
+		}
+
+		return [0, '', []];
+
+	}//end actionOf()
+
+	/**
+	 * The shared file of a share event; a shared folder is not a document action.
+	 *
+	 * @param ShareCreatedEvent $event The share event.
+	 *
+	 * @return array{0: int, 1: string, 2: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-register/spec.md#requirement-every-action-on-a-document-is-in-its-audit-trail-req-scr-007
+	 */
+	private function sharedOf(ShareCreatedEvent $event): array {
+		$share = $event->getShare();
+		if ($share->getNodeType() !== 'file') {
 			return [0, '', []];
 		}
 
+		return [$share->getNodeId(), 'shared', []];
+
+	}//end sharedOf()
+
+	/**
+	 * The edited or deleted file of a node event; other node events and folders are no document action.
+	 *
+	 * @param AbstractNodeEvent $event The node event.
+	 *
+	 * @return array{0: int, 1: string, 2: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-register/spec.md#requirement-every-action-on-a-document-is-in-its-audit-trail-req-scr-007
+	 */
+	private function nodeActionOf(AbstractNodeEvent $event): array {
 		$action = '';
 		if ($event instanceof NodeWrittenEvent) {
 			$action = 'edited';
@@ -144,7 +172,7 @@ class DocumentFileActionListener implements IEventListener {
 
 		return [(int) $node->getId(), $action, []];
 
-	}//end actionOf()
+	}//end nodeActionOf()
 
 	/**
 	 * The signed file of a completed signing request, with the request and level.
