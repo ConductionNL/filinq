@@ -110,7 +110,7 @@ class NewRequestDraft {
 	 *
 	 * @param array<string, mixed>       $request The validated draft request
 	 * @param array<string, mixed>       $data    The caller's request data
-	 * @param array<int, array<string, mixed>> $signers The signer entries
+	 * @param array<string, mixed>       $signers The signer entries
 	 * @param string                     $via     The channel the request came in through
 	 *
 	 * @return array<string, mixed> The request ready to store
