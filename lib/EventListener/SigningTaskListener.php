@@ -196,19 +196,8 @@ class SigningTaskListener implements IEventListener {
 	 * @return void
 	 */
 	private function handleTransitioned(Event $event): void {
-		$task = $this->read(subject: $event, getter: 'getTask');
-		if (is_object($task) === false) {
-			return;
-		}
-
-		if ((string) ($this->read(subject: $task, getter: 'getState') ?? '') !== self::STATE_ENABLED) {
-			return;
-		}
-
-		// A transition that keeps an already-enabled task enabled (e.g. a
-		// reassignment) is not a new turn; announce each position once.
-		$previousState = $this->read(subject: $event, getter: 'getPreviousState');
-		if ((string) ($previousState ?? '') === self::STATE_ENABLED) {
+		$task = $this->newlyEnabledTask(event: $event);
+		if ($task === null) {
 			return;
 		}
 
@@ -231,21 +220,64 @@ class SigningTaskListener implements IEventListener {
 			return;
 		}
 
-		$candidateGroups = $this->read(subject: $task, getter: 'getCandidateGroups');
-		$role = null;
-		if (is_array($candidateGroups) === true && $candidateGroups !== []) {
-			$role = (string) reset($candidateGroups);
-		}
-
 		$this->translator->onPositionEnabled(
 			sequenceUuid: $sequenceUuid,
 			taskUuid: (string) ($this->read(subject: $task, getter: 'getUuid') ?? ''),
 			position: (int) $position,
-			role: $role,
+			role: $this->roleOf(task: $task),
 			objectUuid: $objectUuid
 		);
 
 	}//end handleTransitioned()
+
+	/**
+	 * The event's task when this transition just enabled it; a task that stays enabled is no new turn.
+	 *
+	 * @param Event $event OR's TaskTransitionedEvent.
+	 *
+	 * @return object|null The task, or null when this is not a newly enabled position.
+	 *
+	 * @spec openspec/specs/signing-via-or-approval-with-provider-plugins/spec.md
+	 */
+	private function newlyEnabledTask(Event $event): ?object {
+		$task = $this->read(subject: $event, getter: 'getTask');
+		if (is_object($task) === false) {
+			return null;
+		}
+
+		if ((string) ($this->read(subject: $task, getter: 'getState') ?? '') !== self::STATE_ENABLED) {
+			return null;
+		}
+
+		// A transition that keeps an already-enabled task enabled (e.g. a
+		// reassignment) is not a new turn; announce each position once.
+		$previousState = $this->read(subject: $event, getter: 'getPreviousState');
+		if ((string) ($previousState ?? '') === self::STATE_ENABLED) {
+			return null;
+		}
+
+		return $task;
+
+	}//end newlyEnabledTask()
+
+	/**
+	 * The role a position asks to sign: its first candidate group.
+	 *
+	 * @param object $task The enabled task.
+	 *
+	 * @return string|null The role, or null when the task names no group.
+	 *
+	 * @spec openspec/specs/signing-via-or-approval-with-provider-plugins/spec.md
+	 */
+	private function roleOf(object $task): ?string {
+		$candidateGroups = $this->read(subject: $task, getter: 'getCandidateGroups');
+		if (is_array($candidateGroups) === true && $candidateGroups !== []) {
+			return (string) reset($candidateGroups);
+		}
+
+		return null;
+
+	}//end roleOf()
 
 	/**
 	 * A terminal task: state `completed` on a filinq sequence task is a
