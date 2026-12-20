@@ -3,7 +3,7 @@
         "error": {
             "status": 400,
             "body": {
-                "error": "[t] No entities provided"
+                "error": "[t] No entities provided for anonymization"
             }
         },
         "request": null
@@ -12,7 +12,7 @@
         "error": {
             "status": 400,
             "body": {
-                "error": "[t] No entities provided"
+                "error": "[t] No entities provided for anonymization"
             }
         },
         "request": null
@@ -21,7 +21,7 @@
         "error": {
             "status": 400,
             "body": {
-                "error": "[t] No entities provided"
+                "error": "[t] No entities provided for anonymization"
             }
         },
         "request": null

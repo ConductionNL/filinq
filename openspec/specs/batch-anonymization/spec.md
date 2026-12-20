@@ -154,6 +154,9 @@ The system SHALL anonymize all extracted files in a batch via `POST /api/anonymi
 - **AND** the batch status changes to "completed"
 
 #### Scenario: Anonymize batch with empty entity list
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchRequestBodyGoldenTest.php::testAnEmptyEntityListIsRefusedWith400 (phpunit) — request validation below the UI; the test asserts status 400 and the exact error message, and goes red on any other message -->
+
 - **WHEN** the entities array is empty
 - **THEN** the system returns HTTP 400 with error "No entities provided for anonymization"
 
