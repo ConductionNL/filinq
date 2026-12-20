@@ -143,12 +143,7 @@ class SubjectErasureService implements SubjectErasureServiceInterface {
 		$subject = trim((string) ($input['subject'] ?? ''));
 		$ground = trim((string) ($input['ground'] ?? ''));
 		$identifiers = $this->locator->clean(identifiers: array_merge([$subject], (array) ($input['identifiers'] ?? [])));
-		if ($subject === '' || $ground === '' || mb_strlen($subject) > 255 || mb_strlen($ground) > 255) {
-			throw new SubjectErasureRefusedException(
-				reason: SubjectErasureRefusedException::REASON_INVALID,
-				message: 'A request needs a subject and a legal ground, each at most 255 characters.'
-			);
-		}
+		self::assertSubjectAndGround(subject: $subject, ground: $ground);
 
 		$now = $this->time->getDateTime();
 		$request = $this->store->save(
@@ -177,6 +172,28 @@ class SubjectErasureService implements SubjectErasureServiceInterface {
 		return $request;
 
 	}//end create()
+
+	/**
+	 * Refuse a request without a subject or a legal ground, or with either over 255 characters.
+	 *
+	 * @param string $subject The trimmed subject.
+	 * @param string $ground  The trimmed legal ground.
+	 *
+	 * @return void
+	 *
+	 * @throws SubjectErasureRefusedException With REASON_INVALID.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-1.1
+	 */
+	private static function assertSubjectAndGround(string $subject, string $ground): void {
+		if ($subject === '' || $ground === '' || mb_strlen($subject) > 255 || mb_strlen($ground) > 255) {
+			throw new SubjectErasureRefusedException(
+				reason: SubjectErasureRefusedException::REASON_INVALID,
+				message: 'A request needs a subject and a legal ground, each at most 255 characters.'
+			);
+		}
+
+	}//end assertSubjectAndGround()
 
 	/**
 	 * Build the preview. Nothing is written but the counts on the request.
