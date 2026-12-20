@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use Generator;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -438,49 +439,71 @@ class SettingsInitializer {
 	private function resolveTemplateVersionLocation(iterable $registers, mixed $schemaMapper): ?array {
 		$templateRegister   = $this->config->getValueString($this->appName, 'template_register', '');
 		$fallbackRegisterId = '';
-		$schemaId = '';
+		$schemaId           = '';
 
-		foreach ($registers as $register) {
-			$registerArr = $register->jsonSerialize();
-			$registerId = (string)($registerArr['id'] ?? '');
+		foreach ($this->templateVersionSchemas(registers: $registers, schemaMapper: $schemaMapper) as [$registerId, $found]) {
+			$schemaId = $found;
 
-			foreach (($registerArr['schemas'] ?? []) as $candidateSchemaId) {
-				try {
-					$schema = $schemaMapper->find(id: $candidateSchemaId);
-					$schemaArr = $schema->jsonSerialize();
-				} catch (Exception $schemaError) {
-					continue;
-				}
+			if ($registerId === $templateRegister) {
+				// Exact co-location with the templates register.
+				return $this->versionLocation(registerId: $registerId, schemaId: $schemaId);
+			}
 
-				if (($schemaArr['slug'] ?? '') !== 'templateVersion') {
-					continue;
-				}
-
-				$schemaId = (string)($schemaArr['id'] ?? '');
-
-				if ($registerId === $templateRegister) {
-					// Exact co-location with the templates register.
-					return [
-						'registerId' => $registerId,
-						'schemaId' => $schemaId,
-					];
-				}
-
-				if ($fallbackRegisterId === '') {
-					$fallbackRegisterId = $registerId;
-				}
-			}//end foreach
-		}//end foreach
+			if ($fallbackRegisterId === '') {
+				$fallbackRegisterId = $registerId;
+			}
+		}
 
 		if ($fallbackRegisterId !== '' && $schemaId !== '') {
-			return [
-				'registerId' => $fallbackRegisterId,
-				'schemaId' => $schemaId,
-			];
+			return $this->versionLocation(registerId: $fallbackRegisterId, schemaId: $schemaId);
 		}
 
 		return null;
 	}//end resolveTemplateVersionLocation()
+
+	/**
+	 * Yield [registerId, schemaId] for every register schema with the templateVersion slug
+	 *
+	 * Lazy, so the scan stops loading schemas once the caller returns. A schema
+	 * that cannot be loaded is skipped.
+	 *
+	 * @param iterable<mixed> $registers    Registers returned by OpenRegister's RegisterService.
+	 * @param mixed           $schemaMapper OpenRegister's SchemaMapper.
+	 *
+	 * @return Generator<int, array{0: string, 1: string}>
+	 */
+	private function templateVersionSchemas(iterable $registers, mixed $schemaMapper): Generator {
+		foreach ($registers as $register) {
+			$registerArr = $register->jsonSerialize();
+
+			foreach (($registerArr['schemas'] ?? []) as $candidateSchemaId) {
+				try {
+					$schemaArr = $schemaMapper->find(id: $candidateSchemaId)->jsonSerialize();
+				} catch (Exception $schemaError) {
+					continue;
+				}
+
+				if (($schemaArr['slug'] ?? '') === 'templateVersion') {
+					yield [(string)($registerArr['id'] ?? ''), (string)($schemaArr['id'] ?? '')];
+				}
+			}
+		}
+	}//end templateVersionSchemas()
+
+	/**
+	 * Build the register/schema location pair
+	 *
+	 * @param string $registerId The register ID.
+	 * @param string $schemaId   The schema ID.
+	 *
+	 * @return array{registerId: string, schemaId: string} The location.
+	 */
+	private function versionLocation(string $registerId, string $schemaId): array {
+		return [
+			'registerId' => $registerId,
+			'schemaId'   => $schemaId,
+		];
+	}//end versionLocation()
 
 	/**
 	 * Write the resolved templateVersion register/schema config keys
