@@ -126,7 +126,7 @@ class BatchRequestService implements BatchRequestServiceInterface {
 	 */
 	private function bodyRefusal(array $params): ?array {
 		if ($this->rules()->hasNoEntities(params: $params) === true) {
-			return $this->rules()->refused(message: $this->l10n->t('No entities provided'));
+			return $this->rules()->refused(message: $this->l10n->t('No entities provided for anonymization'));
 		}
 
 		if ($this->hasNonBooleanSummaryFlag(params: $params) === true) {

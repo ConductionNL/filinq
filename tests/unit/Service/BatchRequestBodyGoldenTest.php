@@ -96,6 +96,25 @@ class BatchRequestBodyGoldenTest extends TestCase {
 	}//end testResultMatchesTheRecordedOne()
 
 	/**
+	 * An empty entities array is refused with HTTP 400 and the spec's message, before any file is touched.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-anonymize-batch-with-empty-entity-list
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyEntityListIsRefusedWith400(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		$result = (new BatchRequestService(l10n: $l10n))->validateBody(params: ['entities' => []]);
+
+		$this->assertNull($result['request']);
+		$this->assertSame(400, $result['error']['status']);
+		$this->assertSame(['error' => 'No entities provided for anonymization'], $result['error']['body']);
+
+	}//end testAnEmptyEntityListIsRefusedWith400()
+
+	/**
 	 * Only an explicit 'document' scope numbers per document; anything else keeps the dossier default.
 	 *
 	 * @return void
