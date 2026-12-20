@@ -73,17 +73,7 @@ class SubjectErasureCertifier {
 	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.2
 	 */
 	public function issue(array $request, array $results, string $userId): array {
-		$erased = [];
-		$refused = [];
-		$destroyed = 0;
-		foreach ($results as $result) {
-			$destroyed += (int) ($result['mappingEntriesDestroyed'] ?? 0);
-			if ($result['outcome'] === SubjectErasureDocumentStep::ERASED) {
-				$erased[] = ['document' => $result['document'], 'occurrences' => (int) $result['occurrences']];
-			}
-
-			$refused = array_merge($refused, $this->refusedRows(result: $result));
-		}
+		[$erased, $refused, $destroyed] = $this->tally(results: $results);
 
 		$republish = $this->needsRepublishing(documents: array_column($erased, 'document'));
 		$verdict = $this->rules->certificate(request: $request, erased: $erased, refused: $refused, republish: $republish);
@@ -115,6 +105,29 @@ class SubjectErasureCertifier {
 		return $certificate;
 
 	}//end issue()
+
+	/**
+	 * The erased documents, the refused rows and the mapping entries destroyed over every result.
+	 *
+	 * @param array<int, array<string, mixed>> $results The per-document results.
+	 *
+	 * @return array{0: array<int, array{document: mixed, occurrences: int}>, 1: array<int, array<string, string>>, 2: int}
+	 */
+	private function tally(array $results): array {
+		$erased = [];
+		$refused = [];
+		$destroyed = 0;
+		foreach ($results as $result) {
+			$destroyed += (int) ($result['mappingEntriesDestroyed'] ?? 0);
+			if ($result['outcome'] === SubjectErasureDocumentStep::ERASED) {
+				$erased[] = ['document' => $result['document'], 'occurrences' => (int) $result['occurrences']];
+			}
+
+			$refused = array_merge($refused, $this->refusedRows(result: $result));
+		}
+
+		return [$erased, $refused, $destroyed];
+	}//end tally()
 
 	/**
 	 * The certificate rows for one refused or failed document.
