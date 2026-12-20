@@ -121,23 +121,7 @@ class AnonymizationPersistenceService {
 				$resultInfo['anonymizationLinkId'] = $linkId;
 			}
 
-			// The source document's own trail says it was anonymised
-			// (specify-capability-rows REQ-SCR-007). Best-effort like the
-			// link: the audit never throws for a failed write.
-			$this->audit?->record(
-				fileId: $fileId,
-				action: 'anonymised',
-				context: ['anonymizedFileId' => $object['anonymizedFileId'], 'runCount' => $object['runCount']]
-			);
-
-			$this->logger->info(
-				'Anonymisation link recorded',
-				[
-					'sourceFileId' => $fileId,
-					'anonymizedFileId' => $object['anonymizedFileId'],
-					'runCount' => $object['runCount'],
-				]
-			);
+			$this->noteLinkRecorded(fileId: $fileId, object: $object);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'recordAnonymizationLink failed; anonymisation result is unaffected: ' . $e->getMessage(),
@@ -147,6 +131,37 @@ class AnonymizationPersistenceService {
 
 		return $resultInfo;
 	}//end recordAnonymizationLink()
+
+	/**
+	 * Say on the source document's own trail, and in the log, that it was anonymised.
+	 *
+	 * The trail entry is specify-capability-rows REQ-SCR-007. Best-effort like the
+	 * link: the audit never throws for a failed write.
+	 *
+	 * @param int                  $fileId The source file.
+	 * @param array<string, mixed> $object The link as saved (anonymizedFileId, runCount).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function noteLinkRecorded(int $fileId, array $object): void {
+		$this->audit?->record(
+			fileId: $fileId,
+			action: 'anonymised',
+			context: ['anonymizedFileId' => $object['anonymizedFileId'], 'runCount' => $object['runCount']]
+		);
+
+		$this->logger->info(
+			'Anonymisation link recorded',
+			[
+				'sourceFileId' => $fileId,
+				'anonymizedFileId' => $object['anonymizedFileId'],
+				'runCount' => $object['runCount'],
+			]
+		);
+
+	}//end noteLinkRecorded()
 
 	/**
 	 * Point a source file's anonymisation link at the key its last run kept.
