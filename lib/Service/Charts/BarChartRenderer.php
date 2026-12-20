@@ -153,24 +153,7 @@ class BarChartRenderer extends CartesianChartRenderer {
 	 */
 	private function renderHorizontal(ChartRequest $chart): string {
 		$width = $chart->width;
-		$values = $chart->normalized['series'][0]['values'];
 		$title = $chart->title();
-
-		$marginTop = 14;
-		if ($title !== '') {
-			$marginTop = 34;
-		}
-
-		$marginLeft = 130;
-		$plotWidth = (float)max(1, $width - $marginLeft - 50);
-		$plotHeight = (float)max(1, $chart->height - $marginTop - 12);
-
-		$numericValues = array_filter($values, static fn ($v) => $v !== null);
-		if ($numericValues === []) {
-			$numericValues = [0];
-		}
-
-		$niceMax = $this->scale->axisCeiling(value: (float)max($numericValues));
 
 		$parts = [];
 		$parts[] = $this->svg->svgOpenTag(width: $width, height: $chart->height);
@@ -179,21 +162,43 @@ class BarChartRenderer extends CartesianChartRenderer {
 			$parts[] = $this->svg->textEl(position: new SvgPoint(x: $width / 2, y: 18), text: new SvgText(content: $title, style: SvgTextStyle::Title));
 		}
 
-		$parts[] = $this->drawRows(
-			chart: $chart,
-			geometry: [
-				'marginTop' => $marginTop,
-				'marginLeft' => $marginLeft,
-				'plotWidth' => $plotWidth,
-				'rowHeight' => ((float)$plotHeight / (float)max(1, count($chart->normalized['labels']))),
-				'niceMax' => $niceMax,
-			]
-		);
+		$parts[] = $this->drawRows(chart: $chart, geometry: $this->horizontalGeometry(chart: $chart));
 
 		$parts[] = '</svg>';
 
 		return implode('', $parts);
 	}//end renderHorizontal()
+
+	/**
+	 * The geometry of a horizontal bar chart: margins, plot width, row height and the axis ceiling.
+	 *
+	 * @param ChartRequest $chart The normalized data and canvas size.
+	 *
+	 * @return array<string, float|int> marginTop, marginLeft, plotWidth, rowHeight, niceMax.
+	 */
+	private function horizontalGeometry(ChartRequest $chart): array {
+		$marginTop = 14;
+		if ($chart->title() !== '') {
+			$marginTop = 34;
+		}
+
+		$marginLeft = 130;
+		$plotHeight = (float)max(1, $chart->height - $marginTop - 12);
+
+		$numericValues = array_filter($chart->normalized['series'][0]['values'], static fn ($v) => $v !== null);
+		if ($numericValues === []) {
+			$numericValues = [0];
+		}
+
+		return [
+			'marginTop' => $marginTop,
+			'marginLeft' => $marginLeft,
+			'plotWidth' => (float)max(1, $chart->width - $marginLeft - 50),
+			'rowHeight' => ((float)$plotHeight / (float)max(1, count($chart->normalized['labels']))),
+			'niceMax' => $this->scale->axisCeiling(value: (float)max($numericValues)),
+		];
+
+	}//end horizontalGeometry()
 
 	/**
 	 * Draw one labelled horizontal bar row per category.
