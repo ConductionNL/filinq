@@ -324,24 +324,15 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		foreach ($job->formats as $format) {
 			$output = ['format' => $format, 'status' => 'generated', 'fileId' => null, 'fileName' => null, 'path' => null, 'size' => null];
 			try {
-				$fromDocx = (($rendering['docx'] ?? null) !== null && $this->officeRenderer !== null);
-				$content  = match ($fromDocx) {
-					true => $this->officeRenderer->convert(docx: $rendering['docx'], format: $format, options: $rendering['options']),
-					false => $this->renderPipeline->produceOutput(htmlContent: $rendering['html'], format: $format, pdfOptions: $rendering['pdfOptions']),
-				};
-				if ($fromDocx === false) {
-					$warnings = array_merge($warnings, $this->renderPipeline->getLastOutputWarnings());
-				}
-				$stored = $this->storage->store(
+				$made     = $this->contentFor(format: $format, rendering: $rendering);
+				$warnings = [...$warnings, ...$made['warnings']];
+				$stored   = $this->storage->store(
 					userId: $job->userId(),
 					targetPath: $rendering['targetPath'],
 					filename: $rendering['basename'] . self::EXTENSIONS[$format],
-					content: $content
+					content: $made['content']
 				);
-				$output['fileId'] = $stored['fileId'];
-				$output['fileName'] = $stored['name'];
-				$output['path'] = $stored['path'];
-				$output['size'] = $stored['size'];
+				$output = [...$output, ...self::storedFields(stored: $stored)];
 			} catch (Throwable $e) {
 				$output['status'] = 'failed';
 				$output['error'] = $e->getMessage();
@@ -353,6 +344,45 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		return ['outputs' => $outputs, 'warnings' => $warnings];
 
 	}//end produce()
+
+	/**
+	 * One format's bytes: converted from the office rendering when there is one, else from the HTML.
+	 *
+	 * @param string $format    The output format.
+	 * @param array  $rendering The rendering produce() was given.
+	 *
+	 * @return array{content: string, warnings: array} The bytes and the HTML pipeline's warnings for them.
+	 */
+	private function contentFor(string $format, array $rendering): array {
+		if (($rendering['docx'] ?? null) !== null && $this->officeRenderer !== null) {
+			return [
+				'content'  => $this->officeRenderer->convert(docx: $rendering['docx'], format: $format, options: $rendering['options']),
+				'warnings' => [],
+			];
+		}
+
+		$content = $this->renderPipeline->produceOutput(htmlContent: $rendering['html'], format: $format, pdfOptions: $rendering['pdfOptions']);
+
+		return ['content' => $content, 'warnings' => $this->renderPipeline->getLastOutputWarnings()];
+
+	}//end contentFor()
+
+	/**
+	 * The output fields a stored file fills in.
+	 *
+	 * @param array $stored The storage's answer.
+	 *
+	 * @return array{fileId: mixed, fileName: mixed, path: mixed, size: mixed} The fields.
+	 */
+	private static function storedFields(array $stored): array {
+		return [
+			'fileId'   => $stored['fileId'],
+			'fileName' => $stored['name'],
+			'path'     => $stored['path'],
+			'size'     => $stored['size'],
+		];
+
+	}//end storedFields()
 
 	/**
 	 * One manifest entry: the file's WebDAV address to download it, so the
