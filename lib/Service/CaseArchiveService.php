@@ -311,8 +311,9 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
 	 */
 	public function preflightFiles(array $fileIds, int $ceiling = self::DEFAULT_CEILING): array {
-		$rows     = $this->chosenFiles(fileIds: $fileIds);
-		$bytes    = $this->bytesOf(rows: $rows['readable']);
+		$rows  = $this->chosenFiles(fileIds: $fileIds);
+		$bytes = (int) array_sum(array_map(static fn (array $row): int => (int) $row['size'], $rows['readable']));
+
 		$manifest = $this->manifestForFiles(fileIds: $fileIds, ceiling: $ceiling);
 
 		return [
@@ -325,23 +326,6 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 		];
 
 	}//end preflightFiles()
-
-	/**
-	 * The total size of a set of file rows.
-	 *
-	 * @param array<int, array<string, mixed>> $rows The rows, each with a size.
-	 *
-	 * @return int The bytes.
-	 */
-	private function bytesOf(array $rows): int {
-		$bytes = 0;
-		foreach ($rows as $row) {
-			$bytes += (int) $row['size'];
-		}
-
-		return $bytes;
-
-	}//end bytesOf()
 
 	/**
 	 * The manifest of a bundle of chosen files: what goes in, and what does not.

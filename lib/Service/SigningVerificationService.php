@@ -131,35 +131,19 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.2
 	 */
 	public function summarise(string $pdfContent): array {
-		$summaries = [];
-		foreach ($this->extractSignatures(pdfContent: $pdfContent) as $signature) {
-			$summaries[] = $this->summaryOf(signature: $signature);
-		}
-
-		return $summaries;
+		return array_map(
+			static fn (array $signature): array => [
+				'status' => (string)$signature['status'],
+				'level' => (string)$signature['level'],
+				'method' => (string)$signature['method'],
+				'signerAsserted' => (string)$signature['signer'],
+				'signedAt' => (string)$signature['timestamp'],
+				'integrityVerified' => ($signature['status'] === 'verified'),
+				'identityBound' => ($signature['status'] === 'verified'),
+			],
+			array_values($this->extractSignatures(pdfContent: $pdfContent))
+		);
 	}//end summarise()
-
-	/**
-	 * The public summary of one signature found in a PDF.
-	 *
-	 * @param array<string, mixed> $signature The extracted signature.
-	 *
-	 * @return array<string, mixed> Status, level, method, the asserted signer and time, and the two bound flags.
-	 */
-	private function summaryOf(array $signature): array {
-		$verified = ($signature['status'] === 'verified');
-
-		return [
-			'status' => (string)$signature['status'],
-			'level' => (string)$signature['level'],
-			'method' => (string)$signature['method'],
-			'signerAsserted' => (string)$signature['signer'],
-			'signedAt' => (string)$signature['timestamp'],
-			'integrityVerified' => $verified,
-			'identityBound' => $verified,
-		];
-
-	}//end summaryOf()
 
 	/**
 	 * The public verdict of a stored verification record, without a user or a file.
