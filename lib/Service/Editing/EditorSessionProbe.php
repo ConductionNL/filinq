@@ -78,40 +78,65 @@ class EditorSessionProbe {
 	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#1-know-whether-an-editor-holds-the-document
 	 */
 	public function attachedTo(int $fileId): ?array {
+		foreach ($this->readLocks(fileId: $fileId) as $lock) {
+			$session = $this->sessionOf(lock: $lock);
+			if ($session !== null) {
+				return $session;
+			}
+		}
+
+		return null;
+	}//end attachedTo()
+
+	/**
+	 * The locks on a file, none when the registry cannot be read.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return array<int, ILock> The locks.
+	 */
+	private function readLocks(int $fileId): array {
 		try {
-			$locks = $this->lockManager->getLocks($fileId);
+			return $this->lockManager->getLocks($fileId);
 		} catch (NoLockProviderException) {
 			// No lock registry: nothing can be detected, and the direct path's own
 			// warning already says a concurrent session could not be excluded.
-			return null;
+			return [];
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Filinq could not read the locks on a file to detect an open editor',
 				['fileId' => $fileId, 'exception' => $e->getMessage()]
 			);
+			return [];
+		}
+
+	}//end readLocks()
+
+	/**
+	 * The editor session a lock stands for, null when it is no editor's.
+	 *
+	 * @param ILock $lock The lock.
+	 *
+	 * @return array{owner: string, suite: string, adapter: string|null}|null The session.
+	 */
+	private function sessionOf(ILock $lock): ?array {
+		// Editors take APP locks. A user's own lock is not an editor session,
+		// and the direct path already refuses it by name.
+		if ($lock->getType() !== ILock::TYPE_APP) {
 			return null;
 		}
 
-		foreach ($locks as $lock) {
-			// Editors take APP locks. A user's own lock is not an editor session,
-			// and the direct path already refuses it by name.
-			if ($lock->getType() !== ILock::TYPE_APP) {
-				continue;
-			}
-
-			$owner = trim($lock->getOwner());
-			if ($owner === '' || strcasecmp($owner, AppIdentity::APP_ID) === 0) {
-				continue;
-			}
-
-			$declared = $this->registry->forLockOwner(owner: $owner);
-			if ($declared === null) {
-				return ['owner' => $owner, 'suite' => $owner, 'adapter' => null];
-			}
-
-			return ['owner' => $owner, 'suite' => $declared['suite'], 'adapter' => $declared['adapter']];
+		$owner = trim($lock->getOwner());
+		if ($owner === '' || strcasecmp($owner, AppIdentity::APP_ID) === 0) {
+			return null;
 		}
 
-		return null;
-	}//end attachedTo()
+		$declared = $this->registry->forLockOwner(owner: $owner);
+		if ($declared === null) {
+			return ['owner' => $owner, 'suite' => $owner, 'adapter' => null];
+		}
+
+		return ['owner' => $owner, 'suite' => $declared['suite'], 'adapter' => $declared['adapter']];
+
+	}//end sessionOf()
 }//end class

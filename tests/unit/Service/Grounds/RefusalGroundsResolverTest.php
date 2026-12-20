@@ -91,10 +91,11 @@ namespace OCA\Filinq\Tests\Unit\Service\Grounds {
 		 * @param array<int, array<string, mixed>>|\Throwable|null  $dossiq       What dossiq's list answers; null when its class is absent.
 		 * @param string                                            $snapshotPath The snapshot file.
 		 * @param array<int, array<string, mixed>>                  $retired      The retired grounds dossiq adds to listWithRetired().
+		 * @param LoggerInterface|null                              $logger       The logger; a silent one when null.
 		 *
 		 * @return RefusalGroundsResolver
 		 */
-		private function resolver(bool $enabled, array|\Throwable|null $dossiq, string $snapshotPath = RefusalGroundsResolver::SNAPSHOT, array $retired = []): RefusalGroundsResolver {
+		private function resolver(bool $enabled, array|\Throwable|null $dossiq, string $snapshotPath = RefusalGroundsResolver::SNAPSHOT, array $retired = [], ?LoggerInterface $logger = null): RefusalGroundsResolver {
 			$apps = $this->createMock(IAppManager::class);
 			$apps->method('isEnabledForAnyone')->with('dossiq')->willReturn($enabled);
 
@@ -107,7 +108,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Grounds {
 				$container->expects($this->never())->method('get');
 			}
 
-			return new RefusalGroundsResolver($apps, $container, $this->createMock(LoggerInterface::class), $class, $snapshotPath);
+			return new RefusalGroundsResolver($apps, $container, ($logger ?? $this->createMock(LoggerInterface::class)), $class, $snapshotPath);
 
 		}//end resolver()
 
@@ -135,6 +136,31 @@ namespace OCA\Filinq\Tests\Unit\Service\Grounds {
 			$this->assertSame('snapshot', $answer['source']);
 
 		}//end testAnUnavailableDossiqFallsBackToTheSnapshot()
+
+		/**
+		 * The fall-back to the snapshot is logged with dossiq's own reason.
+		 *
+		 * @return void
+		 */
+		public function testTheFallBackNamesDossiqsReasonInTheLog(): void {
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->expects($this->once())->method('warning')->with($this->anything(), ['error' => 'register gone']);
+
+			$this->resolver(true, new WooRefusalGroundsUnavailable('register gone'), logger: $logger)->list();
+
+		}//end testTheFallBackNamesDossiqsReasonInTheLog()
+
+		/**
+		 * dossiq's grounds come back as a plain list, whatever keys dossiq gave them.
+		 *
+		 * @return void
+		 */
+		public function testDossiqsGroundsAreReturnedAsAPlainList(): void {
+			$answer = $this->resolver(true, [7 => self::GROUND])->list();
+
+			$this->assertSame([self::GROUND], $answer['grounds']);
+
+		}//end testDossiqsGroundsAreReturnedAsAPlainList()
 
 		/**
 		 * dossiq answering an empty list is not trusted: the snapshot answers instead.

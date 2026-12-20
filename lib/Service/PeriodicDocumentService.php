@@ -320,22 +320,40 @@ class PeriodicDocumentService implements PeriodicDocumentServiceInterface {
 
 		$schedules = [];
 		foreach ((array)$results as $result) {
-			$data = $result;
-			if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-				$data = $result->jsonSerialize();
-			}
-
-			if (is_array($data) === false || ($data['active'] ?? true) === false) {
+			$data = $this->scheduleOf(result: $result);
+			if ($data === null) {
 				continue;
 			}
 
-			$data['uuid'] = (string)($data['uuid'] ?? ($data['@self']['id'] ?? ($data['id'] ?? '')));
 			$schedules[] = $data;
 		}
 
 		return $schedules;
 
 	}//end activeSchedules()
+
+	/**
+	 * One search result as an active schedule with its uuid, null when it is not one.
+	 *
+	 * @param mixed $result An entity or an array.
+	 *
+	 * @return array<string, mixed>|null The schedule, or null.
+	 */
+	private function scheduleOf(mixed $result): ?array {
+		$data = $result;
+		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
+			$data = $result->jsonSerialize();
+		}
+
+		if (is_array($data) === false || ($data['active'] ?? true) === false) {
+			return null;
+		}
+
+		$data['uuid'] = (string)($data['uuid'] ?? ($data['@self']['id'] ?? ($data['id'] ?? '')));
+
+		return $data;
+
+	}//end scheduleOf()
 
 	/**
 	 * Who owns a schedule, as OpenRegister recorded it.

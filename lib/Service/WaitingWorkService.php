@@ -170,13 +170,7 @@ class WaitingWorkService implements WaitingWorkServiceInterface {
 
 		$items = [];
 		foreach ($documents as $document) {
-			$acceptance = (array)($document['acceptance'] ?? []);
-			$group      = (string)($document['routing'] ?? '');
-			if (($acceptance['required'] ?? false) !== true
-				|| (string)($acceptance['acceptedBy'] ?? '') !== ''
-				|| $group === ''
-				|| $this->groups->isInGroup($userId, $group) === false
-			) {
+			if ($this->awaitsAcceptance(document: (array)$document, userId: $userId) === false) {
 				continue;
 			}
 
@@ -192,6 +186,25 @@ class WaitingWorkService implements WaitingWorkServiceInterface {
 		return $items;
 
 	}//end intakeAcceptances()
+
+	/**
+	 * Whether an intake document needs acceptance and is routed to a group the person is in.
+	 *
+	 * @param array<string, mixed> $document The intake document.
+	 * @param string               $userId   The person.
+	 *
+	 * @return bool True when it waits for this person's group.
+	 */
+	private function awaitsAcceptance(array $document, string $userId): bool {
+		$acceptance = (array)($document['acceptance'] ?? []);
+		$group      = (string)($document['routing'] ?? '');
+
+		return ($acceptance['required'] ?? false) === true
+			&& (string)($acceptance['acceptedBy'] ?? '') === ''
+			&& $group !== ''
+			&& $this->groups->isInGroup($userId, $group) === true;
+
+	}//end awaitsAcceptance()
 
 	/**
 	 * Generated documents the person owns that are due for review.

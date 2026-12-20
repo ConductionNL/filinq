@@ -257,6 +257,21 @@ class BatchStateRepository {
 			);
 		}
 
+		$this->persist(batchId: $batchId, batch: $batch);
+
+	}//end save()
+
+	/**
+	 * Writes the batch record through OpenRegister, turning any failure into a RuntimeException.
+	 *
+	 * @param string               $batchId Batch identifier (used as the object UUID).
+	 * @param array<string, mixed> $batch   The full batch record.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function persist(string $batchId, array $batch): void {
 		$objectService = $this->openRegister->getObjectService();
 
 		try {
@@ -281,7 +296,7 @@ class BatchStateRepository {
 			);
 		}//end try
 
-	}//end save()
+	}//end persist()
 
 	/**
 	 * Remove a batch record.

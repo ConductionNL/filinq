@@ -238,22 +238,7 @@ class PolicyMatchService {
 	 * @return array<string, mixed>|null
 	 */
 	private function firstMatchOf(string $kind, PolicyEntity $entity): ?array {
-		$matchesKind = static function (array $r) use ($kind, $entity): bool {
-			if ($r['kind'] !== $kind) {
-				return false;
-			}
-
-			return $r['entityType'] === $entity->type || $r['entityType'] === 'OTHER';
-		};
-
-		$candidates = array_values(array_filter($this->loadRules(), $matchesKind));
-
-		usort(
-			$candidates,
-			static fn (array $a, array $b): int => strcmp($a['uuid'], $b['uuid'])
-		);
-
-		foreach ($candidates as $rule) {
+		foreach ($this->candidatesOf(kind: $kind, entity: $entity) as $rule) {
 			foreach ($rule['matchRules'] as $matchRule) {
 				$candidate = new PolicyMatchRule(type: $matchRule['type'] ?? '', value: $matchRule['value'] ?? '');
 				if ($this->ruleMatches(rule: $candidate, entity: $entity) === true) {
@@ -271,6 +256,34 @@ class PolicyMatchService {
 		return null;
 
 	}//end firstMatchOf()
+
+	/**
+	 * The rules of a kind that apply to the entity's type (or to any type), by uuid.
+	 *
+	 * @param string       $kind   Rule kind to scan.
+	 * @param PolicyEntity $entity The detected entity.
+	 *
+	 * @return array<int, array<string, mixed>> The candidate rules, sorted by uuid.
+	 */
+	private function candidatesOf(string $kind, PolicyEntity $entity): array {
+		$matchesKind = static function (array $r) use ($kind, $entity): bool {
+			if ($r['kind'] !== $kind) {
+				return false;
+			}
+
+			return $r['entityType'] === $entity->type || $r['entityType'] === 'OTHER';
+		};
+
+		$candidates = array_values(array_filter($this->loadRules(), $matchesKind));
+
+		usort(
+			$candidates,
+			static fn (array $a, array $b): int => strcmp($a['uuid'], $b['uuid'])
+		);
+
+		return $candidates;
+
+	}//end candidatesOf()
 
 	/**
 	 * Test whether any rule in a `matchRules` array matches the given entity.
