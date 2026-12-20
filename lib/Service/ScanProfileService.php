@@ -194,38 +194,70 @@ class ScanProfileService implements ScanProfileServiceInterface {
 	public function declare(array $profiles): array {
 		$stored = [];
 		foreach ($profiles as $profile) {
-			$id = trim((string)($profile['id'] ?? ''));
-			$folder = trim((string)($profile['watchedFolder'] ?? ''));
-			if ($id === '' || $folder === '') {
-				throw new RuntimeException(
-					message: 'A scan profile names an id and the folder its scanner writes to.'
-				);
-			}
-
-			$mode = (string)($profile['separatorMode'] ?? ScanBatchService::MODE_QR);
-			if (in_array($mode, [ScanBatchService::MODE_QR, ScanBatchService::MODE_BLANK, ScanBatchService::MODE_NONE], true) === false) {
-				throw new RuntimeException(
-					message: 'A scan profile cuts on qr, on blankPage or not at all (none), not on "' . $mode . '".'
-				);
-			}
-
-			$stored[] = [
-				'id' => $id,
-				'label' => (string)($profile['label'] ?? $id),
-				'watchedFolder' => $folder,
-				'separatorMode' => $mode,
-				'resolution' => $this->resolutionOf(profile: $profile),
-				'colourMode' => $this->colourModeOf(profile: $profile),
-				'inkThreshold' => (int)($profile['inkThreshold'] ?? 4096),
-				'targetFolder' => (string)($profile['targetFolder'] ?? $folder),
-			];
-		}//end foreach
+			$stored[] = $this->storedProfile(profile: $profile);
+		}
 
 		$this->config->setValueString(self::APP_ID, self::CONFIG_KEY, json_encode($stored));
 
 		return $stored;
 
 	}//end declare()
+
+	/**
+	 * One declared profile as it is stored, its defaults filled in.
+	 *
+	 * @param array<string, mixed> $profile The declared profile.
+	 *
+	 * @return array<string, mixed> The stored profile.
+	 *
+	 * @throws RuntimeException When it names no id or folder, or an unknown separator mode.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-scan-intake-with-separator-sheets/specs/scan-intake/spec.md
+	 */
+	private function storedProfile(array $profile): array {
+		$id = trim((string)($profile['id'] ?? ''));
+		$folder = trim((string)($profile['watchedFolder'] ?? ''));
+		if ($id === '' || $folder === '') {
+			throw new RuntimeException(
+				message: 'A scan profile names an id and the folder its scanner writes to.'
+			);
+		}
+
+		return [
+			'id' => $id,
+			'label' => (string)($profile['label'] ?? $id),
+			'watchedFolder' => $folder,
+			'separatorMode' => $this->separatorModeOf(profile: $profile),
+			'resolution' => $this->resolutionOf(profile: $profile),
+			'colourMode' => $this->colourModeOf(profile: $profile),
+			'inkThreshold' => (int)($profile['inkThreshold'] ?? 4096),
+			'targetFolder' => (string)($profile['targetFolder'] ?? $folder),
+		];
+
+	}//end storedProfile()
+
+	/**
+	 * The separator mode a profile declares, qr when it names none.
+	 *
+	 * @param array<string, mixed> $profile The declared profile.
+	 *
+	 * @return string qr, blankPage or none.
+	 *
+	 * @throws RuntimeException For any other mode.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-scan-intake-with-separator-sheets/specs/scan-intake/spec.md
+	 */
+	private function separatorModeOf(array $profile): string {
+		$mode = (string)($profile['separatorMode'] ?? ScanBatchService::MODE_QR);
+		if (in_array($mode, [ScanBatchService::MODE_QR, ScanBatchService::MODE_BLANK, ScanBatchService::MODE_NONE], true) === false) {
+			throw new RuntimeException(
+				message: 'A scan profile cuts on qr, on blankPage or not at all (none), not on "' . $mode . '".'
+			);
+		}
+
+		return $mode;
+
+	}//end separatorModeOf()
 
 	/**
 	 * The scan resolution in dpi a profile declares; 300 when it names none.
