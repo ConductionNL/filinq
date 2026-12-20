@@ -123,27 +123,20 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 		}
 
 		if ($acceptedVersion === '') {
-			return [
-				'mayDownload' => false,
-				'gated' => true,
-				'reason' => self::NOT_ACCEPTED,
-				'message' => $this->say(message: 'Read the conditions and accept them before this file is downloaded.'),
-				'agreement' => $this->shownTerms(agreement: $agreement),
-			];
+			return $this->refused(
+				agreement: $agreement,
+				why: [self::NOT_ACCEPTED, $this->say(message: 'Read the conditions and accept them before this file is downloaded.')]
+			);
 		}
 
 		if ($acceptedVersion !== $version) {
-			return [
-				'mayDownload' => false,
-				'gated' => true,
-				'reason' => self::VERSION_MOVED_ON,
-				'message' => $this->say(
-					message: 'The conditions have changed since you accepted them. You accepted version '
-						.'%s and these are version %s. Read them and accept again.',
-					parameters: [$acceptedVersion, $version]
-				),
-				'agreement' => $this->shownTerms(agreement: $agreement),
-			];
+			$message = $this->say(
+				message: 'The conditions have changed since you accepted them. You accepted version '
+					.'%s and these are version %s. Read them and accept again.',
+				parameters: [$acceptedVersion, $version]
+			);
+
+			return $this->refused(agreement: $agreement, why: [self::VERSION_MOVED_ON, $message]);
 		}
 
 		return [
@@ -153,6 +146,25 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 		];
 
 	}//end verdict()
+
+	/**
+	 * A refused download: the reason, what the reader is told, and the terms to show.
+	 *
+	 * @param array<string, mixed> $agreement The terms in force.
+	 * @param array{0: string, 1: string} $why The reason code and the message.
+	 *
+	 * @return array<string, mixed> The refusal.
+	 */
+	private function refused(array $agreement, array $why): array {
+		return [
+			'mayDownload' => false,
+			'gated' => true,
+			'reason' => $why[0],
+			'message' => $why[1],
+			'agreement' => $this->shownTerms(agreement: $agreement),
+		];
+
+	}//end refused()
 
 	/**
 	 * Record an acceptance, and say whether the file may now be served.
