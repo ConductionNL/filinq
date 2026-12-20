@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Controller\Support\SettingsBackends
  * @covers \OCA\Filinq\Controller\Support\AppConfiguration
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 class SettingsControllerIndexTraceTest extends TestCase {
 
 	private const FORGED = ['userId' => 'root', 'requestedBy' => 'root', 'owner' => 'root'];
@@ -317,8 +318,7 @@ class SettingsControllerIndexTraceTest extends TestCase {
 			system: new AppConfiguration(apps: $apps, config: $config),
 			backends: new SettingsBackends(settings: $this->settings, anonymiser: $client, integrityScan: $this->createMock(IntegrityScanService::class), integrityNotices: $this->createMock(IntegrityScanJob::class)),
 			request: $request,
-			groupManager: $groups,
-			userSession: $session,
+			caller: new \OCA\Filinq\Service\CurrentCaller($session, $groups),
 			logger: $this->logger,
 		);
 	}//end controller()

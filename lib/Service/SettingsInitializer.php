@@ -380,15 +380,9 @@ class SettingsInitializer {
 				searchParams: []
 			);
 
-			// Prefer the register the templates themselves live in so version
-			// snapshots are co-located; fall back to any register that holds
-			// the templateVersion schema.
-			$templateRegister = $this->config->getValueString($this->appName, 'template_register', '');
-
 			$location = $this->resolveTemplateVersionLocation(
 				registers: $registers,
-				schemaMapper: $schemaMapper,
-				templateRegister: $templateRegister
+				schemaMapper: $schemaMapper
 			);
 
 			if ($location !== null) {
@@ -420,19 +414,18 @@ class SettingsInitializer {
 	 * the first register carrying the schema is used as a fallback. A schema
 	 * that cannot be loaded is skipped rather than aborting the scan.
 	 *
-	 * @param iterable<mixed> $registers Registers returned by OpenRegister's RegisterService.
-	 * @param mixed $schemaMapper OpenRegister's SchemaMapper, used to resolve schema IDs.
-	 * @param string $templateRegister The register ID the templates themselves live in.
+	 * The templates' own register is read from the `template_register` app
+	 * config, so version snapshots are co-located with the templates.
+	 *
+	 * @param iterable<mixed> $registers    Registers returned by OpenRegister's RegisterService.
+	 * @param mixed           $schemaMapper OpenRegister's SchemaMapper, used to resolve schema IDs.
 	 *
 	 * @return array{registerId: string, schemaId: string}|null The resolved location, or null when absent.
 	 *
 	 * @spec openspec/specs/template-management/spec.md
 	 */
-	private function resolveTemplateVersionLocation(
-		iterable $registers,
-		mixed $schemaMapper,
-		string $templateRegister,
-	): ?array {
+	private function resolveTemplateVersionLocation(iterable $registers, mixed $schemaMapper): ?array {
+		$templateRegister   = $this->config->getValueString($this->appName, 'template_register', '');
 		$fallbackRegisterId = '';
 		$schemaId = '';
 

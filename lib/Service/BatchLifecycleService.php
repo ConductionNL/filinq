@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\BatchLifecycleServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 
 /**
@@ -39,7 +40,7 @@ use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
  *
  * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
  */
-class BatchLifecycleService {
+class BatchLifecycleService implements BatchLifecycleServiceInterface {
 
 	/**
 	 * Batch status while a worker is asked to stop after its current file.

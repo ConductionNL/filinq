@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Filinq\Service\OpenRegisterResolver
  * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class TemplateServiceLockTest extends TestCase {
 
 	/**

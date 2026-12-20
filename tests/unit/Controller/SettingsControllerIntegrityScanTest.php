@@ -36,6 +36,7 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Controller\Support\AppConfiguration
  * @uses   \OCA\Filinq\Controller\Support\SettingsBackends
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 class SettingsControllerIntegrityScanTest extends TestCase {
 
 	/**
@@ -87,8 +88,7 @@ class SettingsControllerIntegrityScanTest extends TestCase {
 		return new SettingsController(
 			$this->createMock(IRequest::class),
 			new AppConfiguration(apps: $this->createMock(IAppManager::class), config: $this->createMock(IConfig::class)),
-			$groups,
-			$session,
+			new \OCA\Filinq\Service\CurrentCaller($session, $groups),
 			new NullLogger(),
 			new SettingsBackends(
 				settings: $this->createMock(SettingsServiceInterface::class),

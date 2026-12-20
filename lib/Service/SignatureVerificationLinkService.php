@@ -215,7 +215,7 @@ class SignatureVerificationLinkService implements SignatureVerificationLinksInte
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.3
 	 */
 	public static function unknownVerdict(): array {
-		return SigningVerificationService::unknownVerdict();
+		return SigningVerificationService::UNKNOWN_VERDICT;
 	}//end unknownVerdict()
 
 	/**

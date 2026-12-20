@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Kernel\Contracts\BatchWorkUnitInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -40,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
  */
-class BatchWorkUnit {
+class BatchWorkUnit implements BatchWorkUnitInterface {
 
 	/**
 	 * A unit that spent its time budget on fewer than this share of its file budget is throttled.

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Filinq\Kernel\Contracts\SigningSourceTallyInterface;
 
 /**
  * Counts the signing requests per `sourceApp`, the provenance a delegated
@@ -33,7 +34,7 @@ use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
  *
  * @spec openspec/changes/archive/2026-11-26-one-signing-rail-for-the-fleet/specs/signing-rail-consolidation/spec.md#requirement-an-admin-can-see-which-apps-use-the-rail-req-ddsrc-004
  */
-class SigningSourceTally {
+class SigningSourceTally implements SigningSourceTallyInterface {
 
 	/**
 	 * Requests read per page.

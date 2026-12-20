@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Audit;
 
 use InvalidArgumentException;
+use OCA\Filinq\Kernel\Contracts\DocumentActionAuditInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\FinalDocumentRepository;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -47,7 +48,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-register/spec.md#requirement-every-action-on-a-document-is-in-its-audit-trail-req-scr-007
  */
-class DocumentActionAudit {
+class DocumentActionAudit implements DocumentActionAuditInterface {
 
 	/**
 	 * The prefix of every document action in the audit trail.

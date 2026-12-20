@@ -61,7 +61,7 @@ interface DetectionProviderInterface {
 	 *
  * @spec openspec/changes/archive/2026-11-24-llm-entity-detection-provider/tasks.md#task-1.1
 	 */
-	public function id(): string;
+	public function providerId(): string;
 
 	/**
 	 * Whether the provider is configured well enough to be called.

@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Detection;
 
 use OCA\Filinq\Service\Detection\DefaultDetectionProvider;
+use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -39,7 +40,7 @@ class DefaultDetectionProviderTest extends TestCase {
 	public function testDetectAddsNothingToOpenRegistersEntities(): void {
 		$provider = new DefaultDetectionProvider();
 
-		foreach ([new DetectionRequest(fileId: 42), new DetectionRequest(fileId: 7, entityTypes: ['PERSON', 'EMAIL'], force: true)] as $request) {
+		foreach ([new DetectionRequest(fileId: 42), new DetectionRequest(fileId: 7, entityTypes: ['PERSON', 'EMAIL'], mode: DetectionMode::Reanalyse)] as $request) {
 			$result = $provider->detect($request, 'Jan Jansen, jan@example.nl, 06-12345678');
 
 			$this->assertSame([], $result->entities);
@@ -58,8 +59,8 @@ class DefaultDetectionProviderTest extends TestCase {
 	public function testIdAndAvailability(): void {
 		$provider = new DefaultDetectionProvider();
 
-		$this->assertSame('default', $provider->id());
-		$this->assertSame(DefaultDetectionProvider::ID, $provider->id());
+		$this->assertSame('default', $provider->providerId());
+		$this->assertSame(DefaultDetectionProvider::ID, $provider->providerId());
 		$this->assertTrue($provider->isAvailable());
 	}//end testIdAndAvailability()
 }//end class

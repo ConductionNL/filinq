@@ -43,6 +43,7 @@ use Psr\Container\ContainerInterface;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class TemplateServiceEdgeTest extends TestCase {
 
 	/**

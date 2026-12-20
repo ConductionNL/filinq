@@ -171,7 +171,7 @@ class TemplateVersionProvenanceTest extends TestCase {
 			$registers->method('getVersionRegisterAndSchema')->willThrowException(new RuntimeException('templateVersion schema is not configured'));
 		}
 
-		$versions = new TemplateVersionService($container, $appManager, $registers);
+		$versions = new TemplateVersionService(new DocumentObjectServiceResolver(container: $container, appManager: $appManager), $registers);
 		$templates = new TemplateService(new OpenRegisterAccess(apps: $appManager, container: $container), $registers, $versions, $this->createMock(IUserSession::class), $this->createMock(IAppConfig::class));
 
 		$resolver = $this->getMockBuilder(DataResolverService::class)->disableOriginalConstructor()->onlyMethods(['resolve'])->getMock();

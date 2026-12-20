@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\EventListener;
 
-use OCA\Filinq\Service\Redaction\EnginePolicyMove;
+use OCA\Filinq\Kernel\Contracts\EnginePolicyMoveInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
@@ -78,11 +78,11 @@ class PolicyRuleEngineSyncListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param EnginePolicyMove   $move      Imports into, and switches off in, OpenRegister's lists.
+	 * @param EnginePolicyMoveInterface   $move      Imports into, and switches off in, OpenRegister's lists.
 	 * @param ContainerInterface $container Resolves OpenRegister's SchemaMapper lazily.
 	 */
 	public function __construct(
-		private readonly EnginePolicyMove $move,
+		private readonly EnginePolicyMoveInterface $move,
 		private readonly ContainerInterface $container,
 	) {
 
