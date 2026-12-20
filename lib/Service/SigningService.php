@@ -31,6 +31,7 @@ use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCA\Filinq\Kernel\SigningAuditActor;
 use OCA\Filinq\Kernel\SigningAuditEvent;
 use OCA\Filinq\Kernel\SigningAuditSubject;
+use OCA\Filinq\Service\Signing\BulkSigning;
 use OCA\Filinq\Service\Signing\FieldValueChecker;
 use OCA\Filinq\Service\Signing\NewRequestDraft;
 use OCA\Filinq\Service\Signing\NewRequestParts;
@@ -916,47 +917,7 @@ class SigningService implements SigningServiceInterface {
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-4
 	 */
 	public function bulkSign(array $requestIds): array {
-		$results = [];
-		// Tolerant lookup: '' when there is no session user, so bulkSign()
-		// reports a per-request failure instead of throwing, exactly as the
-		// inline null-check here did before.
-		$userId = $this->actorResolver->currentUserId();
-
-		foreach ($requestIds as $requestId) {
-			try {
-				$request = $this->getRequest(requestId: $requestId, callerUserId: $userId);
-				if ($request === null) {
-					// Treat null as not-found in bulk context (Wilco #6
-					// fix) — generic error, no existence leak.
-					$results[$requestId] = [
-						'success' => false,
-						'error' => 'Request not accessible',
-					];
-					continue;
-				}
-
-				$signerIds = $request['signerIds'] ?? [];
-				$targetSignerId = $this->actorResolver->findSignerForUser(signerIds: $signerIds, userId: $userId);
-
-				$results[$requestId] = [
-					'success' => false,
-					'error' => 'No pending signer record found for current user',
-				];
-				if ($targetSignerId !== null) {
-					$results[$requestId] = [
-						'success' => true,
-						'signer' => $this->sign(requestId: $requestId, signerId: $targetSignerId),
-					];
-				}
-			} catch (Exception $e) {
-				$results[$requestId] = [
-					'success' => false,
-					'error' => $e->getMessage(),
-				];
-			}//end try
-		}//end foreach
-
-		return $results;
+		return (new BulkSigning(signing: $this, actors: $this->actorResolver))->run(requestIds: $requestIds);
 	}//end bulkSign()
 
 	/**
