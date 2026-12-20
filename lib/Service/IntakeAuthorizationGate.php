@@ -93,13 +93,36 @@ class IntakeAuthorizationGate {
 			return false;
 		}
 
-		$userId = $user->getUID();
+		$entity = $this->schemaEntity(register: $register, schema: $schema);
+		if ($entity === null) {
+			return false;
+		}
 
+		$declared = $entity->jsonSerialize();
+		$groups = [];
+		if (isset($declared['authorization']['update']) === true && is_array($declared['authorization']['update']) === true) {
+			$groups = $declared['authorization']['update'];
+		}
+
+		return $this->allows(groups: $groups, userId: $user->getUID());
+
+	}//end mayWrite()
+
+	/**
+	 * The schema entity whose rights apply, or null when it cannot be read (the write is then refused).
+	 *
+	 * @param string $register The register slug.
+	 * @param string $schema The schema slug.
+	 *
+	 * @return mixed The schema entity, or null.
+	 */
+	private function schemaEntity(string $register, string $schema): mixed {
 		try {
 			$objectService = $this->objectResolver->resolve();
 			$objectService->setRegister($register);
 			$objectService->setSchema($schema);
-			$entity = $objectService->getCurrentSchemaEntity();
+
+			return $objectService->getCurrentSchemaEntity();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[IntakeAuthorizationGate] could not read the schema rights, refusing the write',
@@ -112,22 +135,10 @@ class IntakeAuthorizationGate {
 				]
 			);
 
-			return false;
+			return null;
 		}//end try
 
-		if ($entity === null) {
-			return false;
-		}
-
-		$declared = $entity->jsonSerialize();
-		$groups = [];
-		if (isset($declared['authorization']['update']) === true && is_array($declared['authorization']['update']) === true) {
-			$groups = $declared['authorization']['update'];
-		}
-
-		return $this->allows(groups: $groups, userId: $userId);
-
-	}//end mayWrite()
+	}//end schemaEntity()
 
 	/**
 	 * May the current user file a document onto this record?
