@@ -58,7 +58,18 @@ use Throwable;
  * @spec openspec/specs/document-creatie-sjablonen/spec.md
  */
 class CaseArchiveService implements CaseArchiveServiceInterface {
+
 	use ReadsCurrentUserId;
+
+	/**
+	 * What the manifest tells the person about a file left out, per reason.
+	 *
+	 * @var array<string, string>
+	 */
+	private const EXPLANATIONS = [
+		self::REASON_CEILING => 'The bundle would go over the administered ceiling.',
+		self::REASON_PERMISSION => 'The person asking for the bundle may not read this file.',
+	];
 
 	/**
 	 * Constructor.
@@ -136,13 +147,12 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 		foreach ($this->readable(domain: $domain) as $row) {
 			$size = (int)($row['size'] ?? 0);
 			if (($bytes + $size) > $ceiling) {
-				$excluded[] = [
-					'fileId' => ($row['fileId'] ?? 0),
-					'name' => ($row['name'] ?? ''),
-					'record' => ($row['record']['uuid'] ?? ''),
-					'reason' => self::REASON_CEILING,
-					'explanation' => 'The bundle would go over the administered ceiling.',
-				];
+				$excluded[] = $this->excluded(
+					fileId: ($row['fileId'] ?? 0),
+					name: ($row['name'] ?? ''),
+					record: ($row['record']['uuid'] ?? ''),
+					reason: self::REASON_CEILING
+				);
 				continue;
 			}
 
@@ -156,13 +166,12 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 		}//end foreach
 
 		foreach ($this->unreadable(domain: $domain) as $row) {
-			$excluded[] = [
-				'fileId' => ($row['fileId'] ?? 0),
-				'name' => ($row['name'] ?? ''),
-				'record' => ($row['uuid'] ?? ''),
-				'reason' => self::REASON_PERMISSION,
-				'explanation' => 'The person asking for the bundle may not read this file.',
-			];
+			$excluded[] = $this->excluded(
+				fileId: ($row['fileId'] ?? 0),
+				name: ($row['name'] ?? ''),
+				record: ($row['uuid'] ?? ''),
+				reason: self::REASON_PERMISSION
+			);
 		}
 
 		return ['included' => $included, 'excluded' => $excluded, 'bytes' => $bytes];
@@ -343,13 +352,7 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 
 		foreach ($rows['readable'] as $row) {
 			if (($bytes + $row['size']) > $ceiling) {
-				$excluded[] = [
-					'fileId' => $row['fileId'],
-					'name' => $row['name'],
-					'record' => '',
-					'reason' => self::REASON_CEILING,
-					'explanation' => 'The bundle would go over the administered ceiling.',
-				];
+				$excluded[] = $this->excluded(fileId: $row['fileId'], name: $row['name'], record: '', reason: self::REASON_CEILING);
 				continue;
 			}
 
@@ -379,18 +382,33 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	private function unreadableEntries(array $fileIds): array {
 		return array_values(
 			array_map(
-				static fn (int|string $fileId): array => [
-					'fileId' => $fileId,
-					'name' => '',
-					'record' => '',
-					'reason' => self::REASON_PERMISSION,
-					'explanation' => 'The person asking for the bundle may not read this file.',
-				],
+				fn (int|string $fileId): array => $this->excluded(fileId: $fileId, name: '', record: '', reason: self::REASON_PERMISSION),
 				$fileIds
 			)
 		);
 
 	}//end unreadableEntries()
+
+	/**
+	 * One manifest entry of a file left out of the bundle, with why.
+	 *
+	 * @param mixed  $fileId The file id.
+	 * @param mixed  $name   The file name.
+	 * @param mixed  $record The uuid of the record the file belongs to, or ''.
+	 * @param string $reason self::REASON_CEILING or self::REASON_PERMISSION.
+	 *
+	 * @return array<string, mixed> The excluded entry.
+	 */
+	private function excluded(mixed $fileId, mixed $name, mixed $record, string $reason): array {
+		return [
+			'fileId' => $fileId,
+			'name' => $name,
+			'record' => $record,
+			'reason' => $reason,
+			'explanation' => self::EXPLANATIONS[$reason],
+		];
+
+	}//end excluded()
 
 	/**
 	 * Build one archive of chosen files with its manifest, recorded as a job.
