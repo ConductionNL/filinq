@@ -79,6 +79,15 @@ class SubjectErasureJob {
 	public const COMPLETED = 'completed';
 
 	/**
+	 * The message of a run that stopped early; sprintf format: done, total, remaining, resume point, due clause.
+	 *
+	 * @var string
+	 */
+	private const UNANSWERED_MESSAGE = '%d of %d documents were erased and stay erased; nothing is rolled back, because rolling an '
+		.'erasure back puts the name back into a record somebody asked to be removed from. The '
+		.'remaining %d are untouched and the run resumes at "%s". This request is NOT answered yet%s.';
+
+	/**
 	 * The documents still to do, given what a previous run recorded.
 	 *
 	 * Resumes AT the last recorded document rather than after it, because that
@@ -196,9 +205,7 @@ class SubjectErasureJob {
 		}
 
 		return sprintf(
-			'%d of %d documents were erased and stay erased; nothing is rolled back, because rolling an '
-			.'erasure back puts the name back into a record somebody asked to be removed from. The '
-			.'remaining %d are untouched and the run resumes at "%s". This request is NOT answered yet%s.',
+			self::UNANSWERED_MESSAGE,
 			$account['documentsDone'],
 			$account['documentsTotal'],
 			$account['documentsRemaining'],
