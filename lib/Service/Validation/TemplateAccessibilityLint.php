@@ -54,12 +54,7 @@ class TemplateAccessibilityLint {
 	 * @spec openspec/changes/archive/2026-09-29-pdfua-accessible-output/tasks.md#task-3.3
 	 */
 	public function lint(string $html, string $instanceLanguage): array {
-		$dom = new DOMDocument();
-		$previous = libxml_use_internal_errors(true);
-		$dom->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NONET);
-		libxml_clear_errors();
-		libxml_use_internal_errors($previous);
-		$xpath = new DOMXPath($dom);
+		$xpath = self::xpathOf(html: $html);
 
 		$findings = array_merge(
 			$this->images(xpath: $xpath),
@@ -74,6 +69,24 @@ class TemplateAccessibilityLint {
 		return $findings;
 
 	}//end lint()
+
+	/**
+	 * The template's HTML parsed as UTF-8, quietly, for XPath queries.
+	 *
+	 * @param string $html The rendered template HTML.
+	 *
+	 * @return DOMXPath The XPath over the parsed document.
+	 */
+	private static function xpathOf(string $html): DOMXPath {
+		$dom = new DOMDocument();
+		$previous = libxml_use_internal_errors(true);
+		$dom->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NONET);
+		libxml_clear_errors();
+		libxml_use_internal_errors($previous);
+
+		return new DOMXPath($dom);
+
+	}//end xpathOf()
 
 	/**
 	 * Images whose alt text is missing or empty.
