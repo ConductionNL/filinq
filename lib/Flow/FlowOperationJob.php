@@ -130,16 +130,46 @@ class FlowOperationJob extends QueuedJob {
 			run: array_merge($run, ['status' => FlowRunStatus::RUNNING, 'startedAt' => $this->now()])
 		);
 
+		$this->finish(run: $run, outcome: $this->safeOutcome(argument: $argument, run: $run));
+
+	}//end run()
+
+	/**
+	 * Run the operation and turn an exception into a failed outcome, so the run is always closed.
+	 *
+	 * @param array<string, mixed> $argument The job argument.
+	 * @param array<string, mixed> $run      The started run.
+	 *
+	 * @return FlowOperationOutcome The outcome, failed when the operation threw.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome::failed is a named constructor.
+	 */
+	private function safeOutcome(array $argument, array $run): FlowOperationOutcome {
 		try {
-			$outcome = $this->outcome(argument: $argument, run: $run);
+			return $this->outcome(argument: $argument, run: $run);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Filinq Flow: the operation failed',
 				['run' => $run['uuid'], 'exception' => $e->getMessage()]
 			);
-			$outcome = FlowOperationOutcome::failed(reason: FlowRunStatus::REASON_ERROR, message: $e->getMessage());
+			return FlowOperationOutcome::failed(reason: FlowRunStatus::REASON_ERROR, message: $e->getMessage());
 		}
 
+	}//end safeOutcome()
+
+	/**
+	 * Store the run as finished with the outcome's status, reason and result.
+	 *
+	 * @param array<string, mixed> $run     The started run.
+	 * @param FlowOperationOutcome $outcome The outcome.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function finish(array $run, FlowOperationOutcome $outcome): void {
 		$this->runs->save(
 			run: array_merge(
 				$run,
@@ -154,7 +184,7 @@ class FlowOperationJob extends QueuedJob {
 			)
 		);
 
-	}//end run()
+	}//end finish()
 
 	/**
 	 * Resolve the operation, the owner and the file, and run the operation as the owner.
