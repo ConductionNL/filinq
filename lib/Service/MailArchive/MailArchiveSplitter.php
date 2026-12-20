@@ -219,15 +219,7 @@ class MailArchiveSplitter {
 	 * @return array{messages: list<array<string, string>>, cursor: array<string, int>, done: bool} The unit.
 	 */
 	private function nextFromMbox(string $path, MailArchiveRead $read): array {
-		$handle = false;
-		if (is_file($path) === true && is_readable($path) === true) {
-			$handle = fopen($path, 'rb');
-		}
-
-		if ($handle === false) {
-			throw new MailArchiveRefused(self::UNREADABLE);
-		}
-
+		$handle   = $this->openMbox(path: $path);
 		$position = (int) ($read->cursor()['offset'] ?? 0);
 		$ordinal = (int) ($read->cursor()['ordinal'] ?? 0);
 		fseek($handle, $position);
@@ -263,6 +255,29 @@ class MailArchiveSplitter {
 		return ['messages' => $messages, 'cursor' => ['offset' => $position, 'ordinal' => $ordinal], 'done' => true];
 
 	}//end nextFromMbox()
+
+	/**
+	 * Open an MBOX file for reading.
+	 *
+	 * @param string $path The MBOX file.
+	 *
+	 * @return resource The open handle.
+	 *
+	 * @throws MailArchiveRefused When the file is missing or unreadable.
+	 */
+	private function openMbox(string $path) {
+		$handle = false;
+		if (is_file($path) === true && is_readable($path) === true) {
+			$handle = fopen($path, 'rb');
+		}
+
+		if ($handle === false) {
+			throw new MailArchiveRefused(self::UNREADABLE);
+		}
+
+		return $handle;
+
+	}//end openMbox()
 
 	/**
 	 * One MBOX message, without the blank separator line before the next `From `.
