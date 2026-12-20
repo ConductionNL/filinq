@@ -238,6 +238,9 @@ untouched. No further curated tool is added by this change.
   tools, and no tool name ending in `.create`, `.update` or `.delete`
 
 #### Scenario: A conversion is invoked
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceTest.php::testConversionReportsTheBackendThatClaimedIt (phpunit) — the agent tool has no screen; the test asserts the conversion answers a new file id beside the source and that the source file is never written, moved or deleted -->
+
 - **WHEN** the conversion tool completes
 - **THEN** a new file MUST exist
 - **AND** the input file MUST be unchanged
@@ -275,6 +278,9 @@ MUST NOT expose the batch correspondence path. The refusals declared by
 - **THEN** no signing service and no batch generation method MUST carry the attribute
 
 #### Scenario: An agent asks to edit a document awaiting signature
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/EditSessionServiceTest.php::testADocumentUnderSignatureIsRefusedBeforeAnythingIsTouched and tests/unit/Service/Editing/DocumentGuardTest.php::testALiveSigningRequestRefusesAndNamesTheStatus (phpunit) — the agent tool has no screen; the tests assert the agent edit path refuses a file under a live signing request with a message naming the signing request and its status, before any lock or write -->
+
 - **WHEN** an edit targets a file in an active signature process
 - **THEN** the tool MUST refuse
 - **AND** the agent MUST report that editing a document under signature is not available

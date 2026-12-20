@@ -414,6 +414,23 @@ class LegalBasisProposalServiceTest extends TestCase {
 	}//end testWhitelistReturnsSubsetWithoutDisabledType()
 
 	/**
+	 * A subset that includes KENTEKEN keeps it in the whitelist under its own name.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-kenteken-is-carried-in-a-subset-whitelist
+	 *
+	 * @return void
+	 */
+	public function testASubsetWithKentekenCarriesItInTheWhitelist(): void {
+		$whitelist = $this->makeServiceEnabled((string)json_encode(['KENTEKEN', 'PERSON']))->getEntityTypeWhitelist();
+
+		$this->assertIsArray($whitelist);
+		$this->assertContains('KENTEKEN', $whitelist);
+		$this->assertContains('PERSON', $whitelist);
+		$this->assertCount(2, $whitelist);
+
+	}//end testASubsetWithKentekenCarriesItInTheWhitelist()
+
+	/**
 	 * When every curated type is enabled the whitelist collapses to null so
 	 * the default "detect all" behaviour is preserved.
 	 *

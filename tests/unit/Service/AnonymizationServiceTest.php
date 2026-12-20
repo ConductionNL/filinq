@@ -196,6 +196,23 @@ class AnonymizationServiceTest extends TestCase {
 	}//end testExtractAndDetectPassesEntityTypeWhitelist()
 
 	/**
+	 * A whitelist carrying KENTEKEN reaches OpenRegister's extraction (and so
+	 * OpenAnonymiser) with the type name unchanged.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-kenteken-is-carried-in-a-subset-whitelist
+	 *
+	 * @return void
+	 */
+	public function testKentekenReachesTheDetectorUnchanged(): void {
+		$extractor = $this->recordingExtractor();
+
+		$this->serviceWithExtractor($extractor, ['KENTEKEN', 'PERSON'])->extractAndDetectEntities(fileId: 7);
+
+		$this->assertSame([['fileId' => 7, 'force' => false, 'types' => ['KENTEKEN', 'PERSON']]], $extractor->calls);
+
+	}//end testKentekenReachesTheDetectorUnchanged()
+
+	/**
 	 * Opening a concept resumes by default: extractAndDetectEntities asks
 	 * OpenRegister for a cached (force=false) extraction so the
 	 * isSourceUpToDate short-circuit returns the existing relations, and only
