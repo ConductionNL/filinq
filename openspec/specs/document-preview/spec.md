@@ -74,6 +74,8 @@ When the current file in the anonymisation file viewer is an `.odt` (MIME `appli
 
 #### Scenario: ODT text extraction returns readable content
 
+<!-- @e2e exclude covered by tests/vitest/extractOdtText.spec.js::returns the readable text of content.xml, not the ZIP transport bytes (vitest) — the extraction has no page of its own; the test builds a real ODT with JSZip and asserts extractDocumentText returns Jan Jansen and 123456789 and none of the ZIP bytes or XML tags -->
+
 - **GIVEN** an `.odt` whose content.xml contains the text `Jan Jansen` and `123456789`
 - **WHEN** `extractDocumentText()` is called for the file
 - **THEN** the returned text contains `Jan Jansen` and `123456789`
