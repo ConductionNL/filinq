@@ -74,6 +74,47 @@ class SubjectErasureRun implements SubjectErasureRunInterface {
 	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-3.1
 	 */
 	public function run(string $uuid, string $userId): array {
+		[$request, $progress] = $this->start(uuid: $uuid, userId: $userId);
+
+		$located = $this->locator->locate(identifiers: (array) ($request['identifiers'] ?? []));
+		$documents = array_column($this->obligations->assess(located: $located), null, 'id');
+		$scope = array_map('strval', array_keys($documents));
+		$progress['documentsTotal'] = count($scope);
+		$results = array_column((array) ($request['results'] ?? []), null, 'document');
+
+		$request['status'] = 'running';
+		$request = $this->saveProgress(request: $request, progress: $progress, results: $results);
+
+		[$request, $progress, $results] = $this->processDocuments(
+			run: ['request' => $request, 'progress' => $progress, 'results' => $results],
+			documents: $documents,
+			who: ['requestUuid' => $uuid, 'userId' => $userId]
+		);
+
+		$request['status'] = $this->job->statusFor(total: (int) $progress['documentsTotal'], done: (int) $progress['documentsDone']);
+		$certificate = null;
+		if ($request['status'] === SubjectErasureJob::COMPLETED) {
+			$certificate = $this->certifier->issue(request: $request, results: array_values($results), userId: $userId);
+			$request['certificate'] = (string) $certificate['uuid'];
+		}
+
+		return ['request' => $this->saveProgress(request: $request, progress: $progress, results: $results), 'certificate' => $certificate];
+
+	}//end run()
+
+	/**
+	 * Check the caller and the request's state, reset the progress of a fresh run, and audit the start.
+	 *
+	 * @param string $uuid   The request uuid.
+	 * @param string $userId The caller.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The request and its progress.
+	 *
+	 * @throws SubjectErasureRefusedException When refused or before a preview.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-3.1
+	 */
+	private function start(string $uuid, string $userId): array {
 		$this->requests->assertMayErase(userId: $userId, requestUuid: $uuid);
 		$request = $this->requests->load(uuid: $uuid);
 		$this->requests->assertState(request: $request, allowed: ['previewed', 'partially_completed', 'running']);
@@ -91,22 +132,36 @@ class SubjectErasureRun implements SubjectErasureRunInterface {
 			details: ['resumeAt' => (string) ($progress['lastDocument'] ?? '')]
 		);
 
-		$located = $this->locator->locate(identifiers: (array) ($request['identifiers'] ?? []));
-		$documents = array_column($this->obligations->assess(located: $located), null, 'id');
-		$scope = array_map('strval', array_keys($documents));
-		$progress['documentsTotal'] = count($scope);
-		$results = array_column((array) ($request['results'] ?? []), null, 'document');
+		return [$request, $progress];
 
-		$request['status'] = 'running';
-		$request = $this->saveProgress(request: $request, progress: $progress, results: $results);
+	}//end start()
+
+	/**
+	 * Erase document by document from where the run stands, saving progress after each one.
+	 *
+	 * A failure leaves the request partially_completed with the progress so far, then rethrows.
+	 *
+	 * @param array{request: array<string, mixed>, progress: array<string, mixed>, results: array<string, mixed>} $run       The run so far.
+	 * @param array<string, array<string, mixed>>                                                                $documents The documents in scope, by id.
+	 * @param array{requestUuid: string, userId: string}                                                        $who       The request and the caller.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, mixed>} Request, progress, results.
+	 *
+	 * @throws Throwable When a document step or the audit trail stops the run.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-3.1
+	 */
+	private function processDocuments(array $run, array $documents, array $who): array {
+		['request' => $request, 'progress' => $progress, 'results' => $results] = $run;
+		$scope = array_map('strval', array_keys($documents));
 
 		try {
 			foreach ($this->job->resumeFrom(documents: $scope, progress: $progress) as $documentId) {
 				$results[$documentId] = $this->step->process(
 					document: $documents[$documentId],
 					exclusions: (array) ($request['excluded'] ?? []),
-					requestUuid: $uuid,
-					userId: $userId
+					requestUuid: $who['requestUuid'],
+					userId: $who['userId']
 				);
 				$progress['lastDocument'] = $documentId;
 				$progress['documentsDone'] = ((int) array_search($documentId, $scope, true) + 1);
@@ -119,16 +174,9 @@ class SubjectErasureRun implements SubjectErasureRunInterface {
 			throw $e;
 		}
 
-		$request['status'] = $this->job->statusFor(total: (int) $progress['documentsTotal'], done: (int) $progress['documentsDone']);
-		$certificate = null;
-		if ($request['status'] === SubjectErasureJob::COMPLETED) {
-			$certificate = $this->certifier->issue(request: $request, results: array_values($results), userId: $userId);
-			$request['certificate'] = (string) $certificate['uuid'];
-		}
+		return [$request, $progress, $results];
 
-		return ['request' => $this->saveProgress(request: $request, progress: $progress, results: $results), 'certificate' => $certificate];
-
-	}//end run()
+	}//end processDocuments()
 
 	/**
 	 * The certificate of a completed request.
