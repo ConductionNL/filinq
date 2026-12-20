@@ -99,6 +99,22 @@ class SigningSourceTally implements SigningSourceTallyInterface {
 			}
 		}
 
+		$sources = $this->rankedSources(counts: $counts);
+
+		return ['sources' => $sources, 'total' => array_sum($counts), 'truncated' => $truncated];
+
+	}//end bySourceApp()
+
+	/**
+	 * The counted source apps, most requests first, then by name.
+	 *
+	 * @param array<string, int> $counts Request count per source app.
+	 *
+	 * @return list<array{app: string, count: int}> The ranked sources.
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-one-signing-rail-for-the-fleet/specs/signing-rail-consolidation/spec.md#requirement-an-admin-can-see-which-apps-use-the-rail-req-ddsrc-004
+	 */
+	private function rankedSources(array $counts): array {
 		$sources = [];
 		foreach ($counts as $app => $count) {
 			$sources[] = ['app' => (string)$app, 'count' => $count];
@@ -109,9 +125,9 @@ class SigningSourceTally implements SigningSourceTallyInterface {
 			static fn (array $left, array $right): int => [$right['count'], $left['app']] <=> [$left['count'], $right['app']]
 		);
 
-		return ['sources' => $sources, 'total' => array_sum($counts), 'truncated' => $truncated];
+		return $sources;
 
-	}//end bySourceApp()
+	}//end rankedSources()
 
 	/**
 	 * One search result as an array.
