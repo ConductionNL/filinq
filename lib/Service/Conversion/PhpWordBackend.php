@@ -86,7 +86,6 @@ class PhpWordBackend implements ConversionBackendInterface {
 	 * @var array<string, string>
 	 */
 	private const READER_BY_EXT = [
-		'doc' => 'MsDoc',
 		'docx' => 'Word2007',
 		'odt' => 'ODText',
 		'rtf' => 'RTF',
@@ -162,7 +161,6 @@ class PhpWordBackend implements ConversionBackendInterface {
 		}
 
 		$mimeMap = [
-			'application/msword' => true,
 			'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => true,
 			'application/vnd.oasis.opendocument.text' => true,
 			'application/rtf' => true,
@@ -265,15 +263,7 @@ class PhpWordBackend implements ConversionBackendInterface {
 			);
 		}
 
-		$bytes = $source->getContent();
-		if (is_string($bytes) === false) {
-			throw (new BackendFailure(
-				message: 'PhpWord backend could not read source content.',
-				reason: 'getContent returned non-string'
-			))->exception(backendName: $this->name());
-		}
-
-		file_put_contents($sourceTmp, $bytes);
+		file_put_contents($sourceTmp, $source->getContent());
 
 		return $sourceTmp;
 	}//end materialiseSource()

@@ -243,7 +243,7 @@ class PhpWordBackendFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachExtensionUsesItsReader(): void {
-		$expected = ['doc' => 'MsDoc', 'docx' => 'Word2007', 'odt' => 'ODText', 'rtf' => 'RTF', 'html' => 'HTML', 'htm' => 'HTML'];
+		$expected = ['docx' => 'Word2007', 'odt' => 'ODText', 'rtf' => 'RTF', 'html' => 'HTML', 'htm' => 'HTML'];
 		$this->writableTemp();
 		$readers = [];
 		$this->io->method('load')->willReturnCallback(
