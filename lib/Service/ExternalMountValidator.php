@@ -88,7 +88,23 @@ class ExternalMountValidator implements ExternalMountValidatorInterface {
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
 	 */
 	public function validate(string $path): array {
-		$findings = array_merge(
+		$findings = array_merge($this->storeFindings(path: $path), $this->uploadFindings(path: $path));
+
+		return ['path' => $path, 'ok' => ($findings === []), 'findings' => $findings];
+
+	}//end validate()
+
+	/**
+	 * What the store itself cannot keep: writes, a permission per group, a version history.
+	 *
+	 * @param string $path The folder the domain would live in.
+	 *
+	 * @return array<int, array{requirement: string, verdict: string, message: string}> The findings.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function storeFindings(string $path): array {
+		return array_merge(
 			$this->finding(
 				answer: $this->probe->isWritable(path: $path),
 				texts: [
@@ -116,24 +132,33 @@ class ExternalMountValidator implements ExternalMountValidatorInterface {
 			)
 		);
 
-		if ($this->hasUploadPolicy() === true) {
-			$findings = array_merge(
-				$findings,
-				$this->finding(
-					answer: $this->probe->writesPassThroughFilinq(path: $path),
-					texts: [
-						'requirement' => 'enforce the upload policy',
-						'cannot' => 'Files can reach this store without passing filinq, so the upload policy cannot be enforced on everything that lands here.',
-						'unknown' => 'Whether every write to this store passes filinq could not be found out, so the upload policy may be enforced '
-							.'on only some of them.',
-					]
-				)
-			);
+	}//end storeFindings()
+
+	/**
+	 * Whether the upload policy can hold on this store; nothing to say when no policy is declared.
+	 *
+	 * @param string $path The folder the domain would live in.
+	 *
+	 * @return array<int, array{requirement: string, verdict: string, message: string}> The findings.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function uploadFindings(string $path): array {
+		if ($this->hasUploadPolicy() === false) {
+			return [];
 		}
 
-		return ['path' => $path, 'ok' => ($findings === []), 'findings' => $findings];
+		return $this->finding(
+			answer: $this->probe->writesPassThroughFilinq(path: $path),
+			texts: [
+				'requirement' => 'enforce the upload policy',
+				'cannot' => 'Files can reach this store without passing filinq, so the upload policy cannot be enforced on everything that lands here.',
+				'unknown' => 'Whether every write to this store passes filinq could not be found out, so the upload policy may be enforced '
+					.'on only some of them.',
+			]
+		);
 
-	}//end validate()
+	}//end uploadFindings()
 
 	/**
 	 * Whether a policy is declared at all.
