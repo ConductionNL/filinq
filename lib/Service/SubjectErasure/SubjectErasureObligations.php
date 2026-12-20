@@ -147,11 +147,12 @@ class SubjectErasureObligations {
 		}
 
 		$final = $this->isFinal(fileId: $fileId);
+		$unreadable = '';
+		if ($final === null) {
+			$unreadable = 'The finalisation record of this document could not be read.';
+		}
 
-		return [
-			'unreadable' => ($final === null) ? 'The finalisation record of this document could not be read.' : '',
-			'finalVersion' => ($final === true),
-		];
+		return ['unreadable' => $unreadable, 'finalVersion' => ($final === true)];
 	}//end readability()
 
 	/**
