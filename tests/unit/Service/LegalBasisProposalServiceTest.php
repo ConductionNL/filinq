@@ -277,6 +277,45 @@ class LegalBasisProposalServiceTest extends TestCase {
 	}//end testGetAvailableBasesIncludesOperatorAddedBase()
 
 	/**
+	 * An operator-added base is offered by the selector and, once chosen as the proposal
+	 * for an entity type, is the base pre-filled on that type's detected relations.
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-available-bases-include-operator-added-ones
+	 *
+	 * @return void
+	 */
+	public function testAnOperatorAddedBaseCanBeChosenAsTheProposal(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsBySlug')->willReturn(
+			[['@self' => ['slug' => 'gemeentelijke-verordening'], 'name' => 'Gemeentelijke verordening', 'description' => 'Lokale grondslag']]
+		);
+
+		$relation = new EntityRelation();
+		$relation->setBases(null);
+		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper->method('findEntitiesForFile')->willReturn([['relation_id' => 3, 'entity_type' => 'LOCATION']]);
+		$mapper->method('find')->with(3)->willReturn($relation);
+		$mapper->expects($this->once())
+			->method('updateDecisionMetadata')
+			->with($relation, ['bases' => ['gemeentelijke-verordening']])
+			->willReturn($relation);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => match (true) {
+				str_contains($id, 'EntityRelationMapper') => $mapper,
+				default => $objectService,
+			}
+		);
+
+		$service = $this->makeService('{"LOCATION":["gemeentelijke-verordening"]}', $container);
+
+		$this->assertContains('gemeentelijke-verordening', array_column($service->getAvailableBases(), 'slug'));
+		$this->assertSame(1, $service->applyProposals(9));
+
+	}//end testAnOperatorAddedBaseCanBeChosenAsTheProposal()
+
+	/**
 	 * Available bases are extracted when the search returns ObjectEntity
 	 * objects (the real shape), not just plain arrays — regression guard for
 	 * the empty-list bug where ObjectEntity results were skipped.

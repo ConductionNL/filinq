@@ -13,6 +13,9 @@ Proposes a legal basis (grondslag) for each detected entity from an instance-wid
 The system SHALL persist an instance-global mapping from entity type to grondslag, stored as a JSON object in Filinq app configuration under the key `filinq.grondslagen.entity_type_bases`. Each property key is an entity type identifier (e.g. `PERSON`, `BSN`); each value is an array of `base` (grondslag) slugs containing zero or more entries. The mapping SHALL be readable and writable through the Filinq settings service.
 
 #### Scenario: Save an entity-type mapping
+
+<!-- @e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testASavedMappingIsReadBackOnTheNextRead (phpunit) — the stored value has no screen of its own; the test saves a PERSON and a LOCATION mapping through updateSettings, asserts the exact JSON stored under filinq.grondslagen.entity_type_bases, and reads the same mapping back through LegalBasisProposalService::getMapping -->
+
 - **GIVEN** an administrator on the Filinq settings page
 - **WHEN** they map `PERSON` to the base `uitvoering-publiekrechtelijke-taak` and save
 - **THEN** `filinq.grondslagen.entity_type_bases` contains `{"PERSON":["uitvoering-publiekrechtelijke-taak"]}`
@@ -38,12 +41,18 @@ The system SHALL persist an instance-global mapping from entity type to grondsla
 The Filinq admin settings panel SHALL present, for each available entity type, a control to select zero or more `base` records as the proposed grondslag for that type. The list of selectable `base` records SHALL be loaded from the `base` register so that operator-added bases appear automatically. The control SHALL allow multiple selections, defaulting to a single selection. Saving the selector SHALL persist to the entity-type mapping configuration.
 
 #### Scenario: Available bases include operator-added ones
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testGetAvailableBasesIncludesOperatorAddedBase and testAnOperatorAddedBaseCanBeChosenAsTheProposal (phpunit) — the selector's data source, no screen asserted here; the tests assert an operator-added base record is listed among the available bases and, mapped to an entity type, is pre-filled on that type's relations -->
+
 - **GIVEN** a municipality has added a custom `base` record `gemeentelijke-verordening`
 - **WHEN** the administrator opens the grondslag selector for any entity type
 - **THEN** `gemeentelijke-verordening` appears among the selectable bases
 - **AND** it can be chosen as the proposed grondslag for that type
 
 #### Scenario: Selection persists to the mapping
+
+<!-- @e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testASavedMappingIsReadBackOnTheNextRead (phpunit) — the stored value has no screen of its own; the test saves a PERSON and a LOCATION mapping through updateSettings, asserts the exact JSON stored under filinq.grondslagen.entity_type_bases, and reads the same mapping back through LegalBasisProposalService::getMapping -->
+
 - **WHEN** the administrator selects a base for `LOCATION` and saves the settings
 - **THEN** the entity-type mapping configuration reflects the `LOCATION` selection
 
