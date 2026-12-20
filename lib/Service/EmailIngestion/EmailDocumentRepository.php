@@ -146,14 +146,26 @@ class EmailDocumentRepository implements EmailDocumentRepositoryInterface {
 			return null;
 		}
 
-		$record = $this->normalise(row: $row);
+		return self::withUuid(record: $this->normalise(row: $row), uuid: $uuid);
+
+	}//end findByUuid()
+
+	/**
+	 * The record with the asked uuid filled in when OpenRegister's row carried none.
+	 *
+	 * @param array<string, mixed> $record The normalised record.
+	 * @param string               $uuid   The uuid asked for.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private static function withUuid(array $record, string $uuid): array {
 		if ($record['uuid'] === '') {
 			$record['uuid'] = $uuid;
 		}
 
 		return $record;
 
-	}//end findByUuid()
+	}//end withUuid()
 
 	/**
 	 * Records matching equality filters.
