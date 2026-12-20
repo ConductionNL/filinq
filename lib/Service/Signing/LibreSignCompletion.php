@@ -142,14 +142,7 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 		$metadata = ['externalId' => $request['externalId'], 'libresignSigners' => $state['signers']];
 
 		if ($state['status'] === 'CANCELLED') {
-			$request['status'] = 'CANCELLED';
-			$objects->saveObject(
-				object: $request,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
-				_rbac: false
-			);
-			$this->record(request: $request, action: 'CANCELLED', metadata: $metadata);
-			$this->emitter->emitIfDelegated(request: $request, status: 'cancelled');
+			$this->cancel(request: $request, objects: $objects, binding: $binding, metadata: $metadata);
 			return 1;
 		}
 
@@ -183,6 +176,28 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 		return 1;
 
 	}//end sync()
+
+	/**
+	 * Mark a request LibreSign cancelled as CANCELLED, record it and tell its delegate.
+	 *
+	 * @param array<string, mixed>                    $request  The open request
+	 * @param object                                  $objects  OpenRegister's object service
+	 * @param array{register: string, schema: string} $binding  Where requests are kept
+	 * @param array<string, mixed>                    $metadata The audit metadata
+	 *
+	 * @return void
+	 */
+	private function cancel(array $request, object $objects, array $binding, array $metadata): void {
+		$request['status'] = 'CANCELLED';
+		$objects->saveObject(
+			object: $request,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
+			_rbac: false
+		);
+		$this->record(request: $request, action: 'CANCELLED', metadata: $metadata);
+		$this->emitter->emitIfDelegated(request: $request, status: 'cancelled');
+
+	}//end cancel()
 
 	/**
 	 * Write the audit entry for a conclusion.
