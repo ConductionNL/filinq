@@ -115,6 +115,22 @@ class BatchRequestBodyGoldenTest extends TestCase {
 	}//end testAnEmptyEntityListIsRefusedWith400()
 
 	/**
+	 * A batch where every file failed answers 422, a mixed one 207, a clean one 200.
+	 *
+	 * @return void
+	 */
+	public function testTheBatchStatusFollowsTheOutcome(): void {
+		$service = new BatchRequestService(l10n: $this->createMock(IL10N::class));
+
+		$this->assertSame(422, $service->resolveHttpStatus(result: ['prohibitionSkippedFiles' => 1, 'conversionFailures' => 1, 'processedFiles' => 0, 'totalFiles' => 2]));
+		$this->assertSame(207, $service->resolveHttpStatus(result: ['conversionFailures' => 1, 'processedFiles' => 1, 'totalFiles' => 2]));
+		$this->assertSame(207, $service->resolveHttpStatus(result: ['prohibitionSkippedFiles' => 1, 'processedFiles' => 0, 'totalFiles' => 0]));
+		$this->assertSame(200, $service->resolveHttpStatus(result: ['processedFiles' => 2, 'totalFiles' => 2]));
+		$this->assertSame(202, $service->resolveHttpStatus(result: ['background' => true]));
+
+	}//end testTheBatchStatusFollowsTheOutcome()
+
+	/**
 	 * Only an explicit 'document' scope numbers per document; anything else keeps the dossier default.
 	 *
 	 * @return void

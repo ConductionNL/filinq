@@ -263,15 +263,7 @@ class PhpWordBackend implements ConversionBackendInterface {
 			);
 		}
 
-		$bytes = $source->getContent();
-		if (is_string($bytes) === false) {
-			throw (new BackendFailure(
-				message: 'PhpWord backend could not read source content.',
-				reason: 'getContent returned non-string'
-			))->exception(backendName: $this->name());
-		}
-
-		file_put_contents($sourceTmp, $bytes);
+		file_put_contents($sourceTmp, $source->getContent());
 
 		return $sourceTmp;
 	}//end materialiseSource()
