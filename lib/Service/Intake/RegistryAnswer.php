@@ -87,22 +87,6 @@ final class RegistryAnswer {
 	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
 	 */
 	public static function person(array $person): array {
-		$naam = [];
-		if (is_array($person['naam'] ?? null) === true) {
-			$naam = $person['naam'];
-		}
-
-		$name = self::text(value: ($naam['volledigeNaam'] ?? ''));
-		if ($name === '') {
-			$name = self::joined(
-				parts: [
-					self::text(value: ($naam['voornamen'] ?? '')),
-					self::text(value: ($naam['voorvoegsel'] ?? '')),
-					self::text(value: ($naam['geslachtsnaam'] ?? '')),
-				]
-			);
-		}
-
 		$place = [];
 		if (is_array($person['verblijfplaats'] ?? null) === true) {
 			$place = $person['verblijfplaats'];
@@ -129,9 +113,37 @@ final class RegistryAnswer {
 			);
 		}
 
-		return ['name' => $name, 'address' => $line];
+		return ['name' => self::personName(person: $person), 'address' => $line];
 
 	}//end person()
+
+	/**
+	 * A BRP person's full name, else the name put together from its parts.
+	 *
+	 * @param array<string, mixed> $person One person of the HaalCentraal answer.
+	 *
+	 * @return string The name, or ''.
+	 */
+	private static function personName(array $person): string {
+		$naam = [];
+		if (is_array($person['naam'] ?? null) === true) {
+			$naam = $person['naam'];
+		}
+
+		$name = self::text(value: ($naam['volledigeNaam'] ?? ''));
+		if ($name !== '') {
+			return $name;
+		}
+
+		return self::joined(
+			parts: [
+				self::text(value: ($naam['voornamen'] ?? '')),
+				self::text(value: ($naam['voorvoegsel'] ?? '')),
+				self::text(value: ($naam['geslachtsnaam'] ?? '')),
+			]
+		);
+
+	}//end personName()
 
 	/**
 	 * One address line: street and number, then postcode and place.
