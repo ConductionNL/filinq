@@ -31,6 +31,8 @@ The `POST /api/print/preview` authenticated endpoint SHALL return JSON with rend
 - AND return `{"html": "<rendered HTML>", "title": "document"}`
 
 #### Scenario: Missing template reference
+
+<!-- @e2e exclude covered by tests/unit/Controller/PrintControllerTraceTest.php::testNoTemplateAnswers400 (phpunit) — no rendered surface here; the test asserts a request with neither templateId nor template answers 400 with 'Either templateId or template content is required' on both endpoints -->
 - GIVEN an authenticated user
 - WHEN POST /api/print/preview with neither templateId nor template field
 - THEN the system SHALL return a 400 JSON error with message "Either templateId or template content is required"
@@ -42,12 +44,16 @@ The `POST /api/print/preview` authenticated endpoint SHALL return JSON with rend
 The `POST /api/print/pdf-a` authenticated endpoint SHALL return a `DataDownloadResponse` with a PDF/A-3b binary, accepting `templateId` or `template` with `data` and an optional `filename`, and SHALL always force `pdfa: true`.
 
 #### Scenario: PDF/A download from print controller
+
+<!-- @e2e exclude covered by tests/unit/Controller/PrintControllerTraceTest.php::testDownloadPdfAOfAStoredTemplate (phpunit) — no rendered surface here; the test asserts the stored template is rendered as PDF/A with its title and the response is an application/pdf attachment named after the filename parameter -->
 - GIVEN an authenticated user
 - WHEN POST /api/print/pdf-a with `{"templateId": "<uuid>", "data": {"title": "Report"}, "filename": "report.pdf"}`
 - THEN the system SHALL load the template and generate a PDF/A-3b compliant document
 - AND return a DataDownloadResponse with filename "report.pdf"
 
 #### Scenario: PDF/A flag forced
+
+<!-- @e2e exclude covered by tests/unit/Controller/PrintControllerTraceTest.php::testDownloadPdfAOfAnInlineTemplate (phpunit) — no rendered surface here; the test asserts a request that disables pdfa is rendered with pdfa true anyway -->
 - GIVEN a request body that omits or disables the pdfa option
 - WHEN POST /api/print/pdf-a is handled
 - THEN the system SHALL force `pdfa: true` regardless of the request body options

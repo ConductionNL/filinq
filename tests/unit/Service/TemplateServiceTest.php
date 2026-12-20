@@ -196,6 +196,7 @@ class TemplateServiceTest extends TestCase {
 	public function testCreateTemplateThrowsWhenNamespaceMissing(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Namespace is required');
+		$this->expectExceptionCode(400);
 
 		$this->templateService->createTemplate([
 			'name' => 'Test Template',
@@ -232,6 +233,7 @@ class TemplateServiceTest extends TestCase {
 	public function testCreateTemplateThrowsWhenNameMissing(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Name is required');
+		$this->expectExceptionCode(400);
 
 		$this->templateService->createTemplate([
 			'namespace' => 'testapp',
@@ -248,6 +250,7 @@ class TemplateServiceTest extends TestCase {
 	public function testCreateTemplateThrowsWhenContentMissing(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Content is required');
+		$this->expectExceptionCode(400);
 
 		$this->templateService->createTemplate([
 			'namespace' => 'testapp',
@@ -306,6 +309,7 @@ class TemplateServiceTest extends TestCase {
 	public function testGetTemplateThrowsWhenNotFound(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Template not found');
+		$this->expectExceptionCode(404);
 
 		$mockObjectService = $this->createMock(ObjectService::class);
 		$mockObjectService->expects($this->once())
@@ -427,6 +431,45 @@ class TemplateServiceTest extends TestCase {
 		$this->assertEquals('Updated', $result['name']);
 
 	}//end testUpdateTemplateSnapshotsExistingStateIntoVersionHistory()
+
+	/**
+	 * An update that names a new namespace and only a new name keeps the namespace and every field it did not send.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#namespace-immutable-on-update
+	 */
+	public function testAnUpdateKeepsTheNamespaceAndTheFieldsNotSent(): void {
+		$existing = [
+			'id' => 'abc-123',
+			'namespace' => 'larpingapp',
+			'name' => 'Original',
+			'content' => '<p>Original</p>',
+			'description' => 'A description',
+		];
+		$saved = null;
+		$savedEntity = $this->createMock(ObjectEntity::class);
+		$savedEntity->method('jsonSerialize')->willReturn(['id' => 'abc-123']);
+
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('find')->willReturn($existing);
+		$mockObjectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved, $savedEntity) {
+				$saved = $object;
+				return $savedEntity;
+			}
+		);
+		$this->setUpWithOpenRegisterAndVersionService($mockObjectService, $this->createMock(TemplateVersionService::class));
+		$this->mockRegisterResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$this->templateService->updateTemplate('abc-123', ['namespace' => 'other', 'name' => 'Updated']);
+
+		$this->assertSame('larpingapp', $saved['namespace']);
+		$this->assertSame('Updated', $saved['name']);
+		$this->assertSame('<p>Original</p>', $saved['content']);
+		$this->assertSame('A description', $saved['description']);
+
+	}//end testAnUpdateKeepsTheNamespaceAndTheFieldsNotSent()
 
 	/**
 	 * A save while another user holds a live lock is refused, and leaves no version.

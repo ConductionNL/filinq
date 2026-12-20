@@ -887,6 +887,8 @@ to the leaf.
 
 #### Scenario: No channel results in skipped
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentRequestSenderTest.php::testAPartyWithoutAnyAddressIsSkippedAndTheRecordSaysItHasNoAddress (phpunit) — the sender has no rendered surface; the test asserts notificationStatus skipped and that no mail or letter is handed over, so no email-leaf link exists -->
+
 - GIVEN a consent record with no resolvable contact channel
 - WHEN notification is attempted
 - THEN `notificationStatus` SHALL be set to `skipped`
@@ -899,6 +901,8 @@ to the leaf.
 When a consent request is created for a third party with a known email or postal address, Filinq SHALL send that party the request: what will be published, the objection period and how to respond. It SHALL go by email when an email address is known and as a letter from the correspondence composer otherwise. The consent record SHALL record the channel, the moment it was sent and the end of the objection period counted from that moment. A request that cannot be sent SHALL keep the record open and say why on the consent screen.
 
 #### Scenario: A third party with an email address is asked
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentRequestSenderTest.php::testAPartyWithAnEmailAddressGetsOneMailBoundToTheConsentObject (phpunit) — the sender has no rendered surface; the test asserts one mail to the address whose subject names the document and whose body names the 28-day period, and a record with channel email and the sent time -->
 
 - **GIVEN** a document to be published that names a third party with email address `info@bakkerij-jansen.nl`
 - **WHEN** a consent request is created for that party

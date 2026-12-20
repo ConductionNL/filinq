@@ -561,12 +561,16 @@ Rows: `sig-mandate` (filinq matrix)
 
 #### Scenario: A delegate signs during the holiday
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningDelegationTest.php::testTheDelegateSeesAndSignsTheBesluitDuringTheHoliday and tests/unit/Service/Signing/SigningDelegationTest.php::testTheDelegateSignsTheSignersRecordDuringTheDelegation (phpunit) — no rendered surface here; the tests assert the colleague lists the wethouder's pending besluit on 5 July and signs it as the wethouder's signer record, and the result carries both names -->
+
 - GIVEN a wethouder who delegated besluiten to a colleague from 1 to 14 July
 - WHEN the colleague opens the signing folder on 5 July
 - THEN the pending besluiten of the wethouder are listed
 - AND a besluit the colleague signs records both names
 
 #### Scenario: The delegation has ended
+
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningDelegationTest.php::testTheEndedDelegationRefusesTheDelegate and tests/unit/Service/Signing/SigningDelegationTest.php::testAnEndedDelegationIsRefusedBeforeTheRecordIsRead (phpunit) — no rendered surface here; the tests assert the besluit is gone from the folder on 15 July and the signature is refused naming the ended delegation, before any record is read -->
 
 - GIVEN the same delegation
 - WHEN the colleague tries to sign a besluit of the wethouder on 15 July
@@ -580,12 +584,16 @@ Rows: `sig-sms` (filinq matrix)
 
 #### Scenario: The right code lets the signer sign
 
+<!-- @e2e exclude covered by tests/unit/Service/SignerAuth/PhoneCodeProviderContractTest.php::testTheRightCodeIsAcceptedOnce (phpunit) — no rendered surface here; the test asserts the right code completes with evidence naming the phone code as the means, holding neither code nor number, and that it works only once -->
+
 - GIVEN a request that requires a phone code for an outside signer
 - WHEN the signer opens the request and enters the code they received by text message
 - THEN the signature is accepted
 - AND the evidence names the phone code as the means
 
 #### Scenario: A wrong code stops the signature
+
+<!-- @e2e exclude covered by tests/unit/Service/SignerAuth/PhoneCodeProviderContractTest.php::testAWrongCodeIsRefused (phpunit) — no rendered surface here; the test asserts a wrong code is refused and the right code is still accepted afterwards, until too many wrong attempts void it -->
 
 - GIVEN the same request
 - WHEN the signer enters a wrong code

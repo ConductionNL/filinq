@@ -379,12 +379,16 @@ from a self-contained bundle `js/filinq-compare.js` (no shared chunks), with
 the argument contract the scenarios state.
 
 #### Scenario: the mount arguments
+
+<!-- @e2e exclude covered by tests/vitest/compareView.spec.js::comparePane (path read over WebDAV, url from a same-origin URL) and tests/vitest/compareView.spec.js::mountCompare (labels), with assertCompareFiles refusing a file with neither (vitest) — the mount contract has no page of its own; the tests assert a file given by path is read from the user's storage, one given by url from that url, the labels reach the component, and a side with neither is refused -->
 - GIVEN a host app calling `mountCompare`
 - WHEN it describes the two files
 - THEN a file is `{ fileName, mimeType, path?, url?, downloadUrl? }`: `path` is read over WebDAV from the user's files, `url` from a same-origin URL for a file outside them, and one of the two is given
 - AND `labels` optionally names the two panes
 
 #### Scenario: refusal, unmount and the host's dialog
+
+<!-- @e2e exclude covered by tests/vitest/compareView.spec.js::mountCompare (non-element and unusable file refused with a TypeError naming the side before an app is created, unmount runs once, no listener is handed to the component) (vitest) — the mount contract has no page of its own; the tests assert the TypeError refusals, the single unmount and that the component is given only original, delivered and labels -->
 - GIVEN a host app calling `mountCompare`
 - WHEN the argument is not an element, or a side is missing or names neither a path nor a URL
 - THEN it is refused with a `TypeError` naming the side, before anything is mounted
@@ -404,6 +408,8 @@ the argument contract the scenarios state.
 - @e2e exclude argument validation; covered by Vitest `tests/vitest/compareView.spec.js`
 
 #### Scenario: a type no viewer renders
+
+<!-- @e2e exclude covered by src/components/compare/DocumentCompare.spec.js::says a type cannot be previewed and still offers the download (jest) and tests/vitest/compareView.spec.js::comparePane has no viewer for a type nothing renders (vitest) — the mount contract has no page of its own; the tests assert the pane shows 'This file type cannot be previewed.' with no viewer and keeps its download link -->
 - GIVEN a delivered file of a type no in-app viewer renders
 - WHEN the view is mounted
 - THEN that pane says "This file type cannot be previewed." and offers the file through the pane's download link

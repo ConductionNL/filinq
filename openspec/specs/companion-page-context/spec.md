@@ -15,17 +15,23 @@ take the file id back out of the context.
 
 #### Scenario: A document page
 
+<!-- @e2e exclude covered by tests/vitest/companionContext.spec.js::the file viewer points the companion at the open file, and releases it on leaving (vitest) — the context object is asserted without a browser; the test asserts opening file 4711 gives the context fileId 4711 and pageKind document -->
+
 - **GIVEN** the file viewer showing file 4711
 - **WHEN** the companion opens
 - **THEN** its context carries `fileId: 4711` and `pageKind: "document"`
 
 #### Scenario: A dossier page
 
+<!-- @e2e exclude covered by tests/vitest/companionContext.spec.js::a dossier points the companion at its home folder, and releases it on leaving (vitest) — the context object is asserted without a browser; the test asserts a dossier with home folder 88 gives the context fileId 88 and pageKind folder -->
+
 - **GIVEN** a dossier whose home folder is 88
 - **WHEN** the companion opens on that dossier
 - **THEN** its context carries `fileId: 88` and `pageKind: "folder"`
 
 #### Scenario: Leaving the page
+
+<!-- @e2e exclude covered by tests/vitest/companionContext.spec.js::the file viewer points the companion at the open file, and releases it on leaving and tests/vitest/companionContext.spec.js::a dossier points the companion at its home folder, and releases it on leaving (vitest) — the context object is asserted without a browser; the tests assert unmounting the page removes the file id and returns the page kind to custom -->
 
 - **GIVEN** the companion context points at a document
 - **WHEN** the user leaves the page

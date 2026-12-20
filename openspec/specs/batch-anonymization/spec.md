@@ -242,22 +242,30 @@ The system SHALL support pre-configured entity category profiles stored in IAppC
 The system SHALL provide `GET /api/anonymization/batch/{batchId}/entities` returning consolidated entities. The endpoint SHALL be accessible when batch status is "extracting" OR "review" (previously only "review"). The response SHALL include a `complete` boolean (true only when batch status is "review") and `filesProcessed` count alongside the existing `entities` array and `entityCount`. The `minConfidence` query parameter SHALL continue to work as before.
 
 #### Scenario: Poll entities during extraction (partial results)
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchEntitiesPollTest.php::testPollingDuringExtractionIsPartial (phpunit) — no rendered surface here; the test asserts an extracting batch answers 200 with the consolidated entities, complete false and filesProcessed counting the extracted and failed files -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities` is called while batch status is "extracting"
 - **THEN** the response includes entities consolidated from all files with status "extracted"
 - **AND** `complete: false`
 - **AND** `filesProcessed` reflects the number of extracted files
 
 #### Scenario: Poll entities after extraction complete
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchEntitiesPollTest.php::testPollingInReviewIsComplete (phpunit) — no rendered surface here; the test asserts a review batch answers the full list with complete true and filesProcessed -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities` is called when batch status is "review"
 - **THEN** the response includes the full consolidated entity list
 - **AND** `complete: true`
 - **AND** `filesProcessed` equals the total file count (minus error files)
 
 #### Scenario: Poll entities before extraction starts
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchEntitiesPollTest.php::testPollingBeforeExtractionStartsIsAConflict (phpunit) — no rendered surface here; the test asserts an uploading or queued batch answers 409 with 'Extraction has not started' and consolidates nothing -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities` is called when batch status is "uploading" or "queued"
 - **THEN** the system returns HTTP 409 with error "Extraction has not started"
 
 #### Scenario: Apply minimum confidence filter on partial results
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchEntitiesPollTest.php::testTheMinimumConfidenceIsAppliedAndProgressStaysPresent and tests/unit/Service/EntityConsolidationServiceTest.php::testConsolidateEntitiesMergesAndSurvivesFailingHints (phpunit) — no rendered surface here; the tests assert the 0.7 threshold reaches the consolidation, which marks lower-confidence entities not included, and complete and filesProcessed stay in the answer -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities?minConfidence=0.7` is called during extraction
 - **THEN** only entities with highestConfidence >= 0.7 are included
 - **AND** the `complete` and `filesProcessed` fields are still present
@@ -267,6 +275,7 @@ The system SHALL provide `GET /api/anonymization/batch/{batchId}/entities` retur
 The batch anonymise endpoint MUST accept `outputFormat` value `"pdf-only"` in addition to `"pdf"` and `"preserve"`. `BatchAnonymizationController::VALID_OUTPUT_FORMATS` MUST be exactly `["pdf-only", "pdf", "preserve"]`. When `outputFormat` is omitted, the batch resolves the tenant default `filinq.anonymisation.default_output_format`, whose default value MUST be `"pdf-only"`. Any value outside the allowed set MUST be rejected with HTTP 400 citing the three allowed values.
 
 #### Scenario: Batch default mode is pdf-only
+
 - **GIVEN** a batch anonymise request with no `outputFormat`
 - **AND** the tenant default resolves to `pdf-only`
 - **WHEN** the batch processes non-PDF inputs
@@ -274,6 +283,8 @@ The batch anonymise endpoint MUST accept `outputFormat` value `"pdf-only"` in ad
 - **AND** each converted output is a PDF/A-3b with no native intermediate left behind
 
 #### Scenario: Batch rejects an invalid value
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerTest.php::testAnInvalidOutputFormatIsRefusedCitingTheAllowedValues (phpunit) — no rendered surface here; the test asserts outputFormat rtf answers 400, the body cites pdf-only, pdf and preserve, and the batch service never runs -->
 - **GIVEN** a batch anonymise request with `outputFormat: "rtf"`
 - **WHEN** the endpoint processes the request
 - **THEN** the response is HTTP 400

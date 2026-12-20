@@ -81,6 +81,7 @@ test.describe('organisation settings override the instance default', () => {
 		await tearDownTenants(tenants)
 	})
 
+	// @e2e admin-settings::organisation-admin-sets-a-per-organisation-objection-period
 	test("A's admin sets 42 days on the screen; the instance default is unchanged", async ({
 		browser,
 	}) => {
@@ -135,6 +136,7 @@ test.describe('organisation settings override the instance default', () => {
 		).toBeNull()
 	})
 
+	// @e2e admin-settings::non-admin-member-cannot-write-organisation-settings
 	test("A's plain member is refused a write and sees the screen read-only", async ({
 		browser,
 	}) => {
@@ -169,6 +171,8 @@ test.describe('organisation settings override the instance default', () => {
 		await context.close()
 	})
 
+	// @e2e admin-settings::consent-deadline-uses-the-organisation-override
+	// @e2e admin-settings::organisation-without-an-override-inherits-the-instance-default
 	test('a consent in A is due in 42 days, one in B in the instance default', async () => {
 		const inA = await createConsent(
 			tenants.adminA,

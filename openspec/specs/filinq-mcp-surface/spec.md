@@ -45,6 +45,8 @@ point of keeping it.
 @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testNoDerivedToolWrites (phpunit)
 
 #### Scenario: A template cannot be rewritten by an agent
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testNoDerivedToolWrites (phpunit) — the register declaration has no rendered surface; the test asserts no derived tool ends in create, update or delete -->
 - **WHEN** an agent attempts to modify the `content` of a `template` object
 - **THEN** no MCP tool exists to do so, and the agent MUST report that template authoring
   is a human action in the Filinq UI
@@ -152,6 +154,8 @@ entry into signing is the approval-gated `filinq.startSigningRequest`.
 
 #### Scenario: Signing status is still answerable
 
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testSigningStatusIsAnswerableFromProcessMetadata (phpunit) — the register declaration has no rendered surface; the test asserts status, signatureLevel, provider and deadline are properties of the searchable signingRequest and that signer records and sessions have no tool -->
+
 - **WHEN** a user asks an agent whether a document has been signed yet
 - **THEN** `filinq.signingRequest.search` answers from `status`, `signatureLevel`,
   `provider` and `deadline` — the process metadata — without any signature material
@@ -169,6 +173,8 @@ primitive with a single tool call.
 @e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testNoCuratedToolGeneratesInBatch and tests/unit/Settings/McpReadDialectTest.php::testNoDerivedToolWrites (phpunit)
 
 #### Scenario: Batch progress is still readable
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testBatchProgressIsReadableFromTheJobCounts (phpunit) — the register declaration has no rendered surface; the test asserts the batch job schema carries status and the three counts and has search and get tools -->
 - **WHEN** a user asks whether a mail-merge finished
 - **THEN** `filinq.batchCorrespondenceJob.search` answers from `status`,
   `recipientCount`, `completedCount` and `errorCount`
@@ -187,14 +193,20 @@ published — a list whose enumeration is itself a safety risk) and `anonymizati
 primitive that would undo the redaction it records).
 
 #### Scenario: A search cannot return document content
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testAProducedDocumentSchemaCarriesNoRenderedBytes (phpunit) — the register declaration has no rendered surface; the test asserts neither produced-document schema has a content, body, binary or bytes property -->
 - **WHEN** an agent searches `correspondence` or `generatedDocument`
 - **THEN** the results carry references and status only, never rendered document bytes
 
 #### Scenario: Redaction cannot be reversed through MCP
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testNoToolSchemaCarriesTheSourceFilePathOfAnOriginal (phpunit) — the register declaration has no rendered surface; the test asserts no tool schema has sourceFilePath and anonymizationLink, which does, has no tool -->
 - **WHEN** an agent holds the id of an anonymised file
 - **THEN** no MCP tool returns the `sourceFilePath` of the un-anonymised original
 
 #### Scenario: The prohibition list cannot be enumerated
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testANonAllowlistedSchemaExposesNoTool (phpunit) — the register declaration has no rendered surface; the test asserts publicationProhibition declares no MCP tool -->
 - **WHEN** an agent asks which individuals are barred from publication
 - **THEN** no MCP tool exposes `publicationProhibition`, and the agent MUST refer the user
   to the Filinq UI, where the access is authorised and audited

@@ -82,6 +82,8 @@ The system MUST render templates by merging resolved data context using the exis
 - AND document metadata is stored in the `filinq` register
 
 #### Scenario: Conditional sections in template
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateRendererTest.php::testConditionalSectionRendersWithData and tests/unit/Service/TemplateRendererTest.php::testConditionalSectionHiddenWhenNotMet (phpunit) — no rendered surface here; the tests assert the block shows for a matching zaaktype and is hidden for another -->
 - GIVEN a template has `{% if zaaktype == 'omgevingsvergunning' %}` blocks
 - WHEN the zaak has type "omgevingsvergunning"
 - THEN the conditional block is rendered
@@ -123,6 +125,8 @@ The system MUST support PDF, ODF, and HTML output formats, selectable per reques
 - AND the file conforms to ODF 1.2 specification (ISO/IEC 26300:2015)
 
 #### Scenario: HTML preview
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGeneratePreviewReturnsHtml (phpunit) — no rendered surface here; the test asserts the rendered HTML and warnings come back and that the PDF renderer is never called -->
 - GIVEN a template needs to be previewed before final generation
 - WHEN the format is "html"
 - THEN the rendered HTML is returned without PDF/ODF conversion
@@ -176,6 +180,8 @@ The system MUST generate documents for multiple objects in a single request, wit
 - AND GET /api/documents/jobs/{jobId} returns progress
 
 #### Scenario: Partial failure in bulk generation
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testBulkPartialFailureDoesNotAbort and tests/unit/Service/DocumentServiceTest.php::testSyncBulkItemsAndFailedEntryGolden (phpunit) — no rendered surface here; the tests assert the batch continues past a failing object (2 of 3 completed) and the failed entry carries its error message -->
 - GIVEN 50 objects are being processed in bulk
 - AND 3 objects have missing required data
 - WHEN bulk generation runs
@@ -190,6 +196,8 @@ The system MUST generate documents for multiple objects in a single request, wit
 - AND the merged PDF is returned as a single download
 
 #### Scenario: Small batch synchronous processing
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateBulkSyncForSmallBatch (phpunit) — no rendered surface here; the test asserts three objects give three results in the response with no errors -->
 - GIVEN 5 objects are submitted for bulk generation
 - WHEN the batch size is <= 10
 - THEN processing is synchronous
@@ -214,6 +222,8 @@ Templates MUST support versioning so that generated documents can reference the 
 - AND version 1 is retained and retrievable
 
 #### Scenario: Document references template version
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testDocumentMetadataIncludesTemplateVersion (phpunit) — no rendered surface here; the test asserts the stored generation record carries the template id and version 3 -->
 - GIVEN a document is generated from template version 3
 - WHEN the document metadata is stored
 - THEN it includes the template UUID and version number 3
