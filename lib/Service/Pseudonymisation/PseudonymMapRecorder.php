@@ -103,20 +103,8 @@ class PseudonymMapRecorder {
 			return $this->notKept(resultInfo: $resultInfo, reason: 'no_placeholders');
 		}
 
-		try {
-			$stored = $this->maps->store(
-				linkId: $linkId,
-				sourceFileId: $fileId,
-				pairs: $pairs,
-				scope: (string) ($run['scope'] ?? 'document'),
-				userId: (string) ($run['userId'] ?? '')
-			);
-			$this->persistence->setMappingRef(fileId: $fileId, mappingRef: $stored['uuid']);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[PseudonymMapRecorder] the key of a reversible run was not kept',
-				context: ['fileId' => $fileId, 'linkId' => $linkId, 'error' => $e->getMessage()]
-			);
+		$stored = $this->storeKey(linkId: $linkId, fileId: $fileId, pairs: $pairs, run: $run);
+		if ($stored === null) {
 			return $this->notKept(resultInfo: $resultInfo, reason: 'store_failed');
 		}
 
@@ -130,6 +118,39 @@ class PseudonymMapRecorder {
 		return $resultInfo;
 
 	}//end record()
+
+	/**
+	 * Store the run's key and point the file at it.
+	 *
+	 * @param string                            $linkId The anonymisation link the key opens.
+	 * @param int                               $fileId The source file.
+	 * @param array<int, array<string, string>> $pairs  The placeholder pairs.
+	 * @param array<string, mixed>              $run    The run (scope, userId).
+	 *
+	 * @return array{uuid: string, entryCount: int}|null The stored key, or null when it was not kept.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 */
+	private function storeKey(string $linkId, int $fileId, array $pairs, array $run): ?array {
+		try {
+			$stored = $this->maps->store(
+				linkId: $linkId,
+				sourceFileId: $fileId,
+				pairs: $pairs,
+				scope: (string) ($run['scope'] ?? 'document'),
+				userId: (string) ($run['userId'] ?? '')
+			);
+			$this->persistence->setMappingRef(fileId: $fileId, mappingRef: $stored['uuid']);
+			return $stored;
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[PseudonymMapRecorder] the key of a reversible run was not kept',
+				context: ['fileId' => $fileId, 'linkId' => $linkId, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+	}//end storeKey()
 
 	/**
 	 * Remove the key a previous run of this file kept, if any.
