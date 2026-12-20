@@ -144,22 +144,7 @@ class ConfidentialityLabelService {
 				return null;
 			}
 
-			$tags = $this->tagManager->getTagsByIds($tagIds);
-
-			$best = null;
-			foreach ($tags as $tag) {
-				$name = $tag->getName();
-				if (array_key_exists($name, $vocabulary) === false) {
-					continue;
-				}
-
-				$level = (int)$vocabulary[$name];
-				if ($best === null || $level > $best->getLevel()) {
-					$best = new ConfidentialityLabel($name, $level);
-				}
-			}
-
-			return $best;
+			return $this->highestLabel(tags: $this->tagManager->getTagsByIds($tagIds), vocabulary: $vocabulary);
 		} catch (Throwable $e) {
 			// Fail-safe: a signal read must never break anonymisation.
 			// Fail-open is correct here because the label only adds
@@ -175,6 +160,32 @@ class ConfidentialityLabelService {
 		}//end try
 
 	}//end getLabelForFile()
+
+	/**
+	 * The highest-level label among the tags that the vocabulary knows.
+	 *
+	 * @param array<array-key, \OCP\SystemTag\ISystemTag> $tags       The file's tags.
+	 * @param array<string, mixed>                          $vocabulary Tag name => level.
+	 *
+	 * @return ConfidentialityLabel|null The label, or null when no tag matches.
+	 */
+	private function highestLabel(array $tags, array $vocabulary): ?ConfidentialityLabel {
+		$best = null;
+		foreach ($tags as $tag) {
+			$name = $tag->getName();
+			if (array_key_exists($name, $vocabulary) === false) {
+				continue;
+			}
+
+			$level = (int)$vocabulary[$name];
+			if ($best === null || $level > $best->getLevel()) {
+				$best = new ConfidentialityLabel($name, $level);
+			}
+		}
+
+		return $best;
+
+	}//end highestLabel()
 
 	/**
 	 * Read the admin-configured label vocabulary, falling back to the
