@@ -221,7 +221,11 @@ class PreferencesController extends Controller {
 
 		$key = substr($stored, offset: 5);
 
-		return ($this->sanitizeKey(key: $key) === $key) ? $key : '';
+		if ($this->sanitizeKey(key: $key) !== $key) {
+			return '';
+		}
+
+		return $key;
 	}//end preferenceKey()
 
 	/**
