@@ -52,10 +52,7 @@ final class BatchProgress {
 		[$succeeded, $failed, $extracted] = self::statusCounts(files: $files);
 
 		$total = count($files);
-		$done = ($succeeded + $failed);
-		if (($batch['status'] ?? '') === 'extracting') {
-			$done += $extracted;
-		}
+		$done = ($succeeded + $failed + self::extractedWhileExtracting(batch: $batch, extracted: $extracted));
 
 		return [
 			'filesSucceeded' => $succeeded,
@@ -67,6 +64,23 @@ final class BatchProgress {
 		];
 
 	}//end figuresFor()
+
+	/**
+	 * The files already extracted, which count as done only while the batch is still extracting.
+	 *
+	 * @param array<string, mixed> $batch     The batch.
+	 * @param int                  $extracted How many files are extracted.
+	 *
+	 * @return int The extracted files, or zero once the batch is past extracting.
+	 */
+	private static function extractedWhileExtracting(array $batch, int $extracted): int {
+		if (($batch['status'] ?? '') === 'extracting') {
+			return $extracted;
+		}
+
+		return 0;
+
+	}//end extractedWhileExtracting()
 
 	/**
 	 * How many files are anonymized, failed and extracted.

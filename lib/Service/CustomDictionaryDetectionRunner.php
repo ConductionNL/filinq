@@ -310,6 +310,18 @@ class CustomDictionaryDetectionRunner {
 			return (int)$existing->getId();
 		}
 
+		$inserted = $gdprEntityMapper->insert($this->newEntity(value: $value));
+		return (int)$inserted->getId();
+	}//end lookupOrCreateEntity()
+
+	/**
+	 * A fresh GDPR entity for a value.
+	 *
+	 * @param string $value The detected value.
+	 *
+	 * @return object The entity, not yet stored.
+	 */
+	private function newEntity(string $value): object {
 		// Instantiated by FQCN string (not a hard `use` import) so this class
 		// stays loadable without OpenRegister installed, mirroring
 		// `getOpenRegisterService()`'s own lazy-resolution convention. A
@@ -326,9 +338,8 @@ class CustomDictionaryDetectionRunner {
 		$entity->setDetectedAt($now);
 		$entity->setUpdatedAt($now);
 
-		$inserted = $gdprEntityMapper->insert($entity);
-		return (int)$inserted->getId();
-	}//end lookupOrCreateEntity()
+		return $entity;
+	}//end newEntity()
 
 	/**
 	 * Clear this file's prior `custom_dictionary` relations so a re-run
