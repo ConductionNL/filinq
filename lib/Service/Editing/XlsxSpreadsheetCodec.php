@@ -105,26 +105,49 @@ class XlsxSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 * @return array{cell: string, value: string, formula: string|null}|null The cell.
 	 */
 	private function readCell(array $match, array $shared): ?array {
-		$attributes = $match[1];
-		$body = ($match[2] ?? '');
-
-		if (preg_match('/\br="([A-Z]+\d+)"/i', $attributes, $ref) !== 1) {
+		$address = $this->cellAddress(attributes: $match[1]);
+		$content = $this->cellContent(match: $match, shared: $shared);
+		if ($address === null || $content === null) {
 			return null;
 		}
 
+		return ['cell' => $address] + $content;
+	}//end readCell()
+
+	/**
+	 * The value and formula of a cell; null when it holds neither.
+	 *
+	 * @param array             $match  The regex match: attributes, then body.
+	 * @param array<int,string> $shared The shared strings.
+	 *
+	 * @return array{value: string, formula: string|null}|null The content.
+	 */
+	private function cellContent(array $match, array $shared): ?array {
+		$body = ($match[2] ?? '');
 		$formula = $this->cellFormula(body: $body);
-		$value = $this->cellValue(attributes: $attributes, body: $body, shared: $shared);
+		$value = $this->cellValue(attributes: $match[1], body: $body, shared: $shared);
 
 		if ($value === '' && $formula === null) {
 			return null;
 		}
 
-		return [
-			'cell' => 'Sheet1!' . strtoupper($ref[1]),
-			'value' => $value,
-			'formula' => $formula,
-		];
-	}//end readCell()
+		return ['value' => $value, 'formula' => $formula];
+	}//end cellContent()
+
+	/**
+	 * The qualified address in a cell's attributes; null when it has no reference.
+	 *
+	 * @param string $attributes The `<c>` attribute string.
+	 *
+	 * @return string|null The address, e.g. `Sheet1!B2`.
+	 */
+	private function cellAddress(string $attributes): ?string {
+		if (preg_match('/\br="([A-Z]+\d+)"/i', $attributes, $ref) !== 1) {
+			return null;
+		}
+
+		return 'Sheet1!' . strtoupper($ref[1]);
+	}//end cellAddress()
 
 	/**
 	 * The formula inside a cell body, decoded; null when there is none.

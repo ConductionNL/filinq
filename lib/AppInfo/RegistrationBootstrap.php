@@ -81,26 +81,7 @@ class RegistrationBootstrap {
 		$this->bindStoreController(context: $context);
 		$this->bindDeepLinks(context: $context);
 
-		// Services queue background jobs by name; the BackgroundJob component
-		// owns which class runs each name.
-		$context->registerServiceAlias(JobQueueInterface::class, JobQueue::class);
-
-		// ADR-084: services type-hint OpenRegister's PUBLISHED interface, never
-		// its concrete class, so a leaf app's unit tests can mock a type they
-		// are able to load. Nextcloud autowires concrete classes across apps but
-		// not interfaces, so the binding has to be stated — and the composition
-		// root is the right place to state it.
-		//
-		// An ALIAS, not a factory: it is resolved when something actually asks
-		// for the interface, so an instance without OpenRegister fails at the
-		// route that needed the data rather than at registration. Both class
-		// names are `::class` strings here and neither triggers an autoload,
-		// which is what keeps ADR-083 rule 3's promise that the start screen
-		// still boots.
-		$context->registerServiceAlias(
-			ObjectServiceInterface::class,
-			'OCA\OpenRegister\Service\ObjectService'
-		);
+		$this->bindServiceAliases(context: $context);
 
 		// Background jobs are declared in appinfo/info.xml under
 		// <background-jobs>; Nextcloud auto-registers them with the IJobList.
@@ -108,12 +89,7 @@ class RegistrationBootstrap {
 		// The middleware registrations live with the Middleware component.
 		(new MiddlewareRegistrar())->register(context: $context);
 
-		// Legal holds (e-discovery-legal-hold): renders the place and release notifications.
-		// Named by string to keep this class's coupling where it is.
-		$context->registerNotifierService('OCA\\Filinq\\Notification\\LegalHoldNotifier');
-
-		// The nightly integrity scan's findings (whole-collection-integrity-scan REQ-DIS-02).
-		$context->registerNotifierService('OCA\\Filinq\\Notification\\IntegrityScanNotifier');
+		$this->registerNotifiers(context: $context);
 
 		// AppHost observability adoption (ADR-006 / ADR-040). Registers only the
 		// MetricsEngine; the Health/Metrics controllers auto-wire from OCP and
@@ -136,6 +112,52 @@ class RegistrationBootstrap {
 		(new ObservabilityRegistrar())->register(context: $context);
 
 	}//end register()
+
+	/**
+	 * Bind the queue and OpenRegister's published interface.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function bindServiceAliases(IRegistrationContext $context): void {
+		// Services queue background jobs by name; the BackgroundJob component
+		// owns which class runs each name.
+		$context->registerServiceAlias(JobQueueInterface::class, JobQueue::class);
+
+		// ADR-084: services type-hint OpenRegister's PUBLISHED interface, never
+		// its concrete class, so a leaf app's unit tests can mock a type they
+		// are able to load. Nextcloud autowires concrete classes across apps but
+		// not interfaces, so the binding has to be stated — and the composition
+		// root is the right place to state it.
+		//
+		// An ALIAS, not a factory: it is resolved when something actually asks
+		// for the interface, so an instance without OpenRegister fails at the
+		// route that needed the data rather than at registration. Both class
+		// names are `::class` strings here and neither triggers an autoload,
+		// which is what keeps ADR-083 rule 3's promise that the start screen
+		// still boots.
+		$context->registerServiceAlias(
+			ObjectServiceInterface::class,
+			'OCA\OpenRegister\Service\ObjectService'
+		);
+	}//end bindServiceAliases()
+
+	/**
+	 * Register the notification renderers.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerNotifiers(IRegistrationContext $context): void {
+		// Legal holds (e-discovery-legal-hold): renders the place and release notifications.
+		// Named by string to keep this class's coupling where it is.
+		$context->registerNotifierService('OCA\\Filinq\\Notification\\LegalHoldNotifier');
+
+		// The nightly integrity scan's findings (whole-collection-integrity-scan REQ-DIS-02).
+		$context->registerNotifierService('OCA\\Filinq\\Notification\\IntegrityScanNotifier');
+	}//end registerNotifiers()
 
 	/**
 	 * Run every boot-time step.
