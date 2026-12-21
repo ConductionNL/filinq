@@ -333,16 +333,27 @@ class DocumentGuard {
 			file_put_contents($path, $file->getContent());
 			return $this->packageHasVbaProject(path: $path);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[DocumentGuard] could not inspect a package for macros; treating it as macro-bearing',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-
-			return true;
+			return $this->uninspectable(error: $e);
 		} finally {
 			$this->removeTemp(path: $path);
 		}
 	}//end carriesMacros()
+
+	/**
+	 * Log a package that could not be inspected; it is treated as macro-bearing.
+	 *
+	 * @param Throwable $error Why the inspection failed.
+	 *
+	 * @return bool Always true: "I could not tell" must not resolve to "safe".
+	 */
+	private function uninspectable(Throwable $error): bool {
+		$this->logger->warning(
+			message: '[DocumentGuard] could not inspect a package for macros; treating it as macro-bearing',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+
+		return true;
+	}//end uninspectable()
 
 	/**
 	 * Whether the package at a path holds a vbaProject; a file that is not a zip holds none.

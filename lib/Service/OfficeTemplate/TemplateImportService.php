@@ -226,9 +226,7 @@ class TemplateImportService implements TemplateImportServiceInterface {
 			return $job;
 		}
 
-		$job = array_merge($job, ['status' => 'running', 'imported' => 0, 'failed' => 0, 'skipped' => 0, 'report' => []]);
-		$job['startedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		$job = $this->save(job: $job);
+		$job = $this->started(job: $job);
 
 		try {
 			$entries = $this->entries(job: $job);
@@ -242,6 +240,20 @@ class TemplateImportService implements TemplateImportServiceInterface {
 
 		return $this->save(job: $job);
 	}//end run()
+
+	/**
+	 * Mark the job running, with its counters and report reset, and save it.
+	 *
+	 * @param array<string, mixed> $job The job.
+	 *
+	 * @return array<string, mixed> The saved job.
+	 */
+	private function started(array $job): array {
+		$job = array_merge($job, ['status' => 'running', 'imported' => 0, 'failed' => 0, 'skipped' => 0, 'report' => []]);
+		$job['startedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+
+		return $this->save(job: $job);
+	}//end started()
 
 	/**
 	 * Close the job as failed because its source could not be read.
@@ -399,6 +411,23 @@ class TemplateImportService implements TemplateImportServiceInterface {
 	}//end templateRow()
 
 	/**
+	 * The plain text of a fragment entry: HTML keeps its line breaks and loses its markup.
+	 *
+	 * @param array<string, mixed> $entry The entry: its `extension` and `bytes`.
+	 *
+	 * @return string The trimmed text with Unix line breaks.
+	 */
+	private function plainText(array $entry): string {
+		$text = (string) $entry['bytes'];
+		if ($entry['extension'] !== 'txt') {
+			$text = (string) preg_replace('#<\s*(br|/p|/div|/li)[^>]*>#i', "\n", $text);
+			$text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		}
+
+		return trim(str_replace(["\r\n", "\r"], "\n", $text));
+	}//end plainText()
+
+	/**
 	 * Import one text fragment.
 	 *
 	 * @param array<string, mixed> $job   The job.
@@ -407,16 +436,8 @@ class TemplateImportService implements TemplateImportServiceInterface {
 	 * @return array<string, mixed> The report row.
 	 */
 	private function importFragment(array $job, array $entry): array {
-		$text = (string) $entry['bytes'];
-		if ($entry['extension'] !== 'txt') {
-			// HTML fragments keep their line breaks and lose their markup.
-			$text = (string) preg_replace('#<\s*(br|/p|/div|/li)[^>]*>#i', "\n", $text);
-			$text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-		}
-
-		$text = trim(str_replace(["\r\n", "\r"], "\n", $text));
 		$fragment = $this->fragments->create(
-			data: ['name' => $entry['title'], 'slug' => $this->slug(title: $entry['title']), 'content' => $text, 'namespace' => $job['namespace']]
+			data: ['name' => $entry['title'], 'slug' => $this->slug(title: $entry['title']), 'content' => $this->plainText(entry: $entry), 'namespace' => $job['namespace']]
 		);
 
 		return [

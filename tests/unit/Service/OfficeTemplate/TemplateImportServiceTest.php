@@ -137,7 +137,7 @@ class TemplateImportServiceTest extends TestCase {
 			'beschikkingen/parkeervergunning.docx' => 'docx-1',
 			'brieven/ontvangst.odt' => 'odt-1',
 			'kapot.docx' => 'corrupt',
-			'fragments/Ondertekening burgemeester.txt' => "Hoogachtend,\r\nde burgemeester",
+			'fragments/Ondertekening burgemeester.txt' => "Hoogachtend,\r\nde burgemeester\rBaarn",
 			'fragments/kop.html' => '<p>Gemeente <b>Demostad</b></p><p>Afdeling &amp; team</p>',
 			'leesmij.pdf' => '%PDF',
 		]);
@@ -178,7 +178,7 @@ class TemplateImportServiceTest extends TestCase {
 		);
 		$this->assertSame(
 			[
-				['name' => 'Ondertekening burgemeester', 'slug' => 'ondertekening-burgemeester', 'content' => "Hoogachtend,\nde burgemeester", 'namespace' => 'filinq'],
+				['name' => 'Ondertekening burgemeester', 'slug' => 'ondertekening-burgemeester', 'content' => "Hoogachtend,\nde burgemeester\nBaarn", 'namespace' => 'filinq'],
 				['name' => 'kop', 'slug' => 'kop', 'content' => "Gemeente Demostad\nAfdeling & team", 'namespace' => 'filinq'],
 			],
 			$fragments
@@ -190,6 +190,7 @@ class TemplateImportServiceTest extends TestCase {
 		$this->assertSame('fragment', $byFile['fragments/kop.html']['kind']);
 		$this->assertSame('running', $this->saved[0]['status']);
 		$this->assertSame('job-1', $this->saved[0]['id']);
+		$this->assertNotFalse(\DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $this->saved[0]['startedAt']));
 		$this->assertArrayHasKey('finishedAt', $job);
 	}//end testARunImportsTemplatesAndFragmentsAndReportsEachFile()
 
