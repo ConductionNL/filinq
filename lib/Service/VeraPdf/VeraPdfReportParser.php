@@ -121,26 +121,37 @@ class VeraPdfReportParser {
 	 * @return array{rules: array<int, array<string, mixed>>, fonts: array<int, string>, imported: bool, otherFailed: bool} The failures.
 	 */
 	private function failedRules(array $summaries): array {
-		$rules = [];
-		$fonts = [];
-		$imported = false;
-		$otherFailed = false;
+		$state = ['rules' => [], 'fonts' => [], 'imported' => false, 'otherFailed' => false];
 		foreach (array_filter($summaries, fn (mixed $summary): bool => $this->isFailed(summary: $summary)) as $summary) {
-			$rule = $this->ruleReference(summary: $summary);
-			$rules[] = $rule;
-			if (in_array($rule['clause'], self::FONT_EMBEDDING_CLAUSES, true) === false) {
-				$otherFailed = true;
-				continue;
-			}
-
-			$found = $this->unembeddedFonts(checks: (array) ($summary['checks'] ?? []));
-			$fonts = array_values(array_unique(array_merge($fonts, $found['fonts'])));
-			$imported = ($imported === true || $found['imported'] === true);
+			$state = $this->withFailure(state: $state, summary: $summary);
 		}
 
-		return ['rules' => $rules, 'fonts' => $fonts, 'imported' => $imported, 'otherFailed' => $otherFailed];
+		return $state;
 
 	}//end failedRules()
+
+	/**
+	 * The failure state with one more failed rule folded in.
+	 *
+	 * @param array<string, mixed> $state   The state so far (rules, fonts, imported, otherFailed).
+	 * @param array<string, mixed> $summary The failed rule summary.
+	 *
+	 * @return array{rules: array<int, array<string, mixed>>, fonts: array<int, string>, imported: bool, otherFailed: bool} The new state.
+	 */
+	private function withFailure(array $state, array $summary): array {
+		$rule             = $this->ruleReference(summary: $summary);
+		$state['rules'][] = $rule;
+		if (in_array($rule['clause'], self::FONT_EMBEDDING_CLAUSES, true) === false) {
+			$state['otherFailed'] = true;
+			return $state;
+		}
+
+		$found             = $this->unembeddedFonts(checks: (array) ($summary['checks'] ?? []));
+		$state['fonts']    = array_values(array_unique(array_merge($state['fonts'], $found['fonts'])));
+		$state['imported'] = ($state['imported'] === true || $found['imported'] === true);
+		return $state;
+
+	}//end withFailure()
 
 	/**
 	 * Whether a rule summary is a failed rule.
