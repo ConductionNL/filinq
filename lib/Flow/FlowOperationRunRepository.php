@@ -231,11 +231,7 @@ class FlowOperationRunRepository {
 	 */
 	private function fetchRows(array $filters): array {
 		try {
-			$results = $this->objectResolver->slugSearch(_rbac: false, _multitenancy: false)->search(
-				register: IntakeRepositoryInterface::REGISTER,
-				schema: self::SCHEMA,
-				filters: $filters
-			);
+			$results = $this->searchRuns(filters: $filters);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'The Flow operation runs could not be read: ' . $e->getMessage(),
@@ -247,4 +243,20 @@ class FlowOperationRunRepository {
 		return (array) $results;
 
 	}//end fetchRows()
+
+	/**
+	 * Search the run schema with the given filters, unscoped.
+	 *
+	 * @param array<string, mixed> $filters The filters.
+	 *
+	 * @return mixed The raw search result.
+	 */
+	private function searchRuns(array $filters): mixed {
+		return $this->objectResolver->slugSearch(_rbac: false, _multitenancy: false)->search(
+			register: IntakeRepositoryInterface::REGISTER,
+			schema: self::SCHEMA,
+			filters: $filters
+		);
+
+	}//end searchRuns()
 }//end class

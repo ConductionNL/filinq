@@ -189,19 +189,33 @@ class BlockStyleCodec {
 		}
 
 		foreach (array_keys($style) as $key) {
-			if (in_array((string)$key, self::STYLE_KEYS, true) === false) {
-				throw new RuntimeException(
-					sprintf(
-						'Unknown style property "%s". Supported: %s.',
-						(string)$key,
-						implode(', ', self::STYLE_KEYS)
-					)
-				);
-			}
+			$this->assertKnownKey(key: (string) $key);
 		}
 
 		$this->assertKnownValues(style: $style);
 	}//end assertKnownKeys()
+
+	/**
+	 * Reject one style key the codec does not understand.
+	 *
+	 * @param string $key The style key.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the key is not understood.
+	 */
+	private function assertKnownKey(string $key): void {
+		if (in_array($key, self::STYLE_KEYS, true) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'Unknown style property "%s". Supported: %s.',
+					$key,
+					implode(', ', self::STYLE_KEYS)
+				)
+			);
+		}
+
+	}//end assertKnownKey()
 
 	/**
 	 * Reject values that name something the codec cannot express.
