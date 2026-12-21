@@ -166,16 +166,7 @@ class EngineTermSync {
 		}
 
 		try {
-			$objects = $this->locator->get(className: ObjectServiceInterface::class);
-			if (($objects instanceof ObjectServiceInterface) === false) {
-				return false;
-			}
-
-			return (bool)(new SystemContextSeam(logger: $this->logger))->run(
-				objectService: $objects,
-				reason: 'a term rule deleted in filinq is switched off in the redaction policy',
-				operation: fn (): bool => $this->switchOff(objects: $objects, uuid: $uuid)
-			);
+			return $this->retireAsSystem(uuid: $uuid);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'EngineTermSync: a deleted rule is still on in OpenRegister',
@@ -185,6 +176,26 @@ class EngineTermSync {
 		}//end try
 
 	}//end retire()
+
+	/**
+	 * Switch the engine's copy of a rule off, as the system user.
+	 *
+	 * @param string $uuid The filinq rule's uuid.
+	 *
+	 * @return bool True when the engine held a copy that is now off.
+	 */
+	private function retireAsSystem(string $uuid): bool {
+		$objects = $this->locator->get(className: ObjectServiceInterface::class);
+		if (($objects instanceof ObjectServiceInterface) === false) {
+			return false;
+		}
+
+		return (bool)(new SystemContextSeam(logger: $this->logger))->run(
+			objectService: $objects,
+			reason: 'a term rule deleted in filinq is switched off in the redaction policy',
+			operation: fn (): bool => $this->switchOff(objects: $objects, uuid: $uuid)
+		);
+	}//end retireAsSystem()
 
 	/**
 	 * Save every engine copy of one filinq rule with `active: false`.
