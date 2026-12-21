@@ -50,7 +50,7 @@ class MergeTagClassifierTest extends TestCase {
 	 */
 	public function testEachTagIsClassifiedAgainstTheSchema(): void {
 		$report = (new MergeTagClassifier())->report(
-			tags: ['zaaknummer', 'aanvrager.naam', 'aanvraagr.naam', 'aanvrager.telefoon', 'regels.omschrijving', 'besluit.datum', 'fragment:ondertekening'],
+			tags: ['zaaknummer', 'aanvrager.naam', 'aanvraagr.naam', 'aanvrager.telefoon', 'regels.omschrijving', 'regels.onbekend', 'besluit.datum', 'fragment:ondertekening'],
 			properties: self::properties(),
 			severity: 'warning'
 		);
@@ -65,10 +65,11 @@ class MergeTagClassifierTest extends TestCase {
 					['tag' => 'aanvraagr.naam', 'status' => 'unknown'],
 					['tag' => 'aanvrager.telefoon', 'status' => 'unknown'],
 					['tag' => 'regels.omschrijving', 'status' => 'known'],
+					['tag' => 'regels.onbekend', 'status' => 'unknown'],
 					['tag' => 'besluit.datum', 'status' => 'known'],
 					['tag' => 'fragment:ondertekening', 'status' => 'fragment'],
 				],
-				'unknown' => ['aanvraagr.naam', 'aanvrager.telefoon'],
+				'unknown' => ['aanvraagr.naam', 'aanvrager.telefoon', 'regels.onbekend'],
 			],
 			$report
 		);

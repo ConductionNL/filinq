@@ -85,19 +85,12 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 	public function check(string $document, string $person): array {
 		try {
 			$agreement = $this->agreements->forDocument(document: $document);
-		} catch (AgreementStoreUnreadableException $e) {
-			return $this->cannotTell(error: $e);
-		}
+			if ($agreement === null) {
+				// Nothing gates this file: the gate applies where terms were declared, not everywhere.
+				// Reached only after a read that SUCCEEDED and found no terms; a failed read raises.
+				return ['mayDownload' => true, 'gated' => false];
+			}
 
-		if ($agreement === null) {
-			// Nothing gates this file. An ungated file downloads as it always
-			// did: the gate applies where terms were declared, not everywhere.
-			// This is reached only after a read that SUCCEEDED and found no
-			// terms; a read that failed raises and is refused above.
-			return ['mayDownload' => true, 'gated' => false];
-		}
-
-		try {
 			$accepted = $this->agreements->acceptanceOf(document: $document, person: $person);
 		} catch (AgreementStoreUnreadableException $e) {
 			return $this->cannotTell(error: $e);

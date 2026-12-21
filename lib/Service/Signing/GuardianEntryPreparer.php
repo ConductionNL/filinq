@@ -109,14 +109,7 @@ class GuardianEntryPreparer {
 			return [];
 		}
 
-		$fields = ['role' => $role];
-		if ($birthDate !== '') {
-			if ($this->agePolicy->parseBirthDate(value: $birthDate) === null) {
-				throw new InvalidArgumentException('A birth date must be an ISO 8601 date (YYYY-MM-DD)', 400);
-			}
-
-			$fields['birthDate'] = $birthDate;
-		}
+		$fields = array_merge(['role' => $role], $this->birthDateField(birthDate: $birthDate));
 
 		if ($role === 'guardian') {
 			$fields = array_merge($fields, $this->guardianFields(entry: $entry));
@@ -125,6 +118,28 @@ class GuardianEntryPreparer {
 		return $fields;
 
 	}//end entryFields()
+
+	/**
+	 * The stored birth date of an entry, once it is a valid ISO date.
+	 *
+	 * @param string $birthDate The declared birth date, trimmed; '' when none.
+	 *
+	 * @return array<string, string> `birthDate`, or [] when none was declared.
+	 *
+	 * @throws InvalidArgumentException With code 400 when it is not an ISO 8601 date.
+	 */
+	private function birthDateField(string $birthDate): array {
+		if ($birthDate === '') {
+			return [];
+		}
+
+		if ($this->agePolicy->parseBirthDate(value: $birthDate) === null) {
+			throw new InvalidArgumentException('A birth date must be an ISO 8601 date (YYYY-MM-DD)', 400);
+		}
+
+		return ['birthDate' => $birthDate];
+
+	}//end birthDateField()
 
 	/**
 	 * The role an entry declares, or '' when it takes no part in the rule.
@@ -218,21 +233,37 @@ class GuardianEntryPreparer {
 				continue;
 			}
 
-			$named = trim((string)(((array)$signers[$index])['guardianFor'] ?? ''));
-			$target = $this->findEntry(signers: $signers, key: $named, except: $index);
-			if ($target === null || ($fields[$target]['role'] ?? 'signer') === 'guardian') {
-				throw new InvalidArgumentException(
-					'A guardian entry must name another signer on this request in guardianFor',
-					400
-				);
-			}
-
-			$links[$index] = $target;
+			$links[$index] = $this->linkFor(signers: $signers, fields: $fields, index: $index);
 		}
 
 		return $links;
 
 	}//end resolveLinks()
+
+	/**
+	 * The entry one guardian names in `guardianFor`.
+	 *
+	 * @param array<int|string, mixed>                $signers The signer entries.
+	 * @param array<int|string, array<string, mixed>> $fields  The prepared fields per entry.
+	 * @param int|string                              $index   The guardian's entry index.
+	 *
+	 * @return int|string The named signer's entry index.
+	 *
+	 * @throws InvalidArgumentException With code 400 when the guardian names nobody, themselves or another guardian.
+	 */
+	private function linkFor(array $signers, array $fields, int|string $index): int|string {
+		$named = trim((string)(((array)$signers[$index])['guardianFor'] ?? ''));
+		$target = $this->findEntry(signers: $signers, key: $named, except: $index);
+		if ($target === null || ($fields[$target]['role'] ?? 'signer') === 'guardian') {
+			throw new InvalidArgumentException(
+				'A guardian entry must name another signer on this request in guardianFor',
+				400
+			);
+		}
+
+		return $target;
+
+	}//end linkFor()
 
 	/**
 	 * Find the entry a guardian names, by user id or by email.

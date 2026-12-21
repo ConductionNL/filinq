@@ -172,13 +172,7 @@ class DisclosureDecisionContextBuilder {
 	 * @return array<int, string> The problems.
 	 */
 	private static function topLevelProblems(array $decision): array {
-		$problems = [];
-		foreach (self::TEXT_KEYS as $key) {
-			if (is_string($decision[$key] ?? null) === false || trim($decision[$key]) === '') {
-				$problems[] = $key . ' is missing.';
-			}
-		}
-
+		$problems = self::textProblems(decision: $decision);
 		foreach (self::DATE_KEYS as $key) {
 			if (self::isDate(value: ($decision[$key] ?? null)) === false) {
 				$problems[] = $key . ' is missing or is not a date.';
@@ -191,6 +185,25 @@ class DisclosureDecisionContextBuilder {
 
 		return $problems;
 	}//end topLevelProblems()
+
+	/**
+	 * The text keys of the decision that are missing or blank.
+	 *
+	 * @param array<string, mixed> $decision The decision.
+	 *
+	 * @return array<int, string> The problems.
+	 */
+	private static function textProblems(array $decision): array {
+		$problems = [];
+		foreach (self::TEXT_KEYS as $key) {
+			if (is_string($decision[$key] ?? null) === false || trim($decision[$key]) === '') {
+				$problems[] = $key . ' is missing.';
+			}
+		}
+
+		return $problems;
+
+	}//end textProblems()
 
 	/**
 	 * One document checked, its grounds resolved.

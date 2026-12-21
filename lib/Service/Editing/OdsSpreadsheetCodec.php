@@ -360,11 +360,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 */
 	private function writeIntoCell(array $match, array &$write): string {
 		$attributes = $match[1];
-		$repeat = 1;
-		if (preg_match('/table:number-columns-repeated="(\d+)"/', $attributes, $r) === 1) {
-			$repeat = max(1, (int)$r[1]);
-		}
-
+		$repeat = $this->repeatCount(attributes: $attributes, axis: 'columns');
 		$start = ($write['column'] + 1);
 		$write['column'] += $repeat;
 

@@ -103,13 +103,7 @@ class FieldPlacements {
 			return [];
 		}
 
-		if (is_array($placements) === false || array_is_list($placements) === false) {
-			throw new InvalidArgumentException('fieldPlacements must be a list');
-		}
-
-		if (count($placements) > self::MAX) {
-			throw new InvalidArgumentException('fieldPlacements holds more than ' . self::MAX . ' fields');
-		}
+		$placements = $this->listOf(placements: $placements);
 
 		$result = [];
 		foreach ($placements as $position => $placement) {
@@ -119,6 +113,30 @@ class FieldPlacements {
 		return $result;
 
 	}//end normalise()
+
+	/**
+	 * The placements as a list that is within the limit.
+	 *
+	 * @param mixed $placements What the request sent.
+	 *
+	 * @return array<int, mixed> The list.
+	 *
+	 * @throws InvalidArgumentException When it is not a list, or holds too many fields.
+	 *
+	 * @spec openspec/changes/archive/2026-09-30-bulk-signing-field-builder/tasks.md#task-3.1
+	 */
+	private function listOf(mixed $placements): array {
+		if (is_array($placements) === false || array_is_list($placements) === false) {
+			throw new InvalidArgumentException('fieldPlacements must be a list');
+		}
+
+		if (count($placements) > self::MAX) {
+			throw new InvalidArgumentException('fieldPlacements holds more than ' . self::MAX . ' fields');
+		}
+
+		return $placements;
+
+	}//end listOf()
 
 	/**
 	 * Validate one placement.

@@ -165,17 +165,31 @@ class ConsentBasisBuilder {
 			'identity' => (array)($guardian['actingIdentity'] ?? []),
 		];
 
+		return array_merge($entry, $this->optionalFields(act: $act, guardian: $guardian));
+
+	}//end guardianEntry()
+
+	/**
+	 * The fields a guardian's entry carries only when they apply.
+	 *
+	 * @param string               $act      The guardian's act.
+	 * @param array<string, mixed> $guardian The guardian's signer record.
+	 *
+	 * @return array<string, string> The consent statement of a consent, and the reference when present.
+	 */
+	private function optionalFields(string $act, array $guardian): array {
+		$fields = [];
 		if ($act === 'consent') {
-			$entry['consentStatement'] = (string)($guardian['consentStatement'] ?? '');
+			$fields['consentStatement'] = (string)($guardian['consentStatement'] ?? '');
 		}
 
 		if ((string)($guardian['guardianRef'] ?? '') !== '') {
-			$entry['guardianRef'] = (string)$guardian['guardianRef'];
+			$fields['guardianRef'] = (string)$guardian['guardianRef'];
 		}
 
-		return $entry;
+		return $fields;
 
-	}//end guardianEntry()
+	}//end optionalFields()
 
 	/**
 	 * The basis the guardians' acts give: a co-signature when any guardian co-signed.

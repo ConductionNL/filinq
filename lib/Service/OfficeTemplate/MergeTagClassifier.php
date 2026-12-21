@@ -169,11 +169,7 @@ class MergeTagClassifier {
 			return true;
 		}
 
-		$definition = $properties[$name];
-		$nested = null;
-		if (is_array($definition) === true) {
-			$nested = ($definition['properties'] ?? ($definition['items']['properties'] ?? null));
-		}
+		$nested = $this->nestedProperties(definition: $properties[$name]);
 
 		if (is_array($nested) === false || $nested === []) {
 			return true;
@@ -181,4 +177,20 @@ class MergeTagClassifier {
 
 		return $this->pathExists(parts: $parts, properties: $nested);
 	}//end pathExists()
+
+	/**
+	 * The properties a schema property nests, directly or through its items.
+	 *
+	 * @param mixed $definition The schema property.
+	 *
+	 * @return mixed The nested properties, or null when it nests none.
+	 */
+	private function nestedProperties(mixed $definition): mixed {
+		if (is_array($definition) === false) {
+			return null;
+		}
+
+		return ($definition['properties'] ?? ($definition['items']['properties'] ?? null));
+
+	}//end nestedProperties()
 }//end class
