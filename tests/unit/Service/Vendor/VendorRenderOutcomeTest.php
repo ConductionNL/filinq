@@ -281,6 +281,7 @@ class VendorRenderOutcomeTest extends TestCase {
 
 		$filters = $this->searches[0]['filters'];
 		self::assertSame(['register' => 'filinq', 'schema' => 'generatedDocument', 'vendorJobId' => 'job-1', 'status' => 'pending'], $filters);
+		self::assertSame(1, $this->searches[0]['limit']);
 	}//end testAFailedRenderMarksTheEntryFailedWithTheError()
 
 	/**
