@@ -232,7 +232,11 @@ class FlowOperationJob extends QueuedJob {
 
 		$operation = $this->container->get($class);
 
-		return ($operation instanceof AbstractFileOperation) ? $operation : null;
+		if ($operation instanceof AbstractFileOperation === false) {
+			return null;
+		}
+
+		return $operation;
 	}//end operationOf()
 
 	/**
