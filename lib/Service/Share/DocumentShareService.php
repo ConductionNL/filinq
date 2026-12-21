@@ -519,34 +519,21 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		$counts = ['expired' => 0, 'revoked' => 0, 'failed' => 0];
 
 		foreach ($this->store->active() as $record) {
-			$closed = $this->closeOne(record: $record, today: $today);
-			if ($closed !== null) {
-				$counts[$closed]++;
-			}
-		}
+			$uuid = (string) ($record['uuid'] ?? '');
+			try {
+				$closed = $this->closeIfLapsed(record: $record, uuid: $uuid, today: $today);
+				if ($closed !== null) {
+					$counts[$closed]++;
+				}
+			} catch (Throwable $e) {
+				$this->logger->warning('A share record could not be closed', ['uuid' => $uuid, 'exception' => $e->getMessage()]);
+				$counts['failed']++;
+			}//end try
+		}//end foreach
 
 		return $counts;
 
 	}//end closeLapsed()
-
-	/**
-	 * Close one record, naming what happened to it; a failure is logged, not thrown.
-	 *
-	 * @param array<string, mixed> $record The active record.
-	 * @param string               $today  Today (YYYY-MM-DD).
-	 *
-	 * @return string|null 'expired', 'revoked' or 'failed'; null when the link still works.
-	 */
-	private function closeOne(array $record, string $today): ?string {
-		$uuid = (string) ($record['uuid'] ?? '');
-		try {
-			return $this->closeIfLapsed(record: $record, uuid: $uuid, today: $today);
-		} catch (Throwable $e) {
-			$this->logger->warning('A share record could not be closed', ['uuid' => $uuid, 'exception' => $e->getMessage()]);
-			return 'failed';
-		}
-
-	}//end closeOne()
 
 	/**
 	 * Close one active record when its link ran out or was removed in Files.
