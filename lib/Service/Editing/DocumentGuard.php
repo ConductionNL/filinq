@@ -290,16 +290,9 @@ class DocumentGuard {
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#3-refusals
 	 */
 	public function formatRefusal(File $file): ?string {
-		$mime = strtolower((string)$file->getMimeType());
-
-		if (str_contains($mime, 'pdf') === true) {
-			return 'A PDF is a final-form artefact. Filinq annotates and fills PDF forms but never '
-				. 'rewrites PDF content — a silently rewritten PDF is forgery-shaped.';
-		}
-
-		if (str_contains($mime, 'oasis.opendocument.database') === true) {
-			return 'An .odb is a database, not a document. It has no "edit a block" semantics and its '
-				. 'backing store is not a package.';
+		$byMime = $this->mimeRefusal(mime: strtolower((string)$file->getMimeType()));
+		if ($byMime !== null) {
+			return $byMime;
 		}
 
 		if ($this->carriesMacros(file: $file) === true) {
@@ -310,6 +303,27 @@ class DocumentGuard {
 
 		return null;
 	}//end formatRefusal()
+
+	/**
+	 * The refusal a MIME type alone earns, or null.
+	 *
+	 * @param string $mime The lower-cased MIME type.
+	 *
+	 * @return string|null A refusal message.
+	 */
+	private function mimeRefusal(string $mime): ?string {
+		if (str_contains($mime, 'pdf') === true) {
+			return 'A PDF is a final-form artefact. Filinq annotates and fills PDF forms but never '
+				. 'rewrites PDF content — a silently rewritten PDF is forgery-shaped.';
+		}
+
+		if (str_contains($mime, 'oasis.opendocument.database') === true) {
+			return 'An .odb is a database, not a document. It has no "edit a block" semantics and its '
+				. 'backing store is not a package.';
+		}
+
+		return null;
+	}//end mimeRefusal()
 
 	/**
 	 * Whether a package carries a VBA macro project.
