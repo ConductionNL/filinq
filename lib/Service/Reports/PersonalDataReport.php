@@ -158,14 +158,7 @@ class PersonalDataReport implements PersonalDataReportInterface {
 			return [];
 		}
 
-		$page = [];
-		foreach ((array) $ids as $id) {
-			if ((int) $id > $afterFileId) {
-				$page[] = (int) $id;
-			}
-		}
-
-		return $page;
+		return array_values(array_map(intval(...), array_filter((array) $ids, static fn (mixed $id): bool => (int) $id > $afterFileId)));
 
 	}//end page()
 

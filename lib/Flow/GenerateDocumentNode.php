@@ -312,22 +312,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function execute(FlowNodeCall $call): array {
-		$config = $call->config;
-
-		// A direct run was authorized against its SUBJECT only (the caller's
-		// update right on that object), so the document may land nowhere else:
-		// a configured register/schema/objectId is not honoured there.
-		$objectConfig = $config;
-		if (($call->context['triggeredBy'] ?? '') === self::DIRECT_TRIGGER) {
-			$objectConfig = [];
-		}
-
-		$step = [
-			'config' => $config,
-			'objectConfig' => $objectConfig,
-			'outputKey' => self::orDefault(value: (string)($config['output'] ?? ''), default: self::DEFAULT_OUTPUT),
-			'requestingApp' => self::orDefault(value: (string)($config['requestingApp'] ?? ''), default: self::DEFAULT_REQUESTING_APP),
-		];
+		$step = $this->stepOf(call: $call);
 
 		$out = [];
 		foreach ($call->items as $item) {
@@ -336,6 +321,32 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * The per-run settings every item shares.
+	 *
+	 * A direct run was authorized against its SUBJECT only (the caller's
+	 * update right on that object), so the document may land nowhere else:
+	 * a configured register/schema/objectId is not honoured there.
+	 *
+	 * @param FlowNodeCall $call The incoming call.
+	 *
+	 * @return array<string, mixed> The step: config, objectConfig, outputKey, requestingApp.
+	 */
+	private function stepOf(FlowNodeCall $call): array {
+		$config = $call->config;
+		$objectConfig = $config;
+		if (($call->context['triggeredBy'] ?? '') === self::DIRECT_TRIGGER) {
+			$objectConfig = [];
+		}
+
+		return [
+			'config' => $config,
+			'objectConfig' => $objectConfig,
+			'outputKey' => self::orDefault(value: (string)($config['output'] ?? ''), default: self::DEFAULT_OUTPUT),
+			'requestingApp' => self::orDefault(value: (string)($config['requestingApp'] ?? ''), default: self::DEFAULT_REQUESTING_APP),
+		];
+	}//end stepOf()
 
 	/**
 	 * One item with the document generated for it under the output key, and the rendered text under targetField.

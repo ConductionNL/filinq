@@ -52,6 +52,7 @@ namespace OCA\Filinq\Service\Editing;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use OCP\Files\Node;
 use OCP\IAppConfig;
 use RuntimeException;
 use Throwable;
@@ -663,12 +664,7 @@ class EditSessionService {
 			throw new RuntimeException('No acting user; document tools require a signed-in user.');
 		}
 
-		try {
-			$node = $this->rootFolder->getUserFolder($request->uid)->getFirstNodeById($fileId);
-		} catch (Throwable $e) {
-			throw new RuntimeException('Could not open file ' . $fileId . ': ' . $e->getMessage(), 0, $e);
-		}
-
+		$node = $this->nodeOf(uid: $request->uid, fileId: $fileId);
 		if (($node instanceof File) === false) {
 			throw new RuntimeException('File ' . $fileId . ' was not found in your files.');
 		}
@@ -677,6 +673,24 @@ class EditSessionService {
 
 		return $node;
 	}//end resolveFile()
+
+	/**
+	 * The node a user's file id names, or null when it names nothing in their files.
+	 *
+	 * @param string $uid    The acting user.
+	 * @param int    $fileId The file id.
+	 *
+	 * @return Node|null The node.
+	 *
+	 * @throws RuntimeException When the user's files cannot be opened.
+	 */
+	private function nodeOf(string $uid, int $fileId): ?Node {
+		try {
+			return $this->rootFolder->getUserFolder($uid)->getFirstNodeById($fileId);
+		} catch (Throwable $e) {
+			throw new RuntimeException('Could not open file ' . $fileId . ': ' . $e->getMessage(), 0, $e);
+		}
+	}//end nodeOf()
 
 	/**
 	 * Refuse a file the calling codec does not edit, naming the formats it does.
@@ -695,12 +709,9 @@ class EditSessionService {
 		// format" and told to convert itself — advice that would have destroyed
 		// the very cells the caller asked to edit.
 		$accepts = ($kind->supports ?? fn (string $extension): bool => $this->codecs->text->supports(extension: $extension));
-		$supported = ($kind->formats ?? '');
-		if ($supported === '') {
-			$supported = implode(', ', $this->codecs->text->supportedExtensions());
-		}
-
 		if ($accepts($file->getExtension()) === false) {
+			$supported = $this->supportedFormats(kind: $kind);
+
 			throw new RuntimeException(
 				sprintf(
 					'"%s" is not an editable document format. Editable formats are: %s. '
@@ -712,4 +723,20 @@ class EditSessionService {
 		}
 
 	}//end refuseUneditableFormat()
+
+	/**
+	 * The formats a codec edits, as a list for a refusal.
+	 *
+	 * @param DocumentKind|null $kind The codec kind, null for the text codec.
+	 *
+	 * @return string The comma-separated extensions.
+	 */
+	private function supportedFormats(?DocumentKind $kind): string {
+		$supported = ($kind->formats ?? '');
+		if ($supported === '') {
+			$supported = implode(', ', $this->codecs->text->supportedExtensions());
+		}
+
+		return $supported;
+	}//end supportedFormats()
 }//end class

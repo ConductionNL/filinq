@@ -124,19 +124,33 @@ class OfficeSourceGuard {
 
 		$path = tempnam(sys_get_temp_dir(), 'filinq-office-');
 		file_put_contents($path, $bytes);
-		$zip = new ZipArchive();
 		try {
-			if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-				return '';
-			}
-
-			$kind = $this->packageKind(zip: $zip);
-			$zip->close();
-			return $kind;
+			return $this->kindOfFile(path: $path);
 		} finally {
 			unlink($path);
 		}
 	}//end detectedKind()
+
+	/**
+	 * Which kind of office package a file on disk is.
+	 *
+	 * @param string $path The file path.
+	 *
+	 * @return string `docx`, `odt`, or '' when it does not open as an archive.
+	 *
+	 * @throws OfficeSourceRefusedException When the package carries macros.
+	 */
+	private function kindOfFile(string $path): string {
+		$zip = new ZipArchive();
+		if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+			return '';
+		}
+
+		$kind = $this->packageKind(zip: $zip);
+		$zip->close();
+
+		return $kind;
+	}//end kindOfFile()
 
 	/**
 	 * Which kind of office package an open archive is.

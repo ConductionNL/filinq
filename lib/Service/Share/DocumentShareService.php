@@ -461,10 +461,7 @@ class DocumentShareService implements DocumentShareServiceInterface {
 			fn (int $fileId): bool => $this->links->mayShare(fileId: $fileId, uid: $uid) === false
 		);
 		if ($refused !== []) {
-			throw new RuntimeException(
-				'Nextcloud does not let you share '.count($refused).' of the chosen documents by link',
-				403
-			);
+			throw new RuntimeException('Nextcloud does not let you share '.count($refused).' of the chosen documents by link', 403);
 		}
 
 		$labels = [];

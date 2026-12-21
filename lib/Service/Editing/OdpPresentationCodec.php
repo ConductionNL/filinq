@@ -85,20 +85,34 @@ class OdpPresentationCodec implements PresentationFamilyCodec {
 		$shapes = [];
 
 		foreach ($this->pages(xml: $xml) as $page) {
-			foreach ($this->regionsOf(page: $page['markup']) as $region => $markup) {
-				foreach ($this->framesIn(markup: $markup) as $frame) {
-					$shapes[] = [
-						'slide' => $page['name'],
-						'shape' => $frame['name'],
-						'region' => $region,
-						'text' => $frame['text'],
-					];
-				}
-			}
+			$shapes = array_merge($shapes, $this->shapesOfPage(page: $page));
 		}
 
 		return $shapes;
 	}//end readShapes()
+
+	/**
+	 * The text frames of one page, in region order.
+	 *
+	 * @param array<string, mixed> $page The page: its `name` and `markup`.
+	 *
+	 * @return array<int, array<string, mixed>> The frames, each with slide, shape, region and text.
+	 */
+	private function shapesOfPage(array $page): array {
+		$shapes = [];
+		foreach ($this->regionsOf(page: $page['markup']) as $region => $markup) {
+			foreach ($this->framesIn(markup: $markup) as $frame) {
+				$shapes[] = [
+					'slide' => $page['name'],
+					'shape' => $frame['name'],
+					'region' => $region,
+					'text' => $frame['text'],
+				];
+			}
+		}
+
+		return $shapes;
+	}//end shapesOfPage()
 
 	/**
 	 * Replace one frame's text.
