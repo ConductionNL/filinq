@@ -346,11 +346,28 @@ class PdfService implements PdfServiceInterface {
 	 * @spec openspec/specs/pdf-generation/spec.md
 	 */
 	private function buildMpdfConfig(string $tempDir, array $options): array {
-		$margins = $options['margin'] ?? [];
 		$isPdfA = ($options['pdfa'] ?? false) === true;
 
-		$config = [
-			'tempDir' => $tempDir,
+		$config = ['tempDir' => $tempDir] + $this->pageConfig(options: $options);
+
+		if ($isPdfA === true) {
+			$config = $this->withPdfaSettings(config: $config);
+		}
+
+		return $config;
+	}//end buildMpdfConfig()
+
+	/**
+	 * The page setup of the request: format, orientation and margins, each with its default.
+	 *
+	 * @param array<string, mixed> $options The request options.
+	 *
+	 * @return array<string, mixed> The mPDF page settings.
+	 */
+	private function pageConfig(array $options): array {
+		$margins = $options['margin'] ?? [];
+
+		return [
 			'format' => $options['format'] ?? 'A4',
 			'orientation' => $options['orientation'] ?? 'P',
 			'margin_top' => $margins['top'] ?? 15,
@@ -359,12 +376,7 @@ class PdfService implements PdfServiceInterface {
 			'margin_left' => $margins['left'] ?? 15,
 		];
 
-		if ($isPdfA === true) {
-			$config = $this->withPdfaSettings(config: $config);
-		}
-
-		return $config;
-	}//end buildMpdfConfig()
+	}//end pageConfig()
 
 	/**
 	 * Add the PDF/A-3b settings, and the embedded DejaVu font when its directory is there.

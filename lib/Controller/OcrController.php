@@ -249,7 +249,23 @@ class OcrController extends Controller {
 	 * @return JSONResponse The refusal.
 	 */
 	private function refused(int $fileId, string $reason): JSONResponse {
-		$answers = [
+		$answers = $this->refusalAnswers();
+		[$status, $message] = ($answers[$reason] ?? $answers[OcrRunServiceInterface::SKIP_FAILED]);
+
+		return new JSONResponse(
+			['fileId' => $fileId, 'ocrProcessed' => false, 'reason' => $reason, 'error' => $message, 'textLength' => 0],
+			$status
+		);
+
+	}//end refused()
+
+	/**
+	 * The status and translated message of each reason an OCR run was skipped.
+	 *
+	 * @return array<string, array{0: int, 1: string}> The status and message by reason.
+	 */
+	private function refusalAnswers(): array {
+		return [
 			OcrRunServiceInterface::SKIP_DISABLED => [Http::STATUS_CONFLICT, $this->l10n->t('OCR is switched off by an administrator.')],
 			OcrRunServiceInterface::SKIP_NO_TESSERACT => [
 				Http::STATUS_SERVICE_UNAVAILABLE,
@@ -259,14 +275,8 @@ class OcrController extends Controller {
 			OcrRunServiceInterface::SKIP_NO_TEXT => [Http::STATUS_OK, $this->l10n->t('OCR found no text in this file.')],
 			OcrRunServiceInterface::SKIP_FAILED => [Http::STATUS_INTERNAL_SERVER_ERROR, $this->l10n->t('OCR failed on this file.')],
 		];
-		[$status, $message] = ($answers[$reason] ?? $answers[OcrRunServiceInterface::SKIP_FAILED]);
 
-		return new JSONResponse(
-			['fileId' => $fileId, 'ocrProcessed' => false, 'reason' => $reason, 'error' => $message, 'textLength' => 0],
-			$status
-		);
-
-	}//end refused()
+	}//end refusalAnswers()
 
 	/**
 	 * The answer for a file the caller cannot open, the same as one that does not exist.
