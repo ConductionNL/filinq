@@ -134,7 +134,17 @@ class DocumentGuard {
 				. '(the document register is unreachable), so it is not edited.';
 		}
 
-		$reported = $this->liveStatus(matches: $matches);
+		return $this->signedMessage(reported: $this->liveStatus(matches: $matches));
+	}//end signatureRefusal()
+
+	/**
+	 * The refusal for a live signing request status.
+	 *
+	 * @param string|null $reported The live status, or null when none is live.
+	 *
+	 * @return string|null The refusal, or null when no signing request is live.
+	 */
+	private function signedMessage(?string $reported): ?string {
 		if ($reported === null) {
 			return null;
 		}
@@ -144,7 +154,7 @@ class DocumentGuard {
 			. 'Editing a document under signature invalidates the signature.',
 			$reported
 		);
-	}//end signatureRefusal()
+	}//end signedMessage()
 
 	/**
 	 * The status of the first signing request that is not cancelled.

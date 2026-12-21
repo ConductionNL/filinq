@@ -118,15 +118,7 @@ class DocumentShareStore {
 			return null;
 		}
 
-		try {
-			$row = $this->objects->resolve()->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA)
-			);
-		} catch (Throwable) {
-			return null;
-		}
-
+		$row = $this->fetchRow(uuid: $uuid);
 		if ($row === null) {
 			return null;
 		}
@@ -139,6 +131,24 @@ class DocumentShareStore {
 		return $record;
 
 	}//end find()
+
+	/**
+	 * The row OpenRegister holds for a uuid, or null when it cannot be read.
+	 *
+	 * @param string $uuid The record's uuid.
+	 *
+	 * @return mixed The row, or null.
+	 */
+	private function fetchRow(string $uuid): mixed {
+		try {
+			return $this->objects->resolve()->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA)
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end fetchRow()
 
 	/**
 	 * Every share record that is still active, for the job that closes them.

@@ -373,18 +373,7 @@ class VendorRenderOutcome {
 	 * @return array<string, mixed>|null The entry, its id under `id`.
 	 */
 	private function pendingEntry(string $jobId): ?array {
-		$found = $this->objects->resolve()->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => self::SCHEMA,
-					'vendorJobId' => $jobId,
-					'status' => VendorRenderService::STATUS_PENDING,
-				],
-				'limit' => 1,
-			],
-			_rbac: false
-		);
+		$found = $this->objects->resolve()->findAll(config: self::pendingQuery(jobId: $jobId), _rbac: false);
 
 		foreach ($found as $candidate) {
 			$row = self::rowOf(entry: $candidate);
@@ -399,6 +388,25 @@ class VendorRenderOutcome {
 		return null;
 
 	}//end pendingEntry()
+
+	/**
+	 * The findAll config that selects the pending entry of a job.
+	 *
+	 * @param string $jobId The integriq job id.
+	 *
+	 * @return array<string, mixed> The config.
+	 */
+	private static function pendingQuery(string $jobId): array {
+		return [
+			'filters' => [
+				'register' => self::REGISTER,
+				'schema' => self::SCHEMA,
+				'vendorJobId' => $jobId,
+				'status' => VendorRenderService::STATUS_PENDING,
+			],
+			'limit' => 1,
+		];
+	}//end pendingQuery()
 
 	/**
 	 * Write fields onto the entry.
