@@ -267,16 +267,29 @@ class VeraPdfService {
 		try {
 			$verdict = $this->parser->parse(json: $run['stdout']);
 		} catch (VeraPdfException $e) {
-			throw new VeraPdfException(
-				reason: VeraPdfException::REASON_FAILED,
-				message: $e->getMessage() . ' (exit code ' . $run['exitCode'] . ')',
-				previous: $e
-			);
+			throw $this->unreadable(error: $e, exitCode: $run['exitCode']);
 		}
 
 		return $verdict;
 
 	}//end verdictOf()
+
+	/**
+	 * The failure for output veraPDF wrote but the parser could not read.
+	 *
+	 * @param VeraPdfException $error    What the parser refused with.
+	 * @param mixed            $exitCode The process exit code.
+	 *
+	 * @return VeraPdfException The failure, carrying the exit code.
+	 */
+	private function unreadable(VeraPdfException $error, mixed $exitCode): VeraPdfException {
+		return new VeraPdfException(
+			reason: VeraPdfException::REASON_FAILED,
+			message: $error->getMessage() . ' (exit code ' . $exitCode . ')',
+			previous: $error
+		);
+
+	}//end unreadable()
 
 	/**
 	 * The command line for one run.
