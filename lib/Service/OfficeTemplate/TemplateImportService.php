@@ -437,7 +437,12 @@ class TemplateImportService implements TemplateImportServiceInterface {
 	 */
 	private function importFragment(array $job, array $entry): array {
 		$fragment = $this->fragments->create(
-			data: ['name' => $entry['title'], 'slug' => $this->slug(title: $entry['title']), 'content' => $this->plainText(entry: $entry), 'namespace' => $job['namespace']]
+			data: [
+				'name' => $entry['title'],
+				'slug' => $this->slug(title: $entry['title']),
+				'content' => $this->plainText(entry: $entry),
+				'namespace' => $job['namespace'],
+			]
 		);
 
 		return [
