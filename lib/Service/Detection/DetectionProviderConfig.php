@@ -283,15 +283,7 @@ class DetectionProviderConfig implements DetectionProviderConfigInterface {
 	 * @throws InvalidArgumentException When a field is invalid.
 	 */
 	private function writesFor(array $data): array {
-		$writes = [];
-
-		if (array_key_exists('provider', $data) === true) {
-			$writes[self::KEY_PROVIDER] = $this->updatedProviderMap(data: $data);
-		}
-
-		if (array_key_exists('endpoint', $data) === true) {
-			$writes[self::KEY_ENDPOINT] = $this->validEndpoint(value: $data['endpoint']);
-		}
+		$writes = $this->routingWrites(data: $data);
 
 		if (array_key_exists('agentflow', $data) === true) {
 			$writes[self::KEY_AGENTFLOW] = self::validAgentflow(value: $data['agentflow']);
@@ -303,6 +295,29 @@ class DetectionProviderConfig implements DetectionProviderConfigInterface {
 
 		return $writes;
 	}//end writesFor()
+
+	/**
+	 * The provider and endpoint writes a payload asks for.
+	 *
+	 * @param array<string, mixed> $data The submitted fields.
+	 *
+	 * @return array<string, string> Config key to value.
+	 *
+	 * @throws InvalidArgumentException When a field is invalid.
+	 */
+	private function routingWrites(array $data): array {
+		$writes = [];
+
+		if (array_key_exists('provider', $data) === true) {
+			$writes[self::KEY_PROVIDER] = $this->updatedProviderMap(data: $data);
+		}
+
+		if (array_key_exists('endpoint', $data) === true) {
+			$writes[self::KEY_ENDPOINT] = $this->validEndpoint(value: $data['endpoint']);
+		}
+
+		return $writes;
+	}//end routingWrites()
 
 	/**
 	 * An agentflow reference as stored.
