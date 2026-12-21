@@ -710,10 +710,7 @@ class EditSessionService {
 		// the very cells the caller asked to edit.
 		$accepts = ($kind->supports ?? fn (string $extension): bool => $this->codecs->text->supports(extension: $extension));
 		if ($accepts($file->getExtension()) === false) {
-			$supported = ($kind->formats ?? '');
-			if ($supported === '') {
-				$supported = implode(', ', $this->codecs->text->supportedExtensions());
-			}
+			$supported = $this->supportedFormats(kind: $kind);
 
 			throw new RuntimeException(
 				sprintf(
@@ -726,4 +723,20 @@ class EditSessionService {
 		}
 
 	}//end refuseUneditableFormat()
+
+	/**
+	 * The formats a codec edits, as a list for a refusal.
+	 *
+	 * @param DocumentKind|null $kind The codec kind, null for the text codec.
+	 *
+	 * @return string The comma-separated extensions.
+	 */
+	private function supportedFormats(?DocumentKind $kind): string {
+		$supported = ($kind->formats ?? '');
+		if ($supported === '') {
+			$supported = implode(', ', $this->codecs->text->supportedExtensions());
+		}
+
+		return $supported;
+	}//end supportedFormats()
 }//end class

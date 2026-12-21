@@ -234,12 +234,23 @@ class TemplateImportService implements TemplateImportServiceInterface {
 			return $this->failedToRead(job: $job, error: $e);
 		}
 
-		$job = $this->importAll(job: $job, entries: $entries);
-		$job['status'] = 'completed';
+		return $this->finish(job: $this->importAll(job: $job, entries: $entries), status: 'completed');
+	}//end run()
+
+	/**
+	 * Close the job with a final status and its finish time, and save it.
+	 *
+	 * @param array<string, mixed> $job    The job.
+	 * @param string               $status The final status.
+	 *
+	 * @return array<string, mixed> The saved job.
+	 */
+	private function finish(array $job, string $status): array {
+		$job['status'] = $status;
 		$job['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 
 		return $this->save(job: $job);
-	}//end run()
+	}//end finish()
 
 	/**
 	 * Mark the job running, with its counters and report reset, and save it.
@@ -266,10 +277,9 @@ class TemplateImportService implements TemplateImportServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005
 	 */
 	private function failedToRead(array $job, Throwable $error): array {
-		$job['status'] = 'failed';
 		$job['report'][] = ['file' => '', 'status' => 'failed', 'reason' => 'The import source could not be read: '.$error->getMessage()];
-		$job['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		return $this->save(job: $job);
+
+		return $this->finish(job: $job, status: 'failed');
 
 	}//end failedToRead()
 
@@ -428,6 +438,23 @@ class TemplateImportService implements TemplateImportServiceInterface {
 	}//end plainText()
 
 	/**
+	 * The fields a fragment is created with.
+	 *
+	 * @param array<string, mixed> $job   The job.
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed> The fragment data.
+	 */
+	private function fragmentData(array $job, array $entry): array {
+		return [
+			'name' => $entry['title'],
+			'slug' => $this->slug(title: $entry['title']),
+			'content' => $this->plainText(entry: $entry),
+			'namespace' => $job['namespace'],
+		];
+	}//end fragmentData()
+
+	/**
 	 * Import one text fragment.
 	 *
 	 * @param array<string, mixed> $job   The job.
@@ -436,14 +463,7 @@ class TemplateImportService implements TemplateImportServiceInterface {
 	 * @return array<string, mixed> The report row.
 	 */
 	private function importFragment(array $job, array $entry): array {
-		$fragment = $this->fragments->create(
-			data: [
-				'name' => $entry['title'],
-				'slug' => $this->slug(title: $entry['title']),
-				'content' => $this->plainText(entry: $entry),
-				'namespace' => $job['namespace'],
-			]
-		);
+		$fragment = $this->fragments->create(data: $this->fragmentData(job: $job, entry: $entry));
 
 		return [
 			'file' => $entry['name'],
