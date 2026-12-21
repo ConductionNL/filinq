@@ -212,6 +212,28 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 	 * @throws RuntimeException When the snapshot cannot be read or holds no grounds.
 	 */
 	private function fromSnapshot(bool $withRetired): array {
+		$snapshot = $this->readSnapshot();
+		$grounds = array_values(
+			array_filter(
+				$snapshot['grounds'],
+				static fn (mixed $ground): bool => is_array($ground) === true && ($withRetired === true || ($ground['status'] ?? '') === 'active')
+			)
+		);
+		if ($grounds === []) {
+			throw new RuntimeException('The Woo refusal grounds snapshot holds no active grounds.');
+		}
+
+		return ['source' => 'snapshot', 'version' => (string)($snapshot['version'] ?? ''), 'grounds' => $grounds];
+	}//end fromSnapshot()
+
+	/**
+	 * Read and decode the shipped snapshot file.
+	 *
+	 * @return array<string, mixed> The decoded snapshot, with a `grounds` list.
+	 *
+	 * @throws RuntimeException When the snapshot cannot be read.
+	 */
+	private function readSnapshot(): array {
 		$snapshot = null;
 		$path = ($this->snapshotPath ?? self::SNAPSHOT);
 		if (is_readable($path) === true) {
@@ -225,16 +247,6 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 			throw new RuntimeException('The Woo refusal grounds snapshot cannot be read.');
 		}
 
-		$grounds = array_values(
-			array_filter(
-				$snapshot['grounds'],
-				static fn (mixed $ground): bool => is_array($ground) === true && ($withRetired === true || ($ground['status'] ?? '') === 'active')
-			)
-		);
-		if ($grounds === []) {
-			throw new RuntimeException('The Woo refusal grounds snapshot holds no active grounds.');
-		}
-
-		return ['source' => 'snapshot', 'version' => (string)($snapshot['version'] ?? ''), 'grounds' => $grounds];
-	}//end fromSnapshot()
+		return $snapshot;
+	}//end readSnapshot()
 }//end class

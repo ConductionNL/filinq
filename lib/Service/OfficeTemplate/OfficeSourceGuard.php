@@ -162,22 +162,11 @@ class OfficeSourceGuard {
 	 * @throws OfficeSourceRefusedException When the package carries macros.
 	 */
 	private function packageKind(ZipArchive $zip): string {
-		for ($index = 0; $index < $zip->numFiles; $index++) {
-			$name = (string) $zip->getNameIndex($index);
-			if (strcasecmp(basename($name), 'vbaProject.bin') === 0) {
-				throw new OfficeSourceRefusedException(
-					message: 'The file contains macros, which a template may not carry.',
-					reason: OfficeSourceRefusedException::REASON_MACRO
-				);
-			}
-		}
+		$this->assertNoMacroProject(zip: $zip);
 
 		$contentTypes = $zip->getFromName('[Content_Types].xml');
 		if (is_string($contentTypes) === true && stripos($contentTypes, 'macroEnabled') !== false) {
-			throw new OfficeSourceRefusedException(
-				message: 'The file contains macros, which a template may not carry.',
-				reason: OfficeSourceRefusedException::REASON_MACRO
-			);
+			throw $this->macroRefusal();
 		}
 
 		if (is_string($contentTypes) === true && $zip->locateName('word/document.xml') !== false) {
@@ -190,4 +179,34 @@ class OfficeSourceGuard {
 
 		return '';
 	}//end packageKind()
+
+	/**
+	 * Refuse a package that ships a VBA project.
+	 *
+	 * @param ZipArchive $zip The open package.
+	 *
+	 * @return void
+	 *
+	 * @throws OfficeSourceRefusedException When the package carries a `vbaProject.bin`.
+	 */
+	private function assertNoMacroProject(ZipArchive $zip): void {
+		for ($index = 0; $index < $zip->numFiles; $index++) {
+			$name = (string) $zip->getNameIndex($index);
+			if (strcasecmp(basename($name), 'vbaProject.bin') === 0) {
+				throw $this->macroRefusal();
+			}
+		}
+	}//end assertNoMacroProject()
+
+	/**
+	 * The refusal for a package that carries macros.
+	 *
+	 * @return OfficeSourceRefusedException The refusal.
+	 */
+	private function macroRefusal(): OfficeSourceRefusedException {
+		return new OfficeSourceRefusedException(
+			message: 'The file contains macros, which a template may not carry.',
+			reason: OfficeSourceRefusedException::REASON_MACRO
+		);
+	}//end macroRefusal()
 }//end class
