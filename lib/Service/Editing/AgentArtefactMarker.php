@@ -170,11 +170,22 @@ class AgentArtefactMarker {
 			throw new RuntimeException('Could not read the agent-authored tag: ' . $e->getMessage(), 0, $e);
 		}
 
+		return $this->createOrReread();
+
+	}//end resolveTag()
+
+	/**
+	 * Create the tag, or re-read it when another request won the race to create it.
+	 *
+	 * @return string The system tag id.
+	 *
+	 * @throws RuntimeException When the tag can be neither created nor re-read.
+	 */
+	private function createOrReread(): string {
 		try {
 			return $this->tagManager->createTag(self::TAG_NAME, true, true)->getId();
 		} catch (Throwable $e) {
-			// Another request may have created it in between; a lost race is not
-			// a failure, so re-read before giving up.
+			// A lost race is not a failure, so re-read before giving up.
 			try {
 				return $this->tagManager->getTag(self::TAG_NAME, true, true)->getId();
 			} catch (Throwable) {
@@ -182,5 +193,5 @@ class AgentArtefactMarker {
 			}
 		}
 
-	}//end resolveTag()
+	}//end createOrReread()
 }//end class

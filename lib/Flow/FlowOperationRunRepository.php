@@ -211,6 +211,25 @@ class FlowOperationRunRepository {
 	 * @throws RuntimeException When the store cannot be read.
 	 */
 	private function search(array $filters): array {
+		$runs = [];
+		foreach ($this->fetchRows(filters: $filters) as $result) {
+			$runs[] = $this->storedFields(row: $result);
+		}
+
+		return $runs;
+
+	}//end search()
+
+	/**
+	 * The raw rows the store holds for the filters.
+	 *
+	 * @param array<string, mixed> $filters The filters.
+	 *
+	 * @return array<int|string, mixed> The rows.
+	 *
+	 * @throws RuntimeException When the store cannot be read.
+	 */
+	private function fetchRows(array $filters): array {
 		try {
 			$results = $this->objectResolver->slugSearch(_rbac: false, _multitenancy: false)->search(
 				register: IntakeRepositoryInterface::REGISTER,
@@ -225,12 +244,7 @@ class FlowOperationRunRepository {
 			);
 		}
 
-		$runs = [];
-		foreach ((array) $results as $result) {
-			$runs[] = $this->storedFields(row: $result);
-		}
+		return (array) $results;
 
-		return $runs;
-
-	}//end search()
+	}//end fetchRows()
 }//end class
