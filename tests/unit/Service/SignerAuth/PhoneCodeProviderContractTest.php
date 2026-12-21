@@ -176,6 +176,23 @@ class PhoneCodeProviderContractTest extends SignerAuthProviderContractTestCase {
 	}//end foreignCallback()
 
 	/**
+	 * The text message is the signer's code, six digits zero padded, and how long it stays valid.
+	 *
+	 * @return void
+	 */
+	public function testTheTextMessageCarriesTheCodeAndItsValidity(): void {
+		$this->provider()->initiateAuthentication($this->context());
+
+		$code = $this->sentCode();
+		$this->assertMatchesRegularExpression('/^\d{6}$/', $code);
+		$this->assertSame(
+			'Your signing code is ' . $code . '. It is valid for ' . intdiv(PhoneCodeProvider::TTL_SECONDS, 60) . ' minutes.',
+			$this->texts[0][1]
+		);
+
+	}//end testTheTextMessageCarriesTheCodeAndItsValidity()
+
+	/**
 	 * The right code is accepted once; the evidence names the phone code and keeps neither code nor number.
 	 *
 	 * @return void
