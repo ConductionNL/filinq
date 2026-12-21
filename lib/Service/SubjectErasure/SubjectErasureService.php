@@ -36,6 +36,18 @@ use OCP\AppFramework\Utility\ITimeFactory;
 class SubjectErasureService implements SubjectErasureServiceInterface {
 
 	/**
+	 * What every new erasure request starts with, after the fields the caller supplies.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const FRESH_REQUEST = [
+		'status' => 'received',
+		'progress' => ['documentsTotal' => 0, 'documentsDone' => 0, 'lastDocument' => '', 'occurrencesErased' => 0],
+		'excluded' => [],
+		'results' => [],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SubjectErasureAuthority   $authority   Who may act.
@@ -181,11 +193,7 @@ class SubjectErasureService implements SubjectErasureServiceInterface {
 			'requester' => mb_substr(trim((string) ($input['requester'] ?? $userId)), 0, 255),
 			'requestedAt' => $now->format(format: DateTimeInterface::ATOM),
 			'dueAt' => $this->dueAt(input: (string) ($input['dueAt'] ?? ''), from: new DateTimeImmutable($now->format(format: DateTimeInterface::ATOM))),
-			'status' => 'received',
-			'progress' => ['documentsTotal' => 0, 'documentsDone' => 0, 'lastDocument' => '', 'occurrencesErased' => 0],
-			'excluded' => [],
-			'results' => [],
-		];
+		] + self::FRESH_REQUEST;
 	}//end receivedRow()
 
 	/**
