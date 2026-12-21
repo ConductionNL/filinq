@@ -311,19 +311,32 @@ class OfficeTemplateFiller {
 			}
 
 			$slug = trim(substr($tag, strlen(self::FRAGMENT_PREFIX)));
-			$text = sprintf(self::MISSING_FRAGMENT, $slug);
-			if (isset($run->fragments[$slug]) === false) {
-				$run->warnings[] = 'Text fragment "'.$slug.'" does not exist; a marker is shown in its place.';
-			}
-
-			if (isset($run->fragments[$slug]) === true) {
-				$text = $this->fillFragmentText(text: $run->fragments[$slug], run: $run);
-				$run->fragmentsUsed[] = $slug;
-			}
-
+			$text = $this->fragmentText(run: $run, slug: $slug);
 			$run->processor->setValue($tag, $this->escape(value: $text));
 		}
 	}//end fillFragments()
+
+	/**
+	 * The filled text of one fragment, or a marker (and a warning) when it does not exist.
+	 *
+	 * @param OfficeFillRun $run  The fill.
+	 * @param string        $slug The fragment's slug.
+	 *
+	 * @return string The text.
+	 */
+	private function fragmentText(OfficeFillRun $run, string $slug): string {
+		if (isset($run->fragments[$slug]) === false) {
+			$run->warnings[] = 'Text fragment "'.$slug.'" does not exist; a marker is shown in its place.';
+
+			return sprintf(self::MISSING_FRAGMENT, $slug);
+		}
+
+		$text = $this->fillFragmentText(text: $run->fragments[$slug], run: $run);
+		$run->fragmentsUsed[] = $slug;
+
+		return $text;
+
+	}//end fragmentText()
 
 	/**
 	 * Repeat every `${name}`…`${/name}` block once per item of its list.
