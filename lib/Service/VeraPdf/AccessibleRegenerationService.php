@@ -187,23 +187,14 @@ class AccessibleRegenerationService implements AccessibleRegenerationServiceInte
 	 */
 	public function regenerate(File $file, string $userId): array {
 		$fileId = (int) $file->getId();
-		$provenance = $this->provenanceOf(fileId: $fileId);
-		if ($provenance === null) {
-			throw new AccessibleRegenerationRefused(reason: self::NOT_GENERATED);
-		}
-
-		$copy = $this->render(provenance: $provenance, userId: $userId);
+		$copy   = $this->render(provenance: $this->requiredProvenance(fileId: $fileId), userId: $userId);
 		$report = $this->conformance->checkBytes(bytes: $copy, fileId: $fileId, trigger: AccessibilityConformanceService::TRIGGER_GENERATION);
 		if ($report['compliant'] !== true) {
 			// The copy is discarded; the original, its version and its report stay.
 			return ['replaced' => false, 'report' => $report];
 		}
 
-		try {
-			$file->putContent($copy);
-		} catch (Throwable $e) {
-			throw new RuntimeException(message: 'The accessible copy could not be stored: ' . $e->getMessage(), code: 0, previous: $e);
-		}
+		$this->storeCopy(file: $file, copy: $copy);
 
 		$stored = $this->conformance->store(report: $report);
 		$this->tagger->tag(fileId: $fileId, verdict: PdfUaVerdictTagger::CONFORM);
@@ -211,6 +202,42 @@ class AccessibleRegenerationService implements AccessibleRegenerationServiceInte
 		return ['replaced' => true, 'report' => $stored];
 
 	}//end regenerate()
+
+	/**
+	 * The provenance of a generated file.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return array{templateId: string, templateVersion: int|null, dataRefs: array<int, mixed>} The generation.
+	 *
+	 * @throws AccessibleRegenerationRefused When Filinq did not generate the PDF.
+	 */
+	private function requiredProvenance(int $fileId): array {
+		$provenance = $this->provenanceOf(fileId: $fileId);
+		if ($provenance === null) {
+			throw new AccessibleRegenerationRefused(reason: self::NOT_GENERATED);
+		}
+
+		return $provenance;
+	}//end requiredProvenance()
+
+	/**
+	 * Store the accessible copy as the file's new version.
+	 *
+	 * @param File   $file The PDF.
+	 * @param string $copy The accessible bytes.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the copy cannot be stored.
+	 */
+	private function storeCopy(File $file, string $copy): void {
+		try {
+			$file->putContent($copy);
+		} catch (Throwable $e) {
+			throw new RuntimeException(message: 'The accessible copy could not be stored: ' . $e->getMessage(), code: 0, previous: $e);
+		}
+	}//end storeCopy()
 
 	/**
 	 * Render the generation again through the tagged output path.
@@ -223,6 +250,47 @@ class AccessibleRegenerationService implements AccessibleRegenerationServiceInte
 	 * @throws RuntimeException When rendering fails or gives no PDF.
 	 */
 	private function render(array $provenance, string $userId): string {
+		$result  = $this->generate(provenance: $provenance, options: self::renderOptions(provenance: $provenance, userId: $userId));
+		$content = (string) ($result['content'] ?? '');
+		if (str_starts_with($content, '%PDF') === false) {
+			throw new RuntimeException(message: 'The document could not be generated again as a PDF.');
+		}
+
+		return $content;
+
+	}//end render()
+
+	/**
+	 * Run the generation again.
+	 *
+	 * @param array{templateId: string, templateVersion: int|null, dataRefs: array<int, mixed>} $provenance The generation.
+	 * @param array<string, mixed>                                                              $options    The generation options.
+	 *
+	 * @return array<string, mixed> The generation result.
+	 *
+	 * @throws RuntimeException When the generation fails.
+	 */
+	private function generate(array $provenance, array $options): array {
+		try {
+			return $this->documents->generateDocument(
+				templateId: $provenance['templateId'],
+				dataRefs: $provenance['dataRefs'],
+				options: $options
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException(message: 'The document could not be generated again: ' . $e->getMessage(), code: 0, previous: $e);
+		}
+	}//end generate()
+
+	/**
+	 * The generation options for the tagged output path.
+	 *
+	 * @param array{templateId: string, templateVersion: int|null, dataRefs: array<int, mixed>} $provenance The generation.
+	 * @param string                                                                            $userId     Who asked.
+	 *
+	 * @return array<string, mixed> The options.
+	 */
+	private static function renderOptions(array $provenance, string $userId): array {
 		$options = [
 			'format' => 'pdf',
 			'userId' => $userId,
@@ -232,22 +300,6 @@ class AccessibleRegenerationService implements AccessibleRegenerationServiceInte
 			$options['templateVersion'] = $provenance['templateVersion'];
 		}
 
-		try {
-			$result = $this->documents->generateDocument(
-				templateId: $provenance['templateId'],
-				dataRefs: $provenance['dataRefs'],
-				options: $options
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(message: 'The document could not be generated again: ' . $e->getMessage(), code: 0, previous: $e);
-		}
-
-		$content = (string) ($result['content'] ?? '');
-		if (str_starts_with($content, '%PDF') === false) {
-			throw new RuntimeException(message: 'The document could not be generated again as a PDF.');
-		}
-
-		return $content;
-
-	}//end render()
+		return $options;
+	}//end renderOptions()
 }//end class
