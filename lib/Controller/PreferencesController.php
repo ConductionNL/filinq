@@ -191,17 +191,53 @@ class PreferencesController extends Controller {
 			return null;
 		}
 
+		return $this->valuesOf(uid: $user->getUID());
+	}//end storedPreferences()
+
+	/**
+	 * The non-empty stored preferences of one user, by key.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return array<string, string> The stored values by key.
+	 */
+	private function valuesOf(string $uid): array {
 		$values = [];
-		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: $this->appName) as $stored) {
-			$key   = substr($stored, offset: 5);
-			$value = $this->config->getUserValue(userId: $user->getUID(), appName: $this->appName, key: $stored, default: '');
-			if (str_starts_with($stored, 'pref_') === true && $key !== '' && $this->sanitizeKey(key: $key) === $key && $value !== '') {
+		foreach ($this->config->getUserKeys(userId: $uid, appName: $this->appName) as $stored) {
+			$key = $this->preferenceKey(stored: $stored);
+			if ($key === '') {
+				continue;
+			}
+
+			$value = $this->config->getUserValue(userId: $uid, appName: $this->appName, key: $stored, default: '');
+			if ($value !== '') {
 				$values[$key] = $value;
 			}
 		}
 
 		return $values;
-	}//end storedPreferences()
+	}//end valuesOf()
+
+	/**
+	 * The preference key behind a stored config key.
+	 *
+	 * @param string $stored The stored config key.
+	 *
+	 * @return string The key without `pref_`, or '' when it is not a well-formed preference key.
+	 */
+	private function preferenceKey(string $stored): string {
+		if (str_starts_with($stored, 'pref_') === false) {
+			return '';
+		}
+
+		$key = substr($stored, offset: 5);
+
+		if ($this->sanitizeKey(key: $key) !== $key) {
+			return '';
+		}
+
+		return $key;
+	}//end preferenceKey()
 
 	/**
 	 * Reduce a caller-supplied key to a safe, bounded storage key.
