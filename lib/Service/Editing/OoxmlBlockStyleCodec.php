@@ -114,6 +114,24 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 			$properties .= sprintf('<w:pStyle w:val="Heading%d"/>', $heading);
 		}
 
+		$properties .= $this->flagMarkup(style: $style);
+
+		if (isset($style['alignment']) === true) {
+			$properties .= sprintf('<w:jc w:val="%s"/>', self::ALIGNMENTS[(string)$style['alignment']]);
+		}
+
+		return $properties;
+	}//end paragraphAdditions()
+
+	/**
+	 * The markup of the on/off paragraph flags: a list item, and a page break before.
+	 *
+	 * @param array $style The style properties.
+	 *
+	 * @return string The property markup.
+	 */
+	private function flagMarkup(array $style): string {
+		$properties = '';
 		if (($style['list'] ?? false) === true) {
 			$properties .= '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>';
 		}
@@ -122,12 +140,9 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 			$properties .= '<w:pageBreakBefore/>';
 		}
 
-		if (isset($style['alignment']) === true) {
-			$properties .= sprintf('<w:jc w:val="%s"/>', self::ALIGNMENTS[(string)$style['alignment']]);
-		}
-
 		return $properties;
-	}//end paragraphAdditions()
+
+	}//end flagMarkup()
 
 	/**
 	 * The paragraph properties this style REMOVES.
