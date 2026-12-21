@@ -80,14 +80,7 @@ class PackagePartIo {
 				throw new RuntimeException('The file is not a readable document package.');
 			}
 
-			$names = [];
-			for ($i = 0; $i < $zip->numFiles; $i++) {
-				$name = $zip->getNameIndex($i);
-				if ($name !== false) {
-					$names[] = $name;
-				}
-			}
-
+			$names = $this->entryNames(zip: $zip);
 			$zip->close();
 
 			return $names;
@@ -97,6 +90,25 @@ class PackagePartIo {
 			}
 		}
 	}//end listParts()
+
+	/**
+	 * The entry names of an open ZIP archive, in archive order.
+	 *
+	 * @param ZipArchive $zip The open archive.
+	 *
+	 * @return array<int, string> The names.
+	 */
+	private function entryNames(ZipArchive $zip): array {
+		$names = [];
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$name = $zip->getNameIndex($i);
+			if ($name !== false) {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end entryNames()
 
 	/**
 	 * Read one entry from a ZIP package.
