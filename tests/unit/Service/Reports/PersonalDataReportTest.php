@@ -123,6 +123,24 @@ class PersonalDataReportTest extends TestCase {
 	}//end testTheScanWalksEveryPage()
 
 	/**
+	 * A listing that answers an id at or below the cursor is not believed: only ids above it count.
+	 *
+	 * @return void
+	 */
+	public function testAnIdAtOrBelowTheCursorIsNotListed(): void {
+		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper->method('findFileIdsWithEntities')->willReturn([0, 3]);
+		$stats = $this->stats(mapper: $mapper);
+		$stats->method('entityCountsByType')->willReturn(['PERSON' => 1]);
+		$links = $this->createMock(AnonymizationLinkReader::class);
+
+		$report = (new PersonalDataReport($stats, $this->files(readable: [0, 3]), $links, $this->createMock(LoggerInterface::class)))->forReader();
+
+		$this->assertSame([3], array_column($report['results'], 'fileId'));
+
+	}//end testAnIdAtOrBelowTheCursorIsNotListed()
+
+	/**
 	 * The report stops at the row cap and says it was truncated.
 	 *
 	 * @return void
