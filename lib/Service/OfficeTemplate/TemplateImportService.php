@@ -371,10 +371,23 @@ class TemplateImportService implements TemplateImportServiceInterface {
 		}
 
 		$created = $this->templates->create(fields: $fields, fileName: $entry['fileName'], bytes: (string) $entry['bytes']);
+
+		return $this->templateRow(name: (string) $entry['name'], created: $created);
+	}//end importTemplate()
+
+	/**
+	 * The report row of one imported template.
+	 *
+	 * @param string               $name    The entry's file name.
+	 * @param array<string, mixed> $created What the template service answered.
+	 *
+	 * @return array<string, mixed> The report row.
+	 */
+	private function templateRow(string $name, array $created): array {
 		$unknown = array_values((array) ($created['tagReport']['unknown'] ?? []));
 
 		return [
-			'file' => $entry['name'],
+			'file' => $name,
 			'status' => 'imported',
 			'kind' => 'template',
 			'id' => (string) ($created['template']['id'] ?? ''),
@@ -383,7 +396,7 @@ class TemplateImportService implements TemplateImportServiceInterface {
 			'unknown' => $unknown,
 			'converted' => $created['converted'],
 		];
-	}//end importTemplate()
+	}//end templateRow()
 
 	/**
 	 * Import one text fragment.

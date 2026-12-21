@@ -407,6 +407,8 @@ class SubjectErasureRunTest extends TestCase {
 		$this->assertSame('completed', $outcome['request']['status']);
 		$this->assertSame($erasedFirst, $this->files[11]['content']);
 		$this->assertStringNotContainsString(self::PERSON, $this->files[12]['content']);
+		$started = array_values(array_filter($this->auditEntries, static fn (array $entry): bool => $entry[0] === SubjectErasureAudit::ACTION_RUN_STARTED));
+		$this->assertSame('11', end($started)[2]['resumeAt']);
 
 	}//end testAStoppedRunSaysWhereAndResumes()
 

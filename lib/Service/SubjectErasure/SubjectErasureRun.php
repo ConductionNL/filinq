@@ -125,16 +125,29 @@ class SubjectErasureRun implements SubjectErasureRunInterface {
 			$request['results'] = [];
 		}
 
+		$this->recordStart(uuid: $uuid, userId: $userId, progress: $progress);
+
+		return [$request, $progress];
+
+	}//end start()
+
+	/**
+	 * Audit that a run started, with where it resumes.
+	 *
+	 * @param string               $uuid     The request uuid.
+	 * @param string               $userId   The acting user.
+	 * @param array<string, mixed> $progress The progress the run resumes from.
+	 *
+	 * @return void
+	 */
+	private function recordStart(string $uuid, string $userId, array $progress): void {
 		$this->audit->record(
 			requestUuid: $uuid,
 			action: SubjectErasureAudit::ACTION_RUN_STARTED,
 			userId: $userId,
 			details: ['resumeAt' => (string) ($progress['lastDocument'] ?? '')]
 		);
-
-		return [$request, $progress];
-
-	}//end start()
+	}//end recordStart()
 
 	/**
 	 * Erase document by document from where the run stands, saving progress after each one.
