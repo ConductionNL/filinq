@@ -49,6 +49,13 @@ use OCA\Filinq\Kernel\Contracts\IntakeNotificationReachInterface;
  */
 class IntakeNotificationReach implements IntakeNotificationReachInterface {
 
+	private const WARNING_NO_FAILURES = 'Nobody is in "%s", so if a document cannot be read tonight, no one will be told. Add at '
+		.'least one person to that group.';
+
+	private const WARNING_WITH_FAILURES = '%d document(s) could not be read, and nobody is in "%s", so no one was told. You are seeing '
+		.'this because you opened the inbox, not because anybody was notified. Add at least one '
+		.'person to that group.';
+
 	/**
 	 * What the inbox shows about who will be told.
 	 *
@@ -125,19 +132,9 @@ class IntakeNotificationReach implements IntakeNotificationReachInterface {
 	 */
 	private function unstaffedWarning(int $failureCount): string {
 		if ($failureCount === 0) {
-			return sprintf(
-				'Nobody is in "%s", so if a document cannot be read tonight, no one will be told. Add at '
-				.'least one person to that group.',
-				self::GROUP
-			);
+			return sprintf(self::WARNING_NO_FAILURES, self::GROUP);
 		}
 
-		return sprintf(
-			'%d document(s) could not be read, and nobody is in "%s", so no one was told. You are seeing '
-			.'this because you opened the inbox, not because anybody was notified. Add at least one '
-			.'person to that group.',
-			$failureCount,
-			self::GROUP
-		);
+		return sprintf(self::WARNING_WITH_FAILURES, $failureCount, self::GROUP);
 	}//end unstaffedWarning()
 }//end class
