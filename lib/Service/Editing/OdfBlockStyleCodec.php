@@ -208,26 +208,49 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 		$level = (int)$style['heading'];
 
 		if ($level > 0) {
-			$markup = preg_replace('/^<text:p\b/', '<text:h', $markup, 1);
-			$markup = preg_replace('/<\/text:p>$/', '</text:h>', $markup, 1);
-			$markup = preg_replace('/\s+text:outline-level="\d+"/', '', $markup, 1);
-
-			return (string)preg_replace(
-				'/^<text:h\b/',
-				sprintf('<text:h text:outline-level="%d"', $level),
-				$markup,
-				1
-			);
+			return $this->promoteToHeading(markup: $markup, level: $level);
 		}
 
-		// A heading of 0 demotes back to a paragraph. Switching a property off is a
-		// removal, not an absence — leaving text:h in place would report the
-		// restyle as applied and change nothing.
+		return $this->demoteToParagraph(markup: $markup);
+	}//end applyOdfHeading()
+
+	/**
+	 * Turn a paragraph into a heading of the given outline level.
+	 *
+	 * @param string $markup The block markup.
+	 * @param int    $level  The outline level, above 0.
+	 *
+	 * @return string The heading markup.
+	 */
+	private function promoteToHeading(string $markup, int $level): string {
+		$markup = preg_replace('/^<text:p\b/', '<text:h', $markup, 1);
+		$markup = preg_replace('/<\/text:p>$/', '</text:h>', $markup, 1);
+		$markup = preg_replace('/\s+text:outline-level="\d+"/', '', $markup, 1);
+
+		return (string)preg_replace(
+			'/^<text:h\b/',
+			sprintf('<text:h text:outline-level="%d"', $level),
+			$markup,
+			1
+		);
+	}//end promoteToHeading()
+
+	/**
+	 * Turn a heading back into a paragraph.
+	 *
+	 * Switching a property off is a removal, not an absence: leaving text:h in
+	 * place would report the restyle as applied and change nothing.
+	 *
+	 * @param string $markup The block markup.
+	 *
+	 * @return string The paragraph markup.
+	 */
+	private function demoteToParagraph(string $markup): string {
 		$markup = preg_replace('/\s+text:outline-level="\d+"/', '', $markup, 1);
 		$markup = preg_replace('/^<text:h\b/', '<text:p', $markup, 1);
 
 		return (string)preg_replace('/<\/text:h>$/', '</text:p>', $markup, 1);
-	}//end applyOdfHeading()
+	}//end demoteToParagraph()
 
 	/**
 	 * Point a block at an automatic style, replacing any existing reference.

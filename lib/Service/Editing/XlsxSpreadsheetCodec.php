@@ -87,33 +87,59 @@ class XlsxSpreadsheetCodec implements SpreadsheetFamilyCodec {
 
 		preg_match_all('/<c\b([^>]*?)(?:\/>|>(.*?)<\/c>)/s', $xml, $found, PREG_SET_ORDER);
 		foreach ($found as $match) {
-			$attributes = $match[1];
-			$body = ($match[2] ?? '');
-
-			if (preg_match('/\br="([A-Z]+\d+)"/i', $attributes, $ref) !== 1) {
-				continue;
+			$cell = $this->readCell(match: $match, shared: $shared);
+			if ($cell !== null) {
+				$cells[] = $cell;
 			}
-
-			$formula = null;
-			if (preg_match('/<f[^>]*>(.*?)<\/f>/s', $body, $f) === 1) {
-				$formula = html_entity_decode($f[1], ENT_QUOTES | ENT_HTML5);
-			}
-
-			$value = $this->cellValue(attributes: $attributes, body: $body, shared: $shared);
-
-			if ($value === '' && $formula === null) {
-				continue;
-			}
-
-			$cells[] = [
-				'cell' => 'Sheet1!' . strtoupper($ref[1]),
-				'value' => $value,
-				'formula' => $formula,
-			];
-		}//end foreach
+		}
 
 		return $cells;
 	}//end readCells()
+
+	/**
+	 * Read one `<c>` element; null when it has no reference or nothing in it.
+	 *
+	 * @param array             $match  The regex match: attributes, then body.
+	 * @param array<int,string> $shared The shared strings.
+	 *
+	 * @return array{cell: string, value: string, formula: string|null}|null The cell.
+	 */
+	private function readCell(array $match, array $shared): ?array {
+		$attributes = $match[1];
+		$body = ($match[2] ?? '');
+
+		if (preg_match('/\br="([A-Z]+\d+)"/i', $attributes, $ref) !== 1) {
+			return null;
+		}
+
+		$formula = $this->cellFormula(body: $body);
+		$value = $this->cellValue(attributes: $attributes, body: $body, shared: $shared);
+
+		if ($value === '' && $formula === null) {
+			return null;
+		}
+
+		return [
+			'cell' => 'Sheet1!' . strtoupper($ref[1]),
+			'value' => $value,
+			'formula' => $formula,
+		];
+	}//end readCell()
+
+	/**
+	 * The formula inside a cell body, decoded; null when there is none.
+	 *
+	 * @param string $body The cell body.
+	 *
+	 * @return string|null The formula.
+	 */
+	private function cellFormula(string $body): ?string {
+		if (preg_match('/<f[^>]*>(.*?)<\/f>/s', $body, $f) !== 1) {
+			return null;
+		}
+
+		return html_entity_decode($f[1], ENT_QUOTES | ENT_HTML5);
+	}//end cellFormula()
 
 	/**
 	 * The visible value of a cell.

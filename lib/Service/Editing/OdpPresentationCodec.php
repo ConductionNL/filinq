@@ -169,12 +169,7 @@ class OdpPresentationCodec implements PresentationFamilyCodec {
 	 * @return string The rewritten page markup.
 	 */
 	private function rewritePage(string $markup, FrameRewrite $edit): string {
-		$notesStart = null;
-		$notesLength = 0;
-		if (preg_match('/<presentation:notes\b.*?<\/presentation:notes>/s', $markup, $match, PREG_OFFSET_CAPTURE) === 1) {
-			$notesStart = $match[0][1];
-			$notesLength = strlen($match[0][0]);
-		}
+		[$notesStart, $notesLength] = $this->notesSpan(markup: $markup);
 
 		if ($edit->region === 'notes') {
 			if ($notesStart === null) {
@@ -198,6 +193,21 @@ class OdpPresentationCodec implements PresentationFamilyCodec {
 	}//end rewritePage()
 
 	/**
+	 * Where the notes span sits in a page.
+	 *
+	 * @param string $markup The page markup.
+	 *
+	 * @return array{0: int|null, 1: int} The notes start (null when absent) and length.
+	 */
+	private function notesSpan(string $markup): array {
+		if (preg_match('/<presentation:notes\b.*?<\/presentation:notes>/s', $markup, $match, PREG_OFFSET_CAPTURE) !== 1) {
+			return [null, 0];
+		}
+
+		return [$match[0][1], strlen($match[0][0])];
+	}//end notesSpan()
+
+	/**
 	 * Replace the first paragraph of a named frame.
 	 *
 	 * @param string       $markup The markup to search.
@@ -211,30 +221,38 @@ class OdpPresentationCodec implements PresentationFamilyCodec {
 			function (array $frame) use ($edit): string {
 				$edit->rewritten = true;
 
-				// A placeholder frame can be EMPTY (`<draw:text-box/>`), which
-				// has no paragraph to replace. Writing then requires creating
-				// one, or the edit reports success and changes nothing.
-				if (preg_match('/<text:p\b/', $frame[0]) !== 1) {
-					return preg_replace(
-						'/<draw:text-box\s*\/>/',
-						'<draw:text-box><text:p>' . $edit->escaped . '</text:p></draw:text-box>',
-						$frame[0],
-						1
-					) ?? $frame[0];
-				}
-
-				return preg_replace(
-					'/<text:p\b[^>]*>.*?<\/text:p>/s',
-					'<text:p>' . $edit->escaped . '</text:p>',
-					$frame[0],
-					1
-				) ?? $frame[0];
+				return $this->frameWithText(frame: $frame[0], escaped: $edit->escaped);
 			},
 			$markup
 		);
 
 		return (string)$updated;
 	}//end rewriteFrame()
+
+	/**
+	 * Put the text into one frame.
+	 *
+	 * A placeholder frame can be EMPTY (`<draw:text-box/>`), which has no
+	 * paragraph to replace. Writing then requires creating one, or the edit
+	 * reports success and changes nothing.
+	 *
+	 * @param string $frame   The frame markup.
+	 * @param string $escaped The XML-escaped text.
+	 *
+	 * @return string The frame with its first paragraph replaced or created.
+	 */
+	private function frameWithText(string $frame, string $escaped): string {
+		if (preg_match('/<text:p\b/', $frame) !== 1) {
+			return preg_replace(
+				'/<draw:text-box\s*\/>/',
+				'<draw:text-box><text:p>' . $escaped . '</text:p></draw:text-box>',
+				$frame,
+				1
+			) ?? $frame;
+		}
+
+		return preg_replace('/<text:p\b[^>]*>.*?<\/text:p>/s', '<text:p>' . $escaped . '</text:p>', $frame, 1) ?? $frame;
+	}//end frameWithText()
 
 	/**
 	 * The pages in the content.
