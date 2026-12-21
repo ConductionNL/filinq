@@ -123,17 +123,9 @@ class ObjectTypeBindingProvisioner {
 	 * @return array<string, mixed>|null The serialised register, or null when absent.
 	 */
 	private function findRegister(): ?array {
-		$registers = $this->container->get(self::REGISTER_SERVICE)->findAll(
-			limit: null,
-			offset: null,
-			filters: [],
-			searchConditions: [],
-			searchParams: []
-		);
-
-		foreach ((array) $registers as $register) {
+		foreach ($this->registers() as $register) {
 			$data = self::serialise(entity: $register);
-			if (($data['slug'] ?? '') === self::REGISTER_SLUG && (string) ($data['id'] ?? '') !== '') {
+			if ($this->isOurRegister(data: $data) === true) {
 				return $data;
 			}
 		}
@@ -141,6 +133,34 @@ class ObjectTypeBindingProvisioner {
 		return null;
 
 	}//end findRegister()
+
+	/**
+	 * Every register OpenRegister holds.
+	 *
+	 * @return array The register entities.
+	 */
+	private function registers(): array {
+		return (array) $this->container->get(self::REGISTER_SERVICE)->findAll(
+			limit: null,
+			offset: null,
+			filters: [],
+			searchConditions: [],
+			searchParams: []
+		);
+
+	}//end registers()
+
+	/**
+	 * Whether a serialised register is the filinq register and has an id.
+	 *
+	 * @param array $data The serialised register.
+	 *
+	 * @return bool True for the filinq register.
+	 */
+	private function isOurRegister(array $data): bool {
+		return ($data['slug'] ?? '') === self::REGISTER_SLUG && (string) ($data['id'] ?? '') !== '';
+
+	}//end isOurRegister()
 
 	/**
 	 * The schemas of a register, slug to id. A schema that cannot be read is skipped.
