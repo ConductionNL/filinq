@@ -243,30 +243,57 @@ class SubjectErasureObligations {
 	 * @return array<int, array<int, string>>|null The held files.
 	 */
 	private function heldFiles(): ?array {
-		try {
-			$cases = $this->holdCases->search(filters: ['status' => 'active']);
-		} catch (Throwable) {
+		$cases = $this->activeCases();
+		if ($cases === null) {
 			return null;
 		}
 
 		$held = [];
 		foreach ($cases as $case) {
-			$name = (string) ($case['name'] ?? $case['uuid']);
-			foreach ((array) ($case['fanOut'] ?? []) as $entry) {
-				$fileIds = $this->entryFileIds(entry: (array) $entry);
-				if ($fileIds === null) {
-					return null;
-				}
-
-				foreach ($fileIds as $fileId) {
-					$held[$fileId][] = $name;
-				}
+			if ($this->addHeld(held: $held, case: $case) === false) {
+				return null;
 			}
 		}
 
 		return $held;
 
 	}//end heldFiles()
+
+	/**
+	 * The active hold cases; null when the hold register cannot be read.
+	 *
+	 * @return array<int, array<string, mixed>>|null The cases.
+	 */
+	private function activeCases(): ?array {
+		try {
+			return $this->holdCases->search(filters: ['status' => 'active']);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end activeCases()
+
+	/**
+	 * Record the files one hold case placed or listed, against the case's name.
+	 *
+	 * @param array<int, array<int, string>> $held The held files so far, by reference.
+	 * @param array<string, mixed> $case The hold case.
+	 *
+	 * @return bool False when a fan-out entry cannot be read.
+	 */
+	private function addHeld(array &$held, array $case): bool {
+		foreach ((array) ($case['fanOut'] ?? []) as $entry) {
+			$fileIds = $this->entryFileIds(entry: (array) $entry);
+			if ($fileIds === null) {
+				return false;
+			}
+
+			foreach ($fileIds as $fileId) {
+				$held[$fileId][] = (string) ($case['name'] ?? $case['uuid']);
+			}
+		}
+
+		return true;
+	}//end addHeld()
 
 	/**
 	 * The hold standing over one file, false when none.

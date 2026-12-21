@@ -139,14 +139,7 @@ class EngineRedactionProfile {
 		}
 
 		try {
-			$row = $this->asSystem(
-				objects: $objects,
-				reason: 'filinq reads its Woo profile from the redaction policy',
-				operation: static fn (): mixed => $objects->find(
-					id: $uuid,
-					options: new ObjectFindOptions(register: EngineTermRules::REGISTER, schema: self::SCHEMA)
-				)
-			);
+			$row = $this->findProfile(objects: $objects, uuid: $uuid);
 		} catch (Throwable $e) {
 			$this->logger->warning('EngineRedactionProfile: the profile could not be read', ['error' => $e->getMessage()]);
 			return null;
@@ -155,6 +148,25 @@ class EngineRedactionProfile {
 		return self::profileOf(row: self::rowOf(object: $row));
 
 	}//end readFromTheEngine()
+
+	/**
+	 * Find the profile object as the system user.
+	 *
+	 * @param ObjectServiceInterface $objects OpenRegister's object service.
+	 * @param string $uuid The profile's uuid.
+	 *
+	 * @return mixed The stored object.
+	 */
+	private function findProfile(ObjectServiceInterface $objects, string $uuid): mixed {
+		return $this->asSystem(
+			objects: $objects,
+			reason: 'filinq reads its Woo profile from the redaction policy',
+			operation: static fn (): mixed => $objects->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: EngineTermRules::REGISTER, schema: self::SCHEMA)
+			)
+		);
+	}//end findProfile()
 
 	/**
 	 * Create the profile in OpenRegister, or update the one it holds; remembers its uuid.
