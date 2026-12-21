@@ -193,15 +193,36 @@ class PreferencesController extends Controller {
 
 		$values = [];
 		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: $this->appName) as $stored) {
-			$key   = substr($stored, offset: 5);
+			$key = $this->preferenceKey(stored: $stored);
+			if ($key === '') {
+				continue;
+			}
+
 			$value = $this->config->getUserValue(userId: $user->getUID(), appName: $this->appName, key: $stored, default: '');
-			if (str_starts_with($stored, 'pref_') === true && $key !== '' && $this->sanitizeKey(key: $key) === $key && $value !== '') {
+			if ($value !== '') {
 				$values[$key] = $value;
 			}
 		}
 
 		return $values;
 	}//end storedPreferences()
+
+	/**
+	 * The preference key behind a stored config key.
+	 *
+	 * @param string $stored The stored config key.
+	 *
+	 * @return string The key without `pref_`, or '' when it is not a well-formed preference key.
+	 */
+	private function preferenceKey(string $stored): string {
+		if (str_starts_with($stored, 'pref_') === false) {
+			return '';
+		}
+
+		$key = substr($stored, offset: 5);
+
+		return ($this->sanitizeKey(key: $key) === $key) ? $key : '';
+	}//end preferenceKey()
 
 	/**
 	 * Reduce a caller-supplied key to a safe, bounded storage key.

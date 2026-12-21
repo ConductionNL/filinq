@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Filinq\Service\BatchRequestService
  * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
  * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
+ * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

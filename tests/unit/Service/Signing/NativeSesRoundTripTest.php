@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Filinq\Service\Signing\NativeSigningProvider
  * @covers \OCA\Filinq\Service\SigningVerificationService
+ * @uses \OCA\Filinq\Service\Signing\AssertionCanonicalizer
  */
 class NativeSesRoundTripTest extends TestCase {
 
