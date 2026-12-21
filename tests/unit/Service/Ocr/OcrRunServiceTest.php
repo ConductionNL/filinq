@@ -41,6 +41,7 @@ class OcrRunServiceTest extends TestCase {
 		$outcome = $this->ocrRunService($this->ocrService())->run(file: $this->ocrFile(), trigger: 'manual');
 
 		$this->assertTrue($outcome['processed']);
+		$this->assertNull($outcome['reason']);
 		$this->assertSame('Jan Jansen, BSN 111222333', $outcome['text']);
 		$this->assertSame(812004, $outcome['result']['fileId']);
 		$this->assertSame(91.4, $outcome['result']['confidence']);

@@ -119,6 +119,18 @@ class RedactionReviewMarkRepositoryTest extends TestCase {
 	}//end testAnEqualCheckTimeKeepsTheFirstMark()
 
 	/**
+	 * A mark without a check time is still found when it is the only one.
+	 *
+	 * @return void
+	 */
+	public function testAMarkWithoutACheckTimeIsStillTheLatest(): void {
+		$repository = $this->repository();
+		$this->objects->method('searchObjectsBySlug')->willReturn([['uuid' => 'only']]);
+
+		$this->assertSame(expected: 'only', actual: $repository->findFor(document: 'doc-1')['uuid']);
+	}//end testAMarkWithoutACheckTimeIsStillTheLatest()
+
+	/**
 	 * A blank document asks nothing; no rows, or a count instead of rows,
 	 * means no mark.
 	 *
