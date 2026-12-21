@@ -252,11 +252,7 @@ class FlowOperationTrigger {
 	 */
 	private function nodeOf(Event $event): mixed {
 		if ($event instanceof MapperEvent) {
-			if ($event->getObjectType() !== 'files') {
-				return null;
-			}
-
-			return $this->rootFolder->getFirstNodeById((int) $event->getObjectId());
+			return $this->mappedNode(event: $event);
 		}
 
 		if ($event instanceof AbstractNodesEvent) {
@@ -268,18 +264,44 @@ class FlowOperationTrigger {
 		}
 
 		if ($event instanceof GenericEvent) {
-			$node = $event->getSubject();
-			if (is_array($node) === true) {
-				// Rename and copy carry [source, target]; the target is the file now.
-				return end($node);
-			}
-
-			return $node;
+			return $this->subjectNode(event: $event);
 		}
 
 		return null;
 
 	}//end nodeOf()
+
+	/**
+	 * The file a mapper event names; null for any other object type.
+	 *
+	 * @param MapperEvent $event The event.
+	 *
+	 * @return mixed The node, or null.
+	 */
+	private function mappedNode(MapperEvent $event): mixed {
+		if ($event->getObjectType() !== 'files') {
+			return null;
+		}
+
+		return $this->rootFolder->getFirstNodeById((int) $event->getObjectId());
+	}//end mappedNode()
+
+	/**
+	 * The node a generic event's subject carries.
+	 *
+	 * @param GenericEvent $event The event.
+	 *
+	 * @return mixed The node.
+	 */
+	private function subjectNode(GenericEvent $event): mixed {
+		$node = $event->getSubject();
+		if (is_array($node) === true) {
+			// Rename and copy carry [source, target]; the target is the file now.
+			return end($node);
+		}
+
+		return $node;
+	}//end subjectNode()
 
 	/**
 	 * The part of an event name after its last `::`.

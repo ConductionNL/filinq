@@ -225,18 +225,32 @@ class PackageMetadataCodec {
 		}
 
 		foreach (array_keys($values) as $field) {
-			if (isset($package['fields'][$field]) === false) {
-				throw new RuntimeException(
-					sprintf(
-						'Unknown metadata field "%s". This document supports: %s.',
-						(string)$field,
-						implode(', ', array_keys($package['fields']))
-					)
-				);
-			}
+			self::assertKnownField(package: $package, field: (string)$field);
 		}
 
 	}//end assertKnownFields()
+
+	/**
+	 * Refuse a metadata field the document does not support.
+	 *
+	 * @param array<string, mixed> $package The package description (part, fields).
+	 * @param string               $field   The field name.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the field is unknown.
+	 */
+	private static function assertKnownField(array $package, string $field): void {
+		if (isset($package['fields'][$field]) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'Unknown metadata field "%s". This document supports: %s.',
+					$field,
+					implode(', ', array_keys($package['fields']))
+				)
+			);
+		}
+	}//end assertKnownField()
 
 	/**
 	 * Return the existing metadata part, or a minimal well-formed one.
