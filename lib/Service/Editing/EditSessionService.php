@@ -218,12 +218,7 @@ class EditSessionService {
 		$packageBytes = $this->writer->readBytes(file: $file);
 		$read = ($listing->read)($packageBytes, $file->getExtension());
 
-		$items = $read['items'];
-		$total = count($items);
-		$truncated = ($total > self::MAX_BLOCKS);
-		if ($truncated === true) {
-			$items = array_slice($items, 0, self::MAX_BLOCKS);
-		}
+		[$items, $total, $truncated] = $this->bounded(items: $read['items']);
 
 		return ([
 			'fileId' => $file->getId(),
@@ -240,6 +235,23 @@ class EditSessionService {
 			'editable' => ($file->isUpdateable() === true),
 		] + $read['extra']);
 	}//end openListing()
+
+	/**
+	 * Cap a listing at the block limit.
+	 *
+	 * @param array $items The full item list.
+	 *
+	 * @return array{0: array, 1: int, 2: bool} The kept items, the full count and whether it was cut.
+	 */
+	private function bounded(array $items): array {
+		$total = count($items);
+		$truncated = ($total > self::MAX_BLOCKS);
+		if ($truncated === true) {
+			$items = array_slice($items, 0, self::MAX_BLOCKS);
+		}
+
+		return [$items, $total, $truncated];
+	}//end bounded()
 
 	/**
 	 * The spreadsheet codec's kind: ods and xlsx.
