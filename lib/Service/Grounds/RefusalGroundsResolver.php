@@ -193,11 +193,12 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 	 * @throws Throwable The error itself, when it is not dossiq saying it cannot read its list.
 	 */
 	private function snapshotInstead(Throwable $error): null {
+		$reason = $error->getMessage();
 		if (is_a($error, self::DOSSIQ_UNAVAILABLE) === false) {
 			throw $error;
 		}
 
-		$this->logger->warning('Filinq: dossiq cannot read its refusal grounds, using the snapshot', ['error' => $error->getMessage()]);
+		$this->logger->warning('Filinq: dossiq cannot read its refusal grounds, using the snapshot', ['error' => $reason]);
 		return null;
 
 	}//end snapshotInstead()

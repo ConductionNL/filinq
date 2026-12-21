@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Filinq\Service\SignerAuth\SignerAuthSettings
  * @covers \OCA\Filinq\Service\WooProfileService
+ * @uses \OCA\Filinq\Service\SignerAuth\AssuranceLevel
  */
 class AcrMappingAndProfileTest extends TestCase {
 

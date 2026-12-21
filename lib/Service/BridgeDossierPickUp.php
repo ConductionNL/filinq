@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use OCP\Files\Node;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -130,11 +131,11 @@ class BridgeDossierPickUp {
 	 * @param Folder                                            $folder The dossier folder.
 	 * @param array{document: array<string, mixed>, file: File} $plan   The staged document and its file.
 	 *
-	 * @return File The copy.
+	 * @return Node The copy.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/tasks.md#task-2.6
 	 */
-	private function copyInto(Folder $folder, array $plan): File {
+	private function copyInto(Folder $folder, array $plan): Node {
 		$file = $plan['file'];
 		$name = trim((string)($plan['document']['filename'] ?? ''));
 		if ($name === '') {

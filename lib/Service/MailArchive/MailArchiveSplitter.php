@@ -93,7 +93,7 @@ class MailArchiveSplitter {
 			return self::FORMAT_PST;
 		}
 
-		if (str_starts_with($head, "PK\x03\x04") === true || str_starts_with($head, "PK\x05\x06") === true) {
+		if (in_array(substr($head, 0, 4), ["PK\x03\x04", "PK\x05\x06"], true) === true) {
 			return self::FORMAT_ZIP;
 		}
 
@@ -289,11 +289,8 @@ class MailArchiveSplitter {
 	 * @return array<string, string> The message.
 	 */
 	private function mboxMessage(MailArchiveRead $read, int $ordinal, string $raw): array {
-		if (str_ends_with($raw, "\r\n\r\n") === true) {
-			$raw = substr($raw, 0, -2);
-		} else if (str_ends_with($raw, "\n\n") === true) {
-			$raw = substr($raw, 0, -1);
-		}
+		// Drop the one blank separator line: a CRLF after a CRLF, else a LF after a LF.
+		$raw = (string) preg_replace('/(?<=\r\n)\r\n\z|(?<=\n)\n\z/', '', $raw);
 
 		$message = ['folder' => $read->rootName, 'name' => sprintf('%s-%06d.eml', $read->rootName, $ordinal)];
 		if ($read->withContent() === true) {
