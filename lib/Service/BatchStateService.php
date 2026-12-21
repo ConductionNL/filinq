@@ -301,8 +301,21 @@ class BatchStateService implements BatchStateServiceInterface {
 			return $this->repository->findAll();
 		}
 
-		// Filtered in the query and checked again here: a store that ignored
-		// the filter must still not hand out another user's batch.
+		return $this->ownedBy(uid: $uid);
+
+	}//end listBatches()
+
+	/**
+	 * The batches one user owns.
+	 *
+	 * Filtered in the query and checked again here: a store that ignored the
+	 * filter must still not hand out another user's batch.
+	 *
+	 * @param string $uid The owner's user id.
+	 *
+	 * @return array The batches of that user.
+	 */
+	private function ownedBy(string $uid): array {
 		return array_values(
 			array_filter(
 				$this->repository->findAll(filters: ['userId' => $uid]),
@@ -310,7 +323,7 @@ class BatchStateService implements BatchStateServiceInterface {
 			)
 		);
 
-	}//end listBatches()
+	}//end ownedBy()
 
 	/**
 	 * The background batches with work left, oldest first, for the cron coordinator.

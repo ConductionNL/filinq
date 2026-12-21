@@ -80,14 +80,9 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	public function getProfile(): array {
 		// The active organisation's own profile first (REQ-DDMTH-008); it is
 		// stored as `keepVisible`, the instance profile as `keep`.
-		$override = $this->effective?->organisationAnonymizationProfile();
-		if ($override !== null) {
-			$profile = $this->normalised(
-				candidate: ['anonymize' => ($override['anonymize'] ?? null), 'keep' => ($override['keepVisible'] ?? ($override['keep'] ?? null))]
-			);
-			if ($profile !== null) {
-				return $profile;
-			}
+		$organisation = $this->organisationProfile();
+		if ($organisation !== null) {
+			return $organisation;
 		}
 
 		// The Woo profile lives in the engine once the repair step moved it
@@ -99,6 +94,23 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 
 		return $this->storedProfile();
 	}//end getProfile()
+
+	/**
+	 * The active organisation's own normalised profile, when it has a usable one.
+	 *
+	 * @return array|null The profile, or null.
+	 */
+	private function organisationProfile(): ?array {
+		$override = $this->effective?->organisationAnonymizationProfile();
+		if ($override === null) {
+			return null;
+		}
+
+		return $this->normalised(
+			candidate: ['anonymize' => ($override['anonymize'] ?? null), 'keep' => ($override['keepVisible'] ?? ($override['keep'] ?? null))]
+		);
+
+	}//end organisationProfile()
 
 	/**
 	 * The profile filinq itself stores, or the default profile when it stores none.
