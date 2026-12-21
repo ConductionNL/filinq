@@ -335,11 +335,14 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 */
 	private function stepOf(FlowNodeCall $call): array {
 		$config = $call->config;
-		$direct = ($call->context['triggeredBy'] ?? '') === self::DIRECT_TRIGGER;
+		$objectConfig = $config;
+		if (($call->context['triggeredBy'] ?? '') === self::DIRECT_TRIGGER) {
+			$objectConfig = [];
+		}
 
 		return [
 			'config' => $config,
-			'objectConfig' => $direct === true ? [] : $config,
+			'objectConfig' => $objectConfig,
 			'outputKey' => self::orDefault(value: (string)($config['output'] ?? ''), default: self::DEFAULT_OUTPUT),
 			'requestingApp' => self::orDefault(value: (string)($config['requestingApp'] ?? ''), default: self::DEFAULT_REQUESTING_APP),
 		];
