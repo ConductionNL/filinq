@@ -257,4 +257,20 @@ class InitializationGateTest extends TestCase {
 		$this->assertSame(expected: '8.117.0', actual: $gate->shippedVersion());
 
 	}//end testAFailingCacheStillDecodesTheFile()
+
+	/**
+	 * An empty cached version is not an answer; the file is decoded again.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyCachedVersionIsDecodedAgain(): void {
+		$gate = $this->gate();
+		$gate->shippedVersion();
+		foreach (array_keys($this->cached) as $key) {
+			$this->cached[$key] = '';
+		}
+
+		$this->assertSame(expected: '8.117.0', actual: $gate->shippedVersion());
+
+	}//end testAnEmptyCachedVersionIsDecodedAgain()
 }//end class

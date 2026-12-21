@@ -234,25 +234,7 @@ class FlowOperationTrigger {
 	 * @return File|null The file.
 	 */
 	private function fileOf(Event $event): ?File {
-		$node = null;
-		if ($event instanceof MapperEvent) {
-			if ($event->getObjectType() !== 'files') {
-				return null;
-			}
-
-			$node = $this->rootFolder->getFirstNodeById((int) $event->getObjectId());
-		} else if ($event instanceof AbstractNodesEvent) {
-			$node = $event->getTarget();
-		} else if ($event instanceof AbstractNodeEvent) {
-			$node = $event->getNode();
-		} else if ($event instanceof GenericEvent) {
-			$node = $event->getSubject();
-			if (is_array($node) === true) {
-				// Rename and copy carry [source, target]; the target is the file now.
-				$node = end($node);
-			}
-		}
-
+		$node = $this->nodeOf(event: $event);
 		if ($node instanceof File) {
 			return $node;
 		}
@@ -260,6 +242,44 @@ class FlowOperationTrigger {
 		return null;
 
 	}//end fileOf()
+
+	/**
+	 * The node an event carries, whatever its shape, or null when it carries none.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return mixed The node, or null.
+	 */
+	private function nodeOf(Event $event): mixed {
+		if ($event instanceof MapperEvent) {
+			if ($event->getObjectType() !== 'files') {
+				return null;
+			}
+
+			return $this->rootFolder->getFirstNodeById((int) $event->getObjectId());
+		}
+
+		if ($event instanceof AbstractNodesEvent) {
+			return $event->getTarget();
+		}
+
+		if ($event instanceof AbstractNodeEvent) {
+			return $event->getNode();
+		}
+
+		if ($event instanceof GenericEvent) {
+			$node = $event->getSubject();
+			if (is_array($node) === true) {
+				// Rename and copy carry [source, target]; the target is the file now.
+				return end($node);
+			}
+
+			return $node;
+		}
+
+		return null;
+
+	}//end nodeOf()
 
 	/**
 	 * The part of an event name after its last `::`.
