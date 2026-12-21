@@ -213,13 +213,7 @@ class VeraPdfService {
 		$path = $this->writeTemporary(bytes: $bytes);
 
 		$started = hrtime(true);
-		try {
-			$run = $this->process->run(argv: $this->arguments(flavour: $flavour, path: $path), seconds: $this->maxSeconds());
-		} finally {
-			if (is_file($path) === true) {
-				unlink($path);
-			}
-		}
+		$run = $this->runOnce(path: $path, flavour: $flavour);
 
 		$verdict = $this->verdictOf(run: $run);
 		$verdict['elapsedMs'] = (int) round(((float)hrtime(true) - (float)$started) / 1e6);
@@ -227,6 +221,24 @@ class VeraPdfService {
 		return $verdict;
 
 	}//end validateBytes()
+
+	/**
+	 * Run veraPDF on a temporary file, and remove the file afterwards.
+	 *
+	 * @param string $path The temporary PDF.
+	 * @param string|null $flavour A flavour such as "2b", or null for the one the document claims.
+	 *
+	 * @return array<string, mixed> The process run.
+	 */
+	private function runOnce(string $path, ?string $flavour): array {
+		try {
+			return $this->process->run(argv: $this->arguments(flavour: $flavour, path: $path), seconds: $this->maxSeconds());
+		} finally {
+			if (is_file($path) === true) {
+				unlink($path);
+			}
+		}
+	}//end runOnce()
 
 	/**
 	 * Write the bytes to a temporary PDF file for veraPDF to read.

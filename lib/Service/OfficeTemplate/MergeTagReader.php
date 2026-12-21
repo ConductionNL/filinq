@@ -58,20 +58,8 @@ class MergeTagReader {
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 	 */
 	public function tags(string $docx): array {
-		$path = $this->tempFile(bytes: $docx);
-		try {
-			$variables = (new TemplateProcessor($path))->getVariables();
-		} catch (Throwable $e) {
-			throw new OfficeSourceRefusedException(
-				message: 'The file could not be read as a DOCX document.',
-				reason: OfficeSourceRefusedException::REASON_TYPE
-			);
-		} finally {
-			unlink($path);
-		}
-
 		$tags = [];
-		foreach ($variables as $variable) {
+		foreach ($this->variablesOf(docx: $docx) as $variable) {
 			$tag = trim((string) $variable);
 			if ($tag === '' || str_starts_with($tag, '/') === true || in_array($tag, $tags, true) === true) {
 				continue;
@@ -82,6 +70,29 @@ class MergeTagReader {
 
 		return $tags;
 	}//end tags()
+
+	/**
+	 * The variables the DOCX declares, raw.
+	 *
+	 * @param string $docx The DOCX content.
+	 *
+	 * @return array<int, string> The variable names.
+	 *
+	 * @throws OfficeSourceRefusedException When the file is not a readable DOCX.
+	 */
+	private function variablesOf(string $docx): array {
+		$path = $this->tempFile(bytes: $docx);
+		try {
+			return (new TemplateProcessor($path))->getVariables();
+		} catch (Throwable $e) {
+			throw new OfficeSourceRefusedException(
+				message: 'The file could not be read as a DOCX document.',
+				reason: OfficeSourceRefusedException::REASON_TYPE
+			);
+		} finally {
+			unlink($path);
+		}
+	}//end variablesOf()
 
 	/**
 	 * The text of a DOCX's body, one line per paragraph.
