@@ -171,8 +171,25 @@ class BatchJobCoordinator extends TimedJob {
 	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	private function runUnit(string $batchId): void {
+		$outcome = $this->unitOutcome(batchId: $batchId);
+		if ($outcome === null) {
+			return;
+		}
+
+		$this->logger->info('BatchJobCoordinator: work unit done', $outcome);
+
+	}//end runUnit()
+
+	/**
+	 * Run one unit of a batch; a unit that fails is logged and answers null.
+	 *
+	 * @param string $batchId The batch.
+	 *
+	 * @return array<string, mixed>|null What the unit reports, or null after a failure.
+	 */
+	private function unitOutcome(string $batchId): ?array {
 		try {
-			$outcome = $this->workUnit->run(
+			return $this->workUnit->run(
 				batchId: $batchId,
 				maxFiles: $this->filesPerTick(),
 				maxSeconds: $this->secondsPerTick()
@@ -182,10 +199,9 @@ class BatchJobCoordinator extends TimedJob {
 				'BatchJobCoordinator: work unit failed',
 				['batchId' => $batchId, 'error' => $e->getMessage()]
 			);
-			return;
+
+			return null;
 		}
 
-		$this->logger->info('BatchJobCoordinator: work unit done', $outcome);
-
-	}//end runUnit()
+	}//end unitOutcome()
 }//end class

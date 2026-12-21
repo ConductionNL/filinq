@@ -141,12 +141,10 @@ class PhoneCodeProvider implements SignerAuthenticationProviderInterface {
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-signing/spec.md#requirement-a-signer-can-be-verified-with-a-code-sent-to-their-phone-req-scr-004
 	 */
 	public function initiateAuthentication(SignerAuthContext $context): AuthChallenge {
-		if ($this->sender === null) {
-			throw new RuntimeException('No text message gateway is configured for phone codes');
-		}
+		$sender = $this->gateway();
 
 		$phone = $this->phoneOf(requestId: $context->requestId, signerId: $context->signerId);
-		$code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+		$code = $this->newCode();
 
 		$pending = [
 			'hash' => $this->hash(requestId: $context->requestId, signerId: $context->signerId, code: $code),
@@ -156,12 +154,49 @@ class PhoneCodeProvider implements SignerAuthenticationProviderInterface {
 		];
 		$this->cache()->set($this->key(requestId: $context->requestId, signerId: $context->signerId), $pending, self::TTL_SECONDS);
 
-		$minutes = intdiv(self::TTL_SECONDS, 60);
-		$this->sender->send(phoneNumber: $phone, message: 'Your signing code is ' . $code . '. It is valid for ' . $minutes . ' minutes.');
+		$sender->send(phoneNumber: $phone, message: $this->codeMessage(code: $code));
 
 		return new AuthChallenge(provider: self::IDENTIFIER, type: AuthChallenge::TYPE_CODE);
 
 	}//end initiateAuthentication()
+
+	/**
+	 * The text message gateway.
+	 *
+	 * @return PhoneCodeSenderInterface The gateway.
+	 *
+	 * @throws RuntimeException When none is bound.
+	 */
+	private function gateway(): PhoneCodeSenderInterface {
+		if ($this->sender === null) {
+			throw new RuntimeException('No text message gateway is configured for phone codes');
+		}
+
+		return $this->sender;
+
+	}//end gateway()
+
+	/**
+	 * A fresh six digit code.
+	 *
+	 * @return string The code, zero padded.
+	 */
+	private function newCode(): string {
+		return str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+	}//end newCode()
+
+	/**
+	 * The text message that carries a code.
+	 *
+	 * @param string $code The code.
+	 *
+	 * @return string The message, with how long the code stays valid.
+	 */
+	private function codeMessage(string $code): string {
+		return 'Your signing code is ' . $code . '. It is valid for ' . intdiv(self::TTL_SECONDS, 60) . ' minutes.';
+
+	}//end codeMessage()
 
 	/**
 	 * Check the code the signer entered and derive the evidence.

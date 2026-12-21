@@ -91,6 +91,10 @@ class LegalHoldCaseControllerTest extends TestCase {
 		$this->assertSame(200, $this->controller(userId: 'alice', params: ['releaseReason' => 'Settled.'])->release(id: $uuid)->getStatus());
 		$this->assertSame(409, $this->controller(userId: 'alice', params: ['releaseReason' => 'Again.'])->release(id: $uuid)->getStatus());
 		$this->assertSame(404, $this->controller(userId: 'alice')->show(id: 'nope')->getStatus());
+		$this->assertSame(
+			['error' => 'Not found', 'reason' => 'not_found'],
+			$this->controller(userId: 'alice')->show(id: 'nope')->getData()
+		);
 
 	}//end testRefusalsAnswerWithTheirStatus()
 

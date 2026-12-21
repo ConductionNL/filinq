@@ -248,21 +248,29 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 	 * @spec exclude Shape helper; the behaviour is in run().
 	 */
 	private function report(array $night): array {
-		$corrected = ($night['corrected'] ?? []);
-		$refused   = ($night['refused'] ?? []);
-		$pinned    = ($night['pinned'] ?? []);
-
 		return [
 			'skipped' => ($night['skipped'] ?? false),
 			'reason' => ($night['reason'] ?? ''),
-			'corrected' => $corrected,
-			'correctedCount' => count($corrected),
-			'refused' => $refused,
-			'refusedCount' => count($refused),
-			'pinned' => $pinned,
-			'pinnedCount' => count($pinned),
+		] + $this->counted(night: $night, key: 'corrected') + $this->counted(night: $night, key: 'refused') + $this->counted(night: $night, key: 'pinned') + [
 			'inStepCount' => ($night['inStep'] ?? 0),
 		];
 
 	}//end report()
+
+	/**
+	 * A list of the night's folders next to how many it holds.
+	 *
+	 * @param array<string, mixed> $night The night's outcome.
+	 * @param string               $key   The list: corrected, refused or pinned.
+	 *
+	 * @return array<string, mixed> The list under its key and its length under the key plus Count.
+	 *
+	 * @spec exclude Shape helper; the behaviour is in run().
+	 */
+	private function counted(array $night, string $key): array {
+		$list = ($night[$key] ?? []);
+
+		return [$key => $list, ($key . 'Count') => count($list)];
+
+	}//end counted()
 }//end class

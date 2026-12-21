@@ -131,21 +131,18 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.2
 	 */
 	public function summarise(string $pdfContent): array {
-		$summaries = [];
-		foreach ($this->extractSignatures(pdfContent: $pdfContent) as $signature) {
-			$verified = ($signature['status'] === 'verified');
-			$summaries[] = [
+		return array_map(
+			static fn (array $signature): array => [
 				'status' => (string)$signature['status'],
 				'level' => (string)$signature['level'],
 				'method' => (string)$signature['method'],
 				'signerAsserted' => (string)$signature['signer'],
 				'signedAt' => (string)$signature['timestamp'],
-				'integrityVerified' => $verified,
-				'identityBound' => $verified,
-			];
-		}
-
-		return $summaries;
+				'integrityVerified' => ($signature['status'] === 'verified'),
+				'identityBound' => ($signature['status'] === 'verified'),
+			],
+			array_values($this->extractSignatures(pdfContent: $pdfContent))
+		);
 	}//end summarise()
 
 	/**

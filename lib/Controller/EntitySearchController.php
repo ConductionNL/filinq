@@ -170,7 +170,21 @@ class EntitySearchController extends Controller {
 	 */
 	private function refused(EntitySearchRefusedException $refusal): JSONResponse {
 		$reason = $refusal->getReason();
-		$messages = [
+
+		return new JSONResponse(
+			['error' => ($this->refusalMessages()[$reason] ?? $this->l10n->t('The entity search failed. Try again later.')), 'reason' => $reason],
+			(self::STATUS[$reason] ?? Http::STATUS_INTERNAL_SERVER_ERROR)
+		);
+
+	}//end refused()
+
+	/**
+	 * The translated message of each refusal reason.
+	 *
+	 * @return array<string, string> The message by reason.
+	 */
+	private function refusalMessages(): array {
+		return [
 			EntitySearchRefusedException::REASON_NOT_ALLOWED => $this->l10n->t('You are not allowed to use the entity search.'),
 			EntitySearchRefusedException::REASON_CONFIG_UNREADABLE => $this->l10n->t('You are not allowed to use the entity search.'),
 			EntitySearchRefusedException::REASON_NOT_FOUND => $this->l10n->t('Not found'),
@@ -181,10 +195,5 @@ class EntitySearchController extends Controller {
 			),
 		];
 
-		return new JSONResponse(
-			['error' => ($messages[$reason] ?? $this->l10n->t('The entity search failed. Try again later.')), 'reason' => $reason],
-			(self::STATUS[$reason] ?? Http::STATUS_INTERNAL_SERVER_ERROR)
-		);
-
-	}//end refused()
+	}//end refusalMessages()
 }//end class

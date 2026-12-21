@@ -202,6 +202,23 @@ class BatchJobCoordinatorTest extends TestCase {
 	}//end testFailuresAreContained()
 
 	/**
+	 * A unit that fails is logged as an error with its batch and cause, and no done line follows.
+	 *
+	 * @return void
+	 */
+	public function testAFailedUnitIsLoggedWithItsBatchAndCause(): void {
+		$this->state->method('listActiveBackground')->willReturn([['batchId' => 'b-7']]);
+		$this->unit->method('run')->willThrowException(new RuntimeException('store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('BatchJobCoordinator: work unit failed', ['batchId' => 'b-7', 'error' => 'store down']);
+		$logger->expects($this->never())->method('info');
+
+		self::invokeRun(job: $this->job(logger: $logger));
+
+	}//end testAFailedUnitIsLoggedWithItsBatchAndCause()
+
+	/**
 	 * A batch list that cannot be read runs no unit; a unit that ran is logged with its outcome.
 	 *
 	 * @return void

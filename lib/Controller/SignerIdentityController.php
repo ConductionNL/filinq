@@ -115,7 +115,18 @@ class SignerIdentityController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function callback(): RedirectResponse {
-		$base = $this->urlGenerator->linkToRoute('filinq.dashboard.page');
+		return new RedirectResponse($this->callbackTarget(base: rtrim($this->urlGenerator->linkToRoute('filinq.dashboard.page'), '/')));
+
+	}//end callback()
+
+	/**
+	 * Where the signer lands after the broker answers: the signing page, or the folder after a failed step-up.
+	 *
+	 * @param string $base The app's page url, without a trailing slash.
+	 *
+	 * @return string The url to redirect to.
+	 */
+	private function callbackTarget(string $base): string {
 		try {
 			$act = $this->stepUp->authorizeCallback(
 				code: (string)$this->request->getParam('code', ''),
@@ -123,13 +134,10 @@ class SignerIdentityController extends Controller {
 			);
 		} catch (Throwable $e) {
 			$this->logger->info('Filinq: signer step-up failed: ' . $e->getMessage());
-			return new RedirectResponse(rtrim($base, '/') . '/signing-folder?stepUp=failed');
+			return $base . '/signing-folder?stepUp=failed';
 		}
 
-		return new RedirectResponse(
-			rtrim($base, '/') . '/signing/' . rawurlencode($act['requestId'])
-			. '?stepUp=done&signerId=' . rawurlencode($act['signerId'])
-		);
+		return $base . '/signing/' . rawurlencode($act['requestId']) . '?stepUp=done&signerId=' . rawurlencode($act['signerId']);
 
-	}//end callback()
+	}//end callbackTarget()
 }//end class

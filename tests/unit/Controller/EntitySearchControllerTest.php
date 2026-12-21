@@ -99,6 +99,31 @@ class EntitySearchControllerTest extends TestCase {
 	}//end testEveryRefusalHasItsStatusOnEveryRoute()
 
 	/**
+	 * Each refusal reason answers its own plain message, and an unknown reason a generic one.
+	 *
+	 * @return void
+	 */
+	public function testEveryRefusalHasItsOwnMessage(): void {
+		$expected = [
+			EntitySearchRefusedException::REASON_NOT_ALLOWED => 'You are not allowed to use the entity search.',
+			EntitySearchRefusedException::REASON_CONFIG_UNREADABLE => 'You are not allowed to use the entity search.',
+			EntitySearchRefusedException::REASON_NOT_FOUND => 'Not found',
+			EntitySearchRefusedException::REASON_INVALID => 'Type a value, or choose a type or a category.',
+			EntitySearchRefusedException::REASON_CATALOGUE_UNAVAILABLE => 'The entity catalogue of OpenRegister cannot be read right now.',
+			EntitySearchRefusedException::REASON_LOG_UNAVAILABLE => 'The search could not be recorded in the processing log, so it was not run.',
+			'something_new' => 'The entity search failed. Try again later.',
+		];
+		foreach ($expected as $reason => $message) {
+			$response = $this->controller(failure: new EntitySearchRefusedException(reason: $reason, message: 'internal'))->index();
+
+			$this->assertSame($message, $response->getData()['error'], $reason);
+		}
+
+		$this->assertSame(500, $this->controller(failure: new EntitySearchRefusedException(reason: 'something_new', message: 'internal'))->index()->getStatus());
+
+	}//end testEveryRefusalHasItsOwnMessage()
+
+	/**
 	 * An unexpected failure is 500 and does not echo the error.
 	 *
 	 * @return void

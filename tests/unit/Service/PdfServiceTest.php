@@ -146,6 +146,31 @@ class PdfServiceTest extends TestCase {
 	}//end testRenderPdfThrowsOnRendererFailure()
 
 	/**
+	 * The mPDF page setup defaults to A4 portrait with 15 mm margins, and each request option overrides only itself.
+	 *
+	 * @return void
+	 */
+	public function testThePageSetupDefaultsAndOverrides(): void {
+		$config = new \ReflectionMethod($this->service, 'buildMpdfConfig');
+
+		$default = $config->invoke($this->service, '/tmp/x', []);
+		$this->assertSame(
+			['tempDir' => '/tmp/x', 'format' => 'A4', 'orientation' => 'P', 'margin_top' => 15, 'margin_right' => 15, 'margin_bottom' => 15, 'margin_left' => 15],
+			$default
+		);
+
+		$custom = $config->invoke($this->service, '/tmp/y', ['format' => 'A3', 'orientation' => 'L', 'margin' => ['top' => 5, 'right' => 6, 'bottom' => 7, 'left' => 8]]);
+		$this->assertSame(
+			['tempDir' => '/tmp/y', 'format' => 'A3', 'orientation' => 'L', 'margin_top' => 5, 'margin_right' => 6, 'margin_bottom' => 7, 'margin_left' => 8],
+			$custom
+		);
+
+		$partial = $config->invoke($this->service, '/tmp/z', ['margin' => ['left' => 30]]);
+		$this->assertSame([15, 15, 15, 30], [$partial['margin_top'], $partial['margin_right'], $partial['margin_bottom'], $partial['margin_left']]);
+
+	}//end testThePageSetupDefaultsAndOverrides()
+
+	/**
 	 * Test that pdfa=true produces genuine PDF/A-3b output — regression
 	 * guard for a pre-existing bug where buildMpdfConfig() enabled
 	 * PDFA/PDFAauto but never set PDFAversion, so mPDF silently defaulted

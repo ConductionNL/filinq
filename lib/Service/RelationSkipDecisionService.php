@@ -202,18 +202,32 @@ class RelationSkipDecisionService {
 			return false;
 		}
 
+		$nodes = $this->userNodes(fileId: $fileId, userId: $userId);
+
+		return $nodes !== null && empty($nodes) === false;
+	}//end requireRelationAccess()
+
+	/**
+	 * The nodes the acting user has for a file id; null when their file tree cannot be resolved.
+	 *
+	 * @param int    $fileId The file id.
+	 * @param string $userId The acting user.
+	 *
+	 * @return array<int, mixed>|null The nodes, or null after a logged failure.
+	 */
+	private function userNodes(int $fileId, string $userId): ?array {
 		try {
-			$nodes = $this->rootFolder->getUserFolder($userId)->getById($fileId);
+			return $this->rootFolder->getUserFolder($userId)->getById($fileId);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'Relation decision denied: could not resolve the acting user file tree',
 				['relationFileId' => $fileId, 'exception' => $e->getMessage()]
 			);
-			return false;
+
+			return null;
 		}
 
-		return empty($nodes) === false;
-	}//end requireRelationAccess()
+	}//end userNodes()
 
 	/**
 	 * Find the prohibition rule the occurrence behind one relation matches.

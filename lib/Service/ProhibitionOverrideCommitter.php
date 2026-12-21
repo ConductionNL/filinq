@@ -212,22 +212,25 @@ class ProhibitionOverrideCommitter {
 	 */
 	private function writeAudit(mixed $objectService, array $auditEntry): void {
 		try {
-			$objectService->saveObject(
-				object: $auditEntry,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(
-							register: self::OVERRIDE_AUDIT_REGISTER,
-							schema: self::OVERRIDE_AUDIT_SCHEMA
-						),
-					actor: new SaveActor(unowned: true)
-				),
-				_rbac: false
-			);
+			$objectService->saveObject(object: $auditEntry, options: $this->auditSaveOptions(), _rbac: false);
 		} catch (Throwable $e) {
 			throw $this->auditRefusal(auditEntry: $auditEntry, failure: $e);
 		}//end try
 
 	}//end writeAudit()
+
+	/**
+	 * Where and as whom an override audit entry is saved: its own register and schema, unowned.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 */
+	private function auditSaveOptions(): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::OVERRIDE_AUDIT_REGISTER, schema: self::OVERRIDE_AUDIT_SCHEMA),
+			actor: new SaveActor(unowned: true)
+		);
+
+	}//end auditSaveOptions()
 
 	/**
 	 * Log a failed audit write and build the refusal that aborts the override commit.
@@ -240,6 +243,24 @@ class ProhibitionOverrideCommitter {
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function auditRefusal(array $auditEntry, Throwable $failure): RuntimeException {
+		$this->logAuditFailure(auditEntry: $auditEntry, failure: $failure);
+
+		return new RuntimeException(
+			'ProhibitionGate: refusing to commit override without audit entry: ' . $failure->getMessage(),
+			500,
+			$failure
+		);
+	}//end auditRefusal()
+
+	/**
+	 * Log an audit entry that could not be written.
+	 *
+	 * @param array<string, mixed> $auditEntry The audit record that could not be written.
+	 * @param Throwable            $failure    The write failure.
+	 *
+	 * @return void
+	 */
+	private function logAuditFailure(array $auditEntry, Throwable $failure): void {
 		$this->logger->error(
 			'ProhibitionGate: failed to write audit entry — aborting override commit',
 			[
@@ -250,12 +271,7 @@ class ProhibitionOverrideCommitter {
 			]
 		);
 
-		return new RuntimeException(
-			'ProhibitionGate: refusing to commit override without audit entry: ' . $failure->getMessage(),
-			500,
-			$failure
-		);
-	}//end auditRefusal()
+	}//end logAuditFailure()
 
 	/**
 	 * PATCH the OpenRegister EntityRelation with skipAnonymization=true.

@@ -199,6 +199,18 @@ class FlatFileListService implements FlatFileListServiceInterface {
 			}
 		}
 
+		return $this->byName(rows: $rows);
+
+	}//end readableRows()
+
+	/**
+	 * The rows ordered by name, ignoring case.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows, each with a name.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, sorted.
+	 */
+	private function byName(array $rows): array {
 		usort(
 			$rows,
 			static fn (array $left, array $right): int => strcasecmp((string)$left['name'], (string)$right['name'])
@@ -206,7 +218,7 @@ class FlatFileListService implements FlatFileListServiceInterface {
 
 		return $rows;
 
-	}//end readableRows()
+	}//end byName()
 
 	/**
 	 * One page of rows.

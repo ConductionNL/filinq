@@ -315,17 +315,7 @@ class DocumentService implements DocumentServiceInterface {
 
 		// Where the vendor's document is filed once integriq hands it over:
 		// the same folder and name a filinq render of this run would get.
-		$run['recordFields'] = array_merge(
-			(array) ($run['recordFields'] ?? []),
-			[
-				'outputFolder' => $this->buildOutputTargetPath(
-					templateId: (string) $run['templateId'],
-					explicitTargetPath: ($run['options']['output']['targetPath'] ?? null),
-					template: $run['template']
-				),
-				'outputName' => $this->buildOutputFilename(filename: ($run['options']['filename'] ?? 'document'), format: (string) $run['format']),
-			]
-		);
+		$run['recordFields'] = array_merge((array) ($run['recordFields'] ?? []), $this->vendorOutputFields(run: $run));
 
 		$result = $this->production->vendor->render(slug: $slug, run: $run, data: $resolved['data']);
 		$result['warnings'] = array_merge($resolved['warnings'], $result['warnings']);
@@ -333,6 +323,25 @@ class DocumentService implements DocumentServiceInterface {
 		return $result;
 
 	}//end renderThroughVendor()
+
+	/**
+	 * The folder and name a vendor's document is filed under.
+	 *
+	 * @param array<string, mixed> $run The generation run.
+	 *
+	 * @return array<string, string> The output folder and output name.
+	 */
+	private function vendorOutputFields(array $run): array {
+		return [
+			'outputFolder' => $this->buildOutputTargetPath(
+				templateId: (string) $run['templateId'],
+				explicitTargetPath: ($run['options']['output']['targetPath'] ?? null),
+				template: $run['template']
+			),
+			'outputName' => $this->buildOutputFilename(filename: ($run['options']['filename'] ?? 'document'), format: (string) $run['format']),
+		];
+
+	}//end vendorOutputFields()
 
 	/**
 	 * Generate a document from a template the caller already holds.

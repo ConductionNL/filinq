@@ -253,23 +253,34 @@ class PaperOriginalImport implements PaperOriginalImportInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function original(string $projectId, array $row): array {
-		$original = [
+		return [
 			'project' => $projectId,
 			'box' => $row['box'],
 			'shelfMark' => $row['shelfMark'],
 			'status' => 'registered',
-		];
+		] + self::optionalFields(row: $row);
 
+	}//end original()
+
+	/**
+	 * The fields of an original that exist only when the row has them: description and date range.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, string> The description and the range, each only when not empty.
+	 */
+	private static function optionalFields(array $row): array {
+		$fields = [];
 		if (($row['description'] ?? '') !== '') {
-			$original['description'] = $row['description'];
+			$fields['description'] = $row['description'];
 		}
 
 		$range = implode('-', array_filter([($row['dateFrom'] ?? ''), ($row['dateTo'] ?? '')], static fn (string $part): bool => $part !== ''));
 		if ($range !== '') {
-			$original['dateRange'] = $range;
+			$fields['dateRange'] = $range;
 		}
 
-		return $original;
+		return $fields;
 
-	}//end original()
+	}//end optionalFields()
 }//end class

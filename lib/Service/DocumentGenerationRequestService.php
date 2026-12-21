@@ -308,14 +308,30 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 		];
 
 		if ($this->rules->storesFile(request: $request) === true) {
-			$options['output']['mode'] = 'files';
-			$options['userId'] = $this->userId(request: $request);
-			$options['output']['targetPath'] = $this->targetPath(job: $job);
+			return array_replace($options, $this->fileOutput(job: $job, request: $request));
 		}
 
 		return $options;
 
 	}//end generationOptions()
+
+	/**
+	 * The options of a generation that stores its result as a file.
+	 *
+	 * @param array<string, mixed> $job     The generation job.
+	 * @param array<string, mixed> $request The job's request.
+	 *
+	 * @return array<string, mixed> The files output with its target path, and the owner.
+	 */
+	private function fileOutput(array $job, array $request): array {
+		$userId = $this->userId(request: $request);
+
+		return [
+			'output' => ['mode' => 'files', 'targetPath' => $this->targetPath(job: $job)],
+			'userId' => $userId,
+		];
+
+	}//end fileOutput()
 
 	/**
 	 * The document a generation answers with and announces.

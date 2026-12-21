@@ -312,10 +312,7 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	 */
 	public function preflightFiles(array $fileIds, int $ceiling = self::DEFAULT_CEILING): array {
 		$rows  = $this->chosenFiles(fileIds: $fileIds);
-		$bytes = 0;
-		foreach ($rows['readable'] as $row) {
-			$bytes += (int) $row['size'];
-		}
+		$bytes = (int) array_sum(array_map(static fn (array $row): int => (int) $row['size'], $rows['readable']));
 
 		$manifest = $this->manifestForFiles(fileIds: $fileIds, ceiling: $ceiling);
 

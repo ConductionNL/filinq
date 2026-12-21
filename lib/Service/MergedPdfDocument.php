@@ -151,23 +151,34 @@ class MergedPdfDocument extends Fpdi {
 	 */
 	private function putOutlineEntry(int $index, array $entry): void {
 		$count = count($this->outlines);
-		$first = $this->outlineFirst;
 		$this->_newobj();
 		$this->_put('<</Title ' . $this->_textstring($entry['t']));
-		$this->_put('/Parent ' . ($first + $count) . ' 0 R');
-		if ($index > 0) {
-			$this->_put('/Prev ' . ($first + $index - 1) . ' 0 R');
-		}
-
-		if ($index < ($count - 1)) {
-			$this->_put('/Next ' . ($first + $index + 1) . ' 0 R');
-		}
-
+		$this->_put('/Parent ' . ($this->outlineFirst + $count) . ' 0 R');
+		$this->putOutlineNeighbours(index: $index, count: $count);
 		$this->_put(sprintf('/Dest [%d 0 R /XYZ 0 %.2F null]', (1 + (2 * $entry['p'])), (($this->h - $entry['y']) * $this->k)));
 		$this->_put('/Count 0>>');
 		$this->_put('endobj');
 
 	}//end putOutlineEntry()
+
+	/**
+	 * The links from an outline entry to the entries before and after it.
+	 *
+	 * @param int $index The entry's position.
+	 * @param int $count How many entries there are.
+	 *
+	 * @return void
+	 */
+	private function putOutlineNeighbours(int $index, int $count): void {
+		if ($index > 0) {
+			$this->_put('/Prev ' . ($this->outlineFirst + $index - 1) . ' 0 R');
+		}
+
+		if ($index < ($count - 1)) {
+			$this->_put('/Next ' . ($this->outlineFirst + $index + 1) . ' 0 R');
+		}
+
+	}//end putOutlineNeighbours()
 
 	/**
 	 * Hook the outline objects into the document's resource pass.
