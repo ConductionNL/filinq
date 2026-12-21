@@ -97,15 +97,7 @@ class EditorEditPlan {
 	 */
 	private function replacementFor(array $edit, array $texts): array {
 		$action = (string)($edit['action'] ?? 'replace');
-		if (in_array($action, ['replace', 'delete'], true) === false) {
-			throw new RuntimeException(
-				sprintf(
-					'A "%s" edit cannot be applied through an open editor, only replacing or deleting text can. '
-					. 'Nothing was changed.',
-					$action
-				)
-			);
-		}
+		$this->assertExpressible(action: $action);
 
 		$find = $this->uniqueText(anchor: (string)($edit['anchor'] ?? ''), texts: $texts);
 
@@ -116,6 +108,30 @@ class EditorEditPlan {
 
 		return ['find' => $find, 'replace' => $replace];
 	}//end replacementFor()
+
+	/**
+	 * Refuse an edit action an open editor cannot carry out.
+	 *
+	 * @param string $action The edit's action.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the action is neither replacing nor deleting text.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 */
+	private function assertExpressible(string $action): void {
+		if (in_array($action, ['replace', 'delete'], true) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'A "%s" edit cannot be applied through an open editor, only replacing or deleting text can. '
+					. 'Nothing was changed.',
+					$action
+				)
+			);
+		}
+
+	}//end assertExpressible()
 
 	/**
 	 * The text of an anchored paragraph, when it can be found exactly once in the editor.
