@@ -228,28 +228,52 @@ class DocumentGuard {
 		try {
 			return $this->fetchRows(schema: $schema, filter: $filter);
 		} catch (DoesNotExistException $e) {
-			// 🔴 AN ABSENT SCHEMA IS `[]`, NOT `null`. `null` means "could not
-			// read" and makes signatureRefusal() refuse every edit. A schema
-			// this instance never imported holds no rows, which is a real
-			// answer: there is no signing request and no anonymisation output,
-			// so the edit is free to proceed. Returning `null` here would take
-			// editing down on every instance that never enabled signing.
-			$this->logger->warning(
-				'Filinq document guard found no ' . $schema . ' schema on this instance, so nothing is guarded by it',
-				['schema' => $schema, 'error' => $e->getMessage()]
-			);
-
-			return [];
+			return $this->absentSchema(schema: $schema, error: $e);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Filinq document guard could not query ' . $schema . ': ' . $e->getMessage(),
-				['schema' => $schema]
-			);
-
-			return null;
+			return $this->unreadable(schema: $schema, error: $e);
 		}
 
 	}//end query()
+
+	/**
+	 * The answer for a schema this instance never imported: no rows.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param Throwable $error The lookup failure.
+	 *
+	 * @return array<int, mixed> Always empty.
+	 */
+	private function absentSchema(string $schema, Throwable $error): array {
+		// 🔴 AN ABSENT SCHEMA IS `[]`, NOT `null`. `null` means "could not
+		// read" and makes signatureRefusal() refuse every edit. A schema
+		// this instance never imported holds no rows, which is a real
+		// answer: there is no signing request and no anonymisation output,
+		// so the edit is free to proceed. Returning `null` here would take
+		// editing down on every instance that never enabled signing.
+		$this->logger->warning(
+			'Filinq document guard found no ' . $schema . ' schema on this instance, so nothing is guarded by it',
+			['schema' => $schema, 'error' => $error->getMessage()]
+		);
+
+		return [];
+	}//end absentSchema()
+
+	/**
+	 * The answer for a register that could not be read: no answer.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param Throwable $error The query failure.
+	 *
+	 * @return null Always null.
+	 */
+	private function unreadable(string $schema, Throwable $error): ?array {
+		$this->logger->warning(
+			'Filinq document guard could not query ' . $schema . ': ' . $error->getMessage(),
+			['schema' => $schema]
+		);
+
+		return null;
+	}//end unreadable()
 
 	/**
 	 * Search the register by slug.

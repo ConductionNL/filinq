@@ -73,24 +73,45 @@ class RefusalGroundLabels {
 			return $this->byCode;
 		}
 
+		$this->byCode = $this->readLabels();
+
+		return $this->byCode;
+	}//end byCode()
+
+	/**
+	 * Read the grounds from the resolver as labels keyed by code; empty when no list can be read.
+	 *
+	 * @return array<string, array{name: string, description: string}> The labels.
+	 */
+	private function readLabels(): array {
 		try {
 			$list = $this->grounds->list();
 		} catch (Throwable $e) {
 			$this->logger->warning('Filinq: the Woo refusal grounds cannot be read', ['error' => $e->getMessage()]);
-			$this->byCode = [];
 			return [];
 		}
 
-		$this->byCode = [];
+		return $this->labelsFrom(list: $list);
+	}//end readLabels()
+
+	/**
+	 * The grounds of a resolver list as labels keyed by code.
+	 *
+	 * @param array<string, mixed> $list The resolver's list.
+	 *
+	 * @return array<string, array{name: string, description: string}> The labels.
+	 */
+	private function labelsFrom(array $list): array {
+		$labels = [];
 		foreach ((array)($list['grounds'] ?? []) as $ground) {
 			$label = self::labelOf(ground: $ground);
 			if ($label !== null) {
-				$this->byCode[$label['code']] = ['name' => $label['name'], 'description' => $label['description']];
+				$labels[$label['code']] = ['name' => $label['name'], 'description' => $label['description']];
 			}
 		}
 
-		return $this->byCode;
-	}//end byCode()
+		return $labels;
+	}//end labelsFrom()
 
 	/**
 	 * The label of a Woo reference: a code directly, an old slug through the

@@ -563,18 +563,7 @@ class PackageCodec {
 	 */
 	private function extractText(string $markup, string $format): string {
 		if ($format === self::FORMAT_OOXML) {
-			$text = '';
-			foreach ($this->scanner->spans(xml:$markup, tag: 'w:t') as $span) {
-				$run = substr($markup, $span[0], $span[1]);
-				$inner = strstr($run, '>');
-				if ($inner === false) {
-					continue;
-				}
-
-				$text .= substr($inner, 1, -1 * strlen('</w:t>'));
-			}
-
-			return $this->decode(raw: $text);
+			return $this->ooxmlText(markup: $markup);
 		}
 
 		$inner = strstr($markup, '>');
@@ -584,6 +573,28 @@ class PackageCodec {
 
 		return $this->decode(raw: strip_tags(substr($inner, 1)));
 	}//end extractText()
+
+	/**
+	 * The concatenated text of an OOXML block's `w:t` runs, decoded.
+	 *
+	 * @param string $markup The block's markup.
+	 *
+	 * @return string The visible text.
+	 */
+	private function ooxmlText(string $markup): string {
+		$text = '';
+		foreach ($this->scanner->spans(xml:$markup, tag: 'w:t') as $span) {
+			$run = substr($markup, $span[0], $span[1]);
+			$inner = strstr($run, '>');
+			if ($inner === false) {
+				continue;
+			}
+
+			$text .= substr($inner, 1, -1 * strlen('</w:t>'));
+		}
+
+		return $this->decode(raw: $text);
+	}//end ooxmlText()
 
 	/**
 	 * Replace a block's visible text, keeping the block's own markup.

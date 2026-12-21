@@ -162,6 +162,26 @@ class DocumentShareStore {
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.5
 	 */
 	public function active(): array {
+		$records = [];
+		foreach ($this->activeRows() as $row) {
+			$record = $this->normalise(row: $row);
+			if (($record['uuid'] ?? '') !== '' && ($record['status'] ?? '') === 'active') {
+				$records[] = $record;
+			}
+		}
+
+		return $records;
+
+	}//end active()
+
+	/**
+	 * The rows of active share records; empty when the answer is not a list.
+	 *
+	 * @return array<int, mixed> The raw rows.
+	 *
+	 * @throws RuntimeException When the records cannot be read (500).
+	 */
+	private function activeRows(): array {
 		try {
 			// Slugs go through searchObjectsBySlug: searchObjects reads them as ids.
 			$rows = $this->objects->slugSearch(_rbac: false, _multitenancy: false)->search(
@@ -177,17 +197,8 @@ class DocumentShareStore {
 			return [];
 		}
 
-		$records = [];
-		foreach ($rows as $row) {
-			$record = $this->normalise(row: $row);
-			if (($record['uuid'] ?? '') !== '' && ($record['status'] ?? '') === 'active') {
-				$records[] = $record;
-			}
-		}
-
-		return $records;
-
-	}//end active()
+		return $rows;
+	}//end activeRows()
 
 	/**
 	 * A stored row as a plain array with its uuid on top.

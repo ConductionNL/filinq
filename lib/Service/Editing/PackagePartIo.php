@@ -75,21 +75,34 @@ class PackagePartIo {
 		$path = $this->spill(bytes: $packageBytes);
 
 		try {
-			$zip = new ZipArchive();
-			if ($zip->open($path) !== true) {
-				throw new RuntimeException('The file is not a readable document package.');
-			}
-
-			$names = $this->entryNames(zip: $zip);
-			$zip->close();
-
-			return $names;
+			return $this->namesAt(path: $path);
 		} finally {
 			if (file_exists($path) === true) {
 				unlink($path);
 			}
 		}
 	}//end listParts()
+
+	/**
+	 * The entry names of the ZIP package stored at a path.
+	 *
+	 * @param string $path The package on disk.
+	 *
+	 * @return array<int, string> The entry names.
+	 *
+	 * @throws RuntimeException When the package cannot be read.
+	 */
+	private function namesAt(string $path): array {
+		$zip = new ZipArchive();
+		if ($zip->open($path) !== true) {
+			throw new RuntimeException('The file is not a readable document package.');
+		}
+
+		$names = $this->entryNames(zip: $zip);
+		$zip->close();
+
+		return $names;
+	}//end namesAt()
 
 	/**
 	 * The entry names of an open ZIP archive, in archive order.

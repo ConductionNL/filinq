@@ -314,11 +314,23 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 			);
 		}
 
+		return $this->openRunProperties(run: $run, properties: $properties);
+	}//end mergeRunProperties()
+
+	/**
+	 * Give a run with no `w:rPr` a new one holding the properties.
+	 *
+	 * @param string $run The run's markup.
+	 * @param string $properties The run properties to add.
+	 *
+	 * @return string The run with its new `w:rPr`.
+	 */
+	private function openRunProperties(string $run, string $properties): string {
 		return (string)preg_replace(
 			'#(<w:r(?:\s[^>]*)?>)#',
 			'$1<w:rPr>' . $properties . '</w:rPr>',
 			$run,
 			1
 		);
-	}//end mergeRunProperties()
+	}//end openRunProperties()
 }//end class

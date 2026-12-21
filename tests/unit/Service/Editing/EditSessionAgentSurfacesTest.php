@@ -443,6 +443,39 @@ class EditSessionAgentSurfacesTest extends TestCase {
 	}//end testACellWriteReportsStaleDependentsOnTheResult()
 
 	/**
+	 * The stale dependents the codec finds are the ones the caller is handed.
+	 *
+	 * @return void
+	 */
+	public function testAWriteHandsBackTheDependentsTheCodecFoundStale(): void {
+		$this->attach(
+			'rates.ods',
+			$this->package([
+				'content.xml' => '<office:document-content>'
+					. '<table:table table:name="Sheet1">'
+					. '<table:table-row>'
+					. '<table:table-cell office:value-type="float" office:value="95"><text:p>95</text:p></table:table-cell>'
+					. '</table:table-row>'
+					. '<table:table-row>'
+					. '<table:table-cell table:formula="of:=[.A1]*2" office:value-type="float" office:value="190">'
+					. '<text:p>190</text:p></table:table-cell>'
+					. '</table:table-row>'
+					. '</table:table>'
+					. '</office:document-content>',
+			])
+		);
+
+		$result = $this->service()->editSpreadsheetForAgent(
+			request: new AgentFileRequest(uid: self::UID, fileId: self::FILE_ID, version: $this->attachedVersion()),
+			edits: [['cell' => 'Sheet1!A1', 'value' => '110']]
+		);
+
+		$this->assertSame(['Sheet1!A2'], $result['staleDependents']);
+		$this->assertSame([], $result['erroredDependents']);
+
+	}//end testAWriteHandsBackTheDependentsTheCodecFoundStale()
+
+	/**
 	 * 🔴 A spreadsheet write without a version is refused.
 	 *
 	 * The precondition is what stops one writer silently overwriting another,

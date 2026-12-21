@@ -352,22 +352,8 @@ class EditSessionService {
 	public function editSpreadsheetForAgent(AgentFileRequest $request, array $edits): array {
 		$stale = ['staleDependents' => [], 'erroredDependents' => []];
 		$result = $this->runWrite(
-			request: new AgentFileRequest(
-				uid: $request->uid,
-				fileId: $request->fileId,
-				version: $request->version,
-				kind: $this->spreadsheetKind()
-			),
-			transform: function (string $bytes, string $extension) use ($edits, &$stale): array {
-				$applied = $this->codecs->spreadsheet->applyCellEdits(
-					packageBytes: $bytes,
-					extension: $extension,
-					edits: $edits
-				);
-				$stale = ['staleDependents' => $applied['staleDependents'], 'erroredDependents' => $applied['erroredDependents']];
-
-				return $applied;
-			}
+			request: $this->spreadsheetRequest(request: $request),
+			transform: $this->spreadsheetTransform(edits: $edits, stale: $stale)
 		);
 
 		// ⚠️ Surfaced on the RESULT, not merely logged. A dependent cell whose
@@ -379,6 +365,43 @@ class EditSessionService {
 
 		return $result;
 	}//end editSpreadsheetForAgent()
+
+	/**
+	 * The same request, retargeted at the configured spreadsheet kind.
+	 *
+	 * @param AgentFileRequest $request The caller's request.
+	 *
+	 * @return AgentFileRequest The request for a spreadsheet write.
+	 */
+	private function spreadsheetRequest(AgentFileRequest $request): AgentFileRequest {
+		return new AgentFileRequest(
+			uid: $request->uid,
+			fileId: $request->fileId,
+			version: $request->version,
+			kind: $this->spreadsheetKind()
+		);
+	}//end spreadsheetRequest()
+
+	/**
+	 * The write transform that applies the cell edits and records stale dependents.
+	 *
+	 * @param array $edits Each `{cell, value, replaceFormula?}`.
+	 * @param array $stale Receives the stale and errored dependents, by reference.
+	 *
+	 * @return callable The transform handed to runWrite().
+	 */
+	private function spreadsheetTransform(array $edits, array &$stale): callable {
+		return function (string $bytes, string $extension) use ($edits, &$stale): array {
+			$applied = $this->codecs->spreadsheet->applyCellEdits(
+				packageBytes: $bytes,
+				extension: $extension,
+				edits: $edits
+			);
+			$stale = ['staleDependents' => $applied['staleDependents'], 'erroredDependents' => $applied['erroredDependents']];
+
+			return $applied;
+		};
+	}//end spreadsheetTransform()
 
 	/**
 	 * Read a presentation's shapes for an agent.
