@@ -151,22 +151,15 @@ class RedactionReviewMarkRepository {
 	 * @spec exclude Selection helper behind findFor().
 	 */
 	private function latestOf(array $rows): ?array {
-		$latest = null;
-		$latestAt = '';
-		foreach ($rows as $row) {
-			$fields = $this->storedFieldsKeepingSelf(row: $row);
-			if ($fields === []) {
-				continue;
-			}
+		$stored = array_filter(
+			array_map(fn (mixed $row): array => $this->storedFieldsKeepingSelf(row: $row), $rows),
+			static fn (array $fields): bool => $fields !== []
+		);
 
-			$checkedAt = (string)($fields['checkedAt'] ?? '');
-			if ($latest === null || $checkedAt > $latestAt) {
-				$latest = $fields;
-				$latestAt = $checkedAt;
-			}
-		}
-
-		return $latest;
+		return array_reduce(
+			$stored,
+			static fn (?array $latest, array $fields): ?array => (($latest === null || (string)($fields['checkedAt'] ?? '') > (string)($latest['checkedAt'] ?? '')) ? $fields : $latest)
+		);
 
 	}//end latestOf()
 }//end class
