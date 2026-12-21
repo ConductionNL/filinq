@@ -104,20 +104,7 @@ class AgentArtefactMarker {
 		$tag = $this->resolveTag();
 
 		try {
-			$alreadyTagged = $this->tagMapper->haveTag(
-				[(string)$fileId],
-				self::OBJECT_TYPE,
-				$tag,
-				true
-			);
-
-			if ($alreadyTagged === true) {
-				return false;
-			}
-
-			$this->tagMapper->assignTags((string)$fileId, self::OBJECT_TYPE, [$tag]);
-
-			return true;
+			return $this->assignOnce(fileId: $fileId, tag: $tag);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				sprintf('Could not mark file %d as agent-authored: %s', $fileId, $e->getMessage()),
@@ -127,6 +114,31 @@ class AgentArtefactMarker {
 		}
 
 	}//end mark()
+
+	/**
+	 * Assign the tag unless the file already carries it.
+	 *
+	 * @param int    $fileId The Nextcloud file id.
+	 * @param string $tag    The tag id.
+	 *
+	 * @return bool True when this call added the tag, false when it was already present.
+	 */
+	private function assignOnce(int $fileId, string $tag): bool {
+		$alreadyTagged = $this->tagMapper->haveTag(
+			[(string)$fileId],
+			self::OBJECT_TYPE,
+			$tag,
+			true
+		);
+
+		if ($alreadyTagged === true) {
+			return false;
+		}
+
+		$this->tagMapper->assignTags((string)$fileId, self::OBJECT_TYPE, [$tag]);
+
+		return true;
+	}//end assignOnce()
 
 	/**
 	 * Remove the mark this service added.

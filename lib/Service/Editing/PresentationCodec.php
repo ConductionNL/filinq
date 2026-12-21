@@ -171,8 +171,24 @@ class PresentationCodec {
 			);
 		}
 
-		// An unknown region is refused rather than quietly treated as the
-		// slide: "notez" must not silently publish talking points on screen.
+		$this->assertKnownRegion(region: $region, number: $number);
+
+		return ['slide' => $slide, 'shape' => $shape, 'region' => $region];
+
+	}//end shapeAddress()
+
+	/**
+	 * Refuse an unknown region rather than quietly treating it as the slide:
+	 * "notez" must not silently publish talking points on screen.
+	 *
+	 * @param string $region The lower-cased region.
+	 * @param int    $number The edit's place in the call, from 1.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the region is not one of the supported regions.
+	 */
+	private function assertKnownRegion(string $region, int $number): void {
 		if (in_array($region, self::REGIONS, true) === false) {
 			throw new RuntimeException(
 				sprintf(
@@ -183,10 +199,7 @@ class PresentationCodec {
 				)
 			);
 		}
-
-		return ['slide' => $slide, 'shape' => $shape, 'region' => $region];
-
-	}//end shapeAddress()
+	}//end assertKnownRegion()
 
 	/**
 	 * The codec for an extension, or null.

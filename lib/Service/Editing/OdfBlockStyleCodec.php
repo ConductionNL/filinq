@@ -55,6 +55,17 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 	];
 
 	/**
+	 * The on/off text properties: the ODF attribute, its value when on, its value when off.
+	 *
+	 * @var array<string, array{0: string, 1: string, 2: string}>
+	 */
+	private const TEXT_FLAGS = [
+		'bold' => ['fo:font-weight', 'bold', 'normal'],
+		'italic' => ['fo:font-style', 'italic', 'normal'],
+		'underline' => ['style:text-underline-style', 'solid', 'none'],
+	];
+
+	/**
 	 * Whether this codec handles the given package family.
 	 *
 	 * @param string $format The package family constant.
@@ -162,35 +173,35 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 	private function odfTextProperties(array $style): string {
 		$properties = '';
 
-		if (array_key_exists('bold', $style) === true) {
-			$weight = 'normal';
-			if ($style['bold'] === true) {
-				$weight = 'bold';
-			}
-
-			$properties .= sprintf(' fo:font-weight="%s"', $weight);
-		}
-
-		if (array_key_exists('italic', $style) === true) {
-			$posture = 'normal';
-			if ($style['italic'] === true) {
-				$posture = 'italic';
-			}
-
-			$properties .= sprintf(' fo:font-style="%s"', $posture);
-		}
-
-		if (array_key_exists('underline', $style) === true) {
-			$underline = 'none';
-			if ($style['underline'] === true) {
-				$underline = 'solid';
-			}
-
-			$properties .= sprintf(' style:text-underline-style="%s"', $underline);
+		foreach (array_keys(self::TEXT_FLAGS) as $key) {
+			$properties .= $this->flagAttribute(style: $style, key: $key);
 		}
 
 		return $properties;
 	}//end odfTextProperties()
+
+	/**
+	 * One on/off text property as an attribute; empty when the style does not mention it.
+	 *
+	 * @param array  $style The style properties.
+	 * @param string $key   The style key: bold, italic or underline.
+	 *
+	 * @return string The attribute string, empty when absent.
+	 */
+	private function flagAttribute(array $style, string $key): string {
+		if (array_key_exists($key, $style) === false) {
+			return '';
+		}
+
+		[$attribute, $on, $off] = self::TEXT_FLAGS[$key];
+
+		$value = $off;
+		if ($style[$key] === true) {
+			$value = $on;
+		}
+
+		return sprintf(' %s="%s"', $attribute, $value);
+	}//end flagAttribute()
 
 	/**
 	 * Convert between `text:p` and `text:h` for the `heading` property.
