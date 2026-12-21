@@ -74,6 +74,46 @@ class DocumentProductionSchemaTest extends TestCase {
 	}//end testTheThreeSchemasAreDeclaredAndListed()
 
 	/**
+	 * A template saved without a page format or orientation gets A4 portrait:
+	 * the register declares those defaults on the schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-page-format-defaults
+	 */
+	public function testATemplateWithoutAFormatIsSavedAsA4Portrait(): void {
+		$properties = $this->descriptor()['components']['schemas']['template']['properties'];
+
+		$this->assertSame('A4', $properties['format']['default']);
+		$this->assertContains('A4', $properties['format']['enum']);
+		$this->assertSame('P', $properties['orientation']['default']);
+		$this->assertSame(['P', 'L'], $properties['orientation']['enum']);
+		$this->assertNotContains('format', $this->descriptor()['components']['schemas']['template']['required'] ?? []);
+		$this->assertNotContains('orientation', $this->descriptor()['components']['schemas']['template']['required'] ?? []);
+
+	}//end testATemplateWithoutAFormatIsSavedAsA4Portrait()
+
+	/**
+	 * The template schema carries the properties the template service reads
+	 * and is searchable.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-template-schema-in-openregister
+	 */
+	public function testTheTemplateSchemaCarriesItsPropertiesAndIsSearchable(): void {
+		$schema = $this->descriptor()['components']['schemas']['template'];
+
+		foreach (['name', 'description', 'content', 'namespace', 'format', 'orientation', 'slug', 'tenantId'] as $property) {
+			$this->assertArrayHasKey($property, $schema['properties'], $property);
+		}
+
+		$this->assertTrue($schema['searchable']);
+		$this->assertContains('template', $this->descriptor()['components']['registers']['filinq']['schemas']);
+
+	}//end testTheTemplateSchemaCarriesItsPropertiesAndIsSearchable()
+
+	/**
 	 * A layout carries a version and what it supersedes, which is what keeps
 	 * an April edit from rewriting a March besluit.
 	 *

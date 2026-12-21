@@ -113,6 +113,8 @@ and the moment.
 
 #### Scenario: A Woo-publicatielijst composes itself
 
+<!-- @e2e exclude covered by tests/unit/Service/Redaction/PublicationListComposerTest.php::testAPublicationListComposesItself (phpunit) — the composition is a service rule with no rendered surface; the test asserts a saved view of two published documents yields one list that links each document's redacted copy and records the view, the title, the count and the moment -->
+
 - GIVEN a saved view of published Woo documents, each with a redacted copy
 - WHEN the list is composed
 - THEN one document is produced linking each redacted copy, and recording the view and the count
@@ -170,6 +172,7 @@ When the review gate refuses a write, the anonymise endpoint SHALL answer HTTP 4
 - GIVEN a mark recorded over an earlier set of findings
 - WHEN anonymise is asked for with the current findings
 - THEN the answer is 409 with `reviewRequired: checked_an_older_run`
+- @e2e exclude pinned by `AnonymizationControllerReviewGateTest::testAMarkOverOtherFindingsIsAConflictToo` (phpunit): a mark over other findings answers 409 with the gate's reason under `reviewRequired` and the re-check instruction; the live gate needs a detector and OpenRegister. Drift: the code's reason word is `stale-mark`, not `checked_an_older_run`
 
 ### Requirement: The screens record the check before they anonymise (REQ-RWB-06)
 
@@ -182,6 +185,9 @@ The review screens SHALL offer the reviewer an explicit action to mark the findi
 - @e2e exclude pinned by the store spec `records the check over exactly the entities the anonymise call sends`
 
 #### Scenario: A file the caller cannot open
+
+<!-- @e2e exclude covered by tests/unit/Controller/RedactionOutputControllerTest.php::testAFileTheCallerCannotOpenIsNotMarked (phpunit) — the route answers 404 for a file outside the caller's reach and the mark is never written -->
+
 - GIVEN a file outside the caller's reach
 - WHEN they post a review mark for it
 - THEN the answer is 404 and nothing is recorded
@@ -191,6 +197,8 @@ The review screens SHALL offer the reviewer an explicit action to mark the findi
 A folder or dossier anonymise SHALL send only the files whose findings a person checked, and SHALL list by name the files it left alone because nobody checked them.
 
 #### Scenario: Some files are not checked
+
+<!-- @e2e exclude covered by tests/vitest/folderAnonymizeRun.spec.js::anonymises only the checked files, with the summary (vitest, golden folderAnonymizeRun-checked-files-with-summary.json) — the run logic is asserted without a browser; the golden records anonymise requests for the two checked files only and the unchecked file listed under skippedUnreviewed -->
 - GIVEN a folder with one checked and one unchecked file
 - WHEN the folder is anonymised
 - THEN only the checked file is sent and the unchecked file is listed as still needing a check
@@ -300,3 +308,4 @@ found in the written copy), filinq SHALL store the verdict `leaking` with a
 - GIVEN OpenRegister answers `clean` and no residual entities
 - WHEN filinq records the run
 - THEN the link reads `clean`
+- @e2e exclude covered by `EngineVerdictRecorderTest::testValuesTheEngineStillFindsMakeTheCopyLeaking` (phpunit): with residualCount 0 the clean verdict stays clean and `mayBePublished` stays true

@@ -400,6 +400,8 @@ The anonymise endpoint payload MUST accept an optional top-level `outputFormat` 
 
 #### Scenario: Explicit `outputFormat: "preserve"` keeps native format
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testPdfConversionGateGuardExists (phpunit) and tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testPreservePathReturns200WithNoConversionAttempt (phpunit) — a server-side output rule with no screen; the gate test asserts the native node is returned untouched and the cascade is never called for preserve, and goes red when preserve starts converting -->
+
 - **GIVEN** an anonymise request with `outputFormat: "preserve"`
 - **AND** an input DOCX file
 - **WHEN** the endpoint processes the request
@@ -414,6 +416,8 @@ The anonymise endpoint payload MUST accept an optional top-level `outputFormat` 
 - **AND** the body cites the allowed values: `"pdf"`, `"preserve"`
 
 #### Scenario: Tenant default `preserve` reverses the default
+
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testTenantDefaultPreserveAppliedWhenOutputFormatAbsent (phpunit) — a controller rule with no rendered surface; the test asserts an anonymise request without outputFormat under a preserve tenant default runs the service with outputFormat preserve, which keeps the native format -->
 
 - **GIVEN** the tenant default is `preserve` (admin override)
 - **AND** an anonymise request without `outputFormat`
@@ -471,6 +475,8 @@ The 422 body MUST include:
 
 #### Scenario: 422 lists every backend that was tried
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testReturns422WithStructuredBodyOnConversionFailure (phpunit) — an API response with no rendered surface; the test asserts a 422 whose conversionAttempts is exactly the attempts list in order, and whose fallback names "preserve", and goes red when either is lost -->
+
 - **GIVEN** an anonymise request with `outputFormat: "pdf"` and an input no backend can handle
 - **WHEN** the request is processed
 - **THEN** the response is HTTP 422
@@ -478,6 +484,8 @@ The 422 body MUST include:
 - **AND** `fallback` mentions `outputFormat: "preserve"` as the explicit escape hatch
 
 #### Scenario: 422 does not happen for `preserve`
+
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testPreservePathReturns200WithNoConversionAttempt (phpunit) and tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testPdfConversionGateGuardExists (phpunit) — an API response with no rendered surface; the controller test asserts preserve reaches the service as preserve and answers 200 without conversionAttempts, the gate test asserts the cascade is never called for preserve, and each goes red when that is lost -->
 
 - **GIVEN** an anonymise request with `outputFormat: "preserve"`
 - **WHEN** the request completes
@@ -530,6 +538,8 @@ The flag MUST be honoured for both the per-document anonymise endpoint and the b
 
 #### Scenario: appendBasisSummary omitted preserves pre-change behaviour
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeFlagDefaultsToFalse (phpunit) — a controller rule with no rendered surface; the test asserts a request without appendBasisSummary runs only the plain anonymise entry point (never the summary variant), so no summary is rendered, appended or saved -->
+
 - **GIVEN** an anonymise request with no `appendBasisSummary` field (or `appendBasisSummary: false`)
 - **WHEN** the endpoint processes the request
 - **THEN** no summary is rendered
@@ -578,6 +588,8 @@ Pre-change callers that don't set `appendBasisSummary` MUST see behaviour identi
 
 #### Scenario: Pre-change client unaffected
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeFlagDefaultsToFalse (phpunit) — a controller rule with no rendered surface; the test asserts a request that does not send appendBasisSummary runs only the plain anonymise entry point with the unchanged options and answers 200 with the service's result, so no summary work runs -->
+
 - **GIVEN** a pre-change client that doesn't send `appendBasisSummary`
 - **WHEN** the client performs an anonymise call
 - **THEN** the response shape is unchanged
@@ -593,12 +605,16 @@ Filinq MUST NOT persist bases locally. Single source of truth: the `EntityRelati
 
 #### Scenario: Anonymise request without bases works exactly as before
 
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeSucceedsWhenBasesAbsent (phpunit) — a controller rule with no rendered surface; the test asserts a payload entity without a bases field is answered 200 by the plain anonymise path, as before the change -->
+
 - **GIVEN** an anonymise request payload with entities that have no `bases` field
 - **WHEN** Filinq's controller processes it
 - **THEN** the call MUST succeed
 - **AND** behaviour MUST match the pre-change `anonymization` capability exactly
 
 #### Scenario: Stray `bases` field on a payload entry is silently ignored
+
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeSucceedsWhenBasesIsValidStringArray + tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeIgnoresStrayNonArrayBases (phpunit) — a controller rule with no rendered surface; the tests assert a payload entry carrying a bases field is answered 200 without an error, with the field reported under ignoredFields, and that the controller writes no relation -->
 
 - **GIVEN** a caller still using the old contract sends `entities: [{text: "Jan Janssen", entityType: "PERSON", key: "x", bases: ["uuid-a"]}]`
 - **WHEN** Filinq's controller processes it
@@ -628,11 +644,15 @@ The matcher used MUST be the same `PolicyMatchService` consulted by the prohibit
 
 #### Scenario: No prohibition matches — field is null
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchNullWhenNoRuleMatches (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts prohibitionMatch is null when the matcher finds no rule, and goes red when the threshold comparison changes -->
+
 - **GIVEN** a file whose detected entities match no `publicationProhibition` rule
 - **WHEN** the extract endpoint returns the entity list
 - **THEN** every entry has `prohibitionMatch: null`
 
 #### Scenario: High-confidence prohibition match is flagged
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchHighConfidenceWhenAboveThreshold (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts ruleId, ruleName and highConfidence true at 0.96, and goes red when the threshold comparison changes -->
 
 - **GIVEN** a detected entity at confidence 0.96 matching prohibition rule `R-X` whose `primaryName` is "Beschermde Getuige A"
 - **WHEN** the extract endpoint returns the entity
@@ -640,12 +660,16 @@ The matcher used MUST be the same `PolicyMatchService` consulted by the prohibit
 
 #### Scenario: Low-confidence prohibition match is flagged with highConfidence false
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchLowConfidenceWhenBelowThreshold (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts highConfidence false at 0.62 against 0.85, and goes red when the threshold comparison changes -->
+
 - **GIVEN** a detected entity at confidence 0.62 matching prohibition rule `R-Y`
 - **AND** the configured high-confidence threshold is 0.85
 - **WHEN** the extract endpoint returns the entity
 - **THEN** the entry's `prohibitionMatch.highConfidence` is `false`
 
 #### Scenario: Same threshold is applied at extract and at the gate
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchThresholdIsInclusive and tests/unit/Service/ProhibitionGateRunTraceTest.php::testAMatchAtExactlyTheThresholdIsHighConfidenceAtTheGate (phpunit) — the threshold comparison has no rendered surface; at 0.85 the extract answers highConfidence true and the gate refuses the left-out match, while 0.8499 passes the gate -->
 
 - **GIVEN** the threshold is configured at 0.85
 - **AND** an entity is detected at confidence 0.85 exactly
@@ -855,6 +879,9 @@ This delta MUST NOT modify the anonymise endpoint's request payload or its succe
 The anonymise endpoint and `AnonymizationService::anonymizeDocument()` MUST accept `outputFormat` value `"pdf-only"` in addition to `"pdf"` and `"preserve"`. The allowed set MUST be exactly `["pdf-only", "pdf", "preserve"]`. When `outputFormat` is omitted, the endpoint MUST use the tenant default `filinq.anonymisation.default_output_format`, whose default value MUST be `"pdf-only"`. Any value outside the allowed set MUST be rejected with HTTP 400 whose body cites the three allowed values.
 
 #### Scenario: Default mode is pdf-only
+
+<!-- @e2e exclude covered by tests/unit/Controller/Support/OutputFormatChoiceTest.php::testAMalformedTenantDefaultFallsBackToPdfOnly + tests/unit/Service/AnonymizationServiceTest.php::testNativeIntermediateCapturedBeforeReassignment (phpunit) — mode resolution and the output step have no screen of their own; the tests assert an unset tenant default resolves to pdf-only, and that pdf-only converts a Word result, returns the PDF and deletes the native intermediate -->
+
 - **GIVEN** an anonymise request with no `outputFormat` specified
 - **AND** the tenant default is unset (so it resolves to `pdf-only`)
 - **WHEN** the endpoint processes a non-PDF input (e.g. DOCX)
@@ -863,18 +890,27 @@ The anonymise endpoint and `AnonymizationService::anonymizeDocument()` MUST acce
 - **AND** no native-format anonymised intermediate remains in Nextcloud Files
 
 #### Scenario: Invalid value is rejected with the widened allowed set
+
+<!-- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testReturns400ForInvalidOutputFormat (phpunit) — the test asserts outputFormat rtf answers 400 with allowedValues exactly pdf-only, pdf, preserve and no service call -->
+
 - **GIVEN** an anonymise request with `outputFormat: "rtf"`
 - **WHEN** the endpoint processes the request
 - **THEN** the response is HTTP 400
 - **AND** the body cites the allowed values: `"pdf-only"`, `"pdf"`, `"preserve"`
 
 #### Scenario: Explicit pdf keeps the native intermediate
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testPdfOnlyBestEffortDeletesNativeIntermediate (phpunit) — the test asserts a pdf conversion returns the PDF and never deletes the native intermediate -->
+
 - **GIVEN** an anonymise request with `outputFormat: "pdf"` and a DOCX input
 - **WHEN** the conversion succeeds
 - **THEN** the converted PDF is written to Nextcloud Files
 - **AND** the native-format anonymised intermediate is also kept (today's `pdf` behaviour, unchanged)
 
 #### Scenario: Explicit preserve skips conversion
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure + tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testPreservePathReturns200WithNoConversionAttempt (phpunit) — the tests assert preserve hands back the native DOCX with no conversion and no delete, and the endpoint answers 200 -->
+
 - **GIVEN** an anonymise request with `outputFormat: "preserve"` and a DOCX input
 - **WHEN** the endpoint processes the request
 - **THEN** the resulting file is the native DOCX
@@ -885,6 +921,9 @@ The anonymise endpoint and `AnonymizationService::anonymizeDocument()` MUST acce
 When the resolved mode is `pdf-only` and a conversion actually occurs (the anonymised result is not already a PDF), `AnonymizationService::anonymizeDocument()` MUST, after `PdfConversionService::convertToPdf()` returns successfully, delete the native-format anonymised intermediate that was the conversion's source. The reference to that native node MUST be captured before the converted-PDF node replaces it, so the converted PDF is never the deletion target. The recorded `anonymizationLink.anonymizedFileId` MUST point at the converted PDF (no relation or schema change is required — it already does).
 
 #### Scenario: Successful pdf-only conversion deletes the native intermediate
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testNativeIntermediateCapturedBeforeReassignment (phpunit) — the test asserts the native intermediate is deleted once, the converted PDF is never deleted and is the returned result the link records -->
+
 - **GIVEN** an anonymise request resolved to `pdf-only` with a DOCX input
 - **AND** at least one conversion backend is available and capable
 - **WHEN** the conversion succeeds
@@ -898,6 +937,9 @@ When the resolved mode is `pdf-only` and a conversion actually occurs (the anony
 The native-intermediate deletion MUST mirror the existing conversion-failure rollback pattern: attempt `delete()`, catch `Throwable`, log a PII-free warning, and continue. A deletion failure MUST NOT abort the anonymise run, alter the success response, or change the recorded relation. The run has already succeeded (PDF written, relation recorded) before cleanup runs.
 
 #### Scenario: Deletion failure is swallowed and the run still succeeds
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure (phpunit) — the test asserts a throwing delete is logged as one warning with file id, exception class and message only, and the converted PDF is still returned -->
+
 - **GIVEN** an anonymise request resolved to `pdf-only` with a DOCX input
 - **AND** the conversion succeeds but deleting the native intermediate throws (e.g. a locked or already-removed node)
 - **WHEN** the cleanup runs
@@ -910,6 +952,9 @@ The native-intermediate deletion MUST mirror the existing conversion-failure rol
 When the anonymised result is already a PDF, the conversion gate (guarded by `mime !== "application/pdf"`) is skipped, so no native intermediate is created. In that case `pdf-only` MUST behave identically to `pdf`: the PDF is written, no conversion runs, and there is nothing extra to delete.
 
 #### Scenario: Already-a-PDF input deletes nothing
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure + ::testConversionGateFiresForPdfOnlyAndPdf (phpunit) — the tests assert an already-PDF result is returned as is with no conversion and no delete, in pdf-only as in pdf -->
+
 - **GIVEN** an anonymise request resolved to `pdf-only` whose anonymised result is already `application/pdf`
 - **WHEN** the endpoint processes the request
 - **THEN** no conversion is attempted
@@ -947,6 +992,8 @@ The Filinq admin settings panel MUST expose the tenant default `filinq.anonymisa
 - **THEN** the result includes `KENTEKEN` (the full curated set)
 
 #### Scenario: KENTEKEN is carried in a subset whitelist
+
+<!-- @e2e exclude covered by tests/unit/Service/LegalBasisProposalServiceTest.php::testASubsetWithKentekenCarriesItInTheWhitelist and tests/unit/Service/AnonymizationServiceTest.php::testKentekenReachesTheDetectorUnchanged (phpunit) — a detector argument with no screen; the tests assert a stored subset with KENTEKEN yields a whitelist holding KENTEKEN, and that the whitelist is handed to OpenRegister's extractFile (the OpenAnonymiser call) with the name unchanged -->
 
 - **GIVEN** the operator enables a subset of entity types that includes `KENTEKEN`
 - **WHEN** the whitelist is handed to the detector
@@ -1106,6 +1153,8 @@ Rows: `det-business` (filinq matrix)
 
 #### Scenario: A KvK and a VAT number are found
 
+<!-- @e2e exclude covered by tests/unit/Service/EntityDetectionServiceTest.php::testAKvkAndAVatNumberAreFindingsAndAreRedacted (phpunit) — the pattern match itself is OpenRegister's detector; filinq's half has no screen of its own: the test asserts a KvK and a VAT finding keep their own types and values, and both are forwarded for redaction with those types -->
+
 - GIVEN an invoice carrying a KvK number and a VAT number
 - WHEN detection runs on it
 - THEN both are listed as findings with their own type
@@ -1127,11 +1176,15 @@ A detected entity whose winning match is a prohibition MUST NOT be auto-skipped.
 
 #### Scenario: Prohibition precedence over standing consent
 
+<!-- @e2e exclude covered by tests/unit/Service/Review/StandingConsentMatchTest.php::testTheProhibitionWinsWhenBothKindsMatch + tests/unit/Service/AnonymizationServiceTest.php::testApplyPolicyDecisionsFlagsProhibitionsAndSkipsStandingConsents (phpunit) — analysis has no screen of its own; the tests assert an entity matching both kinds carries the prohibition match, no standing-consent match, stays included and no skip flag is written -->
+
 - **GIVEN** an entity matches both a `publicationProhibition` rule and a `standingPublicationConsent` rule
 - **WHEN** extraction completes
 - **THEN** the entity is treated as a prohibition (NOT auto-skipped)
 
 #### Scenario: No standing consents configured — no auto-skip
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testWithoutStandingConsentsNothingIsAutoSkipped (phpunit) — the test asserts that with no matching rule the mapper is never asked to set skipAnonymization and every entity keeps skipAnonymization false -->
 
 - **GIVEN** zero active `standingPublicationConsent` records
 - **WHEN** extraction completes
@@ -1143,11 +1196,15 @@ Each detected entity in the extract response MUST carry a `prohibitionMatch` fie
 
 #### Scenario: No prohibition match — field is null
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchNullWhenNoRuleMatches (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts prohibitionMatch is null when the matcher finds no rule, and goes red when the threshold comparison changes -->
+
 - **GIVEN** a detected entity matching no prohibition rule
 - **WHEN** the extract response is built
 - **THEN** its `prohibitionMatch` is `null`
 
 #### Scenario: High-confidence prohibition match is flagged (extract response MUST include a read-only `prohibitionMatch` per detected)
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchHighConfidenceWhenAboveThreshold (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts ruleId, ruleName and highConfidence true at 0.96, and goes red when the threshold comparison changes -->
 
 - **GIVEN** a detected entity at confidence 0.96 matching prohibition rule `R-X` whose `primaryName` is "Beschermde Getuige A"
 - **AND** the threshold is 0.85
@@ -1155,6 +1212,8 @@ Each detected entity in the extract response MUST carry a `prohibitionMatch` fie
 - **THEN** its `prohibitionMatch` is `{ruleId: "R-X", ruleName: "Beschermde Getuige A", highConfidence: true}`
 
 #### Scenario: Sub-threshold prohibition match sets highConfidence false
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceProhibitionTest.php::testProhibitionMatchLowConfidenceWhenBelowThreshold (phpunit) — the extract response is built by a service from the detector output with no rendered surface of its own; the test asserts highConfidence false at 0.62 against 0.85, and goes red when the threshold comparison changes -->
 
 - **GIVEN** a detected entity at confidence 0.62 matching a prohibition rule
 - **AND** the threshold is 0.85
@@ -1174,17 +1233,23 @@ The guard evaluates a single occurrence (one relation), so the operator gets the
 
 #### Scenario: Skipping a non-prohibited entity is allowed
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testSkipIsForwardedWhenNoProhibitionMatchResolves (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts the skip is forwarded with status 200 for an unmatched, empty or unknown entity -->
+
 - **GIVEN** a relation whose entity matches no prohibition rule
 - **WHEN** a skip decision (`skipAnonymization = true`) is sent to the endpoint
 - **THEN** the endpoint forwards it to OpenRegister and returns success
 
 #### Scenario: Including a prohibited entity is always allowed
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testIncludingAProhibitedEntityIsAlwaysAllowed (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts an include at confidence 0.97 is forwarded with skipAnonymization false and status 200, and goes red when the guard also applies to includes -->
+
 - **GIVEN** a relation whose entity matches a prohibition rule (any confidence)
 - **WHEN** an include decision (`skipAnonymization = false`) is sent
 - **THEN** the endpoint forwards it to OpenRegister and returns success
 
 #### Scenario: Skipping a high-confidence prohibited entity — 422, force does not help
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testSkipHighConfidenceProhibitedIsBlockedEvenWithForce (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts the 422, absolute true, and that updateDecisionMetadata is never called -->
 
 - **GIVEN** a relation whose entity "Beschermde Getuige A" is detected at confidence 0.97 matching prohibition rule `R-X`
 - **AND** the request sets `force = true`
@@ -1194,6 +1259,8 @@ The guard evaluates a single occurrence (one relation), so the operator gets the
 
 #### Scenario: Skipping a sub-threshold prohibited entity without force — 422
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testSkipSubThresholdProhibitedNeedsForce (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts the 422 with absolute false -->
+
 - **GIVEN** a relation whose entity is detected at confidence 0.62 matching prohibition rule `R-Y`
 - **AND** the request does NOT set `force`
 - **WHEN** a skip decision is sent
@@ -1202,12 +1269,16 @@ The guard evaluates a single occurrence (one relation), so the operator gets the
 
 #### Scenario: Skipping a sub-threshold prohibited entity with force — allowed
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testSkipSubThresholdProhibitedNeedsForce (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts skipAnonymization true is forwarded once with status 200 and an override audit -->
+
 - **GIVEN** the same sub-threshold match
 - **AND** the request sets `force = true`
 - **WHEN** a skip decision is sent
 - **THEN** the endpoint forwards `skipAnonymization = true` to OpenRegister and returns success
 
 #### Scenario: Configurable threshold at 0.90 reclassifies a 0.87 match
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testAHigherConfiguredThresholdReleasesA087MatchWithForce (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts a 0.87 match under a 0.90 threshold is forwarded with force, and goes red when the tier uses a fixed 0.85 -->
 
 - **GIVEN** `filinq.prohibition.high_confidence_threshold = 0.90`
 - **AND** a relation whose entity matches a prohibition at confidence 0.87, with `force = true`
@@ -1237,6 +1308,8 @@ The 422 body from the skip endpoint MUST be JSON of shape:
 
 #### Scenario: Body uses canonical entity name and marks the tier
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testBlockedSkipAnswersTheFullProhibitionBody (phpunit) — the skip guard is a service rule behind one API route and answers a status and a body, with no screen of its own; the test asserts the whole 422 body: error, threshold, entityName, ruleId, ruleName, confidence and absolute -->
+
 - **GIVEN** literal text "P. Jansen" (confidence 0.91, canonical Entity name "Pieter Jansen") matching rule `R-X` (`primaryName` "Politiemedewerker undercover (Jansen)"), threshold 0.85
 - **WHEN** a skip decision on that relation is rejected
 - **THEN** `prohibitionMatch` is `{entityId, entityName: "Pieter Jansen", ruleId: "R-X", ruleName: "Politiemedewerker undercover (Jansen)", confidence: 0.91, absolute: true}`
@@ -1246,6 +1319,8 @@ The 422 body from the skip endpoint MUST be JSON of shape:
 OpenRegister's generic `/api/entity-relations/{id}` PATCH remains open, so a caller could bypass the Filinq skip endpoint and skip a prohibited relation directly. The Filinq anonymise flow therefore MUST re-check before redaction: if a relation left un-redacted matches a prohibition at confidence ≥ threshold, the anonymise request MUST fail with HTTP 422 (absolute), regardless of `force`. This is a backstop for the primary decision-time guard, not the main enforcement point, so it only enforces the non-releasable (≥ threshold) tier.
 
 #### Scenario: Direct-OR bypass is caught at anonymise
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionBackstopGoldenTest.php::testOnlyConfidentUnredactedMatchesAreReported and tests/unit/Service/AnonymizeRequestExecuteTest.php::testAnAbsoluteProhibitionRefusesBeforeTheRun (phpunit) — a service backstop behind one API route, no screen; the tests assert an un-redacted relation matching a prohibition at or above the threshold is reported however it was skipped, and that such a report answers 422 before the anonymise run is called -->
 
 - **GIVEN** a prohibited relation at confidence 0.97 was skipped by PATCHing OpenRegister directly (bypassing the Filinq skip endpoint)
 - **WHEN** a Filinq anonymise request for the file is processed

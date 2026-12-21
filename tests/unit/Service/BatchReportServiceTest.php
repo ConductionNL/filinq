@@ -217,7 +217,8 @@ class BatchReportServiceTest extends TestCase {
 			stateService: $this->mockStateService,
 			organisationLabel: new ReportOrganisationLabel(container: $container)
 		);
-		$this->mockStateService->method('getBatch')->willReturn(
+		// The report reads the one batch it is asked for and nothing else.
+		$this->mockStateService->expects($this->once())->method('getBatch')->with('abc')->willReturn(
 			[
 				'status' => 'completed',
 				'createdAt' => 1750000000,
@@ -230,6 +231,8 @@ class BatchReportServiceTest extends TestCase {
 
 		$this->assertSame(['organisationName', 'organisationUuid'], array_slice($rows[0], -2));
 		$this->assertSame(['Gemeente A', 'org-a-uuid'], array_slice($rows[1], -2));
+		$files = array_values(array_filter(array_column(array_slice($rows, 1), 0), static fn (mixed $cell): bool => str_ends_with((string)$cell, '.pdf')));
+		$this->assertSame(['a.pdf'], $files, 'Only the one document of this batch is listed.');
 	}//end testEveryRowNamesTheBatchOrganisation()
 
 }//end class

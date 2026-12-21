@@ -115,12 +115,16 @@ A fallback recipient MUST NOT be substituted for a named group.
 
 #### Scenario: The group is empty and nothing has failed
 
+<!-- @e2e exclude covered by tests/vitest/intakeNotificationReach.spec.js::warns before anything has failed when the group is empty (vitest) — the warning text is asserted without a browser; the test asserts that with no failures and an empty group the text says no one will be told and names the group to add a person to -->
+
 - GIVEN nobody is in the notified group
 - WHEN a registrar opens the inbox
 - THEN they are told that a failure tonight would reach nobody
 - AND the warning names the group to add a person to
 
 #### Scenario: The group is empty and documents failed
+
+<!-- @e2e exclude covered by tests/vitest/intakeNotificationReach.spec.js::names the group and the failures when nobody is told (vitest) — the warning text is asserted without a browser; the test asserts the text carries the failure count, says nobody in the group will be told and names the group to add a person to -->
 
 - GIVEN documents that could not be read and an empty notified group
 - WHEN a registrar opens the inbox

@@ -450,4 +450,27 @@ class PdfServiceTest extends TestCase {
 		$this->assertSame('Filinq PDF/A Generator', $mpdf->creator);
 
 	}//end testCreateMpdfInstanceSetsTitleAndPdfaAuthorship()
+
+	/**
+	 * Without margins in the options every page margin is 15 mm; a given margin replaces only its own side.
+	 *
+	 * @return void
+	 */
+	public function testPageMarginsDefaultToFifteenMillimetres(): void {
+		$dir = sys_get_temp_dir() . '/filinq-mpdf-' . bin2hex(random_bytes(4));
+		try {
+			$defaults = $this->service->mpdfConfig($dir, []);
+			$custom = $this->service->mpdfConfig($dir, ['margin' => ['top' => 30]]);
+		} finally {
+			@rmdir($dir . '/mpdf');
+			@rmdir($dir);
+		}
+
+		foreach (['margin_top', 'margin_right', 'margin_bottom', 'margin_left'] as $side) {
+			$this->assertSame(15, $defaults[$side], $side);
+		}
+
+		$this->assertSame([30, 15, 15, 15], [$custom['margin_top'], $custom['margin_right'], $custom['margin_bottom'], $custom['margin_left']]);
+
+	}//end testPageMarginsDefaultToFifteenMillimetres()
 }//end class

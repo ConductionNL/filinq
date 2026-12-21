@@ -24,11 +24,15 @@ un-thought-about schema at a time.
 
 #### Scenario: A new schema without an authorisation decision fails
 
+<!-- @e2e exclude covered by tests/unit/Settings/SchemaAuthorizationCoverageTest.php::testEverySchemaDeclaresACascade + ::testEverySchemaHasARecordedJustification (phpunit) — a ratchet over the register file; the tests fail naming any schema without a cascade or without an entry in docs/authorization-decisions.md (checked by stripping template's cascade: red, naming template) -->
+
 - **GIVEN** a schema added to the register with neither an `authorization` cascade nor a recorded justification
 - **WHEN** the authorisation-coverage test runs
 - **THEN** it MUST fail, naming the schema
 
 #### Scenario: A justified open schema passes
+
+<!-- @e2e exclude covered by tests/unit/Settings/SchemaAuthorizationCoverageTest.php::testEverySchemaDeclaresACascade + ::testEverySchemaHasARecordedJustification (phpunit) — an organisation-wide read cascade (e.g. template: read authenticated) recorded in docs/authorization-decisions.md passes both tests -->
 
 - **GIVEN** a schema holding reference data legitimately readable across the organisation
 - **AND** a recorded justification saying so
@@ -113,17 +117,26 @@ owned by OpenRegister's system identity, including rows written before these
 schemas became server-only, so the owner bypass cannot reopen one.
 
 #### Scenario: a certificate written before the change
+
+<!-- @e2e exclude covered by tests/unit/Repair/UnownEvidenceRecordsTest.php::testEvidenceTablesAreHandedToTheSystem + ::testOnlyServerOnlySchemasAreTouched (phpunit) — the repair step runs on upgrade; the tests assert the erasureCertificate rows' owner is set to the system identity (the owner bypass that would let the officer change them is OpenRegister's) -->
+
 - GIVEN an `erasureCertificate` row whose owner is the officer who ran the erasure
 - WHEN the app is upgraded
 - THEN the row's owner is the system identity
 - AND the officer can no longer change or delete it through the OpenRegister API
 
 #### Scenario: a schema users still write
+
+<!-- @e2e exclude covered by tests/unit/Repair/UnownEvidenceRecordsTest.php::testOnlyServerOnlySchemasAreTouched (phpunit) — the test asserts template and publicationConsent are not in the repair's schema list, so their rows keep their owner -->
+
 - GIVEN a `template` row owned by the user who made it
 - WHEN the app is upgraded
 - THEN the row keeps its owner
 
 #### Scenario: OpenRegister is not installed
+
+<!-- @e2e exclude covered by tests/unit/Repair/UnownEvidenceRecordsTest.php::testWithoutOpenRegisterNothingChanges + tests/unit/Repair/UnownEvidenceRecordsEdgeTest.php::testAnUnreadableDatabaseChangesNothing (phpunit) — the tests assert no update runs and no exception escapes when OpenRegister's tables are absent or unreadable -->
+
 - GIVEN OpenRegister's tables do not exist
 - WHEN the repair step runs
 - THEN it changes nothing and does not fail the upgrade

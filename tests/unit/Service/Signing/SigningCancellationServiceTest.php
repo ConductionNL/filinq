@@ -62,7 +62,7 @@ class SigningCancellationServiceTest extends TestCase {
 	 *
 	 * @return SigningCancellationService The service.
 	 */
-	private function service(?array $request, object $provider, ?object $named = null): SigningCancellationService {
+	private function service(?array $request, object $provider, ?object $named = null, ?LoggerInterface $logger = null): SigningCancellationService {
 		$requests = $this->createMock(SigningService::class);
 		$requests->method('getRequest')->willReturn($request);
 		$requests->method('isValidTransition')->willReturnCallback(
@@ -88,7 +88,7 @@ class SigningCancellationServiceTest extends TestCase {
 		return new SigningCancellationService(
 			providers: $factory,
 			requests: $requests,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end service()
 
@@ -288,7 +288,7 @@ class SigningCancellationServiceTest extends TestCase {
 	 */
 	public function testAnUnsupportedProviderSurfacesAsUnsupported(): void {
 		$this->expectException(SigningCancellationNotSupportedException::class);
-		$this->expectExceptionMessageMatches('/still live/');
+		$this->expectExceptionMessageMatches('/"ValidSign" signing provider cannot withdraw a signing request.*still live/s');
 
 		$this->service($this->request(), $this->provider(throwUnsupported: true))
 			->cancel(uid: 'alice', requestId: 'req-1');
@@ -305,11 +305,67 @@ class SigningCancellationServiceTest extends TestCase {
 		$provider = $this->createMock(SigningProviderInterface::class);
 		$provider->method('cancelSigning')->willThrowException(new RuntimeException('gateway timeout'));
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessageMatches('/could not be withdrawn.*still live.*can still sign/s');
+		try {
+			$this->service($this->request(), $provider)->cancel(uid: 'alice', requestId: 'req-1');
+			$this->fail('an unreachable provider was reported as withdrawn');
+		} catch (RuntimeException $e) {
+			$this->assertMatchesRegularExpression('/could not be withdrawn.*still live.*can still sign/s', $e->getMessage());
+		}
 
-		$this->service($this->request(), $provider)->cancel(uid: 'alice', requestId: 'req-1');
+		// The request keeps the state it had: it is not moved to CANCELLED.
+		$this->assertSame([], $this->transitioned);
 	}//end testAProviderFailureSaysTheRequestIsStillLive()
+
+	/**
+	 * A failed provider call is recorded as failed, with the actor, the request
+	 * and the failure, and the request is not marked cancelled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-a-failed-cancellation-is-recorded-as-failed
+	 */
+	public function testAFailedCancellationIsRecordedAsFailed(): void {
+		$provider = $this->createMock(SigningProviderInterface::class);
+		$provider->method('cancelSigning')->willThrowException(new RuntimeException('gateway timeout'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[Filinq] signing cancellation failed',
+			['app' => 'filinq', 'actor' => 'alice', 'requestId' => 'req-1', 'outcome' => 'failed', 'detail' => 'gateway timeout']
+		);
+
+		try {
+			$this->service($this->request(), $provider, null, $logger)->cancel(uid: 'alice', requestId: 'req-1');
+			$this->fail('a failed cancellation was reported as withdrawn');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('still live', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->transitioned);
+	}//end testAFailedCancellationIsRecordedAsFailed()
+
+	/**
+	 * A user who can write to the document but did not create the request is
+	 * refused like anyone else: only the creator rule decides, and the refusal
+	 * names the creator.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-write-access-to-the-document-does-not-confer-cancellation
+	 */
+	public function testWriteAccessToTheDocumentDoesNotConferCancellation(): void {
+		$provider = $this->provider();
+		$provider->expects($this->never())->method('cancelSigning');
+		$request = $this->request() + ['documentShares' => [['uid' => 'carol', 'permissions' => 'write']]];
+
+		try {
+			$this->service($request, $provider)->cancel(uid: 'carol', requestId: 'req-1');
+			$this->fail('a user with write access withdrew another person\'s request');
+		} catch (SigningCancellationRefusedException $e) {
+			$this->assertStringContainsString('alice', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->transitioned);
+	}//end testWriteAccessToTheDocumentDoesNotConferCancellation()
 
 	/**
 	 * REQ: an already-cancelled request is idempotent, and says so.

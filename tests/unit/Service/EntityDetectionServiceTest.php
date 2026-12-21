@@ -409,4 +409,31 @@ class EntityDetectionServiceTest extends TestCase {
 
 		$this->assertSame(['PERSON', 'Jan', 0.9, 12], [$normalized[0]['type'], $normalized[0]['value'], $normalized[0]['confidence'], $normalized[0]['relationId']]);
 	}//end testNormalizeEntitiesReadsJsonSerializableObjects()
+
+	/**
+	 * A KvK and a VAT number found on an invoice come through as two findings with their
+	 * own types, and both are forwarded for redaction like personal data, short and
+	 * numeric as they are.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-a-kvk-and-a-vat-number-are-found
+	 *
+	 * @return void
+	 */
+	public function testAKvkAndAVatNumberAreFindingsAndAreRedacted(): void {
+		$findings = $this->service->normalizeEntities(
+			[
+				['entity_type' => 'KVK', 'entity_value' => '69599084', 'confidence' => 0.99],
+				['entity_type' => 'VAT', 'entity_value' => 'NL858531562B01', 'confidence' => 0.98],
+			]
+		);
+
+		$this->assertSame(['KVK', 'VAT'], array_column($findings, 'type'));
+		$this->assertSame(['69599084', 'NL858531562B01'], array_column($findings, 'value'));
+
+		$mapped = $this->service->mapEntitiesForAnonymization($findings);
+
+		$this->assertSame(['69599084', 'NL858531562B01'], array_column($mapped, 'text'));
+		$this->assertSame(['KVK', 'VAT'], array_column($mapped, 'entityType'));
+
+	}//end testAKvkAndAVatNumberAreFindingsAndAreRedacted()
 }//end class

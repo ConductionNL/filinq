@@ -220,6 +220,29 @@ class ConsentUpdateGuardsTest extends TestCase {
 	}//end testStandingConsentAllowsADecisionOverride()
 
 	/**
+	 * Override-up on a record whose standing consent was given: the decision
+	 * becomes anonymize, the given consent and the rule reference stay, and
+	 * the change is one save of the stored record (OpenRegister's audit trail
+	 * records that save).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md
+	 */
+	public function testOverrideUpKeepsTheGivenConsentAndTheMatch(): void {
+		$stored = array_merge(self::STANDING_CONSENT, ['scope' => 'document', 'consentStatus' => 'consent_given']);
+
+		$saved = $this->update(world: ['stored' => $stored], data: ['publicationDecision' => 'anonymize']);
+
+		$this->assertSame(expected: 'anonymize', actual: $saved['publicationDecision']);
+		$this->assertSame(expected: 'consent_given', actual: $saved['consentStatus']);
+		$this->assertSame(expected: 'rule-2', actual: $saved['policyMatch']);
+		$this->assertSame(expected: 'standing_consent', actual: $saved['matchKind']);
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: array_merge($stored, ['publicationDecision' => 'anonymize']), actual: $this->saved[0]);
+	}//end testOverrideUpKeepsTheGivenConsentAndTheMatch()
+
+	/**
 	 * A standing-consent match still refuses a status move, also when the decision changes with it.
 	 *
 	 * @return void

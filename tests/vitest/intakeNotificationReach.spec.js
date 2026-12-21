@@ -39,6 +39,8 @@ describe('reachWarning', () => {
 		})
 		expect(text).toContain('filinq-woo-officers')
 		expect(text).toContain('2')
+		expect(text).toMatch(/nobody .* will be told/)
+		expect(text).toContain('Add at least one person to that group')
 	})
 
 	it('warns before anything has failed when the group is empty', () => {
@@ -48,7 +50,8 @@ describe('reachWarning', () => {
 			group: 'filinq-woo-officers',
 		})
 		expect(text).toContain('filinq-woo-officers')
-		expect(text).not.toBe('')
+		expect(text).toMatch(/no one will be told/)
+		expect(text).toContain('Add at least one person to that group')
 	})
 
 	it('says nothing when the group has people in it, or when there is no answer', () => {

@@ -168,6 +168,7 @@ class ReportRenderServiceTest extends TestCase {
 
 		$this->assertEquals('42', $result['documentRef']);
 		$this->assertEquals('report-card', $result['templateSlug']);
+		$this->assertNotFalse(\DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $result['renderedAt']));
 
 	}//end testRenderReturnsDocumentRef()
 
@@ -286,8 +287,11 @@ class ReportRenderServiceTest extends TestCase {
 	public function testRenderThrowsWhenNoStorageUserAvailable(): void {
 		$this->appConfig->method('getValueString')->willReturn('');
 
+		$this->storageService->expects($this->never())->method('store');
+
 		$this->expectException(Exception::class);
 		$this->expectExceptionCode(400);
+		$this->expectExceptionMessage('filinq.report_render_storage_user');
 
 		$this->service->render('report-card', null, [], []);
 

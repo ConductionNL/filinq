@@ -32,7 +32,7 @@ Rows: `sh-link` (filinq matrix)
 - GIVEN a document shared with the clerk without reshare permission
 - WHEN the clerk tries to share it by link
 - THEN the dialog shows Nextcloud's reason and no link or share record exists
-- @e2e tests/e2e/workflows/share-document-links.spec.ts
+- @e2e exclude covered by jest `src/modals/ShareByLinkDialog.spec.js` ("keeps Nextcloud's refusal in the dialog and shows no link") and PHPUnit `DocumentShareServiceTest::testNextcloudsRefusalLeavesNoShareAndNoRecord` (no link, no share record)
 
 ### Requirement: Several documents leave as one archive with a manifest (REQ-SDL-002)
 
@@ -58,7 +58,7 @@ Rows: `sh-bundle` (filinq matrix)
 - GIVEN a selection larger than the ceiling
 - WHEN the clerk opens the dialog
 - THEN the dialog says the bundle goes over the ceiling and names what would be left out, before anything is built
-- @e2e tests/e2e/workflows/share-document-links.spec.ts
+- @e2e exclude covered by jest `src/modals/ShareByLinkDialog.spec.js` ("says when the bundle goes over the ceiling", names the left-out file) and PHPUnit `DocumentShareServiceTest::testThePreflightNamesTheRulesTheLabelsAndWhatTheBundleHolds` (excluded files named, nothing built)
 
 ### Requirement: Every link runs out (REQ-SDL-003)
 

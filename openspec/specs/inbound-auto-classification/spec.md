@@ -42,6 +42,8 @@ a suggestion and MUST NOT overwrite it silently.
 
 #### Scenario: Nothing arrives unclassified
 
+<!-- @e2e exclude covered by tests/unit/Service/IntakeDefaultRuleServiceTest.php::testNothingArrivesUnclassified and tests/unit/Service/IntakeReceiveTraceTest.php (phpunit) — the scan rule stamps documentType brief and confidentiality intern and names itself in defaultRule; the receive path stamps on arrival and its recorded calls contain no classifier run -->
+
 - GIVEN a default rule stamping documentType "brief" and confidentiality "intern" on the scan channel
 - WHEN a scan arrives
 - THEN the intake record carries both values and names the rule, before the classifier has run
@@ -53,6 +55,8 @@ a suggestion and MUST NOT overwrite it silently.
 - THEN the stamped value stands and the suggestion is offered beside it
 
 #### Scenario: No rule matches
+
+<!-- @e2e exclude covered by tests/unit/Service/IntakeDefaultRuleServiceTest.php::testADocumentNoRuleMatchesIsStampedWithNothingAndSaysSo (phpunit) — the document is stamped with empty stampedDefaults and an empty defaultRule instead of failing -->
 
 - GIVEN a channel with no matching default rule
 - WHEN a document arrives
@@ -69,6 +73,8 @@ correction. The extraction MUST be declared as its own
 categories and retention.
 
 #### Scenario: The NAW block is offered, not filed
+
+<!-- @e2e exclude covered by tests/unit/Service/PartySuggestionServiceTest.php::testTheNawBlockIsOfferedAndNotFiled (phpunit) — the suggestion is a service rule; the test asserts a name and an address in a letter yield one party suggestion with its confidence and source span, flagged unwritten, and that nothing is written -->
 
 - GIVEN an incoming letter whose text carries a name and an address
 - WHEN the intake record is opened
@@ -149,6 +155,8 @@ hiding them.
 - THEN the scan is in the results
 
 #### Scenario: A batch that is still being read
+
+<!-- @e2e exclude covered by tests/unit/Service/Intake/IntakeReadingProgressTest.php::testEveryDocumentStaysInTheInboxWhateverItsReadingState + tests/unit/Service/Intake/IntakeReadingProgressTest.php::testStillReadingAndCouldNotBeReadAreCountedApart (phpunit) — the progress rule has no browser-only part; the tests assert every document in a queued or reading state is listed in the inbox and counted as still reading, apart from the ones that could not be read -->
 
 - GIVEN two hundred scans arriving at once
 - WHEN a clerk opens the inbox
@@ -306,6 +314,8 @@ automatically.
 - @e2e tests/e2e/spec-coverage/inbound-classification.spec.ts
 
 #### Scenario: A dossier without a reachable folder is recorded with a notice
+
+<!-- @e2e exclude covered by tests/unit/Service/Classification/ClassificationDecisionServiceTest.php::testAnUnreachableDossierIsRecordedNotMoved (phpunit) — filing is a service rule; the test asserts a dossier whose folder the reviewer cannot reach (or that is gone) keeps its association on the confirmed record, the answer says filing recorded (not moved) and no file moves -->
 - GIVEN a confirmation with a dossier whose bound folder cannot be resolved for the caller
 - WHEN the confirmation is applied
 - THEN the association is recorded and a visible degradation notice says the file was not moved

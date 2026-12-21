@@ -113,7 +113,7 @@ class DashboardControllerTest extends TestCase {
 
 		$this->controller->page();
 
-		$this->assertSame(expected: ['settings', 'walkthrough_preferences'], actual: array_keys($closures));
+		$this->assertSame(expected: ['settings', 'walkthrough_preferences', 'user_preferences'], actual: array_keys($closures));
 
 		return $closures[$key]();
 
@@ -205,6 +205,34 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame(expected: ['walkthrough_completed_version', 'walkthrough_completed_version-progress'], actual: $asked);
 
 	}//end testPageProvidesTheWalkthroughPreferencesAsInitialState()
+
+	/**
+	 * The page carries every stored preference as user_preferences, an object even when empty; a failure or nobody carries null.
+	 *
+	 * @return void
+	 */
+	public function testPageProvidesTheStoredPreferencesAsInitialState(): void {
+		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences->method('storedPreferences')->willReturn(['cnsavedviewmenu' => '{"views":[]}']);
+		$this->container->method('get')->with(PreferencesController::class)->willReturn($preferences);
+
+		$this->assertEquals(expected: ['values' => (object)['cnsavedviewmenu' => '{"views":[]}']], actual: $this->renderedState(key: 'user_preferences'));
+
+	}//end testPageProvidesTheStoredPreferencesAsInitialState()
+
+	/**
+	 * Nobody signed in, or an unresolvable controller, carries no user preferences.
+	 *
+	 * @return void
+	 */
+	public function testNoStoredPreferencesCarriesNothing(): void {
+		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences->method('storedPreferences')->willReturn(null);
+		$this->container->method('get')->willReturn($preferences);
+
+		$this->assertNull(actual: $this->renderedState(key: 'user_preferences'));
+
+	}//end testNoStoredPreferencesCarriesNothing()
 
 	/**
 	 * A failed preference read carries nothing, so the shell asks the endpoint as before.

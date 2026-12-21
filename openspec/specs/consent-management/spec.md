@@ -63,6 +63,8 @@ Consent records progress through defined status transitions for consent, notific
 - AND the updated record is returned with the new status
 
 #### Scenario: Record an objection
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentStatusEventsTest.php::testAnObjectionIsDatedWhenItIsRecorded (phpunit) — a lifecycle hook with no rendered surface; the test asserts the objection_received status, the objectionReceivedAt datetime and the stored objectionReason -->
 - GIVEN a consent record with pending status
 - WHEN the entity submits an objection with a reason
 - THEN consentStatus transitions to "objection_received"
@@ -408,12 +410,16 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 
 #### Scenario: First call creates a new record
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testCreateConsentRequestCreatesNewRecordWhenNoneExists (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts a new record for the document is returned with wasUpdated false when none matches -->
+
 - **GIVEN** no existing publicationConsent record matches `(documentId, entityKey, scope: "document")`
 - **WHEN** `createConsentRequest($documentId, "PERSON", "Anneke Jansen", $register, $schema, [entityKey: "X"])` is called
 - **THEN** a new record is created
 - **AND** the result indicates `wasUpdated: false`
 
 #### Scenario: Re-event for the same entity updates the existing record
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testCreateConsentRequestUpdatesExistingRecord (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts the existing record is updated with wasUpdated true and that notificationStatus and notificationSentAt keep their stored values; it goes red when the workflow state is reset -->
 
 - **GIVEN** a publicationConsent record exists with `(documentId: "doc-1", entityKey: "X", scope: "document")`, `legalBasis: "Old basis"`, `notificationStatus: "sent"`, `notificationSentAt: "2026-04-01T10:00:00Z"`
 - **WHEN** another EntityRelation for the same entity on the same document fires `EntityRelationDecisionUpdatedEvent` with `skipAnonymization: false → true`
@@ -424,6 +430,8 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 
 #### Scenario: Workflow state preserved across re-events
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testCreateConsentRequestPreservesWorkflowStateOnUpdate (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts consentStatus, objectionReceivedAt, objectionReason and the objectionDeadline timer keep their stored values, and goes red when they are reset -->
+
 - **GIVEN** a publicationConsent record with `consentStatus: "objection_received"`, `objectionReceivedAt: "2026-04-15T..."`, `objectionReason: "..."`
 - **WHEN** `createConsentRequest` is called for the same `(documentId, entityKey)` again
 - **THEN** `consentStatus`, `objectionReceivedAt`, and `objectionReason` are preserved unchanged
@@ -431,12 +439,16 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 
 #### Scenario: Match falls back to entityText when entityKey is null
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testEntityKeyNullFallsBackToEntityText (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts a legacy record without entityKey is matched by its entityText and updated (wasUpdated true) -->
+
 - **GIVEN** a legacy publicationConsent record with `entityKey: null` and `entityText: "Karin de Vries"`, `scope: "document"`
 - **WHEN** `createConsentRequest` is called for the same documentId with `entityKey: null` and `entityText: "Karin de Vries"`
 - **THEN** the lookup matches by `entityText`
 - **AND** the record is updated rather than duplicated
 
 #### Scenario: scope=entity records are not matched
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testScopeEntityRecordsAreNotMatchedByIdempotencyLookup (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts a scope=entity record never satisfies the lookup, so a new document record is created (wasUpdated false), and goes red when the scope check is removed -->
 
 - **GIVEN** a `scope: "entity"` standing-consent record for "Karin de Vries"
 - **WHEN** `createConsentRequest` is called for documentId X (creating a `scope: "document"` record for the same entity)
@@ -446,6 +458,8 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 
 #### Scenario: policyMatch is set on update when newly applicable
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testPolicyMatchIsSetOnUpdateWhenNewlyApplicable (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts policyMatch becomes the standing-consent UUID while consentStatus stays pending -->
+
 - **GIVEN** a publicationConsent record with `policyMatch: null` and `consentStatus: "pending"`
 - **AND** a new standing-consent record now matches the same entity
 - **WHEN** `createConsentRequest` is called for the existing record's `(documentId, entityKey)`
@@ -453,6 +467,8 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 - **AND** the record's `consentStatus` is unchanged (workflow state preserved)
 
 #### Scenario: policyMatch is not cleared on update when no longer matching
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testPolicyMatchIsNotClearedOnUpdateWhenNoLongerMatching (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts policyMatch keeps its UUID and consentStatus consent_given is preserved -->
 
 - **GIVEN** a publicationConsent record with `policyMatch: "<some uuid>"`, `consentStatus: "consent_given"`
 - **AND** the referenced rule has been deactivated since
@@ -465,6 +481,8 @@ The method's return shape MUST include a `wasUpdated` boolean — `true` if an e
 When `PolicyMatchService::match()` returns a prohibition match during `createConsentRequest`, the method MUST throw `OCA\Filinq\Exception\PolicyRejectedException` (a new typed exception). The exception MUST carry the rule UUID and rule name so the listener can use them in operator-facing notification text. No publicationConsent record MUST be created or updated.
 
 #### Scenario: Prohibition match throws typed exception
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testPolicyRejectedExceptionCarriesRuleDetails and testAProhibitionIsRefusedBeforeAnyLookupAndIsNotLogged (phpunit) — the refusal is a service rule that throws a typed exception, with no screen of its own; the tests assert PolicyRejectedException carries the rule UUID and name and that nothing is searched or saved -->
 
 - **GIVEN** an active `publicationProhibition` rule matching "Beschermde Getuige A"
 - **WHEN** `createConsentRequest` is called for that entity
@@ -491,6 +509,8 @@ When the listener catches `PolicyRejectedException` from `createConsentRequest`,
 - **AND** a Nextcloud notification appears for the acting user with the rule name + entity reference
 
 #### Scenario: Reversal event does not re-trigger the prohibition handler
+
+<!-- @e2e exclude covered by tests/unit/EventListener/EntityRelationDecisionListenerTraceTest.php::testTrace (data set 'not activated') (phpunit) — the listener reacts to a server-side event with no screen of its own; the test asserts a reversal event creates no consent and writes no log line, and goes red when the direction check is changed -->
 
 - **GIVEN** the listener has just reversed a PATCH via `updateDecisionMetadata($relation, ['skipAnonymization' => false], ...)`
 - **WHEN** OR dispatches a new `EntityRelationDecisionUpdatedEvent` for the reversal
@@ -535,6 +555,8 @@ This reaffirms existing requirement CONS-049 from the canonical `consent-managem
 - **AND** no SMTP activity is observed (no log entry indicating a send attempt)
 - **AND** `objectionDeadline` is set to the configured period (28 days by default) from the moment the listener created the record
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — the consent write is a service rule with no screen of its own; the test asserts a new record is pending, has no notificationSentAt and no send channel, and a deadline 28 days out; it goes red when the record carries a sent timestamp -->
+
 #### Scenario: Operator advances notification status manually
 
 - **GIVEN** a publicationConsent record whose notification failed (`notificationStatus: "failed"`, e.g. a postal address and no consent letter template configured)
@@ -550,6 +572,8 @@ Existing direct callers of `createConsentRequest()` (e.g. via `POST /api/consent
 
 #### Scenario: Direct API caller with unique key creates a record as before
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testCreateConsentRequestCreatesNewRecordWhenNoneExists (phpunit) — the consent write is a service rule behind an API route and an event, with no screen of its own; the test asserts a fresh key creates a new record with wasUpdated false -->
+
 - **GIVEN** a pre-change client calling `POST /api/consents` with a fresh `(documentId, entityKey)` that doesn't match any record
 - **WHEN** the call is made
 - **THEN** a new record is created
@@ -560,6 +584,7 @@ Existing direct callers of `createConsentRequest()` (e.g. via `POST /api/consent
 - **WHEN** other Symfony events fire (e.g. `ObjectCreatedEvent`, `ObjectUpdatedEvent`, `ObjectDeletedEvent`)
 - **THEN** the new listener does NOT interfere
 - **AND** the existing handlers for those events continue to behave per their existing contracts
+- @e2e exclude event dispatch with no screen; asserted by PHPUnit tests/unit/EventListener/EntityRelationDecisionListenerTest.php (testAnUnrelatedEventIsIgnored)
 
 ### Requirement: Consent Affected Entity Links a NC Contact via the Contacts Leaf
 
@@ -659,15 +684,21 @@ The schema MUST add the following properties, populated only when `scope: "entit
 
 #### Scenario: scope=entity write without matchRules is rejected
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentScopeValidatorTest.php::testEntityScopeRejectsMissingMatchRules and tests/unit/Service/ConsentScopeValidatorTest.php::testEntityScopeRejectsEmptyMatchRules (phpunit) — the write rule is validated by a service before the record is saved, with no screen of its own; the tests assert the validator throws for a missing and an empty matchRules list, and go red when the empty list is accepted -->
+
 - **WHEN** a write is attempted with `scope: "entity"` and no `matchRules` (or an empty array)
 - **THEN** the consent service rejects the write with a validation error
 
 #### Scenario: scope=entity write without consentMethod is rejected
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentScopeValidatorTest.php::testEntityScopeRejectsMissingConsentMethod (phpunit) — the write rule is validated by a service before the record is saved, with no screen of its own; the tests asserts the validator throws when consentMethod is missing, and goes red when a default is assumed -->
+
 - **WHEN** a write is attempted with `scope: "entity"` and no `consentMethod`
 - **THEN** the consent service rejects the write with a validation error
 
 #### Scenario: scope=entity write with valid fields succeeds
+
+<!-- @e2e exclude covered by tests/unit/Service/PolicyCrudServiceCoverageTest.php::testAValidStandingConsentIsSavedAndDropsTheRuleCache and tests/unit/Service/PolicyMatchServiceTest.php::testInvalidateCacheClearsLoadedRules (phpunit) — a write rule below the policy screens; the first asserts a standing-consent admin's full valid payload passes validation, is saved once and only then drops the rule cache, the second that a dropped cache makes the next match load the rules again -->
 
 - **GIVEN** a valid standing-consent payload (`scope: "entity"`, `entityType: "PERSON"`, `entityText: "Burgemeester De Vries"`, `matchRules: [...]`, `consentStatus: "consent_given"`, `consentMethod: "opt_in_form"`, `active: true`, `validFrom`, `validUntil`)
 - **WHEN** a privileged user POSTs the record
@@ -772,6 +803,8 @@ A `scope: "document"` `publicationConsent` record whose `policyMatch` is non-nul
 
 #### Scenario: Override-up on a standing-consent match is allowed
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentUpdateGuardsTest.php::testOverrideUpKeepsTheGivenConsentAndTheMatch (phpunit) — a consent-update rule below the UI; the test asserts a consent_given standing-consent record takes publicationDecision anonymize while consentStatus, policyMatch and matchKind stay, as exactly one save of the stored record, which is the write OpenRegister's audit trail records -->
+
 - **GIVEN** a `scope: "document"` `publicationConsent` record with `policyMatch` referencing a `scope: "entity"` record and `consentStatus: "consent_given"`
 - **WHEN** the user records a publication-decision override (anonymize anyway)
 - **THEN** `publicationDecision` transitions to `"anonymize"`
@@ -784,6 +817,8 @@ A `scope: "document"` `publicationConsent` record whose `policyMatch` is non-nul
 For detected entities that match no policy rule, the existing consent-management requirements (REQ-CONS-01 through REQ-CONS-08, etc.) MUST continue to apply unchanged for `scope: "document"` records. The `policyMatch` field MUST be `null` on such records.
 
 #### Scenario: Unmatched entity follows the existing flow
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — record creation below the UI; the test asserts scope document, consentStatus/notificationStatus/publicationDecision pending, policyMatch null, no sent timestamp, and an objectionDeadline 28 days out -->
 
 - **GIVEN** a detected entity matching no policy rule
 - **WHEN** detection creates the `publicationConsent` record during publication preparation
@@ -850,6 +885,8 @@ to the leaf.
 
 #### Scenario: No channel results in skipped
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentRequestSenderTest.php::testAPartyWithoutAnyAddressIsSkippedAndTheRecordSaysItHasNoAddress (phpunit) — the sender has no rendered surface; the test asserts notificationStatus skipped and that no mail or letter is handed over, so no email-leaf link exists -->
+
 - GIVEN a consent record with no resolvable contact channel
 - WHEN notification is attempted
 - THEN `notificationStatus` SHALL be set to `skipped`
@@ -862,6 +899,8 @@ to the leaf.
 When a consent request is created for a third party with a known email or postal address, Filinq SHALL send that party the request: what will be published, the objection period and how to respond. It SHALL go by email when an email address is known and as a letter from the correspondence composer otherwise. The consent record SHALL record the channel, the moment it was sent and the end of the objection period counted from that moment. A request that cannot be sent SHALL keep the record open and say why on the consent screen.
 
 #### Scenario: A third party with an email address is asked
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentRequestSenderTest.php::testAPartyWithAnEmailAddressGetsOneMailBoundToTheConsentObject (phpunit) — the sender has no rendered surface; the test asserts one mail to the address whose subject names the document and whose body names the 28-day period, and a record with channel email and the sent time -->
 
 - **GIVEN** a document to be published that names a third party with email address `info@bakkerij-jansen.nl`
 - **WHEN** a consent request is created for that party

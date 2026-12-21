@@ -143,6 +143,8 @@ class DocumentCopyServiceTest extends TestCase {
 		$source->method('getName')->willReturn('Samengevoegd.pdf');
 		$source->method('getContent')->willReturn('%PDF-merged');
 		$source->method('isReadable')->willReturn(true);
+		// A copy leaves the original where it is.
+		$source->expects($this->never())->method('delete');
 
 		$copy = $this->createMock(File::class);
 		$copy->method('getId')->willReturn(99);

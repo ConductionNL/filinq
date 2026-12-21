@@ -144,6 +144,8 @@ count rather than zero.
 
 #### Scenario: A format with no pages reports no page count
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateVersionProvenanceTest.php::testAnHtmlResultReportsNoPageCount (phpunit) — a service rule with no rendered surface; the test asserts a generated HTML output carries its hash and no pageCount key -->
+
 - **GIVEN** a caseworker generates an HTML output
 - **WHEN** the result comes back
 - **THEN** it carries no page count rather than a page count of zero

@@ -46,6 +46,7 @@ test.describe('organisation stamping and scoped counters', () => {
 		await tearDownTenants(tenants)
 	})
 
+	// @e2e multi-tenant-hardening::new-objects-are-stamped-with-the-creators-active-organisation
 	test('a consent, a template and a dossier made in A carry organisation A', async () => {
 		const tag = `E2E-STAMP-${tenants.stamp}`
 		const consent = await createConsent(tenants.adminA, tag)
@@ -94,6 +95,7 @@ test.describe('organisation stamping and scoped counters', () => {
 		).toEqual([])
 	})
 
+	// @e2e multi-tenant-hardening::dashboard-counts-only-the-active-organisation
 	test('the dashboard counts 3 pending consents in A while B holds 5', async ({
 		browser,
 	}) => {

@@ -31,6 +31,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Stringable;
 
@@ -138,6 +139,43 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	}//end testTrace()
 
 	/**
+	 * A configured threshold of 0.90 makes a 0.87 match low-confidence: no 422, and the default 0.85 still refuses it.
+	 *
+	 * @return void
+	 */
+	public function testAHigherConfiguredThresholdMakesA087MatchLowConfidence(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+
+		$this->gate(['confidence' => 0.87, 'threshold' => 0.90], $logger)->run(fileId: 99, requestEntities: [], overrides: [], userId: 'anna');
+		$this->assertSame([], $this->audits);
+
+		$this->expectException(ProhibitionGateException::class);
+		$this->gate(['confidence' => 0.87], $logger)->run(fileId: 99, requestEntities: [], overrides: [], userId: 'anna');
+
+	}//end testAHigherConfiguredThresholdMakesA087MatchLowConfidence()
+
+	/**
+	 * A match at exactly the configured 0.85 threshold counts as high confidence at the gate: it is refused when left out.
+	 *
+	 * @return void
+	 */
+	public function testAMatchAtExactlyTheThresholdIsHighConfidenceAtTheGate(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+
+		try {
+			$this->gate(['confidence' => 0.85, 'threshold' => 0.85], $logger)->run(fileId: 99, requestEntities: [], overrides: [], userId: 'anna');
+			$this->fail('A match at the threshold must be treated as high confidence.');
+		} catch (ProhibitionGateException $e) {
+			$this->assertCount(1, $e->getMissingProhibitionMatches());
+			$this->assertSame([], $e->getRejectedOverrides());
+		}
+
+		$this->gate(['confidence' => 0.8499, 'threshold' => 0.85], $logger)->run(fileId: 99, requestEntities: [], overrides: [], userId: 'anna');
+		$this->assertSame([], $this->audits);
+
+	}//end testAMatchAtExactlyTheThresholdIsHighConfidenceAtTheGate()
+
+	/**
 	 * The gate over doubles.
 	 *
 	 * @param array<string, mixed> $world  How the collaborators answer.
@@ -145,7 +183,7 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	 *
 	 * @return ProhibitionGateService
 	 */
-	private function gate(array $world, AbstractLogger $logger): ProhibitionGateService {
+	private function gate(array $world, LoggerInterface $logger): ProhibitionGateService {
 		$matcher = $this->createMock(originalClassName: PolicyMatchService::class);
 		$matcher->method('matchProhibitionHint')->willReturn(
 			array_key_exists('hint', $world) === true ? $world['hint'] : ['ruleId' => 'R-X', 'ruleName' => 'Undercover']
@@ -187,7 +225,9 @@ class ProhibitionGateRunTraceTest extends TestCase {
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		$config = $this->createMock(originalClassName: IAppConfig::class);
-		$config->method('getValueFloat')->willReturnArgument(2);
+		$config->method('getValueFloat')->willReturnCallback(
+			static fn (string $app, string $key, float $default = 0.0): float => ($key === 'filinq.prohibition.high_confidence_threshold' && isset($world['threshold']) === true) ? (float)$world['threshold'] : $default
+		);
 		$config->method('getValueBool')->willReturnCallback(
 			static fn (string $app, string $key, bool $default = false): bool => $world['failClosed'] ?? $default
 		);

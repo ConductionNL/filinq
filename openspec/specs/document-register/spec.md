@@ -224,11 +224,15 @@ The `filinq` register SHALL include the `anonymizationLink` schema. The schema S
 
 #### Scenario: Schema present in document register after version bump
 
+<!-- @e2e exclude covered by tests/unit/Settings/AnonymizationLinkSchemaTest.php::testTheLinkIsOnTheRegisterWithSevenYearsOfRetention (phpunit) — the import is OpenRegister's; the test asserts the shipped register lists anonymizationLink in the filinq register's schemas, which is what the import exposes -->
+
 - **WHEN** `SettingsInitializer::initialize()` runs against a fresh installation with `info.version "5.3.0"`
 - **THEN** the `filinq` register SHALL expose `anonymizationLink` in its `schemas` array
 - **AND** `objectService->getSchemas(register: 'filinq')` SHALL include `anonymizationLink`
 
 #### Scenario: AnonymizationLink archival after 7 years
+
+<!-- @e2e exclude covered by tests/unit/Settings/AnonymizationLinkSchemaTest.php::testTheLinkIsOnTheRegisterWithSevenYearsOfRetention (phpunit) — the retention is a register declaration that OpenRegister's archival job acts on; the test asserts the anonymizationLink schema declares x-openregister-archival with a P7Y default retention and the destroy action, and is listed on the filinq register -->
 
 - **GIVEN** `x-openregister-archival.retention: P7Y` is declared on the `anonymizationLink` schema
 - **WHEN** OR's archival background job runs
@@ -390,6 +394,8 @@ the file's bytes and not from its name.
 
 #### Scenario: Too large is too large
 
+<!-- @e2e exclude covered by tests/unit/Service/UploadPolicyServiceTest.php::testAFileOverTheMaximumIsRefused and tests/unit/Service/FileUploadServiceUploadTest.php::testAPolicyRefusalStopsBeforeStorage (phpunit) — the ceiling is a service rule checked on the bytes before any storage call; the tests assert the refusal names the sizes and that no storage is touched, and the first goes red when the size check is removed -->
+
 - GIVEN a policy with a maximum of 200 MB
 - WHEN a 400 MB file is uploaded
 - THEN it is refused before the bytes are stored
@@ -495,6 +501,8 @@ left out of the list.
 
 #### Scenario: An object the reader may not read
 
+<!-- @e2e exclude covered by tests/unit/Service/ReadableFileResolverTest.php::testAnObjectsFileTheReaderMayNotReadIsNeverOpened (phpunit) — the resolver both the flat list and the case bundle read files through is a service rule; the test asserts a file under an object the reader may not read resolves to null and is never opened, so both leave it out -->
+
 - GIVEN a document record pointing at a file in the folder of an object the reader may not read
 - WHEN the reader opens the flat file list or builds the case bundle
 - THEN the file is left out
@@ -513,6 +521,8 @@ The flat list of every file on a case MUST let the user sort on each of its colu
 Rows: `wk-case-list` (filinq matrix)
 
 #### Scenario: Sorting by date
+
+<!-- @e2e exclude covered by tests/vitest/documentRowSort.spec.js::sorts on date newest first, then oldest first when chosen again (vitest) — the sort logic is asserted without a browser; the test asserts choosing the date column puts the newest file first and choosing it again puts the oldest first -->
 
 - GIVEN a case whose flat file list holds thirty files
 - WHEN the handler sorts on the date column
@@ -538,6 +548,8 @@ A document detail MUST show an audit trail of every action on the document, with
 Rows: `rec-audit` (filinq matrix)
 
 #### Scenario: The trail of a besluit
+
+<!-- @e2e exclude covered by tests/unit/Service/Audit/DocumentActionAuditTest.php::testTheTrailReadsInTimeOrder (phpunit) — the trail is a service read that the audit controller serves as it is; the test asserts a registered, signed and downloaded document's three actions come back in time order, each with its actor and moment -->
 
 - GIVEN a besluit that was registered, signed and downloaded
 - WHEN the handler opens its audit trail
@@ -634,6 +646,8 @@ of a unit as a list, and MUST offer that list as a leaf per ADR-066.
 
 #### Scenario: What is still open
 
+<!-- @e2e exclude covered by tests/unit/Service/PostRegisterReaderTest.php::testTheOpenPostListHoldsTheUndischargedEntriesOldestFirst (phpunit) — the open post list is a service read with no rendered surface; the test asserts a unit's list holds exactly the undischarged inbound entries, oldest first, and drops the discharged one -->
+
 - GIVEN a unit with inbound entries, some discharged and some not
 - WHEN the open post list for that unit is read
 - THEN it holds exactly the undischarged entries, oldest first
@@ -654,6 +668,8 @@ generator is gap tolerant and never reuses a value after a rollback.
 - THEN the allocated number is present as withdrawn, naming the reason and the moment
 
 #### Scenario: The series reads end to end
+
+<!-- @e2e exclude covered by tests/unit/Service/PostRegisterReaderTest.php::testTheSeriesIsOrderedAndCarriesEveryWithdrawal (phpunit) — the series read is a service rule with no rendered surface; the test asserts registrations and a withdrawn allocation come back ordered by number with the withdrawal and its reason on the withdrawn one, and that an unnumbered entry is not in the series -->
 
 - GIVEN a unit with registrations and one withdrawn allocation
 - WHEN the series is read from the first number to the last
