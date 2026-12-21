@@ -158,7 +158,7 @@ class RedactionReviewMarkRepository {
 
 		return array_reduce(
 			$stored,
-			function (?array $latest, array $fields): ?array {
+			function (?array $latest, array $fields): array {
 				if ($latest === null || (string)($fields['checkedAt'] ?? '') > (string)($latest['checkedAt'] ?? '')) {
 					return $fields;
 				}

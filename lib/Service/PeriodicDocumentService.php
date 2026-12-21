@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Filinq\Kernel\Contracts\PeriodicDocumentServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -100,7 +99,7 @@ class PeriodicDocumentService implements PeriodicDocumentServiceInterface {
 			'records' => $this->requireRecords(viewSlug: $viewSlug),
 			'owner' => $this->requireOwner(schedule: $schedule, userId: $userId),
 		];
-		$run['ranAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$run['ranAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 
 		$result = $this->generate(schedule: $schedule, run: $run);
 
@@ -428,7 +427,7 @@ class PeriodicDocumentService implements PeriodicDocumentServiceInterface {
 			schedule: $schedule,
 			changes: [
 				'lastRunError' => mb_substr($message, 0, 1000),
-				'lastRunErrorAt' => $failedAt->format(DateTimeInterface::ATOM),
+				'lastRunErrorAt' => $failedAt->format(DATE_ATOM),
 			]
 		);
 

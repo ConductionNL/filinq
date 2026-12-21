@@ -331,6 +331,19 @@ class MailArchiveSplitterTest extends TestCase {
 	}//end testAnUnreadableArchiveIsRefused()
 
 	/**
+	 * A ZIP with no entries starts with the end-of-archive signature and is still a ZIP.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyZipIsRecognisedByItsEndSignature(): void {
+		$path = $this->dir . '/empty.dat';
+		file_put_contents($path, "PK\x05\x06" . str_repeat("\x00", 18));
+
+		$this->assertSame('zip', $this->splitter()->detectFormat($path, 'leeg.dat'));
+
+	}//end testAnEmptyZipIsRecognisedByItsEndSignature()
+
+	/**
 	 * An empty file named .mbox is an (empty) MBOX.
 	 *
 	 * @return void

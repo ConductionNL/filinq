@@ -251,9 +251,11 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 		return [
 			'skipped' => ($night['skipped'] ?? false),
 			'reason' => ($night['reason'] ?? ''),
-		] + $this->counted(night: $night, key: 'corrected') + $this->counted(night: $night, key: 'refused') + $this->counted(night: $night, key: 'pinned') + [
-			'inStepCount' => ($night['inStep'] ?? 0),
-		];
+		]
+			+ $this->counted(night: $night, key: 'corrected')
+			+ $this->counted(night: $night, key: 'refused')
+			+ $this->counted(night: $night, key: 'pinned')
+			+ ['inStepCount' => ($night['inStep'] ?? 0)];
 
 	}//end report()
 
