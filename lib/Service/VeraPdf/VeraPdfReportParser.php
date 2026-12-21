@@ -60,6 +60,24 @@ class VeraPdfReportParser {
 	 * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-2.1
 	 */
 	public function parse(string $json): array {
+		[$report, $job] = $this->readJob(json: $json);
+		$result = $this->validationResult(job: $job);
+		$rules = $this->failedRules(summaries: (array) ($result['details']['ruleSummaries'] ?? []));
+
+		return $this->verdictOf(result: $result, rules: $rules) + ['validatorVersion' => $this->version(report: $report)];
+
+	}//end parse()
+
+	/**
+	 * Decode the report and pick its first job.
+	 *
+	 * @param string $json The report JSON.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The report, then its job.
+	 *
+	 * @throws VeraPdfException When the report holds no job, or the job failed to run.
+	 */
+	private function readJob(string $json): array {
 		$report = json_decode($json, true);
 		if (is_array($report) === false || is_array($report['report']['jobs'][0] ?? null) === false) {
 			throw new VeraPdfException(reason: VeraPdfException::REASON_FAILED, message: 'veraPDF did not print a report.');
@@ -73,9 +91,18 @@ class VeraPdfReportParser {
 			);
 		}
 
-		$result = $this->validationResult(job: $job);
-		$rules = $this->failedRules(summaries: (array) ($result['details']['ruleSummaries'] ?? []));
+		return [$report, $job];
+	}//end readJob()
 
+	/**
+	 * The verdict fields that come from the validation result and the failed rules.
+	 *
+	 * @param array<string, mixed> $result The validation result.
+	 * @param array<string, mixed> $rules The failed rules, as failedRules() returns them.
+	 *
+	 * @return array<string, mixed> The verdict, without the validator version.
+	 */
+	private function verdictOf(array $result, array $rules): array {
 		return [
 			'flavour' => $this->flavour(profileName: (string) ($result['profileName'] ?? '')),
 			'compliant' => ($result['compliant'] && $rules['rules'] === []),
@@ -84,10 +111,8 @@ class VeraPdfReportParser {
 			'fontsNotEmbedded' => $rules['fonts'],
 			'fontsInImportedPages' => $rules['imported'],
 			'onlyFontRulesFailed' => ($rules['rules'] !== [] && $rules['otherFailed'] === false),
-			'validatorVersion' => $this->version(report: $report),
 		];
-
-	}//end parse()
+	}//end verdictOf()
 
 	/**
 	 * The validation result of a job, with its verdict.

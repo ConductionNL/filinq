@@ -56,6 +56,22 @@ class VeraPdfReportParserTest extends TestCase {
 	}
 
 	/**
+	 * A job veraPDF could not run names the reason it gave.
+	 *
+	 * @return void
+	 */
+	public function testAJobThatCouldNotRunNamesItsException(): void {
+		$report = ['report' => ['jobs' => [['taskException' => ['exception' => 'encrypted']]]]];
+
+		try {
+			(new VeraPdfReportParser())->parse((string) json_encode($report));
+			$this->fail('A failed job was accepted.');
+		} catch (VeraPdfException $e) {
+			$this->assertSame('veraPDF could not read the document: encrypted', $e->getMessage());
+		}
+	}
+
+	/**
 	 * A profile name that names neither PDF/A nor PDF/UA has an empty flavour.
 	 *
 	 * @return void
