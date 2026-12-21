@@ -289,17 +289,33 @@ class SpreadsheetCodec {
 				continue;
 			}
 
-			foreach ($written as $target) {
-				$bare = $this->bareRef(cell: $target);
-				if (preg_match('/(?<![A-Z0-9$])' . preg_quote($bare, '/') . '(?![0-9])/i', $cell['formula']) === 1) {
-					$stale[] = $address;
-					break;
-				}
+			if ($this->mentionsAny(formula: $cell['formula'], targets: $written) === true) {
+				$stale[] = $address;
 			}
 		}
 
 		return $stale;
 	}//end staleDependents()
+
+	/**
+	 * Whether a formula refers to any of the written cells.
+	 *
+	 * @param string        $formula The formula text.
+	 * @param array<string> $targets The written cell addresses.
+	 *
+	 * @return bool True when one of them appears in the formula.
+	 */
+	private function mentionsAny(string $formula, array $targets): bool {
+		foreach ($targets as $target) {
+			$bare = $this->bareRef(cell: $target);
+			if (preg_match('/(?<![A-Z0-9$])' . preg_quote($bare, '/') . '(?![0-9])/i', $formula) === 1) {
+				return true;
+			}
+		}
+
+		return false;
+
+	}//end mentionsAny()
 
 	/**
 	 * Dependents whose cached value is a spreadsheet ERROR.

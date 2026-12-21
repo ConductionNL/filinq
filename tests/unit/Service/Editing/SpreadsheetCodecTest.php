@@ -189,6 +189,38 @@ class SpreadsheetCodecTest extends TestCase {
 	}//end testDependentsOfAWrittenCellAreReportedStale()
 
 	/**
+	 * A cell written in the same call is not stale, even when its formula reads another written cell.
+	 *
+	 * @return void
+	 */
+	public function testACellWrittenInTheSameCallIsNotReportedStale(): void {
+		$result = $this->codec->applyCellEdits(
+			$this->ods,
+			'ods',
+			[['cell' => 'Sales!B2', 'value' => '25'], ['cell' => 'Sales!D2', 'value' => '250', 'replaceFormula' => true]]
+		);
+
+		$this->assertSame([], $result['staleDependents']);
+	}//end testACellWrittenInTheSameCallIsNotReportedStale()
+
+	/**
+	 * A formula naming AB2 or B21 does not depend on B2.
+	 *
+	 * @return void
+	 */
+	public function testAFormulaNamingALongerReferenceIsNotStale(): void {
+		$content = str_replace(
+			'table:formula="of:=[.B2]*[.C2]"',
+			'table:formula="of:=[.AB2]+[.B21]"',
+			$this->content()
+		);
+
+		$result = $this->codec->applyCellEdits($this->buildOds($content), 'ods', [['cell' => 'Sales!B2', 'value' => '25']]);
+
+		$this->assertSame([], $result['staleDependents']);
+	}//end testAFormulaNamingALongerReferenceIsNotStale()
+
+	/**
 	 * A cell nothing depends on reports no stale dependents — otherwise the
 	 * previous assertion passes on a method that flags everything.
 	 *
