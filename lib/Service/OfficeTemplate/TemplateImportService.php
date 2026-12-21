@@ -231,7 +231,9 @@ class TemplateImportService implements TemplateImportServiceInterface {
 		try {
 			$entries = $this->entries(job: $job);
 		} catch (Throwable $e) {
-			return $this->failedToRead(job: $job, error: $e);
+			$job['report'][] = ['file' => '', 'status' => 'failed', 'reason' => 'The import source could not be read: '.$e->getMessage()];
+
+			return $this->finish(job: $job, status: 'failed');
 		}
 
 		return $this->finish(job: $this->importAll(job: $job, entries: $entries), status: 'completed');
@@ -265,23 +267,6 @@ class TemplateImportService implements TemplateImportServiceInterface {
 
 		return $this->save(job: $job);
 	}//end started()
-
-	/**
-	 * Close the job as failed because its source could not be read.
-	 *
-	 * @param array<string, mixed> $job   The running job.
-	 * @param Throwable            $error Why the source could not be read.
-	 *
-	 * @return array<string, mixed> The saved job.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005
-	 */
-	private function failedToRead(array $job, Throwable $error): array {
-		$job['report'][] = ['file' => '', 'status' => 'failed', 'reason' => 'The import source could not be read: '.$error->getMessage()];
-
-		return $this->finish(job: $job, status: 'failed');
-
-	}//end failedToRead()
 
 	/**
 	 * Import every entry, counting and reporting each, and save the job every SAVE_EVERY files.
