@@ -106,13 +106,25 @@ class MergeTagReader {
 			unlink($path);
 		}
 
+		return $this->plainLines(xml: $xml);
+	}//end text()
+
+	/**
+	 * The plain text of a document body, one non-empty trimmed line per paragraph.
+	 *
+	 * @param string $xml The body XML.
+	 *
+	 * @return string The text.
+	 */
+	private function plainLines(string $xml): string {
 		$xml = (string) preg_replace('#</w:p>#', "\n", $xml);
 		$xml = (string) preg_replace('#<w:tab/>#', "\t", $xml);
 		$text = html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8');
 		$lines = array_map('trim', explode("\n", $text));
 
 		return implode("\n", array_values(array_filter($lines, static fn (string $line): bool => $line !== '')));
-	}//end text()
+
+	}//end plainLines()
 
 	/**
 	 * Write bytes to a temporary file.
