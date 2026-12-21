@@ -65,19 +65,32 @@ class IbanExtractor {
 			return ['value' => null, 'confidence' => 0.0];
 		}
 
-		foreach ($matches[0] as $candidate) {
+		$iban = $this->firstValid(candidates: $matches[0]);
+		if ($iban === null) {
+			// No checksum-valid candidate — prefer no value over an invalid one.
+			return ['value' => null, 'confidence' => 0.0];
+		}
+
+		return ['value' => $iban, 'confidence' => self::VALID_CONFIDENCE];
+	}//end extract()
+
+	/**
+	 * The first candidate whose mod-97 checksum is valid.
+	 *
+	 * @param array<int, string> $candidates The matched candidates.
+	 *
+	 * @return string|null The IBAN without spaces, or null when none is valid.
+	 */
+	private function firstValid(array $candidates): ?string {
+		foreach ($candidates as $candidate) {
 			$candidate = str_replace(' ', '', $candidate);
 			if ($this->isValidMod97(iban: $candidate) === true) {
-				return [
-					'value' => $candidate,
-					'confidence' => self::VALID_CONFIDENCE,
-				];
+				return $candidate;
 			}
 		}
 
-		// No checksum-valid candidate — prefer no value over an invalid one.
-		return ['value' => null, 'confidence' => 0.0];
-	}//end extract()
+		return null;
+	}//end firstValid()
 
 	/**
 	 * Validate an IBAN candidate using the ISO 13616 mod-97 checksum.
