@@ -159,6 +159,22 @@ class EditorEditPlan {
 			);
 		}
 
+		$this->assertSingle(find: $find, texts: $texts);
+
+		return $find;
+	}//end uniqueText()
+
+	/**
+	 * Refuse a text that occurs more than once, which the open editor could mislocate.
+	 *
+	 * @param string $find The text to find.
+	 * @param array<string, string> $texts The document's block texts.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the text is not unique.
+	 */
+	private function assertSingle(string $find, array $texts): void {
 		if ($this->occurrences(needle: $find, texts: $texts) !== 1) {
 			throw new RuntimeException(
 				sprintf(
@@ -168,9 +184,7 @@ class EditorEditPlan {
 				)
 			);
 		}
-
-		return $find;
-	}//end uniqueText()
+	}//end assertSingle()
 
 	/**
 	 * How often a text occurs across all blocks, counting overlaps within a block once each.

@@ -143,11 +143,7 @@ class VendorRenderSources {
 	 */
 	private function rows(): array {
 		try {
-			$rows = $this->objectResolver->slugSearch(_rbac: false)->search(
-				register: self::REGISTER,
-				schema: self::SCHEMA,
-				filters: ['type' => self::TYPE]
-			);
+			$rows = $this->searchSources();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Filinq: integriq\'s document generation sources cannot be read: ' . $e->getMessage(),
@@ -163,6 +159,19 @@ class VendorRenderSources {
 		return $rows;
 
 	}//end rows()
+
+	/**
+	 * The raw document generation source rows from the register.
+	 *
+	 * @return mixed The rows.
+	 */
+	private function searchSources(): mixed {
+		return $this->objectResolver->slugSearch(_rbac: false)->search(
+			register: self::REGISTER,
+			schema: self::SCHEMA,
+			filters: ['type' => self::TYPE]
+		);
+	}//end searchSources()
 
 	/**
 	 * One row as an active document generation source, or null.
