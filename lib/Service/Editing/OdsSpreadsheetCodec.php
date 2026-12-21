@@ -92,27 +92,41 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 
 		preg_match_all(self::SHEET_PATTERN, $xml, $tables, PREG_SET_ORDER);
 		foreach ($tables as $table) {
-			$sheet = $table[2];
-			preg_match_all(self::ROW_PATTERN, $table[3], $rows, PREG_SET_ORDER);
-
-			$rowNumber = 0;
-			foreach ($rows as $row) {
-				$repeat = $this->repeatCount(attributes: $row[1], axis: 'rows');
-				for ($i = 0; $i < $repeat; $i++) {
-					$rowNumber++;
-					$found = $this->rowCells(sheet: $sheet, rowNumber: $rowNumber, row: $row[2]);
-					if ($found === []) {
-						$rowNumber += ($repeat - $i - 1);
-						break;
-					}
-
-					array_push($cells, ...$found);
-				}
-			}
-		}//end foreach
+			array_push($cells, ...$this->sheetCells(sheet: $table[2], body: $table[3]));
+		}
 
 		return $cells;
 	}//end readCells()
+
+	/**
+	 * The populated cells of one sheet.
+	 *
+	 * @param string $sheet The sheet name.
+	 * @param string $body  The sheet's inner markup.
+	 *
+	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
+	 */
+	private function sheetCells(string $sheet, string $body): array {
+		preg_match_all(self::ROW_PATTERN, $body, $rows, PREG_SET_ORDER);
+
+		$cells = [];
+		$rowNumber = 0;
+		foreach ($rows as $row) {
+			$repeat = $this->repeatCount(attributes: $row[1], axis: 'rows');
+			for ($i = 0; $i < $repeat; $i++) {
+				$rowNumber++;
+				$found = $this->rowCells(sheet: $sheet, rowNumber: $rowNumber, row: $row[2]);
+				if ($found === []) {
+					$rowNumber += ($repeat - $i - 1);
+					break;
+				}
+
+				array_push($cells, ...$found);
+			}
+		}
+
+		return $cells;
+	}//end sheetCells()
 
 	/**
 	 * The populated cells of one row.

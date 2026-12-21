@@ -218,12 +218,7 @@ class EditSessionService {
 		$packageBytes = $this->writer->readBytes(file: $file);
 		$read = ($listing->read)($packageBytes, $file->getExtension());
 
-		$items = $read['items'];
-		$total = count($items);
-		$truncated = ($total > self::MAX_BLOCKS);
-		if ($truncated === true) {
-			$items = array_slice($items, 0, self::MAX_BLOCKS);
-		}
+		[$items, $total, $truncated] = $this->bounded(items: $read['items']);
 
 		return ([
 			'fileId' => $file->getId(),
@@ -240,6 +235,23 @@ class EditSessionService {
 			'editable' => ($file->isUpdateable() === true),
 		] + $read['extra']);
 	}//end openListing()
+
+	/**
+	 * Cap a listing at the block limit.
+	 *
+	 * @param array $items The full item list.
+	 *
+	 * @return array{0: array, 1: int, 2: bool} The kept items, the full count and whether it was cut.
+	 */
+	private function bounded(array $items): array {
+		$total = count($items);
+		$truncated = ($total > self::MAX_BLOCKS);
+		if ($truncated === true) {
+			$items = array_slice($items, 0, self::MAX_BLOCKS);
+		}
+
+		return [$items, $total, $truncated];
+	}//end bounded()
 
 	/**
 	 * The spreadsheet codec's kind: ods and xlsx.
@@ -585,15 +597,7 @@ class EditSessionService {
 	 * @throws RuntimeException When the requested mode is not a mode.
 	 */
 	private function resolveMode(?string $requested): string {
-		$ceiling = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			self::CONFIG_OUTPUT_MODE,
-			self::MODE_IN_PLACE
-		);
-
-		if ($ceiling !== self::MODE_IN_PLACE) {
-			$ceiling = self::MODE_SIBLING;
-		}
+		$ceiling = $this->modeCeiling();
 
 		if ($requested === null || $requested === '') {
 			return $ceiling;
@@ -613,6 +617,25 @@ class EditSessionService {
 
 		return $requested;
 	}//end resolveMode()
+
+	/**
+	 * The configured output mode ceiling: in place, or sibling for anything else.
+	 *
+	 * @return string The ceiling.
+	 */
+	private function modeCeiling(): string {
+		$ceiling = $this->appConfig->getValueString(
+			AppIdentity::APP_ID,
+			self::CONFIG_OUTPUT_MODE,
+			self::MODE_IN_PLACE
+		);
+
+		if ($ceiling !== self::MODE_IN_PLACE) {
+			return self::MODE_SIBLING;
+		}
+
+		return $ceiling;
+	}//end modeCeiling()
 
 	/**
 	 * Apply the standing refusals.

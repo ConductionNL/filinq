@@ -126,25 +126,39 @@ class PackagePartIo {
 		$path = $this->spill(bytes: $packageBytes);
 
 		try {
-			$zip = new ZipArchive();
-			if ($zip->open($path) !== true) {
-				throw new RuntimeException('The file is not a readable document package.');
-			}
-
-			$xml = $zip->getFromName($part);
-			$zip->close();
-
-			if ($xml === false) {
-				throw new RuntimeException(
-					sprintf('The document package has no "%s" part; it may be corrupt.', $part)
-				);
-			}
-
-			return $xml;
+			return $this->entryOf(path: $path, part: $part);
 		} finally {
 			unlink($path);
 		}
 	}//end readPart()
+
+	/**
+	 * Read one entry from a package on disk.
+	 *
+	 * @param string $path The package path.
+	 * @param string $part The entry name.
+	 *
+	 * @return string The entry contents.
+	 *
+	 * @throws RuntimeException When the package or the entry cannot be read.
+	 */
+	private function entryOf(string $path, string $part): string {
+		$zip = new ZipArchive();
+		if ($zip->open($path) !== true) {
+			throw new RuntimeException('The file is not a readable document package.');
+		}
+
+		$xml = $zip->getFromName($part);
+		$zip->close();
+
+		if ($xml === false) {
+			throw new RuntimeException(
+				sprintf('The document package has no "%s" part; it may be corrupt.', $part)
+			);
+		}
+
+		return $xml;
+	}//end entryOf()
 
 	/**
 	 * Whether a package carries an entry.

@@ -322,20 +322,7 @@ class GuardedWriter {
 		} catch (OwnerLockedException $e) {
 			// Deliberately no polling, queueing, retry or lock stealing. Taking a
 			// lock we did not create is a data-loss primitive.
-			$holder = $e->getLock()->getOwner();
-			if ($holder === '') {
-				$holder = 'someone else';
-			}
-
-			throw new RuntimeException(
-				sprintf(
-					'"%s" is currently open for editing by %s, so it was not changed. Try again once it is closed.',
-					$file->getName(),
-					$holder
-				),
-				0,
-				$e
-			);
+			throw $this->heldBySomeoneElse(held: $e, file: $file);
 		} catch (NoLockProviderException) {
 			return false;
 		} catch (Throwable $e) {
@@ -345,6 +332,31 @@ class GuardedWriter {
 		}//end try
 
 	}//end acquire()
+
+	/**
+	 * The refusal for a file another owner has locked.
+	 *
+	 * @param OwnerLockedException $held The lock exception.
+	 * @param File                 $file The file being locked, for the message.
+	 *
+	 * @return RuntimeException The refusal, wrapping the lock exception.
+	 */
+	private function heldBySomeoneElse(OwnerLockedException $held, File $file): RuntimeException {
+		$holder = $held->getLock()->getOwner();
+		if ($holder === '') {
+			$holder = 'someone else';
+		}
+
+		return new RuntimeException(
+			sprintf(
+				'"%s" is currently open for editing by %s, so it was not changed. Try again once it is closed.',
+				$file->getName(),
+				$holder
+			),
+			0,
+			$held
+		);
+	}//end heldBySomeoneElse()
 
 	/**
 	 * Release the lock, never masking the outcome the caller is already reporting.

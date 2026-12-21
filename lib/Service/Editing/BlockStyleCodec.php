@@ -230,6 +230,20 @@ class BlockStyleCodec {
 	 * @throws RuntimeException When a value is not understood.
 	 */
 	private function assertKnownValues(array $style): void {
+		$this->assertKnownAlignment(style: $style);
+		$this->assertKnownHeading(style: $style);
+	}//end assertKnownValues()
+
+	/**
+	 * Refuse an alignment that is not supported.
+	 *
+	 * @param array $style The style properties.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the alignment is not understood.
+	 */
+	private function assertKnownAlignment(array $style): void {
 		$alignment = ($style['alignment'] ?? null);
 		if ($alignment !== null && in_array((string)$alignment, self::ALIGNMENTS, true) === false) {
 			throw new RuntimeException(
@@ -240,7 +254,18 @@ class BlockStyleCodec {
 				)
 			);
 		}
+	}//end assertKnownAlignment()
 
+	/**
+	 * Refuse a heading level outside 0 to 9.
+	 *
+	 * @param array $style The style properties.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the level is not understood.
+	 */
+	private function assertKnownHeading(array $style): void {
 		$heading = ($style['heading'] ?? null);
 		if ($heading === null) {
 			return;
@@ -249,5 +274,5 @@ class BlockStyleCodec {
 		if (is_numeric($heading) === false || (int)$heading < 0 || (int)$heading > 9) {
 			throw new RuntimeException('Heading level must be between 0 (body text) and 9.');
 		}
-	}//end assertKnownValues()
+	}//end assertKnownHeading()
 }//end class

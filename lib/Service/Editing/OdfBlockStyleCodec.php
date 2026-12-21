@@ -55,6 +55,17 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 	];
 
 	/**
+	 * The on/off text properties: the ODF attribute, its value when on, its value when off.
+	 *
+	 * @var array<string, array{0: string, 1: string, 2: string}>
+	 */
+	private const TEXT_FLAGS = [
+		'bold' => ['fo:font-weight', 'bold', 'normal'],
+		'italic' => ['fo:font-style', 'italic', 'normal'],
+		'underline' => ['style:text-underline-style', 'solid', 'none'],
+	];
+
+	/**
 	 * Whether this codec handles the given package family.
 	 *
 	 * @param string $format The package family constant.
@@ -162,35 +173,35 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 	private function odfTextProperties(array $style): string {
 		$properties = '';
 
-		if (array_key_exists('bold', $style) === true) {
-			$weight = 'normal';
-			if ($style['bold'] === true) {
-				$weight = 'bold';
-			}
-
-			$properties .= sprintf(' fo:font-weight="%s"', $weight);
-		}
-
-		if (array_key_exists('italic', $style) === true) {
-			$posture = 'normal';
-			if ($style['italic'] === true) {
-				$posture = 'italic';
-			}
-
-			$properties .= sprintf(' fo:font-style="%s"', $posture);
-		}
-
-		if (array_key_exists('underline', $style) === true) {
-			$underline = 'none';
-			if ($style['underline'] === true) {
-				$underline = 'solid';
-			}
-
-			$properties .= sprintf(' style:text-underline-style="%s"', $underline);
+		foreach (array_keys(self::TEXT_FLAGS) as $key) {
+			$properties .= $this->flagAttribute(style: $style, key: $key);
 		}
 
 		return $properties;
 	}//end odfTextProperties()
+
+	/**
+	 * One on/off text property as an attribute; empty when the style does not mention it.
+	 *
+	 * @param array  $style The style properties.
+	 * @param string $key   The style key: bold, italic or underline.
+	 *
+	 * @return string The attribute string, empty when absent.
+	 */
+	private function flagAttribute(array $style, string $key): string {
+		if (array_key_exists($key, $style) === false) {
+			return '';
+		}
+
+		[$attribute, $on, $off] = self::TEXT_FLAGS[$key];
+
+		$value = $off;
+		if ($style[$key] === true) {
+			$value = $on;
+		}
+
+		return sprintf(' %s="%s"', $attribute, $value);
+	}//end flagAttribute()
 
 	/**
 	 * Convert between `text:p` and `text:h` for the `heading` property.
@@ -208,26 +219,49 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 		$level = (int)$style['heading'];
 
 		if ($level > 0) {
-			$markup = preg_replace('/^<text:p\b/', '<text:h', $markup, 1);
-			$markup = preg_replace('/<\/text:p>$/', '</text:h>', $markup, 1);
-			$markup = preg_replace('/\s+text:outline-level="\d+"/', '', $markup, 1);
-
-			return (string)preg_replace(
-				'/^<text:h\b/',
-				sprintf('<text:h text:outline-level="%d"', $level),
-				$markup,
-				1
-			);
+			return $this->promoteToHeading(markup: $markup, level: $level);
 		}
 
-		// A heading of 0 demotes back to a paragraph. Switching a property off is a
-		// removal, not an absence — leaving text:h in place would report the
-		// restyle as applied and change nothing.
+		return $this->demoteToParagraph(markup: $markup);
+	}//end applyOdfHeading()
+
+	/**
+	 * Turn a paragraph into a heading of the given outline level.
+	 *
+	 * @param string $markup The block markup.
+	 * @param int    $level  The outline level, above 0.
+	 *
+	 * @return string The heading markup.
+	 */
+	private function promoteToHeading(string $markup, int $level): string {
+		$markup = preg_replace('/^<text:p\b/', '<text:h', $markup, 1);
+		$markup = preg_replace('/<\/text:p>$/', '</text:h>', $markup, 1);
+		$markup = preg_replace('/\s+text:outline-level="\d+"/', '', $markup, 1);
+
+		return (string)preg_replace(
+			'/^<text:h\b/',
+			sprintf('<text:h text:outline-level="%d"', $level),
+			$markup,
+			1
+		);
+	}//end promoteToHeading()
+
+	/**
+	 * Turn a heading back into a paragraph.
+	 *
+	 * Switching a property off is a removal, not an absence: leaving text:h in
+	 * place would report the restyle as applied and change nothing.
+	 *
+	 * @param string $markup The block markup.
+	 *
+	 * @return string The paragraph markup.
+	 */
+	private function demoteToParagraph(string $markup): string {
 		$markup = preg_replace('/\s+text:outline-level="\d+"/', '', $markup, 1);
 		$markup = preg_replace('/^<text:h\b/', '<text:p', $markup, 1);
 
 		return (string)preg_replace('/<\/text:h>$/', '</text:p>', $markup, 1);
-	}//end applyOdfHeading()
+	}//end demoteToParagraph()
 
 	/**
 	 * Point a block at an automatic style, replacing any existing reference.

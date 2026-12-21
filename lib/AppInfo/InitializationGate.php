@@ -120,16 +120,11 @@ final class InitializationGate {
 	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	public function shippedVersion(): ?string {
-		if (is_file($this->settingsFile) === false || is_readable($this->settingsFile) === false) {
+		$key = $this->versionCacheKey();
+		if ($key === null) {
 			return null;
 		}
 
-		$stat = stat($this->settingsFile);
-		if ($stat === false) {
-			return null;
-		}
-
-		$key   = 'shipped-version-'.md5($this->settingsFile.'|'.$stat['mtime'].'|'.$stat['size']);
 		$cache = $this->localCache();
 		$known = $this->cachedVersion(cache: $cache, key: $key);
 		if ($known !== null) {
@@ -145,6 +140,24 @@ final class InitializationGate {
 		return $version;
 
 	}//end shippedVersion()
+
+	/**
+	 * The cache key of the register file in its current state; null when it cannot be read.
+	 *
+	 * @return string|null The key (path, mtime and size).
+	 */
+	private function versionCacheKey(): ?string {
+		if (is_file($this->settingsFile) === false || is_readable($this->settingsFile) === false) {
+			return null;
+		}
+
+		$stat = stat($this->settingsFile);
+		if ($stat === false) {
+			return null;
+		}
+
+		return 'shipped-version-'.md5($this->settingsFile.'|'.$stat['mtime'].'|'.$stat['size']);
+	}//end versionCacheKey()
 
 	/**
 	 * The local settings cache, or null when the cache factory cannot make one.
