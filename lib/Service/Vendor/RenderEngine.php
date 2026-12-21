@@ -71,17 +71,27 @@ final class RenderEngine {
 			}
 		}
 
-		$shown = 'a non-text value';
-		if (is_scalar($engine) === true) {
-			$shown = '"' . (string) $engine . '"';
-		}
-
 		throw new Exception(
-			message: 'options.engine ' . $shown . ' is no engine; use "filinq" or "vendor:<sourceSlug>".',
+			message: 'options.engine ' . self::shown(engine: $engine) . ' is no engine; use "filinq" or "vendor:<sourceSlug>".',
 			code: 400
 		);
 
 	}//end vendorSlug()
+
+	/**
+	 * How a refused engine value is named in the error.
+	 *
+	 * @param mixed $engine The refused value.
+	 *
+	 * @return string The quoted value, or a description when it is not text.
+	 */
+	private static function shown(mixed $engine): string {
+		if (is_scalar($engine) === true) {
+			return '"' . (string) $engine . '"';
+		}
+
+		return 'a non-text value';
+	}//end shown()
 
 	/**
 	 * The engine name of a vendor source slug.

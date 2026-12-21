@@ -117,15 +117,27 @@ class CategoryKeywordMapper {
 				continue;
 			}
 
-			$code = (string)($rule['accountCode'] ?? '');
-			return [
-				'code' => $code,
-				'label' => ($rule['accountLabel'] ?? null),
-				'confidence' => self::COLD_START_CONFIDENCE,
-				'rationale' => sprintf("Keyword '%s' matched mapping rule \u{2192} %s", $keyword, $code),
-			];
+			return self::suggestion(rule: $rule, keyword: $keyword);
 		}
 
 		return null;
 	}//end matchRule()
+
+	/**
+	 * The suggestion a matched keyword yields.
+	 *
+	 * @param array<string, mixed> $rule    The matched rule.
+	 * @param mixed                $keyword The keyword that matched.
+	 *
+	 * @return array<string, mixed> The suggestion.
+	 */
+	private static function suggestion(array $rule, mixed $keyword): array {
+		$code = (string)($rule['accountCode'] ?? '');
+		return [
+			'code' => $code,
+			'label' => ($rule['accountLabel'] ?? null),
+			'confidence' => self::COLD_START_CONFIDENCE,
+			'rationale' => sprintf("Keyword '%s' matched mapping rule \u{2192} %s", $keyword, $code),
+		];
+	}//end suggestion()
 }//end class
