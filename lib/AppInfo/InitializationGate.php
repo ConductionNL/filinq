@@ -125,21 +125,27 @@ final class InitializationGate {
 			return null;
 		}
 
-		$cache = $this->localCache();
-		$known = $this->cachedVersion(cache: $cache, key: $key);
-		if ($known !== null) {
-			return $known;
-		}
+		return $this->cachedVersion(cache: $this->localCache(), key: $key) ?? $this->decodeAndCache(key: $key);
 
+	}//end shippedVersion()
+
+	/**
+	 * Decode the shipped version and remember it under the given key.
+	 *
+	 * @param string $key The cache key of the current file state.
+	 *
+	 * @return string|null The version, or null when the file cannot be read.
+	 */
+	private function decodeAndCache(string $key): ?string {
 		$version = $this->decodeShippedVersion();
 		if ($version === null) {
 			return null;
 		}
 
-		$cache?->set($key, $version, 86400);
+		$this->localCache()?->set($key, $version, 86400);
 		return $version;
 
-	}//end shippedVersion()
+	}//end decodeAndCache()
 
 	/**
 	 * The cache key of the register file in its current state; null when it cannot be read.
