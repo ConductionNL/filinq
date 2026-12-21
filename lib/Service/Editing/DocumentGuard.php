@@ -134,29 +134,45 @@ class DocumentGuard {
 				. '(the document register is unreachable), so it is not edited.';
 		}
 
+		$reported = $this->liveStatus(matches: $matches);
+		if ($reported === null) {
+			return null;
+		}
+
+		return sprintf(
+			'This document is part of a signing request (status "%s") and cannot be edited. '
+			. 'Editing a document under signature invalidates the signature.',
+			$reported
+		);
+	}//end signatureRefusal()
+
+	/**
+	 * The status of the first signing request that is not cancelled.
+	 *
+	 * An unreadable status is still a signing request: "I could not tell" is
+	 * not "it is fine" when the question is whether a signature depends on
+	 * this document.
+	 *
+	 * @param array<int, mixed> $matches The signing requests found.
+	 *
+	 * @return string|null The status ("unknown" when unreadable), or null when none is live.
+	 */
+	private function liveStatus(array $matches): ?string {
 		foreach ($matches as $match) {
 			$status = strtolower((string)($this->field(row: $match, key: 'status') ?? ''));
 			if ($status === self::CANCELLED) {
 				continue;
 			}
 
-			// An unreadable status is still a signing request. "I could not tell"
-			// is not "it is fine" when the question is whether a signature
-			// depends on this document.
-			$reported = $status;
-			if ($reported === '') {
-				$reported = 'unknown';
+			if ($status === '') {
+				return 'unknown';
 			}
 
-			return sprintf(
-				'This document is part of a signing request (status "%s") and cannot be edited. '
-				. 'Editing a document under signature invalidates the signature.',
-				$reported
-			);
+			return $status;
 		}
 
 		return null;
-	}//end signatureRefusal()
+	}//end liveStatus()
 
 	/**
 	 * Refuse to edit anonymisation output.
@@ -200,25 +216,7 @@ class DocumentGuard {
 	 */
 	private function query(string $schema, array $filter): ?array {
 		try {
-			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
-			// `self::REGISTER` is `filinq` and `$schema` is a slug too, and
-			// `searchObjects` reads both as numeric ids: it answered every
-			// call here with zero rows and no error. Because zero rows arrive
-			// as `[]` and not as `null`, signatureRefusal() walked an empty
-			// list and returned no refusal, so a document under a live signing
-			// request was editable. The docblock above it says FAILS CLOSED;
-			// with the slug call it failed open.
-			$results = $this->objectResolver->slugSearch(_rbac: false)->search(
-				register: self::REGISTER,
-				schema: $schema,
-				filters: $filter
-			);
-
-			if (is_array($results) === false) {
-				return [];
-			}
-
-			return $results;
+			return $this->fetchRows(schema: $schema, filter: $filter);
 		} catch (DoesNotExistException $e) {
 			// 🔴 AN ABSENT SCHEMA IS `[]`, NOT `null`. `null` means "could not
 			// read" and makes signatureRefusal() refuse every edit. A schema
@@ -242,6 +240,35 @@ class DocumentGuard {
 		}
 
 	}//end query()
+
+	/**
+	 * Search the register by slug.
+	 *
+	 * 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
+	 * `self::REGISTER` is `filinq` and `$schema` is a slug too, and
+	 * `searchObjects` reads both as numeric ids: it answered every call here
+	 * with zero rows and no error. Because zero rows arrive as `[]` and not as
+	 * `null`, signatureRefusal() walked an empty list and returned no refusal,
+	 * so a document under a live signing request was editable.
+	 *
+	 * @param string               $schema The schema slug.
+	 * @param array<string, mixed> $filter The property filter.
+	 *
+	 * @return array<int, mixed> The rows; empty when the result is not a list.
+	 */
+	private function fetchRows(string $schema, array $filter): array {
+		$results = $this->objectResolver->slugSearch(_rbac: false)->search(
+			register: self::REGISTER,
+			schema: $schema,
+			filters: $filter
+		);
+
+		if (is_array($results) === false) {
+			return [];
+		}
+
+		return $results;
+	}//end fetchRows()
 
 	/**
 	 * Read one property off an OpenRegister row, whatever shape it came back in.
