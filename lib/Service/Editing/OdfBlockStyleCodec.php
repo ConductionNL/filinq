@@ -103,21 +103,52 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 	 * @spec openspec/specs/document-rich-editing/spec.md
 	 */
 	public function applyStyle(string $markup, array $style, string $styleName): array {
-		if (($style['list'] ?? false) === true) {
-			throw new RuntimeException(
-				'`list` is not supported on .odt. An ODF list is a <text:list> element WRAPPING the '
-				. 'paragraph, not a property of it, so turning one on restructures the document rather '
-				. 'than restyling a block. Every other style key works on .odt.'
-			);
-		}
+		$this->refuseList(style: $style);
 
 		$markup = $this->applyOdfHeading(markup: $markup, style: $style);
 
+		$definition = $this->styleDefinition(style: $style, styleName: $styleName);
+		if ($definition === null) {
+			return ['markup' => $markup, 'automaticStyle' => null];
+		}
+
+		return ['markup' => $this->pointAtStyle(markup: $markup, styleName: $styleName), 'automaticStyle' => $definition];
+	}//end applyStyle()
+
+	/**
+	 * Refuse the `list` style key, which ODF cannot express as a block property.
+	 *
+	 * @param array $style The style.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When `list` is on.
+	 */
+	private function refuseList(array $style): void {
+		if (($style['list'] ?? false) !== true) {
+			return;
+		}
+
+		throw new RuntimeException(
+			'`list` is not supported on .odt. An ODF list is a <text:list> element WRAPPING the '
+			. 'paragraph, not a property of it, so turning one on restructures the document rather '
+			. 'than restyling a block. Every other style key works on .odt.'
+		);
+	}//end refuseList()
+
+	/**
+	 * The automatic paragraph style that carries the style's properties, or null when it has none.
+	 *
+	 * @param array  $style     The style.
+	 * @param string $styleName The style name.
+	 *
+	 * @return string|null The style definition.
+	 */
+	private function styleDefinition(array $style, string $styleName): ?string {
 		$paragraphProperties = $this->odfParagraphProperties(style: $style);
 		$textProperties = $this->odfTextProperties(style: $style);
-
 		if ($paragraphProperties === '' && $textProperties === '') {
-			return ['markup' => $markup, 'automaticStyle' => null];
+			return null;
 		}
 
 		$definition = sprintf('<style:style style:name="%s" style:family="paragraph">', $styleName);
@@ -129,13 +160,8 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 			$definition .= sprintf('<style:text-properties%s/>', $textProperties);
 		}
 
-		$definition .= '</style:style>';
-
-		return [
-			'markup' => $this->pointAtStyle(markup: $markup, styleName: $styleName),
-			'automaticStyle' => $definition,
-		];
-	}//end applyStyle()
+		return $definition . '</style:style>';
+	}//end styleDefinition()
 
 	/**
 	 * The ODF paragraph-level properties for a style.

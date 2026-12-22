@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * The exception a failed soffice run turns into.
  *
  * @covers \OCA\Filinq\Service\Conversion\SofficeCommand
+ * @uses \OCA\Filinq\Exception\ConversionFailedException
  */
 class SofficeCommandFailureTest extends TestCase {
 

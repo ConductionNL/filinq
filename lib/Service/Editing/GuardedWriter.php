@@ -143,13 +143,6 @@ class GuardedWriter {
 	public function runSession(string $uid, File $file, callable $transform, string $version, string $mode): array {
 		$lock = new LockContext($file, ILock::TYPE_APP, AppIdentity::APP_ID);
 		$held = $this->acquire(lock: $lock, file: $file);
-		$warnings = [];
-
-		if ($held === false) {
-			$warnings[] = 'No file-lock provider is available on this instance, so a concurrent '
-				. 'editing session could not be excluded. The version check still applies.';
-		}
-
 		try {
 			// The transform is a parameter rather than a fixed call so that a
 			// metadata write gets the IDENTICAL lock, version-recheck, tag-then-write
@@ -173,17 +166,7 @@ class GuardedWriter {
 
 			$written = $this->write(uid: $uid, target: $this->targetFor(file: $file, mode: $mode), bytes: $edited['bytes'], lock: $lock);
 
-			return ([
-				'fileId' => $written['fileId'],
-				'name' => $written['name'],
-				'path' => $written['path'],
-				'outputMode' => $mode,
-				'appliedAnchors' => ($edited['applied'] ?? []),
-				'metadataWritten' => ($edited['written'] ?? []),
-				'version' => $written['version'],
-				'agentAuthoredTag' => AgentArtefactMarker::TAG_NAME,
-				'warnings' => $warnings,
-			]);
+			return $this->outcome(written: $written, edited: $edited, mode: $mode, warnings: $this->lockWarnings(held: $held));
 		} finally {
 			if ($held === true) {
 				$this->release(lock: $lock);
@@ -191,6 +174,48 @@ class GuardedWriter {
 		}//end try
 
 	}//end runSession()
+
+	/**
+	 * The warnings for a session, given whether a lock could be taken.
+	 *
+	 * @param bool $held Whether the lock is held.
+	 *
+	 * @return array<int, string> The warnings.
+	 */
+	private function lockWarnings(bool $held): array {
+		if ($held === true) {
+			return [];
+		}
+
+		return [
+			'No file-lock provider is available on this instance, so a concurrent '
+			. 'editing session could not be excluded. The version check still applies.',
+		];
+	}//end lockWarnings()
+
+	/**
+	 * The outcome handed back to the caller.
+	 *
+	 * @param array<string, mixed> $written  What write() returned.
+	 * @param array<string, mixed> $edited   What the transform returned.
+	 * @param string               $mode     The resolved output mode.
+	 * @param array<int, string>   $warnings The session warnings.
+	 *
+	 * @return array<string, mixed> The outcome.
+	 */
+	private function outcome(array $written, array $edited, string $mode, array $warnings): array {
+		return [
+			'fileId' => $written['fileId'],
+			'name' => $written['name'],
+			'path' => $written['path'],
+			'outputMode' => $mode,
+			'appliedAnchors' => ($edited['applied'] ?? []),
+			'metadataWritten' => ($edited['written'] ?? []),
+			'version' => $written['version'],
+			'agentAuthoredTag' => AgentArtefactMarker::TAG_NAME,
+			'warnings' => $warnings,
+		];
+	}//end outcome()
 
 	/**
 	 * Refuse the write when the bytes just read are not the version the caller read.
@@ -229,19 +254,7 @@ class GuardedWriter {
 	 * @throws RuntimeException When marking or writing fails.
 	 */
 	private function write(string $uid, File $target, string $bytes, LockContext $lock): array {
-		$added = $this->marker->mark(fileId: $target->getId());
-
-		try {
-			$this->lockManager->runInScope($lock, static function () use ($target, $bytes): void {
-				$target->putContent($bytes);
-			});
-		} catch (Throwable $e) {
-			if ($added === true) {
-				$this->marker->unmark(fileId: $target->getId());
-			}
-
-			throw new RuntimeException('Could not save the edited document: ' . $e->getMessage(), 0, $e);
-		}
+		$this->putMarked(target: $target, bytes: $bytes, lock: $lock);
 
 		return [
 			'fileId' => $target->getId(),
@@ -256,6 +269,33 @@ class GuardedWriter {
 		];
 
 	}//end write()
+
+	/**
+	 * Mark the target, then put the bytes under the held lock; roll the mark back when that fails.
+	 *
+	 * @param File        $target The file to write.
+	 * @param string      $bytes  The edited package bytes.
+	 * @param LockContext $lock   The held lock, so our own write is not refused by it.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function putMarked(File $target, string $bytes, LockContext $lock): void {
+		$added = $this->marker->mark(fileId: $target->getId());
+
+		try {
+			$this->lockManager->runInScope($lock, static function () use ($target, $bytes): void {
+				$target->putContent($bytes);
+			});
+		} catch (Throwable $e) {
+			if ($added === true) {
+				$this->marker->unmark(fileId: $target->getId());
+			}
+
+			throw new RuntimeException('Could not save the edited document: ' . $e->getMessage(), 0, $e);
+		}
+	}//end putMarked()
 
 	/**
 	 * The file an edit is written into: the source itself, or a new sibling.

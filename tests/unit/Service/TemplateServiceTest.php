@@ -183,10 +183,27 @@ class TemplateServiceTest extends TestCase {
 			$this->mockRegisterResolver,
 			$mockVersionService,
 			$this->createMock(IUserSession::class),
-			$this->createMock(IAppConfig::class)
+			$this->configReturningDefaults()
 		);
 
 	}//end setUpWithOpenRegisterAndVersionService()
+
+	/**
+	 * An app config whose string reads answer with the default the caller passes.
+	 *
+	 * A bare mock answers '' and the lock timeout then reads as 0 minutes, so a
+	 * lock created in the same test expires as soon as the clock ticks a second.
+	 *
+	 * @return IAppConfig|MockObject The config mock.
+	 */
+	private function configReturningDefaults(): IAppConfig|MockObject {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+
+		return $config;
+	}//end configReturningDefaults()
 
 	/**
 	 * Test that createTemplate throws when namespace is missing

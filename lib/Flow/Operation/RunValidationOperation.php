@@ -162,56 +162,99 @@ class RunValidationOperation extends AbstractFileOperation {
 	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.5
 	 */
 	public function execute(File $file, array $config, Folder $ownerHome): FlowOperationOutcome {
-		$type = (string) ($config['documentType'] ?? '');
-		$documentType = null;
-		$profile = 'default';
-		if ($type !== '') {
-			$documentType = $type;
-			$profile = $type;
+		$documentType = $this->documentType(config: $config);
+		$result = $this->runValidation(file: $file, documentType: $documentType);
+		if ($result === null) {
+			return $this->couldNotRun();
 		}
 
-		try {
-			$result = $this->validation->validate(file: $file, record: [], documentType: $documentType);
-		} catch (Throwable) {
-			return FlowOperationOutcome::failed(
-				reason: self::REASON_ERROR,
-				message: $this->l10n->t('The validation checks could not run on this document')
-			);
-		}
-
-		return $this->outcomeOf(result: $result, profile: $profile);
-
-	}//end execute()
-
-	/**
-	 * The outcome for a validation result: failed when the verdict is failed, else succeeded.
-	 *
-	 * @param array<string, mixed> $result  The validation result.
-	 * @param string               $profile The document type profile the checks ran under.
-	 *
-	 * @return FlowOperationOutcome The outcome.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless named constructor.
-	 */
-	private function outcomeOf(array $result, string $profile): FlowOperationOutcome {
-		$findings = array_values((array) ($result['validationFindings'] ?? []));
-		$verdict = (string) ($result['validationStatus'] ?? '');
-		$summary = [
-			'documentType' => $profile,
-			'verdict' => $verdict,
-			'findingCount' => count($findings),
-			'findings' => $findings,
-		];
-
-		if ($verdict === DocumentValidationServiceInterface::STATUS_FAILED) {
-			return FlowOperationOutcome::failed(
-				reason: self::REASON_FAILED,
-				message: $this->l10n->t('The document does not pass the validation checks'),
-				summary: $summary
-			);
+		$summary = $this->summary(result: $result, profile: ($documentType ?? 'default'));
+		if ($summary['verdict'] === DocumentValidationServiceInterface::STATUS_FAILED) {
+			return $this->checksFailed(summary: $summary);
 		}
 
 		return FlowOperationOutcome::succeeded(summary: $summary);
+	}//end execute()
 
-	}//end outcomeOf()
+	/**
+	 * The document type the flow configures, or null for the default profile.
+	 *
+	 * @param array<string, mixed> $config The operation config.
+	 *
+	 * @return string|null The document type.
+	 */
+	private function documentType(array $config): ?string {
+		$type = (string) ($config['documentType'] ?? '');
+		if ($type === '') {
+			return null;
+		}
+
+		return $type;
+	}//end documentType()
+
+	/**
+	 * Run the validation checks; null when they could not run.
+	 *
+	 * @param File        $file         The file.
+	 * @param string|null $documentType The document type, or null for the default profile.
+	 *
+	 * @return array<string, mixed>|null The validation result.
+	 */
+	private function runValidation(File $file, ?string $documentType): ?array {
+		try {
+			return $this->validation->validate(file: $file, record: [], documentType: $documentType);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end runValidation()
+
+	/**
+	 * The summary the flow records: profile, verdict and findings.
+	 *
+	 * @param array<string, mixed> $result  The validation result.
+	 * @param string               $profile The profile the checks ran under.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private function summary(array $result, string $profile): array {
+		$findings = array_values((array) ($result['validationFindings'] ?? []));
+
+		return [
+			'documentType' => $profile,
+			'verdict' => (string) ($result['validationStatus'] ?? ''),
+			'findingCount' => count($findings),
+			'findings' => $findings,
+		];
+	}//end summary()
+
+	/**
+	 * The outcome when the checks could not run.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless helper or named
+	 * constructor; an instance would add nothing.
+	 */
+	private function couldNotRun(): FlowOperationOutcome {
+		return FlowOperationOutcome::failed(
+			reason: self::REASON_ERROR,
+			message: $this->l10n->t('The validation checks could not run on this document')
+		);
+	}//end couldNotRun()
+
+	/**
+	 * The outcome when the document does not pass the checks.
+	 *
+	 * @param array<string, mixed> $summary The summary.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless helper or named
+	 * constructor; an instance would add nothing.
+	 */
+	private function checksFailed(array $summary): FlowOperationOutcome {
+		return FlowOperationOutcome::failed(
+			reason: self::REASON_FAILED,
+			message: $this->l10n->t('The document does not pass the validation checks'),
+			summary: $summary
+		);
+	}//end checksFailed()
 }//end class

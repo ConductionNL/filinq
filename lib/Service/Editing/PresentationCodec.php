@@ -115,6 +115,31 @@ class PresentationCodec {
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#2-presentation
 	 */
 	public function applyShapeEdits(string $packageBytes, string $extension, array $edits): array {
+		$this->assertEditCount(edits: $edits);
+
+		$codec = $this->requireCodec(extension: $extension);
+		$bytes = $packageBytes;
+		$applied = [];
+
+		foreach ($edits as $position => $edit) {
+			$result = $this->applyShapeEdit(codec: $codec, packageBytes: $bytes, edit: $edit, number: ((int)$position + 1));
+			$bytes = $result['bytes'];
+			$applied[] = $result['label'];
+		}
+
+		return ['bytes' => $bytes, 'applied' => $applied];
+	}//end applyShapeEdits()
+
+	/**
+	 * Refuse an empty call and a call over the per-call limit.
+	 *
+	 * @param array $edits The shape edits.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When there are none or too many.
+	 */
+	private function assertEditCount(array $edits): void {
 		if ($edits === []) {
 			throw new RuntimeException('At least one shape edit is required.');
 		}
@@ -129,26 +154,32 @@ class PresentationCodec {
 				)
 			);
 		}
+	}//end assertEditCount()
 
-		$codec = $this->requireCodec(extension: $extension);
-		$bytes = $packageBytes;
-		$applied = [];
+	/**
+	 * Write one addressed shape.
+	 *
+	 * @param PresentationFamilyCodec $codec        The format's codec.
+	 * @param string                  $packageBytes The package bytes so far.
+	 * @param array<string, mixed>    $edit         The edit.
+	 * @param int                     $number       The edit's place in the call, from 1.
+	 *
+	 * @return array{bytes: string, label: string} The new bytes and the applied label.
+	 *
+	 * @throws RuntimeException When the edit is refused.
+	 */
+	private function applyShapeEdit(PresentationFamilyCodec $codec, string $packageBytes, array $edit, int $number): array {
+		$address = $this->shapeAddress(edit: $edit, number: $number);
+		$bytes = $codec->writeShape(
+			packageBytes: $packageBytes,
+			slide: $address['slide'],
+			shape: $address['shape'],
+			region: $address['region'],
+			text: (string)($edit['text'] ?? '')
+		);
 
-		foreach ($edits as $position => $edit) {
-			$address = $this->shapeAddress(edit: $edit, number: ((int)$position + 1));
-			$bytes = $codec->writeShape(
-				packageBytes: $bytes,
-				slide: $address['slide'],
-				shape: $address['shape'],
-				region: $address['region'],
-				text: (string)($edit['text'] ?? '')
-			);
-
-			$applied[] = $address['slide'] . '/' . $address['region'] . '!' . $address['shape'];
-		}
-
-		return ['bytes' => $bytes, 'applied' => $applied];
-	}//end applyShapeEdits()
+		return ['bytes' => $bytes, 'label' => $address['slide'] . '/' . $address['region'] . '!' . $address['shape']];
+	}//end applyShapeEdit()
 
 	/**
 	 * The slide, shape and region an edit addresses.
