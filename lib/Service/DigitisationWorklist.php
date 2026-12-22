@@ -173,14 +173,7 @@ class DigitisationWorklist implements DigitisationWorklistInterface {
 	 * @spec openspec/changes/archive/2026-11-25-intake-paper-archive-digitisation/specs/paper-archive-digitisation/spec.md#requirement-a-sampled-share-is-checked-by-a-person-req-pad-004
 	 */
 	public function check(string $originalId, string $result, string $note, string $checkedBy): ?array {
-		if (in_array($result, [self::PASSED, self::REJECTED], true) === false) {
-			throw new InvalidArgumentException('A check is passed or rejected.');
-		}
-
-		$note = trim($note);
-		if ($result === self::REJECTED && $note === '') {
-			throw new InvalidArgumentException('A rejected scan needs a note saying what is wrong.');
-		}
+		$note = $this->checkNote(result: $result, note: $note);
 
 		$original = $this->find(id: $originalId, schema: self::ORIGINAL);
 		if ($original === null) {
@@ -193,13 +186,67 @@ class DigitisationWorklist implements DigitisationWorklistInterface {
 
 		$uuid = (string)$original['id'];
 		unset($original['@self']);
-		$original['check'] = [
+		$original['check'] = self::checkRecord(result: $result, checkedBy: $checkedBy, note: $note);
+
+		return $this->saveVerdict(original: $original, uuid: $uuid, result: $result);
+
+	}//end check()
+
+	/**
+	 * Validate a verdict and return its trimmed note.
+	 *
+	 * @param string $result passed or rejected.
+	 * @param string $note   The checker's note.
+	 *
+	 * @return string The trimmed note.
+	 *
+	 * @throws InvalidArgumentException When the verdict is unknown or a rejection has no note.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-intake-paper-archive-digitisation/specs/paper-archive-digitisation/spec.md#requirement-a-sampled-share-is-checked-by-a-person-req-pad-004
+	 */
+	private function checkNote(string $result, string $note): string {
+		if (in_array($result, [self::PASSED, self::REJECTED], true) === false) {
+			throw new InvalidArgumentException('A check is passed or rejected.');
+		}
+
+		$note = trim($note);
+		if ($result === self::REJECTED && $note === '') {
+			throw new InvalidArgumentException('A rejected scan needs a note saying what is wrong.');
+		}
+
+		return $note;
+
+	}//end checkNote()
+
+	/**
+	 * The check entry stored on an original.
+	 *
+	 * @param string $result    passed or rejected.
+	 * @param string $checkedBy The checker's user id.
+	 * @param string $note      The trimmed note.
+	 *
+	 * @return array<string, string> The check entry.
+	 */
+	private static function checkRecord(string $result, string $checkedBy, string $note): array {
+		return [
 			'result' => $result,
 			'checkedBy' => $checkedBy,
 			'checkedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			'note' => $note,
 		];
 
+	}//end checkRecord()
+
+	/**
+	 * Save an original under its verdict: checked, or rejected and back to registered.
+	 *
+	 * @param array<string, mixed> $original The original with its check entry.
+	 * @param string               $uuid     The original's uuid.
+	 * @param string               $result   passed or rejected.
+	 *
+	 * @return array<string, mixed> The original as saved.
+	 */
+	private function saveVerdict(array $original, string $uuid, string $result): array {
 		if ($result === self::PASSED) {
 			$original['status'] = DigitisationProjectService::CHECKED;
 			$this->save(original: $original, uuid: $uuid);
@@ -213,7 +260,7 @@ class DigitisationWorklist implements DigitisationWorklistInterface {
 
 		return $original;
 
-	}//end check()
+	}//end saveVerdict()
 
 	/**
 	 * The state an original counts under.
