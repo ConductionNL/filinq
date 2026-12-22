@@ -46,7 +46,9 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -127,6 +129,8 @@ class DashboardController extends Controller {
 	 */
 	protected function renderIndex(): TemplateResponse {
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsPayload());
+		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
+		$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatusPayload());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
 
@@ -162,6 +166,37 @@ class DashboardController extends Controller {
 
 		return $data;
 	}//end settingsPayload()
+
+	/**
+	 * The document `GET /api/setup/status` answers an administrator, or null for anyone else or on failure.
+	 *
+	 * The shell (nextcloud-vue useSetupStatus) reads `setup_status` before it asks the endpoint. Only a full
+	 * administrator gets it: anyone else, a delegated admin included, is left to ask the endpoint, which decides.
+	 * Resolved through the container at render time, like the settings payload. Null means the shell asks.
+	 *
+	 * @return array<string, mixed>|null The status document, or null.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function setupStatusPayload(): ?array {
+		try {
+			$user = $this->container->get(IUserSession::class)->getUser();
+			if ($user === null || $this->container->get(IGroupManager::class)->isAdmin($user->getUID()) !== true) {
+				return null;
+			}
+
+			$response = $this->container->get(SetupController::class)->status();
+		} catch (Throwable) {
+			return null;
+		}
+
+		$data = $response->getData();
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end setupStatusPayload()
 
 	/**
 	 * The two walkthrough preferences the shell reads on every page, or null when either read fails.

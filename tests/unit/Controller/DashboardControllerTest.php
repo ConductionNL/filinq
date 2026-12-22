@@ -25,11 +25,15 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\DashboardController;
 use OCA\Filinq\Controller\PreferencesController;
 use OCA\Filinq\Controller\SettingsController;
+use OCA\Filinq\Controller\SetupController;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -113,7 +117,7 @@ class DashboardControllerTest extends TestCase {
 
 		$this->controller->page();
 
-		$this->assertSame(expected: ['settings', 'walkthrough_preferences', 'user_preferences'], actual: array_keys($closures));
+		$this->assertSame(expected: ['settings', 'setup_status', 'walkthrough_preferences', 'user_preferences'], actual: array_keys($closures));
 
 		return $closures[$key]();
 
@@ -181,6 +185,90 @@ class DashboardControllerTest extends TestCase {
 		$this->assertNull(actual: $this->renderedSettingsState());
 
 	}//end testUnresolvableSettingsControllerGivesNullState()
+
+	/**
+	 * Wire the container to answer an administrator (or not) and the setup controller's status.
+	 *
+	 * @param bool                $isAdmin Whether the signed-in user is an administrator.
+	 * @param JSONResponse|null   $status  What the setup controller's status() answers.
+	 * @param bool                $noUser  True for a render without a signed-in user.
+	 *
+	 * @return void
+	 */
+	private function wireSetup(bool $isAdmin, ?JSONResponse $status, bool $noUser=false): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('sanne');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$signedIn = $user;
+		if ($noUser === true) {
+			$signedIn = null;
+		}
+
+		$session->method('getUser')->willReturn($signedIn);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('isAdmin')->with('sanne')->willReturn($isAdmin);
+		$setup = $this->createMock(originalClassName: SetupController::class);
+		if ($status !== null) {
+			$setup->method('status')->willReturn($status);
+		}
+
+		$this->container->method('get')->willReturnMap(
+			[
+				[IUserSession::class, $session],
+				[IGroupManager::class, $groups],
+				[SetupController::class, $setup],
+			]
+		);
+
+	}//end wireSetup()
+
+	/**
+	 * An administrator's page carries the setup status document, so the shell skips GET /api/setup/status.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorsPageCarriesTheSetupStatus(): void {
+		$document = ['version' => 1, 'completed' => true, 'steps' => ['welcome' => ['done' => true]]];
+		$this->wireSetup(isAdmin: true, status: new JSONResponse($document));
+
+		$this->assertSame(expected: $document, actual: $this->renderedState(key: 'setup_status'));
+
+	}//end testAnAdministratorsPageCarriesTheSetupStatus()
+
+	/**
+	 * Anyone else is left to ask the endpoint: no document in their page.
+	 *
+	 * @return void
+	 */
+	public function testAnOrdinaryUsersPageCarriesNoSetupStatus(): void {
+		$this->wireSetup(isAdmin: false, status: new JSONResponse(['version' => 1]));
+
+		$this->assertNull(actual: $this->renderedState(key: 'setup_status'));
+
+	}//end testAnOrdinaryUsersPageCarriesNoSetupStatus()
+
+	/**
+	 * Nobody signed in carries nothing.
+	 *
+	 * @return void
+	 */
+	public function testNobodySignedInCarriesNoSetupStatus(): void {
+		$this->wireSetup(isAdmin: true, status: new JSONResponse(['version' => 1]), noUser: true);
+
+		$this->assertNull(actual: $this->renderedState(key: 'setup_status'));
+
+	}//end testNobodySignedInCarriesNoSetupStatus()
+
+	/**
+	 * A failing or non-OK status read never fails the page: the shell asks the endpoint.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSetupStatusReadCarriesNothing(): void {
+		$this->wireSetup(isAdmin: true, status: new JSONResponse(['message' => 'no'], 500));
+		$this->assertNull(actual: $this->renderedState(key: 'setup_status'));
+
+	}//end testAFailedSetupStatusReadCarriesNothing()
 
 	/**
 	 * The page carries the two walkthrough preferences the shell reads, read
