@@ -413,44 +413,61 @@ class ConsentController extends Controller {
 				return $request;
 			}
 
-			$config = $request['config'];
-
-			// Per-object ownership guard (security finding #283): a non-owner
-			// must not be able to overwrite another user's consent record.
-			$existing = $this->crudService->getConsent($id, $config['register'], $config['schema']);
-			if ($existing === null || $this->access->canAccess(consent: $existing) === false) {
-				return $this->consentNotFound();
-			}
-
-			if ($this->access->isOfficer(uid: $this->userSession->getUser()->getUID()) === false) {
-				return new JSONResponse(
-					['error' => $this->l10n->t('Only a consent officer can record the outcome of a consent request.')],
-					Http::STATUS_FORBIDDEN
-				);
-			}
-
-			$tooLong = $this->tooLongResponse(data: $this->request->getParams());
-			if ($tooLong !== null) {
-				return $tooLong;
-			}
-
-			$result = $this->crudService->updateConsentStatus(
-				$id,
-				$config['register'],
-				$config['schema'],
-				$this->request->getParams(),
-				// Plumb the acting user so ConsentService can re-check
-				// the standing-consent admin group when the existing
-				// record is scope=entity (revoke/expire RBAC).
-				$this->userSession->getUser()
-			);
-
-			return new JSONResponse($result);
+			return $this->recordedResponse(id: $id, config: $request['config']);
 		} catch (Exception $e) {
 			return $this->updateFailed(exception: $e);
 		}//end try
 
 	}//end update()
+
+	/**
+	 * Record the outcome of a consent request on a consent the caller may see.
+	 *
+	 * @param string                $id     The consent uuid.
+	 * @param array<string, string> $config The consent register and schema.
+	 *
+	 * @return JSONResponse 404 for an unknown or foreign consent, 403 for a non-officer, 400 for too long input, else the record.
+	 *
+	 * @throws Exception When the consent cannot be read or updated.
+	 */
+	private function recordedResponse(string $id, array $config): JSONResponse {
+		// Per-object ownership guard (security finding #283): a non-owner
+		// must not be able to overwrite another user's consent record.
+		$existing = $this->crudService->getConsent($id, $config['register'], $config['schema']);
+		if ($existing === null || $this->access->canAccess(consent: $existing) === false) {
+			return $this->consentNotFound();
+		}
+
+		$refusal = $this->outcomeRefusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		// Plumb the acting user so ConsentService can re-check the
+		// standing-consent admin group when the existing record is
+		// scope=entity (revoke/expire RBAC).
+		$user = $this->userSession->getUser();
+
+		return new JSONResponse($this->crudService->updateConsentStatus($id, $config['register'], $config['schema'], $this->request->getParams(), $user));
+
+	}//end recordedResponse()
+
+	/**
+	 * The refusal of an outcome from a non-officer, or of input that is too long.
+	 *
+	 * @return JSONResponse|null The refusal, null when the outcome may be recorded.
+	 */
+	private function outcomeRefusal(): ?JSONResponse {
+		if ($this->access->isOfficer(uid: $this->userSession->getUser()->getUID()) === false) {
+			return new JSONResponse(
+				['error' => $this->l10n->t('Only a consent officer can record the outcome of a consent request.')],
+				Http::STATUS_FORBIDDEN
+			);
+		}
+
+		return $this->tooLongResponse(data: $this->request->getParams());
+
+	}//end outcomeRefusal()
 
 	/**
 	 * Refuse a text field longer than the schema allows.

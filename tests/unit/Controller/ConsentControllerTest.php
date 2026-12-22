@@ -486,6 +486,30 @@ class ConsentControllerTest extends TestCase {
 	}//end testUpdateSucceedsForAConsentOfficer()
 
 	/**
+	 * An outcome with an over-long evidence field answers 400 and is never recorded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md
+	 */
+	public function testUpdateWithATooLongFieldAnswers400AndRecordsNothing(): void {
+		$this->mockGroupManager->method('isInGroup')->willReturn(true);
+		$this->mockCrudService->method('getConsentConfig')
+			->willReturn(['register' => 'reg-1', 'schema' => 'sch-1']);
+		$this->mockCrudService->method('getConsent')
+			->willReturn(['id' => 'uuid-1', '@self' => ['owner' => 'owner']]);
+		$this->mockCrudService->expects($this->never())->method('updateConsentStatus');
+		$this->mockRequest->method('getParams')
+			->willReturn(['consentStatus' => 'consent_given', 'entityKey' => str_repeat('k', 51)]);
+
+		$result = $this->controller->update(id: 'uuid-1');
+
+		$this->assertSame(expected: 400, actual: $result->getStatus());
+		$this->assertSame(expected: 'entityKey', actual: $result->getData()['field']);
+
+	}//end testUpdateWithATooLongFieldAnswers400AndRecordsNothing()
+
+	/**
 	 * A refused status move answers 400 with the reason.
 	 *
 	 * @return void
