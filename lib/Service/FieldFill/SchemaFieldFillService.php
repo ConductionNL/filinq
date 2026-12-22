@@ -211,11 +211,26 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 		$answer = $this->ask(manager: $manager, text: $content, properties: $properties, userId: $userId);
 		$result = $this->checked(answer: $answer, properties: $properties, text: $content);
 
-		$suggestion = [
-			'fileId' => $fileId,
-			'register' => $register,
-			'schema' => $schema,
-			'objectId' => $objectId,
+		$suggestion = $this->suggestionRow(ref: compact('fileId', 'register', 'schema', 'objectId'), userId: $userId, result: $result, content: $content);
+
+		return $this->storeSuggestion(suggestion: $suggestion, record: $record, fields: array_keys($properties));
+
+	}//end suggest()
+
+	/**
+	 * The suggestion row for a checked model answer.
+	 *
+	 * @param array<string, mixed> $ref     `fileId`, `register`, `schema` and `objectId` of the request.
+	 * @param string               $userId  The session user, who asked.
+	 * @param array<string, mixed> $result  The checked answer: `suggestions` and `dropped`.
+	 * @param string               $content The document text the model read.
+	 *
+	 * @return array<string, mixed> The row to store.
+	 *
+	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 */
+	private function suggestionRow(array $ref, string $userId, array $result, string $content): array {
+		return $ref + [
 			'requestedBy' => $userId,
 			'suggestions' => $result['suggestions'],
 			'droppedFields' => $result['dropped'],
@@ -225,19 +240,31 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 			'status' => 'suggested',
 		];
 
+	}//end suggestionRow()
+
+	/**
+	 * Save a suggestion and add the record's current values to it.
+	 *
+	 * @param array<string, mixed> $suggestion The row to store.
+	 * @param array<string, mixed> $record     The record the suggestion is for.
+	 * @param list<string>         $fields     The fields the suggestion covers.
+	 *
+	 * @return array<string, mixed> The stored suggestion, with the record's current values.
+	 *
+	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 */
+	private function storeSuggestion(array $suggestion, array $record, array $fields): array {
 		$saved = $this->decisions->row(object: $this->objectResolver->resolve()->saveObject(
 			object: $suggestion,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
-			)
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA))
 		));
 
 		$stored = array_merge($suggestion, $saved);
-		$stored['currentValues'] = $this->currentValues(record: $record, fields: array_keys($properties));
+		$stored['currentValues'] = $this->currentValues(record: $record, fields: $fields);
 
 		return $stored;
 
-	}//end suggest()
+	}//end storeSuggestion()
 
 	/**
 	 * The extraction profile in force for a schema.

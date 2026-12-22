@@ -527,36 +527,59 @@ class ProhibitionGateService {
 		bool $failClosed,
 	): ?array {
 		try {
-			return $policyService->matchProhibitionHint(
-				entityType: $entityType,
-				entityValue: $entityValue
-			);
+			return $policyService->matchProhibitionHint(entityType: $entityType, entityValue: $entityValue);
 		} catch (Throwable $e) {
-			if ($failClosed === true) {
-				$this->logger->warning(
-					'ProhibitionGate: matchProhibitionHint threw — failing closed',
-					[
-						'entityId' => $entityId,
-						'entityType' => $entityType,
-						'exception' => $e->getMessage(),
-					]
-				);
-				throw new ProhibitionGateException(
-					missingMatches: [],
-					rejectedOverrides: [],
-					backendUnavailable: 'PolicyMatchService::matchProhibitionHint threw: ' . $e->getMessage()
-				);
-			}
-
-			$this->logger->debug(
-				'ProhibitionGate: matchProhibitionHint threw; skipping entity (legacy fail-open)',
-				['exception' => $e->getMessage()]
-			);
-
-			return null;
-		}//end try
+			return $this->skipFailedMatch(e: $e, entity: ['id' => $entityId, 'type' => $entityType], failClosed: $failClosed);
+		}
 
 	}//end matchOrEscalate()
+
+	/**
+	 * Answer a failed per-entity match: escalate under fail-closed, else skip the entity.
+	 *
+	 * @param Throwable $e          What the match threw.
+	 * @param array{id: int, type: string} $entity The entity id and type (for the log context).
+	 * @param bool      $failClosed Whether a backend error must reject the call.
+	 *
+	 * @return null Always null when the entity is skipped (legacy fail-open).
+	 *
+	 * @throws ProhibitionGateException When fail-closed.
+	 *
+	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+	 */
+	private function skipFailedMatch(Throwable $e, array $entity, bool $failClosed): ?array {
+		if ($failClosed === true) {
+			$this->logger->warning(
+				'ProhibitionGate: matchProhibitionHint threw — failing closed',
+				['entityId' => $entity['id'], 'entityType' => $entity['type'], 'exception' => $e->getMessage()]
+			);
+			throw self::backendUnavailable(e: $e);
+		}
+
+		$this->logger->debug(
+			'ProhibitionGate: matchProhibitionHint threw; skipping entity (legacy fail-open)',
+			['exception' => $e->getMessage()]
+		);
+
+		return null;
+
+	}//end skipFailedMatch()
+
+	/**
+	 * The exception for a policy backend that threw under fail-closed.
+	 *
+	 * @param Throwable $e What the match threw.
+	 *
+	 * @return ProhibitionGateException The exception to throw.
+	 */
+	private static function backendUnavailable(Throwable $e): ProhibitionGateException {
+		return new ProhibitionGateException(
+			missingMatches: [],
+			rejectedOverrides: [],
+			backendUnavailable: 'PolicyMatchService::matchProhibitionHint threw: ' . $e->getMessage()
+		);
+
+	}//end backendUnavailable()
 
 	/**
 	 * Split acknowledged overrides into released and rejected sets.

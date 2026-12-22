@@ -192,9 +192,46 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 		}
 
 		$detections = $relations->findDetectionsForReview($fileId);
-		$fingerprint = self::RUN_FINGERPRINT;
-		$runId = (string)$fingerprint::of(detections: $detections);
+		$runId = $this->runIdOf(detections: $detections);
 
+		$this->insertMark(fileId: $fileId, runId: $runId, userId: $userId);
+		$record = $this->reviewRecord(fileId: $fileId, runId: $runId, userId: $userId, entityCount: count($detections), note: $note);
+		$this->records->save(mark: $record);
+
+		return array_intersect_key($record, array_flip(['checkedBy', 'checkedAt', 'entityCount']));
+
+	}//end markReviewed()
+
+	/**
+	 * The fingerprint of a detection run.
+	 *
+	 * @param mixed $detections The detections the engine reports for the document.
+	 *
+	 * @return string The run fingerprint.
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function runIdOf(mixed $detections): string {
+		$fingerprint = self::RUN_FINGERPRINT;
+
+		return (string)$fingerprint::of(detections: $detections);
+
+	}//end runIdOf()
+
+	/**
+	 * Insert the engine's review mark for a document.
+	 *
+	 * @param int    $fileId The document.
+	 * @param string $runId  The detection run fingerprint.
+	 * @param string $userId The reviewer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
+	 *
+	 * @psalm-suppress UndefinedClass The mark entity lives in the openregister app, which psalm does not scan.
+	 */
+	private function insertMark(int $fileId, string $runId, string $userId): void {
 		$class = self::MARK_ENTITY;
 		$mark = new $class();
 		$mark->setFileId($fileId);
@@ -203,26 +240,36 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 		$mark->setCheckedAt(new DateTime());
 		$this->locator->get(className: self::MARK_MAPPER)->insert($mark);
 
+	}//end insertMark()
+
+	/**
+	 * The review record kept for a document.
+	 *
+	 * @param int    $fileId      The document.
+	 * @param string $runId       The detection run fingerprint.
+	 * @param string $userId      The reviewer.
+	 * @param int    $entityCount How many detections were reviewed.
+	 * @param string $note        An optional note.
+	 *
+	 * @return array<string, mixed> The record.
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
+	 */
+	private function reviewRecord(int $fileId, string $runId, string $userId, int $entityCount, string $note): array {
 		$record = [
 			'document' => (string)$fileId,
 			'detectionRun' => $runId,
 			'checkedBy' => $userId,
 			'checkedAt' => gmdate(format: 'c'),
-			'entityCount' => count($detections),
+			'entityCount' => $entityCount,
 		];
 		if (trim($note) !== '') {
 			$record['note'] = trim($note);
 		}
 
-		$this->records->save(mark: $record);
+		return $record;
 
-		return [
-			'checkedBy' => $record['checkedBy'],
-			'checkedAt' => $record['checkedAt'],
-			'entityCount' => $record['entityCount'],
-		];
-
-	}//end markReviewed()
+	}//end reviewRecord()
 
 	/**
 	 * The latest record of each document, keyed by file id, for a status column.
