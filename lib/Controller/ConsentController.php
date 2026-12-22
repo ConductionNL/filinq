@@ -483,19 +483,32 @@ class ConsentController extends Controller {
 				continue;
 			}
 
-			return new JSONResponse(
-				[
-					'error'     => $this->l10n->t('Field %1$s is too long: at most %2$s characters', [$field, (string) $max]),
-					'field'     => $field,
-					'maxLength' => $max,
-				],
-				Http::STATUS_BAD_REQUEST
-			);
+			return $this->tooLongAnswer(field: (string) $field, max: (int) $max);
 		}
 
 		return null;
 
 	}//end tooLongResponse()
+
+	/**
+	 * The 400 for a field that is longer than the schema allows.
+	 *
+	 * @param string $field The field name.
+	 * @param int    $max   The most characters it may hold.
+	 *
+	 * @return JSONResponse The answer, naming the field and its limit.
+	 */
+	private function tooLongAnswer(string $field, int $max): JSONResponse {
+		return new JSONResponse(
+			[
+				'error'     => $this->l10n->t('Field %1$s is too long: at most %2$s characters', [$field, (string) $max]),
+				'field'     => $field,
+				'maxLength' => $max,
+			],
+			Http::STATUS_BAD_REQUEST
+		);
+
+	}//end tooLongAnswer()
 
 	/**
 	 * Answer a failed consent update by the kind of failure.
@@ -544,14 +557,9 @@ class ConsentController extends Controller {
 			// Same as index(): bound once by the guard, so no second
 			// getUser() and no re-check.
 			$config = $request['config'];
-			$consents = $this->crudService->getConsentsByDocument(
-				$documentId,
-				$config['register'],
-				$config['schema'],
-				$this->access->ownerFilter(uid: $request['user']->getUID())
-			);
+			$filter = $this->access->ownerFilter(uid: $request['user']->getUID());
 
-			return new JSONResponse($consents);
+			return new JSONResponse($this->crudService->getConsentsByDocument($documentId, $config['register'], $config['schema'], $filter));
 		} catch (Exception $e) {
 			return $this->errorResponse(message: 'Failed to get consents for document', exception: $e);
 		}//end try
