@@ -184,6 +184,27 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 			);
 		}
 
+		try {
+			[$output, $converted] = $this->convertInto(file: $file, folder: $folder);
+		} catch (Throwable $e) {
+			return FlowOperationOutcome::failed(reason: self::REASON_CONVERSION, message: $e->getMessage());
+		}
+
+		return self::succeeded(producedFileId: (int) $output->getId(), converted: $converted);
+
+	}//end execute()
+
+	/**
+	 * Convert the file to PDF/A and store the copy in the folder; the intermediate PDF is always discarded.
+	 *
+	 * @param File   $file   The source file.
+	 * @param Folder $folder The target folder.
+	 *
+	 * @return array{0: File, 1: array<string, mixed>} The stored copy and the converter's answer.
+	 *
+	 * @throws Throwable When the conversion or the store fails.
+	 */
+	private function convertInto(File $file, Folder $folder): array {
 		$intermediate = null;
 		try {
 			$pdfSource = $file;
@@ -198,16 +219,13 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 				metadata: ['title' => pathinfo($file->getName(), PATHINFO_FILENAME)]
 			);
 			$name = $this->uploads->resolveUniqueFileName(folder: $folder, fileName: $this->outputName(source: $file));
-			$output = $folder->newFile($name, $converted['content']);
-		} catch (Throwable $e) {
-			return FlowOperationOutcome::failed(reason: self::REASON_CONVERSION, message: $e->getMessage());
+
+			return [$folder->newFile($name, $converted['content']), $converted];
 		} finally {
 			$this->discard(intermediate: $intermediate);
 		}
 
-		return self::succeeded(producedFileId: (int) $output->getId(), converted: $converted);
-
-	}//end execute()
+	}//end convertInto()
 
 	/**
 	 * The success outcome, summarising the PDF/A copy.
@@ -267,7 +285,22 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 			return $source->getParent();
 		}
 
-		$folder = $ownerHome;
+		return $this->descend(home: $ownerHome, segments: $segments);
+
+	}//end targetFolder()
+
+	/**
+	 * Walk the segments down from the home, creating the folders that are absent.
+	 *
+	 * @param Folder             $home     The folder to start from.
+	 * @param array<int, string> $segments The safe path segments.
+	 *
+	 * @return Folder The last folder.
+	 *
+	 * @throws UnexpectedValueException When a segment names a file.
+	 */
+	private function descend(Folder $home, array $segments): Folder {
+		$folder = $home;
 		foreach ($segments as $segment) {
 			if ($folder->nodeExists($segment) === false) {
 				$folder = $folder->newFolder($segment);
@@ -284,7 +317,7 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 
 		return $folder;
 
-	}//end targetFolder()
+	}//end descend()
 
 	/**
 	 * The segments of a relative folder path, or null for an unsafe one.

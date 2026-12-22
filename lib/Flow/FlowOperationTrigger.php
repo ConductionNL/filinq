@@ -143,21 +143,12 @@ class FlowOperationTrigger {
 			return null;
 		}
 
-		$owner = (string) ($file->getOwner()?->getUID() ?? '');
-		if ($owner === '') {
+		$run = $this->runOf(operation: $operation, eventName: $eventName, file: $file);
+		if ($run === null) {
 			return null;
 		}
 
-		$fileId = (int) $file->getId();
-		$run = [
-			'operation' => $operation->key(),
-			'fileId' => $fileId,
-			'fileName' => $file->getName(),
-			'ownerUserId' => $owner,
-			'triggerEvent' => (self::EVENT_NAMES[$eventName] ?? $this->shortName(eventName: $eventName)),
-			'resultSummary' => [],
-		];
-
+		$fileId = (int) $run['fileId'];
 		if ($this->skippedAsOwnOutput(run: $run) === true
 			|| $this->runs->hasRunInFlight(operation: $operation->key(), fileId: $fileId) === true
 		) {
@@ -167,6 +158,32 @@ class FlowOperationTrigger {
 		return $this->enqueue(operation: $operation, run: $run, flows: $flows);
 
 	}//end queue()
+
+	/**
+	 * The run as it would be stored for the file, or null when the file has no owner.
+	 *
+	 * @param AbstractFileOperation $operation The operation.
+	 * @param string                $eventName The event name.
+	 * @param File                  $file      The file the event is about.
+	 *
+	 * @return array<string, mixed>|null The run, or null.
+	 */
+	private function runOf(AbstractFileOperation $operation, string $eventName, File $file): ?array {
+		$owner = (string) ($file->getOwner()?->getUID() ?? '');
+		if ($owner === '') {
+			return null;
+		}
+
+		return [
+			'operation' => $operation->key(),
+			'fileId' => (int) $file->getId(),
+			'fileName' => $file->getName(),
+			'ownerUserId' => $owner,
+			'triggerEvent' => (self::EVENT_NAMES[$eventName] ?? $this->shortName(eventName: $eventName)),
+			'resultSummary' => [],
+		];
+
+	}//end runOf()
 
 	/**
 	 * Record a skipped run when the file is one of Filinq's own flow outputs, so a flow never feeds itself.
@@ -206,18 +223,12 @@ class FlowOperationTrigger {
 	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
 	private function enqueue(AbstractFileOperation $operation, array $run, array $flows): string {
-		$first = reset($flows);
-		$config = '';
-		if (is_array($first) === true) {
-			$config = (string) ($first['operation'] ?? '');
-		}
-
 		$stored = $this->runs->save(run: $run + ['status' => FlowRunStatus::QUEUED]);
 		$this->jobList->add(
 			FlowOperationJob::class,
 			[
 				'operationClass' => $operation::class,
-				'config' => $config,
+				'config' => $this->firstConfig(flows: $flows),
 				'run' => $stored,
 			]
 		);
@@ -225,6 +236,22 @@ class FlowOperationTrigger {
 		return (string) ($stored['uuid'] ?? '');
 
 	}//end enqueue()
+
+	/**
+	 * The operation options of the first matching rule, or '' when it carries none.
+	 *
+	 * @param array<mixed> $flows The matching flows.
+	 *
+	 * @return string The options.
+	 */
+	private function firstConfig(array $flows): string {
+		$first = reset($flows);
+		if (is_array($first) === true) {
+			return (string) ($first['operation'] ?? '');
+		}
+
+		return '';
+	}//end firstConfig()
 
 	/**
 	 * The file an event is about, or null for a folder, a non-file object or an unknown event shape.
