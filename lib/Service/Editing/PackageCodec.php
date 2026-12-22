@@ -548,18 +548,32 @@ class PackageCodec {
 			);
 		}
 
-		$replacement = match ($edit['action']) {
-			self::ACTION_DELETE => '',
-			self::ACTION_INSERT_AFTER => $markup . $this->setText(
-				markup: $markup,
-				text: $edit['text'],
-				format: $format
-			),
-			default => $this->setText(markup: $markup, text: $edit['text'], format: $format),
-		};
+		$replacement = $this->replacementFor(markup: $markup, edit: $edit, format: $format);
 
 		return substr_replace($xml, $replacement, $span[0], $span[1]);
 	}//end rewriteSpan()
+
+	/**
+	 * The markup that replaces a block for a non-style edit.
+	 *
+	 * @param string                                                           $markup The block markup.
+	 * @param array{action: string, text: string, style: array<string, mixed>} $edit   The edit.
+	 * @param string                                                           $format The package family.
+	 *
+	 * @return string The replacement markup.
+	 */
+	private function replacementFor(string $markup, array $edit, string $format): string {
+		if ($edit['action'] === self::ACTION_DELETE) {
+			return '';
+		}
+
+		$text = $this->setText(markup: $markup, text: $edit['text'], format: $format);
+		if ($edit['action'] === self::ACTION_INSERT_AFTER) {
+			return $markup . $text;
+		}
+
+		return $text;
+	}//end replacementFor()
 
 	/**
 	 * Resolve the package descriptor for an extension.
@@ -655,25 +669,49 @@ class PackageCodec {
 		$escaped = htmlspecialchars($text, (ENT_XML1 | ENT_QUOTES), 'UTF-8');
 
 		if ($format === self::FORMAT_ODF) {
-			$openEnd = strpos($markup, '>');
-			if ($openEnd === false || str_ends_with($markup, '/>') === true) {
-				return $markup;
-			}
-
-			$closeStart = strrpos($markup, '</');
-
-			return substr($markup, 0, ($openEnd + 1)) . $escaped . substr($markup, (int)$closeStart);
+			return $this->setOdfText(markup: $markup, escaped: $escaped);
 		}
 
-		$spans = $this->scanner->spans(xml:$markup, tag: 'w:t');
+		return $this->setOoxmlText(markup: $markup, escaped: $escaped);
+	}//end setText()
+
+	/**
+	 * Replace the children of an ODF block with the escaped text.
+	 *
+	 * @param string $markup  The block markup.
+	 * @param string $escaped The already XML-escaped text.
+	 *
+	 * @return string The rewritten block markup.
+	 */
+	private function setOdfText(string $markup, string $escaped): string {
+		$openEnd = strpos($markup, '>');
+		if ($openEnd === false || str_ends_with($markup, '/>') === true) {
+			return $markup;
+		}
+
+		$closeStart = strrpos($markup, '</');
+
+		return substr($markup, 0, ($openEnd + 1)) . $escaped . substr($markup, (int)$closeStart);
+	}//end setOdfText()
+
+	/**
+	 * Put the escaped text in an OOXML block's first run and empty the others.
+	 *
+	 * Runs are rewritten in descending order so an earlier span's offset stays
+	 * valid after a later rewrite. Only the first run carries the new text, which
+	 * keeps the paragraph's run structure and its first run's formatting.
+	 *
+	 * @param string $markup  The block markup.
+	 * @param string $escaped The already XML-escaped text.
+	 *
+	 * @return string The rewritten block markup.
+	 */
+	private function setOoxmlText(string $markup, string $escaped): string {
+		$spans = $this->scanner->spans(xml: $markup, tag: 'w:t');
 		if ($spans === []) {
 			return $this->injectRun(markup: $markup, escaped: $escaped);
 		}
 
-		// Descending, so an earlier span's offset stays valid after a later
-		// rewrite. Only the FIRST run carries the new text; the rest are emptied,
-		// which keeps the paragraph's run structure and its first run's
-		// formatting instead of collapsing it into one plain run.
 		foreach (array_reverse($spans, true) as $ordinal => $span) {
 			$replacement = '';
 			if ($ordinal === 0) {
@@ -689,7 +727,7 @@ class PackageCodec {
 		}
 
 		return $markup;
-	}//end setText()
+	}//end setOoxmlText()
 
 	/**
 	 * Set the contents of a single `w:t` element, preserving significant whitespace.

@@ -823,6 +823,20 @@ class PackageCodecTest extends TestCase {
 	}//end testMultipleEditsInOneCallAllLandCorrectly()
 
 	/**
+	 * A self-closing ODF block has no children to replace, so it is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testASelfClosingOdfBlockIsLeftUntouched(): void {
+		$method = new \ReflectionMethod($this->codec, 'setOdfText');
+		$method->setAccessible(true);
+
+		$this->assertSame('<text:p text:style-name="P1"/>', $method->invoke($this->codec, '<text:p text:style-name="P1"/>', 'new'));
+		$this->assertSame('<text:p>new</text:p>', $method->invoke($this->codec, '<text:p>old</text:p>', 'new'));
+
+	}//end testASelfClosingOdfBlockIsLeftUntouched()
+
+	/**
 	 * An inserted paragraph inherits the anchor paragraph's markup, so a new
 	 * line in a styled document does not arrive unstyled.
 	 *
