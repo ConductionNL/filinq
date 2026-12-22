@@ -266,7 +266,7 @@ class DocumentGuard {
 	 *
 	 * @return null Always null.
 	 */
-	private function unreadable(string $schema, Throwable $error): ?array {
+	private function unreadable(string $schema, Throwable $error): null {
 		$this->logger->warning(
 			'Filinq document guard could not query ' . $schema . ': ' . $error->getMessage(),
 			['schema' => $schema]
