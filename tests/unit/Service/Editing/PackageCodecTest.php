@@ -815,7 +815,7 @@ class PackageCodecTest extends TestCase {
 
 		$texts = array_column($this->codec->readBlocks($result['bytes'], 'docx')['blocks'], 'text');
 
-		$this->assertCount(3, $result['applied']);
+		$this->assertSame([$blocks[0]['anchor'], $blocks[4]['anchor'], $blocks[5]['anchor']], $result['applied'], 'Applied anchors come back in document order.');
 		$this->assertSame('Subsidy decision 2027', $texts[0]);
 		$this->assertNotContains('', array_slice($texts, 0, 4), 'The empty paragraph was deleted.');
 		$this->assertSame(['Kind regards,', 'Team Subsidies', 'Kind regards,'], array_slice($texts, 4, 3));
