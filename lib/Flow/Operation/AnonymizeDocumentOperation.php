@@ -148,6 +148,21 @@ class AnonymizeDocumentOperation extends AbstractFileOperation {
 			);
 		}
 
+		return $this->reviewOutcome(fileId: $fileId, detected: $detected);
+
+	}//end execute()
+
+	/**
+	 * The outcome once entities were detected: queued for review, or failed when a prohibition applies.
+	 *
+	 * @param int                  $fileId   The file.
+	 * @param array<string, mixed> $detected The detection result.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome and the stats service are stateless helpers.
+	 */
+	private function reviewOutcome(int $fileId, array $detected): FlowOperationOutcome {
 		$counts = FileEntityStatsService::countByType(entities: (array) ($detected['entities'] ?? []));
 		$summary = [
 			'entityCounts' => $counts,
@@ -165,7 +180,7 @@ class AnonymizeDocumentOperation extends AbstractFileOperation {
 
 		return FlowOperationOutcome::succeeded(summary: $summary);
 
-	}//end execute()
+	}//end reviewOutcome()
 
 	/**
 	 * Whether an absolute publication prohibition applies. A gate that cannot
