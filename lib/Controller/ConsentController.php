@@ -210,13 +210,9 @@ class ConsentController extends Controller {
 			// second time and re-checked, so the non-null is provable to every
 			// analyser and no second session lookup is made.
 			$config = $request['config'];
-			return new JSONResponse(
-				$this->crudService->listConsents(
-					$config['register'],
-					$config['schema'],
-					$this->access->ownerFilter(uid: $request['user']->getUID())
-				)
-			);
+			$filter = $this->access->ownerFilter(uid: $request['user']->getUID());
+
+			return new JSONResponse($this->crudService->listConsents($config['register'], $config['schema'], $filter));
 		} catch (Exception $e) {
 			return $this->errorResponse(message: 'Failed to list consents', exception: $e);
 		}//end try
@@ -251,21 +247,11 @@ class ConsentController extends Controller {
 	 * @spec openspec/specs/consent-management/spec.md
 	 */
 	private function policyRejectedResponse(PolicyRejectedException $exception): JSONResponse {
-		$this->logger->info(
-			'Consent creation rejected by a publication-prohibition rule',
-			[
-				'ruleUuid' => $exception->getRuleUuid(),
-				'ruleName' => $exception->getRuleName(),
-			]
-		);
+		$rule = ['ruleUuid' => $exception->getRuleUuid(), 'ruleName' => $exception->getRuleName()];
+		$this->logger->info('Consent creation rejected by a publication-prohibition rule', $rule);
 
 		return new JSONResponse(
-			[
-				'error' => $this->l10n->t('Publication prohibited by policy rule'),
-				'matchKind' => 'prohibition',
-				'ruleUuid' => $exception->getRuleUuid(),
-				'ruleName' => $exception->getRuleName(),
-			],
+			(['error' => $this->l10n->t('Publication prohibited by policy rule'), 'matchKind' => 'prohibition'] + $rule),
 			Http::STATUS_FORBIDDEN
 		);
 
@@ -296,33 +282,7 @@ class ConsentController extends Controller {
 	 */
 	public function create(): JSONResponse {
 		try {
-			if ($this->userSession->getUser() === null) {
-				return $this->notAuthenticated(message: $this->l10n->t('Not authenticated'));
-			}
-
-			$data = $this->request->getParams();
-			$invalid = ($this->missingFieldResponse(data: $data) ?? $this->tooLongResponse(data: $data));
-			if ($invalid !== null) {
-				return $invalid;
-			}
-
-			$config = $this->crudService->getConsentConfig();
-			if ($config === null) {
-				return $this->notConfiguredResponse();
-			}
-
-			$result = $this->crudService->createFromRequest(
-				$data,
-				$config['register'],
-				$config['schema']
-			);
-
-			$statusCode = Http::STATUS_CREATED;
-			if (($result['wasUpdated'] ?? false) === true) {
-				$statusCode = Http::STATUS_OK;
-			}
-
-			return new JSONResponse($result, $statusCode);
+			return $this->createConsent();
 		} catch (PolicyRejectedException $e) {
 			return $this->policyRejectedResponse(exception: $e);
 		} catch (Exception $e) {
@@ -330,6 +290,55 @@ class ConsentController extends Controller {
 		}//end try
 
 	}//end create()
+
+	/**
+	 * Validate the request and create the consent.
+	 *
+	 * @return JSONResponse 401 without a user, 400 for invalid input, else the saved consent.
+	 *
+	 * @throws PolicyRejectedException When a publication-prohibition rule refuses the consent.
+	 * @throws Exception               When the consent cannot be saved.
+	 */
+	private function createConsent(): JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return $this->notAuthenticated(message: $this->l10n->t('Not authenticated'));
+		}
+
+		$data = $this->request->getParams();
+		$invalid = ($this->missingFieldResponse(data: $data) ?? $this->tooLongResponse(data: $data));
+		if ($invalid !== null) {
+			return $invalid;
+		}
+
+		return $this->persistedResponse(data: $data);
+
+	}//end createConsent()
+
+	/**
+	 * Save a validated consent: 201 when it is new, 200 when it updated an existing one.
+	 *
+	 * @param array<string, mixed> $data The validated request data.
+	 *
+	 * @return JSONResponse The saved consent, or the not-configured answer.
+	 *
+	 * @throws PolicyRejectedException When a publication-prohibition rule refuses the consent.
+	 * @throws Exception               When the consent cannot be saved.
+	 */
+	private function persistedResponse(array $data): JSONResponse {
+		$config = $this->crudService->getConsentConfig();
+		if ($config === null) {
+			return $this->notConfiguredResponse();
+		}
+
+		$result     = $this->crudService->createFromRequest($data, $config['register'], $config['schema']);
+		$statusCode = Http::STATUS_CREATED;
+		if (($result['wasUpdated'] ?? false) === true) {
+			$statusCode = Http::STATUS_OK;
+		}
+
+		return new JSONResponse($result, $statusCode);
+
+	}//end persistedResponse()
 
 	/**
 	 * The 400 answer for the first required consent field the request leaves empty.
@@ -371,16 +380,11 @@ class ConsentController extends Controller {
 				return $request;
 			}
 
-			$config = $request['config'];
-
-			$consent = $this->crudService->getConsent($id, $config['register'], $config['schema']);
-			if ($consent === null) {
-				return $this->consentNotFound();
-			}
+			$consent = $this->crudService->getConsent($id, $request['config']['register'], $request['config']['schema']);
 
 			// Per-object ownership guard (security finding #283): return 404
 			// (not 403) so non-owners cannot probe for record existence.
-			if ($this->access->canAccess(consent: $consent) === false) {
+			if ($consent === null || $this->access->canAccess(consent: $consent) === false) {
 				return $this->consentNotFound();
 			}
 

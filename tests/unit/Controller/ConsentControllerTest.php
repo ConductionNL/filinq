@@ -208,7 +208,8 @@ class ConsentControllerTest extends TestCase {
 		);
 		$this->mockCrudService->method('getConsentConfig')
 			->willReturn(['register' => 'reg-1', 'schema' => 'sch-1']);
-		$this->mockCrudService->method('createFromRequest')
+		$this->mockCrudService->expects($this->once())->method('createFromRequest')
+			->with(['documentId' => 'doc-1', 'entityType' => 'PERSON', 'entityText' => 'Anneke Jansen'], 'reg-1', 'sch-1')
 			->willReturn(['id' => 'consent-1', 'wasUpdated' => false]);
 
 		$result = $this->controller->create();
@@ -282,6 +283,11 @@ class ConsentControllerTest extends TestCase {
 				)
 			);
 
+		$this->mockLogger->expects($this->once())->method('info')->with(
+			'Consent creation rejected by a publication-prohibition rule',
+			['ruleUuid' => 'rule-uuid-99', 'ruleName' => 'Witness Protection Rule']
+		);
+
 		$result = $this->controller->create();
 
 		$this->assertInstanceOf(JSONResponse::class, $result);
@@ -345,7 +351,8 @@ class ConsentControllerTest extends TestCase {
 	public function testShowReturns404WhenNotFound(): void {
 		$this->mockCrudService->method('getConsentConfig')
 			->willReturn(['register' => 'reg-1', 'schema' => 'sch-1']);
-		$this->mockCrudService->method('getConsent')
+		$this->mockCrudService->expects($this->once())->method('getConsent')
+			->with('uuid-1', 'reg-1', 'sch-1')
 			->willReturn(null);
 
 		$result = $this->controller->show('uuid-1');
