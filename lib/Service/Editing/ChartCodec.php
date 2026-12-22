@@ -80,41 +80,6 @@ use RuntimeException;
 class ChartCodec {
 
 	/**
-	 * Chart types this codec can build, mapped to their DrawingML element.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TYPES = [
-		'bar' => 'c:barChart',
-		'line' => 'c:lineChart',
-		'pie' => 'c:pieChart',
-	];
-
-	/**
-	 * Types that carry a category and a value axis.
-	 *
-	 * A pie chart has neither, and emitting axis references for one produces a
-	 * file Word opens with a repair prompt.
-	 *
-	 * @var array<int, string>
-	 */
-	private const AXIAL_TYPES = ['bar', 'line'];
-
-	/**
-	 * Category axis id.
-	 *
-	 * @var int
-	 */
-	private const CAT_AXIS_ID = 111111111;
-
-	/**
-	 * Value axis id.
-	 *
-	 * @var int
-	 */
-	private const VAL_AXIS_ID = 222222222;
-
-	/**
 	 * Chart content type.
 	 *
 	 * @var string
@@ -133,12 +98,14 @@ class ChartCodec {
 	 *
 	 * @param PackagePartIo $io The package part reader/writer.
 	 * @param XmlBlockScanner $scanner The element-span scanner.
+	 * @param ChartXmlBuilder $xml The chart part XML builder.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly PackagePartIo $io = new PackagePartIo(),
 		private readonly XmlBlockScanner $scanner = new XmlBlockScanner(),
+		private readonly ChartXmlBuilder $xml = new ChartXmlBuilder(),
 	) {
 	}//end __construct()
 
@@ -150,7 +117,7 @@ class ChartCodec {
 	 * @spec openspec/specs/document-chart-embedding/spec.md
 	 */
 	public function types(): array {
-		return array_keys(self::TYPES);
+		return array_keys(ChartXmlBuilder::TYPES);
 	}//end types()
 
 	/**
@@ -200,7 +167,7 @@ class ChartCodec {
 
 		// Order matters only in that every write must land; each writePart returns
 		// new bytes, so they are threaded rather than applied to the original.
-		$bytes = $this->io->writePart(packageBytes: $packageBytes, part: $chartPart, xml: $this->buildChartXml(chart: $chart));
+		$bytes = $this->io->writePart(packageBytes: $packageBytes, part: $chartPart, xml: $this->xml->build(chart: $chart));
 		$bytes = $this->withChartContentType(packageBytes: $bytes, chartPart: $chartPart);
 		$bytes = $this->io->writePart(packageBytes: $bytes, part: 'word/_rels/document.xml.rels', xml: $relationships);
 		$bytes = $this->io->writePart(packageBytes: $bytes, part: 'word/document.xml', xml: $drawing);
@@ -292,9 +259,9 @@ class ChartCodec {
 	 */
 	private function validatedType(array $chart): string {
 		$type = strtolower((string)($chart['type'] ?? ''));
-		if (isset(self::TYPES[$type]) === false) {
+		if (isset(ChartXmlBuilder::TYPES[$type]) === false) {
 			throw new RuntimeException(
-				sprintf('Unknown chart type "%s". Supported: %s.', $type, implode(', ', array_keys(self::TYPES)))
+				sprintf('Unknown chart type "%s". Supported: %s.', $type, implode(', ', array_keys(ChartXmlBuilder::TYPES)))
 			);
 		}
 
@@ -369,146 +336,6 @@ class ChartCodec {
 			'values' => array_map(static fn ($value): float => (float)$value, $values),
 		];
 	}//end validatedEntry()
-
-	/**
-	 * Build the chart part XML.
-	 *
-	 * @param array $chart The validated chart definition.
-	 *
-	 * @return string The chart XML.
-	 */
-	private function buildChartXml(array $chart): string {
-		$element = self::TYPES[$chart['type']];
-
-		$series = '';
-		foreach ($chart['series'] as $index => $entry) {
-			$series .= $this->buildSeries(index: (int)$index, entry: $entry, categories: $chart['categories']);
-		}
-
-		$body = sprintf('<%s>', $element) . self::groupingXml(type: $chart['type']) . '<c:varyColors val="0"/>' . $series;
-
-		$axes = '';
-		if (in_array($chart['type'], self::AXIAL_TYPES, true) === true) {
-			$body .= sprintf('<c:axId val="%d"/><c:axId val="%d"/>', self::CAT_AXIS_ID, self::VAL_AXIS_ID);
-			$axes = $this->buildAxes();
-		}
-
-		$body .= sprintf('</%s>', $element);
-
-		$title = $this->titleXml(title: (string)$chart['title']);
-
-		return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-			. '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
-			. 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
-			. 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-			. '<c:chart>' . $title . '<c:plotArea><c:layout/>' . $body . $axes . '</c:plotArea>'
-			. '<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>';
-	}//end buildChartXml()
-
-	/**
-	 * The grouping elements a chart type carries: a clustered column bar, a standard line, nothing else.
-	 *
-	 * @param string $type The chart type.
-	 *
-	 * @return string The grouping XML.
-	 */
-	private static function groupingXml(string $type): string {
-		if ($type === 'bar') {
-			return '<c:barDir val="col"/><c:grouping val="clustered"/>';
-		}
-
-		if ($type === 'line') {
-			return '<c:grouping val="standard"/>';
-		}
-
-		return '';
-
-	}//end groupingXml()
-
-	/**
-	 * The chart title XML, or '' when the chart has no title.
-	 *
-	 * @param string $title The chart title.
-	 *
-	 * @return string The title XML.
-	 */
-	private function titleXml(string $title): string {
-		if ($title === '') {
-			return '';
-		}
-
-		return sprintf(
-			'<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>%s</a:t></a:r></a:p></c:rich></c:tx>'
-			. '<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>',
-			$this->escape(value: $title)
-		);
-
-	}//end titleXml()
-
-	/**
-	 * Build one series element.
-	 *
-	 * @param int $index The series index.
-	 * @param array $entry The series definition.
-	 * @param array $categories The category labels.
-	 *
-	 * @return string The series XML.
-	 */
-	private function buildSeries(int $index, array $entry, array $categories): string {
-		$catPoints = '';
-		foreach ($categories as $position => $label) {
-			$catPoints .= sprintf(
-				'<c:pt idx="%d"><c:v>%s</c:v></c:pt>',
-				(int)$position,
-				$this->escape(value: (string)$label)
-			);
-		}
-
-		$valPoints = '';
-		foreach ($entry['values'] as $position => $value) {
-			$valPoints .= sprintf('<c:pt idx="%d"><c:v>%s</c:v></c:pt>', (int)$position, (string)$value);
-		}
-
-		$count = count($categories);
-
-		// The `c:f` formula references a sheet that does not exist in this package,
-		// which is legal: suites render from the cache and only consult the formula
-		// when a user asks to edit the data. The reference is kept because omitting
-		// it makes some readers treat the series as having no source at all.
-		return sprintf(
-			'<c:ser><c:idx val="%1$d"/><c:order val="%1$d"/>'
-			. '<c:tx><c:strRef><c:f>Sheet1!$%2$s$1</c:f><c:strCache><c:ptCount val="1"/>'
-			. '<c:pt idx="0"><c:v>%3$s</c:v></c:pt></c:strCache></c:strRef></c:tx>'
-			. '<c:cat><c:strRef><c:f>Sheet1!$A$2:$A$%4$d</c:f><c:strCache><c:ptCount val="%5$d"/>%6$s'
-			. '</c:strCache></c:strRef></c:cat>'
-			. '<c:val><c:numRef><c:f>Sheet1!$%2$s$2:$%2$s$%4$d</c:f><c:numCache>'
-			. '<c:formatCode>General</c:formatCode><c:ptCount val="%5$d"/>%7$s</c:numCache></c:numRef></c:val>'
-			. '</c:ser>',
-			$index,
-			chr((66 + $index)),
-			$this->escape(value: $entry['name']),
-			($count + 1),
-			$count,
-			$catPoints,
-			$valPoints
-		);
-	}//end buildSeries()
-
-	/**
-	 * Build the category and value axes.
-	 *
-	 * @return string The axis XML.
-	 */
-	private function buildAxes(): string {
-		return sprintf(
-			'<c:catAx><c:axId val="%1$d"/><c:scaling><c:orientation val="minMax"/></c:scaling>'
-			. '<c:delete val="0"/><c:axPos val="b"/><c:crossAx val="%2$d"/></c:catAx>'
-			. '<c:valAx><c:axId val="%2$d"/><c:scaling><c:orientation val="minMax"/></c:scaling>'
-			. '<c:delete val="0"/><c:axPos val="l"/><c:crossAx val="%1$d"/></c:valAx>',
-			self::CAT_AXIS_ID,
-			self::VAL_AXIS_ID
-		);
-	}//end buildAxes()
 
 	/**
 	 * Read the document relationships, or a minimal set when absent.
