@@ -189,25 +189,36 @@ class PackageMetadataCodec {
 
 		$xml = $this->existingOrEmpty(packageBytes: $packageBytes, package: $package);
 
-		$written = [];
-		foreach ($values as $field => $value) {
-			$xml = $this->writeElement(
-				xml: $xml,
-				element: $package['fields'][$field],
-				value: (string)$value
-			);
-			$written[] = (string)$field;
-		}
+		$result = $this->writeFields(xml: $xml, package: $package, values: $values);
 
 		return [
 			'bytes' => $this->io->writePart(
 				packageBytes: $packageBytes,
 				part: $package['part'],
-				xml: $xml
+				xml: $result['xml']
 			),
-			'written' => $written,
+			'written' => $result['written'],
 		];
 	}//end writeMetadata()
+
+	/**
+	 * Write each named field into the metadata XML, in the order given.
+	 *
+	 * @param string                $xml     The metadata XML.
+	 * @param array<string, mixed>  $package The package description (part, fields).
+	 * @param array<string, string> $values  Field name => new value.
+	 *
+	 * @return array{xml: string, written: array<int, string>} The new XML and the written field names.
+	 */
+	private function writeFields(string $xml, array $package, array $values): array {
+		$written = [];
+		foreach ($values as $field => $value) {
+			$xml = $this->writeElement(xml: $xml, element: $package['fields'][$field], value: (string)$value);
+			$written[] = (string)$field;
+		}
+
+		return ['xml' => $xml, 'written' => $written];
+	}//end writeFields()
 
 	/**
 	 * Refuse an empty write, and any field the package does not carry, before anything is written.
@@ -329,17 +340,7 @@ class PackageMetadataCodec {
 	 * @throws RuntimeException When the root element cannot be found.
 	 */
 	private function insertElement(string $xml, string $element, string $escaped): string {
-		// A metadata part can carry a SELF-CLOSING root — `<cp:coreProperties/>` is
-		// what several writers emit for a document with no properties set. There is
-		// no closing tag to insert before, so expand it into an open/close pair
-		// first. Without this, the ordinary "document has an empty metadata part"
-		// case reports the part as corrupt.
-		$xml = (string)preg_replace(
-			'#<([A-Za-z0-9:_-]+)((?:\s[^>]*?)?)/>\s*$#',
-			'<$1$2></$1>',
-			$xml,
-			1
-		);
+		$xml = $this->expandSelfClosingRoot(xml: $xml);
 
 		// Absent: insert before the root's closing tag.
 		if (preg_match('#</([A-Za-z0-9:_-]+)>\s*$#', $xml, $matches) !== 1) {
@@ -355,6 +356,27 @@ class PackageMetadataCodec {
 			1
 		);
 	}//end insertElement()
+
+	/**
+	 * Expand a self-closing root element into an open and close pair.
+	 *
+	 * A metadata part can carry a SELF-CLOSING root: `<cp:coreProperties/>` is
+	 * what several writers emit for a document with no properties set. There is
+	 * no closing tag to insert before, so without this the ordinary "document has
+	 * an empty metadata part" case reports the part as corrupt.
+	 *
+	 * @param string $xml The metadata XML.
+	 *
+	 * @return string The XML with an expanded root.
+	 */
+	private function expandSelfClosingRoot(string $xml): string {
+		return (string)preg_replace(
+			'#<([A-Za-z0-9:_-]+)((?:\s[^>]*?)?)/>\s*$#',
+			'<$1$2></$1>',
+			$xml,
+			1
+		);
+	}//end expandSelfClosingRoot()
 
 	/**
 	 * Replace an element that is already there, with content or self-closing.
