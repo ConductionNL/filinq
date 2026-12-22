@@ -248,6 +248,7 @@ class VendorRenderServiceTest extends TestCase {
 		$this->assertSame(expected: 'vendor:smartdocuments', actual: $entry['engine']);
 		$this->assertSame(expected: 'tpl-1', actual: $entry['templateId']);
 		$this->assertSame(expected: 3, actual: $entry['templateVersion']);
+		$this->assertSame(expected: 'Besluit', actual: $entry['templateName']);
 		$this->assertSame(expected: 'zaak-9', actual: $entry['caseId']);
 		$this->assertSame(expected: 'dossier/d-1', actual: $entry['sourceObject']);
 		$this->assertNull(actual: $entry['fileId']);
@@ -257,6 +258,7 @@ class VendorRenderServiceTest extends TestCase {
 		$this->assertSame(expected: 'vendor:smartdocuments', actual: $result['engine']);
 		$this->assertSame(expected: '', actual: $result['content']);
 		$this->assertSame(expected: $entry, actual: $result['metadata']);
+		$this->assertSame(expected: 'files', actual: $result['output']['mode']);
 
 	}//end testARenderReachesTheSourceAndIsRecordedPending()
 
