@@ -245,41 +245,65 @@ class PackageCodec {
 
 		$package = $this->packageFor(extension: $extension);
 		$xml = $this->io->readPart(packageBytes: $packageBytes, part: $package['part']);
-
-		$spans = $this->scanner->spansForTags(xml:$xml, tags: $package['blockTags']);
-		$texts = [];
-		foreach ($spans as $span) {
-			$texts[] = $this->extractText(markup: substr($xml, $span[0], $span[1]), format: $package['format']);
-		}
-
-		$anchors = array_column($this->anchor(texts: $texts), 'anchor');
-		$resolved = $this->resolveEdits(edits: $edits, anchors: $anchors);
+		$spans = $this->scanner->spansForTags(xml: $xml, tags: $package['blockTags']);
+		$resolved = $this->resolveEdits(
+			edits: $edits,
+			anchors: $this->anchorsOf(xml: $xml, spans: $spans, format: $package['format'])
+		);
 
 		// Descending by span index: rewriting a later span cannot move an earlier one.
 		usort($resolved, static fn (array $a, array $b): int => ($b['index'] <=> $a['index']));
 
-		$applied = [];
-		foreach ($resolved as $edit) {
-			$span = $spans[$edit['index']];
-			$xml = $this->rewriteSpan(
-				xml: $xml,
-				span: $span,
-				edit: $edit,
-				format: $package['format']
-			);
-			$applied[] = $edit['anchor'];
-		}
+		$rewritten = $this->rewriteAll(xml: $xml, spans: $spans, resolved: $resolved, format: $package['format']);
 
 		return [
 			'bytes' => $this->io->writePart(
 				packageBytes: $packageBytes,
 				part: $package['part'],
-				xml: $xml
+				xml: $rewritten['xml']
 			),
-			'applied' => array_reverse($applied),
+			'applied' => array_reverse($rewritten['applied']),
 		];
 
 	}//end applyEdits()
+
+	/**
+	 * The anchors of the blocks in document order.
+	 *
+	 * @param string                        $xml    The part markup.
+	 * @param array<int, array<int, int>>   $spans  The block spans, as offset and length.
+	 * @param string                        $format The package format.
+	 *
+	 * @return array<int, string> The anchors.
+	 */
+	private function anchorsOf(string $xml, array $spans, string $format): array {
+		$texts = [];
+		foreach ($spans as $span) {
+			$texts[] = $this->extractText(markup: substr($xml, $span[0], $span[1]), format: $format);
+		}
+
+		return array_column($this->anchor(texts: $texts), 'anchor');
+	}//end anchorsOf()
+
+	/**
+	 * Rewrite the resolved spans one after another, in the order given.
+	 *
+	 * @param string                             $xml      The part markup.
+	 * @param array<int, array<int, int>>        $spans    The block spans.
+	 * @param array<int, array<string, mixed>>   $resolved The resolved edits, descending by index.
+	 * @param string                             $format   The package format.
+	 *
+	 * @return array{xml: string, applied: array<int, string>} The new markup and the applied anchors.
+	 */
+	private function rewriteAll(string $xml, array $spans, array $resolved, string $format): array {
+		$applied = [];
+		foreach ($resolved as $edit) {
+			$xml = $this->rewriteSpan(xml: $xml, span: $spans[$edit['index']], edit: $edit, format: $format);
+			$applied[] = $edit['anchor'];
+		}
+
+		return ['xml' => $xml, 'applied' => $applied];
+	}//end rewriteAll()
 
 	/**
 	 * Resolve every edit's anchor to a block index, failing on the first miss.
@@ -308,17 +332,7 @@ class PackageCodec {
 			$number = ((int)$position + 1);
 			$edit['action'] = $this->actionOf(edit: $edit, number: $number);
 
-			$anchor = (string)($edit['anchor'] ?? '');
-			if (isset($byAnchor[$anchor]) === false) {
-				throw new RuntimeException(
-					sprintf(
-						'Edit %d: anchor "%s" does not match any block in this document. '
-						. 'Anchors are derived from block content, so re-read the document and use current anchors.',
-						$number,
-						$anchor
-					)
-				);
-			}
+			$anchor = $this->knownAnchor(edit: $edit, byAnchor: $byAnchor, number: $number);
 
 			$resolved[] = [
 				'index' => (int)$byAnchor[$anchor],
@@ -331,6 +345,33 @@ class PackageCodec {
 
 		return $resolved;
 	}//end resolveEdits()
+
+	/**
+	 * The edit's anchor, refused when no block carries it.
+	 *
+	 * @param array<string, mixed> $edit     The requested edit.
+	 * @param array<string, int>   $byAnchor The block indexes keyed by anchor.
+	 * @param int                  $number   The edit's place in the set, from 1.
+	 *
+	 * @return string The anchor.
+	 *
+	 * @throws RuntimeException When no block has this anchor.
+	 */
+	private function knownAnchor(array $edit, array $byAnchor, int $number): string {
+		$anchor = (string)($edit['anchor'] ?? '');
+		if (isset($byAnchor[$anchor]) === true) {
+			return $anchor;
+		}
+
+		throw new RuntimeException(
+			sprintf(
+				'Edit %d: anchor "%s" does not match any block in this document. '
+				. 'Anchors are derived from block content, so re-read the document and use current anchors.',
+				$number,
+				$anchor
+			)
+		);
+	}//end knownAnchor()
 
 	/**
 	 * The edit's action, `replace` when it names none.
@@ -507,18 +548,32 @@ class PackageCodec {
 			);
 		}
 
-		$replacement = match ($edit['action']) {
-			self::ACTION_DELETE => '',
-			self::ACTION_INSERT_AFTER => $markup . $this->setText(
-				markup: $markup,
-				text: $edit['text'],
-				format: $format
-			),
-			default => $this->setText(markup: $markup, text: $edit['text'], format: $format),
-		};
+		$replacement = $this->replacementFor(markup: $markup, edit: $edit, format: $format);
 
 		return substr_replace($xml, $replacement, $span[0], $span[1]);
 	}//end rewriteSpan()
+
+	/**
+	 * The markup that replaces a block for a non-style edit.
+	 *
+	 * @param string                                                           $markup The block markup.
+	 * @param array{action: string, text: string, style: array<string, mixed>} $edit   The edit.
+	 * @param string                                                           $format The package family.
+	 *
+	 * @return string The replacement markup.
+	 */
+	private function replacementFor(string $markup, array $edit, string $format): string {
+		if ($edit['action'] === self::ACTION_DELETE) {
+			return '';
+		}
+
+		$text = $this->setText(markup: $markup, text: $edit['text'], format: $format);
+		if ($edit['action'] === self::ACTION_INSERT_AFTER) {
+			return $markup . $text;
+		}
+
+		return $text;
+	}//end replacementFor()
 
 	/**
 	 * Resolve the package descriptor for an extension.
@@ -614,25 +669,49 @@ class PackageCodec {
 		$escaped = htmlspecialchars($text, (ENT_XML1 | ENT_QUOTES), 'UTF-8');
 
 		if ($format === self::FORMAT_ODF) {
-			$openEnd = strpos($markup, '>');
-			if ($openEnd === false || str_ends_with($markup, '/>') === true) {
-				return $markup;
-			}
-
-			$closeStart = strrpos($markup, '</');
-
-			return substr($markup, 0, ($openEnd + 1)) . $escaped . substr($markup, (int)$closeStart);
+			return $this->setOdfText(markup: $markup, escaped: $escaped);
 		}
 
-		$spans = $this->scanner->spans(xml:$markup, tag: 'w:t');
+		return $this->setOoxmlText(markup: $markup, escaped: $escaped);
+	}//end setText()
+
+	/**
+	 * Replace the children of an ODF block with the escaped text.
+	 *
+	 * @param string $markup  The block markup.
+	 * @param string $escaped The already XML-escaped text.
+	 *
+	 * @return string The rewritten block markup.
+	 */
+	private function setOdfText(string $markup, string $escaped): string {
+		$openEnd = strpos($markup, '>');
+		if ($openEnd === false || str_ends_with($markup, '/>') === true) {
+			return $markup;
+		}
+
+		$closeStart = strrpos($markup, '</');
+
+		return substr($markup, 0, ($openEnd + 1)) . $escaped . substr($markup, (int)$closeStart);
+	}//end setOdfText()
+
+	/**
+	 * Put the escaped text in an OOXML block's first run and empty the others.
+	 *
+	 * Runs are rewritten in descending order so an earlier span's offset stays
+	 * valid after a later rewrite. Only the first run carries the new text, which
+	 * keeps the paragraph's run structure and its first run's formatting.
+	 *
+	 * @param string $markup  The block markup.
+	 * @param string $escaped The already XML-escaped text.
+	 *
+	 * @return string The rewritten block markup.
+	 */
+	private function setOoxmlText(string $markup, string $escaped): string {
+		$spans = $this->scanner->spans(xml: $markup, tag: 'w:t');
 		if ($spans === []) {
 			return $this->injectRun(markup: $markup, escaped: $escaped);
 		}
 
-		// Descending, so an earlier span's offset stays valid after a later
-		// rewrite. Only the FIRST run carries the new text; the rest are emptied,
-		// which keeps the paragraph's run structure and its first run's
-		// formatting instead of collapsing it into one plain run.
 		foreach (array_reverse($spans, true) as $ordinal => $span) {
 			$replacement = '';
 			if ($ordinal === 0) {
@@ -648,7 +727,7 @@ class PackageCodec {
 		}
 
 		return $markup;
-	}//end setText()
+	}//end setOoxmlText()
 
 	/**
 	 * Set the contents of a single `w:t` element, preserving significant whitespace.
