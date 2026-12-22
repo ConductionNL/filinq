@@ -87,6 +87,22 @@ class ChartCodec {
 	private const CHART_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml';
 
 	/**
+	 * The paragraph that holds the chart drawing: docPr id, docPr name, relationship id.
+	 *
+	 * @var string
+	 */
+	private const DRAWING_PARAGRAPH = '<w:p><w:r><w:drawing>'
+		. '<wp:inline distT="0" distB="0" distL="0" distR="0" '
+		. 'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+		. '<wp:extent cx="5486400" cy="3200400"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
+		. '<wp:docPr id="%d" name="%s"/>'
+		. '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+		. '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">'
+		. '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
+		. 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="%s"/>'
+		. '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+
+	/**
 	 * Chart relationship type.
 	 *
 	 * @var string
@@ -156,24 +172,58 @@ class ChartCodec {
 		$this->requireDocx(extension: $extension);
 		$chart = $this->validate(chart: $chart);
 
+		$plan = $this->planEmbedding(packageBytes: $packageBytes, chart: $chart, afterAnchor: $afterAnchor);
+		$bytes = $this->writeEmbedding(packageBytes: $packageBytes, plan: $plan, chartXml: $this->xml->build(chart: $chart));
+
+		return ['bytes' => $bytes, 'chartPart' => $plan['chartPart'], 'relationshipId' => $plan['relId']];
+	}//end embedChart()
+
+	/**
+	 * Work out the part name, relationship id and the rewritten rels and document XML.
+	 *
+	 * @param string      $packageBytes The package bytes.
+	 * @param array       $chart        The validated chart definition.
+	 * @param string|null $afterAnchor  The anchor to place it after, or null for the end.
+	 *
+	 * @return array{chartPart: string, relId: string, relationships: string, drawing: string} The plan.
+	 *
+	 * @throws RuntimeException When the package or the anchor is unusable.
+	 */
+	private function planEmbedding(string $packageBytes, array $chart, ?string $afterAnchor): array {
 		$documentXml = $this->io->readPart(packageBytes: $packageBytes, part: 'word/document.xml');
 		$relsXml = $this->relationships(packageBytes: $packageBytes);
 
 		$index = $this->nextChartIndex(packageBytes: $packageBytes);
-		$chartPart = sprintf('word/charts/chart%d.xml', $index);
 		$relId = $this->nextRelationshipId(relsXml: $relsXml);
-		$relationships = $this->withRelationship(xml: $relsXml, relId: $relId, target: sprintf('charts/chart%d.xml', $index));
-		$drawing = $this->withDrawing(xml: $documentXml, relId: $relId, title: $chart['title'], afterAnchor: $afterAnchor);
+		$target = sprintf('charts/chart%d.xml', $index);
 
-		// Order matters only in that every write must land; each writePart returns
-		// new bytes, so they are threaded rather than applied to the original.
-		$bytes = $this->io->writePart(packageBytes: $packageBytes, part: $chartPart, xml: $this->xml->build(chart: $chart));
-		$bytes = $this->withChartContentType(packageBytes: $bytes, chartPart: $chartPart);
-		$bytes = $this->io->writePart(packageBytes: $bytes, part: 'word/_rels/document.xml.rels', xml: $relationships);
-		$bytes = $this->io->writePart(packageBytes: $bytes, part: 'word/document.xml', xml: $drawing);
+		return [
+			'chartPart' => sprintf('word/charts/chart%d.xml', $index),
+			'relId' => $relId,
+			'relationships' => $this->withRelationship(xml: $relsXml, relId: $relId, target: $target),
+			'drawing' => $this->withDrawing(xml: $documentXml, relId: $relId, title: $chart['title'], afterAnchor: $afterAnchor),
+		];
+	}//end planEmbedding()
 
-		return ['bytes' => $bytes, 'chartPart' => $chartPart, 'relationshipId' => $relId];
-	}//end embedChart()
+	/**
+	 * Write the four parts an embedded chart needs.
+	 *
+	 * Order matters only in that every write must land; each writePart returns
+	 * new bytes, so they are threaded rather than applied to the original.
+	 *
+	 * @param string $packageBytes The package bytes.
+	 * @param array  $plan         The embedding plan.
+	 * @param string $chartXml     The chart part XML.
+	 *
+	 * @return string The new package bytes.
+	 */
+	private function writeEmbedding(string $packageBytes, array $plan, string $chartXml): string {
+		$bytes = $this->io->writePart(packageBytes: $packageBytes, part: $plan['chartPart'], xml: $chartXml);
+		$bytes = $this->withChartContentType(packageBytes: $bytes, chartPart: $plan['chartPart']);
+		$bytes = $this->io->writePart(packageBytes: $bytes, part: 'word/_rels/document.xml.rels', xml: $plan['relationships']);
+
+		return $this->io->writePart(packageBytes: $bytes, part: 'word/document.xml', xml: $plan['drawing']);
+	}//end writeEmbedding()
 
 	/**
 	 * Refuse any package that is not a .docx.
@@ -320,15 +370,7 @@ class ChartCodec {
 	private function validatedEntry(array $entry, int $position, int $categoryCount): array {
 		$values = array_values((array)($entry['values'] ?? []));
 		if (count($values) !== $categoryCount) {
-			throw new RuntimeException(
-				sprintf(
-					'Series %d has %d value(s) but there are %d categories. '
-					. 'Every series must carry exactly one value per category.',
-					($position + 1),
-					count($values),
-					$categoryCount
-				)
-			);
+			throw $this->valueCountMismatch(position: $position, got: count($values), expected: $categoryCount);
 		}
 
 		return [
@@ -336,6 +378,27 @@ class ChartCodec {
 			'values' => array_map(static fn ($value): float => (float)$value, $values),
 		];
 	}//end validatedEntry()
+
+	/**
+	 * The refusal for a series whose value count differs from the category count.
+	 *
+	 * @param int $position The series' zero-based position.
+	 * @param int $got      The number of values it carries.
+	 * @param int $expected The number of categories.
+	 *
+	 * @return RuntimeException The refusal.
+	 */
+	private function valueCountMismatch(int $position, int $got, int $expected): RuntimeException {
+		return new RuntimeException(
+			sprintf(
+				'Series %d has %d value(s) but there are %d categories. '
+				. 'Every series must carry exactly one value per category.',
+				($position + 1),
+				$got,
+				$expected
+			)
+		);
+	}//end valueCountMismatch()
 
 	/**
 	 * Read the document relationships, or a minimal set when absent.
@@ -467,24 +530,52 @@ class ChartCodec {
 		$paragraph = $this->buildDrawingParagraph(relId: $relId, title: $title);
 
 		if ($afterAnchor === null || trim($afterAnchor) === '') {
-			if (str_contains($xml, '</w:body>') === false) {
-				throw new RuntimeException('word/document.xml has no closing body element.');
-			}
-
-			// Before the sectPr when there is one: a sectPr must be the LAST child
-			// of the body, and a paragraph after it is invalid.
-			if (preg_match('#<w:sectPr[\s>]#', $xml) === 1) {
-				return (string)preg_replace('#(<w:sectPr[\s>])#', $paragraph . '$1', $xml, 1);
-			}
-
-			return str_replace('</w:body>', $paragraph . '</w:body>', $xml);
+			return $this->appendToBody(xml: $xml, paragraph: $paragraph);
 		}
 
-		$spans = $this->scanner->spans(xml: $xml, tag: 'w:p');
-		foreach ($spans as $span) {
-			$markup = substr($xml, $span[0], $span[1]);
-			if ($this->anchorOf(markup: $markup) === $afterAnchor) {
-				return substr_replace($xml, $markup . $paragraph, $span[0], $span[1]);
+		$span = $this->spanForAnchor(xml: $xml, anchor: $afterAnchor);
+
+		return substr_replace($xml, substr($xml, $span[0], $span[1]) . $paragraph, $span[0], $span[1]);
+	}//end withDrawing()
+
+	/**
+	 * Put a paragraph at the end of the body, before the section properties.
+	 *
+	 * A sectPr must be the LAST child of the body, and a paragraph after it is invalid.
+	 *
+	 * @param string $xml       The document XML.
+	 * @param string $paragraph The paragraph markup.
+	 *
+	 * @return string The rewritten XML.
+	 *
+	 * @throws RuntimeException When the body cannot be found.
+	 */
+	private function appendToBody(string $xml, string $paragraph): string {
+		if (str_contains($xml, '</w:body>') === false) {
+			throw new RuntimeException('word/document.xml has no closing body element.');
+		}
+
+		if (preg_match('#<w:sectPr[\s>]#', $xml) === 1) {
+			return (string)preg_replace('#(<w:sectPr[\s>])#', $paragraph . '$1', $xml, 1);
+		}
+
+		return str_replace('</w:body>', $paragraph . '</w:body>', $xml);
+	}//end appendToBody()
+
+	/**
+	 * The offset and length of the first paragraph carrying an anchor.
+	 *
+	 * @param string $xml    The document XML.
+	 * @param string $anchor The anchor to find.
+	 *
+	 * @return array{0: int, 1: int} The span.
+	 *
+	 * @throws RuntimeException When no paragraph carries the anchor.
+	 */
+	private function spanForAnchor(string $xml, string $anchor): array {
+		foreach ($this->scanner->spans(xml: $xml, tag: 'w:p') as $span) {
+			if ($this->anchorOf(markup: substr($xml, $span[0], $span[1])) === $anchor) {
+				return $span;
 			}
 		}
 
@@ -492,10 +583,10 @@ class ChartCodec {
 			sprintf(
 				'Anchor "%s" does not match any paragraph in this document. Anchors are derived from '
 				. 'paragraph content, so re-read the document and use a current anchor.',
-				$afterAnchor
+				$anchor
 			)
 		);
-	}//end withDrawing()
+	}//end spanForAnchor()
 
 	/**
 	 * Compute a paragraph's anchor, matching PackageCodec's scheme.
@@ -530,16 +621,7 @@ class ChartCodec {
 		}
 
 		return sprintf(
-			'<w:p><w:r><w:drawing>'
-			. '<wp:inline distT="0" distB="0" distL="0" distR="0" '
-			. 'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
-			. '<wp:extent cx="5486400" cy="3200400"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
-			. '<wp:docPr id="%d" name="%s"/>'
-			. '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
-			. '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">'
-			. '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
-			. 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="%s"/>'
-			. '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>',
+			self::DRAWING_PARAGRAPH,
 			(int)filter_var($relId, FILTER_SANITIZE_NUMBER_INT),
 			$this->escape(value: $name),
 			$relId
