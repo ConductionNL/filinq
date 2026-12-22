@@ -171,9 +171,18 @@ class FolderExtractionJobTest extends TestCase {
 			}
 		);
 		$this->anon->expects($this->never())->method('anonymizeDocument');
+		$completed = [];
+		$this->logger->method('info')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$completed): void {
+				if ($message === 'FolderExtractionJob completed') {
+					$completed[] = $context;
+				}
+			}
+		);
 
 		$this->runJob(argument: ['batchId' => 'b-1']);
 
+		$this->assertSame([['batchId' => 'b-1', 'batchStatus' => 'review']], $completed);
 		$this->assertSame([1, 2, 3], $order);
 		$this->assertSame('review', $this->stored['status']);
 		$this->assertSame('extracting', $this->statuses[0]);

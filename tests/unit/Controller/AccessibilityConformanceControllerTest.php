@@ -422,7 +422,9 @@ class AccessibilityConformanceControllerTest extends TestCase {
 		$noVerdict = $controller->regenerate(fileId: 42);
 		$this->assertSame(503, $noVerdict->getStatus());
 		$this->assertFalse($noVerdict->getData()['validated']);
-		$this->assertSame(500, $controller->regenerate(fileId: 42)->getStatus());
+		$failure = $controller->regenerate(fileId: 42);
+		$this->assertSame(500, $failure->getStatus());
+		$this->assertSame('The document could not be made accessible. Try again later.', $failure->getData()['error']);
 		$this->assertSame(500, $this->controller()->regenerate(fileId: 42)->getStatus(), 'Without the service nothing is changed.');
 
 	}//end testRegenerateWithoutAVerdictIs503AndAFailureIs500()

@@ -79,23 +79,49 @@ class BatchCorrespondenceJob extends QueuedJob {
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
 	protected function run(mixed $argument): void {
-		$jobId = $argument['jobId'] ?? '';
-		$templateId = $argument['templateId'] ?? '';
-		$recipientIds = $argument['recipientIds'] ?? [];
-		$options = $argument['options'] ?? [];
-		// SB1 fix: carry the ownerUserId stored at dispatch time so every
-		// mid-job progress update retains it (otherwise ownership check reads null).
-		$ownerUserId = (string)($options['userId'] ?? '');
-
-		if (empty($jobId) === true || empty($templateId) === true) {
-			$this->logger->error(
-				message: 'BatchCorrespondenceJob: missing required arguments',
-				context: ['argument' => $argument]
-			);
+		$job = $this->jobFrom(argument: $argument);
+		if ($job === null) {
+			$this->logger->error(message: 'BatchCorrespondenceJob: missing required arguments', context: ['argument' => $argument]);
 			return;
 		}
 
-		$job = ['jobId' => $jobId, 'templateId' => $templateId, 'options' => $options, 'ownerUserId' => $ownerUserId];
+		$this->runAs(job: $job, recipientIds: $argument['recipientIds'] ?? []);
+
+	}//end run()
+
+	/**
+	 * The job record named by the argument, or null when it lacks an id or template.
+	 *
+	 * @param mixed $argument The queued argument.
+	 *
+	 * @return array|null The job.
+	 *
+	 * @spec exclude Helper of run(); the behaviour is specified there.
+	 */
+	private function jobFrom(mixed $argument): ?array {
+		$jobId = $argument['jobId'] ?? '';
+		$templateId = $argument['templateId'] ?? '';
+		$options = $argument['options'] ?? [];
+		if (empty($jobId) === true || empty($templateId) === true) {
+			return null;
+		}
+
+		// SB1 fix: carry the ownerUserId stored at dispatch time so every
+		// mid-job progress update retains it (otherwise ownership check reads null).
+		return ['jobId' => $jobId, 'templateId' => $templateId, 'options' => $options, 'ownerUserId' => (string) ($options['userId'] ?? '')];
+	}//end jobFrom()
+
+	/**
+	 * Process the recipients, as the job's owner when an acting-user service exists.
+	 *
+	 * @param array $job          The job record.
+	 * @param array $recipientIds The recipient UUIDs.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Helper of run(); the behaviour is specified there.
+	 */
+	private function runAs(array $job, array $recipientIds): void {
 		if ($this->acting === null) {
 			$this->processRecipients(job: $job, recipientIds: $recipientIds);
 			return;
@@ -104,13 +130,12 @@ class BatchCorrespondenceJob extends QueuedJob {
 		// A queued job has no session user. Without one OpenRegister cannot apply the
 		// caller's rights, so the batch would render objects the caller may not read.
 		$this->acting->run(
-			userId: $ownerUserId,
+			userId: $job['ownerUserId'],
 			operation: function () use ($job, $recipientIds): void {
 				$this->processRecipients(job: $job, recipientIds: $recipientIds);
 			}
 		);
-
-	}//end run()
+	}//end runAs()
 
 	/**
 	 * Generate a letter per recipient and report the progress after each one.

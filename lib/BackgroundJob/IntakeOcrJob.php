@@ -120,24 +120,38 @@ class IntakeOcrJob extends QueuedJob {
 		}
 
 		try {
-			$node = $this->rootFolder->getFirstNodeById($fileId);
-			if ($node instanceof File === false) {
-				return ['', self::REASON_NO_FILE];
-			}
-
-			$text = trim($this->ocr->processNode(file: $node)['text']);
+			return $this->recognise(fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->logger->warning('IntakeOcrJob: reading failed', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
 			return ['', 'Text recognition failed: ' . $e->getMessage()];
 		}
 
+	}//end read()
+
+	/**
+	 * Recognise the file's text.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return array{0: string, 1: string} The text, and the reason there is none ('' when there is).
+	 *
+	 * @throws Throwable When the recognition fails.
+	 *
+	 * @spec exclude Helper of read(); the behaviour is specified there.
+	 */
+	private function recognise(int $fileId): array {
+		$node = $this->rootFolder->getFirstNodeById($fileId);
+		if ($node instanceof File === false) {
+			return ['', self::REASON_NO_FILE];
+		}
+
+		$text = trim($this->ocr->processNode(file: $node)['text']);
 		if ($text === '') {
 			return ['', self::REASON_NO_TEXT];
 		}
 
 		return [$text, ''];
-
-	}//end read()
+	}//end recognise()
 
 	/**
 	 * Store a reading state on the document.

@@ -94,6 +94,21 @@ class FolderExtractionJob extends QueuedJob {
 			return;
 		}
 
+		$outcome = $this->drainUnits(batchId: $batchId);
+		$this->logger->info('FolderExtractionJob completed', ['batchId' => $batchId, 'batchStatus' => $outcome['batchStatus']]);
+
+	}//end run()
+
+	/**
+	 * Run work units until the batch stops extracting or nothing is left to process.
+	 *
+	 * @param string $batchId The batch id.
+	 *
+	 * @return array The last unit's outcome.
+	 *
+	 * @spec exclude Helper of run(); the behaviour is specified there.
+	 */
+	private function drainUnits(string $batchId): array {
 		// Unit after unit, so the per-file writes and the cancel check of the
 		// work unit apply; each unit processes at least one file, so the loop
 		// ends once nothing is queued.
@@ -101,12 +116,8 @@ class FolderExtractionJob extends QueuedJob {
 			$outcome = $this->workUnit->run(batchId: $batchId, maxFiles: self::FILES_PER_UNIT, maxSeconds: 0);
 		} while ($outcome['batchStatus'] === 'extracting' && $outcome['processed'] > 0);
 
-		$this->logger->info(
-			'FolderExtractionJob completed',
-			['batchId' => $batchId, 'batchStatus' => $outcome['batchStatus']]
-		);
-
-	}//end run()
+		return $outcome;
+	}//end drainUnits()
 
 	/**
 	 * Move the batch into extraction, or say it is not one this job extracts.

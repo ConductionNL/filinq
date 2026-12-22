@@ -32,6 +32,7 @@ namespace OCA\Filinq\BackgroundJob;
 use OCA\Filinq\Kernel\Contracts\TemplateImportServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -88,6 +89,20 @@ class TemplateImportJob extends QueuedJob {
 			return;
 		}
 
+		$this->importAs(user: $user, jobId: $jobId);
+	}//end run()
+
+	/**
+	 * Run the import with the given user active, then restore the previous user.
+	 *
+	 * @param IUser  $user  The user who started the import.
+	 * @param string $jobId The import job.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Helper of run(); the behaviour is specified there.
+	 */
+	private function importAs(IUser $user, string $jobId): void {
 		$previous = $this->userSession->getUser();
 		try {
 			$this->userSession->setVolatileActiveUser($user);
@@ -101,5 +116,5 @@ class TemplateImportJob extends QueuedJob {
 		} finally {
 			$this->userSession->setVolatileActiveUser($previous);
 		}
-	}//end run()
+	}//end importAs()
 }//end class

@@ -89,23 +89,11 @@ class AnonymiserWarningController extends Controller {
 	public function dismiss(): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['message' => 'Not authenticated'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return $this->unauthenticated();
 		}
 
-		$this->config->setUserValue(
-			userId: $user->getUID(),
-			appName: AppIdentity::APP_ID,
-			key: self::DISMISSED_KEY,
-			value: '1'
-		);
-
-		$this->logger->info(
-			'Anonymiser backend warning dismissed',
-			['userId' => $user->getUID()]
-		);
+		$this->config->setUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: self::DISMISSED_KEY, value: '1');
+		$this->logger->info('Anonymiser backend warning dismissed', ['userId' => $user->getUID()]);
 
 		return new JSONResponse(['dismissed' => true]);
 	}//end dismiss()
@@ -125,23 +113,26 @@ class AnonymiserWarningController extends Controller {
 	public function reset(): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['message' => 'Not authenticated'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return $this->unauthenticated();
 		}
 
-		$this->config->deleteUserValue(
-			userId: $user->getUID(),
-			appName: AppIdentity::APP_ID,
-			key: self::DISMISSED_KEY
-		);
-
-		$this->logger->info(
-			'Anonymiser backend warning reset',
-			['userId' => $user->getUID()]
-		);
+		$this->config->deleteUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: self::DISMISSED_KEY);
+		$this->logger->info('Anonymiser backend warning reset', ['userId' => $user->getUID()]);
 
 		return new JSONResponse(['dismissed' => false]);
 	}//end reset()
+
+	/**
+	 * The 401 answered when no user is signed in.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec exclude Helper of dismiss() and reset().
+	 */
+	private function unauthenticated(): JSONResponse {
+		return new JSONResponse(
+			data: ['message' => 'Not authenticated'],
+			statusCode: Http::STATUS_UNAUTHORIZED
+		);
+	}//end unauthenticated()
 }//end class

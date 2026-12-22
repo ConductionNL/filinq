@@ -95,6 +95,20 @@ class DocumentDraftExpiryJob extends TimedJob {
 			return 0;
 		}
 
+		return $this->deleteExpired(objectService: $objectService, drafts: $drafts);
+	}//end sweep()
+
+	/**
+	 * Delete every listed draft that is past its expiry and log the count.
+	 *
+	 * @param mixed $objectService OpenRegister's object service.
+	 * @param array $drafts        The stored drafts.
+	 *
+	 * @return int The number deleted.
+	 *
+	 * @spec exclude Helper of sweep(); the behaviour is specified there.
+	 */
+	private function deleteExpired(mixed $objectService, array $drafts): int {
 		$now     = $this->clock->now();
 		$deleted = 0;
 		foreach ($drafts as $draft) {
@@ -112,7 +126,7 @@ class DocumentDraftExpiryJob extends TimedJob {
 		}
 
 		return $deleted;
-	}//end sweep()
+	}//end deleteExpired()
 
 	/**
 	 * Every stored draft, across users: the sweep runs as the system.
