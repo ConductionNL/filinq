@@ -136,6 +136,25 @@ class BatchCorrespondenceJobTest extends TestCase {
 	}//end testRunLogsErrorForEmptyJobId()
 
 	/**
+	 * A job id without a template is refused just like an empty job id.
+	 *
+	 * @return void
+	 */
+	public function testRunLogsErrorForAJobIdWithoutATemplate(): void {
+		$this->mockLogger->expects($this->once())
+			->method('error');
+
+		$job = new class($this->mockTime, $this->mockCorrSvc, $this->mockLogger, ) extends BatchCorrespondenceJob {
+			public function runPublic(mixed $argument): void {
+				$this->run($argument);
+			}//end runPublic()
+		};
+
+		$job->runPublic(['jobId' => 'job-1', 'templateId' => '']);
+
+	}//end testRunLogsErrorForAJobIdWithoutATemplate()
+
+	/**
 	 * Test that run calls corrSvc.storeJobStatus when arguments are valid.
 	 *
 	 * @return void
