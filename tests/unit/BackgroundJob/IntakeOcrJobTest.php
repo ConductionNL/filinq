@@ -93,6 +93,7 @@ class IntakeOcrJobTest extends TestCase {
 		$broken = $this->ocrService();
 		$broken->method('extractTextFromPdf')->willThrowException(new \RuntimeException('Imagick missing'));
 		$this->runJob(ocr: $broken);
+		$this->assertStringStartsWith('Text recognition failed: ', (string) end($this->saved)['readingError']);
 		$this->assertStringContainsString('Imagick missing', (string) end($this->saved)['readingError']);
 
 	}//end testEveryFailureEndsInFailedWithAReason()
