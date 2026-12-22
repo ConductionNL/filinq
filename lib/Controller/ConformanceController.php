@@ -103,6 +103,20 @@ class ConformanceController extends Controller {
 			return $this->notFound();
 		}
 
+		return $this->reportsOf(fileId: $fileId);
+
+	}//end show()
+
+	/**
+	 * The stored reports of a file and whether the validator is available.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return JSONResponse The reports, or the failure.
+	 *
+	 * @spec exclude Helper of show(); the behaviour is specified there.
+	 */
+	private function reportsOf(int $fileId): JSONResponse {
 		try {
 			$reports = $this->conformance->reportsFor(fileId: $fileId);
 		} catch (Throwable $e) {
@@ -115,8 +129,7 @@ class ConformanceController extends Controller {
 		}
 
 		return new JSONResponse(['available' => $this->conformance->isAvailable(), 'reports' => (object) $reports]);
-
-	}//end show()
+	}//end reportsOf()
 
 	/**
 	 * Run veraPDF on a file and store the report.
@@ -140,28 +153,70 @@ class ConformanceController extends Controller {
 			return $this->answerBadRequest(body: ['error' => $this->l10n->t('Only a PDF can be checked against the PDF/A standard.')]);
 		}
 
+		return $this->runCheck(file: $file, fileId: $fileId);
+
+	}//end check()
+
+	/**
+	 * Run veraPDF on a file and answer with the report or the failure.
+	 *
+	 * @param \OCP\Files\File $file   The PDF.
+	 * @param int               $fileId The file id.
+	 *
+	 * @return JSONResponse The report, or the failure.
+	 *
+	 * @spec exclude Helper of check(); the behaviour is specified there.
+	 */
+	private function runCheck($file, int $fileId): JSONResponse {
 		try {
 			$report = $this->conformance->checkFile(file: $file, trigger: ConformanceServiceInterface::TRIGGER_MANUAL);
 		} catch (VeraPdfException $e) {
-			$this->logger->warning(
-				message: '[ConformanceController] no verdict',
-				context: ['fileId' => $fileId, 'reason' => $e->getReason(), 'error' => $e->getMessage()]
-			);
-			return $this->answerUnavailable(
-				body: ['reason' => $e->getReason(), 'error' => $this->unavailableMessage(reason: $e->getReason())]
-			);
+			return $this->noVerdict(fileId: $fileId, reason: $e->getReason(), error: $e->getMessage());
 		} catch (Throwable $e) {
-			return $this->stepFailed(
-				log: '[ConformanceController] the report could not be stored',
-				fileId: $fileId,
-				e: $e,
-				message: $this->l10n->t('The check ran, but its report could not be stored. Try again later.')
-			);
+			return $this->reportNotStored(fileId: $fileId, e: $e);
 		}
 
 		return new JSONResponse(['report' => $report]);
+	}//end runCheck()
 
-	}//end check()
+	/**
+	 * Log and answer a run that gave no verdict.
+	 *
+	 * @param int    $fileId The file id.
+	 * @param string $reason The VeraPdfException reason.
+	 * @param string $error  The exception message.
+	 *
+	 * @return JSONResponse The 503 answer.
+	 *
+	 * @spec exclude Helper of check(); the behaviour is specified there.
+	 */
+	private function noVerdict(int $fileId, string $reason, string $error): JSONResponse {
+		$this->logger->warning(
+			message: '[ConformanceController] no verdict',
+			context: ['fileId' => $fileId, 'reason' => $reason, 'error' => $error]
+		);
+
+		return $this->answerUnavailable(body: ['reason' => $reason, 'error' => $this->unavailableMessage(reason: $reason)]);
+	}//end noVerdict()
+
+	/**
+	 * Answer a check whose report could not be stored.
+	 *
+	 * @param int       $fileId The file id.
+	 * @param Throwable $e      The failure.
+	 *
+	 * @return JSONResponse The 500 answer.
+	 *
+	 * @spec exclude Helper of check(); the behaviour is specified there.
+	 */
+	private function reportNotStored(int $fileId, Throwable $e): JSONResponse {
+		return $this->stepFailed(
+			log: '[ConformanceController] the report could not be stored',
+			fileId: $fileId,
+			e: $e,
+			message: $this->l10n->t('The check ran, but its report could not be stored. Try again later.')
+		);
+	}//end reportNotStored()
 
 	/**
 	 * The 404 every unresolvable file gets.
