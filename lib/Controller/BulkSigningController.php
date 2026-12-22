@@ -91,6 +91,19 @@ class BulkSigningController extends Controller {
 			return new JSONResponse(data: ['error' => 'Upload a .csv or .xlsx recipient list as "file"'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->createFrom(upload: $upload, uid: $uid);
+
+	}//end create()
+
+	/**
+	 * Create the batch from the uploaded recipient list.
+	 *
+	 * @param array<string, mixed> $upload The uploaded file entry.
+	 * @param string               $uid    The caller.
+	 *
+	 * @return JSONResponse 201 with the batch, or the refusal.
+	 */
+	private function createFrom(array $upload, string $uid): JSONResponse {
 		$settings = $this->documentSettings();
 
 		return $this->answer(
@@ -103,7 +116,7 @@ class BulkSigningController extends Controller {
 			status: Http::STATUS_CREATED
 		);
 
-	}//end create()
+	}//end createFrom()
 
 	/**
 	 * List the caller's batches (every batch for an admin).
