@@ -285,7 +285,22 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 			return $source->getParent();
 		}
 
-		$folder = $ownerHome;
+		return $this->descend(home: $ownerHome, segments: $segments);
+
+	}//end targetFolder()
+
+	/**
+	 * Walk the segments down from the home, creating the folders that are absent.
+	 *
+	 * @param Folder             $home     The folder to start from.
+	 * @param array<int, string> $segments The safe path segments.
+	 *
+	 * @return Folder The last folder.
+	 *
+	 * @throws UnexpectedValueException When a segment names a file.
+	 */
+	private function descend(Folder $home, array $segments): Folder {
+		$folder = $home;
 		foreach ($segments as $segment) {
 			if ($folder->nodeExists($segment) === false) {
 				$folder = $folder->newFolder($segment);
@@ -302,7 +317,7 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 
 		return $folder;
 
-	}//end targetFolder()
+	}//end descend()
 
 	/**
 	 * The segments of a relative folder path, or null for an unsafe one.
