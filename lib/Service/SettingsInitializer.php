@@ -270,10 +270,9 @@ class SettingsInitializer {
 			];
 		}
 
-		$configurationService->importFromApp(
-			appId: $this->appName,
-			data: $settings,
-			version: $settingsVersion
+		(new OpenRegisterAppImport())->run(
+			importer: $configurationService,
+			import: ['appId' => $this->appName, 'data' => $settings, 'version' => $settingsVersion, 'force' => false]
 		);
 
 		// Persist the version we just imported. Nothing else writes this
