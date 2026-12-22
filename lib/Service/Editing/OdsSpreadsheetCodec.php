@@ -230,13 +230,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function writeCell(string $xml, string $cell, string $value): string {
-		$write = [
-			'target' => $this->normaliseAddress(address: $cell),
-			'value' => htmlspecialchars($value, ENT_QUOTES | ENT_XML1),
-			'rewritten' => false,
-		];
-		$write['targetRow'] = (int)preg_replace('/^.*?(\d*)$/', '$1', $write['target']);
-		$write['targetSheet'] = (string)substr($write['target'], 0, (int)strrpos($write['target'], '!'));
+		$write = $this->newWrite(cell: $cell, value: $value);
 
 		$xml = preg_replace_callback(
 			self::SHEET_PATTERN,
@@ -254,6 +248,26 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 
 		return (string)$xml;
 	}//end writeCell()
+
+	/**
+	 * The write in progress for a cell: its normalised target, row and sheet, and the escaped value.
+	 *
+	 * @param string $cell  The cell address, with or without a sheet.
+	 * @param string $value The new text.
+	 *
+	 * @return array<string, mixed> The write: target, value, rewritten, targetRow and targetSheet.
+	 */
+	private function newWrite(string $cell, string $value): array {
+		$target = $this->normaliseAddress(address: $cell);
+
+		return [
+			'target' => $target,
+			'value' => htmlspecialchars($value, ENT_QUOTES | ENT_XML1),
+			'rewritten' => false,
+			'targetRow' => (int)preg_replace('/^.*?(\d*)$/', '$1', $target),
+			'targetSheet' => (string)substr($target, 0, (int)strrpos($target, '!')),
+		];
+	}//end newWrite()
 
 	/**
 	 * Rewrite one sheet, numbering its rows from 1.
