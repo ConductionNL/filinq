@@ -227,6 +227,21 @@ class PresentationCodecTest extends TestCase {
 	}//end testAnOversizedCallIsRefused()
 
 	/**
+	 * A call of exactly the shape bound is accepted: only more than the bound is refused.
+	 *
+	 * @return void
+	 */
+	public function testACallAtTheShapeBoundIsAccepted(): void {
+		$result = $this->codec->applyShapeEdits(
+			$this->odp,
+			'odp',
+			array_fill(0, PresentationCodec::MAX_SHAPES_PER_CALL, ['slide' => 'page1', 'shape' => 'Titel', 'text' => 'x'])
+		);
+
+		$this->assertCount(PresentationCodec::MAX_SHAPES_PER_CALL, $result['applied']);
+	}//end testACallAtTheShapeBoundIsAccepted()
+
+	/**
 	 * A non-presentation extension is refused, naming what IS supported.
 	 *
 	 * @return void

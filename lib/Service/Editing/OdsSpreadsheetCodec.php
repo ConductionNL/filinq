@@ -38,6 +38,18 @@ use RuntimeException;
 class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param OdsCellRunSplitter $splitter Cuts a repeated cell element around the written column.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly OdsCellRunSplitter $splitter = new OdsCellRunSplitter(),
+	) {
+	}//end __construct()
+
+	/**
 	 * A named sheet: [whole, attributes, name, body]. The name must be followed by
 	 * whitespace, so `table:table-row` and its kin never match.
 	 */
@@ -112,21 +124,39 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 		$cells = [];
 		$rowNumber = 0;
 		foreach ($rows as $row) {
-			$repeat = $this->repeatCount(attributes: $row[1], axis: 'rows');
-			for ($i = 0; $i < $repeat; $i++) {
-				$rowNumber++;
-				$found = $this->rowCells(sheet: $sheet, rowNumber: $rowNumber, row: $row[2]);
-				if ($found === []) {
-					$rowNumber += ($repeat - $i - 1);
-					break;
-				}
-
-				array_push($cells, ...$found);
-			}
+			array_push($cells, ...$this->repeatedRowCells(sheet: $sheet, row: $row, rowNumber: $rowNumber));
 		}
 
 		return $cells;
 	}//end sheetCells()
+
+	/**
+	 * The populated cells of one row element, once for every row it stands for.
+	 *
+	 * An empty repeated row ends the run: its remaining repeats are skipped in one step.
+	 *
+	 * @param string             $sheet     The sheet name.
+	 * @param array<int, string> $row       The row match: [whole, attributes, cells].
+	 * @param int                $rowNumber The running row number, advanced by this call.
+	 *
+	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
+	 */
+	private function repeatedRowCells(string $sheet, array $row, int &$rowNumber): array {
+		$cells = [];
+		$repeat = $this->repeatCount(attributes: $row[1], axis: 'rows');
+		for ($i = 0; $i < $repeat; $i++) {
+			$rowNumber++;
+			$found = $this->rowCells(sheet: $sheet, rowNumber: $rowNumber, row: $row[2]);
+			if ($found === []) {
+				$rowNumber += ($repeat - $i - 1);
+				break;
+			}
+
+			array_push($cells, ...$found);
+		}
+
+		return $cells;
+	}//end repeatedRowCells()
 
 	/**
 	 * The populated cells of one row.
@@ -143,32 +173,49 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
 	 */
 	private function rowCells(string $sheet, int $rowNumber, string $row): array {
-		$cells = [];
-		$column = 0;
 		preg_match_all('/<table:table-cell\\b([^>]*?)(?:\\/>|>(.*?)<\\/table:table-cell>)/s', $row, $found, PREG_SET_ORDER);
 
+		$cells = [];
+		$column = 0;
 		foreach ($found as $match) {
-			$attributes = $match[1];
-			$repeat = $this->repeatCount(attributes: $attributes);
-			$text = $this->cellText(body: ($match[2] ?? ''));
-			$formula = $this->cellFormula(attributes: $attributes);
-
-			for ($i = 0; $i < $repeat; $i++) {
-				$column++;
-				if ($text === '' && $formula === null) {
-					continue;
-				}
-
-				$cells[] = [
-					'cell' => $sheet . '!' . $this->columnName(index: $column) . $rowNumber,
-					'value' => html_entity_decode($text, ENT_QUOTES | ENT_HTML5),
-					'formula' => $formula,
-				];
-			}
-		}//end foreach
+			$run = [
+				'repeat' => $this->repeatCount(attributes: $match[1]),
+				'text' => $this->cellText(body: ($match[2] ?? '')),
+				'formula' => $this->cellFormula(attributes: $match[1]),
+			];
+			array_push($cells, ...$this->runCells(sheet: $sheet, rowNumber: $rowNumber, firstColumn: ($column + 1), run: $run));
+			$column += $run['repeat'];
+		}
 
 		return $cells;
 	}//end rowCells()
+
+	/**
+	 * The populated cells one cell element stands for; an empty run yields none.
+	 *
+	 * @param string                                                  $sheet       The sheet name.
+	 * @param int                                                     $rowNumber   The 1-based row number.
+	 * @param int                                                     $firstColumn The 1-based column the run starts at.
+	 * @param array{repeat: int, text: string, formula: string|null} $run         The cell element: repeat count, text, formula.
+	 *
+	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
+	 */
+	private function runCells(string $sheet, int $rowNumber, int $firstColumn, array $run): array {
+		if ($run['text'] === '' && $run['formula'] === null) {
+			return [];
+		}
+
+		$cells = [];
+		for ($i = 0; $i < $run['repeat']; $i++) {
+			$cells[] = [
+				'cell' => $sheet . '!' . $this->columnName(index: ($firstColumn + $i)) . $rowNumber,
+				'value' => html_entity_decode($run['text'], ENT_QUOTES | ENT_HTML5),
+				'formula' => $run['formula'],
+			];
+		}
+
+		return $cells;
+	}//end runCells()
 
 	/**
 	 * How many columns one cell element, or how many rows one row element, stands for.
@@ -235,7 +282,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 			'value' => htmlspecialchars($value, ENT_QUOTES | ENT_XML1),
 			'rewritten' => false,
 		];
-		$write['targetRow'] = (int)preg_replace('/^.*?(\d*)$/', '$1', $write['target']);
+		$write['targetRow'] = (int)preg_replace('/^.*?(\\d*)$/', '$1', $write['target']);
 		$write['targetSheet'] = (string)substr($write['target'], 0, (int)strrpos($write['target'], '!'));
 
 		$xml = preg_replace_callback(
@@ -296,9 +343,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 		$write['row'] = $first;
 
 		if ($repeat === 1 || $write['sheet'] !== $write['targetSheet'] || $offset < 0 || $offset >= $repeat) {
-			$rewritten = $this->writeIntoRowCells(row: $row, write: $write);
-			$write['row'] = ($first + $repeat - 1);
-			return $rewritten;
+			return $this->writeWholeRow(row: $row, write: $write, last: ($first + $repeat - 1));
 		}
 
 		$write['row'] = $write['targetRow'];
@@ -308,6 +353,22 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 
 		return $this->rowRun(row: $row, count: $offset) . $rewritten . $this->rowRun(row: $row, count: ($repeat - $offset - 1));
 	}//end writeIntoRow()
+
+	/**
+	 * Rewrite a row element that does not hold the target row, then move the counter past it.
+	 *
+	 * @param array<int, string>   $row   The row match: [whole, attributes, cells].
+	 * @param array<string, mixed> $write The write in progress.
+	 * @param int                  $last  The last row number the element stands for.
+	 *
+	 * @return string The rewritten row.
+	 */
+	private function writeWholeRow(array $row, array &$write, int $last): string {
+		$rewritten = $this->writeIntoRowCells(row: $row, write: $write);
+		$write['row'] = $last;
+
+		return $rewritten;
+	}//end writeWholeRow()
 
 	/**
 	 * Rewrite the cells of one row, counting its columns from 1.
@@ -388,60 +449,11 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 			// column silently rewrites every column it stood for.
 			$write['rewritten'] = true;
 
-			return $this->splitOdsRepeat(attributes: $attributes, repeat: $repeat, offset: $i, value: $write['value']);
+			return $this->splitter->split(attributes: $attributes, repeat: $repeat, offset: $i, value: $write['value']);
 		}
 
 		return $match[0];
 	}//end writeIntoCell()
-
-	/**
-	 * Replace one column of a repeated ODS cell, preserving the others.
-	 *
-	 * @param string $attributes The original cell attributes.
-	 * @param int $repeat How many columns the element stood for.
-	 * @param int $offset Which of them is being written.
-	 * @param string $value The escaped literal.
-	 *
-	 * @return string The replacement markup.
-	 */
-	private function splitOdsRepeat(string $attributes, int $repeat, int $offset, string $value): string {
-		$blank = preg_replace('/\s*table:formula="[^"]*"/', '', $attributes);
-		$blank = preg_replace('/\s*table:number-columns-repeated="\d+"/', '', $blank);
-
-		$written = sprintf(
-			'<table:table-cell office:value-type="string"><text:p>%s</text:p></table:table-cell>',
-			$value
-		);
-
-		$before = '';
-		if ($offset > 0) {
-			$before = $this->repeatedBlank(attributes: $blank, count: $offset);
-		}
-
-		$after = '';
-		if (($repeat - $offset - 1) > 0) {
-			$after = $this->repeatedBlank(attributes: $blank, count: ($repeat - $offset - 1));
-		}
-
-		return $before . $written . $after;
-	}//end splitOdsRepeat()
-
-	/**
-	 * A run of untouched cells preserving the original attributes.
-	 *
-	 * @param string $attributes The cell attributes.
-	 * @param int $count How many columns.
-	 *
-	 * @return string The markup.
-	 */
-	private function repeatedBlank(string $attributes, int $count): string {
-		$repeat = '';
-		if ($count > 1) {
-			$repeat = sprintf(' table:number-columns-repeated="%d"', $count);
-		}
-
-		return sprintf('<table:table-cell%s%s/>', rtrim($attributes), $repeat);
-	}//end repeatedBlank()
 
 	/**
 	 * The spreadsheet column name for a 1-based index.

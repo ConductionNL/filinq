@@ -222,28 +222,56 @@ class PackagePartIo {
 		$path = $this->spill(bytes: $packageBytes);
 
 		try {
-			$zip = new ZipArchive();
-			if ($zip->open($path) !== true) {
-				throw new RuntimeException('The file is not a writable document package.');
-			}
+			$this->replaceEntry(path: $path, part: $part, xml: $xml);
 
-			if ($zip->addFromString($part, $xml) === false) {
-				$zip->close();
-				throw new RuntimeException(sprintf('Could not rewrite the "%s" part.', $part));
-			}
-
-			$zip->close();
-
-			$bytes = file_get_contents($path);
-			if ($bytes === false) {
-				throw new RuntimeException('Could not read the rewritten document package.');
-			}
-
-			return $bytes;
+			return $this->readSpilled(path: $path);
 		} finally {
 			unlink($path);
 		}
 	}//end writePart()
+
+	/**
+	 * Replace one entry of a spilled package, in place.
+	 *
+	 * @param string $path The spilled package path.
+	 * @param string $part The part name.
+	 * @param string $xml  The new content.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the package cannot be opened or the part rewritten.
+	 */
+	private function replaceEntry(string $path, string $part, string $xml): void {
+		$zip = new ZipArchive();
+		if ($zip->open($path) !== true) {
+			throw new RuntimeException('The file is not a writable document package.');
+		}
+
+		if ($zip->addFromString($part, $xml) === false) {
+			$zip->close();
+			throw new RuntimeException(sprintf('Could not rewrite the "%s" part.', $part));
+		}
+
+		$zip->close();
+	}//end replaceEntry()
+
+	/**
+	 * Read a rewritten, spilled package back.
+	 *
+	 * @param string $path The spilled package path.
+	 *
+	 * @return string The package bytes.
+	 *
+	 * @throws RuntimeException When the file cannot be read.
+	 */
+	private function readSpilled(string $path): string {
+		$bytes = file_get_contents($path);
+		if ($bytes === false) {
+			throw new RuntimeException('Could not read the rewritten document package.');
+		}
+
+		return $bytes;
+	}//end readSpilled()
 
 	/**
 	 * Spill bytes to a temporary file, because `ZipArchive` has no in-memory mode.
