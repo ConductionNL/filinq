@@ -308,20 +308,27 @@ class PackageMetadataCodec {
 	 */
 	private function writeElement(string $xml, string $element, string $value): string {
 		$escaped = htmlspecialchars($value, (ENT_QUOTES | ENT_XML1), 'UTF-8');
-		$quoted = preg_quote($element, '#');
 
-		// The element with content, else its self-closing form, which is what an
-		// empty field is often serialised as.
-		$present = [
-			sprintf('#<%s(?:\s[^>]*)?>.*?</%s>#s', $quoted, $quoted),
-			sprintf('#<%s(?:\s[^>]*)?/>#', $quoted),
-		];
-		foreach ($present as $pattern) {
-			if (preg_match($pattern, $xml) === 1) {
-				return (string)preg_replace($pattern, sprintf('<%s>%s</%s>', $element, $escaped, $element), $xml, 1);
-			}
+		$replaced = $this->replacePresentElement(xml: $xml, element: $element, escaped: $escaped);
+		if ($replaced !== null) {
+			return $replaced;
 		}
 
+		return $this->insertElement(xml: $xml, element: $element, escaped: $escaped);
+	}//end writeElement()
+
+	/**
+	 * Add an element that is absent, before the root's closing tag.
+	 *
+	 * @param string $xml     The metadata XML.
+	 * @param string $element The element name.
+	 * @param string $escaped The new, escaped text.
+	 *
+	 * @return string The rewritten XML.
+	 *
+	 * @throws RuntimeException When the root element cannot be found.
+	 */
+	private function insertElement(string $xml, string $element, string $escaped): string {
 		// A metadata part can carry a SELF-CLOSING root — `<cp:coreProperties/>` is
 		// what several writers emit for a document with no properties set. There is
 		// no closing tag to insert before, so expand it into an open/close pair
@@ -347,7 +354,33 @@ class PackageMetadataCodec {
 			$xml,
 			1
 		);
-	}//end writeElement()
+	}//end insertElement()
+
+	/**
+	 * Replace an element that is already there, with content or self-closing.
+	 *
+	 * An empty field is often serialised as the self-closing form.
+	 *
+	 * @param string $xml     The metadata XML.
+	 * @param string $element The element name.
+	 * @param string $escaped The new, escaped text.
+	 *
+	 * @return string|null The rewritten XML, or null when the element is absent.
+	 */
+	private function replacePresentElement(string $xml, string $element, string $escaped): ?string {
+		$quoted = preg_quote($element, '#');
+		$present = [
+			sprintf('#<%s(?:\s[^>]*)?>.*?</%s>#s', $quoted, $quoted),
+			sprintf('#<%s(?:\s[^>]*)?/>#', $quoted),
+		];
+		foreach ($present as $pattern) {
+			if (preg_match($pattern, $xml) === 1) {
+				return (string)preg_replace($pattern, sprintf('<%s>%s</%s>', $element, $escaped, $element), $xml, 1);
+			}
+		}
+
+		return null;
+	}//end replacePresentElement()
 
 	/**
 	 * Resolve the package mapping for an extension.
