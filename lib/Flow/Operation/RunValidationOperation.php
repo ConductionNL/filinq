@@ -179,6 +179,21 @@ class RunValidationOperation extends AbstractFileOperation {
 			);
 		}
 
+		return $this->outcomeOf(result: $result, profile: $profile);
+
+	}//end execute()
+
+	/**
+	 * The outcome for a validation result: failed when the verdict is failed, else succeeded.
+	 *
+	 * @param array<string, mixed> $result  The validation result.
+	 * @param string               $profile The document type profile the checks ran under.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless named constructor.
+	 */
+	private function outcomeOf(array $result, string $profile): FlowOperationOutcome {
 		$findings = array_values((array) ($result['validationFindings'] ?? []));
 		$verdict = (string) ($result['validationStatus'] ?? '');
 		$summary = [
@@ -198,5 +213,5 @@ class RunValidationOperation extends AbstractFileOperation {
 
 		return FlowOperationOutcome::succeeded(summary: $summary);
 
-	}//end execute()
+	}//end outcomeOf()
 }//end class
