@@ -152,21 +152,12 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#requirement-the-per-document-anonymise-endpoint-must-accept-an-optional-appendbasissummary-field
 	 */
 	public function appendSummaryToPdf(File $anonymisedFile, int $sourceFileId, array $placeholderMap = []): File {
-		$summaryBytes = $this->renderPerDocumentSummary(
-			anonymisedFile: $anonymisedFile,
-			sourceFileId: $sourceFileId,
-			placeholderMap: $placeholderMap
-		);
+		$summaryBytes = $this->renderPerDocumentSummary(anonymisedFile: $anonymisedFile, sourceFileId: $sourceFileId, placeholderMap: $placeholderMap);
 
 		$this->pdfWriter->appendToPdf(anonymisedFile: $anonymisedFile, summaryBytes: $summaryBytes);
 
-		$this->logger->info(
-			'LegalBasesSummaryService: appended summary to anonymised PDF',
-			[
-				'fileId' => $anonymisedFile->getId(),
-				'sourceFileId' => $sourceFileId,
-			]
-		);
+		$context = ['fileId' => $anonymisedFile->getId(), 'sourceFileId' => $sourceFileId];
+		$this->logger->info('LegalBasesSummaryService: appended summary to anonymised PDF', $context);
 
 		return $anonymisedFile;
 	}//end appendSummaryToPdf()
@@ -191,31 +182,32 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#requirement-the-per-document-anonymise-endpoint-must-accept-an-optional-appendbasissummary-field
 	 */
 	public function renderSummaryBesideFile(File $anonymisedFile, int $sourceFileId, array $placeholderMap = []): File {
-		$summaryBytes = $this->renderPerDocumentSummary(
-			anonymisedFile: $anonymisedFile,
-			sourceFileId: $sourceFileId,
-			placeholderMap: $placeholderMap
-		);
+		$summaryBytes = $this->renderPerDocumentSummary(anonymisedFile: $anonymisedFile, sourceFileId: $sourceFileId, placeholderMap: $placeholderMap);
+		$summaryName = pathinfo($anonymisedFile->getName(), PATHINFO_FILENAME) . self::SUMMARY_FILE_SUFFIX;
+		$written     = $this->pdfWriter->writeBesideFile(anonymisedFile: $anonymisedFile, summaryFileName: $summaryName, summaryBytes: $summaryBytes);
 
-		$baseName = pathinfo($anonymisedFile->getName(), PATHINFO_FILENAME);
-		$written = $this->pdfWriter->writeBesideFile(
-			anonymisedFile: $anonymisedFile,
-			summaryFileName: $baseName . self::SUMMARY_FILE_SUFFIX,
-			summaryBytes: $summaryBytes
-		);
-
-		$message = 'LegalBasesSummaryService: wrote beside-file summary';
-		if ($written['refreshed'] === true) {
-			$message = 'LegalBasesSummaryService: refreshed beside-file summary';
-		}
-
-		$this->logger->info(
-			$message,
-			['fileId' => $written['file']->getId(), 'path' => $written['file']->getPath()]
-		);
+		$this->logWritten(written: $written);
 
 		return $written['file'];
 	}//end renderSummaryBesideFile()
+
+	/**
+	 * Log that a beside-file summary was written or refreshed.
+	 *
+	 * @param array{file: File, refreshed: bool} $written What the writer answered.
+	 *
+	 * @return void
+	 */
+	private function logWritten(array $written): void {
+		$verb = 'wrote';
+		if ($written['refreshed'] === true) {
+			$verb = 'refreshed';
+		}
+
+		$context = ['fileId' => $written['file']->getId(), 'path' => $written['file']->getPath()];
+		$this->logger->info('LegalBasesSummaryService: ' . $verb . ' beside-file summary', $context);
+
+	}//end logWritten()
 
 	/**
 	 * Assert the dossier exists before (re)generating its summary.
@@ -271,45 +263,29 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 	 */
 	public function renderDossierSummary(string $dossierUuid): File {
 		$loaded = $this->data->loadDossier(dossierUuid: $dossierUuid);
-		$dossier = $loaded['context'];
 		$folder = $loaded['folder'];
 
 		// Recompute the dossier's scope-local placeholder map up-front so every
 		// file's rows render the SAME scope-local number the documents carry
 		// (e.g. [DATUM: 6]) instead of the global entity_id fallback (the
 		// 1600+ ids). Reuses OpenRegister's deterministic dossier ranking.
-		$placeholderMap = $this->localisePlaceholderMap(
-			ranking: $this->data->placeholderRanking(folder: $folder)
-		);
-
-		$perFile = $this->data->walkDossierFiles(folder: $folder, placeholderMap: $placeholderMap);
+		$placeholderMap = $this->localisePlaceholderMap(ranking: $this->data->placeholderRanking(folder: $folder));
+		$perFile        = $this->data->walkDossierFiles(folder: $folder, placeholderMap: $placeholderMap);
 
 		// The per-file load already resolves base labels per file.
 		// aggregateForDossier just unfolds those rows across files and sorts.
 		// No second label-resolution pass needed here.
 		$aggregated = $this->aggregateForDossier(perFile: $perFile, labelMap: []);
 
-		$pdfBytes = $this->pdfWriter->renderDossierPdf(
-			data: $this->dossierPdfData(dossier: $dossier, perFile: $perFile, aggregated: $aggregated),
-			dossierUuid: $dossierUuid
-		);
-
+		$data        = $this->dossierPdfData(dossier: $loaded['context'], perFile: $perFile, aggregated: $aggregated);
+		$pdfBytes    = $this->pdfWriter->renderDossierPdf(data: $data, dossierUuid: $dossierUuid);
 		$summaryFile = $this->pdfWriter->saveDossierSummary(folder: $folder, pdfBytes: $pdfBytes);
 
-		$this->data->updateDossierConfiguration(
-			dossierUuid: $dossierUuid,
-			summaryFileId: $summaryFile->getId()
-		);
+		$this->data->updateDossierConfiguration(dossierUuid: $dossierUuid, summaryFileId: $summaryFile->getId());
 
-		$this->logger->info(
-			'LegalBasesSummaryService: rendered per-dossier summary',
-			[
-				'dossierUuid' => $dossierUuid,
-				'summaryFileId' => $summaryFile->getId(),
-				'fileCount' => count($perFile),
-				'totalEntities' => $aggregated['totals']['entityCount'],
-			]
-		);
+		$totals  = $aggregated['totals']['entityCount'];
+		$context = ['dossierUuid' => $dossierUuid, 'summaryFileId' => $summaryFile->getId(), 'fileCount' => count($perFile), 'totalEntities' => $totals];
+		$this->logger->info('LegalBasesSummaryService: rendered per-dossier summary', $context);
 
 		return $summaryFile;
 	}//end renderDossierSummary()
@@ -329,19 +305,14 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
 	private function dossierPdfData(array $dossier, array $perFile, array $aggregated): array {
-		$allEntities = [];
-		foreach ($perFile as $fileRow) {
-			foreach ($fileRow['entities'] as $entity) {
-				$allEntities[] = $entity;
-			}
+		$allEntities = array_merge([], ...array_column($perFile, 'entities'));
+		$head        = [];
+		foreach (['name', 'description', 'checkedOn'] as $key) {
+			$head[$key] = (string)($dossier[$key] ?? '');
 		}
 
 		return [
-			'dossier' => [
-				'name' => (string)($dossier['name'] ?? ''),
-				'description' => (string)($dossier['description'] ?? ''),
-				'checkedOn' => (string)($dossier['checkedOn'] ?? ''),
-			],
+			'dossier' => $head,
 			'generatedAt' => date('c'),
 			'rows' => $aggregated['rows'],
 			'totals' => $aggregated['totals'],
@@ -576,44 +547,57 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 	 * @throws \RuntimeException When template or PDF rendering fails.
 	 */
 	private function renderPerDocumentSummary(File $anonymisedFile, int $sourceFileId, array $placeholderMap = []): string {
-		$entities = $this->data->loadAnonymisedEntitiesForFile(
-			fileId: $sourceFileId,
-			placeholderMap: $placeholderMap
-		);
+		$entities = $this->data->loadAnonymisedEntitiesForFile(fileId: $sourceFileId, placeholderMap: $placeholderMap);
+		$operator = $this->operatorName();
+		$document = [
+			'filename' => $anonymisedFile->getName(),
+			'anonymisedAt' => date('c'),
+			'operator' => $operator,
+			'tool' => 'OpenAnonymiser via OpenRegister',
+		];
+		$totals   = $this->totalsOf(entities: $entities);
+		$bases    = $this->collectAssignedBases(entities: $entities);
+		$data     = ['document' => $document, 'entities' => $entities, 'totals' => $totals, 'bases' => $bases];
 
-		$totalOccurrences = 0;
-		foreach ($entities as $entity) {
-			$totalOccurrences += (int)($entity['count'] ?? 0);
-		}
-
-		$operator = 'system';
-		$user = $this->userSession->getUser();
-		if ($user !== null) {
-			$operator = $user->getDisplayName();
-		}
-
-		return $this->pdfWriter->renderPerDocumentPdf(
-			data: [
-				'document' => [
-					'filename' => $anonymisedFile->getName(),
-					'anonymisedAt' => date('c'),
-					'operator' => $operator,
-					'tool' => 'OpenAnonymiser via OpenRegister',
-				],
-				'entities' => $entities,
-				'totals' => [
-					'entityCount' => $totalOccurrences,
-					'distinctEntityCount' => count($entities),
-					'distinctBasesCount' => $this->countDistinctBases(entities: $entities),
-				],
-				// Distinct grondslagen assigned in this document, each with its
-				// Woo Art. 5 toelichting — rendered as a legend under the table.
-				'bases' => $this->collectAssignedBases(entities: $entities),
-			],
-			sourceFileId: $sourceFileId
-		);
+		return $this->pdfWriter->renderPerDocumentPdf(data: $data, sourceFileId: $sourceFileId);
 
 	}//end renderPerDocumentSummary()
+
+	/**
+	 * Who ran the anonymisation: the signed-in user's display name, else `system`.
+	 *
+	 * @return string The operator.
+	 */
+	private function operatorName(): string {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return 'system';
+		}
+
+		return $user->getDisplayName();
+
+	}//end operatorName()
+
+	/**
+	 * The totals of a document summary.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The anonymised entities.
+	 *
+	 * @return array{entityCount: int, distinctEntityCount: int, distinctBasesCount: int} The totals.
+	 */
+	private function totalsOf(array $entities): array {
+		$occurrences = 0;
+		foreach ($entities as $entity) {
+			$occurrences += (int)($entity['count'] ?? 0);
+		}
+
+		return [
+			'entityCount' => $occurrences,
+			'distinctEntityCount' => count($entities),
+			'distinctBasesCount' => $this->countDistinctBases(entities: $entities),
+		];
+
+	}//end totalsOf()
 
 	/**
 	 * Count distinct base references across a set of shaped entity rows.

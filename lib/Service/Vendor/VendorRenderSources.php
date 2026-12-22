@@ -184,6 +184,29 @@ class VendorRenderSources {
 	 * @return array{id: string, slug: string, name: string}|null The source.
 	 */
 	private function asSource(mixed $row): ?array {
+		$row = $this->rowArray(row: $row);
+		if ($row === null || $this->offered(row: $row) === false) {
+			return null;
+		}
+
+		$slug = trim((string) ($row['slug'] ?? ''));
+		$name = trim((string) ($row['name'] ?? ''));
+		if ($name === '') {
+			$name = $slug;
+		}
+
+		return ['id' => $this->idOf(row: $row), 'slug' => $slug, 'name' => $name];
+
+	}//end asSource()
+
+	/**
+	 * A row as the array it serialises to, or null when it is neither.
+	 *
+	 * @param mixed $row A row as the register answered it.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private function rowArray(mixed $row): ?array {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 			$row = $row->jsonSerialize();
 		}
@@ -192,23 +215,38 @@ class VendorRenderSources {
 			return null;
 		}
 
-		$self = (array) ($row['@self'] ?? []);
-		$id   = (string) ($self['id'] ?? ($row['id'] ?? ($row['uuid'] ?? '')));
+		return $row;
+
+	}//end rowArray()
+
+	/**
+	 * Whether a row is an enabled document generation source with an id and a slug.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return bool True when the row is offered.
+	 */
+	private function offered(array $row): bool {
 		$slug = trim((string) ($row['slug'] ?? ''));
-		if ($id === '' || $slug === '' || ($row['type'] ?? '') !== self::TYPE) {
-			return null;
+		if ($this->idOf(row: $row) === '' || $slug === '' || ($row['type'] ?? '') !== self::TYPE) {
+			return false;
 		}
 
-		if (($row['isEnabled'] ?? true) === false || ($row['status'] ?? '') === 'disabled') {
-			return null;
-		}
+		return (($row['isEnabled'] ?? true) !== false && ($row['status'] ?? '') !== 'disabled');
 
-		$name = trim((string) ($row['name'] ?? ''));
-		if ($name === '') {
-			$name = $slug;
-		}
+	}//end offered()
 
-		return ['id' => $id, 'slug' => $slug, 'name' => $name];
+	/**
+	 * The id of a row: its @self id, else its id, else its uuid.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string The id, '' when the row has none.
+	 */
+	private function idOf(array $row): string {
+		$self = (array) ($row['@self'] ?? []);
 
-	}//end asSource()
+		return (string) ($self['id'] ?? ($row['id'] ?? ($row['uuid'] ?? '')));
+
+	}//end idOf()
 }//end class

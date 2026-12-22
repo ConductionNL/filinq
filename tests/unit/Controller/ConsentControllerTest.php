@@ -208,7 +208,8 @@ class ConsentControllerTest extends TestCase {
 		);
 		$this->mockCrudService->method('getConsentConfig')
 			->willReturn(['register' => 'reg-1', 'schema' => 'sch-1']);
-		$this->mockCrudService->method('createFromRequest')
+		$this->mockCrudService->expects($this->once())->method('createFromRequest')
+			->with(['documentId' => 'doc-1', 'entityType' => 'PERSON', 'entityText' => 'Anneke Jansen'], 'reg-1', 'sch-1')
 			->willReturn(['id' => 'consent-1', 'wasUpdated' => false]);
 
 		$result = $this->controller->create();
@@ -282,6 +283,11 @@ class ConsentControllerTest extends TestCase {
 				)
 			);
 
+		$this->mockLogger->expects($this->once())->method('info')->with(
+			'Consent creation rejected by a publication-prohibition rule',
+			['ruleUuid' => 'rule-uuid-99', 'ruleName' => 'Witness Protection Rule']
+		);
+
 		$result = $this->controller->create();
 
 		$this->assertInstanceOf(JSONResponse::class, $result);
@@ -345,7 +351,8 @@ class ConsentControllerTest extends TestCase {
 	public function testShowReturns404WhenNotFound(): void {
 		$this->mockCrudService->method('getConsentConfig')
 			->willReturn(['register' => 'reg-1', 'schema' => 'sch-1']);
-		$this->mockCrudService->method('getConsent')
+		$this->mockCrudService->expects($this->once())->method('getConsent')
+			->with('uuid-1', 'reg-1', 'sch-1')
 			->willReturn(null);
 
 		$result = $this->controller->show('uuid-1');
@@ -477,6 +484,30 @@ class ConsentControllerTest extends TestCase {
 		$this->assertSame(expected: 200, actual: $this->controller->update(id: 'uuid-1')->getStatus());
 
 	}//end testUpdateSucceedsForAConsentOfficer()
+
+	/**
+	 * An outcome with an over-long evidence field answers 400 and is never recorded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md
+	 */
+	public function testUpdateWithATooLongFieldAnswers400AndRecordsNothing(): void {
+		$this->mockGroupManager->method('isInGroup')->willReturn(true);
+		$this->mockCrudService->method('getConsentConfig')
+			->willReturn(['register' => 'reg-1', 'schema' => 'sch-1']);
+		$this->mockCrudService->method('getConsent')
+			->willReturn(['id' => 'uuid-1', '@self' => ['owner' => 'owner']]);
+		$this->mockCrudService->expects($this->never())->method('updateConsentStatus');
+		$this->mockRequest->method('getParams')
+			->willReturn(['consentStatus' => 'consent_given', 'entityKey' => str_repeat('k', 51)]);
+
+		$result = $this->controller->update(id: 'uuid-1');
+
+		$this->assertSame(expected: 400, actual: $result->getStatus());
+		$this->assertSame(expected: 'entityKey', actual: $result->getData()['field']);
+
+	}//end testUpdateWithATooLongFieldAnswers400AndRecordsNothing()
 
 	/**
 	 * A refused status move answers 400 with the reason.

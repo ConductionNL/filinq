@@ -173,6 +173,9 @@ class DetectionCatalogueTest extends TestCase {
 		$this->assertSame(['llm', 'llm', 'llm'], array_column($rows, 'detectionMethod'));
 		$this->assertSame([42, 42, 42], array_column($rows, 'fileId'));
 		$this->assertFalse($rows[0]['skipAnonymization']);
+		$this->assertSame([false, false, false], array_column($rows, 'anonymized'));
+		$this->assertSame([0.9, 0.8, 0.8], array_column($rows, 'confidence'));
+		$this->assertSame([3, null, 39], array_column($rows, 'positionEnd'));
 		$this->assertInstanceOf(DateTime::class, $rows[0]['createdAt']);
 	}
 

@@ -74,6 +74,13 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	private const STORAGE_FOLDER = 'DocuDesk/Rendered Reports';
 
 	/**
+	 * The log line of a batch item that failed to render.
+	 *
+	 * @var string
+	 */
+	private const BATCH_ITEM_FAILED = '[ReportRenderService] Batch item {index} failed to render: {msg}';
+
+	/**
 	 * Constructor for ReportRenderService.
 	 *
 	 * @param TemplateSlugResolver $slugResolver Slug resolution.
@@ -118,24 +125,12 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	 */
 	public function render(string $templateSlug, ?string $tenantId, array $data, array $options = []): array {
 		$userId = $this->resolveStorageUser(options: $options);
-		$template = $this->slugResolver->resolveForRenderEndpoint(
-			namespace: self::NAMESPACE,
-			slug: $templateSlug,
-			tenantId: $tenantId
-		);
+		$template = $this->templateFor(slug: $templateSlug, tenantId: $tenantId);
 
 		$pdfBytes = $this->renderOne(job: ['template' => $template, 'options' => $options], data: $data);
 
-		$filename = $this->buildFilename(templateSlug: $templateSlug, extension: 'pdf');
-		$stored = $this->storageService->store(
-			userId: $userId,
-			targetPath: self::STORAGE_FOLDER,
-			filename: $filename,
-			content: $pdfBytes
-		);
-
 		$result = [
-			'documentRef' => (string)$stored['fileId'],
+			'documentRef' => $this->keep(userId: $userId, slug: $templateSlug, extension: 'pdf', content: $pdfBytes),
 			'templateSlug' => $templateSlug,
 			'renderedAt' => date('c'),
 		];
@@ -168,26 +163,14 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		}
 
 		$userId = $this->resolveStorageUser(options: $options);
-		$template = $this->slugResolver->resolveForRenderEndpoint(
-			namespace: self::NAMESPACE,
-			slug: $templateSlug,
-			tenantId: $tenantId
-		);
+		$template = $this->templateFor(slug: $templateSlug, tenantId: $tenantId);
 
 		$batch = $this->zipBatch(
 			job: ['template' => $template, 'templateSlug' => $templateSlug, 'items' => $items, 'options' => $options]
 		);
 
-		$filename = $this->buildFilename(templateSlug: $templateSlug, extension: 'zip');
-		$stored = $this->storageService->store(
-			userId: $userId,
-			targetPath: self::STORAGE_FOLDER,
-			filename: $filename,
-			content: $batch['content']
-		);
-
 		return [
-			'documentRef' => (string)$stored['fileId'],
+			'documentRef' => $this->keep(userId: $userId, slug: $templateSlug, extension: 'zip', content: $batch['content']),
 			'count' => $batch['count'],
 			'failures' => $batch['failures'],
 		];
@@ -215,15 +198,27 @@ class ReportRenderService implements ReportRenderServiceInterface {
 			$zip->close();
 		}
 
-		$zipContent = file_get_contents($tempZipPath);
-		unlink($tempZipPath);
+		return ['content' => $this->readAndRemove(path: $tempZipPath)] + $batch;
+	}//end zipBatch()
 
+	/**
+	 * Read the assembled archive and delete its temporary file.
+	 *
+	 * @param string $path The temporary archive.
+	 *
+	 * @return string The archive's bytes.
+	 *
+	 * @throws Exception Code 500 when the archive cannot be read.
+	 */
+	private function readAndRemove(string $path): string {
+		$zipContent = file_get_contents($path);
+		unlink($path);
 		if ($zipContent === false) {
 			throw new Exception(message: 'Could not read the assembled batch ZIP archive', code: 500);
 		}
 
-		return ['content' => $zipContent] + $batch;
-	}//end zipBatch()
+		return $zipContent;
+	}//end readAndRemove()
 
 	/**
 	 * Render each batch item into the archive; a failing item is logged and reported, not thrown.
@@ -235,28 +230,33 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	 */
 	private function addBatchItems(ZipArchive $zip, array $job): array {
 		$failures = [];
-		$rendered = 0;
 		foreach ($job['items'] as $index => $item) {
 			try {
-				$pdfBytes = $this->renderOne(job: $job, data: (array)($item['data'] ?? []));
-				$entryName = $this->buildFilename(
-					templateSlug: $job['templateSlug'],
-					extension: 'pdf',
-					suffix: (string)($index + 1)
-				);
-				$zip->addFromString($entryName, $pdfBytes);
-				$rendered++;
+				$this->addItem(zip: $zip, job: $job, index: (int) $index, item: (array) $item);
 			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[ReportRenderService] Batch item {index} failed to render: {msg}',
-					context: ['index' => $index, 'msg' => $e->getMessage()]
-				);
+				$this->logger->warning(message: self::BATCH_ITEM_FAILED, context: ['index' => $index, 'msg' => $e->getMessage()]);
 				$failures[] = ['index' => $index, 'error' => $e->getMessage()];
 			}//end try
 		}//end foreach
 
-		return ['count' => $rendered, 'failures' => $failures];
+		return ['count' => (count($job['items']) - count($failures)), 'failures' => $failures];
 	}//end addBatchItems()
+
+	/**
+	 * Render one batch item and add its PDF to the archive.
+	 *
+	 * @param ZipArchive          $zip   The open archive.
+	 * @param array<string,mixed> $job   The batch: template, templateSlug, items, options.
+	 * @param int                 $index The item's position, from 0.
+	 * @param array<string,mixed> $item  The item: data?.
+	 *
+	 * @return void
+	 */
+	private function addItem(ZipArchive $zip, array $job, int $index, array $item): void {
+		$pdfBytes  = $this->renderOne(job: $job, data: (array)($item['data'] ?? []));
+		$entryName = $this->buildFilename(templateSlug: $job['templateSlug'], extension: 'pdf', suffix: (string)($index + 1));
+		$zip->addFromString($entryName, $pdfBytes);
+	}//end addItem()
 
 	/**
 	 * Render one template + data pair to PDF bytes, honouring `outputQuality`.
@@ -273,27 +273,15 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	 */
 	private function renderOne(array $job, array $data): string {
 		$huisstijl = $this->renderPipeline->loadHuisstijl(huisstijlId: ($job['options']['huisstijlId'] ?? null));
-		$renderResult = $this->renderPipeline->renderWithHuisstijl(
-			templateContent: (string)($job['template']['content'] ?? ''),
-			data: $data,
-			huisstijl: $huisstijl
-		);
-
+		$content      = (string)($job['template']['content'] ?? '');
+		$renderResult = $this->renderPipeline->renderWithHuisstijl(templateContent: $content, data: $data, huisstijl: $huisstijl);
 		if ((string)($job['options']['outputQuality'] ?? 'screen') === 'print') {
 			return $this->renderPrintPdf(job: $job, html: $renderResult['html']);
 		}
 
-		$pdfOptions = $this->renderPipeline->buildPdfOptions(
-			template: $job['template'],
-			huisstijl: $huisstijl,
-			options: $job['options']
-		);
+		$pdfOptions = $this->renderPipeline->buildPdfOptions(template: $job['template'], huisstijl: $huisstijl, options: $job['options']);
 
-		return $this->renderPipeline->produceOutput(
-			htmlContent: $renderResult['html'],
-			format: 'pdf',
-			pdfOptions: $pdfOptions
-		);
+		return $this->renderPipeline->produceOutput(htmlContent: $renderResult['html'], format: 'pdf', pdfOptions: $pdfOptions);
 	}//end renderOne()
 
 	/**
@@ -337,21 +325,44 @@ class ReportRenderService implements ReportRenderServiceInterface {
 			return $userId;
 		}
 
-		$default = $this->appConfig->getValueString(
-			app: 'filinq',
-			key: self::CFG_STORAGE_USER,
-			default: ''
-		);
-
+		$default = $this->appConfig->getValueString(app: 'filinq', key: self::CFG_STORAGE_USER, default: '');
 		if ($default !== '') {
 			return $default;
 		}
 
-		throw new Exception(
-			message: 'userId is required (no filinq.report_render_storage_user default is configured)',
-			code: 400
-		);
+		throw new Exception(message: 'userId is required (no filinq.report_render_storage_user default is configured)', code: 400);
 	}//end resolveStorageUser()
+
+	/**
+	 * Resolve the template of a slug for the render endpoint.
+	 *
+	 * @param string      $slug     The template's stable slug.
+	 * @param string|null $tenantId Optional tenant (e.g. school) to prefer.
+	 *
+	 * @return array<string,mixed> The template.
+	 *
+	 * @throws Exception Code 404 if the slug cannot be resolved.
+	 */
+	private function templateFor(string $slug, ?string $tenantId): array {
+		return $this->slugResolver->resolveForRenderEndpoint(namespace: self::NAMESPACE, slug: $slug, tenantId: $tenantId);
+	}//end templateFor()
+
+	/**
+	 * Store a rendered file in the render folder of a user.
+	 *
+	 * @param string $userId    The storage user.
+	 * @param string $slug      The template slug (the file's basename).
+	 * @param string $extension The file extension without the leading dot.
+	 * @param string $content   The file content.
+	 *
+	 * @return string The stored file's id.
+	 */
+	private function keep(string $userId, string $slug, string $extension, string $content): string {
+		$filename = $this->buildFilename(templateSlug: $slug, extension: $extension);
+		$stored   = $this->storageService->store(userId: $userId, targetPath: self::STORAGE_FOLDER, filename: $filename, content: $content);
+
+		return (string)$stored['fileId'];
+	}//end keep()
 
 	/**
 	 * Build a collision-resistant filename for a rendered document.

@@ -158,20 +158,29 @@ class HistoryRanker {
 				continue;
 			}
 
-			$confidence = round($count / $windowSize, 2);
-			$results[] = [
-				'code' => $code,
-				'label' => ($labels[$code] ?? null),
-				'confidence' => $confidence,
-				'rationale' => sprintf(
-					'Booked to %s in %d of the last %d invoices from this supplier',
-					$code,
-					$count,
-					$windowSize
-				),
-			];
+			$results[] = $this->resultOf(code: $code, count: (int) $count, label: ($labels[$code] ?? null), windowSize: $windowSize);
 		}//end foreach
 
 		return $results;
 	}//end buildResults()
+
+	/**
+	 * One ranked suggestion.
+	 *
+	 * @param string      $code       The account code.
+	 * @param int         $count      How often it was booked within the window.
+	 * @param string|null $label      The first-seen label.
+	 * @param int         $windowSize Total bookings considered.
+	 *
+	 * @return array{code: string, label: string|null, confidence: float, rationale: string}
+	 */
+	private function resultOf(string $code, int $count, ?string $label, int $windowSize): array {
+		return [
+			'code' => $code,
+			'label' => $label,
+			'confidence' => round($count / $windowSize, 2),
+			'rationale' => sprintf('Booked to %s in %d of the last %d invoices from this supplier', $code, $count, $windowSize),
+		];
+
+	}//end resultOf()
 }//end class

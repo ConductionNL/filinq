@@ -215,6 +215,7 @@ class FinalDocumentRepositoryReadTest extends TestCase {
 
 		$this->assertSame(expected: ['r-1', 'r-4', 'r-8', 'r-9'], actual: array_column($found, 'uuid'));
 		$this->assertSame(expected: $rows[0], actual: $found[0]);
+		$this->assertSame(expected: [0, 1, 2, 3], actual: array_keys($found), message: 'The records come back as a list.');
 	}//end testFindByDomainGolden()
 
 	/**

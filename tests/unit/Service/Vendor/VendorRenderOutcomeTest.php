@@ -383,7 +383,10 @@ class VendorRenderOutcomeTest extends TestCase {
 	public function testARegisterFailureIsLoggedNotThrown(): void {
 		$this->findThrows = true;
 		$outcome          = $this->outcome();
-		$this->logger->expects(self::once())->method('error');
+		$this->logger->expects(self::once())->method('error')->with(
+			self::anything(),
+			self::callback(static fn (array $context): bool => ($context['jobId'] ?? null) === 'job-1' && ($context['error'] ?? '') !== '')
+		);
 
 		self::assertNull($outcome->settle(jobId: 'job-1', status: 'failed', error: 'x'));
 	}//end testARegisterFailureIsLoggedNotThrown()
@@ -574,6 +577,23 @@ class VendorRenderOutcomeTest extends TestCase {
 		self::assertSame('%PDF early', $this->filed[0][3]);
 		self::assertNull($outcome->settleEarly(jobId: 'job-1'), 'An early outcome is settled once.');
 	}//end testAnEarlyOutcomeIsSettledOnceTheEntryExists()
+
+	/**
+	 * A failed outcome that arrives early keeps its reason.
+	 *
+	 * @return void
+	 */
+	public function testAnEarlyFailureKeepsItsReason(): void {
+		$outcome    = $this->outcome();
+		$this->rows = [];
+		self::assertNull($outcome->settle(jobId: 'job-1', status: 'failed', error: 'vendor said no'));
+
+		$this->rows = [self::pendingWithTarget()];
+		$written    = $outcome->settleEarly(jobId: 'job-1');
+
+		self::assertSame('failed', $written['status']);
+		self::assertStringContainsString('vendor said no', (string) $written['errorMessage']);
+	}//end testAnEarlyFailureKeepsItsReason()
 
 	/**
 	 * A job without a kept outcome settles nothing early.
