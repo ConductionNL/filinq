@@ -73,23 +73,38 @@ class HermiqAgentflowClient {
 	 */
 	public function entities(AgentflowTarget $target, string $text, ?array $entityTypes): mixed {
 		try {
-			$response = $this->clientService->newClient()->post(
-				$target->endpoint,
-				[
-					'json'      => [
-						'agentflow' => $target->agentflow,
-						'input'     => ['text' => $text, 'entityTypes' => $entityTypes],
-					],
-					'timeout'   => $target->timeout,
-					'nextcloud' => ['allow_local_address' => true],
-				]
-			);
+			$body = $this->post(target: $target, text: $text, entityTypes: $entityTypes);
 		} catch (Throwable $e) {
 			throw new RuntimeException('The agentflow could not be reached: '.$e->getMessage(), 0, $e);
 		}
 
-		return self::stateEntities(body: (string) $response->getBody());
+		return self::stateEntities(body: $body);
 	}//end entities()
+
+	/**
+	 * Post the text to the agentflow and return the answer body.
+	 *
+	 * @param AgentflowTarget   $target      The agentflow to call.
+	 * @param string            $text        The text to analyse.
+	 * @param array|null        $entityTypes The entity types to look for, or null.
+	 *
+	 * @return string The answer body.
+	 */
+	private function post(AgentflowTarget $target, string $text, ?array $entityTypes): string {
+		$response = $this->clientService->newClient()->post(
+			$target->endpoint,
+			[
+				'json'      => [
+					'agentflow' => $target->agentflow,
+					'input'     => ['text' => $text, 'entityTypes' => $entityTypes],
+				],
+				'timeout'   => $target->timeout,
+				'nextcloud' => ['allow_local_address' => true],
+			]
+		);
+
+		return (string) $response->getBody();
+	}//end post()
 
 	/**
 	 * The `state.entities` value of an agentflow answer.
