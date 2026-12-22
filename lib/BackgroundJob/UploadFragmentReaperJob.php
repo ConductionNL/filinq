@@ -236,6 +236,10 @@ class UploadFragmentReaperJob extends TimedJob {
 
 		$node = $userFolder->get(self::DOCUMENTS_FOLDER);
 
-		return ($node instanceof Folder) ? $node : null;
+		if ($node instanceof Folder === false) {
+			return null;
+		}
+
+		return $node;
 	}//end existingDocumentsFolder()
 }//end class
