@@ -117,29 +117,38 @@ class AnonymizationController extends Controller {
 		try {
 			$authError = $this->anonymizeRequest->requireAuthenticated();
 			if ($authError !== null) {
-				return new JSONResponse($authError['body'], $authError['status']);
+				return $this->payloadResponse(payload: $authError);
 			}
 
-			$result = $this->services->files->listProcessedFiles();
-
-			return new JSONResponse($result);
+			return new JSONResponse($this->services->files->listProcessedFiles());
 		} catch (\Throwable $e) {
-			$statusCode = 500;
-			if ($e->getCode() >= 400 && $e->getCode() < 600) {
-				$statusCode = $e->getCode();
-			}
-
-			$this->logger->error(
-				'Failed to list processed files: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-			return new JSONResponse(
-				['error' => $this->l10n->t('Failed to list processed files: %s', [$e->getMessage()])],
-				$statusCode
-			);
-		}//end try
+			return $this->listFailedResponse(exception: $e);
+		}
 
 	}//end files()
+
+	/**
+	 * Log a failed listing and answer with its status (an error code the failure carries, else 500).
+	 *
+	 * @param \Throwable $exception The failure.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function listFailedResponse(\Throwable $exception): JSONResponse {
+		$statusCode = 500;
+		if ($exception->getCode() >= 400 && $exception->getCode() < 600) {
+			$statusCode = $exception->getCode();
+		}
+
+		$this->logger->error('Failed to list processed files: ' . $exception->getMessage(), ['exception' => $exception]);
+		return new JSONResponse(
+			['error' => $this->l10n->t('Failed to list processed files: %s', [$exception->getMessage()])],
+			$statusCode
+		);
+
+	}//end listFailedResponse()
 
 	/**
 	 * Upload a file to the user's Filinq folder
@@ -269,34 +278,57 @@ class AnonymizationController extends Controller {
 		try {
 			$authError = $this->anonymizeRequest->requireAuthenticated();
 			if ($authError !== null) {
-				return new JSONResponse($authError['body'], $authError['status']);
+				return $this->payloadResponse(payload: $authError);
 			}
 
 			$accessError = $this->anonymizeRequest->verifyFileAccess(fileId: $fileId);
 			if ($accessError !== null) {
-				return new JSONResponse($accessError['body'], $accessError['status']);
+				return $this->payloadResponse(payload: $accessError);
 			}
 
-			// Default: resume (cached) — reuse existing entities when the file
-			// is unchanged. `force=true` requests an explicit re-analysis.
-			$force = filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN);
-			if ($force === true) {
-				return new JSONResponse($this->services->anonymization->reExtractAndDetectEntities($fileId));
-			}
-
-			return new JSONResponse($this->services->anonymization->extractAndDetectEntities($fileId));
+			return $this->extractResponse(fileId: $fileId);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Failed to extract and detect entities: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-			return new JSONResponse(
-				['error' => $this->l10n->t('Failed to extract and detect entities: %s', [$e->getMessage()])],
-				500
-			);
-		}//end try
+			return $this->extractFailedResponse(exception: $e);
+		}
 
 	}//end extract()
+
+	/**
+	 * Extract the text and detect the entities: resumed (cached) unless `force=true` asks for a re-analysis.
+	 *
+	 * @param int $fileId The Nextcloud file ID.
+	 *
+	 * @return JSONResponse The detection result.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function extractResponse(int $fileId): JSONResponse {
+		$force = filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN);
+		if ($force === true) {
+			return new JSONResponse($this->services->anonymization->reExtractAndDetectEntities($fileId));
+		}
+
+		return new JSONResponse($this->services->anonymization->extractAndDetectEntities($fileId));
+
+	}//end extractResponse()
+
+	/**
+	 * Log an unexpected failure of an extraction and answer 500 with its message.
+	 *
+	 * @param \Throwable $exception The failure.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function extractFailedResponse(\Throwable $exception): JSONResponse {
+		$this->logger->error('Failed to extract and detect entities: ' . $exception->getMessage(), ['exception' => $exception]);
+		return new JSONResponse(
+			['error' => $this->l10n->t('Failed to extract and detect entities: %s', [$exception->getMessage()])],
+			500
+		);
+
+	}//end extractFailedResponse()
 
 	/**
 	 * Anonymize entities in a document
@@ -330,46 +362,70 @@ class AnonymizationController extends Controller {
 
 			// Validate request body BEFORE file-access checks so that malformed
 			// input always yields HTTP 400 regardless of whether the file exists.
-			$params = $this->request->getParams();
+			$params    = $this->request->getParams();
 			$validated = $this->anonymizeRequest->validateBody(params: $params);
 			if ($validated['error'] !== null) {
 				return $this->payloadResponse(payload: $validated['error']);
 			}
 
-			$refusal = $this->accessOrProhibitionRefusal(
-				fileId: $fileId,
-				unredactedEntities: $validated['request']['unredactedEntities']
-			);
-			if ($refusal !== null) {
-				return $this->payloadResponse(payload: $refusal);
-			}
-
-			// Whether a person checked this document is the engine's question
-			// (REQ-RWB-02): OpenRegister's anonymise call refuses it with 409,
-			// which comes back as RedactionNotReviewedException below.
-
-			// Optional `outputFormat`: the per-call value overrides the tenant
-			// default, which itself defaults to 'pdf-only'.
-			$outputFormat = $this->resolveOutputFormat(params: $params);
-			if ($outputFormat === null) {
-				return $this->invalidOutputFormatResponse();
-			}
-
-			// Optional `sanitize`: sanitize the delivered artifact; the per-call
-			// value overrides the tenant default, which itself defaults to false.
-			$sanitize = (new SanitizeChoice(appConfig: $this->appConfig))->resolve(params: $params);
-			if ($sanitize === null) {
-				return new JSONResponse(['error' => $this->l10n->t('Invalid sanitize: must be a boolean')], 400);
-			}
-
-			return $this->runAnonymize(
-				call: new AnonymizeCall(fileId: $fileId, params: $params, request: $validated['request'], outputFormat: $outputFormat, sanitize: $sanitize)
-			);
+			return $this->anonymizeValidated(fileId: $fileId, params: $params, request: $validated['request']);
 		} catch (\Throwable $e) {
 			return $this->anonymizeFailedResponse(exception: $e);
 		}//end try
 
 	}//end anonymize()
+
+	/**
+	 * Run an anonymisation whose body is valid: access and prohibition checks, then the output options.
+	 *
+	 * Whether a person checked this document is the engine's question (REQ-RWB-02): OpenRegister's
+	 * anonymise call refuses it with 409, which comes back as RedactionNotReviewedException.
+	 *
+	 * @param int                  $fileId The Nextcloud file ID.
+	 * @param array<string, mixed> $params The request parameters.
+	 * @param array<string, mixed> $request The validated request.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function anonymizeValidated(int $fileId, array $params, array $request): JSONResponse {
+		$refusal = $this->accessOrProhibitionRefusal(fileId: $fileId, unredactedEntities: $request['unredactedEntities']);
+		if ($refusal !== null) {
+			return $this->payloadResponse(payload: $refusal);
+		}
+
+		return $this->runWithOptions(fileId: $fileId, params: $params, request: $request);
+
+	}//end anonymizeValidated()
+
+	/**
+	 * Resolve the output options and run: per-call `outputFormat` and `sanitize` override the tenant defaults ('pdf-only', false).
+	 *
+	 * @param int                  $fileId  The Nextcloud file ID.
+	 * @param array<string, mixed> $params  The request parameters.
+	 * @param array<string, mixed> $request The validated request.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function runWithOptions(int $fileId, array $params, array $request): JSONResponse {
+		$outputFormat = $this->resolveOutputFormat(params: $params);
+		if ($outputFormat === null) {
+			return $this->invalidOutputFormatResponse();
+		}
+
+		$sanitize = (new SanitizeChoice(appConfig: $this->appConfig))->resolve(params: $params);
+		if ($sanitize === null) {
+			return new JSONResponse(['error' => $this->l10n->t('Invalid sanitize: must be a boolean')], 400);
+		}
+
+		return $this->runAnonymize(
+			call: new AnonymizeCall(fileId: $fileId, params: $params, request: $request, outputFormat: $outputFormat, sanitize: $sanitize)
+		);
+
+	}//end runWithOptions()
 
 	/**
 	 * Log an unexpected failure of a run and answer 500 with its message.
@@ -492,20 +548,15 @@ class AnonymizationController extends Controller {
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	private function conversionFailedResponse(ConversionFailedException $exception, string $outputFormat): JSONResponse {
-		$this->logger->warning(
-			'PDF conversion cascade exhausted; returning 422.',
-			['attempts' => $exception->getAttempts()]
-		);
+		$this->logger->warning('PDF conversion cascade exhausted; returning 422.', ['attempts' => $exception->getAttempts()]);
+		$fallback = $this->l10n->t('Set outputFormat to "preserve" to bypass conversion if you must keep the native format.');
+
 		return new JSONResponse(
 			[
-				'error' => $this->l10n->t(
-					'Conversion to PDF failed; anonymisation rolled back.'
-				),
+				'error' => $this->l10n->t('Conversion to PDF failed; anonymisation rolled back.'),
 				'conversionAttempts' => $exception->getAttempts(),
 				'outputFormat' => $outputFormat,
-				'fallback' => $this->l10n->t(
-					'Set outputFormat to "preserve" to bypass conversion if you must keep the native format.'
-				),
+				'fallback' => $fallback,
 			],
 			422
 		);
@@ -525,10 +576,7 @@ class AnonymizationController extends Controller {
 	 * @spec openspec/changes/archive/2026-10-30-anonymise-asks-for-the-review-mark/tasks.md#task-1
 	 */
 	private function reviewRefusal(RedactionNotReviewedException $refusal): JSONResponse {
-		$this->logger->info(
-			$refusal->getMessage(),
-			['document' => $refusal->getDocument(), 'reason' => $refusal->getReason()]
-		);
+		$this->logger->info($refusal->getMessage(), ['document' => $refusal->getDocument(), 'reason' => $refusal->getReason()]);
 
 		$instruction = $refusal->getInstruction();
 		if ($instruction === '') {
