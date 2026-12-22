@@ -102,29 +102,63 @@ class TemplateMergeFieldService {
 	 */
 	private function printedPaths(array $tokens): array {
 		$paths = [];
-		$inPrint = false;
-		$count = count($tokens);
-		for ($i = 0; $i < $count; $i++) {
-			$token = $tokens[$i];
-			if ($token->test(type: Token::VAR_START_TYPE) === true || $token->test(type: Token::VAR_END_TYPE) === true) {
-				$inPrint = $token->test(type: Token::VAR_START_TYPE);
-				continue;
-			}
-
-			if ($inPrint === false || $this->startsPath(tokens: $tokens, index: $i) === false) {
-				continue;
-			}
-
-			[$path, $next] = $this->readPath(tokens: $tokens, start: $i);
-			$i = $next - 1;
-			$following = $tokens[$next] ?? null;
-			if ($following === null || $this->isSymbol(token: $following, symbols: ['(']) === false) {
+		$flags = $this->printFlags(tokens: $tokens);
+		for ($i = 0; $i < count($tokens); $i++) {
+			[$path, $next] = $this->printedPathAt(tokens: $tokens, index: $i, inPrint: $flags[$i]);
+			$i = ($next - 1);
+			if ($path !== null) {
 				$paths[] = $path;
 			}
 		}
 
 		return $paths;
 	}//end printedPaths()
+
+	/**
+	 * For each token, whether it sits inside a `{{ … }}` print tag.
+	 *
+	 * @param array<int, Token> $tokens The template's tokens.
+	 *
+	 * @return array<int, bool> Whether each token is inside a print tag.
+	 */
+	private function printFlags(array $tokens): array {
+		$flags = [];
+		$inPrint = false;
+		foreach ($tokens as $token) {
+			if ($token->test(type: Token::VAR_START_TYPE) === true || $token->test(type: Token::VAR_END_TYPE) === true) {
+				$inPrint = $token->test(type: Token::VAR_START_TYPE);
+			}
+
+			$flags[] = $inPrint;
+		}
+
+		return $flags;
+
+	}//end printFlags()
+
+	/**
+	 * The variable path that starts at a token, and where reading went on.
+	 *
+	 * @param array<int, Token> $tokens The template's tokens.
+	 * @param int               $index   The token to read from.
+	 * @param bool              $inPrint Whether the token sits inside a print tag.
+	 *
+	 * @return array{0: string|null, 1: int} The path (null when none starts here or it is a call) and the next index.
+	 */
+	private function printedPathAt(array $tokens, int $index, bool $inPrint): array {
+		if ($inPrint === false || $this->startsPath(tokens: $tokens, index: $index) === false) {
+			return [null, ($index + 1)];
+		}
+
+		[$path, $next] = $this->readPath(tokens: $tokens, start: $index);
+		$following = ($tokens[$next] ?? null);
+		if ($following !== null && $this->isSymbol(token: $following, symbols: ['(']) === true) {
+			return [null, $next];
+		}
+
+		return [$path, $next];
+
+	}//end printedPathAt()
 
 	/**
 	 * Whether a path starts at this token: a name that no filter bar or
@@ -160,30 +194,35 @@ class TemplateMergeFieldService {
 	 */
 	public function resolve(array $template, array $data): array {
 		$declared = $this->declaredFields(mergeFields: (array)($template['mergeFields'] ?? []));
-		$paths = array_keys($declared);
-		foreach ($this->paths(content: (string)($template['content'] ?? '')) as $path) {
-			if (isset($declared[$path]) === false) {
-				$paths[] = $path;
-			}
-		}
+		$paths = array_merge(array_keys($declared), array_diff($this->paths(content: (string)($template['content'] ?? '')), array_keys($declared)));
 
 		$fields = [];
-		$complete = true;
 		foreach ($paths as $path) {
-			$value = $this->valueAt(data: $data, path: $path);
-			$filled = $value !== '';
-			$complete = $complete && $filled;
-			$fields[] = [
-				'path'   => $path,
-				'label'  => ($declared[$path]['label'] ?? $path),
-				'source' => ($declared[$path]['source'] ?? ''),
-				'value'  => $value,
-				'filled' => $filled,
-			];
+			$fields[] = $this->fieldOf(path: (string) $path, declared: ($declared[$path] ?? []), value: $this->valueAt(data: $data, path: (string) $path));
 		}
 
-		return ['fields' => $fields, 'complete' => $complete];
+		return ['fields' => $fields, 'complete' => (in_array(false, array_column($fields, 'filled'), true) === false)];
 	}//end resolve()
+
+	/**
+	 * One resolved merge field.
+	 *
+	 * @param string               $path     The variable path.
+	 * @param array<string, mixed> $declared What the template declares for it, [] when nothing.
+	 * @param string               $value    What the data holds at the path.
+	 *
+	 * @return array{path: string, label: string, source: string, value: string, filled: bool} The field.
+	 */
+	private function fieldOf(string $path, array $declared, string $value): array {
+		return [
+			'path'   => $path,
+			'label'  => ($declared['label'] ?? $path),
+			'source' => ($declared['source'] ?? ''),
+			'value'  => $value,
+			'filled' => ($value !== ''),
+		];
+
+	}//end fieldOf()
 
 	/**
 	 * The declared merge fields by path, the first declaration of each path, trimmed;
@@ -197,23 +236,31 @@ class TemplateMergeFieldService {
 		$declared = [];
 		foreach ($mergeFields as $field) {
 			$path = trim((string)(((array)$field)['path'] ?? ''));
-			if ($path === '' || isset($declared[$path]) === true) {
-				continue;
+			if ($path !== '' && isset($declared[$path]) === false) {
+				$declared[$path] = $this->declaredEntry(field: (array) $field, path: $path);
 			}
-
-			$label = trim((string)(((array)$field)['label'] ?? ''));
-			if ($label === '') {
-				$label = $path;
-			}
-
-			$declared[$path] = [
-				'label'  => $label,
-				'source' => trim((string)(((array)$field)['source'] ?? '')),
-			];
 		}
 
 		return $declared;
 	}//end declaredFields()
+
+	/**
+	 * The label and source a template declares for one path.
+	 *
+	 * @param array<string, mixed> $field The declared merge field.
+	 * @param string               $path  Its variable path.
+	 *
+	 * @return array{label: string, source: string} The entry; the label falls back to the path.
+	 */
+	private function declaredEntry(array $field, string $path): array {
+		$label = trim((string)($field['label'] ?? ''));
+		if ($label === '') {
+			$label = $path;
+		}
+
+		return ['label' => $label, 'source' => trim((string)($field['source'] ?? ''))];
+
+	}//end declaredEntry()
 
 	/**
 	 * The names `{% for %}` and `{% set %}` tags bind.
@@ -226,30 +273,37 @@ class TemplateMergeFieldService {
 		$bound = [];
 		$count = count($tokens);
 		for ($i = 0; $i < $count; $i++) {
-			if ($tokens[$i]->test(type: Token::BLOCK_START_TYPE) === false) {
-				continue;
-			}
-
 			$tag = ($tokens[$i + 1] ?? null);
-			if ($tag === null || $tag->test(type: Token::NAME_TYPE, values: ['for', 'set']) === false) {
-				continue;
+			$opens = ($tokens[$i]->test(type: Token::BLOCK_START_TYPE) === true && $tag !== null);
+			if ($opens === true && $tag->test(type: Token::NAME_TYPE, values: ['for', 'set']) === true) {
+				$bound += $this->namesFrom(tokens: $tokens, start: ($i + 2));
 			}
-
-			for ($j = $i + 2; $j < $count; $j++) {
-				$token = $tokens[$j];
-				if ($token->test(type: Token::NAME_TYPE) === true) {
-					$bound[(string)$token->getValue()] = true;
-					continue;
-				}
-
-				if ($this->isSymbol(token: $token, symbols: [',']) === false) {
-					break;
-				}
-			}
-		}//end for
+		}
 
 		return $bound;
 	}//end boundNames()
+
+	/**
+	 * The comma-separated names that follow a `for` or `set` tag.
+	 *
+	 * @param array<int, Token> $tokens The template's tokens.
+	 * @param int               $start  The first token after the tag name.
+	 *
+	 * @return array<string, bool> The names, each mapped to true.
+	 */
+	private function namesFrom(array $tokens, int $start): array {
+		$names = [];
+		for ($j = $start; $j < count($tokens); $j++) {
+			if ($tokens[$j]->test(type: Token::NAME_TYPE) === true) {
+				$names[(string)$tokens[$j]->getValue()] = true;
+			} elseif ($this->isSymbol(token: $tokens[$j], symbols: [',']) === false) {
+				break;
+			}
+		}
+
+		return $names;
+
+	}//end namesFrom()
 
 	/**
 	 * Read a dotted path starting at a name token.
@@ -309,11 +363,24 @@ class TemplateMergeFieldService {
 			return trim((string)$value);
 		}
 
-		if (is_array($value) === true) {
-			$items = array_filter($value, static fn ($item): bool => is_scalar($item) === true && trim((string)$item) !== '');
-			return implode(', ', array_map('strval', $items));
+		return $this->listed(value: $value);
+	}//end valueAt()
+
+	/**
+	 * The filled scalar entries of a list, joined; nothing for a non-list.
+	 *
+	 * @param mixed $value The value at a path.
+	 *
+	 * @return string The entries joined by commas, '' when the value is not an array.
+	 */
+	private function listed(mixed $value): string {
+		if (is_array($value) === false) {
+			return '';
 		}
 
-		return '';
-	}//end valueAt()
+		$items = array_filter($value, static fn ($item): bool => is_scalar($item) === true && trim((string)$item) !== '');
+
+		return implode(', ', array_map('strval', $items));
+
+	}//end listed()
 }//end class
