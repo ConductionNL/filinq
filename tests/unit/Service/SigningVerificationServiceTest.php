@@ -630,4 +630,23 @@ class SigningVerificationServiceTest extends TestCase {
 		return $method->invoke($this->service, $secret);
 	}//end keyIdFor()
 
+
+	/**
+	 * A foreign signature and an unknown reason each get their own plain-language account.
+	 *
+	 * @return void
+	 */
+	public function testForeignAndUnknownReasonsAreExplainedInPlainLanguage(): void {
+		$method = (new ReflectionClass($this->service))->getMethod('account');
+		$method->setAccessible(true);
+
+		$foreign = $method->invoke($this->service, 'unverifiable', 'external-signature-unsupported', 'nothing');
+		$unknown = $method->invoke($this->service, 'unverifiable', 'some-future-reason', 'nothing');
+
+		$this->assertStringContainsString('A signature this instance did not produce.', $foreign['means']);
+		$this->assertSame('external-signature-unsupported', $foreign['reason']);
+		$this->assertSame('Nothing about this signature could be established.', $unknown['means']);
+		$this->assertNull($unknown['keyId']);
+
+	}//end testForeignAndUnknownReasonsAreExplainedInPlainLanguage()
 }//end class

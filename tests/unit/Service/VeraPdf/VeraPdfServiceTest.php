@@ -27,6 +27,7 @@ namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCP\Files\File;
+use OCP\ITempManager;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/WallClockStepBack.php';
@@ -313,4 +314,25 @@ class VeraPdfServiceTest extends TestCase {
 		$this->assertSame(2, $service->validateBytes(bytes: $this->pdf(name: 'pdfa3b-claimed-not-conformant'))['failedRuleCount']);
 
 	}//end testARealVeraPdfAgreesWithTheRecordings()
+	/**
+	 * No temporary file to write the bytes to: the run is refused as failed, not attempted.
+	 *
+	 * @return void
+	 */
+	public function testNoTemporaryFileRefusesTheRunAsFailed(): void {
+		$temp = $this->createMock(ITempManager::class);
+		$temp->method('getTemporaryFile')->willReturn(false);
+		$service = new VeraPdfService(
+			$this->appConfig(),
+			$temp,
+			new \OCA\Filinq\Service\VeraPdf\VeraPdfProcess(),
+			new \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser()
+		);
+
+		$error = $this->failure(fn () => $service->validateBytes(bytes: '%PDF-1.7'));
+
+		self::assertSame(VeraPdfException::REASON_FAILED, $error->getReason());
+		self::assertSame('No temporary file could be written for validation.', $error->getMessage());
+		self::assertSame([['--version']], $this->runs());
+	}//end testNoTemporaryFileRefusesTheRunAsFailed()
 }//end class

@@ -345,4 +345,19 @@ class FlowOperationTriggerTest extends TestCase {
 		$this->assertNull($this->trigger()->trigger($this->ocr(), '\OCP\Files::postCreate', new GenericEvent($file), $this->matcher()));
 
 	}//end testAFileWithoutAnOwnerIsIgnored()
+
+	/**
+	 * An event that carries no node at all queues nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutANodeIsIgnored(): void {
+		$this->runs->expects($this->never())->method('save');
+		$this->jobs->expects($this->never())->method('add');
+
+		$trigger = $this->trigger();
+
+		$this->assertNull($trigger->trigger($this->ocr(), 'customCreate', new \OCP\EventDispatcher\Event(), $this->matcher()));
+
+	}//end testAnEventWithoutANodeIsIgnored()
 }//end class

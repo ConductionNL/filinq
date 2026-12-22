@@ -1305,4 +1305,28 @@ final class SigningTaskListenerTest extends TestCase {
 		$this->completeSequence(finalTask: $final);
 
 	}//end testEverySignerApprovedCompletesTheChain()
+
+	/**
+	 * A first-position task without candidate groups is still announced, with no role.
+	 *
+	 * @return void
+	 */
+	public function testAFirstPositionWithoutCandidateGroupsIsAnnouncedWithoutARole(): void {
+		$this->declareChain(orders: [1, 2]);
+		$this->providerFactory->expects($this->once())->method('getActiveProviderIdentifier')->willReturn('native');
+		$this->dispatcher->expects($this->once())->method('dispatchTyped')
+			->with($this->isInstanceOf(SignerStepPendingEvent::class));
+
+		$first = new Task(
+			uuid: 'task-1',
+			state: 'enabled',
+			candidateGroups: [],
+			objectUuid: self::OWNED_OBJECT,
+			sequenceUuid: 'seq-1',
+			sequencePosition: 1
+		);
+		$this->sequenceTasks->method('forSequence')->willReturn([$first]);
+		$this->listener->handle(new TaskTransitionedEvent(task: $first, previousState: 'available'));
+
+	}//end testAFirstPositionWithoutCandidateGroupsIsAnnouncedWithoutARole()
 }//end class

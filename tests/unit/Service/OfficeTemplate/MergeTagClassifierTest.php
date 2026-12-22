@@ -109,4 +109,16 @@ class MergeTagClassifierTest extends TestCase {
 			$this->assertFalse($classifier->blocks(report: $report));
 		}
 	}//end testOnlyBlockingSeverityBlocksUnknownTags()
+
+	/**
+	 * A property declared as a bare value nests nothing, so a deeper path below it is not judged.
+	 *
+	 * @return void
+	 */
+	public function testAPathBelowABareDeclaredPropertyIsKnown(): void {
+		$report = (new MergeTagClassifier())->report(tags: ['vrij.veld'], properties: ['vrij' => 'string'], severity: 'warning');
+
+		$this->assertSame([['tag' => 'vrij.veld', 'status' => 'known']], $report['tags']);
+		$this->assertSame([], $report['unknown']);
+	}//end testAPathBelowABareDeclaredPropertyIsKnown()
 }//end class
