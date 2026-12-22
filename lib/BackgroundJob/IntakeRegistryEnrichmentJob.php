@@ -79,29 +79,61 @@ class IntakeRegistryEnrichmentJob extends QueuedJob {
 	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-lookup-that-cannot-run-says-why-req-ibr-003
 	 */
 	protected function run(mixed $argument): void {
-		$uuid = '';
-		if (is_array($argument) === true) {
-			$uuid = (string)($argument['uuid'] ?? '');
-		}
-
+		$uuid = $this->uuidOf(argument: $argument);
 		$document = $this->repository->findByUuid(uuid: $uuid);
 		if ($document === null) {
 			$this->logger->warning('IntakeRegistryEnrichmentJob: the intake document is gone', ['uuid' => $uuid]);
 			return;
 		}
 
-		try {
-			$outcome = $this->enrichment->enrich(document: $document);
-		} catch (Throwable $e) {
-			$this->logger->warning('IntakeRegistryEnrichmentJob: the registry lookup failed', ['uuid' => $uuid, 'error' => get_class($e)]);
-			return;
-		}
-
-		if ($outcome['registrySuggestion'] === [] && $outcome['registryLookupNote'] === '') {
+		$outcome = $this->outcomeOf(document: $document, uuid: $uuid);
+		if ($outcome === null) {
 			return;
 		}
 
 		$this->repository->save(document: array_merge($document, $outcome), uuid: $uuid);
 
 	}//end run()
+
+	/**
+	 * The intake document uuid named by the argument, or an empty string.
+	 *
+	 * @param mixed $argument The queued argument.
+	 *
+	 * @return string The uuid.
+	 *
+	 * @spec exclude Helper of run(); the behaviour is specified there.
+	 */
+	private function uuidOf(mixed $argument): string {
+		if (is_array($argument) === true) {
+			return (string) ($argument['uuid'] ?? '');
+		}
+
+		return '';
+	}//end uuidOf()
+
+	/**
+	 * The enrichment worth saving, or null when the lookup failed or found nothing to say.
+	 *
+	 * @param array  $document The intake document.
+	 * @param string $uuid     Its uuid.
+	 *
+	 * @return array|null The fields to merge in.
+	 *
+	 * @spec exclude Helper of run(); the behaviour is specified there.
+	 */
+	private function outcomeOf(array $document, string $uuid): ?array {
+		try {
+			$outcome = $this->enrichment->enrich(document: $document);
+		} catch (Throwable $e) {
+			$this->logger->warning('IntakeRegistryEnrichmentJob: the registry lookup failed', ['uuid' => $uuid, 'error' => get_class($e)]);
+			return null;
+		}
+
+		if ($outcome['registrySuggestion'] === [] && $outcome['registryLookupNote'] === '') {
+			return null;
+		}
+
+		return $outcome;
+	}//end outcomeOf()
 }//end class
