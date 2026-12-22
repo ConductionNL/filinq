@@ -76,26 +76,7 @@ class OfficeSourceGuard {
 	 */
 	public function inspect(string $fileName, string $bytes, int $maxBytes): string {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-		if (in_array($extension, self::MACRO_EXTENSIONS, true) === true) {
-			throw new OfficeSourceRefusedException(
-				message: 'Macro-enabled files cannot be templates.',
-				reason: OfficeSourceRefusedException::REASON_MACRO
-			);
-		}
-
-		if (strlen($bytes) > $maxBytes) {
-			throw new OfficeSourceRefusedException(
-				message: 'The file is larger than the '.$maxBytes.' bytes a template may be.',
-				reason: OfficeSourceRefusedException::REASON_SIZE
-			);
-		}
-
-		if (in_array($extension, ['docx', 'odt'], true) === false) {
-			throw new OfficeSourceRefusedException(
-				message: 'Only DOCX and ODT files can be office templates.',
-				reason: OfficeSourceRefusedException::REASON_TYPE
-			);
-		}
+		$this->refuseUnlessAcceptable(extension: $extension, size: strlen($bytes), maxBytes: $maxBytes);
 
 		$detected = $this->detectedKind(bytes: $bytes);
 		if ($detected !== $extension) {
@@ -107,6 +88,33 @@ class OfficeSourceGuard {
 
 		return $detected;
 	}//end inspect()
+
+	/**
+	 * Refuse a macro-enabled, oversized or non-DOCX/ODT file by name and size.
+	 *
+	 * @param string $extension The lower-cased file extension.
+	 * @param int    $size      The size in bytes.
+	 * @param int    $maxBytes  The largest size allowed.
+	 *
+	 * @return void
+	 *
+	 * @throws OfficeSourceRefusedException When the file may not become a template.
+	 */
+	private function refuseUnlessAcceptable(string $extension, int $size, int $maxBytes): void {
+		$refusal = null;
+		if (in_array($extension, self::MACRO_EXTENSIONS, true) === true) {
+			$refusal = ['Macro-enabled files cannot be templates.', OfficeSourceRefusedException::REASON_MACRO];
+		} else if ($size > $maxBytes) {
+			$refusal = ['The file is larger than the '.$maxBytes.' bytes a template may be.', OfficeSourceRefusedException::REASON_SIZE];
+		} else if (in_array($extension, ['docx', 'odt'], true) === false) {
+			$refusal = ['Only DOCX and ODT files can be office templates.', OfficeSourceRefusedException::REASON_TYPE];
+		}
+
+		if ($refusal !== null) {
+			throw new OfficeSourceRefusedException(message: $refusal[0], reason: $refusal[1]);
+		}
+
+	}//end refuseUnlessAcceptable()
 
 	/**
 	 * Which kind of office file the bytes are.
