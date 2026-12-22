@@ -74,6 +74,13 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	private const STORAGE_FOLDER = 'DocuDesk/Rendered Reports';
 
 	/**
+	 * The log line of a batch item that failed to render.
+	 *
+	 * @var string
+	 */
+	private const BATCH_ITEM_FAILED = '[ReportRenderService] Batch item {index} failed to render: {msg}';
+
+	/**
 	 * Constructor for ReportRenderService.
 	 *
 	 * @param TemplateSlugResolver $slugResolver Slug resolution.
@@ -123,7 +130,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		$pdfBytes = $this->renderOne(job: ['template' => $template, 'options' => $options], data: $data);
 
 		$result = [
-			'documentRef' => $this->keep(userId: $userId, filename: $this->buildFilename(templateSlug: $templateSlug, extension: 'pdf'), content: $pdfBytes),
+			'documentRef' => $this->keep(userId: $userId, slug: $templateSlug, extension: 'pdf', content: $pdfBytes),
 			'templateSlug' => $templateSlug,
 			'renderedAt' => date('c'),
 		];
@@ -163,7 +170,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		);
 
 		return [
-			'documentRef' => $this->keep(userId: $userId, filename: $this->buildFilename(templateSlug: $templateSlug, extension: 'zip'), content: $batch['content']),
+			'documentRef' => $this->keep(userId: $userId, slug: $templateSlug, extension: 'zip', content: $batch['content']),
 			'count' => $batch['count'],
 			'failures' => $batch['failures'],
 		];
@@ -227,7 +234,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 			try {
 				$this->addItem(zip: $zip, job: $job, index: (int) $index, item: (array) $item);
 			} catch (Throwable $e) {
-				$this->logger->warning(message: '[ReportRenderService] Batch item {index} failed to render: {msg}', context: ['index' => $index, 'msg' => $e->getMessage()]);
+				$this->logger->warning(message: self::BATCH_ITEM_FAILED, context: ['index' => $index, 'msg' => $e->getMessage()]);
 				$failures[] = ['index' => $index, 'error' => $e->getMessage()];
 			}//end try
 		}//end foreach
@@ -266,7 +273,8 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	 */
 	private function renderOne(array $job, array $data): string {
 		$huisstijl = $this->renderPipeline->loadHuisstijl(huisstijlId: ($job['options']['huisstijlId'] ?? null));
-		$renderResult = $this->renderPipeline->renderWithHuisstijl(templateContent: (string)($job['template']['content'] ?? ''), data: $data, huisstijl: $huisstijl);
+		$content      = (string)($job['template']['content'] ?? '');
+		$renderResult = $this->renderPipeline->renderWithHuisstijl(templateContent: $content, data: $data, huisstijl: $huisstijl);
 		if ((string)($job['options']['outputQuality'] ?? 'screen') === 'print') {
 			return $this->renderPrintPdf(job: $job, html: $renderResult['html']);
 		}
@@ -342,14 +350,16 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	/**
 	 * Store a rendered file in the render folder of a user.
 	 *
-	 * @param string $userId   The storage user.
-	 * @param string $filename The file name.
-	 * @param string $content  The file content.
+	 * @param string $userId    The storage user.
+	 * @param string $slug      The template slug (the file's basename).
+	 * @param string $extension The file extension without the leading dot.
+	 * @param string $content   The file content.
 	 *
 	 * @return string The stored file's id.
 	 */
-	private function keep(string $userId, string $filename, string $content): string {
-		$stored = $this->storageService->store(userId: $userId, targetPath: self::STORAGE_FOLDER, filename: $filename, content: $content);
+	private function keep(string $userId, string $slug, string $extension, string $content): string {
+		$filename = $this->buildFilename(templateSlug: $slug, extension: $extension);
+		$stored   = $this->storageService->store(userId: $userId, targetPath: self::STORAGE_FOLDER, filename: $filename, content: $content);
 
 		return (string)$stored['fileId'];
 	}//end keep()
