@@ -333,28 +333,42 @@ class ChartCodec {
 	private function validatedSeries(array $rawSeries, int $categoryCount): array {
 		$series = [];
 		foreach ($rawSeries as $position => $entry) {
-			$entry = (array)$entry;
-			$values = array_values((array)($entry['values'] ?? []));
-			if (count($values) !== $categoryCount) {
-				throw new RuntimeException(
-					sprintf(
-						'Series %d has %d value(s) but there are %d categories. '
-						. 'Every series must carry exactly one value per category.',
-						((int)$position + 1),
-						count($values),
-						$categoryCount
-					)
-				);
-			}
-
-			$series[] = [
-				'name' => (string)($entry['name'] ?? sprintf('Series %d', ((int)$position + 1))),
-				'values' => array_map(static fn ($value): float => (float)$value, $values),
-			];
+			$series[] = $this->validatedEntry(entry: (array)$entry, position: (int)$position, categoryCount: $categoryCount);
 		}
 
 		return $series;
 	}//end validatedSeries()
+
+	/**
+	 * Validate one raw series entry against the number of categories.
+	 *
+	 * @param array<string, mixed> $entry         The raw series entry.
+	 * @param int                  $position      Its zero-based position.
+	 * @param int                  $categoryCount The number of categories.
+	 *
+	 * @return array{name: string, values: array<int, float>} The series.
+	 *
+	 * @throws RuntimeException When the series has a different number of values.
+	 */
+	private function validatedEntry(array $entry, int $position, int $categoryCount): array {
+		$values = array_values((array)($entry['values'] ?? []));
+		if (count($values) !== $categoryCount) {
+			throw new RuntimeException(
+				sprintf(
+					'Series %d has %d value(s) but there are %d categories. '
+					. 'Every series must carry exactly one value per category.',
+					($position + 1),
+					count($values),
+					$categoryCount
+				)
+			);
+		}
+
+		return [
+			'name' => (string)($entry['name'] ?? sprintf('Series %d', ($position + 1))),
+			'values' => array_map(static fn ($value): float => (float)$value, $values),
+		];
+	}//end validatedEntry()
 
 	/**
 	 * Build the chart part XML.
