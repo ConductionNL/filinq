@@ -71,6 +71,28 @@ class HistoryRankerTest extends TestCase {
 	}//end tenBookingFixture()
 
 	/**
+	 * A share that is not a round tenth keeps two decimals, and the first-seen label travels with its code.
+	 *
+	 * @return void
+	 */
+	public function testConfidenceKeepsTwoDecimalsAndTheLabel(): void {
+		$result = $this->ranker->rank(
+			bookings: [
+				['accountCode' => '4300', 'accountLabel' => 'Kantoorkosten', 'bookedAt' => '2024-03-15T09:00:00+00:00'],
+				['accountCode' => '4300', 'accountLabel' => 'Kantoorkosten', 'bookedAt' => '2024-02-15T09:00:00+00:00'],
+				['accountCode' => '4200', 'accountLabel' => 'Reiskosten', 'bookedAt' => '2024-01-15T09:00:00+00:00'],
+			]
+		);
+
+		$this->assertSame('4300', $result[0]['code']);
+		$this->assertSame(0.67, $result[0]['confidence']);
+		$this->assertSame('Kantoorkosten', $result[0]['label']);
+		$this->assertSame(0.33, $result[1]['confidence']);
+		$this->assertSame('Reiskosten', $result[1]['label']);
+		$this->assertSame('Booked to 4200 in 1 of the last 3 invoices from this supplier', $result[1]['rationale']);
+	}//end testConfidenceKeepsTwoDecimalsAndTheLabel()
+
+	/**
 	 * @return void
 	 */
 	public function testDominantAccountRankedFirstWithRationale(): void {

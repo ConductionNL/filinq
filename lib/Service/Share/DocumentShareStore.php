@@ -80,21 +80,7 @@ class DocumentShareStore {
 			$uuid = null;
 		}
 
-		try {
-			$stored = $this->normalise(
-				row: $this->objects->resolve()->saveObject(
-					object: $record,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-						uuid: $uuid,
-						actor: new SaveActor(unowned: true)
-					),
-					_rbac: false
-				)
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException('OpenRegister refused the share record: ' . $e->getMessage(), 500, $e);
-		}
+		$stored = $this->write(record: $record, uuid: $uuid);
 
 		if (($stored['uuid'] ?? '') === '' && $uuid !== null) {
 			$stored['uuid'] = $uuid;
@@ -103,6 +89,43 @@ class DocumentShareStore {
 		return $stored;
 
 	}//end save()
+
+	/**
+	 * Write a share record to OpenRegister.
+	 *
+	 * @param array<string, mixed> $record The record.
+	 * @param string|null          $uuid   The record's uuid, or null for a new one.
+	 *
+	 * @return array<string, mixed> The stored record.
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the write.
+	 */
+	private function write(array $record, ?string $uuid): array {
+		try {
+			return $this->normalise(
+				row: $this->objects->resolve()->saveObject(object: $record, options: $this->saveOptions(uuid: $uuid), _rbac: false)
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException('OpenRegister refused the share record: ' . $e->getMessage(), 500, $e);
+		}
+
+	}//end write()
+
+	/**
+	 * The options of a share record write.
+	 *
+	 * @param string|null $uuid The record's uuid, or null for a new one.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(?string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+			uuid: $uuid,
+			actor: new SaveActor(unowned: true)
+		);
+
+	}//end saveOptions()
 
 	/**
 	 * One share record.

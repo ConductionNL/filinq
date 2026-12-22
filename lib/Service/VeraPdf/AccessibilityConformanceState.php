@@ -74,12 +74,7 @@ class AccessibilityConformanceState {
 				$state = self::STATE_CONFORMANT;
 			}
 
-			return [
-				'source' => self::SOURCE_VALIDATOR,
-				'state' => $state,
-				'validated' => true,
-				'validatorAvailable' => $validatorAvailable,
-			];
+			return $this->answer(source: self::SOURCE_VALIDATOR, state: $state, validated: true, validatorAvailable: $validatorAvailable);
 		}
 
 		$state = self::STATE_LOOKS_TAGGED;
@@ -87,12 +82,27 @@ class AccessibilityConformanceState {
 			$state = self::STATE_HEURISTIC_ISSUES;
 		}
 
+		return $this->answer(source: self::SOURCE_HEURISTIC, state: $state, validated: false, validatorAvailable: $validatorAvailable);
+
+	}//end resolve()
+
+	/**
+	 * Shape one surfaced state.
+	 *
+	 * @param string $source             SOURCE_VALIDATOR or SOURCE_HEURISTIC.
+	 * @param string $state              One of the STATE_ constants.
+	 * @param bool   $validated          Whether a validator verdict backs the state.
+	 * @param bool   $validatorAvailable Whether veraPDF can answer now.
+	 *
+	 * @return array{source: string, state: string, validated: bool, validatorAvailable: bool} The state.
+	 */
+	private function answer(string $source, string $state, bool $validated, bool $validatorAvailable): array {
 		return [
-			'source' => self::SOURCE_HEURISTIC,
+			'source' => $source,
 			'state' => $state,
-			'validated' => false,
+			'validated' => $validated,
 			'validatorAvailable' => $validatorAvailable,
 		];
 
-	}//end resolve()
+	}//end answer()
 }//end class

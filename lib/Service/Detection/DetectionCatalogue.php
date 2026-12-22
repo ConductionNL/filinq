@@ -168,6 +168,24 @@ class DetectionCatalogue {
 
 		self::deleteLlmRelations(relationMapper: $relationMapper, fileId: $fileId);
 
+		$rows = $this->relationRows(fileId: $fileId, entities: $entities, entityMapper: $entityMapper);
+		if ($rows !== []) {
+			$relationMapper->insertBatch(rows: $rows);
+		}
+
+		return count($rows);
+	}//end replace()
+
+	/**
+	 * The `llm` relation rows of these entities; one OpenRegister entity per distinct type and value.
+	 *
+	 * @param int                              $fileId       The file.
+	 * @param array<int, array<string, mixed>> $entities     Mapped entities.
+	 * @param mixed                            $entityMapper OpenRegister's GdprEntityMapper.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function relationRows(int $fileId, array $entities, mixed $entityMapper): array {
 		$rows = [];
 		$ids  = [];
 		foreach ($entities as $entity) {
@@ -176,26 +194,35 @@ class DetectionCatalogue {
 				$ids[$key] = $this->entityId(entity: $entity, entityMapper: $entityMapper);
 			}
 
-			$rows[] = [
-				'entityId'          => $ids[$key],
-				'fileId'            => $fileId,
-				'chunkId'           => $entity['chunkId'],
-				'positionStart'     => $entity['positionStart'],
-				'positionEnd'       => $entity['positionEnd'],
-				'confidence'        => $entity['confidence'],
-				'detectionMethod'   => LlmEntityMapper::DETECTION_METHOD,
-				'anonymized'        => false,
-				'skipAnonymization' => false,
-				'createdAt'         => new DateTime(),
-			];
+			$rows[] = self::relationRow(entity: $entity, entityId: $ids[$key], fileId: $fileId);
 		}
 
-		if ($rows !== []) {
-			$relationMapper->insertBatch(rows: $rows);
-		}
+		return $rows;
+	}//end relationRows()
 
-		return count($rows);
-	}//end replace()
+	/**
+	 * One `llm` relation row.
+	 *
+	 * @param array<string, mixed> $entity   The mapped entity.
+	 * @param mixed                $entityId The id of its OpenRegister entity.
+	 * @param int                  $fileId   The file.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function relationRow(array $entity, mixed $entityId, int $fileId): array {
+		return [
+			'entityId'          => $entityId,
+			'fileId'            => $fileId,
+			'chunkId'           => $entity['chunkId'],
+			'positionStart'     => $entity['positionStart'],
+			'positionEnd'       => $entity['positionEnd'],
+			'confidence'        => $entity['confidence'],
+			'detectionMethod'   => LlmEntityMapper::DETECTION_METHOD,
+			'anonymized'        => false,
+			'skipAnonymization' => false,
+			'createdAt'         => new DateTime(),
+		];
+	}//end relationRow()
 
 	/**
 	 * Delete the file's relations the LLM provider wrote; every other relation stays.

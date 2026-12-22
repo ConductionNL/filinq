@@ -95,17 +95,26 @@ class Pdfa3OutputVerifier {
 		try {
 			$report = $this->conformance->checkConversion(bytes: $bytes, origin: $origin, sourceFileId: $sourceFileId);
 		} catch (VeraPdfException $e) {
-			$this->logger->warning(
-				message: '[Pdfa3OutputVerifier] veraPDF gave no verdict on the conversion output',
-				context: ['reason' => $e->getReason(), 'error' => $e->getMessage()]
-			);
-			if ($this->isStrict() === true) {
-				throw $this->refusal(detail: 'veraPDF could not check the output (' . $e->getReason() . ').');
-			}
-
-			return self::SKIPPED;
+			return $this->noVerdict(error: $e);
 		}
 
+		return $this->settled(report: $report, sourceFileId: $sourceFileId);
+
+	}//end verify()
+
+	/**
+	 * Turn a stored report into the verdict.
+	 *
+	 * @param array<string, mixed> $report       The veraPDF report.
+	 * @param int|null             $sourceFileId The converted file.
+	 *
+	 * @return string VERIFIED or NOT_VERIFIED.
+	 *
+	 * @throws Pdfa3ConversionException In strict mode, when the output fails.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-2.5
+	 */
+	private function settled(array $report, ?int $sourceFileId): string {
 		if (($report['stored'] ?? false) === false && $sourceFileId !== null) {
 			$this->logger->warning(message: '[Pdfa3OutputVerifier] the conversion verdict could not be stored', context: ['fileId' => $sourceFileId]);
 		}
@@ -116,7 +125,31 @@ class Pdfa3OutputVerifier {
 
 		return $this->failedOutput(report: $report, sourceFileId: $sourceFileId);
 
-	}//end verify()
+	}//end settled()
+
+	/**
+	 * Handle a conversion output veraPDF gave no verdict on.
+	 *
+	 * @param VeraPdfException $error The failure.
+	 *
+	 * @return string SKIPPED.
+	 *
+	 * @throws Pdfa3ConversionException In strict mode.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-2.5
+	 */
+	private function noVerdict(VeraPdfException $error): string {
+		$this->logger->warning(
+			message: '[Pdfa3OutputVerifier] veraPDF gave no verdict on the conversion output',
+			context: ['reason' => $error->getReason(), 'error' => $error->getMessage()]
+		);
+		if ($this->isStrict() === true) {
+			throw $this->refusal(detail: 'veraPDF could not check the output (' . $error->getReason() . ').');
+		}
+
+		return self::SKIPPED;
+
+	}//end noVerdict()
 
 	/**
 	 * Log an output that fails PDF/A; refuse it in strict mode.

@@ -159,6 +159,20 @@ class ConformanceService implements ConformanceServiceInterface {
 			],
 			verdict: $verdict
 		);
+
+		return $this->keep(report: $report, sourceFileId: $sourceFileId);
+
+	}//end checkConversion()
+
+	/**
+	 * Store a conversion report on its source file, when there is one.
+	 *
+	 * @param array<string, mixed> $report       The report.
+	 * @param int|null             $sourceFileId The file converted, when there is one.
+	 *
+	 * @return array<string, mixed> The report, with `stored` saying whether it was kept.
+	 */
+	private function keep(array $report, ?int $sourceFileId): array {
 		if ($sourceFileId === null || $sourceFileId <= 0) {
 			return $report + ['stored' => false];
 		}
@@ -170,7 +184,7 @@ class ConformanceService implements ConformanceServiceInterface {
 			return $report + ['stored' => false];
 		}
 
-	}//end checkConversion()
+	}//end keep()
 
 	/**
 	 * The reports stored for a file, keyed by subject.

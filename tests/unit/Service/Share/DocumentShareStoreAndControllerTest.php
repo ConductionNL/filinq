@@ -62,6 +62,33 @@ class DocumentShareStoreAndControllerTest extends TestCase {
 		$this->assertSame('u-1', $saved['uuid']);
 	}
 
+	public function testAnUpdateHandsTheGivenUuidToTheWrite(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('saveObject')
+			->with(
+				$this->anything(),
+				$this->callback(static fn (ObjectSaveOptions $options): bool => $options->uuid === 'u-9'),
+				false
+			)
+			->willReturn(['status' => 'revoked']);
+
+		$this->assertSame('u-9', $this->store($objects)->save(['status' => 'revoked'], 'u-9')['uuid']);
+	}
+
+	public function testARefusedWriteIsAServerErrorThatKeepsItsCause(): void {
+		$cause = new RuntimeException('schema missing');
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('saveObject')->willThrowException($cause);
+
+		try {
+			$this->store($objects)->save(['kind' => 'document']);
+			$this->fail('The refusal was swallowed');
+		} catch (RuntimeException $e) {
+			$this->assertSame(500, $e->getCode());
+			$this->assertSame($cause, $e->getPrevious());
+		}
+	}
+
 	public function testARefusedWriteSaysSo(): void {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('saveObject')->willThrowException(new RuntimeException('schema missing'));
