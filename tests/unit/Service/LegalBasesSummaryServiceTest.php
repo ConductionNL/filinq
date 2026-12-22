@@ -438,6 +438,10 @@ class LegalBasesSummaryServiceTest extends TestCase {
 		$summary->method('getId')->willReturn(500);
 		$this->mockPdfWriter->method('saveDossierSummary')->willReturn($summary);
 		$data->expects($this->once())->method('updateDossierConfiguration')->with('d-1', 500);
+		$this->mockLogger->expects($this->once())->method('info')->with(
+			'LegalBasesSummaryService: rendered per-dossier summary',
+			['dossierUuid' => 'd-1', 'summaryFileId' => 500, 'fileCount' => 2, 'totalEntities' => 2]
+		);
 
 		$this->assertSame($summary, $this->serviceOver($data)->renderDossierSummary('d-1'));
 		$this->assertSame(['a.pdf', 'b.pdf'], array_column($captured['rows'], 'filename'));
