@@ -168,6 +168,21 @@ class LlmEntityMapper {
 		$type  = self::requiredText(value: ($item['type'] ?? null), refusal: sprintf('Entity %d has no type.', $index));
 
 		$mappedType = $this->mapType(type: $type);
+
+		return $this->entityOf(value: $value, mappedType: $mappedType, item: $item, defaultConfidence: $defaultConfidence);
+	}//end mapOne()
+
+	/**
+	 * The mapped entity for a validated value and type.
+	 *
+	 * @param string               $value             The entity text.
+	 * @param string               $mappedType        The mapped type.
+	 * @param array<string, mixed> $item              The raw item.
+	 * @param float                $defaultConfidence The confidence when it has no score.
+	 *
+	 * @return array<string, mixed> The mapped entity.
+	 */
+	private function entityOf(string $value, string $mappedType, array $item, float $defaultConfidence): array {
 		[$start, $end] = $this->positions(start: ($item['start'] ?? null), end: ($item['end'] ?? null));
 
 		return [
@@ -179,7 +194,7 @@ class LlmEntityMapper {
 			'confidence'      => $this->confidence(score: ($item['score'] ?? null), defaultConfidence: $defaultConfidence),
 			'detectionMethod' => self::DETECTION_METHOD,
 		];
-	}//end mapOne()
+	}//end entityOf()
 
 	/**
 	 * A non-blank string field of an item.

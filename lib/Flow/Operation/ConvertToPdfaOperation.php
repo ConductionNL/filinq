@@ -207,15 +207,9 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 	private function convertInto(File $file, Folder $folder): array {
 		$intermediate = null;
 		try {
-			$pdfSource = $file;
-			if ($file->getMimeType() !== 'application/pdf') {
-				$this->refuseToReplaceSibling(source: $file);
-				$intermediate = $this->pdf->convertToPdf(source: $file);
-				$pdfSource = $intermediate;
-			}
-
+			$intermediate = $this->intermediatePdf(file: $file);
 			$converted = $this->pdfa->convertExistingPdf(
-				source: $pdfSource,
+				source: ($intermediate ?? $file),
 				metadata: ['title' => pathinfo($file->getName(), PATHINFO_FILENAME)]
 			);
 			$name = $this->uploads->resolveUniqueFileName(folder: $folder, fileName: $this->outputName(source: $file));
@@ -226,6 +220,24 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 		}
 
 	}//end convertInto()
+
+	/**
+	 * The PDF made from a non-PDF source, or null when the source already is a PDF.
+	 *
+	 * @param File $file The source file.
+	 *
+	 * @return File|null The intermediate PDF, or null.
+	 */
+	private function intermediatePdf(File $file): ?File {
+		if ($file->getMimeType() === 'application/pdf') {
+			return null;
+		}
+
+		$this->refuseToReplaceSibling(source: $file);
+
+		return $this->pdf->convertToPdf(source: $file);
+
+	}//end intermediatePdf()
 
 	/**
 	 * The success outcome, summarising the PDF/A copy.
