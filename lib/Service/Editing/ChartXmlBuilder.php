@@ -90,32 +90,80 @@ class ChartXmlBuilder {
 	 * @spec openspec/specs/document-chart-embedding/spec.md
 	 */
 	public function build(array $chart): string {
-		$element = self::TYPES[$chart['type']];
-
-		$series = '';
-		foreach ($chart['series'] as $index => $entry) {
-			$series .= $this->buildSeries(index: (int)$index, entry: $entry, categories: $chart['categories']);
-		}
-
-		$body = sprintf('<%s>', $element) . self::groupingXml(type: $chart['type']) . '<c:varyColors val="0"/>' . $series;
-
-		$axes = '';
-		if (in_array($chart['type'], self::AXIAL_TYPES, true) === true) {
-			$body .= sprintf('<c:axId val="%d"/><c:axId val="%d"/>', self::CAT_AXIS_ID, self::VAL_AXIS_ID);
-			$axes = $this->buildAxes();
-		}
-
-		$body .= sprintf('</%s>', $element);
-
 		$title = $this->titleXml(title: (string)$chart['title']);
 
 		return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 			. '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
 			. 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
 			. 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-			. '<c:chart>' . $title . '<c:plotArea><c:layout/>' . $body . $axes . '</c:plotArea>'
+			. '<c:chart>' . $title . '<c:plotArea><c:layout/>' . $this->plotXml(chart: $chart) . '</c:plotArea>'
 			. '<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>';
 	}//end build()
+
+	/**
+	 * The plot element for the chart type, followed by its axes when the type has any.
+	 *
+	 * @param array $chart The validated chart definition.
+	 *
+	 * @return string The plot XML.
+	 */
+	private function plotXml(array $chart): string {
+		$element = self::TYPES[$chart['type']];
+
+		return sprintf('<%s>', $element)
+			. self::groupingXml(type: $chart['type'])
+			. '<c:varyColors val="0"/>'
+			. $this->allSeriesXml(chart: $chart)
+			. $this->axisIdsXml(type: $chart['type'])
+			. sprintf('</%s>', $element)
+			. $this->axesXml(type: $chart['type']);
+	}//end plotXml()
+
+	/**
+	 * The axis references inside the plot element, or '' for a type without axes.
+	 *
+	 * @param string $type The chart type.
+	 *
+	 * @return string The axis id XML.
+	 */
+	private function axisIdsXml(string $type): string {
+		if (in_array($type, self::AXIAL_TYPES, true) === false) {
+			return '';
+		}
+
+		return sprintf('<c:axId val="%d"/><c:axId val="%d"/>', self::CAT_AXIS_ID, self::VAL_AXIS_ID);
+	}//end axisIdsXml()
+
+	/**
+	 * The axis definitions after the plot element, or '' for a type without axes.
+	 *
+	 * @param string $type The chart type.
+	 *
+	 * @return string The axes XML.
+	 */
+	private function axesXml(string $type): string {
+		if (in_array($type, self::AXIAL_TYPES, true) === false) {
+			return '';
+		}
+
+		return $this->buildAxes();
+	}//end axesXml()
+
+	/**
+	 * Every series element of the chart, in order.
+	 *
+	 * @param array $chart The validated chart definition.
+	 *
+	 * @return string The series XML.
+	 */
+	private function allSeriesXml(array $chart): string {
+		$series = '';
+		foreach ($chart['series'] as $index => $entry) {
+			$series .= $this->buildSeries(index: (int)$index, entry: $entry, categories: $chart['categories']);
+		}
+
+		return $series;
+	}//end allSeriesXml()
 
 	/**
 	 * The grouping elements a chart type carries: a clustered column bar, a standard line, nothing else.
@@ -167,44 +215,79 @@ class ChartXmlBuilder {
 	 * @return string The series XML.
 	 */
 	private function buildSeries(int $index, array $entry, array $categories): string {
-		$catPoints = '';
-		foreach ($categories as $position => $label) {
-			$catPoints .= sprintf(
-				'<c:pt idx="%d"><c:v>%s</c:v></c:pt>',
-				(int)$position,
-				$this->escape(value: (string)$label)
-			);
-		}
+		$column = chr((66 + $index));
 
-		$valPoints = '';
-		foreach ($entry['values'] as $position => $value) {
-			$valPoints .= sprintf('<c:pt idx="%d"><c:v>%s</c:v></c:pt>', (int)$position, (string)$value);
-		}
-
-		$count = count($categories);
-
-		// The `c:f` formula references a sheet that does not exist in this package,
-		// which is legal: suites render from the cache and only consult the formula
-		// when a user asks to edit the data. The reference is kept because omitting
-		// it makes some readers treat the series as having no source at all.
 		return sprintf(
-			'<c:ser><c:idx val="%1$d"/><c:order val="%1$d"/>'
-			. '<c:tx><c:strRef><c:f>Sheet1!$%2$s$1</c:f><c:strCache><c:ptCount val="1"/>'
-			. '<c:pt idx="0"><c:v>%3$s</c:v></c:pt></c:strCache></c:strRef></c:tx>'
-			. '<c:cat><c:strRef><c:f>Sheet1!$A$2:$A$%4$d</c:f><c:strCache><c:ptCount val="%5$d"/>%6$s'
-			. '</c:strCache></c:strRef></c:cat>'
-			. '<c:val><c:numRef><c:f>Sheet1!$%2$s$2:$%2$s$%4$d</c:f><c:numCache>'
-			. '<c:formatCode>General</c:formatCode><c:ptCount val="%5$d"/>%7$s</c:numCache></c:numRef></c:val>'
-			. '</c:ser>',
+			'<c:ser><c:idx val="%1$d"/><c:order val="%1$d"/>%2$s%3$s%4$s</c:ser>',
 			$index,
-			chr((66 + $index)),
-			$this->escape(value: $entry['name']),
-			($count + 1),
-			$count,
-			$catPoints,
-			$valPoints
+			$this->seriesNameXml(column: $column, name: $entry['name']),
+			$this->seriesCategoriesXml(categories: $categories),
+			$this->seriesValuesXml(column: $column, values: $entry['values'], rows: (count($categories) + 1))
 		);
 	}//end buildSeries()
+
+	/**
+	 * The series name element.
+	 *
+	 * The `c:f` formula references a sheet that does not exist in this package,
+	 * which is legal: suites render from the cache and only consult the formula
+	 * when a user asks to edit the data. The reference is kept because omitting
+	 * it makes some readers treat the series as having no source at all.
+	 *
+	 * @param string $column The worksheet column letter the series would sit in.
+	 * @param string $name   The series name.
+	 *
+	 * @return string The name XML.
+	 */
+	private function seriesNameXml(string $column, string $name): string {
+		return sprintf(
+			'<c:tx><c:strRef><c:f>Sheet1!$%1$s$1</c:f><c:strCache><c:ptCount val="1"/>'
+			. '<c:pt idx="0"><c:v>%2$s</c:v></c:pt></c:strCache></c:strRef></c:tx>',
+			$column,
+			$this->escape(value: $name)
+		);
+	}//end seriesNameXml()
+
+	/**
+	 * The series category element, with its cached labels.
+	 *
+	 * @param array $categories The category labels.
+	 *
+	 * @return string The category XML.
+	 */
+	private function seriesCategoriesXml(array $categories): string {
+		$points = $this->pointsXml(items: $categories);
+
+		return sprintf(
+			'<c:cat><c:strRef><c:f>Sheet1!$A$2:$A$%1$d</c:f><c:strCache><c:ptCount val="%2$d"/>%3$s'
+			. '</c:strCache></c:strRef></c:cat>',
+			(count($categories) + 1),
+			count($categories),
+			$points
+		);
+	}//end seriesCategoriesXml()
+
+	/**
+	 * The series value element, with its cached numbers.
+	 *
+	 * @param string $column The worksheet column letter the series would sit in.
+	 * @param array  $values The series values.
+	 * @param int    $rows   The last worksheet row (the category count plus the header row).
+	 *
+	 * @return string The value XML.
+	 */
+	private function seriesValuesXml(string $column, array $values, int $rows): string {
+		$points = $this->pointsXml(items: $values);
+
+		return sprintf(
+			'<c:val><c:numRef><c:f>Sheet1!$%1$s$2:$%1$s$%2$d</c:f><c:numCache>'
+			. '<c:formatCode>General</c:formatCode><c:ptCount val="%3$d"/>%4$s</c:numCache></c:numRef></c:val>',
+			$column,
+			$rows,
+			($rows - 1),
+			$points
+		);
+	}//end seriesValuesXml()
 
 	/**
 	 * Build the category and value axes.
@@ -221,6 +304,36 @@ class ChartXmlBuilder {
 			self::VAL_AXIS_ID
 		);
 	}//end buildAxes()
+
+	/**
+	 * The cached points for a list, one per entry.
+	 *
+	 * @param array $items The labels or numbers.
+	 *
+	 * @return string The points XML.
+	 */
+	private function pointsXml(array $items): string {
+		return implode(
+			'',
+			array_map(
+				fn (int|string $position, mixed $item): string => $this->pointXml(position: $position, value: (string)$item),
+				array_keys($items),
+				$items
+			)
+		);
+	}//end pointsXml()
+
+	/**
+	 * One cached point.
+	 *
+	 * @param int|string $position The zero-based point index.
+	 * @param string     $value    The point value, escaped here.
+	 *
+	 * @return string The point XML.
+	 */
+	private function pointXml(int|string $position, string $value): string {
+		return sprintf('<c:pt idx="%d"><c:v>%s</c:v></c:pt>', (int)$position, $this->escape(value: $value));
+	}//end pointXml()
 
 	/**
 	 * XML-escape a value.
