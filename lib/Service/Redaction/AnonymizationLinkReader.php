@@ -186,20 +186,7 @@ class AnonymizationLinkReader {
 			return null;
 		}
 
-		try {
-			$entity = $this->objectResolver->resolve()->find(
-				id: $linkId,
-				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
-			);
-		} catch (Throwable $e) {
-			$this->logger->info(
-				message: '[AnonymizationLinkReader] no readable link under this id',
-				context: ['linkId' => $linkId, 'error' => $e->getMessage()]
-			);
-
-			return null;
-		}
-
+		$entity = $this->readable(linkId: $linkId);
 		if ($entity === null) {
 			return null;
 		}
@@ -212,6 +199,30 @@ class AnonymizationLinkReader {
 		return $link;
 
 	}//end byId()
+
+	/**
+	 * Read one link as the caller; null when it is missing or unreadable (logged).
+	 *
+	 * @param string $linkId The link uuid.
+	 *
+	 * @return mixed The stored row, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.1
+	 */
+	private function readable(string $linkId): mixed {
+		try {
+			$options = new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA);
+			return $this->objectResolver->resolve()->find(id: $linkId, options: $options);
+		} catch (Throwable $e) {
+			$this->logger->info(
+				message: '[AnonymizationLinkReader] no readable link under this id',
+				context: ['linkId' => $linkId, 'error' => $e->getMessage()]
+			);
+
+			return null;
+		}
+
+	}//end readable()
 
 	/**
 	 * The link rows matching a filter; null when the read fails (logged).
