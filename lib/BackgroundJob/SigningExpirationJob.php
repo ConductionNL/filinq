@@ -105,26 +105,13 @@ class SigningExpirationJob extends TimedJob {
 	 * @spec openspec/changes/document-signing/tasks.md#task-1
 	 */
 	protected function run(mixed $argument): void {
-		$this->logger->info(
-			'[SigningExpirationJob] Starting deadline enforcement check',
-			['argument' => $argument]
-		);
+		$this->logger->info('[SigningExpirationJob] Starting deadline enforcement check', ['argument' => $argument]);
 
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			$this->logger->warning('[SigningExpirationJob] OpenRegister not available, skipping');
+		$sweep = $this->openSweep();
+		if ($sweep === null) {
 			return;
 		}
 
-		$register = $this->config->getValueString('filinq', 'signingRequest_register', '');
-		$schema = $this->config->getValueString('filinq', 'signingRequest_schema', '');
-
-		if ($register === '' || $schema === '') {
-			$this->logger->info('[SigningExpirationJob] Signing register/schema not configured, skipping');
-			return;
-		}
-
-		$sweep = ['now' => new DateTimeImmutable(), 'objectService' => $objectService, 'register' => $register, 'schema' => $schema];
 		$expired = 0;
 		foreach (['PENDING', 'IN_PROGRESS'] as $status) {
 			$expired += $this->expireStatus(status: $status, sweep: $sweep);
@@ -133,6 +120,28 @@ class SigningExpirationJob extends TimedJob {
 		$this->logger->info('[SigningExpirationJob] Done. Expired ' . $expired . ' request(s).');
 
 	}//end run()
+
+	/**
+	 * The sweep to run (now, objectService, register, schema), or null when it cannot run.
+	 *
+	 * @return array<string, mixed>|null The sweep, or null when OpenRegister or the signing register is missing.
+	 */
+	private function openSweep(): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			$this->logger->warning('[SigningExpirationJob] OpenRegister not available, skipping');
+			return null;
+		}
+
+		$register = $this->config->getValueString('filinq', 'signingRequest_register', '');
+		$schema = $this->config->getValueString('filinq', 'signingRequest_schema', '');
+		if ($register === '' || $schema === '') {
+			$this->logger->info('[SigningExpirationJob] Signing register/schema not configured, skipping');
+			return null;
+		}
+
+		return ['now' => new DateTimeImmutable(), 'objectService' => $objectService, 'register' => $register, 'schema' => $schema];
+	}//end openSweep()
 
 	/**
 	 * Expire the overdue requests of one status.
@@ -145,31 +154,45 @@ class SigningExpirationJob extends TimedJob {
 	private function expireStatus(string $status, array $sweep): int {
 		$expired = 0;
 		try {
-			$results = $sweep['objectService']->findAll(
-				[
-					'filters' => [
-						'register' => $sweep['register'],
-						'schema' => $sweep['schema'],
-						'status' => $status,
-					],
-				],
-				_rbac: false
-			);
-
-			foreach ($results as $result) {
+			foreach ($this->requestsWithStatus(status: $status, sweep: $sweep) as $result) {
 				if ($this->maybeExpire(request: $this->normaliseResult(result: $result), sweep: $sweep) === true) {
 					$expired++;
 				}
 			}
 		} catch (Exception $e) {
-			$this->logger->error(
-				'[SigningExpirationJob] Failed to process status ' . $status . ': ' . $e->getMessage(),
-				['exception' => $e]
-			);
-		}//end try
+			$this->logSweepFailure(status: $status, error: $e);
+		}
 
 		return $expired;
 	}//end expireStatus()
+
+	/**
+	 * Every signing request that has the given status.
+	 *
+	 * @param string               $status The request status.
+	 * @param array<string, mixed> $sweep  The sweep: objectService, register, schema.
+	 *
+	 * @return iterable<mixed> The rows OpenRegister returned.
+	 */
+	private function requestsWithStatus(string $status, array $sweep): iterable {
+		$filters = ['register' => $sweep['register'], 'schema' => $sweep['schema'], 'status' => $status];
+		return $sweep['objectService']->findAll(['filters' => $filters], _rbac: false);
+	}//end requestsWithStatus()
+
+	/**
+	 * Log that the sweep of one status failed.
+	 *
+	 * @param string    $status The request status being swept.
+	 * @param Exception $error  What failed.
+	 *
+	 * @return void
+	 */
+	private function logSweepFailure(string $status, Exception $error): void {
+		$this->logger->error(
+			'[SigningExpirationJob] Failed to process status ' . $status . ': ' . $error->getMessage(),
+			['exception' => $error]
+		);
+	}//end logSweepFailure()
 
 	/**
 	 * Normalise one findAll() result row into a plain associative array
@@ -198,22 +221,8 @@ class SigningExpirationJob extends TimedJob {
 	 * @return bool True when the request expired.
 	 */
 	private function maybeExpire(array $request, array $sweep): bool {
-		$deadline = $request['deadline'] ?? '';
-		if ($deadline === '') {
-			return false;
-		}
-
-		// Deadlines are persisted as ISO-8601/ATOM strings, which the
-		// DateTimeImmutable constructor parses natively; it also accepts the
-		// looser formats older records may carry, so it covers both the strict
-		// and the lenient path in one step. An unparseable value throws, and
-		// the caller's try/catch turns that into a logged, non-fatal skip.
-		if (new DateTimeImmutable($deadline) > $sweep['now']) {
-			return false;
-		}
-
 		$requestId = (string)($request['id'] ?? $request['uuid'] ?? '');
-		if ($requestId === '') {
+		if ($this->isOverdue(request: $request, now: $sweep['now']) === false || $requestId === '') {
 			return false;
 		}
 
@@ -231,6 +240,29 @@ class SigningExpirationJob extends TimedJob {
 		return true;
 
 	}//end maybeExpire()
+
+	/**
+	 * Whether the request has a deadline and it has passed.
+	 *
+	 * Deadlines are persisted as ISO-8601/ATOM strings, which the
+	 * DateTimeImmutable constructor parses natively; it also accepts the
+	 * looser formats older records may carry, so it covers both the strict
+	 * and the lenient path in one step. An unparseable value throws, and
+	 * the caller's try/catch turns that into a logged, non-fatal skip.
+	 *
+	 * @param array<string, mixed> $request The signing request data.
+	 * @param DateTimeImmutable    $now     The moment of the sweep.
+	 *
+	 * @return bool True when the deadline is set and not after now.
+	 */
+	private function isOverdue(array $request, DateTimeImmutable $now): bool {
+		$deadline = $request['deadline'] ?? '';
+		if ($deadline === '') {
+			return false;
+		}
+
+		return new DateTimeImmutable($deadline) <= $now;
+	}//end isOverdue()
 
 	/**
 	 * Save the request as EXPIRED and take its still-PENDING signers with it.
@@ -292,18 +324,7 @@ class SigningExpirationJob extends TimedJob {
 	private function auditExpiry(array $request, array $sweep): void {
 		$requestId = (string)($request['id'] ?? $request['uuid'] ?? '');
 		try {
-			$this->auditService->logEvent(
-				event: new SigningAuditEvent(
-					request: new SigningAuditSubject(
-						id: $requestId,
-						signatureLevel: (string)($request['signatureLevel'] ?? ''),
-						provider: (string)($request['provider'] ?? '')
-					),
-					action: 'EXPIRED',
-					actor: new SigningAuditActor(userId: 'system', displayName: 'System', ipAddress: '127.0.0.1'),
-					metadata: ['deadline' => $request['deadline'], 'expiredAt' => $sweep['now']->format(DateTimeInterface::ATOM)]
-				)
-			);
+			$this->auditService->logEvent(event: $this->expiredEvent(request: $request, requestId: $requestId, now: $sweep['now']));
 		} catch (Exception $e) {
 			$this->logger->error(
 				'[SigningExpirationJob] Failed to log audit event for ' . $requestId . ': ' . $e->getMessage()
@@ -311,4 +332,27 @@ class SigningExpirationJob extends TimedJob {
 		}
 
 	}//end auditExpiry()
+
+	/**
+	 * The audit event of an expired request.
+	 *
+	 * @param array<string, mixed> $request   The expired request.
+	 * @param string               $requestId Its id.
+	 * @param DateTimeImmutable    $now       The moment of the sweep.
+	 *
+	 * @return SigningAuditEvent The event.
+	 */
+	private function expiredEvent(array $request, string $requestId, DateTimeImmutable $now): SigningAuditEvent {
+		$subject = new SigningAuditSubject(
+			id: $requestId,
+			signatureLevel: (string)($request['signatureLevel'] ?? ''),
+			provider: (string)($request['provider'] ?? '')
+		);
+		return new SigningAuditEvent(
+			request: $subject,
+			action: 'EXPIRED',
+			actor: new SigningAuditActor(userId: 'system', displayName: 'System', ipAddress: '127.0.0.1'),
+			metadata: ['deadline' => $request['deadline'], 'expiredAt' => $now->format(DateTimeInterface::ATOM)]
+		);
+	}//end expiredEvent()
 }//end class
