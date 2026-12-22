@@ -386,6 +386,7 @@ class VendorRenderServiceTest extends TestCase {
 			['id' => 'src-4', 'slug' => 'down', 'type' => 'documentGeneration', 'status' => 'disabled'],
 			['id' => 'src-5', 'slug' => 'zgw', 'type' => 'api'],
 			['id' => 'src-6', 'slug' => '', 'type' => 'documentGeneration'],
+			['uuid' => 'src-7', 'slug' => 'byuuid', 'name' => 'ByUuid', 'type' => 'documentGeneration'],
 			['slug' => 'no-id', 'type' => 'documentGeneration'],
 			'not a row',
 		];
@@ -395,6 +396,7 @@ class VendorRenderServiceTest extends TestCase {
 			expected: [
 				['id' => 'src-1', 'slug' => 'smartdocuments', 'name' => 'SmartDocuments'],
 				['id' => 'src-2', 'slug' => 'xential', 'name' => 'xential'],
+				['id' => 'src-7', 'slug' => 'byuuid', 'name' => 'ByUuid'],
 			],
 			actual: $sources->active()
 		);

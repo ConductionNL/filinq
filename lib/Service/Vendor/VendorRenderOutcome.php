@@ -150,25 +150,40 @@ class VendorRenderOutcome {
 		}
 
 		try {
-			$entry = $this->pendingEntry(jobId: $jobId);
-			if ($entry === null) {
-				// Another app's job, or one filinq has not recorded yet.
-				$this->keepEarly(jobId: $jobId, outcome: ['status' => $status, 'error' => $error, 'document' => $document]);
-				return null;
-			}
-
-			$settled = $this->apply(entry: $entry, status: $status, error: $error, document: $document);
-			$this->announce(settled: $settled, document: $document);
-			return $settled;
+			return $this->settleKnown(jobId: $jobId, status: $status, error: $error, document: $document);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: 'Could not settle vendor render {jobId}: {error}',
-				context: ['jobId' => $jobId, 'error' => $e->getMessage()]
-			);
+			$this->logger->error(message: 'Could not settle vendor render {jobId}: {error}', context: ['jobId' => $jobId, 'error' => $e->getMessage()]);
 			return null;
-		}//end try
+		}
 
 	}//end settle()
+
+	/**
+	 * Settle the pending entry of a job, or keep the outcome until the entry exists.
+	 *
+	 * @param string $jobId    The integriq job id.
+	 * @param string $status   The outcome integriq reports.
+	 * @param string $error    Why there is no document, '' when there is one.
+	 * @param string $document The rendered document, '' when there is none.
+	 *
+	 * @return array<string, mixed>|null The entry as written, or null when nothing was written.
+	 *
+	 * @throws Throwable When the entry cannot be read or written.
+	 */
+	private function settleKnown(string $jobId, string $status, string $error, string $document): ?array {
+		$entry = $this->pendingEntry(jobId: $jobId);
+		if ($entry === null) {
+			// Another app's job, or one filinq has not recorded yet.
+			$this->keepEarly(jobId: $jobId, outcome: ['status' => $status, 'error' => $error, 'document' => $document]);
+			return null;
+		}
+
+		$settled = $this->apply(entry: $entry, status: $status, error: $error, document: $document);
+		$this->announce(settled: $settled, document: $document);
+
+		return $settled;
+
+	}//end settleKnown()
 
 	/**
 	 * Settle a job whose outcome arrived before its pending entry was written.
@@ -280,10 +295,7 @@ class VendorRenderOutcome {
 	private function file(array $entry, string $document): array {
 		$userId = trim((string) ($entry['generatedBy'] ?? ''));
 		if ($userId === '') {
-			return $this->write(
-				entry: $entry,
-				fields: ['status' => self::STATUS_FAILED, 'errorMessage' => 'The vendor rendered the document, but the render names no user to file it for.']
-			);
+			return $this->failed(entry: $entry, message: 'The vendor rendered the document, but the render names no user to file it for.');
 		}
 
 		[$folder, $name] = self::targetOf(entry: $entry);
@@ -291,23 +303,25 @@ class VendorRenderOutcome {
 		try {
 			$stored = $this->storage->store(userId: $userId, targetPath: $folder, filename: $name, content: $document);
 		} catch (Throwable $e) {
-			return $this->write(
-				entry: $entry,
-				fields: ['status' => self::STATUS_FAILED, 'errorMessage' => 'The vendor rendered the document, but it could not be filed: ' . $e->getMessage()]
-			);
+			return $this->failed(entry: $entry, message: 'The vendor rendered the document, but it could not be filed: ' . $e->getMessage());
 		}
 
-		return $this->write(
-			entry: $entry,
-			fields: [
-				'status' => self::STATUS_GENERATED,
-				'errorMessage' => null,
-				'fileId' => $stored['fileId'],
-				'filePath' => $stored['path'],
-			]
-		);
+		return $this->write(entry: $entry, fields: ['status' => self::STATUS_GENERATED, 'errorMessage' => null, 'fileId' => $stored['fileId'], 'filePath' => $stored['path']]);
 
 	}//end file()
+
+	/**
+	 * Write an entry as failed to file.
+	 *
+	 * @param array<string, mixed> $entry   The pending entry.
+	 * @param string               $message Why filing failed.
+	 *
+	 * @return array<string, mixed> The entry as written.
+	 */
+	private function failed(array $entry, string $message): array {
+		return $this->write(entry: $entry, fields: ['status' => self::STATUS_FAILED, 'errorMessage' => $message]);
+
+	}//end failed()
 
 	/**
 	 * Where a rendered document is filed: the entry's folder and name, or the defaults.
