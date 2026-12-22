@@ -133,31 +133,34 @@ class FlowOperationTrigger {
 	 */
 	private function queue(AbstractFileOperation $operation, string $eventName, Event $event, IRuleMatcher $ruleMatcher): ?string {
 		$file = $this->fileOf(event: $event);
-		if ($file === null) {
-			// Folders and non-file entities are not Filinq's business.
-			return null;
-		}
-
 		$flows = $ruleMatcher->getFlows(false);
-		if ($flows === []) {
-			return null;
+		$run = null;
+		if ($file !== null && $flows !== []) {
+			// Folders and non-file entities are not Filinq's business.
+			$run = $this->runOf(operation: $operation, eventName: $eventName, file: $file);
 		}
 
-		$run = $this->runOf(operation: $operation, eventName: $eventName, file: $file);
-		if ($run === null) {
-			return null;
-		}
-
-		$fileId = (int) $run['fileId'];
-		if ($this->skippedAsOwnOutput(run: $run) === true
-			|| $this->runs->hasRunInFlight(operation: $operation->key(), fileId: $fileId) === true
-		) {
+		if ($run === null || $this->isDuplicate(operation: $operation, run: $run) === true) {
 			return null;
 		}
 
 		return $this->enqueue(operation: $operation, run: $run, flows: $flows);
 
 	}//end queue()
+
+	/**
+	 * Whether the run is Filinq's own output or the operation already runs for the file.
+	 *
+	 * @param AbstractFileOperation $operation The operation.
+	 * @param array<string, mixed>  $run       The run as it would be stored.
+	 *
+	 * @return bool True when the run must not be queued.
+	 */
+	private function isDuplicate(AbstractFileOperation $operation, array $run): bool {
+		return $this->skippedAsOwnOutput(run: $run) === true
+			|| $this->runs->hasRunInFlight(operation: $operation->key(), fileId: (int) $run['fileId']) === true;
+
+	}//end isDuplicate()
 
 	/**
 	 * The run as it would be stored for the file, or null when the file has no owner.
