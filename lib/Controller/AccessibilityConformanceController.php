@@ -85,26 +85,31 @@ class AccessibilityConformanceController extends Controller {
 			return $file;
 		}
 
+		return $this->runCheck(file: $file, fileId: $fileId);
+
+	}//end check()
+
+	/**
+	 * Run the validator on a file and answer with its report or the failure.
+	 *
+	 * @param \OCP\Files\File $file   The PDF file.
+	 * @param int  $fileId The file id.
+	 *
+	 * @return JSONResponse The report, or the refusal.
+	 *
+	 * @spec exclude Helper of check(); the behaviour is specified there.
+	 */
+	private function runCheck($file, int $fileId): JSONResponse {
 		try {
 			$report = $this->accessibility->checkFile(file: $file, trigger: AccessibilityConformanceService::TRIGGER_MANUAL);
 		} catch (VeraPdfException $e) {
-			$this->logger->warning(
-				message: '[AccessibilityConformanceController] no verdict',
-				context: ['fileId' => $fileId, 'reason' => $e->getReason(), 'error' => $e->getMessage()]
-			);
-			return $this->noVerdict(reason: $e->getReason(), message: $this->unavailableMessage(reason: $e->getReason()));
+			return $this->noVerdictFor(fileId: $fileId, reason: $e->getReason(), error: $e->getMessage());
 		} catch (Throwable $e) {
-			return $this->stepFailed(
-				log: '[AccessibilityConformanceController] the report could not be stored',
-				fileId: $fileId,
-				e: $e,
-				message: $this->l10n->t('The check ran, but its report could not be stored. Try again later.')
-			);
+			return $this->reportNotStored(fileId: $fileId, e: $e);
 		}
 
 		return new JSONResponse(['validated' => true, 'report' => $report]);
-
-	}//end check()
+	}//end runCheck()
 
 	/**
 	 * The accessibility state of a file: its stored PDF/UA-1 report, the
@@ -127,6 +132,21 @@ class AccessibilityConformanceController extends Controller {
 			return $file;
 		}
 
+		return $this->stateOf(file: $file, fileId: $fileId);
+
+	}//end show()
+
+	/**
+	 * Read the stored report and answer with the file's accessibility state.
+	 *
+	 * @param \OCP\Files\File $file   The PDF file.
+	 * @param int  $fileId The file id.
+	 *
+	 * @return JSONResponse The state, or the failure.
+	 *
+	 * @spec exclude Helper of show(); the behaviour is specified there.
+	 */
+	private function stateOf($file, int $fileId): JSONResponse {
 		try {
 			$report = $this->accessibility->reportFor(fileId: $fileId);
 		} catch (Throwable $e) {
@@ -138,6 +158,21 @@ class AccessibilityConformanceController extends Controller {
 			);
 		}
 
+		return $this->stateResponse(report: $report, file: $file, fileId: $fileId);
+	}//end stateOf()
+
+	/**
+	 * The state answer: report, resolved conformance and heuristic findings.
+	 *
+	 * @param array|null $report The stored report.
+	 * @param \OCP\Files\File $file   The PDF file.
+	 * @param int   $fileId The file id.
+	 *
+	 * @return JSONResponse The state.
+	 *
+	 * @spec exclude Helper of show(); the behaviour is specified there.
+	 */
+	private function stateResponse($report, $file, int $fileId): JSONResponse {
 		$heuristic = $this->heuristicFindings(file: $file);
 
 		return new JSONResponse(
@@ -152,8 +187,7 @@ class AccessibilityConformanceController extends Controller {
 				'regenerable' => ($this->regeneration !== null && $this->regeneration->provenanceOf(fileId: $fileId) !== null),
 			]
 		);
-
-	}//end show()
+	}//end stateResponse()
 
 	/**
 	 * Regenerate a PDF Filinq generated as PDF/UA: a new version is stored
@@ -176,6 +210,21 @@ class AccessibilityConformanceController extends Controller {
 			return $file;
 		}
 
+		return $this->regenerated(file: $file, fileId: $fileId);
+
+	}//end regenerate()
+
+	/**
+	 * Regenerate the PDF and answer with the result or the refusal.
+	 *
+	 * @param \OCP\Files\File $file   The PDF file.
+	 * @param int  $fileId The file id.
+	 *
+	 * @return JSONResponse The result, or the refusal.
+	 *
+	 * @spec exclude Helper of regenerate(); the behaviour is specified there.
+	 */
+	private function regenerated($file, int $fileId): JSONResponse {
 		try {
 			$result = $this->regeneration->regenerate(file: $file, userId: $this->ownFiles->userId());
 		} catch (AccessibleRegenerationRefused $e) {
@@ -183,17 +232,11 @@ class AccessibilityConformanceController extends Controller {
 		} catch (VeraPdfException $e) {
 			return $this->noVerdict(reason: $e->getReason(), message: $this->unavailableMessage(reason: $e->getReason()));
 		} catch (Throwable $e) {
-			return $this->stepFailed(
-				log: '[AccessibilityConformanceController] the accessible copy could not be made',
-				fileId: $fileId,
-				e: $e,
-				message: $this->l10n->t('The document could not be made accessible. Try again later.')
-			);
+			return $this->copyNotMade(fileId: $fileId, e: $e);
 		}//end try
 
 		return new JSONResponse($result);
-
-	}//end regenerate()
+	}//end regenerated()
 
 	/**
 	 * Why no verdict came, for the person who asked. Never a verdict itself.
@@ -214,4 +257,62 @@ class AccessibilityConformanceController extends Controller {
 		};
 
 	}//end unavailableMessage()
+
+	/**
+	 * Log and answer a run that gave no verdict.
+	 *
+	 * @param int    $fileId The file id.
+	 * @param string $reason The validator failure reason.
+	 * @param string $error  The validator failure message.
+	 *
+	 * @return JSONResponse The 503 answer.
+	 *
+	 * @spec exclude Helper of check(); the behaviour is specified there.
+	 */
+	private function noVerdictFor(int $fileId, string $reason, string $error): JSONResponse {
+		$this->logger->warning(
+			message: '[AccessibilityConformanceController] no verdict',
+			context: ['fileId' => $fileId, 'reason' => $reason, 'error' => $error]
+		);
+
+		return $this->noVerdict(reason: $reason, message: $this->unavailableMessage(reason: $reason));
+	}//end noVerdictFor()
+
+	/**
+	 * Answer a check whose report could not be stored.
+	 *
+	 * @param int       $fileId The file id.
+	 * @param Throwable $e      The failure.
+	 *
+	 * @return JSONResponse The 500 answer.
+	 *
+	 * @spec exclude Helper of check(); the behaviour is specified there.
+	 */
+	private function reportNotStored(int $fileId, Throwable $e): JSONResponse {
+		return $this->stepFailed(
+			log: '[AccessibilityConformanceController] the report could not be stored',
+			fileId: $fileId,
+			e: $e,
+			message: $this->l10n->t('The check ran, but its report could not be stored. Try again later.')
+		);
+	}//end reportNotStored()
+
+	/**
+	 * Answer a regeneration that could not make the accessible copy.
+	 *
+	 * @param int       $fileId The file id.
+	 * @param Throwable $e      The failure.
+	 *
+	 * @return JSONResponse The 500 answer.
+	 *
+	 * @spec exclude Helper of regenerate(); the behaviour is specified there.
+	 */
+	private function copyNotMade(int $fileId, Throwable $e): JSONResponse {
+		return $this->stepFailed(
+			log: '[AccessibilityConformanceController] the accessible copy could not be made',
+			fileId: $fileId,
+			e: $e,
+			message: $this->l10n->t('The document could not be made accessible. Try again later.')
+		);
+	}//end copyNotMade()
 }//end class
