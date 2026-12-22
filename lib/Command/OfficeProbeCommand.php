@@ -163,16 +163,33 @@ class OfficeProbeCommand extends Command {
 			return;
 		}
 
-		foreach ($suite['paths'] as $path) {
+		$verdict = $this->probePaths(base: $base, paths: $suite['paths']);
+		if ($verdict['available'] === true) {
+			$output->writeln(sprintf('%-12s <info>available</info> at %s', $name, $verdict['path']));
+			return;
+		}
+
+		$output->writeln(sprintf('%-12s <comment>absent</comment> (%s)', $name, $verdict['reason'] ?? 'no path answered'));
+	}//end reportSuite()
+
+	/**
+	 * Probe the discovery paths in order and answer the first that is available, else the last verdict.
+	 *
+	 * @param string $base  The configured base URL.
+	 * @param array  $paths The discovery paths to try.
+	 *
+	 * @return array The verdict: available, the path that answered, and the reason it did not.
+	 */
+	private function probePaths(string $base, array $paths): array {
+		$verdict = ['available' => false, 'path' => '', 'reason' => null];
+		foreach ($paths as $path) {
 			$verdict = $this->capability->probeDiscovery(discoveryUrl: rtrim($base, '/') . $path);
+			$verdict['path'] = $path;
 			if ($verdict['available'] === true) {
-				$output->writeln(sprintf('%-12s <info>available</info> at %s', $name, $path));
-				return;
+				break;
 			}
 		}
 
-		$output->writeln(
-			sprintf('%-12s <comment>absent</comment> (%s)', $name, $verdict['reason'] ?? 'no path answered')
-		);
-	}//end reportSuite()
+		return $verdict;
+	}//end probePaths()
 }//end class
