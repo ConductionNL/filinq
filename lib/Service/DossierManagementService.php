@@ -138,29 +138,53 @@ class DossierManagementService implements DossierManagementServiceInterface {
 
 		$rows = [];
 		foreach ($objects as $object) {
-			$payload = $this->reader->payloadOf(object: $object);
-			$uuid = $this->reader->uuidOf(object: $object, payload: $payload);
-			if ($uuid === '') {
-				continue;
+			$row = $this->rowOf(object: $object);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
-
-			$members = $this->context->members(object: $object, payload: $payload);
-
-			$rows[] = [
-				'id' => $uuid,
-				'name' => (string)($payload['name'] ?? ''),
-				'description' => (string)($payload['description'] ?? ''),
-				'status' => $this->reader->statusOf(payload: $payload),
-				'checkedOn' => (string)($payload['checkedOn'] ?? ''),
-				'documentCount' => count($members['documents']),
-				'missingCount' => $members['missing'],
-				'bases' => $this->context->resolveBases(payload: $payload),
-			];
 		}
 
 		return $rows;
 
 	}//end index()
+
+	/**
+	 * One dossier as an index row, or null when the object has no uuid.
+	 *
+	 * @param mixed $object The dossier object.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private function rowOf(mixed $object): ?array {
+		$payload = $this->reader->payloadOf(object: $object);
+		$uuid    = $this->reader->uuidOf(object: $object, payload: $payload);
+		if ($uuid === '') {
+			return null;
+		}
+
+		$members = $this->context->members(object: $object, payload: $payload);
+
+		return ['id' => $uuid] + $this->headOf(payload: $payload) + [
+			'status' => $this->reader->statusOf(payload: $payload),
+			'checkedOn' => (string)($payload['checkedOn'] ?? ''),
+			'documentCount' => count($members['documents']),
+			'missingCount' => $members['missing'],
+			'bases' => $this->context->resolveBases(payload: $payload),
+		];
+
+	}//end rowOf()
+
+	/**
+	 * The name and description of a dossier.
+	 *
+	 * @param array<string, mixed> $payload The dossier payload.
+	 *
+	 * @return array{name: string, description: string} The head.
+	 */
+	private function headOf(array $payload): array {
+		return ['name' => (string)($payload['name'] ?? ''), 'description' => (string)($payload['description'] ?? '')];
+
+	}//end headOf()
 
 	/**
 	 * One dossier with its documents, grondslagen, batch runs and publication state.
@@ -177,40 +201,41 @@ class DossierManagementService implements DossierManagementServiceInterface {
 	public function detail(string $dossierId): array {
 		$object = $this->requireReadable(dossierId: $dossierId);
 		$payload = $this->reader->payloadOf(object: $object);
-		$members = $this->context->members(object: $object, payload: $payload);
 		$status = $this->reader->statusOf(payload: $payload);
 		$folder = $this->files->homeFolder(object: $object, payload: $payload);
 
-		return [
-			'id' => $dossierId,
-			// The dossier's home folder, so the AI companion can scope a question
-			// to it (hermiq chat-about-a-document-cites-its-sources, task 5);
-			// null when the dossier has none.
-			'folderId' => $folder?->getId(),
-			'name' => (string)($payload['name'] ?? ''),
-			'description' => (string)($payload['description'] ?? ''),
+		// The dossier's home folder, so the AI companion can scope a question
+		// to it (hermiq chat-about-a-document-cites-its-sources, task 5);
+		// null when the dossier has none.
+		return ['id' => $dossierId, 'folderId' => $folder?->getId()] + $this->headOf(payload: $payload) + [
 			'status' => $status,
 			'availableTransitions' => (self::TRANSITIONS[$status] ?? []),
 			'checkedOn' => (string)($payload['checkedOn'] ?? ''),
 			'bases' => $this->context->resolveBases(payload: $payload),
-			'documents' => $members['documents'],
+			'documents' => $this->context->members(object: $object, payload: $payload)['documents'],
 			'batchRuns' => $this->context->batchRuns(object: $object, payload: $payload),
-			'publication' => $this->context->publication(),
-			'capabilities' => [
-				// Presence gates. Each optional capability is HIDDEN when
-				// absent, never offered-and-broken — a "mark as checked" action
-				// that 404s is worse than no action at all.
-				//
-				// Both are in-app capabilities that have not shipped yet
-				// (anonymization-review-workbench, woo-publicatie-pipeline), so
-				// they are reported absent from the one place that decides it.
-				// When either lands, flip it here and the detail picks it up.
-				'reviewWorkbench' => false,
-				'publicationPipeline' => $this->context->publication()['installed'],
-			],
-		];
+		] + $this->publicationAndCapabilities();
 
 	}//end detail()
+
+	/**
+	 * The publication state and the optional capabilities the detail reports.
+	 *
+	 * Presence gates. Each optional capability is HIDDEN when absent, never
+	 * offered-and-broken: a "mark as checked" action that 404s is worse than
+	 * no action at all. Both are in-app capabilities that have not shipped yet
+	 * (anonymization-review-workbench, woo-publicatie-pipeline), so they are
+	 * reported absent from the one place that decides it. When either lands,
+	 * flip it here and the detail picks it up.
+	 *
+	 * @return array<string, mixed> The publication and the capabilities.
+	 */
+	private function publicationAndCapabilities(): array {
+		$publication = $this->context->publication();
+
+		return ['publication' => $publication, 'capabilities' => ['reviewWorkbench' => false, 'publicationPipeline' => $publication['installed']]];
+
+	}//end publicationAndCapabilities()
 
 	/**
 	 * Create a dossier bound to a home folder.
@@ -234,33 +259,43 @@ class DossierManagementService implements DossierManagementServiceInterface {
 		$objectService = $this->requireObjectService();
 		$folder = $this->files->createHomeFolder(name: $name);
 
-		$saved = $objectService->saveObject(
-			object: [
-				'@self' => [
-					'register' => self::REGISTER,
-					'schema' => self::SCHEMA,
-					'folder' => $folder->getId(),
-				],
-				'name' => $name,
-				'description' => $description,
-				'bases' => array_values($bases),
-				'documents' => [],
-				// Written explicitly, not left to the reader's default.
-				// OpenRegister's lifecycle guard compares the STORED value, and
-				// an absent status is `""` to it — from which no transition is
-				// declared. A dossier created without this could never take its
-				// first transition: the UI offered "Start review" and the save
-				// came back 409 "No transition allows moving from ''".
-				'status' => self::DEFAULT_STATUS,
-			],
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA))
-		);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA));
+		$dossier = $this->newDossier(name: $name, description: $description, bases: $bases, folderId: $folder->getId());
+		$saved   = $objectService->saveObject(object: $dossier, options: $options);
 
 		$payload = $this->reader->payloadOf(object: $saved);
 
 		return $this->detail(dossierId: $this->reader->uuidOf(object: $saved, payload: $payload));
 
 	}//end create()
+
+	/**
+	 * The object a new dossier is saved as.
+	 *
+	 * @param string            $name        The trimmed name.
+	 * @param string            $description The description.
+	 * @param array<int, mixed> $bases       The legal bases.
+	 * @param int               $folderId    The dossier's home folder.
+	 *
+	 * @return array<string, mixed> The object.
+	 */
+	private function newDossier(string $name, string $description, array $bases, int $folderId): array {
+		return [
+			'@self' => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'folder' => $folderId],
+			'name' => $name,
+			'description' => $description,
+			'bases' => array_values($bases),
+			'documents' => [],
+				// Written explicitly, not left to the reader's default.
+				// OpenRegister's lifecycle guard compares the STORED value, and
+				// an absent status is `""` to it — from which no transition is
+				// declared. A dossier created without this could never take its
+				// first transition: the UI offered "Start review" and the save
+				// came back 409 "No transition allows moving from ''".
+			'status' => self::DEFAULT_STATUS,
+		];
+
+	}//end newDossier()
 
 	/**
 	 * Rename a dossier and keep its bound home folder in sync.
