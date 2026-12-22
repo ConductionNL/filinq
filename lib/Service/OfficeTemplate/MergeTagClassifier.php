@@ -73,22 +73,16 @@ class MergeTagClassifier {
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 	 */
 	public function report(array $tags, ?array $properties, string $severity): array {
-		$severity = $this->severity(value: $severity);
 		$entries = [];
-		$unknown = [];
 		foreach ($tags as $tag) {
-			$status = $this->status(tag: $tag, properties: $properties);
-			$entries[] = ['tag' => $tag, 'status' => $status];
-			if ($status === 'unknown') {
-				$unknown[] = $tag;
-			}
+			$entries[] = ['tag' => $tag, 'status' => $this->status(tag: $tag, properties: $properties)];
 		}
 
 		$report = [
 			'validated' => $properties !== null,
-			'severity' => $severity,
-			'tags' => $entries,
-			'unknown' => $unknown,
+			'severity'  => $this->severity(value: $severity),
+			'tags'      => $entries,
+			'unknown'   => self::unknownTags(entries: $entries),
 		];
 		if ($properties === null) {
 			$report['notice'] = 'Not validated against a schema: the template is not bound to one.';
@@ -96,6 +90,24 @@ class MergeTagClassifier {
 
 		return $report;
 	}//end report()
+
+	/**
+	 * The tags whose status is unknown.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The tag and status pairs.
+	 *
+	 * @return array<int, mixed> The unknown tags, in order.
+	 */
+	private static function unknownTags(array $entries): array {
+		$unknown = [];
+		foreach ($entries as $entry) {
+			if ($entry['status'] === 'unknown') {
+				$unknown[] = $entry['tag'];
+			}
+		}
+
+		return $unknown;
+	}//end unknownTags()
 
 	/**
 	 * Whether a report refuses the upload.
