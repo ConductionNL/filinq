@@ -143,21 +143,12 @@ class FlowOperationTrigger {
 			return null;
 		}
 
-		$owner = (string) ($file->getOwner()?->getUID() ?? '');
-		if ($owner === '') {
+		$run = $this->runOf(operation: $operation, eventName: $eventName, file: $file);
+		if ($run === null) {
 			return null;
 		}
 
-		$fileId = (int) $file->getId();
-		$run = [
-			'operation' => $operation->key(),
-			'fileId' => $fileId,
-			'fileName' => $file->getName(),
-			'ownerUserId' => $owner,
-			'triggerEvent' => (self::EVENT_NAMES[$eventName] ?? $this->shortName(eventName: $eventName)),
-			'resultSummary' => [],
-		];
-
+		$fileId = (int) $run['fileId'];
 		if ($this->skippedAsOwnOutput(run: $run) === true
 			|| $this->runs->hasRunInFlight(operation: $operation->key(), fileId: $fileId) === true
 		) {
@@ -167,6 +158,32 @@ class FlowOperationTrigger {
 		return $this->enqueue(operation: $operation, run: $run, flows: $flows);
 
 	}//end queue()
+
+	/**
+	 * The run as it would be stored for the file, or null when the file has no owner.
+	 *
+	 * @param AbstractFileOperation $operation The operation.
+	 * @param string                $eventName The event name.
+	 * @param File                  $file      The file the event is about.
+	 *
+	 * @return array<string, mixed>|null The run, or null.
+	 */
+	private function runOf(AbstractFileOperation $operation, string $eventName, File $file): ?array {
+		$owner = (string) ($file->getOwner()?->getUID() ?? '');
+		if ($owner === '') {
+			return null;
+		}
+
+		return [
+			'operation' => $operation->key(),
+			'fileId' => (int) $file->getId(),
+			'fileName' => $file->getName(),
+			'ownerUserId' => $owner,
+			'triggerEvent' => (self::EVENT_NAMES[$eventName] ?? $this->shortName(eventName: $eventName)),
+			'resultSummary' => [],
+		];
+
+	}//end runOf()
 
 	/**
 	 * Record a skipped run when the file is one of Filinq's own flow outputs, so a flow never feeds itself.
