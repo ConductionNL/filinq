@@ -114,20 +114,10 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 		}
 
 		$preview = $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options);
-		$draft   = [
-			'origin' => $origin,
-			'stage' => 'editing',
-			'templateId' => $templateId,
-			'templateName' => (string) ($template['name'] ?? ''),
-			'templateVersion' => $this->intOrNull(value: ($template['version'] ?? null)),
-			'dataRefs' => array_values($dataRefs),
-			'adHocData' => (array) ($options['adHocData'] ?? []),
-			'format' => (string) ($options['format'] ?? 'pdf'),
-			'outputOptions' => array_intersect_key($options, array_flip(self::KEPT_OPTIONS)),
-			'html' => $preview['html'],
-			'warnings' => $preview['warnings'],
-			'expiresAt' => $this->expiresAt(),
-		] + $this->wizardFields(context: ($options['wizardContext'] ?? null));
+		$draft   = array_merge(
+			['origin' => $origin, 'stage' => 'editing', 'templateId' => $templateId],
+			$this->draftBody(template: $template, dataRefs: $dataRefs, options: $options, preview: $preview)
+		);
 
 		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
 		$saved  = $this->toArray(result: $this->objectService()->saveObject(object: $draft, options: new ObjectSaveOptions(target: $target)));
@@ -140,6 +130,33 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 			'expiresAt' => $draft['expiresAt'],
 		];
 	}//end create()
+
+	/**
+	 * What a generated preview adds to a new draft record, before it is saved.
+	 *
+	 * @param array<string, mixed> $template The template (its name and version are kept).
+	 * @param array<int, mixed>    $dataRefs The data refs the preview was built from.
+	 * @param array<string, mixed> $options  The generation options.
+	 * @param array<string, mixed> $preview  The preview: `html` and `warnings`.
+	 *
+	 * @return array<string, mixed> The draft's fields after its origin, stage and template id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.1
+	 */
+	private function draftBody(array $template, array $dataRefs, array $options, array $preview): array {
+		return [
+			'templateName' => (string) ($template['name'] ?? ''),
+			'templateVersion' => $this->intOrNull(value: ($template['version'] ?? null)),
+			'dataRefs' => array_values($dataRefs),
+			'adHocData' => (array) ($options['adHocData'] ?? []),
+			'format' => (string) ($options['format'] ?? 'pdf'),
+			'outputOptions' => array_intersect_key($options, array_flip(self::KEPT_OPTIONS)),
+			'html' => $preview['html'],
+			'warnings' => $preview['warnings'],
+			'expiresAt' => $this->expiresAt(),
+		] + $this->wizardFields(context: ($options['wizardContext'] ?? null));
+
+	}//end draftBody()
 
 	/**
 	 * Produce, file and log a draft's edited text, then close the draft.

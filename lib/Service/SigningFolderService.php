@@ -211,24 +211,56 @@ class SigningFolderService implements SigningFolderServiceInterface {
 
 			$signer = $this->signingService->sign(requestId: $requestId, signerId: $signerId);
 
-			return [
-				'requestId' => $requestId,
-				'documentName' => (string)($request['documentName'] ?? ''),
-				'signed' => true,
-				'signerId' => $signerId,
-				'signedAt' => (string)($signer['signedAt'] ?? ''),
-			];
+			return $this->signedResult(requestId: $requestId, documentName: (string)($request['documentName'] ?? ''), signerId: $signerId, signer: $signer);
 		} catch (StepUpRequiredException $e) {
-			// Identity rails (signer-identity-rails REQ-DDSIR-003): the folder
-			// offers the step-up for this document, so it needs the hint and
-			// the signer record the step-up is started for.
-			return $this->refusal(requestId: $requestId, reason: 'This document asks for a stronger identity check')
-				+ ['signerId' => (string)$signerId, 'stepUp' => $e->stepUp()];
+			return $this->stepUpRefusal(requestId: $requestId, signerId: (string)$signerId, error: $e);
 		} catch (Exception $e) {
 			return $this->refusal(requestId: $requestId, reason: $e->getMessage());
 		}//end try
 
 	}//end signOne()
+
+	/**
+	 * The per-document result of a document that was signed.
+	 *
+	 * @param string               $requestId    The signing request.
+	 * @param string               $documentName The document's name.
+	 * @param string               $signerId     The signer record that signed.
+	 * @param array<string, mixed> $signer       The signer after signing.
+	 *
+	 * @return array<string, mixed> The per-document result.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-signing-folder-across-cases/specs/document-signing/spec.md
+	 */
+	private function signedResult(string $requestId, string $documentName, string $signerId, array $signer): array {
+		return [
+			'requestId' => $requestId,
+			'documentName' => $documentName,
+			'signed' => true,
+			'signerId' => $signerId,
+			'signedAt' => (string)($signer['signedAt'] ?? ''),
+		];
+
+	}//end signedResult()
+
+	/**
+	 * The refusal of a document that asks for a stronger identity check.
+	 *
+	 * Identity rails (signer-identity-rails REQ-DDSIR-003): the folder offers
+	 * the step-up for this document, so it needs the hint and the signer
+	 * record the step-up is started for.
+	 *
+	 * @param string                  $requestId The signing request.
+	 * @param string                  $signerId  The signer record the step-up is started for.
+	 * @param StepUpRequiredException $error     The step-up the document asks for.
+	 *
+	 * @return array<string, mixed> The per-document result.
+	 */
+	private function stepUpRefusal(string $requestId, string $signerId, StepUpRequiredException $error): array {
+		return $this->refusal(requestId: $requestId, reason: 'This document asks for a stronger identity check')
+			+ ['signerId' => $signerId, 'stepUp' => $error->stepUp()];
+
+	}//end stepUpRefusal()
 
 	/**
 	 * Sign for a signer who delegated to this user, or refuse the document with this reason.
@@ -312,14 +344,8 @@ class SigningFolderService implements SigningFolderServiceInterface {
 
 		$signer = $this->signingService->signOnBehalfOf(requestId: $requestId, signerId: $signerId, delegator: $delegator);
 
-		return [
-			'requestId' => $requestId,
-			'documentName' => (string) ($request['documentName'] ?? ''),
-			'signed' => true,
-			'signerId' => $signerId,
-			'signedAt' => (string) ($signer['signedAt'] ?? ''),
-			'onBehalfOf' => $delegator,
-		];
+		return $this->signedResult(requestId: $requestId, documentName: (string) ($request['documentName'] ?? ''), signerId: $signerId, signer: $signer)
+			+ ['onBehalfOf' => $delegator];
 
 	}//end signForDelegator()
 
