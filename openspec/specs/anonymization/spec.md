@@ -1103,6 +1103,8 @@ The Anonymisation page, the quick anonymisation section of the Filinq dashboard 
 
 #### Scenario: Every surface renders the same widget
 
+<!-- @e2e exclude covered by tests/vitest/anonymizationWidgetEverySurface.spec.js (vitest) — which component a surface mounts is a fact of its template and its import; the test asserts the Anonymisation page and the Filinq dashboard both place AnonymizationWidget imported from the one AnonymizationWidget.vue, and that the Nextcloud dashboard tile maps the server-registered id docudesk-anonymization to that same file, and goes red when a surface stops mounting it -->
+
 - **GIVEN** the Anonymisation page, the Filinq dashboard and the Nextcloud dashboard tile
 - **WHEN** each renders its upload area
 - **THEN** each mounts `AnonymizationWidget`
