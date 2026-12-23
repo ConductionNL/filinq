@@ -139,6 +139,15 @@ class DocumentDraftServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('wizardId', $saved['object']);
 	}//end testCreateRendersThePreviewAndSavesAnEditingDraftWithoutFiling()
 
+	public function testCreateDefaultsTheFormatToPdf(): void {
+		$this->templates->method('getTemplate')->willReturn(['name' => 'Brief']);
+		$this->documents->method('generatePreview')->willReturn(['html' => '<p>x</p>', 'warnings' => []]);
+
+		$this->service()->create(templateId: 'template-1', dataRefs: [], options: [], origin: 'correspondence');
+
+		$this->assertSame('pdf', $this->saved[0]['object']['format']);
+	}//end testCreateDefaultsTheFormatToPdf()
+
 	public function testCreateKeepsTheWizardAnswersAndStep(): void {
 		$this->templates->method('getTemplate')->willReturn(['name' => 'Beschikking']);
 		$this->documents->method('generatePreview')->willReturn(['html' => '<p>x</p>', 'warnings' => []]);

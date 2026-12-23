@@ -88,6 +88,36 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 	}//end __construct()
 
 	/**
+	 * The draft record to store.
+	 *
+	 * @param array{origin: string, templateId: string} $identity Where the draft came from and its template.
+	 * @param array<string, mixed> $template The template.
+	 * @param array{dataRefs: array<int, mixed>, options: array<string, mixed>} $input The data references and generation options.
+	 * @param array<string, mixed> $preview The generated preview: html and warnings.
+	 *
+	 * @return array<string, mixed> The draft, in stage `editing`.
+	 */
+	private function draftRecord(array $identity, array $template, array $input, array $preview): array {
+		$options = $input['options'];
+
+		return [
+			'origin' => $identity['origin'],
+			'stage' => 'editing',
+			'templateId' => $identity['templateId'],
+			'templateName' => (string) ($template['name'] ?? ''),
+			'templateVersion' => $this->intOrNull(value: ($template['version'] ?? null)),
+			'dataRefs' => array_values($input['dataRefs']),
+			'adHocData' => (array) ($options['adHocData'] ?? []),
+			'format' => (string) ($options['format'] ?? 'pdf'),
+			'outputOptions' => array_intersect_key($options, array_flip(self::KEPT_OPTIONS)),
+			'html' => $preview['html'],
+			'warnings' => $preview['warnings'],
+			'expiresAt' => $this->expiresAt(),
+		] + $this->wizardFields(context: ($options['wizardContext'] ?? null));
+
+	}//end draftRecord()
+
+	/**
 	 * Render a generation and save it as a draft in stage `editing`.
 	 *
 	 * @param string $templateId The template.
@@ -114,20 +144,8 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 		}
 
 		$preview = $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options);
-		$draft   = [
-			'origin' => $origin,
-			'stage' => 'editing',
-			'templateId' => $templateId,
-			'templateName' => (string) ($template['name'] ?? ''),
-			'templateVersion' => $this->intOrNull(value: ($template['version'] ?? null)),
-			'dataRefs' => array_values($dataRefs),
-			'adHocData' => (array) ($options['adHocData'] ?? []),
-			'format' => (string) ($options['format'] ?? 'pdf'),
-			'outputOptions' => array_intersect_key($options, array_flip(self::KEPT_OPTIONS)),
-			'html' => $preview['html'],
-			'warnings' => $preview['warnings'],
-			'expiresAt' => $this->expiresAt(),
-		] + $this->wizardFields(context: ($options['wizardContext'] ?? null));
+		$identity = ['origin' => $origin, 'templateId' => $templateId];
+		$draft = $this->draftRecord(identity: $identity, template: $template, input: ['dataRefs' => $dataRefs, 'options' => $options], preview: $preview);
 
 		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
 		$saved  = $this->toArray(result: $this->objectService()->saveObject(object: $draft, options: new ObjectSaveOptions(target: $target)));
