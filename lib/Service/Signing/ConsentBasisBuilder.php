@@ -95,14 +95,8 @@ class ConsentBasisBuilder {
 	 * @throws RuntimeException With code 409 when no guardian acted for a signer under the age.
 	 */
 	private function entryFor(string $signerId, array $signer, array $signers, int $age): ?array {
-		$birthDate = (string)($signer['birthDate'] ?? '');
 		$signedAt = (string)($signer['signedAt'] ?? '');
-		if (($signer['role'] ?? 'signer') === 'guardian' || $birthDate === '') {
-			return null;
-		}
-
-		$moment = $this->agePolicy->moment(value: $signedAt);
-		if ($this->agePolicy->isUnderAge(birthDate: $birthDate, age: $age, moment: $moment) === false) {
+		if ($this->signedUnderAge(signer: $signer, age: $age) === false) {
 			return null;
 		}
 
@@ -124,6 +118,24 @@ class ConsentBasisBuilder {
 		];
 
 	}//end entryFor()
+
+	/**
+	 * Whether this signer, not a guardian, was under the age at the moment of signing.
+	 *
+	 * @param array<string, mixed> $signer The signer.
+	 * @param int                  $age    The guardian consent age.
+	 *
+	 * @return bool
+	 */
+	private function signedUnderAge(array $signer, int $age): bool {
+		$birthDate = (string)($signer['birthDate'] ?? '');
+		if (($signer['role'] ?? 'signer') === 'guardian' || $birthDate === '') {
+			return false;
+		}
+
+		$moment = $this->agePolicy->moment(value: (string)($signer['signedAt'] ?? ''));
+		return $this->agePolicy->isUnderAge(birthDate: $birthDate, age: $age, moment: $moment);
+	}//end signedUnderAge()
 
 	/**
 	 * The guardians who signed for this signer.

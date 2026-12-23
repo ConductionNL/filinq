@@ -102,21 +102,33 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 
 		$concluded = 0;
 		foreach (['PENDING', 'IN_PROGRESS'] as $status) {
-			$found = $objects->findAll(
-				['filters' => ['register' => $binding['register'], 'schema' => $binding['schema'], 'status' => $status]],
-				_rbac: false
-			);
-			foreach ($found as $result) {
+			foreach ($this->requestsWith(objects: $objects, binding: $binding, status: $status) as $result) {
 				$concluded += $this->syncOne(
 					request: $this->toArray(result: $result),
 					run: ['provider' => $provider, 'objects' => $objects, 'binding' => $binding]
 				);
 			}
-		}//end foreach
+		}
 
 		return $concluded;
 
 	}//end syncAll()
+
+	/**
+	 * The signing requests in one status.
+	 *
+	 * @param object               $objects The OpenRegister object service.
+	 * @param array<string, mixed> $binding The register and schema of the signing requests.
+	 * @param string               $status  The status to read.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function requestsWith(object $objects, array $binding, string $status): iterable {
+		return $objects->findAll(
+			['filters' => ['register' => $binding['register'], 'schema' => $binding['schema'], 'status' => $status]],
+			_rbac: false
+		);
+	}//end requestsWith()
 
 	/**
 	 * Read one request back from LibreSign; a request of another provider, or not yet sent, is left alone.
