@@ -148,8 +148,27 @@ class AnonymizationLinkReader {
 			return null;
 		}
 
+		$entity = $this->findStored(linkId: $linkId);
+		if ($entity instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		return $entity;
+
+	}//end storedObject()
+
+	/**
+	 * Look one link up past RBAC, answering null when the read throws.
+	 *
+	 * @param string $linkId The link uuid.
+	 *
+	 * @return mixed The found entity, or null when the read failed.
+	 *
+	 * @spec exclude Read helper behind storedObject.
+	 */
+	private function findStored(string $linkId): mixed {
 		try {
-			$entity = $this->objectResolver->resolve()->find(
+			return $this->objectResolver->resolve()->find(
 				id: $linkId,
 				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
 				_rbac: false,
@@ -164,13 +183,7 @@ class AnonymizationLinkReader {
 			return null;
 		}
 
-		if ($entity instanceof ObjectEntity === false) {
-			return null;
-		}
-
-		return $entity;
-
-	}//end storedObject()
+	}//end findStored()
 
 	/**
 	 * One link by its uuid, read as the caller, or null.
