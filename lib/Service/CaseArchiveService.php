@@ -192,17 +192,15 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function permissionExclusions(array $domain): array {
-		$excluded = [];
-		foreach ($this->unreadable(domain: $domain) as $row) {
-			$excluded[] = $this->excluded(
+		return array_map(
+			fn(array $row): array => $this->excluded(
 				fileId: ($row['fileId'] ?? 0),
 				name: ($row['name'] ?? ''),
 				record: ($row['uuid'] ?? ''),
 				reason: self::REASON_PERMISSION
-			);
-		}
-
-		return $excluded;
+			),
+			array_values($this->unreadable(domain: $domain))
+		);
 
 	}//end permissionExclusions()
 
