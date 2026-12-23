@@ -423,19 +423,7 @@ class DossierObjectRepository {
 			return $payload;
 		}
 
-		try {
-			$existingFolder = $object->getFolder();
-		} catch (\Throwable $e) {
-			// Folder probe failure must not abort the configuration update —
-			// log and proceed with the save (the user-visible PDF is already
-			// on disk).
-			$this->logger->warning(
-				'LegalBasesSummaryService: could not read existing folder ref before save',
-				['dossierUuid' => $dossierUuid, 'error' => $e->getMessage()]
-			);
-			return $payload;
-		}
-
+		$existingFolder = $this->probeFolderRef(object: $object, dossierUuid: $dossierUuid);
 		if (is_string($existingFolder) === false || $existingFolder === '') {
 			return $payload;
 		}
@@ -450,6 +438,31 @@ class DossierObjectRepository {
 
 		return $payload;
 	}//end withPreservedFolderRef()
+
+	/**
+	 * The folder reference the dossier object already has; null when it cannot be read.
+	 *
+	 * A probe failure must not abort the configuration update: it is logged and the
+	 * save goes on, because the user-visible PDF is already on disk.
+	 *
+	 * @param object $object      The OpenRegister object entity.
+	 * @param string $dossierUuid The dossier UUID, for the log.
+	 *
+	 * @return mixed The folder reference, null when the probe failed.
+	 */
+	private function probeFolderRef(object $object, string $dossierUuid): mixed {
+		try {
+			return $object->getFolder();
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'LegalBasesSummaryService: could not read existing folder ref before save',
+				['dossierUuid' => $dossierUuid, 'error' => $e->getMessage()]
+			);
+
+			return null;
+		}
+
+	}//end probeFolderRef()
 
 	/**
 	 * True when the OpenRegister app is installed and enabled.

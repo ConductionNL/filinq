@@ -368,16 +368,26 @@ class GrondslagenPdfWriter {
 				previous: $e
 			);
 		} finally {
-			if (file_exists($originalTemp) === true) {
-				unlink($originalTemp);
-			}
-
-			if (file_exists($summaryTemp) === true) {
-				unlink($summaryTemp);
-			}
+			$this->removeFiles(paths: [$originalTemp, $summaryTemp]);
 		}//end try
 
 	}//end mergeSummaryIntoPdf()
+
+	/**
+	 * Delete the given temp files that still exist.
+	 *
+	 * @param array<int, string> $paths The temp file paths.
+	 *
+	 * @return void
+	 */
+	private function removeFiles(array $paths): void {
+		foreach ($paths as $path) {
+			if (file_exists($path) === true) {
+				unlink($path);
+			}
+		}
+
+	}//end removeFiles()
 
 	/**
 	 * Import every page of the currently-selected FPDI source file.
