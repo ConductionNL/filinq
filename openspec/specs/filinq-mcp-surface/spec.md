@@ -68,6 +68,8 @@ tool. The declared filters MUST be: `template` → `category`, `namespace`, `for
 - **AND** no `mcp-unknown-filter`, `mcp-unknown-verb`, `mcp-unknown-key` or
   `mcp-bad-scope` error is raised
 
+@e2e exclude covered by tests/unit/Settings/McpRegisterImportTest.php::testTheRegisterImportsCleanly and ::testTheValidatorRefusesWhatTheScenarioNames (phpunit) — the import check is OpenRegister's annotation validator (a verbatim test copy in tests/stubs/OpenRegister/Mcp when OpenRegister is absent); every annotated schema returns zero errors, the second test proves the four named error kinds are raised for a broken annotation, and the first goes red when a filter names no property
+
 #### Scenario: Every declared filter resolves to a property
 - **WHEN** each declared `search.filters` entry is cross-checked against its schema's
   `properties` map
