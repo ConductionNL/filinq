@@ -111,17 +111,7 @@ class ReceiptCaptureService implements ReceiptCaptureServiceInterface {
 			throw new ReceiptCaptureRefusedException(message: 'This photo is larger than 20 MB. Take it again at a lower resolution.', code: 413);
 		}
 
-		try {
-			$detected = (string)($this->uploadPolicy->check(fileName: $fileName, contents: $contents)['detectedType'] ?? '');
-		} catch (UploadRefusedException $e) {
-			// The policy's refusal of a type is this route's 415, with the policy's own reason (REQ-ERP-002).
-			throw new ReceiptCaptureRefusedException(message: $e->getMessage(), code: 415, previous: $e);
-		}
-
-		$extension = (self::ACCEPTED[$detected] ?? null);
-		if ($extension === null) {
-			throw new ReceiptCaptureRefusedException(message: 'Only a JPEG, PNG or HEIC photo or a PDF can be captured.', code: 415);
-		}
+		$extension = $this->acceptedExtension(fileName: $fileName, contents: $contents);
 
 		[$contents, $extension] = $this->normalised(contents: $contents, extension: $extension);
 
@@ -138,6 +128,35 @@ class ReceiptCaptureService implements ReceiptCaptureServiceInterface {
 			requestedBy: $userId
 		);
 	}//end capture()
+
+	/**
+	 * The extension of the detected type, when the upload policy and this route take it.
+	 *
+	 * @param string $fileName The name the photo arrived under.
+	 * @param string $contents The bytes.
+	 *
+	 * @return string The extension to store the photo under.
+	 *
+	 * @throws ReceiptCaptureRefusedException (415) When the policy or this route refuses the type.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/tasks.md#task-2.1
+	 */
+	private function acceptedExtension(string $fileName, string $contents): string {
+		try {
+			$detected = (string)($this->uploadPolicy->check(fileName: $fileName, contents: $contents)['detectedType'] ?? '');
+		} catch (UploadRefusedException $e) {
+			// The policy's refusal of a type is this route's 415, with the policy's own reason (REQ-ERP-002).
+			throw new ReceiptCaptureRefusedException(message: $e->getMessage(), code: 415, previous: $e);
+		}
+
+		$extension = (self::ACCEPTED[$detected] ?? null);
+		if ($extension === null) {
+			throw new ReceiptCaptureRefusedException(message: 'Only a JPEG, PNG or HEIC photo or a PDF can be captured.', code: 415);
+		}
+
+		return $extension;
+
+	}//end acceptedExtension()
 
 	/**
 	 * The photo upright, as JPEG when it arrived as HEIC.
