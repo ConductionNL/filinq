@@ -117,10 +117,7 @@ class FileListingService implements FileListingServiceInterface {
 			'status' => $entityStats['status'],
 			'riskLevel' => $riskLevel,
 			'modified' => $file->getMTime(),
-			'ocrProcessed' => $ocr['ocrProcessed'],
-			'ocrConfidence' => $ocr['ocrConfidence'],
-			'ocrAvailable' => $ocr['ocrAvailable'],
-		];
+		] + $ocr;
 
 	}//end buildFileInfo()
 

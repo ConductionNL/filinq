@@ -192,12 +192,7 @@ class DossierObjectRepository {
 		}
 
 		try {
-			$object = $objectService->find(
-				id: $dossierUuid,
-				options: new ObjectFindOptions(register: 'filinq', schema: 'dossier'),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$object = $this->readDossier(objectService: $objectService, dossierUuid: $dossierUuid);
 			if ($object !== null) {
 				$this->saveGrondslagen(objectService: $objectService, object: $object, dossierUuid: $dossierUuid, summaryFileId: $summaryFileId);
 			}
@@ -209,6 +204,24 @@ class DossierObjectRepository {
 		}//end try
 
 	}//end updateDossierConfiguration()
+
+	/**
+	 * The dossier object, read without RBAC or multitenancy.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService.
+	 * @param string $dossierUuid   The OR dossier object UUID.
+	 *
+	 * @return mixed The dossier object, null when it does not exist.
+	 */
+	private function readDossier(object $objectService, string $dossierUuid): mixed {
+		return $objectService->find(
+			id: $dossierUuid,
+			options: new ObjectFindOptions(register: 'filinq', schema: 'dossier'),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+	}//end readDossier()
 
 	/**
 	 * Write the dossier back with its grondslagen configuration, keeping its folder reference.
