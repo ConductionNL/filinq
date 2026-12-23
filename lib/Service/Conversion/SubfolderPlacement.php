@@ -87,6 +87,18 @@ class SubfolderPlacement {
 			$result['warning'] = $moved['warning'];
 		}
 
+		return $this->placeSanitized(result: $result, userId: $userId);
+	}//end apply()
+
+	/**
+	 * Relocate the sanitized derivative, when the result carries one.
+	 *
+	 * @param array<string, mixed> $result The payload.
+	 * @param string               $userId The user whose folder holds the output.
+	 *
+	 * @return array<string, mixed> The payload with the derivative's final path.
+	 */
+	private function placeSanitized(array $result, string $userId): array {
 		$sanitizedId = ($result['sanitization']['sanitizedFileId'] ?? null);
 		if ($sanitizedId !== null) {
 			$result['sanitization']['sanitizedFilePath'] = $this->layoutMover->relocate(
@@ -97,5 +109,5 @@ class SubfolderPlacement {
 		}
 
 		return $result;
-	}//end apply()
+	}//end placeSanitized()
 }//end class
