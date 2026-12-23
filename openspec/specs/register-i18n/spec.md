@@ -12,6 +12,7 @@ Enables multi-language content for Filinq-specific register fields using OpenReg
 Filinq-specific fields MUST support multi-language content via OpenRegister's `translatable` flag.
 
 #### Scenario: Template title in Dutch and English
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testTemplateTitleIsServedInTheViewersLanguage (phpunit) — language resolution is a service rule with no rendered surface; the test asserts a stored nl and en title is served per viewer language with no fallback flag -->
 - GIVEN a template with title "Beschikking omgevingsvergunning"
 - AND a Dutch and English translation are stored
 - WHEN a Dutch user views the template
@@ -19,18 +20,21 @@ Filinq-specific fields MUST support multi-language content via OpenRegister's `t
 - AND an English user sees "Environmental permit decision"
 
 #### Scenario: Template description translation
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testTemplateDescriptionShowsTheEnglishTranslation (phpunit) — language resolution is a service rule with no rendered surface; the test asserts an English viewer gets the English description and a Dutch viewer the Dutch one -->
 - GIVEN a template with a Dutch description
 - AND an English translation exists
 - WHEN the user's language is English
 - THEN the English description is shown
 
 #### Scenario: Field label translation
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testFieldLabelShowsTheEnglishTranslation (phpunit) — language resolution is a service rule with no rendered surface; the test asserts the field label resolves to Applicant name for an English viewer and both languages are listed -->
 - GIVEN a template with placeholder field label "Naam aanvrager"
 - AND English translation "Applicant name" exists
 - WHEN the user fills in the template in English
 - THEN the field label shows "Applicant name"
 
 #### Scenario: Help text translation
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testHelpTextShowsTheTranslatedText (phpunit) — language resolution is a service rule with no rendered surface; the test asserts the help text resolves to the English text, and to the Dutch text with the fallback flag set when no translation exists -->
 - GIVEN a template field with helpText "Vul de volledige naam in"
 - AND English translation "Enter the full name" exists
 - WHEN the user views the field help text
@@ -136,12 +140,14 @@ API responses MUST respect language preferences via headers and query parameters
 - AND English content is returned
 
 #### Scenario: Listing endpoint language filtering
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testListingResolvesEveryTemplateWithFallbackFlags (phpunit) — language resolution is a service rule with no rendered surface; the test asserts five templates all come back, three in English and two in Dutch with the fallback flag -->
 - GIVEN 5 templates with Dutch content and 3 with English translations
 - WHEN GET /api/templates?lang=en is called
 - THEN all 5 templates are returned
 - AND 3 show English content, 2 fall back to Dutch with fallback indicator
 
 #### Scenario: No Accept-Language header
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testRequestWithoutLanguagePreferenceDefaultsToDutch (phpunit) — language resolution is a service rule with no rendered surface; the test asserts a request with no header and no query parameter resolves to nl -->
 - GIVEN an API request with no language preference
 - WHEN the request is processed
 - THEN the default language (nl) is used
