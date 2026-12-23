@@ -624,13 +624,25 @@ class OcrService implements OcrServiceInterface {
 			return $answer;
 		}
 
+		return $this->withWordPositions(answer: $answer, file: $file);
+	}//end ocrOfFile()
+
+	/**
+	 * Add the word positions to an OCR answer when the file yields any.
+	 *
+	 * @param array<string, mixed> $answer The OCR answer so far.
+	 * @param Node                 $file   The file that was read.
+	 *
+	 * @return array<string, mixed> The answer, with its words when there are some.
+	 */
+	private function withWordPositions(array $answer, $file): array {
 		$words = $this->positions->words(file: $file, languages: $this->getOcrLanguages(), dpi: $this->getOcrDpi());
 		if ($words !== []) {
 			$answer['words'] = $words;
 		}
 
 		return $answer;
-	}//end ocrOfFile()
+	}//end withWordPositions()
 
 	/**
 	 * Write an invisible OCR text layer onto one of the acting user's PDFs, in place.
