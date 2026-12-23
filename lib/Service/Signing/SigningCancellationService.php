@@ -129,18 +129,7 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 
 		$this->withdrawAtProvider(uid: $uid, requestId: $requestId, request: $request);
 
-		try {
-			// The request's own transition: status, the cross-app conclusion
-			// event and the CANCELLED audit entry, as on every other path.
-			$this->requests->cancelRequest(requestId: $requestId);
-		} catch (Throwable $e) {
-			$this->recordAttempt(uid: $uid, requestId: $requestId, outcome: 'failed-transition', detail: $e->getMessage());
-			throw new RuntimeException(
-				'The provider withdrew the signing request, but its status could not be recorded: ' . $e->getMessage(),
-				0,
-				$e
-			);
-		}
+		$this->markCancelled(uid: $uid, requestId: $requestId);
 
 		$this->recordAttempt(uid: $uid, requestId: $requestId, outcome: 'cancelled', detail: '');
 
@@ -220,6 +209,32 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 
 		return $request;
 	}//end creatorsRequest()
+
+	/**
+	 * Move the request to CANCELLED, recording a failed transition.
+	 *
+	 * @param string $uid       The acting user id.
+	 * @param string $requestId The signing request id.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the transition fails after the provider withdrew the request.
+	 */
+	private function markCancelled(string $uid, string $requestId): void {
+		try {
+			// The request's own transition: status, the cross-app conclusion
+			// event and the CANCELLED audit entry, as on every other path.
+			$this->requests->cancelRequest(requestId: $requestId);
+		} catch (Throwable $e) {
+			$this->recordAttempt(uid: $uid, requestId: $requestId, outcome: 'failed-transition', detail: $e->getMessage());
+			throw new RuntimeException(
+				'The provider withdrew the signing request, but its status could not be recorded: ' . $e->getMessage(),
+				0,
+				$e
+			);
+		}
+
+	}//end markCancelled()
 
 	/**
 	 * Withdraw the request at its provider, when the provider holds one.

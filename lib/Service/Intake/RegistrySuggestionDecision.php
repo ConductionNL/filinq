@@ -105,6 +105,38 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 	 */
 	public function decide(string $uuid, int $index, string $decision, array $fields = []): array {
+		[$userId, $document] = $this->authorise(uuid: $uuid, decision: $decision);
+
+		$suggestions = (array) $document['registrySuggestion'];
+		$suggestion  = self::undecided(document: $document, index: $index);
+		$suggestion['decidedBy'] = $userId;
+		$suggestion['decidedAt'] = $this->clock->getDateTime()->format(DATE_ATOM);
+		if ($decision === 'dismissed') {
+			$suggestion['dismissed'] = true;
+		}
+
+		if ($decision === 'accepted') {
+			$suggestion = $this->accept(document: $document, suggestion: $suggestion, fields: $fields, uuid: $uuid);
+		}
+
+		$suggestions[$index] = $suggestion;
+		$document['registrySuggestion'] = array_values($suggestions);
+
+		return $this->repository->save(document: $document, uuid: $uuid);
+
+	}//end decide()
+
+	/**
+	 * Check the decision, the caller and the write right, and load the document.
+	 *
+	 * @param string $uuid     The intake document uuid.
+	 * @param string $decision accepted or dismissed.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} The deciding user id and the document.
+	 *
+	 * @throws IntakeRefusedException When the decision, caller, document or write right is wrong.
+	 */
+	private function authorise(string $uuid, string $decision): array {
 		if (in_array($decision, self::DECISIONS, true) === false) {
 			throw new IntakeRefusedException(message: 'A registry suggestion is accepted or dismissed.', status: 400);
 		}
@@ -126,24 +158,9 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 			);
 		}
 
-		$suggestions = (array) $document['registrySuggestion'];
-		$suggestion  = self::undecided(document: $document, index: $index);
-		$suggestion['decidedBy'] = $userId;
-		$suggestion['decidedAt'] = $this->clock->getDateTime()->format(DATE_ATOM);
-		if ($decision === 'dismissed') {
-			$suggestion['dismissed'] = true;
-		}
+		return [$userId, $document];
 
-		if ($decision === 'accepted') {
-			$suggestion = $this->accept(document: $document, suggestion: $suggestion, fields: $fields, uuid: $uuid);
-		}
-
-		$suggestions[$index] = $suggestion;
-		$document['registrySuggestion'] = array_values($suggestions);
-
-		return $this->repository->save(document: $document, uuid: $uuid);
-
-	}//end decide()
+	}//end authorise()
 
 	/**
 	 * The document's registry suggestion at $index, while nobody has decided it.
