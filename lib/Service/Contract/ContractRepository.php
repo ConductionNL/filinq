@@ -113,8 +113,30 @@ class ContractRepository implements ContractRepositoryInterface {
 			$target = null;
 		}
 
+		$stored = $this->write(contract: $contract, target: $target);
+
+		$normalised = $this->storedFields(row: $stored);
+		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
+			$normalised['uuid'] = $uuid;
+		}
+
+		return $normalised;
+
+	}//end save()
+
+	/**
+	 * Write the contract to OpenRegister.
+	 *
+	 * @param array<string, mixed> $contract The contract fields.
+	 * @param string|null          $target   The uuid to update, or null to create.
+	 *
+	 * @return mixed The stored row.
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the write.
+	 */
+	private function write(array $contract, ?string $target): mixed {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			return $this->objectResolver->resolve()->saveObject(
 				object: $contract,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
@@ -129,12 +151,5 @@ class ContractRepository implements ContractRepositoryInterface {
 			);
 		}
 
-		$normalised = $this->storedFields(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
-
-	}//end save()
+	}//end write()
 }//end class
