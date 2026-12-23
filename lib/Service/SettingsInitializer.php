@@ -238,6 +238,33 @@ class SettingsInitializer {
 	}//end requireConfigurationService()
 
 	/**
+	 * Persist the version we just imported. Nothing else writes this
+	 * key — not this app, not OpenRegister — so without it
+	 * `$currentVersion` in importSettings() stays at its '0.0.0' default forever, the
+	 * version gate can never close, and this import runs on EVERY
+	 * request. It is reached from Application::boot(), so that is every
+	 * request to the whole instance, not just Filinq's own.
+	 *
+	 * Measured 2026-07-29 on the dev instance, an OpenRegister object
+	 * create: 354ms median with the key absent, 255ms with it set —
+	 * ~100ms per request, ~28%, plus 14 schema lookups.
+	 *
+	 * @param string $version The configuration version just imported.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function rememberImportedVersion(string $version): void {
+		$this->config->setValueString(
+			$this->appName,
+			'configuration_version',
+			$version
+		);
+
+	}//end rememberImportedVersion()
+
+	/**
 	 * Import the shipped settings when they are newer than the imported ones.
 	 *
 	 * @param \OCA\OpenRegister\Service\ConfigurationService $configurationService OpenRegister's configuration service.
@@ -276,21 +303,7 @@ class SettingsInitializer {
 			import: ['appId' => $this->appName, 'data' => $settings, 'version' => $settingsVersion, 'force' => false]
 		);
 
-		// Persist the version we just imported. Nothing else writes this
-		// key — not this app, not OpenRegister — so without it
-		// `$currentVersion` above stays at its '0.0.0' default forever, the
-		// version gate can never close, and this import runs on EVERY
-		// request. It is reached from Application::boot(), so that is every
-		// request to the whole instance, not just Filinq's own.
-		//
-		// Measured 2026-07-29 on the dev instance, an OpenRegister object
-		// create: 354ms median with the key absent, 255ms with it set —
-		// ~100ms per request, ~28%, plus 14 schema lookups.
-		$this->config->setValueString(
-			$this->appName,
-			'configuration_version',
-			(string)$settingsVersion
-		);
+		$this->rememberImportedVersion(version: (string) $settingsVersion);
 
 		$this->provisionObjectTypeBindings(version: (string) $settingsVersion);
 
@@ -369,12 +382,7 @@ class SettingsInitializer {
 		}
 
 		try {
-			$location = $this->locateTemplateVersion();
-			if ($location !== null) {
-				$this->writeTemplateVersionConfig(
-					registerId: $location['registerId'],
-					schemaId: $location['schemaId']
-				);
+			if ($this->writeLocatedTemplateVersion() === true) {
 				return;
 			}
 
@@ -390,6 +398,28 @@ class SettingsInitializer {
 		}//end try
 
 	}//end provisionTemplateVersionConfig()
+
+	/**
+	 * Write the templateVersion config keys when OpenRegister knows where the
+	 * schema lives.
+	 *
+	 * @return bool Whether a location was found and written.
+	 *
+	 * @throws Exception When OpenRegister cannot be asked.
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 */
+	private function writeLocatedTemplateVersion(): bool {
+		$location = $this->locateTemplateVersion();
+		if ($location === null) {
+			return false;
+		}
+
+		$this->writeTemplateVersionConfig(registerId: $location['registerId'], schemaId: $location['schemaId']);
+
+		return true;
+
+	}//end writeLocatedTemplateVersion()
 
 	/**
 	 * Ask OpenRegister which register and schema hold templateVersion objects.

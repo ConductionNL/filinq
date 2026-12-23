@@ -198,14 +198,29 @@ class DossierFileService {
 			return '';
 		}
 
+		return $this->moveFolderTo(folder: $folder, safeName: $safe);
+
+	}//end renameHomeFolder()
+
+	/**
+	 * Move a bound folder to its new name beside its parent, never merging.
+	 *
+	 * @param Folder $folder   The bound folder.
+	 * @param string $safeName The new, disk-safe name.
+	 *
+	 * @return string A readable warning, or '' when the folder was renamed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md
+	 */
+	private function moveFolderTo(Folder $folder, string $safeName): string {
 		try {
 			$parent = $folder->getParent();
-			if ($parent->nodeExists($safe) === true) {
+			if ($parent->nodeExists($safeName) === true) {
 				// Never merge or overwrite. The object rename still stands.
-				return sprintf('The folder was not renamed: "%s" already exists here.', $safe);
+				return sprintf('The folder was not renamed: "%s" already exists here.', $safeName);
 			}
 
-			$folder->move($parent->getPath() . '/' . $safe);
+			$folder->move($parent->getPath() . '/' . $safeName);
 
 			return '';
 		} catch (NotPermittedException $e) {
@@ -219,7 +234,7 @@ class DossierFileService {
 			return 'The folder was not renamed: ' . $e->getMessage();
 		}
 
-	}//end renameHomeFolder()
+	}//end moveFolderTo()
 
 	/**
 	 * A folder name safe to write to disk.
