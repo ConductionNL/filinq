@@ -487,18 +487,7 @@ class TemplateRenderer {
 		$value = $matches[7] ?? '';
 		$content = $matches[9];
 
-		// Build remaining attributes (strip data-condition-* attributes).
-		$allAttrs = $matches[2] . $matches[4] . $matches[6] . $matches[8];
-		$cleanAttrs = preg_replace(
-			'/\s*data-condition-(field|op|value)="[^"]*"/',
-			'',
-			$allAttrs
-		);
-		$cleanAttrs = trim($cleanAttrs);
-		$attrStr = '';
-		if (empty($cleanAttrs) === false) {
-			$attrStr = ' ' . $cleanAttrs;
-		}
+		$attrStr = $this->plainAttributes(attributes: $matches[2] . $matches[4] . $matches[6] . $matches[8]);
 
 		$twigCondition = $this->buildTwigCondition(
 			field: $field,
@@ -514,6 +503,25 @@ class TemplateRenderer {
 
 		return $output;
 	}//end replaceConditionalSection()
+
+	/**
+	 * The attributes left once the data-condition-* ones are stripped, with a leading space.
+	 *
+	 * @param string $attributes The raw attributes of the conditional element.
+	 *
+	 * @return string The remaining attributes, or an empty string.
+	 */
+	private function plainAttributes(string $attributes): string {
+		$clean = trim(
+			(string)preg_replace('/\s*data-condition-(field|op|value)="[^"]*"/', '', $attributes)
+		);
+		if ($clean === '') {
+			return '';
+		}
+
+		return ' ' . $clean;
+
+	}//end plainAttributes()
 
 	/**
 	 * Build a Twig condition expression from field, operator, and value

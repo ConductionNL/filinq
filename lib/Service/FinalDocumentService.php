@@ -249,20 +249,33 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 		$current = $this->checksumOf(file: $file);
 		$matches = ($recorded !== '' && hash_equals($recorded, $current) === true);
 
-		$message = '';
-		if ($matches === false) {
-			$message = $this->changedMessage(record: $record, checksums: ['recorded' => $recorded, 'current' => $current]);
-		}
-
 		return [
 			'final' => true,
 			'matches' => $matches,
 			'recordedChecksum' => $recorded,
 			'currentChecksum' => $current,
-			'message' => $message,
+			'message' => $this->mismatchMessage(record: $record, checksums: ['recorded' => $recorded, 'current' => $current], matches: $matches),
 		];
 
 	}//end verifyChecksum()
+
+	/**
+	 * The message for a checksum check: empty when the document is unchanged.
+	 *
+	 * @param array<string, mixed>  $record    The current record.
+	 * @param array<string, string> $checksums The recorded and current checksums.
+	 * @param bool                  $matches   Whether they match.
+	 *
+	 * @return string The message.
+	 */
+	private function mismatchMessage(array $record, array $checksums, bool $matches): string {
+		if ($matches === true) {
+			return '';
+		}
+
+		return $this->changedMessage(record: $record, checksums: $checksums);
+
+	}//end mismatchMessage()
 
 	/**
 	 * What the reader is told when a final version's file changed on the storage.
