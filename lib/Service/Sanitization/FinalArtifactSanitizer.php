@@ -88,7 +88,22 @@ class FinalArtifactSanitizer {
 			return self::warn(resultInfo: $resultInfo, code: (string) ($outcome['reason'] ?? 'sanitization_skipped'), fileId: $fileId);
 		}
 
-		$resultInfo['sanitization'] = [
+		$resultInfo['sanitization'] = self::outcomeView(outcome: $outcome, fileId: $fileId);
+
+		return $resultInfo;
+
+	}//end apply()
+
+	/**
+	 * The sanitization outcome as it is stored on the run result.
+	 *
+	 * @param array<string, mixed> $outcome The sanitizer outcome.
+	 * @param int                  $fileId  The anonymised file.
+	 *
+	 * @return array<string, mixed> The outcome view.
+	 */
+	private static function outcomeView(array $outcome, int $fileId): array {
+		return [
 			'sanitized'         => true,
 			'fileId'            => $fileId,
 			'sanitizedFileId'   => $outcome['sanitizedFileId'] ?? null,
@@ -97,9 +112,7 @@ class FinalArtifactSanitizer {
 			'recordId'          => (string) ($outcome['recordId'] ?? ''),
 		];
 
-		return $resultInfo;
-
-	}//end apply()
+	}//end outcomeView()
 
 	/**
 	 * Log a failed pass and name why it failed.

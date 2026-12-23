@@ -76,14 +76,7 @@ class SanitizationStatus implements SanitizationStatusInterface {
 		}
 
 		$runs = array_map(
-			static fn (array $record): array => [
-				'sanitizedFileId' => (int) ($record['sanitizedFileId'] ?? 0),
-				'trigger'         => (string) ($record['trigger'] ?? ''),
-				'engine'          => (string) ($record['engine'] ?? ''),
-				'report'          => (array) ($record['report'] ?? []),
-				'sanitizedAt'     => (string) ($record['sanitizedAt'] ?? ''),
-				'sanitizedBy'     => (string) ($record['sanitizedBy'] ?? ''),
-			],
+			static fn (array $record): array => self::runView(record: $record),
 			$this->records->forSourceFile(fileId: $fileId)
 		);
 
@@ -96,6 +89,25 @@ class SanitizationStatus implements SanitizationStatusInterface {
 		];
 
 	}//end forFile()
+
+	/**
+	 * One sanitization record as the API shows it.
+	 *
+	 * @param array<string, mixed> $record The stored record.
+	 *
+	 * @return array<string, mixed> The run view.
+	 */
+	private static function runView(array $record): array {
+		return [
+			'sanitizedFileId' => (int) ($record['sanitizedFileId'] ?? 0),
+			'trigger'         => (string) ($record['trigger'] ?? ''),
+			'engine'          => (string) ($record['engine'] ?? ''),
+			'report'          => (array) ($record['report'] ?? []),
+			'sanitizedAt'     => (string) ($record['sanitizedAt'] ?? ''),
+			'sanitizedBy'     => (string) ($record['sanitizedBy'] ?? ''),
+		];
+
+	}//end runView()
 
 	/**
 	 * Whether the file is the derivative of a sanitization run.
