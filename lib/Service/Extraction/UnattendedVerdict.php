@@ -150,19 +150,7 @@ class UnattendedVerdict {
 		bool $duplicate,
 		float $threshold,
 	): UnattendedOutcome {
-		$reasons = [];
-
-		$checked = self::checkedFields(fields: $fields, confidence: $confidence);
-		if ($checked === null) {
-			$reasons[] = self::REASON_MISSING;
-		}
-
-		foreach (($checked ?? self::presentRequired(fields: $fields)) as $field) {
-			if ((float)($confidence[$field] ?? 0.0) < $threshold) {
-				$reasons[] = self::REASON_LOW_CONFIDENCE;
-				break;
-			}
-		}
+		$reasons = self::confidenceReasons(fields: $fields, confidence: $confidence, threshold: $threshold);
 
 		if ($reconciled === false) {
 			$reasons[] = self::REASON_NOT_RECONCILED;
@@ -183,6 +171,33 @@ class UnattendedVerdict {
 
 		return new UnattendedOutcome(verdict: $verdict, reasons: $reasons, threshold: $threshold);
 	}//end decide()
+
+	/**
+	 * The missing-field and low-confidence reasons for the extracted fields.
+	 *
+	 * @param array<string, mixed> $fields     The extracted fields.
+	 * @param array<string, float> $confidence The confidence per field.
+	 * @param float                $threshold  The confidence a field needs.
+	 *
+	 * @return list<string> The reason codes, in order.
+	 */
+	private static function confidenceReasons(array $fields, array $confidence, float $threshold): array {
+		$reasons = [];
+
+		$checked = self::checkedFields(fields: $fields, confidence: $confidence);
+		if ($checked === null) {
+			$reasons[] = self::REASON_MISSING;
+		}
+
+		foreach (($checked ?? self::presentRequired(fields: $fields)) as $field) {
+			if ((float)($confidence[$field] ?? 0.0) < $threshold) {
+				$reasons[] = self::REASON_LOW_CONFIDENCE;
+				break;
+			}
+		}
+
+		return $reasons;
+	}//end confidenceReasons()
 
 	/**
 	 * The fields a pass is judged on: the required ones and the best-read
