@@ -205,6 +205,26 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	public function listDue(string $day = ''): array {
+		$results = $this->readGenerated();
+
+		$due = [];
+		foreach ($results as $result) {
+			$document = $this->storedFieldsKeepingSelf(row: $result);
+			if ($this->isDue(document: $document, day: $day) === true) {
+				$due[] = $document;
+			}
+		}
+
+		return $due;
+
+	}//end listDue()
+
+	/**
+	 * Read every generated document row; an unreadable store reads as no rows.
+	 *
+	 * @return array<int|string, mixed> The raw rows.
+	 */
+	private function readGenerated(): array {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// `searchObjects` answers a slug with zero rows and no error, so
@@ -228,17 +248,9 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 			return [];
 		}
 
-		$due = [];
-		foreach ($results as $result) {
-			$document = $this->storedFieldsKeepingSelf(row: $result);
-			if ($this->isDue(document: $document, day: $day) === true) {
-				$due[] = $document;
-			}
-		}
+		return $results;
 
-		return $due;
-
-	}//end listDue()
+	}//end readGenerated()
 
 	/**
 	 * Record that somebody reviewed a document, and set the next date.
@@ -268,6 +280,25 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 		// that cannot be edited afterwards.
 		unset($document['uuid']);
 
+		$this->storeReviewed(document: $document, uuid: $uuid);
+
+		$document['uuid'] = $uuid;
+
+		return $document;
+
+	}//end markReviewed()
+
+	/**
+	 * Write the reviewed document back, mapping any failure to a RuntimeException.
+	 *
+	 * @param array<string, mixed> $document The document without its uuid.
+	 * @param string               $uuid     The document's uuid.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function storeReviewed(array $document, string $uuid): void {
 		try {
 			$this->objectResolver->resolve()->saveObject(
 				object: $document,
@@ -284,11 +315,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 			);
 		}
 
-		$document['uuid'] = $uuid;
-
-		return $document;
-
-	}//end markReviewed()
+	}//end storeReviewed()
 
 	/**
 	 * Read one generated document.
