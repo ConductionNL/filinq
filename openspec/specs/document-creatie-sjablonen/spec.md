@@ -512,6 +512,8 @@ told before the job starts.
 
 #### Scenario: One bundle for the bezwaarcommissie
 
+@e2e exclude covered by tests/unit/Service/CaseArchiveServiceTest.php::testOneBundleForTheBezwaarcommissie (phpunit)
+
 - GIVEN a case with twenty files the handler may read
 - WHEN they download all case files
 - THEN one archive is produced containing those twenty files and a manifest naming them
