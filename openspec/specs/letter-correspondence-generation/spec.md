@@ -133,6 +133,9 @@ The system SHALL support multiple output formats for correspondence: PDF (defaul
 The system SHALL support a huisstijl configuration object stored in OpenRegister (schema: `huisstijl`, register: `filinq`) containing `logo` (base64 or file reference), `primaryColor` (CSS color), `headerHtml` (Twig template for page header), `footerHtml` (Twig template for page footer), and `defaultMargins` (object with top/right/bottom/left in mm). When generating correspondence, if the template references a huisstijl ID or a default huisstijl is configured, these settings SHALL be applied automatically to the output.
 
 #### Scenario: Huisstijl applied to letter
+
+@e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testANamedHuisstijlWrapsTheLetterAndSetsMargins and tests/unit/Service/DocumentCreatieOutputAndHuisstijlTest.php::testAHuisstijlAppliesLogoColoursFontsHeaderAndFooterWithoutTheTemplateNamingThem (phpunit)
+
 - **WHEN** a correspondence is generated and a huisstijl configuration exists
 - **THEN** the organization logo is included in the header
 - **AND** the configured header/footer HTML is rendered on every page
