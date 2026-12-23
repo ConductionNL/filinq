@@ -124,19 +124,7 @@ class PseudonymRestoreService implements PseudonymRestoreServiceInterface {
 			throw $refusal;
 		}
 
-		try {
-			$this->audit->record(
-				linkId: $linkId,
-				action: PseudonymRestoreAudit::ACTION_GRANTED,
-				userId: $userId,
-				details: ['pseudonymMap' => $map['uuid'], 'anonymizedFileId' => $copy->getId()]
-			);
-		} catch (RuntimeException $e) {
-			throw new PseudonymRestoreRefusedException(
-				reason: PseudonymRestoreRefusedException::REASON_AUDIT_UNAVAILABLE,
-				message: 'The restore was not done because the audit trail could not record it: ' . $e->getMessage()
-			);
-		}
+		$this->recordGrant(linkId: $linkId, userId: $userId, mapUuid: $map['uuid'], copyId: $copy->getId());
 
 		$result = $this->produce(copy: $copy, pairs: $map['pairs']);
 		$this->recordOutcome(linkId: $linkId, userId: $userId, result: $result);
@@ -144,6 +132,34 @@ class PseudonymRestoreService implements PseudonymRestoreServiceInterface {
 		return $result;
 
 	}//end restore()
+
+	/**
+	 * Record that the restore is granted; no audit entry means no restore.
+	 *
+	 * @param string $linkId  The link.
+	 * @param string $userId  The caller.
+	 * @param string $mapUuid The pseudonym map used.
+	 * @param mixed  $copyId  The anonymised copy's file id.
+	 *
+	 * @return void
+	 *
+	 * @throws PseudonymRestoreRefusedException When the audit trail cannot record it.
+	 */
+	private function recordGrant(string $linkId, string $userId, string $mapUuid, mixed $copyId): void {
+		try {
+			$this->audit->record(
+				linkId: $linkId,
+				action: PseudonymRestoreAudit::ACTION_GRANTED,
+				userId: $userId,
+				details: ['pseudonymMap' => $mapUuid, 'anonymizedFileId' => $copyId]
+			);
+		} catch (RuntimeException $e) {
+			throw new PseudonymRestoreRefusedException(
+				reason: PseudonymRestoreRefusedException::REASON_AUDIT_UNAVAILABLE,
+				message: 'The restore was not done because the audit trail could not record it: ' . $e->getMessage()
+			);
+		}
+	}//end recordGrant()
 
 	/**
 	 * Whether this link kept a key and whether the caller may use it.

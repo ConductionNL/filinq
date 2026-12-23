@@ -182,11 +182,6 @@ class PersonalDataReport implements PersonalDataReportInterface {
 		}
 
 		$anonymised = $this->links->forSource(sourceFileId: $fileId) !== null;
-		$types = [];
-		foreach ($counts as $type => $count) {
-			$types[] = $type . ' ' . $count;
-		}
-
 		$copy = self::COPY_MISSING;
 		if ($anonymised === true) {
 			$copy = self::COPY_PRESENT;
@@ -196,11 +191,27 @@ class PersonalDataReport implements PersonalDataReportInterface {
 			'fileId' => $fileId,
 			'name' => $node->getName(),
 			'entityCounts' => $counts,
-			'entityTypes' => implode(', ', $types),
+			'entityTypes' => $this->typeSummary(counts: $counts),
 			'entityTotal' => array_sum($counts),
 			'anonymisedCopy' => $anonymised,
 			'copy' => $copy,
 		];
 
 	}//end row()
+
+	/**
+	 * The entity types with their counts as one line, such as "PERSON 2, EMAIL 1".
+	 *
+	 * @param array<string, int> $counts The count per entity type.
+	 *
+	 * @return string
+	 */
+	private function typeSummary(array $counts): string {
+		$types = [];
+		foreach ($counts as $type => $count) {
+			$types[] = $type . ' ' . $count;
+		}
+
+		return implode(', ', $types);
+	}//end typeSummary()
 }//end class
