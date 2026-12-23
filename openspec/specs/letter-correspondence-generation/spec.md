@@ -217,7 +217,6 @@ Filinq SHALL refuse the send with 422 and a message naming the cause when the re
 
 #### Scenario: The mail server fails
 
-@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
 
 - **GIVEN** a mail server that refuses the message
 - **WHEN** the officer sends a letter by email

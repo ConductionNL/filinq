@@ -379,7 +379,6 @@ the file's bytes and not from its name.
 
 #### Scenario: An executable is refused
 
-@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - GIVEN a policy allowing PDF, ODT and DOCX
 - WHEN a user uploads an executable renamed to `bijlage.pdf`
