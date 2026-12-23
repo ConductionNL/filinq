@@ -233,6 +233,37 @@ class EmlAttachmentRenderer {
 	}//end writeDivider()
 
 	/**
+	 * An image as a centred page of HTML, embedded as a data URI.
+	 *
+	 * @param string $bytes The image bytes.
+	 * @param string $mimeType Lowercased MIME.
+	 *
+	 * @return string The HTML.
+	 */
+	private function imageHtml(string $bytes, string $mimeType): string {
+		$dataUri = 'data:' . $mimeType . ';base64,' . base64_encode($bytes);
+		$imgStyle = 'max-width:100%; max-height:100%;';
+
+		return '<div style="text-align:center;"><img src="' . $dataUri . '" style="' . $imgStyle . '"></div>';
+
+	}//end imageHtml()
+
+	/**
+	 * Text as a monospace, preformatted page of HTML.
+	 *
+	 * @param string $bytes The text bytes.
+	 *
+	 * @return string The HTML.
+	 */
+	private function textHtml(string $bytes): string {
+		$escaped = htmlspecialchars($bytes, (ENT_QUOTES | ENT_SUBSTITUTE), 'UTF-8');
+		$preStyle = 'font-family:DejaVuSansMono,monospace; font-size:9pt; white-space:pre-wrap;';
+
+		return '<pre style="' . $preStyle . '">' . $escaped . '</pre>';
+
+	}//end textHtml()
+
+	/**
 	 * Render renderable redacted bytes onto a new page (or pages) of the
 	 * shared mPDF instance. No bytes are embedded as file attachments.
 	 *
@@ -256,17 +287,12 @@ class EmlAttachmentRenderer {
 		}
 
 		if (in_array($mimeType, self::IMAGE_MIMES, true) === true) {
-			$dataUri = 'data:' . $mimeType . ';base64,' . base64_encode($bytes);
-			$imgStyle = 'max-width:100%; max-height:100%;';
-			$html = '<div style="text-align:center;"><img src="' . $dataUri . '" style="' . $imgStyle . '"></div>';
-			$this->writeHtmlPage(mpdf: $mpdf, html: $html, options: $options);
+			$this->writeHtmlPage(mpdf: $mpdf, html: $this->imageHtml(bytes: $bytes, mimeType: $mimeType), options: $options);
 			return;
 		}
 
 		if ($this->isTextLike(mimeType: $mimeType) === true) {
-			$escaped = htmlspecialchars($bytes, (ENT_QUOTES | ENT_SUBSTITUTE), 'UTF-8');
-			$preStyle = 'font-family:DejaVuSansMono,monospace; font-size:9pt; white-space:pre-wrap;';
-			$this->writeHtmlPage(mpdf: $mpdf, html: '<pre style="' . $preStyle . '">' . $escaped . '</pre>', options: $options);
+			$this->writeHtmlPage(mpdf: $mpdf, html: $this->textHtml(bytes: $bytes), options: $options);
 			return;
 		}
 
