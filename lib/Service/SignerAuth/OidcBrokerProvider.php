@@ -278,6 +278,20 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 			now: time()
 		);
 
+		return $this->evidenceOf(claims: $claims, issuer: $issuer, idToken: $idToken);
+
+	}//end completeAuthentication()
+
+	/**
+	 * The identity evidence for validated ID token claims.
+	 *
+	 * @param array<string, mixed> $claims  The validated claims.
+	 * @param string               $issuer  The broker's issuer.
+	 * @param string               $idToken The raw ID token, hashed as evidence.
+	 *
+	 * @return IdentityEvidence The evidence.
+	 */
+	private function evidenceOf(array $claims, string $issuer, string $idToken): IdentityEvidence {
 		$mapped = $this->mapping()[(string)($claims['acr'] ?? '')] ?? ['means' => 'oidc', 'assurance' => 'low'];
 
 		return new IdentityEvidence(
@@ -289,7 +303,7 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 			evidenceHash: hash('sha256', $idToken)
 		);
 
-	}//end completeAuthentication()
+	}//end evidenceOf()
 
 	/**
 	 * Refuse a callback that names another signing act than the one the state was issued for.
