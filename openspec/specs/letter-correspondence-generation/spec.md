@@ -175,6 +175,8 @@ The system SHALL log every generated correspondence as an object in the `filinq`
 The system SHALL support generating email body content from templates using the same merge logic as letter generation. When `options.format = "email"`, the system SHALL return rendered HTML suitable for email body inclusion (no PDF wrapper, no page-specific styling). Email templates SHALL use the namespace `email` in the template management system.
 
 #### Scenario: Email body generation
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testGenerateEmailStripsPageStylingAndKeepsInlineStyles (phpunit) — no rendered surface; the test asserts format email drops the @page rules and the fixed mm dimensions and leaves the template's inline styles in place -->
 - **WHEN** `generate()` is called with `options.format = "email"` and a template with namespace `email`
 - **THEN** clean HTML is returned without page-specific CSS (no @page rules, no fixed dimensions)
 - **AND** the HTML uses inline styles suitable for email clients
