@@ -43,6 +43,8 @@ use OCA\Filinq\Service\Support\DocumentProduction;
 use OCA\Filinq\Service\Support\PdfRendering;
 use OCA\Filinq\Service\Support\TemplateSources;
 use OCA\Filinq\Service\TemplateRenderer;
+use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\TemplateService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
@@ -110,14 +112,21 @@ class DocumentServicePlainRenditionTest extends TestCase {
 	 *
 	 * @return DocumentService The service.
 	 */
-	private function service(array $data): DocumentService {
+	/**
+	 * The content each stored file was written with, by file name.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $stored = [];
+
+	private function service(array $data, ?string $plainContent = null): DocumentService {
 		$this->templates = $this->getMockBuilder(TemplateService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['getTemplate'])
 			->getMock();
 		$this->templates->method('getTemplate')->willReturnCallback(
 			fn (string $id): array => ($id === 'plain-besluit'
-				? ['name' => 'Besluit in gewone taal', 'content' => 'Wij hebben nee gezegd.', 'namespace' => 'besluiten']
+				? ['name' => 'Besluit in gewone taal', 'content' => ($plainContent ?? 'Wij hebben nee gezegd.'), 'namespace' => 'besluiten']
 				: $this->formalTemplate)
 		);
 
@@ -127,23 +136,32 @@ class DocumentServicePlainRenditionTest extends TestCase {
 			->getMock();
 		$resolver->method('resolve')->willReturn(['data' => $data, 'warnings' => [], 'errors' => []]);
 
-		$renderer = $this->createMock(TemplateRenderer::class);
-		$renderer->method('renderTemplate')->willReturnCallback(
-			static fn (string $content): string => '<p>' . $content . '</p>'
-		);
-		$renderer->method('getLastRenderWarnings')->willReturn([]);
+		if ($plainContent !== null) {
+			// The real Twig renderer, so the test sees what the plain letter carries.
+			$renderer = new TemplateRenderer(new NullLogger(), new ChartSvgRenderer(), new TableHtmlRenderer());
+		} else {
+			$renderer = $this->createMock(TemplateRenderer::class);
+			$renderer->method('renderTemplate')->willReturnCallback(
+				static fn (string $content): string => '<p>' . $content . '</p>'
+			);
+			$renderer->method('getLastRenderWarnings')->willReturn([]);
+		}
 
 		$this->storage = $this->getMockBuilder(DocumentStorageService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['store'])
 			->getMock();
 		$this->storage->method('store')->willReturnCallback(
-			static fn (string $userId, string $targetPath, string $filename): array => [
-				'fileId' => (str_contains($filename, 'gewone-taal') === true ? 42 : 41),
-				'path' => $targetPath . '/' . $filename,
-				'name' => $filename,
-				'size' => 100,
-			]
+			function (string $userId, string $targetPath, string $filename, string $content): array {
+				$this->stored[$filename] = $content;
+
+				return [
+					'fileId' => (str_contains($filename, 'gewone-taal') === true ? 42 : 41),
+					'path' => $targetPath . '/' . $filename,
+					'name' => $filename,
+					'size' => 100,
+				];
+			}
 		);
 
 		$container = $this->createMock(ContainerInterface::class);
@@ -197,6 +215,43 @@ class DocumentServicePlainRenditionTest extends TestCase {
 		self::assertSame($result['output']['path'], $result['plainRendition']['explains']);
 		self::assertStringContainsString('gewone-taal', (string)$result['plainRendition']['path']);
 	}//end testBothRenditionsComeFromOneGeneration()
+
+	/**
+	 * The plain rendition carries the term, the date it ends and where to object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md
+	 */
+	public function testThePlainRenditionCarriesTheTermItsEndAndWhereToObject(): void {
+		$this->formalTemplate['plainLanguage']['requiredStatements'] = ['besluit', 'bezwaartermijn', 'termijnEinde', 'bezwaarAdres'];
+		$service = $this->service(
+			[
+				'besluit' => 'afgewezen',
+				'bezwaartermijn' => '6 weken',
+				'termijnEinde' => '3 februari 2027',
+				'bezwaarAdres' => 'Postbus 16200, 3500 CE Utrecht',
+			],
+			'Wij hebben uw aanvraag {{ besluit }}. Bent u het er niet mee eens? Dan heeft u {{ bezwaartermijn }}, tot en met {{ termijnEinde }}. Stuur uw bezwaar naar {{ bezwaarAdres }}.'
+		);
+
+		$result = $service->generateDocument(
+			templateId: 'formal-besluit',
+			dataRefs: [],
+			options: [
+				'format' => 'html',
+				'userId' => 'anne',
+				'filename' => 'besluit',
+				'output' => ['mode' => 'files', 'targetPath' => 'DocuDesk/besluiten'],
+			]
+		);
+
+		self::assertNotNull($result['plainRendition']);
+		$plain = (string)($this->stored[$result['plainRendition']['name'] ?? basename((string)$result['plainRendition']['path'])] ?? '');
+		self::assertStringContainsString('6 weken', $plain);
+		self::assertStringContainsString('3 februari 2027', $plain);
+		self::assertStringContainsString('Postbus 16200, 3500 CE Utrecht', $plain);
+	}//end testThePlainRenditionCarriesTheTermItsEndAndWhereToObject()
 
 	/**
 	 * A template with no counterpart generates the formal rendition only.

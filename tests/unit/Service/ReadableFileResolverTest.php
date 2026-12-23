@@ -255,6 +255,27 @@ class ReadableFileResolverTest extends TestCase {
 	}//end testWithoutOpenRegisterOnlyTheReadersOwnFilesCount()
 
 	/**
+	 * Without OpenRegister the reader's own file still resolves, and an object's file beside it does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md
+	 */
+	public function testWithoutOpenRegisterTheReadersOwnFileIsStillListed(): void {
+		$resolver = $this->resolver(
+			home: [4711 => 'eigen-notitie.pdf'],
+			objectFiles: [21064 => 'advies.pdf'],
+			mayRead: [21064 => true],
+			withOpenRegister: false
+		);
+
+		$this->assertSame(expected: 'eigen-notitie.pdf', actual: $resolver->node(fileId: 4711)?->getName());
+		$this->assertNull(actual: $resolver->node(fileId: 21064));
+		$this->assertSame(expected: [], actual: $this->opened);
+
+	}//end testWithoutOpenRegisterTheReadersOwnFileIsStillListed()
+
+	/**
 	 * Nobody signed in reads nothing, and an id that is not a file id resolves to nothing.
 	 *
 	 * @return void

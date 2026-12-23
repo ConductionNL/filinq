@@ -278,6 +278,8 @@ template with no counterpart MUST generate the formal rendition only.
 
 #### Scenario: The term is in the plain rendition
 
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServicePlainRenditionTest.php::testThePlainRenditionCarriesTheTermItsEndAndWhereToObject (phpunit) — the plain rendition is produced by the generation service; the test generates through the real Twig renderer with the term, its end date and the objection address declared as required statements and asserts the stored plain document carries all three, and goes red when the plain rendition is rendered without the generation's data -->
+
 - GIVEN a template declaring the bezwaartermijn as a required statement
 - WHEN the letter is generated
 - THEN the plain rendition carries the term, the date it ends and where to object
