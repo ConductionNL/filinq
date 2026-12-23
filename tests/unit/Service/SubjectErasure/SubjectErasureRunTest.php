@@ -109,6 +109,7 @@ class SubjectErasureRunTest extends TestCase {
 		$this->assertSame([], ($this->rows['subjectErasureRequest'] ?? []));
 		$this->assertSame(0, $this->catalogueReads);
 		$this->assertSame([SubjectErasureAudit::ACTION_DENIED], array_column($this->auditEntries, 0));
+		$this->assertSame([''], array_column($this->auditEntries, 1));
 
 	}//end testAnOutsiderIsRefusedAndTheDenialIsAudited()
 

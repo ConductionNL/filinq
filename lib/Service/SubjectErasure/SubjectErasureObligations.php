@@ -93,6 +93,27 @@ class SubjectErasureObligations {
 	}//end assess()
 
 	/**
+	 * The assessment of a located file before the file itself is read.
+	 *
+	 * @param array<string, mixed> $file The located file: fileId, occurrences, values.
+	 *
+	 * @return array<string, mixed> The document with no name, not final and readable.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.1
+	 */
+	private function blankDocument(array $file): array {
+		return [
+			'id' => (string) (int) $file['fileId'],
+			'name' => '',
+			'occurrences' => (int) $file['occurrences'],
+			'values' => $file['values'],
+			'finalVersion' => false,
+			'unreadable' => '',
+		];
+
+	}//end blankDocument()
+
+	/**
 	 * The document shape for one located file.
 	 *
 	 * @param array{fileId: int, occurrences: int, values: array<int, string>} $file The located file.
@@ -105,14 +126,7 @@ class SubjectErasureObligations {
 	private function assessFile(array $file, ?array $held): array {
 		$fileId = (int) $file['fileId'];
 		$node = $this->file(fileId: $fileId);
-		$document = [
-			'id' => (string) $fileId,
-			'name' => '',
-			'occurrences' => (int) $file['occurrences'],
-			'values' => $file['values'],
-			'finalVersion' => false,
-			'unreadable' => '',
-		];
+		$document = $this->blankDocument(file: $file);
 
 		$document['legal_hold'] = $this->holdOn(held: $held, fileId: $fileId);
 		$record = $this->records->forFile(node: $node);

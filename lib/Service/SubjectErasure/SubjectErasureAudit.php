@@ -73,6 +73,26 @@ class SubjectErasureAudit {
 	}//end __construct()
 
 	/**
+	 * The object an erasure entry is recorded against: the stored request, or a bare entity carrying its uuid.
+	 *
+	 * @param string $requestUuid The request uuid.
+	 *
+	 * @return ObjectEntity The audited object.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.2
+	 */
+	private function subjectOf(string $requestUuid): ObjectEntity {
+		$subject = $this->store->storedRequest(uuid: $requestUuid);
+		if ($subject === null) {
+			$subject = new ObjectEntity();
+			$subject->setUuid($requestUuid);
+		}
+
+		return $subject;
+
+	}//end subjectOf()
+
+	/**
 	 * Record one step against the request.
 	 *
 	 * @param string               $requestUuid The request uuid ('' for a refusal before one exists).
@@ -87,14 +107,11 @@ class SubjectErasureAudit {
 	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.2
 	 */
 	public function record(string $requestUuid, string $action, string $userId, array $details = []): void {
-		$subject = $this->store->storedRequest(uuid: $requestUuid);
-		if ($subject === null) {
-			$subject = new ObjectEntity();
-			$subject->setUuid($requestUuid);
-		}
-
-		$moment  = $this->time->getDateTime()->format(format: DATE_ATOM);
-		$context = array_merge(['subjectErasureRequest' => $requestUuid, 'actor' => $userId, 'at' => $moment], $details);
+		$subject = $this->subjectOf(requestUuid: $requestUuid);
+		$context = array_merge(
+			['subjectErasureRequest' => $requestUuid, 'actor' => $userId, 'at' => $this->time->getDateTime()->format(format: DATE_ATOM)],
+			$details
+		);
 		$actor   = new ObjectAuditEventOptions(actor: new NamedActor(id: $userId));
 
 		try {
