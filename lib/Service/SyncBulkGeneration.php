@@ -76,14 +76,7 @@ class SyncBulkGeneration {
 			);
 		}
 
-		$errorCount = count(
-			array_filter(
-				$results,
-				static function (array $r): bool {
-					return $r['status'] === 'error';
-				}
-			)
-		);
+		$errorCount = $this->countErrors(results: $results);
 
 		return [
 			'results' => $results,
@@ -93,6 +86,25 @@ class SyncBulkGeneration {
 		];
 
 	}//end run()
+
+	/**
+	 * Count the error items of a bulk run.
+	 *
+	 * @param array<int, array<string, mixed>> $results The items of the run.
+	 *
+	 * @return int The number of error items.
+	 */
+	private function countErrors(array $results): int {
+		return count(
+			array_filter(
+				$results,
+				static function (array $r): bool {
+					return $r['status'] === 'error';
+				}
+			)
+		);
+
+	}//end countErrors()
 
 	/**
 	 * Generate one object of a sync bulk run; a failure becomes an error item
@@ -125,6 +137,18 @@ class SyncBulkGeneration {
 			return ['objectId' => $objectId, 'status' => 'error', 'error' => $e->getMessage()];
 		}
 
+		return $this->successItem(objectId: $objectId, result: $result);
+	}//end generateBulkItem()
+
+	/**
+	 * The success item of one generated object, carrying content and/or file references per the output mode.
+	 *
+	 * @param mixed                $objectId The object UUID.
+	 * @param array<string, mixed> $result   The generateDocument result.
+	 *
+	 * @return array<string, mixed> The success item.
+	 */
+	private function successItem(mixed $objectId, array $result): array {
 		$item = ['objectId' => $objectId, 'status' => 'success', 'warnings' => $result['warnings']];
 		$mode = $result['output']['mode'] ?? 'return';
 		if ($mode === 'return' || $mode === 'both') {
@@ -136,5 +160,5 @@ class SyncBulkGeneration {
 		}
 
 		return $item;
-	}//end generateBulkItem()
+	}//end successItem()
 }//end class
