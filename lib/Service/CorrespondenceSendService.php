@@ -163,10 +163,7 @@ class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 		$letter  = $this->correspondence->compose(templateId: $templateId, dataRefs: $dataRefs, options: (['format' => 'email'] + $options));
 		$subject = self::subjectOf(template: $letter['template']);
 		$message = $this->message(address: $address, subject: $subject, body: $letter['content']);
-		if (($options['attachPdf'] ?? false) === true) {
-			$pdf = $this->correspondence->compose(templateId: $templateId, dataRefs: $dataRefs, options: (['format' => 'pdf'] + $options));
-			$message->attach($this->mailer->createAttachment($pdf['content'], self::pdfName(subject: $subject), 'application/pdf'));
-		}
+		$this->attachPdfWhenAsked(message: $message, templateId: $templateId, dataRefs: $dataRefs, subject: $subject, options: $options);
 
 		$sending = self::sendingOutcome(failure: $this->deliver(message: $message), address: $address, options: $options);
 		$sentAt  = ($sending['extra']['sentAt'] ?? null);
@@ -316,6 +313,27 @@ class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 		}
 
 	}//end assertMailServer()
+
+	/**
+	 * Attach the letter as a PDF when the options ask for it.
+	 *
+	 * @param IMessage $message    The message.
+	 * @param string   $templateId The letter template.
+	 * @param array    $dataRefs   The data references the letter is composed from.
+	 * @param string   $subject    The subject line, which names the attachment.
+	 * @param array    $options    The send options.
+	 *
+	 * @return void
+	 */
+	private function attachPdfWhenAsked(IMessage $message, string $templateId, array $dataRefs, string $subject, array $options): void {
+		if (($options['attachPdf'] ?? false) !== true) {
+			return;
+		}
+
+		$pdf = $this->correspondence->compose(templateId: $templateId, dataRefs: $dataRefs, options: (['format' => 'pdf'] + $options));
+		$message->attach($this->mailer->createAttachment($pdf['content'], self::pdfName(subject: $subject), 'application/pdf'));
+
+	}//end attachPdfWhenAsked()
 
 	/**
 	 * The message: to the address, under the subject, with the composed body as HTML and as text.

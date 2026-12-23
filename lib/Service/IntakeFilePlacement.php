@@ -99,20 +99,33 @@ class IntakeFilePlacement {
 		try {
 			return $this->moveInto(userFolder: $this->rootFolder->getUserFolder($user->getUID()), fileId: $fileId, folder: $folder);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[IntakeFilePlacement] could not move the assigned file, the assignment itself stands',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'fileId' => $fileId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logMoveFailure(fileId: $fileId, error: $e);
 
 			return null;
 		}//end try
 
 	}//end place()
+
+	/**
+	 * Log that a file could not be moved; the assignment itself stands.
+	 *
+	 * @param int       $fileId The file that stayed where it was.
+	 * @param Throwable $error  Why the move failed.
+	 *
+	 * @return void
+	 */
+	private function logMoveFailure(int $fileId, Throwable $error): void {
+		$this->logger->warning(
+			message: '[IntakeFilePlacement] could not move the assigned file, the assignment itself stands',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'fileId' => $fileId,
+				'error' => $error->getMessage(),
+			]
+		);
+
+	}//end logMoveFailure()
 
 	/**
 	 * Move one file into the record's folder, when the clerk can see both.
