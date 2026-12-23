@@ -80,6 +80,28 @@ class ScanBatchRepository implements ScanBatchRepositoryInterface {
 			$target = $uuid;
 		}
 
+		$stored = $this->store(batch: $batch, target: $target);
+
+		$normalised = $this->storedFieldsKeepingSelf(row: $stored);
+		if (($normalised['uuid'] ?? '') === '' && $uuid !== '') {
+			$normalised['uuid'] = $uuid;
+		}
+
+		return $normalised;
+
+	}//end save()
+
+	/**
+	 * Write the batch to OpenRegister, mapping any failure to a RuntimeException.
+	 *
+	 * @param array<string, mixed> $batch  The batch fields.
+	 * @param string|null          $target The uuid to update, or null to create.
+	 *
+	 * @return mixed The stored object as OpenRegister returns it.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function store(array $batch, ?string $target): mixed {
 		try {
 			$stored = $this->objectResolver->resolve()->saveObject(
 				object: $batch,
@@ -96,14 +118,9 @@ class ScanBatchRepository implements ScanBatchRepositoryInterface {
 			);
 		}
 
-		$normalised = $this->storedFieldsKeepingSelf(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== '') {
-			$normalised['uuid'] = $uuid;
-		}
+		return $stored;
 
-		return $normalised;
-
-	}//end save()
+	}//end store()
 
 	/**
 	 * Find one batch by its uuid.

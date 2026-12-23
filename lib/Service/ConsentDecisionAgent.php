@@ -36,6 +36,7 @@ use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -121,29 +122,47 @@ class ConsentDecisionAgent {
 			['consentId' => $consentId, 'consentStatus' => $consentStatus, 'triggeredBy' => self::VIA, 'uid' => $user->getUID()]
 		);
 
+		return $this->saveDecision(
+			decision: ['consentId' => $consentId, 'consentStatus' => $consentStatus, 'evidence' => $evidence],
+			user: $user,
+			config: $config
+		);
+	}//end recordConsentDecision()
+
+	/**
+	 * Save a consent decision and describe the outcome as the agent answers it.
+	 *
+	 * @param array{consentId: string, consentStatus: string, evidence: string} $decision The decision to record.
+	 * @param IUser                                                              $user     The principal.
+	 * @param array<string, mixed>                                              $config   The consent register and schema.
+	 *
+	 * @return array<string, mixed> The recorded, refused or failed answer.
+	 */
+	private function saveDecision(array $decision, IUser $user, array $config): array {
 		try {
 			$saved = $this->consents->updateConsentStatus(
-				$consentId,
+				$decision['consentId'],
 				$config['register'],
 				$config['schema'],
-				['consentStatus' => $consentStatus, 'evidence' => $evidence],
+				['consentStatus' => $decision['consentStatus'], 'evidence' => $decision['evidence']],
 				$user,
 				self::VIA
 			);
 		} catch (InvalidArgumentException $e) {
-			return ['status' => 'refused', 'consentId' => $consentId, 'reason' => $e->getMessage()];
+			return ['status' => 'refused', 'consentId' => $decision['consentId'], 'reason' => $e->getMessage()];
 		} catch (OCSForbiddenException $e) {
-			return ['status' => 'refused', 'consentId' => $consentId, 'reason' => 'This standing consent cannot be changed by you.'];
+			return ['status' => 'refused', 'consentId' => $decision['consentId'], 'reason' => 'This standing consent cannot be changed by you.'];
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Filinq: agent consent decision failed',
-				['consentId' => $consentId, 'triggeredBy' => self::VIA, 'uid' => $user->getUID(), 'exception' => $e->getMessage()]
+				['consentId' => $decision['consentId'], 'triggeredBy' => self::VIA, 'uid' => $user->getUID(), 'exception' => $e->getMessage()]
 			);
-			return ['status' => 'failed', 'consentId' => $consentId];
+			return ['status' => 'failed', 'consentId' => $decision['consentId']];
 		}
 
-		return ['status' => 'recorded', 'consentId' => $consentId] + $this->statusFields(record: $saved);
-	}//end recordConsentDecision()
+		return ['status' => 'recorded', 'consentId' => $decision['consentId']] + $this->statusFields(record: $saved);
+
+	}//end saveDecision()
 
 	/**
 	 * The principal and the consent register, when the caller is a consent

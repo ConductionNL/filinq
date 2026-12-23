@@ -79,6 +79,22 @@ class TableHtmlRenderer {
 	}//end __construct()
 
 	/**
+	 * The row cap: the `maxRows` option, at least 1, else the default.
+	 *
+	 * @param array $options Rendering options.
+	 *
+	 * @return int The maximum number of rows to render.
+	 */
+	private function maxRows(array $options): int {
+		if (is_numeric($options['maxRows'] ?? null) === true) {
+			return max(1, (int)$options['maxRows']);
+		}
+
+		return self::DEFAULT_MAX_ROWS;
+
+	}//end maxRows()
+
+	/**
 	 * Render a collection as an HTML table.
 	 *
 	 * Never throws: malformed columns are skipped individually, and an
@@ -106,6 +122,7 @@ class TableHtmlRenderer {
 		$columns = $this->normalizer->normalizeColumns(columns: $columns);
 
 		$maxRows = $this->maxRows(options: $options);
+
 		$truncated = count($rows) > $maxRows;
 		if ($truncated === true) {
 			$rows = array_slice($rows, 0, $maxRows);
@@ -120,39 +137,13 @@ class TableHtmlRenderer {
 		$html .= '</tbody></table>';
 
 		if ($truncated === true) {
-			$html .= $this->truncationNote(maxRows: $maxRows);
+			$html .= '<p style="font-size:8pt;color:#888888;">'
+				. $this->escape(value: 'Table truncated to ' . $maxRows . ' rows.')
+				. '</p>';
 		}
 
 		return $html;
 	}//end render()
-
-	/**
-	 * Row cap from the options, or the default.
-	 *
-	 * @param array<string, mixed> $options Render options.
-	 *
-	 * @return int Maximum rows to render.
-	 */
-	private function maxRows(array $options): int {
-		if (is_numeric($options['maxRows'] ?? null) === true) {
-			return max(1, (int)$options['maxRows']);
-		}
-
-		return self::DEFAULT_MAX_ROWS;
-	}//end maxRows()
-
-	/**
-	 * Footnote shown when the rows were cut.
-	 *
-	 * @param int $maxRows Row cap that was applied.
-	 *
-	 * @return string HTML paragraph.
-	 */
-	private function truncationNote(int $maxRows): string {
-		return '<p style="font-size:8pt;color:#888888;">'
-			. $this->escape(value: 'Table truncated to ' . $maxRows . ' rows.')
-			. '</p>';
-	}//end truncationNote()
 
 	/**
 	 * Render the `<tbody>` row content: the empty-state row, or one `<tr>`

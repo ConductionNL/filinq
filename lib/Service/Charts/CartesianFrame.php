@@ -112,6 +112,28 @@ class CartesianFrame {
 	}//end layout()
 
 	/**
+	 * Draw one horizontal gridline with its value label.
+	 *
+	 * @param ChartRequest $chart The chart: value format.
+	 * @param array $plot The plot geometry.
+	 * @param int $tick The tick index, 0 at the baseline.
+	 *
+	 * @return string SVG markup fragment.
+	 */
+	private function gridTick(ChartRequest $chart, array $plot, int $tick): string {
+		$niceMax = $plot['niceMax'];
+		$marginLeft = $plot['marginLeft'];
+		$value = ($niceMax / self::TICK_COUNT) * $tick;
+		$y = $plot['marginTop'] + $plot['plotHeight'] - (($value / $niceMax) * $plot['plotHeight']);
+		$tickText = new SvgText(content: $this->labels->formatValue(value: $value, format: $chart->valueFormat()), style: SvgTextStyle::Axis);
+		$gridLine = new SvgSegment(from: new SvgPoint(x: $marginLeft, y: $y), to: new SvgPoint(x: $marginLeft + $plot['plotWidth'], y: $y));
+
+		return $this->svg->lineEl(segment: $gridLine, color: '#E2E2E2')
+			. $this->svg->textEl(position: new SvgPoint(x: (float)$marginLeft - 6.0, y: (float)$y + 3.0), text: $tickText);
+
+	}//end gridTick()
+
+	/**
 	 * Render the chart chrome: background, optional title, y-axis gridlines
 	 * with tick labels, and the axis baseline.
 	 *
@@ -131,45 +153,17 @@ class CartesianFrame {
 			$parts[] = $this->svg->textEl(position: new SvgPoint(x: $chart->width / 2, y: 18), text: new SvgText(content: $title, style: SvgTextStyle::Title));
 		}
 
-		$marginLeft = $plot['marginLeft'];
-		$plotWidth = $plot['plotWidth'];
-		foreach ($this->gridTicks(chart: $chart, plot: $plot) as $tick) {
-			$parts[] = $tick;
+		for ($t = 0; $t <= self::TICK_COUNT; $t++) {
+			$parts[] = $this->gridTick(chart: $chart, plot: $plot, tick: $t);
 		}
 
 		$baselineY = $plot['baselineY'];
+		$left = $plot['marginLeft'];
 		$parts[] = $this->svg->lineEl(
-			segment: new SvgSegment(from: new SvgPoint(x: $marginLeft, y: $baselineY), to: new SvgPoint(x: $marginLeft + $plotWidth, y: $baselineY)),
+			segment: new SvgSegment(from: new SvgPoint(x: $left, y: $baselineY), to: new SvgPoint(x: $left + $plot['plotWidth'], y: $baselineY)),
 			color: '#999999'
 		);
 
 		return implode('', $parts);
 	}//end render()
-
-	/**
-	 * Horizontal grid lines with their value labels.
-	 *
-	 * @param ChartRequest $chart Chart request.
-	 * @param array        $plot  Plot geometry.
-	 *
-	 * @return array<int, string> SVG fragments, a line then a label per tick.
-	 */
-	private function gridTicks(ChartRequest $chart, array $plot): array {
-		$niceMax = $plot['niceMax'];
-		$valueFmt = $chart->valueFormat();
-		$marginLeft = $plot['marginLeft'];
-		$plotWidth = $plot['plotWidth'];
-		$parts = [];
-
-		for ($t = 0; $t <= self::TICK_COUNT; $t++) {
-			$value = ($niceMax / self::TICK_COUNT) * $t;
-			$y = $plot['marginTop'] + $plot['plotHeight'] - (($value / $niceMax) * $plot['plotHeight']);
-			$tickText = new SvgText(content: $this->labels->formatValue(value: $value, format: $valueFmt), style: SvgTextStyle::Axis);
-			$gridLine = new SvgSegment(from: new SvgPoint(x: $marginLeft, y: $y), to: new SvgPoint(x: $marginLeft + $plotWidth, y: $y));
-			$parts[] = $this->svg->lineEl(segment: $gridLine, color: '#E2E2E2');
-			$parts[] = $this->svg->textEl(position: new SvgPoint(x: (float)$marginLeft - 6.0, y: (float)$y + 3.0), text: $tickText);
-		}
-
-		return $parts;
-	}//end gridTicks()
 }//end class

@@ -162,6 +162,23 @@ class EmlEnvelopeRenderer {
 	}//end subjectOf()
 
 	/**
+	 * One representation of the body, null when the body is not an object.
+	 *
+	 * @param mixed $body The body of the redacted structure.
+	 * @param string $name `plain` or `html`.
+	 *
+	 * @return mixed The representation, null when absent.
+	 */
+	private function bodyPart(mixed $body, string $name): mixed {
+		if (is_object($body) === false) {
+			return null;
+		}
+
+		return $this->structureReader->prop(obj: $body, name: $name, default: null);
+
+	}//end bodyPart()
+
+	/**
 	 * Build the Twig data context for the envelope template from a redacted
 	 * structure, choosing the body mode and resolving inline images.
 	 *
@@ -174,13 +191,8 @@ class EmlEnvelopeRenderer {
 		$body = $this->structureReader->prop(obj: $result, name: 'body', default: null);
 		$inlineImages = $this->structureReader->inlineImages(result: $result);
 
-		$plain = null;
-		$html = null;
-		if (is_object($body) === true) {
-			$plain = $this->structureReader->prop(obj: $body, name: 'plain', default: null);
-			$html = $this->structureReader->prop(obj: $body, name: 'html', default: null);
-		}
-
+		$plain = $this->bodyPart(body: $body, name: 'plain');
+		$html = $this->bodyPart(body: $body, name: 'html');
 		$bodyMode = 'empty';
 		$bodyHtml = '';
 		if (is_string($html) === true && trim($html) !== '') {

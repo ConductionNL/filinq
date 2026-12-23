@@ -180,19 +180,7 @@ class VerificationQrStamp {
 		$mpdf->Rect($left, $top, $side, $side, 'F');
 		$mpdf->SetFillColor(0, 0, 0);
 		$origin = ((float)self::QUIET_MODULES * self::MODULE_MM);
-		foreach ($matrix as $row => $columns) {
-			foreach ($columns as $column => $dark) {
-				if ($dark === true) {
-					$mpdf->Rect(
-						($left + $origin + ((float)$column * self::MODULE_MM)),
-						($top + $origin + ((float)$row * self::MODULE_MM)),
-						self::MODULE_MM,
-						self::MODULE_MM,
-						'F'
-					);
-				}
-			}
-		}
+		$this->drawModules(mpdf: $mpdf, matrix: $matrix, corner: ['left' => $left, 'top' => $top, 'origin' => $origin]);
 
 		$mpdf->SetFont('', '', self::CAPTION_POINTS);
 		$mpdf->SetTextColor(60, 60, 60);
@@ -201,4 +189,30 @@ class VerificationQrStamp {
 		$mpdf->WriteText(($textRight - $mpdf->GetStringWidth($url)), $baseline, $url);
 		$mpdf->WriteText(($textRight - $mpdf->GetStringWidth($caption)), ($baseline - 3.5), $caption);
 	}//end drawStamp()
+
+	/**
+	 * Fill the dark modules of the QR matrix.
+	 *
+	 * @param Mpdf                                        $mpdf   The document.
+	 * @param array<int, array<int, bool>>                $matrix The QR matrix, rows of dark flags.
+	 * @param array{left: float, top: float, origin: float} $corner The stamp's corner and the quiet-zone offset in mm.
+	 *
+	 * @return void
+	 */
+	private function drawModules(Mpdf $mpdf, array $matrix, array $corner): void {
+		foreach ($matrix as $row => $columns) {
+			foreach ($columns as $column => $dark) {
+				if ($dark === true) {
+					$mpdf->Rect(
+						($corner['left'] + $corner['origin'] + ((float)$column * self::MODULE_MM)),
+						($corner['top'] + $corner['origin'] + ((float)$row * self::MODULE_MM)),
+						self::MODULE_MM,
+						self::MODULE_MM,
+						'F'
+					);
+				}
+			}
+		}
+
+	}//end drawModules()
 }//end class

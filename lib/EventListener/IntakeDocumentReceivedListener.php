@@ -93,17 +93,30 @@ class IntakeDocumentReceivedListener implements IEventListener {
 				]
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[IntakeDocumentReceivedListener] could not take in a delivered document',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'channel' => $event->getChannel(),
-					'sourceRef' => $event->getSourceRef(),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logFailure(event: $event, failure: $e);
 		}//end try
 
 	}//end handle()
+
+	/**
+	 * Log a delivered document that could not be taken into the intake inbox.
+	 *
+	 * @param IntakeDocumentReceivedEvent $event   The delivery event.
+	 * @param Throwable                   $failure What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logFailure(IntakeDocumentReceivedEvent $event, Throwable $failure): void {
+		$this->logger->error(
+			message: '[IntakeDocumentReceivedListener] could not take in a delivered document',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'channel' => $event->getChannel(),
+				'sourceRef' => $event->getSourceRef(),
+				'error' => $failure->getMessage(),
+			]
+		);
+
+	}//end logFailure()
 }//end class

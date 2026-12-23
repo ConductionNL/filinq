@@ -115,14 +115,7 @@ class ProhibitionOverrideCommitter {
 
 			$this->writeAudit(
 				objectService: $objectService,
-				auditEntry: [
-					'ruleId' => $match['ruleId'],
-					'entityRelationId' => $relationId,
-					'fileId' => $fileId,
-					'reason' => $override['reason'],
-					'acknowledgedBy' => $userId,
-					'acknowledgedAt' => $now,
-				]
+				auditEntry: $this->auditEntry(override: $override, fileId: $fileId, acknowledged: ['by' => $userId, 'at' => $now])
 			);
 
 			$this->patchSkipFlag(
@@ -134,6 +127,28 @@ class ProhibitionOverrideCommitter {
 		}//end foreach
 
 	}//end commit()
+
+	/**
+	 * The audit entry that records one acknowledged override.
+	 *
+	 * @param array{match: array<string, mixed>, reason: mixed} $override     The released override.
+	 * @param int                                               $fileId       The file the override applies to.
+	 * @param array{by: string, at: string}                     $acknowledged Who acknowledged it and when.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function auditEntry(array $override, int $fileId, array $acknowledged): array {
+		$match = $override['match'];
+		return [
+			'ruleId' => $match['ruleId'],
+			'entityRelationId' => (int)($match['entityRelationId'] ?? 0),
+			'fileId' => $fileId,
+			'reason' => $override['reason'],
+			'acknowledgedBy' => $acknowledged['by'],
+			'acknowledgedAt' => $acknowledged['at'],
+		];
+
+	}//end auditEntry()
 
 	/**
 	 * OpenRegister's object service and EntityRelation mapper, or null (logged) when OpenRegister is unavailable.
@@ -303,21 +318,29 @@ class ProhibitionOverrideCommitter {
 				['skipAnonymization' => true]
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'ProhibitionGate: OR PATCH failed — stopping override processing',
-				[
-					'ruleId' => $ruleId,
-					'relationId' => $relationId,
-					'fileId' => $fileId,
-					'error' => $e->getMessage(),
-				]
-			);
-			throw new RuntimeException(
-				'ProhibitionGate: failed to update EntityRelation skip flag: ' . $e->getMessage(),
-				500,
-				$e
-			);
+			throw $this->skipFlagFailure(failure: $e, context: ['ruleId' => $ruleId, 'relationId' => $relationId, 'fileId' => $fileId]);
 		}//end try
 
 	}//end patchSkipFlag()
+
+	/**
+	 * Log a failed skip-flag PATCH and build the exception that stops override processing.
+	 *
+	 * @param Throwable            $failure The PATCH failure.
+	 * @param array<string, mixed> $context The rule, relation and file ids for the log.
+	 *
+	 * @return RuntimeException
+	 */
+	private function skipFlagFailure(Throwable $failure, array $context): RuntimeException {
+		$this->logger->error(
+			'ProhibitionGate: OR PATCH failed — stopping override processing',
+			($context + ['error' => $failure->getMessage()])
+		);
+		return new RuntimeException(
+			'ProhibitionGate: failed to update EntityRelation skip flag: ' . $failure->getMessage(),
+			500,
+			$failure
+		);
+
+	}//end skipFlagFailure()
 }//end class
