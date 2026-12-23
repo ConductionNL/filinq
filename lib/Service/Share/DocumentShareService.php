@@ -275,14 +275,7 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		$policy = $this->links->linkPolicy();
 		[$expires] = $this->expiry(expiresOn: '', maxDays: $policy['maxDays']);
 
-		$labels = [];
-		foreach ($this->readableIds(fileIds: $ids) as $fileId) {
-			$label = $this->labelOf(fileId: $fileId);
-			if ($label !== '') {
-				$labels[] = ['fileId' => $fileId, 'label' => $label];
-			}
-		}
-
+		$labels = $this->labelsFor(ids: $ids);
 		$bundle = null;
 		if (count($ids) > 1) {
 			$bundle = $this->archives->preflightFiles(fileIds: $ids, ceiling: $this->archives->ceiling());
@@ -297,6 +290,26 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		];
 
 	}//end preflight()
+
+	/**
+	 * The file id and display label of every readable file that has a label.
+	 *
+	 * @param array<int, int> $ids The chosen file ids.
+	 *
+	 * @return array<int, array{fileId: int, label: string}> The labelled files.
+	 */
+	private function labelsFor(array $ids): array {
+		$labels = [];
+		foreach ($this->readableIds(fileIds: $ids) as $fileId) {
+			$label = $this->labelOf(fileId: $fileId);
+			if ($label !== '') {
+				$labels[] = ['fileId' => $fileId, 'label' => $label];
+			}
+		}
+
+		return $labels;
+
+	}//end labelsFor()
 
 	/**
 	 * Share several documents as one archive with a manifest, through one link (D4).
