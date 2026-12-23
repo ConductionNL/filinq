@@ -25,6 +25,8 @@ as compliant.
 
 #### Scenario: One validator, and an honest, machine-readable result
 
+<!-- @e2e exclude covered by tests/unit/Service/VeraPdf/VeraPdfUaValidationTest.php::testAFailingDocumentIsUa1NonCompliantWithItsClauses and testWithoutTheValidatorThereIsNoVerdict and tests/unit/Service/VeraPdf/VeraPdfServiceTest.php::testARunPastTheBudgetIsAnErrorNotAPass (phpunit) — the ua1 verdict carries flavour, compliant and clause references, a missing validator gives no verdict, and a run past its budget is an error; the service is the same VeraPdfService the archival checks use -->
+
 - GIVEN the veraPDF integration
 - WHEN PDF/UA validation runs
 - THEN it uses the SAME probed, admin-installed local CLI binary, the SAME `filinq.verapdf.*` app config, the SAME availability probe and admin-settings status row as `verapdf-validation`
@@ -60,6 +62,8 @@ clause references only (AVG Art. 5(1)(c)), and the document detail view MUST
 surface it.
 
 #### Scenario: The report's fields and why it stands apart
+
+<!-- @e2e exclude covered by tests/unit/Service/VeraPdf/AccessibilityConformanceServiceTest.php::testAReportCarriesTheAuditFieldsAndNoDocumentContent and tests/unit/Service/VeraPdf/AccessibilityConformanceReportRepositoryTest.php::testTheReportIsSearchedInItsOwnSchemaAndMatchedOnTheFile and tests/unit/Controller/AccessibilityConformanceControllerTest.php::testAFileTheCallerCannotOpenIs404AndNothingIsChecked (phpunit) and tests/vitest/accessibilityConformance.spec.js (vitest) — the report holds the audit fields and no document content, lives in its own schema apart from the PDF/A report, an unopenable file answers 404, and the state line and guidance render from the stored report -->
 
 - GIVEN a stored `accessibilityConformanceReport`
 - WHEN it is read
@@ -136,6 +140,8 @@ pass with a validator fail MUST surface as a fail. The heuristic floor MUST
 NOT be removed or regressed.
 
 #### Scenario: Heuristic and validator findings side by side
+
+<!-- @e2e exclude covered by tests/unit/Service/VeraPdf/AccessibilityConformanceStateTest.php::testWithoutAReportAHeuristicPassOnlyLooksTagged and testWithoutAReportHeuristicFindingsAreHeuristicIssues (phpunit) and tests/vitest/accessibilityConformance.spec.js (vitest, 'labels where a finding comes from') — each finding is labelled heuristic or validator-backed and without a report a heuristic pass reads looks-tagged, never a verdict -->
 
 - GIVEN heuristic and validator-backed accessibility findings on one document
 - WHEN they are shown
