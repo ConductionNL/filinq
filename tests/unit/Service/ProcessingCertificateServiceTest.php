@@ -77,7 +77,8 @@ class ProcessingCertificateServiceTest extends TestCase {
 		$backends = $this->createMock(AnonymiserBackendStateClient::class);
 		$backends->method('getState')->willReturn(['known' => true, 'effectiveMethod' => 'presidio']);
 		$pdf = $this->createMock(PdfService::class);
-		$pdf->method('renderPdf')->willReturnCallback(function (string $templateContent, array $data) use (&$rendered): string {
+		$pdf->method('renderPdf')->willReturnCallback(function (string $templateContent, array $data, array $options) use (&$rendered): string {
+			$this->assertSame(['pdfa' => true, 'title' => 'Anonimisatiecertificaat'], $options, 'the certificate is a titled PDF/A');
 			$rendered = $data;
 			return '%PDF-1.4 certificate';
 		});

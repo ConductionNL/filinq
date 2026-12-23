@@ -135,16 +135,7 @@ class ListReferenceResolver {
 			];
 		}
 
-		if (count($listRefs) > self::MAX_LIST_REFS) {
-			throw new Exception(
-				message: sprintf(
-					'Too many listRefs: %d exceeds the maximum of %d per request',
-					count($listRefs),
-					self::MAX_LIST_REFS
-				),
-				code: 400
-			);
-		}
+		$this->assertWithinLimit(count: count($listRefs));
 
 		// Validate every listRef before resolving any of them.
 		$usedKeys = $reservedKeys;
@@ -157,6 +148,25 @@ class ListReferenceResolver {
 
 		return $this->resolveValidatedListRefs(listRefs: $listRefs, asKeyByIndex: $asKeyByIndex);
 	}//end resolve()
+
+	/**
+	 * Refuse a request that carries more listRefs than one request may resolve.
+	 *
+	 * @param int $count How many listRefs the request carries.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception With code 400 when the limit is exceeded.
+	 */
+	private function assertWithinLimit(int $count): void {
+		if ($count > self::MAX_LIST_REFS) {
+			throw new Exception(
+				message: sprintf('Too many listRefs: %d exceeds the maximum of %d per request', $count, self::MAX_LIST_REFS),
+				code: 400
+			);
+		}
+
+	}//end assertWithinLimit()
 
 	/**
 	 * Resolve a set of already-validated listRefs against OpenRegister.

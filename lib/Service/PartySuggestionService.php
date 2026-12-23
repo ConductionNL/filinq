@@ -228,6 +228,22 @@ class PartySuggestionService implements PartySuggestionServiceInterface {
 			'decidedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 		];
 
+		$this->storeCorrection(correction: $correction);
+
+		return $correction;
+
+	}//end recordDecision()
+
+	/**
+	 * Write one correction to the corpus; a failed write is logged and raised.
+	 *
+	 * @param array<string, mixed> $correction The correction record.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the write fails.
+	 */
+	private function storeCorrection(array $correction): void {
 		try {
 			$this->objectResolver->resolve()->saveObject(
 				object: $correction,
@@ -242,13 +258,11 @@ class PartySuggestionService implements PartySuggestionServiceInterface {
 			// suggestion wrong for a reason nobody can see.
 			$this->logger->error(
 				message: '[PartySuggestionService] could not store a party correction',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'sender' => $sender, 'error' => $e->getMessage()]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'sender' => $correction['sender'], 'error' => $e->getMessage()]
 			);
 
 			throw $e;
 		}
 
-		return $correction;
-
-	}//end recordDecision()
+	}//end storeCorrection()
 }//end class

@@ -212,26 +212,10 @@ class SofficeProcessRunner {
 				break;
 			}
 
-			$read = [$pipes[1], $pipes[2]];
-			$write = null;
-			$except = null;
-			$selected = stream_select($read, $write, $except, $remaining);
+			$stderr .= $this->drainStreams(streams: $this->readable(pipes: $pipes, wait: $remaining), stderrPipe: $pipes[2]);
 
-			if ($selected === false || $selected === 0) {
-				// Select() returned without readable data — check if
-				// the process is still running.
-				$status = proc_get_status($proc);
-				if ($status['running'] === false) {
-					break;
-				}
-
-				continue;
-			}
-
-			$stderr .= $this->drainStreams(streams: $read, stderrPipe: $pipes[2]);
-
-			$status = proc_get_status($proc);
-			if ($status['running'] === false) {
+			// With nothing readable the process may still have exited.
+			if (proc_get_status($proc)['running'] === false) {
 				break;
 			}
 		}//end while
@@ -242,6 +226,27 @@ class SofficeProcessRunner {
 		];
 
 	}//end pumpUntilExit()
+
+	/**
+	 * Wait for output on stdout or stderr.
+	 *
+	 * @param array<int, resource> $pipes Pipes from proc_open.
+	 * @param int $wait Seconds to wait at most.
+	 *
+	 * @return array<int, resource> The pipes with data to read, none when the wait ended without any.
+	 */
+	private function readable(array $pipes, int $wait): array {
+		$read = [$pipes[1], $pipes[2]];
+		$write = null;
+		$except = null;
+		$selected = stream_select($read, $write, $except, $wait);
+		if ($selected === false || $selected === 0) {
+			return [];
+		}
+
+		return $read;
+
+	}//end readable()
 
 	/**
 	 * Read one chunk from every readable stream, returning the stderr part.

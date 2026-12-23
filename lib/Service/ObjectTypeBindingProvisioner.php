@@ -107,15 +107,28 @@ class ObjectTypeBindingProvisioner {
 		}//end try
 
 		if ($written > 0) {
-			$this->logger->info(
-				'[ObjectTypeBindingProvisioner] Provisioned object type bindings',
-				['app' => $this->appName, 'count' => $written, 'register' => $register['id']]
-			);
+			$this->logProvisioned(count: $written, registerId: $register['id']);
 		}
 
 		return $written;
 
 	}//end provision()
+
+	/**
+	 * Log how many object type bindings were written.
+	 *
+	 * @param int   $count      The bindings written.
+	 * @param mixed $registerId The register they belong to.
+	 *
+	 * @return void
+	 */
+	private function logProvisioned(int $count, mixed $registerId): void {
+		$this->logger->info(
+			'[ObjectTypeBindingProvisioner] Provisioned object type bindings',
+			['app' => $this->appName, 'count' => $count, 'register' => $registerId]
+		);
+
+	}//end logProvisioned()
 
 	/**
 	 * The app's register, by slug.

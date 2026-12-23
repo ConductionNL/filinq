@@ -289,6 +289,27 @@ class OfficeAppBackend implements ConversionBackendInterface {
 	}//end runManager()
 
 	/**
+	 * Log a converted file that the manager reported but could not be found.
+	 *
+	 * @param array{folder: Folder, baseName: string, fullPath: string} $target      Where the PDF was written.
+	 * @param mixed                                                     $writtenPath Whatever the manager returned.
+	 * @param Throwable                                                 $failure     The lookup failure.
+	 *
+	 * @return void
+	 */
+	private function logLookupFailure(array $target, mixed $writtenPath, Throwable $failure): void {
+		$this->logger->warning(
+			'[OfficeAppBackend] Conversion reported success but result lookup failed',
+			[
+				'expected' => $target['fullPath'],
+				'manager_ret' => $writtenPath,
+				'exception' => get_class($failure),
+			]
+		);
+
+	}//end logLookupFailure()
+
+	/**
 	 * Resolve the file the conversion manager reported it wrote.
 	 *
 	 * The manager returns a path relative to the user folder OR an absolute
@@ -306,14 +327,7 @@ class OfficeAppBackend implements ConversionBackendInterface {
 		try {
 			$resolved = $target['folder']->get($target['baseName']);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[OfficeAppBackend] Conversion reported success but result lookup failed',
-				[
-					'expected' => $target['fullPath'],
-					'manager_ret' => $writtenPath,
-					'exception' => get_class($e),
-				]
-			);
+			$this->logLookupFailure(target: $target, writtenPath: $writtenPath, failure: $e);
 			throw new ConversionFailedException(
 				message: 'Office-app conversion reported success but the resulting PDF could not be located.',
 				attempts: [$this->attempt(reason: 'post-convert file lookup failed: ' . $e->getMessage())],

@@ -189,4 +189,36 @@ class VerificationQrStampTest extends TestCase {
 
 		$this->stamp()->stamp(pdf: $pdf, url: 'https://example.org/v/1', caption: 'Controleer');
 	}//end testAPdfWithoutPagesIsRefused()
+
+	/**
+	 * Each dark module is filled at the stamp's corner plus the quiet-zone offset plus its own row and column.
+	 *
+	 * @return void
+	 */
+	public function testEachDarkModuleIsFilledAtItsOwnPosition(): void {
+		$step = VerificationQrStamp::MODULE_MM;
+		$drawn = [];
+		$mpdf = $this->createMock(Mpdf::class);
+		$mpdf->method('Rect')->willReturnCallback(
+			function (float $x, float $y, float $w, float $h, string $style) use (&$drawn): void {
+				$drawn[] = [round($x, 4), round($y, 4), $w, $h, $style];
+			}
+		);
+
+		$method = new \ReflectionMethod(VerificationQrStamp::class, 'drawModules');
+		$method->invoke(
+			$this->stamp(),
+			$mpdf,
+			[[true, false], [false, true]],
+			['left' => 100.0, 'top' => 200.0, 'origin' => 1.0]
+		);
+
+		$this->assertSame(
+			[
+				[101.0, 201.0, $step, $step, 'F'],
+				[round(101.0 + $step, 4), round(201.0 + $step, 4), $step, $step, 'F'],
+			],
+			$drawn
+		);
+	}//end testEachDarkModuleIsFilledAtItsOwnPosition()
 }//end class

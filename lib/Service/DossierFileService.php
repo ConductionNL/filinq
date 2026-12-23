@@ -177,6 +177,38 @@ class DossierFileService {
 	}//end dossierFolderIn()
 
 	/**
+	 * Move a folder to a new name beside itself, never over another.
+	 *
+	 * @param Folder $folder The bound folder.
+	 * @param string $safe The new, safe name.
+	 *
+	 * @return string A readable warning, or '' when the folder was renamed.
+	 */
+	private function moveFolder(Folder $folder, string $safe): string {
+		try {
+			$parent = $folder->getParent();
+			if ($parent->nodeExists($safe) === true) {
+				// Never merge or overwrite. The object rename still stands.
+				return sprintf('The folder was not renamed: "%s" already exists here.', $safe);
+			}
+
+			$folder->move($parent->getPath() . '/' . $safe);
+
+			return '';
+		} catch (NotPermittedException $e) {
+			return 'The folder was not renamed: you do not have permission to rename it.';
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'DossierFileService: bound folder rename failed',
+				['exception' => $e->getMessage()]
+			);
+
+			return 'The folder was not renamed: ' . $e->getMessage();
+		}
+
+	}//end moveFolder()
+
+	/**
 	 * Rename the bound home folder to match the dossier, best-effort.
 	 *
 	 * @param object $object The dossier object.
@@ -198,43 +230,9 @@ class DossierFileService {
 			return '';
 		}
 
-		return $this->moveFolderTo(folder: $folder, safeName: $safe);
+		return $this->moveFolder(folder: $folder, safe: $safe);
 
 	}//end renameHomeFolder()
-
-	/**
-	 * Move a bound folder to its new name beside its parent, never merging.
-	 *
-	 * @param Folder $folder   The bound folder.
-	 * @param string $safeName The new, disk-safe name.
-	 *
-	 * @return string A readable warning, or '' when the folder was renamed.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-dossier-management-ui/specs/dossier-management-ui/spec.md
-	 */
-	private function moveFolderTo(Folder $folder, string $safeName): string {
-		try {
-			$parent = $folder->getParent();
-			if ($parent->nodeExists($safeName) === true) {
-				// Never merge or overwrite. The object rename still stands.
-				return sprintf('The folder was not renamed: "%s" already exists here.', $safeName);
-			}
-
-			$folder->move($parent->getPath() . '/' . $safeName);
-
-			return '';
-		} catch (NotPermittedException $e) {
-			return 'The folder was not renamed: you do not have permission to rename it.';
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'DossierFileService: bound folder rename failed',
-				['exception' => $e->getMessage()]
-			);
-
-			return 'The folder was not renamed: ' . $e->getMessage();
-		}
-
-	}//end moveFolderTo()
 
 	/**
 	 * A folder name safe to write to disk.
