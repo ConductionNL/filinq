@@ -126,6 +126,7 @@ class PseudonymRestoreServiceTest extends TestCase {
 
 		$this->assertSame(PseudonymRestoreRefusedException::REASON_AUDIT_UNAVAILABLE, $refusal->getReason());
 		$this->assertSame([], $written);
+		$this->assertStringStartsWith('The restore was not done because the audit trail could not record it: ', $refusal->getMessage());
 
 	}//end testAFailedAuditWriteBlocksTheRestore()
 
@@ -193,6 +194,8 @@ class PseudonymRestoreServiceTest extends TestCase {
 			[PseudonymRestoreAudit::ACTION_GRANTED, PseudonymRestoreAudit::ACTION_RESTORED],
 			array_column($this->auditEntries, 0)
 		);
+		$this->assertNotSame('', (string) $this->auditEntries[0][2]['pseudonymMap'], 'The grant names the pseudonym map it used.');
+		$this->assertArrayHasKey('anonymizedFileId', $this->auditEntries[0][2]);
 		foreach ($this->auditEntries as $entry) {
 			$this->assertStringNotContainsString('Jan Jansen', (string) json_encode($entry), 'An audit entry names what was restored, never the value.');
 		}

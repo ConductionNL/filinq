@@ -195,21 +195,8 @@ class SubjectErasureEraser {
 			throw new RuntimeException('Nothing to erase: every occurrence in this document was excluded.');
 		}
 
-		try {
-			$parent = $file->getParent();
-			$extension = strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION));
-			$outputName = $parent->getNonExistingName('.filinq-erasure-' . bin2hex(random_bytes(6)) . '.' . $extension);
-			$copy = $this->container->get(self::PROCESSOR)->replaceWords(
-				new WordReplacementRequest(
-					node: $file,
-					replacements: array_fill_keys($values, self::MARK),
-					outputName: $outputName,
-					strict: true
-				)
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException('The document could not be rewritten without the person: ' . $e->getMessage(), 0, $e);
-		}
+		$copy = $this->rewrite(file: $file, values: $values);
+		$extension = strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION));
 
 		$survivor = $this->survivingValue(copy: $copy, extension: $extension, values: $values);
 		if ($survivor !== null) {
@@ -220,6 +207,33 @@ class SubjectErasureEraser {
 		return $copy;
 
 	}//end erasedCopy()
+
+	/**
+	 * Write the copy of the file with every value replaced by the mark.
+	 *
+	 * @param File               $file   The file.
+	 * @param array<int, string> $values The values.
+	 *
+	 * @return File The copy.
+	 *
+	 * @throws RuntimeException When the document cannot be rewritten.
+	 */
+	private function rewrite(File $file, array $values): File {
+		try {
+			$extension = strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION));
+			$outputName = $file->getParent()->getNonExistingName('.filinq-erasure-' . bin2hex(random_bytes(6)) . '.' . $extension);
+			return $this->container->get(self::PROCESSOR)->replaceWords(
+				new WordReplacementRequest(
+					node: $file,
+					replacements: array_fill_keys($values, self::MARK),
+					outputName: $outputName,
+					strict: true
+				)
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException('The document could not be rewritten without the person: ' . $e->getMessage(), 0, $e);
+		}
+	}//end rewrite()
 
 	/**
 	 * Delete every earlier Nextcloud version of a rewritten file.
