@@ -172,14 +172,7 @@ class BulkSigningBatchRepository {
 			throw new RuntimeException(message: 'The bulk sends could not be read: ' . $e->getMessage(), code: 0, previous: $e);
 		}
 
-		$batches = [];
-		foreach ((array) $results as $result) {
-			$batch = $this->storedFields(row: $result);
-			// The filter is the search's; the owner check is ours.
-			if ($createdBy === null || ($batch['createdBy'] ?? '') === $createdBy) {
-				$batches[] = $batch;
-			}
-		}
+		$batches = $this->ownedBatches(results: (array) $results, createdBy: $createdBy);
 
 		usort(
 			$batches,
@@ -189,4 +182,26 @@ class BulkSigningBatchRepository {
 		return $batches;
 
 	}//end list()
+
+	/**
+	 * Map search rows to batches, keeping only the initiator's own.
+	 *
+	 * @param array<int|string, mixed> $results   The search rows
+	 * @param string|null              $createdBy The initiator, or null for all
+	 *
+	 * @return list<array>
+	 */
+	private function ownedBatches(array $results, ?string $createdBy): array {
+		$batches = [];
+		foreach ($results as $result) {
+			$batch = $this->storedFields(row: $result);
+			// The filter is the search's; the owner check is ours.
+			if ($createdBy === null || ($batch['createdBy'] ?? '') === $createdBy) {
+				$batches[] = $batch;
+			}
+		}
+
+		return $batches;
+
+	}//end ownedBatches()
 }//end class
