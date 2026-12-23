@@ -127,6 +127,8 @@ The system MUST support PDF, ODF, and HTML output formats, selectable per reques
 - AND the PDF binary is returned
 
 #### Scenario: ODF output
+
+<!-- @e2e exclude covered by tests/unit/Service/OfficeTemplate/OfficeTemplateOutputScenariosTest.php::testOdfIsTheFilledDocxConvertedToOdt (phpunit) — no rendered surface here; the test asserts the filled DOCX with the data resolved is handed to the LibreOffice conversion as docx to odt and its bytes are the output -->
 - GIVEN a template is rendered with data
 - WHEN the format is "odf"
 - THEN an ODF (.odt) file is produced via server-side conversion
@@ -1060,7 +1062,7 @@ output MUST stay the existing render passthrough.
 - GIVEN a seeded office template on an instance with a working LibreOffice backend
 - WHEN `POST /api/documents/generate` is called for that template with format `html`
 - THEN the output is HTML derived from the filled DOCX and contains the resolved data
-- @e2e tests/e2e/spec-coverage/multi-format-output.spec.ts
+<!-- @e2e exclude covered by tests/unit/Service/OfficeTemplate/OfficeTemplateOutputScenariosTest.php::testHtmlIsDerivedFromTheFilledDocxWithTheResolvedData (phpunit) — the test asserts the DOCX handed to the docx to html conversion already holds the resolved data and the conversion output is returned -->
 
 #### Scenario: Office html fails 503 when LibreOffice is unavailable
 
@@ -1074,7 +1076,7 @@ output MUST stay the existing render passthrough.
 - GIVEN a seeded office template and a generation with format `docx`
 - WHEN the output is downloaded and opened
 - THEN it is the filled DOCX (merge tags replaced with resolved data) and is editable
-- @e2e tests/e2e/spec-coverage/multi-format-output.spec.ts
+<!-- @e2e exclude covered by tests/unit/Service/OfficeTemplate/OfficeTemplateRendererTest.php::testDocxIsTheFilledSourceWithItsFragments (phpunit) — the test asserts the DOCX output is the filled source with the tags replaced by the resolved data and no conversion runs -->
 
 #### Scenario: Template matrix reflects the template type
 
