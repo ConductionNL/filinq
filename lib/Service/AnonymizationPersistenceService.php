@@ -100,28 +100,10 @@ class AnonymizationPersistenceService {
 	 */
 	public function recordAnonymizationLink(int $fileId, mixed $sourceNode, array $resultInfo): array {
 		try {
-			$objectService = $this->locator->get(
-				className: 'OCA\OpenRegister\Service\ObjectService'
-			);
-
-			$object = $this->buildLinkObject(
-				objectService: $objectService,
-				fileId: $fileId,
-				resultInfo: $resultInfo
-			);
-			$object = $this->applySourceNodeMetadata(object: $object, sourceNode: $sourceNode);
-
-			$saved = $objectService->saveObject(
-				object: $object,
-				options: $this->linkSaveOptions(actor: new SaveActor(unowned: true)),
-				_rbac: false
-			);
-			$linkId = $this->extractSavedObjectId(saved: $saved);
+			$linkId = $this->saveLink(fileId: $fileId, sourceNode: $sourceNode, resultInfo: $resultInfo);
 			if ($linkId !== null) {
 				$resultInfo['anonymizationLinkId'] = $linkId;
 			}
-
-			$this->noteLinkRecorded(fileId: $fileId, object: $object);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'recordAnonymizationLink failed; anonymisation result is unaffected: ' . $e->getMessage(),
@@ -131,6 +113,40 @@ class AnonymizationPersistenceService {
 
 		return $resultInfo;
 	}//end recordAnonymizationLink()
+
+	/**
+	 * Save the anonymisation link object and note it in the log.
+	 *
+	 * @param int                  $fileId     The anonymised file.
+	 * @param mixed                $sourceNode The source node, when known.
+	 * @param array<string, mixed> $resultInfo The anonymisation result.
+	 *
+	 * @return string|null The saved link's id, when one came back.
+	 */
+	private function saveLink(int $fileId, mixed $sourceNode, array $resultInfo): ?string {
+		$objectService = $this->locator->get(
+			className: 'OCA\OpenRegister\Service\ObjectService'
+		);
+
+		$object = $this->buildLinkObject(
+			objectService: $objectService,
+			fileId: $fileId,
+			resultInfo: $resultInfo
+		);
+		$object = $this->applySourceNodeMetadata(object: $object, sourceNode: $sourceNode);
+
+		$saved = $objectService->saveObject(
+			object: $object,
+			options: $this->linkSaveOptions(actor: new SaveActor(unowned: true)),
+			_rbac: false
+		);
+		$linkId = $this->extractSavedObjectId(saved: $saved);
+
+		$this->noteLinkRecorded(fileId: $fileId, object: $object);
+
+		return $linkId;
+
+	}//end saveLink()
 
 	/**
 	 * Say on the source document's own trail, and in the log, that it was anonymised.

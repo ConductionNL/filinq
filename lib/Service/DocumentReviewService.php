@@ -97,10 +97,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 		}
 
 		try {
-			$start = new DateTimeImmutable();
-			if ($from !== '') {
-				$start = new DateTimeImmutable($from);
-			}
+			$start = $this->momentOf(day: $from);
 		} catch (Exception $e) {
 			throw new RuntimeException(
 				message: 'The release moment is not a date: "' . $from . '".',
@@ -158,10 +155,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 
 		try {
 			$due = new DateTimeImmutable($date);
-			$moment = new DateTimeImmutable();
-			if ($day !== '') {
-				$moment = new DateTimeImmutable($day);
-			}
+			$moment = $this->momentOf(day: $day);
 		} catch (Exception $e) {
 			return false;
 		}
@@ -182,6 +176,24 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 		}
 
 	}//end isDue()
+
+	/**
+	 * The given day as a moment, or now when none is given.
+	 *
+	 * @param string $day An ISO 8601 day, or an empty string for now.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @throws Exception When the day is not a date.
+	 */
+	private function momentOf(string $day): DateTimeImmutable {
+		if ($day === '') {
+			return new DateTimeImmutable();
+		}
+
+		return new DateTimeImmutable($day);
+
+	}//end momentOf()
 
 	/**
 	 * Every document due for review.
