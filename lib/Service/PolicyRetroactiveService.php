@@ -141,10 +141,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		if ($resolved > 0) {
 			$this->logger->info(
 				'PolicyRetroactiveService: prohibition retroactively force-resolved records',
-				[
-					'prohibitionUuid' => $prohibitionUuid,
-					'resolved' => $resolved,
-				]
+				['prohibitionUuid' => $prohibitionUuid, 'resolved' => $resolved]
 			);
 		}
 
@@ -471,11 +468,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		} catch (Exception $e) {
 			$this->logger->error(
 				'PolicyRetroactiveService: failed to force-resolve record',
-				[
-					'recordUuid' => $uuid,
-					'prohibitionUuid' => $prohibitionUuid,
-					'error' => $e->getMessage(),
-				]
+				['recordUuid' => $uuid, 'prohibitionUuid' => $prohibitionUuid, 'error' => $e->getMessage()]
 			);
 			return false;
 		}//end try
