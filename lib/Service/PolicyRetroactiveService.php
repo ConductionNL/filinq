@@ -372,13 +372,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 			// prohibition admin who saved the rule has no direct read or
 			// update of document consents.
 			$result = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => 'filinq',
-						'schema' => 'publicationConsent',
-						'scope' => 'document',
-					],
-				],
+				config: ['filters' => ['register' => 'filinq', 'schema' => 'publicationConsent', 'scope' => 'document']],
 			);
 
 			$records = $this->resultExtractor->extractRows(result: $result);
