@@ -114,7 +114,33 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 		}
 
 		$preview = $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options);
-		$draft   = [
+		$draft   = $this->draftOf(template: $template, request: [$templateId, $dataRefs, $options, $origin], preview: $preview);
+
+		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
+		$saved  = $this->toArray(result: $this->objectService()->saveObject(object: $draft, options: new ObjectSaveOptions(target: $target)));
+
+		return [
+			'id' => $this->idOf(object: $saved),
+			'stage' => $draft['stage'],
+			'html' => $draft['html'],
+			'warnings' => $draft['warnings'],
+			'expiresAt' => $draft['expiresAt'],
+		];
+	}//end create()
+
+	/**
+	 * The draft record as saved.
+	 *
+	 * @param array $template The template record.
+	 * @param array $request  The template id, the data references, the options and the origin.
+	 * @param array $preview  The generated preview (html and warnings).
+	 *
+	 * @return array<string, mixed> The draft.
+	 */
+	private function draftOf(array $template, array $request, array $preview): array {
+		[$templateId, $dataRefs, $options, $origin] = $request;
+
+		return [
 			'origin' => $origin,
 			'stage' => 'editing',
 			'templateId' => $templateId,
@@ -129,17 +155,7 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 			'expiresAt' => $this->expiresAt(),
 		] + $this->wizardFields(context: ($options['wizardContext'] ?? null));
 
-		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
-		$saved  = $this->toArray(result: $this->objectService()->saveObject(object: $draft, options: new ObjectSaveOptions(target: $target)));
-
-		return [
-			'id' => $this->idOf(object: $saved),
-			'stage' => $draft['stage'],
-			'html' => $draft['html'],
-			'warnings' => $draft['warnings'],
-			'expiresAt' => $draft['expiresAt'],
-		];
-	}//end create()
+	}//end draftOf()
 
 	/**
 	 * Produce, file and log a draft's edited text, then close the draft.

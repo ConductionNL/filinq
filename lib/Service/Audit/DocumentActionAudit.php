@@ -111,18 +111,8 @@ class DocumentActionAudit implements DocumentActionAuditInterface {
 		}
 
 		try {
-			$object = $this->objectResolver->resolve()->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: FinalDocumentRepository::REGISTER, schema: FinalDocumentRepository::SCHEMA),
-				_rbac: false
-			);
-			if (($object instanceof ObjectEntity) === false) {
-				$object = new ObjectEntity();
-				$object->setUuid($uuid);
-			}
-
 			$this->auditTrail->recordObjectEvent(
-				event: new ObjectAuditEvent(object: $object, action: self::PREFIX . $action, context: ['fileId' => $fileId] + $context)
+				event: new ObjectAuditEvent(object: $this->recordObject(uuid: $uuid), action: self::PREFIX . $action, context: ['fileId' => $fileId] + $context)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -135,6 +125,28 @@ class DocumentActionAudit implements DocumentActionAuditInterface {
 		return true;
 
 	}//end record()
+
+	/**
+	 * The document record the entry is written against, or a bare entity carrying only its uuid.
+	 *
+	 * @param string $uuid The record's uuid.
+	 *
+	 * @return ObjectEntity The record.
+	 */
+	private function recordObject(string $uuid): ObjectEntity {
+		$object = $this->objectResolver->resolve()->find(
+			id: $uuid,
+			options: new ObjectFindOptions(register: FinalDocumentRepository::REGISTER, schema: FinalDocumentRepository::SCHEMA),
+			_rbac: false
+		);
+		if (($object instanceof ObjectEntity) === false) {
+			$object = new ObjectEntity();
+			$object->setUuid($uuid);
+		}
+
+		return $object;
+
+	}//end recordObject()
 
 	/**
 	 * The trail of a file's document record, oldest first: the record's own
