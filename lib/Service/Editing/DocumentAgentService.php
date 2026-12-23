@@ -815,24 +815,8 @@ class DocumentAgentService {
 	private function record(string $uid, int $fileId, string $path, string $format, string $note): void {
 		try {
 			$this->documentLogger->log(
-				generation: new DocumentGenerationRecord(
-					template: [
-						'id' => '',
-						'version' => null,
-						'name' => $note,
-					],
-					dataRefs: [],
-					format: $format,
-					userId: $uid
-				),
-				outcome: [
-					'status' => 'generated',
-					'warnings' => [$note],
-					'caseId' => null,
-					'errorMessage' => null,
-					'fileId' => $fileId,
-					'filePath' => $path,
-				]
+				generation: new DocumentGenerationRecord(template: ['id' => '', 'version' => null, 'name' => $note], dataRefs: [], format: $format, userId: $uid),
+				outcome: ['status' => 'generated', 'warnings' => [$note], 'caseId' => null, 'errorMessage' => null, 'fileId' => $fileId, 'filePath' => $path]
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Filinq could not record an agent document artefact: ' . $e->getMessage());

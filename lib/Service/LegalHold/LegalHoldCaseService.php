@@ -126,6 +126,31 @@ class LegalHoldCaseService implements LegalHoldCaseServiceInterface {
 	 */
 	public function place(array $input, string $userId): array {
 		$this->authority->assertAuthority(userId: $userId);
+		$case = $this->newCase(input: $input, userId: $userId);
+
+		if ($case['scopeDocuments'] === [] && $case['scopeDossiers'] === []) {
+			throw new LegalHoldRefusedException(reason: LegalHoldRefusedException::REASON_INVALID, message: 'A hold needs at least one document or dossier.');
+		}
+
+		// Saved active first: from here on, a release of any other case
+		// sees this one and keeps these records frozen.
+		$case = $this->cases->save(case: $case);
+
+		return $this->freezeRefs(case: $case, refs: $this->shape->scope(case: $case), subject: LegalHoldNotifications::SUBJECT_PLACED);
+
+	}//end place()
+
+	/**
+	 * Build the active case record from the placement input.
+	 *
+	 * @param array<string, mixed> $input  The placement input.
+	 * @param string               $userId The placing user.
+	 *
+	 * @return array<string, mixed> The case, not yet saved.
+	 *
+	 * @throws LegalHoldRefusedException When a required field is missing.
+	 */
+	private function newCase(array $input, string $userId): array {
 		$case = [
 			'name' => $this->shape->required(input: $input, field: 'name', max: 255),
 			'holdType' => $this->shape->holdType(input: $input),
@@ -145,17 +170,9 @@ class LegalHoldCaseService implements LegalHoldCaseServiceInterface {
 			}
 		}
 
-		if ($case['scopeDocuments'] === [] && $case['scopeDossiers'] === []) {
-			throw new LegalHoldRefusedException(reason: LegalHoldRefusedException::REASON_INVALID, message: 'A hold needs at least one document or dossier.');
-		}
+		return $case;
 
-		// Saved active first: from here on, a release of any other case
-		// sees this one and keeps these records frozen.
-		$case = $this->cases->save(case: $case);
-
-		return $this->freezeRefs(case: $case, refs: $this->shape->scope(case: $case), subject: LegalHoldNotifications::SUBJECT_PLACED);
-
-	}//end place()
+	}//end newCase()
 
 	/**
 	 * Add references to an active case and freeze only those.
