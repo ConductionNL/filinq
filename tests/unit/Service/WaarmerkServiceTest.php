@@ -398,6 +398,32 @@ class WaarmerkServiceTest extends TestCase {
 	}//end testThePageShowsActiveSealsAndFailsClosed()
 
 	/**
+	 * The public page answer carries status facts only: no hash, signature, certificate, file path or content.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#the-page-shows-little-and-the-endpoints-resist-probing
+	 */
+	public function testThePageAnswerCarriesStatusFactsOnly(): void {
+		$artifact = $this->sealed();
+		$seal = ['uuid' => 'w-1', 'status' => 'active'] + $artifact->record;
+		$this->store->method('findByCode')->willReturn($seal);
+
+		$page = $this->verifier()->page(code: $artifact->record['verificationCode']);
+
+		$this->assertSame(
+			['status', 'organisation', 'sealedAt', 'documentName', 'sealType', 'certificateExpired', 'revokedAt', 'revocationReason', 'checkedAt'],
+			array_keys($page)
+		);
+		$this->assertSame('active', $page['status']);
+		foreach ($page as $value) {
+			$this->assertTrue($value === null || is_string($value) || is_bool($value));
+		}
+
+		$this->assertStringNotContainsString($seal['documentHash'], (string) json_encode($page));
+	}//end testThePageAnswerCarriesStatusFactsOnly()
+
+	/**
 	 * Unknown and malformed codes read the same as other non-valid answers: same keys, no data.
 	 *
 	 * @return void
