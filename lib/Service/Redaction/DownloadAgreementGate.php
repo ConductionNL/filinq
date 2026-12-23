@@ -110,26 +110,14 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 	 */
 	private function verdict(array $agreement, ?array $accepted): array {
 		$version = trim((string)($agreement['version'] ?? ''));
-		$acceptedVersion = '';
-		if ($accepted !== null) {
-			$acceptedVersion = trim((string)($accepted['acceptedVersion'] ?? ''));
-		}
+		$acceptedVersion = trim((string)($accepted['acceptedVersion'] ?? ''));
 
 		if ($acceptedVersion === '') {
-			return $this->refused(
-				agreement: $agreement,
-				why: [self::NOT_ACCEPTED, $this->say(message: 'Read the conditions and accept them before this file is downloaded.')]
-			);
+			return $this->notAccepted(agreement: $agreement);
 		}
 
 		if ($acceptedVersion !== $version) {
-			$message = $this->say(
-				message: 'The conditions have changed since you accepted them. You accepted version '
-					.'%s and these are version %s. Read them and accept again.',
-				parameters: [$acceptedVersion, $version]
-			);
-
-			return $this->refused(agreement: $agreement, why: [self::VERSION_MOVED_ON, $message]);
+			return $this->changedSinceAccepted(agreement: $agreement, accepted: $acceptedVersion, current: $version);
 		}
 
 		return [
@@ -139,6 +127,40 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 		];
 
 	}//end verdict()
+
+	/**
+	 * The refusal for a reader who has not accepted any version of the terms.
+	 *
+	 * @param array<string, mixed> $agreement The terms in force.
+	 *
+	 * @return array<string, mixed> The refusal.
+	 */
+	private function notAccepted(array $agreement): array {
+		$message = $this->say(message: 'Read the conditions and accept them before this file is downloaded.');
+
+		return $this->refused(agreement: $agreement, why: [self::NOT_ACCEPTED, $message]);
+
+	}//end notAccepted()
+
+	/**
+	 * The refusal for a reader whose acceptance covers an older version of the terms.
+	 *
+	 * @param array<string, mixed> $agreement The terms in force.
+	 * @param string               $accepted  The version the reader accepted.
+	 * @param string               $current   The version in force.
+	 *
+	 * @return array<string, mixed> The refusal.
+	 */
+	private function changedSinceAccepted(array $agreement, string $accepted, string $current): array {
+		$message = $this->say(
+			message: 'The conditions have changed since you accepted them. You accepted version '
+				.'%s and these are version %s. Read them and accept again.',
+			parameters: [$accepted, $current]
+		);
+
+		return $this->refused(agreement: $agreement, why: [self::VERSION_MOVED_ON, $message]);
+
+	}//end changedSinceAccepted()
 
 	/**
 	 * A refused download: the reason, what the reader is told, and the terms to show.
@@ -188,6 +210,21 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 			return $this->versionMovedOn(agreement: $agreement);
 		}
 
+		return $this->record(document: $document, person: $person, agreement: $agreement);
+
+	}//end accept()
+
+	/**
+	 * Store the acceptance of the terms in force and answer whether the file may be served.
+	 *
+	 * @param string               $document  The document.
+	 * @param string               $person    Who accepted.
+	 * @param array<string, mixed> $agreement The terms in force.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function record(string $document, string $person, array $agreement): array {
+		$current = trim((string)($agreement['version'] ?? ''));
 		try {
 			$this->agreements->recordAcceptance(
 				document: $document,
@@ -201,7 +238,7 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 
 		return ['mayDownload' => true, 'gated' => true, 'acceptedVersion' => $current];
 
-	}//end accept()
+	}//end record()
 
 	/**
 	 * The refusal for an acceptance of terms that are no longer in force; it shows the current terms.

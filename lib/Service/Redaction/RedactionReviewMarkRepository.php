@@ -76,6 +76,23 @@ class RedactionReviewMarkRepository {
 			return null;
 		}
 
+		$results = $this->readMarks(document: $document);
+		if (is_array($results) === false || $results === []) {
+			return null;
+		}
+
+		return $this->latestOf(rows: $results);
+
+	}//end findFor()
+
+	/**
+	 * Read the marks stored for one document; null when the read fails, which refuses output.
+	 *
+	 * @param string $document The document the marks are about.
+	 *
+	 * @return mixed The rows OpenRegister answered, or null.
+	 */
+	private function readMarks(string $document): mixed {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// OpenRegister's `searchObjects` has a numeric-ID contract on
@@ -91,26 +108,35 @@ class RedactionReviewMarkRepository {
 				filters: ['document' => $document]
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[RedactionReviewMarkRepository] could not read the review mark, so output is refused',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'document' => $document,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->readFailed(document: $document, error: $e);
 
 			return null;
 		}
 
-		if (is_array($results) === false || $results === []) {
-			return null;
-		}
+		return $results;
 
-		return $this->latestOf(rows: $results);
+	}//end readMarks()
 
-	}//end findFor()
+	/**
+	 * Log a failed read of the review mark; the caller refuses output.
+	 *
+	 * @param string    $document The document the mark is about.
+	 * @param Throwable $error    What went wrong.
+	 *
+	 * @return void
+	 */
+	private function readFailed(string $document, Throwable $error): void {
+		$this->logger->warning(
+			message: '[RedactionReviewMarkRepository] could not read the review mark, so output is refused',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'document' => $document,
+				'error' => $error->getMessage(),
+			]
+		);
+
+	}//end readFailed()
 
 	/**
 	 * Write one mark.
