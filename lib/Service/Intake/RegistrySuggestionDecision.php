@@ -203,12 +203,7 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 			$offered = $suggestion['fields'];
 		}
 
-		$accepted = $offered;
-		foreach (self::CORRECTABLE as $key) {
-			if (is_string($fields[$key] ?? null) === true && trim($fields[$key]) !== '') {
-				$accepted[$key] = trim($fields[$key]);
-			}
-		}
+		$accepted = $this->corrected(offered: $offered, fields: $fields);
 
 		$decision = 'accepted';
 		if ($accepted !== $offered) {
@@ -229,4 +224,24 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 		return $suggestion;
 
 	}//end accept()
+
+	/**
+	 * Overlay the registrar's non-empty corrections on the offered fields.
+	 *
+	 * @param array<string, mixed> $offered The suggested fields.
+	 * @param array<string, mixed> $fields  The registrar's corrections.
+	 *
+	 * @return array<string, mixed> The accepted fields.
+	 */
+	private function corrected(array $offered, array $fields): array {
+		$accepted = $offered;
+		foreach (self::CORRECTABLE as $key) {
+			if (is_string($fields[$key] ?? null) === true && trim($fields[$key]) !== '') {
+				$accepted[$key] = trim($fields[$key]);
+			}
+		}
+
+		return $accepted;
+
+	}//end corrected()
 }//end class

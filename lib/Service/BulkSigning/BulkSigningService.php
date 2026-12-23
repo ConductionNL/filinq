@@ -97,14 +97,7 @@ class BulkSigningService implements BulkSigningServiceInterface {
 	 * @spec openspec/specs/bulk-signing-field-builder/spec.md#requirement-bulk-send-validates-first-then-creates-isolated-ordinary-requests-req-ddbsf-002
 	 */
 	public function createBatch(array $settings, string $content, string $filename, string $userId): array {
-		$toggles = $this->settings->getFeatureToggles();
-		$request = [
-			'documentFileId' => (string) ($settings['documentFileId'] ?? ''),
-			'documentName' => (string) ($settings['documentName'] ?? ''),
-			'signatureLevel' => (string) ($settings['signatureLevel'] ?? $toggles['signing_default_level']),
-			'signingMode' => (string) ($settings['signingMode'] ?? 'parallel'),
-			'provider' => (string) ($settings['provider'] ?? $toggles['signing_provider']),
-		];
+		$request = $this->requestFrom(settings: $settings);
 		// The same two checks SigningService::createRequest() runs first, so a
 		// batch every row of which would be refused is refused before it exists.
 		$this->requestValidator->validateRequestData(data: $request);
@@ -113,10 +106,7 @@ class BulkSigningService implements BulkSigningServiceInterface {
 		$rows = $this->parser->parse(content: $content, filename: $filename);
 		$sorted = $this->rowValidator->validate(rows: $rows);
 
-		$title = trim((string) ($settings['title'] ?? ''));
-		if ($title === '') {
-			$title = $request['documentName'];
-		}
+		$title = $this->titleOf(settings: $settings, fallback: $request['documentName']);
 
 		return $this->repository->save(
 			batch: $request + [
@@ -135,6 +125,44 @@ class BulkSigningService implements BulkSigningServiceInterface {
 		);
 
 	}//end createBatch()
+
+	/**
+	 * The request every row of the batch would become, with the feature toggles as defaults.
+	 *
+	 * @param array $settings The batch settings
+	 *
+	 * @return array<string, string> The request fields
+	 */
+	private function requestFrom(array $settings): array {
+		$toggles = $this->settings->getFeatureToggles();
+
+		return [
+			'documentFileId' => (string) ($settings['documentFileId'] ?? ''),
+			'documentName' => (string) ($settings['documentName'] ?? ''),
+			'signatureLevel' => (string) ($settings['signatureLevel'] ?? $toggles['signing_default_level']),
+			'signingMode' => (string) ($settings['signingMode'] ?? 'parallel'),
+			'provider' => (string) ($settings['provider'] ?? $toggles['signing_provider']),
+		];
+
+	}//end requestFrom()
+
+	/**
+	 * The batch title: the given one, else the document's name.
+	 *
+	 * @param array  $settings The batch settings
+	 * @param string $fallback The document name
+	 *
+	 * @return string The title
+	 */
+	private function titleOf(array $settings, string $fallback): string {
+		$title = trim((string) ($settings['title'] ?? ''));
+		if ($title === '') {
+			return $fallback;
+		}
+
+		return $title;
+
+	}//end titleOf()
 
 	/**
 	 * Phase 2 starts here: the initiator confirms and the job is queued.

@@ -353,15 +353,7 @@ class MailArchiveSplitter {
 		}
 
 		$base = rtrim($path, '/') . '/';
-		$files = [];
-		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
-		foreach ($iterator as $file) {
-			if ($file->isFile() === true) {
-				$files[] = substr($file->getPathname(), strlen($base));
-			}
-		}
-
-		sort($files, SORT_STRING);
+		$files = $this->sortedFiles(path: $path, base: $base);
 
 		$index = (int) ($read->cursor()['index'] ?? 0);
 		$messages = [];
@@ -380,6 +372,29 @@ class MailArchiveSplitter {
 		return ['messages' => $messages, 'cursor' => ['index' => $index], 'done' => $index >= $total];
 
 	}//end nextFromDirectory()
+
+	/**
+	 * The files under a directory as sorted paths relative to its base.
+	 *
+	 * @param string $path The directory.
+	 * @param string $base The directory with a trailing slash.
+	 *
+	 * @return list<string> The relative paths.
+	 */
+	private function sortedFiles(string $path, string $base): array {
+		$files    = [];
+		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
+		foreach ($iterator as $file) {
+			if ($file->isFile() === true) {
+				$files[] = substr($file->getPathname(), strlen($base));
+			}
+		}
+
+		sort($files, SORT_STRING);
+
+		return $files;
+
+	}//end sortedFiles()
 
 	/**
 	 * One archive entry: a message when it is `.eml`, else a visible failure.
