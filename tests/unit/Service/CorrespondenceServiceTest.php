@@ -320,6 +320,36 @@ class CorrespondenceServiceTest extends TestCase {
 	}//end testGenerateHtml()
 
 	/**
+	 * Email output drops the page-specific CSS and keeps the template's inline styles.
+	 *
+	 * @return void
+	 */
+	public function testGenerateEmailStripsPageStylingAndKeepsInlineStyles(): void {
+		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Test', 'content' => 'x']);
+		$this->dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$this->renderer->method('renderTemplate')->willReturn(
+			'<style>@page { size: A4; margin: 20mm; } body { width: 210mm; height: 297mm; color: #000; }</style>'
+			. '<p style="color: #123456">Hello</p>'
+		);
+		$logEntity = $this->createMock(ObjectEntity::class);
+		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-1']);
+		$this->objectSvc->method('saveObject')->willReturn($logEntity);
+
+		$result = $this->service->generate(
+			templateId: 'tmpl-1',
+			dataRefs: [['register' => 'brp', 'schema' => 'x', 'id' => 'y']],
+			options: ['format' => 'email']
+		);
+
+		$this->assertSame('email', $result['format']);
+		$this->assertStringNotContainsString('@page', $result['content']);
+		$this->assertStringNotContainsString('210mm', $result['content']);
+		$this->assertStringNotContainsString('297mm', $result['content']);
+		$this->assertStringContainsString('<p style="color: #123456">Hello</p>', $result['content']);
+
+	}//end testGenerateEmailStripsPageStylingAndKeepsInlineStyles()
+
+	/**
 	 * A letter's table is filled from two related records: the listRefs reach
 	 * the resolver and the resolved list reaches the renderer.
 	 *

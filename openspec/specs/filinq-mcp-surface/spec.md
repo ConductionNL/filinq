@@ -274,8 +274,11 @@ MUST NOT expose the batch correspondence path. The refusals declared by
 `filinq-mcp-adoption` are extended, never relaxed.
 
 #### Scenario: The curated surface is audited for refused capabilities
+
+<!-- @e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testSigningIsUnexposedApartFromStartSigningRequest and tests/unit/Mcp/McpCuratedSurfaceTest.php::testNoCuratedToolGeneratesInBatch (phpunit) — the audit enumerates the attribute through reflection, no screen involved -->
 - **WHEN** the set of `#[McpTool]`-annotated methods is enumerated
-- **THEN** no signing service and no batch generation method MUST carry the attribute
+- **THEN** the only signing method that carries the attribute is `SigningService::startSigningRequest`, which starts a request and never signs, declines or cancels
+- **AND** no `decline`, `bulkSign` or `cancelRequest` method, no class under `Service/Signing/` and no batch generation method carries the attribute
 
 #### Scenario: An agent asks to edit a document awaiting signature
 

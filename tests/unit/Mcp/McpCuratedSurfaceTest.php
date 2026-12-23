@@ -92,6 +92,36 @@ class McpCuratedSurfaceTest extends TestCase {
 	}//end testNoCuratedToolGeneratesInBatch()
 
 	/**
+	 * Signing stays unexposed apart from startSigningRequest: no decline, bulk sign or cancel tool, and nothing under Service/Signing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-the-curated-surface-is-audited-for-refused-capabilities
+	 */
+	public function testSigningIsUnexposedApartFromStartSigningRequest(): void {
+		$annotated = [];
+		$classes   = (new FilinqScannableServices())->getScannableServiceClasses();
+		foreach (glob(dirname(__DIR__, 3).'/lib/Service/Signing/*.php') as $file) {
+			$classes[] = 'OCA\\Filinq\\Service\\Signing\\'.basename($file, '.php');
+		}
+
+		foreach ($classes as $class) {
+			foreach ((new ReflectionClass($class))->getMethods() as $method) {
+				if ($method->getAttributes(McpTool::class) !== []) {
+					$annotated[] = $class.'::'.$method->getName();
+				}
+			}
+		}
+
+		$signing = array_values(array_filter($annotated, static fn (string $m): bool => str_contains($m, 'Signing') === true));
+		$this->assertSame(['OCA\\Filinq\\Service\\SigningService::startSigningRequest'], $signing);
+		foreach (['decline', 'bulkSign', 'cancelRequest'] as $refused) {
+			$this->assertNotContains('OCA\\Filinq\\Service\\SigningService::'.$refused, $annotated);
+		}
+
+	}//end testSigningIsUnexposedApartFromStartSigningRequest()
+
+	/**
 	 * The scanner registers generateCorrespondence as a create-scoped write that is neither destructive nor idempotent.
 	 *
 	 * @return void
