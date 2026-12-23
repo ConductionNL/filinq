@@ -106,27 +106,11 @@ class OfficeTemplateService implements OfficeTemplateServiceInterface {
 	 */
 	public function create(array $fields, string $fileName, string $bytes): array {
 		$data = array_intersect_key($fields, array_flip(self::FIELDS));
-		if (trim((string) ($data['name'] ?? '')) === '') {
-			throw new Exception(message: 'Name is required', code: 400);
-		}
-
-		if (trim((string) ($data['namespace'] ?? '')) === '') {
-			throw new Exception(message: 'Namespace is required', code: 400);
-		}
-
-		$this->resolver->validateNamespace(namespace: (string) $data['namespace']);
-
+		$this->requireNameAndNamespace(data: $data);
 		$source = $this->checkedSource(upload: ['fileName' => $fileName, 'bytes' => $bytes], boundSchema: trim((string) ($data['boundSchema'] ?? '')));
-		$data = array_merge($data, $this->storedSource(source: $source, bytes: $bytes));
-		if ($data['content'] === '') {
-			$data['content'] = (string) $data['name'];
-		}
+		$data = $this->withDefaultContent(data: array_merge($data, $this->storedSource(source: $source, bytes: $bytes)), fallback: (string) $data['name']);
 
-		return [
-			'template' => $this->templates->createTemplate(data: $data),
-			'converted' => $source['kind'] === 'odt',
-			'tagReport' => $source['report'],
-		];
+		return $this->outcome(template: $this->templates->createTemplate(data: $data), source: $source);
 	}//end create()
 
 	/**
@@ -150,25 +134,14 @@ class OfficeTemplateService implements OfficeTemplateServiceInterface {
 	 */
 	public function replaceSource(string $id, string $fileName, string $bytes, ?string $changelog=null): array {
 		$template = $this->templates->getTemplate(id: $id);
-		if (($template['templateType'] ?? 'twig') !== 'office') {
-			throw new Exception(message: 'Only an office template takes a new source file', code: 409);
-		}
-
+		$this->requireOffice(template: $template, refusal: 'Only an office template takes a new source file');
 		$source = $this->checkedSource(upload: ['fileName' => $fileName, 'bytes' => $bytes], boundSchema: trim((string) ($template['boundSchema'] ?? '')));
-		$data = $this->storedSource(source: $source, bytes: $bytes);
-		if ($data['content'] === '') {
-			$data['content'] = (string) ($template['name'] ?? $fileName);
-		}
-
+		$data = $this->withDefaultContent(data: $this->storedSource(source: $source, bytes: $bytes), fallback: (string) ($template['name'] ?? $fileName));
 		if ($changelog !== null && trim($changelog) !== '') {
 			$data['_changelog'] = trim($changelog);
 		}
 
-		return [
-			'template' => $this->templates->updateTemplate(id: $id, data: $data),
-			'converted' => $source['kind'] === 'odt',
-			'tagReport' => $source['report'],
-		];
+		return $this->outcome(template: $this->templates->updateTemplate(id: $id, data: $data), source: $source);
 	}//end replaceSource()
 
 	/**
@@ -191,10 +164,7 @@ class OfficeTemplateService implements OfficeTemplateServiceInterface {
 	 */
 	public function setFieldMap(string $id, array $fieldMap): array {
 		$template = $this->templates->getTemplate(id: $id);
-		if (($template['templateType'] ?? 'twig') !== 'office') {
-			throw new Exception(message: 'Only an office template has a field mapping', code: 409);
-		}
-
+		$this->requireOffice(template: $template, refusal: 'Only an office template has a field mapping');
 		$tags = [];
 		foreach ((array) ($template['mergeFields'] ?? []) as $field) {
 			$tags[] = (string) ($field['path'] ?? '');
@@ -202,24 +172,105 @@ class OfficeTemplateService implements OfficeTemplateServiceInterface {
 
 		$map = [];
 		foreach ($fieldMap as $tag => $path) {
-			if (is_string($tag) === false || in_array($tag, $tags, true) === false) {
-				throw new Exception(message: 'The template has no merge tag "'.$tag.'"', code: 400);
+			$path = $this->checkedPath(tag: $tag, path: (string) $path, tags: $tags);
+			if ($path !== '') {
+				$map[$tag] = $path;
 			}
-
-			$path = trim((string) $path);
-			if ($path === '') {
-				continue;
-			}
-
-			if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$/', $path) !== 1) {
-				throw new Exception(message: '"'.$path.'" is not a field path', code: 400);
-			}
-
-			$map[$tag] = $path;
 		}
 
 		return $this->templates->updateTemplate(id: $id, data: ['fieldMap' => (object) $map, '_changelog' => 'Field mapping changed']);
 	}//end setFieldMap()
+
+	/**
+	 * Refuse a create without a name or a valid namespace.
+	 *
+	 * @param array<string, mixed> $data The template fields.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception With code 400 when name or namespace is missing or invalid.
+	 */
+	private function requireNameAndNamespace(array $data): void {
+		foreach (['name' => 'Name', 'namespace' => 'Namespace'] as $key => $label) {
+			if (trim((string) ($data[$key] ?? '')) === '') {
+				throw new Exception(message: $label.' is required', code: 400);
+			}
+		}
+
+		$this->resolver->validateNamespace(namespace: (string) $data['namespace']);
+	}//end requireNameAndNamespace()
+
+	/**
+	 * Refuse a template that is not an office template (409).
+	 *
+	 * @param array<string, mixed> $template The stored template.
+	 * @param string               $refusal  The refusal message.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception With code 409 for a Twig template.
+	 */
+	private function requireOffice(array $template, string $refusal): void {
+		if (($template['templateType'] ?? 'twig') !== 'office') {
+			throw new Exception(message: $refusal, code: 409);
+		}
+	}//end requireOffice()
+
+	/**
+	 * Fill an empty content field with a fallback.
+	 *
+	 * @param array<string, mixed> $data     The template data.
+	 * @param string               $fallback The content to use when empty.
+	 *
+	 * @return array<string, mixed> The data with content set.
+	 */
+	private function withDefaultContent(array $data, string $fallback): array {
+		if ($data['content'] === '') {
+			$data['content'] = $fallback;
+		}
+
+		return $data;
+	}//end withDefaultContent()
+
+	/**
+	 * Shape the result of a create or source replacement.
+	 *
+	 * @param array<string, mixed> $template The saved template.
+	 * @param array                $source   The checked source (kind, report).
+	 *
+	 * @return array{template: array<string, mixed>, converted: bool, tagReport: array<string, mixed>}
+	 */
+	private function outcome(array $template, array $source): array {
+		return [
+			'template' => $template,
+			'converted' => $source['kind'] === 'odt',
+			'tagReport' => $source['report'],
+		];
+	}//end outcome()
+
+	/**
+	 * Check one field-map entry: the tag must exist and the path must be a field path.
+	 *
+	 * @param mixed         $tag  The tag (array key).
+	 * @param string        $path The data path, '' to remove the mapping.
+	 * @param array<string> $tags The template's merge tags.
+	 *
+	 * @return string The trimmed path.
+	 *
+	 * @throws Exception With code 400 for an unknown tag or a malformed path.
+	 */
+	private function checkedPath(mixed $tag, string $path, array $tags): string {
+		if (is_string($tag) === false || in_array($tag, $tags, true) === false) {
+			throw new Exception(message: 'The template has no merge tag "'.$tag.'"', code: 400);
+		}
+
+		$path = trim($path);
+		if ($path !== '' && preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$/', $path) !== 1) {
+			throw new Exception(message: '"'.$path.'" is not a field path', code: 400);
+		}
+
+		return $path;
+	}//end checkedPath()
 
 	/**
 	 * Check an uploaded file and its tags, storing nothing.
