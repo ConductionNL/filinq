@@ -281,29 +281,7 @@ class DownloadAgreementRepository {
 		}
 
 		try {
-			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
-			// OpenRegister's `searchObjects` has a numeric-ID contract on
-			// `@self.register` and `@self.schema`: handed the slugs `filinq`
-			// and `downloadAgreement` it returns ZERO ROWS and no error. Every
-			// agreement then read as "no agreement was declared", every gated
-			// file answered `mayDownload: true`, and the endpoint could not
-			// tell a gated document from one nobody had ever declared anything
-			// about. The document filter stays a BARE key beside the `@self`
-			// block, which is the spelling the objects path reads.
-			// 🔴 THE GATE READS AS THE SYSTEM. Terms the reader cannot see
-			// would read as "no terms" and hand over a gated file, so the
-			// rows are read past RBAC and, through the logged seam, past the
-			// active organisation. A portal request has no Nextcloud user and
-			// no organisation, and before this every gated file downloaded
-			// there unasked (seen live).
-			// The rows never leave this class: check() answers the reader's
-			// own acceptance and the terms in force, nothing else.
-			$search  = $this->objectResolver->slugSearch(_rbac: false);
-			$results = $this->objectResolver->acrossOrganisations(reason: self::ACROSS, operation: fn () => $search->search(
-				register: IntakeRepository::REGISTER,
-				schema: self::SCHEMA,
-				filters: ['document' => $document]
-			));
+			$results = $this->searchRows(document: $document);
 		} catch (DoesNotExistException $e) {
 			// The register or the schema is not on this instance, so nothing
 			// here is gated. That is an answer, not a failure: an instance that
@@ -318,22 +296,87 @@ class DownloadAgreementRepository {
 			// is what made this gate fail open: the caller cannot tell it apart
 			// from a document with no terms, so it serves the file. Raising
 			// keeps the two apart and lets the gate refuse.
-			$this->warn(message: 'could not read the agreement rows, so nothing is served', document: $document, error: $e);
-
-			throw new AgreementStoreUnreadableException(
-				message: 'The download conditions could not be read: '.$e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw $this->unreadable(document: $document, error: $e);
 		}//end try
 
+		return $this->payloads(results: $results);
+
+	}//end rowsFor()
+
+	/**
+	 * The stored payload of every search result, or none when the result is not a list.
+	 *
+	 * @param mixed $results The raw search result.
+	 *
+	 * @return array<int, array<string, mixed>> The payloads.
+	 *
+	 * @spec exclude Read helper behind rowsFor.
+	 */
+	private function payloads(mixed $results): array {
 		if (is_array($results) === false) {
 			return [];
 		}
 
 		return array_values(array_map(fn ($result): array => $this->storedPayload(row: $result), $results));
 
-	}//end rowsFor()
+	}//end payloads()
+
+	/**
+	 * Log a failed agreement read and build the exception that refuses the download.
+	 *
+	 * @param string    $document The document.
+	 * @param Throwable $error    The failure.
+	 *
+	 * @return AgreementStoreUnreadableException The exception to throw.
+	 *
+	 * @spec exclude Read helper behind rowsFor.
+	 */
+	private function unreadable(string $document, Throwable $error): AgreementStoreUnreadableException {
+		$this->warn(message: 'could not read the agreement rows, so nothing is served', document: $document, error: $error);
+
+		return new AgreementStoreUnreadableException(
+			message: 'The download conditions could not be read: '.$error->getMessage(),
+			code: 0,
+			previous: $error
+		);
+
+	}//end unreadable()
+
+	/**
+	 * Read the agreement rows of one document as the system.
+	 *
+	 * @param string $document The document.
+	 *
+	 * @return mixed The raw search result.
+	 *
+	 * @spec exclude Read helper behind rowsFor.
+	 */
+	private function searchRows(string $document): mixed {
+		// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
+		// OpenRegister's `searchObjects` has a numeric-ID contract on
+		// `@self.register` and `@self.schema`: handed the slugs `filinq`
+		// and `downloadAgreement` it returns ZERO ROWS and no error. Every
+		// agreement then read as "no agreement was declared", every gated
+		// file answered `mayDownload: true`, and the endpoint could not
+		// tell a gated document from one nobody had ever declared anything
+		// about. The document filter stays a BARE key beside the `@self`
+		// block, which is the spelling the objects path reads.
+		// 🔴 THE GATE READS AS THE SYSTEM. Terms the reader cannot see
+		// would read as "no terms" and hand over a gated file, so the
+		// rows are read past RBAC and, through the logged seam, past the
+		// active organisation. A portal request has no Nextcloud user and
+		// no organisation, and before this every gated file downloaded
+		// there unasked (seen live).
+		// The rows never leave this class: check() answers the reader's
+		// own acceptance and the terms in force, nothing else.
+		$search  = $this->objectResolver->slugSearch(_rbac: false);
+		return $this->objectResolver->acrossOrganisations(reason: self::ACROSS, operation: fn () => $search->search(
+			register: IntakeRepository::REGISTER,
+			schema: self::SCHEMA,
+			filters: ['document' => $document]
+		));
+
+	}//end searchRows()
 
 	/**
 	 * Log why the agreement rows of a document were not read.
