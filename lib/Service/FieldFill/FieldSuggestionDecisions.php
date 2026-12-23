@@ -98,8 +98,7 @@ class FieldSuggestionDecisions {
 		$suggested  = (array)($suggestion['suggestions'] ?? []);
 		$now        = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 
-		$updates = [];
-		$taken   = [];
+		[$updates, $taken] = [[], []];
 		foreach ($suggested as $field => $entry) {
 			$field    = (string)$field;
 			$decision = $this->decisionFor(decisions: $decisions, field: $field);
@@ -109,14 +108,7 @@ class FieldSuggestionDecisions {
 				$updates[$field] = $value;
 			}
 
-			$taken[] = [
-				'field' => $field,
-				'decision' => $decision['decision'],
-				'suggested' => ($entry['value'] ?? null),
-				'written' => $value,
-				'decidedBy' => $userId,
-				'decidedAt' => $now,
-			];
+			$taken[] = $this->takenDecision(parts: [$field, $decision['decision'], $entry['value'] ?? null, $value], by: $userId, at: $now);
 		}
 
 		if ($updates !== []) {
@@ -132,6 +124,29 @@ class FieldSuggestionDecisions {
 		return $suggestion;
 
 	}//end decide()
+
+	/**
+	 * One decision as recorded on the suggestion.
+	 *
+	 * @param array  $parts The field, the decision, the suggested value and the written value.
+	 * @param string $by    The deciding user.
+	 * @param string $at    When it was decided.
+	 *
+	 * @return array<string, mixed> The decision record.
+	 */
+	private function takenDecision(array $parts, string $by, string $at): array {
+		[$field, $decision, $suggested, $written] = $parts;
+
+		return [
+			'field'     => $field,
+			'decision'  => $decision,
+			'suggested' => $suggested,
+			'written'   => $written,
+			'decidedBy' => $by,
+			'decidedAt' => $at,
+		];
+
+	}//end takenDecision()
 
 
 	/**
