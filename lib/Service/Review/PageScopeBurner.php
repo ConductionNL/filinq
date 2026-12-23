@@ -158,11 +158,7 @@ class PageScopeBurner {
 		);
 
 		try {
-			if ((string) $output->getMimeType() !== ImageSeamGateway::PDF_TYPE) {
-				throw new ScopeDecisionRefusedException(message: 'the output of this run is not a PDF.');
-			}
-
-			$output->putContent($this->seam->burnPdfBytes(pdf: $output, regions: $regions, bases: $decided['bases']));
+			$this->burnPages(output: $output, regions: $regions, bases: $decided['bases']);
 		} catch (Throwable $e) {
 			self::remove(output: $output);
 			$this->scopes->markPending(fileId: $sourceFileId);
@@ -175,6 +171,26 @@ class PageScopeBurner {
 		return count($regions);
 
 	}//end burnInto()
+
+	/**
+	 * Burn the regions into the PDF output through the seam.
+	 *
+	 * @param File  $output  The run's output.
+	 * @param array $regions The regions to burn.
+	 * @param array $bases   The bases per page.
+	 *
+	 * @return void
+	 *
+	 * @throws ScopeDecisionRefusedException When the output is no PDF.
+	 */
+	private function burnPages(File $output, array $regions, array $bases): void {
+		if ((string) $output->getMimeType() !== ImageSeamGateway::PDF_TYPE) {
+			throw new ScopeDecisionRefusedException(message: 'the output of this run is not a PDF.');
+		}
+
+		$output->putContent($this->seam->burnPdfBytes(pdf: $output, regions: $regions, bases: $bases));
+
+	}//end burnPages()
 
 	/**
 	 * Remove an output that still shows decided pages; a failing removal is not hidden behind the refusal.

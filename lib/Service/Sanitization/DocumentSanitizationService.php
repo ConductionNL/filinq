@@ -89,15 +89,7 @@ class DocumentSanitizationService implements DocumentSanitizationServiceInterfac
 
 		$report = $this->reportOf(result: $result, engineName: $engineName);
 		$record = $this->records->save(
-			record: [
-				'fileId'          => $fileId,
-				'sanitizedFileId' => $derivative->getId(),
-				'trigger'         => $trigger,
-				'engine'          => $engineName,
-				'report'          => $report,
-				'sanitizedAt'     => gmdate(format: 'Y-m-d\TH:i:s\Z'),
-				'sanitizedBy'     => $userId,
-			]
+			record: $this->recordOf(fileId: $fileId, derivativeId: $derivative->getId(), meta: [$trigger, $engineName, $userId], report: $report)
 		);
 
 		return $this->outcome(
@@ -110,6 +102,31 @@ class DocumentSanitizationService implements DocumentSanitizationServiceInterfac
 		);
 
 	}//end sanitize()
+
+	/**
+	 * The sanitization record as stored.
+	 *
+	 * @param int      $fileId       The source file.
+	 * @param int      $derivativeId The sanitized file.
+	 * @param string[] $meta         The trigger, the engine name and the user id.
+	 * @param array    $report       The stored report.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private function recordOf(int $fileId, int $derivativeId, array $meta, array $report): array {
+		[$trigger, $engineName, $userId] = $meta;
+
+		return [
+			'fileId'          => $fileId,
+			'sanitizedFileId' => $derivativeId,
+			'trigger'         => $trigger,
+			'engine'          => $engineName,
+			'report'          => $report,
+			'sanitizedAt'     => gmdate(format: 'Y-m-d\TH:i:s\Z'),
+			'sanitizedBy'     => $userId,
+		];
+
+	}//end recordOf()
 
 	/**
 	 * The engine's report as stored: a PDF engine's report is reshaped to the PDF fields.
