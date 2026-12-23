@@ -120,6 +120,8 @@ certificate, returning exactly one of `valid`, `hash-mismatch`, `revoked`,
 
 #### Scenario: The page shows little and the endpoints resist probing
 
+<!-- @e2e exclude covered by tests/unit/Service/WaarmerkServiceTest.php::testThePageAnswerCarriesStatusFactsOnly + tests/unit/Service/WaarmerkServiceTest.php::testBrokenCmsIsUnknownAndExpiryIsAnAdvisory + tests/unit/Service/WaarmerkServiceTest.php::testNoExistenceOracle + tests/unit/Controller/WaarmerkControllerTest.php::testVerifyThrottlesEveryNonValidAnswer (phpunit) + src/views/waarmerk/sha256.spec.js (vitest) — the page answer holds status facts only, a broken CMS or mismatch never reads valid, unknown and malformed codes answer alike, every non-valid answer is throttled, and the digest is computed client-side with WebCrypto -->
+
 - GIVEN the public verification surface
 - WHEN a visitor uses it
 - THEN `GET /verify/{code}` shows status, organisation, seal timestamp and document name only, serves no document content and offers no file download
