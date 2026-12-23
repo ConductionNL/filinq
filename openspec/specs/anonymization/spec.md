@@ -392,6 +392,8 @@ The anonymise endpoint payload MUST accept an optional top-level `outputFormat` 
 
 #### Scenario: Default behaviour produces PDF
 
+@e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testHardDefaultIsPdfWhenNoPerCallAndNoTenantDefault (phpunit)
+
 - **GIVEN** an anonymise request with no `outputFormat` specified
 - **AND** the tenant default is `pdf`
 - **WHEN** the endpoint processes the request
@@ -409,6 +411,8 @@ The anonymise endpoint payload MUST accept an optional top-level `outputFormat` 
 - **AND** no conversion is attempted
 
 #### Scenario: Invalid value is rejected
+
+@e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testReturns400ForInvalidOutputFormat (phpunit)
 
 - **GIVEN** an anonymise request with `outputFormat: "rtf"`
 - **WHEN** the endpoint processes the request
@@ -444,6 +448,8 @@ The anonymise pipeline MUST follow this order when the resolved `outputFormat` i
 - **AND** no DOCX intermediate is left behind
 
 #### Scenario: Native file is not written when conversion is requested but fails
+
+@e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testServiceWiresPdfConversionAndRollback and tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testReturns422WithStructuredBodyOnConversionFailure (phpunit)
 
 - **GIVEN** an anonymise request with `outputFormat: "pdf"`
 - **AND** the conversion will fail (no backend handles the input)
@@ -498,12 +504,16 @@ Pre-change callers that begin sending `outputFormat: "preserve"` MUST see behavi
 
 #### Scenario: `preserve` callers see pre-change behaviour
 
+@e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testPreservePathReturns200WithNoConversionAttempt (phpunit)
+
 - **GIVEN** a pre-change client that sends `outputFormat: "preserve"` on every call
 - **WHEN** the client interacts with the anonymise endpoint
 - **THEN** behaviour is identical to before this change
 - **AND** the response shape is unchanged
 
 #### Scenario: Pre-change client without `outputFormat` sees PDF default
+
+@e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testHardDefaultIsPdfWhenNoPerCallAndNoTenantDefault (phpunit)
 
 - **GIVEN** a pre-change client that sends payloads without `outputFormat` and a DOCX input
 - **WHEN** the client receives the response
@@ -516,6 +526,8 @@ The batch anonymise endpoint (`POST /api/anonymization/batch/{batchId}/anonymize
 
 #### Scenario: Batch with mixed-format inputs all converted to PDF
 
+@e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testBatchReturns200WhenAllFilesSucceed (phpunit)
+
 - **GIVEN** a batch with DOCX, PDF, and TXT inputs
 - **AND** `outputFormat: "pdf"` (or default)
 - **WHEN** the batch anonymise endpoint processes the request
@@ -523,6 +535,8 @@ The batch anonymise endpoint (`POST /api/anonymization/batch/{batchId}/anonymize
 - **AND** the response indicates per-file outcomes
 
 #### Scenario: Partial-failure batch returns per-file status
+
+@e2e exclude covered by tests/unit/Controller/AnonymizationControllerOutputFormatTest.php::testBatchReturns207WhenSomeFilesFailConversion (phpunit)
 
 - **GIVEN** a batch where one file's conversion fails (e.g. an unsupported XLSX with no Office app installed)
 - **WHEN** the batch endpoint processes the request
@@ -555,6 +569,8 @@ The flag MUST be honoured for both the per-document anonymise endpoint and the b
 
 #### Scenario: appendBasisSummary true with preserve mode produces a separate PDF
 
+@e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testPreserveModeSetsSummaryFields (phpunit)
+
 - **GIVEN** `outputFormat: "preserve"` and `appendBasisSummary: true` and a non-PDF input
 - **WHEN** the request completes
 - **THEN** the anonymised native-format file is written normally (per Change A's preserve path)
@@ -562,6 +578,8 @@ The flag MUST be honoured for both the per-document anonymise endpoint and the b
 - **AND** the response indicates both files (file metadata for the anonymised file and a `summaryFileId` / `summaryFilePath` reference for the separate summary)
 
 #### Scenario: Batch anonymise honours flag per batch
+
+@e2e exclude covered by tests/unit/Service/BatchAnonymizeServiceTest.php::testAppendBasisSummaryFlagForwardedToEachFile (phpunit)
 
 - **GIVEN** a batch anonymise request with `appendBasisSummary: true`
 - **WHEN** the batch completes
@@ -573,6 +591,8 @@ The flag MUST be honoured for both the per-document anonymise endpoint and the b
 If the summary rendering or append step throws (e.g. mPDF import error, base resolution timeout), the anonymised file itself MUST be preserved as-is in Nextcloud Files. The endpoint MUST return HTTP 200 with the anonymised file metadata AND a structured warning indicating the summary failed. The operator can re-attempt summary generation later (no API surface for this in v1; it requires re-running the anonymise call or — once available in a follow-up — a standalone summary-render endpoint).
 
 #### Scenario: Append failure surfaces as a warning, not an error
+
+@e2e exclude covered by tests/unit/Service/AnonymizationServiceTest.php::testWarningFieldDefinedOnSummaryFailure and tests/unit/Service/BatchAnonymizeServiceTest.php::testPerFileSummaryWarningPropagated (phpunit)
 
 - **GIVEN** an anonymise request with `appendBasisSummary: true`
 - **AND** the summary rendering fails internally
