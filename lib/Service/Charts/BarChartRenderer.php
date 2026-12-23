@@ -81,15 +81,7 @@ class BarChartRenderer extends CartesianChartRenderer {
 		$labels = $chart->normalized['labels'];
 		$numLabels = count($labels);
 		$groupWidth = $plot['plotWidth'] / max(1, $numLabels);
-		$barGap = $groupWidth * 0.18;
-		$group = [
-			'niceMax' => $plot['niceMax'],
-			'plotHeight' => $plot['plotHeight'],
-			'baselineY' => $plot['baselineY'],
-			'barGap' => $barGap,
-			'barWidth' => ($groupWidth - (2 * $barGap)) / max(1, count($chart->normalized['series'])),
-			'labelled' => ($numLabels <= ChartLabelFormatter::MAX_LABELLED_ENTRIES),
-		];
+		$group = $this->groupGeometry(chart: $chart, plot: $plot, groupWidth: $groupWidth);
 
 		$parts = [];
 		for ($i = 0; $i < $numLabels; $i++) {
@@ -98,15 +90,50 @@ class BarChartRenderer extends CartesianChartRenderer {
 			$parts[] = $this->drawGroup(chart: $chart, group: $group);
 
 			if ($group['labelled'] === true) {
-				$parts[] = $this->svg->textEl(
-					position: new SvgPoint(x: $group['groupX'] + ($groupWidth / 2), y: $group['baselineY'] + 16),
-					text: new SvgText(content: $this->labels->truncate(text: $labels[$i], max: 14), style: SvgTextStyle::LabelMiddle)
-				);
+				$parts[] = $this->categoryLabel(text: $labels[$i], centerX: $group['groupX'] + ($groupWidth / 2), baselineY: $group['baselineY']);
 			}
 		}
 
 		return implode('', $parts);
 	}//end drawBars()
+
+	/**
+	 * Derive the bar geometry shared by every category group.
+	 *
+	 * @param ChartRequest $chart The normalized data (category and series counts).
+	 * @param array $plot Geometry from {@see CartesianFrame::layout()} plus the axis ceiling `niceMax`.
+	 * @param float $groupWidth The width of one category group.
+	 *
+	 * @return array The axis ceiling, plot height, baseline, bar gap and width, and whether labels fit.
+	 */
+	private function groupGeometry(ChartRequest $chart, array $plot, float $groupWidth): array {
+		$barGap = $groupWidth * 0.18;
+
+		return [
+			'niceMax' => $plot['niceMax'],
+			'plotHeight' => $plot['plotHeight'],
+			'baselineY' => $plot['baselineY'],
+			'barGap' => $barGap,
+			'barWidth' => ($groupWidth - (2 * $barGap)) / max(1, count($chart->normalized['series'])),
+			'labelled' => (count($chart->normalized['labels']) <= ChartLabelFormatter::MAX_LABELLED_ENTRIES),
+		];
+	}//end groupGeometry()
+
+	/**
+	 * Draw one category label under its group.
+	 *
+	 * @param string $text The category label.
+	 * @param float $centerX The x of the group's centre.
+	 * @param float $baselineY The y of the axis baseline.
+	 *
+	 * @return string SVG markup fragment.
+	 */
+	private function categoryLabel(string $text, float $centerX, float $baselineY): string {
+		return $this->svg->textEl(
+			position: new SvgPoint(x: $centerX, y: $baselineY + 16),
+			text: new SvgText(content: $this->labels->truncate(text: $text, max: 14), style: SvgTextStyle::LabelMiddle)
+		);
+	}//end categoryLabel()
 
 	/**
 	 * Draw the bars of one category, each with its value label when there is room.
