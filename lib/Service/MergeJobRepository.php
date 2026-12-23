@@ -180,6 +180,29 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 	 * @spec openspec/specs/document-merge/spec.md
 	 */
 	public function findQueued(): array {
+		$results = $this->readQueue();
+
+		if (is_array($results) === false) {
+			return [];
+		}
+
+		$jobs = [];
+		foreach ($results as $result) {
+			$jobs[] = $this->storedFieldsKeepingSelf(row: $result);
+		}
+
+		return $jobs;
+
+	}//end findQueued()
+
+	/**
+	 * Read the queued merge rows.
+	 *
+	 * @return mixed The raw search result.
+	 *
+	 * @throws MergeJobStoreUnreadableException When the read failed, as opposed to finding nothing.
+	 */
+	private function readQueue(): mixed {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// `searchObjects` answers a slug with zero rows and no error, so
@@ -207,18 +230,9 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 			);
 		}//end try
 
-		if (is_array($results) === false) {
-			return [];
-		}
+		return $results;
 
-		$jobs = [];
-		foreach ($results as $result) {
-			$jobs[] = $this->storedFieldsKeepingSelf(row: $result);
-		}
-
-		return $jobs;
-
-	}//end findQueued()
+	}//end readQueue()
 
 	/**
 	 * Write one job.
