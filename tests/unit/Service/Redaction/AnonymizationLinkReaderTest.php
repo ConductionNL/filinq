@@ -218,6 +218,23 @@ class AnonymizationLinkReaderTest extends TestCase {
 	}//end testANonEntityIsNotAStoredObject()
 
 	/**
+	 * The stored-object read goes past RBAC and multitenancy on purpose.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredObjectIsReadPastRbacAndMultitenancy(): void {
+		$this->objects->expects($this->once())->method('find')->with(
+			$this->anything(),
+			$this->anything(),
+			false,
+			false
+		)->willReturn(['uuid' => 'link-1']);
+
+		$this->assertNull($this->reader()->storedObject(linkId: 'link-1'));
+
+	}//end testTheStoredObjectIsReadPastRbacAndMultitenancy()
+
+	/**
 	 * A link read by id carries that id when the row has no uuid of its own.
 	 *
 	 * @return void
