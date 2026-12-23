@@ -103,15 +103,7 @@ class OfficeTemplateFiller {
 		$this->fillFragments(run: $run);
 		$this->fillBlocks(run: $run);
 		$this->fillRows(run: $run);
-		foreach ($this->variables(processor: $run->processor) as $tag) {
-			$value = $this->lookup(data: $data, path: $run->aliased(tag: $tag));
-			if ($value === null) {
-				$run->warnings[] = 'No value for merge tag "'.$tag.'"; it is left empty.';
-				$value = '';
-			}
-
-			$run->processor->setValue($tag, $this->escape(value: $value));
-		}
+		$this->fillPlainTags(run: $run);
 
 		return [
 			'docx'      => $this->bytes(processor: $run->processor),
@@ -119,6 +111,27 @@ class OfficeTemplateFiller {
 			'fragments' => $run->fragmentsUsed,
 		];
 	}//end fill()
+
+	/**
+	 * Fill the plain merge tags; a tag without a value is left empty with a warning.
+	 *
+	 * @param OfficeFillRun $run The fill in progress.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-office-templates-render-through-the-conversion-cascade-req-ddota-003
+	 */
+	private function fillPlainTags(OfficeFillRun $run): void {
+		foreach ($this->variables(processor: $run->processor) as $tag) {
+			$value = $this->lookup(data: $run->data, path: $run->aliased(tag: $tag));
+			if ($value === null) {
+				$run->warnings[] = 'No value for merge tag "'.$tag.'"; it is left empty.';
+				$value = '';
+			}
+
+			$run->processor->setValue($tag, $this->escape(value: $value));
+		}
+	}//end fillPlainTags()
 
 	/**
 	 * Place the native charts and the images before the plain tags are filled.
@@ -278,21 +291,7 @@ class OfficeTemplateFiller {
 	private function fillFragmentText(string $text, OfficeFillRun $run): string {
 		return (string) preg_replace_callback(
 			'/\$\{([^{}]+)\}/',
-			function (array $match) use ($run): string {
-				$tag = trim($match[1]);
-				if (str_starts_with($tag, self::FRAGMENT_PREFIX) === true) {
-					$run->warnings[] = 'A text fragment cannot contain another fragment ("'.$tag.'"); it is left out.';
-					return '';
-				}
-
-				$value = $this->lookup(data: $run->data, path: $run->aliased(tag: $tag));
-				if ($value === null) {
-					$run->warnings[] = 'No value for merge tag "'.$tag.'"; it is left empty.';
-					return '';
-				}
-
-				return $value;
-			},
+			fn (array $match): string => $this->fragmentTagValue(tag: trim($match[1]), run: $run),
 			$text
 		);
 	}//end fillFragmentText()
@@ -361,6 +360,32 @@ class OfficeTemplateFiller {
 	}//end fillBlocks()
 
 	/**
+	 * The value of one merge tag inside a fragment; another fragment or a missing value is left out with a warning.
+	 *
+	 * @param string        $tag The tag, without the delimiters.
+	 * @param OfficeFillRun $run The fill.
+	 *
+	 * @return string The value, or an empty string.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-reusable-text-fragments-bouwstenen-resolve-in-templates-req-ddota-004
+	 */
+	private function fragmentTagValue(string $tag, OfficeFillRun $run): string {
+		if (str_starts_with($tag, self::FRAGMENT_PREFIX) === true) {
+			$run->warnings[] = 'A text fragment cannot contain another fragment ("'.$tag.'"); it is left out.';
+			return '';
+		}
+
+		$value = $this->lookup(data: $run->data, path: $run->aliased(tag: $tag));
+		if ($value === null) {
+			$run->warnings[] = 'No value for merge tag "'.$tag.'"; it is left empty.';
+			return '';
+		}
+
+		return $value;
+
+	}//end fragmentTagValue()
+
+	/**
 	 * Repeat one block once per item of its list, or keep it once or not.
 	 *
 	 * @param OfficeFillRun $run  The fill.
@@ -376,9 +401,23 @@ class OfficeTemplateFiller {
 			return;
 		}
 
+		$replacements = $this->blockReplacements(run: $run, name: $name, items: $value);
+		$run->processor->cloneBlock($name, count($replacements), true, false, $replacements);
+	}//end fillBlock()
+
+	/**
+	 * The values of every tag of a block, once per list item.
+	 *
+	 * @param OfficeFillRun    $run   The fill.
+	 * @param string           $name  The block's name.
+	 * @param array<int, mixed> $items The list items.
+	 *
+	 * @return array<int, array<string, mixed>> One replacement set per item.
+	 */
+	private function blockReplacements(OfficeFillRun $run, string $name, array $items): array {
 		$tags = $this->blockTags(tags: $run->documentTags, name: $name);
 		$replacements = [];
-		foreach ($value as $item) {
+		foreach ($items as $item) {
 			$values = [];
 			foreach ($tags as $tag) {
 				$values[$tag] = $this->itemValue(item: $item, paths: $this->itemPaths(tag: $tag, name: $name)) ?? $this->lookup(data: $run->data, path: $tag);
@@ -387,8 +426,9 @@ class OfficeTemplateFiller {
 			$replacements[] = $this->blockValues(values: $values);
 		}
 
-		$run->processor->cloneBlock($name, count($replacements), true, false, $replacements);
-	}//end fillBlock()
+		return $replacements;
+
+	}//end blockReplacements()
 
 	/**
 	 * The tags a block item can fill: no block markers, no fragments.
