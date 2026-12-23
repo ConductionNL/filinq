@@ -158,8 +158,9 @@ class CartesianFrame {
 		}
 
 		$baselineY = $plot['baselineY'];
+		$left = $plot['marginLeft'];
 		$parts[] = $this->svg->lineEl(
-			segment: new SvgSegment(from: new SvgPoint(x: $plot['marginLeft'], y: $baselineY), to: new SvgPoint(x: $plot['marginLeft'] + $plot['plotWidth'], y: $baselineY)),
+			segment: new SvgSegment(from: new SvgPoint(x: $left, y: $baselineY), to: new SvgPoint(x: $left + $plot['plotWidth'], y: $baselineY)),
 			color: '#999999'
 		);
 
