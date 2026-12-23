@@ -89,12 +89,7 @@ class SearchablePdfWriter {
 			$words         = 0;
 			$pagesWithText = 0;
 			foreach ($images as $index => $image) {
-				$template = $pdf->importPage($index + 1);
-				$size     = $pdf->getTemplateSize($template);
-				$pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
-				$pdf->useTemplate($template, 0, 0, $size['width'], $size['height']);
-				$tsv            = $this->tesseract->words(filePath: $image, languages: $languages, dpi: $dpi);
-				$onPage         = $pdf->addInvisibleWords(page: OcrPage::fromTsv(tsv: $tsv));
+				$onPage         = $this->readPage(pdf: $pdf, number: $index + 1, image: $image, languages: $languages, dpi: $dpi);
 				$words         += $onPage;
 				$pagesWithText += (int) ($onPage > 0);
 			}
@@ -109,6 +104,30 @@ class SearchablePdfWriter {
 		return ['bytes' => $pdf->Output('S'), 'words' => $words, 'pages' => $count, 'pagesWithText' => $pagesWithText];
 
 	}//end fromPdf()
+
+	/**
+	 * Copy one source page into the PDF and lay its recognised words over it.
+	 *
+	 * @param InvisibleTextPdf $pdf       The PDF being built.
+	 * @param int              $number    The 1-based source page.
+	 * @param string           $image     The page's rendered image.
+	 * @param string           $languages The Tesseract languages.
+	 * @param int              $dpi       The image's resolution.
+	 *
+	 * @return int The words placed on the page.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OcrPage's named constructor builds a value object.
+	 */
+	private function readPage(InvisibleTextPdf $pdf, int $number, string $image, string $languages, int $dpi): int {
+		$template = $pdf->importPage($number);
+		$size     = $pdf->getTemplateSize($template);
+		$pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
+		$pdf->useTemplate($template, 0, 0, $size['width'], $size['height']);
+		$tsv = $this->tesseract->words(filePath: $image, languages: $languages, dpi: $dpi);
+
+		return $pdf->addInvisibleWords(page: OcrPage::fromTsv(tsv: $tsv));
+
+	}//end readPage()
 
 	/**
 	 * A one-page PDF of an image, at the size the resolution gives it, with its words as a text layer.

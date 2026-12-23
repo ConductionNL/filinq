@@ -122,18 +122,27 @@ class OcrTextLayerService {
 	public function write(File $file, string $languages, int $dpi): array {
 		$mimeType = $file->getMimeType();
 		$isPdf    = ($mimeType === 'application/pdf');
-		if ($isPdf === false && isset(SearchablePdfWriter::IMAGE_TYPES[$mimeType]) === false) {
-			return $this->skipped(status: self::SKIP_UNSUPPORTED_TYPE);
+		$refusal  = $this->refusal(file: $file, mimeType: $mimeType, isPdf: $isPdf);
+		if ($refusal !== null) {
+			return $this->skipped(status: $refusal);
 		}
 
-		if ($this->mayStore(file: $file, isPdf: $isPdf) === false) {
-			return $this->skipped(status: self::SKIP_NOT_WRITABLE);
-		}
+		return $this->layer(file: $file, mimeType: $mimeType, languages: $languages, dpi: $dpi);
 
-		if ($isPdf === true && $this->isProtected(file: $file) === true) {
-			return $this->skipped(status: self::SKIP_PROTECTED);
-		}
+	}//end write()
 
+	/**
+	 * Build the text layer from a temporary copy and store it; a failure becomes SKIP_FAILED.
+	 *
+	 * @param File   $file      The file.
+	 * @param string $mimeType  Its mime type.
+	 * @param string $languages The Tesseract languages.
+	 * @param int    $dpi       The resolution to read at.
+	 *
+	 * @return array{status: string, pages: int, pagesWithText: int} The outcome.
+	 */
+	private function layer(File $file, string $mimeType, string $languages, int $dpi): array {
+		$isPdf = ($mimeType === 'application/pdf');
 		$temp = sys_get_temp_dir() . '/filinq_textlayer_' . bin2hex(random_bytes(6));
 		try {
 			file_put_contents($temp, $file->getContent());
@@ -156,7 +165,33 @@ class OcrTextLayerService {
 			}
 		}
 
-	}//end write()
+	}//end layer()
+
+	/**
+	 * The SKIP_* reason a file cannot get a text layer, or null when it can.
+	 *
+	 * @param File   $file     The file.
+	 * @param string $mimeType Its mime type.
+	 * @param bool   $isPdf    Whether it is a PDF.
+	 *
+	 * @return string|null The SKIP_* reason, or null.
+	 */
+	private function refusal(File $file, string $mimeType, bool $isPdf): ?string {
+		if ($isPdf === false && isset(SearchablePdfWriter::IMAGE_TYPES[$mimeType]) === false) {
+			return self::SKIP_UNSUPPORTED_TYPE;
+		}
+
+		if ($this->mayStore(file: $file, isPdf: $isPdf) === false) {
+			return self::SKIP_NOT_WRITABLE;
+		}
+
+		if ($isPdf === true && $this->isProtected(file: $file) === true) {
+			return self::SKIP_PROTECTED;
+		}
+
+		return null;
+
+	}//end refusal()
 
 	/**
 	 * The answer of a text layer that was not written.
