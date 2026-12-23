@@ -201,6 +201,18 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 			);
 		}
 
+		return $this->openParagraphProperties(markup: $markup, properties: $properties);
+	}//end mergeParagraphProperties()
+
+	/**
+	 * Create a `<w:pPr>` as the first child of the paragraph, when there is something to add.
+	 *
+	 * @param string $markup The paragraph markup.
+	 * @param string $properties The properties to add.
+	 *
+	 * @return string The rewritten markup.
+	 */
+	private function openParagraphProperties(string $markup, string $properties): string {
 		if ($properties === '') {
 			// Nothing to add and no <w:pPr> to clean: creating an empty one would
 			// be noise in the document.
@@ -214,7 +226,7 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 			$markup,
 			1
 		);
-	}//end mergeParagraphProperties()
+	}//end openParagraphProperties()
 
 	/**
 	 * Remove existing properties whose element name is being set again.
@@ -257,29 +269,7 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 	 * @return string The rewritten markup.
 	 */
 	private function applyRunProperties(string $markup, array $style): string {
-		$properties = '';
-
-		foreach (['bold' => 'w:b', 'italic' => 'w:i', 'underline' => 'w:u'] as $key => $element) {
-			if (isset($style[$key]) === false) {
-				continue;
-			}
-
-			if ((bool)$style[$key] === false) {
-				// Explicit off, not absent: `<w:b w:val="0"/>` overrides a style
-				// that turns it on, which simply omitting the element would not.
-				$properties .= sprintf('<%s w:val="0"/>', $element);
-				continue;
-			}
-
-			if ($element === 'w:u') {
-				// Underline is the odd one out: it carries a STYLE, not a flag, so
-				// a bare `<w:u/>` is not "underlined".
-				$properties .= '<w:u w:val="single"/>';
-				continue;
-			}
-
-			$properties .= sprintf('<%s/>', $element);
-		}
+		$properties = $this->runFlags(style: $style);
 
 		if ($properties === '') {
 			return $markup;
@@ -293,6 +283,49 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 			$markup
 		);
 	}//end applyRunProperties()
+
+	/**
+	 * Build the run-property flag elements for the style keys that are set.
+	 *
+	 * @param array $style The style properties.
+	 *
+	 * @return string The concatenated flag markup.
+	 */
+	private function runFlags(array $style): string {
+		$properties = '';
+
+		foreach (['bold' => 'w:b', 'italic' => 'w:i', 'underline' => 'w:u'] as $key => $element) {
+			if (isset($style[$key]) === true) {
+				$properties .= $this->runFlag(element: $element, on: (bool)$style[$key]);
+			}
+		}
+
+		return $properties;
+	}//end runFlags()
+
+	/**
+	 * Build one run-property flag element.
+	 *
+	 * @param string $element The element name (w:b, w:i or w:u).
+	 * @param bool $on Whether the flag is switched on.
+	 *
+	 * @return string The element markup.
+	 */
+	private function runFlag(string $element, bool $on): string {
+		if ($on === false) {
+			// Explicit off, not absent: `<w:b w:val="0"/>` overrides a style
+			// that turns it on, which simply omitting the element would not.
+			return sprintf('<%s w:val="0"/>', $element);
+		}
+
+		if ($element === 'w:u') {
+			// Underline is the odd one out: it carries a STYLE, not a flag, so
+			// a bare `<w:u/>` is not "underlined".
+			return '<w:u w:val="single"/>';
+		}
+
+		return sprintf('<%s/>', $element);
+	}//end runFlag()
 
 	/**
 	 * Merge run properties into one `<w:r>`, creating `<w:rPr>` when absent.
