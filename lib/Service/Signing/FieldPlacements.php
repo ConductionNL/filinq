@@ -139,6 +139,31 @@ class FieldPlacements {
 	}//end listOf()
 
 	/**
+	 * The type of one placement, once its keys and type are known to be allowed.
+	 *
+	 * @param mixed  $placement One entry.
+	 * @param string $where     The entry's path, for the message.
+	 *
+	 * @return string The placement type.
+	 *
+	 * @throws InvalidArgumentException When the entry holds an unknown key or type.
+	 */
+	private function shapeType(mixed $placement, string $where): string {
+		$keys = ['signerIndex', 'page', 'x', 'y', 'width', 'height', 'type', ...self::TEXT_SETTINGS];
+		if (is_array($placement) === false || array_diff(array_keys($placement), $keys) !== []) {
+			throw new InvalidArgumentException($where . ' must hold only ' . implode(', ', $keys));
+		}
+
+		$type = ($placement['type'] ?? null);
+		if (in_array($type, self::TYPES, true) === false) {
+			throw new InvalidArgumentException($where . '.type must be one of ' . implode(', ', self::TYPES));
+		}
+
+		return $type;
+
+	}//end shapeType()
+
+	/**
 	 * Validate one placement.
 	 *
 	 * @param mixed $placement   One entry.
@@ -151,15 +176,7 @@ class FieldPlacements {
 	 */
 	private function normaliseOne(mixed $placement, int $signerCount, int $position): array {
 		$where = 'fieldPlacements[' . $position . ']';
-		$keys  = ['signerIndex', 'page', 'x', 'y', 'width', 'height', 'type', ...self::TEXT_SETTINGS];
-		if (is_array($placement) === false || array_diff(array_keys($placement), $keys) !== []) {
-			throw new InvalidArgumentException($where . ' must hold only ' . implode(', ', $keys));
-		}
-
-		$type = ($placement['type'] ?? null);
-		if (in_array($type, self::TYPES, true) === false) {
-			throw new InvalidArgumentException($where . '.type must be one of ' . implode(', ', self::TYPES));
-		}
+		$type  = $this->shapeType(placement: $placement, where: $where);
 
 		$signerIndex = $this->integer(value: ($placement['signerIndex'] ?? null), minimum: 0, where: $where . '.signerIndex');
 		if ($signerIndex >= $signerCount) {
