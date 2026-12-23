@@ -184,29 +184,39 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 		// The declared lifecycle only reaches COMPLETED from IN_PROGRESS.
 		if ($request['status'] === 'PENDING') {
 			$request['status'] = 'IN_PROGRESS';
-			$request = $this->toArray(
-				result: $objects->saveObject(
-					object: $request,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
-					_rbac: false
-				)
-			);
+			$request = $this->persist(request: $request, objects: $objects, binding: $binding);
 		}
 
 		$reference = $this->producer->produce(request: $request);
 		$request['status'] = 'COMPLETED';
 		$request['signedDocumentRef'] = $reference;
-		$objects->saveObject(
-			object: $request,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
-			_rbac: false
-		);
+		$this->persist(request: $request, objects: $objects, binding: $binding);
 		$this->record(request: $request, action: 'COMPLETED', metadata: $metadata);
 		$this->emitter->emitIfDelegated(request: $request, status: 'signed', signedDocumentRef: $reference);
 
 		return 1;
 
 	}//end sync()
+
+	/**
+	 * Save a request to its register and schema.
+	 *
+	 * @param array<string, mixed>                    $request  The request to save
+	 * @param object                                  $objects  OpenRegister's object service
+	 * @param array{register: string, schema: string} $binding  Where requests are kept
+	 *
+	 * @return array<string, mixed> The saved request.
+	 */
+	private function persist(array $request, object $objects, array $binding): array {
+		return $this->toArray(
+			result: $objects->saveObject(
+				object: $request,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
+				_rbac: false
+			)
+		);
+
+	}//end persist()
 
 	/**
 	 * Mark a request LibreSign cancelled as CANCELLED, record it and tell its delegate.

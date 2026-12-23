@@ -276,6 +276,21 @@ class PseudonymRestoreService implements PseudonymRestoreServiceInterface {
 			];
 		}
 
+		return $this->writeRestoredCopy(copy: $copy, pairs: $pairs);
+
+	}//end produce()
+
+	/**
+	 * Write the restored text next to the anonymised copy.
+	 *
+	 * @param File $copy The anonymised copy.
+	 * @param array<int, array<string, mixed>> $pairs The pseudonym pairs.
+	 *
+	 * @return array<string, mixed> The `copy` result.
+	 *
+	 * @throws PseudonymRestoreRefusedException When the restored copy cannot be written.
+	 */
+	private function writeRestoredCopy(File $copy, array $pairs): array {
 		try {
 			$reversed = $this->pairs->reverse(text: (string) $copy->getContent(), pairs: $pairs);
 			$folder = $copy->getParent();
@@ -296,7 +311,7 @@ class PseudonymRestoreService implements PseudonymRestoreServiceInterface {
 			'restored' => $reversed['restored'],
 		];
 
-	}//end produce()
+	}//end writeRestoredCopy()
 
 	/**
 	 * `brief_anonymized.txt` becomes `brief_restored.txt`.
