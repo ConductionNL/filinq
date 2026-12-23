@@ -495,7 +495,6 @@ earlier version.
 - GIVEN a template naming the "Gemeente, besluit" layout
 - WHEN a handler generates a besluit
 - THEN the output carries that layout's header, footer and logo, with the first page as the layout declares
-- @e2e exclude the rendered header, footer and logo are asserted by PHPUnit on PageLayoutService::pdfOptions (tests/unit/Service/PageLayoutServiceTest.php); a PDF is not inspected in a browser
 
 #### Scenario: A layout change does not rewrite history
 

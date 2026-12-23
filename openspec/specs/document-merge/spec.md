@@ -72,14 +72,12 @@ the same checks, and `GET /apps/filinq/api/merge/{id}` MUST report
 - GIVEN a selection that includes a file shared read-only to someone else
 - WHEN the user submits the merge
 - THEN the response is 403 and no `mergeJob` exists
-- @e2e exclude authorization guard; covered by PHPUnit on the controller and service
 
 #### Scenario: A large batch is queued and reports progress
 
 - GIVEN a selection of 200 pages and a threshold of 50
 - WHEN the user submits the merge
 - THEN the response carries a `mergeJob` id in `queued`, and progress reads above 0 once the job has started
-- @e2e exclude background job execution; covered by PHPUnit on `MergeDocumentsJob`
 
 ### Requirement: Merge to PDF is a leaf on an object's page (REQ-DMG-04)
 
