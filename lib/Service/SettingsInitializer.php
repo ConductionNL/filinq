@@ -276,6 +276,21 @@ class SettingsInitializer {
 			import: ['appId' => $this->appName, 'data' => $settings, 'version' => $settingsVersion, 'force' => false]
 		);
 
+		$this->persistImportedVersion(settingsVersion: (string)$settingsVersion);
+
+		$this->provisionObjectTypeBindings(version: (string) $settingsVersion);
+
+		return ['imported' => true, 'message' => 'Configuration updated to version ' . $settingsVersion];
+	}//end importSettings()
+
+	/**
+	 * Store the settings version that was just imported, so the version gate closes.
+	 *
+	 * @param string $settingsVersion The imported settings version.
+	 *
+	 * @return void
+	 */
+	private function persistImportedVersion(string $settingsVersion): void {
 		// Persist the version we just imported. Nothing else writes this
 		// key — not this app, not OpenRegister — so without it
 		// `$currentVersion` above stays at its '0.0.0' default forever, the
@@ -289,13 +304,10 @@ class SettingsInitializer {
 		$this->config->setValueString(
 			$this->appName,
 			'configuration_version',
-			(string)$settingsVersion
+			$settingsVersion
 		);
 
-		$this->provisionObjectTypeBindings(version: (string) $settingsVersion);
-
-		return ['imported' => true, 'message' => 'Configuration updated to version ' . $settingsVersion];
-	}//end importSettings()
+	}//end persistImportedVersion()
 
 	/**
 	 * Write the object type bindings an administrator has not set, once per
@@ -360,11 +372,7 @@ class SettingsInitializer {
 	 * @spec openspec/specs/template-management/spec.md
 	 */
 	private function provisionTemplateVersionConfig(): void {
-		$existingRegister = $this->config->getValueString($this->appName, 'templateVersion_register', '');
-		$existingSchema = $this->config->getValueString($this->appName, 'templateVersion_schema', '');
-
-		if (empty($existingRegister) === false && empty($existingSchema) === false) {
-			// Already provisioned — nothing to do.
+		if ($this->templateVersionIsProvisioned() === true) {
 			return;
 		}
 
@@ -390,6 +398,19 @@ class SettingsInitializer {
 		}//end try
 
 	}//end provisionTemplateVersionConfig()
+
+	/**
+	 * Whether both templateVersion register and schema config keys are already set.
+	 *
+	 * @return bool
+	 */
+	private function templateVersionIsProvisioned(): bool {
+		$existingRegister = $this->config->getValueString($this->appName, 'templateVersion_register', '');
+		$existingSchema = $this->config->getValueString($this->appName, 'templateVersion_schema', '');
+
+		return empty($existingRegister) === false && empty($existingSchema) === false;
+
+	}//end templateVersionIsProvisioned()
 
 	/**
 	 * Ask OpenRegister which register and schema hold templateVersion objects.
