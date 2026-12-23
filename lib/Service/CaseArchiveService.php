@@ -157,14 +157,42 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			}
 
 			$bytes += $size;
-			$included[] = [
-				'fileId' => ($row['fileId'] ?? 0),
-				'name' => ($row['name'] ?? ''),
-				'record' => ($row['record']['uuid'] ?? ''),
-				'size' => $size,
-			];
+			$included[] = $this->includedEntry(row: $row, size: $size);
 		}//end foreach
 
+		$excluded = array_merge($excluded, $this->permissionExclusions(domain: $domain));
+
+		return ['included' => $included, 'excluded' => $excluded, 'bytes' => $bytes];
+
+	}//end manifestFor()
+
+	/**
+	 * One manifest entry for a readable file that fits under the ceiling.
+	 *
+	 * @param array<string, mixed> $row  The readable file row.
+	 * @param int                  $size The file size in bytes.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function includedEntry(array $row, int $size): array {
+		return [
+			'fileId' => ($row['fileId'] ?? 0),
+			'name' => ($row['name'] ?? ''),
+			'record' => ($row['record']['uuid'] ?? ''),
+			'size' => $size,
+		];
+
+	}//end includedEntry()
+
+	/**
+	 * The manifest exclusions for files the caller may not read.
+	 *
+	 * @param array $domain The domain the archive covers.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function permissionExclusions(array $domain): array {
+		$excluded = [];
 		foreach ($this->unreadable(domain: $domain) as $row) {
 			$excluded[] = $this->excluded(
 				fileId: ($row['fileId'] ?? 0),
@@ -174,9 +202,9 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			);
 		}
 
-		return ['included' => $included, 'excluded' => $excluded, 'bytes' => $bytes];
+		return $excluded;
 
-	}//end manifestFor()
+	}//end permissionExclusions()
 
 	/**
 	 * The ceiling in force: the administered one, which a caller may lower but never raise.
