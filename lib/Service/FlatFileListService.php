@@ -145,17 +145,7 @@ class FlatFileListService implements FlatFileListServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-work-content-search/tasks.md#task-2.3
 	 */
 	public function searchContent(array $domain, string $search, int $page = 1, int $limit = 50): array {
-		$byName  = [];
-		$byFile  = [];
-		$fileIds = [];
-		foreach ($this->readableRows(domain: $domain) as $row) {
-			$fileIds[] = (int)$row['fileId'];
-			$byFile[(int)$row['fileId']] = $row;
-			if (stripos((string)$row['name'], $search) !== false) {
-				$byName[] = $row + ['match' => 'name'];
-				unset($byFile[(int)$row['fileId']]);
-			}
-		}
+		['byName' => $byName, 'byFile' => $byFile, 'fileIds' => $fileIds] = $this->splitByName(domain: $domain, search: $search);
 
 		$answer = ['available' => false, 'hits' => [], 'unread' => []];
 		if ($this->content !== null && trim($search) !== '') {
@@ -170,14 +160,51 @@ class FlatFileListService implements FlatFileListServiceInterface {
 		}
 
 		$result = $this->page(rows: array_merge($byName, $byContent), page: $page, limit: $limit);
-		$result['content'] = [
+		$result['content'] = $this->contentSummary(answer: $answer);
+		return $result;
+
+	}//end searchContent()
+
+	/**
+	 * Split the readable rows into those whose name matches and those left for the content search.
+	 *
+	 * @param array<string, mixed> $domain The object, as register, schema and id.
+	 * @param string               $search The words to find.
+	 *
+	 * @return array{byName: array<int, array<string, mixed>>, byFile: array<int, array<string, mixed>>, fileIds: array<int, int>}
+	 */
+	private function splitByName(array $domain, string $search): array {
+		$byName  = [];
+		$byFile  = [];
+		$fileIds = [];
+		foreach ($this->readableRows(domain: $domain) as $row) {
+			$fileIds[] = (int)$row['fileId'];
+			$byFile[(int)$row['fileId']] = $row;
+			if (stripos((string)$row['name'], $search) !== false) {
+				$byName[] = $row + ['match' => 'name'];
+				unset($byFile[(int)$row['fileId']]);
+			}
+		}
+
+		return ['byName' => $byName, 'byFile' => $byFile, 'fileIds' => $fileIds];
+
+	}//end splitByName()
+
+	/**
+	 * The content block of a search page: availability and the files that could not be read.
+	 *
+	 * @param array<string, mixed> $answer The content search answer.
+	 *
+	 * @return array{available: mixed, unread: int, unreadFileIds: array<int, mixed>}
+	 */
+	private function contentSummary(array $answer): array {
+		return [
 			'available'     => $answer['available'],
 			'unread'        => count($answer['unread']),
 			'unreadFileIds' => array_values($answer['unread']),
 		];
-		return $result;
 
-	}//end searchContent()
+	}//end contentSummary()
 
 	/**
 	 * The rows of every readable file on one object, in name order.
