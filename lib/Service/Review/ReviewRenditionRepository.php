@@ -126,11 +126,7 @@ class ReviewRenditionRepository {
 		$object = ['sourceFileId' => $sourceFileId] + $rendition;
 		unset($object['uuid']);
 
-		$uuid     = null;
-		$existing = $this->findFor(sourceFileId: $sourceFileId);
-		if ($existing !== null && (string) ($existing['uuid'] ?? '') !== '') {
-			$uuid = (string) $existing['uuid'];
-		}
+		$uuid = $this->existingUuid(sourceFileId: $sourceFileId);
 
 		try {
 			// Server only: nobody writes a rendition by hand, so a check cannot be
@@ -155,4 +151,21 @@ class ReviewRenditionRepository {
 		return $this->storedFields(row: $stored);
 
 	}//end saveFor()
+
+	/**
+	 * The uuid of the rendition already stored for a file.
+	 *
+	 * @param int $sourceFileId The reviewed file.
+	 *
+	 * @return string|null The uuid, null when none is stored.
+	 */
+	private function existingUuid(int $sourceFileId): ?string {
+		$existing = $this->findFor(sourceFileId: $sourceFileId);
+		if ($existing !== null && (string) ($existing['uuid'] ?? '') !== '') {
+			return (string) $existing['uuid'];
+		}
+
+		return null;
+
+	}//end existingUuid()
 }//end class
