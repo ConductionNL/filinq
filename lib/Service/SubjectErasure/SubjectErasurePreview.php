@@ -101,17 +101,29 @@ class SubjectErasurePreview {
 			$tally[$verdict]++;
 
 			if (count($listed) < $cap) {
-				$listed[] = [
-					'document' => $id,
-					'occurrences' => $count,
-					'finalVersion' => (($document['finalVersion'] ?? false) === true),
-					'obligations' => $obligations,
-				];
+				$listed[] = $this->listing(document: $document, obligations: $obligations);
 			}
 		}//end foreach
 
 		return $this->summary(listed: $listed, unprocessable: $unprocessable, tally: $tally, scope: ['total' => count($documents), 'cap' => $cap]);
 	}//end build()
+
+	/**
+	 * One document as the preview lists it.
+	 *
+	 * @param array<string, mixed> $document    The candidate document.
+	 * @param array<int, mixed>    $obligations What stops it being erased, if anything.
+	 *
+	 * @return array<string, mixed> The listing row.
+	 */
+	private function listing(array $document, array $obligations): array {
+		return [
+			'document' => (string)($document['id'] ?? ''),
+			'occurrences' => (int)($document['occurrences'] ?? 0),
+			'finalVersion' => (($document['finalVersion'] ?? false) === true),
+			'obligations' => $obligations,
+		];
+	}//end listing()
 
 	/**
 	 * The preview as handed back: what was listed, and the totals beside it.
