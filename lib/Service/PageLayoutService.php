@@ -328,6 +328,28 @@ class PageLayoutService implements PageLayoutServiceInterface {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	private function search(array $filters): array {
+		$results = $this->readRows(filters: $filters);
+
+		$versions = [];
+		foreach ($results as $result) {
+			$data = $this->plainRow(row: $result);
+			if (is_array($data) === true) {
+				$versions[] = $this->layoutFields(data: $data);
+			}
+		}
+
+		return $versions;
+
+	}//end search()
+
+	/**
+	 * Read the page layout rows that match the filters; an unreadable store reads as no rows.
+	 *
+	 * @param array<string, mixed> $filters The search filters.
+	 *
+	 * @return array<int|string, mixed> The raw rows.
+	 */
+	private function readRows(array $filters): array {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// `searchObjects` answers a slug with zero rows and no error, so
@@ -351,17 +373,9 @@ class PageLayoutService implements PageLayoutServiceInterface {
 			return [];
 		}
 
-		$versions = [];
-		foreach ($results as $result) {
-			$data = $this->plainRow(row: $result);
-			if (is_array($data) === true) {
-				$versions[] = $this->layoutFields(data: $data);
-			}
-		}
+		return $results;
 
-		return $versions;
-
-	}//end search()
+	}//end readRows()
 
 	/**
 	 * A search row as its serialized form when it can serialize itself.
@@ -426,6 +440,27 @@ class PageLayoutService implements PageLayoutServiceInterface {
 		// The uuid argument alone names the object written to.
 		unset($layout['uuid'], $layout['id'], $layout['@self']);
 
+		$stored = $this->write(layout: $layout, uuid: $uuid);
+
+		if (is_array($stored) === false) {
+			return $layout;
+		}
+
+		return $stored;
+
+	}//end save()
+
+	/**
+	 * Write a layout to OpenRegister, mapping any failure to a RuntimeException.
+	 *
+	 * @param array<string, mixed> $layout The layout fields without their identity.
+	 * @param string               $uuid   The uuid to update, or an empty string to create.
+	 *
+	 * @return mixed The stored object as OpenRegister returns it.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function write(array $layout, string $uuid): mixed {
 		try {
 			$target = null;
 			if ($uuid !== '') {
@@ -447,11 +482,7 @@ class PageLayoutService implements PageLayoutServiceInterface {
 			);
 		}
 
-		if (is_array($stored) === false) {
-			return $layout;
-		}
-
 		return $stored;
 
-	}//end save()
+	}//end write()
 }//end class

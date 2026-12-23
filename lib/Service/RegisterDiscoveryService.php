@@ -113,19 +113,31 @@ class RegisterDiscoveryService {
 			// graceful fallback is an empty list; the controller still
 			// returns a 200 with whatever non-register settings it can
 			// assemble.
-			$this->logger->warning(
-				'OpenRegister register list failed - using empty registers list',
-				[
-					'exception' => $e->getMessage(),
-					'class' => get_class($e),
-					'file' => $e->getFile(),
-					'line' => $e->getLine(),
-				]
-			);
+			$this->logRegisterListFailure(failure: $e);
 			return [];
 		}//end try
 
 	}//end fetchAvailableRegisters()
+
+	/**
+	 * Log that the register list could not be read and an empty list is used.
+	 *
+	 * @param Throwable $failure What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logRegisterListFailure(Throwable $failure): void {
+		$this->logger->warning(
+			'OpenRegister register list failed - using empty registers list',
+			[
+				'exception' => $failure->getMessage(),
+				'class' => get_class($failure),
+				'file' => $failure->getFile(),
+				'line' => $failure->getLine(),
+			]
+		);
+
+	}//end logRegisterListFailure()
 
 	/**
 	 * Expand a serialized register's schema IDs to full schema objects.

@@ -209,13 +209,7 @@ class CaseArchiveWriter {
 			throw new RuntimeException('Could not write the archive', 500);
 		}
 
-		try {
-			$folder = $this->folderAt(userFolder: $userFolder, path: $folderPath);
-			$file   = $folder->newFile($folder->getNonExistingName($archiveName));
-			$file->putContent(fopen($zipPath, 'rb'));
-		} catch (Throwable $e) {
-			throw new RuntimeException('Could not store the archive', 500, $e);
-		}
+		$file = $this->storeZip(userFolder: $userFolder, folderPath: $folderPath, archiveName: $archiveName, zipPath: $zipPath);
 
 		return [
 			'file' => $file,
@@ -224,6 +218,31 @@ class CaseArchiveWriter {
 		];
 
 	}//end writeArchive()
+
+	/**
+	 * Put the finished zip into the user's folder under a free name.
+	 *
+	 * @param Folder $userFolder  The user's files root.
+	 * @param string $folderPath  The folder to write into.
+	 * @param string $archiveName The wanted file name.
+	 * @param string $zipPath     The temporary zip on disk.
+	 *
+	 * @return File The stored file.
+	 *
+	 * @throws RuntimeException When the archive cannot be stored.
+	 */
+	private function storeZip(Folder $userFolder, string $folderPath, string $archiveName, string $zipPath): File {
+		try {
+			$folder = $this->folderAt(userFolder: $userFolder, path: $folderPath);
+			$file   = $folder->newFile($folder->getNonExistingName($archiveName));
+			$file->putContent(fopen($zipPath, 'rb'));
+		} catch (Throwable $e) {
+			throw new RuntimeException('Could not store the archive', 500, $e);
+		}
+
+		return $file;
+
+	}//end storeZip()
 
 	/**
 	 * The archive's manifest.json: what it is of, who asked, and what it holds.

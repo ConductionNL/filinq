@@ -98,12 +98,9 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 		}
 
 		$status = (string)($batch['status'] ?? '');
-		if ($status === BatchLifecycleService::CANCELLING) {
-			return $this->finishCancel(batchId: $batchId, batch: $batch, processed: 0);
-		}
-
-		if ($status !== 'extracting' && $status !== 'anonymizing') {
-			return ['batchId' => $batchId, 'batchStatus' => $status, 'processed' => 0, 'throttled' => false];
+		$exit = $this->nonRunnableOutcome(batchId: $batchId, batch: $batch, status: $status);
+		if ($exit !== null) {
+			return $exit;
 		}
 
 		$request = null;
@@ -114,18 +111,52 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 			}
 		}
 
-		if (isset($batch['startedAt']) === false) {
-			$batch['startedAt'] = $this->clock->getTime();
-		}
-
 		return $this->processQueue(
 			batchId: $batchId,
-			batch: $batch,
+			batch: $this->withStartedAt(batch: $batch),
 			request: $request,
 			budget: ['files' => max(1, $maxFiles), 'seconds' => $maxSeconds]
 		);
 
 	}//end run()
+
+	/**
+	 * The answer for a batch that is cancelling or not in a runnable phase, or null when it can run.
+	 *
+	 * @param string               $batchId Identifier of the batch.
+	 * @param array<string, mixed> $batch   The batch.
+	 * @param string               $status  The batch's status.
+	 *
+	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}|null
+	 */
+	private function nonRunnableOutcome(string $batchId, array $batch, string $status): ?array {
+		if ($status === BatchLifecycleService::CANCELLING) {
+			return $this->finishCancel(batchId: $batchId, batch: $batch, processed: 0);
+		}
+
+		if ($status !== 'extracting' && $status !== 'anonymizing') {
+			return ['batchId' => $batchId, 'batchStatus' => $status, 'processed' => 0, 'throttled' => false];
+		}
+
+		return null;
+
+	}//end nonRunnableOutcome()
+
+	/**
+	 * The batch with its start time set, keeping one that is already there.
+	 *
+	 * @param array<string, mixed> $batch The batch.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withStartedAt(array $batch): array {
+		if (isset($batch['startedAt']) === false) {
+			$batch['startedAt'] = $this->clock->getTime();
+		}
+
+		return $batch;
+
+	}//end withStartedAt()
 
 	/**
 	 * Process the queued files of the batch's phase within the budget, then close the phase when done.
@@ -160,7 +191,25 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 			$this->stateService->updateBatch($batchId, $batch);
 		}//end foreach
 
-		$timedOut = $this->outOfTime(started: $started, seconds: $budget['seconds'])
+		$run = ['phase' => $phase, 'started' => $started, 'processed' => $processed];
+		return $this->settlePhase(batchId: $batchId, batch: $batch, run: $run, budget: $budget);
+
+	}//end processQueue()
+
+	/**
+	 * Flag a throttled run, close the phase when its queue is empty and save the batch.
+	 *
+	 * @param string                          $batchId Identifier of the batch.
+	 * @param array<string, mixed>            $batch   The batch.
+	 * @param array{phase: string, started: int, processed: int} $run The phase, its start time and the files done.
+	 * @param array{files: int, seconds: int} $budget  The file and time budget.
+	 *
+	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}
+	 */
+	private function settlePhase(string $batchId, array $batch, array $run, array $budget): array {
+		$phase = $run['phase'];
+		$processed = $run['processed'];
+		$timedOut = $this->outOfTime(started: $run['started'], seconds: $budget['seconds'])
 			&& $this->queuedIndexes(batch: $batch, phase: $phase) !== [];
 		$batch['throttled'] = ($timedOut === true && (float)$processed < ((float)$budget['files'] * self::THROTTLE_SHARE));
 		$batch = $this->closePhaseWhenDone(batch: $batch, phase: $phase);
@@ -172,7 +221,7 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 			'throttled' => $batch['throttled'],
 		];
 
-	}//end processQueue()
+	}//end settlePhase()
 
 	/**
 	 * Whether a unit that started at this time has spent its time budget.
