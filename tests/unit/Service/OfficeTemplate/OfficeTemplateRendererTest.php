@@ -242,6 +242,24 @@ class OfficeTemplateRendererTest extends TestCase {
 	}//end testTwigFragmentsResolveBeforeRendering()
 
 	/**
+	 * A fragment or a missing marker used twice is reported once.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedFragmentIsReportedOnce(): void {
+		$this->fragments->method('texts')->willReturn(['groet' => 'Dag']);
+
+		$result = $this->renderer()->resolveTwigFragments(
+			content: '${fragment:groet}${fragment:groet}${fragment:weg}${fragment:weg}',
+			namespace: 'filinq'
+		);
+
+		$this->assertSame(['groet'], $result['fragments']);
+		$this->assertSame(['Text fragment "weg" does not exist; a marker is shown in its place.'], $result['warnings']);
+
+	}//end testARepeatedFragmentIsReportedOnce()
+
+	/**
 	 * A Twig template without fragment references is left alone.
 	 *
 	 * @return void
