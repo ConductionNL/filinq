@@ -79,6 +79,22 @@ class TableHtmlRenderer {
 	}//end __construct()
 
 	/**
+	 * The row cap: the `maxRows` option, at least 1, else the default.
+	 *
+	 * @param array $options Rendering options.
+	 *
+	 * @return int The maximum number of rows to render.
+	 */
+	private function maxRows(array $options): int {
+		if (is_numeric($options['maxRows'] ?? null) === true) {
+			return max(1, (int)$options['maxRows']);
+		}
+
+		return self::DEFAULT_MAX_ROWS;
+
+	}//end maxRows()
+
+	/**
 	 * Render a collection as an HTML table.
 	 *
 	 * Never throws: malformed columns are skipped individually, and an
@@ -105,10 +121,7 @@ class TableHtmlRenderer {
 
 		$columns = $this->normalizer->normalizeColumns(columns: $columns);
 
-		$maxRows = self::DEFAULT_MAX_ROWS;
-		if (is_numeric($options['maxRows'] ?? null) === true) {
-			$maxRows = max(1, (int)$options['maxRows']);
-		}
+		$maxRows = $this->maxRows(options: $options);
 
 		$truncated = count($rows) > $maxRows;
 		if ($truncated === true) {

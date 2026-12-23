@@ -70,6 +70,29 @@ class BarChartRenderer extends CartesianChartRenderer {
 	}//end render()
 
 	/**
+	 * The bar geometry shared by every category.
+	 *
+	 * @param ChartRequest $chart The normalized data.
+	 * @param array $plot The plot geometry.
+	 * @param float $groupWidth The width of one category.
+	 *
+	 * @return array The bar geometry: scale, baseline, gap, bar width, whether labelled.
+	 */
+	private function groupGeometry(ChartRequest $chart, array $plot, float $groupWidth): array {
+		$barGap = $groupWidth * 0.18;
+
+		return [
+			'niceMax' => $plot['niceMax'],
+			'plotHeight' => $plot['plotHeight'],
+			'baselineY' => $plot['baselineY'],
+			'barGap' => $barGap,
+			'barWidth' => ($groupWidth - (2 * $barGap)) / max(1, count($chart->normalized['series'])),
+			'labelled' => (count($chart->normalized['labels']) <= ChartLabelFormatter::MAX_LABELLED_ENTRIES),
+		];
+
+	}//end groupGeometry()
+
+	/**
 	 * Draw the grouped bars plus their value and category labels.
 	 *
 	 * @param ChartRequest $chart The normalized data, palette and value format.
@@ -81,15 +104,7 @@ class BarChartRenderer extends CartesianChartRenderer {
 		$labels = $chart->normalized['labels'];
 		$numLabels = count($labels);
 		$groupWidth = $plot['plotWidth'] / max(1, $numLabels);
-		$barGap = $groupWidth * 0.18;
-		$group = [
-			'niceMax' => $plot['niceMax'],
-			'plotHeight' => $plot['plotHeight'],
-			'baselineY' => $plot['baselineY'],
-			'barGap' => $barGap,
-			'barWidth' => ($groupWidth - (2 * $barGap)) / max(1, count($chart->normalized['series'])),
-			'labelled' => ($numLabels <= ChartLabelFormatter::MAX_LABELLED_ENTRIES),
-		];
+		$group = $this->groupGeometry(chart: $chart, plot: $plot, groupWidth: $groupWidth);
 
 		$parts = [];
 		for ($i = 0; $i < $numLabels; $i++) {

@@ -212,6 +212,21 @@ class TableHtmlRendererTest extends TestCase {
 	}//end testMaxRowsGuardrail()
 
 	/**
+	 * A maxRows below one is raised to one row.
+	 *
+	 * @return void
+	 */
+	public function testMaxRowsBelowOneKeepsOneRow(): void {
+		$collection = array_map(static fn ($i) => ['name' => 'Row' . $i], range(1, 4));
+		$columns = [['key' => 'name', 'label' => 'Name']];
+
+		$html = $this->renderer->render(collection: $collection, columns: $columns, options: ['maxRows' => 0]);
+
+		$this->assertSame(1, substr_count($html, '<tr><td'));
+
+	}//end testMaxRowsBelowOneKeepsOneRow()
+
+	/**
 	 * A non-array, non-iterable collection value degrades to the
 	 * empty-state row rather than throwing.
 	 *
