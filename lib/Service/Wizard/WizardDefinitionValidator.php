@@ -75,14 +75,35 @@ class WizardDefinitionValidator {
 			return ['errors' => $errors, 'warnings' => []];
 		}
 
-		$seen = [];
+		$walked   = $this->walkQuestions(questions: $questions, template: $template, boundProperties: $boundProperties);
+		$errors   = array_replace($errors, $walked['errors']);
+		$warnings = $walked['warnings'];
+
+		$collisions = $this->bindingCheck->collisionWarnings(questions: array_values(array_filter($questions, 'is_array')));
+
+		return ['errors' => $errors, 'warnings' => array_merge($warnings, $collisions)];
+
+	}//end check()
+
+	/**
+	 * Check each question in order and collect its error and binding warnings.
+	 *
+	 * @param array<int|string, mixed>  $questions       The wizard's questions.
+	 * @param array<string, mixed>|null $template        The template it fronts, for the binding check.
+	 * @param string[]|null             $boundProperties The property names of the template's bound schema, when known.
+	 *
+	 * @return array{errors: array<string, string>, warnings: string[]} Errors by question key (or field name) and warnings.
+	 */
+	private function walkQuestions(array $questions, ?array $template, ?array $boundProperties): array {
+		$seen     = [];
+		$errors   = [];
 		$warnings = [];
 		foreach (array_values($questions) as $index => $question) {
 			if (is_array($question) === false) {
 				$question = [];
 			}
 
-			$key = trim((string) ($question['key'] ?? ''));
+			$key  = trim((string) ($question['key'] ?? ''));
 			$name = $this->nameOf(key: $key, index: $index);
 
 			$error = $this->questionCheck->error(question: $question, key: $key, seen: $seen);
@@ -100,11 +121,9 @@ class WizardDefinitionValidator {
 			);
 		}
 
-		$collisions = $this->bindingCheck->collisionWarnings(questions: array_values(array_filter($questions, 'is_array')));
+		return ['errors' => $errors, 'warnings' => $warnings];
 
-		return ['errors' => $errors, 'warnings' => array_merge($warnings, $collisions)];
-
-	}//end check()
+	}//end walkQuestions()
 
 	/**
 	 * Errors for the wizard's own required fields.
