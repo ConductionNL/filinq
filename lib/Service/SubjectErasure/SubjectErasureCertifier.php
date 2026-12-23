@@ -80,19 +80,11 @@ class SubjectErasureCertifier {
 
 		$certificate = $this->store->save(
 			schema: SubjectErasureStore::CERTIFICATE,
-			row: [
-				'request' => (string) $request['uuid'],
-				'issuedAt' => $this->time->getDateTime()->format(format: DateTimeInterface::ATOM),
-				'actor' => mb_substr($userId, 0, 255),
-				'ground' => (string) ($request['ground'] ?? ''),
-				'erased' => $erased,
-				'refused' => $refused,
-				'excluded' => array_values((array) ($request['excluded'] ?? [])),
-				'needsRepublishing' => $republish,
-				'mappingEntriesDestroyed' => $destroyed,
-				'documentRecordsDeleted' => 0,
-				'complete' => $verdict['complete'],
-			]
+			row: $this->certificateRow(
+				request: $request,
+				outcome: ['erased' => $erased, 'refused' => $refused, 'destroyed' => $destroyed, 'republish' => $republish, 'complete' => $verdict['complete']],
+				userId: $userId
+			)
 		);
 
 		$this->audit->record(
@@ -105,6 +97,32 @@ class SubjectErasureCertifier {
 		return $certificate;
 
 	}//end issue()
+
+	/**
+	 * The certificate row for one request and its outcome.
+	 *
+	 * @param array<string, mixed> $request The erasure request.
+	 * @param array<string, mixed> $outcome The erased and refused rows, the entries destroyed, republishing and completeness.
+	 * @param string               $userId  The acting user.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function certificateRow(array $request, array $outcome, string $userId): array {
+		return [
+			'request' => (string) $request['uuid'],
+			'issuedAt' => $this->time->getDateTime()->format(format: DateTimeInterface::ATOM),
+			'actor' => mb_substr($userId, 0, 255),
+			'ground' => (string) ($request['ground'] ?? ''),
+			'erased' => $outcome['erased'],
+			'refused' => $outcome['refused'],
+			'excluded' => array_values((array) ($request['excluded'] ?? [])),
+			'needsRepublishing' => $outcome['republish'],
+			'mappingEntriesDestroyed' => $outcome['destroyed'],
+			'documentRecordsDeleted' => 0,
+			'complete' => $outcome['complete'],
+		];
+
+	}//end certificateRow()
 
 	/**
 	 * The erased documents, the refused rows and the mapping entries destroyed over every result.

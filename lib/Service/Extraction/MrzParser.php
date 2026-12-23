@@ -161,14 +161,6 @@ class MrzParser {
 		$birth = substr($bottom, 13, 6);
 		$expiry = substr($bottom, 21, 6);
 		$personal = substr($bottom, 28, 14);
-		$composite = substr($bottom, 0, 10).substr($bottom, 13, 7).substr($bottom, 21, 22);
-		$checks = [
-			[$number, $bottom[9]],
-			[$birth, $bottom[19]],
-			[$expiry, $bottom[27]],
-			[$composite, $bottom[43]],
-		];
-
 		return $this->fields(
 			names: substr($top, 5),
 			parts: [
@@ -178,10 +170,27 @@ class MrzParser {
 				'expiry' => $expiry,
 				'personal' => $personal,
 			],
-			checked: $this->allHold(checks: $checks),
+			checked: $this->allHold(checks: $this->passportChecks(bottom: $bottom)),
 			today: $today
 		);
 	}//end passport()
+
+	/**
+	 * The value and check digit pairs of a passport's second line.
+	 *
+	 * @param string $bottom The second line.
+	 *
+	 * @return list<array{0: string, 1: string}>
+	 */
+	private function passportChecks(string $bottom): array {
+		$composite = substr($bottom, 0, 10).substr($bottom, 13, 7).substr($bottom, 21, 22);
+		return [
+			[substr($bottom, 0, 9), $bottom[9]],
+			[substr($bottom, 13, 6), $bottom[19]],
+			[substr($bottom, 21, 6), $bottom[27]],
+			[$composite, $bottom[43]],
+		];
+	}//end passportChecks()
 
 	/**
 	 * An identity card zone (TD1).
