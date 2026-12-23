@@ -266,12 +266,12 @@ class PreferencesControllerTest extends TestCase {
 
 
 	/**
-	 * Every stored pref_ value is listed under its endpoint key; empty and foreign keys are not.
+	 * Every stored pref_ value is listed under its endpoint key; empty, foreign and unsafe keys are not.
 	 *
 	 * @return void
 	 */
 	public function testStoredPreferencesListsTheEndpointKeys(): void {
-		$stored = ['pref_cnsavedviewmenu' => '{"views":[]}', 'pref_emptyone' => '', 'other' => 'x'];
+		$stored = ['pref_cnsavedviewmenu' => '{"views":[]}', 'pref_emptyone' => '', 'other' => 'x', 'pref_Not Safe' => 'y'];
 		$this->config->method('getUserKeys')->with('alice', 'filinq')->willReturn(array_keys($stored));
 		$this->config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, mixed $default=''): string => ($stored[$key] ?? '')

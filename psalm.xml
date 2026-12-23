@@ -56,6 +56,7 @@
             these stubs every call site was an UndefinedClass (266 of 276
             psalm errors on development).
         -->
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/AppImport.php" />
         <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/BulkBatchDefaults.php" />
         <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/BulkSaveOptions.php" />
         <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/LockRequest.php" />

@@ -24,11 +24,13 @@ use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\ProhibitionGateService;
 use OCA\Filinq\Service\ProhibitionOverrideAuthority;
+use OCA\Filinq\Service\ProhibitionOverrideCommitter;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -37,6 +39,9 @@ use Psr\Log\NullLogger;
  * What the gate puts in its refusal: every missing match, canonical entity names, and no writes.
  */
 #[CoversClass(ProhibitionGateService::class)]
+#[UsesClass(ProhibitionGateException::class)]
+#[UsesClass(OpenRegisterServiceLocator::class)]
+#[UsesClass(ProhibitionOverrideCommitter::class)]
 class ProhibitionGateRefusalBodyTest extends TestCase {
 
 	/**
