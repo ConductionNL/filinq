@@ -138,8 +138,32 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		$this->requireConfirmation(labels: [$label], confirmed: $labelConfirmed, what: 'This document is');
 
 		$link = $this->links->createLink(fileId: $fileId, uid: $uid, expires: $expires, password: $password, note: trim($note));
+		$record = $this->recordDocument(
+			record: $this->documentRecord(file: $file, fileId: $fileId, label: $label, link: $link, uid: $uid, expires: $expires, note: $note),
+			shareId: (string) $link['id']
+		);
 
-		$record = [
+		return ['share' => $record, 'url' => $link['url'], 'expiresAt' => $expires->format('Y-m-d'), 'expiryShortened' => $shortened];
+
+	}//end shareDocument()
+
+	/**
+	 * The history record of a document share, before it is written.
+	 *
+	 * @param File                 $file    The shared document.
+	 * @param int                  $fileId  The document's file id.
+	 * @param string               $label   The document's label, empty when it has none.
+	 * @param array<string, mixed> $link    The link Nextcloud made (id, url).
+	 * @param string               $uid     The sharer.
+	 * @param DateTimeImmutable    $expires The link's last day.
+	 * @param string               $note    Who the link is for.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.2
+	 */
+	private function documentRecord(File $file, int $fileId, string $label, array $link, string $uid, DateTimeImmutable $expires, string $note): array {
+		return [
 			'kind' => 'document',
 			'files' => [['fileId' => $fileId, 'name' => $file->getName(), 'version' => (string) $file->getEtag(), 'label' => $label]],
 			'shareId' => $link['id'],
@@ -151,17 +175,30 @@ class DocumentShareService implements DocumentShareServiceInterface {
 			'status' => 'active',
 		];
 
+	}//end documentRecord()
+
+	/**
+	 * Write a document share's record, taking the link back when it cannot be written.
+	 *
+	 * @param array<string, mixed> $record  The record to save.
+	 * @param string               $shareId The link's id.
+	 *
+	 * @return array<string, mixed> The saved record.
+	 *
+	 * @throws RuntimeException When the record cannot be written (500).
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.2
+	 */
+	private function recordDocument(array $record, string $shareId): array {
 		try {
-			$record = $this->store->save(record: $record);
+			return $this->store->save(record: $record);
 		} catch (Throwable $e) {
 			// A link nobody can see in the history must not stay open.
-			$this->links->delete(shareId: $link['id']);
+			$this->links->delete(shareId: $shareId);
 			throw new RuntimeException('The share could not be recorded, so the link was taken back again', 500, $e);
 		}
 
-		return ['share' => $record, 'url' => $link['url'], 'expiresAt' => $expires->format('Y-m-d'), 'expiryShortened' => $shortened];
-
-	}//end shareDocument()
+	}//end recordDocument()
 
 	/**
 	 * Take a link back: delete the share in Nextcloud and mark the record revoked.
@@ -349,14 +386,7 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		$built = $this->archives->buildFromFiles(fileIds: $fileIds, folderPath: self::BUNDLE_FOLDER, name: $name);
 		$archiveFileId = (int) $built['archive']['fileId'];
 
-		try {
-			$link = $this->links->createLink(fileId: $archiveFileId, uid: $uid, expires: $expires, password: $password, note: trim($note));
-		} catch (Throwable $e) {
-			// No link, so no archive left lying in the sharer's Files.
-			$this->archiveFiles->discardById(userId: $uid, fileId: $archiveFileId);
-			throw $e;
-		}
-
+		$link = $this->linkOrDiscard(archiveFileId: $archiveFileId, uid: $uid, expires: $expires, password: $password, note: $note);
 		$record = $this->recordBundle(
 			record: $this->bundleRecord(built: $built, labels: $labels, link: $link, uid: $uid, expires: $expires, note: $note),
 			shareId: (string) $link['id'],
@@ -372,6 +402,32 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		];
 
 	}//end shareBundle()
+
+	/**
+	 * Make the link of a bundle's archive, taking the archive back when Nextcloud refuses.
+	 *
+	 * @param int               $archiveFileId The archive's file id.
+	 * @param string            $uid           The sharer.
+	 * @param DateTimeImmutable $expires       The link's last day.
+	 * @param string|null       $password      The link password, or null for none.
+	 * @param string            $note          Who the link is for.
+	 *
+	 * @return array<string, mixed> The link Nextcloud made (id, url).
+	 *
+	 * @throws Throwable When Nextcloud refuses the link.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
+	 */
+	private function linkOrDiscard(int $archiveFileId, string $uid, DateTimeImmutable $expires, ?string $password, string $note): array {
+		try {
+			return $this->links->createLink(fileId: $archiveFileId, uid: $uid, expires: $expires, password: $password, note: trim($note));
+		} catch (Throwable $e) {
+			// No link, so no archive left lying in the sharer's Files.
+			$this->archiveFiles->discardById(userId: $uid, fileId: $archiveFileId);
+			throw $e;
+		}
+
+	}//end linkOrDiscard()
 
 	/**
 	 * The history record of a bundle share, before it is written.

@@ -161,17 +161,11 @@ class ClassificationDecisionService implements ClassificationDecisionServiceInte
 		}
 
 		$correspondent = $this->correspondentOf(choices: $choices, record: $record);
-		$dossier = $record['suggestedDossier'] ?? null;
-		if (array_key_exists('dossier', $choices) === true) {
-			$dossier = $choices['dossier'];
-		}
+		$dossier = $this->chosenDossier(choices: $choices, record: $record);
 
 		$this->writeCanonical(record: $record, type: $type, correspondent: $correspondent);
 
-		$filing = null;
-		if (is_string($dossier) === true && $dossier !== '') {
-			$filing = $this->file(node: $node, userId: $userId, dossier: $dossier);
-		}
+		$filing = $this->fileIn(node: $node, userId: $userId, dossier: $dossier);
 
 		return $this->results->save(
 			record: [
@@ -187,6 +181,45 @@ class ClassificationDecisionService implements ClassificationDecisionServiceInte
 		);
 
 	}//end confirm()
+
+	/**
+	 * File the document in the chosen dossier, when one was chosen.
+	 *
+	 * @param Node   $node    The document's node.
+	 * @param string $userId  The reviewer.
+	 * @param mixed  $dossier A dossier uuid, or null or empty for none.
+	 *
+	 * @return string|null `moved` or `recorded`, or null when no dossier was chosen.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-4
+	 */
+	private function fileIn(Node $node, string $userId, mixed $dossier): ?string {
+		if (is_string($dossier) === true && $dossier !== '') {
+			return $this->file(node: $node, userId: $userId, dossier: $dossier);
+		}
+
+		return null;
+
+	}//end fileIn()
+
+	/**
+	 * The dossier the reviewer chose, else the one suggested.
+	 *
+	 * @param array<string, mixed> $choices The reviewer's corrections.
+	 * @param array<string, mixed> $record  The suggestion record.
+	 *
+	 * @return mixed A dossier uuid, or null for none.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-4
+	 */
+	private function chosenDossier(array $choices, array $record): mixed {
+		if (array_key_exists('dossier', $choices) === true) {
+			return $choices['dossier'];
+		}
+
+		return ($record['suggestedDossier'] ?? null);
+
+	}//end chosenDossier()
 
 	/**
 	 * Reject a suggestion: the record closes, nothing else changes.

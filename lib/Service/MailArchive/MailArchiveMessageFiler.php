@@ -146,6 +146,23 @@ class MailArchiveMessageFiler {
 			throw $e;
 		}
 
+		$this->storeFiled(filed: $filed, dossier: $dossier, contentHash: $contentHash, fields: $fields);
+
+		return self::FILED;
+
+	}//end toDossier()
+
+	/**
+	 * Convert a filed message to PDF and store its ingest record as filed.
+	 *
+	 * @param File                 $filed       The message in the dossier.
+	 * @param string               $dossier     The dossier.
+	 * @param string               $contentHash The message's content hash.
+	 * @param array<string, mixed> $fields      What was read from the message.
+	 *
+	 * @return void
+	 */
+	private function storeFiled(File $filed, string $dossier, string $contentHash, array $fields): void {
 		$record = [
 			'sourceFileRef' => (string) $filed->getId(),
 			'dossierRef' => $dossier,
@@ -162,9 +179,7 @@ class MailArchiveMessageFiler {
 		$record['status'] = 'filed';
 		$this->emailDocuments->save(record: $record);
 
-		return self::FILED;
-
-	}//end toDossier()
+	}//end storeFiled()
 
 	/**
 	 * Receive a message into the intake inbox, unless it waits there already.

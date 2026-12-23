@@ -211,12 +211,7 @@ class ReviewRenditionService {
 				return null;
 			}
 
-			$rendition = $this->prepare(source: $source);
-
-			return $this->repository->saveFor(
-				sourceFileId: $sourceId,
-				rendition: $rendition + ['fileName' => $this->nameOf(source: $source, fileId: $rendition['fileId'])]
-			);
+			return $this->prepareAndStore(source: $source, sourceId: $sourceId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[ReviewRenditionService] the review rendition could not be prepared; detection runs on the source',
@@ -226,6 +221,26 @@ class ReviewRenditionService {
 		}//end try
 
 	}//end record()
+
+	/**
+	 * Prepare the rendition of a source and store it.
+	 *
+	 * @param File $source   The source file.
+	 * @param int  $sourceId The source's file id.
+	 *
+	 * @return array<string, mixed> The stored rendition.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
+	 */
+	private function prepareAndStore(File $source, int $sourceId): array {
+		$rendition = $this->prepare(source: $source);
+
+		return $this->repository->saveFor(
+			sourceFileId: $sourceId,
+			rendition: $rendition + ['fileName' => $this->nameOf(source: $source, fileId: $rendition['fileId'])]
+		);
+
+	}//end prepareAndStore()
 
 	/**
 	 * Prepare and store the rendition of a source given by its file id.
