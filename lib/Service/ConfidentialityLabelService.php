@@ -151,10 +151,7 @@ class ConfidentialityLabelService {
 			// prominence — it never relaxes a control (design.md D1).
 			$this->logger->debug(
 				'Confidentiality label read failed; treating as no label',
-				[
-					'fileId' => $fileId,
-					'exception' => $e,
-				]
+				['fileId' => $fileId, 'exception' => $e]
 			);
 			return null;
 		}//end try
