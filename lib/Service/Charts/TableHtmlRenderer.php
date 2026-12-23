@@ -105,11 +105,7 @@ class TableHtmlRenderer {
 
 		$columns = $this->normalizer->normalizeColumns(columns: $columns);
 
-		$maxRows = self::DEFAULT_MAX_ROWS;
-		if (is_numeric($options['maxRows'] ?? null) === true) {
-			$maxRows = max(1, (int)$options['maxRows']);
-		}
-
+		$maxRows = $this->maxRows(options: $options);
 		$truncated = count($rows) > $maxRows;
 		if ($truncated === true) {
 			$rows = array_slice($rows, 0, $maxRows);
@@ -124,13 +120,39 @@ class TableHtmlRenderer {
 		$html .= '</tbody></table>';
 
 		if ($truncated === true) {
-			$html .= '<p style="font-size:8pt;color:#888888;">'
-				. $this->escape(value: 'Table truncated to ' . $maxRows . ' rows.')
-				. '</p>';
+			$html .= $this->truncationNote(maxRows: $maxRows);
 		}
 
 		return $html;
 	}//end render()
+
+	/**
+	 * Row cap from the options, or the default.
+	 *
+	 * @param array<string, mixed> $options Render options.
+	 *
+	 * @return int Maximum rows to render.
+	 */
+	private function maxRows(array $options): int {
+		if (is_numeric($options['maxRows'] ?? null) === true) {
+			return max(1, (int)$options['maxRows']);
+		}
+
+		return self::DEFAULT_MAX_ROWS;
+	}//end maxRows()
+
+	/**
+	 * Footnote shown when the rows were cut.
+	 *
+	 * @param int $maxRows Row cap that was applied.
+	 *
+	 * @return string HTML paragraph.
+	 */
+	private function truncationNote(int $maxRows): string {
+		return '<p style="font-size:8pt;color:#888888;">'
+			. $this->escape(value: 'Table truncated to ' . $maxRows . ' rows.')
+			. '</p>';
+	}//end truncationNote()
 
 	/**
 	 * Render the `<tbody>` row content: the empty-state row, or one `<tr>`

@@ -131,18 +131,10 @@ class CartesianFrame {
 			$parts[] = $this->svg->textEl(position: new SvgPoint(x: $chart->width / 2, y: 18), text: new SvgText(content: $title, style: SvgTextStyle::Title));
 		}
 
-		$niceMax = $plot['niceMax'];
-		$valueFmt = $chart->valueFormat();
 		$marginLeft = $plot['marginLeft'];
 		$plotWidth = $plot['plotWidth'];
-
-		for ($t = 0; $t <= self::TICK_COUNT; $t++) {
-			$value = ($niceMax / self::TICK_COUNT) * $t;
-			$y = $plot['marginTop'] + $plot['plotHeight'] - (($value / $niceMax) * $plot['plotHeight']);
-			$tickText = new SvgText(content: $this->labels->formatValue(value: $value, format: $valueFmt), style: SvgTextStyle::Axis);
-			$gridLine = new SvgSegment(from: new SvgPoint(x: $marginLeft, y: $y), to: new SvgPoint(x: $marginLeft + $plotWidth, y: $y));
-			$parts[] = $this->svg->lineEl(segment: $gridLine, color: '#E2E2E2');
-			$parts[] = $this->svg->textEl(position: new SvgPoint(x: (float)$marginLeft - 6.0, y: (float)$y + 3.0), text: $tickText);
+		foreach ($this->gridTicks(chart: $chart, plot: $plot) as $tick) {
+			$parts[] = $tick;
 		}
 
 		$baselineY = $plot['baselineY'];
@@ -153,4 +145,31 @@ class CartesianFrame {
 
 		return implode('', $parts);
 	}//end render()
+
+	/**
+	 * Horizontal grid lines with their value labels.
+	 *
+	 * @param ChartRequest $chart Chart request.
+	 * @param array        $plot  Plot geometry.
+	 *
+	 * @return array<int, string> SVG fragments, a line then a label per tick.
+	 */
+	private function gridTicks(ChartRequest $chart, array $plot): array {
+		$niceMax = $plot['niceMax'];
+		$valueFmt = $chart->valueFormat();
+		$marginLeft = $plot['marginLeft'];
+		$plotWidth = $plot['plotWidth'];
+		$parts = [];
+
+		for ($t = 0; $t <= self::TICK_COUNT; $t++) {
+			$value = ($niceMax / self::TICK_COUNT) * $t;
+			$y = $plot['marginTop'] + $plot['plotHeight'] - (($value / $niceMax) * $plot['plotHeight']);
+			$tickText = new SvgText(content: $this->labels->formatValue(value: $value, format: $valueFmt), style: SvgTextStyle::Axis);
+			$gridLine = new SvgSegment(from: new SvgPoint(x: $marginLeft, y: $y), to: new SvgPoint(x: $marginLeft + $plotWidth, y: $y));
+			$parts[] = $this->svg->lineEl(segment: $gridLine, color: '#E2E2E2');
+			$parts[] = $this->svg->textEl(position: new SvgPoint(x: (float)$marginLeft - 6.0, y: (float)$y + 3.0), text: $tickText);
+		}
+
+		return $parts;
+	}//end gridTicks()
 }//end class
