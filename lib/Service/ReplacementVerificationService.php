@@ -250,6 +250,19 @@ class ReplacementVerificationService {
 			]
 		);
 
+		$this->warnOnDiscrepancy(fileId: $fileId, verification: $verification);
+
+	}//end logStats()
+
+	/**
+	 * Warn when a verified run applied fewer replacements than it attempted.
+	 *
+	 * @param int                  $fileId       The Nextcloud file id.
+	 * @param array<string, mixed> $verification The verify() outcome.
+	 *
+	 * @return void
+	 */
+	private function warnOnDiscrepancy(int $fileId, array $verification): void {
 		if ($verification['replacementsVerified'] === true
 			&& $verification['replacementsAttempted'] !== $verification['replacementsApplied']
 		) {
@@ -265,5 +278,5 @@ class ReplacementVerificationService {
 			);
 		}
 
-	}//end logStats()
+	}//end warnOnDiscrepancy()
 }//end class
