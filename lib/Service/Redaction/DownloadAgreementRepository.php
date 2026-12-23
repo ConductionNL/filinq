@@ -218,19 +218,42 @@ class DownloadAgreementRepository {
 	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function recordAcceptance(string $document, string $person, string $version, string $text): array {
+		$stored = $this->saveAcceptance(
+			object: [
+				'document' => $document,
+				'version' => $version,
+				'text' => $text,
+				'acceptedBy' => trim($person),
+				'acceptedAt' => gmdate(format: 'c'),
+				'acceptedVersion' => $version,
+			]
+		);
+
+		return $this->storedPayload(row: $stored);
+
+	}//end recordAcceptance()
+
+	/**
+	 * Save one acceptance row past RBAC and across organisations.
+	 *
+	 * @param array<string, mixed> $object The acceptance row.
+	 *
+	 * @return mixed The stored row.
+	 *
+	 * @throws RuntimeException When the write fails, which stops the download.
+	 *
+	 * @spec exclude Write helper behind recordAcceptance.
+	 */
+	private function saveAcceptance(array $object): mixed {
 		try {
-			$stored = $this->objectResolver->acrossOrganisations(reason: self::ACROSS, operation: fn () => $this->objectResolver->resolve()->saveObject(
-				object: [
-					'document' => $document,
-					'version' => $version,
-					'text' => $text,
-					'acceptedBy' => trim($person),
-					'acceptedAt' => gmdate(format: 'c'),
-					'acceptedVersion' => $version,
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA)),
-				_rbac: false
-			));
+			return $this->objectResolver->acrossOrganisations(
+				reason: self::ACROSS,
+				operation: fn () => $this->objectResolver->resolve()->saveObject(
+					object: $object,
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA)),
+					_rbac: false
+				)
+			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'The acceptance could not be recorded: '.$e->getMessage(),
@@ -239,9 +262,7 @@ class DownloadAgreementRepository {
 			);
 		}
 
-		return $this->storedPayload(row: $stored);
-
-	}//end recordAcceptance()
+	}//end saveAcceptance()
 
 	/**
 	 * Every row about one document.
