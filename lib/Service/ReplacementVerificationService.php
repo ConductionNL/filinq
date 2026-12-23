@@ -78,15 +78,7 @@ class ReplacementVerificationService {
 		}
 
 		try {
-			// We need both a content reader AND a MIME-type oracle to
-			// know whether the bytes will be findable as literal text.
-			if (method_exists($node, 'getMimeType') === false
-				|| method_exists($node, 'getContent') === false
-			) {
-				return null;
-			}
-
-			if ($this->isTextLikeMime(mimeType: (string)$node->getMimeType()) === false) {
+			if ($this->isTextNode(node: $node) === false) {
 				return null;
 			}
 
@@ -106,6 +98,26 @@ class ReplacementVerificationService {
 		}//end try
 
 	}//end readNodeText()
+
+	/**
+	 * Whether the node has a content reader and a text-like MIME type.
+	 *
+	 * @param object $node The node.
+	 *
+	 * @return bool
+	 */
+	private function isTextNode(object $node): bool {
+		// We need both a content reader AND a MIME-type oracle to
+		// know whether the bytes will be findable as literal text.
+		if (method_exists($node, 'getMimeType') === false
+			|| method_exists($node, 'getContent') === false
+		) {
+			return false;
+		}
+
+		return $this->isTextLikeMime(mimeType: (string)$node->getMimeType());
+
+	}//end isTextNode()
 
 	/**
 	 * Whether a MIME type carries entity values as literal, findable text.
