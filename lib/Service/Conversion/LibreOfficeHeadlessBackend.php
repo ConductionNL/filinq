@@ -343,7 +343,7 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 */
 	public function convertTagged(string $bytes, string $extension, bool $pdfa): string {
 		if ($this->isAvailable() === false) {
-			throw $this->taggedUnavailable();
+			throw (new SofficeRefusals(backend: $this->name()))->taggedUnavailable();
 		}
 
 		// SelectPdfVersion 3 is PDF/A-3b, 0 is plain PDF.
@@ -417,7 +417,8 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 */
 	public function convertDocument(string $bytes, string $fromExtension, string $toExtension): string {
 		if ($this->isAvailable() === false || isset(self::DOCUMENT_EXPORT_FILTERS[$toExtension]) === false) {
-			throw $this->documentRefused(toExtension: $toExtension);
+			$refusals = new SofficeRefusals(backend: $this->name());
+			throw $refusals->documentRefused(available: $this->isAvailable(), supports: isset(self::DOCUMENT_EXPORT_FILTERS[$toExtension]));
 		}
 
 		$binary = $this->resolveBinaryPath();
@@ -438,85 +439,6 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	}//end convertDocument()
 
 	/**
-	 * The refusal for accessible PDF output when soffice is not available.
-	 *
-	 * @return ConversionFailedException The refusal, status 503.
-	 */
-	private function taggedUnavailable(): ConversionFailedException {
-		return new ConversionFailedException(
-			message: 'Accessible PDF output needs LibreOffice, which is not available; no untagged PDF is made instead.',
-			attempts: [
-				['name' => $this->name(), 'available' => false, 'supports' => true, 'reason' => 'backend disabled or soffice binary not found'],
-			],
-			code: 503
-		);
-
-	}//end taggedUnavailable()
-
-	/**
-	 * The refusal for a document conversion soffice cannot do.
-	 *
-	 * @param string $toExtension The requested output extension.
-	 *
-	 * @return ConversionFailedException The refusal, status 503.
-	 */
-	private function documentRefused(string $toExtension): ConversionFailedException {
-		return new ConversionFailedException(
-			message: self::UNAVAILABLE_REASON,
-			attempts: [
-				[
-					'name' => $this->name(),
-					'available' => $this->isAvailable(),
-					'supports' => isset(self::DOCUMENT_EXPORT_FILTERS[$toExtension]),
-					'reason' => 'backend disabled, soffice binary not found or no such output',
-				],
-			],
-			code: 503
-		);
-
-	}//end documentRefused()
-
-	/**
-	 * The failure for a soffice lock that is already taken.
-	 *
-	 * @param LockedException $cause The locking provider's exception.
-	 *
-	 * @return ConversionFailedException The failure, letting the cascade fall through.
-	 */
-	private function lockContention(LockedException $cause): ConversionFailedException {
-		return new ConversionFailedException(
-			message: 'LibreOffice headless lock contention; cascade falling through.',
-			attempts: [
-				[
-					'name' => $this->name(),
-					'available' => true,
-					'supports' => true,
-					'reason' => 'could not acquire soffice:headless:convert lock: ' . $cause->getMessage(),
-				],
-			],
-			previous: $cause
-		);
-
-	}//end lockContention()
-
-	/**
-	 * Release the soffice lock; a failure is logged, never thrown.
-	 *
-	 * @return void
-	 */
-	private function releaseQuietly(): void {
-		try {
-			$this->lockingProvider->releaseLock(self::LOCK_KEY, ILockingProvider::LOCK_EXCLUSIVE);
-		} catch (Throwable $ignored) {
-			$this->logger->warning(
-				'[LibreOfficeHeadlessBackend] Failed to release lock after conversion',
-				['message' => $ignored->getMessage()]
-			);
-		}
-
-	}//end releaseQuietly()
-
-	/**
 	 * Run work while holding the soffice lock, which serialises soffice
 	 * processes (they share a user profile).
 	 *
@@ -530,13 +452,20 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 		try {
 			$this->lockingProvider->acquireLock(self::LOCK_KEY, ILockingProvider::LOCK_EXCLUSIVE);
 		} catch (LockedException $e) {
-			throw $this->lockContention(cause: $e);
+			throw (new SofficeRefusals(backend: $this->name()))->lockContention(cause: $e);
 		}
 
 		try {
 			return $work();
 		} finally {
-			$this->releaseQuietly();
+			try {
+				$this->lockingProvider->releaseLock(self::LOCK_KEY, ILockingProvider::LOCK_EXCLUSIVE);
+			} catch (Throwable $ignored) {
+				$this->logger->warning(
+					'[LibreOfficeHeadlessBackend] Failed to release lock after conversion',
+					['message' => $ignored->getMessage()]
+				);
+			}
 		}//end try
 
 	}//end underLock()

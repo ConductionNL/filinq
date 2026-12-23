@@ -85,6 +85,32 @@ class DocumentActionAudit implements DocumentActionAuditInterface {
 	}//end __construct()
 
 	/**
+	 * Write the audit entry on the file's document record.
+	 *
+	 * @param string $uuid The document record's uuid.
+	 * @param string $action One of {@see self::ACTIONS}.
+	 * @param array<string, mixed> $context What the entry records.
+	 *
+	 * @return void
+	 */
+	private function write(string $uuid, string $action, array $context): void {
+		$object = $this->objectResolver->resolve()->find(
+			id: $uuid,
+			options: new ObjectFindOptions(register: FinalDocumentRepository::REGISTER, schema: FinalDocumentRepository::SCHEMA),
+			_rbac: false
+		);
+		if (($object instanceof ObjectEntity) === false) {
+			$object = new ObjectEntity();
+			$object->setUuid($uuid);
+		}
+
+		$this->auditTrail->recordObjectEvent(
+			event: new ObjectAuditEvent(object: $object, action: self::PREFIX . $action, context: $context)
+		);
+
+	}//end write()
+
+	/**
 	 * Write one action on a file into its document record's trail.
 	 *
 	 * Never throws for a failed write: the action itself already happened, so
@@ -111,19 +137,7 @@ class DocumentActionAudit implements DocumentActionAuditInterface {
 		}
 
 		try {
-			$object = $this->objectResolver->resolve()->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: FinalDocumentRepository::REGISTER, schema: FinalDocumentRepository::SCHEMA),
-				_rbac: false
-			);
-			if (($object instanceof ObjectEntity) === false) {
-				$object = new ObjectEntity();
-				$object->setUuid($uuid);
-			}
-
-			$this->auditTrail->recordObjectEvent(
-				event: new ObjectAuditEvent(object: $object, action: self::PREFIX . $action, context: ['fileId' => $fileId] + $context)
-			);
+			$this->write(uuid: $uuid, action: $action, context: ['fileId' => $fileId] + $context);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[DocumentActionAudit] the action happened but its audit entry could not be written',

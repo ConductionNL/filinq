@@ -86,7 +86,7 @@ class BarChartRenderer extends CartesianChartRenderer {
 			'plotHeight' => $plot['plotHeight'],
 			'baselineY' => $plot['baselineY'],
 			'barGap' => $barGap,
-			'barWidth' => ($groupWidth - (2 * $barGap)) / max(1, count($chart->normalized['series'])),
+			'barWidth' => ($groupWidth - (2.0 * $barGap)) / (float) max(1, count($chart->normalized['series'])),
 			'labelled' => (count($chart->normalized['labels']) <= ChartLabelFormatter::MAX_LABELLED_ENTRIES),
 		];
 
@@ -109,12 +109,12 @@ class BarChartRenderer extends CartesianChartRenderer {
 		$parts = [];
 		for ($i = 0; $i < $numLabels; $i++) {
 			$group['index'] = $i;
-			$group['groupX'] = $plot['marginLeft'] + ($i * $groupWidth);
+			$group['groupX'] = (float) $plot['marginLeft'] + ((float) $i * $groupWidth);
 			$parts[] = $this->drawGroup(chart: $chart, group: $group);
 
 			if ($group['labelled'] === true) {
 				$parts[] = $this->svg->textEl(
-					position: new SvgPoint(x: $group['groupX'] + ($groupWidth / 2), y: $group['baselineY'] + 16),
+					position: new SvgPoint(x: (float) $group['groupX'] + ($groupWidth / 2.0), y: (float) $group['baselineY'] + 16.0),
 					text: new SvgText(content: $this->labels->truncate(text: $labels[$i], max: 14), style: SvgTextStyle::LabelMiddle)
 				);
 			}

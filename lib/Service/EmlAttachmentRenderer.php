@@ -178,6 +178,33 @@ class EmlAttachmentRenderer {
 	}//end metaOf()
 
 	/**
+	 * The divider page's HTML: the template, or a plain line when it cannot render.
+	 *
+	 * @param array{index: int, filename: string, mimeType: string, size: int|null, variant: string} $divider The divider data.
+	 *
+	 * @return string The HTML.
+	 */
+	private function dividerHtml(array $divider): string {
+		$data = [
+			'index' => $divider['index'],
+			'filename' => $divider['filename'],
+			'mimeType' => $divider['mimeType'],
+			'size' => $divider['size'],
+			'variant' => $divider['variant'],
+		];
+
+		try {
+			return $this->templateRenderer->renderTemplate(
+				templateContent: $this->templateLoader->load(name: $this->dividerTemplate()),
+				data: $data
+			);
+		} catch (Throwable $e) {
+			return '<p>Bijlage ' . $divider['index'] . ': ' . htmlspecialchars($divider['filename'], ENT_QUOTES, 'UTF-8') . '</p>';
+		}
+
+	}//end dividerHtml()
+
+	/**
 	 * Render a divider/placeholder page for one attachment.
 	 *
 	 * @param \Mpdf\Mpdf $mpdf Shared mPDF instance.
@@ -191,22 +218,7 @@ class EmlAttachmentRenderer {
 	 */
 	public function writeDivider(\Mpdf\Mpdf $mpdf, array $divider): void {
 		$index = $divider['index'];
-		$data = [
-			'index' => $index,
-			'filename' => $divider['filename'],
-			'mimeType' => $divider['mimeType'],
-			'size' => $divider['size'],
-			'variant' => $divider['variant'],
-		];
-
-		try {
-			$html = $this->templateRenderer->renderTemplate(
-				templateContent: $this->templateLoader->load(name: $this->dividerTemplate()),
-				data: $data
-			);
-		} catch (Throwable $e) {
-			$html = '<p>Bijlage ' . $index . ': ' . htmlspecialchars($divider['filename'], ENT_QUOTES, 'UTF-8') . '</p>';
-		}
+		$html = $this->dividerHtml(divider: $divider);
 
 		try {
 			$mpdf->AddPage();
