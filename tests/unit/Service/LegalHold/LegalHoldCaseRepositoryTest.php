@@ -133,7 +133,7 @@ class LegalHoldCaseRepositoryTest extends TestCase {
 
 		try {
 			$this->repository()->save(['name' => 'Bezwaar']);
-			$this->fail('The failed save should have been raised.');
+			$this->fail(message: 'The failed save should have been raised.');
 		} catch (RuntimeException $e) {
 			$this->assertSame(expected: 'The hold case could not be saved: db gone', actual: $e->getMessage());
 			$this->assertSame(expected: $cause, actual: $e->getPrevious());
