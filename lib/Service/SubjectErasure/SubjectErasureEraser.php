@@ -124,26 +124,9 @@ class SubjectErasureEraser {
 		$successor = $this->writeSuccessor(file: $file, copy: $copy);
 
 		$supersededUuid = (string) ($record['uuid'] ?? '');
-		$successorRecord = $this->finalDocuments->save(
-			record: [
-				'fileId' => (int) $successor->getId(),
-				'versionLabel' => '',
-				'documentName' => $successor->getName(),
-				'status' => FinalDocumentRepository::STATUS_DRAFT,
-				'supersedes' => $supersededUuid,
-				'finalReason' => 'Subject erasure ' . $requestUuid,
-				'unfrozen' => false,
-			]
-		);
+		$successorRecord = $this->saveDraftSuccessor(successor: $successor, supersededUuid: $supersededUuid, requestUuid: $requestUuid);
 
-		try {
-			$file->putContent($copy->getContent());
-		} catch (Throwable $e) {
-			throw new RuntimeException('The superseded version\'s content could not be erased: ' . $e->getMessage(), 0, $e);
-		} finally {
-			$this->discard(copy: $copy);
-		}
-
+		$this->overwriteWithCopy(file: $file, copy: $copy);
 		$deleted = $this->purgeEarlierVersions(file: $file);
 
 		unset($record['uuid'], $record['@self'], $record['id']);
@@ -156,6 +139,51 @@ class SubjectErasureEraser {
 		return ['versionsDeleted' => $deleted, 'newVersionFileId' => (int) $successor->getId()];
 
 	}//end eraseFinal()
+
+	/**
+	 * Save the draft record of the new version, superseding the final one.
+	 *
+	 * @param File   $successor     The new version.
+	 * @param string $supersededUuid The superseded final record.
+	 * @param string $requestUuid   The erasure request.
+	 *
+	 * @return array<string, mixed> The saved record.
+	 */
+	private function saveDraftSuccessor(File $successor, string $supersededUuid, string $requestUuid): array {
+		return $this->finalDocuments->save(
+			record: [
+				'fileId' => (int) $successor->getId(),
+				'versionLabel' => '',
+				'documentName' => $successor->getName(),
+				'status' => FinalDocumentRepository::STATUS_DRAFT,
+				'supersedes' => $supersededUuid,
+				'finalReason' => 'Subject erasure ' . $requestUuid,
+				'unfrozen' => false,
+			]
+		);
+
+	}//end saveDraftSuccessor()
+
+	/**
+	 * Overwrite the superseded file with the erased copy, then discard the copy.
+	 *
+	 * @param File $file The superseded file.
+	 * @param File $copy The erased copy.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the content cannot be erased.
+	 */
+	private function overwriteWithCopy(File $file, File $copy): void {
+		try {
+			$file->putContent($copy->getContent());
+		} catch (Throwable $e) {
+			throw new RuntimeException('The superseded version\'s content could not be erased: ' . $e->getMessage(), 0, $e);
+		} finally {
+			$this->discard(copy: $copy);
+		}
+
+	}//end overwriteWithCopy()
 
 	/**
 	 * Write the erased copy as the new version beside the final document.
