@@ -109,6 +109,7 @@ class SubjectErasureRunTest extends TestCase {
 		$this->assertSame([], ($this->rows['subjectErasureRequest'] ?? []));
 		$this->assertSame(0, $this->catalogueReads);
 		$this->assertSame([SubjectErasureAudit::ACTION_DENIED], array_column($this->auditEntries, 0));
+		$this->assertSame([''], array_column($this->auditEntries, 1));
 
 	}//end testAnOutsiderIsRefusedAndTheDenialIsAudited()
 
@@ -547,6 +548,42 @@ class SubjectErasureRunTest extends TestCase {
 		$this->assertSame('petra', $this->rows['subjectErasureRequest'][$uuid]['requester']);
 
 	}//end testAReceivedRequestIsAuditedWithItsIdentifierCountAndGround()
+
+	/**
+	 * The preview audit entry carries exactly the four counts, and the request records its document total.
+	 *
+	 * @return void
+	 */
+	public function testThePreviewAuditCarriesTheFourCountsAndTheRequestItsTotal(): void {
+		$services = $this->erasure();
+		$uuid = $this->placed(services: $services);
+		$preview = $services['service']->preview(uuid: $uuid, userId: 'petra');
+
+		$entry = array_values(array_filter($this->auditEntries, static fn (array $e): bool => $e[0] === SubjectErasureAudit::ACTION_PREVIEWED));
+		$this->assertCount(1, $entry);
+		$this->assertSame(
+			['documentsTotal', 'occurrencesTotal', 'refusedDocuments', 'unprocessableCount'],
+			array_slice(array_keys($entry[0][2]), -4)
+		);
+		$this->assertNotContains('progress', array_keys($entry[0][2]));
+		$this->assertSame($preview['documentsTotal'], $this->rows['subjectErasureRequest'][$uuid]['progress']['documentsTotal']);
+
+	}//end testThePreviewAuditCarriesTheFourCountsAndTheRequestItsTotal()
+
+	/**
+	 * An exclusion's occurrence is capped at 255 characters.
+	 *
+	 * @return void
+	 */
+	public function testAnExclusionOccurrenceIsCappedAt255Characters(): void {
+		$services = $this->erasure();
+		$uuid = $this->placed(services: $services);
+		$services['service']->preview(uuid: $uuid, userId: 'petra');
+		$services['service']->exclude(uuid: $uuid, exclusions: [['occurrence' => '11:' . str_repeat('x', 300), 'reason' => 'Te lang.']], userId: 'petra');
+
+		$this->assertSame(255, mb_strlen($this->rows['subjectErasureRequest'][$uuid]['excluded'][0]['occurrence']));
+
+	}//end testAnExclusionOccurrenceIsCappedAt255Characters()
 
 	/**
 	 * A named requester is kept but capped at 255 characters.

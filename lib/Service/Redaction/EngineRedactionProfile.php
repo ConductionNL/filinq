@@ -197,6 +197,23 @@ class EngineRedactionProfile {
 	}//end write()
 
 	/**
+	 * The save options for the profile, addressing an existing object when it has a uuid.
+	 *
+	 * @param string $uuid The uuid it has in OpenRegister, '' for a new one.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(string $uuid): ObjectSaveOptions {
+		$target = new ObjectFindTarget(register: EngineTermRules::REGISTER, schema: self::SCHEMA);
+		if ($uuid !== '') {
+			return new ObjectSaveOptions(target: $target, uuid: $uuid);
+		}
+
+		return new ObjectSaveOptions(target: $target);
+
+	}//end saveOptions()
+
+	/**
 	 * Save the profile as the system.
 	 *
 	 * @param ObjectServiceInterface $objects The object service.
@@ -206,10 +223,7 @@ class EngineRedactionProfile {
 	 * @return string The uuid OpenRegister holds it under, '' when the save failed.
 	 */
 	private function save(ObjectServiceInterface $objects, array $data, string $uuid): string {
-		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: EngineTermRules::REGISTER, schema: self::SCHEMA));
-		if ($uuid !== '') {
-			$options = new ObjectSaveOptions(target: $options->target, uuid: $uuid);
-		}
+		$options = $this->saveOptions(uuid: $uuid);
 
 		try {
 			$saved = $this->asSystem(
@@ -222,13 +236,26 @@ class EngineRedactionProfile {
 			return '';
 		}
 
-		if (is_object($saved) === true && method_exists($saved, 'getUuid') === true) {
-			$uuid = (string)($saved->getUuid() ?? $uuid);
-		}
-
-		return $uuid;
+		return $this->savedUuid(saved: $saved, fallback: $uuid);
 
 	}//end save()
+
+	/**
+	 * The uuid OpenRegister holds a saved profile under, or the fallback when it does not say.
+	 *
+	 * @param mixed  $saved    What the save returned.
+	 * @param string $fallback The uuid the profile had before the save.
+	 *
+	 * @return string The uuid.
+	 */
+	private function savedUuid(mixed $saved, string $fallback): string {
+		if (is_object($saved) === true && method_exists($saved, 'getUuid') === true) {
+			return (string)($saved->getUuid() ?? $fallback);
+		}
+
+		return $fallback;
+
+	}//end savedUuid()
 
 	/**
 	 * The `redactionProfile` object a filinq profile becomes.

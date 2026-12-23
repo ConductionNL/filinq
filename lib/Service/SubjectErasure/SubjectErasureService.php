@@ -244,24 +244,35 @@ class SubjectErasureService implements SubjectErasureServiceInterface {
 			requestUuid: $uuid,
 			action: SubjectErasureAudit::ACTION_PREVIEWED,
 			userId: $userId,
-			details: [
-				'documentsTotal' => $preview['documentsTotal'],
-				'occurrencesTotal' => $preview['occurrencesTotal'],
-				'refusedDocuments' => $preview['refusedDocuments'],
-				'unprocessableCount' => $preview['unprocessableCount'],
-			]
+			details: array_intersect_key($preview, array_flip(['documentsTotal', 'occurrencesTotal', 'refusedDocuments', 'unprocessableCount']))
 		);
 
-		if ((string) $request['status'] === 'received') {
-			$request['status'] = 'previewed';
-		}
-
-		$request['progress'] = array_merge((array) ($request['progress'] ?? []), ['documentsTotal' => $preview['documentsTotal']]);
-		$this->store->save(schema: SubjectErasureStore::REQUEST, row: $request);
+		$this->store->save(schema: SubjectErasureStore::REQUEST, row: $this->previewed(request: $request, total: $preview['documentsTotal']));
 
 		return $preview;
 
 	}//end preview()
+
+	/**
+	 * The request after a preview: moved on from received, with the document total in its progress.
+	 *
+	 * @param array<string, mixed> $request The request row.
+	 * @param mixed                $total   The documents total.
+	 *
+	 * @return array<string, mixed> The updated row.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-2.1
+	 */
+	private function previewed(array $request, mixed $total): array {
+		if ((string) $request['status'] === 'received') {
+			$request['status'] = 'previewed';
+		}
+
+		$request['progress'] = array_merge((array) ($request['progress'] ?? []), ['documentsTotal' => $total]);
+
+		return $request;
+
+	}//end previewed()
 
 	/**
 	 * Record exclusions. Each needs a reason; one without is refused and nothing is stored.
@@ -281,6 +292,31 @@ class SubjectErasureService implements SubjectErasureServiceInterface {
 		$request = $this->load(uuid: $uuid);
 		$this->assertState(request: $request, allowed: ['previewed', 'partially_completed']);
 
+		$clean = $this->cleanExclusions(exclusions: $exclusions);
+		$missing = $this->preview->refuseExclusions(exclusions: $clean);
+		if ($missing !== []) {
+			throw new SubjectErasureRefusedException(reason: SubjectErasureRefusedException::REASON_INVALID, message: implode(' ', $missing));
+		}
+
+		$this->audit->record(requestUuid: $uuid, action: SubjectErasureAudit::ACTION_EXCLUDED, userId: $userId, details: ['exclusions' => count($clean)]);
+		$request['excluded'] = $clean;
+
+		return $this->store->save(schema: SubjectErasureStore::REQUEST, row: $request);
+
+	}//end exclude()
+
+	/**
+	 * Normalise the exclusions, refusing one whose occurrence is malformed.
+	 *
+	 * @param array<int, array<string, mixed>> $exclusions The raw exclusions.
+	 *
+	 * @return array<int, array<string, string>> The cleaned exclusions.
+	 *
+	 * @throws SubjectErasureRefusedException When an occurrence is not a document id, optionally with an identifier.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-2.1
+	 */
+	private function cleanExclusions(array $exclusions): array {
 		$clean = [];
 		foreach ($exclusions as $exclusion) {
 			$occurrence = trim((string) ($exclusion['occurrence'] ?? ''));
@@ -294,17 +330,9 @@ class SubjectErasureService implements SubjectErasureServiceInterface {
 			$clean[] = ['occurrence' => mb_substr($occurrence, 0, 255), 'reason' => trim((string) ($exclusion['reason'] ?? ''))];
 		}
 
-		$missing = $this->preview->refuseExclusions(exclusions: $clean);
-		if ($missing !== []) {
-			throw new SubjectErasureRefusedException(reason: SubjectErasureRefusedException::REASON_INVALID, message: implode(' ', $missing));
-		}
+		return $clean;
 
-		$this->audit->record(requestUuid: $uuid, action: SubjectErasureAudit::ACTION_EXCLUDED, userId: $userId, details: ['exclusions' => count($clean)]);
-		$request['excluded'] = $clean;
-
-		return $this->store->save(schema: SubjectErasureStore::REQUEST, row: $request);
-
-	}//end exclude()
+	}//end cleanExclusions()
 
 	/**
 	 * A request, or not_found.

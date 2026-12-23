@@ -418,62 +418,117 @@ class BatchAnonymizationController extends Controller {
 			}
 
 			$params = $this->request->getParams();
-			$validated = $this->batchRequest->validateBody(params: $params);
-			if ($validated['error'] !== null) {
-				return new JSONResponse($validated['error']['body'], $validated['error']['status']);
+			$checked = $this->batchChecks(params: $params);
+			if ($checked['refusal'] !== null) {
+				return $checked['refusal'];
 			}
 
-			// Anonymise-output-as-pdf-by-default: per-batch outputFormat.
-			// Per-call value overrides tenant default; missing/invalid
-			// values mirror AnonymizationController semantics.
-			$outputFormat = $this->resolveOutputFormat(params: $params);
-			if ($outputFormat === null) {
-				return $this->invalidOutputFormatResponse();
-			}
-
-			// Optional `sanitize`: per-batch value overrides the tenant default (false).
-			$sanitize = (new SanitizeChoice(appConfig: $this->appConfig))->resolve(params: $params);
-			if ($sanitize === null) {
-				return new JSONResponse(['error' => $this->l10n->t('Invalid sanitize: must be a boolean')], 400);
-			}
-
-			$unredactedError = $this->batchRequest->validateUnredactedEntries(
-				entries: $validated['request']['unredactedEntities']
-			);
-			if ($unredactedError !== null) {
-				return new JSONResponse($unredactedError['body'], $unredactedError['status']);
-			}
-
-			// The engine gate (REQ-RWB-01): without OpenRegister's verdict no
-			// copy is written, so the whole batch is refused before it starts.
-			// Whether each document was checked is the engine's question too
-			// (REQ-RWB-02): its refusal is shown per document and the batch goes
-			// on with the next one.
-			$engineRefusal = $this->batchRequest->engineRefusal();
-			if (isset($engineRefusal['refusal']) === true) {
-				return new JSONResponse($engineRefusal['refusal']['body'], $engineRefusal['refusal']['status']);
-			}
-
-			$batchResult = $this->runBatchAnonymize(
-				batchId: $batchId,
-				run: [
-					'request' => $validated['request'],
-					'outputFormat' => $outputFormat,
-					'scope' => $this->batchRequest->resolveScope(params: $params),
-					'sanitize' => $sanitize,
-				]
-			);
-
-			if ($validated['request']['hasStrayBases'] === true) {
-				$batchResult['ignoredFields'] = ['bases'];
-			}
-
-			return new JSONResponse($batchResult, $this->batchRequest->resolveHttpStatus(result: $batchResult));
+			return $this->anonymizeChecked(batchId: $batchId, params: $params, checked: $checked);
 		} catch (\Throwable $e) {
 			return $this->err(msg: 'Anonymization failed', e: $e);
 		}//end try
 
 	}//end batchAnonymize()
+
+	/**
+	 * Run a batch whose request passed every check and answer with its summary.
+	 *
+	 * @param string               $batchId The batch.
+	 * @param array<string, mixed> $params  The request parameters.
+	 * @param array<string, mixed> $checked The result of batchChecks(): validated, outputFormat and sanitize.
+	 *
+	 * @return JSONResponse The summary with the status the result asks for.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 */
+	private function anonymizeChecked(string $batchId, array $params, array $checked): JSONResponse {
+		$request = $checked['validated']['request'];
+		$batchResult = $this->runBatchAnonymize(
+			batchId: $batchId,
+			run: [
+				'request' => $request,
+				'outputFormat' => $checked['outputFormat'],
+				'scope' => $this->batchRequest->resolveScope(params: $params),
+				'sanitize' => $checked['sanitize'],
+			]
+		);
+
+		if ($request['hasStrayBases'] === true) {
+			$batchResult['ignoredFields'] = ['bases'];
+		}
+
+		return new JSONResponse($batchResult, $this->batchRequest->resolveHttpStatus(result: $batchResult));
+
+	}//end anonymizeChecked()
+
+	/**
+	 * Check the batch request in order and return the first refusal, or the validated request with its choices.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<string, mixed> refusal (JSONResponse or null), validated, outputFormat and sanitize.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 */
+	private function batchChecks(array $params): array {
+		$validated = $this->batchRequest->validateBody(params: $params);
+		if ($validated['error'] !== null) {
+			return ['refusal' => new JSONResponse($validated['error']['body'], $validated['error']['status'])];
+		}
+
+		$choices = $this->batchChoices(params: $params);
+		if ($choices['refusal'] !== null) {
+			return $choices;
+		}
+
+		$unredactedError = $this->batchRequest->validateUnredactedEntries(
+			entries: $validated['request']['unredactedEntities']
+		);
+		if ($unredactedError !== null) {
+			return ['refusal' => new JSONResponse($unredactedError['body'], $unredactedError['status'])];
+		}
+
+		// The engine gate (REQ-RWB-01): without OpenRegister's verdict no
+		// copy is written, so the whole batch is refused before it starts.
+		// Whether each document was checked is the engine's question too
+		// (REQ-RWB-02): its refusal is shown per document and the batch goes
+		// on with the next one.
+		$engineRefusal = $this->batchRequest->engineRefusal();
+		if (isset($engineRefusal['refusal']) === true) {
+			return ['refusal' => new JSONResponse($engineRefusal['refusal']['body'], $engineRefusal['refusal']['status'])];
+		}
+
+		return ['refusal' => null, 'validated' => $validated, 'outputFormat' => $choices['outputFormat'], 'sanitize' => $choices['sanitize']];
+
+	}//end batchChecks()
+
+	/**
+	 * Resolve the per-batch output format and sanitize choices, or the refusal for an invalid one.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<string, mixed> refusal (JSONResponse or null), outputFormat and sanitize.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 */
+	private function batchChoices(array $params): array {
+		// Anonymise-output-as-pdf-by-default: per-batch outputFormat.
+		// Per-call value overrides tenant default; missing/invalid
+		// values mirror AnonymizationController semantics.
+		$outputFormat = $this->resolveOutputFormat(params: $params);
+		if ($outputFormat === null) {
+			return ['refusal' => $this->invalidOutputFormatResponse()];
+		}
+
+		// Optional `sanitize`: per-batch value overrides the tenant default (false).
+		$sanitize = (new SanitizeChoice(appConfig: $this->appConfig))->resolve(params: $params);
+		if ($sanitize === null) {
+			return ['refusal' => new JSONResponse(['error' => $this->l10n->t('Invalid sanitize: must be a boolean')], 400)];
+		}
+
+		return ['refusal' => null, 'outputFormat' => $outputFormat, 'sanitize' => $sanitize];
+
+	}//end batchChoices()
 
 	/**
 	 * Dispatch to the batch entry point this request asked for.

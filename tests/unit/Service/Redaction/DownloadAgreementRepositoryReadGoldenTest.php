@@ -19,10 +19,13 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 
+use OCA\Filinq\Exception\AgreementStoreUnreadableException;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Redaction\DownloadAgreementRepository;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -117,4 +120,48 @@ class DownloadAgreementRepositoryReadGoldenTest extends TestCase {
 		$this->assertSame('undated', $this->marker($this->repository($undated)->acceptanceOf('doc-1', 'anna')));
 
 	}//end testTheAcceptanceThatCounts()
+
+	/**
+	 * A repository whose search answers with this callable.
+	 *
+	 * @param callable $search The search stand-in.
+	 *
+	 * @return DownloadAgreementRepository
+	 */
+	private function repositorySearching(callable $search): DownloadAgreementRepository {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('searchObjectsBySlug')->willReturnCallback($search);
+
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objects);
+		$resolver->method('acrossOrganisations')->willReturnCallback(
+			static fn (string $reason, callable $operation): mixed => $operation()
+		);
+
+		return new DownloadAgreementRepository($resolver, $this->createMock(LoggerInterface::class));
+
+	}//end repositorySearching()
+
+	/**
+	 * A failed read refuses with the reason, a missing schema gates nothing, a non-list result is empty.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReadIsNotAnEmptyAnswer(): void {
+		$broken = $this->repositorySearching(static fn (): never => throw new RuntimeException('db down'));
+		try {
+			$broken->forDocument('doc-1');
+			$this->fail('A failed read must raise.');
+		} catch (AgreementStoreUnreadableException $e) {
+			$this->assertSame('The download conditions could not be read: db down', $e->getMessage());
+			$this->assertInstanceOf(RuntimeException::class, $e->getPrevious());
+		}
+
+		$missing = $this->repositorySearching(static fn (): never => throw new DoesNotExistException('no schema'));
+		$this->assertNull($missing->forDocument('doc-1'));
+
+		$notAList = $this->repositorySearching(static fn (): string => 'oops');
+		$this->assertNull($notAList->forDocument('doc-1'));
+
+	}//end testAFailedReadIsNotAnEmptyAnswer()
 }//end class

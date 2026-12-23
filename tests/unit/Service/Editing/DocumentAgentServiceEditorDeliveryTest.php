@@ -169,6 +169,8 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 			$result['replacements']
 		);
 		self::assertArrayNotHasKey('artefact', $result);
+		self::assertStringContainsString('where the user can see and undo it', $result['instructions']);
+		self::assertStringContainsString('nothing is changed at an approximate place', $result['instructions']);
 	}//end testAnOpenDocumentIsEditedThroughTheEditor()
 
 	/**
@@ -184,7 +186,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 			$this->callback(
 				static fn (DocumentGenerationRecord $record): bool => $record->userId === 'alice'
 					&& str_contains((string)$record->template['name'], 'proposed by the document agent')
-					&& str_contains((string)$record->template['name'], 'through Declared Suite')
+					&& str_contains((string)$record->template['name'], 'through Declared Suite; saved by the editor under the user\'s account')
 			),
 			$this->callback(
 				static fn (array $outcome): bool => $outcome['fileId'] === 12

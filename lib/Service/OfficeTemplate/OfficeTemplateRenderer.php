@@ -203,28 +203,68 @@ class OfficeTemplateRenderer {
 		}
 
 		$texts = $this->fragments->texts(slugs: array_values(array_unique($matches[1])), namespace: $namespace);
+		$done = $this->substituteFragments(content: $content, texts: $texts);
+
+		return [
+			'content' => $done['content'],
+			'warnings' => array_values(array_unique($done['warnings'])),
+			'fragments' => array_values(array_unique($done['used'])),
+		];
+	}//end resolveTwigFragments()
+
+	/**
+	 * Replace every fragment reference in the content, collecting the warnings and the slugs used.
+	 *
+	 * @param string               $content The Twig template text.
+	 * @param array<string, mixed> $texts   The fragment texts by slug.
+	 *
+	 * @return array{content: string, warnings: array<int, string>, used: array<int, string>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-reusable-text-fragments-bouwstenen-resolve-in-templates-req-ddota-004
+	 */
+	private function substituteFragments(string $content, array $texts): array {
 		$warnings = [];
 		$used = [];
 		$resolved = (string) preg_replace_callback(
 			self::FRAGMENT_REFERENCE,
 			function (array $match) use ($texts, &$warnings, &$used): string {
-				$slug = $match[1];
-				if (isset($texts[$slug]) === false) {
-					$warnings[] = 'Text fragment "'.$slug.'" does not exist; a marker is shown in its place.';
-					return htmlspecialchars(sprintf(OfficeTemplateFiller::MISSING_FRAGMENT, $slug), ENT_QUOTES, 'UTF-8');
-				}
+				$one = $this->resolveOneFragment(slug: $match[1], texts: $texts);
+				$warnings = array_merge($warnings, $one['warnings']);
+				$used = array_merge($used, $one['used']);
 
-				$used[] = $slug;
-				$converted = $this->twigFragmentText(text: $texts[$slug]);
-				$warnings = array_merge($warnings, $converted['warnings']);
-
-				return $converted['text'];
+				return $one['text'];
 			},
 			$content
 		);
 
-		return ['content' => $resolved, 'warnings' => array_values(array_unique($warnings)), 'fragments' => array_values(array_unique($used))];
-	}//end resolveTwigFragments()
+		return ['content' => $resolved, 'warnings' => $warnings, 'used' => $used];
+
+	}//end substituteFragments()
+
+	/**
+	 * One fragment reference as Twig, or the visible marker when the fragment is missing.
+	 *
+	 * @param string               $slug  The fragment slug.
+	 * @param array<string, mixed> $texts The fragment texts by slug.
+	 *
+	 * @return array{text: string, warnings: array<int, string>, used: array<int, string>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-reusable-text-fragments-bouwstenen-resolve-in-templates-req-ddota-004
+	 */
+	private function resolveOneFragment(string $slug, array $texts): array {
+		if (isset($texts[$slug]) === false) {
+			return [
+				'text' => htmlspecialchars(sprintf(OfficeTemplateFiller::MISSING_FRAGMENT, $slug), ENT_QUOTES, 'UTF-8'),
+				'warnings' => ['Text fragment "'.$slug.'" does not exist; a marker is shown in its place.'],
+				'used' => [],
+			];
+		}
+
+		$converted = $this->twigFragmentText(text: $texts[$slug]);
+
+		return ['text' => $converted['text'], 'warnings' => $converted['warnings'], 'used' => [$slug]];
+
+	}//end resolveOneFragment()
 
 	/**
 	 * A fragment's text as Twig: plain text escaped, tags as prints.
@@ -234,32 +274,43 @@ class OfficeTemplateRenderer {
 	 * @return array{text: string, warnings: array<int, string>}
 	 */
 	private function twigFragmentText(string $text): array {
-		$warnings = [];
 		// No Twig syntax of the fragment's own survives: only its ${...} tags print.
 		$text = (string) preg_replace('/\{[{%#]|[}%#]\}/', '', $text);
 		$parts = preg_split('/(\$\{[^{}]+\})/', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
 		$out = '';
+		$warnings = [];
 		foreach ((array) $parts as $part) {
-			if (preg_match('/^\$\{\s*([^{}]+?)\s*\}$/', (string) $part, $tag) !== 1) {
-				$out .= nl2br(htmlspecialchars((string) $part, ENT_QUOTES, 'UTF-8'), false);
-				continue;
-			}
-
-			if (str_starts_with($tag[1], OfficeTemplateFiller::FRAGMENT_PREFIX) === true) {
-				$warnings[] = 'A text fragment cannot contain another fragment ("'.$tag[1].'"); it is left out.';
-				continue;
-			}
-
-			if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$/', $tag[1]) !== 1) {
-				$warnings[] = 'Merge tag "'.$tag[1].'" in a text fragment is not a field path; it is left out.';
-				continue;
-			}
-
-			$out .= '{{ '.$tag[1].' }}';
+			$one = $this->twigFragmentPart(part: (string) $part);
+			$out .= $one['text'];
+			$warnings = array_merge($warnings, $one['warnings']);
 		}
 
 		return ['text' => $out, 'warnings' => $warnings];
 	}//end twigFragmentText()
+
+	/**
+	 * One piece of a fragment as Twig: plain text escaped, an allowed tag as a print, anything else left out with a warning.
+	 *
+	 * @param string $part The piece: plain text or one ${...} tag.
+	 *
+	 * @return array{text: string, warnings: array<int, string>}
+	 */
+	private function twigFragmentPart(string $part): array {
+		if (preg_match('/^\$\{\s*([^{}]+?)\s*\}$/', $part, $tag) !== 1) {
+			return ['text' => nl2br(htmlspecialchars($part, ENT_QUOTES, 'UTF-8'), false), 'warnings' => []];
+		}
+
+		if (str_starts_with($tag[1], OfficeTemplateFiller::FRAGMENT_PREFIX) === true) {
+			return ['text' => '', 'warnings' => ['A text fragment cannot contain another fragment ("'.$tag[1].'"); it is left out.']];
+		}
+
+		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$/', $tag[1]) !== 1) {
+			return ['text' => '', 'warnings' => ['Merge tag "'.$tag[1].'" in a text fragment is not a field path; it is left out.']];
+		}
+
+		return ['text' => '{{ '.$tag[1].' }}', 'warnings' => []];
+
+	}//end twigFragmentPart()
 
 	/**
 	 * The stored source of an office template.

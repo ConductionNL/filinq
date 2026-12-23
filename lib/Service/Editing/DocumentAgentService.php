@@ -298,14 +298,45 @@ class DocumentAgentService {
 			fileId: $request->fileId,
 			path: (string)($read['path'] ?? ''),
 			format: 'docx',
-			note: sprintf(
-				'Agent edit of file %d proposed by the document agent (MCP editDocument) for delivery through %s; '
-				. 'saved by the editor under the user\'s account',
-				$request->fileId,
-				$editor['suite']
-			)
+			note: $this->editorNote(fileId: $request->fileId, suite: (string) $editor['suite'])
 		);
 
+		return $this->editorReceipt(request: $request, name: $name, replacements: $replacements, editor: $editor);
+	}//end deliverThroughEditor()
+
+	/**
+	 * The audit note for an edit delivered through the editor.
+	 *
+	 * @param int    $fileId The file id.
+	 * @param string $suite  The editor suite.
+	 *
+	 * @return string The note.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
+	 */
+	private function editorNote(int $fileId, string $suite): string {
+		return sprintf(
+			'Agent edit of file %d proposed by the document agent (MCP editDocument) for delivery through %s; '
+			. 'saved by the editor under the user\'s account',
+			$fileId,
+			$suite
+		);
+
+	}//end editorNote()
+
+	/**
+	 * The answer for an edit delivered through the editor it is open in.
+	 *
+	 * @param AgentFileRequest     $request      The agent's request.
+	 * @param string               $name         The document name.
+	 * @param array<int, mixed>    $replacements The planned replacements.
+	 * @param array<string, mixed> $editor       The editor the document is open in (suite, adapter).
+	 *
+	 * @return array<string, mixed> The delivery receipt.
+	 *
+	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
+	 */
+	private function editorReceipt(AgentFileRequest $request, string $name, array $replacements, array $editor): array {
 		return [
 			'fileId' => $request->fileId,
 			'name' => $name,
@@ -318,7 +349,7 @@ class DocumentAgentService {
 				. 'and undo it. Each replacement must find its text exactly once; if one does not, the editor page '
 				. 'reports which text it could not find and nothing is changed at an approximate place.',
 		];
-	}//end deliverThroughEditor()
+	}//end editorReceipt()
 
 	/**
 	 * Read a document for an edit delivered through the editor it is open in, or refuse.
@@ -708,11 +739,27 @@ class DocumentAgentService {
 			note: sprintf('Agent conversion of file %d via %s', $fileId, (string)$converted['backend'])
 		);
 
+		return $this->pdfReceipt(pdf: $pdf, path: $path, backend: $converted['backend']);
+
+	}//end convertDocumentToPdf()
+
+	/**
+	 * The answer for a finished PDF conversion.
+	 *
+	 * @param File   $pdf     The produced PDF.
+	 * @param string $path    The PDF's path relative to the user's home.
+	 * @param mixed  $backend The backend that produced it.
+	 *
+	 * @return array<string, mixed> The PDF's id, name and path, and the backend.
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#requirement-conversion-routes-through-the-nextcloud-conversion-broker
+	 */
+	private function pdfReceipt(File $pdf, string $path, mixed $backend): array {
 		return [
 			'fileId' => $pdf->getId(),
 			'name' => $pdf->getName(),
 			'path' => $path,
-			'backend' => $converted['backend'],
+			'backend' => $backend,
 			'agentAuthoredTag' => AgentArtefactMarker::TAG_NAME,
 			'artefact' => [
 				'type' => 'file',
@@ -720,7 +767,7 @@ class DocumentAgentService {
 			],
 		];
 
-	}//end convertDocumentToPdf()
+	}//end pdfReceipt()
 
 	/**
 	 * Convert through the cascade, refusing with the file's name when no backend can.
