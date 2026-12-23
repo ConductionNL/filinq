@@ -92,6 +92,20 @@ final class RegistryAnswer {
 			$place = $person['verblijfplaats'];
 		}
 
+		$line = self::residenceLine(place: $place);
+
+		return ['name' => self::personName(person: $person), 'address' => $line];
+
+	}//end person()
+
+	/**
+	 * The residential address line of a BRP residence record.
+	 *
+	 * @param array<string, mixed> $place The verblijfplaats of a person.
+	 *
+	 * @return string The line, or ''.
+	 */
+	private static function residenceLine(array $place): string {
 		$address = $place;
 		if (is_array($place['verblijfadres'] ?? null) === true) {
 			$address = $place['verblijfadres'];
@@ -113,9 +127,8 @@ final class RegistryAnswer {
 			);
 		}
 
-		return ['name' => self::personName(person: $person), 'address' => $line];
-
-	}//end person()
+		return $line;
+	}//end residenceLine()
 
 	/**
 	 * A BRP person's full name, else the name put together from its parts.
