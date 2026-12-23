@@ -219,22 +219,19 @@ class MailArchiveSplitter {
 	 * @return array{messages: list<array<string, string>>, cursor: array<string, int>, done: bool} The unit.
 	 */
 	private function nextFromMbox(string $path, MailArchiveRead $read): array {
-		$handle   = $this->openMbox(path: $path);
-		$position = (int) ($read->cursor()['offset'] ?? 0);
-		$ordinal = (int) ($read->cursor()['ordinal'] ?? 0);
+		$handle = $this->openMbox(path: $path);
+		[$position, $ordinal] = [(int) ($read->cursor()['offset'] ?? 0), (int) ($read->cursor()['ordinal'] ?? 0)];
 		fseek($handle, $position);
 
-		$messages = [];
-		$current = null;
+		[$messages, $current] = [[], null];
 		while (($line = fgets($handle)) !== false) {
-			$lineStart = $position;
 			$position += strlen($line);
 			if (str_starts_with($line, 'From ') === true) {
 				if ($current !== null) {
 					$messages[] = $this->mboxMessage(read: $read, ordinal: ++$ordinal, raw: $current);
 					if (count($messages) >= $read->limit) {
 						fclose($handle);
-						return ['messages' => $messages, 'cursor' => ['offset' => $lineStart, 'ordinal' => $ordinal], 'done' => false];
+						return ['messages' => $messages, 'cursor' => ['offset' => ($position - strlen($line)), 'ordinal' => $ordinal], 'done' => false];
 					}
 				}
 
@@ -248,13 +245,30 @@ class MailArchiveSplitter {
 		}//end while
 
 		fclose($handle);
-		if ($current !== null) {
-			$messages[] = $this->mboxMessage(read: $read, ordinal: ++$ordinal, raw: $current);
+
+		return $this->mboxTail(read: $read, messages: $messages, raw: $current, state: [$position, $ordinal]);
+
+	}//end nextFromMbox()
+
+	/**
+	 * The final unit of an MBOX run: the last message, when one is pending, and the closing cursor.
+	 *
+	 * @param MailArchiveRead $read     The read.
+	 * @param array           $messages The messages so far.
+	 * @param string|null     $raw      The last, unflushed message.
+	 * @param int[]           $state    The end position and the ordinal so far.
+	 *
+	 * @return array{messages: list<array<string, string>>, cursor: array<string, int>, done: bool} The unit.
+	 */
+	private function mboxTail(MailArchiveRead $read, array $messages, ?string $raw, array $state): array {
+		[$position, $ordinal] = $state;
+		if ($raw !== null) {
+			$messages[] = $this->mboxMessage(read: $read, ordinal: ++$ordinal, raw: $raw);
 		}
 
 		return ['messages' => $messages, 'cursor' => ['offset' => $position, 'ordinal' => $ordinal], 'done' => true];
 
-	}//end nextFromMbox()
+	}//end mboxTail()
 
 	/**
 	 * Open an MBOX file for reading.

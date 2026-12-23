@@ -164,10 +164,7 @@ class FilinqEventHandler {
 		}
 
 		$objectData = $object->getObject();
-		$oldObjectData = [];
-		if ($oldObject !== null) {
-			$oldObjectData = $oldObject->getObject();
-		}
+		$oldObjectData = ($oldObject?->getObject() ?? []);
 
 		$change = new ObjectChange(objectData: $objectData, reason: 'updated', oldObjectData: $oldObjectData);
 		$this->policyRouter->route(change: $change, services: $services);

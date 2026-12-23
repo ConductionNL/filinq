@@ -109,6 +109,36 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 			return null;
 		}
 
+		$signerPem = $this->verifiedSigner(hash: $hash, der: $der);
+		if ($signerPem === null) {
+			return null;
+		}
+
+		$signer = @openssl_x509_fingerprint($signerPem, 'sha256');
+		if (is_string($signer) === false) {
+			return null;
+		}
+
+		if (hash_equals(strtoupper(str_replace(':', '', $fingerprint)), strtoupper($signer)) === false) {
+			return null;
+		}
+
+		return $signerPem;
+
+	}//end verify()
+
+	/**
+	 * Verify the detached CMS signature over the hash and return the signer certificate as PEM.
+	 *
+	 * @param string $hash The signed hash.
+	 * @param string $der  The DER-encoded CMS signature.
+	 *
+	 * @return string|null The signer PEM, or null when the signature does not verify.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) OpenSSL reports failure through the return value;
+	 * a temp-file unlink is best-effort cleanup.
+	 */
+	private function verifiedSigner(string $hash, string $der): ?string {
 		$content = $this->tempFile(content: $hash);
 		$signature = $this->tempFile(content: $der);
 		$signers = $this->tempFile(content: '');
@@ -126,18 +156,9 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 			return null;
 		}
 
-		$signer = @openssl_x509_fingerprint($signerPem, 'sha256');
-		if (is_string($signer) === false) {
-			return null;
-		}
-
-		if (hash_equals(strtoupper(str_replace(':', '', $fingerprint)), strtoupper($signer)) === false) {
-			return null;
-		}
-
 		return $signerPem;
 
-	}//end verify()
+	}//end verifiedSigner()
 
 	/**
 	 * A temporary file holding some bytes.

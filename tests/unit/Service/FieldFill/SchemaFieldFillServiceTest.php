@@ -508,6 +508,9 @@ class SchemaFieldFillServiceTest extends TestCase {
 		$this->assertSame('clerk', $result['decidedBy']);
 		$this->assertSame(['accept', 'change', 'reject'], array_column($result['decisions'], 'decision'));
 		$this->assertSame(['Stichting Groen Dorp', 12000, null], array_column($result['decisions'], 'written'));
+		$this->assertSame(['clerk', 'clerk', 'clerk'], array_column($result['decisions'], 'decidedBy'));
+		$this->assertSame(['applicant', 'amount', 'startDate'], array_column($result['decisions'], 'field'));
+		$this->assertSame([$result['decidedAt']], array_values(array_unique(array_column($result['decisions'], 'decidedAt'))));
 		$this->assertSame([12500], array_values(array_filter(array_column($result['decisions'], 'suggested'), 'is_int')));
 		$this->assertSame(['filinq', 'fieldSuggestion', 'sug-1'], [$this->saved[1]['register'], $this->saved[1]['schema'], $this->saved[1]['uuid']]);
 		$this->assertSame('decided', $this->saved[1]['object']['status']);

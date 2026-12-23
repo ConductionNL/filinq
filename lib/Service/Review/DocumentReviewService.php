@@ -257,6 +257,38 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 		$decisions = $this->decisions(fileId: $fileId, certainFrom: $this->thresholds->certainFrom());
 		$this->assertCheckable(rendition: $rendition, decisions: $decisions, byEye: $byEye, decided: $decided);
 
+		$mark = $this->markOf(who: [$fileId, $userId], decisions: $decisions, extras: [$rendition, $byEye, $note]);
+
+		// A re-check replaces the earlier mark by creating a new one and then
+		// removing the old: the schema lets a woo officer create a mark but not
+		// update or delete one. The save runs under the caller's rights first,
+		// so a caller who may not mark a document removes nothing.
+		$earlier = $this->repository->findFor(fileId: $fileId);
+		$this->repository->save(mark: $mark);
+		if ((string)($earlier['uuid'] ?? '') !== '') {
+			$this->repository->delete(uuid: (string)$earlier['uuid']);
+		}
+
+		// The workbench's mark is its record; the mark the engine's gate reads
+		// is OpenRegister's, written with it (REQ-RWB-02).
+		$this->engine->markReviewed(fileId: $fileId, userId: $userId, note: $note);
+
+		return $this->status(fileId: $fileId);
+
+	}//end check()
+
+	/**
+	 * The review mark as stored.
+	 *
+	 * @param array $who       The file id and the checking user.
+	 * @param array $decisions The decision summary (count, manual, fingerprint).
+	 * @param array $extras    The rendition record (or null), whether it was read by eye, and the note.
+	 *
+	 * @return array<string, mixed> The mark.
+	 */
+	private function markOf(array $who, array $decisions, array $extras): array {
+		[$fileId, $userId]           = $who;
+		[$rendition, $byEye, $note] = $extras;
 		$mark = [
 			'fileId' => $fileId,
 			'checkedOn' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
@@ -277,23 +309,9 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 			$mark['note'] = $note;
 		}
 
-		// A re-check replaces the earlier mark by creating a new one and then
-		// removing the old: the schema lets a woo officer create a mark but not
-		// update or delete one. The save runs under the caller's rights first,
-		// so a caller who may not mark a document removes nothing.
-		$earlier = $this->repository->findFor(fileId: $fileId);
-		$this->repository->save(mark: $mark);
-		if ((string)($earlier['uuid'] ?? '') !== '') {
-			$this->repository->delete(uuid: (string)$earlier['uuid']);
-		}
+		return $mark;
 
-		// The workbench's mark is its record; the mark the engine's gate reads
-		// is OpenRegister's, written with it (REQ-RWB-02).
-		$this->engine->markReviewed(fileId: $fileId, userId: $userId, note: $note);
-
-		return $this->status(fileId: $fileId);
-
-	}//end check()
+	}//end markOf()
 
 	/**
 	 * Refuse a check that cannot hold: nothing to review, unread pages, or an undecided uncertain finding.

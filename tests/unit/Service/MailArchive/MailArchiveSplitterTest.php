@@ -154,6 +154,8 @@ class MailArchiveSplitterTest extends TestCase {
 		$this->assertTrue($unit['done']);
 		$this->assertCount(5, $unit['messages']);
 		$this->assertSame('mailbox-jansen', $unit['messages'][0]['folder']);
+		$this->assertSame(5, $unit['cursor']['ordinal']);
+		$this->assertSame(filesize($this->mbox()), $unit['cursor']['offset']);
 		$this->assertSame('mailbox-jansen-000003.eml', $unit['messages'][2]['name']);
 		$this->assertSame("Message-ID: <m1@example.org>\nSubject: Bericht 1\n\nTekst 1\n", $unit['messages'][0]['raw']);
 		$this->assertSame(
