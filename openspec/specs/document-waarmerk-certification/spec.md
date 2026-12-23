@@ -24,6 +24,8 @@ expired certificate MUST be refused.
 
 #### Scenario: Key custody goes through one resolver
 
+<!-- @e2e exclude covered by tests/unit/Service/Waarmerk/WaarmerkKeyResolverTest.php::testBrokerCustody, ::testLocalCustody, ::testUnresolvableKeyFailsClosedWithoutLoggingIt (phpunit) and tests/vitest/waarmerkLocalCustodyLabel.spec.js (vitest) — the resolver tests assert the key is resolved per seal through the broker by its credentialRef, or from local custody without asking the broker, and is never logged; the vitest asserts the admin settings label the interim mode 'Local custody (interim)' and warn that the key is stored in this Nextcloud whenever the broker is not chosen, and goes red when that label is changed -->
+
 - GIVEN a configured organisation certificate
 - WHEN a seal needs the private key
 - THEN a custody resolver resolves it at seal time only and holds it only in memory

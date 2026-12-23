@@ -189,12 +189,14 @@ Filinq MUST have a small, well-defined translation surface limited to template m
 All apps MUST support Dutch and English as minimum languages.
 
 #### Scenario: Dutch as primary language
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testRequestWithoutLanguagePreferenceDefaultsToDutch and tests/unit/L10n/LocaleCatalogueScenariosTest.php::testEveryUiStringIsAvailableInDutch (phpunit) — the default language and the shipped catalogue are rules and files, not a screen; the first asserts a request without a preference is served in Dutch, the second that every UI string has a non-empty Dutch value and l10n/nl.js registers it with Nextcloud l10n, and goes red when a Dutch value is blanked -->
 - GIVEN Filinq is deployed in a Dutch municipality
 - WHEN all templates are created
 - THEN Dutch is the primary language for all content
 - AND all UI strings are available in Dutch via Nextcloud l10n
 
 #### Scenario: English as secondary language
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testTemplateTitleIsServedInTheViewersLanguage, ::testTemplateDescriptionShowsTheEnglishTranslation and tests/unit/L10n/LocaleCatalogueScenariosTest.php::testEveryUiStringIsAvailableInEnglish (phpunit) — the first two assert an English viewer gets the English template title and description, the third that every UI string has an English value and l10n/en.js registers the catalogue with Nextcloud l10n -->
 - GIVEN an English-speaking user accesses Filinq
 - WHEN template metadata is displayed
 - THEN English translations are available for template titles and descriptions

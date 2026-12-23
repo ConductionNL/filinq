@@ -414,6 +414,8 @@ its creator.
 
 #### Scenario: An unlinked document is not deleted
 
+<!-- @e2e exclude covered by tests/unit/Service/DocumentUnlinkScenarioTest.php::testAnUnlinkedDocumentStaysAndIsInItsCreatorsList (phpunit) — unlinking is a service rule over the register; the test removes the only domain over a stateful register stub, asserts the record is still stored with its creator and is the one record in that creator's documents list, and goes red when the creator filter of the list is broken -->
+
 - GIVEN a document record linked to one domain
 - WHEN that link is removed
 - THEN the record still exists, owned by its creator, and appears in their documents list
@@ -493,6 +495,8 @@ left out of the list.
 
 #### Scenario: A dossier's document on the case's list
 
+<!-- @e2e exclude covered by tests/unit/Service/FlatFileListServiceTest.php::testAFileInTheFolderOfAReadableObjectIsListed (phpunit) — the flat list is a service read; the reader has no file in their own Files, the object's read rule admits them, and the test asserts the file is listed with the uuid of its document record -->
+
 - GIVEN a case whose document record points at a file in a dossier's folder
 - AND a reader who may read that dossier but has no share on the file
 - WHEN the reader opens the case's flat file list
@@ -508,6 +512,8 @@ left out of the list.
 - AND the file is not opened
 
 #### Scenario: Without OpenRegister
+
+<!-- @e2e exclude covered by tests/unit/Service/ReadableFileResolverTest.php::testWithoutOpenRegisterTheReadersOwnFileIsStillListed and ::testWithoutOpenRegisterOnlyTheReadersOwnFilesCount (phpunit) — with OpenRegister unavailable the resolver the flat list reads through answers the reader's own file and leaves an object's file out unopened; the first goes red when the own-Files lookup is skipped -->
 
 - GIVEN OpenRegister is not installed
 - WHEN the reader opens the flat file list
