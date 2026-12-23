@@ -256,4 +256,25 @@ class EntityConsolidationServiceTest extends TestCase {
 		$this->assertFalse($result[1]['included']);
 
 	}//end testConsolidateEntitiesMergesAndSurvivesFailingHints()
+
+	/**
+	 * A detection without a type is consolidated under the type UNKNOWN.
+	 *
+	 * @return void
+	 */
+	public function testDetectionWithoutTypeIsUnknown(): void {
+		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\EntityRelationMapper::class);
+		$mapper->method('findEntitiesForFile')->willReturn([['entity_value' => 'Zeppelin', 'confidence' => 0.9]]);
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->willReturn($mapper);
+		$this->mockWooProfile->method('shouldAnonymize')->willReturn(true);
+		$this->mockAppConfig->method('getValueFloat')->willReturn(0.85);
+		$this->mockBasesResolver->method('resolveBasesForBatch')->willReturn([]);
+
+		$result = $this->service->consolidateEntities(['files' => [['fileId' => 1, 'status' => 'extracted']]]);
+
+		$this->assertCount(1, $result);
+		$this->assertSame('UNKNOWN', $result[0]['type']);
+
+	}//end testDetectionWithoutTypeIsUnknown()
 }//end class

@@ -295,7 +295,7 @@ class LibreOfficeHeadlessBackendTest extends TestCase {
 			$this->assertSame(expected: 'libreoffice_headless', actual: $attempts[0]['name']);
 			$this->assertTrue(condition: $attempts[0]['available']);
 			$this->assertTrue(condition: $attempts[0]['supports']);
-			$this->assertStringContainsString(needle: 'lock', haystack: $attempts[0]['reason']);
+			$this->assertStringContainsString(needle: 'could not acquire soffice:headless:convert lock: ', haystack: $attempts[0]['reason']);
 		}
 
 	}//end testConvertLockFailureAttemptRecord()
