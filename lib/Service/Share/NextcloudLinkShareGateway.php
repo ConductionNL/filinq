@@ -81,19 +81,7 @@ class NextcloudLinkShareGateway implements LinkShareGateway {
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.1
 	 */
 	public function createLink(int $fileId, string $uid, DateTimeImmutable $expires, ?string $password, string $note): array {
-		$node = $this->rootFolder->getUserFolder($uid)->getFirstNodeById($fileId);
-		if (($node instanceof File) === false) {
-			throw new RuntimeException('The file cannot be found', 404);
-		}
-
-		$share = $this->shareManager->newShare();
-		$share->setNode($node)
-			->setShareType(IShare::TYPE_LINK)
-			->setPermissions(Constants::PERMISSION_READ)
-			->setSharedBy($uid)
-			->setShareOwner($node->getOwner()?->getUID() ?? $uid)
-			->setExpirationDate(DateTime::createFromImmutable($expires))
-			->setNote($note);
+		$share = $this->linkShare(node: $this->fileOf(uid: $uid, fileId: $fileId), uid: $uid, expires: $expires, note: $note);
 		if ($password !== null && $password !== '') {
 			$share->setPassword($password);
 		}
@@ -108,8 +96,49 @@ class NextcloudLinkShareGateway implements LinkShareGateway {
 			'id' => (string) $share->getId(),
 			'url' => $this->urls->linkToRouteAbsolute('files_sharing.sharecontroller.showShare', ['token' => $share->getToken()]),
 		];
-
 	}//end createLink()
+
+	/**
+	 * The user's file, or a 404.
+	 *
+	 * @param string $uid    The sharing user.
+	 * @param int    $fileId The file id.
+	 *
+	 * @return File The file.
+	 *
+	 * @throws RuntimeException With code 404 when the file cannot be found.
+	 */
+	private function fileOf(string $uid, int $fileId): File {
+		$node = $this->rootFolder->getUserFolder($uid)->getFirstNodeById($fileId);
+		if (($node instanceof File) === false) {
+			throw new RuntimeException('The file cannot be found', 404);
+		}
+
+		return $node;
+	}//end fileOf()
+
+	/**
+	 * A new read-only link share on a file, not yet created.
+	 *
+	 * @param File              $node    The shared file.
+	 * @param string            $uid     The sharing user.
+	 * @param DateTimeImmutable $expires When the link lapses.
+	 * @param string            $note    The note shown to the recipient.
+	 *
+	 * @return IShare The share.
+	 */
+	private function linkShare(File $node, string $uid, DateTimeImmutable $expires, string $note): IShare {
+		$share = $this->shareManager->newShare();
+		$share->setNode($node)
+			->setShareType(IShare::TYPE_LINK)
+			->setPermissions(Constants::PERMISSION_READ)
+			->setSharedBy($uid)
+			->setShareOwner($node->getOwner()?->getUID() ?? $uid)
+			->setExpirationDate(new DateTime($expires->format(DATE_ATOM)))
+			->setNote($note);
+
+		return $share;
+	}//end linkShare()
 
 	/**
 	 * Remove a link share. A share that is already gone is not an error.
