@@ -78,7 +78,6 @@ class DocumentUnlinkScenarioTest extends TestCase {
 		}
 
 		return [];
-
 	}//end filtersIn()
 
 	/**
@@ -98,8 +97,8 @@ class DocumentUnlinkScenarioTest extends TestCase {
 		$objectService->method('saveObject')->willReturnCallback(
 			function (...$arguments): array {
 				$arguments = LegacyObjectArgs::positional(method: 'saveObject', args: $arguments);
-				$object    = ($arguments[0] ?? []);
-				$uuid      = (string)($arguments[3] ?? ($object['uuid'] ?? 'record-1'));
+				$object = ($arguments[0] ?? []);
+				$uuid = (string)($arguments[3] ?? ($object['uuid'] ?? 'record-1'));
 				$this->store[$uuid] = ($object + ['uuid' => $uuid]);
 
 				return $this->store[$uuid];
@@ -108,7 +107,7 @@ class DocumentUnlinkScenarioTest extends TestCase {
 		$objectService->method('searchObjectsBySlug')->willReturnCallback(
 			function (...$arguments): array {
 				$filters = self::filtersIn($arguments);
-				$hits    = [];
+				$hits = [];
 				foreach ($this->store as $row) {
 					if (($row['createdByUser'] ?? null) === ($filters['createdByUser'] ?? false)) {
 						$hits[] = $row;
@@ -149,16 +148,16 @@ class DocumentUnlinkScenarioTest extends TestCase {
 	 */
 	public function testAnUnlinkedDocumentStaysAndIsInItsCreatorsList(): void {
 		$this->store['record-1'] = [
-			'uuid'          => 'record-1',
-			'documentName'  => 'Advies.odt',
+			'uuid' => 'record-1',
+			'documentName' => 'Advies.odt',
 			'createdByUser' => 'anna',
-			'domains'       => [['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1']],
+			'domains' => [['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1']],
 		];
 		$this->store['record-2'] = [
-			'uuid'          => 'record-2',
-			'documentName'  => 'Andermans.odt',
+			'uuid' => 'record-2',
+			'documentName' => 'Andermans.odt',
 			'createdByUser' => 'bram',
-			'domains'       => [],
+			'domains' => [],
 		];
 
 		$service = $this->service();

@@ -28,10 +28,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Exception\PlainRenditionRefusedException;
+use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\DataResolverService;
+use OCA\Filinq\Service\DocumentJobStore;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentRenderPipeline;
-use OCA\Filinq\Service\DocumentJobStore;
 use OCA\Filinq\Service\DocumentService;
 use OCA\Filinq\Service\DocumentStorageService;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
@@ -43,10 +45,7 @@ use OCA\Filinq\Service\Support\DocumentProduction;
 use OCA\Filinq\Service\Support\PdfRendering;
 use OCA\Filinq\Service\Support\TemplateSources;
 use OCA\Filinq\Service\TemplateRenderer;
-use OCA\Filinq\Service\Charts\ChartSvgRenderer;
-use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\TemplateService;
-use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -309,6 +308,5 @@ class DocumentServicePlainRenditionTest extends TestCase {
 			static fn (string $html, string $format): array => ['html' => $html, 'warnings' => []]
 		);
 		return $rasterizer;
-
 	}//end passThroughRasterizer()
 }//end class

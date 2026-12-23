@@ -66,8 +66,8 @@ final class McpVerbAnnotation {
 	/**
 	 * Constructor
 	 *
-	 * @param string               $verb       The verb key as declared.
-	 * @param mixed                $config     The verb's config as declared.
+	 * @param string $verb The verb key as declared.
+	 * @param mixed $config The verb's config as declared.
 	 * @param array<string, mixed> $properties The schema's declared properties.
 	 *
 	 * @return void

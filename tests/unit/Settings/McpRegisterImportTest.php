@@ -83,7 +83,6 @@ class McpRegisterImportTest extends TestCase {
 		}
 
 		return $shapes;
-
 	}//end annotatedSchemas()
 
 	/**
@@ -98,7 +97,7 @@ class McpRegisterImportTest extends TestCase {
 		self::assertNotEmpty($schemas, 'The register declares no MCP annotation at all; the scenario would pass on nothing.');
 
 		$validator = new McpAnnotationValidator();
-		$errors    = [];
+		$errors = [];
 		foreach ($schemas as $name => $shape) {
 			foreach ($validator->validate($shape) as $error) {
 				$errors[] = $name . ': ' . $error['code'] . ' ' . $error['message'];
@@ -119,8 +118,8 @@ class McpRegisterImportTest extends TestCase {
 	 */
 	public function testTheValidatorRefusesWhatTheScenarioNames(): void {
 		$schemas = self::annotatedSchemas();
-		$shape   = $schemas['template'];
-		$verb    = array_key_first($shape['x-openregister-mcp']['tools']);
+		$shape = $schemas['template'];
+		$verb = array_key_first($shape['x-openregister-mcp']['tools']);
 
 		$broken = $shape;
 		$broken['x-openregister-mcp']['tools']['search'] = ['filters' => ['noSuchProperty']];
