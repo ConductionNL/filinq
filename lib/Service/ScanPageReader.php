@@ -103,15 +103,7 @@ class ScanPageReader {
 
 		try {
 			file_put_contents($temp, $batch);
-			$probe = $this->documents->create();
-			$count = $probe->setSourceFile($temp);
-
-			$pages = [];
-			for ($page = 1; $page <= $count; $page++) {
-				$pages[] = $this->singlePage(source: $temp, page: $page);
-			}
-
-			return $pages;
+			return $this->splitPages(source: $temp);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'Could not read the batch as a PDF: ' . $e->getMessage(),
@@ -125,6 +117,24 @@ class ScanPageReader {
 		}//end try
 
 	}//end pages()
+
+	/**
+	 * Split a PDF file into one single-page PDF per page.
+	 *
+	 * @param string $source The temp file holding the batch.
+	 *
+	 * @return array The single pages in order.
+	 */
+	private function splitPages(string $source): array {
+		$count = $this->documents->create()->setSourceFile($source);
+		$pages = [];
+		for ($page = 1; $page <= $count; $page++) {
+			$pages[] = $this->singlePage(source: $source, page: $page);
+		}
+
+		return $pages;
+
+	}//end splitPages()
 
 	/**
 	 * One page of the batch as a PDF of its own, at the page's own size and orientation.
