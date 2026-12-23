@@ -132,7 +132,31 @@ class NativeSigningProvider implements SigningProviderInterface {
 
 		$externalId = 'native-' . bin2hex(random_bytes(16));
 
-		$session = [
+		$session = $this->newSession(externalId: $externalId, documentPath: $documentPath, documentName: $documentName, signers: $signers, level: $level);
+
+		$this->persistSession(session: $session);
+
+		return [
+			'success' => true,
+			'externalId' => $externalId,
+			'message' => 'Native SES signing session created',
+		];
+
+	}//end initiateSigning()
+
+	/**
+	 * The record of a freshly created, still pending signing session.
+	 *
+	 * @param string $externalId The session identifier
+	 * @param string $documentPath Path to the document
+	 * @param string $documentName Display name of the document
+	 * @param array<string, mixed> $signers Signer data array
+	 * @param string $level Signature level
+	 *
+	 * @return array<string, mixed> The session record
+	 */
+	private function newSession(string $externalId, string $documentPath, string $documentName, array $signers, string $level): array {
+		return [
 			'externalId' => $externalId,
 			'documentPath' => $documentPath,
 			'documentName' => $documentName,
@@ -146,15 +170,7 @@ class NativeSigningProvider implements SigningProviderInterface {
 			'markerEmbedded' => false,
 		];
 
-		$this->persistSession(session: $session);
-
-		return [
-			'success' => true,
-			'externalId' => $externalId,
-			'message' => 'Native SES signing session created',
-		];
-
-	}//end initiateSigning()
+	}//end newSession()
 
 	/**
 	 * Check status of a native signing session
@@ -510,18 +526,7 @@ class NativeSigningProvider implements SigningProviderInterface {
 
 		[$register, $schema] = $this->resolveSessionRegisterSchema();
 
-		$uuid = null;
-		// Preserve OR uuid when updating an existing session row.
-		if (isset($session['externalId']) === true) {
-			$existing = $this->loadRawSessionByExternalId(externalId: (string)$session['externalId']);
-			if ($existing !== null) {
-				if (isset($existing['uuid']) === true) {
-					$uuid = (string)$existing['uuid'];
-				} elseif (isset($existing['id']) === true) {
-					$uuid = (string)$existing['id'];
-				}
-			}
-		}
+		$uuid = $this->existingSessionUuid(session: $session);
 
 		// When updating an existing session row, embed the OR uuid in the
 		// object data so the canonical ObjectService::saveObject(object:,
@@ -538,6 +543,32 @@ class NativeSigningProvider implements SigningProviderInterface {
 		);
 
 	}//end persistSession()
+
+	/**
+	 * The OR uuid of the stored row for a session, so a save updates it.
+	 *
+	 * @param array<string, mixed> $session The session data
+	 *
+	 * @return string|null The uuid (or id) of the existing row; null for a new session
+	 */
+	private function existingSessionUuid(array $session): ?string {
+		if (isset($session['externalId']) === false) {
+			return null;
+		}
+
+		$existing = $this->loadRawSessionByExternalId(externalId: (string)$session['externalId']);
+		if ($existing === null) {
+			return null;
+		}
+
+		$uuid = $existing['uuid'] ?? $existing['id'] ?? null;
+		if ($uuid === null) {
+			return null;
+		}
+
+		return (string)$uuid;
+
+	}//end existingSessionUuid()
 
 	/**
 	 * Load a session by externalId, throwing if missing

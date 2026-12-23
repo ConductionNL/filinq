@@ -93,13 +93,7 @@ class FieldPlacementRenderer {
 		$pages = $this->pageCount(pdf: $pdf);
 		$document->setSourceFile((new PdfStreamReaderFactory())->fromString(content: $pdf));
 
-		foreach ($placements as $placement) {
-			if ((int) $placement['page'] > $pages) {
-				throw new RuntimeException(
-					'A field is placed on page ' . $placement['page'] . ' of a document with ' . $pages . ' pages'
-				);
-			}
-		}
+		$this->assertPagesExist(placements: $placements, pages: $pages);
 
 		for ($page = 1; $page <= $pages; $page++) {
 			$template = $document->importPage($page);
@@ -109,12 +103,8 @@ class FieldPlacementRenderer {
 
 			foreach ($placements as $placement) {
 				if ((int) $placement['page'] === $page) {
-					$this->drawField(
-						document: $document,
-						placement: $placement,
-						size: $size,
-						text: $this->fieldText(placement: $placement, signers: $signers, timestamp: $timestamp)
-					);
+					$text = $this->fieldText(placement: $placement, signers: $signers, timestamp: $timestamp);
+					$this->drawField(document: $document, placement: $placement, size: $size, text: $text);
 				}
 			}
 		}
@@ -122,6 +112,27 @@ class FieldPlacementRenderer {
 		return $document->Output('S');
 
 	}//end render()
+
+	/**
+	 * Refuse a placement that names a page the document does not have.
+	 *
+	 * @param array<int, array<string, mixed>> $placements The field placements.
+	 * @param int $pages The page count of the document.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When a placement is beyond the last page.
+	 */
+	private function assertPagesExist(array $placements, int $pages): void {
+		foreach ($placements as $placement) {
+			if ((int) $placement['page'] > $pages) {
+				throw new RuntimeException(
+					'A field is placed on page ' . $placement['page'] . ' of a document with ' . $pages . ' pages'
+				);
+			}
+		}
+
+	}//end assertPagesExist()
 
 	/**
 	 * The text a field shows.

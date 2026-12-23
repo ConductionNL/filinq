@@ -274,24 +274,35 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 			);
 			throw $e;
 		} catch (Throwable $e) {
-			// A failed cancellation is recorded AS FAILED. "Attempted, provider
-			// refused, request still live" is the record that stops someone later
-			// concluding the document was withdrawn when it was not.
-			$this->recordAttempt(
-				uid: $uid,
-				requestId: $requestId,
-				outcome: 'failed',
-				detail: $e->getMessage()
-			);
-			throw new RuntimeException(
-				'The signing request could not be withdrawn: ' . $e->getMessage()
-				. ' It is still live and its signatories can still sign.',
-				0,
-				$e
-			);
+			throw $this->failedWithdrawal(uid: $uid, requestId: $requestId, cause: $e);
 		}//end try
 
 	}//end withdrawAtProvider()
+
+	/**
+	 * Record a failed withdrawal and build the exception that tells the caller.
+	 *
+	 * A failed cancellation is recorded AS FAILED. "Attempted, provider refused,
+	 * request still live" is the record that stops someone later concluding the
+	 * document was withdrawn when it was not.
+	 *
+	 * @param string $uid The acting user id.
+	 * @param string $requestId The request record id.
+	 * @param Throwable $cause What the provider raised.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 */
+	private function failedWithdrawal(string $uid, string $requestId, Throwable $cause): RuntimeException {
+		$this->recordAttempt(uid: $uid, requestId: $requestId, outcome: 'failed', detail: $cause->getMessage());
+
+		return new RuntimeException(
+			'The signing request could not be withdrawn: ' . $cause->getMessage()
+			. ' It is still live and its signatories can still sign.',
+			0,
+			$cause
+		);
+
+	}//end failedWithdrawal()
 
 	/**
 	 * The provider's reference for the request.
