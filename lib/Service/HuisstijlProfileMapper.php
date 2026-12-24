@@ -68,7 +68,7 @@ class HuisstijlProfileMapper implements ManagedHuisstijlInterface {
 		$footer = $this->arrayOf(value: ($profile['footer'] ?? null));
 		$lines = $this->footerLines(footer: $footer);
 		$tokenSetId = $this->stringOf(value: ($tokenSet['id'] ?? null));
-		$name = $this->nameOf(profile: $profile, tokenSet: $tokenSet, tokenSetId: $tokenSetId);
+		$name = ($this->nameOf(profile: $profile, tokenSet: $tokenSet) ?? $tokenSetId);
 
 		$logo = $this->urlOf(asset: ($profile['logo'] ?? null));
 		$primary = $this->stringOrNull(value: ($this->arrayOf(value: ($profile['colours'] ?? null))['primary'] ?? null));
@@ -126,20 +126,19 @@ class HuisstijlProfileMapper implements ManagedHuisstijlInterface {
 	/**
 	 * The house style's name: the token set's, else the organisation's, else the token set id.
 	 *
-	 * @param array<string, mixed> $profile    The profile.
-	 * @param array<string, mixed> $tokenSet   The profile's token set.
-	 * @param string               $tokenSetId The token set id.
+	 * @param array<string, mixed> $profile  The profile.
+	 * @param array<string, mixed> $tokenSet The profile's token set.
 	 *
-	 * @return string The name.
+	 * @return string|null The name, null when neither the token set nor the organisation has one.
 	 */
-	private function nameOf(array $profile, array $tokenSet, string $tokenSetId): string {
+	private function nameOf(array $profile, array $tokenSet): ?string {
 		$name = $this->stringOf(value: ($tokenSet['name'] ?? null));
 		if ($name === '') {
 			$name = $this->stringOf(value: ($profile['organisation'] ?? null));
 		}
 
 		if ($name === '') {
-			return $tokenSetId;
+			return null;
 		}
 
 		return $name;

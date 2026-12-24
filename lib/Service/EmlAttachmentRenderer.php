@@ -185,18 +185,10 @@ class EmlAttachmentRenderer {
 	 * @return string The HTML.
 	 */
 	private function dividerHtml(array $divider): string {
-		$data = [
-			'index' => $divider['index'],
-			'filename' => $divider['filename'],
-			'mimeType' => $divider['mimeType'],
-			'size' => $divider['size'],
-			'variant' => $divider['variant'],
-		];
-
 		try {
 			return $this->templateRenderer->renderTemplate(
 				templateContent: $this->templateLoader->load(name: $this->dividerTemplate()),
-				data: $data
+				data: $divider
 			);
 		} catch (Throwable $e) {
 			return '<p>Bijlage ' . $divider['index'] . ': ' . htmlspecialchars($divider['filename'], ENT_QUOTES, 'UTF-8') . '</p>';

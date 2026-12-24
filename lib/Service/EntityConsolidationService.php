@@ -144,7 +144,7 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 		$threshold = $this->getHighConfidenceThreshold();
 
 		foreach ($result as $index => $entity) {
-			$result[$index] = $this->enriched(entity: $entity, suggestedBases: $suggestedBases, threshold: $threshold);
+			$result[$index] = $this->enriched(entity: $entity, batch: ['suggestedBases' => $suggestedBases, 'threshold' => $threshold]);
 		}
 
 		return $result;
@@ -154,13 +154,12 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 	 * Add the prohibition hint, standing-consent hint and suggested bases to one entity.
 	 *
 	 * @param array<string, mixed> $entity Consolidated entity entry.
-	 * @param mixed $suggestedBases The batch's suggested bases.
-	 * @param float $threshold High-confidence threshold (inclusive).
+	 * @param array{suggestedBases: mixed, threshold: float} $batch The batch's suggested bases and the high-confidence threshold (inclusive).
 	 *
 	 * @return array<string, mixed> The enriched entity; a standing consent excludes it.
 	 */
-	private function enriched(array $entity, mixed $suggestedBases, float $threshold): array {
-		$entity['prohibitionMatch'] = $this->computeProhibitionMatch(entity: $entity, threshold: $threshold);
+	private function enriched(array $entity, array $batch): array {
+		$entity['prohibitionMatch'] = $this->computeProhibitionMatch(entity: $entity, threshold: $batch['threshold']);
 		$entity['standingConsentMatch'] = $this->computeStandingConsentMatch(
 			entity: $entity,
 			prohibitionMatch: $entity['prohibitionMatch']
@@ -169,7 +168,7 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 			$entity['included'] = false;
 		}
 
-		$entity['suggestedBases'] = $suggestedBases;
+		$entity['suggestedBases'] = $batch['suggestedBases'];
 
 		return $entity;
 
