@@ -342,7 +342,6 @@ class SigningExpirationJob extends TimedJob {
 	 * @return SigningAuditEvent The event.
 	 */
 	private function expiredEvent(array $request, array $sweep): SigningAuditEvent {
-		/** @var DateTimeImmutable $now */
 		$now     = $sweep['now'];
 		$subject = new SigningAuditSubject(
 			id: (string)($request['id'] ?? $request['uuid'] ?? ''),
