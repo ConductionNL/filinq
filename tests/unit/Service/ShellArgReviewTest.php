@@ -37,6 +37,7 @@ use Psr\Log\NullLogger;
  * @preserveGlobalState disabled
  *
  * @covers \OCA\Filinq\Service\TesseractCommand
+ * @uses \OCA\Filinq\Service\OcrSettings
  * @covers \OCA\Filinq\Service\OcrService
  * @uses \OCA\Filinq\Service\SessionUserFile
  */
