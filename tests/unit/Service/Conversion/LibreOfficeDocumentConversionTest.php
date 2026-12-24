@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend
+ * @uses   \OCA\Filinq\Service\Conversion\SofficeRefusals
  * @uses   \OCA\Filinq\Service\Conversion\SofficeExport
  * @uses   \OCA\Filinq\Service\Conversion\SofficeCommand
  * @uses   \OCA\Filinq\Exception\ConversionFailedException

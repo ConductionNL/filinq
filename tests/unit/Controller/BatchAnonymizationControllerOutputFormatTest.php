@@ -43,12 +43,12 @@ class BatchAnonymizationControllerOutputFormatTest extends TestCase {
 	 * @return void
 	 */
 	public function testBatchValidOutputFormatsContainsPdfOnly(): void {
-		$content = file_get_contents(__DIR__ . '/../../../lib/Controller/BatchAnonymizationController.php');
+		$content = file_get_contents(__DIR__ . '/../../../lib/Controller/Support/BatchRunChoices.php');
 
 		$this->assertStringContainsString(
-			'self::VALID_OUTPUT_FORMATS',
+			'OutputFormatChoice::VALID_OUTPUT_FORMATS',
 			$content,
-			'Batch controller must expose a VALID_OUTPUT_FORMATS allow-list'
+			'Batch run choices must name the VALID_OUTPUT_FORMATS allow-list'
 		);
 		$this->assertMatchesRegularExpression(
 			"/'pdf-only'\\s*,\\s*'pdf'\\s*,\\s*'preserve'/",

@@ -272,7 +272,7 @@ anonymisation must apply every prohibition and standing consent).
 | `Service/Signing/SignerRecordWriter.php` | 1 | Creates the signer records of a request `createRequest` has just created for its authenticated initiator. Creates are owned by the system. |
 | `Service/Signing/RequestCancellation.php` | 1 | The fallback save when OpenRegister has no lifecycle engine, after `cancelRequest` read the request and the controller admitted only the initiator or an admin. Marking each still-PENDING signer record CANCELLED goes through `SigningRecordReader::settleIfPending` (see its row). |
 | `Service/Signing/NativeSigningProvider.php` | 2 | Reads and writes the `signingSession` of a sign act that `SigningService` already authorised. |
-| `Service/Signing/LibreSignCompletion.php` | 4 | Background sync of LibreSign requests; no user session to check against, and it only moves a request to the state LibreSign reports. |
+| `Service/Signing/LibreSignCompletion.php` | 3 | Background sync of LibreSign requests; no user session to check against, and it only moves a request to the state LibreSign reports. |
 | `Service/Signing/GuardianConsentGuard.php` | 1 | Reads the signer record a guardian entry points at, inside an authorised create or sign. |
 | `Service/SignerAuth/PhoneCodeProvider.php` | 1 | Reads the phone number on the signer record of the act it sends a code for, refuses a record of another request, and returns neither the number nor the code. |
 | `Service/SigningAuditService.php` | 1 | Reads the signing request only to bind an audit entry to it. |

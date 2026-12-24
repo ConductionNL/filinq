@@ -547,7 +547,7 @@ class ProhibitionGateService {
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
 	 */
-	private function skipFailedMatch(Throwable $e, array $entity, bool $failClosed): ?array {
+	private function skipFailedMatch(Throwable $e, array $entity, bool $failClosed): null {
 		if ($failClosed === true) {
 			$this->logger->warning(
 				'ProhibitionGate: matchProhibitionHint threw — failing closed',
