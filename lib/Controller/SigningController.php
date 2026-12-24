@@ -462,12 +462,7 @@ class SigningController extends Controller {
 			$result = $this->services->audit->getAuditTrail(signingRequestId: $id);
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = $this->missingRecordAnswer(exception: $e);
-			if ($missing !== null) {
-				return $missing;
-			}
-
-			return $this->errorResponse(message: 'Failed to get audit trail', exception: $e);
+			return $this->missingRecordAnswer(exception: $e) ?? $this->errorResponse(message: 'Failed to get audit trail', exception: $e);
 		}//end try
 
 	}//end getAudit()
@@ -487,12 +482,9 @@ class SigningController extends Controller {
 	 * @return bool True for an admin, or when the request is visible to the caller.
 	 */
 	private function mayReadAudit(string $uid, string $id): bool {
-		if ($this->groupManager->isAdmin($uid) === true) {
-			return true;
-		}
-
-		// Non-admin branch only, so the read is always scoped to $uid.
-		return $this->services->signing->getRequest(requestId: $id, callerUserId: $uid) !== null;
+		// The request read runs for a non-admin only, so it is always scoped to $uid.
+		return $this->groupManager->isAdmin($uid) === true
+			|| $this->services->signing->getRequest(requestId: $id, callerUserId: $uid) !== null;
 
 	}//end mayReadAudit()
 
