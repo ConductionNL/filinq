@@ -109,6 +109,32 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 		string $reasonTemplate = '',
 		?string $declaredBy = null,
 	): array {
+		$states = $this->declaredStates(declaringApp: $declaringApp, typeReference: $typeReference, finalStates: $finalStates);
+
+		$existing = $this->find(declaringApp: $declaringApp, typeReference: $typeReference, documentRole: $documentRole);
+
+		$record = compact('declaringApp', 'typeReference', 'documentRole', 'reasonTemplate') + [
+			'finalStates' => $states,
+			'declaredBy' => (string)$declaredBy,
+			'declaredAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+		];
+
+		return $this->store(record: $record, existing: $existing);
+
+	}//end declareRule()
+
+	/**
+	 * The states of a declaration, after checking it names an app, a type and a final state.
+	 *
+	 * @param string            $declaringApp  The app that declares the rule.
+	 * @param string            $typeReference The record type it is about.
+	 * @param array<int, mixed> $finalStates   The declared states.
+	 *
+	 * @return array<int, string> The trimmed, non-empty states.
+	 *
+	 * @throws RuntimeException When the declaration is incomplete.
+	 */
+	private function declaredStates(string $declaringApp, string $typeReference, array $finalStates): array {
 		if (trim($declaringApp) === '' || trim($typeReference) === '') {
 			throw new RuntimeException(
 				message: 'A finality declaration names the app that made it and the record type it is about.'
@@ -122,21 +148,9 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 			);
 		}
 
-		$existing = $this->find(declaringApp: $declaringApp, typeReference: $typeReference, documentRole: $documentRole);
+		return $states;
 
-		$record = [
-			'declaringApp' => $declaringApp,
-			'typeReference' => $typeReference,
-			'finalStates' => $states,
-			'documentRole' => $documentRole,
-			'reasonTemplate' => $reasonTemplate,
-			'declaredBy' => (string)$declaredBy,
-			'declaredAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-		];
-
-		return $this->store(record: $record, existing: $existing);
-
-	}//end declareRule()
+	}//end declaredStates()
 
 	/**
 	 * The trimmed, non-empty states of a declaration.
