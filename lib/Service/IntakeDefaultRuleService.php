@@ -100,24 +100,12 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
 	 */
 	public function match(string $channel, string $sender): ?array {
-		$candidates = [];
-		foreach ($this->rules() as $rule) {
-			if (($rule['active'] ?? true) === false) {
-				continue;
-			}
-
-			$ruleChannel = trim((string)($rule['channel'] ?? ''));
-			if ($ruleChannel !== '' && $ruleChannel !== $channel) {
-				continue;
-			}
-
-			$pattern = trim((string)($rule['senderPattern'] ?? ''));
-			if ($pattern !== '' && stripos($sender, $pattern) === false) {
-				continue;
-			}
-
-			$candidates[] = $rule;
-		}//end foreach
+		$candidates = array_values(
+			array_filter(
+				$this->rules(),
+				fn (array $rule): bool => $this->appliesTo(rule: $rule, channel: $channel, sender: $sender)
+			)
+		);
 
 		if ($candidates === []) {
 			return null;
@@ -131,6 +119,24 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 		return $candidates[0];
 
 	}//end match()
+
+	/**
+	 * Whether a rule is active and its channel and sender pattern accept this document.
+	 *
+	 * @param array<string, mixed> $rule The rule under test.
+	 * @param string $channel The channel the document came through.
+	 * @param string $sender The sender, as the channel reported it.
+	 *
+	 * @return bool True when the rule is a candidate for the document.
+	 */
+	private function appliesTo(array $rule, string $channel, string $sender): bool {
+		$ruleChannel = trim((string)($rule['channel'] ?? ''));
+		$pattern = trim((string)($rule['senderPattern'] ?? ''));
+
+		return ($rule['active'] ?? true) !== false
+			&& ($ruleChannel === '' || $ruleChannel === $channel)
+			&& ($pattern === '' || stripos($sender, $pattern) !== false);
+	}//end appliesTo()
 
 	/**
 	 * Stamp one arriving document with the rule that matches it.
