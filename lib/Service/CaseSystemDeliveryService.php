@@ -193,7 +193,10 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		}
 
 		try {
-			return $this->deliverGenerated(outcome: $outcome, document: $document, destination: $destination, generation: $generation);
+			return $this->deliverGenerated(
+				outcome: $outcome,
+				generated: ['document' => $document, 'destination' => $destination, 'generation' => $generation]
+			);
 		} catch (Throwable $e) {
 			$outcome['warnings'][] = self::NOT_RECORDED . $e->getMessage();
 		}
@@ -205,14 +208,13 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	/**
 	 * Deliver a stored generated document and link the delivery on its entry.
 	 *
-	 * @param array<string, mixed> $outcome     The outcome so far.
-	 * @param array<string, mixed> $document    The generatedDocument row.
-	 * @param array<string, mixed> $destination The matching destination.
-	 * @param array<string, mixed> $generation  `stored`, `options` and `format` of the generation.
+	 * @param array<string, mixed> $outcome   The outcome so far.
+	 * @param array<string, mixed> $generated `document` (the generatedDocument row), `destination` (the matching destination) and `generation` (`stored`, `options` and `format`).
 	 *
 	 * @return array<string, mixed> The outcome with the delivery and the linked entry.
 	 */
-	private function deliverGenerated(array $outcome, array $document, array $destination, array $generation): array {
+	private function deliverGenerated(array $outcome, array $generated): array {
+		['document' => $document, 'destination' => $destination, 'generation' => $generation] = $generated;
 		$stored   = (array) ($generation['stored'] ?? []);
 		$options  = (array) ($generation['options'] ?? []);
 		$delivery = $this->deliver(

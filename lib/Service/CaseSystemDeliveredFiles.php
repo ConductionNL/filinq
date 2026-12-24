@@ -113,11 +113,7 @@ class CaseSystemDeliveredFiles implements CaseSystemDeliveredFilesInterface {
 	 * @return int|null The file id, or null when the row is not a written-back delivery.
 	 */
 	private function deliveredFileId(mixed $entry): ?int {
-		$row = $entry;
-		if (is_object($entry) === true && method_exists($entry, 'jsonSerialize') === true) {
-			$row = $entry->jsonSerialize();
-		}
-
+		$row = $this->rowOf(entry: $entry);
 		if (is_array($row) === false
 			|| ($row['deliveryStatus'] ?? null) !== self::WRITTEN_BACK
 			|| is_numeric($row['fileId'] ?? null) === false
@@ -128,4 +124,20 @@ class CaseSystemDeliveredFiles implements CaseSystemDeliveredFilesInterface {
 		return (int)$row['fileId'];
 
 	}//end deliveredFileId()
+
+	/**
+	 * One returned delivery as a plain row.
+	 *
+	 * @param mixed $entry A delivery object or row as the query returned it.
+	 *
+	 * @return mixed The row, serialised when the entry is an object that can be.
+	 */
+	private function rowOf(mixed $entry): mixed {
+		if (is_object($entry) === true && method_exists($entry, 'jsonSerialize') === true) {
+			return $entry->jsonSerialize();
+		}
+
+		return $entry;
+
+	}//end rowOf()
 }//end class
