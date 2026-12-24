@@ -372,17 +372,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 * @throws RuntimeException 404 when there is no such delivery, 409 when it is not failed.
 	 */
 	private function failedDelivery(string $id): array {
-		$row = null;
-		if ($id !== '') {
-			$row = $this->destinationMatch->rowOf(
-				entry: $this->objects->resolve()->find(
-					id: $id,
-					options: new ObjectFindOptions(register: self::REGISTER, schema: self::DELIVERY_SCHEMA),
-					_rbac: false
-				)
-			);
-		}
-
+		$row = $this->deliveryRow(id: $id);
 		if ($row === null) {
 			throw new RuntimeException(self::NOT_FOUND, 404);
 		}
@@ -394,6 +384,28 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		return $row;
 
 	}//end failedDelivery()
+
+	/**
+	 * The stored delivery record with this id, or null when the id is empty or unknown.
+	 *
+	 * @param string $id The delivery record's id.
+	 *
+	 * @return array<string, mixed>|null The delivery record.
+	 */
+	private function deliveryRow(string $id): ?array {
+		if ($id === '') {
+			return null;
+		}
+
+		return $this->destinationMatch->rowOf(
+			entry: $this->objects->resolve()->find(
+				id: $id,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: self::DELIVERY_SCHEMA),
+				_rbac: false
+			)
+		);
+
+	}//end deliveryRow()
 
 	/**
 	 * Who generated the document, when, and in which mime type (design D6).
