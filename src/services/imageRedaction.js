@@ -281,27 +281,43 @@ function unit(value) {
  * @return {{page: number, x: number, y: number, w: number, h: number}|null} The rectangle.
  */
 function placeBox(box) {
+	const page = pageOf(box)
+	const x = unit(box?.x)
+	const y = unit(box?.y)
+	const w = unit(box?.w)
+	const h = unit(box?.h)
+	if (page === null || [x, y, w, h].includes(null)) {
+		return null
+	}
+	return clippedBox(page, { x, y, w: Math.min(w, 1 - x), h: Math.min(h, 1 - y) })
+}
+
+/**
+ * The page a box sits on (a whole number from 1), or null.
+ *
+ * @param {unknown} box The box.
+ * @return {number|null} The page.
+ */
+function pageOf(box) {
 	if (!box || typeof box !== 'object') {
 		return null
 	}
 	const page = Number(box.page)
-	const x = unit(box.x)
-	const y = unit(box.y)
-	const w = unit(box.w)
-	const h = unit(box.h)
-	if (
-		Number.isInteger(page) === false
-		|| page < 1
-		|| [x, y, w, h].includes(null)
-	) {
+	return Number.isInteger(page) && page >= 1 ? page : null
+}
+
+/**
+ * A rectangle clipped to the page, or null when nothing of it is left.
+ *
+ * @param {number} page The page.
+ * @param {{x: number, y: number, w: number, h: number}} rect The clipped rectangle.
+ * @return {{page: number, x: number, y: number, w: number, h: number}|null} The rectangle.
+ */
+function clippedBox(page, rect) {
+	if (rect.w <= 0 || rect.h <= 0) {
 		return null
 	}
-	const width = Math.min(w, 1 - x)
-	const height = Math.min(h, 1 - y)
-	if (width <= 0 || height <= 0) {
-		return null
-	}
-	return { page, x, y, w: width, h: height }
+	return { page, ...rect }
 }
 
 /**
@@ -320,21 +336,27 @@ export function regionOverlays(entities) {
 	if (!Array.isArray(entities)) {
 		return []
 	}
-	const overlays = []
-	entities.forEach((entity, index) => {
-		if (!isImageEntity(entity) || !Array.isArray(entity.boxes)) {
-			return
-		}
-		const state = entity._decisionSkip === true ? 'keep' : 'redact'
-		const type = String(entity.type || '')
-		for (const box of entity.boxes) {
-			const placed = placeBox(box)
-			if (placed !== null) {
-				overlays.push({ index, ...placed, type, state })
-			}
-		}
-	})
-	return overlays
+	return entities.flatMap(entityOverlays)
+}
+
+/**
+ * The overlays of one entity row: one per box that can be placed, none for a
+ * row that did not come from an image.
+ *
+ * @param {object} entity The entity row.
+ * @param {number} index The row's index in the entity list.
+ * @return {Array<object>} The overlays.
+ */
+function entityOverlays(entity, index) {
+	if (!isImageEntity(entity) || !Array.isArray(entity.boxes)) {
+		return []
+	}
+	const state = entity._decisionSkip === true ? 'keep' : 'redact'
+	const type = String(entity.type || '')
+	return entity.boxes
+		.map(placeBox)
+		.filter((placed) => placed !== null)
+		.map((placed) => ({ index, ...placed, type, state }))
 }
 
 /**
