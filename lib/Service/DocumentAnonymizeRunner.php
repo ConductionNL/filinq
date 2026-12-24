@@ -194,14 +194,14 @@ class DocumentAnonymizeRunner {
 			$node = $fileService->getFileById($fileId);
 			$mappedEntities = $this->entityDetection->mapEntitiesForAnonymization($entities);
 
-			$context = $this->runContext(fileId: $fileId, node: $node, mappedEntities: $mappedEntities, options: $options);
+			$context = $this->runContext(source: ['sourceNode' => $node, 'fileId' => $fileId, 'redactedValues' => $mappedEntities], options: $options);
 
 			// EML branch (eml-pdf-assembly): OR's anonymizeDocument() THROWS on
 			// message/rfc822, so EML is routed to OR's dedicated anonymise-EML
 			// API and assembled into a PDF/A-3b instead of taking the standard
 			// path below. See EmlAnonymizationService.
 			if ($this->emlAnonymizer->isEmlInput(node: $node) === true) {
-				return $this->anonymizeEml(fileService: $fileService, context: $context, mappedEntities: $mappedEntities, options: $options);
+				return $this->anonymizeEml(fileService: $fileService, run: compact('context', 'options'));
 			}
 
 			return $this->anonymizeStandardDocument(
@@ -226,17 +226,24 @@ class DocumentAnonymizeRunner {
 	/**
 	 * Anonymise an EML message through OR's dedicated API and assemble it into a PDF/A-3b.
 	 *
-	 * @param mixed                $fileService    OR's file service.
-	 * @param array<string, mixed> $context        The run context.
-	 * @param array<int, mixed>    $mappedEntities The entities to redact.
-	 * @param array<string, mixed> $options        The run options.
+	 * @param mixed                                                         $fileService OR's file service.
+	 * @param array{context: array<string, mixed>, options: array<string, mixed>} $run         The run context, whose
+	 *                                                                                         `redactedValues` are the
+	 *                                                                                         entities to redact, and
+	 *                                                                                         the run options.
 	 *
 	 * @return array<string, mixed> The result of the run.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
-	private function anonymizeEml(mixed $fileService, array $context, array $mappedEntities, array $options): array {
-		$request = new EmlAnonymizeRequest(fileId: $context['fileId'], node: $context['sourceNode'], mappedEntities: $mappedEntities, options: $options);
+	private function anonymizeEml(mixed $fileService, array $run): array {
+		$context = $run['context'];
+		$request = new EmlAnonymizeRequest(
+			fileId: $context['fileId'],
+			node: $context['sourceNode'],
+			mappedEntities: $context['redactedValues'],
+			options: $run['options']
+		);
 		$eml     = $this->emlAnonymizer->anonymize(request: $request, fileService: $fileService);
 
 		$context['anonymisedNode'] = $eml['node'];
@@ -249,21 +256,18 @@ class DocumentAnonymizeRunner {
 	/**
 	 * What the rest of the run reads: the source, the values to redact and the run's options.
 	 *
-	 * @param int                  $fileId         The source file.
-	 * @param mixed                $node           The source node.
-	 * @param array<int, mixed>    $mappedEntities The entities mapped for anonymisation.
-	 * @param array<string, mixed> $options        The run's options.
+	 * @param array{sourceNode: mixed, fileId: int, redactedValues: array<int, mixed>} $source  The source node, the
+	 *                                                                                  source file and the
+	 *                                                                                  entities mapped for
+	 *                                                                                  anonymisation.
+	 * @param array<string, mixed>                                                     $options The run's options.
 	 *
 	 * @return array<string, mixed> The run context.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
-	private function runContext(int $fileId, mixed $node, array $mappedEntities, array $options): array {
-		return [
-			'appendBasisSummary' => $options['appendBasisSummary'],
-			'sourceNode' => $node,
-			'fileId' => $fileId,
-			'redactedValues' => $mappedEntities,
+	private function runContext(array $source, array $options): array {
+		return ['appendBasisSummary' => $options['appendBasisSummary']] + $source + [
 			'outputMode' => (string)($options['outputFormat'] ?? ''),
 			'reversible' => (($options['reversible'] ?? false) === true),
 			'scope' => (string)($options['scope'] ?? 'document'),
