@@ -672,18 +672,33 @@ class TemplateService implements TemplateServiceInterface {
 			'category' => $original['category'] ?? '',
 			'tags' => $original['tags'] ?? [],
 		];
-		// An office template's copy points at the same source file: sources are
-		// stored once per checksum and never change, so the copy and the original
-		// can each be edited without touching the other's file.
+
+		return array_merge($copy, self::officeFieldsOf(original: $original));
+
+	}//end copyOf()
+
+	/**
+	 * The office source fields a template's copy keeps, those the original has set.
+	 *
+	 * An office template's copy points at the same source file: sources are
+	 * stored once per checksum and never change, so the copy and the original
+	 * can each be edited without touching the other's file.
+	 *
+	 * @param array<string, mixed> $original The template copied.
+	 *
+	 * @return array<string, mixed> The office fields to copy.
+	 */
+	private static function officeFieldsOf(array $original): array {
+		$fields = [];
 		foreach (self::OFFICE_FIELDS as $officeField) {
 			if (array_key_exists($officeField, $original) === true && $original[$officeField] !== null) {
-				$copy[$officeField] = $original[$officeField];
+				$fields[$officeField] = $original[$officeField];
 			}
 		}
 
-		return $copy;
+		return $fields;
 
-	}//end copyOf()
+	}//end officeFieldsOf()
 
 	/**
 	 * Acquire an edit lock on a template

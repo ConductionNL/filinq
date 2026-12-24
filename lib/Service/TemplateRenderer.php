@@ -212,15 +212,7 @@ class TemplateRenderer {
 		$loader = new ArrayLoader(templates: ['document' => $templateContent]);
 		$twig = new Environment(loader: $loader, options: ['strict_variables' => false]);
 
-		$policy = new SecurityPolicy(
-			allowedTags: self::ALLOWED_TAGS,
-			allowedFilters: self::ALLOWED_FILTERS,
-			allowedMethods: [],
-			allowedProperties: [],
-			allowedFunctions: self::ALLOWED_FUNCTIONS
-		);
-		$sandbox = new SandboxExtension(policy: $policy, sandboxed: true);
-		$twig->addExtension(extension: $sandbox);
+		$twig->addExtension(extension: self::sandbox());
 		$twig->addFunction(function: $this->buildChartFunction(huisstijl: $huisstijl));
 		$twig->addFunction(function: $this->buildDataTableFunction());
 		$twig->addFunction(function: $this->buildImageFunction());
@@ -228,6 +220,24 @@ class TemplateRenderer {
 		return $twig;
 
 	}//end sandboxedTwig()
+
+	/**
+	 * The sandbox every template renders in: only the allowed tags, filters and functions, no methods or properties.
+	 *
+	 * @return SandboxExtension The sandbox, on for every template.
+	 */
+	private static function sandbox(): SandboxExtension {
+		$policy = new SecurityPolicy(
+			allowedTags: self::ALLOWED_TAGS,
+			allowedFilters: self::ALLOWED_FILTERS,
+			allowedMethods: [],
+			allowedProperties: [],
+			allowedFunctions: self::ALLOWED_FUNCTIONS
+		);
+
+		return new SandboxExtension(policy: $policy, sandboxed: true);
+
+	}//end sandbox()
 
 	/**
 	 * Generation warnings recorded by `chart()`/`data_table()` during the
