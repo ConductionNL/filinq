@@ -354,18 +354,12 @@ class DocumentController extends Controller {
 	 */
 	private function bulkRefusal(): ?JSONResponse {
 		if (empty($this->request->getParam('templateId')) === true) {
-			return new JSONResponse(
-				data: ['error' => $this->feedback->l10n->t('templateId is required')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->error(message: $this->feedback->l10n->t('templateId is required'), status: Http::STATUS_BAD_REQUEST);
 		}
 
 		$objectIds = $this->request->getParam('objectIds', []);
 		if (empty($objectIds) === true || is_array($objectIds) === false) {
-			return new JSONResponse(
-				data: ['error' => $this->feedback->l10n->t('objectIds is required and must be an array')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->error(message: $this->feedback->l10n->t('objectIds is required and must be an array'), status: Http::STATUS_BAD_REQUEST);
 		}
 
 		return null;
@@ -429,18 +423,12 @@ class DocumentController extends Controller {
 			$status = $this->documentSvc->getJobStatus(jobId: $jobId);
 
 			if ($status === null) {
-				return new JSONResponse(
-					data: ['error' => $this->feedback->l10n->t('Job not found')],
-					statusCode: Http::STATUS_NOT_FOUND
-				);
+				return $this->error(message: $this->feedback->l10n->t('Job not found'), status: Http::STATUS_NOT_FOUND);
 			}
 
 			$jobUserId = (string)($status['options']['userId'] ?? '');
 			if ($jobUserId !== '' && $jobUserId !== $user->getUID()) {
-				return new JSONResponse(
-					data: ['error' => $this->feedback->l10n->t('Access denied')],
-					statusCode: Http::STATUS_FORBIDDEN
-				);
+				return $this->error(message: $this->feedback->l10n->t('Access denied'), status: Http::STATUS_FORBIDDEN);
 			}
 
 			$status['jobId'] = $jobId;
@@ -451,6 +439,19 @@ class DocumentController extends Controller {
 		}//end try
 
 	}//end jobStatus()
+
+	/**
+	 * An error response with a translated message and a status.
+	 *
+	 * @param string $message The translated error message.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse The error response.
+	 */
+	private function error(string $message, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: $status);
+
+	}//end error()
 
 	/**
 	 * Parse and validate the generate request parameters.
@@ -464,10 +465,7 @@ class DocumentController extends Controller {
 		$filename = $this->request->getParam('filename', 'document');
 
 		if (empty($templateId) === true) {
-			return new JSONResponse(
-				data: ['error' => $this->feedback->l10n->t('templateId is required')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->error(message: $this->feedback->l10n->t('templateId is required'), status: Http::STATUS_BAD_REQUEST);
 		}
 
 		return [

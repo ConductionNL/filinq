@@ -114,14 +114,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 		// Before composing anything: an unresolvable key leaves no artifact at all.
 		$key = $this->keys->resolve(certificate: $certificate);
 
-		$seal = [
-			'documentName' => $documentName,
-			'sealType' => $sealType,
-			'verificationCode' => $this->verificationCode(),
-			'sealedAt' => $now->format(DateTimeInterface::ATOM),
-			'sealedBy' => $userId,
-			'anonymizationLinkId' => $anonymizationLinkId,
-		];
+		$seal = $this->sealFields(documentName: $documentName, sealType: $sealType, userId: $userId, now: $now, anonymizationLinkId: $anonymizationLinkId);
 		$sealed = $this->stamped(pdf: $pdf, seal: $seal + ['organisation' => $certificate->organisation]);
 
 		$hash = hash('sha256', $sealed);
@@ -363,6 +356,29 @@ class WaarmerkService implements WaarmerkServiceInterface {
 		return hash_equals(substr(hash('sha256', $parts[1]), 0, 4), $parts[2]);
 
 	}//end isWellFormedCode()
+
+	/**
+	 * The seal's fields before the document hash and signature are known.
+	 *
+	 * @param string            $documentName        The document name.
+	 * @param string            $sealType            The seal type.
+	 * @param string            $userId              Who seals it.
+	 * @param DateTimeInterface $now                 The sealing time.
+	 * @param string|null       $anonymizationLinkId The anonymisation link, if any.
+	 *
+	 * @return array<string, mixed> The seal fields.
+	 */
+	private function sealFields(string $documentName, string $sealType, string $userId, DateTimeInterface $now, ?string $anonymizationLinkId): array {
+		return [
+			'documentName' => $documentName,
+			'sealType' => $sealType,
+			'verificationCode' => $this->verificationCode(),
+			'sealedAt' => $now->format(DateTimeInterface::ATOM),
+			'sealedBy' => $userId,
+			'anonymizationLinkId' => $anonymizationLinkId,
+		];
+
+	}//end sealFields()
 
 	/**
 	 * A new high-entropy code: a UUIDv4 and a 4-hex check part.

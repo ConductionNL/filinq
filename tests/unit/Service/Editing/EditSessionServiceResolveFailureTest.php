@@ -38,6 +38,7 @@ use RuntimeException;
  * A storage failure while resolving the file is reported with the file id and the cause.
  *
  * @covers \OCA\Filinq\Service\Editing\EditSessionService
+ * @uses   \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
  * @uses   \OCA\Filinq\Service\Editing\AgentFileRequest
  * @uses   \OCA\Filinq\Service\Editing\DocumentCodecs
  * @uses   \OCA\Filinq\Service\Editing\GuardedWriter

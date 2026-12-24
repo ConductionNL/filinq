@@ -98,12 +98,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 		$file = $this->resolveFile(fileId: $fileId);
 		$existing = $this->repository->findCurrent(fileId: $fileId);
 
-		if ($existing !== null && $this->isFinal(record: $existing) === true) {
-			throw new DocumentFinalException(
-				message: $this->refusalSentence(record: $existing, action: 'make this document final again'),
-				version: $existing
-			);
-		}
+		$this->assertNotFinal(existing: $existing);
 
 		$actor = $this->resolveActor(actorId: $actorId, actorName: $actorName);
 
@@ -120,11 +115,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 			'unfrozen' => (bool)($existing['unfrozen'] ?? false),
 		];
 
-		foreach (['supersedes', 'supersededBy', 'unfrozenBy', 'unfrozenAt', 'unfrozenReason'] as $carried) {
-			if (isset($existing[$carried]) === true && (string)$existing[$carried] !== '') {
-				$record[$carried] = $existing[$carried];
-			}
-		}
+		$record += $this->carriedOver(existing: $existing);
 
 		// Null means "create"; an empty uuid would be a uuid, so it is folded
 		// back to null in one step rather than guarded twice.
@@ -136,6 +127,46 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 		return $this->repository->save(record: $record, uuid: $uuid);
 
 	}//end finalise()
+
+	/**
+	 * Refuse to finalise a document that is already final.
+	 *
+	 * @param array<string, mixed>|null $existing The current version record, null when there is none.
+	 *
+	 * @return void
+	 *
+	 * @throws DocumentFinalException When the current version is final.
+	 */
+	private function assertNotFinal(?array $existing): void {
+		if ($existing === null || $this->isFinal(record: $existing) === false) {
+			return;
+		}
+
+		throw new DocumentFinalException(
+			message: $this->refusalSentence(record: $existing, action: 'make this document final again'),
+			version: $existing
+		);
+
+	}//end assertNotFinal()
+
+	/**
+	 * The supersession and unfreeze fields a new final record keeps from the current version.
+	 *
+	 * @param array<string, mixed>|null $existing The current version record, null when there is none.
+	 *
+	 * @return array<string, mixed> The non-empty carried fields.
+	 */
+	private function carriedOver(?array $existing): array {
+		$carry = [];
+		foreach (['supersedes', 'supersededBy', 'unfrozenBy', 'unfrozenAt', 'unfrozenReason'] as $field) {
+			if (isset($existing[$field]) === true && (string)$existing[$field] !== '') {
+				$carry[$field] = $existing[$field];
+			}
+		}
+
+		return $carry;
+
+	}//end carriedOver()
 
 	/**
 	 * The refusal for a write to this document, or null when it is free to change.
@@ -235,13 +266,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	public function verifyChecksum(int $fileId): array {
 		$record = $this->repository->findCurrent(fileId: $fileId);
 		if ($record === null || $this->isFinal(record: $record) === false) {
-			return [
-				'final' => false,
-				'matches' => true,
-				'recordedChecksum' => '',
-				'currentChecksum' => '',
-				'message' => '',
-			];
+			return $this->notFinalVerdict();
 		}
 
 		$file = $this->resolveFile(fileId: $fileId);
@@ -249,33 +274,36 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 		$current = $this->checksumOf(file: $file);
 		$matches = ($recorded !== '' && hash_equals($recorded, $current) === true);
 
+		$message = '';
+		if ($matches === false) {
+			$message = $this->changedMessage(record: $record, checksums: ['recorded' => $recorded, 'current' => $current]);
+		}
+
 		return [
 			'final' => true,
 			'matches' => $matches,
 			'recordedChecksum' => $recorded,
 			'currentChecksum' => $current,
-			'message' => $this->mismatchMessage(record: $record, checksums: ['recorded' => $recorded, 'current' => $current], matches: $matches),
+			'message' => $message,
 		];
 
 	}//end verifyChecksum()
 
 	/**
-	 * The message for a checksum check: empty when the document is unchanged.
+	 * The verdict for a document that is not final: nothing is frozen, so nothing can differ.
 	 *
-	 * @param array<string, mixed>  $record    The current record.
-	 * @param array<string, string> $checksums The recorded and current checksums.
-	 * @param bool                  $matches   Whether they match.
-	 *
-	 * @return string The message.
+	 * @return array<string, mixed> The verdict.
 	 */
-	private function mismatchMessage(array $record, array $checksums, bool $matches): string {
-		if ($matches === true) {
-			return '';
-		}
+	private function notFinalVerdict(): array {
+		return [
+			'final' => false,
+			'matches' => true,
+			'recordedChecksum' => '',
+			'currentChecksum' => '',
+			'message' => '',
+		];
 
-		return $this->changedMessage(record: $record, checksums: $checksums);
-
-	}//end mismatchMessage()
+	}//end notFinalVerdict()
 
 	/**
 	 * What the reader is told when a final version's file changed on the storage.

@@ -140,24 +140,14 @@ class CorrespondenceController extends Controller {
 		$filename = $this->request->getParam('filename', 'correspondence.pdf');
 
 		if (empty($templateId) === true) {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('templateId is required')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->error(message: $this->l10n->t('templateId is required'), status: Http::STATUS_BAD_REQUEST);
 		}
 
 		if (empty($dataRefs) === true || is_array($dataRefs) === false) {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('dataRefs is required and must be an array')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->error(message: $this->l10n->t('dataRefs is required and must be an array'), status: Http::STATUS_BAD_REQUEST);
 		}
 
-		if (is_array($options) === false) {
-			$options = [];
-		}
-
-		$options['userId'] = $this->currentUserId();
+		$options = $this->withUser(options: $options);
 
 		return [
 			'templateId' => $templateId,
@@ -167,6 +157,37 @@ class CorrespondenceController extends Controller {
 		];
 
 	}//end parseGenerateParams()
+
+	/**
+	 * The request options with the acting user in them; a non-array `options` counts as empty.
+	 *
+	 * @param mixed $options The `options` request parameter.
+	 *
+	 * @return array<string, mixed> The options.
+	 */
+	private function withUser(mixed $options): array {
+		if (is_array($options) === false) {
+			$options = [];
+		}
+
+		$options['userId'] = $this->currentUserId();
+
+		return $options;
+
+	}//end withUser()
+
+	/**
+	 * An error response with a translated message and a status.
+	 *
+	 * @param string $message The translated error message.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse The error response.
+	 */
+	private function error(string $message, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: $status);
+
+	}//end error()
 
 	/**
 	 * Format the generate response based on output format
@@ -275,16 +296,10 @@ class CorrespondenceController extends Controller {
 				return $refusal;
 			}
 
-			if (is_array($options) === false) {
-				$options = [];
-			}
-
-			$options['userId'] = $this->currentUserId();
-
 			$result = $this->corrSvc->generateBatch(
 				templateId: $templateId,
 				recipientIds: $recipientIds,
-				options: $options
+				options: $this->withUser(options: $options)
 			);
 
 			return $this->batchResponse(result: $result);
@@ -303,18 +318,12 @@ class CorrespondenceController extends Controller {
 	 */
 	private function batchRefusal(): ?JSONResponse {
 		if (empty($this->request->getParam('templateId')) === true) {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('templateId is required')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->error(message: $this->l10n->t('templateId is required'), status: Http::STATUS_BAD_REQUEST);
 		}
 
 		$recipientIds = $this->request->getParam('recipientIds', []);
 		if (empty($recipientIds) === true || is_array($recipientIds) === false) {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('recipientIds is required and must be an array')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->error(message: $this->l10n->t('recipientIds is required and must be an array'), status: Http::STATUS_BAD_REQUEST);
 		}
 
 		return null;
@@ -362,10 +371,7 @@ class CorrespondenceController extends Controller {
 			$status = $this->corrSvc->getJobStatus(jobId: $jobId);
 
 			if ($status === null) {
-				return new JSONResponse(
-					data: ['error' => $this->l10n->t('Job not found')],
-					statusCode: Http::STATUS_NOT_FOUND
-				);
+				return $this->error(message: $this->l10n->t('Job not found'), status: Http::STATUS_NOT_FOUND);
 			}
 
 			// C3 / SB1 security fix: enforce job ownership so an authenticated user
@@ -388,10 +394,7 @@ class CorrespondenceController extends Controller {
 			// for equality rather than for inequality-when-present.
 			$jobUserId = (string)($status['ownerUserId'] ?? '');
 			if ($jobUserId !== $user->getUID()) {
-				return new JSONResponse(
-					data: ['error' => $this->l10n->t('This job belongs to another user')],
-					statusCode: Http::STATUS_FORBIDDEN
-				);
+				return $this->error(message: $this->l10n->t('This job belongs to another user'), status: Http::STATUS_FORBIDDEN);
 			}
 
 			$status['jobId'] = $jobId;

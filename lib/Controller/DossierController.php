@@ -143,31 +143,59 @@ class DossierController extends Controller {
 		try {
 			$file = $this->grondslagenSummary->renderDossierSummary(dossierUuid: $dossierId);
 
-			return new JSONResponse(
-				[
-					'fileId' => $file->getId(),
-					'filename' => $file->getName(),
-					'filePath' => $file->getPath(),
-					'size' => $file->getSize(),
-					'generatedAt' => date('c'),
-				]
-			);
+			return $this->summaryResponse(file: $file);
 		} catch (Exception $e) {
 			$this->logger->error(
 				'DossierController::generateGrondslagenSummary failed: ' . $e->getMessage(),
 				['dossierId' => $dossierId, 'exception' => $e]
 			);
-			return new JSONResponse(
-				[
-					'error' => $this->l10n->t(
-						'Failed to generate dossier summary: %s',
-						[$e->getMessage()]
-					),
-				],
-				500
-			);
+			return $this->summaryFailure(exception: $e);
 		}//end try
 	}//end renderSummary()
+
+	/**
+	 * The generated dossier summary file as a response.
+	 *
+	 * @param mixed $file The generated file.
+	 *
+	 * @return JSONResponse The file's id, name, path and size.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function summaryResponse(mixed $file): JSONResponse {
+		return new JSONResponse(
+			[
+				'fileId' => $file->getId(),
+				'filename' => $file->getName(),
+				'filePath' => $file->getPath(),
+				'size' => $file->getSize(),
+				'generatedAt' => date('c'),
+			]
+		);
+
+	}//end summaryResponse()
+
+	/**
+	 * The 500 response for a dossier summary that could not be generated.
+	 *
+	 * @param Exception $exception What failed.
+	 *
+	 * @return JSONResponse The error response.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function summaryFailure(Exception $exception): JSONResponse {
+		return new JSONResponse(
+			[
+				'error' => $this->l10n->t(
+					'Failed to generate dossier summary: %s',
+					[$exception->getMessage()]
+				),
+			],
+			500
+		);
+
+	}//end summaryFailure()
 
 	/**
 	 * The answer for a dossier that is unknown or not readable. One answer for

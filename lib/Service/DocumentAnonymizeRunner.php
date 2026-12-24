@@ -201,15 +201,7 @@ class DocumentAnonymizeRunner {
 			// API and assembled into a PDF/A-3b instead of taking the standard
 			// path below. See EmlAnonymizationService.
 			if ($this->emlAnonymizer->isEmlInput(node: $node) === true) {
-				$eml = $this->emlAnonymizer->anonymize(
-					request: new EmlAnonymizeRequest(fileId: $fileId, node: $node, mappedEntities: $mappedEntities, options: $options),
-					fileService: $fileService
-				);
-
-				$context['anonymisedNode'] = $eml['node'];
-				$context['placeholderMap'] = $eml['placeholderMap'];
-
-				return $this->finaliseResult(resultInfo: $eml['resultInfo'], context: $context);
+				return $this->anonymizeEml(fileService: $fileService, context: $context, mappedEntities: $mappedEntities, options: $options);
 			}
 
 			return $this->anonymizeStandardDocument(
@@ -218,11 +210,8 @@ class DocumentAnonymizeRunner {
 				context: $context,
 				options: $options
 			);
-		} catch (ConversionFailedException $e) {
-			// Surface unchanged so the controller can build the 422 body.
-			throw $e;
-		} catch (RedactionNotReviewedException $e) {
-			// The engine's review refusal: the controllers answer it with 409.
+		} catch (ConversionFailedException | RedactionNotReviewedException $e) {
+			// Surface unchanged: the controller builds the 422 body, or answers the engine's review refusal with 409.
 			throw $e;
 		} catch (Exception $e) {
 			$this->logger->error(
@@ -233,6 +222,29 @@ class DocumentAnonymizeRunner {
 		}//end try
 
 	}//end run()
+
+	/**
+	 * Anonymise an EML message through OR's dedicated API and assemble it into a PDF/A-3b.
+	 *
+	 * @param mixed                $fileService    OR's file service.
+	 * @param array<string, mixed> $context        The run context.
+	 * @param array<int, mixed>    $mappedEntities The entities to redact.
+	 * @param array<string, mixed> $options        The run options.
+	 *
+	 * @return array<string, mixed> The result of the run.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function anonymizeEml(mixed $fileService, array $context, array $mappedEntities, array $options): array {
+		$request = new EmlAnonymizeRequest(fileId: $context['fileId'], node: $context['sourceNode'], mappedEntities: $mappedEntities, options: $options);
+		$eml     = $this->emlAnonymizer->anonymize(request: $request, fileService: $fileService);
+
+		$context['anonymisedNode'] = $eml['node'];
+		$context['placeholderMap'] = $eml['placeholderMap'];
+
+		return $this->finaliseResult(resultInfo: $eml['resultInfo'], context: $context);
+
+	}//end anonymizeEml()
 
 	/**
 	 * What the rest of the run reads: the source, the values to redact and the run's options.
@@ -385,12 +397,7 @@ class DocumentAnonymizeRunner {
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-2
 	 */
-	private function anonymizeStandardDocument(
-		mixed $fileService,
-		array $mappedEntities,
-		array $context,
-		array $options,
-	): array {
+	private function anonymizeStandardDocument(mixed $fileService, array $mappedEntities, array $context, array $options): array {
 		$node = $context['sourceNode'];
 		$fileId = $context['fileId'];
 		$originalText = $this->replacementVerifier->readNodeText(node: $node);
@@ -406,11 +413,7 @@ class DocumentAnonymizeRunner {
 		$verification = $this->replacementVerifier->verify(mappedEntities: $mappedEntities, originalText: $originalText);
 		$this->replacementVerifier->logStats(fileId: $fileId, verification: $verification, residualCount: count($residualEntities));
 
-		$result = $this->pdfOutput->convertResultToPdf(
-			result: $result,
-			outputFormat: $options['outputFormat'],
-			fileId: $fileId
-		);
+		$result = $this->pdfOutput->convertResultToPdf(result: $result, outputFormat: $options['outputFormat'], fileId: $fileId);
 		$context['anonymisedNode'] = $result;
 
 		$resultInfo = $this->withConsentRequests(

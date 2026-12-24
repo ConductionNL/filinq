@@ -104,41 +104,28 @@ class ExternalMountValidator implements ExternalMountValidatorInterface {
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
 	 */
 	private function storeFindings(string $path): array {
-		$texts = $this->storeTexts();
 		return array_merge(
-			$this->finding(answer: $this->probe->isWritable(path: $path), texts: $texts['write']),
-			$this->finding(answer: $this->probe->supportsPerGroupPermissions(path: $path), texts: $texts['permissions']),
-			$this->finding(answer: $this->probe->supportsVersions(path: $path), texts: $texts['versions'])
+			$this->writableFinding(path: $path),
+			$this->finding(
+				answer: $this->probe->supportsPerGroupPermissions(path: $path),
+				texts: [
+					'requirement' => 'reconcile the folder to the domain',
+					'cannot' => 'This store cannot hold a permission per group, so the nightly reconciliation will report '
+						.'a refusal every night and a group removed from the domain keeps its access.',
+					'unknown' => 'Whether this store holds a permission per group could not be found out, so reconciliation may silently do nothing.',
+				]
+			),
+			$this->finding(
+				answer: $this->probe->supportsVersions(path: $path),
+				texts: [
+					'requirement' => 'keep a version history',
+					'cannot' => 'This store keeps no version history, so a document corrected here loses what it said before.',
+					'unknown' => 'Whether this store keeps a version history could not be found out.',
+				]
+			)
 		);
 
 	}//end storeFindings()
-
-	/**
-	 * The wording of each store finding, keyed by the probe it belongs to.
-	 *
-	 * @return array<string, array{requirement: string, cannot: string, unknown: string}> The texts.
-	 */
-	private function storeTexts(): array {
-		return [
-			'write' => [
-				'requirement' => 'store a document at all',
-				'cannot' => 'This store is read-only, so no document can be filed in this domain.',
-				'unknown' => 'Whether this store accepts a write could not be found out, so a document may fail to file with no warning.',
-			],
-			'permissions' => [
-				'requirement' => 'reconcile the folder to the domain',
-				'cannot' => 'This store cannot hold a permission per group, so the nightly reconciliation will report '
-					.'a refusal every night and a group removed from the domain keeps its access.',
-				'unknown' => 'Whether this store holds a permission per group could not be found out, so reconciliation may silently do nothing.',
-			],
-			'versions' => [
-				'requirement' => 'keep a version history',
-				'cannot' => 'This store keeps no version history, so a document corrected here loses what it said before.',
-				'unknown' => 'Whether this store keeps a version history could not be found out.',
-			],
-		];
-
-	}//end storeTexts()
 
 	/**
 	 * Whether the upload policy can hold on this store; nothing to say when no policy is declared.
@@ -186,6 +173,27 @@ class ExternalMountValidator implements ExternalMountValidatorInterface {
 		}
 
 	}//end hasUploadPolicy()
+
+	/**
+	 * The finding for a store that may not accept a write.
+	 *
+	 * @param string $path The folder the domain would live in.
+	 *
+	 * @return array<int, array{requirement: string, verdict: string, message: string}> No finding, or the one finding.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function writableFinding(string $path): array {
+		return $this->finding(
+			answer: $this->probe->isWritable(path: $path),
+			texts: [
+				'requirement' => 'store a document at all',
+				'cannot' => 'This store is read-only, so no document can be filed in this domain.',
+				'unknown' => 'Whether this store accepts a write could not be found out, so a document may fail to file with no warning.',
+			]
+		);
+
+	}//end writableFinding()
 
 	/**
 	 * Turn one three-valued answer into no finding, a cannot, or an unknown.

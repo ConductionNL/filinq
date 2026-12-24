@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Support;
 
+use InvalidArgumentException;
+
 /**
  * Which case system destination a template maps to, and how a stored row reads.
  *
@@ -33,6 +35,18 @@ namespace OCA\Filinq\Service\Support;
  * @spec openspec/specs/case-system-delivery/spec.md
  */
 final class CaseSystemDestinationMatch {
+
+	/**
+	 * The fields an admin may set on a destination.
+	 */
+	private const DESTINATION_INPUT = [
+		'templateNamespace',
+		'templateId',
+		'sourceId',
+		'informatieobjecttype',
+		'vertrouwelijkheidaanduiding',
+		'bronorganisatie',
+	];
 
 	/**
 	 * The destination fields copied into the delivery's metadata.
@@ -189,4 +203,32 @@ final class CaseSystemDestinationMatch {
 		return $metadata;
 
 	}//end metadata()
+
+	/**
+	 * Read and validate a destination from the request input.
+	 *
+	 * @param array<string, mixed> $input The request input.
+	 *
+	 * @return array<string, mixed> The destination fields.
+	 *
+	 * @throws InvalidArgumentException When it names neither a template nor a namespace, or has no source.
+	 */
+	public function fromInput(array $input): array {
+		$destination = [];
+		foreach (self::DESTINATION_INPUT as $field) {
+			$destination[$field] = trim((string) ($input[$field] ?? ''));
+		}
+
+		$destination['active'] = ($input['active'] ?? false) === true;
+		if ($destination['templateId'] === '' && $destination['templateNamespace'] === '') {
+			throw new InvalidArgumentException('A destination names a template or a template namespace.');
+		}
+
+		if ($destination['sourceId'] === '') {
+			throw new InvalidArgumentException('A destination names a bridge source.');
+		}
+
+		return $destination;
+
+	}//end fromInput()
 }//end class

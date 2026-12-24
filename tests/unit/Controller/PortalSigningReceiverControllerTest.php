@@ -507,6 +507,8 @@ class PortalSigningReceiverControllerTest extends TestCase {
 					static function (array $actor): bool {
 						return ($actor['email'] ?? null) === 'alice@example.com'
 							&& ($actor['jti'] ?? null) === 'jti-0000000000000000000000000000'
+							&& ($actor['subjectRef'] ?? null) === '00000000-0000-0000-0000-000000000000'
+							&& ($actor['identityRef'] ?? null) === '00000000-0000-0000-0000-000000000000'
 							&& ($actor['trust'] ?? null) === 'substantial';
 					}
 				),

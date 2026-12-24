@@ -85,38 +85,7 @@ class ConsentUpdateHandler {
 	 */
 	public function updateConsentStatus(RegisterObjectRef $consent, ConsentStatusChange $change): array {
 		try {
-			$objectService = $this->objects->resolve();
-
-			// Let OpenRegister enforce per-object RBAC and multitenancy
-			// access. Bypassing these (security finding #283) allowed any
-			// authenticated user to overwrite consent records owned by
-			// other users.
-			$object = $objectService->find(
-				id: $consent->id,
-				options: new ObjectFindOptions(register: $consent->register, schema: $consent->schema)
-			);
-
-			if ($object === null) {
-				throw new Exception('Consent record not found: ' . $consent->id);
-			}
-
-			$existing = $object->getObject();
-			$allowedData = $this->consentChanges(existing: $existing, change: $change);
-
-			$savedObject = $objectService->saveObject(
-				object: array_merge($existing, $allowedData),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $consent->register, schema: $consent->schema))
-			);
-
-			$this->logger->info(
-				'Consent status updated',
-				[
-					'consentId' => $consent->id,
-					'updatedKeys' => array_keys($allowedData),
-				]
-			);
-
-			return $savedObject->getObject();
+			return $this->saveConsentChange(consent: $consent, change: $change);
 		} catch (InvalidArgumentException $e) {
 			throw $e;
 		} catch (Exception $e) {
@@ -124,6 +93,52 @@ class ConsentUpdateHandler {
 		}//end try
 
 	}//end updateConsentStatus()
+
+	/**
+	 * Find a consent record, apply the allowed change and save it.
+	 *
+	 * @param RegisterObjectRef   $consent The consent record.
+	 * @param ConsentStatusChange $change  The requested change.
+	 *
+	 * @return array<string, mixed> The saved consent record.
+	 *
+	 * @throws InvalidArgumentException With code 400 for an undeclared status move or missing evidence
+	 * @throws Exception When the record is not found or cannot be saved.
+	 */
+	private function saveConsentChange(RegisterObjectRef $consent, ConsentStatusChange $change): array {
+		$objectService = $this->objects->resolve();
+
+		// Let OpenRegister enforce per-object RBAC and multitenancy
+		// access. Bypassing these (security finding #283) allowed any
+		// authenticated user to overwrite consent records owned by
+		// other users.
+		$object = $objectService->find(
+			id: $consent->id,
+			options: new ObjectFindOptions(register: $consent->register, schema: $consent->schema)
+		);
+
+		if ($object === null) {
+			throw new Exception('Consent record not found: ' . $consent->id);
+		}
+
+		$existing = $object->getObject();
+		$allowedData = $this->consentChanges(existing: $existing, change: $change);
+
+		$savedObject = $objectService->saveObject(
+			object: array_merge($existing, $allowedData),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $consent->register, schema: $consent->schema))
+		);
+
+		$this->logger->info(
+			'Consent status updated',
+			[
+				'consentId' => $consent->id,
+				'updatedKeys' => array_keys($allowedData),
+			]
+		);
+
+		return $savedObject->getObject();
+	}//end saveConsentChange()
 
 	/**
 	 * The fields an update may change, past the guards and with its status events.
@@ -494,18 +509,9 @@ class ConsentUpdateHandler {
 		try {
 			$objectService = $this->objects->resolve();
 
-			$selfScope = ['register' => $register, 'schema' => $schema];
-
-			// Security (H1): scope the query to the caller's own records when
-			// a non-admin UID is provided, so users cannot enumerate consent
-			// records that belong to other users via the byDocument endpoint.
-			if ($ownerUid !== null) {
-				$selfScope['owner'] = $ownerUid;
-			}
-
 			$results = $objectService->searchObjects(
 				[
-					'@self' => $selfScope,
+					'@self' => $this->ownerScope(register: $register, schema: $schema, ownerUid: $ownerUid),
 					'documentId' => $documentId,
 				]
 			);
@@ -514,19 +520,34 @@ class ConsentUpdateHandler {
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Failed to get consents for document: ' . $e->getMessage(),
-				[
-					'documentId' => $documentId,
-					'exception' => $e,
-				]
+				['documentId' => $documentId, 'exception' => $e]
 			);
-			throw new Exception(
-				'Failed to get consents for document: ' . $e->getMessage(),
-				0,
-				$e
-			);
+			throw new Exception('Failed to get consents for document: ' . $e->getMessage(), 0, $e);
 		}//end try
 
 	}//end getConsentsByDocument()
+
+	/**
+	 * The register and schema a consent search is scoped to, narrowed to one owner when given.
+	 *
+	 * Security (H1): a non-admin caller passes its own UID, so users cannot enumerate
+	 * consent records that belong to other users via the byDocument endpoint.
+	 *
+	 * @param string      $register The register.
+	 * @param string      $schema   The schema.
+	 * @param string|null $ownerUid The owner the search is limited to, null for every owner.
+	 *
+	 * @return array<string, string> The `@self` scope.
+	 */
+	private function ownerScope(string $register, string $schema, ?string $ownerUid): array {
+		$scope = ['register' => $register, 'schema' => $schema];
+		if ($ownerUid !== null) {
+			$scope['owner'] = $ownerUid;
+		}
+
+		return $scope;
+
+	}//end ownerScope()
 
 	/**
 	 * The data of one search result: an entity's object, or the row itself.

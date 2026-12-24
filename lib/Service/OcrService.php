@@ -281,23 +281,12 @@ class OcrService implements OcrServiceInterface {
 			$text       = $this->runImageOcr(filePath: $filePath, languages: $languages, dpi: $dpi);
 			$confidence = $this->tesseract->confidence(filePath: $filePath, languages: $languages, dpi: $dpi);
 		} catch (Exception $e) {
-			$this->logger->error(
-				'OCR extraction failed for image',
-				[
-					'filePath' => $filePath,
-					'exception' => $e->getMessage(),
-				]
-			);
-			throw new Exception('OCR extraction failed: ' . $e->getMessage(), 0, $e);
+			throw $this->imageOcrFailure(filePath: $filePath, error: $e);
 		}
 
 		$this->logger->debug(
 			'OCR text extracted from image',
-			[
-				'filePath' => $filePath,
-				'textLength' => strlen($text),
-				'confidence' => $confidence,
-			]
+			['filePath' => $filePath, 'textLength' => strlen($text), 'confidence' => $confidence]
 		);
 
 		return [
@@ -306,6 +295,24 @@ class OcrService implements OcrServiceInterface {
 		];
 
 	}//end extractTextFromImage()
+
+	/**
+	 * Log an image OCR failure and wrap it for the caller.
+	 *
+	 * @param string    $filePath The image that failed.
+	 * @param Exception $error    The failure.
+	 *
+	 * @return Exception The exception to throw.
+	 */
+	private function imageOcrFailure(string $filePath, Exception $error): Exception {
+		$this->logger->error(
+			'OCR extraction failed for image',
+			['filePath' => $filePath, 'exception' => $error->getMessage()]
+		);
+
+		return new Exception('OCR extraction failed: ' . $error->getMessage(), 0, $error);
+
+	}//end imageOcrFailure()
 
 	/**
 	 * Run Tesseract on one image and return its text
@@ -603,10 +610,7 @@ class OcrService implements OcrServiceInterface {
 	private function ocrOfFile(int $fileId): array {
 		$file = $this->getFileById(fileId: $fileId);
 		if ($file === null) {
-			$this->logger->warning(
-				'File not found for OCR processing',
-				['fileId' => $fileId]
-			);
+			$this->logger->warning('File not found for OCR processing', ['fileId' => $fileId]);
 			return self::NO_OCR_RESULT;
 		}
 
