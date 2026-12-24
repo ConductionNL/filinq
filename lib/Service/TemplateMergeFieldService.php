@@ -70,8 +70,8 @@ class TemplateMergeFieldService {
 		$paths = array_merge(array_keys($declared), array_diff($this->paths(content: (string)($template['content'] ?? '')), array_keys($declared)));
 
 		$fields = [];
-		foreach ($paths as $path) {
-			$fields[] = $this->fieldOf(declaration: ['path' => (string) $path] + ($declared[$path] ?? []), value: $this->valueAt(data: $data, path: (string) $path));
+		foreach (array_map('strval', $paths) as $path) {
+			$fields[] = $this->fieldOf(declaration: ['path' => $path] + ($declared[$path] ?? []), value: $this->valueAt(data: $data, path: $path));
 		}
 
 		return ['fields' => $fields, 'complete' => (in_array(false, array_column($fields, 'filled'), true) === false)];

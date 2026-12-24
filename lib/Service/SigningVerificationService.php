@@ -363,7 +363,12 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 	private function signatureRecord(array $decoded, string $pdfContent): array {
 		$verification = $this->verifyAssertion(assertion: $decoded, pdfContent: $pdfContent);
 
-		return self::assertionFields(decoded: $decoded) + [
+		return [
+			'signer' => $decoded['signer'] ?? 'Unknown',
+			'timestamp' => $decoded['timestamp'] ?? '',
+			'level' => $decoded['level'] ?? 'SES',
+			'method' => $decoded['method'] ?? 'unknown',
+			'ip' => $decoded['ip'] ?? '',
 			'status' => $verification['status'],
 			'reason' => $verification['reason'],
 			// What was checked, against which key, and what the
@@ -378,24 +383,6 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 		];
 
 	}//end signatureRecord()
-
-	/**
-	 * What the signature assertion itself says, with the defaults for what it leaves out.
-	 *
-	 * @param array<string, mixed> $decoded The decoded assertion.
-	 *
-	 * @return array{signer: mixed, timestamp: mixed, level: mixed, method: mixed, ip: mixed} The assertion's fields.
-	 */
-	private static function assertionFields(array $decoded): array {
-		return [
-			'signer' => $decoded['signer'] ?? 'Unknown',
-			'timestamp' => $decoded['timestamp'] ?? '',
-			'level' => $decoded['level'] ?? 'SES',
-			'method' => $decoded['method'] ?? 'unknown',
-			'ip' => $decoded['ip'] ?? '',
-		];
-
-	}//end assertionFields()
 
 	/**
 	 * One unverifiable record per signature entry Filinq did not write.
