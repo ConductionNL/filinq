@@ -276,6 +276,29 @@ class ConsentCrudService implements ConsentCrudServiceInterface {
 		$entityType = (string)($data['entityType'] ?? '');
 		$entityText = (string)($data['entityText'] ?? '');
 
+		$extra = $this->creationExtra(data: $data);
+
+		return $this->consentService->createConsentRequest(
+			documentId: $documentId,
+			entityType: $entityType,
+			entityText: $entityText,
+			register: $register,
+			schema: $schema,
+			extra: $extra
+		);
+
+	}//end createFromRequest()
+
+	/**
+	 * The extra fields of a consent creation request, without positional, routing or server-controlled keys.
+	 *
+	 * @param array<string, mixed> $data The request data.
+	 *
+	 * @return array<string, mixed> The extra fields.
+	 *
+	 * @spec openspec/specs/consent-management/spec.md
+	 */
+	private function creationExtra(array $data): array {
 		// Everything that is not a positional field is a candidate $extra.
 		$extra = $data;
 		foreach (self::POSITIONAL_CREATE_FIELDS as $field) {
@@ -305,16 +328,9 @@ class ConsentCrudService implements ConsentCrudServiceInterface {
 			);
 		}
 
-		return $this->consentService->createConsentRequest(
-			documentId: $documentId,
-			entityType: $entityType,
-			entityText: $entityText,
-			register: $register,
-			schema: $schema,
-			extra: $extra
-		);
+		return $extra;
 
-	}//end createFromRequest()
+	}//end creationExtra()
 
 	/**
 	 * Get consent records for a specific document, optionally scoped to one owner
