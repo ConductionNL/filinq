@@ -126,7 +126,7 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 			// A folder that could not be made is a refusal with its reason,
 			// not a skip. Skipping would make it indistinguishable from a
 			// folder that needed nothing.
-			$night['refused'][] = self::refusalEntry(domainId: $domainId, path: (string)$made['path'], action: 'create', reason: (string)$made['error']);
+			$night['refused'][] = self::refusalEntry(folder: ['domain' => $domainId, 'path' => (string)$made['path']], refusal: ['action' => 'create', 'reason' => (string)$made['error']]);
 			return $night;
 		}
 
@@ -137,7 +137,7 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 			// would make an unreached folder indistinguishable from one
 			// that was already right.
 			$path = $this->folderService->pathFor(domain: $domain);
-			$night['refused'][] = self::refusalEntry(domainId: $domainId, path: $path, action: 'reconcile', reason: $e->getMessage());
+			$night['refused'][] = self::refusalEntry(folder: ['domain' => $domainId, 'path' => $path], refusal: ['action' => 'reconcile', 'reason' => $e->getMessage()]);
 			return $night;
 		}
 
@@ -148,18 +148,14 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 	/**
 	 * A night-report entry for a domain whose folder was refused.
 	 *
-	 * @param string $domainId The domain id.
-	 * @param string $path     The folder path.
-	 * @param string $action   What was refused: `create` or `reconcile`.
-	 * @param string $reason   Why.
+	 * @param array{domain: string, path: string}   $folder  The domain id and the folder path.
+	 * @param array{action: string, reason: string} $refusal What was refused (`create` or `reconcile`) and why.
 	 *
 	 * @return array<string, mixed> The report entry.
 	 */
-	private static function refusalEntry(string $domainId, string $path, string $action, string $reason): array {
-		return [
-			'domain' => $domainId,
-			'path' => $path,
-			'refused' => [['group' => '*', 'action' => $action, 'reason' => $reason]],
+	private static function refusalEntry(array $folder, array $refusal): array {
+		return $folder + [
+			'refused' => [['group' => '*'] + $refusal],
 			'granted' => [],
 			'revoked' => [],
 		];
