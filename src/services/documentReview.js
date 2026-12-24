@@ -133,22 +133,45 @@ function relationIdsOf(entity) {
  * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
  */
 export function findingValues(entities, findings) {
+	const rows = Array.isArray(entities) ? entities : []
 	const values = []
 	for (const finding of Array.isArray(findings) ? findings : []) {
-		const entity = (Array.isArray(entities) ? entities : []).find(
-			(e) =>
-				(Array.isArray(e?.relationIds)
-					&& e.relationIds
-						.map(Number)
-						.includes(Number(finding.relationId)))
-				|| Number(e?.relationId) === Number(finding.relationId),
-		)
-		const value = entity ? String(entity.value ?? '') : '#' + finding.relationId
+		const value = findingValue(rows, finding)
 		if (!values.includes(value)) {
 			values.push(value)
 		}
 	}
 	return values
+}
+
+/**
+ * The value of the row that holds a finding's relation, else `#<relation id>`.
+ *
+ * @param {Array<object>} rows The review rows.
+ * @param {{relationId: number}} finding One finding the server named.
+ * @return {string} The value.
+ */
+function findingValue(rows, finding) {
+	const relationId = Number(finding.relationId)
+	const entity = rows.find((e) => holdsRelation(e, relationId))
+	return entity ? String(entity.value ?? '') : '#' + finding.relationId
+}
+
+/**
+ * Whether a review row holds a relation, in its list or as its single id.
+ *
+ * @param {object} entity A review row.
+ * @param {number} relationId The relation id.
+ * @return {boolean} True when the row holds it.
+ */
+function holdsRelation(entity, relationId) {
+	if (
+		Array.isArray(entity?.relationIds)
+		&& entity.relationIds.map(Number).includes(relationId)
+	) {
+		return true
+	}
+	return Number(entity?.relationId) === relationId
 }
 
 /**
