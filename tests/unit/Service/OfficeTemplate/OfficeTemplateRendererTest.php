@@ -41,6 +41,7 @@ require_once __DIR__.'/OfficeFixtures.php';
  * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller
  * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeFillRun
  * @uses   \OCA\Filinq\Service\OfficeTemplate\MergeTagReader
+ * @uses \OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems
  */
 class OfficeTemplateRendererTest extends TestCase {
 
