@@ -328,7 +328,9 @@ class DocumentAgentService {
 	 * The answer for an edit delivered through the editor it is open in.
 	 *
 	 * @param AgentFileRequest                                                                $request The agent's request.
-	 * @param array{name: string, replacements: array<int, mixed>, editor: array<string, mixed>} $edit    The document name, the planned replacements and the editor the document is open in (suite, adapter).
+	 * @param array{name: string, replacements: array<int, mixed>, editor: array<string, mixed>} $edit    The document name, the planned replacements
+	 *                                                                                                    and the editor the document is open in
+	 *                                                                                                    (suite, adapter).
 	 *
 	 * @return array<string, mixed> The delivery receipt.
 	 *

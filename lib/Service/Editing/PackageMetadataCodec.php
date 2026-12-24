@@ -205,7 +205,8 @@ class PackageMetadataCodec {
 	 * Write each named field into the metadata XML, in the order given.
 	 *
 	 * @param string                                                         $xml   The metadata XML.
-	 * @param array{package: array<string, mixed>, values: array<string, string>} $write The package description (part, fields) and the field name => new value map.
+	 * @param array{package: array<string, mixed>, values: array<string, string>} $write The package description (part, fields) and the field name =>
+	 *                                                                                   new value map.
 	 *
 	 * @return array{xml: string, written: array<int, string>} The new XML and the written field names.
 	 */

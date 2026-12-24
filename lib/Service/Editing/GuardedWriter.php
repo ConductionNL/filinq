@@ -166,10 +166,7 @@ class GuardedWriter {
 
 			$written = $this->write(uid: $uid, target: $this->targetFor(file: $file, mode: $mode), bytes: $edited['bytes'], lock: $lock);
 
-			return $this->outcome(
-				done: ['written' => $written, 'edited' => $edited],
-				session: ['mode' => $mode, 'warnings' => $this->lockWarnings(held: $held)]
-			);
+			return $this->outcome(done: compact('written', 'edited'), session: ['mode' => $mode, 'warnings' => $this->lockWarnings(held: $held)]);
 		} finally {
 			if ($held === true) {
 				$this->release(lock: $lock);

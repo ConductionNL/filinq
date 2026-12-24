@@ -48,7 +48,8 @@ class OdsCellRunSplitter {
 	 * Replace one column of a repeated ODS cell, preserving the others.
 	 *
 	 * @param string                                           $attributes The original cell attributes.
-	 * @param array{repeat: int, offset: int, value: string} $run        How many columns the element stood for, which of them is being written, and the escaped literal.
+	 * @param array{repeat: int, offset: int, value: string} $run        How many columns the element stood for, which of them is being written, and
+	 *                                                                   the escaped literal.
 	 *
 	 * @return string The replacement markup.
 	 *

@@ -160,7 +160,8 @@ class PresentationCodec {
 	 * Write one addressed shape.
 	 *
 	 * @param PresentationFamilyCodec                                           $codec The format's codec.
-	 * @param array{packageBytes: string, edit: array<string, mixed>, number: int} $call  The package bytes so far, the edit and its place in the call (from 1).
+	 * @param array{packageBytes: string, edit: array<string, mixed>, number: int} $call  The package bytes so far, the edit and its place in the call
+	 *                                                                                    (from 1).
 	 *
 	 * @return array{bytes: string, label: string} The new bytes and the applied label.
 	 *

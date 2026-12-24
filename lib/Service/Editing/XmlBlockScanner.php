@@ -129,14 +129,13 @@ class XmlBlockScanner {
 	 * @return array{span: array{0: int, 1: int}|null, next: int}|null The span found, if any, and where to scan next.
 	 */
 	private function nextSpan(array $scan, int $offset): ?array {
-		['xml' => $xml, 'tag' => $tag] = $scan;
-		$start = strpos($xml, ('<' . $tag), $offset);
+		$start = strpos($scan['xml'], ('<' . $scan['tag']), $offset);
 		if ($start === false) {
 			return null;
 		}
 
-		$nameEnd = ($start + strlen('<' . $tag));
-		if ($this->isElementStart(xml: $xml, position: $nameEnd) === false) {
+		$nameEnd = ($start + strlen('<' . $scan['tag']));
+		if ($this->isElementStart(xml: $scan['xml'], position: $nameEnd) === false) {
 			return ['span' => null, 'next' => $nameEnd];
 		}
 

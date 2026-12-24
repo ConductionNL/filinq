@@ -182,7 +182,8 @@ class ChartCodec {
 	 * Work out the part name, relationship id and the rewritten rels and document XML.
 	 *
 	 * @param string                                      $packageBytes The package bytes.
-	 * @param array{chart: array, afterAnchor: string|null} $request      The validated chart definition and the anchor to place it after (null for the end).
+	 * @param array{chart: array, afterAnchor: string|null} $request      The validated chart definition and the anchor to place it after (null for
+	 *                                                                    the end).
 	 *
 	 * @return array{chartPart: string, relId: string, relationships: string, drawing: string} The plan.
 	 *

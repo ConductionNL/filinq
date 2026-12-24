@@ -288,7 +288,10 @@ class PackageCodec {
 	 * Rewrite the resolved spans one after another, in the order given.
 	 *
 	 * @param string                                                                                         $xml  The part markup.
-	 * @param array{spans: array<int, array<int, int>>, resolved: array<int, array<string, mixed>>, format: string} $plan The block spans, the resolved edits (descending by index) and the package format.
+	 * @param array{spans: array<int, array<int, int>>, resolved: array<int, array<string, mixed>>, format: string} $plan The block spans, the
+	 *                                                                                                                    resolved edits (descending
+	 *                                                                                                                    by index) and the package
+	 *                                                                                                                    format.
 	 *
 	 * @return array{xml: string, applied: array<int, string>} The new markup and the applied anchors.
 	 */

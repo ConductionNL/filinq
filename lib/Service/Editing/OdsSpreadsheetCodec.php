@@ -195,7 +195,8 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	/**
 	 * The populated cells one cell element stands for; an empty run yields none.
 	 *
-	 * @param array{sheet: string, rowNumber: int, firstColumn: int} $at  The sheet name, the 1-based row number and the 1-based column the run starts at.
+	 * @param array{sheet: string, rowNumber: int, firstColumn: int} $at  The sheet name, the 1-based row number and the 1-based column the run starts
+	 *                                                                    at.
 	 * @param array{repeat: int, text: string, formula: string|null} $run The cell element: repeat count, text, formula.
 	 *
 	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
