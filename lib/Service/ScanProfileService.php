@@ -215,13 +215,8 @@ class ScanProfileService implements ScanProfileServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-scan-intake-with-separator-sheets/specs/scan-intake/spec.md
 	 */
 	private function storedProfile(array $profile): array {
-		$id = trim((string)($profile['id'] ?? ''));
-		$folder = trim((string)($profile['watchedFolder'] ?? ''));
-		if ($id === '' || $folder === '') {
-			throw new RuntimeException(
-				message: 'A scan profile names an id and the folder its scanner writes to.'
-			);
-		}
+		$id = $this->requiredName(profile: $profile, key: 'id');
+		$folder = $this->requiredName(profile: $profile, key: 'watchedFolder');
 
 		return [
 			'id' => $id,
@@ -235,6 +230,28 @@ class ScanProfileService implements ScanProfileServiceInterface {
 		];
 
 	}//end storedProfile()
+
+	/**
+	 * A name a declared profile must carry, trimmed.
+	 *
+	 * @param array<string, mixed> $profile The declared profile.
+	 * @param string               $key     The key that holds the name.
+	 *
+	 * @return string The non-empty name.
+	 *
+	 * @throws RuntimeException When the profile leaves it empty.
+	 */
+	private function requiredName(array $profile, string $key): string {
+		$name = trim((string)($profile[$key] ?? ''));
+		if ($name === '') {
+			throw new RuntimeException(
+				message: 'A scan profile names an id and the folder its scanner writes to.'
+			);
+		}
+
+		return $name;
+
+	}//end requiredName()
 
 	/**
 	 * The separator mode a profile declares, qr when it names none.
