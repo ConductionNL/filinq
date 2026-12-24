@@ -99,16 +99,11 @@ class GlAccountSuggestionController extends Controller {
 		}
 
 		try {
-			$candidateAccounts = $this->request->getParam('candidateAccounts', []);
-			if (is_array($candidateAccounts) === false) {
-				$candidateAccounts = [];
-			}
-
 			$sourceApp = (string)$this->request->getParam('sourceApp', '');
 
 			$result = $this->suggestionService->suggest(
 				extractionId: $id,
-				candidateAccounts: $candidateAccounts,
+				candidateAccounts: $this->candidateAccounts(),
 				sourceApp: $sourceApp,
 				requestedBy: $user->getUID()
 			);
@@ -124,6 +119,21 @@ class GlAccountSuggestionController extends Controller {
 		}
 
 	}//end suggestAccount()
+
+	/**
+	 * The candidate accounts of the request; anything that is not a list counts as none.
+	 *
+	 * @return array<int|string, mixed> The candidate accounts.
+	 */
+	private function candidateAccounts(): array {
+		$candidateAccounts = $this->request->getParam('candidateAccounts', []);
+		if (is_array($candidateAccounts) === false) {
+			return [];
+		}
+
+		return $candidateAccounts;
+
+	}//end candidateAccounts()
 
 	/**
 	 * Build an error JSON response with logging (mirrors

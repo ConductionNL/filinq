@@ -443,28 +443,17 @@ class ReviewRenditionService {
 		}
 
 		$file = $this->rootFolder->getFirstNodeById((int) ($previous['fileId'] ?? 0));
-		if (($file instanceof File) === false || $this->isUnchanged(file: $file, source: $source, previous: $previous) === false) {
+		// Reused only when it is not older than its source and still has the stored hash.
+		if (($file instanceof File) === false
+			|| $file->getMTime() < $source->getMTime()
+			|| hash_equals((string) ($previous['sha256'] ?? ''), hash('sha256', (string) $file->getContent())) === false
+		) {
 			return null;
 		}
 
 		return $file;
 
 	}//end stillCurrent()
-
-	/**
-	 * Whether a stored rendition's file is not older than its source and still has the stored hash.
-	 *
-	 * @param File                 $file     The rendition's file.
-	 * @param File                 $source   The source.
-	 * @param array<string, mixed> $previous The stored rendition.
-	 *
-	 * @return bool True when it can be reused.
-	 */
-	private function isUnchanged(File $file, File $source, array $previous): bool {
-		return $file->getMTime() >= $source->getMTime()
-			&& hash_equals((string) ($previous['sha256'] ?? ''), hash('sha256', (string) $file->getContent())) === true;
-
-	}//end isUnchanged()
 
 	/**
 	 * The rendition file's name, so the workbench can open it next to its source.

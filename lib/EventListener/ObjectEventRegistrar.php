@@ -136,22 +136,7 @@ class ObjectEventRegistrar {
 			'OCA\Filinq\EventListener\IntakeArrivalFollowUpListener'
 		);
 
-		$context->registerEventListener(ObjectDeletedEvent::class, FilinqEventListener::class);
-
-		// A deleted anonymisation link takes its reversible-pseudonymisation
-		// key with it. Listener named by string, like the one below, to keep
-		// this class's coupling where it is.
-		$context->registerEventListener(
-			ObjectDeletedEvent::class,
-			'OCA\Filinq\EventListener\PseudonymMapLinkDeletedListener'
-		);
-
-		// A publication goes offline when OpenRegister destroys its source
-		// (specify-capability-rows, REQ-SCR-009).
-		$context->registerEventListener(
-			ObjectDeletedEvent::class,
-			'OCA\Filinq\EventListener\PublicationSourceDestroyedListener'
-		);
+		$this->registerDeleteListeners(context: $context);
 
 		$this->registerEngineSync(context: $context);
 
@@ -179,6 +164,35 @@ class ObjectEventRegistrar {
 		);
 
 	}//end register()
+
+	/**
+	 * The listeners on OpenRegister's delete event: metadata cleanup, the pseudonym key and offline publications.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 */
+	private function registerDeleteListeners(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectDeletedEvent::class, FilinqEventListener::class);
+
+		// A deleted anonymisation link takes its reversible-pseudonymisation
+		// key with it. Listener named by string, like the one below, to keep
+		// this class's coupling where it is.
+		$context->registerEventListener(
+			ObjectDeletedEvent::class,
+			'OCA\Filinq\EventListener\PseudonymMapLinkDeletedListener'
+		);
+
+		// A publication goes offline when OpenRegister destroys its source
+		// (specify-capability-rows, REQ-SCR-009).
+		$context->registerEventListener(
+			ObjectDeletedEvent::class,
+			'OCA\Filinq\EventListener\PublicationSourceDestroyedListener'
+		);
+
+	}//end registerDeleteListeners()
 
 	/**
 	 * The listeners on OpenRegister's pre-write events: they refuse or complete a write before it lands.
@@ -381,6 +395,21 @@ class ObjectEventRegistrar {
 			return;
 		}
 
+		$this->registerUnfiltered(dispatcher: $dispatcher, event: $event, listener: $listener, appName: $appName);
+
+	}//end registerFilteredObjectListener()
+
+	/**
+	 * Register a listener without the register and schema narrowing, and say so in the log.
+	 *
+	 * @param IEventDispatcher $dispatcher The event dispatcher.
+	 * @param string           $event      The event class.
+	 * @param string           $listener   The listener service.
+	 * @param string           $appName    The app name for the log context.
+	 *
+	 * @return void
+	 */
+	private function registerUnfiltered(IEventDispatcher $dispatcher, string $event, string $listener, string $appName): void {
 		// Loud on purpose. This fallback is correct but UNFILTERED, and while it
 		// was silent it was indistinguishable from a working narrowing.
 		$this->logger?->warning(
@@ -392,5 +421,5 @@ class ObjectEventRegistrar {
 
 		$dispatcher->addServiceListener($event, $listener);
 
-	}//end registerFilteredObjectListener()
+	}//end registerUnfiltered()
 }//end class

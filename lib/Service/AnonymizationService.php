@@ -222,18 +222,13 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			return ['status' => 'not_found', 'entityCounts' => [], 'reviewRequired' => false];
 		}
 
-		$this->logger->info(
-			'Filinq: anonymisation intake started',
-			['fileId' => $fileId, 'triggeredBy' => self::MCP_TRIGGER, 'uid' => $uid]
-		);
+		$context = ['fileId' => $fileId, 'triggeredBy' => self::MCP_TRIGGER, 'uid' => $uid];
+		$this->logger->info('Filinq: anonymisation intake started', $context);
 
 		try {
 			$detected = $this->extractAndDetectEntities(fileId: $fileId);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Filinq: anonymisation intake failed',
-				['fileId' => $fileId, 'triggeredBy' => self::MCP_TRIGGER, 'uid' => $uid, 'exception' => $e->getMessage()]
-			);
+			$this->logger->warning('Filinq: anonymisation intake failed', $context + ['exception' => $e->getMessage()]);
 			return ['status' => 'failed', 'entityCounts' => [], 'reviewRequired' => false];
 		}
 
@@ -372,9 +367,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @throws Exception When a step fails.
 	 */
 	private function extractAndDetect(int $fileId, mixed $force): array {
-		$textExtractor = $this->locator->get(
-			className: 'OCA\OpenRegister\Files\Service\TextExtractionService'
-		);
+		$textExtractor = $this->locator->get(className: 'OCA\OpenRegister\Files\Service\TextExtractionService');
 
 		// Resolve Filinq's grondslag service up front (via the container,
 		// string class name, to keep this class's coupling in check). It
@@ -394,10 +387,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// so every finding sits on the pages under review.
 		$renditionFields = $this->prepareRendition(fileId: $fileId, textExtractor: $textExtractor, entityTypes: $entityTypes);
 
-		$this->logger->debug(
-			'Text extracted from file',
-			['fileId' => $fileId, 'entityTypes' => $entityTypes]
-		);
+		$this->logger->debug('Text extracted from file', ['fileId' => $fileId, 'entityTypes' => $entityTypes]);
 
 		// The organisation's detection provider (llm-entity-detection-provider):
 		// OpenRegister's own detection ran during extraction; an organisation on
@@ -421,11 +411,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// text finding. It never makes image content silent.
 		$imageDetection = $this->imageDetection(fileId: $fileId, ocrFields: $ocrFields);
 		$detected += $this->detectedEntities(fileId: $fileId, legalBasisProposal: $legalBasisProposal);
-		$imageFields = ['entities' => $detected['entities'], 'fields' => []];
-		if ($this->images !== null) {
-			$imageFields = $this->images->withRegions(entities: array_values((array) $detected['entities']), detection: $imageDetection);
-		}
-
+		$imageFields = $this->withImageRegions(entities: (array) $detected['entities'], imageDetection: $imageDetection);
 		$detected['entities'] = $imageFields['entities'];
 
 		return array_merge(
@@ -436,6 +422,25 @@ class AnonymizationService implements AnonymizationServiceInterface {
 			$imageFields['fields']
 		);
 	}//end extractAndDetect()
+
+	/**
+	 * The detected entities with the image leg's regions added, and the fields the image leg puts on the result.
+	 *
+	 * Without image redaction the entities stay as they are and no fields are added.
+	 *
+	 * @param array<int|string, array<string, mixed>>                                       $entities       The detected entity rows.
+	 * @param array{regions: list<array<string, mixed>>, fields: array<string, mixed>} $imageDetection What the image detection answered.
+	 *
+	 * @return array{entities: array<int|string, array<string, mixed>>, fields: array<string, mixed>}
+	 */
+	private function withImageRegions(array $entities, array $imageDetection): array {
+		if ($this->images === null) {
+			return ['entities' => $entities, 'fields' => []];
+		}
+
+		return $this->images->withRegions(entities: array_values($entities), detection: $imageDetection);
+
+	}//end withImageRegions()
 
 	/**
 	 * Run OpenRegister's extraction, then the OCR fallback for a scan without text.

@@ -473,20 +473,12 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			folderPath: $folderPath,
 			archiveName: $name
 		);
-		$archive  = $written['file'];
-		$manifest = $written['manifest'];
+		$request = ['requestedBy' => $userId, 'ceilingBytes' => $ceiling];
+		$job     = $this->recordJob(subject: $subject, request: $request, manifest: $written['manifest'], archive: $written['file']);
 
-		$job = $this->recordJob(
-			subject: $subject,
-			request: ['requestedBy' => $userId, 'ceilingBytes' => $ceiling],
-			manifest: $manifest,
-			archive: $archive
-		);
+		$manifest = $this->withArchive(manifest: $written['manifest'], ceiling: $ceiling, archive: $written['file'], path: (string) $written['path']);
 
-		$manifest = $this->withArchive(manifest: $manifest, ceiling: $ceiling, archive: $archive, path: (string) $written['path']);
-		$manifest['job']          = $job;
-
-		return $manifest;
+		return array_merge($manifest, ['job' => $job]);
 
 	}//end buildFromFiles()
 

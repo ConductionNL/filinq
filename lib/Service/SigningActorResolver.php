@@ -102,6 +102,29 @@ class SigningActorResolver {
 		string $actorUserId,
 		string $action,
 	): array {
+		$signer = $this->loadSigner(signerId: $signerId);
+
+		if (($signer['signingRequestId'] ?? '') !== $requestId) {
+			throw new RuntimeException('Signer record does not belong to this signing request');
+		}
+
+		if ($this->actorMatchesSigner(signer: $signer, verifiedActor: $verifiedActor, actorUserId: $actorUserId) === false) {
+			throw new RuntimeException('Not authorized to ' . $action . ' as this signer');
+		}
+
+		return $signer;
+	}//end loadAuthorisedSigner()
+
+	/**
+	 * Load a signer record as an array.
+	 *
+	 * @param string $signerId The signer record id.
+	 *
+	 * @return array<string, mixed> The signer record.
+	 *
+	 * @throws RuntimeException When there is no such record.
+	 */
+	private function loadSigner(string $signerId): array {
 		$objectService = $this->settingsService->getObjectService();
 		$signerRegister = $this->config->getValueString('filinq', 'signerRecord_register', '');
 		$signerSchema = $this->config->getValueString('filinq', 'signerRecord_schema', '');
@@ -117,16 +140,9 @@ class SigningActorResolver {
 
 		$signer = $this->toArray(object: $signerObject);
 
-		if (($signer['signingRequestId'] ?? '') !== $requestId) {
-			throw new RuntimeException('Signer record does not belong to this signing request');
-		}
-
-		if ($this->actorMatchesSigner(signer: $signer, verifiedActor: $verifiedActor, actorUserId: $actorUserId) === false) {
-			throw new RuntimeException('Not authorized to ' . $action . ' as this signer');
-		}
-
 		return $signer;
-	}//end loadAuthorisedSigner()
+
+	}//end loadSigner()
 
 	/**
 	 * Resolve the acting identity for `sign()`/`decline()`.

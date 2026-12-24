@@ -101,20 +101,12 @@ class Pdfa3ConversionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function convert(): DataDownloadResponse|JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return $this->errorResponse(message: $this->feedback->l10n->t('Not authenticated'), status: Http::STATUS_UNAUTHORIZED);
+		$request = $this->sourceRequest();
+		if ($request instanceof JSONResponse) {
+			return $request;
 		}
 
-		$fileId = (int)$this->request->getParam('fileId', 0);
-		if ($fileId <= 0) {
-			return $this->errorResponse(message: $this->feedback->l10n->t('fileId is required'), status: Http::STATUS_BAD_REQUEST);
-		}
-
-		$source = $this->resolveReadableFile(userId: $user->getUID(), fileId: $fileId);
-		if ($source === null) {
-			return $this->errorResponse(message: $this->feedback->l10n->t('File not found'), status: Http::STATUS_NOT_FOUND);
-		}
+		['fileId' => $fileId, 'source' => $source] = $request;
 
 		$filename = (string)$this->request->getParam('filename', 'document-pdfa3.pdf');
 		try {
@@ -134,6 +126,33 @@ class Pdfa3ConversionController extends Controller {
 		}//end try
 
 	}//end convert()
+
+	/**
+	 * The file to convert and its id, or the refusal when the caller or the file does not qualify.
+	 *
+	 * @return array{fileId: int, source: mixed}|JSONResponse The source, or the refusal.
+	 *
+	 * @spec openspec/specs/pdfa3-conversion/spec.md
+	 */
+	private function sourceRequest(): array|JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return $this->errorResponse(message: $this->feedback->l10n->t('Not authenticated'), status: Http::STATUS_UNAUTHORIZED);
+		}
+
+		$fileId = (int)$this->request->getParam('fileId', 0);
+		if ($fileId <= 0) {
+			return $this->errorResponse(message: $this->feedback->l10n->t('fileId is required'), status: Http::STATUS_BAD_REQUEST);
+		}
+
+		$source = $this->resolveReadableFile(userId: $user->getUID(), fileId: $fileId);
+		if ($source === null) {
+			return $this->errorResponse(message: $this->feedback->l10n->t('File not found'), status: Http::STATUS_NOT_FOUND);
+		}
+
+		return ['fileId' => $fileId, 'source' => $source];
+
+	}//end sourceRequest()
 
 	/**
 	 * A JSON error response with one message.
