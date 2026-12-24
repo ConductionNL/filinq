@@ -71,6 +71,15 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
  * @uses \OCA\Filinq\Service\TemplateService
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\CartesianChartRenderer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\CartesianFrame::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\ChartLabelFormatter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\ChartLegendRenderer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\ChartSvgRenderer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\PieChartRenderer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\TableCellFormatter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\TableHtmlRenderer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\TemplateRenderer::class)]
 class DocumentServicePlainRenditionTest extends TestCase {
 
 	/**

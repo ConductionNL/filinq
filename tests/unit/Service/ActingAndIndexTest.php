@@ -48,6 +48,7 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\DossierFileIndex
  * @covers \OCA\Filinq\Service\Extraction\UnattendedThresholdSetting
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Extraction\UnattendedVerdict::class)]
 class ActingAndIndexTest extends TestCase {
 
 	/**
