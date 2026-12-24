@@ -185,26 +185,15 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			return $outcome;
 		}
 
-		$stored = (array) ($generation['stored'] ?? []);
-		if (($stored['fileId'] ?? null) === null) {
-			$outcome['warnings'][] = self::NOT_STORED;
-			return $outcome;
-		}
-
 		$document = $this->destinationMatch->rowOf(entry: $document) ?? [];
-		if ((string) ($document['id'] ?? '') === '') {
-			$outcome['warnings'][] = self::NO_RECORD;
+		$refusal  = $this->refusalOf(stored: (array) ($generation['stored'] ?? []), document: $document);
+		if ($refusal !== null) {
+			$outcome['warnings'][] = $refusal;
 			return $outcome;
 		}
 
 		try {
-			$delivery = $this->deliver(
-				document: $document + ['fileId' => $stored['fileId'], 'filePath' => ($stored['path'] ?? '')],
-				destination: $destination,
-				context: $this->contextFor(options: $options, format: (string) ($generation['format'] ?? ''))
-			);
-			$outcome['delivery'] = $delivery;
-			$outcome['document'] = $this->link(document: $document, deliveryId: (string) ($delivery['id'] ?? ''));
+			return $this->deliverGenerated(outcome: $outcome, document: $document, destination: $destination, generation: $generation);
 		} catch (Throwable $e) {
 			$outcome['warnings'][] = self::NOT_RECORDED . $e->getMessage();
 		}
@@ -212,6 +201,52 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		return $outcome;
 
 	}//end recordGeneration()
+
+	/**
+	 * Deliver a stored generated document and link the delivery on its entry.
+	 *
+	 * @param array<string, mixed> $outcome     The outcome so far.
+	 * @param array<string, mixed> $document    The generatedDocument row.
+	 * @param array<string, mixed> $destination The matching destination.
+	 * @param array<string, mixed> $generation  `stored`, `options` and `format` of the generation.
+	 *
+	 * @return array<string, mixed> The outcome with the delivery and the linked entry.
+	 */
+	private function deliverGenerated(array $outcome, array $document, array $destination, array $generation): array {
+		$stored   = (array) ($generation['stored'] ?? []);
+		$options  = (array) ($generation['options'] ?? []);
+		$delivery = $this->deliver(
+			document: $document + ['fileId' => $stored['fileId'], 'filePath' => ($stored['path'] ?? '')],
+			destination: $destination,
+			context: $this->contextFor(options: $options, format: (string) ($generation['format'] ?? ''))
+		);
+		$outcome['delivery'] = $delivery;
+		$outcome['document'] = $this->link(document: $document, deliveryId: (string) ($delivery['id'] ?? ''));
+
+		return $outcome;
+
+	}//end deliverGenerated()
+
+	/**
+	 * Why a generated document cannot get a delivery, or null when it can.
+	 *
+	 * @param array<string, mixed> $stored   `fileId` and `path` of the stored file.
+	 * @param array<string, mixed> $document The generatedDocument row.
+	 *
+	 * @return string|null The warning, or null.
+	 */
+	private function refusalOf(array $stored, array $document): ?string {
+		if (($stored['fileId'] ?? null) === null) {
+			return self::NOT_STORED;
+		}
+
+		if ((string) ($document['id'] ?? '') === '') {
+			return self::NO_RECORD;
+		}
+
+		return null;
+
+	}//end refusalOf()
 
 	/**
 	 * The case-system destination a generation's options name, or null.
@@ -229,18 +264,6 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		return $override;
 
 	}//end overrideOf()
-
-	/**
-	 * The fields an admin may set on a destination.
-	 */
-	private const DESTINATION_INPUT = [
-		'templateNamespace',
-		'templateId',
-		'sourceId',
-		'informatieobjecttype',
-		'vertrouwelijkheidaanduiding',
-		'bronorganisatie',
-	];
 
 	/**
 	 * The statuses the bridge panel lists: waiting and failed.
@@ -290,20 +313,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-an-admin-declares-where-generated-documents-go-in-the-case-system-req-gsc-001
 	 */
 	public function saveDestination(array $input): array {
-		$destination = [];
-		foreach (self::DESTINATION_INPUT as $field) {
-			$destination[$field] = trim((string) ($input[$field] ?? ''));
-		}
-
-		$destination['active'] = ($input['active'] ?? false) === true;
-		if ($destination['templateId'] === '' && $destination['templateNamespace'] === '') {
-			throw new InvalidArgumentException('A destination names a template or a template namespace.');
-		}
-
-		if ($destination['sourceId'] === '') {
-			throw new InvalidArgumentException('A destination names a bridge source.');
-		}
-
+		$destination = $this->destinationMatch->fromInput(input: $input);
 		$id = trim((string) ($input['id'] ?? ''));
 		$this->assertSingleActive(destination: $destination + ['id' => $id]);
 		$uuid = null;
@@ -335,6 +345,33 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-a-deliverys-outcome-is-visible-and-a-failure-can-be-retried-req-gsc-003
 	 */
 	public function retry(string $id): array {
+		$row = $this->failedDelivery(id: $id);
+		$fields = $row;
+		unset($fields['@self'], $fields['id'], $fields['errorMessage']);
+		$fields['deliveryStatus'] = self::READY;
+
+		$saved = $this->objects->resolve()->saveObject(
+			object: $fields,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::REGISTER, schema: self::DELIVERY_SCHEMA),
+				uuid: (string) ($row['id'] ?? $id)
+			)
+		);
+
+		return ($this->destinationMatch->rowOf(entry: $saved) ?? ($fields + ['id' => $id]));
+
+	}//end retry()
+
+	/**
+	 * Find a delivery that is in `writeback_failed`.
+	 *
+	 * @param string $id The delivery id.
+	 *
+	 * @return array<string, mixed> The delivery row.
+	 *
+	 * @throws RuntimeException 404 when there is no such delivery, 409 when it is not failed.
+	 */
+	private function failedDelivery(string $id): array {
 		$row = null;
 		if ($id !== '') {
 			$row = $this->destinationMatch->rowOf(
@@ -354,21 +391,9 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 			throw new RuntimeException(self::NOT_FAILED, 409);
 		}
 
-		$fields = $row;
-		unset($fields['@self'], $fields['id'], $fields['errorMessage']);
-		$fields['deliveryStatus'] = self::READY;
+		return $row;
 
-		$saved = $this->objects->resolve()->saveObject(
-			object: $fields,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::DELIVERY_SCHEMA),
-				uuid: (string) ($row['id'] ?? $id)
-			)
-		);
-
-		return ($this->destinationMatch->rowOf(entry: $saved) ?? ($fields + ['id' => $id]));
-
-	}//end retry()
+	}//end failedDelivery()
 
 	/**
 	 * Who generated the document, when, and in which mime type (design D6).
