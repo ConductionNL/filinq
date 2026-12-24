@@ -251,17 +251,35 @@ export function policyBadges(entity) {
  * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-grondslag-auto-proposal-surfaced-and-overridable-req-ddarw-006
  */
 export function basesAreProposed(entity, mapping = null) {
-	if (!entity || entity._basesConfirmed === true) {
+	const bases = entity?._decisionBases ?? entity?.bases
+	if (!entity || entity._basesConfirmed === true || !hasBases(bases)) {
 		return false
 	}
-	const bases = entity._decisionBases ?? entity.bases
-	if (!Array.isArray(bases) || bases.length === 0) {
-		return false
-	}
-	if (entity.basesSource === 'rule' || entity.basesProposed === true) {
-		return true
-	}
-	const proposed = proposedBasesFor(mapping, entity.type)
+	return (
+		entity.basesSource === 'rule'
+		|| entity.basesProposed === true
+		|| equalsProposed(proposedBasesFor(mapping, entity.type), bases)
+	)
+}
+
+/**
+ * Whether a value is a non-empty list of bases.
+ *
+ * @param {unknown} bases The value.
+ * @return {boolean} True for a non-empty array.
+ */
+function hasBases(bases) {
+	return Array.isArray(bases) && bases.length > 0
+}
+
+/**
+ * Whether the bases are exactly the ones the mapping proposes.
+ *
+ * @param {Array<string>} proposed The proposed bases.
+ * @param {Array<string>} bases The entity's bases.
+ * @return {boolean} True when both hold the same bases.
+ */
+function equalsProposed(proposed, bases) {
 	return (
 		proposed.length === bases.length
 		&& proposed.every((slug) => bases.includes(slug))
