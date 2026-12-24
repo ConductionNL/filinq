@@ -211,13 +211,7 @@ class SigningFolderService implements SigningFolderServiceInterface {
 
 			$signer = $this->signingService->sign(requestId: $requestId, signerId: $signerId);
 
-			return [
-				'requestId' => $requestId,
-				'documentName' => (string)($request['documentName'] ?? ''),
-				'signed' => true,
-				'signerId' => $signerId,
-				'signedAt' => (string)($signer['signedAt'] ?? ''),
-			];
+			return $this->signedResult(request: $request, requestId: $requestId, signerId: $signerId, signer: $signer);
 		} catch (StepUpRequiredException $e) {
 			// Identity rails (signer-identity-rails REQ-DDSIR-003): the folder
 			// offers the step-up for this document, so it needs the hint and
@@ -229,6 +223,29 @@ class SigningFolderService implements SigningFolderServiceInterface {
 		}//end try
 
 	}//end signOne()
+
+	/**
+	 * The per-document result of a signature that went through.
+	 *
+	 * @param array<string, mixed> $request   The signing request.
+	 * @param string               $requestId The signing request id.
+	 * @param string               $signerId  The signer who signed.
+	 * @param array<string, mixed> $signer    The signer record after signing.
+	 *
+	 * @return array<string, mixed> The per-document result.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-signing-folder-across-cases/specs/document-signing/spec.md
+	 */
+	private function signedResult(array $request, string $requestId, string $signerId, array $signer): array {
+		return [
+			'requestId' => $requestId,
+			'documentName' => (string) ($request['documentName'] ?? ''),
+			'signed' => true,
+			'signerId' => $signerId,
+			'signedAt' => (string) ($signer['signedAt'] ?? ''),
+		];
+
+	}//end signedResult()
 
 	/**
 	 * Sign for a signer who delegated to this user, or refuse the document with this reason.
@@ -312,14 +329,7 @@ class SigningFolderService implements SigningFolderServiceInterface {
 
 		$signer = $this->signingService->signOnBehalfOf(requestId: $requestId, signerId: $signerId, delegator: $delegator);
 
-		return [
-			'requestId' => $requestId,
-			'documentName' => (string) ($request['documentName'] ?? ''),
-			'signed' => true,
-			'signerId' => $signerId,
-			'signedAt' => (string) ($signer['signedAt'] ?? ''),
-			'onBehalfOf' => $delegator,
-		];
+		return $this->signedResult(request: $request, requestId: $requestId, signerId: $signerId, signer: $signer) + ['onBehalfOf' => $delegator];
 
 	}//end signForDelegator()
 

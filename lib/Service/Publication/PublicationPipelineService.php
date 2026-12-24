@@ -318,12 +318,7 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 			throw new RuntimeException(self::NEEDS_DOCUMENT_TYPE_FIELD, 409);
 		}
 
-		$copy = $this->platform->readCopy(fileId: (string) $record['redactedFileRef'], actor: $actor);
-		$publication = $this->store->savePlatformPublication(
-			publication: $this->map->toPublication(record: ['wooCategory' => $category] + $record),
-			uuid: (string) ($record['endpointPublicationRef'] ?? '')
-		);
-		$this->platform->attach(publicationUuid: (string) $publication['uuid'], fileName: $copy->getName(), content: $copy->getContent());
+		$publication = $this->publishToPlatform(record: ['wooCategory' => $category] + $record, actor: $actor);
 
 		$record['endpointPublicationRef'] = (string) $publication['uuid'];
 		$record['handoffAt'] = $this->now()->format(DateTimeInterface::ATOM);
@@ -335,6 +330,28 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 		return $this->sync(record: $record);
 
 	}//end handoff()
+
+	/**
+	 * Store the record's publication at the platform and attach the redacted copy.
+	 *
+	 * @param array<string, mixed> $record The record, its Woo category already translated.
+	 * @param string               $actor  The user handing off.
+	 *
+	 * @return array<string, mixed> The stored publication.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.3
+	 */
+	private function publishToPlatform(array $record, string $actor): array {
+		$copy = $this->platform->readCopy(fileId: (string) $record['redactedFileRef'], actor: $actor);
+		$publication = $this->store->savePlatformPublication(
+			publication: $this->map->toPublication(record: $record),
+			uuid: (string) ($record['endpointPublicationRef'] ?? '')
+		);
+		$this->platform->attach(publicationUuid: (string) $publication['uuid'], fileName: $copy->getName(), content: $copy->getContent());
+
+		return $publication;
+
+	}//end publishToPlatform()
 
 	/**
 	 * Refuse a record that is not ready or lacks its Woo metadata.
