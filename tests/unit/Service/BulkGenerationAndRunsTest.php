@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Filinq\Service\EmlRenderRun
  * @covers \OCA\Filinq\Service\SubjectErasure\DocumentErasureRun
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\OcrOptions::class)]
 class BulkGenerationAndRunsTest extends TestCase {
 
 	/**
