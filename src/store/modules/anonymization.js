@@ -412,6 +412,35 @@ function placeholderRow(ph) {
 }
 
 /**
+ * The `type:entityId` key of the first placeholder in a relation's anonymised value.
+ *
+ * @param {{anonymizedValue?: string}} rel The entity relation.
+ * @return {string|null} The key, or null when it holds no placeholder.
+ */
+function placeholderKey(rel) {
+	const [ph] = parsePlaceholders(rel.anonymizedValue || '')
+	return ph ? `${ph.type}:${ph.entityId}` : null
+}
+
+/**
+ * Records a relation under its placeholder key, the first one per key winning.
+ *
+ * @param {Map<string, object>} byPlaceholder The relations so far.
+ * @param {{entityId?: string, bases?: Array<string>, anonymizedValue?: string}} rel The entity relation.
+ * @return {void}
+ */
+function addPlaceholderRelation(byPlaceholder, rel) {
+	const key = placeholderKey(rel)
+	if (!key || !rel.entityId || byPlaceholder.has(key)) {
+		return
+	}
+	byPlaceholder.set(key, {
+		entityId: rel.entityId,
+		bases: Array.isArray(rel.bases) ? rel.bases : [],
+	})
+}
+
+/**
  * The entity id behind each placeholder of a source file's last run, keyed
  * `<TYPE>:<number>`. OpenRegister records the exact placeholder it emitted on
  * each anonymised relation (`anonymizedValue`), so the scope-local number is
@@ -428,14 +457,7 @@ async function placeholderEntityIds(sourceFileId) {
 			{ params: { fileId: sourceFileId } },
 		)
 		for (const rel of r.data?.results || []) {
-			const [ph] = parsePlaceholders(rel.anonymizedValue || '')
-			const key = ph ? `${ph.type}:${ph.entityId}` : null
-			if (key && rel.entityId && !byPlaceholder.has(key)) {
-				byPlaceholder.set(key, {
-					entityId: rel.entityId,
-					bases: Array.isArray(rel.bases) ? rel.bases : [],
-				})
-			}
+			addPlaceholderRelation(byPlaceholder, rel)
 		}
 	} catch (err) {
 		console.error(`Failed to read the relations of file ${sourceFileId}:`, err)

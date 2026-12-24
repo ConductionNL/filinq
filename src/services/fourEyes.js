@@ -52,13 +52,24 @@ export function colleagueReason(entry, { mode, wooRun = false, uid = '' }) {
 	if (entry && FOUR_EYES_REASONS.includes(entry.fourEyes)) {
 		return entry.fourEyes
 	}
-	if (!entry || !entry.reviewMark || !fourEyesApplies(mode, wooRun)) {
+	if (!entry?.reviewMark || !fourEyesApplies(mode, wooRun)) {
 		return ''
 	}
+	return markReason(entry.reviewMark, uid)
+}
+
+/**
+ * The reason a check mark refuses the signed-in person, or ''.
+ *
+ * @param {{checkedBy: string}} reviewMark The check mark.
+ * @param {string} uid Who is signed in.
+ * @return {string} `same_person`, `anonymiser_unknown` or ''.
+ */
+function markReason(reviewMark, uid) {
 	if (!uid) {
 		return ANONYMISER_UNKNOWN
 	}
-	return entry.reviewMark.checkedBy === uid ? SAME_PERSON : ''
+	return reviewMark.checkedBy === uid ? SAME_PERSON : ''
 }
 
 /**

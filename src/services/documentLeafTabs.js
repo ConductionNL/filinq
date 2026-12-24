@@ -103,14 +103,14 @@ export function documentRecordIdFor(links, fileId) {
 		return ''
 	}
 
-	for (const link of Array.isArray(links) ? links : []) {
-		if (link && Number(link.sourceFileId) === source) {
-			const id = link.id ?? link.uuid ?? link['@self']?.id ?? ''
-			return String(id ?? '')
-		}
+	const match = (Array.isArray(links) ? links : []).find(
+		(link) => link && Number(link.sourceFileId) === source,
+	)
+	if (!match) {
+		return ''
 	}
 
-	return ''
+	return String(match.id ?? match.uuid ?? match['@self']?.id ?? '')
 }
 
 /**

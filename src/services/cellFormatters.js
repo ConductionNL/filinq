@@ -65,6 +65,47 @@ function titledKeys(titles) {
 }
 
 /**
+ * Whether a value is a plain object (not null, not an array).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * The name of one group: its key values, joined.
+ *
+ * @param {object} group The group.
+ * @param {Array<string>} keys The keys that name it.
+ * @param {object} titled The keys whose value is an id to write as a title.
+ * @return {string} The name, empty when no key has a value.
+ */
+function groupName(group, keys, titled) {
+	return keys
+		.map((key) =>
+			titled[key] ? titleOf(titled[key], group[key]) : textOf(group[key]),
+		)
+		.filter((text) => text !== '')
+		.join(' / ')
+}
+
+/**
+ * One group as "name: count", or only the count when it has no name.
+ *
+ * @param {object} group The group.
+ * @param {{declared: ?Array<string>, countKey: string, titled: object}} context How to read it.
+ * @return {string} The text.
+ */
+function groupLabel(group, { declared, countKey, titled }) {
+	const keys = declared ?? Object.keys(group).filter((key) => key !== countKey)
+	const name = groupName(group, keys, titled)
+	const count = textOf(group[countKey]) || '0'
+	return name === '' ? count : name + ': ' + count
+}
+
+/**
  * Counts grouped by a few keys as one line: each group's key values joined by
  * " / ", then its count, the groups separated by "; ".
  * `[{ schema: 12, classification: '1.1', count: 3 }]` with keys
@@ -85,29 +126,16 @@ export function formatGroupCounts(value, _row, _property, options = {}) {
 		typeof options?.countKey === 'string' && options.countKey !== ''
 			? options.countKey
 			: 'count'
-	const titled = titledKeys(options?.titles)
-	const declared = Array.isArray(options?.keys)
-		? options.keys.filter((key) => typeof key === 'string')
-		: null
+	const context = {
+		countKey,
+		titled: titledKeys(options?.titles),
+		declared: Array.isArray(options?.keys)
+			? options.keys.filter((key) => typeof key === 'string')
+			: null,
+	}
 	return (Array.isArray(value) ? value : [])
-		.filter(
-			(group) =>
-				group !== null && typeof group === 'object' && !Array.isArray(group),
-		)
-		.map((group) => {
-			const keys =
-				declared ?? Object.keys(group).filter((key) => key !== countKey)
-			const name = keys
-				.map((key) =>
-					titled[key]
-						? titleOf(titled[key], group[key])
-						: textOf(group[key]),
-				)
-				.filter((text) => text !== '')
-				.join(' / ')
-			const count = textOf(group[countKey]) || '0'
-			return name === '' ? count : name + ': ' + count
-		})
+		.filter(isPlainObject)
+		.map((group) => groupLabel(group, context))
 		.join('; ')
 }
 
