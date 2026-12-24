@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use Closure;
 use OCA\Filinq\Kernel\Contracts\DossierManagementServiceInterface;
 use OCA\Filinq\Service\LegalHold\LegalHoldFanOut;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -681,28 +682,29 @@ class DossierManagementService implements DossierManagementServiceInterface {
 			return true;
 		}
 
-		$held = array_filter($objects, fn (object $object): bool => $this->heldByAnother(object: $object, dossierId: $dossierId, fileId: $fileId));
+		$held = array_filter($objects, $this->heldByAnother(dossierId: $dossierId, fileId: $fileId));
 
 		return $held !== [];
 
 	}//end referencedElsewhere()
 
 	/**
-	 * Whether a dossier other than this one references the file.
+	 * The test whether a dossier other than this one references the file.
 	 *
-	 * @param mixed  $object    A dossier object.
 	 * @param string $dossierId The dossier object UUID that does not count.
 	 * @param int    $fileId    The file id.
 	 *
-	 * @return bool True when the object is another dossier holding the file.
+	 * @return Closure(mixed): bool True for a dossier object that is another dossier holding the file.
 	 */
-	private function heldByAnother(mixed $object, string $dossierId, int $fileId): bool {
-		$payload = $this->reader->payloadOf(object: $object);
-		if ($this->reader->uuidOf(object: $object, payload: $payload) === $dossierId) {
-			return false;
-		}
+	private function heldByAnother(string $dossierId, int $fileId): Closure {
+		return function (mixed $object) use ($dossierId, $fileId): bool {
+			$payload = $this->reader->payloadOf(object: $object);
+			if ($this->reader->uuidOf(object: $object, payload: $payload) === $dossierId) {
+				return false;
+			}
 
-		return in_array((string)$fileId, $this->reader->documentRefs(payload: $payload), true);
+			return in_array((string)$fileId, $this->reader->documentRefs(payload: $payload), true);
+		};
 
 	}//end heldByAnother()
 

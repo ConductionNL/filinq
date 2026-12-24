@@ -222,7 +222,7 @@ class DocumentStorageService {
 				throw $e;
 			}
 
-			throw $this->storageFailure(exception: $e, userId: $userId, targetPath: $targetPath);
+			throw $this->storageFailure(exception: $e, context: ['userId' => $userId, 'targetPath' => $targetPath]);
 		}//end try
 
 	}//end store()
@@ -230,20 +230,20 @@ class DocumentStorageService {
 	/**
 	 * Log a failed store and wrap it as one storage failure.
 	 *
-	 * @param Throwable $exception  What failed.
-	 * @param string    $userId     The user the document is stored for.
-	 * @param string    $targetPath The folder it was stored in.
+	 * @param Throwable                                  $exception What failed.
+	 * @param array{userId: string, targetPath: string} $context   The user the document is stored for, and the
+	 *                                                              folder it was stored in.
 	 *
 	 * @return Exception The storage failure to throw.
 	 *
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
-	private function storageFailure(Throwable $exception, string $userId, string $targetPath): Exception {
+	private function storageFailure(Throwable $exception, array $context): Exception {
 		// Any other exception or engine error is logged and wrapped as
 		// one storage failure.
 		$this->logger->error(
 			message: 'Failed to store generated document: ' . $exception->getMessage(),
-			context: ['userId' => $userId, 'targetPath' => $targetPath, 'exception' => $exception]
+			context: $context + ['exception' => $exception]
 		);
 
 		return new Exception(
