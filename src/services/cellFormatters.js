@@ -122,21 +122,39 @@ function groupLabel(group, { declared, countKey, titled }) {
  * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 export function formatGroupCounts(value, _row, _property, options = {}) {
-	const countKey =
-		typeof options?.countKey === 'string' && options.countKey !== ''
-			? options.countKey
-			: 'count'
 	const context = {
-		countKey,
+		countKey: countKeyOf(options),
 		titled: titledKeys(options?.titles),
-		declared: Array.isArray(options?.keys)
-			? options.keys.filter((key) => typeof key === 'string')
-			: null,
+		declared: declaredKeysOf(options),
 	}
 	return (Array.isArray(value) ? value : [])
 		.filter(isPlainObject)
 		.map((group) => groupLabel(group, context))
 		.join('; ')
+}
+
+/**
+ * The key holding a group's count: the column's `countKey`, else `count`.
+ *
+ * @param {object} options The column's `formatterOptions`.
+ * @return {string} The key.
+ */
+function countKeyOf(options) {
+	const key = options?.countKey
+	return typeof key === 'string' && key !== '' ? key : 'count'
+}
+
+/**
+ * The keys the column declares as naming a group, or null to use every key.
+ *
+ * @param {object} options The column's `formatterOptions`.
+ * @return {Array<string>|null} The keys.
+ */
+function declaredKeysOf(options) {
+	if (!Array.isArray(options?.keys)) {
+		return null
+	}
+	return options.keys.filter((key) => typeof key === 'string')
 }
 
 /**
@@ -156,18 +174,24 @@ export function formatRowField(_value, row, _property, options = {}) {
 	if (path === '') {
 		return ''
 	}
-	let current = row
-	for (const segment of path.split('.')) {
-		if (
-			current === null
-			|| typeof current !== 'object'
-			|| Array.isArray(current)
-		) {
-			return ''
-		}
-		current = current[segment]
+	const found = path.split('.').reduce(stepInto, { value: row })
+	return found === null ? '' : textOf(found.value)
+}
+
+/**
+ * One step down a dotted path: the next value, or null once the path left
+ * the objects (a scalar, an array or nothing on the way).
+ *
+ * @param {{value: unknown}|null} found Where the path is so far, or null.
+ * @param {string} segment The next key.
+ * @return {{value: unknown}|null} Where the path is now, or null.
+ */
+function stepInto(found, segment) {
+	const current = found?.value
+	if (current === null || typeof current !== 'object' || Array.isArray(current)) {
+		return null
 	}
-	return textOf(current)
+	return { value: current[segment] }
 }
 
 /** The app's cell formatters, by the id a manifest column names. */
