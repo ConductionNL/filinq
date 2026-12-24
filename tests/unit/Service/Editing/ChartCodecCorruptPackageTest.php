@@ -27,6 +27,7 @@ use ZipArchive;
  * A package whose parts lack the element a chart is appended into is refused, not patched blindly.
  *
  * @covers \OCA\Filinq\Service\Editing\ChartCodec
+ * @uses   \OCA\Filinq\Service\Editing\ChartXmlBuilder
  * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
  */
 class ChartCodecCorruptPackageTest extends TestCase {

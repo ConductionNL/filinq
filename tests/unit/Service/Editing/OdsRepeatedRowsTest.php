@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * a data row, a run of 2 identical filled rows, a last row and Calc's trailing empty run.
  *
  * @covers \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
+ * @uses   \OCA\Filinq\Service\Editing\OdsCellRunSplitter
  * @uses   \OCA\Filinq\Service\Editing\SpreadsheetCodec
  * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
  * @uses   \OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec
