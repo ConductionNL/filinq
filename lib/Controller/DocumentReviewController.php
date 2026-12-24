@@ -144,13 +144,7 @@ class DocumentReviewController extends Controller {
 				decided: array_values(array_filter($decided, 'is_numeric'))
 			);
 		} catch (DocumentReviewRefusedException $e) {
-			return new JSONResponse(
-				data: [
-					'error' => $this->refusalMessage(reason: $e->getReason()),
-					'reason' => $e->getReason(),
-				] + $e->getDetails(),
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return $this->conflict(refusal: $e);
 		} catch (Throwable $e) {
 			return $this->failed(message: 'The review mark could not be recorded', fileId: $fileId, exception: $e);
 		}
@@ -158,6 +152,26 @@ class DocumentReviewController extends Controller {
 		return new JSONResponse(data: $status, statusCode: Http::STATUS_CREATED);
 
 	}//end check()
+
+	/**
+	 * The 409 response for a review that was refused, with its reason and details.
+	 *
+	 * @param DocumentReviewRefusedException $refusal The refusal.
+	 *
+	 * @return JSONResponse The conflict response.
+	 *
+	 * @spec openspec/specs/anonymization-review-workbench/spec.md
+	 */
+	private function conflict(DocumentReviewRefusedException $refusal): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => $this->refusalMessage(reason: $refusal->getReason()),
+				'reason' => $refusal->getReason(),
+			] + $refusal->getDetails(),
+			statusCode: Http::STATUS_CONFLICT
+		);
+
+	}//end conflict()
 
 	/**
 	 * Clear one document's reviewed mark.

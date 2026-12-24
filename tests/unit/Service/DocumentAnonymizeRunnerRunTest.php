@@ -133,7 +133,7 @@ class DocumentAnonymizeRunnerRunTest extends TestCase {
 	 *
 	 * @return DocumentAnonymizeRunner
 	 */
-	private function runner(): DocumentAnonymizeRunner {
+	private function runner(?GrondslagenSummaryAttacher $summary=null): DocumentAnonymizeRunner {
 		$runs = $this->createMock(AnonymisationRunRecords::class);
 		$runs->method('record')->willReturnCallback(
 			static fn (array $resultInfo, array $context): array => $resultInfo + ['recordedFor' => $context['fileId']]
@@ -143,7 +143,7 @@ class DocumentAnonymizeRunnerRunTest extends TestCase {
 			logger: $this->logger,
 			locator: $this->locator,
 			entityDetection: new EntityDetectionService(new AnonymizationResultParser()),
-			outputs: new AnonymisedOutputs(eml: $this->eml, pdf: $this->pdf, summary: $this->createMock(GrondslagenSummaryAttacher::class)),
+			outputs: new AnonymisedOutputs(eml: $this->eml, pdf: $this->pdf, summary: ($summary ?? $this->createMock(GrondslagenSummaryAttacher::class))),
 			records: new AnonymisationRecords(
 				verifier: new ReplacementVerificationService(logger: new NullLogger()),
 				persistence: $this->persistence,
@@ -183,6 +183,26 @@ class DocumentAnonymizeRunnerRunTest extends TestCase {
 		$this->assertSame(['fileId' => 70, 'recordedFor' => 7], $result);
 
 	}//end testAnEmlInputIsAnonymisedThroughTheEmlService()
+
+	/**
+	 * The EML result's node and placeholder map reach the basis summary.
+	 *
+	 * @return void
+	 */
+	public function testAnEmlResultFeedsTheBasisSummaryItsNodeAndPlaceholderMap(): void {
+		$this->eml->method('isEmlInput')->willReturn(true);
+		$this->eml->method('anonymize')
+			->willReturn(['node' => 'eml-node', 'placeholderMap' => ['1' => '[X]'], 'resultInfo' => ['fileId' => 70]]);
+		$summary = $this->createMock(GrondslagenSummaryAttacher::class);
+		$summary->expects($this->once())->method('attachGrondslagenSummary')
+			->with('eml-node', 7, ['fileId' => 70], ['1' => '[X]'])
+			->willReturn(['fileId' => 70, 'summary' => true]);
+
+		$result = $this->runner(summary: $summary)->run(7, [['type' => 'PERSON', 'value' => 'Jan']], self::options(['appendBasisSummary' => true]));
+
+		$this->assertTrue($result['summary']);
+
+	}//end testAnEmlResultFeedsTheBasisSummaryItsNodeAndPlaceholderMap()
 
 	/**
 	 * Whatever the output format, an EML input is assembled into a PDF by the EML service:

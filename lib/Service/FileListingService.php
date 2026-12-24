@@ -261,6 +261,22 @@ class FileListingService implements FileListingServiceInterface {
 			riskLevelService: $this->entityStatsService->tryGetRiskLevelService()
 		);
 
+		$counts = $this->entityStatsService->entityCountsByType(fileId: $fileId, entityRelationMapper: $entityRelationMapper);
+
+		return $this->statusFields(fileId: $fileId, info: $info, counts: $counts) + $this->records->forFile(fileId: $fileId);
+
+	}//end getFileStatus()
+
+	/**
+	 * The status fields of a file: its listing info, entity counts and review mark.
+	 *
+	 * @param int                  $fileId The file.
+	 * @param array<string, mixed> $info   The listing info of the file.
+	 * @param array<string, mixed> $counts The entity counts by type.
+	 *
+	 * @return array<string, mixed> The status fields.
+	 */
+	private function statusFields(int $fileId, array $info, array $counts): array {
 		$mark = $this->reviewMark(fileId: $fileId);
 
 		return [
@@ -268,16 +284,16 @@ class FileListingService implements FileListingServiceInterface {
 			'status' => $info['status'],
 			'entityCount' => $info['entityCount'],
 			'anonymizedCount' => $info['anonymizedCount'],
-			'entityCounts' => $this->entityStatsService->entityCountsByType(fileId: $fileId, entityRelationMapper: $entityRelationMapper),
+			'entityCounts' => $counts,
 			'riskLevel' => $info['riskLevel'],
 			'reviewChecked' => $mark !== null,
 			'reviewCheckedAt' => ($mark['checkedAt'] ?? null),
 			'ocrAvailable' => $info['ocrAvailable'],
 			'ocrProcessed' => $info['ocrProcessed'],
 			'ocrConfidence' => $info['ocrConfidence'],
-		] + $this->records->forFile(fileId: $fileId);
+		];
 
-	}//end getFileStatus()
+	}//end statusFields()
 
 	/**
 	 * The latest review mark of a file, or null when nobody checked it or it cannot be read.

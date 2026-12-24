@@ -126,13 +126,7 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 			// A folder that could not be made is a refusal with its reason,
 			// not a skip. Skipping would make it indistinguishable from a
 			// folder that needed nothing.
-			$night['refused'][] = [
-				'domain' => $domainId,
-				'path' => (string)$made['path'],
-				'refused' => [['group' => '*', 'action' => 'create', 'reason' => (string)$made['error']]],
-				'granted' => [],
-				'revoked' => [],
-			];
+			$night['refused'][] = self::refusalEntry(domainId: $domainId, path: (string)$made['path'], action: 'create', reason: (string)$made['error']);
 			return $night;
 		}
 
@@ -142,19 +136,35 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 			// A throw is a refusal with the throw as its reason. Skipping
 			// would make an unreached folder indistinguishable from one
 			// that was already right.
-			$night['refused'][] = [
-				'domain' => $domainId,
-				'path' => $this->folderService->pathFor(domain: $domain),
-				'refused' => [['group' => '*', 'action' => 'reconcile', 'reason' => $e->getMessage()]],
-				'granted' => [],
-				'revoked' => [],
-			];
+			$path = $this->folderService->pathFor(domain: $domain);
+			$night['refused'][] = self::refusalEntry(domainId: $domainId, path: $path, action: 'reconcile', reason: $e->getMessage());
 			return $night;
 		}
 
 		return $this->recordOutcome(night: $night, outcome: ['domain' => $domainId] + $outcome);
 
 	}//end reconcileDomain()
+
+	/**
+	 * A night-report entry for a domain whose folder was refused.
+	 *
+	 * @param string $domainId The domain id.
+	 * @param string $path     The folder path.
+	 * @param string $action   What was refused: `create` or `reconcile`.
+	 * @param string $reason   Why.
+	 *
+	 * @return array<string, mixed> The report entry.
+	 */
+	private static function refusalEntry(string $domainId, string $path, string $action, string $reason): array {
+		return [
+			'domain' => $domainId,
+			'path' => $path,
+			'refused' => [['group' => '*', 'action' => $action, 'reason' => $reason]],
+			'granted' => [],
+			'revoked' => [],
+		];
+
+	}//end refusalEntry()
 
 	/**
 	 * File one folder's outcome under corrected, refused, pinned or in step.
@@ -186,11 +196,7 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 				// A pin is reported WITH its reason. Omitting it would make
 				// a folder nobody reconciles look like a folder that needed
 				// nothing, which is the reading pinning exists to prevent.
-				$night['pinned'][] = [
-					'domain' => $outcome['domain'],
-					'path' => (string)$outcome['path'],
-					'reason' => (string)$outcome['pinnedReason'],
-				];
+				$night['pinned'][] = ['domain' => $outcome['domain'], 'path' => (string)$outcome['path'], 'reason' => (string)$outcome['pinnedReason']];
 				break;
 			default:
 				$night['inStep']++;

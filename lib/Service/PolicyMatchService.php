@@ -337,17 +337,9 @@ class PolicyMatchService {
 			case 'normalized':
 				return $entity->normalised === $this->textNormaliser->normalise(value: $value);
 			case 'bsn':
-				$bsn = (string)($entity->identifiers['bsn'] ?? '');
-				if ($bsn === '') {
-					return false;
-				}
-				return $value === '*' || $bsn === $value;
+				return self::identifierMatches(identifier: (string) ($entity->identifiers['bsn'] ?? ''), value: $value);
 			case 'kvk':
-				$kvk = (string)($entity->identifiers['kvk'] ?? '');
-				if ($kvk === '') {
-					return false;
-				}
-				return $value === '*' || $kvk === $value;
+				return self::identifierMatches(identifier: (string) ($entity->identifiers['kvk'] ?? ''), value: $value);
 			default:
 				$this->logger->warning(
 					'PolicyMatchService: unknown match type, skipping',
@@ -357,6 +349,23 @@ class PolicyMatchService {
 		}//end switch
 
 	}//end ruleMatches()
+
+	/**
+	 * Whether an entity identifier is set and equals the rule value, or the rule value is a wildcard.
+	 *
+	 * @param string $identifier The entity's identifier ('' when it has none).
+	 * @param string $value      The rule value.
+	 *
+	 * @return bool
+	 */
+	private static function identifierMatches(string $identifier, string $value): bool {
+		if ($identifier === '') {
+			return false;
+		}
+
+		return $value === '*' || $identifier === $value;
+
+	}//end identifierMatches()
 
 	/**
 	 * Load both rule sources and normalise into a single cache.
@@ -413,14 +422,7 @@ class PolicyMatchService {
 			$loaded = $this->seam->run(
 				objectService: $this->objectService,
 				reason: 'anonymisation applies every prohibition and standing consent, whatever the user may read',
-				operation: fn (): array => (new EngineTermRules(normaliser: $this->ruleNormaliser))->fold(
-					filinqRules: array_merge(
-						$this->loadProhibitions(organisation: $organisation),
-						$this->consentsIf(load: $withConsents, organisation: $organisation)
-					),
-					engineRows: $this->loadEngineTermRules(),
-					withConsents: $withConsents
-				)
+				operation: fn (): array => $this->foldRules(organisation: $organisation, withConsents: $withConsents)
 			);
 		} catch (Exception $e) {
 			$this->logger->warning(
@@ -436,6 +438,26 @@ class PolicyMatchService {
 
 		return [];
 	}//end loadRulesAsSystem()
+
+	/**
+	 * Fold filinq's own rules and OpenRegister's term rules into one list.
+	 *
+	 * @param string|null $organisation The organisation the rules are kept to, null for every one.
+	 * @param bool        $withConsents Whether standing consents are loaded.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function foldRules(?string $organisation, bool $withConsents): array {
+		return (new EngineTermRules(normaliser: $this->ruleNormaliser))->fold(
+			filinqRules: array_merge(
+				$this->loadProhibitions(organisation: $organisation),
+				$this->consentsIf(load: $withConsents, organisation: $organisation)
+			),
+			engineRows: $this->loadEngineTermRules(),
+			withConsents: $withConsents
+		);
+
+	}//end foldRules()
 
 	/**
 	 * OpenRegister's term rules, the always and never lists every path redacts by (REQ-RWB-10).
