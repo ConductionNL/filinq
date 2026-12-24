@@ -140,28 +140,36 @@ class DocumentStorageService {
 	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-1
 	 */
 	private function validateSegment(string $segment): void {
-		if ($segment === '') {
-			throw new Exception(
-				message: 'options.output.targetPath must not contain empty path segments',
-				code: self::ERROR_CODE_INVALID_PATH
-			);
-		}
-
-		if ($segment === '.' || $segment === '..') {
-			throw new Exception(
-				message: 'options.output.targetPath must not contain "." or ".." path segments',
-				code: self::ERROR_CODE_INVALID_PATH
-			);
-		}
-
-		if (preg_match(self::SEGMENT_PATTERN, $segment) !== 1) {
-			throw new Exception(
-				message: "options.output.targetPath segment '{$segment}' contains disallowed characters",
-				code: self::ERROR_CODE_INVALID_PATH
-			);
+		$problem = $this->segmentProblem(segment: $segment);
+		if ($problem !== null) {
+			throw new Exception(message: $problem, code: self::ERROR_CODE_INVALID_PATH);
 		}
 
 	}//end validateSegment()
+
+	/**
+	 * What is wrong with one segment of a targetPath, if anything.
+	 *
+	 * @param string $segment The path segment
+	 *
+	 * @return string|null The message, or null when the segment is allowed
+	 */
+	private function segmentProblem(string $segment): ?string {
+		if ($segment === '') {
+			return 'options.output.targetPath must not contain empty path segments';
+		}
+
+		if (in_array($segment, ['.', '..'], true) === true) {
+			return 'options.output.targetPath must not contain "." or ".." path segments';
+		}
+
+		if (preg_match(self::SEGMENT_PATTERN, $segment) !== 1) {
+			return "options.output.targetPath segment '{$segment}' contains disallowed characters";
+		}
+
+		return null;
+
+	}//end segmentProblem()
 
 	/**
 	 * Store generated document bytes in a user's Files.

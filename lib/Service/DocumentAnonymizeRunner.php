@@ -332,20 +332,11 @@ class DocumentAnonymizeRunner {
 	 * @throws RedactionNotReviewedException When four eyes are asked for and no engine can enforce them.
 	 */
 	private function engineAnonymization(array $mappedEntities, array $options): mixed {
-		$fourEyes = (($options['fourEyes'] ?? false) === true);
 		if ($this->engine !== null) {
-			return $this->engine->anonymization(
-				entities: $mappedEntities,
-				call: [
-					'scope' => (string)$options['scope'],
-					'fileKey' => $options['dossierKey'],
-					'preserveStructure' => $this->runRecords->preserveStructure(),
-					'fourEyes' => $fourEyes,
-				]
-			);
+			return $this->engine->anonymization(entities: $mappedEntities, call: $this->engineCall(options: $options));
 		}
 
-		if ($fourEyes === true) {
+		if (($options['fourEyes'] ?? false) === true) {
 			throw new RedactionNotReviewedException(
 				reason: 'four-eyes-unsupported',
 				message: 'Four eyes are required for this document, and nothing here can enforce them.'
@@ -355,6 +346,23 @@ class DocumentAnonymizeRunner {
 		return $mappedEntities;
 
 	}//end engineAnonymization()
+
+	/**
+	 * The run's call as the engine is given it.
+	 *
+	 * @param array<string, mixed> $options The run options, with `scope`, `dossierKey` and `fourEyes`.
+	 *
+	 * @return array{scope: string, fileKey: mixed, preserveStructure: mixed, fourEyes: bool} The call.
+	 */
+	private function engineCall(array $options): array {
+		return [
+			'scope' => (string)$options['scope'],
+			'fileKey' => $options['dossierKey'],
+			'preserveStructure' => $this->runRecords->preserveStructure(),
+			'fourEyes' => (($options['fourEyes'] ?? false) === true),
+		];
+
+	}//end engineCall()
 
 	/**
 	 * Record what the run did to the file's image content on its link.
