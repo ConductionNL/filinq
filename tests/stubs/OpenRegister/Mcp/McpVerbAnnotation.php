@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/ai-mcp/spec.md
+ * OpenRegister spec: openspec/specs/ai-mcp/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Capability\ToolReachLevels;
 /**
  * One verb of the `tools` object and its config, validated against the schema's properties.
  *
- * @spec openspec/specs/ai-mcp/spec.md
+ * OpenRegister spec: openspec/specs/ai-mcp/spec.md
  *   (Requirement: REQ-DIALECT-002 — Save-time validation of the dialect shape)
  */
 final class McpVerbAnnotation {
@@ -72,7 +72,7 @@ final class McpVerbAnnotation {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
+	 * OpenRegister spec: openspec/specs/ai-mcp/spec.md
 	 */
 	public function __construct(string $verb, mixed $config, array $properties) {
 		$this->verb = $verb;
@@ -85,7 +85,7 @@ final class McpVerbAnnotation {
 	 *
 	 * @return array<int, array{code: string, message: string}> The errors (empty = valid).
 	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
+	 * OpenRegister spec: openspec/specs/ai-mcp/spec.md
 	 *   (Scenario: Unknown verb key is rejected; Scenario: The verb set is closed)
 	 */
 	public function errors(): array {
@@ -185,7 +185,7 @@ final class McpVerbAnnotation {
 	 *
 	 * @return array<int, array{code: string, message: string}> The errors.
 	 *
-	 * @spec openspec/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
+	 * OpenRegister spec: openspec/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
 	 */
 	private function reachErrors(array $config): array {
 		$key = ToolReachLevels::REACH_KEY;
@@ -225,7 +225,7 @@ final class McpVerbAnnotation {
 	 *
 	 * @return array<int, array{code: string, message: string}> The errors.
 	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
+	 * OpenRegister spec: openspec/specs/ai-mcp/spec.md
 	 *   (Scenario: search filter must reference an existing property; Scenario: filters are permitted only on the search verb)
 	 */
 	private function filtersErrors(array $config): array {

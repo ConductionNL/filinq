@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Capability;
  * ToolReachResolver::ORDER, ::REACH_KEY and the REACH_ levels keep their
  * values; the MCP tool-declaration check and descriptor extras read them here.
  *
- * @spec openspec/specs/agent-capability-reach/spec.md#requirement-an-undeclared-or-unrecognised-reach-resolves-to-external
+ * OpenRegister spec: openspec/specs/agent-capability-reach/spec.md#requirement-an-undeclared-or-unrecognised-reach-resolves-to-external
  */
 interface ToolReachLevels {
 
