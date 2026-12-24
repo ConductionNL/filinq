@@ -332,11 +332,7 @@ class ConsolidateRegisters implements IRepairStep {
 				// import may simply not have reached it. Either way this step
 				// does not create tables, so the pair waits.
 				$tally['skipped']++;
-				$this->logger->warning(
-					'ConsolidateRegisters: no target shard table for this schema; skipping the pair. '
-					. 'No table is created here — DDL a repair step does not own makes a rollback impossible.',
-					['sourceTable' => $sourceTable, 'schemaId' => $schemaId, 'targetRegister' => $targetId]
-				);
+				$this->warnNoTargetTable(sourceTable: $sourceTable, schemaId: $schemaId, targetId: $targetId);
 				continue;
 			}
 
@@ -355,6 +351,24 @@ class ConsolidateRegisters implements IRepairStep {
 			$tally['refused'] += $result['refused'];
 		}
 	}//end consolidateRegister()
+
+	/**
+	 * Warn that a source shard has no counterpart in the target register.
+	 *
+	 * @param string $sourceTable The source shard table.
+	 * @param int    $schemaId    The schema id.
+	 * @param int    $targetId    The target register id.
+	 *
+	 * @return void
+	 */
+	private function warnNoTargetTable(string $sourceTable, int $schemaId, int $targetId): void {
+		$this->logger->warning(
+			'ConsolidateRegisters: no target shard table for this schema; skipping the pair. '
+			. 'No table is created here — DDL a repair step does not own makes a rollback impossible.',
+			['sourceTable' => $sourceTable, 'schemaId' => $schemaId, 'targetRegister' => $targetId]
+		);
+
+	}//end warnNoTargetTable()
 
 	/**
 	 * Move one (register, schema) pair, insert-verify-delete, batch by batch.
