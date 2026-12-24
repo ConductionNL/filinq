@@ -448,8 +448,8 @@ class DocumentService implements DocumentServiceInterface {
 	/**
 	 * The parts of a generation and their warnings, as one outcome.
 	 *
-	 * @param array{rendered: array<string, mixed>, stored: array<string, mixed>, plain: array<string, mixed>} $parts
-	 *        The rendering, the stored output and the plain rendition.
+	 * @param array<string, array<string, mixed>> $parts The rendering, the stored output and the plain rendition,
+	 *                                                   under `rendered`, `stored` and `plain`.
 	 *
 	 * @return array<string, mixed> The outcome.
 	 */

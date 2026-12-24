@@ -271,7 +271,7 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 	 * Log that the finality declarations could not be read.
 	 *
 	 * @param array{declaringApp: string, typeReference: string} $declaration The consuming app's id and its
-	 *                                                                         reference for the record type.
+	 *                                                                        reference for the record type.
 	 * @param Throwable                                          $e           What went wrong.
 	 *
 	 * @return void

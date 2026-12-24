@@ -230,9 +230,9 @@ class DocumentStorageService {
 	/**
 	 * Log a failed store and wrap it as one storage failure.
 	 *
-	 * @param Throwable                                  $exception What failed.
+	 * @param Throwable                                 $exception What failed.
 	 * @param array{userId: string, targetPath: string} $context   The user the document is stored for, and the
-	 *                                                              folder it was stored in.
+	 *                                                             folder it was stored in.
 	 *
 	 * @return Exception The storage failure to throw.
 	 *
