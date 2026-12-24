@@ -70,15 +70,23 @@ export function visibleKeys(questions, answers) {
  * @return {boolean} True when asked.
  */
 function isAsked(question, scope) {
-	const condition = question.condition
-	if (!condition || typeof condition !== 'object') {
+	const on = conditionTarget(question.condition, scope.earlier)
+	if (!on) {
 		return true
 	}
-	const on = condition.questionKey || ''
-	if (!on || !scope.earlier.has(on) || !OPERATORS.includes(condition.operator)) {
-		return true
-	}
-	return scope.visible.has(on) && conditionHolds(condition, scope.answers[on])
+	return scope.visible.has(on) && conditionHolds(question.condition, scope.answers[on])
+}
+
+/**
+ * The key of the earlier question a usable condition looks at.
+ *
+ * @param {unknown} condition The question's condition, if any.
+ * @param {Set<string>} earlier The keys before the question.
+ * @return {string} The key, or an empty string when the condition does not apply.
+ */
+function conditionTarget(condition, earlier) {
+	const on = condition?.questionKey || ''
+	return earlier.has(on) && OPERATORS.includes(condition.operator) ? on : ''
 }
 
 /**
@@ -92,14 +100,19 @@ function conditionHolds(condition, answer) {
 	if (condition.operator === 'answered') {
 		return isAnswered(answer)
 	}
-	const same =
-		answer !== undefined
-		&& answer !== null
-		&& String(answer) === String(condition.value ?? '')
-	if (condition.operator === 'equals') {
-		return isAnswered(answer) && same
-	}
-	return !same
+	const same = sameAnswer(answer, condition.value)
+	return condition.operator === 'equals' ? isAnswered(answer) && same : !same
+}
+
+/**
+ * Whether an answer is present and equals a condition's value as text.
+ *
+ * @param {unknown} answer The answer.
+ * @param {unknown} value The condition's value.
+ * @return {boolean}
+ */
+function sameAnswer(answer, value) {
+	return answer !== undefined && answer !== null && String(answer) === String(value ?? '')
 }
 
 /**
