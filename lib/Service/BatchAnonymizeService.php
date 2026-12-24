@@ -373,12 +373,7 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 
 		$link = $this->background?->existingOutput(batch: $run->batch, entry: $file);
 		if ($link !== null) {
-			$file['status'] = 'anonymized';
-			$file['anonymizedFileId'] = $link['anonymizedFileId'];
-			$file['anonymizedFilePath'] = ($link['anonymizedFilePath'] ?? null);
-			$file['replacementCount'] = (int)($link['replacementCount'] ?? ($file['replacementCount'] ?? 0));
-			$file['resumedFromLink'] = true;
-			$run->batch['files'][$index] = $file;
+			$run->batch['files'][$index] = self::resumedFrom(file: $file, link: $link);
 			$run->processed++;
 			return;
 		}
@@ -392,6 +387,25 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 		$this->anonymizeEntry(run: $run, index: $index);
 
 	}//end processFile()
+
+	/**
+	 * A file entry that resumes from an output a previous run already linked.
+	 *
+	 * @param array<string, mixed> $file The file entry.
+	 * @param array<string, mixed> $link The existing output link.
+	 *
+	 * @return array<string, mixed> The anonymised entry.
+	 */
+	private static function resumedFrom(array $file, array $link): array {
+		$file['status']             = 'anonymized';
+		$file['anonymizedFileId']   = $link['anonymizedFileId'];
+		$file['anonymizedFilePath'] = ($link['anonymizedFilePath'] ?? null);
+		$file['replacementCount']   = (int)($link['replacementCount'] ?? ($file['replacementCount'] ?? 0));
+		$file['resumedFromLink']    = true;
+
+		return $file;
+
+	}//end resumedFrom()
 
 	/**
 	 * Anonymise one extracted file, move its output into place and record the outcome.
