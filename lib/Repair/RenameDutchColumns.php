@@ -216,20 +216,46 @@ class RenameDutchColumns implements IRepairStep {
 			return 'refused';
 		}
 
-		$qTable = $this->quote(identifier: $table['name']);
-		$qNew = $this->quote(identifier: $new);
-		$qOld = $this->quote(identifier: $old);
-
 		if (in_array($new, $table['columns'], true) === false) {
-			$outcome = '';
-			if ($this->exec(sql: 'ALTER TABLE ' . $qTable . ' RENAME COLUMN ' . $qOld . ' TO ' . $qNew) === true) {
-				$outcome = 'renamed';
-			}
-
-			return $outcome;
+			return $this->renameColumn(table: $table['name'], old: $old, new: $new);
 		}
 
-		$sql = 'UPDATE ' . $qTable . ' SET ' . $qNew . ' = ' . $qOld
+		return $this->copyColumn(table: $table['name'], old: $old, new: $new);
+	}//end migrateColumn()
+
+	/**
+	 * Rename the old column in place, when the destination does not exist yet.
+	 *
+	 * @param string $table The table name.
+	 * @param string $old   The old column.
+	 * @param string $new   The new column.
+	 *
+	 * @return string 'renamed', or '' when the statement failed.
+	 */
+	private function renameColumn(string $table, string $old, string $new): string {
+		$sql = 'ALTER TABLE ' . $this->quote(identifier: $table)
+			. ' RENAME COLUMN ' . $this->quote(identifier: $old) . ' TO ' . $this->quote(identifier: $new);
+		if ($this->exec(sql: $sql) === true) {
+			return 'renamed';
+		}
+
+		return '';
+
+	}//end renameColumn()
+
+	/**
+	 * Copy the old column's values into an existing destination where it is empty.
+	 *
+	 * @param string $table The table name.
+	 * @param string $old   The old column.
+	 * @param string $new   The new column.
+	 *
+	 * @return string 'copied', or '' when the statement failed.
+	 */
+	private function copyColumn(string $table, string $old, string $new): string {
+		$qNew = $this->quote(identifier: $new);
+		$qOld = $this->quote(identifier: $old);
+		$sql = 'UPDATE ' . $this->quote(identifier: $table) . ' SET ' . $qNew . ' = ' . $qOld
 			. ' WHERE ' . $qNew . ' IS NULL AND ' . $qOld . ' IS NOT NULL';
 
 		if ($this->exec(sql: $sql) === false) {
@@ -237,7 +263,8 @@ class RenameDutchColumns implements IRepairStep {
 		}
 
 		return 'copied';
-	}//end migrateColumn()
+
+	}//end copyColumn()
 
 	/**
 	 * Whether another mapped source already targets the same destination here.
