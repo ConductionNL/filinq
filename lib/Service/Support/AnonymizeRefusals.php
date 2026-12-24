@@ -75,6 +75,25 @@ final class AnonymizeRefusals {
 			['fileId' => $fileId, 'reason' => $refusal->getReason()]
 		);
 
+		return [
+			'status' => Http::STATUS_SERVICE_UNAVAILABLE,
+			'body' => [
+				'error' => $this->detectionMessage(refusal: $refusal),
+				'detectionUnavailable' => $refusal->getReason(),
+				'detectionBackend' => $refusal->getBackend(),
+			],
+		];
+
+	}//end detectionUnavailable()
+
+	/**
+	 * The message for a refused run with no live detector.
+	 *
+	 * @param DetectionUnavailableException $refusal The refusal.
+	 *
+	 * @return string The message, by the refusal's reason.
+	 */
+	private function detectionMessage(DetectionUnavailableException $refusal): string {
 		$messages = [
 			DetectionUnavailableException::REASON_DISABLED => $this->l10n->t(
 				'Anonymisation refused: entity detection is disabled on this instance, so nothing would be found. No file was written.'
@@ -85,18 +104,11 @@ final class AnonymizeRefusals {
 			),
 		];
 
-		return [
-			'status' => Http::STATUS_SERVICE_UNAVAILABLE,
-			'body' => [
-				'error' => ($messages[$refusal->getReason()] ?? $this->l10n->t(
-					'Anonymisation refused: filinq could not read which entity detector is live. No file was written.'
-				)),
-				'detectionUnavailable' => $refusal->getReason(),
-				'detectionBackend' => $refusal->getBackend(),
-			],
-		];
+		return ($messages[$refusal->getReason()] ?? $this->l10n->t(
+			'Anonymisation refused: filinq could not read which entity detector is live. No file was written.'
+		));
 
-	}//end detectionUnavailable()
+	}//end detectionMessage()
 	/**
 	 * Map the engine gate's refusal onto its response payload.
 	 *
@@ -139,17 +151,25 @@ final class AnonymizeRefusals {
 			return null;
 		}
 
-		return [
-			'status' => 422,
-			'body' => [
-				'error' => $this->l10n->t(
-					'Anonymisation blocked: prohibition-listed entities would be left un-redacted.'
-				),
-				'missingProhibitionMatches' => $violations,
-			],
-		];
+		return $this->unprocessable(
+			error: $this->l10n->t('Anonymisation blocked: prohibition-listed entities would be left un-redacted.'),
+			details: ['missingProhibitionMatches' => $violations]
+		);
 
 	}//end absoluteProhibition()
+
+	/**
+	 * A 422 payload: the error message first, then the structured details.
+	 *
+	 * @param string               $error   The translated message.
+	 * @param array<string, mixed> $details The structured details the UI prompts from.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The response payload.
+	 */
+	private function unprocessable(string $error, array $details): array {
+		return ['status' => 422, 'body' => ['error' => $error] + $details];
+
+	}//end unprocessable()
 
 	/**
 	 * Map a ProhibitionGateException onto its response payload.
@@ -176,17 +196,10 @@ final class AnonymizeRefusals {
 			return $this->gateUnavailable(backendReason: $backendReason);
 		}
 
-		return [
-			'status' => 422,
-			'body' => [
-				'error' => $this->l10n->t(
-					'Anonymisation blocked: one or more prohibition-listed entities are missing '
-					. 'from the to-be-anonymised set or an override was rejected.'
-				),
-				'missingProhibitionMatches' => $gateError->getMissingProhibitionMatches(),
-				'rejectedOverrides' => $gateError->getRejectedOverrides(),
-			],
-		];
+		return $this->unprocessable(
+			error: $this->l10n->t('Anonymisation blocked: one or more prohibition-listed entities are missing from the to-be-anonymised set or an override was rejected.'),
+			details: ['missingProhibitionMatches' => $gateError->getMissingProhibitionMatches(), 'rejectedOverrides' => $gateError->getRejectedOverrides()]
+		);
 
 	}//end prohibitionGate()
 

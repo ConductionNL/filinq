@@ -110,11 +110,11 @@ class VeraPdfProcess {
 				return $out;
 			}
 
-			$out = $this->readReady(pipes: $pipes, out: $out, remaining: (float) $remaining);
+			$out = $this->readReady(wait: ['pipes' => $pipes, 'remaining' => (float) $remaining], out: $out);
 			$status = proc_get_status($proc);
 			if ($status['running'] === false) {
 				// The exit code is only reported by the first status call after exit.
-				return $this->drain(pipes: $pipes, out: $out, exitCode: (int) $status['exitcode']);
+				return $this->drain(pipes: $pipes, out: array_merge($out, ['exitCode' => (int) $status['exitcode']]));
 			}
 		}//end while
 
@@ -123,17 +123,17 @@ class VeraPdfProcess {
 	/**
 	 * Take what the pipes have ready within one select slice.
 	 *
-	 * @param array<int, resource> $pipes     The process pipes.
-	 * @param array<string, mixed> $out       What was read so far.
-	 * @param float                $remaining Seconds left before the deadline.
+	 * @param array<string, mixed> $wait The process pipes (pipes) and the seconds left before the deadline (remaining).
+	 * @param array<string, mixed> $out  What was read so far.
 	 *
 	 * @return array<string, mixed> The output with the new bytes appended.
 	 */
-	private function readReady(array $pipes, array $out, float $remaining): array {
+	private function readReady(array $wait, array $out): array {
+		$pipes = $wait['pipes'];
 		$read = [$pipes[1], $pipes[2]];
 		$write = null;
 		$except = null;
-		if ((int) stream_select($read, $write, $except, 0, (int) min(200000, ($remaining * 1000000.0))) > 0) {
+		if ((int) stream_select($read, $write, $except, 0, (int) min(200000, ($wait['remaining'] * 1000000.0))) > 0) {
 			$out['stdout'] .= $this->chunk(stream: $pipes[1], ready: $read, kept: strlen($out['stdout']));
 			$out['stderr'] .= $this->chunk(stream: $pipes[2], ready: $read, kept: strlen($out['stderr']));
 		}
@@ -145,14 +145,12 @@ class VeraPdfProcess {
 	/**
 	 * Collect what is left in the pipes once the process has exited.
 	 *
-	 * @param array<int, resource> $pipes    The process pipes.
-	 * @param array<string, mixed> $out      What was read so far.
-	 * @param int                  $exitCode The exit code of the process.
+	 * @param array<int, resource> $pipes The process pipes.
+	 * @param array<string, mixed> $out   What was read so far, with the exit code of the process (exitCode).
 	 *
 	 * @return array<string, mixed> The final output.
 	 */
-	private function drain(array $pipes, array $out, int $exitCode): array {
-		$out['exitCode'] = $exitCode;
+	private function drain(array $pipes, array $out): array {
 		$out['stdout'] .= (string) stream_get_contents($pipes[1], (self::MAX_OUTPUT_BYTES - strlen($out['stdout'])));
 		$out['stderr'] .= (string) stream_get_contents($pipes[2], 65536);
 

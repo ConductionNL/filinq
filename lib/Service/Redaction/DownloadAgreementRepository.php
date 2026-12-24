@@ -255,11 +255,7 @@ class DownloadAgreementRepository {
 				)
 			);
 		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'The acceptance could not be recorded: '.$e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw new RuntimeException(message: 'The acceptance could not be recorded: '.$e->getMessage(), code: 0, previous: $e);
 		}
 
 	}//end saveAcceptance()
@@ -288,7 +284,7 @@ class DownloadAgreementRepository {
 			// never imported `downloadAgreement` has no agreements to honour,
 			// and refusing every download over it would take the download
 			// surface down for a feature nobody enabled.
-			$this->warn(message: 'no downloadAgreement schema on this instance, so nothing is gated', document: $document, error: $e);
+			(new ReadFailureLog(logger: $this->logger))->warn(message: '[DownloadAgreementRepository] no downloadAgreement schema on this instance, so nothing is gated', failed: ['document' => $document, 'error' => $e]);
 
 			return [];
 		} catch (Throwable $e) {
@@ -332,7 +328,7 @@ class DownloadAgreementRepository {
 	 * @spec exclude Read helper behind rowsFor.
 	 */
 	private function unreadable(string $document, Throwable $error): AgreementStoreUnreadableException {
-		$this->warn(message: 'could not read the agreement rows, so nothing is served', document: $document, error: $error);
+		(new ReadFailureLog(logger: $this->logger))->warn(message: '[DownloadAgreementRepository] could not read the agreement rows, so nothing is served', failed: ['document' => $document, 'error' => $error]);
 
 		return new AgreementStoreUnreadableException(
 			message: 'The download conditions could not be read: '.$error->getMessage(),
@@ -377,26 +373,4 @@ class DownloadAgreementRepository {
 		));
 
 	}//end searchRows()
-
-	/**
-	 * Log why the agreement rows of a document were not read.
-	 *
-	 * @param string    $message What happened, and what it means for the download.
-	 * @param string    $document The document.
-	 * @param Throwable $error    The failure.
-	 *
-	 * @return void
-	 */
-	private function warn(string $message, string $document, Throwable $error): void {
-		$this->logger->warning(
-			message: '[DownloadAgreementRepository] '.$message,
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'document' => $document,
-				'error' => $error->getMessage(),
-			]
-		);
-
-	}//end warn()
 }//end class
