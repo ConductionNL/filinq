@@ -85,38 +85,7 @@ class ConsentUpdateHandler {
 	 */
 	public function updateConsentStatus(RegisterObjectRef $consent, ConsentStatusChange $change): array {
 		try {
-			$objectService = $this->objects->resolve();
-
-			// Let OpenRegister enforce per-object RBAC and multitenancy
-			// access. Bypassing these (security finding #283) allowed any
-			// authenticated user to overwrite consent records owned by
-			// other users.
-			$object = $objectService->find(
-				id: $consent->id,
-				options: new ObjectFindOptions(register: $consent->register, schema: $consent->schema)
-			);
-
-			if ($object === null) {
-				throw new Exception('Consent record not found: ' . $consent->id);
-			}
-
-			$existing = $object->getObject();
-			$allowedData = $this->consentChanges(existing: $existing, change: $change);
-
-			$savedObject = $objectService->saveObject(
-				object: array_merge($existing, $allowedData),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $consent->register, schema: $consent->schema))
-			);
-
-			$this->logger->info(
-				'Consent status updated',
-				[
-					'consentId' => $consent->id,
-					'updatedKeys' => array_keys($allowedData),
-				]
-			);
-
-			return $savedObject->getObject();
+			return $this->saveConsentChange(consent: $consent, change: $change);
 		} catch (InvalidArgumentException $e) {
 			throw $e;
 		} catch (Exception $e) {
@@ -124,6 +93,52 @@ class ConsentUpdateHandler {
 		}//end try
 
 	}//end updateConsentStatus()
+
+	/**
+	 * Find a consent record, apply the allowed change and save it.
+	 *
+	 * @param RegisterObjectRef   $consent The consent record.
+	 * @param ConsentStatusChange $change  The requested change.
+	 *
+	 * @return array<string, mixed> The saved consent record.
+	 *
+	 * @throws InvalidArgumentException With code 400 for an undeclared status move or missing evidence
+	 * @throws Exception When the record is not found or cannot be saved.
+	 */
+	private function saveConsentChange(RegisterObjectRef $consent, ConsentStatusChange $change): array {
+		$objectService = $this->objects->resolve();
+
+		// Let OpenRegister enforce per-object RBAC and multitenancy
+		// access. Bypassing these (security finding #283) allowed any
+		// authenticated user to overwrite consent records owned by
+		// other users.
+		$object = $objectService->find(
+			id: $consent->id,
+			options: new ObjectFindOptions(register: $consent->register, schema: $consent->schema)
+		);
+
+		if ($object === null) {
+			throw new Exception('Consent record not found: ' . $consent->id);
+		}
+
+		$existing = $object->getObject();
+		$allowedData = $this->consentChanges(existing: $existing, change: $change);
+
+		$savedObject = $objectService->saveObject(
+			object: array_merge($existing, $allowedData),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $consent->register, schema: $consent->schema))
+		);
+
+		$this->logger->info(
+			'Consent status updated',
+			[
+				'consentId' => $consent->id,
+				'updatedKeys' => array_keys($allowedData),
+			]
+		);
+
+		return $savedObject->getObject();
+	}//end saveConsentChange()
 
 	/**
 	 * The fields an update may change, past the guards and with its status events.
