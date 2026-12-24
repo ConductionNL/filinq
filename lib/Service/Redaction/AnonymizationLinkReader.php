@@ -175,10 +175,7 @@ class AnonymizationLinkReader {
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {
-			$this->logger->info(
-				message: '[AnonymizationLinkReader] no stored link under this id',
-				context: ['linkId' => $linkId, 'error' => $e->getMessage()]
-			);
+			$this->logger->info(message: '[AnonymizationLinkReader] no stored link under this id', context: ['linkId' => $linkId, 'error' => $e->getMessage()]);
 
 			return null;
 		}
@@ -256,11 +253,7 @@ class AnonymizationLinkReader {
 	 */
 	private function linkRows(array $filters, string $failure): ?array {
 		try {
-			$results = $this->objectResolver->slugSearch()->search(
-				register: IntakeRepository::REGISTER,
-				schema: self::SCHEMA,
-				filters: $filters
-			);
+			$results = $this->objectResolver->slugSearch()->search(register: IntakeRepository::REGISTER, schema: self::SCHEMA, filters: $filters);
 		} catch (Throwable $e) {
 			$this->logger->warning(message: $failure, context: $filters + ['error' => $e->getMessage()]);
 

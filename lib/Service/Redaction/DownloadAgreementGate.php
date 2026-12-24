@@ -117,7 +117,7 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 		}
 
 		if ($acceptedVersion !== $version) {
-			return $this->changedSinceAccepted(agreement: $agreement, accepted: $acceptedVersion, current: $version);
+			return $this->changedSinceAccepted(agreement: $agreement, versions: ['accepted' => $acceptedVersion, 'current' => $version]);
 		}
 
 		return [
@@ -146,16 +146,15 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 	 * The refusal for a reader whose acceptance covers an older version of the terms.
 	 *
 	 * @param array<string, mixed> $agreement The terms in force.
-	 * @param string               $accepted  The version the reader accepted.
-	 * @param string               $current   The version in force.
+	 * @param array<string, string> $versions  The version the reader accepted (accepted) and the version in force (current).
 	 *
 	 * @return array<string, mixed> The refusal.
 	 */
-	private function changedSinceAccepted(array $agreement, string $accepted, string $current): array {
+	private function changedSinceAccepted(array $agreement, array $versions): array {
 		$message = $this->say(
 			message: 'The conditions have changed since you accepted them. You accepted version '
 				.'%s and these are version %s. Read them and accept again.',
-			parameters: [$accepted, $current]
+			parameters: [$versions['accepted'], $versions['current']]
 		);
 
 		return $this->refused(agreement: $agreement, why: [self::VERSION_MOVED_ON, $message]);
@@ -210,25 +209,24 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 			return $this->versionMovedOn(agreement: $agreement);
 		}
 
-		return $this->record(document: $document, person: $person, agreement: $agreement);
+		return $this->record(who: ['document' => $document, 'person' => $person], agreement: $agreement);
 
 	}//end accept()
 
 	/**
 	 * Store the acceptance of the terms in force and answer whether the file may be served.
 	 *
-	 * @param string               $document  The document.
-	 * @param string               $person    Who accepted.
-	 * @param array<string, mixed> $agreement The terms in force.
+	 * @param array<string, string> $who       The document (document) and who accepted (person).
+	 * @param array<string, mixed>  $agreement The terms in force.
 	 *
 	 * @return array<string, mixed> The answer.
 	 */
-	private function record(string $document, string $person, array $agreement): array {
+	private function record(array $who, array $agreement): array {
 		$current = trim((string)($agreement['version'] ?? ''));
 		try {
 			$this->agreements->recordAcceptance(
-				document: $document,
-				person: $person,
+				document: $who['document'],
+				person: $who['person'],
 				version: $current,
 				text: (string)($agreement['text'] ?? '')
 			);
