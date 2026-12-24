@@ -58,6 +58,9 @@ use Throwable;
  * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
  *
  * @psalm-suppress UnusedClass
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The page host reads the settings, setup status and preferences
+ * it hands the page from their own controllers, so the page needs no request for them.
  */
 class DashboardController extends Controller {
 	/**
