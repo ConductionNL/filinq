@@ -188,20 +188,7 @@ class Pdfa3MetadataAssembler {
 	private function associatedFile(array $attachment, int $maxAttachmentBytes): array {
 		$content = (string)($attachment['content'] ?? '');
 		if (strlen($content) > $maxAttachmentBytes) {
-			throw new Pdfa3ConversionException(
-				reason: Pdfa3ConversionException::REASON_ATTACHMENT_TOO_LARGE,
-				message: sprintf(
-					'Attachment "%s" (%d bytes) exceeds the configured cap (%d bytes).',
-					($attachment['name'] ?? '(unnamed)'),
-					strlen($content),
-					$maxAttachmentBytes
-				),
-				adminHint: sprintf(
-					'Increase %s in app config, or omit this attachment.',
-					self::CFG_MAX_ATTACHMENT_BYTES
-				),
-				code: 413
-			);
+			throw $this->attachmentTooLarge(attachment: $attachment, size: strlen($content), maxAttachmentBytes: $maxAttachmentBytes);
 		}
 
 		return [
@@ -212,6 +199,33 @@ class Pdfa3MetadataAssembler {
 			'AFRelationship' => (string)($attachment['AFRelationship'] ?? 'Supplement'),
 		];
 	}//end associatedFile()
+
+	/**
+	 * The refusal for an attachment above the size cap.
+	 *
+	 * @param array<string,mixed> $attachment The attachment.
+	 * @param int $size The attachment size in bytes.
+	 * @param int $maxAttachmentBytes The size cap.
+	 *
+	 * @return Pdfa3ConversionException The refusal.
+	 */
+	private function attachmentTooLarge(array $attachment, int $size, int $maxAttachmentBytes): Pdfa3ConversionException {
+		return new Pdfa3ConversionException(
+			reason: Pdfa3ConversionException::REASON_ATTACHMENT_TOO_LARGE,
+			message: sprintf(
+				'Attachment "%s" (%d bytes) exceeds the configured cap (%d bytes).',
+				($attachment['name'] ?? '(unnamed)'),
+				$size,
+				$maxAttachmentBytes
+			),
+			adminHint: sprintf(
+				'Increase %s in app config, or omit this attachment.',
+				self::CFG_MAX_ATTACHMENT_BYTES
+			),
+			code: 413
+		);
+
+	}//end attachmentTooLarge()
 
 	/**
 	 * Whether any record is an XML file, by its name.
