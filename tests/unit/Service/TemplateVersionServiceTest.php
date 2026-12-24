@@ -479,6 +479,42 @@ class TemplateVersionServiceTest extends TestCase {
 	}//end testRestoreVersionCreatesSnapshotAndUpdatesTemplate()
 
 	/**
+	 * Restoring writes back the page setup of the stored version, not the defaults.
+	 *
+	 * @return void
+	 */
+	public function testRestoreVersionWritesBackThePageSetup(): void {
+		$target = [
+			'id' => 'ver-5',
+			'templateId' => 'tmpl-1',
+			'version' => 5,
+			'content' => '<p>v5</p>',
+			'name' => 'Landscape',
+			'description' => 'Wide',
+			'format' => 'A3',
+			'orientation' => 'L',
+		];
+		$targetEntity = $this->createMock(ObjectEntity::class);
+		$targetEntity->method('jsonSerialize')->willReturn($target);
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('find')->willReturn($targetEntity);
+		$mockObjectService->method('buildSearchQuery')->willReturn([]);
+		$mockObjectService->method('searchObjectsPaginated')->willReturn(['results' => [], 'total' => 5]);
+		$mockObjectService->method('saveObject')->willReturn($targetEntity);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockResolver->method('getVersionRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
+
+		$templates = $this->createMock(TemplateService::class);
+		$templates->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'content' => 'now', 'name' => 'Now']);
+		$templates->expects($this->once())->method('updateTemplateWithoutVersion')
+			->with('tmpl-1', ['content' => '<p>v5</p>', 'name' => 'Landscape', 'description' => 'Wide', 'format' => 'A3', 'orientation' => 'L'])
+			->willReturn(['id' => 'tmpl-1']);
+
+		$this->versionService->restoreVersion(templateId: 'tmpl-1', versionId: 'ver-5', editor: 'admin', service: $templates);
+
+	}//end testRestoreVersionWritesBackThePageSetup()
+
+	/**
 	 * An office template's snapshot names its source file and checksum, and
 	 * restoring it re-points the template at both
 	 * (office-template-authoring REQ-DDOTA-006).

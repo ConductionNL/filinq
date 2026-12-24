@@ -112,10 +112,7 @@ class RedactionOutputController extends Controller {
 	public function markChecked(int $fileId, string $note = ''): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('A check is signed by a person, and this request has none.')],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return $this->error(message: $this->l10n->t('A check is signed by a person, and this request has none.'), status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		$denied = $this->access->verifyFileAccess(fileId: $fileId);
@@ -133,15 +130,28 @@ class RedactionOutputController extends Controller {
 				'The review mark could not be recorded',
 				['fileId' => $fileId, 'exception' => $e]
 			);
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('The check could not be recorded, so the document is still not checked. Try again.')],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+			return $this->error(
+				message: $this->l10n->t('The check could not be recorded, so the document is still not checked. Try again.'),
+				status: Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}
 
 		return new JSONResponse(data: $mark);
 
 	}//end markChecked()
+
+	/**
+	 * An error response with a translated message and a status.
+	 *
+	 * @param string $message The translated error message.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse The error response.
+	 */
+	private function error(string $message, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: $status);
+
+	}//end error()
 
 	/**
 	 * The latest review mark of each listed document the caller can open.

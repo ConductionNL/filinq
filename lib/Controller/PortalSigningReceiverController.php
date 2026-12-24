@@ -172,31 +172,7 @@ class PortalSigningReceiverController extends Controller {
 				fields: $act->fields
 			);
 		} catch (Throwable $e) {
-			// A value that fails its check: nothing was signed (REQ-SFV-003).
-			$refused = $act->refusal(exception: $e);
-			if ($refused !== null) {
-				return new JSONResponse($refused, Http::STATUS_UNPROCESSABLE_ENTITY);
-			}
-
-			// A refusal by the guardian consent rule (signer-identity-rails
-			// REQ-DDSIR-008/009) carries code 403: the act was refused, nothing
-			// failed downstream. It is not a rejected assertion either, so it
-			// does not go through forbidden() and the brute-force counter.
-			if ($e->getCode() === Http::STATUS_FORBIDDEN) {
-				$this->logger->info('Filinq: portal signing refused: ' . $e->getMessage());
-				return new JSONResponse(['error' => 'signing_refused'], Http::STATUS_FORBIDDEN);
-			}
-
-			// An accept-only recipient sent the sign act (signing-accept-only-recipient D5).
-			if ($e->getCode() === Http::STATUS_UNPROCESSABLE_ENTITY) {
-				return $this->wrongAct(exception: $e);
-			}
-
-			if ($e->getCode() === Http::STATUS_CONFLICT) {
-				return $this->notYourTurn();
-			}
-
-			return $this->downstreamFailure(context: 'signDocument', exception: $e);
+			return $this->signFailure(exception: $e, act: $act);
 		}
 
 		// REQ-DDPSS-005: the answer names the assurance the signature
@@ -209,6 +185,45 @@ class PortalSigningReceiverController extends Controller {
 		);
 
 	}//end signDocument()
+
+	/**
+	 * Map a failed sign act onto its response.
+	 *
+	 * @param Throwable     $exception What the sign act threw.
+	 * @param PortalSignAct $act       The sign act.
+	 *
+	 * @return JSONResponse The refusal or failure response.
+	 *
+	 * @spec openspec/specs/portal-signing-actions/spec.md
+	 */
+	private function signFailure(Throwable $exception, PortalSignAct $act): JSONResponse {
+		// A value that fails its check: nothing was signed (REQ-SFV-003).
+		$refused = $act->refusal(exception: $exception);
+		if ($refused !== null) {
+			return new JSONResponse($refused, Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		// A refusal by the guardian consent rule (signer-identity-rails
+		// REQ-DDSIR-008/009) carries code 403: the act was refused, nothing
+		// failed downstream. It is not a rejected assertion either, so it
+		// does not go through forbidden() and the brute-force counter.
+		if ($exception->getCode() === Http::STATUS_FORBIDDEN) {
+			$this->logger->info('Filinq: portal signing refused: ' . $exception->getMessage());
+			return new JSONResponse(['error' => 'signing_refused'], Http::STATUS_FORBIDDEN);
+		}
+
+		// An accept-only recipient sent the sign act (signing-accept-only-recipient D5).
+		if ($exception->getCode() === Http::STATUS_UNPROCESSABLE_ENTITY) {
+			return $this->wrongAct(exception: $exception);
+		}
+
+		if ($exception->getCode() === Http::STATUS_CONFLICT) {
+			return $this->notYourTurn();
+		}
+
+		return $this->downstreamFailure(context: 'signDocument', exception: $exception);
+
+	}//end signFailure()
 
 	/**
 	 * POST /apps/filinq/api/portal/signing/decline
@@ -244,15 +259,7 @@ class PortalSigningReceiverController extends Controller {
 				verifiedActor: $verifiedActor
 			);
 		} catch (Throwable $e) {
-			// The identity gate (signer-identity-rails REQ-DDSIR-003/007) refuses
-			// a portal trust below the request's assurance with code 403: the
-			// same refusal as sign, not a downstream failure.
-			if ($e->getCode() === Http::STATUS_FORBIDDEN) {
-				$this->logger->info('Filinq: portal decline refused: ' . $e->getMessage());
-				return new JSONResponse(['error' => 'signing_refused'], Http::STATUS_FORBIDDEN);
-			}
-
-			return $this->downstreamFailure(context: 'declineDocument', exception: $e);
+			return $this->declineFailure(exception: $e);
 		}
 
 		return new JSONResponse(
@@ -262,6 +269,28 @@ class PortalSigningReceiverController extends Controller {
 		);
 
 	}//end declineDocument()
+
+	/**
+	 * Map a failed decline act onto its response.
+	 *
+	 * @param Throwable $exception What the decline act threw.
+	 *
+	 * @return JSONResponse The refusal or failure response.
+	 *
+	 * @spec openspec/specs/portal-signing-actions/spec.md
+	 */
+	private function declineFailure(Throwable $exception): JSONResponse {
+		// The identity gate (signer-identity-rails REQ-DDSIR-003/007) refuses
+		// a portal trust below the request's assurance with code 403: the
+		// same refusal as sign, not a downstream failure.
+		if ($exception->getCode() === Http::STATUS_FORBIDDEN) {
+			$this->logger->info('Filinq: portal decline refused: ' . $exception->getMessage());
+			return new JSONResponse(['error' => 'signing_refused'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $this->downstreamFailure(context: 'declineDocument', exception: $exception);
+
+	}//end declineFailure()
 
 
 	/**
@@ -296,20 +325,7 @@ class PortalSigningReceiverController extends Controller {
 				verifiedActor: $verifiedActor
 			);
 		} catch (Throwable $e) {
-			if ($e->getCode() === Http::STATUS_UNPROCESSABLE_ENTITY) {
-				return $this->wrongAct(exception: $e);
-			}
-
-			if ($e->getCode() === Http::STATUS_FORBIDDEN) {
-				$this->logger->info('Filinq: portal acceptance refused: ' . $e->getMessage());
-				return new JSONResponse(['error' => 'signing_refused'], Http::STATUS_FORBIDDEN);
-			}
-
-			if ($e->getCode() === Http::STATUS_CONFLICT) {
-				return $this->notYourTurn();
-			}
-
-			return $this->downstreamFailure(context: 'acceptDocument', exception: $e);
+			return $this->acceptFailure(exception: $e);
 		}
 
 		return new JSONResponse(
@@ -319,6 +335,33 @@ class PortalSigningReceiverController extends Controller {
 		);
 
 	}//end acceptDocument()
+
+	/**
+	 * Map a failed accept act onto its response.
+	 *
+	 * @param Throwable $exception What the accept act threw.
+	 *
+	 * @return JSONResponse The refusal or failure response.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#3-portal
+	 */
+	private function acceptFailure(Throwable $exception): JSONResponse {
+		if ($exception->getCode() === Http::STATUS_UNPROCESSABLE_ENTITY) {
+			return $this->wrongAct(exception: $exception);
+		}
+
+		if ($exception->getCode() === Http::STATUS_FORBIDDEN) {
+			$this->logger->info('Filinq: portal acceptance refused: ' . $exception->getMessage());
+			return new JSONResponse(['error' => 'signing_refused'], Http::STATUS_FORBIDDEN);
+		}
+
+		if ($exception->getCode() === Http::STATUS_CONFLICT) {
+			return $this->notYourTurn();
+		}
+
+		return $this->downstreamFailure(context: 'acceptDocument', exception: $exception);
+
+	}//end acceptFailure()
 
 	/**
 	 * GET /apps/filinq/api/portal/signing/viewDocument
@@ -357,6 +400,20 @@ class PortalSigningReceiverController extends Controller {
 			return $this->forbidden();
 		}
 
+		return $this->documentResponse(signingRequest: $signingRequest);
+
+	}//end viewDocument()
+
+	/**
+	 * The signing request's document as a base64 payload.
+	 *
+	 * @param array<string, mixed> $signingRequest The signing request the signer may view.
+	 *
+	 * @return JSONResponse The document, 404 when it is unavailable.
+	 *
+	 * @spec openspec/specs/portal-signing-actions/spec.md
+	 */
+	private function documentResponse(array $signingRequest): JSONResponse {
 		$file = $this->documentResolver->resolve(signingRequest: $signingRequest);
 		if ($file === null) {
 			return new JSONResponse(['error' => 'document_unavailable'], Http::STATUS_NOT_FOUND);
@@ -376,7 +433,7 @@ class PortalSigningReceiverController extends Controller {
 			]
 		);
 
-	}//end viewDocument()
+	}//end documentResponse()
 
 	/**
 	 * Verify the assertion, derive identity, validate the target, and resolve
@@ -388,6 +445,43 @@ class PortalSigningReceiverController extends Controller {
 	 *                                                                              failure: the fail-closed JSONResponse to return directly.
 	 */
 	private function authoriseAct(): array|JSONResponse {
+		$verified = $this->verifiedAssertion();
+		if ($verified instanceof JSONResponse) {
+			return $verified;
+		}
+
+		[$claims, $trust, $signerEmail] = $verified;
+
+		// 3. Validate the client-chosen target: an opaque object reference
+		// ONLY — reject anything resembling a URL/path/scheme (SSRF hardening,
+		// REQ-DDPSA-004).
+		$signingRequestId = $this->request->getParam('signingRequestId');
+		if ($this->isValidOpaqueId(value: $signingRequestId) === false) {
+			return $this->forbidden();
+		}
+
+		// 4. Authorise against the domain row: the acting signer MUST be a
+		// genuinely invited signerRecord on the EXACT target request. Foreign
+		// request, wrong email, and non-existent request id all collapse to
+		// the SAME response (no existence oracle).
+		$signerRecord = $this->resolveInvitedSigner(email: $signerEmail, signingRequestId: (string)$signingRequestId);
+		if ($signerRecord === null) {
+			return $this->forbidden();
+		}
+
+		$verifiedActor = self::verifiedActorOf(claims: $claims, signerEmail: $signerEmail, trust: $trust);
+
+		return [$verifiedActor, $signerRecord];
+	}//end authoriseAct()
+
+	/**
+	 * Verify the portal assertion and read its audience, trust and invited email.
+	 *
+	 * @return array{0: array<string, mixed>, 1: string, 2: string}|JSONResponse The claims, trust and email, or the refusal.
+	 *
+	 * @spec openspec/specs/portal-signing-actions/spec.md
+	 */
+	private function verifiedAssertion(): array|JSONResponse {
 		// 1. Verify — the assertion is the ONLY credential (fail-closed 401).
 		$claims = $this->verifier->verify((string)$this->request->getHeader(PortalAssertionVerifier::HEADER));
 		if ($claims === null) {
@@ -421,24 +515,23 @@ class PortalSigningReceiverController extends Controller {
 			return $this->forbidden();
 		}
 
-		// 3. Validate the client-chosen target: an opaque object reference
-		// ONLY — reject anything resembling a URL/path/scheme (SSRF hardening,
-		// REQ-DDPSA-004).
-		$signingRequestId = $this->request->getParam('signingRequestId');
-		if ($this->isValidOpaqueId(value: $signingRequestId) === false) {
-			return $this->forbidden();
-		}
+		return [$claims, $trust, $signerEmail];
 
-		// 4. Authorise against the domain row: the acting signer MUST be a
-		// genuinely invited signerRecord on the EXACT target request. Foreign
-		// request, wrong email, and non-existent request id all collapse to
-		// the SAME response (no existence oracle).
-		$signerRecord = $this->resolveInvitedSigner(email: $signerEmail, signingRequestId: (string)$signingRequestId);
-		if ($signerRecord === null) {
-			return $this->forbidden();
-		}
+	}//end verifiedAssertion()
 
-		$verifiedActor = [
+	/**
+	 * The verified actor an act is recorded for, from the verified assertion's claims.
+	 *
+	 * @param array<string, mixed> $claims      The verified claims.
+	 * @param string               $signerEmail The assertion's `signerEmail` claim.
+	 * @param string               $trust       The assertion's trust level.
+	 *
+	 * @return array<string, string> The verified actor.
+	 *
+	 * @spec openspec/specs/portal-signing-surface/spec.md
+	 */
+	private static function verifiedActorOf(array $claims, string $signerEmail, string $trust): array {
+		return [
 			'email' => $signerEmail,
 			// The frozen A6 wire format carries only `sub` as the portal
 			// subject reference; there is no distinct `identityRef` claim.
@@ -453,8 +546,7 @@ class PortalSigningReceiverController extends Controller {
 			'jti' => (string)($claims['jti'] ?? ''),
 		];
 
-		return [$verifiedActor, $signerRecord];
-	}//end authoriseAct()
+	}//end verifiedActorOf()
 
 	/**
 	 * Resolve the invited signerRecord for the given email + target request.
@@ -489,24 +581,7 @@ class PortalSigningReceiverController extends Controller {
 		// collapses any failure to null, which is the same answer the
 		// wrong-email and wrong-request cases give, so no new signal is
 		// exposed to a caller probing the endpoint.
-		try {
-			['register' => $register, 'schema' => $schema] = $this->registerResolver->getSignerRecordRegisterAndSchema();
-			$results = $objectService->findAll(
-				[
-					'filters' => [
-						'register' => $register,
-						'schema' => $schema,
-						'email' => $email,
-						'signingRequestId' => $signingRequestId,
-					],
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->debug('Filinq: portal signer lookup failed', ['reason' => $e->getMessage()]);
-			return null;
-		}
+		$results = $this->signerRows(objectService: $objectService, email: $email, signingRequestId: $signingRequestId);
 
 		if (is_iterable($results) === false) {
 			return null;
@@ -527,6 +602,43 @@ class PortalSigningReceiverController extends Controller {
 
 		return null;
 	}//end resolveInvitedSigner()
+
+	/**
+	 * The signer rows of one invited email on one request, or null when the lookup fails.
+	 *
+	 * The register and schema are two of the four filters that scope the lookup;
+	 * the resolver throws instead of passing an empty one, and every failure
+	 * collapses to null, the same answer as a wrong email or request.
+	 *
+	 * @param object $objectService   The OpenRegister object service.
+	 * @param string $email           The invited email.
+	 * @param string $signingRequestId The signing request id.
+	 *
+	 * @return mixed The rows, or null.
+	 *
+	 * @spec openspec/specs/portal-signing-actions/spec.md
+	 */
+	private function signerRows(object $objectService, string $email, string $signingRequestId): mixed {
+		try {
+			['register' => $register, 'schema' => $schema] = $this->registerResolver->getSignerRecordRegisterAndSchema();
+			return $objectService->findAll(
+				[
+					'filters' => [
+						'register' => $register,
+						'schema' => $schema,
+						'email' => $email,
+						'signingRequestId' => $signingRequestId,
+					],
+				],
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->debug('Filinq: portal signer lookup failed', ['reason' => $e->getMessage()]);
+			return null;
+		}
+
+	}//end signerRows()
 
 	/**
 	 * OpenRegister's ObjectService, or null when it cannot be had; the lookup then answers null.

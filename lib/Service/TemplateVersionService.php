@@ -93,23 +93,51 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 		$config = $this->registerResolver->getVersionRegisterAndSchema();
 		$versionNumber = $this->getNextVersionNumber(templateId: $templateId);
 
+		$versionData = $this->versionData(templateId: $templateId, number: $versionNumber, state: $templateState, editor: $editor, changelog: $changelog);
+
+		$result = $objectService->saveObject(
+			object: $versionData,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
+		);
+
+		if (is_object($result) === true
+			&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
+		) {
+			return $result->jsonSerialize();
+		}
+
+		return $result;
+	}//end createVersion()
+
+	/**
+	 * The stored fields of a template version.
+	 *
+	 * @param string               $templateId The template id.
+	 * @param int|string           $number     The version number.
+	 * @param array<string, mixed> $state      The template state being versioned.
+	 * @param string               $editor     The editing user.
+	 * @param string|null          $changelog  The changelog, if any.
+	 *
+	 * @return array<string, mixed> The version data.
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 */
+	private function versionData(string $templateId, int|string $number, array $state, string $editor, ?string $changelog): array {
 		$versionData = [
 			'templateId' => $templateId,
-			'version' => $versionNumber,
-			'content' => $templateState['content'] ?? '',
-			'name' => $templateState['name'] ?? '',
-			'description' => $templateState['description'] ?? '',
-			'format' => $templateState['format'] ?? 'A4',
-			'orientation' => $templateState['orientation'] ?? 'P',
+			'version' => $number,
+			'content' => $state['content'] ?? '',
+			'name' => $state['name'] ?? '',
+			'description' => $state['description'] ?? '',
+			'format' => $state['format'] ?? 'A4',
+			'orientation' => $state['orientation'] ?? 'P',
 			'editor' => $editor,
 			'changelog' => $changelog ?? '',
 		];
-		$versionData = $this->withSourceFile(versionData: $versionData, templateState: $templateState);
 
-		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']));
+		return $this->withSourceFile(versionData: $versionData, templateState: $state);
 
-		return $this->toArray(row: $objectService->saveObject(object: $versionData, options: $options));
-	}//end createVersion()
+	}//end versionData()
 
 	/**
 	 * Point an office template's version at its own immutable source file.
@@ -387,39 +415,40 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 		);
 
 		// Restore the target version's data to the template.
-		return $service->updateTemplateWithoutVersion(id: $templateId, data: self::restoreData(targetVersion: $targetVersion));
+		$restoreData = $this->restoreFields(version: $targetVersion);
+
+		return $service->updateTemplateWithoutVersion(
+			id: $templateId,
+			data: $restoreData
+		);
 
 	}//end restoreVersion()
 
 	/**
-	 * The template fields a version restores.
+	 * The template fields a restore writes back from a stored version.
 	 *
 	 * Restoring an office version re-points the template at that version's
 	 * source, so text, file and checksum move back together.
 	 *
-	 * @param array<string, mixed> $targetVersion The version to restore to.
+	 * @param array<string, mixed> $version The stored version.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The template fields.
 	 *
 	 * @spec openspec/specs/template-management/spec.md
 	 */
-	private static function restoreData(array $targetVersion): array {
-		$restoreData = [
-			'content' => $targetVersion['content'],
-			'name' => $targetVersion['name'],
-			'description' => $targetVersion['description'] ?? '',
-			'format' => $targetVersion['format'] ?? 'A4',
-			'orientation' => $targetVersion['orientation'] ?? 'P',
-		];
-		foreach (['sourceFileId', 'contentHash'] as $sourceField) {
-			if (empty($targetVersion[$sourceField]) === false) {
-				$restoreData[$sourceField] = $targetVersion[$sourceField];
-			}
-		}
+	private function restoreFields(array $version): array {
+		return $this->withSourceFile(
+			versionData: [
+				'content' => $version['content'],
+				'name' => $version['name'],
+				'description' => $version['description'] ?? '',
+				'format' => $version['format'] ?? 'A4',
+				'orientation' => $version['orientation'] ?? 'P',
+			],
+			templateState: $version
+		);
 
-		return $restoreData;
-
-	}//end restoreData()
+	}//end restoreFields()
 
 	/**
 	 * Get two versions for client-side diff comparison

@@ -187,16 +187,12 @@ class GlAccountSuggestionService implements GlAccountSuggestionServiceInterface 
 			return;
 		}
 
-		$booking = [
-			'supplierIdentity' => $resolved['identity'],
-			'identityType' => $resolved['identityType'],
-			'accountCode' => $accountCode,
-			'accountLabel' => $accountLabel,
-			'bookedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'source' => 'correction',
-			'extractionId' => $extractionId,
-			'sourceApp' => (string)($extraction['sourceApp'] ?? ''),
-		];
+		$booking = $this->correctionRow(
+			resolved: $resolved,
+			extraction: $extraction,
+			extractionId: $extractionId,
+			account: [$accountCode, $accountLabel]
+		);
 
 		$objectService = $this->settingsService->getObjectService();
 		// Fails closed on the WRITE. This is the tuning corpus every future
@@ -210,6 +206,30 @@ class GlAccountSuggestionService implements GlAccountSuggestionServiceInterface 
 		);
 
 	}//end recordBooking()
+
+	/**
+	 * The booking object a correction is stored as.
+	 *
+	 * @param array                        $resolved     The supplier identity and its type.
+	 * @param array                        $extraction   The extraction the correction is for.
+	 * @param string                       $extractionId The extraction id.
+	 * @param array{0: string, 1: ?string} $account      The account code and label.
+	 *
+	 * @return array<string, mixed> The booking.
+	 */
+	private function correctionRow(array $resolved, array $extraction, string $extractionId, array $account): array {
+		return [
+			'supplierIdentity' => $resolved['identity'],
+			'identityType' => $resolved['identityType'],
+			'accountCode' => $account[0],
+			'accountLabel' => $account[1],
+			'bookedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'source' => 'correction',
+			'extractionId' => $extractionId,
+			'sourceApp' => (string)($extraction['sourceApp'] ?? ''),
+		];
+
+	}//end correctionRow()
 
 	/**
 	 * Compute the deterministic (history-first, keyword-fallback) suggestion

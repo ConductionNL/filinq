@@ -21,7 +21,7 @@
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\AnonymizationController;
-use OCA\Filinq\Controller\BatchAnonymizationController;
+use OCA\Filinq\Controller\Support\BatchRunChoices;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -42,14 +42,15 @@ use ReflectionClass;
 class AnonymizationOutputFormatResolutionTest extends TestCase {
 
 	/**
-	 * Both controllers that resolve an outputFormat.
+	 * Both places that resolve an outputFormat: the single endpoint's
+	 * controller and the batch endpoint's run choices.
 	 *
 	 * @return array<string,array{0:class-string}>
 	 */
 	public static function controllers(): array {
 		return [
 			'single' => [AnonymizationController::class],
-			'batch'  => [BatchAnonymizationController::class],
+			'batch'  => [BatchRunChoices::class],
 		];
 
 	}//end controllers()

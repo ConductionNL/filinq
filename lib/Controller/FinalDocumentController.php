@@ -206,23 +206,10 @@ class FinalDocumentController extends Controller {
 			return $unauthenticated;
 		}
 
-		if ($this->changes->unfreeze->mayUnfreeze() === false) {
-			return new JSONResponse(
-				data: [
-					'error' => $this->l10n->t(
-						'Unfreezing a final document needs the final-document administrator right.'
-					),
-				],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		$reason = trim((string)$this->request->getParam('reason', ''));
-		if ($reason === '') {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Say why you are unfreezing this document. The reason stays on the record.')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+		$reason  = trim((string)$this->request->getParam('reason', ''));
+		$refused = $this->unfreezeRefusal(reason: $reason);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		try {
@@ -235,6 +222,47 @@ class FinalDocumentController extends Controller {
 		}
 
 	}//end unfreeze()
+
+	/**
+	 * The refusal for an unfreeze without the administrator right or without a reason, or null.
+	 *
+	 * @param string $reason The reason the caller gave.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the unfreeze may go on.
+	 *
+	 * @spec openspec/specs/document-versions/spec.md
+	 */
+	private function unfreezeRefusal(string $reason): ?JSONResponse {
+		if ($this->changes->unfreeze->mayUnfreeze() === false) {
+			return $this->error(
+				message: $this->l10n->t('Unfreezing a final document needs the final-document administrator right.'),
+				status: Http::STATUS_FORBIDDEN
+			);
+		}
+
+		if ($reason === '') {
+			return $this->error(
+				message: $this->l10n->t('Say why you are unfreezing this document. The reason stays on the record.'),
+				status: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		return null;
+
+	}//end unfreezeRefusal()
+
+	/**
+	 * An error response with a translated message and a status.
+	 *
+	 * @param string $message The translated error message.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse The error response.
+	 */
+	private function error(string $message, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: $status);
+
+	}//end error()
 
 	/**
 	 * Store a consuming app's declaration of which states make a document final.

@@ -102,20 +102,35 @@ class GrondslagenSummaryAttacher {
 				$this->attach(anonymisedFile: $anonymisedNode, isPdf: $isPdf, sourceFileId: $sourceFileId, placeholderMap: $placeholderMap)
 			);
 		} catch (Exception $e) {
-			$this->logger->warning(
-				'Grondslagen summary attach failed',
-				[
-					'fileId' => $anonymisedNode->getId(),
-					'sourceFileId' => $sourceFileId,
-					'isPdf' => $isPdf,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logAttachFailure(node: $anonymisedNode, sourceFileId: $sourceFileId, isPdf: $isPdf, exception: $e);
 			$resultInfo['warning'] = 'grondslagen_summary_failed: ' . $e->getMessage();
 		}//end try
 
 		return $resultInfo;
 	}//end attachGrondslagenSummary()
+
+	/**
+	 * Log a summary that could not be attached to an anonymised file.
+	 *
+	 * @param File      $node         The anonymised file.
+	 * @param int       $sourceFileId The source file id.
+	 * @param bool      $isPdf        Whether the anonymised file is a PDF.
+	 * @param Exception $exception    What failed.
+	 *
+	 * @return void
+	 */
+	private function logAttachFailure(File $node, int $sourceFileId, bool $isPdf, Exception $exception): void {
+		$this->logger->warning(
+			'Grondslagen summary attach failed',
+			[
+				'fileId' => $node->getId(),
+				'sourceFileId' => $sourceFileId,
+				'isPdf' => $isPdf,
+				'error' => $exception->getMessage(),
+			]
+		);
+
+	}//end logAttachFailure()
 
 	/**
 	 * Append the summary to a PDF, or write it beside any other file.

@@ -429,13 +429,7 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 	private function record(MultiFormatJob $job, array $produced): array {
 		$template = $job->template;
 		$made = array_values(array_filter($produced['outputs'], static fn (array $output): bool => $output['status'] === 'generated'));
-		$lines = array_map(
-			static fn (array $output): array => array_filter(
-				['format' => $output['format'], 'fileId' => $output['fileId'], 'status' => $output['status'], 'error' => ($output['error'] ?? null)],
-				static fn ($value): bool => $value !== null
-			),
-			$produced['outputs']
-		);
+		$lines = $this->outputLines(outputs: $produced['outputs']);
 
 		return $this->auditLog->log(
 			generation: new DocumentGenerationRecord(
@@ -456,6 +450,24 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		);
 
 	}//end record()
+	/**
+	 * The audit lines of the outputs: format, file, status and any error, without empty values.
+	 *
+	 * @param array<int, array<string, mixed>> $outputs The outputs.
+	 *
+	 * @return array<int, array<string, mixed>> The lines.
+	 */
+	private function outputLines(array $outputs): array {
+		return array_map(
+			static fn (array $output): array => array_filter(
+				['format' => $output['format'], 'fileId' => $output['fileId'], 'status' => $output['status'], 'error' => ($output['error'] ?? null)],
+				static fn ($value): bool => $value !== null
+			),
+			$outputs
+		);
+
+	}//end outputLines()
+
 	/**
 	 * What the audit entry records about an office template: its type.
 	 *

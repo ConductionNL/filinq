@@ -214,21 +214,37 @@ class DocumentStorageService {
 				throw $e;
 			}
 
-			// Any other exception or engine error is logged and wrapped as
-			// one storage failure.
-			$this->logger->error(
-				message: 'Failed to store generated document: ' . $e->getMessage(),
-				context: ['userId' => $userId, 'targetPath' => $targetPath, 'exception' => $e]
-			);
-
-			throw new Exception(
-				message: 'Failed to store generated document in Files: ' . $e->getMessage(),
-				code: self::ERROR_CODE_STORAGE_FAILURE,
-				previous: $e
-			);
+			throw $this->storageFailure(exception: $e, userId: $userId, targetPath: $targetPath);
 		}//end try
 
 	}//end store()
+
+	/**
+	 * Log a failed store and wrap it as one storage failure.
+	 *
+	 * @param Throwable $exception  What failed.
+	 * @param string    $userId     The user the document is stored for.
+	 * @param string    $targetPath The folder it was stored in.
+	 *
+	 * @return Exception The storage failure to throw.
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	private function storageFailure(Throwable $exception, string $userId, string $targetPath): Exception {
+		// Any other exception or engine error is logged and wrapped as
+		// one storage failure.
+		$this->logger->error(
+			message: 'Failed to store generated document: ' . $exception->getMessage(),
+			context: ['userId' => $userId, 'targetPath' => $targetPath, 'exception' => $exception]
+		);
+
+		return new Exception(
+			message: 'Failed to store generated document in Files: ' . $exception->getMessage(),
+			code: self::ERROR_CODE_STORAGE_FAILURE,
+			previous: $exception
+		);
+
+	}//end storageFailure()
 
 	/**
 	 * Resolve the destination folder for a user, creating any missing
