@@ -261,7 +261,7 @@ class DossierManagementService implements DossierManagementServiceInterface {
 		$folder = $this->files->createHomeFolder(name: $name);
 
 		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA));
-		$dossier = $this->newDossier(name: $name, description: $description, bases: $bases, folderId: $folder->getId());
+		$dossier = $this->newDossier(fields: compact('name', 'description', 'bases'), folderId: $folder->getId());
 		$saved   = $objectService->saveObject(object: $dossier, options: $options);
 
 		$payload = $this->reader->payloadOf(object: $saved);
@@ -273,19 +273,18 @@ class DossierManagementService implements DossierManagementServiceInterface {
 	/**
 	 * The object a new dossier is saved as.
 	 *
-	 * @param string            $name        The trimmed name.
-	 * @param string            $description The description.
-	 * @param array<int, mixed> $bases       The legal bases.
-	 * @param int               $folderId    The dossier's home folder.
+	 * @param array{name: string, description: string, bases: array<int, mixed>} $fields   The trimmed name, the
+	 *                                                                                description and the legal bases.
+	 * @param int                                                              $folderId The dossier's home folder.
 	 *
 	 * @return array<string, mixed> The object.
 	 */
-	private function newDossier(string $name, string $description, array $bases, int $folderId): array {
+	private function newDossier(array $fields, int $folderId): array {
 		return [
 			'@self' => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'folder' => $folderId],
-			'name' => $name,
-			'description' => $description,
-			'bases' => array_values($bases),
+			'name' => $fields['name'],
+			'description' => $fields['description'],
+			'bases' => array_values($fields['bases']),
 			'documents' => [],
 				// Written explicitly, not left to the reader's default.
 				// OpenRegister's lifecycle guard compares the STORED value, and
@@ -515,7 +514,7 @@ class DossierManagementService implements DossierManagementServiceInterface {
 			return 'unlink';
 		}
 
-		if ($this->trashable(object: $object, payload: $payload, dossierId: $dossierId, fileId: $fileId) === true) {
+		if ($this->trashable(dossier: ['object' => $object, 'payload' => $payload, 'id' => $dossierId], fileId: $fileId) === true) {
 			return 'trash';
 		}
 
@@ -526,24 +525,23 @@ class DossierManagementService implements DossierManagementServiceInterface {
 	/**
 	 * Whether a file belongs to this dossier alone: in its home folder and held by no other dossier.
 	 *
-	 * @param mixed                $object    The dossier object.
-	 * @param array<string, mixed> $payload   The dossier payload.
-	 * @param string               $dossierId The dossier object UUID.
-	 * @param int                  $fileId    The file id.
+	 * @param array{object: mixed, payload: array<string, mixed>, id: string} $dossier The dossier object, its payload
+	 *                                                                                and its object UUID.
+	 * @param int                                                             $fileId  The file id.
 	 *
 	 * @return bool True when removing the document may also trash the file.
 	 */
-	private function trashable(mixed $object, array $payload, string $dossierId, int $fileId): bool {
+	private function trashable(array $dossier, int $fileId): bool {
 		$node = $this->files->nodeFor(fileId: $fileId);
 		if ($node === null) {
 			return false;
 		}
 
-		$folder = $this->files->homeFolder(object: $object, payload: $payload);
+		$folder = $this->files->homeFolder(object: $dossier['object'], payload: $dossier['payload']);
 
 		return ($folder !== null
 			&& $this->files->isInFolder(node: $node, folder: $folder) === true
-			&& $this->referencedElsewhere(dossierId: $dossierId, fileId: $fileId) === false);
+			&& $this->referencedElsewhere(dossierId: $dossier['id'], fileId: $fileId) === false);
 
 	}//end trashable()
 

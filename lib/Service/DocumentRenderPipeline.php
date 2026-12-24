@@ -238,10 +238,10 @@ class DocumentRenderPipeline {
 		$decision = $this->withObjectionTerm(data: $data, templateContent: $templateContent);
 		$data     = $decision['data'];
 
-		[$header, $headerWarnings] = $this->huisstijlPart(huisstijl: $huisstijl, part: 'headerHtml', data: $data);
+		[$header, $headerWarnings] = $this->huisstijlPart(part: 'headerHtml', data: array_merge($data, ['huisstijl' => $huisstijl]));
 		$body = $this->templateRenderer->renderTemplate(templateContent: $templateContent, data: $data, huisstijl: $huisstijl);
 		$bodyWarnings = $this->templateRenderer->getLastRenderWarnings();
-		[$footer, $footerWarnings] = $this->huisstijlPart(huisstijl: $huisstijl, part: 'footerHtml', data: $data);
+		[$footer, $footerWarnings] = $this->huisstijlPart(part: 'footerHtml', data: array_merge($data, ['huisstijl' => $huisstijl]));
 
 		return [
 			'html' => $header . $body . $footer,
@@ -270,9 +270,8 @@ class DocumentRenderPipeline {
 	/**
 	 * Render the house style's header or footer, with the house style in the data.
 	 *
-	 * @param array<string, mixed>|null $huisstijl The house style, or null for none.
-	 * @param string                    $part      `headerHtml` or `footerHtml`.
-	 * @param array<string, mixed>      $data      The template data.
+	 * @param string               $part `headerHtml` or `footerHtml`.
+	 * @param array<string, mixed> $data The template data, with the house style (or null for none) under `huisstijl`.
 	 *
 	 * @return array{0: string, 1: string[]} The HTML (empty when the house style has none) and its warnings.
 	 *
@@ -280,16 +279,13 @@ class DocumentRenderPipeline {
 	 *
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
-	private function huisstijlPart(?array $huisstijl, string $part, array $data): array {
+	private function huisstijlPart(string $part, array $data): array {
+		$huisstijl = $data['huisstijl'];
 		if ($huisstijl === null || empty($huisstijl[$part]) === true) {
 			return ['', []];
 		}
 
-		$html = $this->templateRenderer->renderTemplate(
-			templateContent: $huisstijl[$part],
-			data: array_merge($data, ['huisstijl' => $huisstijl]),
-			huisstijl: $huisstijl
-		);
+		$html = $this->templateRenderer->renderTemplate(templateContent: $huisstijl[$part], data: $data, huisstijl: $huisstijl);
 
 		return [$html, $this->templateRenderer->getLastRenderWarnings()];
 
