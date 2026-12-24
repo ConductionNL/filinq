@@ -189,7 +189,7 @@ class PackageMetadataCodec {
 
 		$xml = $this->existingOrEmpty(packageBytes: $packageBytes, package: $package);
 
-		$result = $this->writeFields(xml: $xml, package: $package, values: $values);
+		$result = $this->writeFields(xml: $xml, write: ['package' => $package, 'values' => $values]);
 
 		return [
 			'bytes' => $this->io->writePart(
@@ -204,16 +204,16 @@ class PackageMetadataCodec {
 	/**
 	 * Write each named field into the metadata XML, in the order given.
 	 *
-	 * @param string                $xml     The metadata XML.
-	 * @param array<string, mixed>  $package The package description (part, fields).
-	 * @param array<string, string> $values  Field name => new value.
+	 * @param string                                                         $xml   The metadata XML.
+	 * @param array{package: array<string, mixed>, values: array<string, string>} $write The package description (part, fields) and the field name =>
+	 *                                                                                   new value map.
 	 *
 	 * @return array{xml: string, written: array<int, string>} The new XML and the written field names.
 	 */
-	private function writeFields(string $xml, array $package, array $values): array {
+	private function writeFields(string $xml, array $write): array {
 		$written = [];
-		foreach ($values as $field => $value) {
-			$xml = $this->writeElement(xml: $xml, element: $package['fields'][$field], value: (string)$value);
+		foreach ($write['values'] as $field => $value) {
+			$xml = $this->writeElement(xml: $xml, element: $write['package']['fields'][$field], value: (string)$value);
 			$written[] = (string)$field;
 		}
 
