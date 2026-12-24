@@ -186,10 +186,8 @@ class ValidationRunner {
 				]
 			);
 
-			$context->logger->info(
-				'Filinq: Validation verdict stored for ' . $context->logContext,
-				['objectId' => $object->getUuid(), 'status' => $verdict['validationStatus']]
-			);
+			$logged = ['objectId' => $object->getUuid(), 'status' => $verdict['validationStatus']];
+			$context->logger->info('Filinq: Validation verdict stored for ' . $context->logContext, $logged);
 		} catch (Throwable $e) {
 			$context->logger->error(
 				'Filinq: Failed to validate object for ' . $context->logContext,
