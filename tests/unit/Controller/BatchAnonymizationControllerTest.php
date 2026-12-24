@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
  *
  * @psalm-suppress PropertyNotSetInConstructor
+ * @uses \OCA\Filinq\Controller\Support\BatchRunChoices
  */
 class BatchAnonymizationControllerTest extends TestCase {
 	/**
