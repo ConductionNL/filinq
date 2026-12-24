@@ -39,6 +39,7 @@ use OCA\Filinq\Service\Conversion\HtmlToOfficeConverter;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
 use OCA\Filinq\Service\Support\CorrespondenceHuisstijlLoader;
 use OCA\Filinq\Service\Support\CorrespondenceJobStatusStore;
+use OCA\Filinq\Service\Support\CorrespondenceLetterHtml;
 use OCA\Filinq\Service\Support\CorrespondenceRegisterLog;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
 use OCA\Filinq\Service\Support\PdfRendering;
@@ -444,17 +445,10 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 
 		[$data, $warnings] = $this->resolveData(dataRefs: $dataRefs, options: $options);
 
-		$huisstijl  = $this->huisstijlLoader()->loadFor(options: $options);
-		$pdfOptions = $this->buildPdfOptions(
-			template: $template,
-			huisstijl: $huisstijl,
-			options: $options
-		);
-		$htmlContent = $this->renderWithHuisstijl(
-			templateContent: $template['content'],
-			data: $data,
-			huisstijl: $huisstijl
-		);
+		$huisstijl   = $this->huisstijlLoader()->loadFor(options: $options);
+		$pdfOptions  = $this->buildPdfOptions(template: $template, huisstijl: $huisstijl, options: $options);
+		$letterHtml  = new CorrespondenceLetterHtml(renderer: $this->templateRenderer, huisstijl: $huisstijl);
+		$htmlContent = $letterHtml->render(templateContent: $template['content'], data: $data);
 
 		// LibreOffice drops inline SVG on its way to DOCX, so charts go in as PNG.
 		if ($format === 'docx') {
@@ -464,11 +458,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		}
 
 		// Produce output in requested format.
-		$content = $this->produceOutput(
-			htmlContent: $htmlContent,
-			format: $format,
-			pdfOptions: $pdfOptions
-		);
+		$content = $this->produceOutput(htmlContent: $htmlContent, format: $format, pdfOptions: $pdfOptions);
 
 		return [
 			'content' => $content,
@@ -705,17 +695,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		// SB1 fix: persist ownerUserId at the top level so the controller's
 		// ownership check can actually read it (options.userId is never stored
 		// in mid-job progress updates, so the old check always read null).
-		$this->storeJobStatus(
-			jobId: $jobId,
-			data: [
-				'status' => 'queued',
-				'total' => count($recipientIds),
-				'completed' => 0,
-				'errors' => 0,
-				'results' => [],
-				'ownerUserId' => (string)($request->options['userId'] ?? ''),
-			]
-		);
+		$this->storeJobStatus(jobId: $jobId, data: self::queuedStatus(request: $request, total: count($recipientIds)));
 
 		return [
 			'jobId' => $jobId,
@@ -724,6 +704,28 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		];
 
 	}//end dispatchBatchJob()
+
+	/**
+	 * The status a batch job starts with: queued, nothing done yet, owned by the requesting user.
+	 *
+	 * @param CorrespondenceRequest $request The template and generation options
+	 * @param int                   $total   The number of recipients
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
+	 */
+	private static function queuedStatus(CorrespondenceRequest $request, int $total): array {
+		return [
+			'status' => 'queued',
+			'total' => $total,
+			'completed' => 0,
+			'errors' => 0,
+			'results' => [],
+			'ownerUserId' => (string)($request->options['userId'] ?? ''),
+		];
+
+	}//end queuedStatus()
 
 	/**
 	 * Get the status of a batch job
@@ -828,55 +830,6 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 
 		return $pdfOptions;
 	}//end buildPdfOptions()
-
-	/**
-	 * Render template content with huisstijl header and footer
-	 *
-	 * @param string $templateContent The Twig template content
-	 * @param array $data The data context
-	 * @param array|null $huisstijl The huisstijl configuration
-	 *
-	 * @return string The rendered HTML
-	 *
-	 * @throws Exception If rendering fails
-	 *
-	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-huisstijl-default-configuration
-	 */
-	private function renderWithHuisstijl(
-		string $templateContent,
-		array $data,
-		?array $huisstijl,
-	): string {
-		$fullContent = '';
-
-		// Add huisstijl header if configured.
-		if ($huisstijl !== null && empty($huisstijl['headerHtml']) === false) {
-			$headerData = array_merge($data, ['huisstijl' => $huisstijl]);
-			$header = $this->templateRenderer->renderTemplate(
-				templateContent: $huisstijl['headerHtml'],
-				data: $headerData
-			);
-			$fullContent .= $header;
-		}
-
-		// Render main content.
-		$fullContent .= $this->templateRenderer->renderTemplate(
-			templateContent: $templateContent,
-			data: $data
-		);
-
-		// Add huisstijl footer if configured.
-		if ($huisstijl !== null && empty($huisstijl['footerHtml']) === false) {
-			$footerData = array_merge($data, ['huisstijl' => $huisstijl]);
-			$footer = $this->templateRenderer->renderTemplate(
-				templateContent: $huisstijl['footerHtml'],
-				data: $footerData
-			);
-			$fullContent .= $footer;
-		}
-
-		return $fullContent;
-	}//end renderWithHuisstijl()
 
 	/**
 	 * Produce output in the requested format
