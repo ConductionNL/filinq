@@ -91,21 +91,37 @@ export function isUncertain(entity, certainFrom) {
 export function decidedUncertainRelationIds(entities, certainFrom) {
 	const ids = []
 	for (const entity of Array.isArray(entities) ? entities : []) {
-		if (
-			entity?._explicitDecision !== true
-			|| !isUncertain(entity, certainFrom)
-		) {
-			continue
+		if (isDecidedUncertain(entity, certainFrom)) {
+			ids.push(...relationIdsOf(entity).map(Number))
 		}
-		const relationIds =
-			Array.isArray(entity.relationIds) && entity.relationIds.length > 0
-				? entity.relationIds
-				: entity.relationId !== null && entity.relationId !== undefined
-					? [entity.relationId]
-					: []
-		ids.push(...relationIds.map(Number))
 	}
 	return ids
+}
+
+/**
+ * Whether the reviewer explicitly decided this uncertain finding.
+ *
+ * @param {object} entity A review row.
+ * @param {number|null|undefined} certainFrom The organisation's certain-from.
+ * @return {boolean} True for an explicitly decided, uncertain row.
+ */
+function isDecidedUncertain(entity, certainFrom) {
+	return entity?._explicitDecision === true && isUncertain(entity, certainFrom)
+}
+
+/**
+ * A row's relation ids: its list when it has one, else its single id, else none.
+ *
+ * @param {object} entity A review row.
+ * @return {Array<unknown>} The relation ids, not yet numbers.
+ */
+function relationIdsOf(entity) {
+	if (Array.isArray(entity.relationIds) && entity.relationIds.length > 0) {
+		return entity.relationIds
+	}
+	return entity.relationId !== null && entity.relationId !== undefined
+		? [entity.relationId]
+		: []
 }
 
 /**
