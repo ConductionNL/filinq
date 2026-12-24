@@ -308,10 +308,7 @@ class ScanBatchService implements ScanBatchServiceInterface {
 				continue;
 			}
 
-			if ($current['pages'] === []) {
-				$current['firstPage'] = ($index + 1);
-			}
-
+			$current['firstPage'] = ($current['pages'] === []) ? ($index + 1) : $current['firstPage'];
 			$current['pages'][] = $page;
 		}
 
