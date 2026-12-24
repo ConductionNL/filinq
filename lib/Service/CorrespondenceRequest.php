@@ -45,6 +45,8 @@ class CorrespondenceRequest {
 	 * @param string $recipientId The recipient UUID
 	 *
 	 * @return array<int, array{register: mixed, schema: mixed, id: string}> The data references
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
 	public function recipientRefs(string $recipientId): array {
 		return [
@@ -63,6 +65,8 @@ class CorrespondenceRequest {
 	 * @param array<string, mixed> $result      The generation result (content, warnings)
 	 *
 	 * @return array<string, mixed> The batch result
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
 	public function batchSuccess(string $recipientId, array $result): array {
 		return [
@@ -80,6 +84,8 @@ class CorrespondenceRequest {
 	 * @param string $message     The failure message
 	 *
 	 * @return array<string, mixed> The batch result
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
 	public function batchError(string $recipientId, string $message): array {
 		return [
@@ -96,6 +102,8 @@ class CorrespondenceRequest {
 	 * @param string            $message  The failure message
 	 *
 	 * @return array<string, mixed> The outcome to log
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
 	public function failedOutcome(array $dataRefs, string $message): array {
 		return [
