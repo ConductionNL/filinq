@@ -137,28 +137,47 @@ export function translateAnswers(wizard, answers) {
 	const kept = {}
 	for (const question of questions) {
 		const answer = answers[question.key]
-		if (!visible.has(question.key) || !isAnswered(answer)) {
-			continue
-		}
-		kept[question.key] = answer
-		if (question.type === 'registerObject') {
-			dataRefs.push({
-				register: question.register,
-				schema: question.schema,
-				id: String(answer),
-			})
-		} else if (question.mapsTo) {
-			setPath(adHocData, question.mapsTo, answer)
+		if (visible.has(question.key) && isAnswered(answer)) {
+			kept[question.key] = answer
+			placeAnswer(question, answer, { dataRefs, adHocData })
 		}
 	}
+	return { dataRefs, adHocData, wizardContext: wizardContextOf(wizard, kept) }
+}
+
+/**
+ * Put one kept answer where the generate request reads it: a picked object as
+ * a dataRef, a mapped answer at its path in the ad-hoc data.
+ *
+ * @param {object} question The question.
+ * @param {unknown} answer Its answer.
+ * @param {{dataRefs: Array<object>, adHocData: object}} parts The payload parts, filled in place.
+ * @return {void}
+ */
+function placeAnswer(question, answer, parts) {
+	if (question.type === 'registerObject') {
+		parts.dataRefs.push({
+			register: question.register,
+			schema: question.schema,
+			id: String(answer),
+		})
+	} else if (question.mapsTo) {
+		setPath(parts.adHocData, question.mapsTo, answer)
+	}
+}
+
+/**
+ * The wizard context the generate request records with the document.
+ *
+ * @param {object} wizard The wizard, with uuid and version.
+ * @param {object} kept The answers that were shown and answered, by key.
+ * @return {{wizardId: string, wizardVersion: string, answers: object}} The context.
+ */
+function wizardContextOf(wizard, kept) {
 	return {
-		dataRefs,
-		adHocData,
-		wizardContext: {
-			wizardId: wizard.uuid || '',
-			wizardVersion: String(wizard.version || ''),
-			answers: kept,
-		},
+		wizardId: wizard.uuid || '',
+		wizardVersion: String(wizard.version || ''),
+		answers: kept,
 	}
 }
 
@@ -221,18 +240,19 @@ export function missingKeys(wizard, answers) {
  */
 export function questionToForm(question) {
 	const q = question || {}
+	const text = (field) => q[field] || ''
 	return {
-		key: q.key || '',
-		label: q.label || '',
-		helpText: q.helpText || '',
+		key: text('key'),
+		label: text('label'),
+		helpText: text('helpText'),
 		type: q.type || 'text',
 		required: q.required === true,
 		choicesText: (q.choices || [])
 			.map((c) => `${c.value}=${c.label}`)
 			.join('\n'),
-		register: q.register || '',
-		schema: q.schema || '',
-		mapsTo: q.mapsTo || '',
+		register: text('register'),
+		schema: text('schema'),
+		mapsTo: text('mapsTo'),
 		...conditionForm(q.condition),
 	}
 }
