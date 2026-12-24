@@ -406,30 +406,32 @@ class FolderFileEnumerator {
 
 		$decorated = [];
 		foreach (array_values($files) as $index => $file) {
-			$level = 0;
-			$label = $this->confidentialityLabel->getLabelForFile($file->getId());
-			if ($label !== null) {
-				$level = $label->getLevel();
-			}
-
 			$decorated[] = [
-				'level' => $level,
+				'level' => $this->confidentialityLevelOf(file: $file),
 				'index' => $index,
 				'file' => $file,
 			];
 		}
 
-		usort(
-			$decorated,
-			static function (array $a, array $b): int {
-				if ($a['level'] !== $b['level']) {
-					return $b['level'] <=> $a['level'];
-				}
-
-				return $a['index'] <=> $b['index'];
-			}
-		);
+		usort($decorated, static fn (array $a, array $b): int => [$b['level'], $a['index']] <=> [$a['level'], $b['index']]);
 
 		return array_map(static fn (array $entry) => $entry['file'], $decorated);
 	}//end applyConfidentialityPriorityOrdering()
+
+	/**
+	 * The confidentiality level of a file, 0 when it carries no label.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return int The level.
+	 */
+	private function confidentialityLevelOf(File $file): int {
+		$label = $this->confidentialityLabel->getLabelForFile($file->getId());
+		if ($label === null) {
+			return 0;
+		}
+
+		return $label->getLevel();
+
+	}//end confidentialityLevelOf()
 }//end class
