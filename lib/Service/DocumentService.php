@@ -1279,7 +1279,7 @@ class DocumentService implements DocumentServiceInterface {
 			return ['rendition' => null, 'record' => [], 'warnings' => []];
 		}
 
-		[$content, $renderWarnings, $stored] = $this->renderAndStorePlain(plan: $plan, run: $run, formal: $formal);
+		[$content, $renderWarnings, $stored] = $this->renderAndStorePlain(run: $run, formal: $formal);
 
 		$record = $this->plainRendition->recordFields(
 			plan: $plan,
@@ -1289,7 +1289,7 @@ class DocumentService implements DocumentServiceInterface {
 		);
 
 		return [
-			'rendition' => $this->renditionEntry(content: $content, format: $run['format'], plan: $plan, stored: $stored, record: $record),
+			'rendition' => $this->renditionEntry(plan: $plan, made: compact('content', 'stored', 'record') + ['format' => $run['format']]),
 			'record' => $record,
 			'warnings' => array_merge($renderWarnings, $stored['warnings']),
 		];
@@ -1298,25 +1298,23 @@ class DocumentService implements DocumentServiceInterface {
 	/**
 	 * The plain rendition as the generation result reports it.
 	 *
-	 * @param string               $content The rendered bytes.
-	 * @param string               $format  The output format.
-	 * @param array<string, mixed> $plan    The rendition plan.
-	 * @param array<string, mixed> $stored  The stored plain file (`fileId`, `path`).
-	 * @param array<string, mixed> $record  The record fields of the rendition.
+	 * @param array<string, mixed> $plan The rendition plan.
+	 * @param array<string, mixed> $made The rendered bytes (`content`), the output `format`, the stored plain file
+	 *                                   (`stored`: `fileId`, `path`) and the rendition's record fields (`record`).
 	 *
 	 * @return array<string, mixed> The rendition entry.
 	 */
-	private function renditionEntry(string $content, string $format, array $plan, array $stored, array $record): array {
+	private function renditionEntry(array $plan, array $made): array {
 		return [
-			'content' => $content,
-			'format' => $format,
+			'content' => $made['content'],
+			'format' => $made['format'],
 			'templateId' => $plan['templateId'],
-			'explains' => $record['plainRenditionExplains'],
+			'explains' => $made['record']['plainRenditionExplains'],
 			'source' => $plan['source'],
 			'acceptedBy' => $plan['acceptedBy'],
 			'acceptedAt' => $plan['acceptedAt'],
-			'fileId' => $stored['fileId'],
-			'path' => $stored['path'],
+			'fileId' => $made['stored']['fileId'],
+			'path' => $made['stored']['path'],
 		];
 
 	}//end renditionEntry()
@@ -1324,39 +1322,45 @@ class DocumentService implements DocumentServiceInterface {
 	/**
 	 * Render the plain-language template with the formal document's data and huisstijl, and store it beside it.
 	 *
-	 * @param array<string, mixed> $plan   The accepted plain rendition plan.
 	 * @param array<string, mixed> $run    The generation run.
-	 * @param array<string, mixed> $formal The formal document's data, huisstijl and pdf options.
+	 * @param array<string, mixed> $formal The formal document's data, huisstijl and pdf options, and the accepted plain
+	 *                                     rendition plan under `plan`.
 	 *
 	 * @return array{0: string, 1: list<string>, 2: array<string, mixed>} The content, the render warnings and the stored file.
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-documents-in-and-out-of-the-building/specs/letter-correspondence-generation/spec.md
 	 */
-	private function renderAndStorePlain(array $plan, array $run, array $formal): array {
-		$rendered = $this->production->pipeline->renderWithHuisstijl(
-			templateContent: $plan['content'],
-			data: $formal['data'],
-			huisstijl: $formal['huisstijl']
-		);
+	private function renderAndStorePlain(array $run, array $formal): array {
+		$plan     = $formal['plan'];
+		$pipeline = $this->production->pipeline;
+		$rendered = $pipeline->renderWithHuisstijl(templateContent: $plan['content'], data: $formal['data'], huisstijl: $formal['huisstijl']);
+		$content  = $pipeline->produceOutput(htmlContent: $rendered['html'], format: $run['format'], pdfOptions: $formal['pdfOptions']);
 
-		$content = $this->production->pipeline->produceOutput(
-			htmlContent: $rendered['html'],
-			format: $run['format'],
-			pdfOptions: $formal['pdfOptions']
-		);
-
-		$plainRun = [
-			'templateId' => $plan['templateId'],
-			'template' => ['namespace' => ($run['options']['namespace'] ?? '')],
-			'options' => ['filename' => ((string)($run['options']['filename'] ?? 'document')) . '-in-gewone-taal'] + $run['options'],
-		] + $run;
-		$stored   = $this->storeOutputIfRequested(
-			run: $plainRun,
-			output: ['content' => $content, 'warnings' => $this->production->pipeline->getLastOutputWarnings()]
+		$stored = $this->storeOutputIfRequested(
+			run: self::plainRun(run: $run, plan: $plan),
+			output: ['content' => $content, 'warnings' => $pipeline->getLastOutputWarnings()]
 		);
 
 		return [$content, $rendered['warnings'], $stored];
 	}//end renderAndStorePlain()
+
+	/**
+	 * The generation run of the plain rendition: the plan's template, the formal run's namespace and a filename
+	 * that says it is the plain-language version.
+	 *
+	 * @param array<string, mixed> $run  The formal generation run.
+	 * @param array<string, mixed> $plan The accepted plain rendition plan.
+	 *
+	 * @return array<string, mixed> The plain run.
+	 */
+	private static function plainRun(array $run, array $plan): array {
+		return [
+			'templateId' => $plan['templateId'],
+			'template' => ['namespace' => ($run['options']['namespace'] ?? '')],
+			'options' => ['filename' => ((string)($run['options']['filename'] ?? 'document')) . '-in-gewone-taal'] + $run['options'],
+		] + $run;
+
+	}//end plainRun()
 
 	/**
 	 * File the rendered bytes when the caller asked for them to be stored.
