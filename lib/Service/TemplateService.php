@@ -413,12 +413,7 @@ class TemplateService implements TemplateServiceInterface {
 
 		// Snapshot the previous state only once the save has gone through, so
 		// a refused save leaves no version row behind.
-		$this->versionService->createVersion(
-			templateId: $id,
-			templateState: $existing,
-			editor: $editor,
-			changelog: $changelog
-		);
+		$this->versionService->createVersion(templateId: $id, templateState: $existing, editor: $editor, changelog: $changelog);
 
 		if (is_object($result) === true
 			&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true

@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceHuisstijlLoader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceRegisterLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceLetterHtml::class)]
 class CorrespondenceHouseStyleTest extends TestCase {
 
 	private HuisstijlProfileSync&MockObject $sync;

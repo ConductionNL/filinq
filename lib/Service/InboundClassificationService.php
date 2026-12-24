@@ -162,10 +162,7 @@ class InboundClassificationService implements InboundClassificationServiceInterf
 	private function suggestion(array $objectData, array $objectRef, ?array $entities): array {
 		$text = $this->textOf(objectData: $objectData);
 		$type = $this->classifier->classify(text: $text);
-		$correspondent = null;
-		if ($entities !== null) {
-			$correspondent = $this->ranker->rank(rows: $entities);
-		}
+		$correspondent = $this->correspondentOf(entities: $entities);
 
 		$method = 'rules';
 		if ($correspondent !== null) {
@@ -183,15 +180,44 @@ class InboundClassificationService implements InboundClassificationServiceInterf
 			'method' => $method,
 			'suggestedCorrespondent' => $correspondent,
 			'correspondentPending' => $entities === null,
-			'suggestedDossier' => $this->matcher->match(
-				dossiers: $this->sources->dossiers(),
-				correspondent: $correspondent['name'] ?? null,
-				text: $this->referenceText(objectData: $objectData, text: $text)
-			),
+			'suggestedDossier' => $this->dossierFor(correspondent: $correspondent, referenceText: $this->referenceText(objectData: $objectData, text: $text)),
 			'status' => 'suggested',
 		];
 
 	}//end suggestion()
+
+	/**
+	 * The correspondent ranked from the detected entities, null while detection is pending.
+	 *
+	 * @param array<int, array<string, mixed>>|null $entities The detected entities, null while pending.
+	 *
+	 * @return array<string, mixed>|null The top correspondent.
+	 */
+	private function correspondentOf(?array $entities): ?array {
+		if ($entities === null) {
+			return null;
+		}
+
+		return $this->ranker->rank(rows: $entities);
+
+	}//end correspondentOf()
+
+	/**
+	 * The dossier a document is suggested into.
+	 *
+	 * @param array<string, mixed>|null $correspondent The ranked correspondent, if any.
+	 * @param string                    $referenceText The text a dossier reference is matched in.
+	 *
+	 * @return mixed The matcher's suggestion.
+	 */
+	private function dossierFor(?array $correspondent, string $referenceText): mixed {
+		return $this->matcher->match(
+			dossiers: $this->sources->dossiers(),
+			correspondent: $correspondent['name'] ?? null,
+			text: $referenceText
+		);
+
+	}//end dossierFor()
 
 	/**
 	 * Whether a new suggestion replaces the active record: only a suggestion

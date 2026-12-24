@@ -108,18 +108,30 @@ class TemplatesController extends Controller {
 			$this->logger->info(
 				'Templates list requested but register/schema is not configured: ' . $e->getMessage()
 			);
-			return new JSONResponse(
-				data: [
-					'results' => [],
-					'total' => 0,
-					'notConfigured' => true,
-				]
-			);
+			return $this->notConfiguredList();
 		} catch (Exception $e) {
 			return $this->requestHandler->buildErrorResponse($e, 'Failed to list templates: ');
 		}//end try
 
 	}//end index()
+
+	/**
+	 * The empty template list a not-yet-configured register answers with.
+	 *
+	 * @return JSONResponse The empty list, flagged `notConfigured`.
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 */
+	private function notConfiguredList(): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'results' => [],
+				'total' => 0,
+				'notConfigured' => true,
+			]
+		);
+
+	}//end notConfiguredList()
 
 	/**
 	 * The templates that apply to one host object, for the

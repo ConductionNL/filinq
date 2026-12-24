@@ -515,18 +515,32 @@ class PdfService implements PdfServiceInterface {
 
 			return $mpdf;
 		} catch (MpdfException $e) {
-			$this->logger->error(
-				message: 'mPDF instantiation failed: ' . $e->getMessage(),
-				context: ['exception' => $e]
-			);
-			throw new Exception(
-				message: 'PDF generation failed: ' . $e->getMessage(),
-				code: 500,
-				previous: $e
-			);
+			throw $this->mpdfFailure(stage: 'instantiation', error: $e);
 		}//end try
 
 	}//end createMpdfInstance()
+
+	/**
+	 * Log an mPDF failure and wrap it for the caller.
+	 *
+	 * @param string        $stage The step that failed, as the log words it.
+	 * @param MpdfException $error The mPDF failure.
+	 *
+	 * @return Exception The 500 exception to throw.
+	 */
+	private function mpdfFailure(string $stage, MpdfException $error): Exception {
+		$this->logger->error(
+			message: 'mPDF ' . $stage . ' failed: ' . $error->getMessage(),
+			context: ['exception' => $error]
+		);
+
+		return new Exception(
+			message: 'PDF generation failed: ' . $error->getMessage(),
+			code: 500,
+			previous: $error
+		);
+
+	}//end mpdfFailure()
 
 	/**
 	 * Build the print-optimised CSS prefix for an HTML fragment when PDF/A
@@ -611,15 +625,7 @@ class PdfService implements PdfServiceInterface {
 
 			return $mpdf->Output(name: '', dest: \Mpdf\Output\Destination::STRING_RETURN);
 		} catch (MpdfException $e) {
-			$this->logger->error(
-				message: 'mPDF generation failed: ' . $e->getMessage(),
-				context: ['exception' => $e]
-			);
-			throw new Exception(
-				message: 'PDF generation failed: ' . $e->getMessage(),
-				code: 500,
-				previous: $e
-			);
+			throw $this->mpdfFailure(stage: 'generation', error: $e);
 		}//end try
 
 	}//end generatePdf()

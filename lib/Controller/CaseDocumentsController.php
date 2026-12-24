@@ -124,11 +124,10 @@ class CaseDocumentsController extends Controller {
 	private function listing(array $domain, int $page, int $limit, string $search): JSONResponse {
 		try {
 			$content = $this->request->getParam(key: 'mode', default: 'name') === 'content' && trim($search) !== '';
-			if ($content === true) {
-				$data = $this->flatList->searchContent(domain: $domain, search: $search, page: $page, limit: $limit);
-			} else {
-				$data = $this->flatList->listFor(domain: $domain, page: $page, limit: $limit, search: $search);
-			}
+			$data = match ($content) {
+				true => $this->flatList->searchContent(domain: $domain, search: $search, page: $page, limit: $limit),
+				false => $this->flatList->listFor(domain: $domain, page: $page, limit: $limit, search: $search),
+			};
 
 			return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
 		} catch (Throwable $e) {

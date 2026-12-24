@@ -303,22 +303,14 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 		$record = $this->evaluate(record: $record, actor: $actor);
 		self::assertReady(record: $record);
 
-		// The publication carries OpenCatalogi's own category code, which its
-		// category sitemaps match on; a record from before the codes holds the
-		// TOOI basename and is translated here (REQ-DDWPP-010).
-		$category = $this->platform->toPlatformCode(value: (string) $record['wooCategory']);
-		if ($category === null) {
-			throw new PublicationNotReadyException(reasons: ['Unknown Woo category']);
-		}
+		$category = $this->platformCategory(record: $record);
 
-		// The document type has its own field on the publication; an
-		// OpenCatalogi without it cannot take the record, and the type is
-		// never written into the summary instead (REQ-DDWPP-005).
-		if ($this->platform->publicationDeclares(field: 'documentsoort') === false) {
-			throw new RuntimeException(self::NEEDS_DOCUMENT_TYPE_FIELD, 409);
-		}
-
-		$publication = $this->publishToPlatform(record: ['wooCategory' => $category] + $record, actor: $actor);
+		$copy = $this->platform->readCopy(fileId: (string) $record['redactedFileRef'], actor: $actor);
+		$publication = $this->store->savePlatformPublication(
+			publication: $this->map->toPublication(record: ['wooCategory' => $category] + $record),
+			uuid: (string) ($record['endpointPublicationRef'] ?? '')
+		);
+		$this->platform->attach(publicationUuid: (string) $publication['uuid'], fileName: $copy->getName(), content: $copy->getContent());
 
 		$record['endpointPublicationRef'] = (string) $publication['uuid'];
 		$record['handoffAt'] = $this->now()->format(DateTimeInterface::ATOM);
@@ -332,26 +324,37 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 	}//end handoff()
 
 	/**
-	 * Store the record's publication at the platform and attach the redacted copy.
+	 * The OpenCatalogi category code the record's publication carries, once
+	 * the platform can take the record at all.
 	 *
-	 * @param array<string, mixed> $record The record, its Woo category already translated.
-	 * @param string               $actor  The user handing off.
+	 * The code is the platform's own, which its category sitemaps match on; a
+	 * record from before the codes holds the TOOI basename and is translated
+	 * here (REQ-DDWPP-010). The document type has its own field on the
+	 * publication; an OpenCatalogi without it cannot take the record, and the
+	 * type is never written into the summary instead (REQ-DDWPP-005).
 	 *
-	 * @return array<string, mixed> The stored publication.
+	 * @param array<string, mixed> $record The evaluated record.
 	 *
-	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.3
+	 * @return string The platform's category code.
+	 *
+	 * @throws PublicationNotReadyException When the Woo category is unknown.
+	 * @throws RuntimeException             When the platform lacks the document type field.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-diwoo-documentsoort-to-opencatalogi/tasks.md#task-2
 	 */
-	private function publishToPlatform(array $record, string $actor): array {
-		$copy = $this->platform->readCopy(fileId: (string) $record['redactedFileRef'], actor: $actor);
-		$publication = $this->store->savePlatformPublication(
-			publication: $this->map->toPublication(record: $record),
-			uuid: (string) ($record['endpointPublicationRef'] ?? '')
-		);
-		$this->platform->attach(publicationUuid: (string) $publication['uuid'], fileName: $copy->getName(), content: $copy->getContent());
+	private function platformCategory(array $record): string {
+		$category = $this->platform->toPlatformCode(value: (string) $record['wooCategory']);
+		if ($category === null) {
+			throw new PublicationNotReadyException(reasons: ['Unknown Woo category']);
+		}
 
-		return $publication;
+		if ($this->platform->publicationDeclares(field: 'documentsoort') === false) {
+			throw new RuntimeException(self::NEEDS_DOCUMENT_TYPE_FIELD, 409);
+		}
 
-	}//end publishToPlatform()
+		return $category;
+
+	}//end platformCategory()
 
 	/**
 	 * Refuse a record that is not ready or lacks its Woo metadata.

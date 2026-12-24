@@ -30,6 +30,7 @@ use RuntimeException;
  * Every write in tests/fixtures/ods/write-cell-golden.json yields its recorded XML byte for byte.
  *
  * @covers \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
+ * @uses   \OCA\Filinq\Service\Editing\OdsCellRunSplitter
  */
 class OdsWriteCellGoldenTest extends TestCase {
 

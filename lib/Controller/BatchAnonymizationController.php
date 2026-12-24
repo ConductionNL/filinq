@@ -34,8 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\OutputFormatChoice;
-use OCA\Filinq\Controller\Support\SanitizeChoice;
+use OCA\Filinq\Controller\Support\BatchRunChoices;
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchAnonymizeServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchExtractionServiceInterface;
@@ -135,12 +134,6 @@ class BatchAnonymizationController extends Controller {
 		parent::__construct(appName: $appName, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * Supported values for the `outputFormat` request param + tenant
-	 * config, as OutputFormatChoice resolves them.
-	 */
-	private const VALID_OUTPUT_FORMATS = OutputFormatChoice::VALID_OUTPUT_FORMATS;
 
 	/**
 	 * Accept a multipart upload and create a new anonymization batch.
@@ -476,7 +469,7 @@ class BatchAnonymizationController extends Controller {
 			return ['refusal' => new JSONResponse($validated['error']['body'], $validated['error']['status'])];
 		}
 
-		$choices = $this->batchChoices(params: $params);
+		$choices = (new BatchRunChoices(appConfig: $this->appConfig, l10n: $this->l10n))->resolve(params: $params);
 		if ($choices['refusal'] !== null) {
 			return $choices;
 		}
@@ -501,34 +494,6 @@ class BatchAnonymizationController extends Controller {
 		return ['refusal' => null, 'validated' => $validated, 'outputFormat' => $choices['outputFormat'], 'sanitize' => $choices['sanitize']];
 
 	}//end batchChecks()
-
-	/**
-	 * Resolve the per-batch output format and sanitize choices, or the refusal for an invalid one.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array<string, mixed> refusal (JSONResponse or null), outputFormat and sanitize.
-	 *
-	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 */
-	private function batchChoices(array $params): array {
-		// Anonymise-output-as-pdf-by-default: per-batch outputFormat.
-		// Per-call value overrides tenant default; missing/invalid
-		// values mirror AnonymizationController semantics.
-		$outputFormat = $this->resolveOutputFormat(params: $params);
-		if ($outputFormat === null) {
-			return ['refusal' => $this->invalidOutputFormatResponse()];
-		}
-
-		// Optional `sanitize`: per-batch value overrides the tenant default (false).
-		$sanitize = (new SanitizeChoice(appConfig: $this->appConfig))->resolve(params: $params);
-		if ($sanitize === null) {
-			return ['refusal' => new JSONResponse(['error' => $this->l10n->t('Invalid sanitize: must be a boolean')], 400)];
-		}
-
-		return ['refusal' => null, 'outputFormat' => $outputFormat, 'sanitize' => $sanitize];
-
-	}//end batchChoices()
 
 	/**
 	 * Dispatch to the batch entry point this request asked for.
@@ -567,44 +532,6 @@ class BatchAnonymizationController extends Controller {
 		);
 
 	}//end runBatchAnonymize()
-
-	/**
-	 * The 400 answer for an output format outside the valid set.
-	 *
-	 * @return JSONResponse The refusal naming the valid formats.
-	 *
-	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 */
-	private function invalidOutputFormatResponse(): JSONResponse {
-		return new JSONResponse(
-			[
-				'error' => sprintf(
-					'Invalid outputFormat: must be one of %s',
-					implode(', ', self::VALID_OUTPUT_FORMATS)
-				),
-			],
-			400
-		);
-
-	}//end invalidOutputFormatResponse()
-
-	/**
-	 * Resolve the effective `outputFormat` for this batch call.
-	 *
-	 * Per-batch value overrides tenant default; tenant default defaults
-	 * to `"pdf-only"`. Returns null when an invalid per-call value was
-	 * supplied; the caller maps that to HTTP 400.
-	 *
-	 * @param array<string,mixed> $params Request params.
-	 *
-	 * @return string|null Resolved outputFormat or null on invalid input.
-	 *
-	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 */
-	private function resolveOutputFormat(array $params): ?string {
-		return (new OutputFormatChoice(appConfig: $this->appConfig))->resolve(params: $params);
-
-	}//end resolveOutputFormat()
 
 	/**
 	 * Produce the CSV anonymization report for a batch as a file download.

@@ -407,25 +407,17 @@ class IntakeService implements IntakeServiceInterface {
 	 */
 	public function assign(string $uuid, array $target): array {
 		[$register, $schema, $id] = $this->assignmentTarget(target: $target);
+		$record = ['register' => $register, 'schema' => $schema, 'id' => $id];
 
 		$document = $this->waiting(uuid: $uuid);
 		$this->requireWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA);
 		if ($this->gate->mayFileOnto(register: $register, schema: $schema, id: $id) === false) {
-			throw new IntakeRefusedException(
-				message: 'You may not file a document onto this record.',
-				status: 403
-			);
+			throw new IntakeRefusedException(message: 'You may not file a document onto this record.', status: 403);
 		}
 
-		$placedAt = $this->filing->placement->place(
-			fileId: (int)($document['file'] ?? 0),
-			register: $register,
-			schema: $schema,
-			id: $id
-		);
-
+		$placedAt = $this->filing->placement->place(fileId: (int)($document['file'] ?? 0), register: $register, schema: $schema, id: $id);
 		$document = $this->routingRules->routing->apply(
-			document: $this->markedAssigned(document: $document, assignedTo: ['register' => $register, 'schema' => $schema, 'id' => $id], placedAt: $placedAt),
+			document: $this->markedAssigned(document: $document, assignedTo: $record, placedAt: $placedAt),
 			declaringApp: trim((string)($target['declaringApp'] ?? '')),
 			typeReference: trim((string)($target['typeReference'] ?? ''))
 		);

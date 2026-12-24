@@ -186,20 +186,34 @@ class SetupController extends Controller {
 
 			// Reported as a finding of its own rather than as a pass. "The check
 			// did not run" and "the store is fine" must not look the same.
-			return [
-				'done' => true,
-				'ok' => false,
-				'findings' => [
-					[
-						'requirement' => 'check the store behind the domain folders',
-						'verdict' => ExternalMountValidatorInterface::UNKNOWN,
-						'message' => 'The store behind the domain folders could not be checked: ' . $e->getMessage(),
-					],
-				],
-			];
+			return self::unknownStoreStep(message: $e->getMessage());
 		}//end try
 
 	}//end domainStoreStep()
+
+	/**
+	 * The setup step for a store check that could not run: a finding of its own, never a pass.
+	 *
+	 * @param string $message Why the check could not run.
+	 *
+	 * @return array{done: bool, ok: bool, findings: array<int, array<string, string>>} The step.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private static function unknownStoreStep(string $message): array {
+		return [
+			'done' => true,
+			'ok' => false,
+			'findings' => [
+				[
+					'requirement' => 'check the store behind the domain folders',
+					'verdict' => ExternalMountValidatorInterface::UNKNOWN,
+					'message' => 'The store behind the domain folders could not be checked: ' . $message,
+				],
+			],
+		];
+
+	}//end unknownStoreStep()
 
 	/**
 	 * Persist the wizard's `choice` answer.

@@ -284,6 +284,19 @@ class ScanBatchService implements ScanBatchServiceInterface {
 		}
 
 		$rule = new SeparatorRule(mode: $mode, inkThreshold: (int)($profile['inkThreshold'] ?? 4096));
+
+		return $this->cutSegments(pages: $pages, rule: $rule);
+	}//end segmentsOf()
+
+	/**
+	 * Cut the pages into segments at every separator page.
+	 *
+	 * @param array<int, string> $pages The pages, in order.
+	 * @param SeparatorRule      $rule  What counts as a separator.
+	 *
+	 * @return array<int, array<string, mixed>> The segments, each with its pages and the case its separator named.
+	 */
+	private function cutSegments(array $pages, SeparatorRule $rule): array {
 		$segments = [];
 		$current = ['pages' => [], 'firstPage' => 1, 'caseNumber' => ''];
 		$pending = '';
@@ -313,7 +326,7 @@ class ScanBatchService implements ScanBatchServiceInterface {
 		}
 
 		return $segments;
-	}//end segmentsOf()
+	}//end cutSegments()
 
 	/**
 	 * The whole batch as one segment, for a profile that does not cut.

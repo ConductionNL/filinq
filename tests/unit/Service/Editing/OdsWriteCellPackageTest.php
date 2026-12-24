@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Writes into tests/fixtures/ods/budget.ods through the spreadsheet codec and parses the result.
  *
  * @covers \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
+ * @uses   \OCA\Filinq\Service\Editing\OdsCellRunSplitter
  * @uses   \OCA\Filinq\Service\Editing\SpreadsheetCodec
  * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
  * @uses   \OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec
