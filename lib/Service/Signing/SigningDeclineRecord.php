@@ -98,11 +98,7 @@ class SigningDeclineRecord {
 	 */
 	private function declinedEvent(SigningAct $act, array $metadata): SigningAuditEvent {
 		return new SigningAuditEvent(
-			request: new SigningAuditSubject(
-				id: $act->requestId,
-				signatureLevel: $act->request['signatureLevel'] ?? 'SES',
-				provider: $act->request['provider'] ?? 'native'
-			),
+			request: self::auditSubject(act: $act),
 			action: 'DECLINED',
 			actor: new SigningAuditActor(
 				userId: $act->actor['userId'],
@@ -113,5 +109,21 @@ class SigningDeclineRecord {
 		);
 
 	}//end declinedEvent()
+
+	/**
+	 * The audit subject of a decline act: the request, its signature level and its provider.
+	 *
+	 * @param SigningAct $act The decline act
+	 *
+	 * @return SigningAuditSubject The subject
+	 */
+	private static function auditSubject(SigningAct $act): SigningAuditSubject {
+		return new SigningAuditSubject(
+			id: $act->requestId,
+			signatureLevel: $act->request['signatureLevel'] ?? 'SES',
+			provider: $act->request['provider'] ?? 'native'
+		);
+
+	}//end auditSubject()
 
 }//end class
