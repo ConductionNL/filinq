@@ -684,22 +684,33 @@ class ProhibitionGateService {
 				continue;
 			}
 
-			$resolvedEntityName = $this->tryGetEntityCanonicalName(entityId: (int)$match['entityId']);
-			if ($resolvedEntityName === '') {
-				$resolvedEntityName = $entityValue;
-			}
-
-			$missing[] = [
-				'entityId' => (int)$match['entityId'],
-				'entityName' => $resolvedEntityName,
-				'ruleId' => $match['ruleId'],
-				'ruleName' => $match['ruleName'],
-				'confidence' => (float)$match['confidence'],
-			];
-		}//end foreach
+			$missing[] = $this->missingEntry(match: $match);
+		}
 
 		return $missing;
 	}//end collectMissingMatches()
+
+	/**
+	 * The 422 body entry for a high-confidence match missing from entities[].
+	 *
+	 * @param array<string, mixed> $match The prohibition match.
+	 *
+	 * @return array<string, mixed> The entity, its name, the rule and the confidence.
+	 */
+	private function missingEntry(array $match): array {
+		$resolvedEntityName = $this->tryGetEntityCanonicalName(entityId: (int)$match['entityId']);
+		if ($resolvedEntityName === '') {
+			$resolvedEntityName = (string)($match['entityValue'] ?? '');
+		}
+
+		return [
+			'entityId' => (int)$match['entityId'],
+			'entityName' => $resolvedEntityName,
+			'ruleId' => $match['ruleId'],
+			'ruleName' => $match['ruleName'],
+			'confidence' => (float)$match['confidence'],
+		];
+	}//end missingEntry()
 
 	/**
 	 * The lower-cased entity values of a request, as a set for fast lookup.

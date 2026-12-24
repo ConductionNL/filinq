@@ -113,20 +113,12 @@ class InboundClassificationService implements InboundClassificationServiceInterf
 	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-2
 	 */
 	public function classify(array $objectData, array $objectRef): array {
-		if ($this->isEnabled() === false) {
-			return ['outcome' => 'skipped', 'reason' => 'disabled'];
-		}
-
-		// The enrichment path sees every object; only an intake document is inbound.
-		if ($this->isInbound(objectData: $objectData) === false) {
-			return ['outcome' => 'skipped', 'reason' => 'not_inbound'];
+		$reason = $this->skipReason(objectData: $objectData);
+		if ($reason !== null) {
+			return ['outcome' => 'skipped', 'reason' => $reason];
 		}
 
 		$fileId = $this->fileIdOf(objectData: $objectData);
-		if ($fileId === 0) {
-			return ['outcome' => 'skipped', 'reason' => 'no_file'];
-		}
-
 		$active = $this->results->activeFor(fileId: $fileId);
 		$entities = $this->sources->entitiesFor(fileId: $fileId);
 		if ($active !== null && $this->supersedes(active: $active, entities: $entities) === false) {
@@ -147,6 +139,31 @@ class InboundClassificationService implements InboundClassificationServiceInterf
 		return ['outcome' => 'suggested', 'record' => $this->results->save(record: $record)];
 
 	}//end classify()
+
+	/**
+	 * Why the object is not classified at all, before any lookup.
+	 *
+	 * @param array<string, mixed> $objectData The object's fields.
+	 *
+	 * @return string|null `disabled`, `not_inbound` or `no_file`; null when it may be classified.
+	 */
+	private function skipReason(array $objectData): ?string {
+		if ($this->isEnabled() === false) {
+			return 'disabled';
+		}
+
+		// The enrichment path sees every object; only an intake document is inbound.
+		if ($this->isInbound(objectData: $objectData) === false) {
+			return 'not_inbound';
+		}
+
+		if ($this->fileIdOf(objectData: $objectData) === 0) {
+			return 'no_file';
+		}
+
+		return null;
+
+	}//end skipReason()
 
 	/**
 	 * Build the suggestion record. Minimal by design: no document text and
