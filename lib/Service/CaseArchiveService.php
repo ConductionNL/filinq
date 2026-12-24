@@ -304,7 +304,7 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			'excludedCount' => count(($manifest['excluded'] ?? [])),
 			'totalBytes' => (int)($manifest['bytes'] ?? 0),
 			'manifest' => array_merge(($manifest['included'] ?? []), ($manifest['excluded'] ?? [])),
-			'fileId' => (int) $written['file']->getId(),
+			'fileId' => $fileId,
 			'status' => 'completed',
 		];
 
