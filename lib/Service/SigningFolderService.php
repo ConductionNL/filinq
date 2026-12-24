@@ -213,7 +213,7 @@ class SigningFolderService implements SigningFolderServiceInterface {
 
 			return $this->signedResult(requestId: $requestId, documentName: (string)($request['documentName'] ?? ''), signerId: $signerId, signer: $signer);
 		} catch (StepUpRequiredException $e) {
-			return $this->stepUpRefusal(requestId: $requestId, signerId: (string)$signerId, error: $e);
+			return $this->stepUpRefusal(requestId: $requestId, stepUp: ['signerId' => (string)$signerId, 'stepUp' => $e->stepUp()]);
 		} catch (Exception $e) {
 			return $this->refusal(requestId: $requestId, reason: $e->getMessage());
 		}//end try
@@ -250,15 +250,14 @@ class SigningFolderService implements SigningFolderServiceInterface {
 	 * the step-up for this document, so it needs the hint and the signer
 	 * record the step-up is started for.
 	 *
-	 * @param string                  $requestId The signing request.
-	 * @param string                  $signerId  The signer record the step-up is started for.
-	 * @param StepUpRequiredException $error     The step-up the document asks for.
+	 * @param string                                $requestId The signing request.
+	 * @param array{signerId: string, stepUp: mixed} $stepUp    The signer record the step-up is started for, and
+	 *                                                          the step-up the document asks for.
 	 *
 	 * @return array<string, mixed> The per-document result.
 	 */
-	private function stepUpRefusal(string $requestId, string $signerId, StepUpRequiredException $error): array {
-		return $this->refusal(requestId: $requestId, reason: 'This document asks for a stronger identity check')
-			+ ['signerId' => $signerId, 'stepUp' => $error->stepUp()];
+	private function stepUpRefusal(string $requestId, array $stepUp): array {
+		return $this->refusal(requestId: $requestId, reason: 'This document asks for a stronger identity check') + $stepUp;
 
 	}//end stepUpRefusal()
 
