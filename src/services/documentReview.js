@@ -290,15 +290,38 @@ export function policyBadges(entity) {
  * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-grondslag-auto-proposal-surfaced-and-overridable-req-ddarw-006
  */
 export function basesAreProposed(entity, mapping = null) {
-	const bases = entity?._decisionBases ?? entity?.bases
-	if (!entity || entity._basesConfirmed === true || !hasBases(bases)) {
+	const bases = untouchedBases(entity)
+	if (bases === null) {
 		return false
 	}
 	return (
-		entity.basesSource === 'rule'
-		|| entity.basesProposed === true
+		isMarkedProposed(entity)
 		|| equalsProposed(proposedBasesFor(mapping, entity.type), bases)
 	)
+}
+
+/**
+ * A row's bases while the reviewer has not confirmed them, else null; null too without bases.
+ *
+ * @param {object|null} entity A review row.
+ * @return {Array<string>|null} The bases, or null.
+ */
+function untouchedBases(entity) {
+	if (!entity || entity._basesConfirmed === true) {
+		return null
+	}
+	const bases = entity._decisionBases ?? entity.bases
+	return hasBases(bases) ? bases : null
+}
+
+/**
+ * Whether a row's bases carry a proposal marker: filled from a rule, or flagged proposed.
+ *
+ * @param {object} entity A review row.
+ * @return {boolean} True when marked as proposed.
+ */
+function isMarkedProposed(entity) {
+	return entity.basesSource === 'rule' || entity.basesProposed === true
 }
 
 /**
