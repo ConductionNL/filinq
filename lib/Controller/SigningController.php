@@ -455,23 +455,8 @@ class SigningController extends Controller {
 				return $this->notAuthenticated(message: $this->l10n->t('Not authenticated'));
 			}
 
-			// Security (M2 + Wilco #6 / filinq#100): only the initiator,
-			// a listed signer, or an admin may read the audit trail —
-			// it contains IP addresses + user identifiers that must not
-			// leak to unrelated parties. getRequest() now returns null on
-			// BOTH not-found and access-denied so we emit a single 404
-			// (never split into 404-vs-403).
-			$uid = $user->getUID();
-			$isAdmin = $this->groupManager->isAdmin($uid);
-			if ($isAdmin === false) {
-				// Non-admin branch only, so the read is always scoped to $uid.
-				$request = $this->services->signing->getRequest(
-					requestId: $id,
-					callerUserId: $uid
-				);
-				if ($request === null) {
-					return $this->notFoundResponse();
-				}
+			if ($this->mayReadAudit(uid: $user->getUID(), id: $id) === false) {
+				return $this->notFoundResponse();
 			}
 
 			$result = $this->services->audit->getAuditTrail(signingRequestId: $id);
@@ -486,6 +471,30 @@ class SigningController extends Controller {
 		}//end try
 
 	}//end getAudit()
+
+	/**
+	 * Whether the caller may read a signing request's audit trail.
+	 *
+	 * Security (M2 + Wilco #6 / filinq#100): only the initiator, a listed
+	 * signer, or an admin may read the audit trail. It contains IP addresses
+	 * and user identifiers that must not leak to unrelated parties.
+	 * getRequest() returns null on BOTH not-found and access-denied, so the
+	 * caller answers a single 404 (never split into 404-vs-403).
+	 *
+	 * @param string $uid The signed-in caller.
+	 * @param string $id  The signing request id.
+	 *
+	 * @return bool True for an admin, or when the request is visible to the caller.
+	 */
+	private function mayReadAudit(string $uid, string $id): bool {
+		if ($this->groupManager->isAdmin($uid) === true) {
+			return true;
+		}
+
+		// Non-admin branch only, so the read is always scoped to $uid.
+		return $this->services->signing->getRequest(requestId: $id, callerUserId: $uid) !== null;
+
+	}//end mayReadAudit()
 
 	/**
 	 * The scope a signing request is read under: the caller's own uid, or ''
