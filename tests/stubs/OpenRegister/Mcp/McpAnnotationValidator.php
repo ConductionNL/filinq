@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/ai-mcp/spec.md
+ * OpenRegister spec: openspec/specs/ai-mcp/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ namespace OCA\OpenRegister\Mcp\Service\Mcp;
 /**
  * Validate the `x-openregister-mcp` annotation on a schema.
  *
- * @spec openspec/specs/ai-mcp/spec.md
+ * OpenRegister spec: openspec/specs/ai-mcp/spec.md
  *   (Requirement: REQ-DIALECT-001, REQ-DIALECT-002, REQ-DIALECT-003)
  */
 class McpAnnotationValidator {
@@ -80,7 +80,7 @@ class McpAnnotationValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> Aggregated errors (empty = valid).
 	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
+	 * OpenRegister spec: openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DIALECT-001 — The x-openregister-mcp schema dialect)
 	 */
 	public function validate(array $schema): array {
@@ -120,7 +120,7 @@ class McpAnnotationValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> The errors of the gate.
 	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
+	 * OpenRegister spec: openspec/specs/ai-mcp/spec.md
 	 *   (Scenario: enabled must be boolean)
 	 */
 	private function enabledErrors(array $annotation): array {
@@ -144,7 +144,7 @@ class McpAnnotationValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> The errors of the tools and their verbs.
 	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
+	 * OpenRegister spec: openspec/specs/ai-mcp/spec.md
 	 *   (Scenario: Unknown verb key is rejected; Scenario: The verb set is closed)
 	 */
 	private function toolsErrors(array $annotation, array $properties): array {
