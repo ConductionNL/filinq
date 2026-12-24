@@ -180,7 +180,7 @@ class VerificationQrStamp {
 		$mpdf->Rect($left, $top, $side, $side, 'F');
 		$mpdf->SetFillColor(0, 0, 0);
 		$origin = ((float)self::QUIET_MODULES * self::MODULE_MM);
-		$this->drawModules(mpdf: $mpdf, matrix: $matrix, corner: ['left' => $left, 'top' => $top, 'origin' => $origin]);
+		$this->drawModules(mpdf: $mpdf, stamp: ['matrix' => $matrix, 'left' => $left, 'top' => $top, 'origin' => $origin]);
 
 		$mpdf->SetFont('', '', self::CAPTION_POINTS);
 		$mpdf->SetTextColor(60, 60, 60);
@@ -193,19 +193,22 @@ class VerificationQrStamp {
 	/**
 	 * Fill the dark modules of the QR matrix.
 	 *
-	 * @param Mpdf                                        $mpdf   The document.
-	 * @param array<int, array<int, bool>>                $matrix The QR matrix, rows of dark flags.
-	 * @param array{left: float, top: float, origin: float} $corner The stamp's corner and the quiet-zone offset in mm.
+	 * @param Mpdf                                                                       $mpdf  The document.
+	 * @param array{matrix: array<int, array<int, bool>>, left: float, top: float, origin: float} $stamp The QR matrix
+	 *                                                                                           (rows of dark flags),
+	 *                                                                                           the stamp's corner
+	 *                                                                                           and the quiet-zone
+	 *                                                                                           offset in mm.
 	 *
 	 * @return void
 	 */
-	private function drawModules(Mpdf $mpdf, array $matrix, array $corner): void {
-		foreach ($matrix as $row => $columns) {
+	private function drawModules(Mpdf $mpdf, array $stamp): void {
+		foreach ($stamp['matrix'] as $row => $columns) {
 			foreach ($columns as $column => $dark) {
 				if ($dark === true) {
 					$mpdf->Rect(
-						($corner['left'] + $corner['origin'] + ((float)$column * self::MODULE_MM)),
-						($corner['top'] + $corner['origin'] + ((float)$row * self::MODULE_MM)),
+						($stamp['left'] + $stamp['origin'] + ((float)$column * self::MODULE_MM)),
+						($stamp['top'] + $stamp['origin'] + ((float)$row * self::MODULE_MM)),
 						self::MODULE_MM,
 						self::MODULE_MM,
 						'F'

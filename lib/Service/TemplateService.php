@@ -404,7 +404,7 @@ class TemplateService implements TemplateServiceInterface {
 			throw new Exception(message: 'Template is locked by another user', code: 409);
 		}
 
-		$merged = self::mergedDraft(existing: $existing, data: $data, id: $id);
+		$merged = self::mergedDraft(existing: $existing, data: array_merge($data, ['id' => $id]));
 
 		$result = $objectService->saveObject(
 			object: $merged,
@@ -427,19 +427,17 @@ class TemplateService implements TemplateServiceInterface {
 	/**
 	 * The edited template as it is saved: the changes over the stored one, as an unlocked draft.
 	 *
-	 * @param array  $existing The stored template.
-	 * @param array  $data     The changes.
-	 * @param string $id       The template.
+	 * @param array $existing The stored template.
+	 * @param array $data     The changes, with the template's `id`.
 	 *
 	 * @return array The template to save.
 	 */
-	private static function mergedDraft(array $existing, array $data, string $id): array {
+	private static function mergedDraft(array $existing, array $data): array {
 		// Namespace is immutable after creation.
 		unset($data['namespace']);
 		// Only publishTemplate() moves the published version.
 		unset($data['status'], $data['publishedVersion']);
 
-		$data['id'] = $id;
 		$merged = array_merge($existing, $data);
 		// The version is read from the chain, never stored on the template.
 		unset($merged['version']);

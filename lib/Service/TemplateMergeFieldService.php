@@ -71,7 +71,7 @@ class TemplateMergeFieldService {
 
 		$fields = [];
 		foreach ($paths as $path) {
-			$fields[] = $this->fieldOf(path: (string) $path, declared: ($declared[$path] ?? []), value: $this->valueAt(data: $data, path: (string) $path));
+			$fields[] = $this->fieldOf(declaration: ['path' => (string) $path] + ($declared[$path] ?? []), value: $this->valueAt(data: $data, path: (string) $path));
 		}
 
 		return ['fields' => $fields, 'complete' => (in_array(false, array_column($fields, 'filled'), true) === false)];
@@ -80,17 +80,16 @@ class TemplateMergeFieldService {
 	/**
 	 * One resolved merge field.
 	 *
-	 * @param string               $path     The variable path.
-	 * @param array<string, mixed> $declared What the template declares for it, [] when nothing.
-	 * @param string               $value    What the data holds at the path.
+	 * @param array<string, mixed> $declaration The variable `path`, with what the template declares for it.
+	 * @param string               $value       What the data holds at the path.
 	 *
 	 * @return array{path: string, label: string, source: string, value: string, filled: bool} The field.
 	 */
-	private function fieldOf(string $path, array $declared, string $value): array {
+	private function fieldOf(array $declaration, string $value): array {
 		return [
-			'path'   => $path,
-			'label'  => ($declared['label'] ?? $path),
-			'source' => ($declared['source'] ?? ''),
+			'path'   => $declaration['path'],
+			'label'  => ($declaration['label'] ?? $declaration['path']),
+			'source' => ($declaration['source'] ?? ''),
 			'value'  => $value,
 			'filled' => ($value !== ''),
 		];
