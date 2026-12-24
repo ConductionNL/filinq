@@ -103,7 +103,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 		);
 
 		return [
-			'fileId' => $copy->getId(),
+			'fileId' => $issued['copy']->getId(),
 			'name' => $copy->getName(),
 			'path' => $copy->getPath(),
 			'version' => $correction,
@@ -147,12 +147,11 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function recordCorrection(array $issued, array $superseded): array {
-		$copy = $issued['copy'];
 		$correction = $this->repository->save(
 			record: [
 				'fileId' => $copy->getId(),
 				'versionLabel' => '',
-				'documentName' => $copy->getName(),
+				'documentName' => $issued['copy']->getName(),
 				'status' => FinalDocumentRepository::STATUS_DRAFT,
 				'supersedes' => (string)($superseded['uuid'] ?? ''),
 				'finalReason' => $issued['reason'],

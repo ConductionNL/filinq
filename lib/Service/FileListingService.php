@@ -288,12 +288,25 @@ class FileListingService implements FileListingServiceInterface {
 			'riskLevel' => $info['riskLevel'],
 			'reviewChecked' => $mark !== null,
 			'reviewCheckedAt' => ($mark['checkedAt'] ?? null),
+		] + $this->ocrFields(info: $info);
+
+	}//end statusFields()
+
+	/**
+	 * The OCR fields of a file's status.
+	 *
+	 * @param array<string, mixed> $info The listing info of the file.
+	 *
+	 * @return array<string, mixed> The OCR fields.
+	 */
+	private function ocrFields(array $info): array {
+		return [
 			'ocrAvailable' => $info['ocrAvailable'],
 			'ocrProcessed' => $info['ocrProcessed'],
 			'ocrConfidence' => $info['ocrConfidence'],
 		];
 
-	}//end statusFields()
+	}//end ocrFields()
 
 	/**
 	 * The latest review mark of a file, or null when nobody checked it or it cannot be read.
