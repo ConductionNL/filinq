@@ -93,7 +93,7 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 		$config = $this->registerResolver->getVersionRegisterAndSchema();
 		$versionNumber = $this->getNextVersionNumber(templateId: $templateId);
 
-		$versionData = $this->versionData(templateId: $templateId, number: $versionNumber, state: $templateState, editor: $editor, changelog: $changelog);
+		$versionData = $this->versionData(version: compact('templateId', 'editor', 'changelog') + ['number' => $versionNumber], state: $templateState);
 
 		$result = $objectService->saveObject(
 			object: $versionData,
@@ -112,27 +112,25 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 	/**
 	 * The stored fields of a template version.
 	 *
-	 * @param string               $templateId The template id.
-	 * @param int|string           $number     The version number.
-	 * @param array<string, mixed> $state      The template state being versioned.
-	 * @param string               $editor     The editing user.
-	 * @param string|null          $changelog  The changelog, if any.
+	 * @param array<string, mixed> $version The template id (`templateId`), the version `number`, the editing user
+	 *                                      (`editor`) and the `changelog`, if any.
+	 * @param array<string, mixed> $state   The template state being versioned.
 	 *
 	 * @return array<string, mixed> The version data.
 	 *
 	 * @spec openspec/specs/template-management/spec.md
 	 */
-	private function versionData(string $templateId, int|string $number, array $state, string $editor, ?string $changelog): array {
+	private function versionData(array $version, array $state): array {
 		$versionData = [
-			'templateId' => $templateId,
-			'version' => $number,
+			'templateId' => $version['templateId'],
+			'version' => $version['number'],
 			'content' => $state['content'] ?? '',
 			'name' => $state['name'] ?? '',
 			'description' => $state['description'] ?? '',
 			'format' => $state['format'] ?? 'A4',
 			'orientation' => $state['orientation'] ?? 'P',
-			'editor' => $editor,
-			'changelog' => $changelog ?? '',
+			'editor' => $version['editor'],
+			'changelog' => $version['changelog'] ?? '',
 		];
 
 		return $this->withSourceFile(versionData: $versionData, templateState: $state);
