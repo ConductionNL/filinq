@@ -257,31 +257,40 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 			'fieldConfidence' => $this->storableConfidence(confidence: $pipeline['fieldConfidence']),
 			'overallConfidence' => $pipeline['overallConfidence'],
 			'corrections' => [],
-		];
-
-		// The photo a captured receipt was read from (REQ-ERP-001).
-		if (is_numeric($data['capturedFileId'] ?? null) === true && (int)$data['capturedFileId'] > 0) {
-			$payload['capturedFileId'] = (int)$data['capturedFileId'];
-		}
+		] + self::capturedFile(data: $data);
 
 		// The unattended verdict, judged once and stored with the threshold it
 		// used, so it says what held when a consumer acted (REQ-ERP-003).
-		$outcome = $this->unattendedOutcome(heuristic: $heuristic, pipeline: $pipeline);
-		if ($outcome !== null) {
-			$payload = $payload + $outcome->toStored();
-		}
+		$outcome  = $this->unattendedOutcome(heuristic: $heuristic, pipeline: $pipeline);
+		$payload += ($outcome?->toStored() ?? []);
 
 		$savedArray = $this->persistExtraction(payload: $payload);
 
 		if ($request['callbackEvent'] === true) {
 			$this->dispatchCompletionEvent(payload: $payload);
-			if ($outcome !== null) {
-				$this->dispatchVerdictEvent(saved: $savedArray, payload: $payload, outcome: $outcome);
-			}
+			$this->dispatchVerdictEvent(saved: $savedArray, payload: $payload, outcome: $outcome);
 		}
 
 		return $savedArray;
 	}//end extractFinancial()
+
+	/**
+	 * The photo a captured receipt was read from (REQ-ERP-001), when the request names one.
+	 *
+	 * @param array<string, mixed> $data The request body.
+	 *
+	 * @return array{capturedFileId?: int}
+	 *
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
+	 */
+	private static function capturedFile(array $data): array {
+		if (is_numeric($data['capturedFileId'] ?? null) === true && (int)$data['capturedFileId'] > 0) {
+			return ['capturedFileId' => (int)$data['capturedFileId']];
+		}
+
+		return [];
+
+	}//end capturedFile()
 
 	/**
 	 * Store a financial extraction in the configured register and schema.
@@ -357,27 +366,26 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 
 	/**
 	 * Dispatch `nl.conduction.filinq.extraction.verdict` after the completed
-	 * event. A failure is logged and never fails the extraction (REQ-ERP-004).
+	 * event, when there is a verdict. A failure is logged and never fails the
+	 * extraction (REQ-ERP-004).
 	 *
-	 * @param array<string, mixed> $saved   The saved extraction.
-	 * @param array<string, mixed> $payload The persisted payload.
-	 * @param UnattendedOutcome    $outcome The verdict.
+	 * @param array<string, mixed>   $saved   The saved extraction.
+	 * @param array<string, mixed>   $payload The persisted payload.
+	 * @param UnattendedOutcome|null $outcome The verdict, or null when none was judged.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/specs/financial-document-field-extraction/spec.md#requirement-the-verdict-is-sent-as-a-sibling-event-req-erp-004
 	 */
-	private function dispatchVerdictEvent(array $saved, array $payload, UnattendedOutcome $outcome): void {
-		try {
-			$meta = ($saved['@self'] ?? []);
-			if (is_array($meta) === false) {
-				$meta = [];
-			}
+	private function dispatchVerdictEvent(array $saved, array $payload, ?UnattendedOutcome $outcome): void {
+		if ($outcome === null) {
+			return;
+		}
 
-			$id = (string)(($meta['id'] ?? null) ?? ($saved['id'] ?? null) ?? ($saved['uuid'] ?? ''));
+		try {
 			$this->eventDispatcher->dispatchTyped(
 				new ExtractionVerdictEvent(
-					extractionId: $id,
+					extractionId: self::savedId(saved: $saved),
 					documentUri: (string)$payload['documentUri'],
 					sourceApp: (string)$payload['sourceApp'],
 					docType: (string)$payload['docType'],
@@ -391,6 +399,23 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 			);
 		}
 	}//end dispatchVerdictEvent()
+
+	/**
+	 * The saved extraction's id: from its `@self` metadata, else its `id`, else its `uuid`.
+	 *
+	 * @param array<string, mixed> $saved The saved extraction.
+	 *
+	 * @return string
+	 */
+	private static function savedId(array $saved): string {
+		$meta = ($saved['@self'] ?? []);
+		if (is_array($meta) === false) {
+			$meta = [];
+		}
+
+		return (string)(($meta['id'] ?? null) ?? ($saved['id'] ?? null) ?? ($saved['uuid'] ?? ''));
+
+	}//end savedId()
 
 	/**
 	 * Validate and normalise the extraction request body: docType, the
@@ -518,12 +543,9 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 		// `fieldConfidence`, `overallConfidence`) is left untouched.
 		$data['corrections'] = $corrections;
 
-		$saved = $objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-		);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema));
 
-		return $this->toArray(object: $saved);
+		return $this->toArray(object: $objectService->saveObject(object: $data, options: $options));
 	}//end addCorrection()
 
 	/**
@@ -815,12 +837,7 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 				continue;
 			}
 
-			$offset = $rateMatch[1];
-			$lineText = $this->lineContaining(lines: $lines, offset: $offset);
-			$amounts = $this->amountExtractor->extractAll($lineText);
-			$values = array_column($amounts, 'value');
-
-			[$base, $amount] = $this->splitBaseAndAmount(values: $values);
+			[$base, $amount] = $this->baseAndAmountAt(lines: $lines, offset: (int)$rateMatch[1]);
 
 			$seenRates[$rate] = true;
 			$breakdown[] = [
@@ -832,6 +849,21 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 
 		return $breakdown;
 	}//end extractVatBreakdown()
+
+	/**
+	 * The base and VAT amount on the line that holds a VAT rate.
+	 *
+	 * @param array<int, string> $lines  The document's lines.
+	 * @param int                $offset The rate's offset in the whole text.
+	 *
+	 * @return array{0: float|null, 1: float|null} The base and the VAT amount.
+	 */
+	private function baseAndAmountAt(array $lines, int $offset): array {
+		$amounts = $this->amountExtractor->extractAll($this->lineContaining(lines: $lines, offset: $offset));
+
+		return $this->splitBaseAndAmount(values: array_column($amounts, 'value'));
+
+	}//end baseAndAmountAt()
 
 	/**
 	 * Split VAT-line amount tokens into a (base, amount) pair: with two or
