@@ -98,18 +98,12 @@ class ReportRenderController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function render(): JSONResponse {
-		$unauthorised = $this->requireValidToken() ?? $this->refuseNamedStorageUser();
-		if ($unauthorised instanceof JSONResponse) {
-			return $unauthorised;
+		$refused = $this->refusedRequest();
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$templateSlug = (string)$this->request->getParam('templateSlug', '');
-		if ($templateSlug === '') {
-			return new JSONResponse(
-				data: ['error' => 'templateSlug is required'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
 
 		$data = $this->request->getParam('data', []);
 		if (is_array($data) === false) {
@@ -142,25 +136,16 @@ class ReportRenderController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	public function renderBatch(): JSONResponse {
-		$unauthorised = $this->requireValidToken() ?? $this->refuseNamedStorageUser();
-		if ($unauthorised instanceof JSONResponse) {
-			return $unauthorised;
+		$refused = $this->refusedRequest();
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$templateSlug = (string)$this->request->getParam('templateSlug', '');
-		if ($templateSlug === '') {
-			return new JSONResponse(
-				data: ['error' => 'templateSlug is required'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
 
 		$items = $this->request->getParam('items', []);
 		if (is_array($items) === false || empty($items) === true) {
-			return new JSONResponse(
-				data: ['error' => 'items is required and must be a non-empty array'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->badRequest(message: 'items is required and must be a non-empty array');
 		}
 
 		try {
@@ -177,6 +162,39 @@ class ReportRenderController extends Controller {
 		}//end try
 
 	}//end renderBatch()
+
+	/**
+	 * The refusal for a request without a valid token, from a named storage user, or without a template slug.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the request may go on.
+	 *
+	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md
+	 */
+	private function refusedRequest(): ?JSONResponse {
+		$unauthorised = $this->requireValidToken() ?? $this->refuseNamedStorageUser();
+		if ($unauthorised instanceof JSONResponse) {
+			return $unauthorised;
+		}
+
+		if ((string)$this->request->getParam('templateSlug', '') === '') {
+			return $this->badRequest(message: 'templateSlug is required');
+		}
+
+		return null;
+
+	}//end refusedRequest()
+
+	/**
+	 * A 400 response with a message.
+	 *
+	 * @param string $message The error message.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function badRequest(string $message): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: Http::STATUS_BAD_REQUEST);
+
+	}//end badRequest()
 
 	/**
 	 * Parse the optional `tenantId` request parameter.
