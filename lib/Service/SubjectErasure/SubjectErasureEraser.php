@@ -124,7 +124,7 @@ class SubjectErasureEraser {
 		$successor = $this->writeSuccessor(file: $file, copy: $copy);
 
 		$supersededUuid = (string) ($record['uuid'] ?? '');
-		$successorRecord = $this->saveDraftSuccessor(successor: $successor, supersededUuid: $supersededUuid, requestUuid: $requestUuid);
+		$successorRecord = $this->saveDraftSuccessor(successor: $successor, supersedes: ['uuid' => $supersededUuid, 'request' => $requestUuid]);
 
 		$this->overwriteWithCopy(file: $file, copy: $copy);
 		$deleted = $this->purgeEarlierVersions(file: $file);
@@ -143,21 +143,20 @@ class SubjectErasureEraser {
 	/**
 	 * Save the draft record of the new version, superseding the final one.
 	 *
-	 * @param File   $successor     The new version.
-	 * @param string $supersededUuid The superseded final record.
-	 * @param string $requestUuid   The erasure request.
+	 * @param File                 $successor The new version.
+	 * @param array<string, string> $supersedes The superseded final record (uuid) and the erasure request (request).
 	 *
 	 * @return array<string, mixed> The saved record.
 	 */
-	private function saveDraftSuccessor(File $successor, string $supersededUuid, string $requestUuid): array {
+	private function saveDraftSuccessor(File $successor, array $supersedes): array {
 		return $this->finalDocuments->save(
 			record: [
 				'fileId' => (int) $successor->getId(),
 				'versionLabel' => '',
 				'documentName' => $successor->getName(),
 				'status' => FinalDocumentRepository::STATUS_DRAFT,
-				'supersedes' => $supersededUuid,
-				'finalReason' => 'Subject erasure ' . $requestUuid,
+				'supersedes' => $supersedes['uuid'],
+				'finalReason' => 'Subject erasure ' . $supersedes['request'],
 				'unfrozen' => false,
 			]
 		);
@@ -237,6 +236,19 @@ class SubjectErasureEraser {
 	}//end erasedCopy()
 
 	/**
+	 * A free hidden name next to the file for its erased copy.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return string The name.
+	 */
+	private function outputNameFor(File $file): string {
+		$extension = strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION));
+		return $file->getParent()->getNonExistingName('.filinq-erasure-' . bin2hex(random_bytes(6)) . '.' . $extension);
+
+	}//end outputNameFor()
+
+	/**
 	 * Write the copy of the file with every value replaced by the mark.
 	 *
 	 * @param File               $file   The file.
@@ -248,8 +260,7 @@ class SubjectErasureEraser {
 	 */
 	private function rewrite(File $file, array $values): File {
 		try {
-			$extension = strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION));
-			$outputName = $file->getParent()->getNonExistingName('.filinq-erasure-' . bin2hex(random_bytes(6)) . '.' . $extension);
+			$outputName = $this->outputNameFor(file: $file);
 			return $this->container->get(self::PROCESSOR)->replaceWords(
 				new WordReplacementRequest(
 					node: $file,
