@@ -115,7 +115,7 @@ class ConsentDecisionAgent {
 			return $this->notFound(consentId: $consentId);
 		}
 
-		[$user, $config] = $reach;
+		$user = $reach[0];
 
 		$this->logger->info(
 			'Filinq: agent consent decision',
@@ -124,8 +124,7 @@ class ConsentDecisionAgent {
 
 		return $this->saveDecision(
 			decision: ['consentId' => $consentId, 'consentStatus' => $consentStatus, 'evidence' => $evidence],
-			user: $user,
-			config: $config
+			reach: $reach
 		);
 	}//end recordConsentDecision()
 
@@ -133,36 +132,65 @@ class ConsentDecisionAgent {
 	 * Save a consent decision and describe the outcome as the agent answers it.
 	 *
 	 * @param array{consentId: string, consentStatus: string, evidence: string} $decision The decision to record.
-	 * @param IUser                                                              $user     The principal.
-	 * @param array<string, mixed>                                              $config   The consent register and schema.
+	 * @param array{0: IUser, 1: array{register: string, schema: string}}        $reach    The principal and the consent register and schema.
 	 *
 	 * @return array<string, mixed> The recorded, refused or failed answer.
 	 */
-	private function saveDecision(array $decision, IUser $user, array $config): array {
+	private function saveDecision(array $decision, array $reach): array {
+		$id = $decision['consentId'];
 		try {
-			$saved = $this->consents->updateConsentStatus(
-				$decision['consentId'],
-				$config['register'],
-				$config['schema'],
-				['consentStatus' => $decision['consentStatus'], 'evidence' => $decision['evidence']],
-				$user,
-				self::VIA
-			);
+			$saved = $this->applyDecision(decision: $decision, reach: $reach);
 		} catch (InvalidArgumentException $e) {
-			return ['status' => 'refused', 'consentId' => $decision['consentId'], 'reason' => $e->getMessage()];
+			return ['status' => 'refused', 'consentId' => $id, 'reason' => $e->getMessage()];
 		} catch (OCSForbiddenException $e) {
-			return ['status' => 'refused', 'consentId' => $decision['consentId'], 'reason' => 'This standing consent cannot be changed by you.'];
+			return ['status' => 'refused', 'consentId' => $id, 'reason' => 'This standing consent cannot be changed by you.'];
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Filinq: agent consent decision failed',
-				['consentId' => $decision['consentId'], 'triggeredBy' => self::VIA, 'uid' => $user->getUID(), 'exception' => $e->getMessage()]
-			);
-			return ['status' => 'failed', 'consentId' => $decision['consentId']];
+			$this->logFailure(context: ['consentId' => $id, 'uid' => $reach[0]->getUID()], error: $e);
+			return ['status' => 'failed', 'consentId' => $id];
 		}
 
-		return ['status' => 'recorded', 'consentId' => $decision['consentId']] + $this->statusFields(record: $saved);
+		return ['status' => 'recorded', 'consentId' => $id] + $this->statusFields(record: $saved);
 
 	}//end saveDecision()
+
+	/**
+	 * Log a consent decision that failed for a reason the agent is not told.
+	 *
+	 * @param array{consentId: string, uid: string} $context The consent and the principal.
+	 * @param Throwable                             $error   The failure.
+	 *
+	 * @return void
+	 */
+	private function logFailure(array $context, Throwable $error): void {
+		$this->logger->warning(
+			'Filinq: agent consent decision failed',
+			['consentId' => $context['consentId'], 'triggeredBy' => self::VIA, 'uid' => $context['uid'], 'exception' => $error->getMessage()]
+		);
+
+	}//end logFailure()
+
+	/**
+	 * Write the decision to the consent record.
+	 *
+	 * @param array{consentId: string, consentStatus: string, evidence: string}                          $decision The decision to record.
+	 * @param array{0: IUser, 1: array{register: string, schema: string}}                                 $reach    The principal and the consent register and schema.
+	 *
+	 * @return array<string, mixed> The saved record.
+	 *
+	 * @throws Throwable When the consent flow refuses or the write fails.
+	 */
+	private function applyDecision(array $decision, array $reach): array {
+		[$user, $config] = $reach;
+		return $this->consents->updateConsentStatus(
+			$decision['consentId'],
+			$config['register'],
+			$config['schema'],
+			['consentStatus' => $decision['consentStatus'], 'evidence' => $decision['evidence']],
+			$user,
+			self::VIA
+		);
+
+	}//end applyDecision()
 
 	/**
 	 * The principal and the consent register, when the caller is a consent

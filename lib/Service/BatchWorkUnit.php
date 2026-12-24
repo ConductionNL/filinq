@@ -98,7 +98,7 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 		}
 
 		$status = (string)($batch['status'] ?? '');
-		$exit = $this->nonRunnableOutcome(batchId: $batchId, batch: $batch, status: $status);
+		$exit = $this->nonRunnableOutcome(batchId: $batchId, batch: $batch);
 		if ($exit !== null) {
 			return $exit;
 		}
@@ -125,11 +125,11 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 	 *
 	 * @param string               $batchId Identifier of the batch.
 	 * @param array<string, mixed> $batch   The batch.
-	 * @param string               $status  The batch's status.
 	 *
 	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}|null
 	 */
-	private function nonRunnableOutcome(string $batchId, array $batch, string $status): ?array {
+	private function nonRunnableOutcome(string $batchId, array $batch): ?array {
+		$status = (string)($batch['status'] ?? '');
 		if ($status === BatchLifecycleService::CANCELLING) {
 			return $this->finishCancel(batchId: $batchId, batch: $batch, processed: 0);
 		}
@@ -191,37 +191,49 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 			$this->stateService->updateBatch($batchId, $batch);
 		}//end foreach
 
-		$run = ['phase' => $phase, 'started' => $started, 'processed' => $processed];
-		return $this->settlePhase(batchId: $batchId, batch: $batch, run: $run, budget: $budget);
+		$run = ['batchId' => $batchId, 'phase' => $phase, 'started' => $started, 'processed' => $processed, 'budget' => $budget];
+		return $this->settlePhase(batch: $batch, run: $run);
 
 	}//end processQueue()
 
 	/**
 	 * Flag a throttled run, close the phase when its queue is empty and save the batch.
 	 *
-	 * @param string                          $batchId Identifier of the batch.
-	 * @param array<string, mixed>            $batch   The batch.
-	 * @param array{phase: string, started: int, processed: int} $run The phase, its start time and the files done.
-	 * @param array{files: int, seconds: int} $budget  The file and time budget.
+	 * @param array<string, mixed> $batch The batch.
+	 * @param array{batchId: string, phase: string, started: int, processed: int, budget: array{files: int, seconds: int}} $run The batch id, the phase, its start time, the files done and the file and time budget.
 	 *
 	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}
 	 */
-	private function settlePhase(string $batchId, array $batch, array $run, array $budget): array {
-		$phase = $run['phase'];
-		$processed = $run['processed'];
-		$timedOut = $this->outOfTime(started: $run['started'], seconds: $budget['seconds'])
-			&& $this->queuedIndexes(batch: $batch, phase: $phase) !== [];
-		$batch['throttled'] = ($timedOut === true && (float)$processed < ((float)$budget['files'] * self::THROTTLE_SHARE));
-		$batch = $this->closePhaseWhenDone(batch: $batch, phase: $phase);
+	private function settlePhase(array $batch, array $run): array {
+		$batchId = $run['batchId'];
+		$batch['throttled'] = $this->wasThrottled(batch: $batch, run: $run);
+		$batch = $this->closePhaseWhenDone(batch: $batch, phase: $run['phase']);
 		$this->stateService->updateBatch($batchId, $batch);
 		return [
 			'batchId' => $batchId,
 			'batchStatus' => (string)$batch['status'],
-			'processed' => $processed,
+			'processed' => $run['processed'],
 			'throttled' => $batch['throttled'],
 		];
 
 	}//end settlePhase()
+
+	/**
+	 * Whether the run stopped for lack of time with files still queued, having done under its share of the file budget.
+	 *
+	 * @param array<string, mixed> $batch The batch.
+	 * @param array<string, mixed> $run   The phase, its start time, the files done and the file and time budget.
+	 *
+	 * @return bool True when the run was throttled.
+	 */
+	private function wasThrottled(array $batch, array $run): bool {
+		$budget   = $run['budget'];
+		$timedOut = $this->outOfTime(started: $run['started'], seconds: $budget['seconds'])
+			&& $this->queuedIndexes(batch: $batch, phase: $run['phase']) !== [];
+
+		return ($timedOut === true && (float)$run['processed'] < ((float)$budget['files'] * self::THROTTLE_SHARE));
+
+	}//end wasThrottled()
 
 	/**
 	 * Whether a unit that started at this time has spent its time budget.
