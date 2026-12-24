@@ -103,12 +103,9 @@ class ScanBatchRepository implements ScanBatchRepositoryInterface {
 	 */
 	private function store(array $batch, ?string $target): mixed {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			return $this->objectResolver->resolve()->saveObject(
 				object: $batch,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: ScanBatchService::SCHEMA),
-					uuid: $target
-				)
+				options: $this->saveOptions(target: $target)
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
@@ -118,9 +115,22 @@ class ScanBatchRepository implements ScanBatchRepositoryInterface {
 			);
 		}
 
-		return $stored;
-
 	}//end store()
+
+	/**
+	 * Build the save options that target the scan batch schema.
+	 *
+	 * @param string|null $target The uuid to update, or null to create.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(?string $target): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: ScanBatchService::SCHEMA),
+			uuid: $target
+		);
+
+	}//end saveOptions()
 
 	/**
 	 * Find one batch by its uuid.
