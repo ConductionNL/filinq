@@ -407,25 +407,15 @@ class IntakeService implements IntakeServiceInterface {
 	 */
 	public function assign(string $uuid, array $target): array {
 		[$register, $schema, $id] = $this->assignmentTarget(target: $target);
+		$record = ['register' => $register, 'schema' => $schema, 'id' => $id];
 
 		$document = $this->waiting(uuid: $uuid);
 		$this->requireWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA);
-		if ($this->gate->mayFileOnto(register: $register, schema: $schema, id: $id) === false) {
-			throw new IntakeRefusedException(
-				message: 'You may not file a document onto this record.',
-				status: 403
-			);
-		}
+		$this->requireMayFileOnto(record: $record);
 
-		$placedAt = $this->filing->placement->place(
-			fileId: (int)($document['file'] ?? 0),
-			register: $register,
-			schema: $schema,
-			id: $id
-		);
-
+		$placedAt = $this->filing->placement->place(fileId: (int)($document['file'] ?? 0), register: $register, schema: $schema, id: $id);
 		$document = $this->routingRules->routing->apply(
-			document: $this->markedAssigned(document: $document, assignedTo: ['register' => $register, 'schema' => $schema, 'id' => $id], placedAt: $placedAt),
+			document: $this->markedAssigned(document: $document, assignedTo: $record, placedAt: $placedAt),
 			declaringApp: trim((string)($target['declaringApp'] ?? '')),
 			typeReference: trim((string)($target['typeReference'] ?? ''))
 		);
@@ -440,6 +430,22 @@ class IntakeService implements IntakeServiceInterface {
 		return $assigned;
 
 	}//end assign()
+
+	/**
+	 * Refuse unless the clerk may file a document onto the record.
+	 *
+	 * @param array{register: string, schema: string, id: string} $record The record.
+	 *
+	 * @return void
+	 *
+	 * @throws IntakeRefusedException When the clerk may not file onto it (403).
+	 */
+	private function requireMayFileOnto(array $record): void {
+		if ($this->gate->mayFileOnto(register: $record['register'], schema: $record['schema'], id: $record['id']) === false) {
+			throw new IntakeRefusedException(message: 'You may not file a document onto this record.', status: 403);
+		}
+
+	}//end requireMayFileOnto()
 
 	/**
 	 * The record an assignment goes to, as register, schema and id; all three are required.
