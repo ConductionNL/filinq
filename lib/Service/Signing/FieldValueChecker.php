@@ -356,11 +356,7 @@ class FieldValueChecker {
 	 */
 	private function refusal(string $value, array $placement): ?string {
 		if ($value === '') {
-			if (($placement['required'] ?? false) === true) {
-				return self::REQUIRED;
-			}
-
-			return null;
+			return $this->emptyRefusal(placement: $placement);
 		}
 
 		if (mb_strlen($value) > self::MAX_LENGTH) {
@@ -372,6 +368,35 @@ class FieldValueChecker {
 			return null;
 		}
 
+		return $this->checkRefusal(value: $value, check: $check);
+
+	}//end refusal()
+
+	/**
+	 * Why an empty value is refused: only when the field is required.
+	 *
+	 * @param array<string, mixed> $placement The field.
+	 *
+	 * @return string|null The refusal, or null.
+	 */
+	private function emptyRefusal(array $placement): ?string {
+		if (($placement['required'] ?? false) === true) {
+			return self::REQUIRED;
+		}
+
+		return null;
+
+	}//end emptyRefusal()
+
+	/**
+	 * Why a value fails the field's declared check, or null when it passes.
+	 *
+	 * @param string $value The normalised value.
+	 * @param string $check The declared check, such as `iban-nl`.
+	 *
+	 * @return string|null The refusal, or null.
+	 */
+	private function checkRefusal(string $value, string $check): ?string {
 		$format = $this->format(check: $check);
 		if ($format === null) {
 			return self::UNAVAILABLE;
@@ -385,7 +410,7 @@ class FieldValueChecker {
 
 		return null;
 
-	}//end refusal()
+	}//end checkRefusal()
 
 	/**
 	 * The OpenRegister format behind a declared check, or null when unavailable.
