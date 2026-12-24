@@ -145,16 +145,29 @@ class ConsentDecisionAgent {
 		} catch (OCSForbiddenException $e) {
 			return ['status' => 'refused', 'consentId' => $id, 'reason' => 'This standing consent cannot be changed by you.'];
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Filinq: agent consent decision failed',
-				['consentId' => $id, 'triggeredBy' => self::VIA, 'uid' => $reach[0]->getUID(), 'exception' => $e->getMessage()]
-			);
+			$this->logFailure(context: ['consentId' => $id, 'uid' => $reach[0]->getUID()], error: $e);
 			return ['status' => 'failed', 'consentId' => $id];
 		}
 
 		return ['status' => 'recorded', 'consentId' => $id] + $this->statusFields(record: $saved);
 
 	}//end saveDecision()
+
+	/**
+	 * Log a consent decision that failed for a reason the agent is not told.
+	 *
+	 * @param array{consentId: string, uid: string} $context The consent and the principal.
+	 * @param Throwable                             $error   The failure.
+	 *
+	 * @return void
+	 */
+	private function logFailure(array $context, Throwable $error): void {
+		$this->logger->warning(
+			'Filinq: agent consent decision failed',
+			['consentId' => $context['consentId'], 'triggeredBy' => self::VIA, 'uid' => $context['uid'], 'exception' => $error->getMessage()]
+		);
+
+	}//end logFailure()
 
 	/**
 	 * Write the decision to the consent record.

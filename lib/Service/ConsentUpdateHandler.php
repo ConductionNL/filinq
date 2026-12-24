@@ -117,13 +117,7 @@ class ConsentUpdateHandler {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $consent->register, schema: $consent->schema))
 		);
 
-		$this->logger->info(
-			'Consent status updated',
-			[
-				'consentId' => $consent->id,
-				'updatedKeys' => array_keys($allowedData),
-			]
-		);
+		$this->logger->info('Consent status updated', ['consentId' => $consent->id, 'updatedKeys' => array_keys($allowedData)]);
 
 		return $savedObject->getObject();
 	}//end saveConsentChange()

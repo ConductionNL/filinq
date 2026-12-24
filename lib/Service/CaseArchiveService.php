@@ -515,8 +515,7 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 		$excluded = ($manifest['excluded'] ?? []);
 
 		return [
-			'subject' => $request['subject'],
-			'requestedBy' => $request['requestedBy'],
+			'subject' => $request['subject'], 'requestedBy' => $request['requestedBy'],
 			'requestedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			'ceilingBytes' => $request['ceilingBytes'],
 			'includedCount' => count($manifest['included']),

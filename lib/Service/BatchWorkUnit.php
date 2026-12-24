@@ -206,22 +206,34 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 	 */
 	private function settlePhase(array $batch, array $run): array {
 		$batchId = $run['batchId'];
-		$budget = $run['budget'];
-		$phase = $run['phase'];
-		$processed = $run['processed'];
-		$timedOut = $this->outOfTime(started: $run['started'], seconds: $budget['seconds'])
-			&& $this->queuedIndexes(batch: $batch, phase: $phase) !== [];
-		$batch['throttled'] = ($timedOut === true && (float)$processed < ((float)$budget['files'] * self::THROTTLE_SHARE));
-		$batch = $this->closePhaseWhenDone(batch: $batch, phase: $phase);
+		$batch['throttled'] = $this->wasThrottled(batch: $batch, run: $run);
+		$batch = $this->closePhaseWhenDone(batch: $batch, phase: $run['phase']);
 		$this->stateService->updateBatch($batchId, $batch);
 		return [
 			'batchId' => $batchId,
 			'batchStatus' => (string)$batch['status'],
-			'processed' => $processed,
+			'processed' => $run['processed'],
 			'throttled' => $batch['throttled'],
 		];
 
 	}//end settlePhase()
+
+	/**
+	 * Whether the run stopped for lack of time with files still queued, having done under its share of the file budget.
+	 *
+	 * @param array<string, mixed> $batch The batch.
+	 * @param array<string, mixed> $run   The phase, its start time, the files done and the file and time budget.
+	 *
+	 * @return bool True when the run was throttled.
+	 */
+	private function wasThrottled(array $batch, array $run): bool {
+		$budget   = $run['budget'];
+		$timedOut = $this->outOfTime(started: $run['started'], seconds: $budget['seconds'])
+			&& $this->queuedIndexes(batch: $batch, phase: $run['phase']) !== [];
+
+		return ($timedOut === true && (float)$run['processed'] < ((float)$budget['files'] * self::THROTTLE_SHARE));
+
+	}//end wasThrottled()
 
 	/**
 	 * Whether a unit that started at this time has spent its time budget.
