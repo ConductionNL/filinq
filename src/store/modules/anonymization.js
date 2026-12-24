@@ -84,32 +84,50 @@ function parsePlaceholders(text) {
 	}
 	const byId = new Map()
 	for (const match of text.matchAll(PLACEHOLDER_RE)) {
-		// Split on the first colon; strip whitespace pdfjs may have injected
-		// inside the type token and between the id's digits.
-		const colon = match[1].indexOf(':')
-		if (colon === -1) {
-			continue
-		}
-		const type = match[1].slice(0, colon).replace(/\s+/g, '')
-		const idText = match[1].slice(colon + 1).replace(/\s+/g, '')
-		if (
-			/^[A-Z][A-Z0-9_]*$/.test(type) === false
-			|| /^\d+$/.test(idText) === false
-		) {
-			continue
-		}
-		const entityId = Number(idText)
-		if (!Number.isFinite(entityId)) {
-			continue
-		}
-		const existing = byId.get(entityId)
-		if (existing) {
-			existing.count += 1
-		} else {
-			byId.set(entityId, { entityId, type, count: 1 })
+		const placeholder = placeholderOf(match[1])
+		if (placeholder !== null) {
+			countPlaceholder(byId, placeholder)
 		}
 	}
 	return Array.from(byId.values())
+}
+
+/**
+ * Count one occurrence of a placeholder, keyed by its entity id in first-appearance order.
+ *
+ * @param {Map<number, {entityId: number, type: string, count: number}>} byId The records so far.
+ * @param {{entityId: number, type: string}} placeholder The placeholder found.
+ * @return {void}
+ */
+function countPlaceholder(byId, placeholder) {
+	const existing = byId.get(placeholder.entityId)
+	if (existing) {
+		existing.count += 1
+	} else {
+		byId.set(placeholder.entityId, { ...placeholder, count: 1 })
+	}
+}
+
+/**
+ * Read the inside of one bracketed match as a `<TYPE>: <entity_id>` placeholder.
+ * Splits on the first colon and strips whitespace pdfjs may have injected
+ * inside the type token and between the id's digits.
+ *
+ * @param {string} inner The text between the brackets.
+ * @return {{entityId: number, type: string}|null} The placeholder, or null when it is not one.
+ */
+function placeholderOf(inner) {
+	const colon = inner.indexOf(':')
+	if (colon === -1) {
+		return null
+	}
+	const type = inner.slice(0, colon).replace(/\s+/g, '')
+	const idText = inner.slice(colon + 1).replace(/\s+/g, '')
+	if (!/^[A-Z][A-Z0-9_]*$/.test(type) || !/^\d+$/.test(idText)) {
+		return null
+	}
+	const entityId = Number(idText)
+	return Number.isFinite(entityId) ? { entityId, type } : null
 }
 
 /**

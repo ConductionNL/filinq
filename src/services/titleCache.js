@@ -30,12 +30,7 @@ let reader = loadTitles
  * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 export function titleOf(kind, id) {
-	const key =
-		typeof id === 'number' && Number.isFinite(id)
-			? String(id)
-			: typeof id === 'string'
-				? id.trim()
-				: ''
+	const key = idKey(id)
 	if (key === '' || titles[kind] === undefined) {
 		return key
 	}
@@ -43,18 +38,53 @@ export function titleOf(kind, id) {
 	if (typeof known === 'string') {
 		return known
 	}
-	if (!asked[kind].has(key)) {
-		asked[kind].add(key)
-		new Promise((resolve) => resolve(reader(kind, [key])))
-			.then((found) => {
-				const title = found?.[key]
-				if (typeof title === 'string' && title.trim() !== '') {
-					titles[kind][key] = title
-				}
-			})
-			.catch(() => {})
-	}
+	askOnce(kind, key)
 	return key
+}
+
+/**
+ * An id as a lookup key: a finite number as text, text trimmed, anything else empty.
+ *
+ * @param {unknown} id The id.
+ * @return {string} The key.
+ */
+function idKey(id) {
+	if (typeof id === 'number' && Number.isFinite(id)) {
+		return String(id)
+	}
+	return typeof id === 'string' ? id.trim() : ''
+}
+
+/**
+ * Ask the reader for one unknown title, at most once per key, and keep a non-empty answer.
+ *
+ * @param {'schemas'|'registers'} kind Which OpenRegister collection the id is in.
+ * @param {string} key The id as a key.
+ * @return {void}
+ */
+function askOnce(kind, key) {
+	if (asked[kind].has(key)) {
+		return
+	}
+	asked[kind].add(key)
+	new Promise((resolve) => resolve(reader(kind, [key])))
+		.then((found) => {
+			const title = found?.[key]
+			if (isTitle(title)) {
+				titles[kind][key] = title
+			}
+		})
+		.catch(() => {})
+}
+
+/**
+ * Whether a found title is worth keeping: non-empty text.
+ *
+ * @param {unknown} title The title the reader found.
+ * @return {boolean} True for non-empty text.
+ */
+function isTitle(title) {
+	return typeof title === 'string' && title.trim() !== ''
 }
 
 /**

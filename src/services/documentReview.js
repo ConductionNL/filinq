@@ -91,21 +91,37 @@ export function isUncertain(entity, certainFrom) {
 export function decidedUncertainRelationIds(entities, certainFrom) {
 	const ids = []
 	for (const entity of Array.isArray(entities) ? entities : []) {
-		if (
-			entity?._explicitDecision !== true
-			|| !isUncertain(entity, certainFrom)
-		) {
-			continue
+		if (isDecidedUncertain(entity, certainFrom)) {
+			ids.push(...relationIdsOf(entity).map(Number))
 		}
-		const relationIds =
-			Array.isArray(entity.relationIds) && entity.relationIds.length > 0
-				? entity.relationIds
-				: entity.relationId !== null && entity.relationId !== undefined
-					? [entity.relationId]
-					: []
-		ids.push(...relationIds.map(Number))
 	}
 	return ids
+}
+
+/**
+ * Whether the reviewer explicitly decided this uncertain finding.
+ *
+ * @param {object} entity A review row.
+ * @param {number|null|undefined} certainFrom The organisation's certain-from.
+ * @return {boolean} True for an explicitly decided, uncertain row.
+ */
+function isDecidedUncertain(entity, certainFrom) {
+	return entity?._explicitDecision === true && isUncertain(entity, certainFrom)
+}
+
+/**
+ * A row's relation ids: its list when it has one, else its single id, else none.
+ *
+ * @param {object} entity A review row.
+ * @return {Array<unknown>} The relation ids, not yet numbers.
+ */
+function relationIdsOf(entity) {
+	if (Array.isArray(entity.relationIds) && entity.relationIds.length > 0) {
+		return entity.relationIds
+	}
+	return entity.relationId !== null && entity.relationId !== undefined
+		? [entity.relationId]
+		: []
 }
 
 /**
@@ -117,22 +133,45 @@ export function decidedUncertainRelationIds(entities, certainFrom) {
  * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
  */
 export function findingValues(entities, findings) {
+	const rows = Array.isArray(entities) ? entities : []
 	const values = []
 	for (const finding of Array.isArray(findings) ? findings : []) {
-		const entity = (Array.isArray(entities) ? entities : []).find(
-			(e) =>
-				(Array.isArray(e?.relationIds)
-					&& e.relationIds
-						.map(Number)
-						.includes(Number(finding.relationId)))
-				|| Number(e?.relationId) === Number(finding.relationId),
-		)
-		const value = entity ? String(entity.value ?? '') : '#' + finding.relationId
+		const value = findingValue(rows, finding)
 		if (!values.includes(value)) {
 			values.push(value)
 		}
 	}
 	return values
+}
+
+/**
+ * The value of the row that holds a finding's relation, else `#<relation id>`.
+ *
+ * @param {Array<object>} rows The review rows.
+ * @param {{relationId: number}} finding One finding the server named.
+ * @return {string} The value.
+ */
+function findingValue(rows, finding) {
+	const relationId = Number(finding.relationId)
+	const entity = rows.find((e) => holdsRelation(e, relationId))
+	return entity ? String(entity.value ?? '') : '#' + finding.relationId
+}
+
+/**
+ * Whether a review row holds a relation, in its list or as its single id.
+ *
+ * @param {object} entity A review row.
+ * @param {number} relationId The relation id.
+ * @return {boolean} True when the row holds it.
+ */
+function holdsRelation(entity, relationId) {
+	if (
+		Array.isArray(entity?.relationIds)
+		&& entity.relationIds.map(Number).includes(relationId)
+	) {
+		return true
+	}
+	return Number(entity?.relationId) === relationId
 }
 
 /**
@@ -251,15 +290,38 @@ export function policyBadges(entity) {
  * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-grondslag-auto-proposal-surfaced-and-overridable-req-ddarw-006
  */
 export function basesAreProposed(entity, mapping = null) {
-	const bases = entity?._decisionBases ?? entity?.bases
-	if (!entity || entity._basesConfirmed === true || !hasBases(bases)) {
+	const bases = untouchedBases(entity)
+	if (bases === null) {
 		return false
 	}
 	return (
-		entity.basesSource === 'rule'
-		|| entity.basesProposed === true
+		isMarkedProposed(entity)
 		|| equalsProposed(proposedBasesFor(mapping, entity.type), bases)
 	)
+}
+
+/**
+ * A row's bases while the reviewer has not confirmed them, else null; null too without bases.
+ *
+ * @param {object|null} entity A review row.
+ * @return {Array<string>|null} The bases, or null.
+ */
+function untouchedBases(entity) {
+	if (!entity || entity._basesConfirmed === true) {
+		return null
+	}
+	const bases = entity._decisionBases ?? entity.bases
+	return hasBases(bases) ? bases : null
+}
+
+/**
+ * Whether a row's bases carry a proposal marker: filled from a rule, or flagged proposed.
+ *
+ * @param {object} entity A review row.
+ * @return {boolean} True when marked as proposed.
+ */
+function isMarkedProposed(entity) {
+	return entity.basesSource === 'rule' || entity.basesProposed === true
 }
 
 /**
