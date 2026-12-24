@@ -380,12 +380,36 @@ function coveredPages(decision, last) {
 	if (decision.scope === 'document') {
 		return last === null ? null : { from: 1, to: last }
 	}
-	const from = Number(decision.fromPage)
-	const to = decision.scope === 'page' ? from : Number(decision.toPage)
-	if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < from) {
+	const range = statedPages(decision)
+	if (range === null) {
 		return null
 	}
-	return { from, to: last === null ? to : Math.min(to, last) }
+	return {
+		from: range.from,
+		to: last === null ? range.to : Math.min(range.to, last),
+	}
+}
+
+/**
+ * The pages a page or page-range decision names, or null when they are not a valid range.
+ *
+ * @param {object} decision The decision.
+ * @return {{from: number, to: number}|null} The named pages.
+ */
+function statedPages(decision) {
+	const from = Number(decision.fromPage)
+	const to = decision.scope === 'page' ? from : Number(decision.toPage)
+	return isPageNumber(from) && isPageNumber(to) && to >= from ? { from, to } : null
+}
+
+/**
+ * Whether a value is a page number: a whole number from 1.
+ *
+ * @param {number} value The value.
+ * @return {boolean}
+ */
+function isPageNumber(value) {
+	return Number.isInteger(value) && value >= 1
 }
 
 /**
@@ -409,30 +433,51 @@ export function scopeOverlays(decisions, pageCount = 0) {
 	const last = lastPage(pageCount)
 	const marked = new Map()
 	for (const decision of decisions) {
-		const pages =
-			decision && SCOPES.includes(decision.scope)
-				? coveredPages(decision, last)
-				: null
-		if (pages === null) {
-			continue
-		}
-		const label = scopeLabel(decision)
-		for (let page = pages.from; page <= pages.to; page++) {
-			if (!marked.has(page)) {
-				marked.set(page, {
-					index: null,
-					page,
-					x: 0,
-					y: 0,
-					w: 1,
-					h: 1,
-					type: decision.scope,
-					state: 'redact',
-					scope: true,
-					label,
-				})
-			}
+		const pages = decisionPages(decision, last)
+		if (pages !== null) {
+			markPages(marked, decision, pages)
 		}
 	}
 	return [...marked.values()].sort((a, b) => a.page - b.page)
+}
+
+/**
+ * The pages a stored scope decision covers, or null for anything that is no valid scope decision.
+ *
+ * @param {object} decision The stored decision.
+ * @param {number|null} last The last page, null when unknown.
+ * @return {{from: number, to: number}|null} The covered pages.
+ */
+function decisionPages(decision, last) {
+	return decision && SCOPES.includes(decision.scope)
+		? coveredPages(decision, last)
+		: null
+}
+
+/**
+ * Give each page a decision covers its full-page overlay, unless an earlier decision already marked it.
+ *
+ * @param {Map<number, object>} marked The overlays by page, filled in place.
+ * @param {object} decision The scope decision.
+ * @param {{from: number, to: number}} pages The pages it covers.
+ * @return {void}
+ */
+function markPages(marked, decision, pages) {
+	const label = scopeLabel(decision)
+	for (let page = pages.from; page <= pages.to; page++) {
+		if (!marked.has(page)) {
+			marked.set(page, {
+				index: null,
+				page,
+				x: 0,
+				y: 0,
+				w: 1,
+				h: 1,
+				type: decision.scope,
+				state: 'redact',
+				scope: true,
+				label,
+			})
+		}
+	}
 }
