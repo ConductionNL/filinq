@@ -103,7 +103,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 		);
 
 		return [
-			'fileId' => $issued['copy']->getId(),
+			'fileId' => $copy->getId(),
 			'name' => $copy->getName(),
 			'path' => $copy->getPath(),
 			'version' => $correction,
@@ -149,7 +149,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	private function recordCorrection(array $issued, array $superseded): array {
 		$correction = $this->repository->save(
 			record: [
-				'fileId' => $copy->getId(),
+				'fileId' => $issued['copy']->getId(),
 				'versionLabel' => '',
 				'documentName' => $issued['copy']->getName(),
 				'status' => FinalDocumentRepository::STATUS_DRAFT,
