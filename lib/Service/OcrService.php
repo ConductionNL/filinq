@@ -90,13 +90,6 @@ class OcrService implements OcrServiceInterface {
 	private const DEFAULT_DPI = 300;
 
 	/**
-	 * Application name for config lookups
-	 *
-	 * @var string
-	 */
-	private const APP_NAME = 'filinq';
-
-	/**
 	 * The answer when no OCR ran.
 	 *
 	 * @var array{text: string, confidence: float, ocrProcessed: bool}
@@ -115,6 +108,13 @@ class OcrService implements OcrServiceInterface {
 	private readonly TesseractCommand $tesseract;
 
 	/**
+	 * The admin's OCR settings.
+	 *
+	 * @var OcrSettings
+	 */
+	private readonly OcrSettings $settings;
+
+	/**
 	 * Constructor for OcrService
 	 *
 	 * @param LoggerInterface $logger Logger for error reporting
@@ -126,11 +126,12 @@ class OcrService implements OcrServiceInterface {
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
-		private readonly IAppConfig $config,
+		IAppConfig $config,
 		private readonly SessionUserFile $userFiles,
 		private readonly OcrScanPositions $positions,
 	) {
 		$this->tesseract = new TesseractCommand(logger: $logger);
+		$this->settings  = new OcrSettings(config: $config);
 
 	}//end __construct()
 
@@ -191,11 +192,7 @@ class OcrService implements OcrServiceInterface {
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 */
 	public function isOcrEnabled(): bool {
-		return $this->config->getValueString(
-			self::APP_NAME,
-			'ocr_enabled',
-			'1'
-		) === '1';
+		return $this->settings->isOcrEnabled();
 
 	}//end isOcrEnabled()
 
@@ -207,23 +204,7 @@ class OcrService implements OcrServiceInterface {
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 */
 	public function getOcrLanguages(): string {
-		// Canonical manifest-declared key (docudesk-adopt-or-abstractions task 10);
-		// legacy 'ocr_languages' read kept as a one-release migration fallback so
-		// existing admin overrides do not regress.
-		$value = $this->config->getValueString(
-			self::APP_NAME,
-			'ocr.default_languages',
-			''
-		);
-		if ($value !== '') {
-			return $value;
-		}
-
-		return $this->config->getValueString(
-			self::APP_NAME,
-			'ocr_languages',
-			self::DEFAULT_LANGUAGES
-		);
+		return $this->settings->languages(default: self::DEFAULT_LANGUAGES);
 
 	}//end getOcrLanguages()
 
@@ -235,23 +216,7 @@ class OcrService implements OcrServiceInterface {
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 */
 	public function getOcrDpi(): int {
-		// Canonical manifest-declared key (docudesk-adopt-or-abstractions task 10);
-		// legacy 'ocr_dpi' read kept as a one-release migration fallback so existing
-		// admin overrides do not regress.
-		$value = $this->config->getValueString(
-			self::APP_NAME,
-			'ocr.default_dpi',
-			''
-		);
-		if ($value !== '') {
-			return (int)$value;
-		}
-
-		return (int)$this->config->getValueString(
-			self::APP_NAME,
-			'ocr_dpi',
-			(string)self::DEFAULT_DPI
-		);
+		return $this->settings->dpi(default: self::DEFAULT_DPI);
 
 	}//end getOcrDpi()
 
@@ -635,11 +600,11 @@ class OcrService implements OcrServiceInterface {
 	 * Add the word positions to an OCR answer when the file yields any.
 	 *
 	 * @param array<string, mixed> $answer The OCR answer so far.
-	 * @param Node                 $file   The file that was read.
+	 * @param File                 $file   The file that was read.
 	 *
 	 * @return array<string, mixed> The answer, with its words when there are some.
 	 */
-	private function withWordPositions(array $answer, $file): array {
+	private function withWordPositions(array $answer, File $file): array {
 		$words = $this->positions->words(file: $file, languages: $this->getOcrLanguages(), dpi: $this->getOcrDpi());
 		if ($words !== []) {
 			$answer['words'] = $words;

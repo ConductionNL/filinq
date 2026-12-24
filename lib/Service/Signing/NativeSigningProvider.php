@@ -111,6 +111,8 @@ class NativeSigningProvider implements SigningProviderInterface {
 	 *
 	 * @throws RuntimeException If the signature level is not supported
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface hands every provider its options; the native provider takes none.
+	 *
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#2-2
 	 */
 	public function initiateSigning(

@@ -68,6 +68,8 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 	 *
 	 * @return array{markup: string, automaticStyle: string|null} The rewritten block; never a definition.
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface hands every codec a style name; OOXML style is inline, so none is minted.
+	 *
 	 * @spec openspec/specs/document-rich-editing/spec.md
 	 */
 	public function applyStyle(string $markup, array $style, string $styleName): array {

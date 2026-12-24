@@ -97,6 +97,8 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface hands every codec the package; ODF keeps its text inline.
+	 *
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function readCells(string $xml, string $packageBytes): array {
