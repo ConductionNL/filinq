@@ -209,22 +209,34 @@ class BatchAnonymizationController extends Controller {
 				recursive: filter_var($this->request->getParam('recursive', false), FILTER_VALIDATE_BOOLEAN)
 			);
 
-			return new JSONResponse(
-				[
-					'batchId' => $batch['batchId'],
-					'folderId' => $batch['folderId'],
-					'folderPath' => $batch['folderPath'],
-					'fileCount' => count($batch['files']),
-					'files' => $batch['files'],
-					'background' => ($batch['background'] ?? false),
-					'batchStatus' => ($batch['status'] ?? null),
-				]
-			);
+			return $this->folderBatchResponse(batch: $batch);
 		} catch (\Throwable $e) {
 			return $this->err(msg: 'Folder batch failed', e: $e);
 		}//end try
 
 	}//end folderBatch()
+
+	/**
+	 * The response that describes a created folder batch.
+	 *
+	 * @param array<string, mixed> $batch The created batch.
+	 *
+	 * @return JSONResponse The batch, its files and its status.
+	 */
+	private function folderBatchResponse(array $batch): JSONResponse {
+		return new JSONResponse(
+			[
+				'batchId' => $batch['batchId'],
+				'folderId' => $batch['folderId'],
+				'folderPath' => $batch['folderPath'],
+				'fileCount' => count($batch['files']),
+				'files' => $batch['files'],
+				'background' => ($batch['background'] ?? false),
+				'batchStatus' => ($batch['status'] ?? null),
+			]
+		);
+
+	}//end folderBatchResponse()
 
 	/**
 	 * Create the folder batch, flat or with every subfolder.
