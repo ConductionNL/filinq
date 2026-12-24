@@ -212,6 +212,8 @@ final class CaseSystemDestinationMatch {
 	 * @return array<string, mixed> The destination fields.
 	 *
 	 * @throws InvalidArgumentException When it names neither a template nor a namespace, or has no source.
+	 *
+	 * @spec openspec/specs/case-system-delivery/spec.md
 	 */
 	public function fromInput(array $input): array {
 		$destination = [];

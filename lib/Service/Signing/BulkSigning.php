@@ -53,6 +53,8 @@ class BulkSigning {
 	 * @param array<string> $requestIds The request IDs to sign
 	 *
 	 * @return array<string, array<string, mixed>> The outcome per request ID
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
 	 */
 	public function run(array $requestIds): array {
 		$userId  = $this->actors->currentUserId();
