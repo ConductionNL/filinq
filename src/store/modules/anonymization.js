@@ -412,15 +412,6 @@ function placeholderRow(ph) {
 }
 
 /**
- * The entity id behind each placeholder of a source file's last run, keyed
- * `<TYPE>:<number>`. OpenRegister records the exact placeholder it emitted on
- * each anonymised relation (`anonymizedValue`), so the scope-local number is
- * matched against the source file's own relations, never used as an id.
- *
- * @param {number} sourceFileId The file the copy was made from.
- * @return {Promise<Map<string, {entityId: number, bases: Array<string>}>>} Empty on failure.
- */
-/**
  * The `type:entityId` key of the first placeholder in a relation's anonymised value.
  *
  * @param {{anonymizedValue?: string}} rel The entity relation.
@@ -449,6 +440,15 @@ function addPlaceholderRelation(byPlaceholder, rel) {
 	})
 }
 
+/**
+ * The entity id behind each placeholder of a source file's last run, keyed
+ * `<TYPE>:<number>`. OpenRegister records the exact placeholder it emitted on
+ * each anonymised relation (`anonymizedValue`), so the scope-local number is
+ * matched against the source file's own relations, never used as an id.
+ *
+ * @param {number} sourceFileId The file the copy was made from.
+ * @return {Promise<Map<string, {entityId: number, bases: Array<string>}>>} Empty on failure.
+ */
 async function placeholderEntityIds(sourceFileId) {
 	const byPlaceholder = new Map()
 	try {
