@@ -235,11 +235,13 @@ class GrondslagenPdfWriterTest extends TestCase {
 			->method('assertWritable')
 			->with(17, 'append the grondslagen summary to this document');
 
+		$before = glob(sys_get_temp_dir().'/grondslagen-*') ?: [];
 		$this->writer()->appendToPdf($file, $this->pdfWithPages(1));
 
 		$this->assertIsString($written);
 		$this->assertStringStartsWith('%PDF', $written);
 		$this->assertSame(3, $this->pageCount($written));
+		$this->assertSame($before, glob(sys_get_temp_dir().'/grondslagen-*') ?: [], 'the merge leaves no temp file behind');
 
 	}//end testAppendToPdfMergesAllPagesAndWritesInPlace()
 

@@ -247,16 +247,9 @@ class GrondslagenPdfWriter {
 
 		try {
 			$folder = $this->outputFolder(dossierFolder: $folder);
-			if ($folder->nodeExists($name) === true) {
-				$existing = $folder->get($name);
-				if ($existing instanceof File) {
-					$this->finalDocuments->assertWritable(
-						fileId: $existing->getId(),
-						action: 'refresh this grondslagen report'
-					);
-					$existing->putContent($pdfBytes);
-					return $existing;
-				}
+			$existing = $this->refreshExisting(folder: $folder, name: $name, pdfBytes: $pdfBytes);
+			if ($existing !== null) {
+				return $existing;
 			}
 
 			$newFile = $folder->newFile(path: $name, content: $pdfBytes);
@@ -272,6 +265,37 @@ class GrondslagenPdfWriter {
 
 		return $newFile;
 	}//end saveDossierSummary()
+
+	/**
+	 * Overwrite the summary already in the folder, when there is one and it may still change.
+	 *
+	 * @param Folder $folder   The output folder.
+	 * @param string $name     The summary's file name.
+	 * @param string $pdfBytes The new summary bytes.
+	 *
+	 * @return File|null The refreshed file, null when the folder has none.
+	 *
+	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 */
+	private function refreshExisting(Folder $folder, string $name, string $pdfBytes): ?File {
+		if ($folder->nodeExists($name) === false) {
+			return null;
+		}
+
+		$existing = $folder->get($name);
+		if (($existing instanceof File) === false) {
+			return null;
+		}
+
+		$this->finalDocuments->assertWritable(
+			fileId: $existing->getId(),
+			action: 'refresh this grondslagen report'
+		);
+		$existing->putContent($pdfBytes);
+
+		return $existing;
+
+	}//end refreshExisting()
 
 	/**
 	 * The output subfolder of a dossier folder, created when missing.
@@ -344,16 +368,26 @@ class GrondslagenPdfWriter {
 				previous: $e
 			);
 		} finally {
-			if (file_exists($originalTemp) === true) {
-				unlink($originalTemp);
-			}
-
-			if (file_exists($summaryTemp) === true) {
-				unlink($summaryTemp);
-			}
+			$this->removeFiles(paths: [$originalTemp, $summaryTemp]);
 		}//end try
 
 	}//end mergeSummaryIntoPdf()
+
+	/**
+	 * Delete the given temp files that still exist.
+	 *
+	 * @param array<int, string> $paths The temp file paths.
+	 *
+	 * @return void
+	 */
+	private function removeFiles(array $paths): void {
+		foreach ($paths as $path) {
+			if (file_exists($path) === true) {
+				unlink($path);
+			}
+		}
+
+	}//end removeFiles()
 
 	/**
 	 * Import every page of the currently-selected FPDI source file.

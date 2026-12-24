@@ -606,11 +606,7 @@ class ProhibitionGateService {
 			$overrideRuleId = (string)($override['ruleId'] ?? '');
 			$overrideEntityId = (int)($override['entityId'] ?? 0);
 
-			$foundMatch = $this->findMatch(
-				matches: $matches,
-				ruleId: $overrideRuleId,
-				entityId: $overrideEntityId
-			);
+			$foundMatch = $this->findMatch(matches: $matches, ruleId: $overrideRuleId, entityId: $overrideEntityId);
 
 			// Non-matching combination: silently ignore.
 			if ($foundMatch === null) {
@@ -619,11 +615,7 @@ class ProhibitionGateService {
 
 			// High-confidence match: override is rejected.
 			if ((float)$foundMatch['confidence'] >= $threshold) {
-				$rejected[] = [
-					'ruleId' => $overrideRuleId,
-					'entityId' => $overrideEntityId,
-					'reason' => 'override not allowed for high-confidence matches',
-				];
+				$rejected[] = ['ruleId' => $overrideRuleId, 'entityId' => $overrideEntityId, 'reason' => 'override not allowed for high-confidence matches'];
 				continue;
 			}
 

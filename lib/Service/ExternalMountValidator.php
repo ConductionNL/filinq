@@ -105,14 +105,7 @@ class ExternalMountValidator implements ExternalMountValidatorInterface {
 	 */
 	private function storeFindings(string $path): array {
 		return array_merge(
-			$this->finding(
-				answer: $this->probe->isWritable(path: $path),
-				texts: [
-					'requirement' => 'store a document at all',
-					'cannot' => 'This store is read-only, so no document can be filed in this domain.',
-					'unknown' => 'Whether this store accepts a write could not be found out, so a document may fail to file with no warning.',
-				]
-			),
+			$this->writableFinding(path: $path),
 			$this->finding(
 				answer: $this->probe->supportsPerGroupPermissions(path: $path),
 				texts: [
@@ -180,6 +173,27 @@ class ExternalMountValidator implements ExternalMountValidatorInterface {
 		}
 
 	}//end hasUploadPolicy()
+
+	/**
+	 * The finding for a store that may not accept a write.
+	 *
+	 * @param string $path The folder the domain would live in.
+	 *
+	 * @return array<int, array{requirement: string, verdict: string, message: string}> No finding, or the one finding.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function writableFinding(string $path): array {
+		return $this->finding(
+			answer: $this->probe->isWritable(path: $path),
+			texts: [
+				'requirement' => 'store a document at all',
+				'cannot' => 'This store is read-only, so no document can be filed in this domain.',
+				'unknown' => 'Whether this store accepts a write could not be found out, so a document may fail to file with no warning.',
+			]
+		);
+
+	}//end writableFinding()
 
 	/**
 	 * Turn one three-valued answer into no finding, a cannot, or an unknown.
