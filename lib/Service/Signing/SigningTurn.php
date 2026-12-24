@@ -123,7 +123,7 @@ final class SigningTurn {
 
 		$due = [];
 		foreach ($positions as $signerId => $position) {
-			$atTurn = $parallel === true || self::isNext(position: $position, first: $first, floor: $floor);
+			$atTurn = $parallel === true || self::isNext(position: $position, open: ['first' => $first, 'floor' => $floor]);
 			if ($atTurn === true && self::waits(signer: ($signers[$signerId] ?? [])) === true) {
 				$due[] = (string)$signerId;
 			}
@@ -135,14 +135,13 @@ final class SigningTurn {
 	/**
 	 * Whether a position is the first open one and past the signer who just acted.
 	 *
-	 * @param int      $position The signer's position.
-	 * @param int|null $first    The lowest open position.
-	 * @param int|null $floor    The position of the signer who just acted, or null.
+	 * @param int                                       $position The signer's position.
+	 * @param array{first: int|null, floor: int|null} $open     The lowest open position, and the position of the signer who just acted (or null).
 	 *
 	 * @return bool True when it is that position's turn.
 	 */
-	private static function isNext(int $position, ?int $first, ?int $floor): bool {
-		return $position === $first && ($floor === null || $position > $floor);
+	private static function isNext(int $position, array $open): bool {
+		return $position === $open['first'] && ($open['floor'] === null || $position > $open['floor']);
 
 	}//end isNext()
 

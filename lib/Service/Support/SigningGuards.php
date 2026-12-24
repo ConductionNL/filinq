@@ -27,6 +27,7 @@ namespace OCA\Filinq\Service\Support;
 
 use OCA\Filinq\Service\SignerAuth\SigningAssuranceGate;
 use OCA\Filinq\Service\Signing\GuardianConsentGuard;
+use OCA\Filinq\Service\Signing\SigningAct;
 use OCA\Filinq\Service\Signing\SigningDelegationService;
 use OCA\Filinq\Service\SigningMandateService;
 use OCA\Filinq\Service\SigningRequestValidator;
@@ -71,4 +72,27 @@ final class SigningGuards {
 	) {
 
 	}//end __construct()
+
+	/**
+	 * The identity evidence a signing act rests on, as it is stored on the signer record.
+	 *
+	 * The same identity gate runs for a signature and for a decline (REQ-DDSIR-003), before any write.
+	 *
+	 * @param SigningAct           $act    The act the evidence is taken for
+	 * @param array<string, mixed> $signer The authorised signer record
+	 *
+	 * @return array<string, mixed> The evidence
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	public function identityEvidenceFor(SigningAct $act, array $signer): array {
+		return $this->assuranceGate->evidenceForAct(
+			request: $act->request + ['id' => $act->requestId],
+			signer: $signer + ['id' => $act->signerId],
+			verifiedActor: $act->verifiedActor,
+			actorUserId: $act->actor['userId'],
+			now: $act->now
+		)->toArray();
+
+	}//end identityEvidenceFor()
 }//end class
