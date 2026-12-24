@@ -190,10 +190,10 @@ class DocumentService implements DocumentServiceInterface {
 
 		$template = $this->publishedTemplateFor(templateId: $templateId, options: $options);
 
-		$recordFields = $this->withWizardFields(templateId: $templateId, dataRefs: $dataRefs, options: $options, recordFields: $recordFields);
+		$recordFields = $this->withWizardFields(run: compact('templateId', 'dataRefs', 'options', 'recordFields'));
 
 		if ($vendorSlug !== null) {
-			$run = self::runOf(templateId: $templateId, template: $template, input: compact('dataRefs', 'options', 'recordFields'), format: $format);
+			$run = self::runOf(parts: compact('templateId', 'template', 'dataRefs', 'options', 'recordFields', 'format'));
 
 			return $this->renderThroughVendor(slug: $vendorSlug, run: $run);
 		}
@@ -255,21 +255,20 @@ class DocumentService implements DocumentServiceInterface {
 	 * A wizard run: the answers are checked against the stored wizard before
 	 * anything renders, and the entry records the interview (REQ-DDGDW-005/008).
 	 *
-	 * @param string $templateId   The template.
-	 * @param array  $dataRefs     The data references.
-	 * @param array  $options      Generation options; `wizardContext` marks a wizard run.
-	 * @param array  $recordFields The record fields so far.
+	 * @param array<string, mixed> $run The run so far: `templateId`, `dataRefs`, `options` (where `wizardContext`
+	 *                                  marks a wizard run) and `recordFields`.
 	 *
 	 * @return array The record fields, with the wizard's when this is a wizard run.
 	 */
-	private function withWizardFields(string $templateId, array $dataRefs, array $options, array $recordFields): array {
+	private function withWizardFields(array $run): array {
+		$options = $run['options'];
 		if (isset($options['wizardContext']) === false || $this->wizardGate === null) {
-			return $recordFields;
+			return $run['recordFields'];
 		}
 
-		$wizardFields = $this->wizardGate->check(templateId: $templateId, dataRefs: $dataRefs, context: $options['wizardContext']);
+		$wizardFields = $this->wizardGate->check(templateId: $run['templateId'], dataRefs: $run['dataRefs'], context: $options['wizardContext']);
 
-		return array_merge($recordFields, $wizardFields);
+		return array_merge($run['recordFields'], $wizardFields);
 
 	}//end withWizardFields()
 
@@ -383,7 +382,7 @@ class DocumentService implements DocumentServiceInterface {
 		array $recordFields = [],
 	): array {
 		$format = ($options['format'] ?? self::DEFAULT_FORMAT);
-		$run    = self::runOf(templateId: $templateId, template: $template, input: compact('dataRefs', 'options', 'recordFields'), format: $format);
+		$run    = self::runOf(parts: compact('templateId', 'template', 'dataRefs', 'options', 'recordFields', 'format'));
 		$this->validateFormat(format: $run['format']);
 		$run['outputMode'] = $this->resolveOutputMode(options: $options);
 		$this->assertStoredMode(options: $options, mode: $run['outputMode']);
@@ -402,7 +401,7 @@ class DocumentService implements DocumentServiceInterface {
 		$stored   = $this->storeOutputIfRequested(run: $run, output: $rendered);
 		$plain    = $this->producePlainRendition(run: $run, formal: $rendered + ['plan' => $plainPlan, 'stored' => $stored]);
 
-		$outcome = self::outcomeOf(rendered: $rendered, stored: $stored, plain: $plain);
+		$outcome = self::outcomeOf(parts: compact('rendered', 'stored', 'plain'));
 		$outcome['metadata'] = $this->logGenerated(run: $run, outcome: $outcome);
 		$outcome = $this->deliverToCaseSystem(run: $run, outcome: $outcome);
 
@@ -430,21 +429,18 @@ class DocumentService implements DocumentServiceInterface {
 	/**
 	 * One generation run: the template, its input and the output format.
 	 *
-	 * @param string               $templateId The template id.
-	 * @param array<string, mixed> $template   The template.
-	 * @param array<string, mixed> $input      `dataRefs`, `options` and `recordFields`.
-	 * @param string               $format     The output format.
+	 * @param array<string, mixed> $parts `templateId`, `template`, `dataRefs`, `options`, `recordFields` and `format`.
 	 *
 	 * @return array<string, mixed> The run.
 	 */
-	private static function runOf(string $templateId, array $template, array $input, string $format): array {
+	private static function runOf(array $parts): array {
 		return [
-			'templateId' => $templateId,
-			'template' => $template,
-			'dataRefs' => $input['dataRefs'],
-			'options' => $input['options'],
-			'recordFields' => $input['recordFields'],
-			'format' => $format,
+			'templateId' => $parts['templateId'],
+			'template' => $parts['template'],
+			'dataRefs' => $parts['dataRefs'],
+			'options' => $parts['options'],
+			'recordFields' => $parts['recordFields'],
+			'format' => $parts['format'],
 		];
 
 	}//end runOf()
@@ -452,19 +448,13 @@ class DocumentService implements DocumentServiceInterface {
 	/**
 	 * The parts of a generation and their warnings, as one outcome.
 	 *
-	 * @param array<string, mixed> $rendered The rendering.
-	 * @param array<string, mixed> $stored   The stored output.
-	 * @param array<string, mixed> $plain    The plain rendition.
+	 * @param array{rendered: array<string, mixed>, stored: array<string, mixed>, plain: array<string, mixed>} $parts
+	 *        The rendering, the stored output and the plain rendition.
 	 *
 	 * @return array<string, mixed> The outcome.
 	 */
-	private static function outcomeOf(array $rendered, array $stored, array $plain): array {
-		return [
-			'rendered' => $rendered,
-			'stored' => $stored,
-			'plain' => $plain,
-			'warnings' => array_merge($stored['warnings'], $plain['warnings']),
-		];
+	private static function outcomeOf(array $parts): array {
+		return $parts + ['warnings' => array_merge($parts['stored']['warnings'], $parts['plain']['warnings'])];
 
 	}//end outcomeOf()
 
@@ -557,12 +547,7 @@ class DocumentService implements DocumentServiceInterface {
 		$run['outputMode'] = $this->resolveOutputMode(options: $options);
 		$run['template']   = $this->templateFor(templateId: $run['templateId'], options: $options);
 
-		$run['recordFields'] = $this->withWizardFields(
-			templateId: $run['templateId'],
-			dataRefs: $run['dataRefs'],
-			options: $options,
-			recordFields: $run['recordFields']
-		);
+		$run['recordFields'] = $this->withWizardFields(run: $run);
 
 		return $run;
 
