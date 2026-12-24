@@ -421,23 +421,36 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 
 		$slug = $this->rules->text(value: ($request['templateSlug'] ?? null));
 		if ($slug !== '') {
-			$tenant = $this->rules->text(value: ($request['templateTenantId'] ?? null));
-			$template = $this->lookup->slugs->resolve(
-				namespace: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
-				slug: $slug,
-				tenantId: $this->rules->orNull(value: $tenant)
-			);
-			$id = (string)($template['id'] ?? ($template['uuid'] ?? $slug));
-
-			return [
-				'id' => $id,
-				'template' => $template,
-				'summary' => $this->summary(id: $id, template: $template, source: 'slug'),
-			];
+			return $this->templateBySlug(request: $request, slug: $slug);
 		}
 
 		return $this->inlineTemplate(request: $request);
 	}//end resolveTemplate()
+
+	/**
+	 * Resolve a template named by namespace, slug and tenant.
+	 *
+	 * @param array<string, mixed> $request The generation request.
+	 * @param string               $slug    The template slug.
+	 *
+	 * @return array{id: string, template: array<string, mixed>, summary: array<string, mixed>}
+	 */
+	private function templateBySlug(array $request, string $slug): array {
+		$tenant = $this->rules->text(value: ($request['templateTenantId'] ?? null));
+		$template = $this->lookup->slugs->resolve(
+			namespace: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
+			slug: $slug,
+			tenantId: $this->rules->orNull(value: $tenant)
+		);
+		$id = (string)($template['id'] ?? ($template['uuid'] ?? $slug));
+
+		return [
+			'id' => $id,
+			'template' => $template,
+			'summary' => $this->summary(id: $id, template: $template, source: 'slug'),
+		];
+
+	}//end templateBySlug()
 
 	/**
 	 * The template written out in the request itself.
