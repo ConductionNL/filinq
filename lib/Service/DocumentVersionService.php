@@ -103,27 +103,13 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 		$versionManager = $this->resolveVersionManager();
 		$user = $this->requireUser();
 
-		$entries = [];
-
 		// The current file content is itself the newest version.
-		$entries[] = [
-			'timestamp' => $file->getMTime(),
-			'author' => $this->fileAuthor(file: $file),
-			'size' => $file->getSize(),
-			'label' => '',
-			'isCurrent' => true,
-		];
+		$entries = [$this->currentEntry(file: $file)];
 
 		try {
 			$versions = $versionManager->getVersionsForFile($user, $file);
 			foreach ($versions as $version) {
-				$entries[] = [
-					'timestamp' => (int)$version->getTimestamp(),
-					'author' => $this->versionAuthor(version: $version, fallback: $entries[0]['author']),
-					'size' => $this->versionSize(version: $version),
-					'label' => $this->versionLabel(version: $version),
-					'isCurrent' => false,
-				];
+				$entries[] = $this->versionEntry(version: $version, fallback: $entries[0]['author']);
 			}
 		} catch (Throwable $e) {
 			$this->logger->debug('Version listing failed', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
@@ -135,6 +121,43 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 
 		return array_slice($entries, $offset, $limit);
 	}//end listVersions()
+
+	/**
+	 * The list entry of the file's current content.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function currentEntry(File $file): array {
+		return [
+			'timestamp' => $file->getMTime(),
+			'author' => $this->fileAuthor(file: $file),
+			'size' => $file->getSize(),
+			'label' => '',
+			'isCurrent' => true,
+		];
+
+	}//end currentEntry()
+
+	/**
+	 * The list entry of one stored version.
+	 *
+	 * @param mixed  $version  The stored version.
+	 * @param string $fallback The author to use when the version names none.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function versionEntry(mixed $version, string $fallback): array {
+		return [
+			'timestamp' => (int)$version->getTimestamp(),
+			'author' => $this->versionAuthor(version: $version, fallback: $fallback),
+			'size' => $this->versionSize(version: $version),
+			'label' => $this->versionLabel(version: $version),
+			'isCurrent' => false,
+		];
+
+	}//end versionEntry()
 
 	/**
 	 * Read the bytes of a specific version (for open/download).
@@ -165,12 +188,7 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 		try {
 			foreach ($versionManager->getVersionsForFile($user, $file) as $version) {
 				if ((int)$version->getTimestamp() === $versionTimestamp) {
-					$content = $versionManager->read($version);
-					if (is_resource($content) === true) {
-						$content = (string)stream_get_contents($content);
-					}
-
-					return (string)$content;
+					return $this->contentOf(versionManager: $versionManager, version: $version);
 				}
 			}
 		} catch (Throwable $e) {
@@ -179,6 +197,24 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 
 		throw new ComparisonException(statusCode: 404, reason: 'not-found', message: 'version');
 	}//end readVersion()
+
+	/**
+	 * The bytes of one stored version, whether the manager hands back a string or a stream.
+	 *
+	 * @param mixed  $versionManager The version manager.
+	 * @param mixed  $version        The stored version.
+	 *
+	 * @return string The content.
+	 */
+	private function contentOf(mixed $versionManager, mixed $version): string {
+		$content = $versionManager->read($version);
+		if (is_resource($content) === true) {
+			$content = (string)stream_get_contents($content);
+		}
+
+		return (string)$content;
+
+	}//end contentOf()
 
 	/**
 	 * Restore a prior version. Requires write access; Nextcloud preserves the
