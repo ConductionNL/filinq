@@ -222,7 +222,7 @@ class PackagePartIo {
 		$path = $this->spill(bytes: $packageBytes);
 
 		try {
-			$this->replaceEntry(path: $path, part: $part, xml: $xml);
+			$this->replaceEntry(path: $path, entry: ['part' => $part, 'xml' => $xml]);
 
 			return $this->readSpilled(path: $path);
 		} finally {
@@ -233,21 +233,21 @@ class PackagePartIo {
 	/**
 	 * Replace one entry of a spilled package, in place.
 	 *
-	 * @param string $path The spilled package path.
-	 * @param string $part The part name.
-	 * @param string $xml  The new content.
+	 * @param string                           $path  The spilled package path.
+	 * @param array{part: string, xml: string} $entry The part name and its new content.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the package cannot be opened or the part rewritten.
 	 */
-	private function replaceEntry(string $path, string $part, string $xml): void {
+	private function replaceEntry(string $path, array $entry): void {
+		$part = $entry['part'];
 		$zip = new ZipArchive();
 		if ($zip->open($path) !== true) {
 			throw new RuntimeException('The file is not a writable document package.');
 		}
 
-		if ($zip->addFromString($part, $xml) === false) {
+		if ($zip->addFromString($part, $entry['xml']) === false) {
 			$zip->close();
 			throw new RuntimeException(sprintf('Could not rewrite the "%s" part.', $part));
 		}

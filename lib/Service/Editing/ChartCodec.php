@@ -172,8 +172,8 @@ class ChartCodec {
 		$this->requireDocx(extension: $extension);
 		$chart = $this->validate(chart: $chart);
 
-		$plan = $this->planEmbedding(packageBytes: $packageBytes, chart: $chart, afterAnchor: $afterAnchor);
-		$bytes = $this->writeEmbedding(packageBytes: $packageBytes, plan: $plan, chartXml: $this->xml->build(chart: $chart));
+		$plan = $this->planEmbedding(packageBytes: $packageBytes, request: ['chart' => $chart, 'afterAnchor' => $afterAnchor]);
+		$bytes = $this->writeEmbedding(packageBytes: $packageBytes, plan: ($plan + ['chartXml' => $this->xml->build(chart: $chart)]));
 
 		return ['bytes' => $bytes, 'chartPart' => $plan['chartPart'], 'relationshipId' => $plan['relId']];
 	}//end embedChart()
@@ -181,15 +181,14 @@ class ChartCodec {
 	/**
 	 * Work out the part name, relationship id and the rewritten rels and document XML.
 	 *
-	 * @param string      $packageBytes The package bytes.
-	 * @param array       $chart        The validated chart definition.
-	 * @param string|null $afterAnchor  The anchor to place it after, or null for the end.
+	 * @param string                                      $packageBytes The package bytes.
+	 * @param array{chart: array, afterAnchor: string|null} $request      The validated chart definition and the anchor to place it after (null for the end).
 	 *
 	 * @return array{chartPart: string, relId: string, relationships: string, drawing: string} The plan.
 	 *
 	 * @throws RuntimeException When the package or the anchor is unusable.
 	 */
-	private function planEmbedding(string $packageBytes, array $chart, ?string $afterAnchor): array {
+	private function planEmbedding(string $packageBytes, array $request): array {
 		$documentXml = $this->io->readPart(packageBytes: $packageBytes, part: 'word/document.xml');
 		$relsXml = $this->relationships(packageBytes: $packageBytes);
 
@@ -201,7 +200,7 @@ class ChartCodec {
 			'chartPart' => sprintf('word/charts/chart%d.xml', $index),
 			'relId' => $relId,
 			'relationships' => $this->withRelationship(xml: $relsXml, relId: $relId, target: $target),
-			'drawing' => $this->withDrawing(xml: $documentXml, relId: $relId, title: $chart['title'], afterAnchor: $afterAnchor),
+			'drawing' => $this->withDrawing(xml: $documentXml, relId: $relId, title: $request['chart']['title'], afterAnchor: $request['afterAnchor']),
 		];
 	}//end planEmbedding()
 
@@ -212,13 +211,12 @@ class ChartCodec {
 	 * new bytes, so they are threaded rather than applied to the original.
 	 *
 	 * @param string $packageBytes The package bytes.
-	 * @param array  $plan         The embedding plan.
-	 * @param string $chartXml     The chart part XML.
+	 * @param array  $plan         The embedding plan, with the chart part XML as `chartXml`.
 	 *
 	 * @return string The new package bytes.
 	 */
-	private function writeEmbedding(string $packageBytes, array $plan, string $chartXml): string {
-		$bytes = $this->io->writePart(packageBytes: $packageBytes, part: $plan['chartPart'], xml: $chartXml);
+	private function writeEmbedding(string $packageBytes, array $plan): string {
+		$bytes = $this->io->writePart(packageBytes: $packageBytes, part: $plan['chartPart'], xml: $plan['chartXml']);
 		$bytes = $this->withChartContentType(packageBytes: $bytes, chartPart: $plan['chartPart']);
 		$bytes = $this->io->writePart(packageBytes: $bytes, part: 'word/_rels/document.xml.rels', xml: $plan['relationships']);
 
@@ -350,7 +348,7 @@ class ChartCodec {
 	private function validatedSeries(array $rawSeries, int $categoryCount): array {
 		$series = [];
 		foreach ($rawSeries as $position => $entry) {
-			$series[] = $this->validatedEntry(entry: (array)$entry, position: (int)$position, categoryCount: $categoryCount);
+			$series[] = $this->validatedEntry(entry: (array)$entry, slot: ['position' => (int)$position, 'categoryCount' => $categoryCount]);
 		}
 
 		return $series;
@@ -359,18 +357,18 @@ class ChartCodec {
 	/**
 	 * Validate one raw series entry against the number of categories.
 	 *
-	 * @param array<string, mixed> $entry         The raw series entry.
-	 * @param int                  $position      Its zero-based position.
-	 * @param int                  $categoryCount The number of categories.
+	 * @param array<string, mixed>                        $entry The raw series entry.
+	 * @param array{position: int, categoryCount: int}   $slot  Its zero-based position and the number of categories.
 	 *
 	 * @return array{name: string, values: array<int, float>} The series.
 	 *
 	 * @throws RuntimeException When the series has a different number of values.
 	 */
-	private function validatedEntry(array $entry, int $position, int $categoryCount): array {
-		$values = array_values((array)($entry['values'] ?? []));
-		if (count($values) !== $categoryCount) {
-			throw $this->valueCountMismatch(position: $position, got: count($values), expected: $categoryCount);
+	private function validatedEntry(array $entry, array $slot): array {
+		$values   = array_values((array)($entry['values'] ?? []));
+		$position = $slot['position'];
+		if (count($values) !== $slot['categoryCount']) {
+			throw $this->valueCountMismatch(position: $position, counts: ['got' => count($values), 'expected' => $slot['categoryCount']]);
 		}
 
 		return [
@@ -382,20 +380,19 @@ class ChartCodec {
 	/**
 	 * The refusal for a series whose value count differs from the category count.
 	 *
-	 * @param int $position The series' zero-based position.
-	 * @param int $got      The number of values it carries.
-	 * @param int $expected The number of categories.
+	 * @param int                            $position The series' zero-based position.
+	 * @param array{got: int, expected: int} $counts   The number of values it carries and the number of categories.
 	 *
 	 * @return RuntimeException The refusal.
 	 */
-	private function valueCountMismatch(int $position, int $got, int $expected): RuntimeException {
+	private function valueCountMismatch(int $position, array $counts): RuntimeException {
 		return new RuntimeException(
 			sprintf(
 				'Series %d has %d value(s) but there are %d categories. '
 				. 'Every series must carry exactly one value per category.',
 				($position + 1),
-				$got,
-				$expected
+				$counts['got'],
+				$counts['expected']
 			)
 		);
 	}//end valueCountMismatch()

@@ -248,13 +248,13 @@ class PackageCodec {
 		$spans = $this->scanner->spansForTags(xml: $xml, tags: $package['blockTags']);
 		$resolved = $this->resolveEdits(
 			edits: $edits,
-			anchors: $this->anchorsOf(xml: $xml, spans: $spans, format: $package['format'])
+			anchors: $this->anchorsOf(xml: $xml, block: ['spans' => $spans, 'format' => $package['format']])
 		);
 
 		// Descending by span index: rewriting a later span cannot move an earlier one.
 		usort($resolved, static fn (array $a, array $b): int => ($b['index'] <=> $a['index']));
 
-		$rewritten = $this->rewriteAll(xml: $xml, spans: $spans, resolved: $resolved, format: $package['format']);
+		$rewritten = $this->rewriteAll(xml: $xml, plan: ['spans' => $spans, 'resolved' => $resolved, 'format' => $package['format']]);
 
 		return [
 			'bytes' => $this->io->writePart(
@@ -270,16 +270,15 @@ class PackageCodec {
 	/**
 	 * The anchors of the blocks in document order.
 	 *
-	 * @param string                        $xml    The part markup.
-	 * @param array<int, array<int, int>>   $spans  The block spans, as offset and length.
-	 * @param string                        $format The package format.
+	 * @param string                                                  $xml   The part markup.
+	 * @param array{spans: array<int, array<int, int>>, format: string} $block The block spans, as offset and length, and the package format.
 	 *
 	 * @return array<int, string> The anchors.
 	 */
-	private function anchorsOf(string $xml, array $spans, string $format): array {
+	private function anchorsOf(string $xml, array $block): array {
 		$texts = [];
-		foreach ($spans as $span) {
-			$texts[] = $this->extractText(markup: substr($xml, $span[0], $span[1]), format: $format);
+		foreach ($block['spans'] as $span) {
+			$texts[] = $this->extractText(markup: substr($xml, $span[0], $span[1]), format: $block['format']);
 		}
 
 		return array_column($this->anchor(texts: $texts), 'anchor');
@@ -288,17 +287,15 @@ class PackageCodec {
 	/**
 	 * Rewrite the resolved spans one after another, in the order given.
 	 *
-	 * @param string                             $xml      The part markup.
-	 * @param array<int, array<int, int>>        $spans    The block spans.
-	 * @param array<int, array<string, mixed>>   $resolved The resolved edits, descending by index.
-	 * @param string                             $format   The package format.
+	 * @param string                                                                                         $xml  The part markup.
+	 * @param array{spans: array<int, array<int, int>>, resolved: array<int, array<string, mixed>>, format: string} $plan The block spans, the resolved edits (descending by index) and the package format.
 	 *
 	 * @return array{xml: string, applied: array<int, string>} The new markup and the applied anchors.
 	 */
-	private function rewriteAll(string $xml, array $spans, array $resolved, string $format): array {
+	private function rewriteAll(string $xml, array $plan): array {
 		$applied = [];
-		foreach ($resolved as $edit) {
-			$xml = $this->rewriteSpan(xml: $xml, span: $spans[$edit['index']], edit: $edit, format: $format);
+		foreach ($plan['resolved'] as $edit) {
+			$xml = $this->rewriteSpan(xml: $xml, span: $plan['spans'][$edit['index']], edit: $edit, format: $plan['format']);
 			$applied[] = $edit['anchor'];
 		}
 
@@ -332,7 +329,7 @@ class PackageCodec {
 			$number = ((int)$position + 1);
 			$edit['action'] = $this->actionOf(edit: $edit, number: $number);
 
-			$anchor = $this->knownAnchor(edit: $edit, byAnchor: $byAnchor, number: $number);
+			$anchor = $this->knownAnchor(edit: $edit, known: ['byAnchor' => $byAnchor, 'number' => $number]);
 
 			$resolved[] = [
 				'index' => (int)$byAnchor[$anchor],
@@ -349,17 +346,16 @@ class PackageCodec {
 	/**
 	 * The edit's anchor, refused when no block carries it.
 	 *
-	 * @param array<string, mixed> $edit     The requested edit.
-	 * @param array<string, int>   $byAnchor The block indexes keyed by anchor.
-	 * @param int                  $number   The edit's place in the set, from 1.
+	 * @param array<string, mixed>                       $edit  The requested edit.
+	 * @param array{byAnchor: array<string, int>, number: int} $known The block indexes keyed by anchor, and the edit's place in the set (from 1).
 	 *
 	 * @return string The anchor.
 	 *
 	 * @throws RuntimeException When no block has this anchor.
 	 */
-	private function knownAnchor(array $edit, array $byAnchor, int $number): string {
+	private function knownAnchor(array $edit, array $known): string {
 		$anchor = (string)($edit['anchor'] ?? '');
-		if (isset($byAnchor[$anchor]) === true) {
+		if (isset($known['byAnchor'][$anchor]) === true) {
 			return $anchor;
 		}
 
@@ -367,7 +363,7 @@ class PackageCodec {
 			sprintf(
 				'Edit %d: anchor "%s" does not match any block in this document. '
 				. 'Anchors are derived from block content, so re-read the document and use current anchors.',
-				$number,
+				$known['number'],
 				$anchor
 			)
 		);
@@ -548,7 +544,7 @@ class PackageCodec {
 			);
 		}
 
-		$replacement = $this->replacementFor(markup: $markup, edit: $edit, format: $format);
+		$replacement = $this->replacementFor(block: ['markup' => $markup, 'format' => $format], edit: $edit);
 
 		return substr_replace($xml, $replacement, $span[0], $span[1]);
 	}//end rewriteSpan()
@@ -556,20 +552,19 @@ class PackageCodec {
 	/**
 	 * The markup that replaces a block for a non-style edit.
 	 *
-	 * @param string                                                           $markup The block markup.
-	 * @param array{action: string, text: string, style: array<string, mixed>} $edit   The edit.
-	 * @param string                                                           $format The package family.
+	 * @param array{markup: string, format: string}                           $block The block markup and the package family.
+	 * @param array{action: string, text: string, style: array<string, mixed>} $edit  The edit.
 	 *
 	 * @return string The replacement markup.
 	 */
-	private function replacementFor(string $markup, array $edit, string $format): string {
+	private function replacementFor(array $block, array $edit): string {
 		if ($edit['action'] === self::ACTION_DELETE) {
 			return '';
 		}
 
-		$text = $this->setText(markup: $markup, text: $edit['text'], format: $format);
+		$text = $this->setText(markup: $block['markup'], text: $edit['text'], format: $block['format']);
 		if ($edit['action'] === self::ACTION_INSERT_AFTER) {
-			return $markup . $text;
+			return $block['markup'] . $text;
 		}
 
 		return $text;
@@ -712,18 +707,11 @@ class PackageCodec {
 			return $this->injectRun(markup: $markup, escaped: $escaped);
 		}
 
+		$texts    = array_fill_keys(array_keys($spans), '');
+		$texts[0] = $escaped;
 		foreach (array_reverse($spans, true) as $ordinal => $span) {
-			$replacement = '';
-			if ($ordinal === 0) {
-				$replacement = $escaped;
-			}
-
-			$markup = substr_replace(
-				$markup,
-				$this->rewriteTextRun(run: substr($markup, $span[0], $span[1]), escaped: $replacement),
-				$span[0],
-				$span[1]
-			);
+			$run    = $this->rewriteTextRun(run: substr($markup, $span[0], $span[1]), escaped: $texts[$ordinal]);
+			$markup = substr_replace($markup, $run, $span[0], $span[1]);
 		}
 
 		return $markup;

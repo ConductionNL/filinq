@@ -94,11 +94,7 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 			return $markup;
 		}
 
-		return $this->mergeParagraphProperties(
-			markup: $markup,
-			properties: $properties,
-			removals: $removals
-		);
+		return $this->mergeParagraphProperties(markup: $markup, change: ['properties' => $properties, 'removals' => $removals]);
 	}//end applyParagraphProperties()
 
 	/**
@@ -184,16 +180,16 @@ class OoxmlBlockStyleCodec implements BlockStyleFamilyCodec {
 	 * and numbering the user set by hand — the class of loss ADR-087 §2 warns
 	 * about, and one no test would notice.
 	 *
-	 * @param string $markup The paragraph markup.
-	 * @param string $properties The properties to merge.
-	 * @param array<string> $removals Element names to remove outright.
+	 * @param string                                             $markup The paragraph markup.
+	 * @param array{properties: string, removals: array<string>} $change The properties to merge and the element names to remove outright.
 	 *
 	 * @return string The rewritten markup.
 	 */
-	private function mergeParagraphProperties(string $markup, string $properties, array $removals = []): string {
+	private function mergeParagraphProperties(string $markup, array $change): string {
+		$properties = $change['properties'];
 		if (preg_match('#<w:pPr>(.*?)</w:pPr>#s', $markup, $matches) === 1) {
 			$existing = $this->dropSameNamed(existing: $matches[1], incoming: $properties);
-			$existing = $this->dropNamed(existing: $existing, names: $removals);
+			$existing = $this->dropNamed(existing: $existing, names: $change['removals']);
 
 			return (string)preg_replace(
 				'#<w:pPr>.*?</w:pPr>#s',

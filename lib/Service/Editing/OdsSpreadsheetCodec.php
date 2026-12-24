@@ -126,7 +126,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 		$cells = [];
 		$rowNumber = 0;
 		foreach ($rows as $row) {
-			array_push($cells, ...$this->repeatedRowCells(sheet: $sheet, row: $row, rowNumber: $rowNumber));
+			array_push($cells, ...$this->repeatedRowCells(at: ['sheet' => $sheet, 'row' => $row], rowNumber: $rowNumber));
 		}
 
 		return $cells;
@@ -137,18 +137,18 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * An empty repeated row ends the run: its remaining repeats are skipped in one step.
 	 *
-	 * @param string             $sheet     The sheet name.
-	 * @param array<int, string> $row       The row match: [whole, attributes, cells].
-	 * @param int                $rowNumber The running row number, advanced by this call.
+	 * @param array{sheet: string, row: array<int, string>} $at        The sheet name and the row match: [whole, attributes, cells].
+	 * @param int                                          $rowNumber The running row number, advanced by this call.
 	 *
 	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
 	 */
-	private function repeatedRowCells(string $sheet, array $row, int &$rowNumber): array {
+	private function repeatedRowCells(array $at, int &$rowNumber): array {
+		$row = $at['row'];
 		$cells = [];
 		$repeat = $this->repeatCount(attributes: $row[1], axis: 'rows');
 		for ($i = 0; $i < $repeat; $i++) {
 			$rowNumber++;
-			$found = $this->rowCells(sheet: $sheet, rowNumber: $rowNumber, row: $row[2]);
+			$found = $this->rowCells(sheet: $at['sheet'], rowNumber: $rowNumber, row: $row[2]);
 			if ($found === []) {
 				$rowNumber += ($repeat - $i - 1);
 				break;
@@ -185,7 +185,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 				'text' => $this->cellText(body: ($match[2] ?? '')),
 				'formula' => $this->cellFormula(attributes: $match[1]),
 			];
-			array_push($cells, ...$this->runCells(sheet: $sheet, rowNumber: $rowNumber, firstColumn: ($column + 1), run: $run));
+			array_push($cells, ...$this->runCells(at: ['sheet' => $sheet, 'rowNumber' => $rowNumber, 'firstColumn' => ($column + 1)], run: $run));
 			$column += $run['repeat'];
 		}
 
@@ -195,14 +195,12 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	/**
 	 * The populated cells one cell element stands for; an empty run yields none.
 	 *
-	 * @param string                                                  $sheet       The sheet name.
-	 * @param int                                                     $rowNumber   The 1-based row number.
-	 * @param int                                                     $firstColumn The 1-based column the run starts at.
-	 * @param array{repeat: int, text: string, formula: string|null} $run         The cell element: repeat count, text, formula.
+	 * @param array{sheet: string, rowNumber: int, firstColumn: int} $at  The sheet name, the 1-based row number and the 1-based column the run starts at.
+	 * @param array{repeat: int, text: string, formula: string|null} $run The cell element: repeat count, text, formula.
 	 *
 	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
 	 */
-	private function runCells(string $sheet, int $rowNumber, int $firstColumn, array $run): array {
+	private function runCells(array $at, array $run): array {
 		if ($run['text'] === '' && $run['formula'] === null) {
 			return [];
 		}
@@ -210,7 +208,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 		$cells = [];
 		for ($i = 0; $i < $run['repeat']; $i++) {
 			$cells[] = [
-				'cell' => $sheet . '!' . $this->columnName(index: ($firstColumn + $i)) . $rowNumber,
+				'cell' => $at['sheet'] . '!' . $this->columnName(index: ($at['firstColumn'] + $i)) . $at['rowNumber'],
 				'value' => html_entity_decode($run['text'], ENT_QUOTES | ENT_HTML5),
 				'formula' => $run['formula'],
 			];
@@ -361,7 +359,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 		$write['row'] = $first;
 
 		if ($repeat === 1 || $write['sheet'] !== $write['targetSheet'] || $offset < 0 || $offset >= $repeat) {
-			return $this->writeWholeRow(row: $row, write: $write, last: ($first + $repeat - 1));
+			return $this->writeWholeRow(row: $row, write: $write);
 		}
 
 		$write['row'] = $write['targetRow'];
@@ -376,12 +374,12 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 * Rewrite a row element that does not hold the target row, then move the counter past it.
 	 *
 	 * @param array<int, string>   $row   The row match: [whole, attributes, cells].
-	 * @param array<string, mixed> $write The write in progress.
-	 * @param int                  $last  The last row number the element stands for.
+	 * @param array<string, mixed> $write The write in progress, with `row` at the first row the element stands for.
 	 *
 	 * @return string The rewritten row.
 	 */
-	private function writeWholeRow(array $row, array &$write, int $last): string {
+	private function writeWholeRow(array $row, array &$write): string {
+		$last = ($write['row'] + $this->repeatCount(attributes: $row[1], axis: 'rows') - 1);
 		$rewritten = $this->writeIntoRowCells(row: $row, write: $write);
 		$write['row'] = $last;
 
@@ -467,7 +465,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 			// column silently rewrites every column it stood for.
 			$write['rewritten'] = true;
 
-			return $this->splitter->split(attributes: $attributes, repeat: $repeat, offset: $i, value: $write['value']);
+			return $this->splitter->split(attributes: $attributes, run: ['repeat' => $repeat, 'offset' => $i, 'value' => $write['value']]);
 		}
 
 		return $match[0];

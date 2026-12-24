@@ -47,27 +47,25 @@ class OdsCellRunSplitter {
 	/**
 	 * Replace one column of a repeated ODS cell, preserving the others.
 	 *
-	 * @param string $attributes The original cell attributes.
-	 * @param int $repeat How many columns the element stood for.
-	 * @param int $offset Which of them is being written.
-	 * @param string $value The escaped literal.
+	 * @param string                                           $attributes The original cell attributes.
+	 * @param array{repeat: int, offset: int, value: string} $run        How many columns the element stood for, which of them is being written, and the escaped literal.
 	 *
 	 * @return string The replacement markup.
 	 *
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
 	 */
-	public function split(string $attributes, int $repeat, int $offset, string $value): string {
+	public function split(string $attributes, array $run): string {
 		$blank = preg_replace('/\s*table:formula="[^"]*"/', '', $attributes);
 		$blank = preg_replace('/\s*table:number-columns-repeated="\d+"/', '', $blank);
 
 		$written = sprintf(
 			'<table:table-cell office:value-type="string"><text:p>%s</text:p></table:table-cell>',
-			$value
+			$run['value']
 		);
 
-		return $this->blankRun(attributes: $blank, count: $offset)
+		return $this->blankRun(attributes: $blank, count: $run['offset'])
 			. $written
-			. $this->blankRun(attributes: $blank, count: ($repeat - $offset - 1));
+			. $this->blankRun(attributes: $blank, count: ($run['repeat'] - $run['offset'] - 1));
 	}//end split()
 
 	/**
