@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Filinq\Service\Support\FeatureToggleReader
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\AppConfigFlag::class)]
 class FeatureToggleReaderTest extends TestCase {
 
 	/**

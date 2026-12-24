@@ -45,6 +45,9 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\Support\SettingsSaveRules
  * @covers \OCA\Filinq\Service\Publication\PublicationRecordRules
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Extraction\UnattendedThresholdSetting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Review\CheckedGateModeRule::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Review\ReviewSettingsRules::class)]
 class RuleClassesTest extends TestCase {
 
 	/**
