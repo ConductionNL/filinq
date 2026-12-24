@@ -70,6 +70,16 @@ use Throwable;
 class SigningTaskListener implements IEventListener {
 
 	/**
+	 * Logged when an enabled position follows one without an approving outcome and signer.
+	 */
+	private const NO_SIGNER_ASKED = 'enabled position follows a position without an approving outcome and signer; no signer is asked';
+
+	/**
+	 * Logged when a completed sequence has a position without an approving outcome and signer.
+	 */
+	private const NO_CHAIN_EVENT = 'completed sequence has a position without an approving outcome and signer; no chain event dispatched';
+
+	/**
 	 * FQN of OR's committed task-transition event, as a string on purpose:
 	 * a cross-app class name is a runtime lookup, and a literal cannot
 	 * accidentally autoload or hard-couple (openregister#3302 mapping).
@@ -209,14 +219,7 @@ class SigningTaskListener implements IEventListener {
 
 		$position = $this->read(subject: $task, getter: 'getSequencePosition');
 		if ($this->isSignersTurn(task: $task, position: $position) === false) {
-			$this->logger->warning(
-				'SigningTaskListener: enabled position follows a position without an approving outcome and signer; no signer is asked',
-				[
-					'sequenceUuid' => $sequenceUuid,
-					'taskUuid' => (string) ($this->read(subject: $task, getter: 'getUuid') ?? ''),
-					'objectUuid' => $objectUuid,
-				]
-			);
+			$this->warnUnsigned(message: self::NO_SIGNER_ASKED, task: $task, taskKey: 'taskUuid', context: compact('sequenceUuid', 'objectUuid'));
 			return;
 		}
 
@@ -399,14 +402,7 @@ class SigningTaskListener implements IEventListener {
 		}
 
 		if ($this->isApprovedByEverySigner(sequenceUuid: $sequenceUuid, finalTask: $finalTask) === false) {
-			$this->logger->warning(
-				'SigningTaskListener: completed sequence has a position without an approving outcome and signer; no chain event dispatched',
-				[
-					'sequenceUuid' => $sequenceUuid,
-					'finalTaskUuid' => (string) ($this->read(subject: $finalTask, getter: 'getUuid') ?? ''),
-					'objectUuid' => $objectUuid,
-				]
-			);
+			$this->warnUnsigned(message: self::NO_CHAIN_EVENT, task: $finalTask, taskKey: 'finalTaskUuid', context: compact('sequenceUuid', 'objectUuid'));
 			return;
 		}
 
@@ -419,6 +415,24 @@ class SigningTaskListener implements IEventListener {
 		);
 
 	}//end handleSequenceCompleted()
+
+	/**
+	 * Log that a position or sequence lacks an approving outcome and signer, so nothing is dispatched.
+	 *
+	 * @param string               $message What was refused.
+	 * @param object               $task    The task the refusal is about.
+	 * @param string               $taskKey The log context key for the task uuid.
+	 * @param array<string, mixed> $context The sequence and object uuids.
+	 *
+	 * @return void
+	 */
+	private function warnUnsigned(string $message, object $task, string $taskKey, array $context): void {
+		$this->logger->warning(
+			'SigningTaskListener: ' . $message,
+			$context + [$taskKey => (string) ($this->read(subject: $task, getter: 'getUuid') ?? '')]
+		);
+
+	}//end warnUnsigned()
 
 	/**
 	 * Whether every position of a sequence was completed with an approving
@@ -526,11 +540,11 @@ class SigningTaskListener implements IEventListener {
 		}
 
 		try {
-			$object = $objectService->find(
+			return $objectService->find(
 				id: $objectUuid,
 				options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
 				_rbac: false
-			);
+			) !== null;
 		} catch (Throwable $e) {
 			// A lookup failure cannot prove ownership: fail closed.
 			$this->logger->warning(
@@ -538,8 +552,6 @@ class SigningTaskListener implements IEventListener {
 			);
 			return false;
 		}
-
-		return $object !== null;
 	}//end isFilinqSequenceTask()
 
 	/**
