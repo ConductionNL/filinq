@@ -370,22 +370,31 @@ class BatchAnonymizationController extends Controller {
 				return new JSONResponse(['error' => $this->l10n->t('Extraction has not started')], 409);
 			}
 
-			$minConfidence = (float)($this->request->getParam('minConfidence', '0.0'));
-			$entities = $this->entityService->consolidateEntities($batch, $minConfidence);
-
-			return new JSONResponse(
-				[
-					'entities' => $entities,
-					'entityCount' => count($entities),
-					'complete' => $batch['status'] === 'review',
-					'filesProcessed' => $this->batchRequest->countProcessedFiles(batch: $batch),
-				]
-			);
+			return new JSONResponse($this->entityListPayload(batch: $batch));
 		} catch (\Throwable $e) {
 			return $this->err(msg: 'Failed to get entities', e: $e);
 		}//end try
 
 	}//end batchEntities()
+
+	/**
+	 * Build the consolidated entity list and progress metadata of a batch.
+	 *
+	 * @param array<string,mixed> $batch The batch whose entities are consolidated.
+	 *
+	 * @return array<string,mixed> Entities, their count, completion flag and processed-file count.
+	 */
+	private function entityListPayload(array $batch): array {
+		$minConfidence = (float)($this->request->getParam('minConfidence', '0.0'));
+		$entities = $this->entityService->consolidateEntities($batch, $minConfidence);
+
+		return [
+			'entities' => $entities,
+			'entityCount' => count($entities),
+			'complete' => $batch['status'] === 'review',
+			'filesProcessed' => $this->batchRequest->countProcessedFiles(batch: $batch),
+		];
+	}//end entityListPayload()
 
 	/**
 	 * Apply the user-approved entity list to every extracted file in a batch.
