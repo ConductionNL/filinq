@@ -106,18 +106,9 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 		];
 		$versionData = $this->withSourceFile(versionData: $versionData, templateState: $templateState);
 
-		$result = $objectService->saveObject(
-			object: $versionData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
-		);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']));
 
-		if (is_object($result) === true
-			&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-		) {
-			return $result->jsonSerialize();
-		}
-
-		return $result;
+		return $this->toArray(row: $objectService->saveObject(object: $versionData, options: $options));
 	}//end createVersion()
 
 	/**
@@ -396,6 +387,23 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 		);
 
 		// Restore the target version's data to the template.
+		return $service->updateTemplateWithoutVersion(id: $templateId, data: self::restoreData(targetVersion: $targetVersion));
+
+	}//end restoreVersion()
+
+	/**
+	 * The template fields a version restores.
+	 *
+	 * Restoring an office version re-points the template at that version's
+	 * source, so text, file and checksum move back together.
+	 *
+	 * @param array<string, mixed> $targetVersion The version to restore to.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 */
+	private static function restoreData(array $targetVersion): array {
 		$restoreData = [
 			'content' => $targetVersion['content'],
 			'name' => $targetVersion['name'],
@@ -403,20 +411,15 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 			'format' => $targetVersion['format'] ?? 'A4',
 			'orientation' => $targetVersion['orientation'] ?? 'P',
 		];
-		// Restoring an office version re-points the template at that version's
-		// source, so text, file and checksum move back together.
 		foreach (['sourceFileId', 'contentHash'] as $sourceField) {
 			if (empty($targetVersion[$sourceField]) === false) {
 				$restoreData[$sourceField] = $targetVersion[$sourceField];
 			}
 		}
 
-		return $service->updateTemplateWithoutVersion(
-			id: $templateId,
-			data: $restoreData
-		);
+		return $restoreData;
 
-	}//end restoreVersion()
+	}//end restoreData()
 
 	/**
 	 * Get two versions for client-side diff comparison
