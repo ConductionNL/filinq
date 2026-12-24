@@ -421,19 +421,32 @@ class IntakeRepository implements IntakeRepositoryInterface {
 				options: $this->saveOptions(uuid: $uuid)
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[IntakeRepository] could not store an intake document',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $e->getMessage()]
-			);
-
-			throw new RuntimeException(
-				message: 'Could not store the intake document: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw $this->writeFailure(uuid: $uuid, error: $e);
 		}//end try
 
 	}//end write()
+
+	/**
+	 * Log a failed intake write and wrap it for the caller.
+	 *
+	 * @param string|null $uuid  The uuid the write was under, or null for a new document.
+	 * @param Throwable   $error The failure.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 */
+	private function writeFailure(?string $uuid, Throwable $error): RuntimeException {
+		$this->logger->error(
+			message: '[IntakeRepository] could not store an intake document',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $error->getMessage()]
+		);
+
+		return new RuntimeException(
+			message: 'Could not store the intake document: ' . $error->getMessage(),
+			code: 0,
+			previous: $error
+		);
+
+	}//end writeFailure()
 
 	/**
 	 * Search intake documents on equality filters.

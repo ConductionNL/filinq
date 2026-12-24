@@ -144,12 +144,7 @@ class IntakeService implements IntakeServiceInterface {
 
 		$this->logger->info(
 			message: '[IntakeService] the channel delivered this document before, keeping the first intake document',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'sourceRef' => $event->getSourceRef(),
-				'uuid' => ($existing['uuid'] ?? ''),
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'sourceRef' => $event->getSourceRef(), 'uuid' => ($existing['uuid'] ?? '')]
 		);
 
 		return $existing;
@@ -417,7 +412,7 @@ class IntakeService implements IntakeServiceInterface {
 
 		$placedAt = $this->filing->placement->place(fileId: (int)($document['file'] ?? 0), register: $register, schema: $schema, id: $id);
 		$document = $this->routingRules->routing->apply(
-			document: $this->markedAssigned(document: $document, assignedTo: $record, placedAt: $placedAt),
+			document: $this->markedAssigned(document: $document, assignment: ['to' => $record, 'placedAt' => $placedAt]),
 			declaringApp: trim((string)($target['declaringApp'] ?? '')),
 			typeReference: trim((string)($target['typeReference'] ?? ''))
 		);
@@ -463,16 +458,16 @@ class IntakeService implements IntakeServiceInterface {
 	/**
 	 * The document marked assigned: where to, by whom, when, and where its file now sits.
 	 *
-	 * @param array<string, mixed>  $document   The waiting document.
-	 * @param array<string, string> $assignedTo The record, as register, schema and id.
-	 * @param string|null           $placedAt   The file's new path, or null when it did not move.
+	 * @param array<string, mixed>                                $document   The waiting document.
+	 * @param array{to: array<string, string>, placedAt: string|null} $assignment The record, as register, schema and id, and the file's new path (null when it did not move).
 	 *
 	 * @return array<string, mixed> The assigned document.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
 	 */
-	private function markedAssigned(array $document, array $assignedTo, ?string $placedAt): array {
-		$document['assignedTo'] = $assignedTo;
+	private function markedAssigned(array $document, array $assignment): array {
+		$placedAt = $assignment['placedAt'];
+		$document['assignedTo'] = $assignment['to'];
 		$document['assignedBy'] = $this->currentUserId();
 		$document['assignedAt'] = $this->now();
 		$document['status'] = IntakeRepository::STATUS_ASSIGNED;

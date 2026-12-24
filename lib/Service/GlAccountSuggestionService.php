@@ -188,9 +188,7 @@ class GlAccountSuggestionService implements GlAccountSuggestionServiceInterface 
 		}
 
 		$booking = $this->correctionRow(
-			resolved: $resolved,
-			extraction: $extraction,
-			extractionId: $extractionId,
+			source: ['resolved' => $resolved, 'extraction' => $extraction, 'extractionId' => $extractionId],
 			account: [$accountCode, $accountLabel]
 		);
 
@@ -210,23 +208,21 @@ class GlAccountSuggestionService implements GlAccountSuggestionServiceInterface 
 	/**
 	 * The booking object a correction is stored as.
 	 *
-	 * @param array                        $resolved     The supplier identity and its type.
-	 * @param array                        $extraction   The extraction the correction is for.
-	 * @param string                       $extractionId The extraction id.
-	 * @param array{0: string, 1: ?string} $account      The account code and label.
+	 * @param array{resolved: array, extraction: array, extractionId: string} $source  The supplier identity and its type, the extraction the correction is for, and its id.
+	 * @param array{0: string, 1: ?string}                                    $account The account code and label.
 	 *
 	 * @return array<string, mixed> The booking.
 	 */
-	private function correctionRow(array $resolved, array $extraction, string $extractionId, array $account): array {
+	private function correctionRow(array $source, array $account): array {
 		return [
-			'supplierIdentity' => $resolved['identity'],
-			'identityType' => $resolved['identityType'],
+			'supplierIdentity' => $source['resolved']['identity'],
+			'identityType' => $source['resolved']['identityType'],
 			'accountCode' => $account[0],
 			'accountLabel' => $account[1],
 			'bookedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			'source' => 'correction',
-			'extractionId' => $extractionId,
-			'sourceApp' => (string)($extraction['sourceApp'] ?? ''),
+			'extractionId' => $source['extractionId'],
+			'sourceApp' => (string)($source['extraction']['sourceApp'] ?? ''),
 		];
 
 	}//end correctionRow()

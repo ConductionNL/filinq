@@ -247,7 +247,7 @@ class GrondslagenPdfWriter {
 
 		try {
 			$folder = $this->outputFolder(dossierFolder: $folder);
-			$existing = $this->refreshExisting(folder: $folder, name: $name, pdfBytes: $pdfBytes);
+			$existing = $this->refreshExisting(folder: $folder, summary: ['name' => $name, 'pdfBytes' => $pdfBytes]);
 			if ($existing !== null) {
 				return $existing;
 			}
@@ -269,20 +269,19 @@ class GrondslagenPdfWriter {
 	/**
 	 * Overwrite the summary already in the folder, when there is one and it may still change.
 	 *
-	 * @param Folder $folder   The output folder.
-	 * @param string $name     The summary's file name.
-	 * @param string $pdfBytes The new summary bytes.
+	 * @param Folder                                $folder  The output folder.
+	 * @param array{name: string, pdfBytes: string} $summary The summary's file name and its new bytes.
 	 *
 	 * @return File|null The refreshed file, null when the folder has none.
 	 *
 	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
 	 */
-	private function refreshExisting(Folder $folder, string $name, string $pdfBytes): ?File {
-		if ($folder->nodeExists($name) === false) {
+	private function refreshExisting(Folder $folder, array $summary): ?File {
+		if ($folder->nodeExists($summary['name']) === false) {
 			return null;
 		}
 
-		$existing = $folder->get($name);
+		$existing = $folder->get($summary['name']);
 		if (($existing instanceof File) === false) {
 			return null;
 		}
@@ -291,7 +290,7 @@ class GrondslagenPdfWriter {
 			fileId: $existing->getId(),
 			action: 'refresh this grondslagen report'
 		);
-		$existing->putContent($pdfBytes);
+		$existing->putContent($summary['pdfBytes']);
 
 		return $existing;
 
