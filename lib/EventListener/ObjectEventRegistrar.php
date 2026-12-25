@@ -113,13 +113,6 @@ class ObjectEventRegistrar {
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
 	public function register(IRegistrationContext $context): void {
-		// The intake inbox listens to its own event. A channel says a document
-		// arrived; only this app turns that into a document waiting for a clerk.
-		$context->registerEventListener(
-			'OCA\\Filinq\\Event\\IntakeDocumentReceivedEvent',
-			'OCA\\Filinq\\EventListener\\IntakeDocumentReceivedListener'
-		);
-
 		// Register event listeners for OpenRegister events.
 		// When documents are created/updated/deleted in OpenRegister,
 		// Filinq will enrich metadata and manage consent tracking.
@@ -127,14 +120,7 @@ class ObjectEventRegistrar {
 		$context->registerEventListener(ObjectUpdatedEvent::class, FilinqEventListener::class);
 
 		$this->registerPreWriteGuards(context: $context);
-
-		// A saved intake document is acknowledged to its sender after the save,
-		// never inside receive() (intake-acknowledge-and-stamp D2). Named by
-		// string, like the listeners below, to keep this class's coupling.
-		$context->registerEventListener(
-			ObjectCreatedEvent::class,
-			'OCA\Filinq\EventListener\IntakeArrivalFollowUpListener'
-		);
+		$this->registerIntakeListeners(context: $context);
 
 		$this->registerDeleteListeners(context: $context);
 
@@ -164,6 +150,32 @@ class ObjectEventRegistrar {
 		);
 
 	}//end register()
+
+	/**
+	 * The intake listeners: a received document becomes one waiting for a clerk, and a saved one is acknowledged.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 */
+	private function registerIntakeListeners(IRegistrationContext $context): void {
+		// The intake inbox listens to its own event. A channel says a document
+		// arrived; only this app turns that into a document waiting for a clerk.
+		$context->registerEventListener(
+			'OCA\\Filinq\\Event\\IntakeDocumentReceivedEvent',
+			'OCA\\Filinq\\EventListener\\IntakeDocumentReceivedListener'
+		);
+		// A saved intake document is acknowledged to its sender after the save,
+		// never inside receive() (intake-acknowledge-and-stamp D2). Named by
+		// string, like the listeners below, to keep this class's coupling.
+		$context->registerEventListener(
+			ObjectCreatedEvent::class,
+			'OCA\Filinq\EventListener\IntakeArrivalFollowUpListener'
+		);
+
+	}//end registerIntakeListeners()
 
 	/**
 	 * The listeners on OpenRegister's delete event: metadata cleanup, the pseudonym key and offline publications.
@@ -220,6 +232,20 @@ class ObjectEventRegistrar {
 			\OCA\OpenRegister\Event\ObjectUpdatingEvent::class,
 			'OCA\\Filinq\\EventListener\\ManagedHuisstijlWriteGuard'
 		);
+		$this->registerCreateGuards(context: $context);
+
+	}//end registerPreWriteGuards()
+
+	/**
+	 * The pre-write listeners that refuse a new Woo ground on `base` and complete a contract's notice deadline.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 */
+	private function registerCreateGuards(IRegistrationContext $context): void {
 		// Grondslagen-read-from-dossiq: a new Woo ground on `base` is refused;
 		// the Woo grounds come from dossiq's list.
 		$context->registerEventListener(
@@ -235,7 +261,7 @@ class ObjectEventRegistrar {
 			);
 		}
 
-	}//end registerPreWriteGuards()
+	}//end registerCreateGuards()
 
 	/**
 	 * A prohibition or standing consent written or deleted in filinq is kept in
@@ -388,31 +414,32 @@ class ObjectEventRegistrar {
 			return;
 		}
 
-		$this->registerUnfiltered(dispatcher: $dispatcher, event: $event, listener: $listener, appName: $scope['appName']);
+		$this->registerUnfiltered(
+			dispatcher: $dispatcher,
+			binding: ['event' => $event, 'listener' => $listener, 'appName' => $scope['appName']]
+		);
 
 	}//end registerFilteredObjectListener()
 
 	/**
 	 * Register a listener without the register and schema narrowing, and say so in the log.
 	 *
-	 * @param IEventDispatcher $dispatcher The event dispatcher.
-	 * @param string           $event      The event class.
-	 * @param string           $listener   The listener service.
-	 * @param string           $appName    The app name for the log context.
+	 * @param IEventDispatcher      $dispatcher The event dispatcher.
+	 * @param array<string, string> $binding    The `event` class, the `listener` service and the `appName` for the log context.
 	 *
 	 * @return void
 	 */
-	private function registerUnfiltered(IEventDispatcher $dispatcher, string $event, string $listener, string $appName): void {
+	private function registerUnfiltered(IEventDispatcher $dispatcher, array $binding): void {
 		// Loud on purpose. This fallback is correct but UNFILTERED, and while it
 		// was silent it was indistinguishable from a working narrowing.
 		$this->logger?->warning(
-			'OpenRegister ObjectEventSubscription unavailable: ' . $listener
-			. ' fell back to an UNFILTERED registration for ' . $event
+			'OpenRegister ObjectEventSubscription unavailable: ' . $binding['listener']
+			. ' fell back to an UNFILTERED registration for ' . $binding['event']
 			. ' and will be invoked on every object write instance-wide.',
-			['app' => $appName]
+			['app' => $binding['appName']]
 		);
 
-		$dispatcher->addServiceListener($event, $listener);
+		$dispatcher->addServiceListener($binding['event'], $binding['listener']);
 
 	}//end registerUnfiltered()
 }//end class

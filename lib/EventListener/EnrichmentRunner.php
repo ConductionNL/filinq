@@ -162,7 +162,7 @@ class EnrichmentRunner {
 		$logger = $services->logger;
 		$objectId = $object->getUuid();
 
-		$this->logProcessing(object: $object, logger: $logger, logContext: $logContext);
+		$logger->info('Filinq: Processing ' . $logContext, $this->processingContext(object: $object));
 
 		$this->classify(object: $object, logger: $logger);
 
@@ -189,21 +189,16 @@ class EnrichmentRunner {
 	}//end enrichObject()
 
 	/**
-	 * Log that an object is being processed.
+	 * The log context of an object being processed: its id, schema and register.
 	 *
-	 * @param mixed           $object     The OpenRegister object
-	 * @param LoggerInterface $logger     The logger
-	 * @param string          $logContext Context string for logging
+	 * @param mixed $object The OpenRegister object
 	 *
-	 * @return void
+	 * @return array<string, mixed> The log context.
 	 */
-	private function logProcessing(mixed $object, LoggerInterface $logger, string $logContext): void {
-		$logger->info(
-			'Filinq: Processing ' . $logContext,
-			['objectId' => $object->getUuid(), 'schemaId' => $object->getSchema(), 'registerId' => $object->getRegister()]
-		);
+	private function processingContext(mixed $object): array {
+		return ['objectId' => $object->getUuid(), 'schemaId' => $object->getSchema(), 'registerId' => $object->getRegister()];
 
-	}//end logProcessing()
+	}//end processingContext()
 
 	/**
 	 * Enhance an object's metadata and write it back as a system operation.
