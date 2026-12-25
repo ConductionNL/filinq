@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Detection;
 
+use Closure;
 use DateTime;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
@@ -168,7 +169,10 @@ class DetectionCatalogue {
 
 		self::deleteLlmRelations(relationMapper: $relationMapper, fileId: $fileId);
 
-		$rows = $this->relationRows(fileId: $fileId, entities: $entities, entityMapper: $entityMapper);
+		$rows = self::relationRows(
+			entities: $entities,
+			linkOf: $this->linker(fileId: $fileId, entityMapper: $entityMapper)
+		);
 		if ($rows !== []) {
 			$relationMapper->insertBatch(rows: $rows);
 		}
@@ -177,42 +181,54 @@ class DetectionCatalogue {
 	}//end replace()
 
 	/**
-	 * The `llm` relation rows of these entities; one OpenRegister entity per distinct type and value.
+	 * The link part of an entity's `llm` relation row: its OpenRegister entity and the file.
 	 *
-	 * @param int                              $fileId       The file.
-	 * @param array<int, array<string, mixed>> $entities     Mapped entities.
-	 * @param mixed                            $entityMapper OpenRegister's GdprEntityMapper.
+	 * The returned closure looks up or creates one OpenRegister entity per distinct type and value,
+	 * and remembers it for the entities that follow.
 	 *
-	 * @return array<int, array<string, mixed>> The rows.
+	 * @param int   $fileId       The file.
+	 * @param mixed $entityMapper OpenRegister's GdprEntityMapper.
+	 *
+	 * @return Closure(array<string, mixed>): array<string, mixed> The entity's `entityId` and `fileId`.
 	 */
-	private function relationRows(int $fileId, array $entities, mixed $entityMapper): array {
-		$rows = [];
-		$ids  = [];
-		foreach ($entities as $entity) {
-			$key = $entity['type']."\0".$entity['value'];
-			if (isset($ids[$key]) === false) {
-				$ids[$key] = $this->entityId(entity: $entity, entityMapper: $entityMapper);
-			}
+	private function linker(int $fileId, mixed $entityMapper): Closure {
+		$ids = [];
+		return function (array $entity) use ($fileId, $entityMapper, &$ids): array {
+			$key         = $entity['type']."\0".$entity['value'];
+			$ids[$key] ??= $this->entityId(entity: $entity, entityMapper: $entityMapper);
 
-			$rows[] = self::relationRow(entity: $entity, entityId: $ids[$key], fileId: $fileId);
-		}
+			return ['entityId' => $ids[$key], 'fileId' => $fileId];
+		};
+	}//end linker()
 
-		return $rows;
+	/**
+	 * The `llm` relation rows of these entities, in their order.
+	 *
+	 * @param array<int, array<string, mixed>> $entities Mapped entities.
+	 * @param Closure                          $linkOf   The linker() of the file.
+	 *
+	 * @return list<array<string, mixed>> The rows.
+	 */
+	private static function relationRows(array $entities, Closure $linkOf): array {
+		return array_values(
+			array_map(
+				static fn (array $entity): array => self::relationRow(link: $linkOf($entity), entity: $entity),
+				$entities
+			)
+		);
 	}//end relationRows()
 
 	/**
 	 * One `llm` relation row.
 	 *
-	 * @param array<string, mixed> $entity   The mapped entity.
-	 * @param mixed                $entityId The id of its OpenRegister entity.
-	 * @param int                  $fileId   The file.
+	 * @param array<string, mixed> $link   The row's `entityId` and `fileId`, from linker().
+	 * @param array<string, mixed> $entity The mapped entity.
 	 *
 	 * @return array<string, mixed> The row.
 	 */
-	private static function relationRow(array $entity, mixed $entityId, int $fileId): array {
+	private static function relationRow(array $link, array $entity): array {
 		return [
-			'entityId'          => $entityId,
-			'fileId'            => $fileId,
+			...$link,
 			'chunkId'           => $entity['chunkId'],
 			'positionStart'     => $entity['positionStart'],
 			'positionEnd'       => $entity['positionEnd'],
