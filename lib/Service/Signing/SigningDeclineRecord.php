@@ -55,60 +55,74 @@ class SigningDeclineRecord {
 	 *
 	 * The same identity gate as sign() (REQ-DDSIR-003) runs before any write.
 	 *
-	 * @param SigningAct           $act    The decline act
-	 * @param array<string, mixed> $signer The authorised signer record
-	 * @param string               $reason The decline reason
+	 * @param SigningAct           $act     The decline act
+	 * @param array<string, mixed> $decline The authorised `signer` record and the decline `reason`
 	 *
 	 * @return array<string, mixed> The signer record to save
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
-	public function declineSigner(SigningAct $act, array $signer, string $reason): array {
-		$signer['identityEvidence'] = $this->guards->assuranceGate->evidenceForAct(
-			request: $act->request + ['id' => $act->requestId],
-			signer: $signer + ['id' => $act->signerId],
-			verifiedActor: $act->verifiedActor,
-			actorUserId: $act->actor['userId'],
-			now: $act->now
-		)->toArray();
+	public function declineSigner(SigningAct $act, array $decline): array {
+		$signer = $decline['signer'];
+		$signer['identityEvidence'] = $this->guards->evidenceFor(act: $act, signer: $signer);
 
 		$signer['status'] = 'DECLINED';
-		$signer['declineReason'] = $reason;
+		$signer['declineReason'] = $decline['reason'];
 		return $signer;
 	}//end declineSigner()
 
 	/**
 	 * Write the DECLINED audit entry.
 	 *
-	 * @param SigningAct           $act              The decline act
-	 * @param string               $reason           The decline reason
-	 * @param array<string, mixed> $identityEvidence The identity evidence recorded on the signer
+	 * @param SigningAct           $act      The decline act
+	 * @param array<string, mixed> $declined The decline `reason` and the `identityEvidence` recorded on the signer
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
-	public function logDeclined(SigningAct $act, string $reason, array $identityEvidence): void {
+	public function logDeclined(SigningAct $act, array $declined): void {
 		$metadata = $this->actorResolver->actorAuditMetadata(verifiedActor: $act->verifiedActor);
-		$metadata['reason'] = $reason;
-		$metadata['identityEvidence'] = $identityEvidence;
+		$metadata['reason'] = $declined['reason'];
+		$metadata['identityEvidence'] = $declined['identityEvidence'];
 
-		$this->outputs->auditService->logEvent(
-			event: new SigningAuditEvent(
-				request: new SigningAuditSubject(
-					id: $act->requestId,
-					signatureLevel: $act->request['signatureLevel'] ?? 'SES',
-					provider: $act->request['provider'] ?? 'native'
-				),
-				action: 'DECLINED',
-				actor: new SigningAuditActor(
-					userId: $act->actor['userId'],
-					displayName: $act->actor['displayName'],
-					ipAddress: $this->actorResolver->getClientIp()
-				),
-				metadata: $metadata
-			)
-		);
+		$this->outputs->auditService->logEvent(event: $this->declinedEvent(act: $act, metadata: $metadata));
 	}//end logDeclined()
+
+	/**
+	 * The DECLINED audit event for an act.
+	 *
+	 * @param SigningAct           $act      The decline act
+	 * @param array<string, mixed> $metadata The audit metadata
+	 *
+	 * @return SigningAuditEvent The event
+	 */
+	private function declinedEvent(SigningAct $act, array $metadata): SigningAuditEvent {
+		return new SigningAuditEvent(
+			request: new SigningAuditSubject(
+				id: $act->requestId,
+				signatureLevel: $act->request['signatureLevel'] ?? 'SES',
+				provider: $act->request['provider'] ?? 'native'
+			),
+			action: 'DECLINED',
+			actor: $this->decliner(act: $act),
+			metadata: $metadata
+		);
+	}//end declinedEvent()
+
+	/**
+	 * Who declined, with the client address they declined from.
+	 *
+	 * @param SigningAct $act The decline act
+	 *
+	 * @return SigningAuditActor The actor
+	 */
+	private function decliner(SigningAct $act): SigningAuditActor {
+		return new SigningAuditActor(
+			userId: $act->actor['userId'],
+			displayName: $act->actor['displayName'],
+			ipAddress: $this->actorResolver->getClientIp()
+		);
+	}//end decliner()
 
 }//end class

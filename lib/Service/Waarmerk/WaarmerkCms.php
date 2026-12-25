@@ -139,17 +139,13 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 	 * a temp-file unlink is best-effort cleanup.
 	 */
 	private function verifiedSigner(string $hash, string $der): ?string {
-		$content = $this->tempFile(content: $hash);
-		$signature = $this->tempFile(content: $der);
-		$signers = $this->tempFile(content: '');
+		$paths = ['content' => $this->tempFile(content: $hash), 'signature' => $this->tempFile(content: $der), 'signers' => $this->tempFile(content: '')];
 		try {
-			$valid = @openssl_cms_verify($content, self::VERIFY_FLAGS, $signers, [], null, null, null, $signature, OPENSSL_ENCODING_DER);
-			$signerPem = (string) file_get_contents($signers);
+			$valid = $this->cmsVerifies(paths: $paths);
+			$signerPem = (string) file_get_contents($paths['signers']);
 		} finally {
 			$this->drainErrors();
-			@unlink($content);
-			@unlink($signature);
-			@unlink($signers);
+			array_map(static fn (string $path): bool => @unlink($path), $paths);
 		}
 
 		if ($valid !== true || $signerPem === '') {
@@ -159,6 +155,31 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 		return $signerPem;
 
 	}//end verifiedSigner()
+
+	/**
+	 * Whether OpenSSL verifies the detached CMS signature, writing the signer certificates to a file.
+	 *
+	 * @param array<string, string> $paths The temporary files: `content`, `signature` and `signers`.
+	 *
+	 * @return bool True when the signature verifies.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) OpenSSL reports failure through the return value.
+	 */
+	private function cmsVerifies(array $paths): bool {
+		$valid = @openssl_cms_verify(
+			$paths['content'],
+			self::VERIFY_FLAGS,
+			$paths['signers'],
+			[],
+			null,
+			null,
+			null,
+			$paths['signature'],
+			OPENSSL_ENCODING_DER
+		);
+
+		return $valid === true;
+	}//end cmsVerifies()
 
 	/**
 	 * A temporary file holding some bytes.

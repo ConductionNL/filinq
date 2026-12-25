@@ -102,7 +102,7 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 
 		$concluded = 0;
 		foreach (['PENDING', 'IN_PROGRESS'] as $status) {
-			foreach ($this->requestsWith(objects: $objects, binding: $binding, status: $status) as $result) {
+			foreach ($this->requestsWith(store: ['objects' => $objects, 'binding' => $binding], status: $status) as $result) {
 				$concluded += $this->syncOne(
 					request: $this->toArray(result: $result),
 					run: ['provider' => $provider, 'objects' => $objects, 'binding' => $binding]
@@ -117,15 +117,14 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 	/**
 	 * The signing requests in one status.
 	 *
-	 * @param object               $objects The OpenRegister object service.
-	 * @param array<string, mixed> $binding The register and schema of the signing requests.
-	 * @param string               $status  The status to read.
+	 * @param array<string, mixed> $store  The OpenRegister object service (`objects`) and the register and schema of the signing requests (`binding`).
+	 * @param string               $status The status to read.
 	 *
 	 * @return iterable<mixed>
 	 */
-	private function requestsWith(object $objects, array $binding, string $status): iterable {
-		return $objects->findAll(
-			['filters' => ['register' => $binding['register'], 'schema' => $binding['schema'], 'status' => $status]],
+	private function requestsWith(array $store, string $status): iterable {
+		return $store['objects']->findAll(
+			['filters' => ['register' => $store['binding']['register'], 'schema' => $store['binding']['schema'], 'status' => $status]],
 			_rbac: false
 		);
 	}//end requestsWith()
@@ -173,7 +172,7 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 		$metadata = ['externalId' => $request['externalId'], 'libresignSigners' => $state['signers']];
 
 		if ($state['status'] === 'CANCELLED') {
-			$this->cancel(request: $request, objects: $objects, binding: $binding, metadata: $metadata);
+			$this->cancel(request: $request, conclusion: ['objects' => $objects, 'binding' => $binding, 'metadata' => $metadata]);
 			return 1;
 		}
 
@@ -184,13 +183,13 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 		// The declared lifecycle only reaches COMPLETED from IN_PROGRESS.
 		if ($request['status'] === 'PENDING') {
 			$request['status'] = 'IN_PROGRESS';
-			$request = $this->persist(request: $request, objects: $objects, binding: $binding);
+			$request = $this->persist(request: $request, store: ['objects' => $objects, 'binding' => $binding]);
 		}
 
 		$reference = $this->producer->produce(request: $request);
 		$request['status'] = 'COMPLETED';
 		$request['signedDocumentRef'] = $reference;
-		$this->persist(request: $request, objects: $objects, binding: $binding);
+		$this->persist(request: $request, store: ['objects' => $objects, 'binding' => $binding]);
 		$this->record(request: $request, action: 'COMPLETED', metadata: $metadata);
 		$this->emitter->emitIfDelegated(request: $request, status: 'signed', signedDocumentRef: $reference);
 
@@ -201,17 +200,16 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 	/**
 	 * Save a request to its register and schema.
 	 *
-	 * @param array<string, mixed>                    $request  The request to save
-	 * @param object                                  $objects  OpenRegister's object service
-	 * @param array{register: string, schema: string} $binding  Where requests are kept
+	 * @param array<string, mixed> $request The request to save
+	 * @param array<string, mixed> $store   OpenRegister's object service (`objects`) and where requests are kept (`binding`)
 	 *
 	 * @return array<string, mixed> The saved request.
 	 */
-	private function persist(array $request, object $objects, array $binding): array {
+	private function persist(array $request, array $store): array {
 		return $this->toArray(
-			result: $objects->saveObject(
+			result: $store['objects']->saveObject(
 				object: $request,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $store['binding']['register'], schema: $store['binding']['schema'])),
 				_rbac: false
 			)
 		);
@@ -221,21 +219,15 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 	/**
 	 * Mark a request LibreSign cancelled as CANCELLED, record it and tell its delegate.
 	 *
-	 * @param array<string, mixed>                    $request  The open request
-	 * @param object                                  $objects  OpenRegister's object service
-	 * @param array{register: string, schema: string} $binding  Where requests are kept
-	 * @param array<string, mixed>                    $metadata The audit metadata
+	 * @param array<string, mixed> $request    The open request
+	 * @param array<string, mixed> $conclusion OpenRegister's object service (`objects`), where requests are kept (`binding`) and the audit `metadata`
 	 *
 	 * @return void
 	 */
-	private function cancel(array $request, object $objects, array $binding, array $metadata): void {
+	private function cancel(array $request, array $conclusion): void {
 		$request['status'] = 'CANCELLED';
-		$objects->saveObject(
-			object: $request,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $binding['register'], schema: $binding['schema'])),
-			_rbac: false
-		);
-		$this->record(request: $request, action: 'CANCELLED', metadata: $metadata);
+		$this->persist(request: $request, store: ['objects' => $conclusion['objects'], 'binding' => $conclusion['binding']]);
+		$this->record(request: $request, action: 'CANCELLED', metadata: $conclusion['metadata']);
 		$this->emitter->emitIfDelegated(request: $request, status: 'cancelled');
 
 	}//end cancel()

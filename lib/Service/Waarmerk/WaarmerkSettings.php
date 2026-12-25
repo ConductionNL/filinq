@@ -208,7 +208,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 
 		$localKey = trim((string) ($input['localKey'] ?? ''));
 		if ($localKey !== '') {
-			$this->checkLocalKey(localKey: $localKey, custody: $custody, certificate: $certificate);
+			$this->checkLocalKey(localKey: $localKey, held: ['custody' => $custody, 'certificate' => $certificate]);
 		}
 
 		if ($certificate !== null) {
@@ -289,9 +289,8 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	/**
 	 * Refuse a local key without local custody and a certificate, or one that does not belong to the certificate.
 	 *
-	 * @param string                   $localKey    The uploaded private key (PEM).
-	 * @param string                   $custody     The custody being saved.
-	 * @param WaarmerkCertificate|null $certificate The certificate being saved.
+	 * @param string               $localKey The uploaded private key (PEM).
+	 * @param array<string, mixed> $held     The `custody` being saved and the `certificate` being saved (a WaarmerkCertificate or null).
 	 *
 	 * @return void
 	 *
@@ -302,7 +301,8 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 *
 	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
 	 */
-	private function checkLocalKey(string $localKey, string $custody, ?WaarmerkCertificate $certificate): void {
+	private function checkLocalKey(string $localKey, array $held): void {
+		['custody' => $custody, 'certificate' => $certificate] = $held;
 		if ($custody !== self::CUSTODY_LOCAL || $certificate === null) {
 			throw new WaarmerkRefusedException(message: 'A local key needs local custody and a certificate', status: 400);
 		}

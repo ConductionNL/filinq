@@ -83,9 +83,8 @@ class SigningRecordSteps {
 	/**
 	 * Authorise the accepting recipient and refuse a recipient who signs.
 	 *
-	 * @param array<int, string>        $target        The request id and signer id
-	 * @param array<string, mixed>|null $verifiedActor The portal assertion, if any
-	 * @param string                    $actorUserId   The acting Nextcloud user
+	 * @param array<int, string>   $target The request id and signer id
+	 * @param array<string, mixed> $actor  The portal assertion, if any (`verifiedActor`), and the acting Nextcloud user (`actorUserId`)
 	 *
 	 * @return array<string, mixed> The authorised recipient
 	 *
@@ -95,14 +94,14 @@ class SigningRecordSteps {
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
-	public function loadAcceptingSigner(array $target, ?array $verifiedActor, string $actorUserId): array {
+	public function loadAcceptingSigner(array $target, array $actor): array {
 		// Fails closed before anything is read when the signer register is not configured.
 		(new SigningRecordReader(settingsService: $this->settingsService))->signerBinding();
 		$signer = $this->actorResolver->loadAuthorisedSigner(
 			requestId: $target[0],
 			signerId: $target[1],
-			verifiedActor: $verifiedActor,
-			actorUserId: $actorUserId,
+			verifiedActor: $actor['verifiedActor'],
+			actorUserId: $actor['actorUserId'],
 			action: 'accept'
 		);
 		if (RecipientRole::accepts(recipient: $signer) === false) {
@@ -183,13 +182,7 @@ class SigningRecordSteps {
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
 	public function takeEvidence(SigningAct $act, array $signer): array {
-		$signer['identityEvidence'] = $this->guards->assuranceGate->evidenceForAct(
-			request: $act->request + ['id' => $act->requestId],
-			signer: $signer + ['id' => $act->signerId],
-			verifiedActor: $act->verifiedActor,
-			actorUserId: $act->actor['userId'],
-			now: $act->now
-		)->toArray();
+		$signer['identityEvidence'] = $this->guards->evidenceFor(act: $act, signer: $signer);
 		$consent = $this->guards->consentGuard->guardSigningAct(
 			requestId: $act->requestId,
 			request: $act->request,
@@ -207,14 +200,15 @@ class SigningRecordSteps {
 	 * signer's mandate applies.
 	 *
 	 * @param array<string, mixed> $request The request
-	 * @param array<string, mixed> $act     The sign act: verifiedActor and onBehalfOf
-	 * @param array<int, string>   $users   The acting user, then the signer's user (the delegator when delegated)
+	 * @param array<string, mixed> $act     The sign act: verifiedActor, onBehalfOf and `users`: the acting user,
+	 *                                    then the signer's user (the delegator when delegated)
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
-	public function assertMayAct(array $request, array $act, array $users): void {
+	public function assertMayAct(array $request, array $act): void {
+		$users = $act['users'];
 		$acting = ['onBehalfOf' => $act['onBehalfOf'], 'actorUserId' => $users[0]];
 		(new SigningDelegation(guards: $this->guards))->assertCoversType(acting: $acting, request: $request);
 		if ($this->guards->mandateService !== null && $act['verifiedActor'] === null) {

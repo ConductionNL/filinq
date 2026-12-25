@@ -124,7 +124,7 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 		}
 
 		if ($this->requests->isValidTransition(currentStatus: $status, newStatus: 'CANCELLED') === false) {
-			$this->refuseFinalState(uid: $uid, requestId: $requestId, status: $status);
+			$this->refuseFinalState(by: ['uid' => $uid, 'requestId' => $requestId], status: $status);
 		}
 
 		$this->withdrawAtProvider(uid: $uid, requestId: $requestId, request: $request);
@@ -143,9 +143,8 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 	/**
 	 * Record and refuse a withdrawal of a request whose state no longer allows it.
 	 *
-	 * @param string $uid       The acting user id.
-	 * @param string $requestId The signing request id.
-	 * @param string $status    The request's status, upper case.
+	 * @param array<string, string> $by     The acting user id (`uid`) and the signing request id (`requestId`).
+	 * @param string                $status The request's status, upper case.
 	 *
 	 * @return never
 	 *
@@ -153,8 +152,8 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
 	 */
-	private function refuseFinalState(string $uid, string $requestId, string $status): never {
-		$this->recordAttempt(uid: $uid, requestId: $requestId, outcome: 'refused-final-state', detail: $status);
+	private function refuseFinalState(array $by, string $status): never {
+		$this->recordAttempt(uid: $by['uid'], requestId: $by['requestId'], outcome: 'refused-final-state', detail: $status);
 		$state = 'is ' . strtolower($status);
 		if ($status === '') {
 			$state = 'has no status';
@@ -274,7 +273,7 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 			);
 			throw $e;
 		} catch (Throwable $e) {
-			throw $this->failedWithdrawal(uid: $uid, requestId: $requestId, cause: $e);
+			throw $this->failedWithdrawal(by: ['uid' => $uid, 'requestId' => $requestId], cause: $e);
 		}//end try
 
 	}//end withdrawAtProvider()
@@ -286,14 +285,13 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 	 * request still live" is the record that stops someone later concluding the
 	 * document was withdrawn when it was not.
 	 *
-	 * @param string $uid The acting user id.
-	 * @param string $requestId The request record id.
-	 * @param Throwable $cause What the provider raised.
+	 * @param array<string, string> $by    The acting user id (`uid`) and the request record id (`requestId`).
+	 * @param Throwable             $cause What the provider raised.
 	 *
 	 * @return RuntimeException The exception to throw.
 	 */
-	private function failedWithdrawal(string $uid, string $requestId, Throwable $cause): RuntimeException {
-		$this->recordAttempt(uid: $uid, requestId: $requestId, outcome: 'failed', detail: $cause->getMessage());
+	private function failedWithdrawal(array $by, Throwable $cause): RuntimeException {
+		$this->recordAttempt(uid: $by['uid'], requestId: $by['requestId'], outcome: 'failed', detail: $cause->getMessage());
 
 		return new RuntimeException(
 			'The signing request could not be withdrawn: ' . $cause->getMessage()

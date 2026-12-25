@@ -27,6 +27,7 @@ namespace OCA\Filinq\Service\Support;
 
 use OCA\Filinq\Service\SignerAuth\SigningAssuranceGate;
 use OCA\Filinq\Service\Signing\GuardianConsentGuard;
+use OCA\Filinq\Service\Signing\SigningAct;
 use OCA\Filinq\Service\Signing\SigningDelegationService;
 use OCA\Filinq\Service\SigningMandateService;
 use OCA\Filinq\Service\SigningRequestValidator;
@@ -71,4 +72,26 @@ final class SigningGuards {
 	) {
 
 	}//end __construct()
+
+	/**
+	 * The identity evidence a signing act rests on, as it is stored on the signer.
+	 *
+	 * @param SigningAct           $act    The act being performed
+	 * @param array<string, mixed> $signer The signer record
+	 *
+	 * @return array<string, mixed> The evidence
+	 *
+	 * @throws \OCA\Filinq\Service\SignerAuth\StepUpRequiredException With code 403 when the evidence does not carry the act.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	public function evidenceFor(SigningAct $act, array $signer): array {
+		return $this->assuranceGate->evidenceForAct(
+			request: $act->request + ['id' => $act->requestId],
+			signer: $signer + ['id' => $act->signerId],
+			verifiedActor: $act->verifiedActor,
+			actorUserId: $act->actor['userId'],
+			now: $act->now
+		)->toArray();
+	}//end evidenceFor()
 }//end class

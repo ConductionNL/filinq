@@ -231,7 +231,10 @@ class FieldValueChecker {
 	 * @spec openspec/changes/archive/2026-11-25-signing-field-validation/tasks.md#task-2.2
 	 */
 	public function check(array $placements, int $signerIndex, array $fields): array {
-		[$values, $errors] = $this->collect(placements: $placements, signerIndex: $signerIndex, fields: $fields);
+		[$values, $errors] = $this->collect(
+			signerFields: $this->fieldsFor(placements: $placements, signerIndex: $signerIndex),
+			fields: $fields
+		);
 		if ($errors !== []) {
 			throw new SigningFieldsRefusedException(fieldErrors: $errors, code: 422);
 		}
@@ -243,19 +246,18 @@ class FieldValueChecker {
 	/**
 	 * Run the check over every text field of the signer.
 	 *
-	 * @param array<int, array<string, mixed>> $placements  The request's placements.
-	 * @param int                              $signerIndex The signer's position.
-	 * @param array<array-key, mixed>          $fields      What the signer typed, by placement position.
+	 * @param array<int, array<string, mixed>> $signerFields The signer's text placements, keyed by position.
+	 * @param array<array-key, mixed>          $fields       What the signer typed, by placement position.
 	 *
 	 * @return array{0: list<array<string, mixed>>, 1: array<int, string>} The values to store, then the refusals by position.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signing-field-validation/tasks.md#task-2.2
 	 */
-	private function collect(array $placements, int $signerIndex, array $fields): array {
+	private function collect(array $signerFields, array $fields): array {
 		$values = [];
 		$errors = [];
-		foreach ($this->fieldsFor(placements: $placements, signerIndex: $signerIndex) as $position => $placement) {
-			$outcome = $this->checked(position: $position, placement: $placement, fields: $fields);
+		foreach ($signerFields as $position => $placement) {
+			$outcome = $this->checked(at: ['position' => $position, 'placement' => $placement], fields: $fields);
 			if (is_string($outcome) === true) {
 				$errors[$position] = $outcome;
 			} else if ($outcome !== null) {
@@ -270,15 +272,15 @@ class FieldValueChecker {
 	/**
 	 * Check one text field.
 	 *
-	 * @param int                     $position  The placement position.
-	 * @param array<string, mixed>    $placement The placement.
-	 * @param array<array-key, mixed> $fields    What the signer typed, by placement position.
+	 * @param array<string, mixed>    $at     The placement `position` and the `placement`.
+	 * @param array<array-key, mixed> $fields What the signer typed, by placement position.
 	 *
 	 * @return array<string, mixed>|string|null The value to store, the refusal message, or null for an empty optional field.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signing-field-validation/tasks.md#task-2.2
 	 */
-	private function checked(int $position, array $placement, array $fields): array|string|null {
+	private function checked(array $at, array $fields): array|string|null {
+		['position' => $position, 'placement' => $placement] = $at;
 		$check = ($placement['validation'] ?? null);
 		$value = $this->normalise(value: ($fields[$position] ?? ($fields[(string) $position] ?? null)), check: $check);
 		$error = $this->refusal(value: $value, placement: $placement);
