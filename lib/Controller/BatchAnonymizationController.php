@@ -437,7 +437,7 @@ class BatchAnonymizationController extends Controller {
 				return $checked['refusal'];
 			}
 
-			return $this->anonymizeChecked(batchId: $batchId, params: $params, checked: $checked);
+			return $this->anonymizeChecked(batchId: $batchId, checked: $checked);
 		} catch (\Throwable $e) {
 			return $this->err(msg: 'Anonymization failed', e: $e);
 		}//end try
@@ -448,26 +448,17 @@ class BatchAnonymizationController extends Controller {
 	 * Run a batch whose request passed every check and answer with its summary.
 	 *
 	 * @param string               $batchId The batch.
-	 * @param array<string, mixed> $params  The request parameters.
-	 * @param array<string, mixed> $checked The result of batchChecks(): validated, outputFormat and sanitize.
+	 * @param array<string, mixed> $checked The result of batchChecks(): run holds the request, outputFormat, scope and sanitize.
 	 *
 	 * @return JSONResponse The summary with the status the result asks for.
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
-	private function anonymizeChecked(string $batchId, array $params, array $checked): JSONResponse {
-		$request = $checked['validated']['request'];
-		$batchResult = $this->runBatchAnonymize(
-			batchId: $batchId,
-			run: [
-				'request' => $request,
-				'outputFormat' => $checked['outputFormat'],
-				'scope' => $this->batchRequest->resolveScope(params: $params),
-				'sanitize' => $checked['sanitize'],
-			]
-		);
+	private function anonymizeChecked(string $batchId, array $checked): JSONResponse {
+		$run = $checked['run'];
+		$batchResult = $this->runBatchAnonymize(batchId: $batchId, run: $run);
 
-		if ($request['hasStrayBases'] === true) {
+		if ($run['request']['hasStrayBases'] === true) {
 			$batchResult['ignoredFields'] = ['bases'];
 		}
 
@@ -476,11 +467,11 @@ class BatchAnonymizationController extends Controller {
 	}//end anonymizeChecked()
 
 	/**
-	 * Check the batch request in order and return the first refusal, or the validated request with its choices.
+	 * Check the batch request in order and return the first refusal, or the run it asks for.
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return array<string, mixed> refusal (JSONResponse or null), validated, outputFormat and sanitize.
+	 * @return array<string, mixed> refusal (JSONResponse or null) and run: request, outputFormat, scope and sanitize.
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
@@ -495,26 +486,57 @@ class BatchAnonymizationController extends Controller {
 			return $choices;
 		}
 
-		$unredactedError = $this->batchRequest->validateUnredactedEntries(
-			entries: $validated['request']['unredactedEntities']
-		);
-		if ($unredactedError !== null) {
-			return ['refusal' => new JSONResponse($unredactedError['body'], $unredactedError['status'])];
-		}
+		$refusal = $this->requestRefusal(request: $validated['request']);
+		$scope   = ['scope' => $this->batchRequest->resolveScope(params: $params)];
 
-		// The engine gate (REQ-RWB-01): without OpenRegister's verdict no
-		// copy is written, so the whole batch is refused before it starts.
-		// Whether each document was checked is the engine's question too
-		// (REQ-RWB-02): its refusal is shown per document and the batch goes
-		// on with the next one.
-		$engineRefusal = $this->batchRequest->engineRefusal();
-		if (isset($engineRefusal['refusal']) === true) {
-			return ['refusal' => new JSONResponse($engineRefusal['refusal']['body'], $engineRefusal['refusal']['status'])];
-		}
-
-		return ['refusal' => null, 'validated' => $validated, 'outputFormat' => $choices['outputFormat'], 'sanitize' => $choices['sanitize']];
+		return ['refusal' => $refusal, 'run' => $this->runOf(request: $validated['request'], choices: $choices + $scope)];
 
 	}//end batchChecks()
+
+	/**
+	 * The run a checked batch request asks for.
+	 *
+	 * @param array<string, mixed> $request The validated request.
+	 * @param array<string, mixed> $choices The resolved outputFormat, sanitize and scope choices.
+	 *
+	 * @return array<string, mixed> request, outputFormat, scope and sanitize.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 */
+	private function runOf(array $request, array $choices): array {
+		return [
+			'request' => $request,
+			'outputFormat' => $choices['outputFormat'],
+			'scope' => $choices['scope'],
+			'sanitize' => $choices['sanitize'],
+		];
+
+	}//end runOf()
+
+	/**
+	 * The refusal for a validated request whose unredacted entries or engine gate fail, or null.
+	 *
+	 * The engine gate (REQ-RWB-01): without OpenRegister's verdict no copy is
+	 * written, so the whole batch is refused before it starts. Whether each
+	 * document was checked is the engine's question too (REQ-RWB-02): its
+	 * refusal is shown per document and the batch goes on with the next one.
+	 *
+	 * @param array<string, mixed> $request The validated request.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the batch may start.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 */
+	private function requestRefusal(array $request): ?JSONResponse {
+		$error = $this->batchRequest->validateUnredactedEntries(entries: $request['unredactedEntities']);
+		if ($error === null) {
+			$engine = $this->batchRequest->engineRefusal();
+			$error  = ($engine['refusal'] ?? null);
+		}
+
+		return ($error === null) ? null : new JSONResponse($error['body'], $error['status']);
+
+	}//end requestRefusal()
 
 	/**
 	 * Dispatch to the batch entry point this request asked for.
