@@ -102,7 +102,7 @@ class PaperOriginalImport implements PaperOriginalImportInterface {
 		$imported = 0;
 		$failures = [];
 		foreach ($lines as ['number' => $number, 'text' => $text]) {
-			$reason = $this->importRow(projectId: $projectId, header: $header, text: $text);
+			$reason = $this->importRow(projectId: $projectId, row: self::rowOf(header: $header, text: $text));
 			if ($reason !== null) {
 				$failures[] = ['line' => $number, 'reason' => $reason];
 				continue;
@@ -118,22 +118,14 @@ class PaperOriginalImport implements PaperOriginalImportInterface {
 	/**
 	 * Save one row of the list as a registered original.
 	 *
-	 * @param string             $projectId The digitisationProject the original belongs to.
-	 * @param array<int, string> $header    The column names.
-	 * @param string             $text      The row's line.
+	 * @param string                       $projectId The digitisationProject the original belongs to.
+	 * @param array<string, string>|string $row       The row by column, or why it could not be read.
 	 *
 	 * @return string|null Why the row was not saved, or null when it was.
 	 */
-	private function importRow(string $projectId, array $header, string $text): ?string {
-		$cells = self::cells(line: $text);
-		if (count($cells) !== count($header)) {
-			return sprintf('expected %d columns, found %d', count($header), count($cells));
-		}
-
-		$row = array_combine($header, $cells);
-		$reason = self::missing(row: $row);
-		if ($reason !== null) {
-			return $reason;
+	private function importRow(string $projectId, array|string $row): ?string {
+		if (is_string($row) === true) {
+			return $row;
 		}
 
 		try {
@@ -148,6 +140,25 @@ class PaperOriginalImport implements PaperOriginalImportInterface {
 		return null;
 
 	}//end importRow()
+
+	/**
+	 * One line of the list read against the header.
+	 *
+	 * @param array<int, string> $header The column names.
+	 * @param string             $text   The row's line.
+	 *
+	 * @return array<string, string>|string The row by column, or why it cannot be imported.
+	 */
+	private static function rowOf(array $header, string $text): array|string {
+		$cells = self::cells(line: $text);
+		if (count($cells) !== count($header)) {
+			return sprintf('expected %d columns, found %d', count($header), count($cells));
+		}
+
+		$row = array_combine($header, $cells);
+		return (self::missing(row: $row) ?? $row);
+
+	}//end rowOf()
 
 	/**
 	 * The non-empty lines of the list with their 1-based line numbers.
