@@ -508,13 +508,7 @@ class BatchAnonymizationController extends Controller {
 			return $later;
 		}
 
-		return [
-			'refusal' => null,
-			'validated' => $validated,
-			'outputFormat' => $choices['outputFormat'],
-			'scope' => $this->batchRequest->resolveScope(params: $params),
-			'sanitize' => $choices['sanitize'],
-		];
+		return ['refusal' => null, 'validated' => $validated, 'scope' => $this->batchRequest->resolveScope(params: $params)] + $choices;
 
 	}//end batchChecks()
 
