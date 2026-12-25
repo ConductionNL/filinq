@@ -207,7 +207,7 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 		[$result, $record] = $this->generateAndRecord(draft: $draft, request: $request);
 
 		$recordId = $this->idOf(object: (array) $record);
-		$this->markFinished(draft: $draft, draftId: $draftId, recordId: $recordId);
+		$this->markFinished(draftId: $draftId, draft: array_merge($draft, ['finishedDocumentId' => $recordId]));
 
 		return $result + ['draftId' => $draftId, 'recordId' => $recordId];
 	}//end finish()
@@ -286,19 +286,18 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 	/**
 	 * Mark a draft finished, pointing at the document it became; it expires as finished drafts do.
 	 *
-	 * @param array<string, mixed> $draft    The draft.
-	 * @param string               $draftId  The draft's id.
-	 * @param string               $recordId The finished document's record id.
+	 * @param string               $draftId The draft's id.
+	 * @param array<string, mixed> $draft   The draft, carrying the finished document's record id as `finishedDocumentId`.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.3
 	 */
-	private function markFinished(array $draft, string $draftId, string $recordId): void {
+	private function markFinished(string $draftId, array $draft): void {
 		$this->objectService()->saveObject(
 			object: array_merge(
 				$this->withoutMetadata(draft: $draft),
-				['stage' => 'finished', 'finishedDocumentId' => $recordId, 'expiresAt' => $this->expiresAt()]
+				['stage' => 'finished', 'expiresAt' => $this->expiresAt()]
 			),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
