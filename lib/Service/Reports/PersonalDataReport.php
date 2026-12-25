@@ -115,19 +115,33 @@ class PersonalDataReport implements PersonalDataReportInterface {
 			return ['results' => [], 'available' => false, 'truncated' => false];
 		}
 
-		$rows = [];
+		$scan = $this->scan(mapper: $mapper);
+
+		return ['results' => $scan['rows'], 'available' => true, 'truncated' => $scan['truncated']];
+
+	}//end forReader()
+
+	/**
+	 * Walk the candidate files page by page and collect their rows, up to the scan limits.
+	 *
+	 * @param object $mapper OpenRegister's entity relation mapper.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, truncated: bool} The rows and whether a limit stopped the scan.
+	 */
+	private function scan(object $mapper): array {
+		$rows    = [];
 		$scanned = 0;
-		$after = 0;
+		$after   = 0;
 		do {
 			$page = $this->page(mapper: $mapper, afterFileId: $after);
 			foreach ($page as $fileId) {
 				if ($scanned >= self::MAX_SCANNED || count($rows) >= self::MAX_ROWS) {
-					return ['results' => $rows, 'available' => true, 'truncated' => true];
+					return ['rows' => $rows, 'truncated' => true];
 				}
 
 				$scanned++;
 				$after = max($after, $fileId);
-				$row = $this->row(fileId: $fileId, mapper: $mapper);
+				$row   = $this->row(fileId: $fileId, mapper: $mapper);
 				if ($row !== null) {
 					$rows[] = $row;
 				}
@@ -135,9 +149,9 @@ class PersonalDataReport implements PersonalDataReportInterface {
 			$full = count($page) === self::PAGE_SIZE;
 		} while ($full === true);
 
-		return ['results' => $rows, 'available' => true, 'truncated' => false];
+		return ['rows' => $rows, 'truncated' => false];
 
-	}//end forReader()
+	}//end scan()
 
 	/**
 	 * One page of candidate file ids, or none when the read fails.
