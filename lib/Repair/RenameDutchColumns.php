@@ -217,22 +217,22 @@ class RenameDutchColumns implements IRepairStep {
 		}
 
 		if (in_array($new, $table['columns'], true) === false) {
-			return $this->renameColumn(table: $table['name'], old: $old, new: $new);
+			return $this->renameColumn(table: $table['name'], columns: ['old' => $old, 'new' => $new]);
 		}
 
-		return $this->copyColumn(table: $table['name'], old: $old, new: $new);
+		return $this->copyColumn(table: $table['name'], columns: ['old' => $old, 'new' => $new]);
 	}//end migrateColumn()
 
 	/**
 	 * Rename the old column in place, when the destination does not exist yet.
 	 *
-	 * @param string $table The table name.
-	 * @param string $old   The old column.
-	 * @param string $new   The new column.
+	 * @param string                $table   The table name.
+	 * @param array<string, string> $columns The old and new column names, keys old and new.
 	 *
 	 * @return string 'renamed', or '' when the statement failed.
 	 */
-	private function renameColumn(string $table, string $old, string $new): string {
+	private function renameColumn(string $table, array $columns): string {
+		['old' => $old, 'new' => $new] = $columns;
 		$sql = 'ALTER TABLE ' . $this->quote(identifier: $table)
 			. ' RENAME COLUMN ' . $this->quote(identifier: $old) . ' TO ' . $this->quote(identifier: $new);
 		if ($this->exec(sql: $sql) === true) {
@@ -246,13 +246,13 @@ class RenameDutchColumns implements IRepairStep {
 	/**
 	 * Copy the old column's values into an existing destination where it is empty.
 	 *
-	 * @param string $table The table name.
-	 * @param string $old   The old column.
-	 * @param string $new   The new column.
+	 * @param string                $table   The table name.
+	 * @param array<string, string> $columns The old and new column names, keys old and new.
 	 *
 	 * @return string 'copied', or '' when the statement failed.
 	 */
-	private function copyColumn(string $table, string $old, string $new): string {
+	private function copyColumn(string $table, array $columns): string {
+		['old' => $old, 'new' => $new] = $columns;
 		$qNew = $this->quote(identifier: $new);
 		$qOld = $this->quote(identifier: $old);
 		$sql = 'UPDATE ' . $this->quote(identifier: $table) . ' SET ' . $qNew . ' = ' . $qOld

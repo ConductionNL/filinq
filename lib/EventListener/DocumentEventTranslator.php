@@ -160,19 +160,18 @@ class DocumentEventTranslator implements IEventListener {
 			return null;
 		}
 
-		$data  = $entity->getObject();
-		$actor = $this->userSession->getUser()?->getUID();
+		$data = $entity->getObject();
 
 		if ($this->has(data: $data, keys: ['direction', 'unit', 'document']) === true) {
-			return $this->registered(entity: $entity, data: $data, actor: $actor);
+			return $this->registered(entity: $entity, data: $data);
 		}
 
 		if ($this->has(data: $data, keys: ['sourceFileId', 'anonymizedFileId']) === true) {
-			return $this->anonymised(entity: $entity, data: $data, actor: $actor);
+			return $this->anonymised(entity: $entity, data: $data);
 		}
 
 		if ($this->has(data: $data, keys: ['templateId', 'format', 'status']) === true) {
-			return $this->generated(entity: $entity, data: $data, actor: $actor);
+			return $this->generated(entity: $entity, data: $data);
 		}
 
 		return null;
@@ -184,14 +183,13 @@ class DocumentEventTranslator implements IEventListener {
 	 *
 	 * @param object               $entity The OpenRegister object entity.
 	 * @param array<string, mixed> $data   Its data.
-	 * @param string|null          $actor  The user who caused it.
 	 *
 	 * @return DocumentRegisteredEvent The registered event.
 	 */
-	private function registered(object $entity, array $data, ?string $actor): DocumentRegisteredEvent {
+	private function registered(object $entity, array $data): DocumentRegisteredEvent {
 		return new DocumentRegisteredEvent(
 			subject: $this->subject(entity: $entity, fileId: ($data['document'] ?? null), name: null),
-			actor: $actor,
+			actor: $this->actor(),
 			details: [
 				'direction' => $this->stringOrNull(value: ($data['direction'] ?? null)),
 				'unit' => $this->stringOrNull(value: ($data['unit'] ?? null)),
@@ -207,14 +205,13 @@ class DocumentEventTranslator implements IEventListener {
 	 *
 	 * @param object               $entity The OpenRegister object entity.
 	 * @param array<string, mixed> $data   Its data.
-	 * @param string|null          $actor  The user who caused it.
 	 *
 	 * @return DocumentAnonymisedEvent The anonymised event.
 	 */
-	private function anonymised(object $entity, array $data, ?string $actor): DocumentAnonymisedEvent {
+	private function anonymised(object $entity, array $data): DocumentAnonymisedEvent {
 		return new DocumentAnonymisedEvent(
 			subject: $this->subject(entity: $entity, fileId: ($data['sourceFileId'] ?? null), name: ($data['sourceFileName'] ?? null)),
-			actor: $actor,
+			actor: $this->actor(),
 			details: [
 				'sourceFileId' => $data['sourceFileId'],
 				'anonymisedFileId' => $data['anonymizedFileId'],
@@ -230,11 +227,10 @@ class DocumentEventTranslator implements IEventListener {
 	 *
 	 * @param object               $entity The OpenRegister object entity.
 	 * @param array<string, mixed> $data   Its data.
-	 * @param string|null          $actor  The user who caused it.
 	 *
 	 * @return Event|null The generated event, null for a failed generation.
 	 */
-	private function generated(object $entity, array $data, ?string $actor): ?Event {
+	private function generated(object $entity, array $data): ?Event {
 		if ($data['status'] !== 'generated') {
 			return null;
 		}
@@ -247,7 +243,7 @@ class DocumentEventTranslator implements IEventListener {
 
 		return new DocumentGeneratedEvent(
 			subject: $this->subject(entity: $entity, fileId: ($data['fileId'] ?? null), name: $name),
-			actor: $actor,
+			actor: $this->actor(),
 			details: [
 				'templateId' => $data['templateId'],
 				'templateVersion' => ($data['templateVersion'] ?? null),
@@ -322,6 +318,16 @@ class DocumentEventTranslator implements IEventListener {
 		return (string) $value;
 
 	}//end stringOrNull()
+
+	/**
+	 * The user who caused the event.
+	 *
+	 * @return string|null The user id, null without a session user.
+	 */
+	private function actor(): ?string {
+		return $this->userSession->getUser()?->getUID();
+
+	}//end actor()
 
 	/**
 	 * The current time in ISO 8601.
