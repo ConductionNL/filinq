@@ -104,11 +104,10 @@ function answerOf(data, fileIds) {
 export function nameThenContent(documents, query, hits) {
 	const docs = documents || []
 	const byName = namedDocuments(docs, query)
-	const { rows: byContent, snippets } = contentMatches(
-		docs,
-		new Set(byName.map((doc) => Number(doc.fileId))),
+	const { rows: byContent, snippets } = contentMatches(docs, {
+		named: new Set(byName.map((doc) => Number(doc.fileId))),
 		hits,
-	)
+	})
 	return { rows: [...byName, ...byContent], snippets }
 }
 
@@ -134,24 +133,33 @@ function namedDocuments(docs, query) {
  * name matches and any repeated hit, with the snippet per file id.
  *
  * @param {Array<object>} docs The listed documents.
- * @param {Set<number>} named The file ids already matched by name.
- * @param {Array<{fileId: number, snippet: string}>} hits The content hits, best first.
+ * @param {{named: Set<number>, hits: Array<{fileId: number, snippet: string}>}} found The file ids already matched
+ *   by name, and the content hits, best first.
  * @return {{rows: Array<object>, snippets: Object<string, string>}} The content matches and their snippets.
  */
-function contentMatches(docs, named, hits) {
+function contentMatches(docs, { named, hits }) {
 	const byId = new Map(docs.map((doc) => [Number(doc.fileId), doc]))
-	const snippets = {}
+	const seen = { named, snippets: {} }
 	const rows = []
-	const isNew = (hit) =>
-		!named.has(Number(hit.fileId)) && !(String(hit.fileId) in snippets)
 	for (const hit of hits || []) {
 		const doc = byId.get(Number(hit.fileId))
-		if (doc && isNew(hit)) {
+		if (doc && isNewHit(hit, seen)) {
 			rows.push(doc)
-			snippets[String(hit.fileId)] = hit.snippet
+			seen.snippets[String(hit.fileId)] = hit.snippet
 		}
 	}
-	return { rows, snippets }
+	return { rows, snippets: seen.snippets }
+}
+
+/**
+ * Whether a content hit is neither a name match nor a file already hit.
+ *
+ * @param {{fileId: number}} hit The content hit.
+ * @param {{named: Set<number>, snippets: Object<string, string>}} seen The name matches and the snippets so far.
+ * @return {boolean} True for a new hit.
+ */
+function isNewHit(hit, { named, snippets }) {
+	return !named.has(Number(hit.fileId)) && !(String(hit.fileId) in snippets)
 }
 
 /**

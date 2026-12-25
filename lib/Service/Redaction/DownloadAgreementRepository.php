@@ -284,7 +284,10 @@ class DownloadAgreementRepository {
 			// never imported `downloadAgreement` has no agreements to honour,
 			// and refusing every download over it would take the download
 			// surface down for a feature nobody enabled.
-			(new ReadFailureLog(logger: $this->logger))->warn(message: '[DownloadAgreementRepository] no downloadAgreement schema on this instance, so nothing is gated', failed: ['document' => $document, 'error' => $e]);
+			(new ReadFailureLog(logger: $this->logger))->warn(
+				message: '[DownloadAgreementRepository] no downloadAgreement schema on this instance, so nothing is gated',
+				failed: ['document' => $document, 'error' => $e]
+			);
 
 			return [];
 		} catch (Throwable $e) {
@@ -328,7 +331,10 @@ class DownloadAgreementRepository {
 	 * @spec exclude Read helper behind rowsFor.
 	 */
 	private function unreadable(string $document, Throwable $error): AgreementStoreUnreadableException {
-		(new ReadFailureLog(logger: $this->logger))->warn(message: '[DownloadAgreementRepository] could not read the agreement rows, so nothing is served', failed: ['document' => $document, 'error' => $error]);
+		(new ReadFailureLog(logger: $this->logger))->warn(
+			message: '[DownloadAgreementRepository] could not read the agreement rows, so nothing is served',
+			failed: ['document' => $document, 'error' => $error]
+		);
 
 		return new AgreementStoreUnreadableException(
 			message: 'The download conditions could not be read: '.$error->getMessage(),

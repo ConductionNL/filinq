@@ -200,7 +200,11 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 	 * Flag a throttled run, close the phase when its queue is empty and save the batch.
 	 *
 	 * @param array<string, mixed> $batch The batch.
-	 * @param array{batchId: string, phase: string, started: int, processed: int, budget: array{files: int, seconds: int}} $run The batch id, the phase, its start time, the files done and the file and time budget.
+	 * @param array{batchId: string, phase: string, started: int, processed: int, budget: array{files: int, seconds: int}} $run The batch id, the
+	 *                                                                                                                          phase, its start
+	 *                                                                                                                          time, the files done
+	 *                                                                                                                          and the file and
+	 *                                                                                                                          time budget.
 	 *
 	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}
 	 */

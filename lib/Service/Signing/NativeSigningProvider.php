@@ -135,7 +135,13 @@ class NativeSigningProvider implements SigningProviderInterface {
 		$externalId = 'native-' . bin2hex(random_bytes(16));
 
 		$session = $this->newSession(
-			initiation: ['externalId' => $externalId, 'documentPath' => $documentPath, 'documentName' => $documentName, 'signers' => $signers, 'level' => $level]
+			initiation: [
+				'externalId' => $externalId,
+				'documentPath' => $documentPath,
+				'documentName' => $documentName,
+				'signers' => $signers,
+				'level' => $level
+			]
 		);
 
 		$this->persistSession(session: $session);
@@ -151,7 +157,9 @@ class NativeSigningProvider implements SigningProviderInterface {
 	/**
 	 * The record of a freshly created, still pending signing session.
 	 *
-	 * @param array{externalId: string, documentPath: string, documentName: string, signers: array<string, mixed>, level: string} $initiation The session identifier, the path and display name of the document, the signer data array and the signature level.
+	 * @param array<string, mixed> $initiation The session: externalId (its identifier), documentPath and documentName (the path and
+	 *                                         display name of the document), signers (the signer data array) and level (the
+	 *                                         signature level), all strings except signers.
 	 *
 	 * @return array<string, mixed> The session record
 	 */

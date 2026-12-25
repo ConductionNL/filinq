@@ -114,7 +114,7 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 		$to  = self::RENAMES[$from];
 		$old = $this->schemaIds(slug: $from);
 		$new = $this->schemaIds(slug: $to);
-		if ($old === null || $new === null || $old === []) {
+		if ($this->nothingToRename(old: $old, new: $new) === true) {
 			$output->info('RenameCollidingSchemaSlugs: no filinq `' . $from . '` schema to rename.');
 			return;
 		}
@@ -127,6 +127,19 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 		$this->renameAndReport(output: $output, slugs: ['from' => $from, 'to' => $to, 'id' => $old[0]]);
 
 	}//end renameOne()
+
+	/**
+	 * Whether there is no old schema to rename, or a lookup failed.
+	 *
+	 * @param array<int, mixed>|null $old The ids of the old slug, null when the lookup failed
+	 * @param array<int, mixed>|null $new The ids of the new slug, null when the lookup failed
+	 *
+	 * @return bool True when nothing is to be renamed.
+	 */
+	private function nothingToRename(?array $old, ?array $new): bool {
+		return $old === null || $new === null || $old === [];
+
+	}//end nothingToRename()
 
 	/**
 	 * Log and report that a rename is left to a person.
@@ -165,7 +178,9 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 			return;
 		}
 
-		$output->info('RenameCollidingSchemaSlugs: schema ' . $slugs['id'] . ' renamed `' . $slugs['from'] . '` -> `' . $slugs['to'] . '`; its objects stay attached.');
+		$output->info(
+			'RenameCollidingSchemaSlugs: schema '.$slugs['id'].' renamed `'.$slugs['from'].'` -> `'.$slugs['to'].'`; its objects stay attached.'
+		);
 
 	}//end renameAndReport()
 

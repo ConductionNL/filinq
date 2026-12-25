@@ -89,14 +89,22 @@ class WizardDefinitionValidator {
 	 * Check each question in order and collect its error and binding warnings.
 	 *
 	 * @param array<int|string, mixed> $questions The wizard's questions.
-	 * @param array<string, mixed>     $binding   The template it fronts, for the binding check (template), and the property names of the template's bound schema when known (boundProperties).
+	 * @param array<string, mixed>     $binding   The template it fronts, for the binding check (template), and the property names of the template's
+	 *                                            bound schema when known (boundProperties).
 	 *
 	 * @return array{errors: array<string, string>, warnings: string[]} Errors by question key (or field name) and warnings.
 	 */
 	private function walkQuestions(array $questions, array $binding): array {
 		$walk = ['seen' => [], 'errors' => [], 'warnings' => [], 'binding' => $binding];
 		foreach (array_values($questions) as $index => $question) {
-			$walk = $this->walkOne(question: (is_array($question) === true ? $question : []), walk: (['index' => $index] + $walk));
+			if (is_array($question) === false) {
+				$question = [];
+			}
+
+			$walk = $this->walkOne(
+				question: $question,
+				walk: (['index' => $index] + $walk)
+			);
 		}
 
 		return ['errors' => $walk['errors'], 'warnings' => $walk['warnings']];
@@ -123,7 +131,15 @@ class WizardDefinitionValidator {
 			$walk['seen'][$key] = true;
 		}
 
-		$walk['warnings'] = array_merge($walk['warnings'], $this->bindingCheck->warnings(question: $question, name: $name, template: $walk['binding']['template'], boundProperties: $walk['binding']['boundProperties']));
+		$walk['warnings'] = array_merge(
+			$walk['warnings'],
+			$this->bindingCheck->warnings(
+				question: $question,
+				name: $name,
+				template: $walk['binding']['template'],
+				boundProperties: $walk['binding']['boundProperties']
+			)
+		);
 
 		return $walk;
 

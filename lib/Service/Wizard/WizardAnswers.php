@@ -142,7 +142,8 @@ class WizardAnswers {
 	 * Place one kept answer: a register-object answer as a dataRef, any other at the path its question maps to.
 	 *
 	 * @param array{dataRefs: array<int, array<string, string>>, adHocData: array<string, mixed>} $placed The answers placed so far.
-	 * @param array<string, mixed>                                                               $item   The question (question) and its kept answer (answer).
+	 * @param array<string, mixed>                                                               $item   The question (question) and its kept answer
+	 *                                                                                                   (answer).
 	 *
 	 * @return array{dataRefs: array<int, array<string, string>>, adHocData: array<string, mixed>} The placed answers.
 	 */

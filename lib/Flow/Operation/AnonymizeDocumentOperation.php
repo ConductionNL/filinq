@@ -163,13 +163,7 @@ class AnonymizeDocumentOperation extends AbstractFileOperation {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome and the stats service are stateless helpers.
 	 */
 	private function reviewOutcome(int $fileId, array $detected): FlowOperationOutcome {
-		$counts = FileEntityStatsService::countByType(entities: (array) ($detected['entities'] ?? []));
-		$summary = [
-			'entityCounts' => $counts,
-			'entityCount' => array_sum($counts),
-			'reviewRequired' => true,
-		];
-
+		$summary = $this->reviewSummary(detected: $detected);
 		if ($this->prohibited(fileId: $fileId) === true) {
 			return FlowOperationOutcome::failed(
 				reason: self::REASON_PROHIBITION,
@@ -181,6 +175,26 @@ class AnonymizeDocumentOperation extends AbstractFileOperation {
 		return FlowOperationOutcome::succeeded(summary: $summary);
 
 	}//end reviewOutcome()
+
+	/**
+	 * The run summary of a detection: the entity count per type, the total, and that review is required.
+	 *
+	 * @param array<string, mixed> $detected The detection result.
+	 *
+	 * @return array<string, mixed> The summary.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The stats service is a stateless helper.
+	 */
+	private function reviewSummary(array $detected): array {
+		$counts = FileEntityStatsService::countByType(entities: (array) ($detected['entities'] ?? []));
+
+		return [
+			'entityCounts' => $counts,
+			'entityCount' => array_sum($counts),
+			'reviewRequired' => true,
+		];
+
+	}//end reviewSummary()
 
 	/**
 	 * Whether an absolute publication prohibition applies. A gate that cannot

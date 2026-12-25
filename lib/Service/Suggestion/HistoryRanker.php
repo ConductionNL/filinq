@@ -167,7 +167,8 @@ class HistoryRanker {
 	/**
 	 * One ranked suggestion.
 	 *
-	 * @param array{code: string, count: int, label: string|null} $booked     The account code, how often it was booked within the window, and its first-seen label.
+	 * @param array{code: string, count: int, label: string|null} $booked     The account code, how often it was booked within the window, and its
+	 *                                                                        first-seen label.
 	 * @param int                                                 $windowSize Total bookings considered.
 	 *
 	 * @return array{code: string, label: string|null, confidence: float, rationale: string}

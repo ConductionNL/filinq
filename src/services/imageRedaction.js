@@ -457,7 +457,7 @@ export function scopeOverlays(decisions, pageCount = 0) {
 	for (const decision of decisions) {
 		const pages = decisionPages(decision, last)
 		if (pages !== null) {
-			markPages(marked, decision, pages)
+			markPages(marked, { decision, pages })
 		}
 	}
 	return [...marked.values()].sort((a, b) => a.page - b.page)
@@ -480,26 +480,36 @@ function decisionPages(decision, last) {
  * Give each page a decision covers its full-page overlay, unless an earlier decision already marked it.
  *
  * @param {Map<number, object>} marked The overlays by page, filled in place.
- * @param {object} decision The scope decision.
- * @param {{from: number, to: number}} pages The pages it covers.
+ * @param {{decision: object, pages: {from: number, to: number}}} cover The scope decision and the pages it covers.
  * @return {void}
  */
-function markPages(marked, decision, pages) {
+function markPages(marked, { decision, pages }) {
 	const label = scopeLabel(decision)
 	for (let page = pages.from; page <= pages.to; page++) {
 		if (!marked.has(page)) {
-			marked.set(page, {
-				index: null,
-				page,
-				x: 0,
-				y: 0,
-				w: 1,
-				h: 1,
-				type: decision.scope,
-				state: 'redact',
-				scope: true,
-				label,
-			})
+			marked.set(page, pageOverlay(page, { scope: decision.scope, label }))
 		}
+	}
+}
+
+/**
+ * The full-page overlay a scope decision puts on one page.
+ *
+ * @param {number} page The page.
+ * @param {{scope: string, label: string}} decision The decision's scope and label.
+ * @return {object} The overlay.
+ */
+function pageOverlay(page, { scope, label }) {
+	return {
+		index: null,
+		page,
+		x: 0,
+		y: 0,
+		w: 1,
+		h: 1,
+		type: scope,
+		state: 'redact',
+		scope: true,
+		label,
 	}
 }
