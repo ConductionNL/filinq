@@ -278,29 +278,28 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 			now: time()
 		);
 
-		return $this->evidenceOf(claims: $claims, issuer: $issuer, idToken: $idToken);
+		return $this->evidenceOf(claims: $claims, token: ['issuer' => $issuer, 'idToken' => $idToken]);
 
 	}//end completeAuthentication()
 
 	/**
 	 * The identity evidence for validated ID token claims.
 	 *
-	 * @param array<string, mixed> $claims  The validated claims.
-	 * @param string               $issuer  The broker's issuer.
-	 * @param string               $idToken The raw ID token, hashed as evidence.
+	 * @param array<string, mixed>                  $claims The validated claims.
+	 * @param array{issuer: string, idToken: string} $token  The broker's issuer and the raw ID token, hashed as evidence.
 	 *
 	 * @return IdentityEvidence The evidence.
 	 */
-	private function evidenceOf(array $claims, string $issuer, string $idToken): IdentityEvidence {
+	private function evidenceOf(array $claims, array $token): IdentityEvidence {
 		$mapped = $this->mapping()[(string)($claims['acr'] ?? '')] ?? ['means' => 'oidc', 'assurance' => 'low'];
 
 		return new IdentityEvidence(
 			provider: self::IDENTIFIER,
 			means: $mapped['means'],
 			assurance: $mapped['assurance'],
-			subjectPseudonym: $this->pseudonymiser->pseudonym(issuer: $issuer, subject: (string)$claims['sub']),
+			subjectPseudonym: $this->pseudonymiser->pseudonym(issuer: $token['issuer'], subject: (string)$claims['sub']),
 			authenticatedAt: $this->authenticatedAt(claims: $claims),
-			evidenceHash: hash('sha256', $idToken)
+			evidenceHash: hash('sha256', $token['idToken'])
 		);
 
 	}//end evidenceOf()

@@ -184,6 +184,20 @@ final class MdtoSidecarBuilder {
 	 * @return void
 	 */
 	private function addReferences(DOMElement $parent, MdtoSidecarInput $input): void {
+		$this->addMemberReferences(parent: $parent, input: $input);
+		$this->addFileReferences(parent: $parent, input: $input);
+
+	}//end addReferences()
+
+	/**
+	 * The references to the object's parts.
+	 *
+	 * @param DOMElement       $parent The informatieobject.
+	 * @param MdtoSidecarInput $input  The input.
+	 *
+	 * @return void
+	 */
+	private function addMemberReferences(DOMElement $parent, MdtoSidecarInput $input): void {
 		foreach ($input->members as $member) {
 			$this->writer->verwijzing(
 				parent: $parent,
@@ -194,6 +208,17 @@ final class MdtoSidecarBuilder {
 			);
 		}
 
+	}//end addMemberReferences()
+
+	/**
+	 * The references to the object's file representations.
+	 *
+	 * @param DOMElement       $parent The informatieobject.
+	 * @param MdtoSidecarInput $input  The input.
+	 *
+	 * @return void
+	 */
+	private function addFileReferences(DOMElement $parent, MdtoSidecarInput $input): void {
 		foreach ($input->files as $file) {
 			$this->writer->verwijzing(
 				parent: $parent,
@@ -204,7 +229,7 @@ final class MdtoSidecarBuilder {
 			);
 		}
 
-	}//end addReferences()
+	}//end addFileReferences()
 
 	/**
 	 * The coverage in time, when the supplement holds a start date.

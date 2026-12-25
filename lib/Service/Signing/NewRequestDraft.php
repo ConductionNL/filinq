@@ -76,20 +76,10 @@ class NewRequestDraft {
 	public function draft(array $data, string $initiatorUserId): array {
 		// SettingsService owns these keys and defaults ('30', 'SES', 'native'); getFeatureToggles()
 		// is the cheap accessor (plain IAppConfig reads, no register discovery), safe on a write path.
-		$toggles = $this->settingsService->getFeatureToggles();
-		$deadline = (new DateTimeImmutable())->modify('+' . (int)$toggles['signing_request_expiry_days'] . ' days');
-
-		$request = [
-			'documentFileId' => $data['documentFileId'] ?? '',
-			'documentName' => $data['documentName'] ?? '',
-			'initiatorUserId' => $initiatorUserId,
-			'signatureLevel' => $data['signatureLevel'] ?? (string)$toggles['signing_default_level'],
-			'signingMode' => $data['signingMode'] ?? 'sequential',
-			'status' => 'PENDING',
-			'provider' => $data['provider'] ?? (string)$toggles['signing_provider'],
-			'deadline' => $data['deadline'] ?? $deadline->format(DateTimeInterface::ATOM),
-			'signerIds' => [],
-		];
+		$request = $this->draftRequest(
+			data: $data,
+			defaults: ['initiatorUserId' => $initiatorUserId, 'toggles' => $this->settingsService->getFeatureToggles()]
+		);
 
 		$this->guards->validator->validateRequestData(data: $request);
 		$this->guards->validator->validateProviderLevelPair(provider: (string)$request['provider'], level: (string)$request['signatureLevel']);
@@ -100,6 +90,32 @@ class NewRequestDraft {
 	}//end draft()
 
 	/**
+	 * The pending request the caller's data and the signing defaults describe, before it is validated.
+	 *
+	 * @param array<string, mixed>                                         $data     The caller's request data
+	 * @param array{initiatorUserId: string, toggles: array<string, mixed>} $defaults The initiating user and the feature toggles that default what the caller left out
+	 *
+	 * @return array<string, mixed> The draft request
+	 */
+	private function draftRequest(array $data, array $defaults): array {
+		$toggles  = $defaults['toggles'];
+		$deadline = (new DateTimeImmutable())->modify('+' . (int)$toggles['signing_request_expiry_days'] . ' days');
+
+		return [
+			'documentFileId' => $data['documentFileId'] ?? '',
+			'documentName' => $data['documentName'] ?? '',
+			'initiatorUserId' => $defaults['initiatorUserId'],
+			'signatureLevel' => $data['signatureLevel'] ?? (string)$toggles['signing_default_level'],
+			'signingMode' => $data['signingMode'] ?? 'sequential',
+			'status' => 'PENDING',
+			'provider' => $data['provider'] ?? (string)$toggles['signing_provider'],
+			'deadline' => $data['deadline'] ?? $deadline->format(DateTimeInterface::ATOM),
+			'signerIds' => [],
+		];
+
+	}//end draftRequest()
+
+	/**
 	 * Add the document, provenance, placements, delegation and attribution to a validated request.
 	 *
 	 * Cross-app delegated-signing contract (filinq-signing-events): when a
@@ -108,22 +124,21 @@ class NewRequestDraft {
 	 * (additive/optional) so the terminal SigningConcludedEvent can correlate
 	 * back to the originating consumer. Internal requests omit these.
 	 *
-	 * @param array<string, mixed>       $request The validated draft request
-	 * @param array<string, mixed>       $data    The caller's request data
-	 * @param array<string, mixed>       $signers The signer entries
-	 * @param string                     $via     The channel the request came in through
+	 * @param array<string, mixed>                                                     $request The validated draft request
+	 * @param array{data: array<string, mixed>, signers: array<string, mixed>, via: string} $context The caller's request data, the signer entries and the channel the request came in through
 	 *
 	 * @return array<string, mixed> The request ready to store
 	 *
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-2
 	 */
-	public function complete(array $request, array $data, array $signers, string $via): array {
+	public function complete(array $request, array $context): array {
+		$data    = $context['data'];
 		$request = $this->parts->withInitiatorDocument(request: $request);
 		$request = $this->parts->withProvenance(request: $request, data: $data);
 		$request = $this->guards->validator->withPlacements(request: $request, data: $data, producer: $this->outputs->artifactProducer);
-		$request = $this->outputs->artifactProducer->delegate(request: $request, signers: $signers);
+		$request = $this->outputs->artifactProducer->delegate(request: $request, signers: $context['signers']);
 
-		return (new SigningAttribution(via: $via))->onto(request: $request);
+		return (new SigningAttribution(via: $context['via']))->onto(request: $request);
 	}//end complete()
 
 }//end class

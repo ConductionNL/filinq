@@ -130,7 +130,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		$pdfBytes = $this->renderOne(job: ['template' => $template, 'options' => $options], data: $data);
 
 		$result = [
-			'documentRef' => $this->keep(userId: $userId, slug: $templateSlug, extension: 'pdf', content: $pdfBytes),
+			'documentRef' => $this->keep(userId: $userId, file: ['slug' => $templateSlug, 'extension' => 'pdf', 'content' => $pdfBytes]),
 			'templateSlug' => $templateSlug,
 			'renderedAt' => date('c'),
 		];
@@ -170,7 +170,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		);
 
 		return [
-			'documentRef' => $this->keep(userId: $userId, slug: $templateSlug, extension: 'zip', content: $batch['content']),
+			'documentRef' => $this->keep(userId: $userId, file: ['slug' => $templateSlug, 'extension' => 'zip', 'content' => $batch['content']]),
 			'count' => $batch['count'],
 			'failures' => $batch['failures'],
 		];
@@ -232,7 +232,7 @@ class ReportRenderService implements ReportRenderServiceInterface {
 		$failures = [];
 		foreach ($job['items'] as $index => $item) {
 			try {
-				$this->addItem(zip: $zip, job: $job, index: (int) $index, item: (array) $item);
+				$this->addItem(zip: $zip, entry: ['job' => $job, 'index' => (int) $index, 'item' => (array) $item]);
 			} catch (Throwable $e) {
 				$this->logger->warning(message: self::BATCH_ITEM_FAILED, context: ['index' => $index, 'msg' => $e->getMessage()]);
 				$failures[] = ['index' => $index, 'error' => $e->getMessage()];
@@ -245,16 +245,16 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	/**
 	 * Render one batch item and add its PDF to the archive.
 	 *
-	 * @param ZipArchive          $zip   The open archive.
-	 * @param array<string,mixed> $job   The batch: template, templateSlug, items, options.
-	 * @param int                 $index The item's position, from 0.
-	 * @param array<string,mixed> $item  The item: data?.
+	 * @param ZipArchive                                                     $zip   The open archive.
+	 * @param array{job: array<string,mixed>, index: int, item: array<string,mixed>} $entry The batch (template, templateSlug, items, options),
+	 *                                                                                      the item's position from 0, and the item (data?).
 	 *
 	 * @return void
 	 */
-	private function addItem(ZipArchive $zip, array $job, int $index, array $item): void {
-		$pdfBytes  = $this->renderOne(job: $job, data: (array)($item['data'] ?? []));
-		$entryName = $this->buildFilename(templateSlug: $job['templateSlug'], extension: 'pdf', suffix: (string)($index + 1));
+	private function addItem(ZipArchive $zip, array $entry): void {
+		$job       = $entry['job'];
+		$pdfBytes  = $this->renderOne(job: $job, data: (array)($entry['item']['data'] ?? []));
+		$entryName = $this->buildFilename(templateSlug: $job['templateSlug'], extension: 'pdf', suffix: (string)($entry['index'] + 1));
 		$zip->addFromString($entryName, $pdfBytes);
 	}//end addItem()
 
@@ -350,16 +350,15 @@ class ReportRenderService implements ReportRenderServiceInterface {
 	/**
 	 * Store a rendered file in the render folder of a user.
 	 *
-	 * @param string $userId    The storage user.
-	 * @param string $slug      The template slug (the file's basename).
-	 * @param string $extension The file extension without the leading dot.
-	 * @param string $content   The file content.
+	 * @param string                                                $userId The storage user.
+	 * @param array{slug: string, extension: string, content: string} $file   The template slug (the file's basename),
+	 *                                                                        the extension without the leading dot, and the content.
 	 *
 	 * @return string The stored file's id.
 	 */
-	private function keep(string $userId, string $slug, string $extension, string $content): string {
-		$filename = $this->buildFilename(templateSlug: $slug, extension: $extension);
-		$stored   = $this->storageService->store(userId: $userId, targetPath: self::STORAGE_FOLDER, filename: $filename, content: $content);
+	private function keep(string $userId, array $file): string {
+		$filename = $this->buildFilename(templateSlug: $file['slug'], extension: $file['extension']);
+		$stored   = $this->storageService->store(userId: $userId, targetPath: self::STORAGE_FOLDER, filename: $filename, content: $file['content']);
 
 		return (string)$stored['fileId'];
 	}//end keep()
