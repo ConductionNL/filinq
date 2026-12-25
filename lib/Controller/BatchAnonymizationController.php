@@ -528,7 +528,11 @@ class BatchAnonymizationController extends Controller {
 		$error = $this->batchRequest->validateUnredactedEntries(entries: $validated['request']['unredactedEntities']);
 		$error ??= ($this->batchRequest->engineRefusal()['refusal'] ?? null);
 
-		return ($error === null) ? null : $this->refusalOf(error: $error);
+		if ($error === null) {
+			return null;
+		}
+
+		return $this->refusalOf(error: $error);
 
 	}//end laterRefusal()
 
