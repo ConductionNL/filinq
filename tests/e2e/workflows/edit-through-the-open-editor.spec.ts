@@ -50,7 +50,10 @@ const REPLACEMENT = 'The assessment period is six weeks.'
 
 /** The declared editors, by lock owner. */
 const REGISTRY = JSON.parse(
-	readFileSync(path.resolve(process.cwd(), 'lib/Settings/editor-delivery.json'), 'utf8'),
+	readFileSync(
+		path.resolve(process.cwd(), 'lib/Settings/editor-delivery.json'),
+		'utf8',
+	),
 ).editors as Record<string, { suite: string; adapter: string }>
 
 /** The suites this instance has wired in, by lock owner. */
@@ -67,17 +70,27 @@ const SUITES = String(process.env.FILINQ_E2E_OFFICE_SUITES ?? '')
  *
  * @return The session id.
  */
-async function openMcpSession(request: APIRequestContext, token: string): Promise<string> {
+async function openMcpSession(
+	request: APIRequestContext,
+	token: string,
+): Promise<string> {
 	const res = await request.post(MCP, {
 		headers: jsonHeaders(token),
 		data: {
 			jsonrpc: '2.0',
 			id: 0,
 			method: 'initialize',
-			params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'filinq-e2e', version: '1' } },
+			params: {
+				protocolVersion: '2025-06-18',
+				capabilities: {},
+				clientInfo: { name: 'filinq-e2e', version: '1' },
+			},
 		},
 	})
-	expect(res.status(), 'the MCP endpoint must accept an initialize handshake').toBe(200)
+	expect(
+		res.status(),
+		'the MCP endpoint must accept an initialize handshake',
+	).toBe(200)
 	const sessionId = res.headers()['mcp-session-id']
 	expect(sessionId, 'initialize must return an Mcp-Session-Id header').toBeTruthy()
 
@@ -104,11 +117,19 @@ async function callTool(
 ): Promise<{ isError: boolean; payload: Record<string, any>; text: string }> {
 	const res = await request.post(MCP, {
 		headers: { ...jsonHeaders(token), 'Mcp-Session-Id': sessionId },
-		data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } },
+		data: {
+			jsonrpc: '2.0',
+			id: 1,
+			method: 'tools/call',
+			params: { name, arguments: args },
+		},
 	})
 	expect(res.status(), `${name} must reach the endpoint`).toBe(200)
 	const body = await res.json()
-	expect(body.result, `${name} must return a JSON-RPC result, got: ${JSON.stringify(body.error ?? {})}`).toBeTruthy()
+	expect(
+		body.result,
+		`${name} must return a JSON-RPC result, got: ${JSON.stringify(body.error ?? {})}`,
+	).toBeTruthy()
 
 	const text = String(body.result.content?.[0]?.text ?? '')
 	let payload: Record<string, any>
@@ -166,7 +187,9 @@ test.describe('edit through the open editor', () => {
 			if (body.result === undefined) {
 				const message = String(body.error?.message ?? 'unknown')
 				if (/session/i.test(message) === false) {
-					throw new Error(`MCP tools/list failed for a NON-session reason: ${message}`)
+					throw new Error(
+						`MCP tools/list failed for a NON-session reason: ${message}`,
+					)
 				}
 				mcpUnavailable = `the MCP session does not survive between requests on this instance (${message}).`
 			}
@@ -180,7 +203,10 @@ test.describe('edit through the open editor', () => {
 
 	test.beforeEach(async ({ page, request }, testInfo) => {
 		if (mcpUnavailable !== '') {
-			testInfo.annotations.push({ type: 'skip-reason', description: mcpUnavailable })
+			testInfo.annotations.push({
+				type: 'skip-reason',
+				description: mcpUnavailable,
+			})
 			test.skip(true, mcpUnavailable)
 		}
 
@@ -189,45 +215,87 @@ test.describe('edit through the open editor', () => {
 
 		docName = `${TEST_PREFIX}-open-editor-${testInfo.workerIndex}-${Date.now()}.docx`
 		const put = await request.put(`${DAV}/${docName}`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/octet-stream' },
+			headers: {
+				requesttoken: token,
+				'Content-Type': 'application/octet-stream',
+			},
 			data: Buffer.from(FIXTURE_DOCX_B64, 'base64'),
 		})
-		expect([201, 204], 'the fixture document must upload').toContain(put.status())
+		expect([201, 204], 'the fixture document must upload').toContain(
+			put.status(),
+		)
 
 		const propfind = await request.fetch(`${DAV}/${docName}`, {
 			method: 'PROPFIND',
 			headers: { requesttoken: token, Depth: '0', 'Content-Type': 'text/xml' },
 			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 		})
-		const idMatch = (await propfind.text()).match(/<oc:fileid>(\d+)<\/oc:fileid>/)
+		const idMatch = (await propfind.text()).match(
+			/<oc:fileid>(\d+)<\/oc:fileid>/,
+		)
 		expect(idMatch, 'the uploaded document must expose a file id').toBeTruthy()
 		fileId = Number(idMatch![1])
 	})
 
 	test.afterEach(async ({ request }) => {
 		if (docName !== '') {
-			await request.delete(`${DAV}/${docName}`, { headers: { requesttoken: token } })
+			await request.delete(`${DAV}/${docName}`, {
+				headers: { requesttoken: token },
+			})
 		}
 	})
 
-	test('with no editor open, the direct path is unchanged: written, not delivered', async ({ request }) => {
-		const read = await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })
+	test('with no editor open, the direct path is unchanged: written, not delivered', async ({
+		request,
+	}) => {
+		const read = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.readDocument',
+			{ fileId },
+		)
 		expect(read.isError, `readDocument refused: ${read.text}`).toBe(false)
-		expect(read.payload.editor, 'a closed document must not report an editor').toBeUndefined()
+		expect(
+			read.payload.editor,
+			'a closed document must not report an editor',
+		).toBeUndefined()
 
-		const target = (read.payload.blocks as Array<{ anchor: string; text: string }>).find((b) => b.text === TARGET)
-		expect(target, 'the fixture must contain the paragraph under test').toBeTruthy()
+		const target = (
+			read.payload.blocks as Array<{ anchor: string; text: string }>
+		).find((b) => b.text === TARGET)
+		expect(
+			target,
+			'the fixture must contain the paragraph under test',
+		).toBeTruthy()
 
-		const edit = await callTool(request, token, sessionId, 'filinq.editDocument', {
-			fileId,
-			version: read.payload.version,
-			edits: [{ anchor: target!.anchor, action: 'replace', text: REPLACEMENT }],
-		})
+		const edit = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.editDocument',
+			{
+				fileId,
+				version: read.payload.version,
+				edits: [
+					{ anchor: target!.anchor, action: 'replace', text: REPLACEMENT },
+				],
+			},
+		)
 		expect(edit.isError, `editDocument refused: ${edit.text}`).toBe(false)
-		expect(edit.payload.delivery, 'the direct path writes; it does not hand off to an editor').toBeUndefined()
+		expect(
+			edit.payload.delivery,
+			'the direct path writes; it does not hand off to an editor',
+		).toBeUndefined()
 		expect(edit.payload.outputMode).toBe('inPlace')
 
-		const after = await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })
+		const after = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.readDocument',
+			{ fileId },
+		)
 		expect(textsOf(after.payload)).toContain(REPLACEMENT)
 		expect(textsOf(after.payload)).not.toContain(TARGET)
 	})
@@ -239,20 +307,40 @@ test.describe('edit through the open editor', () => {
 			test.beforeEach(async ({ page: _page }, testInfo) => {
 				if (SUITES.includes(owner) === false) {
 					const reason = `${suite} is not wired into this instance (FILINQ_E2E_OFFICE_SUITES does not list "${owner}").`
-					testInfo.annotations.push({ type: 'skip-reason', description: reason })
+					testInfo.annotations.push({
+						type: 'skip-reason',
+						description: reason,
+					})
 					test.skip(true, reason)
 				}
 			})
 
-			test('the read names the editor and announces the save', async ({ page, request }) => {
+			test('the read names the editor and announces the save', async ({
+				page,
+				request,
+			}) => {
 				await openInEditor(page, fileId)
 
 				let read: Record<string, any> = {}
 				await expect
-					.poll(async () => {
-						read = (await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })).payload
-						return read.editor?.suite ?? null
-					}, { message: `the backend must detect ${suite} holding the document`, timeout: 60_000 })
+					.poll(
+						async () => {
+							read = (
+								await callTool(
+									request,
+									token,
+									sessionId,
+									'filinq.readDocument',
+									{ fileId },
+								)
+							).payload
+							return read.editor?.suite ?? null
+						},
+						{
+							message: `the backend must detect ${suite} holding the document`,
+							timeout: 60_000,
+						},
+					)
 					.toBe(suite)
 
 				expect(read.editor.deliverable).toBe(true)
@@ -261,57 +349,134 @@ test.describe('edit through the open editor', () => {
 				expect(read.editor.announce).toContain(suite)
 			})
 
-			test('the edit is delivered through the editor and nothing is written underneath it', async ({ page, request }) => {
+			test('the edit is delivered through the editor and nothing is written underneath it', async ({
+				page,
+				request,
+			}) => {
 				await openInEditor(page, fileId)
 
 				let read: Record<string, any> = {}
 				await expect
-					.poll(async () => {
-						read = (await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })).payload
-						return read.editor?.suite ?? null
-					}, { timeout: 60_000 })
+					.poll(
+						async () => {
+							read = (
+								await callTool(
+									request,
+									token,
+									sessionId,
+									'filinq.readDocument',
+									{ fileId },
+								)
+							).payload
+							return read.editor?.suite ?? null
+						},
+						{ timeout: 60_000 },
+					)
 					.toBe(suite)
 
-				const target = (read.blocks as Array<{ anchor: string; text: string }>).find((b) => b.text === TARGET)
-				const edit = await callTool(request, token, sessionId, 'filinq.editDocument', {
-					fileId,
-					version: read.version,
-					edits: [{ anchor: target!.anchor, action: 'replace', text: REPLACEMENT }],
-				})
+				const target = (
+					read.blocks as Array<{ anchor: string; text: string }>
+				).find((b) => b.text === TARGET)
+				const edit = await callTool(
+					request,
+					token,
+					sessionId,
+					'filinq.editDocument',
+					{
+						fileId,
+						version: read.version,
+						edits: [
+							{
+								anchor: target!.anchor,
+								action: 'replace',
+								text: REPLACEMENT,
+							},
+						],
+					},
+				)
 
-				expect(edit.isError, `editDocument refused: ${edit.text}`).toBe(false)
+				expect(edit.isError, `editDocument refused: ${edit.text}`).toBe(
+					false,
+				)
 				expect(edit.payload.delivery).toBe('editor')
 				expect(edit.payload.suite).toBe(suite)
 				expect(edit.payload.adapter).toBe(adapter)
-				expect(edit.payload.replacements).toEqual([{ find: TARGET, replace: REPLACEMENT }])
+				expect(edit.payload.replacements).toEqual([
+					{ find: TARGET, replace: REPLACEMENT },
+				])
 
 				// The file layer was not used: the stored bytes still hold the old text.
-				const stored = await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })
+				const stored = await callTool(
+					request,
+					token,
+					sessionId,
+					'filinq.readDocument',
+					{ fileId },
+				)
 				expect(textsOf(stored.payload)).toContain(TARGET)
-				expect(stored.payload.version, 'no write may move the stored version').toBe(read.version)
+				expect(
+					stored.payload.version,
+					'no write may move the stored version',
+				).toBe(read.version)
 			})
 
-			test('an insert cannot be delivered and is refused by name, leaving the file alone', async ({ page, request }) => {
+			test('an insert cannot be delivered and is refused by name, leaving the file alone', async ({
+				page,
+				request,
+			}) => {
 				await openInEditor(page, fileId)
 
 				let read: Record<string, any> = {}
 				await expect
-					.poll(async () => {
-						read = (await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })).payload
-						return read.editor?.suite ?? null
-					}, { timeout: 60_000 })
+					.poll(
+						async () => {
+							read = (
+								await callTool(
+									request,
+									token,
+									sessionId,
+									'filinq.readDocument',
+									{ fileId },
+								)
+							).payload
+							return read.editor?.suite ?? null
+						},
+						{ timeout: 60_000 },
+					)
 					.toBe(suite)
 
-				const target = (read.blocks as Array<{ anchor: string; text: string }>).find((b) => b.text === TARGET)
-				const edit = await callTool(request, token, sessionId, 'filinq.editDocument', {
-					fileId,
-					version: read.version,
-					edits: [{ anchor: target!.anchor, action: 'insertAfter', text: 'A new paragraph.' }],
-				})
+				const target = (
+					read.blocks as Array<{ anchor: string; text: string }>
+				).find((b) => b.text === TARGET)
+				const edit = await callTool(
+					request,
+					token,
+					sessionId,
+					'filinq.editDocument',
+					{
+						fileId,
+						version: read.version,
+						edits: [
+							{
+								anchor: target!.anchor,
+								action: 'insertAfter',
+								text: 'A new paragraph.',
+							},
+						],
+					},
+				)
 
 				expect(edit.isError).toBe(true)
-				expect(edit.text).toContain('"insertAfter" edit cannot be applied through an open editor')
-				const stored = await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })
+				expect(edit.text).toContain(
+					'"insertAfter" edit cannot be applied through an open editor',
+				)
+				const stored = await callTool(
+					request,
+					token,
+					sessionId,
+					'filinq.readDocument',
+					{ fileId },
+				)
 				expect(stored.payload.version).toBe(read.version)
 			})
 

@@ -2898,19 +2898,17 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/documents/{fileId}/final as a non-admin user answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test(\"GET /api/documents/{fileId}/final as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with its fields', function () {",
+									"pm.test(\"the refusal names the error and carries no final state\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    pm.expect(b).to.have.property(\"checksum\");",
-									"    pm.expect(b).to.have.property(\"final\");",
-									"    pm.expect(b).to.have.property(\"mayUnfreeze\");",
-									"    pm.expect(b).to.have.property(\"supersededBy\");",
-									"    pm.expect(b).to.have.property(\"supersedes\");",
-									"    pm.expect(b).to.have.property(\"version\");",
+									"    pm.expect(b.error || b.message || b.detail).to.be.a('string').and.not.empty;",
+									"    pm.expect(b).to.not.have.property(\"checksum\");",
+									"    pm.expect(b).to.not.have.property(\"final\");",
+									"    pm.expect(b).to.not.have.property(\"version\");",
 									"});"
 								]
 							}
@@ -2971,19 +2969,17 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/documents/{fileId}/final as admin answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test(\"GET /api/documents/{fileId}/final as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with its fields', function () {",
+									"pm.test(\"the refusal names the error and carries no final state\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    pm.expect(b).to.have.property(\"checksum\");",
-									"    pm.expect(b).to.have.property(\"final\");",
-									"    pm.expect(b).to.have.property(\"mayUnfreeze\");",
-									"    pm.expect(b).to.have.property(\"supersededBy\");",
-									"    pm.expect(b).to.have.property(\"supersedes\");",
-									"    pm.expect(b).to.have.property(\"version\");",
+									"    pm.expect(b.error || b.message || b.detail).to.be.a('string').and.not.empty;",
+									"    pm.expect(b).to.not.have.property(\"checksum\");",
+									"    pm.expect(b).to.not.have.property(\"final\");",
+									"    pm.expect(b).to.not.have.property(\"version\");",
 									"});"
 								]
 							}

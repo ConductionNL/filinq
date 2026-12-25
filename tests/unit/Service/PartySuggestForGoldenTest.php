@@ -34,6 +34,7 @@ use Stringable;
  * implementation before it was split.
  *
  * @covers \OCA\Filinq\Service\PartySuggestionService
+ * @uses \OCA\Filinq\Service\DetectedEntityRow
  */
 class PartySuggestForGoldenTest extends TestCase {
 

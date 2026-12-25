@@ -43,8 +43,14 @@ const DOC_NAME = `${TEST_PREFIX}-rich-edit.docx`
  * @param part    The part path inside the package.
  * @return The part's XML, '' when the package has no such part.
  */
-async function storedPart(request: APIRequestContext, token: string, part: string): Promise<string> {
-	const res = await request.get(`${DAV}/${DOC_NAME}`, { headers: { requesttoken: token } })
+async function storedPart(
+	request: APIRequestContext,
+	token: string,
+	part: string,
+): Promise<string> {
+	const res = await request.get(`${DAV}/${DOC_NAME}`, {
+		headers: { requesttoken: token },
+	})
 	expect(res.status(), 'the document downloads').toBe(200)
 	const zip = await JSZip.loadAsync(await res.body())
 
@@ -61,6 +67,16 @@ function paragraphs(xml: string): string[] {
 	return xml.match(/<w:p[ >][\s\S]*?<\/w:p>/g) ?? []
 }
 
+/**
+ * The character data of an XML fragment: the text between its tags, joined.
+ *
+ * @param xml A paragraph's XML.
+ * @return Its text without markup.
+ */
+function textOf(xml: string): string {
+	return Array.from(xml.matchAll(/>([^<]*)</g), (m) => m[1]).join('')
+}
+
 test.describe('rich editing through the tool surface', () => {
 	let token = ''
 	let sessionId = ''
@@ -71,45 +87,87 @@ test.describe('rich editing through the tool surface', () => {
 		sessionId = await openMcpSession(request, token)
 
 		const put = await request.put(`${DAV}/${DOC_NAME}`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/octet-stream' },
+			headers: {
+				requesttoken: token,
+				'Content-Type': 'application/octet-stream',
+			},
 			data: Buffer.from(FIXTURE_DOCX_B64, 'base64'),
 		})
-		expect([201, 204], 'the fixture document must upload').toContain(put.status())
+		expect([201, 204], 'the fixture document must upload').toContain(
+			put.status(),
+		)
 
 		const propfind = await request.fetch(`${DAV}/${DOC_NAME}`, {
 			method: 'PROPFIND',
 			headers: { requesttoken: token, Depth: '0', 'Content-Type': 'text/xml' },
 			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 		})
-		fileId = Number(/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await propfind.text())?.[1] ?? 0)
+		fileId = Number(
+			/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await propfind.text())?.[1] ?? 0,
+		)
 		expect(fileId, 'the uploaded document has a file id').toBeGreaterThan(0)
 	})
 
 	test.afterEach(async ({ request }) => {
-		await request.delete(`${DAV}/${DOC_NAME}`, { headers: { requesttoken: token } })
+		await request.delete(`${DAV}/${DOC_NAME}`, {
+			headers: { requesttoken: token },
+		})
 	})
 
-	test('a style edit changes exactly the targeted paragraph\'s bytes', async ({ request }) => {
-		const before = paragraphs(await storedPart(request, token, 'word/document.xml'))
-		const read = await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })
+	test("a style edit changes exactly the targeted paragraph's bytes", async ({
+		request,
+	}) => {
+		const before = paragraphs(
+			await storedPart(request, token, 'word/document.xml'),
+		)
+		const read = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.readDocument',
+			{ fileId },
+		)
 		const blocks = read.payload.blocks as Array<{ anchor: string; text: string }>
 		const index = blocks.findIndex((b) => b.text.includes('eight weeks'))
-		expect(index, 'the fixture holds the paragraph under test').toBeGreaterThanOrEqual(0)
+		expect(
+			index,
+			'the fixture holds the paragraph under test',
+		).toBeGreaterThanOrEqual(0)
 		expect(before.length, 'one stored paragraph per block').toBe(blocks.length)
 		expect(before[index]).not.toContain('<w:jc ')
 
-		const edit = await callTool(request, token, sessionId, 'filinq.editDocument', {
-			fileId,
-			version: read.payload.version,
-			edits: [{ anchor: blocks[index].anchor, action: 'style', style: { bold: true, alignment: 'center' } }],
-		})
+		const edit = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.editDocument',
+			{
+				fileId,
+				version: read.payload.version,
+				edits: [
+					{
+						anchor: blocks[index].anchor,
+						action: 'style',
+						style: { bold: true, alignment: 'center' },
+					},
+				],
+			},
+		)
 		expect(edit.isError, `editDocument refused: ${edit.text}`).toBe(false)
 
-		const after = paragraphs(await storedPart(request, token, 'word/document.xml'))
+		const after = paragraphs(
+			await storedPart(request, token, 'word/document.xml'),
+		)
 		expect(after.length, 'no paragraph added or lost').toBe(before.length)
-		expect(after[index], 'the target is centred').toMatch(/<w:jc w:val="center"\s*\/>/)
-		expect(after[index], 'the target\'s runs are bold').toMatch(/<w:b\s*\/>|<w:b w:val="(1|true)"\s*\/>/)
-		expect(after[index].replace(/<[^>]+>/g, ''), 'the text is untouched').toBe(before[index].replace(/<[^>]+>/g, ''))
+		expect(after[index], 'the target is centred').toMatch(
+			/<w:jc w:val="center"\s*\/>/,
+		)
+		expect(after[index], "the target's runs are bold").toMatch(
+			/<w:b\s*\/>|<w:b w:val="(1|true)"\s*\/>/,
+		)
+		expect(textOf(after[index]), 'the text is untouched').toBe(
+			textOf(before[index]),
+		)
 		after.forEach((xml, i) => {
 			if (i !== index) {
 				expect(xml, `paragraph ${i} is byte-identical`).toBe(before[i])
@@ -117,37 +175,79 @@ test.describe('rich editing through the tool surface', () => {
 		})
 	})
 
-	test('a metadata write sets the title and leaves the body byte-identical', async ({ request }) => {
+	test('a metadata write sets the title and leaves the body byte-identical', async ({
+		request,
+	}) => {
 		const body = await storedPart(request, token, 'word/document.xml')
 		const title = `${TEST_PREFIX} titel`
 
-		const meta = await callTool(request, token, sessionId, 'filinq.readDocumentMetadata', { fileId })
-		expect(meta.isError, `readDocumentMetadata refused: ${meta.text}`).toBe(false)
-		expect(String(meta.payload.version ?? ''), 'the read hands out the version a write needs').not.toBe('')
+		const meta = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.readDocumentMetadata',
+			{ fileId },
+		)
+		expect(meta.isError, `readDocumentMetadata refused: ${meta.text}`).toBe(
+			false,
+		)
+		expect(
+			String(meta.payload.version ?? ''),
+			'the read hands out the version a write needs',
+		).not.toBe('')
 
-		const write = await callTool(request, token, sessionId, 'filinq.setDocumentMetadata', {
-			fileId,
-			version: meta.payload.version,
-			metadata: { title, keywords: 'e2e, metadata' },
-		})
-		expect(write.isError, `setDocumentMetadata refused: ${write.text}`).toBe(false)
+		const write = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.setDocumentMetadata',
+			{
+				fileId,
+				version: meta.payload.version,
+				metadata: { title, keywords: 'e2e, metadata' },
+			},
+		)
+		expect(write.isError, `setDocumentMetadata refused: ${write.text}`).toBe(
+			false,
+		)
 
-		expect(await storedPart(request, token, 'word/document.xml'), 'the body part is byte-identical').toBe(body)
+		expect(
+			await storedPart(request, token, 'word/document.xml'),
+			'the body part is byte-identical',
+		).toBe(body)
 		const core = await storedPart(request, token, 'docProps/core.xml')
-		expect(core, 'the title is in the core properties').toContain(`<dc:title>${title}</dc:title>`)
+		expect(core, 'the title is in the core properties').toContain(
+			`<dc:title>${title}</dc:title>`,
+		)
 		expect(core).toMatch(/<cp:keywords>e2e, metadata<\/cp:keywords>/)
 
-		const reread = await callTool(request, token, sessionId, 'filinq.readDocumentMetadata', { fileId })
+		const reread = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.readDocumentMetadata',
+			{ fileId },
+		)
 		expect(reread.payload.metadata?.title).toBe(title)
 	})
 
-	test('both tools are on the surface under their dotted ids', async ({ request }) => {
+	test('both tools are on the surface under their dotted ids', async ({
+		request,
+	}) => {
 		const res = await request.post('/index.php/apps/openregister/api/mcp', {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Session-Id': sessionId },
+			headers: {
+				requesttoken: token,
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+				Accept: 'application/json, text/event-stream',
+				'Mcp-Session-Id': sessionId,
+			},
 			data: { jsonrpc: '2.0', id: 9, method: 'tools/list', params: {} },
 		})
 		expect(res.status()).toBe(200)
-		const ids = ((await res.json()).result.tools as Array<{ id?: string }>).map((t) => String(t.id ?? ''))
+		const ids = ((await res.json()).result.tools as Array<{ id?: string }>).map(
+			(t) => String(t.id ?? ''),
+		)
 		expect(ids).toContain('filinq.readDocumentMetadata')
 		expect(ids).toContain('filinq.setDocumentMetadata')
 	})

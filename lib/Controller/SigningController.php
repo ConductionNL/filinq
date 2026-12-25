@@ -21,15 +21,14 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use Exception;
+use OCA\Filinq\Controller\Support\SigningErrorAnswer;
 use OCA\Filinq\Controller\Support\SigningServices;
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
 use OCA\Filinq\Exception\SigningCancellationNotSupportedException;
 use OCA\Filinq\Exception\SigningCancellationRefusedException;
-use OCA\Filinq\Exception\SigningFieldsRefusedException;
 use OCA\Filinq\Exception\SigningRequestWithdrawnException;
-use OCA\Filinq\Exception\StepUpRequiredException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -39,6 +38,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Controller for signing-specific endpoints
@@ -56,6 +56,8 @@ use Psr\Log\LoggerInterface;
  * the error response, and only this controller knows the response shape.
  */
 class SigningController extends Controller {
+
+	use AnswersMissingRecord;
 	use AnswersNotAuthenticated;
 
 	/**
@@ -190,7 +192,7 @@ class SigningController extends Controller {
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -225,7 +227,7 @@ class SigningController extends Controller {
 			}
 
 			if ($this->services->cancellation === null) {
-				throw new \RuntimeException('Signing cancellation is not available.');
+				throw new RuntimeException('Signing cancellation is not available.');
 			}
 
 			return new JSONResponse($this->services->cancellation->cancel(uid: $user->getUID(), requestId: $id));
@@ -288,7 +290,7 @@ class SigningController extends Controller {
 		} catch (SigningRequestWithdrawnException $e) {
 			return new JSONResponse(data: ['error' => $this->l10n->t('The signing request was withdrawn.')], statusCode: $e->getCode());
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -323,7 +325,7 @@ class SigningController extends Controller {
 			$result = $this->services->signing->accept(requestId: $id, signerId: $signerId);
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -359,7 +361,7 @@ class SigningController extends Controller {
 			$result = $this->services->signing->decline(requestId: $id, signerId: $signerId, reason: $reason);
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -425,7 +427,7 @@ class SigningController extends Controller {
 			$result = $this->services->verification->verifyDocument(fileId: $fileId, userId: $user->getUID());
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -475,7 +477,7 @@ class SigningController extends Controller {
 			$result = $this->services->audit->getAuditTrail(signingRequestId: $id);
 			return new JSONResponse($result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -504,7 +506,7 @@ class SigningController extends Controller {
 	}//end callerScope()
 
 	/**
-	 * Build an error JSON response with logging
+	 * Build an error JSON response with logging; see {@see SigningErrorAnswer}.
 	 *
 	 * @param string $message The log message prefix
 	 * @param Exception $exception The exception
@@ -512,47 +514,7 @@ class SigningController extends Controller {
 	 * @return JSONResponse The error response
 	 */
 	private function errorResponse(string $message, Exception $exception): JSONResponse {
-		// Wilco #6 fix (filinq#100, 2026-06-06): do NOT include the
-		// exception message in the response body. Previously, a not-found
-		// exception ("Signing request not found: <UUID>") and an access-
-		// denied exception ("Access denied: signing request belongs to
-		// another user") both surfaced verbatim in the 500 body — distinct
-		// text confirmed request-ID existence even when the status code
-		// didn't. The body now contains only a generic translated message,
-		// identical regardless of which exception fired. Operators get
-		// the full detail via the logger call.
-		$this->logger->error($message . ': ' . $exception->getMessage(), ['exception' => $exception]);
-
-		// Honour an HTTP status carried on the exception code (e.g. 400 for invalid
-		// input) so client errors are not masked as a generic 500.
-		$statusCode = Http::STATUS_INTERNAL_SERVER_ERROR;
-		if ($exception->getCode() >= 400 && $exception->getCode() < 600) {
-			$statusCode = $exception->getCode();
-		}
-
-		// Wilco #6 fix (filinq#100): the response body carries ONLY the
-		// generic translated message — never the exception text — so it can
-		// no longer act as an existence-probing oracle. The status code is
-		// still honoured from the exception (e.g. 400 for invalid input) so
-		// genuine client errors are not masked as a generic 500.
-		$body = ['error' => $this->l10n->t($message)];
-
-		// Identity rails (signer-identity-rails REQ-DDSIR-003): a refusal for
-		// missing, stale or insufficient identity evidence tells the sign dialog
-		// which assurance to step up to. It is thrown only after the ownership
-		// check, so only the signer the record belongs to ever sees it.
-		if ($exception instanceof StepUpRequiredException) {
-			$body['stepUp'] = $exception->stepUp();
-		}
-
-		// Signer-filled fields (signing-field-validation REQ-SFV-003): the
-		// dialog shows a message on each refused field. Thrown only after the
-		// ownership check, and no message carries what was typed.
-		if ($exception instanceof SigningFieldsRefusedException) {
-			$body['fieldErrors'] = array_map(fn (string $message): string => $this->l10n->t($message), $exception->fieldErrors());
-		}
-
-		return new JSONResponse($body, $statusCode);
+		return (new SigningErrorAnswer(logger: $this->logger, l10n: $this->l10n))->answer(message: $message, exception: $exception);
 
 	}//end errorResponse()
 }//end class

@@ -223,6 +223,8 @@ $extra = [
         // WOO entity profile routes.
         ['name' => 'batchAnonymization#getProfiles', 'url' => 'api/anonymization/profiles', 'verb' => 'GET'],
         ['name' => 'batchAnonymization#updateProfiles', 'url' => 'api/anonymization/profiles', 'verb' => 'PUT'],
+        ['name' => 'anonymizationTypeProfile#save', 'url' => 'api/anonymization/profiles/types/{documentType}', 'verb' => 'PUT'],
+        ['name' => 'anonymizationTypeProfile#remove', 'url' => 'api/anonymization/profiles/types/{documentType}', 'verb' => 'DELETE'],
 
         // Policy — prohibition routes.
         ['name' => 'policy#indexProhibitions', 'url' => 'api/policy/prohibitions', 'verb' => 'GET'],
@@ -345,8 +347,8 @@ $extra = [
         // update or delete route: an entry is written once.
         ['name' => 'publication#index', 'url' => 'api/publications', 'verb' => 'GET'],
         ['name' => 'publication#create', 'url' => 'api/publications', 'verb' => 'POST'],
-        ['name' => 'publication#categories', 'url' => 'api/publications/categories', 'verb' => 'GET'],
-        ['name' => 'publication#active', 'url' => 'api/publications/active', 'verb' => 'GET'],
+        ['name' => 'publicationCatalog#categories', 'url' => 'api/publications/categories', 'verb' => 'GET'],
+        ['name' => 'publicationCatalog#active', 'url' => 'api/publications/active', 'verb' => 'GET'],
         ['name' => 'publication#bulkMetadata', 'url' => 'api/publications/metadata', 'verb' => 'PUT'],
         ['name' => 'publication#show', 'url' => 'api/publications/{id}', 'verb' => 'GET'],
         ['name' => 'publication#readiness', 'url' => 'api/publications/{id}/readiness', 'verb' => 'POST'],
@@ -354,7 +356,7 @@ $extra = [
         ['name' => 'publication#handoff', 'url' => 'api/publications/{id}/handoff', 'verb' => 'POST'],
         ['name' => 'publication#withdraw', 'url' => 'api/publications/{id}/withdraw', 'verb' => 'POST'],
         ['name' => 'publication#destructionDate', 'url' => 'api/publications/{id}/destruction-date', 'verb' => 'POST'],
-        ['name' => 'publication#download', 'url' => 'api/publications/{id}/download', 'verb' => 'GET'],
+        ['name' => 'publicationDelivery#download', 'url' => 'api/publications/{id}/download', 'verb' => 'GET'],
 
         // Document generation routes (document-creatie-sjablonen).
         ['name' => 'document#generate', 'url' => 'api/documents/generate', 'verb' => 'POST'],
@@ -406,8 +408,8 @@ $extra = [
         ['name' => 'templatePreview#previewTemplate', 'url' => 'api/templates/{id}/preview', 'verb' => 'POST'],
         ['name' => 'templates#publish', 'url' => 'api/templates/{id}/publish', 'verb' => 'POST'],
         ['name' => 'templates#duplicate', 'url' => 'api/templates/{id}/duplicate', 'verb' => 'POST'],
-        ['name' => 'templates#lock', 'url' => 'api/templates/{id}/lock', 'verb' => 'POST'],
-        ['name' => 'templates#unlock', 'url' => 'api/templates/{id}/lock', 'verb' => 'DELETE'],
+        ['name' => 'templateLock#lock', 'url' => 'api/templates/{id}/lock', 'verb' => 'POST'],
+        ['name' => 'templateLock#unlock', 'url' => 'api/templates/{id}/lock', 'verb' => 'DELETE'],
         // Office template source, preview and field mapping (office-template-authoring).
         ['name' => 'officeTemplates#newSource', 'url' => 'api/templates/{id}/office', 'verb' => 'POST'],
         ['name' => 'officeTemplates#source', 'url' => 'api/templates/{id}/office/source', 'verb' => 'GET'],

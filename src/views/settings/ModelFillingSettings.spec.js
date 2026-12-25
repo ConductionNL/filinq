@@ -13,7 +13,9 @@ const { nextTick } = require('vue')
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			key in vars ? String(vars[key]) : m,
+		),
 }))
 jest.mock('../../services/fieldFill.js', () => ({
 	fetchFieldFillStatus: jest.fn(),
@@ -56,7 +58,11 @@ async function mount(status, profiles = []) {
 	return rendered
 }
 
-const toggle = (wrapper) => wrapper.stubs.filter((s) => s.name === 'NcCheckboxRadioSwitch').find((s) => s.attrs['data-testid'] === 'model-filling-switch').attrs
+function toggle(wrapper) {
+	return wrapper.stubs
+		.filter((s) => s.name === 'NcCheckboxRadioSwitch')
+		.find((s) => s.attrs['data-testid'] === 'model-filling-switch').attrs
+}
 const testid = (wrapper, id) => wrapper.vm.$el.querySelector(`[data-testid="${id}"]`)
 
 beforeEach(() => {
@@ -70,9 +76,15 @@ afterEach(() => {
 
 describe('ModelFillingSettings', () => {
 	it('says there is no text model and keeps the switch off and disabled', async () => {
-		const wrapper = await mount({ enabled: false, provider: null, available: false })
+		const wrapper = await mount({
+			enabled: false,
+			provider: null,
+			available: false,
+		})
 
-		expect(testid(wrapper, 'model-filling-no-model').textContent).toContain('No text model is available on this server.')
+		expect(testid(wrapper, 'model-filling-no-model').textContent).toContain(
+			'No text model is available on this server.',
+		)
 		expect(testid(wrapper, 'model-filling-provider')).toBeNull()
 		expect(toggle(wrapper).disabled).toBe(true)
 		expect(toggle(wrapper).modelValue).toBe(false)
@@ -83,10 +95,20 @@ describe('ModelFillingSettings', () => {
 	})
 
 	it('names the provider and switches it on', async () => {
-		api.setFieldFillEnabled.mockResolvedValue({ enabled: true, provider: 'Local LLM', available: true })
-		const wrapper = await mount({ enabled: false, provider: 'Local LLM', available: false })
+		api.setFieldFillEnabled.mockResolvedValue({
+			enabled: true,
+			provider: 'Local LLM',
+			available: true,
+		})
+		const wrapper = await mount({
+			enabled: false,
+			provider: 'Local LLM',
+			available: false,
+		})
 
-		expect(testid(wrapper, 'model-filling-provider').textContent).toContain('read by Local LLM')
+		expect(testid(wrapper, 'model-filling-provider').textContent).toContain(
+			'read by Local LLM',
+		)
 		expect(toggle(wrapper).disabled).toBe(false)
 
 		await wrapper.vm.toggle(true)
@@ -97,18 +119,42 @@ describe('ModelFillingSettings', () => {
 
 	it('saves a profile with its trimmed field names and reloads the list', async () => {
 		api.saveFieldProfile.mockResolvedValue({})
-		const wrapper = await mount({ enabled: true, provider: 'Local LLM', available: true })
-		api.listFieldProfiles.mockResolvedValue([{ id: 'p1', register: 'filinq', schema: 'dossier', fields: ['name', 'description'], active: true }])
+		const wrapper = await mount({
+			enabled: true,
+			provider: 'Local LLM',
+			available: true,
+		})
+		api.listFieldProfiles.mockResolvedValue([
+			{
+				id: 'p1',
+				register: 'filinq',
+				schema: 'dossier',
+				fields: ['name', 'description'],
+				active: true,
+			},
+		])
 
 		expect(wrapper.vm.canSave).toBe(false)
-		wrapper.vm.form = { register: ' filinq ', schema: 'dossier', fields: ' name, , description ', active: true, declaringApp: 'filinq' }
+		wrapper.vm.form = {
+			register: ' filinq ',
+			schema: 'dossier',
+			fields: ' name, , description ',
+			active: true,
+			declaringApp: 'filinq',
+		}
 		await settle()
 		expect(wrapper.vm.canSave).toBe(true)
 
 		await wrapper.vm.save()
 		await settle()
 		expect(api.saveFieldProfile).toHaveBeenCalledWith(
-			{ declaringApp: 'filinq', register: 'filinq', schema: 'dossier', fields: ['name', 'description'], active: true },
+			{
+				declaringApp: 'filinq',
+				register: 'filinq',
+				schema: 'dossier',
+				fields: ['name', 'description'],
+				active: true,
+			},
 			'',
 		)
 		expect(wrapper.vm.profiles).toHaveLength(1)
@@ -117,9 +163,22 @@ describe('ModelFillingSettings', () => {
 	})
 
 	it('edits a profile in place and shows the refusal for a BSN field', async () => {
-		const profile = { id: 'p1', register: 'filinq', schema: 'dossier', fields: ['name'], active: false }
-		api.saveFieldProfile.mockRejectedValue({ response: { data: { error: 'A BSN field cannot be filled by a model.' } } })
-		const wrapper = await mount({ enabled: true, provider: 'Local LLM', available: true }, [profile])
+		const profile = {
+			id: 'p1',
+			register: 'filinq',
+			schema: 'dossier',
+			fields: ['name'],
+			active: false,
+		}
+		api.saveFieldProfile.mockRejectedValue({
+			response: {
+				data: { error: 'A BSN field cannot be filled by a model.' },
+			},
+		})
+		const wrapper = await mount(
+			{ enabled: true, provider: 'Local LLM', available: true },
+			[profile],
+		)
 
 		wrapper.vm.edit(profile)
 		expect(wrapper.vm.editing).toBe('p1')
@@ -128,7 +187,10 @@ describe('ModelFillingSettings', () => {
 		wrapper.vm.form.fields = 'name, bsn'
 		await wrapper.vm.save()
 		await settle()
-		expect(api.saveFieldProfile).toHaveBeenCalledWith(expect.objectContaining({ fields: ['name', 'bsn'] }), 'p1')
+		expect(api.saveFieldProfile).toHaveBeenCalledWith(
+			expect.objectContaining({ fields: ['name', 'bsn'] }),
+			'p1',
+		)
 		expect(wrapper.vm.error).toBe('A BSN field cannot be filled by a model.')
 
 		wrapper.vm.reset()

@@ -33,7 +33,9 @@ the fields, and the dialog sends them.
 			<dl v-if="!correcting" class="intake-suggestion__fields">
 				<template v-for="key in shownKeys" :key="key">
 					<dt>{{ labels[key] || key }}</dt>
-					<dd :data-testid="`intake-suggestion-field-${key}`">{{ fields[key] }}</dd>
+					<dd :data-testid="`intake-suggestion-field-${key}`">
+						{{ fields[key] }}
+					</dd>
 				</template>
 			</dl>
 			<div v-else class="intake-suggestion__form">
@@ -52,7 +54,11 @@ the fields, and the dialog sends them.
 					:disabled="saving"
 					data-testid="intake-suggestion-accept"
 					@click="accept">
-					{{ correcting ? t('filinq', 'Accept the correction') : acceptLabel }}
+					{{
+						correcting
+							? t('filinq', 'Accept the correction')
+							: acceptLabel
+					}}
 				</NcButton>
 				<NcButton
 					v-if="!correcting"
@@ -115,7 +121,10 @@ export default {
 		 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 		 */
 		shownKeys() {
-			return this.editableKeys.filter((key) => typeof this.fields[key] === 'string' && this.fields[key] !== '')
+			return this.editableKeys.filter(
+				(key) =>
+					typeof this.fields[key] === 'string' && this.fields[key] !== '',
+			)
 		},
 	},
 
@@ -152,7 +161,10 @@ export default {
 		 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 		 */
 		accept() {
-			this.$emit('accept', this.correcting ? { ...this.draft } : { ...this.fields })
+			this.$emit(
+				'accept',
+				this.correcting ? { ...this.draft } : { ...this.fields },
+			)
 		},
 	},
 }

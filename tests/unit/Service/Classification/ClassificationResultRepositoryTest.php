@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Filinq\Service\Classification\ClassificationResultRepository
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class ClassificationResultRepositoryTest extends TestCase {
 

@@ -13,7 +13,6 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-
 const {
 	createEditorRelay,
 	DELIVERY_EVENT,
@@ -55,9 +54,14 @@ function fakeOnlyofficeIn(win, doc) {
 				globalThis.Api = {
 					Save: () => true,
 					GetDocument: () => ({
-						Search: (find) => doc.text.split(find).length > 1 ? new Array(doc.text.split(find).length - 1).fill({}) : [],
+						Search: (find) =>
+							doc.text.split(find).length > 1
+								? new Array(doc.text.split(find).length - 1).fill({})
+								: [],
 						SearchAndReplace: ({ searchString, replaceString }) => {
-							doc.text = doc.text.split(searchString).join(replaceString)
+							doc.text = doc.text
+								.split(searchString)
+								.join(replaceString)
 						},
 					}),
 				}
@@ -82,7 +86,13 @@ function fakeOnlyofficeIn(win, doc) {
  * @return {object}
  */
 function answer(result, extra = {}) {
-	return { toolId: 'filinq.editDocument', arguments: { fileId: 12 }, result, isError: false, ...extra }
+	return {
+		toolId: 'filinq.editDocument',
+		arguments: { fileId: 12 },
+		result,
+		isError: false,
+		...extra,
+	}
 }
 
 afterEach(() => {
@@ -113,7 +123,15 @@ describe('resultOf', () => {
 		expect(resultOf(DELIVERY)).toBe(DELIVERY)
 		expect(resultOf(JSON.stringify(DELIVERY))).toEqual(DELIVERY)
 		expect(resultOf({ structuredContent: DELIVERY })).toBe(DELIVERY)
-		expect(resultOf({ content: [{ type: 'image' }, { type: 'text', text: 'note' }, { type: 'text', text: JSON.stringify(DELIVERY) }] })).toEqual(DELIVERY)
+		expect(
+			resultOf({
+				content: [
+					{ type: 'image' },
+					{ type: 'text', text: 'note' },
+					{ type: 'text', text: JSON.stringify(DELIVERY) },
+				],
+			}),
+		).toEqual(DELIVERY)
 		expect(resultOf({ result: JSON.stringify(DELIVERY) })).toEqual(DELIVERY)
 	})
 
@@ -148,10 +166,13 @@ describe('findEditorHandle', () => {
 		expect(findEditorHandle('connector', window)).not.toBeNull()
 	})
 
-	it('finds Collabora\'s frame with the origin its messages come from', () => {
+	it("finds Collabora's frame with the origin its messages come from", () => {
 		const frame = document.createElement('iframe')
 		frame.id = 'coolframe'
-		frame.setAttribute('src', 'https://office.example.org/browser/abc/cool.html?WOPISrc=x')
+		frame.setAttribute(
+			'src',
+			'https://office.example.org/browser/abc/cool.html?WOPISrc=x',
+		)
 		document.body.appendChild(frame)
 
 		const handle = findEditorHandle('postMessage', window)
@@ -168,7 +189,10 @@ describe('findEditorHandle', () => {
 		frame.dataset.cy = 'coolframe'
 		const form = document.createElement('form')
 		form.setAttribute('target', 'collaboraframe_jnisx')
-		form.setAttribute('action', 'https://office.example.org/browser/abc/cool.html?WOPISrc=x')
+		form.setAttribute(
+			'action',
+			'https://office.example.org/browser/abc/cool.html?WOPISrc=x',
+		)
 		document.body.append(frame, form)
 
 		const handle = findEditorHandle('postMessage', window)
@@ -206,14 +230,22 @@ describe('the relay', () => {
 		fakeOnlyofficeIn(window, doc)
 		const notify = vi.fn()
 		const outcomes = []
-		window.addEventListener(DELIVERY_EVENT, (event) => outcomes.push(event.detail))
+		window.addEventListener(DELIVERY_EVENT, (event) =>
+			outcomes.push(event.detail),
+		)
 
-		const outcome = await createEditorRelay({ root: window, notify }).onToolResult(answer(JSON.stringify(DELIVERY)))
+		const outcome = await createEditorRelay({
+			root: window,
+			notify,
+		}).onToolResult(answer(JSON.stringify(DELIVERY)))
 
 		expect(doc.text).toBe('Wij beslissen binnen zes weken.')
 		expect(outcome).toEqual({ fileId: 12, status: 'applied', applied: 1 })
 		expect(outcomes).toEqual([outcome])
-		expect(notify).toHaveBeenCalledWith('success', 'The change was made in "besluit.docx". You can undo it in the editor.')
+		expect(notify).toHaveBeenCalledWith(
+			'success',
+			'The change was made in "besluit.docx". You can undo it in the editor.',
+		)
 	})
 
 	it('applies it to an editor in a same-origin frame, with the scope set in that frame', async () => {
@@ -222,11 +254,17 @@ describe('the relay', () => {
 		document.body.appendChild(frame)
 		fakeOnlyofficeIn(frame.contentWindow, doc)
 
-		const outcome = await createEditorRelay({ root: window, notify: vi.fn() }).onToolResult(answer(DELIVERY))
+		const outcome = await createEditorRelay({
+			root: window,
+			notify: vi.fn(),
+		}).onToolResult(answer(DELIVERY))
 
 		expect(outcome.status).toBe('applied')
 		expect(doc.text).toBe('Wij beslissen binnen zes weken.')
-		expect(frame.contentWindow.Asc.scope).toEqual({ find: 'binnen acht weken', replace: 'binnen zes weken' })
+		expect(frame.contentWindow.Asc.scope).toEqual({
+			find: 'binnen acht weken',
+			replace: 'binnen zes weken',
+		})
 	})
 
 	it('refuses and names the text when the user changed it since the read', async () => {
@@ -234,10 +272,15 @@ describe('the relay', () => {
 		fakeOnlyofficeIn(window, doc)
 		const notify = vi.fn()
 
-		const outcome = await createEditorRelay({ root: window, notify }).onToolResult(answer(DELIVERY))
+		const outcome = await createEditorRelay({
+			root: window,
+			notify,
+		}).onToolResult(answer(DELIVERY))
 
 		expect(outcome.status).toBe('refused')
-		expect(outcome.message).toContain('"binnen acht weken" is no longer in the open document')
+		expect(outcome.message).toContain(
+			'"binnen acht weken" is no longer in the open document',
+		)
 		expect(doc.text).toBe('Wij beslissen binnen vier weken.')
 		expect(notify).toHaveBeenCalledWith('error', outcome.message)
 	})
@@ -245,12 +288,16 @@ describe('the relay', () => {
 	it('tells the user when the editor is not on this page, and changes nothing', async () => {
 		const notify = vi.fn()
 
-		const outcome = await createEditorRelay({ root: window, notify }).onToolResult(answer(DELIVERY))
+		const outcome = await createEditorRelay({
+			root: window,
+			notify,
+		}).onToolResult(answer(DELIVERY))
 
 		expect(outcome).toEqual({
 			fileId: 12,
 			status: 'no-editor',
-			message: '"besluit.docx" is open in ONLYOFFICE, but not on this page, so the change was not made. Ask again from the page with the open document.',
+			message:
+				'"besluit.docx" is open in ONLYOFFICE, but not on this page, so the change was not made. Ask again from the page with the open document.',
 		})
 		expect(notify).toHaveBeenCalledWith('error', outcome.message)
 	})
@@ -265,9 +312,18 @@ describe('the relay', () => {
 			return { applied: 1, suite: 'Collabora Online' }
 		})
 		const readText = vi.fn(async () => ({ blocks: [] }))
-		const collabora = { ...DELIVERY, suite: 'Collabora Online', adapter: 'postMessage' }
+		const collabora = {
+			...DELIVERY,
+			suite: 'Collabora Online',
+			adapter: 'postMessage',
+		}
 
-		const outcome = await createEditorRelay({ root: window, deliver, readText, notify: vi.fn() }).onToolResult(answer(collabora))
+		const outcome = await createEditorRelay({
+			root: window,
+			deliver,
+			readText,
+			notify: vi.fn(),
+		}).onToolResult(answer(collabora))
 
 		expect(outcome.status).toBe('applied')
 		expect(deliver.mock.calls[0][1].origin).toBe('https://office.example.org')
@@ -279,9 +335,19 @@ describe('the relay', () => {
 		const deliver = vi.fn()
 		const relay = createEditorRelay({ root: window, deliver, notify: vi.fn() })
 
-		expect(await relay.onToolResult(answer(DELIVERY, { toolId: 'filinq.readDocument' }))).toBeNull()
-		expect(await relay.onToolResult(answer(DELIVERY, { isError: true }))).toBeNull()
-		expect(await relay.onToolResult(answer({ fileId: 12, output: { mode: 'inPlace' } }))).toBeNull()
+		expect(
+			await relay.onToolResult(
+				answer(DELIVERY, { toolId: 'filinq.readDocument' }),
+			),
+		).toBeNull()
+		expect(
+			await relay.onToolResult(answer(DELIVERY, { isError: true })),
+		).toBeNull()
+		expect(
+			await relay.onToolResult(
+				answer({ fileId: 12, output: { mode: 'inPlace' } }),
+			),
+		).toBeNull()
 		expect(await relay.onToolResult(undefined)).toBeNull()
 		expect(deliver).not.toHaveBeenCalled()
 	})
@@ -291,9 +357,19 @@ describe('the relay', () => {
 		const flush = vi.fn(async () => undefined)
 		const relay = createEditorRelay({ root: window, flush, notify: vi.fn() })
 
-		expect(await relay.onToolCall({ toolId: 'filinq.readDocument', arguments: { fileId: 12 } })).toBe(true)
-		expect(flush).toHaveBeenCalledWith({ adapter: 'connector' }, expect.any(Object))
-		expect(await relay.onToolCall({ toolId: 'filinq.listTemplates' })).toBe(false)
+		expect(
+			await relay.onToolCall({
+				toolId: 'filinq.readDocument',
+				arguments: { fileId: 12 },
+			}),
+		).toBe(true)
+		expect(flush).toHaveBeenCalledWith(
+			{ adapter: 'connector' },
+			expect.any(Object),
+		)
+		expect(await relay.onToolCall({ toolId: 'filinq.listTemplates' })).toBe(
+			false,
+		)
 	})
 
 	it('reports no save when no editor is on the page or the save fails', async () => {
@@ -301,12 +377,20 @@ describe('the relay', () => {
 			throw new Error('no')
 		})
 
-		expect(await createEditorRelay({ root: window, flush: failing }).onToolCall({ toolId: 'filinq.readDocument' })).toBe(false)
+		expect(
+			await createEditorRelay({ root: window, flush: failing }).onToolCall({
+				toolId: 'filinq.readDocument',
+			}),
+		).toBe(false)
 		fakeOnlyofficeIn(window, { text: '' })
-		expect(await createEditorRelay({ root: window, flush: failing }).onToolCall({ toolId: 'filinq.readDocument' })).toBe(false)
+		expect(
+			await createEditorRelay({ root: window, flush: failing }).onToolCall({
+				toolId: 'filinq.readDocument',
+			}),
+		).toBe(false)
 	})
 
-	it('listens for the companion\'s events once, however often it is installed', async () => {
+	it("listens for the companion's events once, however often it is installed", async () => {
 		const doc = { text: 'binnen acht weken' }
 		fakeOnlyofficeIn(window, doc)
 		const notify = vi.fn()
@@ -314,60 +398,111 @@ describe('the relay', () => {
 		const relay = installEditorRelay(window, { notify })
 		expect(installEditorRelay(window, { notify })).toBe(relay)
 
-		const delivered = new Promise((resolve) => window.addEventListener(DELIVERY_EVENT, (event) => resolve(event.detail), { once: true }))
-		window.dispatchEvent(new CustomEvent(TOOL_CALL_EVENT, { detail: { toolId: 'filinq.readDocument' } }))
-		window.dispatchEvent(new CustomEvent(TOOL_RESULT_EVENT, { detail: answer(DELIVERY) }))
+		const delivered = new Promise((resolve) =>
+			window.addEventListener(
+				DELIVERY_EVENT,
+				(event) => resolve(event.detail),
+				{ once: true },
+			),
+		)
+		window.dispatchEvent(
+			new CustomEvent(TOOL_CALL_EVENT, {
+				detail: { toolId: 'filinq.readDocument' },
+			}),
+		)
+		window.dispatchEvent(
+			new CustomEvent(TOOL_RESULT_EVENT, { detail: answer(DELIVERY) }),
+		)
 
-		expect(await delivered).toEqual({ fileId: 12, status: 'applied', applied: 1 })
+		expect(await delivered).toEqual({
+			fileId: 12,
+			status: 'applied',
+			applied: 1,
+		})
 		expect(doc.text).toBe('binnen zes weken')
 		expect(notify).toHaveBeenCalledTimes(1)
 	})
 })
 
 describe('translations', () => {
-	it('uses Nextcloud\'s page translator, unescaped, for the toast text', async () => {
+	it("uses Nextcloud's page translator, unescaped, for the toast text", async () => {
 		const translate = vi.fn((_app, text) => 'NL: ' + text)
 		vi.stubGlobal('t', translate)
 		const notify = vi.fn()
 
-		await createEditorRelay({ root: window, notify }).onToolResult(answer(DELIVERY))
+		await createEditorRelay({ root: window, notify }).onToolResult(
+			answer(DELIVERY),
+		)
 
-		expect(translate).toHaveBeenCalledWith('filinq', expect.stringContaining('but not on this page'), { name: 'besluit.docx', suite: 'ONLYOFFICE' }, undefined, { escape: false })
+		expect(translate).toHaveBeenCalledWith(
+			'filinq',
+			expect.stringContaining('but not on this page'),
+			{ name: 'besluit.docx', suite: 'ONLYOFFICE' },
+			undefined,
+			{ escape: false },
+		)
 		expect(notify.mock.calls[0][1]).toMatch(/^NL: /)
 	})
 })
 
 describe('readStoredDocument', () => {
 	it('reads the document back through filinq with the request token', async () => {
-		const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ blocks: [{ text: 'x' }] }) }))
+		const fetchMock = vi.fn(async () => ({
+			ok: true,
+			json: async () => ({ blocks: [{ text: 'x' }] }),
+		}))
 		vi.stubGlobal('fetch', fetchMock)
-		vi.stubGlobal('OC', { generateUrl: (path) => '/index.php' + path, requestToken: 'token-1' })
+		vi.stubGlobal('OC', {
+			generateUrl: (path) => '/index.php' + path,
+			requestToken: 'token-1',
+		})
 
 		expect(await readStoredDocument(12)).toEqual({ blocks: [{ text: 'x' }] })
-		expect(fetchMock).toHaveBeenCalledWith('/index.php/apps/filinq/api/documents/12/text', {
-			credentials: 'same-origin',
-			headers: { Accept: 'application/json', requesttoken: 'token-1' },
-		})
+		expect(fetchMock).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/documents/12/text',
+			{
+				credentials: 'same-origin',
+				headers: { Accept: 'application/json', requesttoken: 'token-1' },
+			},
+		)
 	})
 
 	it('fails when the document cannot be read back', async () => {
 		const fetchMock = vi.fn(async () => ({ ok: false }))
 		vi.stubGlobal('fetch', fetchMock)
 
-		await expect(readStoredDocument(12)).rejects.toThrow('could not be read back')
+		await expect(readStoredDocument(12)).rejects.toThrow(
+			'could not be read back',
+		)
 		// Without OC (a bare page) the URL is still the app's own route.
-		expect(fetchMock.mock.calls[0][0]).toBe('/index.php/apps/filinq/api/documents/12/text')
+		expect(fetchMock.mock.calls[0][0]).toBe(
+			'/index.php/apps/filinq/api/documents/12/text',
+		)
 		expect(fetchMock.mock.calls[0][1].headers.requesttoken).toBe('')
 	})
 })
 
-describe('the relay words its outcomes after loading filinq\'s catalogue', () => {
+describe("the relay words its outcomes after loading filinq's catalogue", () => {
 	it('waits for the catalogue before it tells the user', async () => {
 		let loaded = null
-		const translations = vi.fn(() => new Promise((resolve) => { loaded = resolve }))
+		const translations = vi.fn(
+			() =>
+				new Promise((resolve) => {
+					loaded = resolve
+				}),
+		)
 		const notify = vi.fn()
 		const relay = createEditorRelay({ root: window, notify, translations })
-		const outcome = relay.onToolResult({ toolId: 'filinq.editDocument', result: JSON.stringify({ delivery: 'editor', fileId: 7, name: 'Brief.docx', suite: 'Collabora', adapter: 'none' }) })
+		const outcome = relay.onToolResult({
+			toolId: 'filinq.editDocument',
+			result: JSON.stringify({
+				delivery: 'editor',
+				fileId: 7,
+				name: 'Brief.docx',
+				suite: 'Collabora',
+				adapter: 'none',
+			}),
+		})
 		await Promise.resolve()
 		expect(translations).toHaveBeenCalledTimes(1)
 		expect(notify).not.toHaveBeenCalled()
@@ -378,8 +513,11 @@ describe('the relay words its outcomes after loading filinq\'s catalogue', () =>
 
 	it('loads no catalogue for an answer that is not for the editor', async () => {
 		const translations = vi.fn(() => Promise.resolve())
-		await createEditorRelay({ root: window, notify: vi.fn(), translations }).onToolResult({ toolId: 'other.tool', result: '{}' })
+		await createEditorRelay({
+			root: window,
+			notify: vi.fn(),
+			translations,
+		}).onToolResult({ toolId: 'other.tool', result: '{}' })
 		expect(translations).not.toHaveBeenCalled()
 	})
 })
-

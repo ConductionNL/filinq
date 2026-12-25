@@ -16,7 +16,10 @@ const store = vi.hoisted(() => ({ visibleDocuments: [] }))
 const searchListContent = vi.hoisted(() => vi.fn())
 const readListFiles = vi.hoisted(() => vi.fn())
 vi.mock('@nextcloud/axios', () => ({ default: vi.fn() }))
-vi.mock('../../src/store/store.js', () => ({ fileViewerStore: {}, myDocumentsStore: store }))
+vi.mock('../../src/store/store.js', () => ({
+	fileViewerStore: {},
+	myDocumentsStore: store,
+}))
 vi.mock('../../src/services/listContentSearch.js', async (original) => ({
 	...(await original()),
 	searchListContent,
@@ -25,10 +28,13 @@ vi.mock('../../src/services/listContentSearch.js', async (original) => ({
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
-	translatePlural: (app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
+	translatePlural: (app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count)),
 }))
 
-const options = await loadSfcOptions(join(process.cwd(), 'src/views/myDocuments/MyDocumentsIndex.vue'))
+const options = await loadSfcOptions(
+	join(process.cwd(), 'src/views/myDocuments/MyDocumentsIndex.vue'),
+)
 
 /**
  * A stand-in for the page: its data, with the computed values read live.
@@ -69,7 +75,12 @@ describe('My documents content search', () => {
 	})
 
 	it('lists name matches then content matches, with the snippet marked', async () => {
-		searchListContent.mockResolvedValue({ available: true, failed: false, hits: [{ fileId: 3, snippet: 'over de Lindenlaan' }], unread: [] })
+		searchListContent.mockResolvedValue({
+			available: true,
+			failed: false,
+			hits: [{ fileId: 3, snippet: 'over de Lindenlaan' }],
+			unread: [],
+		})
 		const vm = page({ searchQuery: 'Lindenlaan ', searchMode: 'content' })
 		await vm.runContentSearch()
 		expect(searchListContent).toHaveBeenCalledWith('Lindenlaan', docs)
@@ -84,31 +95,56 @@ describe('My documents content search', () => {
 
 	it('drops an answer to words no longer typed', async () => {
 		let resolve
-		searchListContent.mockReturnValue(new Promise((done) => { resolve = done }))
+		searchListContent.mockReturnValue(
+			new Promise((done) => {
+				resolve = done
+			}),
+		)
 		const vm = page({ searchQuery: 'brief', searchMode: 'content' })
 		const running = vm.runContentSearch()
 		vm.searchQuery = 'besluit'
-		resolve({ available: true, failed: false, hits: [{ fileId: 1, snippet: 'x' }], unread: [] })
+		resolve({
+			available: true,
+			failed: false,
+			hits: [{ fileId: 1, snippet: 'x' }],
+			unread: [],
+		})
 		await running
 		expect(vm.contentAnswer).toBeNull()
 		expect(vm.filteredDocuments.map((doc) => doc.fileId)).toEqual([3])
 	})
 
 	it('says when the content cannot be searched or could not be asked', async () => {
-		searchListContent.mockResolvedValue({ available: false, failed: false, hits: [], unread: [] })
+		searchListContent.mockResolvedValue({
+			available: false,
+			failed: false,
+			hits: [],
+			unread: [],
+		})
 		const vm = page({ searchQuery: 'brief', searchMode: 'content' })
 		await vm.runContentSearch()
-		expect(vm.contentSearchNote).toBe('The content of documents cannot be searched here; only names were matched.')
+		expect(vm.contentSearchNote).toBe(
+			'The content of documents cannot be searched here; only names were matched.',
+		)
 		vm.contentAnswer = { available: false, failed: true, hits: [], unread: [] }
-		expect(vm.contentSearchNote).toBe('The content could not be searched; only names were matched.')
+		expect(vm.contentSearchNote).toBe(
+			'The content could not be searched; only names were matched.',
+		)
 	})
 
 	it('counts the documents not read yet, reads them and searches again', async () => {
-		searchListContent.mockResolvedValue({ available: true, failed: false, hits: [], unread: [2, 3] })
+		searchListContent.mockResolvedValue({
+			available: true,
+			failed: false,
+			hits: [],
+			unread: [2, 3],
+		})
 		readListFiles.mockResolvedValue({ read: 1, failed: 1 })
 		const vm = page({ searchQuery: 'brief', searchMode: 'content' })
 		await vm.runContentSearch()
-		expect(vm.contentSearchNote).toBe('2 documents have not been read yet and cannot be found by content')
+		expect(vm.contentSearchNote).toBe(
+			'2 documents have not been read yet and cannot be found by content',
+		)
 		await vm.readUnreadDocuments()
 		expect(readListFiles).toHaveBeenCalledWith([2, 3])
 		expect(searchListContent).toHaveBeenCalledTimes(2)
@@ -118,7 +154,12 @@ describe('My documents content search', () => {
 
 	it('schedules one search per pause, and none in name mode or without words', () => {
 		vi.useFakeTimers()
-		searchListContent.mockResolvedValue({ available: true, failed: false, hits: [], unread: [] })
+		searchListContent.mockResolvedValue({
+			available: true,
+			failed: false,
+			hits: [],
+			unread: [],
+		})
 		const vm = page({ searchQuery: 'brief' })
 		vm.scheduleContentSearch()
 		vi.advanceTimersByTime(1000)

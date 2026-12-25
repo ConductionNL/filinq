@@ -287,7 +287,15 @@ class TemplatesControllerTest extends TestCase {
 			->with('tpl-1', 'anonymous')
 			->willReturn(['id' => 'tpl-1']);
 
-		$response = $this->controllerWithUsers(users: [$user, null])->unlock(id: 'tpl-1');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		$response = (new \OCA\Filinq\Controller\TemplateLockController(
+			'filinq',
+			$this->mockRequest,
+			$this->mockTemplateService,
+			$this->mockRequestHandler,
+			$session
+		))->unlock(id: 'tpl-1');
 
 		$this->assertSame(['id' => 'tpl-1'], $response->getData());
 

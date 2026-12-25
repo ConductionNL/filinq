@@ -243,7 +243,7 @@ class DocumentAgentService {
 
 		$editor = $this->editors->attachedTo(fileId: $fileId);
 		if ($editor !== null) {
-			return $this->deliverThroughEditor(uid: $uid, fileId: $fileId, edits: $edits, version: $version, editor: $editor);
+			return $this->deliverThroughEditor(request: new AgentFileRequest(uid: $uid, fileId: $fileId, version: $version), edits: $edits, editor: $editor);
 		}
 
 		$result = $this->editSession->editForAgent(
@@ -276,10 +276,8 @@ class DocumentAgentService {
 	 * saves it under the user's own account and the agent's part would
 	 * otherwise leave no trace.
 	 *
-	 * @param string                                                     $uid     The acting user.
-	 * @param int                                                        $fileId  The file.
+	 * @param AgentFileRequest                                           $request The acting user, the file and the version the anchors were read at.
 	 * @param array<int, array{anchor?: string, action?: string, text?: string}> $edits   The anchored edits.
-	 * @param string                                                     $version The version the anchors were read at.
 	 * @param array{owner: string, suite: string, adapter: string|null}  $editor  The editor holding the file.
 	 *
 	 * @return array<string, mixed> The delivery: suite, adapter and replacements.
@@ -289,13 +287,13 @@ class DocumentAgentService {
 	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
 	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
 	 */
-	private function deliverThroughEditor(string $uid, int $fileId, array $edits, string $version, array $editor): array {
+	private function deliverThroughEditor(AgentFileRequest $request, array $edits, array $editor): array {
 		// The same gate as a direct write: the editor saves this under the
 		// user's account, so a document the user could not change, or one that
 		// is final, signed, anonymised or macro-bearing, is refused here too.
-		$this->editSession->assertAgentMayEdit(uid: $uid, fileId: $fileId);
+		$this->editSession->assertAgentMayEdit(uid: $request->uid, fileId: $request->fileId);
 
-		$read = $this->editSession->openForAgent(uid: $uid, fileId: $fileId);
+		$read = $this->editSession->openForAgent(uid: $request->uid, fileId: $request->fileId);
 		$name = (string)($read['name'] ?? '');
 
 		if ($editor['adapter'] === null) {
@@ -309,7 +307,7 @@ class DocumentAgentService {
 			);
 		}
 
-		if ((string)($read['version'] ?? '') !== $version) {
+		if ((string)($read['version'] ?? '') !== $request->version) {
 			throw new RuntimeException(
 				'This document changed since you read it, so it was not edited. '
 				. 'Read it again and re-apply your changes to the current text.'
@@ -319,20 +317,20 @@ class DocumentAgentService {
 		$replacements = (new EditorEditPlan())->replacements(blocks: (array)($read['blocks'] ?? []), edits: $edits);
 
 		$this->record(
-			uid: $uid,
-			fileId: $fileId,
+			uid: $request->uid,
+			fileId: $request->fileId,
 			path: (string)($read['path'] ?? ''),
 			format: 'docx',
 			note: sprintf(
 				'Agent edit of file %d proposed by the document agent (MCP editDocument) for delivery through %s; '
 				. 'saved by the editor under the user\'s account',
-				$fileId,
+				$request->fileId,
 				$editor['suite']
 			)
 		);
 
 		return [
-			'fileId' => $fileId,
+			'fileId' => $request->fileId,
 			'name' => $name,
 			'delivery' => 'editor',
 			'written' => false,

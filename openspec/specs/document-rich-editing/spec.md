@@ -30,11 +30,15 @@ from a fact into a claim.
 
 #### Scenario: Keywords resolve to each format's own element
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/PackageMetadataCodecTest.php::testKeywordsResolveToTheFormatsOwnElement (phpunit) — the codec has no rendered surface; the test writes keywords to an .odt and asserts meta:keyword is present and cp:keywords is not -->
+
 - **GIVEN** an `.odt` document
 - **WHEN** `keywords` is written
 - **THEN** the metadata part MUST contain `<meta:keyword>` and MUST NOT contain `cp:keywords`
 
 #### Scenario: An unknown field is refused by name
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/PackageMetadataCodecTest.php::testUnknownFieldIsRefusedByName (phpunit) — the codec has no rendered surface; the test asserts the refusal names author and lists the supported fields -->
 
 - **GIVEN** a caller naming the field `author`
 - **WHEN** the write is requested
@@ -47,6 +51,8 @@ well-formed, namespaced one created; a self-closing root MUST be handled rather 
 reported as corrupt. Unnamed fields MUST survive.
 
 #### Scenario: The body survives a metadata write
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/PackageMetadataCodecTest.php::testWritingMetadataLeavesOtherPartsUntouched (phpunit) — the codec has no rendered surface; the test asserts the body part is byte-identical after a title write -->
 
 - **GIVEN** a document with a known body part
 - **WHEN** its title is written
@@ -64,11 +70,15 @@ A heading level of `0` MUST remove the heading style — a removal, not an absen
 
 #### Scenario: Unrelated paragraph properties survive a restyle
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/BlockStyleCodecTest.php::testUnrelatedParagraphPropertiesSurvive (phpunit) — the codec has no rendered surface; the test asserts spacing and indentation remain beside the new alignment -->
+
 - **GIVEN** a paragraph with hand-set spacing and indentation
 - **WHEN** its alignment is set
 - **THEN** the spacing and indentation MUST still be present
 
 #### Scenario: Heading level 0 returns a paragraph to body text
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/BlockStyleCodecTest.php::testHeadingLevelSetsAndClearsPStyle (phpunit) — the codec has no rendered surface; the test asserts the heading style is removed and no Heading0 style is written -->
 
 - **GIVEN** a paragraph styled as a heading
 - **WHEN** it is restyled with heading level `0`
@@ -85,11 +95,15 @@ prohibited — it reports success and changes nothing.
 
 #### Scenario: An ODF style request is applied through an automatic style
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/BlockStyleCodecTest.php::testOdfStyleMintsAnAutomaticStyleAndPointsTheBlockAtIt (phpunit) — the codec has no rendered surface; the test asserts the block points at a new automatic style carrying bold -->
+
 - **GIVEN** an `.odt` document
 - **WHEN** a style edit with `{"bold": true}` is requested
 - **THEN** the block MUST point at a new automatic style carrying bold
 
 #### Scenario: A list on ODF is refused, not ignored
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/BlockStyleCodecTest.php::testOdfListIsRefusedByNameRatherThanSilentlyIgnored (phpunit) — the codec has no rendered surface; the test asserts the refusal names text:list and states that every other style key works on .odt -->
 
 - **GIVEN** an `.odt` document
 - **WHEN** a style edit with `{"list": true}` is requested
@@ -104,6 +118,8 @@ shared code, because the version re-check is the only thing preventing an agent
 silently overwriting a concurrent human edit.
 
 #### Scenario: A stale version refuses a metadata write
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/GuardedWriterTest.php::testAStaleVersionRefusesTheWrite (phpunit) — the codec has no rendered surface; the test asserts the refusal says the file changed since it was read and that putContent is never called -->
 
 - **GIVEN** a document that changed since its metadata was read
 - **WHEN** a metadata write is attempted with the earlier version

@@ -88,9 +88,9 @@ class BatchReportService implements BatchReportServiceInterface {
 		}
 
 		$output = fopen('php://temp', 'r+');
-		fputcsv(
-			$output,
-			[
+		$this->putCsvRow(
+			output: $output,
+			row: [
 				'fileName',
 				'originalFileId',
 				'anonymizedFileId',
@@ -106,7 +106,7 @@ class BatchReportService implements BatchReportServiceInterface {
 		);
 		$timestamp = date('c', $batch['createdAt'] ?? time());
 		foreach ($batch['files'] as $f) {
-			fputcsv($output, $this->fileRow(file: $f, timestamp: $timestamp, organisation: $organisation));
+			$this->putCsvRow(output: $output, row: $this->fileRow(file: $f, timestamp: $timestamp, organisation: $organisation));
 		}
 
 		$summary = $this->aggregator->summarise(batch: $batch);
@@ -167,6 +167,22 @@ class BatchReportService implements BatchReportServiceInterface {
 	}//end reasonColumn()
 
 	/**
+	 * Write one CSV row with no escape character.
+	 *
+	 * PHP 8.4 deprecates relying on fputcsv()'s default escape character; an
+	 * empty one is the RFC 4180 behaviour and matches how the recipient parser
+	 * reads CSV.
+	 *
+	 * @param resource $output Open stream.
+	 * @param array    $row    Row values.
+	 *
+	 * @return void
+	 */
+	private function putCsvRow($output, array $row): void {
+		fputcsv($output, $row, ',', '"', '');
+	}//end putCsvRow()
+
+	/**
 	 * Write the read-time summary below the per-file rows (redaction-at-scale
 	 * REQ-DDRAS-006): totals, documents per hour, phase durations, failures
 	 * per reason and the QA sample outcomes. Entity values are not in it.
@@ -179,23 +195,23 @@ class BatchReportService implements BatchReportServiceInterface {
 	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
 	 */
 	private function writeSummary($output, array $summary): void {
-		fputcsv($output, []);
-		fputcsv($output, ['summary', 'files', $summary['files']]);
-		fputcsv($output, ['summary', 'succeeded', $summary['succeeded']]);
-		fputcsv($output, ['summary', 'failed', $summary['failed']]);
-		fputcsv($output, ['summary', 'documentsPerHour', $summary['documentsPerHour'] ?? '']);
-		fputcsv($output, ['summary', 'extractMs', $summary['phaseMs']['extract'] ?? '']);
-		fputcsv($output, ['summary', 'anonymizeMs', $summary['phaseMs']['anonymize'] ?? '']);
+		$this->putCsvRow(output: $output, row: []);
+		$this->putCsvRow(output: $output, row: ['summary', 'files', $summary['files']]);
+		$this->putCsvRow(output: $output, row: ['summary', 'succeeded', $summary['succeeded']]);
+		$this->putCsvRow(output: $output, row: ['summary', 'failed', $summary['failed']]);
+		$this->putCsvRow(output: $output, row: ['summary', 'documentsPerHour', $summary['documentsPerHour'] ?? '']);
+		$this->putCsvRow(output: $output, row: ['summary', 'extractMs', $summary['phaseMs']['extract'] ?? '']);
+		$this->putCsvRow(output: $output, row: ['summary', 'anonymizeMs', $summary['phaseMs']['anonymize'] ?? '']);
 		foreach ($summary['failures'] as $reason => $count) {
-			fputcsv($output, ['failures', (string)$reason, $count]);
+			$this->putCsvRow(output: $output, row: ['failures', (string)$reason, $count]);
 		}
 
 		if (($summary['qaSampling'] ?? '') === 'disabled') {
-			fputcsv($output, ['summary', 'qaSampling', 'disabled']);
+			$this->putCsvRow(output: $output, row: ['summary', 'qaSampling', 'disabled']);
 		}
 
 		foreach ($summary['qaSamples'] as $fileId => $outcome) {
-			fputcsv($output, ['qaSample', (string)$fileId, $outcome]);
+			$this->putCsvRow(output: $output, row: ['qaSample', (string)$fileId, $outcome]);
 		}
 	}//end writeSummary()
 }//end class

@@ -37,6 +37,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Filinq\Service\RegistryEnrichmentService
  * @uses   \OCA\Filinq\Service\Intake\RegistryAnswer
+ * @uses \OCA\Filinq\Service\DetectedEntityRow
  */
 class RegistryEnrichmentServiceTest extends TestCase {
 

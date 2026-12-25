@@ -34,6 +34,7 @@ import menuLayout from './menu-layout.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
 import { initializeStores } from './store/store.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Must stay first: sets __webpack_public_path__ / __webpack_nonce__ before
 // any CSS or asset/resource URL or lazy chunk URL is evaluated. See
@@ -62,8 +63,12 @@ registerIcons(appIcons)
 // bootstrap makes it a real call webpack cannot tree-shake.
 registerBuiltinDashboardWidgets()
 
+// With the app id, a library that reads its strings from filinq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'filinq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	// eslint-disable-next-line no-console
@@ -228,7 +233,7 @@ const app = createApp({
 app.mixin({ methods: { t, n } })
 app.use(pinia)
 app.use(router)
-app.mount('#filinq-app')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#filinq-app'))
 
 // Register Filinq's own OpenRegister leaves on Filinq's pages.
 //

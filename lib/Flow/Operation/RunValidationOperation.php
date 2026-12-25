@@ -31,11 +31,11 @@ namespace OCA\Filinq\Flow\Operation;
 use OCA\Filinq\Kernel\Contracts\DocumentValidationServiceInterface;
 use OCA\Filinq\Flow\FlowOperationOutcome;
 use OCA\Filinq\Flow\FlowOperationTrigger;
+use OCA\Filinq\Kernel\Contracts\ValidationProfileResolverInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use OCA\Filinq\Service\Validation\ValidationProfileResolver;
 use Throwable;
 use UnexpectedValueException;
 
@@ -69,7 +69,7 @@ class RunValidationOperation extends AbstractFileOperation {
 	 * @param IURLGenerator        $urlGenerator Builds the icon URL.
 	 * @param FlowOperationTrigger $trigger      Queues the run.
 	 * @param DocumentValidationServiceInterface $validation Runs the checks.
-	 * @param ValidationProfileResolver          $profiles   Knows the configured profiles.
+	 * @param ValidationProfileResolverInterface          $profiles   Knows the configured profiles.
 	 *
 	 * @return void
 	 */
@@ -78,7 +78,7 @@ class RunValidationOperation extends AbstractFileOperation {
 		IURLGenerator $urlGenerator,
 		FlowOperationTrigger $trigger,
 		private readonly DocumentValidationServiceInterface $validation,
-		private readonly ValidationProfileResolver $profiles,
+		private readonly ValidationProfileResolverInterface $profiles,
 	) {
 		parent::__construct(l10n: $l10n, urlGenerator: $urlGenerator, trigger: $trigger);
 

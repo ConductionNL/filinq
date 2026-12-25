@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * The shape of a legal hold case.
  *
  * @covers \OCA\Filinq\Service\LegalHold\LegalHoldCaseShape
+ * @uses \OCA\Filinq\Exception\LegalHoldRefusedException
  */
 class LegalHoldCaseShapeTest extends TestCase {
 

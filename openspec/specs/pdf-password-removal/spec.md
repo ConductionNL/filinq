@@ -37,6 +37,8 @@ Rows: `in-pdf-password` (filinq matrix)
 
 #### Scenario: A PDF without a password gets no copy
 
+<!-- @e2e exclude covered by tests/unit/Service/PdfPasswordRemovalServiceTest.php::testAPdfWithoutAPasswordWritesNoCopy + tests/unit/Controller/PdfPasswordControllerTest.php (phpunit) — the service answers not-encrypted and never creates a file; the controller test maps that outcome to 409 with the message 'This PDF has no password' -->
+
 - GIVEN a PDF in the clerk's folder that has no password
 - WHEN the remove-password action is asked for it
 - THEN the answer is 409 "This PDF has no password" and no new file exists in the folder

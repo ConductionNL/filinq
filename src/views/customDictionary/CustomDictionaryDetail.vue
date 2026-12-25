@@ -49,7 +49,15 @@
 						:label="activeLabel(dictionary)"
 						:colorMap="activeColorMap" />
 					<span class="custom-dictionary-detail__term-count">
-						{{ n('filinq', '{count} term', '{count} terms', terms.length, { count: terms.length }) }}
+						{{
+							n(
+								'filinq',
+								'{count} term',
+								'{count} terms',
+								terms.length,
+								{ count: terms.length },
+							)
+						}}
 					</span>
 				</div>
 			</div>

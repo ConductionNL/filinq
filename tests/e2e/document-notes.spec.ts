@@ -315,9 +315,12 @@ test.describe('Notes on a document are its Nextcloud comments', () => {
 			// `/f/<id>` opens the file in the viewer, not its details. The
 			// shared file sits in the colleague's root folder; `opendetails`
 			// opens the sidebar on it (seen on a live run, 25 Nov 2026).
-			await files.goto(`/index.php/apps/files/files/${fileIds[STEMS[0]]}?dir=/&opendetails=true`, {
-				waitUntil: 'domcontentloaded',
-			})
+			await files.goto(
+				`/index.php/apps/files/files/${fileIds[STEMS[0]]}?dir=/&opendetails=true`,
+				{
+					waitUntil: 'domcontentloaded',
+				},
+			)
 			const sidebar = files.locator('#app-sidebar-vue, .app-sidebar').first()
 			await expect(sidebar).toBeVisible({ timeout: 30000 })
 			const tab = sidebar
@@ -512,7 +515,11 @@ test.describe('Notes on a document are its Nextcloud comments', () => {
 
 		const shared = await page.request.post(SHARES_API, {
 			headers: { ...OCS, Accept: 'application/json' },
-			form: { path: `/${DOCS_FOLDER}/${STEMS[0]}.txt`, shareType: '3', permissions: '1' },
+			form: {
+				path: `/${DOCS_FOLDER}/${STEMS[0]}.txt`,
+				shareType: '3',
+				permissions: '1',
+			},
 		})
 		expect(shared.ok(), `share by link -> ${shared.status()}`).toBeTruthy()
 		const shareToken = String((await shared.json()).ocs?.data?.token ?? '')

@@ -206,14 +206,18 @@ test.describe('guided document wizard: runner', () => {
 		const sent = await captureGenerate(page)
 		await open(page, WizardRunner)
 
-		const rejected = page.getByTestId('wizard-choice-afgewezen').locator('xpath=descendant-or-self::input')
+		const rejected = page
+			.getByTestId('wizard-choice-afgewezen')
+			.locator('xpath=descendant-or-self::input')
 		await rejected.focus()
 		await page.keyboard.press('Space')
 		await expect(rejected).toBeChecked()
 		await page.getByTestId('wizard-next').focus()
 		await page.keyboard.press('Enter')
 
-		const reason = page.getByTestId('wizard-answer-text').locator('xpath=descendant-or-self::input')
+		const reason = page
+			.getByTestId('wizard-answer-text')
+			.locator('xpath=descendant-or-self::input')
 		await reason.focus()
 		await page.keyboard.type('Geen vergunning nodig')
 		await page.keyboard.press('Enter')
@@ -242,7 +246,10 @@ test.describe('guided document wizard: runner', () => {
 
 		await page.getByTestId('wizard-choice-afgewezen').check({ force: true })
 		await page.getByTestId('wizard-next').click()
-		await page.getByTestId('wizard-answer-text').locator('xpath=descendant-or-self::input').fill('x')
+		await page
+			.getByTestId('wizard-answer-text')
+			.locator('xpath=descendant-or-self::input')
+			.fill('x')
 		await page.getByTestId('wizard-next').click()
 		await page.getByTestId('wizard-generate').click()
 
@@ -358,7 +365,10 @@ test.describe('guided document wizard: authoring', () => {
 			.getByTestId('wizard-question-label')
 			.locator('xpath=descendant-or-self::input')
 			.fill('Name of the applicant')
-		await page.getByTestId('wizard-question-key').locator('xpath=descendant-or-self::input').fill('naam')
+		await page
+			.getByTestId('wizard-question-key')
+			.locator('xpath=descendant-or-self::input')
+			.fill('naam')
 		await page
 			.getByTestId('wizard-question-maps-to')
 			.locator('xpath=descendant-or-self::input')

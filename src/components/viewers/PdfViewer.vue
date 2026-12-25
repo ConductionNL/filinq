@@ -267,7 +267,8 @@ export default {
 					return
 				}
 				for (const [page, wrapper] of Object.entries(this.pageRefs)) {
-					const drawn = wrapper?.querySelector('.pdf-viewer__canvas')?.width || 0
+					const drawn =
+						wrapper?.querySelector('.pdf-viewer__canvas')?.width || 0
 					if (drawn !== 0 && Math.abs(drawn - width) > 4) {
 						await this.renderPage(Number(page))
 					}

@@ -210,7 +210,9 @@ class ExtractionControllerTest extends TestCase {
 			'glAccountCode' => '4300',
 			'glAccountLabel' => 'Kantoorkosten',
 		]);
-		$this->extractionService->method('addCorrection')->willReturn(['id' => 'extraction-3']);
+		$this->extractionService->expects($this->once())->method('addCorrection')
+			->with('extraction-3', ['glAccountCode' => '4300', 'glAccountLabel' => 'Kantoorkosten'], 'annemarie')
+			->willReturn(['id' => 'extraction-3']);
 
 		$this->suggestionService->expects($this->once())
 			->method('recordBooking')
@@ -229,7 +231,9 @@ class ExtractionControllerTest extends TestCase {
 	 */
 	public function testCorrectionsWithoutGlAccountCodeDoesNotRecordBooking(): void {
 		$this->request->method('getParam')->with('fields', [])->willReturn(['supplierName' => 'ACME B.V.']);
-		$this->extractionService->method('addCorrection')->willReturn(['id' => 'extraction-3']);
+		$this->extractionService->expects($this->once())->method('addCorrection')
+			->with('extraction-3', ['supplierName' => 'ACME B.V.'], 'annemarie')
+			->willReturn(['id' => 'extraction-3']);
 
 		$this->suggestionService->expects($this->never())->method('recordBooking');
 

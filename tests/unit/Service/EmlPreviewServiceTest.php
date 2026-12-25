@@ -139,6 +139,9 @@ class EmlPreviewServiceTest extends TestCase {
 	public function testRendersTheParsedOriginal(): void {
 		$node = $this->createMock(File::class);
 		$node->method('getName')->willReturn('message.eml');
+		// A preview is a read: the source file is never written.
+		$node->expects($this->never())->method('putContent');
+		$node->expects($this->never())->method('delete');
 
 		$or = new FakePreviewOrFileService();
 		$or->node = $node;

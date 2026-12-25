@@ -64,10 +64,13 @@ const PROFILES_API = '/index.php/apps/filinq/api/scan/profiles'
 const SEPARATORS_API = '/index.php/apps/filinq/api/scan/separators'
 
 /** The batch split route. */
-const splitApi = (fileId: number): string => `/index.php/apps/filinq/api/scan/batches/${fileId}/split`
+function splitApi(fileId: number): string {
+	return `/index.php/apps/filinq/api/scan/batches/${fileId}/split`
+}
 
 /** OpenRegister's intake documents, for cleaning up what a split announced. */
-const INTAKE_OBJECTS = '/index.php/apps/openregister/api/objects/filinq/intakeDocument'
+const INTAKE_OBJECTS =
+	'/index.php/apps/openregister/api/objects/filinq/intakeDocument'
 
 /** The signed-in user the WebDAV seed writes for. */
 const USER = process.env.NC_ADMIN_USER ?? 'admin'
@@ -125,9 +128,18 @@ async function listProfiles(request: APIRequestContext): Promise<ScanProfile[]> 
  * @param profiles The complete list to store.
  * @return The list the server stored.
  */
-async function declareProfiles(request: APIRequestContext, profiles: ScanProfile[]): Promise<ScanProfile[]> {
-	const res = await request.post(PROFILES_API, { headers: OCS, data: { profiles } })
-	expect(res.ok(), `POST ${PROFILES_API} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+async function declareProfiles(
+	request: APIRequestContext,
+	profiles: ScanProfile[],
+): Promise<ScanProfile[]> {
+	const res = await request.post(PROFILES_API, {
+		headers: OCS,
+		data: { profiles },
+	})
+	expect(
+		res.ok(),
+		`POST ${PROFILES_API} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 
 	return (await res.json()).results as ScanProfile[]
 }
@@ -169,8 +181,14 @@ async function makeFolders(request: APIRequestContext, path: string): Promise<vo
 	let current = ''
 	for (const part of path.split('/')) {
 		current = current === '' ? part : `${current}/${part}`
-		const res = await request.fetch(`/remote.php/dav/files/${USER}/${current}`, { method: 'MKCOL', headers: DAV })
-		expect([201, 405], `MKCOL ${current} (201 created / 405 already there)`).toContain(res.status())
+		const res = await request.fetch(`/remote.php/dav/files/${USER}/${current}`, {
+			method: 'MKCOL',
+			headers: DAV,
+		})
+		expect(
+			[201, 405],
+			`MKCOL ${current} (201 created / 405 already there)`,
+		).toContain(res.status())
 	}
 }
 
@@ -182,9 +200,16 @@ async function makeFolders(request: APIRequestContext, path: string): Promise<vo
  * @param bytes The contents.
  * @return The file id.
  */
-async function uploadFile(request: APIRequestContext, path: string, bytes: Buffer): Promise<number> {
+async function uploadFile(
+	request: APIRequestContext,
+	path: string,
+	bytes: Buffer,
+): Promise<number> {
 	const url = `/remote.php/dav/files/${USER}/${path}`
-	const put = await request.put(url, { data: bytes, headers: { ...DAV, 'Content-Type': 'application/pdf' } })
+	const put = await request.put(url, {
+		data: bytes,
+		headers: { ...DAV, 'Content-Type': 'application/pdf' },
+	})
 	expect([201, 204], `PUT ${path}`).toContain(put.status())
 
 	const find = await request.fetch(url, {
@@ -206,14 +231,23 @@ async function uploadFile(request: APIRequestContext, path: string, bytes: Buffe
  * @param request The authenticated request context.
  * @param fileIds The segment file ids.
  */
-async function deleteIntakeDocuments(request: APIRequestContext, fileIds: number[]): Promise<void> {
+async function deleteIntakeDocuments(
+	request: APIRequestContext,
+	fileIds: number[],
+): Promise<void> {
 	for (const fileId of fileIds) {
-		const list = await request.get(`${INTAKE_OBJECTS}?file=${fileId}`, { headers: OCS })
+		const list = await request.get(`${INTAKE_OBJECTS}?file=${fileId}`, {
+			headers: OCS,
+		})
 		if (!list.ok()) {
 			continue
 		}
-		const rows = ((await list.json())?.results ?? []) as Array<Record<string, any>>
-		for (const row of rows.filter((candidate) => Number(candidate.file) === fileId)) {
+		const rows = ((await list.json())?.results ?? []) as Array<
+			Record<string, any>
+		>
+		for (const row of rows.filter(
+			(candidate) => Number(candidate.file) === fileId,
+		)) {
 			const id = row['@self']?.id ?? row.id ?? row.uuid
 			if (id) {
 				await request.delete(`${INTAKE_OBJECTS}/${id}`, { headers: OCS })
@@ -248,7 +282,10 @@ test.describe('scan intake with separator sheets', () => {
 		await declareProfiles(request, original)
 	})
 
-	test('a clerk prints separators for three cases: one PDF, three pages, one case number each', async ({ page, request }) => {
+	test('a clerk prints separators for three cases: one PDF, three pages, one case number each', async ({
+		page,
+		request,
+	}) => {
 		const profile: ScanProfile = {
 			id: `sep-${STAMP}`,
 			label: `E2E separators ${STAMP}`,
@@ -269,19 +306,30 @@ test.describe('scan intake with separator sheets', () => {
 
 		// NcTextArea hands its data-testid to the textarea itself (Vue 3), so
 		// the box is found by its label (seen on a live run, 25 Nov 2026).
-		await page.getByRole('textbox', { name: /Case numbers, one per line|Zaaknummers, één per regel/ }).fill(caseNumbers.join('\n'))
+		await page
+			.getByRole('textbox', {
+				name: /Case numbers, one per line|Zaaknummers, één per regel/,
+			})
+			.fill(caseNumbers.join('\n'))
 
 		const submit = page.getByTestId('cn-dialog-actions-submit')
 		await expect(submit).toHaveText(/Print 3 sheets|3 vellen afdrukken/)
 
 		const [response, download] = await Promise.all([
-			page.waitForResponse((res) => res.url().includes('/api/scan/separators') && res.request().method() === 'POST'),
+			page.waitForResponse(
+				(res) =>
+					res.url().includes('/api/scan/separators')
+					&& res.request().method() === 'POST',
+			),
 			page.waitForEvent('download'),
 			submit.click(),
 		])
 		expect(response.status()).toBe(200)
 		expect(response.headers()['content-type']).toContain('application/pdf')
-		expect(response.request().postDataJSON()).toEqual({ profileId: profile.id, caseNumbers })
+		expect(response.request().postDataJSON()).toEqual({
+			profileId: profile.id,
+			caseNumbers,
+		})
 		expect(download.suggestedFilename()).toBe('scheidingsvellen.pdf')
 
 		const texts = await pageTexts(await response.body())
@@ -291,21 +339,33 @@ test.describe('scan intake with separator sheets', () => {
 		})
 	})
 
-	test('the separator route refuses a print without a profile', async ({ request }) => {
-		const res = await request.post(SEPARATORS_API, { headers: OCS, data: { profileId: '', caseNumbers: ['2026-0042'] } })
+	test('the separator route refuses a print without a profile', async ({
+		request,
+	}) => {
+		const res = await request.post(SEPARATORS_API, {
+			headers: OCS,
+			data: { profileId: '', caseNumbers: ['2026-0042'] },
+		})
 		expect(res.status()).toBe(400)
 		expect(String((await res.json()).error)).not.toBe('')
 	})
 
-	test('an administrator adds a scanner profile and it is listed and stored as declared', async ({ page, request }) => {
+	test('an administrator adds a scanner profile and it is listed and stored as declared', async ({
+		page,
+		request,
+	}) => {
 		const label = `Scanner 2e verdieping ${STAMP}`
 		// A subfolder of Scans/Post, so a profile the instance already has on
 		// Scans/Post does not take a batch: the deepest folder wins.
 		const folder = `Scans/Post/${STAMP}`
 
 		await go(page, 'intake-channels')
-		await expect(page.getByTestId('intake-channels-index')).toBeVisible({ timeout: 15_000 })
-		await expect(page.getByText(/^(Scanner profiles|Scanprofielen)$/)).toBeVisible()
+		await expect(page.getByTestId('intake-channels-index')).toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(
+			page.getByText(/^(Scanner profiles|Scanprofielen)$/),
+		).toBeVisible()
 
 		const form = page.getByTestId('scan-profile-form')
 		await form.getByLabel(/^(Name|Naam)$/).fill(label)
@@ -316,13 +376,22 @@ test.describe('scan intake with separator sheets', () => {
 		await selects.nth(0).locator('.vs__dropdown-toggle').click()
 		await option(page, /Black and white|Zwart-wit/).click()
 		await selects.nth(1).locator('.vs__dropdown-toggle').click()
-		await option(page, /Separator sheet with QR code|Scheidingsvel met QR-code/).click()
+		await option(
+			page,
+			/Separator sheet with QR code|Scheidingsvel met QR-code/,
+		).click()
 
-		const declared = page.waitForResponse((res) => res.url().includes('/api/scan/profiles') && res.request().method() === 'POST')
+		const declared = page.waitForResponse(
+			(res) =>
+				res.url().includes('/api/scan/profiles')
+				&& res.request().method() === 'POST',
+		)
 		await page.getByTestId('scan-profile-add').click()
 		expect((await declared).status()).toBe(200)
 		// Anchored: the screen-reader live region repeats the toast as "Success: …".
-		await expect(page.getByText(/^(Scanner profile added|Scanprofiel toegevoegd)/)).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.getByText(/^(Scanner profile added|Scanprofiel toegevoegd)/),
+		).toBeVisible({ timeout: 15_000 })
 
 		// Listed on the page with what was chosen.
 		const row = page.getByRole('row', { name: new RegExp(label) })
@@ -344,8 +413,13 @@ test.describe('scan intake with separator sheets', () => {
 		}
 	})
 
-	test('a batch landing in the folder of a qr profile is split at the separator sheets', async ({ request }) => {
-		test.skip(BATCH_PDF === '', 'FILINQ_E2E_SCAN_BATCH_PDF is not set: no scanned batch with separator sheets to split')
+	test('a batch landing in the folder of a qr profile is split at the separator sheets', async ({
+		request,
+	}) => {
+		test.skip(
+			BATCH_PDF === '',
+			'FILINQ_E2E_SCAN_BATCH_PDF is not set: no scanned batch with separator sheets to split',
+		)
 
 		// The profile of the scenario, declared the way the form declares it
 		// (`withNewProfile` in src/services/scanProfiles.js).
@@ -368,7 +442,10 @@ test.describe('scan intake with separator sheets', () => {
 			const fileId = await uploadFile(request, `${folder}/${batchName}`, bytes)
 
 			// No profileId: the folder the batch landed in decides how it is cut.
-			const split = await request.post(splitApi(fileId), { headers: OCS, data: {} })
+			const split = await request.post(splitApi(fileId), {
+				headers: OCS,
+				data: {},
+			})
 			const batch = await split.json()
 			expect(split.status(), JSON.stringify(batch)).toBe(200)
 			expect(batch.status).toBe('split')
@@ -381,11 +458,17 @@ test.describe('scan intake with separator sheets', () => {
 			if (BATCH_SEGMENTS > 0) {
 				expect(batch.segments).toHaveLength(BATCH_SEGMENTS)
 			} else {
-				expect(batch.segments.length, 'a batch with separator sheets is cut into more than one document').toBeGreaterThan(1)
+				expect(
+					batch.segments.length,
+					'a batch with separator sheets is cut into more than one document',
+				).toBeGreaterThan(1)
 			}
 		} finally {
 			await deleteIntakeDocuments(request, segmentIds)
-			await request.fetch(`/remote.php/dav/files/${USER}/${folder}`, { method: 'DELETE', headers: DAV })
+			await request.fetch(`/remote.php/dav/files/${USER}/${folder}`, {
+				method: 'DELETE',
+				headers: DAV,
+			})
 		}
 	})
 })

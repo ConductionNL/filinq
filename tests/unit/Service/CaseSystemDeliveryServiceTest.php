@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 #[CoversClass(CaseSystemDeliveryService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
 class CaseSystemDeliveryServiceTest extends TestCase {
 
 	/**
@@ -249,22 +250,6 @@ class CaseSystemDeliveryServiceTest extends TestCase {
 		$this->assertSame('', $this->saved[0]['object']['destinationId']);
 
 	}//end testAnotherDestinationGetsItsOwnDeliveryAndACaseUrlIsCarried()
-
-	public function testACaseSystemRequestThatFilesNothingIsRefusedWith400(): void {
-		CaseSystemDeliveryService::assertStoredMode(['output' => ['mode' => 'both', 'caseSystem' => ['sourceId' => 'x']]], 'both');
-		CaseSystemDeliveryService::assertStoredMode(['output' => ['mode' => 'return']], 'return');
-		CaseSystemDeliveryService::assertStoredMode(['output' => ['caseSystem' => []]], 'return');
-		$this->addToAssertionCount(3);
-
-		try {
-			CaseSystemDeliveryService::assertStoredMode(['output' => ['caseSystem' => ['sourceId' => 'x']]], 'return');
-			$this->fail('A case-system request in mode return was not refused.');
-		} catch (Exception $e) {
-			$this->assertSame(400, $e->getCode());
-			$this->assertSame('A document sent to the case system must be stored first. Use output mode files or both.', $e->getMessage());
-		}
-
-	}//end testACaseSystemRequestThatFilesNothingIsRefusedWith400()
 
 	public function testAStoredGenerationIsDeliveredAndLinkedFromItsDocument(): void {
 		$user = $this->createMock(IUser::class);

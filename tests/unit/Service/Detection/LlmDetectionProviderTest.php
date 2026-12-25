@@ -99,8 +99,8 @@ class LlmDetectionProviderTest extends TestCase {
 	public function testProvidersReportAStableId(): void {
 		$default = new DefaultDetectionProvider();
 
-		$this->assertSame('llm', $this->provider()->id());
-		$this->assertSame('default', $default->id());
+		$this->assertSame('llm', $this->provider()->providerId());
+		$this->assertSame('default', $default->providerId());
 		$this->assertTrue($default->isAvailable());
 
 		$result = $default->detect(request: new DetectionRequest(fileId: 1, entityTypes: null), text: 'Jan');

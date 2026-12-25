@@ -196,6 +196,23 @@ class AnonymizationServiceTest extends TestCase {
 	}//end testExtractAndDetectPassesEntityTypeWhitelist()
 
 	/**
+	 * A whitelist carrying KENTEKEN reaches OpenRegister's extraction (and so
+	 * OpenAnonymiser) with the type name unchanged.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-kenteken-is-carried-in-a-subset-whitelist
+	 *
+	 * @return void
+	 */
+	public function testKentekenReachesTheDetectorUnchanged(): void {
+		$extractor = $this->recordingExtractor();
+
+		$this->serviceWithExtractor($extractor, ['KENTEKEN', 'PERSON'])->extractAndDetectEntities(fileId: 7);
+
+		$this->assertSame([['fileId' => 7, 'force' => false, 'types' => ['KENTEKEN', 'PERSON']]], $extractor->calls);
+
+	}//end testKentekenReachesTheDetectorUnchanged()
+
+	/**
 	 * Opening a concept resumes by default: extractAndDetectEntities asks
 	 * OpenRegister for a cached (force=false) extraction so the
 	 * isSourceUpToDate short-circuit returns the existing relations, and only
@@ -666,6 +683,45 @@ class AnonymizationServiceTest extends TestCase {
 	}//end testSkipSubThresholdProhibitedNeedsForce()
 
 	/**
+	 * Including a prohibited entity is always allowed, even above the threshold.
+	 *
+	 * @return void
+	 */
+	public function testIncludingAProhibitedEntityIsAlwaysAllowed(): void {
+		$mapper = $this->mapperWithProhibitedRelation(0.97);
+		$mapper->expects($this->once())->method('updateDecisionMetadata')
+			->with($this->anything(), $this->callback(static fn (array $meta): bool => ($meta['skipAnonymization'] ?? null) === false), $this->anything());
+
+		$result = $this->makeServiceWithMatcher($this->prohibitionMatcher(), $mapper)
+			->applyRelationSkipDecision(relationId: 7, skip: false, bases: null, force: false);
+
+		$this->assertSame(200, $result['status']);
+
+	}//end testIncludingAProhibitedEntityIsAlwaysAllowed()
+
+	/**
+	 * A configured threshold of 0.90 makes a 0.87 match sub-threshold, so force releases it.
+	 *
+	 * @return void
+	 */
+	public function testAHigherConfiguredThresholdReleasesA087MatchWithForce(): void {
+		$matcher = $this->createMock(PolicyMatchService::class);
+		$matcher->method('highConfidenceThreshold')->willReturn(0.90);
+		$matcher->method('matchProhibition')->willReturn(
+			['uuid' => 'R-X', 'kind' => PolicyMatchService::KIND_PROHIBITION, 'entityType' => 'PERSON', 'primaryName' => 'Undercover']
+		);
+		$mapper = $this->mapperWithProhibitedRelation(0.87);
+		$mapper->expects($this->once())->method('updateDecisionMetadata')
+			->with($this->anything(), ['skipAnonymization' => true, 'decision' => 'release'], $this->anything());
+
+		$result = $this->makeServiceWithMatcher($matcher, $mapper)
+			->applyRelationSkipDecision(relationId: 7, skip: true, bases: null, force: true);
+
+		$this->assertSame(200, $result['status']);
+
+	}//end testAHigherConfiguredThresholdReleasesA087MatchWithForce()
+
+	/**
 	 * A blocked skip answers the whole prohibition body: error, threshold and
 	 * the matched entity, rule and confidence.
 	 *
@@ -1103,6 +1159,75 @@ class AnonymizationServiceTest extends TestCase {
 	private function pdfGate(PdfConversionService $cascade): AnonymisedPdfOutputService {
 		return new AnonymisedPdfOutputService(logger: new NullLogger(), pdfConversion: $cascade);
 	}//end pdfGate()
+
+	/**
+	 * In pdf-only mode an already-PDF result is not converted and nothing is
+	 * deleted, exactly like pdf; preserve never converts or deletes; and a
+	 * failing pdf-only cleanup is logged as a PII-free warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-already-a-pdf-input-deletes-nothing
+	 * @spec openspec/specs/anonymization/spec.md#scenario-explicit-preserve-skips-conversion
+	 * @spec openspec/specs/anonymization/spec.md#scenario-deletion-failure-is-swallowed-and-the-run-still-succeeds
+	 */
+	public function testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure(): void {
+		$noop = $this->createMock(PdfConversionService::class);
+		$noop->expects($this->never())->method('convertToPdf');
+
+		$alreadyPdf = $this->fileNode('application/pdf');
+		$alreadyPdf->expects($this->never())->method('delete');
+		$this->assertSame(expected: $alreadyPdf, actual: $this->pdfGate($noop)->convertResultToPdf($alreadyPdf, 'pdf-only', 1));
+
+		$docx = $this->fileNode('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+		$docx->expects($this->never())->method('delete');
+		$this->assertSame(expected: $docx, actual: $this->pdfGate($noop)->convertResultToPdf($docx, 'preserve', 1));
+
+		$failing = $this->fileNode('application/msword');
+		$failing->method('delete')->willThrowException(new \RuntimeException('locked'));
+		$converted = $this->fileNode('application/pdf');
+		$cascade = $this->createMock(PdfConversionService::class);
+		$cascade->method('convertToPdf')->willReturn($converted);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'pdf-only: failed to delete native anonymised intermediate; orphaned file remains.',
+			['fileId' => 7, 'exception' => \RuntimeException::class, 'message' => 'locked']
+		);
+
+		$gate = new AnonymisedPdfOutputService(logger: $logger, pdfConversion: $cascade);
+		$this->assertSame(expected: $converted, actual: $gate->convertResultToPdf($failing, 'pdf-only', 7));
+
+	}//end testPdfOnlyEdgesAlreadyPdfPreserveAndALoggedCleanupFailure()
+
+	/**
+	 * With no standing consent (the matcher finds nothing) analysis auto-skips
+	 * no relation: the mapper is never asked to set a skip flag.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-no-standing-consents-configured-no-auto-skip
+	 */
+	public function testWithoutStandingConsentsNothingIsAutoSkipped(): void {
+		$matcher = $this->createMock(PolicyMatchService::class);
+		$matcher->method('highConfidenceThreshold')->willReturn(0.85);
+		$matcher->method('match')->willReturn(null);
+
+		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper->expects($this->never())->method('find');
+		$mapper->expects($this->never())->method('updateDecisionMetadata');
+
+		$result = $this->policyWithMatcher($matcher)->applyPolicyDecisions(
+			entities: [
+				['type' => 'PERSON', 'value' => 'Kuiper', 'confidence' => 0.90, 'relationId' => 8, 'skipAnonymization' => false],
+				['type' => 'ORGANIZATION', 'value' => 'Acme', 'confidence' => 0.70, 'relationId' => 9, 'skipAnonymization' => false],
+			],
+			entityRelationMapper: $mapper
+		);
+
+		$this->assertSame(expected: [false, false], actual: array_column($result, 'skipAnonymization'));
+		$this->assertSame(expected: [null, null], actual: array_column($result, 'prohibitionMatch'));
+
+	}//end testWithoutStandingConsentsNothingIsAutoSkipped()
 
 	/**
 	 * Build the grondslagen summary attacher around a renderer double.

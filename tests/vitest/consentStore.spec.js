@@ -10,7 +10,12 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const axios = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }))
+const axios = vi.hoisted(() => ({
+	get: vi.fn(),
+	post: vi.fn(),
+	put: vi.fn(),
+	delete: vi.fn(),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
 
 /**
@@ -55,7 +60,14 @@ describe('consent store', () => {
 		expect(store.pendingConsents.map((c) => c.id)).toEqual(['c1', 'c6'])
 		expect(store.approvedConsents.map((c) => c.id)).toEqual(['c2'])
 		expect(store.objectedConsents.map((c) => c.uuid)).toEqual(['c3'])
-		expect(store.consentStats).toEqual({ total: 6, pending: 2, approved: 1, objected: 1, noResponse: 1, anonymized: 1 })
+		expect(store.consentStats).toEqual({
+			total: 6,
+			pending: 2,
+			approved: 1,
+			objected: 1,
+			noResponse: 1,
+			anonymized: 1,
+		})
 	})
 
 	it('loads the consent list and keeps the transport message when that fails', async () => {
@@ -79,7 +91,9 @@ describe('consent store', () => {
 		axios.get.mockResolvedValueOnce({ data: consents[0] })
 
 		expect(await store.fetchConsent('c1')).toEqual(consents[0])
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/consents/c1')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/consents/c1',
+		)
 		expect(store.consentItem).toEqual(consents[0])
 
 		axios.get.mockRejectedValueOnce(httpError('404'))
@@ -93,8 +107,13 @@ describe('consent store', () => {
 		const updated = { uuid: 'c3', consentStatus: 'consent_given' }
 		axios.put.mockResolvedValueOnce({ data: updated })
 
-		expect(await store.updateConsent('c3', { consentStatus: 'consent_given' })).toEqual(updated)
-		expect(axios.put).toHaveBeenCalledWith('/index.php/apps/filinq/api/consents/c3', { consentStatus: 'consent_given' })
+		expect(
+			await store.updateConsent('c3', { consentStatus: 'consent_given' }),
+		).toEqual(updated)
+		expect(axios.put).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/consents/c3',
+			{ consentStatus: 'consent_given' },
+		)
 		expect(store.consents[2]).toEqual(updated)
 		expect(store.consentItem).toEqual(updated)
 
@@ -102,7 +121,9 @@ describe('consent store', () => {
 		await store.updateConsent('zz', {})
 		expect(store.consents).toHaveLength(6)
 
-		axios.put.mockRejectedValueOnce(httpError('Request failed', 'Consent is locked'))
+		axios.put.mockRejectedValueOnce(
+			httpError('Request failed', 'Consent is locked'),
+		)
 		expect(await store.updateConsent('c1', {})).toBeNull()
 		expect(store.error).toBe('Consent is locked')
 
@@ -116,7 +137,9 @@ describe('consent store', () => {
 		axios.get.mockResolvedValueOnce({ data: [consents[0]] })
 
 		expect(await store.fetchConsentsByDocument(42)).toEqual([consents[0]])
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/consents/document/42')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/consents/document/42',
+		)
 
 		axios.get.mockRejectedValueOnce(httpError('500'))
 		expect(await store.fetchConsentsByDocument(42)).toEqual([])
@@ -128,7 +151,10 @@ describe('consent store', () => {
 		axios.post.mockResolvedValueOnce({ data: { id: 'new' } })
 
 		expect(await store.createConsent({ documentId: 1 })).toEqual({ id: 'new' })
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/consents', { documentId: 1 })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/consents',
+			{ documentId: 1 },
+		)
 		expect(store.consents).toEqual([{ id: 'new' }])
 
 		axios.post.mockRejectedValueOnce(httpError('422'))

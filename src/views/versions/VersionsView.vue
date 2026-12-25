@@ -171,10 +171,7 @@ function unfreezeCopy() {
 			'The document becomes editable again, and it carries a permanent mark that it was unfrozen. Your name, the moment and this reason stay on the record.',
 		),
 
-		placeholder: t(
-			'filinq',
-			'Why are you unfreezing this document?',
-		),
+		placeholder: t('filinq', 'Why are you unfreezing this document?'),
 
 		confirmLabel: t('filinq', 'Unfreeze'),
 	}
@@ -579,7 +576,9 @@ export default {
 				await PROMPT_ACTIONS.get(action)?.(this, reason)
 				await this.load()
 			} catch (e) {
-				this.error = e?.response?.data?.error || t('filinq', 'Could not carry that out')
+				this.error =
+					e?.response?.data?.error
+					|| t('filinq', 'Could not carry that out')
 			}
 		},
 

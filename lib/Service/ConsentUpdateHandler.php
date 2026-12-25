@@ -31,10 +31,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\App\IAppManager;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Service for updating and querying consent records
@@ -60,35 +57,18 @@ class ConsentUpdateHandler {
 	 * Constructor for ConsentUpdateHandler
 	 *
 	 * @param LoggerInterface $logger Logger for error reporting
-	 * @param ContainerInterface $container Container for dependency injection
-	 * @param IAppManager $appManager App manager interface
+	 * @param DocumentObjectServiceResolver $objects Resolves the OpenRegister object service
 	 * @param ConsentStatusEvents $statusEvents Declared status moves, recorded as events
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
-		private readonly ContainerInterface $container,
-		private readonly IAppManager $appManager,
+		private readonly DocumentObjectServiceResolver $objects,
 		private readonly ConsentStatusEvents $statusEvents = new ConsentStatusEvents(),
 	) {
 
 	}//end __construct()
-
-	/**
-	 * Get the ObjectService from OpenRegister
-	 *
-	 * @return \OCA\OpenRegister\Service\ObjectService The ObjectService instance
-	 *
-	 * @throws \RuntimeException If OpenRegister is not available
-	 */
-	private function getObjectService(): \OCA\OpenRegister\Service\ObjectService {
-		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === true) {
-			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		}
-
-		throw new RuntimeException('OpenRegister service is not available.');
-	}//end getObjectService()
 
 	/**
 	 * Update consent status for a consent record
@@ -105,7 +85,7 @@ class ConsentUpdateHandler {
 	 */
 	public function updateConsentStatus(RegisterObjectRef $consent, ConsentStatusChange $change): array {
 		try {
-			$objectService = $this->getObjectService();
+			$objectService = $this->objects->resolve();
 
 			// Let OpenRegister enforce per-object RBAC and multitenancy
 			// access. Bypassing these (security finding #283) allowed any
@@ -512,7 +492,7 @@ class ConsentUpdateHandler {
 		?string $ownerUid = null,
 	): array {
 		try {
-			$objectService = $this->getObjectService();
+			$objectService = $this->objects->resolve();
 
 			$selfScope = ['register' => $register, 'schema' => $schema];
 

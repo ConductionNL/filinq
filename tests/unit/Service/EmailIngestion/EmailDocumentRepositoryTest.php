@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
  * The repository fills in the uuid it was asked about, and reads odd answers as nothing.
  *
  * @covers \OCA\Filinq\Service\EmailIngestion\EmailDocumentRepository
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class EmailDocumentRepositoryTest extends TestCase {
 

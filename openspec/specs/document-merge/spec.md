@@ -102,10 +102,11 @@ consumer as a file beside the first document.
 
 #### Scenario: One document is not a bundle
 
+<!-- @e2e exclude covered by src/integrations/mergeLeafOneDocument.spec.js (jest) — renders the leaf with one document ticked, sees the hint and the disabled Merge button, then with two the hint is gone -->
+
 - GIVEN the leaf on a case with documents
 - WHEN the handler ticks one document
 - THEN the leaf says "Choose at least two documents" and the merge button stays disabled
-- @e2e exclude covered by tests/vitest/mergeSelection.spec.js (canMerge)
 
 #### Scenario: Descriptor and JS registration agree
 
@@ -122,6 +123,8 @@ Rows: dossiq `4.14` (provider row: merge to PDF, copy to another case)
 
 #### Scenario: A merged PDF goes to a related case
 
+<!-- @e2e exclude covered by tests/unit/Service/DocumentCopyServiceTest.php::testACopyLandsOnTheTargetRecord (phpunit) — the copy has the same name and content, is linked to case B, the source is never deleted, and both audit trails name the copy -->
+
 - GIVEN a merge job that is `done` on case A, and a related case B the handler may write
 - WHEN the handler copies the merged PDF to case B
 - THEN case B's documents list shows a file with the same name and content
@@ -129,7 +132,8 @@ Rows: dossiq `4.14` (provider row: merge to PDF, copy to another case)
 
 #### Scenario: No write on the target, no copy
 
+<!-- @e2e exclude covered by tests/unit/Service/DocumentCopyServiceTest.php::testNoWriteOnTheTargetNoCopy and tests/unit/Controller/DocumentCopyControllerTest.php::testRefusals (phpunit) — the refusal writes, links and audits nothing and the route answers it with 403 -->
+
 - GIVEN a handler who may read case A but not write case B
 - WHEN they copy a document from A to B
 - THEN the copy is refused with HTTP 403 and no file is written in B's folder
-- @e2e exclude server-side refusal; the change that builds it adds a PHPUnit test

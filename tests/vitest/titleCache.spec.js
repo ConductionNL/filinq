@@ -9,7 +9,9 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-vi.mock('@nextcloud/axios', () => ({ default: { get: () => Promise.reject(new Error('no network')) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: () => Promise.reject(new Error('no network')) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 import { resetTitleCache, titleOf } from '../../src/services/titleCache.js'

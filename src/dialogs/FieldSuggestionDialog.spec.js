@@ -13,7 +13,9 @@ const { nextTick } = require('vue')
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			key in vars ? String(vars[key]) : m,
+		),
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnDialogActions: {} }))
 
@@ -25,7 +27,11 @@ const SUGGESTION = {
 	truncated: false,
 	currentValues: { applicant: '', amount: 100, startDate: '2026-01-01' },
 	suggestions: {
-		applicant: { value: 'Bakkerij Jansen', foundInText: true, passage: '... aanvrager Bakkerij Jansen te ...' },
+		applicant: {
+			value: 'Bakkerij Jansen',
+			foundInText: true,
+			passage: '... aanvrager Bakkerij Jansen te ...',
+		},
 		amount: { value: 2500, foundInText: true, passage: 'bedrag van EUR 2500' },
 		startDate: { value: '2026-03-01', foundInText: false, passage: null },
 	},
@@ -53,12 +59,18 @@ async function settle() {
 async function mountDialog(props = {}) {
 	const onConfirm = jest.fn()
 	const onCancel = jest.fn()
-	rendered = await renderStubbed(FieldSuggestionDialog, { props: { suggestion: SUGGESTION, onConfirm, onCancel, ...props } })
+	rendered = await renderStubbed(FieldSuggestionDialog, {
+		props: { suggestion: SUGGESTION, onConfirm, onCancel, ...props },
+	})
 	return { ...rendered, onConfirm, onCancel }
 }
 
-const actions = (wrapper) => wrapper.stubs.filter((s) => s.name === 'CnDialogActions').pop().attrs
-const field = (wrapper, name) => wrapper.vm.$el.querySelector(`[data-testid="field-suggestion-${name}"]`)
+function actions(wrapper) {
+	return wrapper.stubs.filter((s) => s.name === 'CnDialogActions').pop().attrs
+}
+function field(wrapper, name) {
+	return wrapper.vm.$el.querySelector(`[data-testid="field-suggestion-${name}"]`)
+}
 
 /**
  * Decide a field the way the radio does.
@@ -83,13 +95,30 @@ describe('FieldSuggestionDialog', () => {
 		const wrapper = await mountDialog()
 
 		expect(wrapper.vm.fields).toEqual([
-			{ name: 'applicant', value: 'Bakkerij Jansen', current: '', passage: '... aanvrager Bakkerij Jansen te ...' },
-			{ name: 'amount', value: '2500', current: '100', passage: 'bedrag van EUR 2500' },
-			{ name: 'startDate', value: '2026-03-01', current: '2026-01-01', passage: '' },
+			{
+				name: 'applicant',
+				value: 'Bakkerij Jansen',
+				current: '',
+				passage: '... aanvrager Bakkerij Jansen te ...',
+			},
+			{
+				name: 'amount',
+				value: '2500',
+				current: '100',
+				passage: 'bedrag van EUR 2500',
+			},
+			{
+				name: 'startDate',
+				value: '2026-03-01',
+				current: '2026-01-01',
+				passage: '',
+			},
 		])
 		expect(field(wrapper, 'amount').textContent).toContain('Now: 100')
 		expect(field(wrapper, 'amount').textContent).toContain('Suggested: 2500')
-		expect(field(wrapper, 'startDate').textContent).toContain('Not found in the document text')
+		expect(field(wrapper, 'startDate').textContent).toContain(
+			'Not found in the document text',
+		)
 		expect(field(wrapper, 'applicant').textContent).not.toContain('Now:')
 		expect(wrapper.vm.$el.textContent).toContain('Read by Local LLM.')
 	})
@@ -138,11 +167,18 @@ describe('FieldSuggestionDialog', () => {
 	})
 
 	it('says when nothing was found, when the text was cut, and the refusal', async () => {
-		const wrapper = await mountDialog({ suggestion: { suggestions: {}, truncated: true }, error: 'You may not change this record.' })
+		const wrapper = await mountDialog({
+			suggestion: { suggestions: {}, truncated: true },
+			error: 'You may not change this record.',
+		})
 
-		expect(wrapper.vm.$el.querySelector('[data-testid="field-suggestion-none"]')).not.toBeNull()
+		expect(
+			wrapper.vm.$el.querySelector('[data-testid="field-suggestion-none"]'),
+		).not.toBeNull()
 		expect(wrapper.vm.$el.textContent).toContain('The document is long')
-		expect(wrapper.vm.$el.textContent).toContain('You may not change this record.')
+		expect(wrapper.vm.$el.textContent).toContain(
+			'You may not change this record.',
+		)
 		expect(wrapper.vm.$el.textContent).toContain('Read by the text model.')
 		expect(actions(wrapper).canSubmit).toBe(false)
 

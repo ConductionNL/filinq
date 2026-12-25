@@ -44,6 +44,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(CaseSystemDeliveryController::class)]
 #[UsesClass(CaseSystemDeliveryService::class)]
 #[UsesClass(BridgeApi::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\DeliveryRetryAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
 class CaseSystemDeliveryControllerTest extends TestCase {
 
 	/**
@@ -107,8 +110,7 @@ class CaseSystemDeliveryControllerTest extends TestCase {
 		return new CaseSystemDeliveryController(
 			$request,
 			new CaseSystemDeliveryService($resolver),
-			$session,
-			$groups
+			new \OCA\Filinq\Service\CurrentCaller($session, $groups)
 		);
 
 	}//end controller()
@@ -164,8 +166,7 @@ class CaseSystemDeliveryControllerTest extends TestCase {
 		return new CaseSystemDeliveryController(
 			request: $this->createMock(IRequest::class),
 			deliveries: new CaseSystemDeliveryService($this->createMock(DocumentObjectServiceResolver::class)),
-			userSession: $session,
-			groupManager: $groups,
+			caller: new \OCA\Filinq\Service\CurrentCaller($session, $groups),
 			bridge: new BridgeApi(bridge: $bridge, pickUp: $this->createMock(BridgeDossierPickUp::class)),
 			logger: $this->createMock(\Psr\Log\LoggerInterface::class)
 		);

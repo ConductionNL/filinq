@@ -184,6 +184,8 @@ class EmlPreviewControllerTest extends TestCase {
 		$response = $this->controller->preview(fileId: 21991);
 
 		$this->assertInstanceOf(DataDownloadResponse::class, $response);
+		$this->assertSame(expected: 'application/pdf', actual: $response->getHeaders()['Content-Type']);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 
 	}//end testPreviewRendersFileReachableByTheCaller()
 

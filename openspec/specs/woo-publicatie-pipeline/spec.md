@@ -313,6 +313,7 @@ Rows: `woo-active` (filinq matrix)
 - WHEN the Woo coordinator opens the active publication list
 - THEN all three are listed
 - AND the third says it waits for a checked redacted copy
+- @e2e exclude the active publication list is a server-side read; covered by PHPUnit `ActivePublicationListTest::testEveryRecordOfTheCategoryIsListedWithWhatItLacks` (all three listed, the unpublished one names the `redacted_copy` blocker)
 
 ### Requirement: A publication goes offline when its source document is destroyed (REQ-SCR-009)
 
@@ -326,3 +327,4 @@ Rows: `woo-unpublish-destroyed` (filinq matrix)
 - WHEN the destruction is confirmed
 - THEN the publication is withdrawn on the platform
 - AND the record log shows the withdrawal with the destruction as its reason
+- @e2e exclude a destruction-list confirmation is not driven in a browser; covered by PHPUnit `PublicationPipelineServiceTest::testADestroyedSourceWithdrawsItsPublication` (status depublished, depublication date on the platform, log entry with the destruction as reason)

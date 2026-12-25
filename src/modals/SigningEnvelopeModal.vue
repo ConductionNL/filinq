@@ -107,9 +107,15 @@ SPDX-License-Identifier: EUPL-1.2
 				:disabled="busy || documents.length < 2"
 				@click="send">
 				{{
-					n('filinq', 'Send {count} document', 'Send {count} documents', documents.length, {
-						count: documents.length,
-					})
+					n(
+						'filinq',
+						'Send {count} document',
+						'Send {count} documents',
+						documents.length,
+						{
+							count: documents.length,
+						},
+					)
 				}}
 			</NcButton>
 			<NcButton variant="tertiary" @click="close">
@@ -226,7 +232,6 @@ export default {
 </script>
 
 <style scoped>
-
 .signing-envelope__field {
 	display: flex;
 	flex-direction: column;
@@ -254,5 +259,4 @@ export default {
 	align-items: flex-end;
 	gap: calc(var(--default-grid-baseline) * 2);
 }
-
 </style>

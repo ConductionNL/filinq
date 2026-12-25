@@ -14,7 +14,9 @@ jest.mock('@nextcloud/dialogs', () => ({
 	showError: () => {},
 	showSuccess: () => {},
 }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => '/index.php' + path,
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnAdminSettingsShell: {} }))
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: {},

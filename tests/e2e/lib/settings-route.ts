@@ -5,7 +5,9 @@
 
 import type { Page } from '@playwright/test'
 
-type SettingsTransform = (settings: Record<string, unknown>) => Record<string, unknown>
+type SettingsTransform = (
+	settings: Record<string, unknown>,
+) => Record<string, unknown>
 
 const INITIAL_STATE = /(id="initial-state-filinq-settings" value=")([^"]*)(")/
 
@@ -21,16 +23,22 @@ const INITIAL_STATE = /(id="initial-state-filinq-settings" value=")([^"]*)(")/
  * @param page      The page
  * @param transform Returns the settings the page should see
  */
-export async function routeSettings(page: Page, transform: SettingsTransform): Promise<void> {
+export async function routeSettings(
+	page: Page,
+	transform: SettingsTransform,
+): Promise<void> {
 	// A path predicate: a glob would miss `api/settings?include=registers`.
-	await page.route((url) => url.pathname.endsWith('/apps/filinq/api/settings'), async (route) => {
-		if (route.request().method() !== 'GET') {
-			await route.fallback()
-			return
-		}
-		const response = await route.fetch()
-		await route.fulfill({ response, json: transform(await response.json()) })
-	})
+	await page.route(
+		(url) => url.pathname.endsWith('/apps/filinq/api/settings'),
+		async (route) => {
+			if (route.request().method() !== 'GET') {
+				await route.fallback()
+				return
+			}
+			const response = await route.fetch()
+			await route.fulfill({ response, json: transform(await response.json()) })
+		},
+	)
 
 	await page.route(
 		(url) => url.pathname.includes('/apps/filinq'),
@@ -41,11 +49,19 @@ export async function routeSettings(page: Page, transform: SettingsTransform): P
 			}
 			const response = await route.fetch()
 			const html = await response.text()
-			const body = html.replace(INITIAL_STATE, (_match, open: string, value: string, close: string) => {
-				const settings = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
-				const changed = Buffer.from(JSON.stringify(transform(settings)), 'utf8').toString('base64')
-				return `${open}${changed}${close}`
-			})
+			const body = html.replace(
+				INITIAL_STATE,
+				(_match, open: string, value: string, close: string) => {
+					const settings = JSON.parse(
+						Buffer.from(value, 'base64').toString('utf8'),
+					)
+					const changed = Buffer.from(
+						JSON.stringify(transform(settings)),
+						'utf8',
+					).toString('base64')
+					return `${open}${changed}${close}`
+				},
+			)
 			await route.fulfill({ response, body })
 		},
 	)

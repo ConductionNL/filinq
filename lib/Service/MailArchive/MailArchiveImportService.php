@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\MailArchive;
 
 use InvalidArgumentException;
+use OCA\Filinq\Kernel\Contracts\MailArchiveImportServiceInterface;
 use OCA\Filinq\Service\IntakeAuthorizationGate;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -43,7 +44,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-11-25-intake-mailbox-archive-import/specs/mailbox-archive-import/spec.md#requirement-a-large-archive-drains-in-resumable-units-req-mai-004
  */
-class MailArchiveImportService {
+class MailArchiveImportService implements MailArchiveImportServiceInterface {
 
 	public const STATUS_RECEIVED = 'received';
 

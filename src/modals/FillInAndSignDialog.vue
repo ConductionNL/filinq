@@ -118,7 +118,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-signing-field-validation/tasks.md#task-3.2
 		 */
 		fieldLabel(field, index) {
-			return field.label || t('filinq', 'Field {number}', { number: index + 1 })
+			return (
+				field.label || t('filinq', 'Field {number}', { number: index + 1 })
+			)
 		},
 
 		/**
@@ -130,7 +132,10 @@ export default {
 		 */
 		hintOf(field) {
 			if (field.validation === 'iban-nl') {
-				return t('filinq', 'A Dutch IBAN, for example NL91 ABNA 0417 1643 00')
+				return t(
+					'filinq',
+					'A Dutch IBAN, for example NL91 ABNA 0417 1643 00',
+				)
 			}
 			if (field.validation === 'iban') {
 				return t('filinq', 'An IBAN, for example NL91 ABNA 0417 1643 00')
@@ -201,5 +206,4 @@ export default {
 	flex-direction: column;
 	gap: calc(var(--default-grid-baseline) * 2);
 }
-
 </style>

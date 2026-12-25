@@ -56,7 +56,11 @@ export function workingDaysLeft(deadline, today) {
 	}
 	const sign = end >= start ? 1 : -1
 	let count = 0
-	for (let day = Math.min(start, end) + DAY; day <= Math.max(start, end); day += DAY) {
+	for (
+		let day = Math.min(start, end) + DAY;
+		day <= Math.max(start, end);
+		day += DAY
+	) {
 		const weekday = new Date(day).getUTCDay()
 		if (weekday !== 0 && weekday !== 6) {
 			count++

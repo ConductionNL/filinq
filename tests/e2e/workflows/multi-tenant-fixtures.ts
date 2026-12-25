@@ -18,7 +18,12 @@
  * Base URL comes from the Playwright config (tests/e2e/base-url.ts); there is
  * no localhost fallback.
  */
-import type { APIRequestContext, Browser, BrowserContext, Playwright } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Playwright,
+} from '@playwright/test'
 
 import { expect } from '@playwright/test'
 
@@ -91,7 +96,12 @@ export async function call(
  * @param password   The password.
  * @return The context.
  */
-async function userApi(playwright: Playwright, baseURL: string, userId: string, password: string): Promise<APIRequestContext> {
+async function userApi(
+	playwright: Playwright,
+	baseURL: string,
+	userId: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return await playwright.request.newContext({
 		baseURL,
 		storageState: EMPTY_STATE,
@@ -107,7 +117,10 @@ async function userApi(playwright: Playwright, baseURL: string, userId: string, 
  * @param user    The tenant user.
  * @return The context.
  */
-export async function userBrowser(browser: Browser, user: TenantUser): Promise<BrowserContext> {
+export async function userBrowser(
+	browser: Browser,
+	user: TenantUser,
+): Promise<BrowserContext> {
 	// Basic auth signs in API calls but not Nextcloud's pages (they redirect
 	// to the login form), so the browser signs in through the form.
 	const context = await browser.newContext({ storageState: EMPTY_STATE })
@@ -123,11 +136,16 @@ export async function userBrowser(browser: Browser, user: TenantUser): Promise<B
 		}
 	})
 	const page = await context.newPage()
-	await page.goto('/index.php/login', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+	await page.goto('/index.php/login', {
+		waitUntil: 'domcontentloaded',
+		timeout: 45_000,
+	})
 	await page.locator('#user').fill(user.userId)
 	await page.locator('#password').fill(user.password)
 	await Promise.all([
-		page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 45_000 }),
+		page.waitForURL((url) => !url.pathname.includes('/login'), {
+			timeout: 45_000,
+		}),
 		page.locator('button[type=submit]').first().click(),
 	])
 	await page.close()
@@ -141,19 +159,32 @@ export async function userBrowser(browser: Browser, user: TenantUser): Promise<B
  * @param userId   The user id.
  * @param password The password.
  */
-async function createUser(admin: APIRequestContext, userId: string, password: string): Promise<void> {
+async function createUser(
+	admin: APIRequestContext,
+	userId: string,
+	password: string,
+): Promise<void> {
 	const res = await admin.post('/ocs/v2.php/cloud/users?format=json', {
 		headers: { 'OCS-APIRequest': 'true' },
 		form: { userid: userId, password },
 	})
-	expect(res.status(), `could not create user ${userId}: ${(await res.text()).slice(0, 200)}`).toBeLessThan(400)
+	expect(
+		res.status(),
+		`could not create user ${userId}: ${(await res.text()).slice(0, 200)}`,
+	).toBeLessThan(400)
 	// The tenant users seed templates and house styles, which the register
 	// lets template editors write only (docs/authorization-decisions.md).
-	const joined = await admin.post(`/ocs/v2.php/cloud/users/${userId}/groups?format=json`, {
-		headers: { 'OCS-APIRequest': 'true' },
-		form: { groupid: TEMPLATE_EDITORS },
-	})
-	expect(joined.status(), `could not add ${userId} to ${TEMPLATE_EDITORS}`).toBeLessThan(400)
+	const joined = await admin.post(
+		`/ocs/v2.php/cloud/users/${userId}/groups?format=json`,
+		{
+			headers: { 'OCS-APIRequest': 'true' },
+			form: { groupid: TEMPLATE_EDITORS },
+		},
+	)
+	expect(
+		joined.status(),
+		`could not add ${userId} to ${TEMPLATE_EDITORS}`,
+	).toBeLessThan(400)
 }
 
 /**
@@ -164,9 +195,18 @@ async function createUser(admin: APIRequestContext, userId: string, password: st
  * @return The organisation uuid.
  */
 async function createOrganisation(user: TenantUser, name: string): Promise<string> {
-	const created = await call(user.api, 'POST', `${OR_API}/organisations`, { name, description: 'e2e multi-tenant-hardening' })
-	expect(created.status, `could not create organisation ${name}: ${JSON.stringify(created.body).slice(0, 200)}`).toBeLessThan(400)
-	const org = (created.body.organisation ?? created.body) as Record<string, unknown>
+	const created = await call(user.api, 'POST', `${OR_API}/organisations`, {
+		name,
+		description: 'e2e multi-tenant-hardening',
+	})
+	expect(
+		created.status,
+		`could not create organisation ${name}: ${JSON.stringify(created.body).slice(0, 200)}`,
+	).toBeLessThan(400)
+	const org = (created.body.organisation ?? created.body) as Record<
+		string,
+		unknown
+	>
 	const uuid = String(org.uuid ?? org.id ?? '')
 	expect(uuid, 'the new organisation has a uuid').not.toBe('')
 	await setActive(user, uuid)
@@ -180,10 +220,18 @@ async function createOrganisation(user: TenantUser, name: string): Promise<strin
  * @param uuid The organisation.
  */
 export async function setActive(user: TenantUser, uuid: string): Promise<void> {
-	const res = await call(user.api, 'POST', `${OR_API}/organisations/${uuid}/set-active`)
-	expect(res.status, `could not activate ${uuid} for ${user.userId}`).toBeLessThan(400)
+	const res = await call(
+		user.api,
+		'POST',
+		`${OR_API}/organisations/${uuid}/set-active`,
+	)
+	expect(res.status, `could not activate ${uuid} for ${user.userId}`).toBeLessThan(
+		400,
+	)
 	const active = await call(user.api, 'GET', `${OR_API}/organisations/active`)
-	const org = (active.body.activeOrganisation ?? active.body.organisation ?? active.body) as Record<string, unknown>
+	const org = (active.body.activeOrganisation
+		?? active.body.organisation
+		?? active.body) as Record<string, unknown>
 	expect(String(org?.uuid ?? ''), `${user.userId} is active in ${uuid}`).toBe(uuid)
 }
 
@@ -195,10 +243,18 @@ export async function setActive(user: TenantUser, uuid: string): Promise<void> {
  * @param baseURL    The instance.
  * @return The tenants.
  */
-export async function setUpTenants(playwright: Playwright, admin: APIRequestContext, baseURL: string): Promise<Tenants> {
+export async function setUpTenants(
+	playwright: Playwright,
+	admin: APIRequestContext,
+	baseURL: string,
+): Promise<Tenants> {
 	const stamp = `${Date.now()}`
 	const password = `E2e-mt-${stamp}-pw!`
-	const ids = { adminA: `e2e-mt-a-${stamp}`, adminB: `e2e-mt-b-${stamp}`, memberA: `e2e-mt-m-${stamp}` }
+	const ids = {
+		adminA: `e2e-mt-a-${stamp}`,
+		adminB: `e2e-mt-b-${stamp}`,
+		memberA: `e2e-mt-m-${stamp}`,
+	}
 	await admin.post('/ocs/v2.php/cloud/groups?format=json', {
 		headers: { 'OCS-APIRequest': 'true' },
 		form: { groupid: TEMPLATE_EDITORS },
@@ -221,8 +277,16 @@ export async function setUpTenants(playwright: Playwright, admin: APIRequestCont
 	const orgB = await createOrganisation(adminB, orgBName)
 
 	// memberA joins A through its admin, as a plain member.
-	const joined = await call(adminA.api, 'POST', `${OR_API}/organisations/${orgA}/join`, { userId: memberA.userId })
-	expect(joined.status, `could not add ${memberA.userId} to A: ${JSON.stringify(joined.body).slice(0, 200)}`).toBeLessThan(400)
+	const joined = await call(
+		adminA.api,
+		'POST',
+		`${OR_API}/organisations/${orgA}/join`,
+		{ userId: memberA.userId },
+	)
+	expect(
+		joined.status,
+		`could not add ${memberA.userId} to A: ${JSON.stringify(joined.body).slice(0, 200)}`,
+	).toBeLessThan(400)
 	await setActive(memberA, orgA)
 
 	// The caller's `request` fixture belongs to its beforeAll and cannot be
@@ -238,7 +302,17 @@ export async function setUpTenants(playwright: Playwright, admin: APIRequestCont
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 
-	return { stamp, orgA, orgB, orgAName, orgBName, adminA, adminB, memberA, admin: teardownAdmin }
+	return {
+		stamp,
+		orgA,
+		orgB,
+		orgAName,
+		orgBName,
+		adminA,
+		adminB,
+		memberA,
+		admin: teardownAdmin,
+	}
 }
 
 /**
@@ -250,9 +324,12 @@ export async function tearDownTenants(tenants: Tenants | undefined): Promise<voi
 	if (!tenants) return
 	for (const user of [tenants.adminA, tenants.adminB, tenants.memberA]) {
 		await user.api.dispose()
-		await tenants.admin.delete(`/ocs/v2.php/cloud/users/${user.userId}?format=json`, {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
+		await tenants.admin.delete(
+			`/ocs/v2.php/cloud/users/${user.userId}?format=json`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 	}
 	await tenants.admin.dispose()
 }
@@ -264,13 +341,19 @@ export async function tearDownTenants(tenants: Tenants | undefined): Promise<voi
  * @param text  A distinctive entity text.
  * @return The created consent.
  */
-export async function createConsent(user: TenantUser, text: string): Promise<Record<string, unknown>> {
+export async function createConsent(
+	user: TenantUser,
+	text: string,
+): Promise<Record<string, unknown>> {
 	const res = await call(user.api, 'POST', `${FILINQ_API}/consents`, {
 		documentId: `e2e-doc-${text}`,
 		entityType: 'PERSON',
 		entityText: text,
 	})
-	expect(res.status, `could not create a consent as ${user.userId}: ${JSON.stringify(res.body).slice(0, 300)}`).toBeLessThan(400)
+	expect(
+		res.status,
+		`could not create a consent as ${user.userId}: ${JSON.stringify(res.body).slice(0, 300)}`,
+	).toBeLessThan(400)
 	return (res.body.consent ?? res.body) as Record<string, unknown>
 }
 

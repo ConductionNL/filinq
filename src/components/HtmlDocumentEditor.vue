@@ -15,7 +15,10 @@
 -->
 <template>
 	<div class="html-document-editor">
-		<div class="html-document-editor__toolbar" role="toolbar" :aria-label="t('filinq', 'Formatting')">
+		<div
+			class="html-document-editor__toolbar"
+			role="toolbar"
+			:aria-label="t('filinq', 'Formatting')">
 			<button
 				type="button"
 				:title="t('filinq', 'Bold')"

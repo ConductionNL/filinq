@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Service\MdtoTransferService;
+use OCA\Filinq\Kernel\Contracts\MdtoTransferServiceInterface;
 use OCA\Filinq\Service\ReadsCurrentUserId;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -67,7 +67,7 @@ class MdtoController extends Controller {
 	 *
 	 * @param string              $appName      The app name.
 	 * @param IRequest            $request      The request.
-	 * @param MdtoTransferService $transfers    Gate, sidecar and handoff.
+	 * @param MdtoTransferServiceInterface $transfers    Gate, sidecar and handoff.
 	 * @param IUserSession        $userSession  The current user.
 	 * @param IGroupManager       $groupManager Group membership.
 	 * @param IL10N               $l10n         Translations.
@@ -78,7 +78,7 @@ class MdtoController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly MdtoTransferService $transfers,
+		private readonly MdtoTransferServiceInterface $transfers,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly IL10N $l10n,

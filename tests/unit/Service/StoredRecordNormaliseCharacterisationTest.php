@@ -71,7 +71,7 @@ class StoredRecordNormaliseCharacterisationTest extends TestCase {
 	 */
 	#[DataProvider('rows')]
 	public function testNormalise(mixed $row, array $expected): void {
-		foreach ([FinalDocumentRepository::class, IntakeRepository::class] as $class) {
+		foreach ([\OCA\Filinq\Service\FinalDocumentRows::class, IntakeRepository::class] as $class) {
 			$this->assertSame($expected, $this->normalise(new ReflectionClass($class), $row), $class);
 		}
 
@@ -95,7 +95,7 @@ class StoredRecordNormaliseCharacterisationTest extends TestCase {
 
 			}//end jsonSerialize()
 		};
-		foreach ([FinalDocumentRepository::class, IntakeRepository::class] as $class) {
+		foreach ([\OCA\Filinq\Service\FinalDocumentRows::class, IntakeRepository::class] as $class) {
 			$this->assertSame(['a' => 1, 'uuid' => 's'], $this->normalise(new ReflectionClass($class), $entity), $class);
 		}
 

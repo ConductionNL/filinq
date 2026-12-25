@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Kernel\Contracts\BatchRoutingInterface;
 use OCP\IAppConfig;
 
 /**
@@ -35,7 +36,7 @@ use OCP\IAppConfig;
  *
  * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
  */
-class BatchRouting {
+class BatchRouting implements BatchRoutingInterface {
 
 	/**
 	 * The batch is processed in the request that started it.

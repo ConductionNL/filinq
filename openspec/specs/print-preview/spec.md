@@ -31,6 +31,8 @@ The `POST /api/print/preview` authenticated endpoint SHALL return JSON with rend
 - AND return `{"html": "<rendered HTML>", "title": "document"}`
 
 #### Scenario: Missing template reference
+
+<!-- @e2e exclude covered by tests/unit/Controller/PrintControllerTraceTest.php::testNoTemplateAnswers400 (phpunit) — no rendered surface here; the test asserts a request with neither templateId nor template answers 400 with 'Either templateId or template content is required' on both endpoints -->
 - GIVEN an authenticated user
 - WHEN POST /api/print/preview with neither templateId nor template field
 - THEN the system SHALL return a 400 JSON error with message "Either templateId or template content is required"
@@ -42,12 +44,16 @@ The `POST /api/print/preview` authenticated endpoint SHALL return JSON with rend
 The `POST /api/print/pdf-a` authenticated endpoint SHALL return a `DataDownloadResponse` with a PDF/A-3b binary, accepting `templateId` or `template` with `data` and an optional `filename`, and SHALL always force `pdfa: true`.
 
 #### Scenario: PDF/A download from print controller
+
+<!-- @e2e exclude covered by tests/unit/Controller/PrintControllerTraceTest.php::testDownloadPdfAOfAStoredTemplate (phpunit) — no rendered surface here; the test asserts the stored template is rendered as PDF/A with its title and the response is an application/pdf attachment named after the filename parameter -->
 - GIVEN an authenticated user
 - WHEN POST /api/print/pdf-a with `{"templateId": "<uuid>", "data": {"title": "Report"}, "filename": "report.pdf"}`
 - THEN the system SHALL load the template and generate a PDF/A-3b compliant document
 - AND return a DataDownloadResponse with filename "report.pdf"
 
 #### Scenario: PDF/A flag forced
+
+<!-- @e2e exclude covered by tests/unit/Controller/PrintControllerTraceTest.php::testDownloadPdfAOfAnInlineTemplate (phpunit) — no rendered surface here; the test asserts a request that disables pdfa is rendered with pdfa true anyway -->
 - GIVEN a request body that omits or disables the pdfa option
 - WHEN POST /api/print/pdf-a is handled
 - THEN the system SHALL force `pdfa: true` regardless of the request body options
@@ -95,7 +101,6 @@ OpenRegister object and the PDF as a file, never as app configuration.
 
 #### Scenario: Three letters go to print as one job
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - GIVEN a handler with three letters selected in Correspondence
 - WHEN they choose Send to print
@@ -111,10 +116,11 @@ OpenRegister object and the PDF as a file, never as app configuration.
 
 #### Scenario: Somebody else's jobs stay out of the list
 
+<!-- @e2e exclude covered by tests/unit/Service/PrintJobServiceTest.php::testTheListHoldsOnlyTheCallersJobs (phpunit) — the list is a service rule; the test creates a job for each of two handlers and asserts the list for one holds only that handler's job -->
+
 - GIVEN two handlers who each sent a job
 - WHEN one opens the Print jobs page
 - THEN only their own job is listed
-- @e2e exclude a second session is needed, covered by PHPUnit (tests/unit/Controller/PrintJobControllerTest.php)
 
 #### Scenario: No PDF in the app configuration
 

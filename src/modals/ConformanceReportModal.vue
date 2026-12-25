@@ -283,5 +283,4 @@ export default {
 .conformance-report__meta {
 	color: var(--color-text-maxcontrast);
 }
-
 </style>

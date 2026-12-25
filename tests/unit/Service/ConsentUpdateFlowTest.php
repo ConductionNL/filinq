@@ -118,7 +118,7 @@ class ConsentUpdateFlowTest extends TestCase {
 			);
 		}
 
-		return new ConsentUpdateHandler(logger: $logger, container: $container, appManager: $appManager);
+		return new ConsentUpdateHandler(logger: $logger, objects: new \OCA\Filinq\Service\DocumentObjectServiceResolver($container, $appManager));
 	}//end handler()
 
 	/**
@@ -267,8 +267,7 @@ class ConsentUpdateFlowTest extends TestCase {
 		$container->method('get')->willReturn($objects);
 		$handler = new ConsentUpdateHandler(
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $container,
-			appManager: $appManager
+			objects: new \OCA\Filinq\Service\DocumentObjectServiceResolver($container, $appManager)
 		);
 
 		$owned = $handler->getConsentsByDocument(documentId: 'd-1', register: 'filinq', schema: 'publicationConsent', ownerUid: 'ingrid');

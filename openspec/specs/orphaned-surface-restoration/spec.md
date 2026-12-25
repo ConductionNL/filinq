@@ -118,7 +118,6 @@ is owned by `bulk-signing-field-builder`.
 - GIVEN `signing-trust-rebuild` / `signer-identity-rails` have not yet landed
 - WHEN a user reaches the restored create form
 - THEN only non-trust-bearing composition (draft the request) is available and no send/provider/identity assertion re-opens the forgeable-signer path
-- @e2e exclude cross-change gating state — covered by component tests asserting trust controls are disabled/deferred when the dependency capability is absent
 
 ### Requirement: Policy surfaces are reachable, menu ownership deferred (REQ-DDOSR-005)
 

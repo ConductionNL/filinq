@@ -63,6 +63,7 @@ A `batchAnonymizationJob` schema MUST be declared with `x-openregister-lifecycle
 - **WHEN** a user uploads 51 files
 - **THEN** the system returns HTTP 400 "Batch size exceeds maximum of 50 files"
 - **AND** the limit is read from `IAppConfig`, not from `BatchStateService::DEFAULT_MAX_FILES`
+- @e2e exclude API-only upload limit with no screen of its own; asserted by PHPUnit tests/unit/Service/BatchStateServiceTest.php (testGetMaxFilesReturnsConfiguredValue, testGetMaxFilesFallsBackToTheLegacyKeyWhenTheCanonicalOneIsUnset) and tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchUploadRejectsOversizedBatch)
 
 #### Scenario: Batch scheduling via OR Background Jobs
 
@@ -91,11 +92,13 @@ The system SHALL accept multiple files in a single upload request to `POST /api/
 - **AND** all 5 files are stored in the user's Filinq/ folder
 - **AND** the response includes batchId, fileCount, and per-file details (fileId, fileName, status: "uploaded")
 - **AND** batch state is stored in ICache with 2-hour TTL
+- @e2e exclude API endpoint contract (multi-file upload body and response shape); asserted by PHPUnit tests/unit/Service/BatchUploadServiceTest.php (testProcessBatchUploadCreatesBatch) and tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchUploadReturnsBatchMetadata)
 
 #### Scenario: Exceed maximum batch size
 - **WHEN** a user uploads 101 files (exceeding default limit of 100)
 - **THEN** the system returns HTTP 400 with error "Batch size exceeds maximum of 100 files"
 - **AND** no files are stored
+- @e2e exclude API-only refusal; asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchUploadRejectsOversizedBatch) and tests/unit/Service/BatchStateServiceTest.php (testGetMaxFilesReturnsDefault)
 
 #### Scenario: Batch upload requires authentication
 
@@ -108,6 +111,8 @@ The system SHALL accept multiple files in a single upload request to `POST /api/
 The system SHALL extract text and detect entities for each file in a batch sequentially via `POST /api/anonymization/batch/{batchId}/extract`. Extraction SHALL process one file per API call (the next unprocessed file) using OpenRegister's TextExtractionService. After each file is extracted, its status SHALL update to "extracted" in the batch state. When all files are extracted, the batch status SHALL change to "review".
 
 #### Scenario: Extract next file in batch
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchExtractionServiceTest.php::testExtractNextProcessesPendingFile (phpunit) — the extraction step is a server-side service answering a progress object, with the review screen only polling it; the test asserts the next uploaded file is extracted, saved as extracted with its entity count, and the answer carries fileId, fileName, entityCount and the filesExtracted over totalFiles progress; the detection itself is the anonymisation service's, mocked here, and goes red when each is changed -->
 - **WHEN** `POST /api/anonymization/batch/{batchId}/extract` is called
 - **THEN** the system extracts the next file with status "uploaded"
 - **AND** entities are detected via OpenRegister EntityRelationMapper
@@ -115,10 +120,14 @@ The system SHALL extract text and detect entities for each file in a batch seque
 - **AND** the response includes fileId, fileName, entityCount, and overall batch progress (filesExtracted/totalFiles)
 
 #### Scenario: All files already extracted
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchExtractionServiceTest.php::testExtractNextReturnsReviewWhenAllExtracted (phpunit) — the extraction step is a server-side service answering a progress object, with the review screen only polling it; the test asserts batchStatus review with the message 'All files extracted'; the HTTP 200 is the controller's, and goes red when each is changed -->
 - **WHEN** `POST /api/anonymization/batch/{batchId}/extract` is called but all files have status "extracted"
 - **THEN** the system returns HTTP 200 with batchStatus "review" and message "All files extracted"
 
 #### Scenario: Extraction error on single file
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchExtractionServiceTest.php::testExtractNextRecordsErrorOnExtractionFailure (phpunit) — the extraction step is a server-side service answering a progress object, with the review screen only polling it; the test asserts the failed file is saved with status error and its message, the answer carries the error, and the next file is still uploaded and can be extracted, and goes red when each is changed -->
 - **WHEN** extraction fails for one file in the batch
 - **THEN** that file's status changes to "error" with the error message
 - **AND** the batch continues — remaining files can still be extracted
@@ -128,12 +137,14 @@ The system SHALL extract text and detect entities for each file in a batch seque
 The system SHALL provide `GET /api/anonymization/batch/{batchId}/status` returning the current state of the batch: batchId, batchStatus (uploading/extracting/review/anonymizing/completed/error), files array with per-file status, total entity count, and overall progress percentage. Reading batch status SHALL reset the cache TTL, keeping the batch alive as long as it is being actively polled.
 
 #### Scenario: Query batch status during extraction
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerContractTest.php::testBatchStatusReturnsAggregatedSnapshot (phpunit) — the status endpoint answers a computed snapshot that the review screen only polls; the test asserts batchStatus extracting, the files array and progress 50 for two of four files in a terminal state, and goes red when the progress is changed -->
 - **WHEN** a user queries `GET /api/anonymization/batch/{batchId}/status` while extraction is in progress
 - **THEN** the response includes batchStatus "extracting", files array showing each file's current status, and progress as a percentage of files extracted
 
 #### Scenario: Query expired batch
 - **WHEN** a user queries a batchId whose ICache entry has expired (TTL exceeded)
 - **THEN** the system returns HTTP 404 with error "Batch not found or expired"
+- @e2e exclude API-only refusal; asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchStatusReturnsNotFoundForUnknownBatch) and tests/unit/Service/BatchStateServiceTest.php (testGetBatchReturnsNullOnCacheMiss), and by Newman tests/integration/batch-lifecycle.postman_collection.json "report of an unknown batch (404)"
 
 #### Scenario: TTL is reset on status poll
 
@@ -154,10 +165,15 @@ The system SHALL anonymize all extracted files in a batch via `POST /api/anonymi
 - **AND** the batch status changes to "completed"
 
 #### Scenario: Anonymize batch with empty entity list
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchRequestBodyGoldenTest.php::testAnEmptyEntityListIsRefusedWith400 (phpunit) — request validation below the UI; the test asserts status 400 and the exact error message, and goes red on any other message -->
+
 - **WHEN** the entities array is empty
 - **THEN** the system returns HTTP 400 with error "No entities provided for anonymization"
 
 #### Scenario: Skip error files during batch anonymization
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchAnonymizeServiceTest.php::testAnonymizeBatchSkipsErrorFiles (phpunit) — a service rule that answers a list, with no screen of its own; the test asserts the error file is never anonymised and that skippedFiles is exactly its file id with the extraction reason, and goes red when the reason is lost -->
 - **WHEN** a batch contains files with status "error" from extraction
 - **THEN** those files are skipped during anonymization
 - **AND** the response includes a skippedFiles array listing the skipped file IDs and reasons
@@ -186,24 +202,32 @@ The system SHALL generate a CSV audit report via `GET /api/anonymization/batch/{
 - **WHEN** a user requests `GET /api/anonymization/batch/{batchId}/report` for a completed batch
 - **THEN** the system returns a CSV file with headers: fileName, originalFileId, anonymizedFileId, entityCount, replacementCount, status, timestamp
 - **AND** the Content-Disposition header suggests filename "anonymization-report-{batchId}.csv"
+- @e2e exclude file download contract (CSV body and Content-Disposition); asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerContractTest.php (testBatchReportReturnsCsvDownload) and tests/unit/Service/BatchReportServiceTest.php (testGenerateReportCsvHasHeaders, testGenerateReportReturnsCsvForCompletedBatch)
 
 #### Scenario: Report for incomplete batch
 - **WHEN** a user requests the report for a batch that is not yet completed
 - **THEN** the system returns HTTP 409 with error "Batch is not yet completed"
+- @e2e exclude API-only refusal; asserted by PHPUnit tests/unit/Service/BatchReportServiceTest.php (testGenerateReportThrowsForIncompleteBatch) and Newman tests/integration/batch-lifecycle.postman_collection.json "report of an unfinished batch"
 
 ### Requirement: WOO entity category profiles
 The system SHALL support pre-configured entity category profiles stored in IAppConfig key `filinq_woo_entity_profiles`. The default WOO profile SHALL anonymize: PERSON, BSN, PHONE, EMAIL, IBAN, ADDRESS. The default WOO profile SHALL keep visible: ORGANIZATION, LOCATION, DATE. Profiles SHALL be retrievable via `GET /api/anonymization/profiles` and configurable by admins via `PUT /api/anonymization/profiles`. The entity review step SHALL pre-select entities based on the active profile.
 
 #### Scenario: Retrieve default WOO profile
+
+<!-- @e2e exclude covered by tests/unit/Service/WooProfileServiceTest.php::testGetProfileReturnsDefaultWhenNotConfigured (phpunit) — a service or controller rule behind an API route, with the review screen only reading its answer; the tests asserts the exact default anonymize and keep lists, and goes red when an entity type leaves the default -->
 - **WHEN** `GET /api/anonymization/profiles` is called and no custom profile exists
 - **THEN** the system returns the default WOO profile with anonymize=[PERSON, BSN, PHONE, EMAIL, IBAN, ADDRESS] and keep=[ORGANIZATION, LOCATION, DATE]
 
 #### Scenario: Admin updates entity profile
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerUpdateProfilesTest.php::testSavesOnlyTheTwoListsAndConfirms, tests/unit/Service/WooProfileServiceTest.php::testSaveProfileCallsSetValueString and tests/unit/Service/WooProfileServiceTest.php::testGetProfileReturnsStoredProfile (phpunit) — a service or controller rule behind an API route, with the review screen only reading its answer; the tests assert the controller saves only the two lists and answers 200, the profile is written to IAppConfig under the profile key, and the stored profile is what is read back -->
 - **WHEN** an admin calls `PUT /api/anonymization/profiles` with a modified profile
 - **THEN** the profile is saved to IAppConfig
 - **AND** subsequent batch reviews use the updated profile for pre-selection
 
 #### Scenario: Non-admin cannot update profiles
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerProfileAuthTest.php::testUpdateProfilesIsAdminOnly and tests/unit/Controller/BatchAnonymizationControllerProfileAuthTest.php::testUpdateProfilesIsNotUserAccessible (phpunit) — a service or controller rule behind an API route, with the review screen only reading its answer; the tests assert the endpoint declares the Filinq admin setting and no user-accessible attribute, so Nextcloud answers 403 to a non-admin before the controller runs -->
 - **WHEN** a non-admin user calls `PUT /api/anonymization/profiles`
 - **THEN** the system returns HTTP 403
 
@@ -211,22 +235,30 @@ The system SHALL support pre-configured entity category profiles stored in IAppC
 The system SHALL provide `GET /api/anonymization/batch/{batchId}/entities` returning consolidated entities. The endpoint SHALL be accessible when batch status is "extracting" OR "review" (previously only "review"). The response SHALL include a `complete` boolean (true only when batch status is "review") and `filesProcessed` count alongside the existing `entities` array and `entityCount`. The `minConfidence` query parameter SHALL continue to work as before.
 
 #### Scenario: Poll entities during extraction (partial results)
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchEntitiesPollTest.php::testPollingDuringExtractionIsPartial (phpunit) — no rendered surface here; the test asserts an extracting batch answers 200 with the consolidated entities, complete false and filesProcessed counting the extracted and failed files -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities` is called while batch status is "extracting"
 - **THEN** the response includes entities consolidated from all files with status "extracted"
 - **AND** `complete: false`
 - **AND** `filesProcessed` reflects the number of extracted files
 
 #### Scenario: Poll entities after extraction complete
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchEntitiesPollTest.php::testPollingInReviewIsComplete (phpunit) — no rendered surface here; the test asserts a review batch answers the full list with complete true and filesProcessed -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities` is called when batch status is "review"
 - **THEN** the response includes the full consolidated entity list
 - **AND** `complete: true`
 - **AND** `filesProcessed` equals the total file count (minus error files)
 
 #### Scenario: Poll entities before extraction starts
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchEntitiesPollTest.php::testPollingBeforeExtractionStartsIsAConflict (phpunit) — no rendered surface here; the test asserts an uploading or queued batch answers 409 with 'Extraction has not started' and consolidates nothing -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities` is called when batch status is "uploading" or "queued"
 - **THEN** the system returns HTTP 409 with error "Extraction has not started"
 
 #### Scenario: Apply minimum confidence filter on partial results
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchEntitiesPollTest.php::testTheMinimumConfidenceIsAppliedAndProgressStaysPresent and tests/unit/Service/EntityConsolidationServiceTest.php::testConsolidateEntitiesMergesAndSurvivesFailingHints (phpunit) — no rendered surface here; the tests assert the 0.7 threshold reaches the consolidation, which marks lower-confidence entities not included, and complete and filesProcessed stay in the answer -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities?minConfidence=0.7` is called during extraction
 - **THEN** only entities with highestConfidence >= 0.7 are included
 - **AND** the `complete` and `filesProcessed` fields are still present
@@ -236,6 +268,9 @@ The system SHALL provide `GET /api/anonymization/batch/{batchId}/entities` retur
 The batch anonymise endpoint MUST accept `outputFormat` value `"pdf-only"` in addition to `"pdf"` and `"preserve"`. `BatchAnonymizationController::VALID_OUTPUT_FORMATS` MUST be exactly `["pdf-only", "pdf", "preserve"]`. When `outputFormat` is omitted, the batch resolves the tenant default `filinq.anonymisation.default_output_format`, whose default value MUST be `"pdf-only"`. Any value outside the allowed set MUST be rejected with HTTP 400 citing the three allowed values.
 
 #### Scenario: Batch default mode is pdf-only
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerTest.php::testABatchWithoutAnOutputFormatRunsAsPdfOnly (phpunit) and tests/unit/Service/BatchPdfOnlyCleanupTest.php::testEveryNativeIntermediateOfABatchIsDeleted (phpunit) — a request default with no screen; the controller test asserts a body without outputFormat reaches the batch service as pdf-only, the cleanup test asserts the converted PDF is returned and no native intermediate is kept, and each goes red when that is lost -->
+
 - **GIVEN** a batch anonymise request with no `outputFormat`
 - **AND** the tenant default resolves to `pdf-only`
 - **WHEN** the batch processes non-PDF inputs
@@ -243,6 +278,8 @@ The batch anonymise endpoint MUST accept `outputFormat` value `"pdf-only"` in ad
 - **AND** each converted output is a PDF/A-3b with no native intermediate left behind
 
 #### Scenario: Batch rejects an invalid value
+
+<!-- @e2e exclude covered by tests/unit/Controller/BatchAnonymizationControllerTest.php::testAnInvalidOutputFormatIsRefusedCitingTheAllowedValues (phpunit) — no rendered surface here; the test asserts outputFormat rtf answers 400, the body cites pdf-only, pdf and preserve, and the batch service never runs -->
 - **GIVEN** a batch anonymise request with `outputFormat: "rtf"`
 - **WHEN** the endpoint processes the request
 - **THEN** the response is HTTP 400
@@ -253,6 +290,8 @@ The batch anonymise endpoint MUST accept `outputFormat` value `"pdf-only"` in ad
 When the resolved mode is `pdf-only`, every file in the batch that is converted MUST have its native-format intermediate deleted after a successful conversion, per the single-file `pdf-only` requirement. Per-file deletion MUST be best-effort: a cleanup failure for one file MUST NOT fail that file's outcome nor abort the rest of the batch. Already-converted files (and their deletions) are independent across the batch.
 
 #### Scenario: Batch pdf-only deletes each native intermediate
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchPdfOnlyCleanupTest.php::testEveryNativeIntermediateOfABatchIsDeleted (phpunit) — a server-side cleanup rule with no screen; the test asserts each native intermediate is deleted exactly once, the PDF is never deleted and the PDF is what is returned, and goes red when the pdf-only branch is removed -->
 - **GIVEN** a batch with DOCX and ODT inputs resolved to `pdf-only`
 - **AND** conversion backends are available for both
 - **WHEN** the batch completes
@@ -261,6 +300,8 @@ When the resolved mode is `pdf-only`, every file in the batch that is converted 
 - **AND** each `anonymizationLink` relation points at its converted PDF
 
 #### Scenario: One file's cleanup failure does not affect the others
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchPdfOnlyCleanupTest.php::testOneFilesCleanupFailureLeavesTheOthersUntouched (phpunit) — a server-side cleanup rule with no screen; the test asserts the failing file still returns its PDF, one warning names that file, and the next file is cleaned up, and goes red when the delete error is no longer swallowed -->
 - **GIVEN** a batch resolved to `pdf-only` where one file's native-intermediate delete throws after a successful conversion
 - **WHEN** the batch completes
 - **THEN** the affected file still reports a successful outcome with its PDF metadata
@@ -282,6 +323,7 @@ attribute matching its intended audience, routed as
   inspected
 - THEN at least one of `@NoAdminRequired`, `@PublicPage`, `@NoCSRFRequired`,
   or `#[AuthorizedAdminSetting]` SHALL be present
+- @e2e exclude source-level attribute check with no runtime surface; asserted by PHPUnit tests/unit/Controller/BatchAnonymizationControllerProfileAuthTest.php (testUpdateProfilesIsAdminOnly, testGetProfilesRemainsUserAccessible)
 
 #### Scenario: Access level is consistent with the sibling read endpoint
 
@@ -300,6 +342,8 @@ An administrator MUST be able to save several anonymisation profiles, each namin
 Rows: `red-profiles` (filinq matrix)
 
 #### Scenario: An invoice uses the invoice profile
+
+<!-- @e2e exclude covered by tests/unit/Service/WooProfileTypeProfilesTest.php::testAnInvoiceUsesTheInvoiceProfile (phpunit) — a service or controller rule behind an API route, with the review screen only reading its answer; the tests asserts bank account numbers are anonymised, organisations are kept and other types are not added, which is the pre-selection the review reads -->
 
 - GIVEN a profile for invoices that keeps organisations and anonymises bank account numbers
 - WHEN a reviewer opens an invoice in review
@@ -350,6 +394,8 @@ The destination filename in the subfolder MUST be the source file's base name wi
 
 #### Scenario: Legacy `_anonymized`-suffixed source filename strips the suffix
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testOutputMovesIntoNewSubfolderWithCleanName and tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testReAnonymisedLegacyOutputLosesEverySuffix and tests/unit/Service/Conversion/OutputLayoutResolverTest.php::testTrailingAnonymizedIsStripped (phpunit) — the output layout is a server-side file move with no screen of its own; the tests assert foo_anonymized.pdf lands as anonymised/foo.pdf and a double suffix is stripped to foo.pdf too, and go red when the strip pattern or the move changes -->
+
 - **GIVEN** a source file `<dossier>/foo_anonymized.pdf` (left from a pre-change run)
 - **WHEN** the batch anonymise produces a redacted file
 - **THEN** the redacted filename in the subfolder is `foo.pdf` (suffix stripped, not `foo_anonymized.pdf` and not `foo_anonymized_anonymized.pdf`)
@@ -391,6 +437,8 @@ The configuration key `filinq.anonymisation.output_subfolder_name` MUST be reada
 
 #### Scenario: Tenant can override to a different valid name
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testAConfiguredSubfolderReceivesTheOutputAndLeavesTheOldOneAlone (phpunit) — file placement has no rendered surface; with output_subfolder_name set to redacted the output is moved to <source>/redacted/ and the older anonymised folder is never looked up, read or deleted -->
+
 - **GIVEN** an admin sets `output_subfolder_name` to `redacted`
 - **WHEN** the next batch anonymise runs
 - **THEN** outputs land in `<source>/redacted/`
@@ -415,12 +463,15 @@ The per-document anonymise endpoint (single source file, not a batch / folder fl
 - **WHEN** the operator triggers a single-file anonymise (not via batch)
 - **THEN** the redacted file is at `<some-folder>/report_anonymized.pdf` (existing pre-change behaviour)
 - **AND** no `<some-folder>/anonymised/` subfolder is created
+- @e2e exclude file placement on the server with no screen of its own; asserted by PHPUnit tests/unit/Service/AnonymizeRequestSubfolderTest.php (testASingleFileCallLeavesTheCopyBesideTheSource)
 
 ### Requirement: The grondslagen summary destination MUST be `<source>/<subfolder>/grondslagen.pdf`
 
 For dossier-level grondslagen summary generation (per the `anonymisation-grondslagen-summary` capability), the destination path MUST be `<source>/<subfolder>/grondslagen.pdf`, using the same configurable subfolder name as redacted files.
 
 #### Scenario: Summary lands in the subfolder
+
+<!-- @e2e exclude covered by tests/unit/Service/GrondslagenPdfWriterDossierSummaryTest.php::testSummaryRefreshesTheOneInTheExistingSubfolder and testSummaryLandsInANewSubfolder (phpunit) — file placement has no rendered surface; the summary is written as grondslagen.pdf inside the configured subfolder of the dossier (the folder holding the redacted files), never in the dossier root -->
 
 - **GIVEN** a dossier with redacted files in `<dossier>/anonymised/`
 - **WHEN** the per-dossier grondslagen summary is regenerated
@@ -433,6 +484,8 @@ The batch and per-file anonymise responses' `anonymizedFilePath` field MUST refl
 
 #### Scenario: Response reports the subfolder location
 
+<!-- @e2e exclude covered by tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testPostProcessMovePlacesFileAtExpectedPath (phpunit) — the output layout is a server-side file move with no screen of its own; the tests asserts the move target and that the saved file entry carries anonymizedFilePath <dossier>/anonymised/foo.pdf with no warning -->
+
 - **GIVEN** a batch anonymise that successfully wrote to `<dossier>/anonymised/foo.pdf`
 - **WHEN** the response is returned
 - **THEN** the file's `anonymizedFilePath` field contains `<dossier>/anonymised/foo.pdf`
@@ -443,6 +496,8 @@ The batch and per-file anonymise responses' `anonymizedFilePath` field MUST refl
 If the post-process move (or rename) fails (filesystem error, locking conflict, target path exists with a permissions problem), the anonymised file MUST be preserved at OR's original output location (`<source>/<base>_anonymized.<ext>`) and the response MUST include a `warning` indicating the layout could not be applied. The anonymisation itself is treated as successful — the file exists; it's just at the legacy path.
 
 #### Scenario: Filesystem error during move surfaces as a warning
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testMoveFailurePreservesFileAtLegacyPathWithWarning and tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testFailedMoveKeepsLegacyPathWithWarning (phpunit) — the output layout is a server-side file move with no screen of its own; the tests assert a failed move keeps the file at the legacy path, counts it as anonymised and sets a warning with the MOVE_FAILED code and the cause, and go red when the warning is dropped; the HTTP status is the controller's and is not asserted -->
 
 - **GIVEN** a batch anonymise where the post-process move fails (e.g. NC reports a quota error on the destination)
 - **WHEN** the response is returned

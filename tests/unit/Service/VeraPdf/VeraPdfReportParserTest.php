@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * A report is refused unless it carries a verdict; an unknown profile names no flavour.
  *
  * @covers \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
+ * @uses \OCA\Filinq\Exception\VeraPdfException
  */
 class VeraPdfReportParserTest extends TestCase {
 

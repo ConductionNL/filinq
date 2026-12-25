@@ -63,8 +63,14 @@ export async function fetchVerdict(token, http = axios) {
 		return { ...UNKNOWN_VERDICT }
 	}
 	try {
-		const { data } = await http.get(generateUrl('/apps/filinq/api/verify/{token}', { token }))
-		if (!data || typeof data.status !== 'string' || !Array.isArray(data.signatures)) {
+		const { data } = await http.get(
+			generateUrl('/apps/filinq/api/verify/{token}', { token }),
+		)
+		if (
+			!data
+			|| typeof data.status !== 'string'
+			|| !Array.isArray(data.signatures)
+		) {
 			return { ...UNKNOWN_VERDICT }
 		}
 		return data
@@ -82,16 +88,43 @@ export async function fetchVerdict(token, http = axios) {
  */
 export function verdictHeadline(status) {
 	switch (status) {
-	case 'verified':
-		return { type: 'success', text: t('filinq', 'The document content is unchanged since it was signed.') }
-	case 'tampered':
-		return { type: 'error', text: t('filinq', 'The document content was changed after it was signed.') }
-	case 'mixed':
-		return { type: 'warning', text: t('filinq', 'Not every signature on this document could be confirmed.') }
-	case 'unverifiable':
-		return { type: 'warning', text: t('filinq', 'The signatures on this document cannot be checked here.') }
-	default:
-		return { type: 'info', text: t('filinq', 'No signed document matches this link.') }
+		case 'verified':
+			return {
+				type: 'success',
+				text: t(
+					'filinq',
+					'The document content is unchanged since it was signed.',
+				),
+			}
+		case 'tampered':
+			return {
+				type: 'error',
+				text: t(
+					'filinq',
+					'The document content was changed after it was signed.',
+				),
+			}
+		case 'mixed':
+			return {
+				type: 'warning',
+				text: t(
+					'filinq',
+					'Not every signature on this document could be confirmed.',
+				),
+			}
+		case 'unverifiable':
+			return {
+				type: 'warning',
+				text: t(
+					'filinq',
+					'The signatures on this document cannot be checked here.',
+				),
+			}
+		default:
+			return {
+				type: 'info',
+				text: t('filinq', 'No signed document matches this link.'),
+			}
 	}
 }
 
@@ -127,7 +160,11 @@ export function signerLine(signature) {
 	if (signature.integrityVerified === true && signature.identityBound === true) {
 		return t('filinq', 'Signed by {signer}', { signer })
 	}
-	return t('filinq', 'Signer as stated: {signer} (not cryptographically bound to the signature)', { signer })
+	return t(
+		'filinq',
+		'Signer as stated: {signer} (not cryptographically bound to the signature)',
+		{ signer },
+	)
 }
 
 /**
@@ -140,7 +177,13 @@ export function signerLine(signature) {
 export function auditLine(audit) {
 	const total = Number(audit?.signatureCount || 0)
 	const verified = Number(audit?.verifiedCount || 0)
-	return n('filinq', '{verified} of %n signature verified', '{verified} of %n signatures verified', total, { verified })
+	return n(
+		'filinq',
+		'{verified} of %n signature verified',
+		'{verified} of %n signatures verified',
+		total,
+		{ verified },
+	)
 }
 
 /**
@@ -160,7 +203,10 @@ export function sealLine(seal) {
 	if (seal.status === 'revoked') {
 		return t('filinq', 'The organisation seal on this document was revoked.')
 	}
-	return t('filinq', 'The organisation seal on this document cannot be checked right now.')
+	return t(
+		'filinq',
+		'The organisation seal on this document cannot be checked right now.',
+	)
 }
 
 /**
@@ -174,7 +220,9 @@ export function sealLine(seal) {
  */
 export async function sha256Hex(file, subtle = globalThis.crypto?.subtle) {
 	const digest = await subtle.digest('SHA-256', await file.arrayBuffer())
-	return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+	return [...new Uint8Array(digest)]
+		.map((byte) => byte.toString(16).padStart(2, '0'))
+		.join('')
 }
 
 /**

@@ -68,7 +68,9 @@ test('each app that raised requests is listed with its count', async () => {
 })
 
 test('no request is an empty case, not an error', async () => {
-	axios.get.mockResolvedValue({ data: { sources: [], total: 0, truncated: false } })
+	axios.get.mockResolvedValue({
+		data: { sources: [], total: 0, truncated: false },
+	})
 
 	const page = await render()
 
@@ -92,11 +94,15 @@ test('a failed load is shown as an error and lists nothing', async () => {
 })
 
 test('a truncated count says there are more', async () => {
-	axios.get.mockResolvedValue({ data: { sources: [{ app: 'dossiq', count: 100000 }], truncated: true } })
+	axios.get.mockResolvedValue({
+		data: { sources: [{ app: 'dossiq', count: 100000 }], truncated: true },
+	})
 
 	const page = await render()
 
 	expect(page.vm.truncated).toBe(true)
-	expect(page.html()).toContain('Only the first requests were counted; there are more.')
+	expect(page.html()).toContain(
+		'Only the first requests were counted; there are more.',
+	)
 	page.unmount()
 })

@@ -31,6 +31,8 @@ use RuntimeException;
  * The hold register: filters decide, failures are raised, a uuid-less save is refused.
  *
  * @covers \OCA\Filinq\Service\LegalHold\LegalHoldCaseRepository
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
+ * @uses \OCA\Filinq\Service\SlugSearch
  */
 class LegalHoldCaseRepositoryTest extends TestCase {
 

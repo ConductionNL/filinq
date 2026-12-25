@@ -24,15 +24,22 @@
 					class="document-webhooks__row">
 					<div class="document-webhooks__summary">
 						<strong>{{ receiver.name }}</strong>
-						<span class="document-webhooks__url">{{ receiver.url }}</span>
+						<span class="document-webhooks__url">{{
+							receiver.url
+						}}</span>
 						<span>{{ eventLabels(receiver.events) }}</span>
-						<span class="document-webhooks__status">{{ lastDelivery(receiver) }}</span>
+						<span class="document-webhooks__status">{{
+							lastDelivery(receiver)
+						}}</span>
 					</div>
 					<div class="document-webhooks__actions">
 						<NcButton :disabled="busy" @click="sendTest(receiver)">
 							{{ t('filinq', 'Send a test') }}
 						</NcButton>
-						<NcButton variant="error" :disabled="busy" @click="remove(receiver)">
+						<NcButton
+							variant="error"
+							:disabled="busy"
+							@click="remove(receiver)">
 							{{ t('filinq', 'Delete') }}
 						</NcButton>
 					</div>
@@ -183,7 +190,8 @@ export default {
 		 */
 		isReceiver(webhook) {
 			return (webhook.events || []).some(
-				(event) => typeof event === 'string' && event.startsWith(EVENT_PREFIX),
+				(event) =>
+					typeof event === 'string' && event.startsWith(EVENT_PREFIX),
 			)
 		},
 
@@ -310,7 +318,9 @@ export default {
 		async sendTest(receiver) {
 			this.busy = true
 			try {
-				const { data } = await axios.post(this.url('/' + receiver.id + '/test'))
+				const { data } = await axios.post(
+					this.url('/' + receiver.id + '/test'),
+				)
 				if (data?.success === true) {
 					showSuccess(t('filinq', 'The test arrived'))
 				} else {
@@ -335,7 +345,9 @@ export default {
 		async refresh(receiver) {
 			try {
 				const { data } = await axios.get(this.url('/' + receiver.id))
-				const index = this.receivers.findIndex((row) => row.id === receiver.id)
+				const index = this.receivers.findIndex(
+					(row) => row.id === receiver.id,
+				)
 				if (index !== -1 && data) {
 					this.receivers.splice(index, 1, data)
 				}
@@ -356,7 +368,9 @@ export default {
 			this.busy = true
 			try {
 				await axios.delete(this.url('/' + receiver.id))
-				this.receivers = this.receivers.filter((row) => row.id !== receiver.id)
+				this.receivers = this.receivers.filter(
+					(row) => row.id !== receiver.id,
+				)
 				showSuccess(t('filinq', 'Receiver deleted'))
 			} catch {
 				showError(t('filinq', 'Could not delete the receiver'))

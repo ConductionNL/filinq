@@ -42,7 +42,7 @@ final class TemplateLeafRow {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 	 */
-	public static function fromTemplate(array|object $template): array {
+	public function fromTemplate(array|object $template): array {
 		$template = (array) $template;
 
 		return [

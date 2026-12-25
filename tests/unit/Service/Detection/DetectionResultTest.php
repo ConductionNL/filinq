@@ -36,7 +36,7 @@ class DetectionResultTest extends TestCase {
 	 * @return void
 	 */
 	public function testToPayloadCarriesProviderFallbackAndWarning(): void {
-		$result = new DetectionResult(entities: [['text' => 'Jan']], providerUsed: 'llm', fellBack: true, warning: 'fell back');
+		$result = new DetectionResult(entities: [['text' => 'Jan']], providerUsed: 'llm', warning: 'fell back');
 
 		$this->assertSame(['text' => 'Jan'], $result->entities[0]);
 		$this->assertSame(

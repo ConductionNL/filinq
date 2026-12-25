@@ -32,12 +32,20 @@ async function mountDialog(props = {}) {
 		'onUpdate:dossierName': jest.fn(),
 		'onUpdate:grondslagen': jest.fn(),
 	}
-	rendered = await renderStubbed(AnonymizationUploadDialog, { props: { ...spies, ...props } })
+	rendered = await renderStubbed(AnonymizationUploadDialog, {
+		props: { ...spies, ...props },
+	})
 	return { ...rendered, ...spies }
 }
 
-const all = (wrapper, name) => wrapper.stubs.filter((s) => s.name === name).map((s) => s.attrs)
-const notes = (wrapper) => [...wrapper.vm.$el.querySelectorAll('x-ncnotecard')].map((n) => n.textContent.trim())
+function all(wrapper, name) {
+	return wrapper.stubs.filter((s) => s.name === name).map((s) => s.attrs)
+}
+function notes(wrapper) {
+	return [...wrapper.vm.$el.querySelectorAll('x-ncnotecard')].map((n) =>
+		n.textContent.trim(),
+	)
+}
 const buttons = (wrapper) => all(wrapper, 'NcButton')
 
 afterEach(() => {
@@ -47,25 +55,43 @@ afterEach(() => {
 
 describe('AnonymizationUploadDialog', () => {
 	it('shows the file name for a single file and asks for no dossier name', async () => {
-		const wrapper = await mountDialog({ singleFile: true, fileName: 'besluit.pdf' })
+		const wrapper = await mountDialog({
+			singleFile: true,
+			fileName: 'besluit.pdf',
+		})
 
 		expect(all(wrapper, 'CnDialog')[0].name).toBe('Anonymize document')
-		expect(wrapper.vm.$el.querySelector('.single-file__name').textContent).toBe('besluit.pdf')
+		expect(wrapper.vm.$el.querySelector('.single-file__name').textContent).toBe(
+			'besluit.pdf',
+		)
 		expect(all(wrapper, 'NcTextField')).toHaveLength(0)
 		expect(notes(wrapper)).toHaveLength(1)
 	})
 
 	it('shows the refusal next to a single file', async () => {
-		const wrapper = await mountDialog({ singleFile: true, fileName: 'a.pdf', error: 'The file is too large.' })
+		const wrapper = await mountDialog({
+			singleFile: true,
+			fileName: 'a.pdf',
+			error: 'The file is too large.',
+		})
 		expect(notes(wrapper)[0]).toBe('The file is too large.')
 	})
 
 	it('asks for a dossier name for several files and passes what is typed to the parent', async () => {
-		const wrapper = await mountDialog({ dossierName: 'Buurt', error: 'Name taken' })
+		const wrapper = await mountDialog({
+			dossierName: 'Buurt',
+			error: 'Name taken',
+		})
 
 		expect(all(wrapper, 'CnDialog')[0].name).toBe('Create dossier')
 		const field = all(wrapper, 'NcTextField')[0]
-		expect(field).toMatchObject({ label: 'Dossier name', modelValue: 'Buurt', error: true, helperText: 'Name taken', disabled: false })
+		expect(field).toMatchObject({
+			label: 'Dossier name',
+			modelValue: 'Buurt',
+			error: true,
+			helperText: 'Name taken',
+			disabled: false,
+		})
 		expect(notes(wrapper)[0]).toContain('You uploaded multiple documents.')
 
 		field['onUpdate:modelValue']('Buurt 2026')

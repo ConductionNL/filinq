@@ -84,14 +84,15 @@ class PdfPasswordRemovalService implements PdfPasswordRemovalServiceInterface {
 			return ['outcome' => self::FINAL, 'message' => $refusal];
 		}
 
-		if ($this->qpdf->isAvailable() === false) {
-			return ['outcome' => self::NO_TOOL];
-		}
-
 		try {
 			$bytes = (string)$file->getContent();
+			// A file that is not a PDF is refused first: that answer is true whether or not qpdf is installed.
 			if (str_starts_with($bytes, '%PDF') === false) {
 				return ['outcome' => self::FAILED, 'message' => 'This file is not a PDF.'];
+			}
+
+			if ($this->qpdf->isAvailable() === false) {
+				return ['outcome' => self::NO_TOOL];
 			}
 
 			// A PDF without a password gets no '(unlocked)' copy; when qpdf cannot tell, try as before.

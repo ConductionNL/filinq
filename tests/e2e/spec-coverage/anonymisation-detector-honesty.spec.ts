@@ -36,28 +36,31 @@ async function withBackend(
 ): Promise<void> {
 	// A predicate on the path, not a glob: the admin page asks for
 	// `api/settings?include=registers`, and a glob does not match the query.
-	await page.route((url) => url.pathname.endsWith('/apps/filinq/api/settings'), async (route) => {
-		if (route.request().method() !== 'GET') {
-			await route.continue()
-			return
-		}
-		const response = await route.fetch()
-		const body = await response.json()
-		body.isAdmin = true
-		body.anonymiserBackend = {
-			known: true,
-			entityRecognitionEnabled: true,
-			activeMethod: effectiveMethod,
-			effectiveMethod,
-			effectiveAvailable: true,
-			backends: {},
-			warning,
-			warningDismissed: false,
-			showWarning: warning !== null,
-			appApiInstalled: true,
-		}
-		await route.fulfill({ response, json: body })
-	})
+	await page.route(
+		(url) => url.pathname.endsWith('/apps/filinq/api/settings'),
+		async (route) => {
+			if (route.request().method() !== 'GET') {
+				await route.continue()
+				return
+			}
+			const response = await route.fetch()
+			const body = await response.json()
+			body.isAdmin = true
+			body.anonymiserBackend = {
+				known: true,
+				entityRecognitionEnabled: true,
+				activeMethod: effectiveMethod,
+				effectiveMethod,
+				effectiveAvailable: true,
+				backends: {},
+				warning,
+				warningDismissed: false,
+				showWarning: warning !== null,
+				appApiInstalled: true,
+			}
+			await route.fulfill({ response, json: body })
+		},
+	)
 }
 
 /**

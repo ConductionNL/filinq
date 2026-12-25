@@ -10,7 +10,12 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const axios = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }))
+const axios = vi.hoisted(() => ({
+	get: vi.fn(),
+	post: vi.fn(),
+	put: vi.fn(),
+	delete: vi.fn(),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
 
 /**
@@ -51,7 +56,11 @@ const dossier = {
 describe('dossier store', () => {
 	it('lists the dossiers missing documents and finds the selected document', () => {
 		const store = useDossierStore()
-		store.dossiers = [{ id: 'a', missingCount: 2 }, { id: 'b', missingCount: 0 }, { id: 'c' }]
+		store.dossiers = [
+			{ id: 'a', missingCount: 2 },
+			{ id: 'b', missingCount: 0 },
+			{ id: 'c' },
+		]
 		store.dossier = dossier
 
 		expect(store.withMissingDocuments.map((d) => d.id)).toEqual(['a'])
@@ -82,10 +91,14 @@ describe('dossier store', () => {
 		axios.get.mockResolvedValueOnce({ data: dossier })
 
 		expect(await store.fetchDossier('d1')).toEqual(dossier)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/dossiers/d1')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/dossiers/d1',
+		)
 		expect(store.selectedDocumentId).toBe(11)
 
-		axios.get.mockResolvedValueOnce({ data: { id: 'd2', documents: [{ id: 1, missing: true }] } })
+		axios.get.mockResolvedValueOnce({
+			data: { id: 'd2', documents: [{ id: 1, missing: true }] },
+		})
 		await store.fetchDossier('d2')
 		expect(store.selectedDocumentId).toBeNull()
 
@@ -99,10 +112,22 @@ describe('dossier store', () => {
 		axios.post.mockResolvedValueOnce({ data: dossier })
 
 		expect(await store.createDossier({ name: 'Bezwaar 2026' })).toEqual(dossier)
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/dossiers', { name: 'Bezwaar 2026', description: '', bases: [] })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/dossiers',
+			{ name: 'Bezwaar 2026', description: '', bases: [] },
+		)
 		expect(store.dossier).toEqual(dossier)
 		expect(store.dossiers).toEqual([
-			{ id: 'd1', name: 'Bezwaar 2026', description: 'desc', status: 'open', checkedOn: '2026-11-01', documentCount: 3, missingCount: 2, bases: ['awb'] },
+			{
+				id: 'd1',
+				name: 'Bezwaar 2026',
+				description: 'desc',
+				status: 'open',
+				checkedOn: '2026-11-01',
+				documentCount: 3,
+				missingCount: 2,
+				bases: ['awb'],
+			},
 		])
 		expect(store.saving).toBe(false)
 	})
@@ -124,10 +149,20 @@ describe('dossier store', () => {
 			['/index.php/apps/filinq/api/dossiers/d1/name', { name: 'New' }],
 			['/index.php/apps/filinq/api/dossiers/d1/status', { status: 'closed' }],
 		])
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/dossiers/d1/documents', { fileId: 77 })
-		expect(axios.delete).toHaveBeenCalledWith('/index.php/apps/filinq/api/dossiers/d1/documents/77')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/dossiers/d1/documents',
+			{ fileId: 77 },
+		)
+		expect(axios.delete).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/dossiers/d1/documents/77',
+		)
 		expect(store.dossiers).toHaveLength(2)
-		expect(store.dossiers[1]).toMatchObject({ id: 'd1', name: 'New', documentCount: 0, missingCount: 0 })
+		expect(store.dossiers[1]).toMatchObject({
+			id: 'd1',
+			name: 'New',
+			documentCount: 0,
+			missingCount: 0,
+		})
 	})
 
 	it('ignores a write answer without a dossier id and reports a failed write', async () => {
@@ -146,7 +181,9 @@ describe('dossier store', () => {
 		const store = useDossierStore()
 		axios.get.mockResolvedValueOnce({ data: { mode: 'unlink' } })
 		expect(await store.removalMode('d1', 5)).toBe('unlink')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/dossiers/d1/documents/5/removal-mode')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/dossiers/d1/documents/5/removal-mode',
+		)
 
 		axios.get.mockRejectedValueOnce(httpError('500'))
 		expect(await store.removalMode('d1', 5)).toBe('trash')

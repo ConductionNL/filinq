@@ -49,6 +49,8 @@ class BatchCorrespondenceJob extends QueuedJob {
 	 * @param ITimeFactory $time Time factory
 	 * @param CorrespondenceServiceInterface $corrSvc Correspondence generation service
 	 * @param LoggerInterface $logger Logger for error reporting
+	 * @param ActingUser|null $acting Runs the batch as the user who queued it, so OpenRegister's
+	 *                                read rights on the template and every recipient are theirs.
 	 *
 	 * @return void
 	 */
@@ -56,6 +58,7 @@ class BatchCorrespondenceJob extends QueuedJob {
 		ITimeFactory $time,
 		private readonly CorrespondenceServiceInterface $corrSvc,
 		private readonly LoggerInterface $logger,
+		private readonly ?ActingUser $acting=null,
 	) {
 		parent::__construct(time: $time);
 
@@ -92,9 +95,19 @@ class BatchCorrespondenceJob extends QueuedJob {
 			return;
 		}
 
-		$this->processRecipients(
-			job: ['jobId' => $jobId, 'templateId' => $templateId, 'options' => $options, 'ownerUserId' => $ownerUserId],
-			recipientIds: $recipientIds
+		$job = ['jobId' => $jobId, 'templateId' => $templateId, 'options' => $options, 'ownerUserId' => $ownerUserId];
+		if ($this->acting === null) {
+			$this->processRecipients(job: $job, recipientIds: $recipientIds);
+			return;
+		}
+
+		// A queued job has no session user. Without one OpenRegister cannot apply the
+		// caller's rights, so the batch would render objects the caller may not read.
+		$this->acting->run(
+			userId: $ownerUserId,
+			operation: function () use ($job, $recipientIds): void {
+				$this->processRecipients(job: $job, recipientIds: $recipientIds);
+			}
 		);
 
 	}//end run()

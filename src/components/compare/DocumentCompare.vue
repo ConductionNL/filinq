@@ -32,7 +32,13 @@
 					v-else-if="pane.pending"
 					class="document-compare__pending"
 					data-testid="document-compare-pending">
-					{{ pendingText || t('filinq', 'Nothing has been committed for this side yet.') }}
+					{{
+						pendingText
+						|| t(
+							'filinq',
+							'Nothing has been committed for this side yet.',
+						)
+					}}
 				</p>
 				<p v-else class="document-compare__unsupported">
 					{{ t('filinq', 'This file type cannot be previewed.') }}

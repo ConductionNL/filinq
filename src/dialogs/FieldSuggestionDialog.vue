@@ -21,10 +21,17 @@ clerk has decided every field (extraction-model-filled-fields REQ-EMF-003).
 				{{ intro }}
 			</p>
 			<NcNoteCard v-if="suggestion.truncated" type="info">
-				{{ t('filinq', 'The document is long: the model read only its first part.') }}
+				{{
+					t(
+						'filinq',
+						'The document is long: the model read only its first part.',
+					)
+				}}
 			</NcNoteCard>
 			<p v-if="fields.length === 0" data-testid="field-suggestion-none">
-				{{ t('filinq', 'The model found no value for the declared fields.') }}
+				{{
+					t('filinq', 'The model found no value for the declared fields.')
+				}}
 			</p>
 			<fieldset
 				v-for="field in fields"
@@ -39,7 +46,10 @@ clerk has decided every field (extraction-model-filled-fields REQ-EMF-003).
 					{{ t('filinq', 'Suggested: {value}', { value: field.value }) }}
 				</p>
 				<p class="field-suggestion__source">
-					{{ field.passage || t('filinq', 'Not found in the document text') }}
+					{{
+						field.passage
+						|| t('filinq', 'Not found in the document text')
+					}}
 				</p>
 				<div class="field-suggestion__choices">
 					<NcCheckboxRadioSwitch
@@ -56,7 +66,9 @@ clerk has decided every field (extraction-model-filled-fields REQ-EMF-003).
 				<NcTextField
 					v-if="decisions[field.name] === 'change'"
 					v-model="changed[field.name]"
-					:label="t('filinq', 'Value for {field}', { field: field.name })" />
+					:label="
+						t('filinq', 'Value for {field}', { field: field.name })
+					" />
 			</fieldset>
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
@@ -80,7 +92,13 @@ import { NcCheckboxRadioSwitch, NcNoteCard, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'FieldSuggestionDialog',
-	components: { CnDialogActions, NcCheckboxRadioSwitch, CnDialog, NcNoteCard, NcTextField },
+	components: {
+		CnDialogActions,
+		NcCheckboxRadioSwitch,
+		CnDialog,
+		NcNoteCard,
+		NcTextField,
+	},
 
 	props: {
 		// The stored suggestion: suggestions per field, currentValues, truncated, provider.
@@ -106,12 +124,14 @@ export default {
 		 */
 		fields() {
 			const current = this.suggestion.currentValues || {}
-			return Object.entries(this.suggestion.suggestions || {}).map(([name, entry]) => ({
-				name,
-				value: shown(entry?.value),
-				current: shown(current[name]),
-				passage: entry?.foundInText ? String(entry.passage || '') : '',
-			}))
+			return Object.entries(this.suggestion.suggestions || {}).map(
+				([name, entry]) => ({
+					name,
+					value: shown(entry?.value),
+					current: shown(current[name]),
+					passage: entry?.foundInText ? String(entry.passage || '') : '',
+				}),
+			)
 		},
 
 		/**
@@ -135,8 +155,13 @@ export default {
 		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		intro() {
-			const provider = this.suggestion.provider || t('filinq', 'the text model')
-			return t('filinq', 'Read by {provider}. Decide each field: nothing is written to the record before you save.', { provider })
+			const provider =
+				this.suggestion.provider || t('filinq', 'the text model')
+			return t(
+				'filinq',
+				'Read by {provider}. Decide each field: nothing is written to the record before you save.',
+				{ provider },
+			)
 		},
 
 		/**
@@ -146,13 +171,16 @@ export default {
 		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		canSubmit() {
-			return this.fields.length > 0 && this.fields.every((field) => {
-				const decision = this.decisions[field.name]
-				if (decision === 'change') {
-					return String(this.changed[field.name] ?? '').trim() !== ''
-				}
-				return decision === 'accept' || decision === 'reject'
-			})
+			return (
+				this.fields.length > 0
+				&& this.fields.every((field) => {
+					const decision = this.decisions[field.name]
+					if (decision === 'change') {
+						return String(this.changed[field.name] ?? '').trim() !== ''
+					}
+					return decision === 'accept' || decision === 'reject'
+				})
+			)
 		},
 	},
 
@@ -188,9 +216,13 @@ export default {
 			const decisions = {}
 			for (const field of this.fields) {
 				const decision = this.decisions[field.name]
-				decisions[field.name] = decision === 'change'
-					? { decision, value: String(this.changed[field.name]).trim() }
-					: { decision }
+				decisions[field.name] =
+					decision === 'change'
+						? {
+								decision,
+								value: String(this.changed[field.name]).trim(),
+							}
+						: { decision }
 			}
 			this.$emit('confirm', decisions)
 		},

@@ -22,17 +22,34 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: () => {}, showSuccess: () => {} }))
 vi.mock('../../src/store/store.js', () => ({ dossierStore: {} }))
 
-const STATUSES = ['open', 'in-review', 'processed', 'published', 'closed', '', undefined, 'archived']
+const STATUSES = [
+	'open',
+	'in-review',
+	'processed',
+	'published',
+	'closed',
+	'',
+	undefined,
+	'archived',
+]
 
 describe('dossier status golden', () => {
 	for (const view of ['DossierDetail', 'DossierIndex']) {
 		it(view, async () => {
 			const options = await loadSfcOptions(
-				join(import.meta.dirname, '../../src/views/dossier/' + view + '.vue'),
+				join(
+					import.meta.dirname,
+					'../../src/views/dossier/' + view + '.vue',
+				),
 			)
-			const vm = createInstance(options, { route: { params: { id: 'd1' }, query: {} } })
+			const vm = createInstance(options, {
+				route: { params: { id: 'd1' }, query: {} },
+			})
 			golden('dossierStatus-' + view, {
-				labels: STATUSES.map((status) => [String(status), vm.statusLabel(status)]),
+				labels: STATUSES.map((status) => [
+					String(status),
+					vm.statusLabel(status),
+				]),
 				colors: vm.statusColorMap,
 			})
 		})

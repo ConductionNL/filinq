@@ -44,9 +44,16 @@ const OBJECTS = `${OR_API}/objects/filinq`
  * @param object The object.
  * @return The id.
  */
-async function seedAs(user: TenantUser, schema: string, object: Record<string, unknown>): Promise<string> {
+async function seedAs(
+	user: TenantUser,
+	schema: string,
+	object: Record<string, unknown>,
+): Promise<string> {
 	const res = await call(user.api, 'POST', `${OBJECTS}/${schema}`, object)
-	expect(res.status, `could not seed a ${schema} as ${user.userId}: ${JSON.stringify(res.body).slice(0, 300)}`).toBeLessThan(400)
+	expect(
+		res.status,
+		`could not seed a ${schema} as ${user.userId}: ${JSON.stringify(res.body).slice(0, 300)}`,
+	).toBeLessThan(400)
 	const self = (res.body['@self'] ?? {}) as Record<string, unknown>
 	return String(res.body.id ?? self.id ?? '')
 }
@@ -59,9 +66,19 @@ async function seedAs(user: TenantUser, schema: string, object: Record<string, u
  * @param stamp  The run stamp.
  * @return The JSON of every listed object holding the stamp.
  */
-async function listedAs(user: TenantUser, schema: string, stamp: string): Promise<string[]> {
-	const res = await call(user.api, 'GET', `${OBJECTS}/${schema}?_search=${encodeURIComponent(stamp)}&_limit=100`)
-	expect(res.status, `could not list ${schema} as ${user.userId}`).toBeLessThan(400)
+async function listedAs(
+	user: TenantUser,
+	schema: string,
+	stamp: string,
+): Promise<string[]> {
+	const res = await call(
+		user.api,
+		'GET',
+		`${OBJECTS}/${schema}?_search=${encodeURIComponent(stamp)}&_limit=100`,
+	)
+	expect(res.status, `could not list ${schema} as ${user.userId}`).toBeLessThan(
+		400,
+	)
 	return ((res.body.results ?? []) as Array<Record<string, unknown>>)
 		.map((row) => JSON.stringify(row))
 		.filter((row) => row.includes(stamp))
@@ -80,9 +97,19 @@ test.describe('multi-tenant isolation between two organisations', () => {
 		mark.a = `E2E-A-${tenants.stamp}`
 		mark.b = `E2E-B-${tenants.stamp}`
 
-		for (const [user, tag] of [[tenants.adminA, mark.a], [tenants.adminB, mark.b]] as const) {
-			await seedAs(user, 'template', { name: `Template ${tag}`, content: `<p>${tag}</p>`, namespace: `e2e-${tag}` })
-			await seedAs(user, 'huisstijl', { name: `Huisstijl ${tag}`, primaryColor: tag === mark.a ? '#1f4e9c' : '#2e7d32' })
+		for (const [user, tag] of [
+			[tenants.adminA, mark.a],
+			[tenants.adminB, mark.b],
+		] as const) {
+			await seedAs(user, 'template', {
+				name: `Template ${tag}`,
+				content: `<p>${tag}</p>`,
+				namespace: `e2e-${tag}`,
+			})
+			await seedAs(user, 'huisstijl', {
+				name: `Huisstijl ${tag}`,
+				primaryColor: tag === mark.a ? '#1f4e9c' : '#2e7d32',
+			})
 			await seedAs(user, 'dossier', { name: `Dossier ${tag}` })
 		}
 		await createConsent(tenants.adminA, mark.a)
@@ -93,47 +120,87 @@ test.describe('multi-tenant isolation between two organisations', () => {
 		await tearDownTenants(tenants)
 	})
 
+	// @e2e multi-tenant-hardening::gh-283-cross-tenant-consent-forgery-fails
 	test('GH #283: a user of A cannot approve a consent of B, and the record is unchanged', async () => {
 		const id = String(consentB.id ?? consentB.uuid ?? '')
 		expect(id, 'the seeded consent of B has an id').not.toBe('')
 
-		const forged = await call(tenants.adminA.api, 'PUT', `${FILINQ_API}/consents/${id}`, {
-			publicationDecision: 'approved',
-			consentStatus: 'granted',
-		})
-		expect([403, 404], `PUT as A answered ${forged.status}`).toContain(forged.status)
+		const forged = await call(
+			tenants.adminA.api,
+			'PUT',
+			`${FILINQ_API}/consents/${id}`,
+			{
+				publicationDecision: 'approved',
+				consentStatus: 'granted',
+			},
+		)
+		expect([403, 404], `PUT as A answered ${forged.status}`).toContain(
+			forged.status,
+		)
 
-		const stored = await call(tenants.adminB.api, 'GET', `${FILINQ_API}/consents/${id}`)
+		const stored = await call(
+			tenants.adminB.api,
+			'GET',
+			`${FILINQ_API}/consents/${id}`,
+		)
 		expect(stored.status).toBe(200)
-		const record = (stored.body.consent ?? stored.body) as Record<string, unknown>
+		const record = (stored.body.consent ?? stored.body) as Record<
+			string,
+			unknown
+		>
 		expect(record.consentStatus).toBe('pending')
 		// The schema defaults publicationDecision to 'pending'; unchanged means still that.
 		expect(record.publicationDecision ?? 'pending').toBe('pending')
 	})
 
-	test('B\'s objects are absent from A\'s filinq routes and OpenRegister listings', async () => {
-		const consentsA = await call(tenants.adminA.api, 'GET', `${FILINQ_API}/consents`)
+	// @e2e multi-tenant-hardening::organisation-bs-objects-are-invisible-in-organisation-a
+	test("B's objects are absent from A's filinq routes and OpenRegister listings", async () => {
+		const consentsA = await call(
+			tenants.adminA.api,
+			'GET',
+			`${FILINQ_API}/consents`,
+		)
 		expect(consentsA.status).toBe(200)
 		const text = JSON.stringify(consentsA.body)
 		expect(text, 'A lists its own consent').toContain(mark.a)
-		expect(text, 'A does not list B\'s consent').not.toContain(mark.b)
+		expect(text, "A does not list B's consent").not.toContain(mark.b)
 
-		for (const schema of ['template', 'huisstijl', 'dossier', 'publicationConsent']) {
+		for (const schema of [
+			'template',
+			'huisstijl',
+			'dossier',
+			'publicationConsent',
+		]) {
 			const seenByA = await listedAs(tenants.adminA, schema, tenants.stamp)
-			expect(seenByA.some((row) => row.includes(mark.a)), `A sees its own ${schema}`).toBe(true)
-			expect(seenByA.filter((row) => row.includes(mark.b)), `A sees no ${schema} of B`).toEqual([])
+			expect(
+				seenByA.some((row) => row.includes(mark.a)),
+				`A sees its own ${schema}`,
+			).toBe(true)
+			expect(
+				seenByA.filter((row) => row.includes(mark.b)),
+				`A sees no ${schema} of B`,
+			).toEqual([])
 
 			const seenByB = await listedAs(tenants.adminB, schema, tenants.stamp)
-			expect(seenByB.filter((row) => row.includes(mark.a)), `B sees no ${schema} of A`).toEqual([])
+			expect(
+				seenByB.filter((row) => row.includes(mark.a)),
+				`B sees no ${schema} of A`,
+			).toEqual([])
 		}
 
 		// The object itself, by id, is not served to A either.
 		const id = String(consentB.id ?? consentB.uuid ?? '')
-		const direct = await call(tenants.adminA.api, 'GET', `${FILINQ_API}/consents/${id}`)
+		const direct = await call(
+			tenants.adminA.api,
+			'GET',
+			`${FILINQ_API}/consents/${id}`,
+		)
 		expect([403, 404]).toContain(direct.status)
 	})
 
-	test('A\'s Consent, Templates and Dossiers screens show A\'s objects and none of B\'s', async ({ browser }) => {
+	test("A's Consent, Templates and Dossiers screens show A's objects and none of B's", async ({
+		browser,
+	}) => {
 		const context = await userBrowser(browser, tenants.adminA)
 		const page = await context.newPage()
 		for (const [route, own] of [
@@ -141,10 +208,21 @@ test.describe('multi-tenant isolation between two organisations', () => {
 			['/templates', `Template ${mark.a}`],
 			['/dossiers', `Dossier ${mark.a}`],
 		]) {
-			await page.goto(`/index.php/apps/filinq${route}`, { waitUntil: 'domcontentloaded', timeout: 45_000 })
-			await expect(page.locator('#content-vue')).toBeVisible({ timeout: 20_000 })
-			await expect(page.getByText(own).first(), `${route} lists A's own object`).toBeVisible({ timeout: 20_000 })
-			await expect(page.getByText(mark.b), `${route} shows nothing of B`).toHaveCount(0)
+			await page.goto(`/index.php/apps/filinq${route}`, {
+				waitUntil: 'domcontentloaded',
+				timeout: 45_000,
+			})
+			await expect(page.locator('#content-vue')).toBeVisible({
+				timeout: 20_000,
+			})
+			await expect(
+				page.getByText(own).first(),
+				`${route} lists A's own object`,
+			).toBeVisible({ timeout: 20_000 })
+			await expect(
+				page.getByText(mark.b),
+				`${route} shows nothing of B`,
+			).toHaveCount(0)
 		}
 		await context.close()
 	})

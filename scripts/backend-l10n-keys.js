@@ -369,7 +369,8 @@ function jsonFilesAt(root, rel) {
 	if (!fs.statSync(abs).isDirectory()) {
 		return [rel]
 	}
-	return fs.readdirSync(abs)
+	return fs
+		.readdirSync(abs)
 		.filter((name) => name.endsWith('.json'))
 		.sort()
 		.map((name) => path.join(rel, name))
@@ -396,7 +397,9 @@ function schemaTitleLiterals(root, files) {
 					out.add(schema[field])
 				}
 			}
-			for (const [prop, definition] of Object.entries((schema && schema.properties) || {})) {
+			for (const [prop, definition] of Object.entries(
+				(schema && schema.properties) || {},
+			)) {
 				out.add(prop)
 				if (definition && typeof definition.title === 'string') {
 					out.add(definition.title)
@@ -452,10 +455,13 @@ function siteProblems(found, declared, root = REPO_ROOT) {
 		) {
 			problems.push(`external site lists no keys: ${site}`)
 		} else if (
-			[...(entry.json || []), ...(entry.schemaTitles || [])]
-				.some((rel) => jsonFilesAt(root, rel).length === 0)
+			[...(entry.json || []), ...(entry.schemaTitles || [])].some(
+				(rel) => jsonFilesAt(root, rel).length === 0,
+			)
 		) {
-			problems.push(`site names a json file or folder that does not exist: ${site}`)
+			problems.push(
+				`site names a json file or folder that does not exist: ${site}`,
+			)
 		}
 	}
 	return problems
@@ -469,8 +475,9 @@ function siteProblems(found, declared, root = REPO_ROOT) {
  */
 function scan(root = REPO_ROOT) {
 	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'))
-			.translations || {}
+		JSON.parse(
+			fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'),
+		).translations || {}
 	const literals = new Set()
 	const sites = []
 	for (const rel of serverFiles(root)) {
@@ -487,10 +494,14 @@ function scan(root = REPO_ROOT) {
 	external.forEach((k) => literals.add(k))
 	for (const entry of Object.values(declared)) {
 		for (const rel of (entry.json || []).flatMap((r) => jsonFilesAt(root, r))) {
-			literalsIn(fs.readFileSync(path.join(root, rel), 'utf8'), '.json')
-				.forEach((l) => literals.add(l))
+			literalsIn(
+				fs.readFileSync(path.join(root, rel), 'utf8'),
+				'.json',
+			).forEach((l) => literals.add(l))
 		}
-		const registers = (entry.schemaTitles || []).flatMap((r) => jsonFilesAt(root, r))
+		const registers = (entry.schemaTitles || []).flatMap((r) =>
+			jsonFilesAt(root, r),
+		)
 		schemaTitleLiterals(root, registers).forEach((l) => literals.add(l))
 	}
 	const keys = backendKeys(Object.keys(catalogue), literals)

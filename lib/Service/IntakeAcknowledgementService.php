@@ -21,12 +21,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use DateTimeZone;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
+use OCA\Filinq\Kernel\Contracts\IntakeAcknowledgementServiceInterface;
 use OCA\Filinq\Service\Intake\AnsweringRegistration;
 use OCA\Filinq\Service\Intake\SenderReach;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -42,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-25-intake-acknowledge-and-stamp
  */
-class IntakeAcknowledgementService {
+class IntakeAcknowledgementService implements IntakeAcknowledgementServiceInterface {
 
 	public const STATUS_SENT = 'sent';
 
@@ -160,7 +163,7 @@ class IntakeAcknowledgementService {
 	 * @return array{body: string, fileId: int|null, record: string} The body, the stored file and the
 	 *                                                               generated document entry.
 	 *
-	 * @throws \RuntimeException When a letter for the outgoing post was not stored.
+	 * @throws RuntimeException When a letter for the outgoing post was not stored.
 	 */
 	private function render(string $template, array $data, string $format): array {
 		$options = ['format' => $format, 'adHocData' => $data];
@@ -185,7 +188,7 @@ class IntakeAcknowledgementService {
 	 *
 	 * @return int|null The file id, or null when nothing was stored.
 	 *
-	 * @throws \RuntimeException When a letter for the outgoing post was not stored.
+	 * @throws RuntimeException When a letter for the outgoing post was not stored.
 	 */
 	private static function storedFileId(array $rendered, string $format): int|null {
 		$fileId = ($rendered['output']['fileId'] ?? null);
@@ -194,7 +197,7 @@ class IntakeAcknowledgementService {
 		}
 
 		if ($format === 'pdf') {
-			throw new \RuntimeException('the letter for the outgoing post was not stored');
+			throw new RuntimeException('the letter for the outgoing post was not stored');
 		}
 
 		if (is_int($fileId) === false) {
@@ -304,7 +307,7 @@ class IntakeAcknowledgementService {
 		return [
 			'status' => $status,
 			'address' => ($details['address'] ?? null),
-			'at' => $this->time->getDateTime('now', new \DateTimeZone('UTC'))->format('c'),
+			'at' => $this->time->getDateTime('now', new DateTimeZone('UTC'))->format('c'),
 			'reason' => ($details['reason'] ?? null),
 		];
 	}//end outcome()

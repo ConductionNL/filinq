@@ -23,6 +23,7 @@ namespace OCA\Filinq\Service\Review;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
+use OCA\Filinq\Kernel\Contracts\DocumentCheckServiceInterface;
 use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCP\IL10N;
@@ -48,7 +49,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/specs/anonymization-review-workbench/spec.md#requirement-per-document-checked-gate-req-ddarw-007
  */
-class DocumentReviewService {
+class DocumentReviewService implements DocumentCheckServiceInterface {
 
 	/**
 	 * App-config key of the gate mode.

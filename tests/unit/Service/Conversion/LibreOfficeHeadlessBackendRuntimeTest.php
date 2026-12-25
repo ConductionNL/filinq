@@ -34,6 +34,7 @@ use RuntimeException;
  *
  * @uses \OCA\Filinq\Service\Conversion\SofficeCommand
  * @uses \OCA\Filinq\Service\Conversion\SofficeExport
+ * @uses \OCA\Filinq\Exception\ConversionFailedException
  */
 class LibreOfficeHeadlessBackendRuntimeTest extends TestCase {
 

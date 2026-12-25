@@ -19,11 +19,16 @@ const rec = vi.hoisted(() => ({ calls: [], apps: [], translations: null }))
  * @return {Function} a function that records its name and arguments
  */
 function recorder(name) {
-	return (...args) => { rec.calls.push([name, ...args]) }
+	return (...args) => {
+		rec.calls.push([name, ...args])
+	}
 }
 
 vi.mock('@nextcloud/l10n', () => ({
-	loadTranslations: (...args) => { rec.calls.push(['loadTranslations', ...args]); return rec.translations() },
+	loadTranslations: (...args) => {
+		rec.calls.push(['loadTranslations', ...args])
+		return rec.translations()
+	},
 	translate: (app, text) => text,
 	translatePlural: (app, one) => one,
 }))
@@ -34,11 +39,29 @@ vi.mock('@nextcloud/router', () => ({
 vi.mock('vue', () => ({
 	h: (component, props) => ({ rendered: component, props }),
 	createApp: (root, props) => {
-		const app = { root, props, mixins: [], plugins: [], mountedOn: null, unmounted: false }
-		app.mixin = (m) => { app.mixins.push(m); return app }
-		app.use = (p) => { app.plugins.push(p); return app }
-		app.mount = (el) => { app.mountedOn = el; return app }
-		app.unmount = () => { app.unmounted = true }
+		const app = {
+			root,
+			props,
+			mixins: [],
+			plugins: [],
+			mountedOn: null,
+			unmounted: false,
+		}
+		app.mixin = (m) => {
+			app.mixins.push(m)
+			return app
+		}
+		app.use = (p) => {
+			app.plugins.push(p)
+			return app
+		}
+		app.mount = (el) => {
+			app.mountedOn = el
+			return app
+		}
+		app.unmount = () => {
+			app.unmounted = true
+		}
 		rec.apps.push(app)
 		return app
 	},
@@ -46,16 +69,36 @@ vi.mock('vue', () => ({
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('../../src/pinia.js', () => ({ default: { id: 'pinia' } }))
 vi.mock('../../src/assets/fonts.css', () => ({}))
-vi.mock('../../src/views/settings/Settings.vue', () => ({ default: { name: 'AdminSettings' } }))
-vi.mock('../../src/views/anonymization/AnonymizationWidget.vue', () => ({ default: { name: 'AnonymizationWidget' } }))
-vi.mock('../../src/views/widgets/FileEntitiesDashboardWidget.vue', () => ({ default: { name: 'FileEntitiesDashboardWidget' } }))
-vi.mock('../../src/components/compare/DocumentCompare.vue', () => ({ default: { name: 'DocumentCompare' } }))
-vi.mock('../../src/integrations/registerDocumentsLeaf.js', () => ({ registerDocumentsLeaf: recorder('documents') }))
-vi.mock('../../src/integrations/registerMergeToPdfLeaf.js', () => ({ registerMergeToPdfLeaf: recorder('mergeToPdf') }))
-vi.mock('../../src/integrations/registerGenerateDocumentLeaf.js', () => ({ registerGenerateDocumentLeaf: recorder('generateDocument') }))
-vi.mock('../../src/integrations/registerDownloadAllFilesLeaf.js', () => ({ registerDownloadAllFilesLeaf: recorder('downloadAllFiles') }))
-vi.mock('../../src/integrations/registerSigningFolderLeaf.js', () => ({ registerSigningFolderLeaf: recorder('signingFolder') }))
-vi.mock('../../src/integrations/registerDocumentIntakeLeaf.js', () => ({ registerDocumentIntakeLeaf: recorder('documentIntake') }))
+vi.mock('../../src/views/settings/Settings.vue', () => ({
+	default: { name: 'AdminSettings' },
+}))
+vi.mock('../../src/views/anonymization/AnonymizationWidget.vue', () => ({
+	default: { name: 'AnonymizationWidget' },
+}))
+vi.mock('../../src/views/widgets/FileEntitiesDashboardWidget.vue', () => ({
+	default: { name: 'FileEntitiesDashboardWidget' },
+}))
+vi.mock('../../src/components/compare/DocumentCompare.vue', () => ({
+	default: { name: 'DocumentCompare' },
+}))
+vi.mock('../../src/integrations/registerDocumentsLeaf.js', () => ({
+	registerDocumentsLeaf: recorder('documents'),
+}))
+vi.mock('../../src/integrations/registerMergeToPdfLeaf.js', () => ({
+	registerMergeToPdfLeaf: recorder('mergeToPdf'),
+}))
+vi.mock('../../src/integrations/registerGenerateDocumentLeaf.js', () => ({
+	registerGenerateDocumentLeaf: recorder('generateDocument'),
+}))
+vi.mock('../../src/integrations/registerDownloadAllFilesLeaf.js', () => ({
+	registerDownloadAllFilesLeaf: recorder('downloadAllFiles'),
+}))
+vi.mock('../../src/integrations/registerSigningFolderLeaf.js', () => ({
+	registerSigningFolderLeaf: recorder('signingFolder'),
+}))
+vi.mock('../../src/integrations/registerDocumentIntakeLeaf.js', () => ({
+	registerDocumentIntakeLeaf: recorder('documentIntake'),
+}))
 
 let dashboardRegistrations
 
@@ -66,7 +109,13 @@ beforeEach(() => {
 	rec.translations = () => Promise.resolve()
 	dashboardRegistrations = {}
 	vi.stubGlobal('OC', { requestToken: 'token-123' })
-	vi.stubGlobal('OCA', { Dashboard: { register: (id, cb) => { dashboardRegistrations[id] = cb } } })
+	vi.stubGlobal('OCA', {
+		Dashboard: {
+			register: (id, cb) => {
+				dashboardRegistrations[id] = cb
+			},
+		},
+	})
 	vi.stubGlobal('window', {})
 	globalThis.__webpack_nonce__ = undefined
 	globalThis.__webpack_public_path__ = undefined
@@ -81,7 +130,15 @@ afterEach(() => {
 describe('the leaves bundle', () => {
 	it('registers every leaf before it asks for the translations', async () => {
 		await import('../../src/leaves.js')
-		expect(rec.calls.map((c) => c[0])).toEqual(['documents', 'mergeToPdf', 'generateDocument', 'downloadAllFiles', 'signingFolder', 'documentIntake', 'loadTranslations'])
+		expect(rec.calls.map((c) => c[0])).toEqual([
+			'documents',
+			'mergeToPdf',
+			'generateDocument',
+			'downloadAllFiles',
+			'signingFolder',
+			'documentIntake',
+			'loadTranslations',
+		])
 		expect(rec.calls[6][1]).toBe('filinq')
 	})
 
@@ -89,7 +146,10 @@ describe('the leaves bundle', () => {
 		let caught = null
 		const rejected = Promise.reject(new Error('404'))
 		const original = rejected.catch.bind(rejected)
-		rejected.catch = (handler) => { caught = handler; return original(handler) }
+		rejected.catch = (handler) => {
+			caught = handler
+			return original(handler)
+		}
 		rec.translations = () => rejected
 		await import('../../src/leaves.js')
 		expect(typeof caught).toBe('function')
@@ -111,7 +171,10 @@ describe('the compare bundle', () => {
 		await import('../../src/compare.js')
 		expect(window.OCA.Filinq.other).toBe(1)
 		expect(typeof window.OCA.Filinq.mountCompare).toBe('function')
-		expect(rec.calls.find((c) => c[0] === 'loadTranslations')).toEqual(['loadTranslations', 'filinq'])
+		expect(rec.calls.find((c) => c[0] === 'loadTranslations')).toEqual([
+			'loadTranslations',
+			'filinq',
+		])
 		expect(globalThis.__webpack_public_path__).toBe('/apps-extra/filinq/js/')
 	})
 
@@ -131,7 +194,12 @@ describe('the compare bundle', () => {
 
 	it('refuses an element that is not one, before mounting anything', async () => {
 		await import('../../src/compare.js')
-		expect(() => window.OCA.Filinq.mountCompare(null, { original: { path: 'a' }, delivered: { path: 'b' } })).toThrow(TypeError)
+		expect(() =>
+			window.OCA.Filinq.mountCompare(null, {
+				original: { path: 'a' },
+				delivered: { path: 'b' },
+			}),
+		).toThrow(TypeError)
 		expect(rec.apps).toHaveLength(0)
 	})
 
@@ -147,7 +215,10 @@ describe('the admin settings mount', () => {
 		await import('../../src/settings.js')
 		expect(rec.apps).toHaveLength(1)
 		const app = rec.apps[0]
-		expect(app.root.render()).toEqual({ rendered: { name: 'AdminSettings' }, props: undefined })
+		expect(app.root.render()).toEqual({
+			rendered: { name: 'AdminSettings' },
+			props: undefined,
+		})
 		expect(Object.keys(app.mixins[0].methods)).toEqual(['t', 'n'])
 		expect(app.plugins).toEqual([{ id: 'pinia' }])
 		expect(app.mountedOn).toBe('#admin-settings')
@@ -158,7 +229,10 @@ describe('the admin settings mount', () => {
 describe('the dashboard widgets', () => {
 	it('registers both widgets under their frozen ids, and loads none of them', async () => {
 		await import('../../src/dashboard.js')
-		expect(Object.keys(dashboardRegistrations)).toEqual(['docudesk-anonymization', 'docudesk-file-entities'])
+		expect(Object.keys(dashboardRegistrations)).toEqual([
+			'docudesk-anonymization',
+			'docudesk-file-entities',
+		])
 		expect(rec.apps).toHaveLength(0)
 		expect(globalThis.__webpack_public_path__).toBe('/apps-extra/filinq/js/')
 	})
@@ -167,27 +241,60 @@ describe('the dashboard widgets', () => {
 		await import('../../src/dashboard.js')
 		const first = { id: 'el-1' }
 		const second = { id: 'el-2' }
-		await dashboardRegistrations['docudesk-anonymization'](first, { widget: { title: 'Anonymisation' } })
-		await dashboardRegistrations['docudesk-file-entities'](second, { widget: { title: 'Entities' } })
+		await dashboardRegistrations['docudesk-anonymization'](first, {
+			widget: { title: 'Anonymisation' },
+		})
+		await dashboardRegistrations['docudesk-file-entities'](second, {
+			widget: { title: 'Entities' },
+		})
 		expect(rec.apps.map((a) => [a.root.render(), a.mountedOn])).toEqual([
-			[{ rendered: { name: 'AnonymizationWidget' }, props: { title: 'Anonymisation' } }, first],
-			[{ rendered: { name: 'FileEntitiesDashboardWidget' }, props: { title: 'Entities' } }, second],
+			[
+				{
+					rendered: { name: 'AnonymizationWidget' },
+					props: { title: 'Anonymisation' },
+				},
+				first,
+			],
+			[
+				{
+					rendered: { name: 'FileEntitiesDashboardWidget' },
+					props: { title: 'Entities' },
+				},
+				second,
+			],
 		])
-		expect(rec.apps.every((a) => a.plugins[0].id === 'pinia' && Object.keys(a.mixins[0].methods).join() === 't,n')).toBe(true)
+		expect(
+			rec.apps.every(
+				(a) =>
+					a.plugins[0].id === 'pinia'
+					&& Object.keys(a.mixins[0].methods).join() === 't,n',
+			),
+		).toBe(true)
 	})
 
 	it('imports nothing from Vue, pinia or the library, so a Dashboard without filinq widgets loads none of it', async () => {
 		const { readFileSync } = await import('node:fs')
 		const { resolve } = await import('node:path')
-		const source = readFileSync(resolve(__dirname, '../../src/dashboard.js'), 'utf8')
-		expect(source).not.toMatch(/^import .* from '(vue|pinia|@nextcloud\/vue|@conduction\/nextcloud-vue|@nextcloud\/l10n)'/m)
-		expect(source).not.toMatch(/^import .*'\.\/(pinia|dashboardWidgetsApp)\.js'/m)
+		const source = readFileSync(
+			resolve(__dirname, '../../src/dashboard.js'),
+			'utf8',
+		)
+		expect(source).not.toMatch(
+			/^import .* from '(vue|pinia|@nextcloud\/vue|@conduction\/nextcloud-vue|@nextcloud\/l10n)'/m,
+		)
+		expect(source).not.toMatch(
+			/^import .*'\.\/(pinia|dashboardWidgetsApp)\.js'/m,
+		)
 	})
 
 	it('reads the catalogue next to its own script, in the page language, with its cache key', async () => {
 		const { catalogueUrl } = await import('../../src/dashboard.js')
-		const own = { src: 'http://localhost/custom_apps/filinq/js/filinq-dashboard-l10nOnDemand.js?v=abc123' }
-		expect(catalogueUrl(own, 'nl')).toMatch(/^http:\/\/localhost\/custom_apps\/filinq\/l10n\/nl\.js/)
+		const own = {
+			src: 'http://localhost/custom_apps/filinq/js/filinq-dashboard-l10nOnDemand.js?v=abc123',
+		}
+		expect(catalogueUrl(own, 'nl')).toMatch(
+			/^http:\/\/localhost\/custom_apps\/filinq\/l10n\/nl\.js/,
+		)
 		expect(catalogueUrl(own, 'de-DE')).toMatch(/\/l10n\/de_DE\.js/)
 		expect(catalogueUrl(own, '')).toBeNull()
 		expect(catalogueUrl(null, 'nl')).toBeNull()
@@ -201,8 +308,13 @@ describe('the dashboard widgets: the catalogue in a page', () => {
 		const appended = []
 		doc = {
 			appended,
-			currentScript: { src: 'http://localhost/custom_apps/filinq/js/filinq-dashboard-l10nOnDemand.js?v=abc123', nonce: 'n0nce' },
-			documentElement: { getAttribute: (name) => (name === 'lang' ? 'nl' : null) },
+			currentScript: {
+				src: 'http://localhost/custom_apps/filinq/js/filinq-dashboard-l10nOnDemand.js?v=abc123',
+				nonce: 'n0nce',
+			},
+			documentElement: {
+				getAttribute: (name) => (name === 'lang' ? 'nl' : null),
+			},
 			head: { appendChild: (tag) => appended.push(tag) },
 			createElement: () => ({}),
 		}
@@ -212,10 +324,18 @@ describe('the dashboard widgets: the catalogue in a page', () => {
 	it('asks the catalogue once, when the first widget is drawn, and mounts after it', async () => {
 		await import('../../src/dashboard.js')
 		expect(doc.appended).toHaveLength(0)
-		const drawnA = dashboardRegistrations['docudesk-anonymization']({ id: 'a' }, { widget: { title: 'A' } })
-		const drawnB = dashboardRegistrations['docudesk-file-entities']({ id: 'b' }, { widget: { title: 'B' } })
+		const drawnA = dashboardRegistrations['docudesk-anonymization'](
+			{ id: 'a' },
+			{ widget: { title: 'A' } },
+		)
+		const drawnB = dashboardRegistrations['docudesk-file-entities'](
+			{ id: 'b' },
+			{ widget: { title: 'B' } },
+		)
 		await vi.waitFor(() => expect(doc.appended).toHaveLength(1))
-		expect(doc.appended[0].src).toBe('http://localhost/custom_apps/filinq/l10n/nl.js?v=abc123')
+		expect(doc.appended[0].src).toBe(
+			'http://localhost/custom_apps/filinq/l10n/nl.js?v=abc123',
+		)
 		expect(doc.appended[0].nonce).toBe('n0nce')
 		await new Promise((resolve) => setTimeout(resolve, 20))
 		expect(rec.apps).toHaveLength(0)
@@ -226,7 +346,10 @@ describe('the dashboard widgets: the catalogue in a page', () => {
 
 	it('mounts in English when the catalogue does not load', async () => {
 		await import('../../src/dashboard.js')
-		const drawn = dashboardRegistrations['docudesk-anonymization']({ id: 'a' }, { widget: { title: 'A' } })
+		const drawn = dashboardRegistrations['docudesk-anonymization'](
+			{ id: 'a' },
+			{ widget: { title: 'A' } },
+		)
 		await vi.waitFor(() => expect(doc.appended).toHaveLength(1))
 		doc.appended[0].onerror()
 		await drawn
@@ -234,9 +357,14 @@ describe('the dashboard widgets: the catalogue in a page', () => {
 	})
 
 	it('asks no catalogue the page already holds', async () => {
-		vi.stubGlobal('window', { _oc_l10n_registry_translations: { filinq: { Files: 'Bestanden' } } })
+		vi.stubGlobal('window', {
+			_oc_l10n_registry_translations: { filinq: { Files: 'Bestanden' } },
+		})
 		await import('../../src/dashboard.js')
-		await dashboardRegistrations['docudesk-anonymization']({ id: 'a' }, { widget: { title: 'A' } })
+		await dashboardRegistrations['docudesk-anonymization'](
+			{ id: 'a' },
+			{ widget: { title: 'A' } },
+		)
 		expect(doc.appended).toHaveLength(0)
 		expect(rec.apps).toHaveLength(1)
 	})

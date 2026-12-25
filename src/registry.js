@@ -62,49 +62,101 @@
  * @type {Record<string, { kind: string, component: object }>}
  */
 
-import PrintPreview from './components/PrintPreview.vue'
-import DossierFormModal from './dialogs/DossierFormModal.vue'
-import AnonymizationIndex from './views/anonymization/AnonymizationIndex.vue'
-import FolderAnonymizationView from './views/anonymization/FolderAnonymizationView.vue'
-import ReviewWorkbench from './views/anonymization/ReviewWorkbench.vue'
-import BatchOperationDetail from './views/batchOperations/BatchOperationDetail.vue'
-import ClassificationPending from './views/classification/ClassificationPending.vue'
-import ComparisonView from './views/comparison/ComparisonView.vue'
-import ConsentDetail from './views/consent/ConsentDetail.vue'
-import ConsentIndex from './views/consent/ConsentIndex.vue'
-import ContractDetail from './views/contracts/ContractDetail.vue'
-import ContractPipeline from './views/contracts/ContractPipeline.vue'
-import CorrespondenceIndex from './views/correspondence/CorrespondenceIndex.vue'
-import CustomDictionaryDetail from './views/customDictionary/CustomDictionaryDetail.vue'
-import CustomDictionaryIndex from './views/customDictionary/CustomDictionaryIndex.vue'
-import DashboardIndex from './views/dashboard/DashboardIndex.vue'
-import DestructionListReview from './views/destructionLists/DestructionListReview.vue'
-import DossierDetail from './views/dossier/DossierDetail.vue'
-import DossierIndex from './views/dossier/DossierIndex.vue'
-import DraftEditor from './views/drafts/DraftEditor.vue'
-import EmailIngestion from './views/emailIngestion/EmailIngestion.vue'
-import EntitySearch from './views/entitySearch/EntitySearch.vue'
-import FlowDetailSidebar from './views/flows/FlowDetailSidebar.vue'
-import ComponentGallery from './views/gallery/ComponentGallery.vue'
-import IntakeIndex from './views/intake/IntakeIndex.vue'
-import IntakeChannels from './views/intakeChannels/IntakeChannels.vue'
-import LegalHolds from './views/legalHolds/LegalHolds.vue'
-import MailArchiveImport from './views/mailArchiveImport/MailArchiveImport.vue'
-import MyDocumentsIndex from './views/myDocuments/MyDocumentsIndex.vue'
-import SharedLinksIndex from './views/myDocuments/SharedLinksIndex.vue'
-import OrganisationSettings from './views/organisation/OrganisationSettings.vue'
-import PolicyRuleIndex from './views/policy/PolicyRuleIndex.vue'
-import PrintJobs from './views/printJobs/PrintJobs.vue'
-import PublicationsPage from './views/publications/PublicationsPage.vue'
-import SignatureVerification from './views/signing/SignatureVerification.vue'
-import SigningFolder from './views/signing/SigningFolder.vue'
-import SigningRequestDetail from './views/signing/SigningRequestDetail.vue'
-import SigningRequestForm from './views/signing/SigningRequestForm.vue'
-import SubjectErasures from './views/subjectErasures/SubjectErasures.vue'
-import TemplateDetail from './views/templates/TemplateDetail.vue'
-import TemplateImport from './views/templates/TemplateImport.vue'
-import VersionsView from './views/versions/VersionsView.vue'
-import WizardRunner from './views/wizard/WizardRunner.vue'
+import { defineAsyncComponent } from 'vue'
+
+/**
+ * One registry component, loaded on first render (PERF-HANDOFF fleet lazy
+ * registry, pipelinq#4543): keeps every page out of filinq-main.js, so a
+ * page downloads only its own code.
+ *
+ * @param {() => Promise<object>} loader Dynamic import of the component's SFC.
+ * @return {object} An async component.
+ */
+const lazy = (loader) => defineAsyncComponent(loader)
+
+const PrintPreview = lazy(() => import('./components/PrintPreview.vue'))
+const DossierFormModal = lazy(() => import('./dialogs/DossierFormModal.vue'))
+const AnonymizationIndex = lazy(
+	() => import('./views/anonymization/AnonymizationIndex.vue'),
+)
+const FolderAnonymizationView = lazy(
+	() => import('./views/anonymization/FolderAnonymizationView.vue'),
+)
+const ReviewWorkbench = lazy(
+	() => import('./views/anonymization/ReviewWorkbench.vue'),
+)
+const BatchOperationDetail = lazy(
+	() => import('./views/batchOperations/BatchOperationDetail.vue'),
+)
+const ClassificationPending = lazy(
+	() => import('./views/classification/ClassificationPending.vue'),
+)
+const ComparisonView = lazy(() => import('./views/comparison/ComparisonView.vue'))
+const ConsentDetail = lazy(() => import('./views/consent/ConsentDetail.vue'))
+const ConsentIndex = lazy(() => import('./views/consent/ConsentIndex.vue'))
+const ContractDetail = lazy(() => import('./views/contracts/ContractDetail.vue'))
+const ContractPipeline = lazy(() => import('./views/contracts/ContractPipeline.vue'))
+const CorrespondenceIndex = lazy(
+	() => import('./views/correspondence/CorrespondenceIndex.vue'),
+)
+const CustomDictionaryDetail = lazy(
+	() => import('./views/customDictionary/CustomDictionaryDetail.vue'),
+)
+const CustomDictionaryIndex = lazy(
+	() => import('./views/customDictionary/CustomDictionaryIndex.vue'),
+)
+const DashboardIndex = lazy(() => import('./views/dashboard/DashboardIndex.vue'))
+const DestructionListReview = lazy(
+	() => import('./views/destructionLists/DestructionListReview.vue'),
+)
+const DossierDetail = lazy(() => import('./views/dossier/DossierDetail.vue'))
+const DossierIndex = lazy(() => import('./views/dossier/DossierIndex.vue'))
+const DraftEditor = lazy(() => import('./views/drafts/DraftEditor.vue'))
+const EmailIngestion = lazy(
+	() => import('./views/emailIngestion/EmailIngestion.vue'),
+)
+const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
+const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
+const ComponentGallery = lazy(() => import('./views/gallery/ComponentGallery.vue'))
+const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
+const IntakeChannels = lazy(
+	() => import('./views/intakeChannels/IntakeChannels.vue'),
+)
+const LegalHolds = lazy(() => import('./views/legalHolds/LegalHolds.vue'))
+const MailArchiveImport = lazy(
+	() => import('./views/mailArchiveImport/MailArchiveImport.vue'),
+)
+const MyDocumentsIndex = lazy(
+	() => import('./views/myDocuments/MyDocumentsIndex.vue'),
+)
+const SharedLinksIndex = lazy(
+	() => import('./views/myDocuments/SharedLinksIndex.vue'),
+)
+const OrganisationSettings = lazy(
+	() => import('./views/organisation/OrganisationSettings.vue'),
+)
+const PolicyRuleIndex = lazy(() => import('./views/policy/PolicyRuleIndex.vue'))
+const PrintJobs = lazy(() => import('./views/printJobs/PrintJobs.vue'))
+const PublicationsPage = lazy(
+	() => import('./views/publications/PublicationsPage.vue'),
+)
+const SignatureVerification = lazy(
+	() => import('./views/signing/SignatureVerification.vue'),
+)
+const SigningFolder = lazy(() => import('./views/signing/SigningFolder.vue'))
+const SigningRequestDetail = lazy(
+	() => import('./views/signing/SigningRequestDetail.vue'),
+)
+const SigningRequestForm = lazy(
+	() => import('./views/signing/SigningRequestForm.vue'),
+)
+const SubjectErasures = lazy(
+	() => import('./views/subjectErasures/SubjectErasures.vue'),
+)
+const TemplateDetail = lazy(() => import('./views/templates/TemplateDetail.vue'))
+const TemplateImport = lazy(() => import('./views/templates/TemplateImport.vue'))
+const VersionsView = lazy(() => import('./views/versions/VersionsView.vue'))
+const WizardRunner = lazy(() => import('./views/wizard/WizardRunner.vue'))
 
 export default {
 	// --- Flows (ADR-110 Decision 4). Only the SIDEBAR is an app component;

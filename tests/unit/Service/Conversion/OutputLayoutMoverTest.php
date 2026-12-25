@@ -168,6 +168,41 @@ class OutputLayoutMoverTest extends TestCase {
 	}//end testExistingSubfolderIsReusedAndPreviousOutputReplaced()
 
 	/**
+	 * With the subfolder configured as `redacted`, outputs land there and an older `anonymised` folder is never touched.
+	 *
+	 * @return void
+	 */
+	public function testAConfiguredSubfolderReceivesTheOutputAndLeavesTheOldOneAlone(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('redacted');
+		$logger = $this->createMock(LoggerInterface::class);
+		$mover = new OutputLayoutMover(new OutputLayoutResolver($config, $logger), $this->rootFolder, $logger);
+
+		$sub = $this->createMock(Folder::class);
+		$dossier = $this->createMock(Folder::class);
+		$dossier->method('getPath')->willReturn('/alice/files/Dossier');
+		$asked = [];
+		$dossier->method('nodeExists')->willReturnCallback(
+			static function (string $name) use (&$asked): bool {
+				$asked[] = $name;
+				return false;
+			}
+		);
+		$dossier->expects($this->once())->method('newFolder')->with('redacted')->willReturn($sub);
+		$dossier->expects($this->never())->method('get');
+		$dossier->expects($this->never())->method('delete');
+
+		$file = $this->redactedOutput(name: 'foo_anonymized.pdf', dossier: $dossier);
+		$file->expects($this->once())->method('move')->with('/alice/files/Dossier/redacted/foo.pdf');
+
+		$out = $mover->relocate('alice', 99, '/alice/files/Dossier/foo_anonymized.pdf');
+
+		$this->assertSame('/alice/files/Dossier/redacted/foo.pdf', $out['path']);
+		$this->assertSame(['redacted'], array_values(array_unique($asked)));
+
+	}//end testAConfiguredSubfolderReceivesTheOutputAndLeavesTheOldOneAlone()
+
+	/**
 	 * A failed move keeps the legacy path and says so.
 	 *
 	 * @return void

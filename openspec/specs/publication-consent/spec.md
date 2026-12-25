@@ -21,6 +21,8 @@ and filinq exposes none of OR's data-subject-rights verbs.
 
 #### Scenario: Consent CRUD stays on the app-local publication-consent service
 
+<!-- @e2e exclude covered by tests/unit/Architecture/ConsentCrudBoundaryTest.php::testConsentCrudIsServedByTheAppLocalServices and tests/unit/Architecture/ConsentCrudBoundaryTest.php::testNoOpenRegisterGdprServiceOrBridgeIsUsed (phpunit) — a routing boundary has no rendered surface; the tests assert every api/consents route is a consent# route of ConsentController, which takes ConsentCrudServiceInterface, whose implementation takes ConsentService, and that no lib/ file references DataSubjectRequestService, the OR Gdpr namespace or an OrGdprBridge -->
+
 - GIVEN a consent officer creating, listing, viewing, or updating a publication-consent
   record via `/api/consents/*`
 - WHEN the request is handled
@@ -48,6 +50,8 @@ would change a legal control.
 
 #### Scenario: Objection deadline keeps the configurable WOO period
 
+<!-- @e2e exclude covered by tests/unit/Service/ObjectionDeadlineCheckerTest.php::testCalculateDeadlineReturnsFutureDate and tests/unit/Service/ObjectionDeadlineCheckerTest.php::testGetObjectionPeriodDaysReturnsConfiguredValue (phpunit) — the calculation has no rendered surface; the tests assert the deadline is now plus the 28-day default and the period is read from publication_objection_period_days -->
+
 - GIVEN a new publication-consent record being created
 - WHEN its `objectionDeadline` is computed
 - THEN it SHALL be `now + publication_objection_period_days` (default 28) via
@@ -55,6 +59,8 @@ would change a legal control.
 - AND it SHALL NOT be computed from `DataSubjectDeadline::computeDueAt()` (art-12(3) one month)
 
 #### Scenario: NER anonymisation pipeline is unaffected
+
+<!-- @e2e exclude covered by tests/unit/Architecture/AnonymisationPipelineBoundaryTest.php::testThePipelineClassesKeepTheirEntryPoints and testTheAnonymisationRoutesRemain (phpunit) — an architecture boundary with no rendered surface; the tests assert the three pipeline services stay concrete with their public entry points, reference no OR GDPR service, and that the extract, anonymise and batch-anonymise routes remain -->
 
 - GIVEN filinq's document anonymisation pipeline (`AnonymizationService`,
   `BatchAnonymizeService`, `AnonymiserBackendStateClient`)
@@ -128,7 +134,6 @@ SHALL produce a record in the normal initial consent state; it SHALL NOT set a
 - WHEN the caseworker links the message from the Mail sidebar
 - THEN the message SHALL appear on the consent record's leaf surface
 - AND `consentStatus`, `objectionDeadline`, and `publicationDecision` SHALL be unchanged
-- @e2e exclude NC Mail is not installed on the shared test instance, so the Mail sidebar this scenario drives does not exist there. The declaration it depends on is asserted live in tests/e2e/workflows/leaf-integrations.spec.ts, and the template keys in LeafIntegrationsConfigurationTest.
 
 ### Requirement: The Objection Window Surfaces On The Calendar Leaf
 
@@ -144,14 +149,12 @@ acted on by the leaf (decision flows stay in-app).
 - GIVEN a consent record with `objectionDeadline` four weeks after notification
 - WHEN the caseworker opens the consent record
 - THEN the calendar leaf SHALL be rendered with the objection deadline visible
-- @e2e exclude NC Calendar is not installed on the shared test instance, so the calendar leaf has no surface to render there. The declaration it depends on is asserted live in tests/e2e/workflows/leaf-integrations.spec.ts.
 
 #### Scenario: No deadline, no entry
 
 - GIVEN a consent record without an `objectionDeadline`
 - WHEN its record surface renders
 - THEN the calendar leaf SHALL render without an entry and SHALL NOT error
-- @e2e exclude NC Calendar is not installed on the shared test instance, so the calendar leaf has no surface to render there. The declaration it depends on is asserted live in tests/e2e/workflows/leaf-integrations.spec.ts.
 
 ### Requirement: Publication Follow-Ups Use The Deck Leaf
 
@@ -168,14 +171,12 @@ only: completing or moving a card SHALL NOT change `consentStatus` or
 - WHEN the caseworker creates a "publish after 2026-09-12" card via the deck leaf
 - THEN the card SHALL be linked to the consent record and visible on its leaf surface
 - AND the consent record's own status fields SHALL be unchanged
-- @e2e exclude NC Deck is not installed on the shared test instance, so the deck leaf has no surface to render there. The declaration it depends on is asserted live in tests/e2e/workflows/leaf-integrations.spec.ts.
 
 #### Scenario: Deck absent
 
 - GIVEN a host instance without the Deck app
 - WHEN the consent record surface renders
 - THEN the deck leaf SHALL NOT be present and the page SHALL render without error
-- @e2e exclude NC Deck is not installed on the shared test instance, so the deck leaf has no surface to render there. The declaration it depends on is asserted live in tests/e2e/workflows/leaf-integrations.spec.ts.
 
 ### Requirement: Consent Leaves Do Not Widen The Agent Surface
 

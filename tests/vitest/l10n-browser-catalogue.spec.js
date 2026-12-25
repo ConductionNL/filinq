@@ -18,6 +18,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
+const { libraryEntries } = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const { browserEntries } = require('../../scripts/build-l10n-js.js')
 const {
 	loadJsTranslations,
@@ -33,8 +34,9 @@ const L10N_DIR = path.resolve(__dirname, '../../l10n')
  * @return {object} key -> translation
  */
 function jsonTranslations(locale) {
-	return JSON.parse(readFileSync(path.join(L10N_DIR, 'source', `${locale}.json`), 'utf8'))
-		.translations
+	return JSON.parse(
+		readFileSync(path.join(L10N_DIR, 'source', `${locale}.json`), 'utf8'),
+	).translations
 }
 
 describe('browserEntries', () => {
@@ -84,7 +86,12 @@ describe('the committed catalogues', () => {
 
 	it('nl.js keeps every nl.json entry', () => {
 		const { translations } = loadJsTranslations(path.join(L10N_DIR, 'nl.js'))
-		expect(translations).toEqual(jsonTranslations('nl'))
+		// The library's strings ride in the same file; the app wins on a shared key.
+		const library = libraryEntries('nl')
+		for (const key of Object.keys(jsonTranslations('nl'))) {
+			delete library[key]
+		}
+		expect(translations).toEqual({ ...library, ...jsonTranslations('nl') })
 	})
 
 	it('the source catalogue still lists every en.json key', () => {

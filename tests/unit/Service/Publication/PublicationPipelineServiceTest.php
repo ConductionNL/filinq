@@ -679,7 +679,7 @@ class PublicationPipelineServiceTest extends TestCase {
 		$with = $pipeline->create(documentFileRef: '42', subjectType: 'document', dossierRef: '', actor: 'anna');
 
 		$this->assertSame('https://identifier.overheid.nl/tooi/id/gemeente/gm0363', $with['publisher']);
-		$this->assertNotContains('publisher', (new DiwooMissingFields())->of(record: $with));
+		$this->assertNotContains('publisher', (new DiwooMissingFields())->missingIn(record: $with));
 
 	}//end testANewRecordStartsWithTheDefaultPublisher()
 

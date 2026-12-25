@@ -36,6 +36,10 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\Filinq\Controller\AnonymizationController
  * @uses   \OCA\Filinq\Controller\Support\AnonymizationServices
+ * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
+ * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
+ * @uses \OCA\Filinq\Exception\RedactionNotReviewedException
+ * @uses \OCA\Filinq\Kernel\AnonymizeCall
  */
 class AnonymizationControllerTailTest extends TestCase {
 

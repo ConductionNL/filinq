@@ -69,15 +69,19 @@ class BatchAnonymizationControllerTest extends TestCase {
 	/**
 	 * The batch controller over doubles that allow everything but the gate.
 	 *
-	 * @param array<string, mixed> $outcome What the batch service reports.
+	 * @param array<string, mixed> $outcome        What the batch service reports; empty when the service must not run.
+	 * @param array<string, mixed> $params         The request params.
+	 * @param string|null          $expectedFormat The output format the service must be asked for.
 	 *
 	 * @return BatchAnonymizationController The controller.
 	 */
-	private function controller(array $outcome): BatchAnonymizationController {
+	private function controller(array $outcome, array $params = ['outputFormat' => 'pdf-only'], ?string $expectedFormat = null): BatchAnonymizationController {
 		$state = $this->createMock(BatchStateServiceInterface::class);
 		$state->method('getBatch')->with('b-1')->willReturn(self::BATCH);
 		$anon = $this->createMock(BatchAnonymizeServiceInterface::class);
-		$anon->expects($this->once())->method('anonymizeBatch')->willReturn($outcome);
+		$anon->expects($outcome === [] ? $this->never() : $this->once())->method('anonymizeBatch')
+			->with($this->anything(), $this->anything(), $this->anything(), $expectedFormat ?? $this->anything())
+			->willReturn($outcome);
 		$requests = $this->createMock(BatchRequestServiceInterface::class);
 		$requests->method('engineRefusal')->willReturnArgument(0);
 		$requests->method('validateBody')->willReturn(
@@ -89,7 +93,7 @@ class BatchAnonymizationControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$request = $this->createMock(IRequest::class);
-		$request->method('getParams')->willReturn(['outputFormat' => 'pdf-only']);
+		$request->method('getParams')->willReturn($params);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
@@ -135,4 +139,35 @@ class BatchAnonymizationControllerTest extends TestCase {
 		$this->assertSame(expected: [$refused], actual: $response->getData()['skippedFiles']);
 		$this->assertArrayNotHasKey(key: 'checkedGate', array: $response->getData());
 	}//end testTheEngineRefusalIsShownPerDocument()
+
+	/**
+	 * An unsupported output format is a 400 that cites the allowed values, and nothing is anonymised.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-the-batch-anonymise-endpoint-must-accept-outputformat-pdf-only-and-default-to-it
+	 */
+	public function testAnInvalidOutputFormatIsRefusedCitingTheAllowedValues(): void {
+		$response = $this->controller(outcome: [], params: ['outputFormat' => 'rtf'])->batchAnonymize(batchId: 'b-1');
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertStringContainsString(needle: 'pdf-only, pdf, preserve', haystack: $response->getData()['error']);
+	}//end testAnInvalidOutputFormatIsRefusedCitingTheAllowedValues()
+
+	/**
+	 * A batch without an outputFormat is run as pdf-only (the tenant default is unset here).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-the-batch-anonymise-endpoint-must-accept-outputformat-pdf-only-and-default-to-it
+	 */
+	public function testABatchWithoutAnOutputFormatRunsAsPdfOnly(): void {
+		$response = $this->controller(
+			outcome: ['batchId' => 'b-1', 'processedFiles' => 2, 'skippedFiles' => []],
+			params: [],
+			expectedFormat: 'pdf-only'
+		)->batchAnonymize(batchId: 'b-1');
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+	}//end testABatchWithoutAnOutputFormatRunsAsPdfOnly()
 }//end class

@@ -29,7 +29,10 @@ import './setPublicPath.js'
    error. They are frozen because the Dashboard app persists the chosen ids
    in each user's own layout: renaming them silently drops the widget from
    every dashboard that already has it. */
-export const DASHBOARD_WIDGET_IDS = ['docudesk-anonymization', 'docudesk-file-entities']
+export const DASHBOARD_WIDGET_IDS = [
+	'docudesk-anonymization',
+	'docudesk-file-entities',
+]
 
 // This script's element, read while it runs, for the catalogue next to it.
 const ownScript = (typeof document !== 'undefined' && document.currentScript) || null
@@ -53,17 +56,23 @@ export const loadTranslations = onDemandCatalogue('filinq', ownScript)
  */
 function loadWidgets() {
 	if (widgets === null) {
-		const module = import(/* webpackChunkName: "dashboard-widgets-app" */ './dashboardWidgetsApp.js')
-		widgets = Promise.all([module, loadTranslations()]).then(([loaded]) => loaded)
+		const module = import(
+			/* webpackChunkName: "dashboard-widgets-app" */ './dashboardWidgetsApp.js'
+		)
+		widgets = Promise.all([module, loadTranslations()]).then(
+			([loaded]) => loaded,
+		)
 	}
 	return widgets
 }
 
 for (const id of DASHBOARD_WIDGET_IDS) {
-	OCA.Dashboard.register(id, (el, { widget }) => loadWidgets()
-		.then((module) => module.mountDashboardWidget(id, el, widget.title))
-		.catch((error) => {
-			// eslint-disable-next-line no-console
-			console.error('[filinq] dashboard widget failed to load', id, error)
-		}))
+	OCA.Dashboard.register(id, (el, { widget }) =>
+		loadWidgets()
+			.then((module) => module.mountDashboardWidget(id, el, widget.title))
+			.catch((error) => {
+				// eslint-disable-next-line no-console
+				console.error('[filinq] dashboard widget failed to load', id, error)
+			}),
+	)
 }

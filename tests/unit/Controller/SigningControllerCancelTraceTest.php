@@ -53,6 +53,8 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\Signing\SigningCancellationService
  * @uses   \OCA\Filinq\Exception\SigningCancellationNotSupportedException
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\SigningErrorAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\TranslatedErrorAnswer::class)]
 class SigningControllerCancelTraceTest extends TestCase {
 
 	private const FORGED = ['userId' => 'initiator', 'requestedBy' => 'initiator', 'initiatorUserId' => 'mallory'];

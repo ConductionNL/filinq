@@ -28,6 +28,7 @@ namespace OCA\Filinq\Service;
 
 use InvalidArgumentException;
 use OCA\Filinq\Exception\OrganisationSettingsDeniedException;
+use OCA\Filinq\Kernel\Contracts\OrganisationSettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -53,7 +54,7 @@ use Throwable;
  *
  * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */
-class OrganisationSettingsService {
+class OrganisationSettingsService implements OrganisationSettingsServiceInterface {
 	use ReadsStoredObjectRows;
 
 	/**

@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\MissingRecord;
+use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\TemplateVersionServiceInterface;
@@ -46,6 +46,8 @@ use OCP\IUserSession;
  * @link     https://www.filinq.app
  */
 class TemplateVersionsController extends Controller {
+
+	use AnswersMissingRecord;
 	use AnswersNotAuthenticated;
 
 	/**
@@ -136,7 +138,7 @@ class TemplateVersionsController extends Controller {
 			);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			$missing = MissingRecord::answer(exception: $e);
+			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
 				return $missing;
 			}

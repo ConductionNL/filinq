@@ -45,7 +45,11 @@ const mapping = { PERSON: ['woo-art-5-1-2-e'], BSN: 'woo-art-5-1-2-e' }
 
 describe('AddManualEntityModal', () => {
 	it('starts from the selection and the proposal for PERSON', () => {
-		const vm = instance({ selectedText: 'Pieter de Vries', proposalMapping: mapping, save: jest.fn() })
+		const vm = instance({
+			selectedText: 'Pieter de Vries',
+			proposalMapping: mapping,
+			save: jest.fn(),
+		})
 		expect(vm.value).toBe('Pieter de Vries')
 		expect(vm.type).toBe('PERSON')
 		expect(vm.bases).toEqual(['woo-art-5-1-2-e'])
@@ -54,7 +58,11 @@ describe('AddManualEntityModal', () => {
 	})
 
 	it('re-proposes on a type change, until the reviewer picks grondslagen', () => {
-		const vm = instance({ selectedText: 'x', proposalMapping: mapping, save: jest.fn() })
+		const vm = instance({
+			selectedText: 'x',
+			proposalMapping: mapping,
+			save: jest.fn(),
+		})
 		vm.onTypeChange('EMAIL')
 		expect(vm.bases).toEqual([])
 		vm.onBasesChange(['own-pick'])
@@ -65,21 +73,40 @@ describe('AddManualEntityModal', () => {
 
 	it('saves value, type and grondslagen and closes', async () => {
 		const save = jest.fn().mockResolvedValue(2)
-		const vm = instance({ selectedText: ' Pieter de Vries ', proposalMapping: mapping, save })
+		const vm = instance({
+			selectedText: ' Pieter de Vries ',
+			proposalMapping: mapping,
+			save,
+		})
 		await vm.submit()
-		expect(save).toHaveBeenCalledWith({ value: 'Pieter de Vries', type: 'PERSON', bases: ['woo-art-5-1-2-e'] })
-		expect(vm.emitted).toEqual([['added', 2], ['update:open', false]])
+		expect(save).toHaveBeenCalledWith({
+			value: 'Pieter de Vries',
+			type: 'PERSON',
+			bases: ['woo-art-5-1-2-e'],
+		})
+		expect(vm.emitted).toEqual([
+			['added', 2],
+			['update:open', false],
+		])
 	})
 
 	it('stays open with a notice when the text is found nowhere', async () => {
-		const vm = instance({ selectedText: 'nergens', proposalMapping: {}, save: jest.fn().mockResolvedValue(0) })
+		const vm = instance({
+			selectedText: 'nergens',
+			proposalMapping: {},
+			save: jest.fn().mockResolvedValue(0),
+		})
 		await vm.submit()
 		expect(vm.notice).toContain('not found')
 		expect(vm.emitted).toEqual([])
 	})
 
 	it('shows the failure and does not close', async () => {
-		const vm = instance({ selectedText: 'x', proposalMapping: {}, save: jest.fn().mockRejectedValue(new Error('boom')) })
+		const vm = instance({
+			selectedText: 'x',
+			proposalMapping: {},
+			save: jest.fn().mockRejectedValue(new Error('boom')),
+		})
 		await vm.submit()
 		expect(vm.error).toBe('boom')
 		expect(vm.emitted).toEqual([])

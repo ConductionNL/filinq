@@ -19,7 +19,12 @@
 			<NcTextField
 				v-model="form.typeReference"
 				:label="t('filinq', 'Record type')"
-				:helperText="t('filinq', 'The record type as that app names it, such as a case type.')" />
+				:helperText="
+					t(
+						'filinq',
+						'The record type as that app names it, such as a case type.',
+					)
+				" />
 			<NcTextField
 				v-model="form.finalStates"
 				:label="t('filinq', 'States that make a document final')"
@@ -27,14 +32,19 @@
 			<NcTextField
 				v-model="form.documentRole"
 				:label="t('filinq', 'Document role')"
-				:helperText="t('filinq', 'Leave empty to cover every document of the record.')" />
+				:helperText="
+					t('filinq', 'Leave empty to cover every document of the record.')
+				" />
 			<NcTextField
 				v-model="form.reasonTemplate"
 				:label="t('filinq', 'Reason on the frozen version')"
 				:helperText="t('filinq', 'Leave empty to name the state change.')" />
 		</div>
 
-		<NcButton variant="primary" :disabled="saving || complete === false" @click="save">
+		<NcButton
+			variant="primary"
+			:disabled="saving || complete === false"
+			@click="save">
 			{{ t('filinq', 'Declare rule') }}
 		</NcButton>
 

@@ -159,7 +159,11 @@ SPDX-License-Identifier: EUPL-1.2
 						:disabled="!canGenerate || opening || store.loading"
 						data-testid="correspondence-open-for-editing"
 						@click="openForEditing">
-						{{ opening ? t('filinq', 'Opening…') : t('filinq', 'Open for editing') }}
+						{{
+							opening
+								? t('filinq', 'Opening…')
+								: t('filinq', 'Open for editing')
+						}}
 					</NcButton>
 					<NcButton
 						variant="secondary"
@@ -175,14 +179,21 @@ SPDX-License-Identifier: EUPL-1.2
 						{{ t('filinq', 'Send by email') }}
 					</NcButton>
 				</div>
-				<NcNoteCard v-if="openError" type="error" data-testid="correspondence-open-error">
+				<NcNoteCard
+					v-if="openError"
+					type="error"
+					data-testid="correspondence-open-error">
 					{{ openError }}
 				</NcNoteCard>
 				<NcNoteCard
 					v-if="store.lastSent"
 					type="success"
 					data-testid="correspondence-sent">
-					{{ t('filinq', 'Sent to {address}', { address: store.lastSent.to }) }}
+					{{
+						t('filinq', 'Sent to {address}', {
+							address: store.lastSent.to,
+						})
+					}}
 				</NcNoteCard>
 				<CorrespondenceSendDialog
 					v-if="sendDialogOpen"
@@ -227,9 +238,15 @@ SPDX-License-Identifier: EUPL-1.2
 						rows="8" />
 					<p class="correspondence-index__hint">
 						{{
-							n('filinq', '{count} recipient', '{count} recipients', store.recipientIds.length, {
-								count: store.recipientIds.length,
-							})
+							n(
+								'filinq',
+								'{count} recipient',
+								'{count} recipients',
+								store.recipientIds.length,
+								{
+									count: store.recipientIds.length,
+								},
+							)
 						}}
 					</p>
 				</div>
@@ -409,7 +426,7 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.3
 		 */
-		'store.templateId': function() {
+		'store.templateId': function () {
 			this.checkEditability()
 		},
 	},
@@ -517,12 +534,23 @@ export default {
 				if (result.status === 409) {
 					this.templateEditable = false
 				}
-				this.openError = result.status === 409
-					? t('filinq', 'This template has a plain-language version. Generate it directly.')
-					: (result.error || t('filinq', 'The letter could not be opened for editing.'))
+				this.openError =
+					result.status === 409
+						? t(
+								'filinq',
+								'This template has a plain-language version. Generate it directly.',
+							)
+						: result.error
+							|| t(
+								'filinq',
+								'The letter could not be opened for editing.',
+							)
 				return
 			}
-			this.$router.push({ name: 'DraftEditor', params: { id: String(result.data?.id || '') } })
+			this.$router.push({
+				name: 'DraftEditor',
+				params: { id: String(result.data?.id || '') },
+			})
 		},
 
 		/**

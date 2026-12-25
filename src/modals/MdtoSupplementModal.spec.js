@@ -12,10 +12,18 @@ const { nextTick } = require('vue')
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
-jest.mock('@nextcloud/axios', () => ({ get: jest.fn(), post: jest.fn(), put: jest.fn() }))
+jest.mock('@nextcloud/axios', () => ({
+	get: jest.fn(),
+	post: jest.fn(),
+	put: jest.fn(),
+}))
 const mockSetResult = jest.fn()
 jest.mock('@conduction/nextcloud-vue', () => ({
-	CnFormDialog: { name: 'CnFormDialog', methods: { setResult: (...args) => mockSetResult(...args) }, render: () => null },
+	CnFormDialog: {
+		name: 'CnFormDialog',
+		methods: { setResult: (...args) => mockSetResult(...args) },
+		render: () => null,
+	},
 }))
 jest.mock('../services/mdto.js', () => ({ saveSupplement: jest.fn() }))
 
@@ -47,40 +55,81 @@ describe('MdtoSupplementModal', () => {
 	it('offers no retention-owned attribute', () => {
 		const fields = Object.keys(supplementFormSchema().properties)
 
-		expect(fields).toEqual(['aggregatieniveau', 'omschrijving', 'taal', 'dekkingInTijdBegin', 'dekkingInTijdEind', 'archiefvormerOverride'])
-		for (const owned of ['archiefnominatie', 'bewaartermijn', 'archiefactiedatum', 'archiefstatus', 'classificatie']) {
+		expect(fields).toEqual([
+			'aggregatieniveau',
+			'omschrijving',
+			'taal',
+			'dekkingInTijdBegin',
+			'dekkingInTijdEind',
+			'archiefvormerOverride',
+		])
+		for (const owned of [
+			'archiefnominatie',
+			'bewaartermijn',
+			'archiefactiedatum',
+			'archiefstatus',
+			'classificatie',
+		]) {
 			expect(fields).not.toContain(owned)
 		}
 	})
 
 	it('opens on the stored supplement', async () => {
-		rendered = await renderStubbed(MdtoSupplementModal, { props: { supplement: { omschrijving: 'Besluit' }, subject } })
+		rendered = await renderStubbed(MdtoSupplementModal, {
+			props: { supplement: { omschrijving: 'Besluit' }, subject },
+		})
 
 		expect(dialog(rendered).item).toEqual({ omschrijving: 'Besluit' })
 	})
 
 	it('saves the edited fields, confirming the proposals they replace, and reports success', async () => {
 		const onSaved = jest.fn()
-		const supplement = { id: 's-1', proposals: ['aggregatieniveau', 'dekkingInTijdBegin'] }
-		rendered = await renderStubbed(MdtoSupplementModal, { props: { supplement, subject, onSaved }, keep: ['CnFormDialog'] })
+		const supplement = {
+			id: 's-1',
+			proposals: ['aggregatieniveau', 'dekkingInTijdBegin'],
+		}
+		rendered = await renderStubbed(MdtoSupplementModal, {
+			props: { supplement, subject, onSaved },
+			keep: ['CnFormDialog'],
+		})
 		saveSupplement.mockResolvedValue({ ok: true, data: { id: 's-1' } })
 
-		await rendered.vm.onConfirm({ aggregatieniveau: 'archiefstuk', dekkingInTijdBegin: '2024-11-03', retention: { archiefnominatie: 'x' } })
+		await rendered.vm.onConfirm({
+			aggregatieniveau: 'archiefstuk',
+			dekkingInTijdBegin: '2024-11-03',
+			retention: { archiefnominatie: 'x' },
+		})
 		await nextTick()
 
-		expect(saveSupplement).toHaveBeenCalledWith(supplement, { aggregatieniveau: 'archiefstuk', dekkingInTijdBegin: '2024-11-03', proposals: [] }, subject)
+		expect(saveSupplement).toHaveBeenCalledWith(
+			supplement,
+			{
+				aggregatieniveau: 'archiefstuk',
+				dekkingInTijdBegin: '2024-11-03',
+				proposals: [],
+			},
+			subject,
+		)
 		expect(onSaved).toHaveBeenCalledWith({ id: 's-1' })
 		expect(mockSetResult).toHaveBeenCalledWith({ success: true })
 	})
 
 	it('keeps the dialog open on a refusal', async () => {
 		const onSaved = jest.fn()
-		rendered = await renderStubbed(MdtoSupplementModal, { props: { supplement: {}, subject, onSaved }, keep: ['CnFormDialog'] })
-		saveSupplement.mockResolvedValue({ ok: false, error: 'The MDTO metadata could not be saved.' })
+		rendered = await renderStubbed(MdtoSupplementModal, {
+			props: { supplement: {}, subject, onSaved },
+			keep: ['CnFormDialog'],
+		})
+		saveSupplement.mockResolvedValue({
+			ok: false,
+			error: 'The MDTO metadata could not be saved.',
+		})
 
 		await rendered.vm.onConfirm({ taal: 'nl' })
 
 		expect(onSaved).not.toHaveBeenCalled()
-		expect(mockSetResult).toHaveBeenCalledWith({ error: 'The MDTO metadata could not be saved.' })
+		expect(mockSetResult).toHaveBeenCalledWith({
+			error: 'The MDTO metadata could not be saved.',
+		})
 	})
 })

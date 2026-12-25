@@ -64,6 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Filinq\Service\HuisstijlProfileMapper::class)]
 #[UsesClass(\OCA\Filinq\Service\SlugSearch::class)]
 #[UsesClass(\OCA\Filinq\Service\TemplateService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
 class DocumentServiceCaseSystemTest extends TestCase {
 
 	/**

@@ -75,27 +75,6 @@ class QrCodeEncoder {
 	];
 
 	/**
-	 * The format bits of error correction level M.
-	 *
-	 * @var int
-	 */
-	private const LEVEL_M = 0;
-
-	/**
-	 * GF(256) exponent table.
-	 *
-	 * @var array<int, int>
-	 */
-	private array $exp = [];
-
-	/**
-	 * GF(256) logarithm table.
-	 *
-	 * @var array<int, int>
-	 */
-	private array $log = [];
-
-	/**
 	 * Module colours of the matrix being built, true = dark, by [row][column].
 	 *
 	 * @var array<int, array<int, bool>>
@@ -115,27 +94,6 @@ class QrCodeEncoder {
 	 * @var int
 	 */
 	private int $size = 0;
-
-	/**
-	 * Constructor: builds the GF(256) tables (primitive polynomial 0x11D).
-	 *
-	 * @return void
-	 */
-	public function __construct() {
-		$value = 1;
-		for ($i = 0; $i < 255; $i++) {
-			$this->exp[$i] = $value;
-			$this->log[$value] = $i;
-			$value <<= 1;
-			if ($value > 255) {
-				$value ^= 0x11D;
-			}
-		}
-
-		for ($i = 255; $i < 512; $i++) {
-			$this->exp[$i] = $this->exp[$i - 255];
-		}
-	}//end __construct()
 
 	/**
 	 * Encode a text as a QR code.
@@ -162,18 +120,12 @@ class QrCodeEncoder {
 		$this->drawFunctionPatterns(version: $version);
 		$this->placeData(codewords: $codewords);
 
-		$best = $this->masked(mask: 0);
-		$bestPenalty = self::penalty(matrix: $best);
-		for ($mask = 1; $mask < 8; $mask++) {
-			$candidate = $this->masked(mask: $mask);
-			$penalty = self::penalty(matrix: $candidate);
-			if ($penalty < $bestPenalty) {
-				$best = $candidate;
-				$bestPenalty = $penalty;
-			}
+		$candidates = [];
+		foreach (range(0, 7) as $mask) {
+			$candidates[] = $this->masked(mask: $mask);
 		}
 
-		return $best;
+		return (new QrMaskPenalty())->lowest(candidates: $candidates);
 	}//end encode()
 
 	/**
@@ -232,7 +184,8 @@ class QrCodeEncoder {
 		$bits .= str_repeat('0', ((8 - (strlen($bits) % 8)) % 8));
 
 		$codewords = array_map('bindec', str_split($bits, 8));
-		for ($pad = 0; count($codewords) < ($capacity / 8); $pad++) {
+		$padding = ((int) ceil($capacity / 8) - count($codewords));
+		for ($pad = 0; $pad < $padding; $pad++) {
 			$codewords[] = [0xEC, 0x11][($pad % 2)];
 		}
 
@@ -249,121 +202,9 @@ class QrCodeEncoder {
 	 */
 	private function withErrorCorrection(array $data, int $version): array {
 		[, $blockCount, $ecPerBlock] = self::VERSIONS[$version];
-		$dataBlocks = $this->splitBlocks(data: $data, blockCount: $blockCount);
-		$generator = $this->generator(degree: $ecPerBlock);
-		$ecBlocks = [];
-		foreach ($dataBlocks as $block) {
-			$ecBlocks[] = $this->remainder(data: $block, generator: $generator);
-		}
 
-		return array_merge(
-			self::interleave(blocks: $dataBlocks, width: (intdiv(count($data), $blockCount) + 1)),
-			self::interleave(blocks: $ecBlocks, width: $ecPerBlock)
-		);
+		return (new QrErrorCorrection())->codewords(data: $data, blocks: [$blockCount, $ecPerBlock]);
 	}//end withErrorCorrection()
-
-	/**
-	 * Split the data codewords into blocks; the last (length mod count) blocks are one longer.
-	 *
-	 * @param array<int, int> $data       The data codewords.
-	 * @param int             $blockCount The number of blocks.
-	 *
-	 * @return array<int, array<int, int>> The blocks.
-	 */
-	private function splitBlocks(array $data, int $blockCount): array {
-		$shortLength = intdiv(count($data), $blockCount);
-		$longBlocks = (count($data) % $blockCount);
-		$blocks = [];
-		$offset = 0;
-		for ($block = 0; $block < $blockCount; $block++) {
-			$length = $shortLength + (int)($block >= ($blockCount - $longBlocks));
-			$blocks[] = array_slice($data, $offset, $length);
-			$offset += $length;
-		}
-
-		return $blocks;
-	}//end splitBlocks()
-
-	/**
-	 * Interleave blocks column by column, skipping positions a shorter block lacks.
-	 *
-	 * @param array<int, array<int, int>> $blocks The blocks.
-	 * @param int                         $width  The length of the longest block.
-	 *
-	 * @return array<int, int> The interleaved codewords.
-	 */
-	private static function interleave(array $blocks, int $width): array {
-		$result = [];
-		for ($i = 0; $i < $width; $i++) {
-			foreach ($blocks as $block) {
-				if (isset($block[$i]) === true) {
-					$result[] = $block[$i];
-				}
-			}
-		}
-
-		return $result;
-	}//end interleave()
-
-	/**
-	 * The Reed-Solomon generator polynomial of a degree, highest coefficient first.
-	 *
-	 * @param int $degree The number of error-correction codewords.
-	 *
-	 * @return array<int, int> The coefficients, without the leading 1.
-	 */
-	private function generator(int $degree): array {
-		$poly = [1];
-		for ($i = 0; $i < $degree; $i++) {
-			$next = array_fill(0, (count($poly) + 1), 0);
-			foreach ($poly as $j => $coefficient) {
-				$next[$j] ^= $coefficient;
-				$next[($j + 1)] ^= $this->multiply(left: $coefficient, right: $this->exp[$i]);
-			}
-
-			$poly = $next;
-		}
-
-		return array_slice($poly, 1);
-	}//end generator()
-
-	/**
-	 * The remainder of the data polynomial divided by the generator.
-	 *
-	 * @param array<int, int> $data      The data codewords.
-	 * @param array<int, int> $generator The generator, without its leading 1.
-	 *
-	 * @return array<int, int> The error-correction codewords.
-	 */
-	private function remainder(array $data, array $generator): array {
-		$result = array_fill(0, count($generator), 0);
-		foreach ($data as $codeword) {
-			$factor = ($codeword ^ $result[0]);
-			array_shift($result);
-			$result[] = 0;
-			foreach ($generator as $i => $coefficient) {
-				$result[$i] ^= $this->multiply(left: $coefficient, right: $factor);
-			}
-		}
-
-		return $result;
-	}//end remainder()
-
-	/**
-	 * Multiply two GF(256) elements.
-	 *
-	 * @param int $left  An element.
-	 * @param int $right An element.
-	 *
-	 * @return int The product.
-	 */
-	private function multiply(int $left, int $right): int {
-		if ($left === 0 || $right === 0) {
-			return 0;
-		}
-
-		return $this->exp[($this->log[$left] + $this->log[$right])];
-	}//end multiply()
 
 	/**
 	 * Draw the finder, timing and alignment patterns, the dark module, and
@@ -446,8 +287,9 @@ class QrCodeEncoder {
 	 * @return void
 	 */
 	private function reserveFormat(): void {
-		$bits = self::formatBits(mask: 0);
-		foreach ($this->formatPositions() as [$row, $column, $bit]) {
+		$format = new QrFormatBits(size: $this->size);
+		$bits   = $format->bits(mask: 0);
+		foreach ($format->positions() as [$row, $column, $bit]) {
 			$this->setFunction(row: $row, column: $column, dark: ((($bits >> $bit) & 1) === 1));
 		}
 
@@ -463,8 +305,9 @@ class QrCodeEncoder {
 	 * @return array<int, array<int, bool>> The matrix with the format written.
 	 */
 	private function drawFormat(array $modules, int $mask): array {
-		$bits = self::formatBits(mask: $mask);
-		foreach ($this->formatPositions() as [$row, $column, $bit]) {
+		$format = new QrFormatBits(size: $this->size);
+		$bits   = $format->bits(mask: $mask);
+		foreach ($format->positions() as [$row, $column, $bit]) {
 			$modules[$row][$column] = ((($bits >> $bit) & 1) === 1);
 		}
 
@@ -474,52 +317,6 @@ class QrCodeEncoder {
 	}//end drawFormat()
 
 	/**
-	 * The 15 format bits of level M and a mask, BCH-coded and XOR-masked.
-	 *
-	 * @param int $mask The mask number.
-	 *
-	 * @return int The format bits.
-	 */
-	private static function formatBits(int $mask): int {
-		$data = ((self::LEVEL_M << 3) | $mask);
-		$remainder = $data;
-		for ($i = 0; $i < 10; $i++) {
-			$remainder = (($remainder << 1) ^ (($remainder >> 9) * 0x537));
-		}
-
-		return ((($data << 10) | $remainder) ^ 0x5412);
-	}//end formatBits()
-
-	/**
-	 * Every format module as [row, column, bit index], both copies.
-	 *
-	 * @return array<int, array{0: int, 1: int, 2: int}> The positions.
-	 */
-	private function formatPositions(): array {
-		$positions = [];
-		for ($i = 0; $i <= 5; $i++) {
-			$positions[] = [$i, 8, $i];
-		}
-
-		$positions[] = [7, 8, 6];
-		$positions[] = [8, 8, 7];
-		$positions[] = [8, 7, 8];
-		for ($i = 9; $i < 15; $i++) {
-			$positions[] = [8, (14 - $i), $i];
-		}
-
-		for ($i = 0; $i < 8; $i++) {
-			$positions[] = [8, ($this->size - 1 - $i), $i];
-		}
-
-		for ($i = 8; $i < 15; $i++) {
-			$positions[] = [($this->size - 15 + $i), 8, $i];
-		}
-
-		return $positions;
-	}//end formatPositions()
-
-	/**
 	 * Write the 18 version bits, for version 7 and up.
 	 *
 	 * @param int $version The version.
@@ -527,22 +324,8 @@ class QrCodeEncoder {
 	 * @return void
 	 */
 	private function drawVersion(int $version): void {
-		if ($version < 7) {
-			return;
-		}
-
-		$remainder = $version;
-		for ($i = 0; $i < 12; $i++) {
-			$remainder = (($remainder << 1) ^ (($remainder >> 11) * 0x1F25));
-		}
-
-		$bits = (($version << 12) | $remainder);
-		for ($i = 0; $i < 18; $i++) {
-			$dark = ((($bits >> $i) & 1) === 1);
-			$near = ($this->size - 11 + ($i % 3));
-			$far = intdiv($i, 3);
-			$this->setFunction(row: $far, column: $near, dark: $dark);
-			$this->setFunction(row: $near, column: $far, dark: $dark);
+		foreach ((new QrFormatBits(size: $this->size))->versionModules(version: $version) as [$row, $column, $dark]) {
+			$this->setFunction(row: $row, column: $column, dark: $dark);
 		}
 	}//end drawVersion()
 
@@ -613,122 +396,9 @@ class QrCodeEncoder {
 	 * @return array<int, array<int, bool>> The masked matrix.
 	 */
 	private function masked(int $mask): array {
-		$modules = $this->modules;
-		for ($row = 0; $row < $this->size; $row++) {
-			for ($column = 0; $column < $this->size; $column++) {
-				if ($this->function[$row][$column] === false && self::flips(mask: $mask, row: $row, column: $column) === true) {
-					$modules[$row][$column] = !$modules[$row][$column];
-				}
-			}
-		}
+		$modules = (new QrMaskPenalty())->apply(matrix: ['modules' => $this->modules, 'function' => $this->function], mask: $mask);
 
 		return $this->drawFormat(modules: $modules, mask: $mask);
 	}//end masked()
 
-	/**
-	 * Whether a mask flips a module.
-	 *
-	 * @param int $mask   The mask number.
-	 * @param int $row    The row.
-	 * @param int $column The column.
-	 *
-	 * @return bool True when the module is flipped.
-	 */
-	private static function flips(int $mask, int $row, int $column): bool {
-		return match ($mask) {
-			0 => (($row + $column) % 2) === 0,
-			1 => ($row % 2) === 0,
-			2 => ($column % 3) === 0,
-			3 => (($row + $column) % 3) === 0,
-			4 => ((intdiv($row, 2) + intdiv($column, 3)) % 2) === 0,
-			5 => ((($row * $column) % 2) + (($row * $column) % 3)) === 0,
-			6 => (((($row * $column) % 2) + (($row * $column) % 3)) % 2) === 0,
-			default => (((($row + $column) % 2) + (($row * $column) % 3)) % 2) === 0,
-		};
-	}//end flips()
-
-	/**
-	 * The ISO 18004 penalty of a masked matrix: runs, 2x2 blocks, finder-like
-	 * sequences and dark balance.
-	 *
-	 * @param array<int, array<int, bool>> $matrix The matrix.
-	 *
-	 * @return int The penalty, lower is better.
-	 */
-	private static function penalty(array $matrix): int {
-		$size = count($matrix);
-		$penalty = 0;
-		foreach (self::matrixLines(matrix: $matrix) as $line) {
-			$penalty += self::linePenalty(line: $line);
-		}
-
-		$dark = 0;
-		for ($i = 0; $i < $size; $i++) {
-			$dark += array_sum(array_map('intval', $matrix[$i]));
-			for ($j = 0; ($j + 1) < $size && ($i + 1) < $size; $j++) {
-				$penalty += (3 * (int)self::isUniformBlock(matrix: $matrix, origin: [$i, $j]));
-			}
-		}
-
-		$penalty += (10 * intdiv(abs((int)(($dark * 100) / ($size * $size)) - 50), 5));
-
-		return $penalty;
-	}//end penalty()
-
-	/**
-	 * Every row and every column of a matrix as a string of 0 and 1.
-	 *
-	 * @param array<int, array<int, bool>> $matrix The matrix.
-	 *
-	 * @return array<int, string> The lines, row and column interleaved.
-	 */
-	private static function matrixLines(array $matrix): array {
-		$size = count($matrix);
-		$lines = [];
-		for ($i = 0; $i < $size; $i++) {
-			$row = '';
-			$column = '';
-			for ($j = 0; $j < $size; $j++) {
-				$row .= (string)(int)$matrix[$i][$j];
-				$column .= (string)(int)$matrix[$j][$i];
-			}
-
-			$lines[] = $row;
-			$lines[] = $column;
-		}
-
-		return $lines;
-	}//end matrixLines()
-
-	/**
-	 * The penalty of one line: runs of five or more, and finder-like sequences.
-	 *
-	 * @param string $line The line as 0 and 1.
-	 *
-	 * @return int The penalty.
-	 */
-	private static function linePenalty(string $line): int {
-		$penalty = 0;
-		preg_match_all('/0{5,}|1{5,}/', $line, $runs);
-		foreach ($runs[0] as $run) {
-			$penalty += (3 + strlen($run) - 5);
-		}
-
-		return $penalty + (40 * (substr_count($line, '10111010000') + substr_count($line, '00001011101')));
-	}//end linePenalty()
-
-	/**
-	 * Whether the 2x2 block at an origin is one colour.
-	 *
-	 * @param array<int, array<int, bool>> $matrix The matrix.
-	 * @param array{0: int, 1: int}        $origin The top-left row and column.
-	 *
-	 * @return bool True when all four modules match.
-	 */
-	private static function isUniformBlock(array $matrix, array $origin): bool {
-		[$i, $j] = $origin;
-		$colour = $matrix[$i][$j];
-
-		return $matrix[$i][($j + 1)] === $colour && $matrix[($i + 1)][$j] === $colour && $matrix[($i + 1)][($j + 1)] === $colour;
-	}//end isUniformBlock()
 }//end class

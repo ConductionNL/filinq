@@ -19,11 +19,15 @@ declared verb configs MUST carry `scope: "read"`, `readOnlyHint: true`, and an a
   `filinq.{schema}.get` for each of the eight allowlisted schemas
 - **AND** each tool reports `readOnlyHint: true` and `scope: read`
 
+@e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testTheEightAllowlistedSchemasGiveSixteenReadTools (phpunit)
+
 #### Scenario: A non-allowlisted schema exposes no tool
 - **WHEN** an agent lists the Filinq tool surface
 - **THEN** no tool exists for `templateVersion`, `signerRecord`, `signingAuditEntry`,
   `signingSession`, `publicationConsent`, `publicationProhibition`, `anonymizationLink`,
   `financialExtraction`, `glAccountBooking`, or `glAccountMappingRule`
+
+@e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testANonAllowlistedSchemaExposesNoTool (phpunit)
 
 ### Requirement: No Filinq schema exposes a derived write verb
 The `create`, `update` and `delete` verbs MUST NOT be enabled on any Filinq schema.
@@ -38,7 +42,11 @@ point of keeping it.
 - **WHEN** an agent enumerates Filinq's derived tools
 - **THEN** no tool name ends in `.create`, `.update` or `.delete`
 
+@e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testNoDerivedToolWrites (phpunit)
+
 #### Scenario: A template cannot be rewritten by an agent
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testNoDerivedToolWrites (phpunit) — the register declaration has no rendered surface; the test asserts no derived tool ends in create, update or delete -->
 - **WHEN** an agent attempts to modify the `content` of a `template` object
 - **THEN** no MCP tool exists to do so, and the agent MUST report that template authoring
   is a human action in the Filinq UI
@@ -65,22 +73,31 @@ tool. The declared filters MUST be: `template` → `category`, `namespace`, `for
   `properties` map
 - **THEN** every entry is present in that map
 
+@e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testEveryDeclaredFilterIsAProperty (phpunit)
+
 ### Requirement: Filinq exposes one curated document-generation tool
 `CorrespondenceService::generateIntoFiles()` MUST carry `#[McpTool(name: 'generateCorrespondence', scope: 'create', readOnlyHint: false, destructiveHint: false, idempotentHint: false)]`, save the letter in the invoking user's Files and answer its `fileId`, never the rendered bytes. `FilinqScannableServices` MUST include `CorrespondenceService::class`. It MUST stay Filinq's sole curated generation tool; every other curated tool MUST honour this spec's refusals with complete, honest hints.
 
 #### Scenario: The generation tool is discovered
+
+<!-- @e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testTheGenerationToolIsDiscoveredWithItsHints (phpunit) — reading FilinqScannableServices as OpenRegister's scanner does, generateCorrespondence is registered with scope create, readOnlyHint false, destructiveHint false, idempotentHint false -->
+
 - **WHEN** OpenRegister scans Filinq's `IMcpScannableServices` implementation
 - **THEN** the tool `filinq.generateCorrespondence` is registered
 - **AND** it reports `scope: create`, `readOnlyHint: false`, `destructiveHint: false`,
   `idempotentHint: false`
 
 #### Scenario: Generation is additive, never destructive
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testTheSameAgentCallTwiceWritesTwoNewFilesAndTwoNewEntries (phpunit) — the tool has no rendered surface; the test asserts every correspondence write is a new entry without an id and that no object is ever deleted -->
 - **WHEN** `generateCorrespondence` runs
 - **THEN** it creates a new file and a new `correspondence` register entry
 - **AND** it MUST NOT modify or delete any pre-existing object, so `destructiveHint: false`
   is accurate
 
 #### Scenario: Generation is not idempotent
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testTheSameAgentCallTwiceWritesTwoNewFilesAndTwoNewEntries (phpunit) — the tool has no rendered surface; the test calls generateIntoFiles twice with identical arguments and asserts two stored files with different file ids and two correspondence entries -->
 - **WHEN** `generateCorrespondence` is invoked twice with identical arguments
 - **THEN** two files and two `correspondence` entries are produced, so
   `idempotentHint: false` is accurate and Hermiq MUST treat a repeat call as a new write
@@ -104,11 +121,15 @@ recipient by any channel and MUST NOT apply, request, or advance any signature. 
 draft on official letterhead is recoverable; sending it to a citizen or signing it is not.
 
 #### Scenario: No dispatch
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testTheLetterServiceHasNoWayToSendOrToSign + tests/unit/Service/CorrespondenceServiceTest.php::testAnAgentLetterIsSavedInFilesAndAnsweredByFileId (phpunit) — the tool has no rendered surface; the tests assert the letter service holds and resolves no mailer or notification collaborator, and that the rendered body is stored in the caller's Files and logged -->
 - **WHEN** an agent generates correspondence with `format: "email"`
 - **THEN** the rendered email body is saved in the caller's Files and logged (agent-letter-lands-in-files)
 - **AND** no message is sent to the recipient
 
 #### Scenario: No signature side effect
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testTheLetterServiceHasNoWayToSendOrToSign (phpunit) — the tool has no rendered surface; the test asserts the letter service holds and resolves no signing collaborator, so no signingRequest, signerRecord, signingSession or signingAuditEntry can be written by it -->
 - **WHEN** an agent generates correspondence from a template that is normally signed
 - **THEN** no `signingRequest`, `signerRecord`, `signingSession` or `signingAuditEntry`
   object is created
@@ -140,7 +161,11 @@ entry into signing is the approval-gated `filinq.startSigningRequest`.
 - **WHEN** an agent tries to read a signer's `signatureData` or `ipAddress`
 - **THEN** no MCP tool exposes `signerRecord`, `signingSession` or `signingAuditEntry`
 
+@e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testNoCuratedToolExposesSignatureMaterial and tests/unit/Settings/McpReadDialectTest.php::testANonAllowlistedSchemaExposesNoTool (phpunit)
+
 #### Scenario: Signing status is still answerable
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testSigningStatusIsAnswerableFromProcessMetadata (phpunit) — the register declaration has no rendered surface; the test asserts status, signatureLevel, provider and deadline are properties of the searchable signingRequest and that signer records and sessions have no tool -->
 
 - **WHEN** a user asks an agent whether a document has been signed yet
 - **THEN** `filinq.signingRequest.search` answers from `status`, `signatureLevel`,
@@ -156,7 +181,11 @@ primitive with a single tool call.
 - **WHEN** an agent enumerates Filinq's tool surface
 - **THEN** no tool generates correspondence for more than one recipient per call
 
+@e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testNoCuratedToolGeneratesInBatch and tests/unit/Settings/McpReadDialectTest.php::testNoDerivedToolWrites (phpunit)
+
 #### Scenario: Batch progress is still readable
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testBatchProgressIsReadableFromTheJobCounts (phpunit) — the register declaration has no rendered surface; the test asserts the batch job schema carries status and the three counts and has search and get tools -->
 - **WHEN** a user asks whether a mail-merge finished
 - **THEN** `filinq.batchCorrespondenceJob.search` answers from `status`,
   `recipientCount`, `completedCount` and `errorCount`
@@ -175,14 +204,20 @@ published — a list whose enumeration is itself a safety risk) and `anonymizati
 primitive that would undo the redaction it records).
 
 #### Scenario: A search cannot return document content
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testAProducedDocumentSchemaCarriesNoRenderedBytes (phpunit) — the register declaration has no rendered surface; the test asserts neither produced-document schema has a content, body, binary or bytes property -->
 - **WHEN** an agent searches `correspondence` or `generatedDocument`
 - **THEN** the results carry references and status only, never rendered document bytes
 
 #### Scenario: Redaction cannot be reversed through MCP
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testNoToolSchemaCarriesTheSourceFilePathOfAnOriginal (phpunit) — the register declaration has no rendered surface; the test asserts no tool schema has sourceFilePath and anonymizationLink, which does, has no tool -->
 - **WHEN** an agent holds the id of an anonymised file
 - **THEN** no MCP tool returns the `sourceFilePath` of the un-anonymised original
 
 #### Scenario: The prohibition list cannot be enumerated
+
+<!-- @e2e exclude covered by tests/unit/Settings/McpReadDialectTest.php::testANonAllowlistedSchemaExposesNoTool (phpunit) — the register declaration has no rendered surface; the test asserts publicationProhibition declares no MCP tool -->
 - **WHEN** an agent asks which individuals are barred from publication
 - **THEN** no MCP tool exposes `publicationProhibition`, and the agent MUST refer the user
   to the Filinq UI, where the access is authorised and audited
@@ -203,6 +238,9 @@ untouched. No further curated tool is added by this change.
   tools, and no tool name ending in `.create`, `.update` or `.delete`
 
 #### Scenario: A conversion is invoked
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceTest.php::testConversionReportsTheBackendThatClaimedIt (phpunit) — the agent tool has no screen; the test asserts the conversion answers a new file id beside the source and that the source file is never written, moved or deleted -->
+
 - **WHEN** the conversion tool completes
 - **THEN** a new file MUST exist
 - **AND** the input file MUST be unchanged
@@ -240,6 +278,9 @@ MUST NOT expose the batch correspondence path. The refusals declared by
 - **THEN** no signing service and no batch generation method MUST carry the attribute
 
 #### Scenario: An agent asks to edit a document awaiting signature
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/EditSessionServiceTest.php::testADocumentUnderSignatureIsRefusedBeforeAnythingIsTouched and tests/unit/Service/Editing/DocumentGuardTest.php::testALiveSigningRequestRefusesAndNamesTheStatus (phpunit) — the agent tool has no screen; the tests assert the agent edit path refuses a file under a live signing request with a message naming the signing request and its status, before any lock or write -->
+
 - **WHEN** an edit targets a file in an active signature process
 - **THEN** the tool MUST refuse
 - **AND** the agent MUST report that editing a document under signature is not available

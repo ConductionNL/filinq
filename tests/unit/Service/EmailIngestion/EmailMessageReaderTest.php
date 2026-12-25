@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
  * A file without a stream is read whole; a parser without the structured reader is no parser.
  *
  * @covers \OCA\Filinq\Service\EmailIngestion\EmailMessageReader
+ * @uses \OCA\Filinq\Service\EmailIngestion\EmailThreadHeaders
  */
 class EmailMessageReaderTest extends TestCase {
 

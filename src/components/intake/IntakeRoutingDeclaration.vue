@@ -6,18 +6,36 @@
 	<section class="intake-routing" data-testid="intake-routing-declaration">
 		<h3>{{ t('filinq', 'Routing per record type') }}</h3>
 		<p class="intake-routing__hint">
-			{{ t('filinq', 'A document filed against a declared record type goes to its group, and waits for acceptance when you ask for it.') }}
+			{{
+				t(
+					'filinq',
+					'A document filed against a declared record type goes to its group, and waits for acceptance when you ask for it.',
+				)
+			}}
 		</p>
 		<form class="intake-routing__form" @submit.prevent="declare">
 			<label for="intake-routing-app">{{ t('filinq', 'App') }}</label>
-			<input id="intake-routing-app" v-model.trim="form.declaringApp" type="text" required>
+			<input
+				id="intake-routing-app"
+				v-model.trim="form.declaringApp"
+				type="text"
+				required />
 			<label for="intake-routing-type">{{ t('filinq', 'Record type') }}</label>
-			<input id="intake-routing-type" v-model.trim="form.typeReference" type="text" required>
-			<label for="intake-routing-group">{{ t('filinq', 'Route to group') }}</label>
-			<input id="intake-routing-group" v-model.trim="form.routeTo" type="text">
+			<input
+				id="intake-routing-type"
+				v-model.trim="form.typeReference"
+				type="text"
+				required />
+			<label for="intake-routing-group">{{
+				t('filinq', 'Route to group')
+			}}</label>
+			<input
+				id="intake-routing-group"
+				v-model.trim="form.routeTo"
+				type="text" />
 			<span />
 			<label class="intake-routing__check">
-				<input v-model="form.requiresAcceptance" type="checkbox">
+				<input v-model="form.requiresAcceptance" type="checkbox" />
 				{{ t('filinq', 'The group accepts the document first') }}
 			</label>
 			<span />
@@ -46,7 +64,13 @@ export default {
 
 	data() {
 		return {
-			form: { declaringApp: '', typeReference: '', routeTo: '', requiresAcceptance: false },
+			form: {
+				declaringApp: '',
+				typeReference: '',
+				routeTo: '',
+				requiresAcceptance: false,
+			},
+
 			busy: false,
 			message: '',
 			error: '',
@@ -66,10 +90,17 @@ export default {
 			this.message = ''
 			this.error = ''
 			try {
-				await axios.post(generateUrl('/apps/filinq/api/intake/routing-rules'), { ...this.form })
-				this.message = t('filinq', 'Routing saved for {type}', { type: this.form.typeReference })
+				await axios.post(
+					generateUrl('/apps/filinq/api/intake/routing-rules'),
+					{ ...this.form },
+				)
+				this.message = t('filinq', 'Routing saved for {type}', {
+					type: this.form.typeReference,
+				})
 			} catch (e) {
-				this.error = e?.response?.data?.error ?? t('filinq', 'The routing could not be saved')
+				this.error =
+					e?.response?.data?.error
+					?? t('filinq', 'The routing could not be saved')
 			} finally {
 				this.busy = false
 			}

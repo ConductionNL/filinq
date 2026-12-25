@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Filinq\Service\ProhibitionPolicyService
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\ProhibitionBackstopScan::class)]
 final class ProhibitionBackstopGoldenTest extends TestCase {
 
 	/**

@@ -59,6 +59,8 @@ class BatchDocumentJob extends QueuedJob {
 	 * @param ITimeFactory $time Time factory
 	 * @param DocumentServiceInterface $documentSvc Document generation service
 	 * @param LoggerInterface $logger Logger for error reporting
+	 * @param ActingUser|null $acting Runs the batch as the user who queued it, so OpenRegister's
+	 *                                read rights on the template and every object are theirs.
 	 *
 	 * @return void
 	 */
@@ -66,6 +68,7 @@ class BatchDocumentJob extends QueuedJob {
 		ITimeFactory $time,
 		private readonly DocumentServiceInterface $documentSvc,
 		private readonly LoggerInterface $logger,
+		private readonly ?ActingUser $acting=null,
 	) {
 		parent::__construct(time: $time);
 
@@ -99,9 +102,19 @@ class BatchDocumentJob extends QueuedJob {
 			return;
 		}
 
-		$this->processObjects(
-			job: ['jobId' => $jobId, 'templateId' => $templateId, 'options' => $options],
-			objectIds: $objectIds
+		$job = ['jobId' => $jobId, 'templateId' => $templateId, 'options' => $options];
+		if ($this->acting === null) {
+			$this->processObjects(job: $job, objectIds: $objectIds);
+			return;
+		}
+
+		// A queued job has no session user. Without one OpenRegister cannot apply the
+		// caller's rights, so the batch would render objects the caller may not read.
+		$this->acting->run(
+			userId: (string) ($options['userId'] ?? ''),
+			operation: function () use ($job, $objectIds): void {
+				$this->processObjects(job: $job, objectIds: $objectIds);
+			}
 		);
 
 	}//end run()

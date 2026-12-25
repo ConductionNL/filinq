@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\DocumentObjectServiceResolverInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
@@ -39,7 +40,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
-class DocumentObjectServiceResolver {
+class DocumentObjectServiceResolver implements DocumentObjectServiceResolverInterface {
 	/**
 	 * Constructor.
 	 *
@@ -114,6 +115,18 @@ class DocumentObjectServiceResolver {
 	public function acrossOrganisations(string $reason, callable $operation): mixed {
 		return $this->container->get(SystemContextSeam::class)->run(objectService: $this->contract(), reason: $reason, operation: $operation);
 	}//end acrossOrganisations()
+
+	/**
+	 * The OpenRegister schema mapper, for reading a schema's declared properties.
+	 *
+	 * @return object The schema mapper.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-4
+	 */
+	public function schemaMapper(): object {
+		return $this->container->get('OCA\OpenRegister\Db\SchemaMapper');
+
+	}//end schemaMapper()
 
 	/**
 	 * A slug search on the resolved ObjectService, in the form the installed OpenRegister declares.

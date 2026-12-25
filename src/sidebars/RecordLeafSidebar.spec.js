@@ -22,7 +22,9 @@ const mockRegistry = { list: [] }
 jest.mock('@conduction/nextcloud-vue', () => {
 	const { computed } = require('vue')
 	return {
-		useIntegrationRegistry: () => ({ integrations: computed(() => mockRegistry.list) }),
+		useIntegrationRegistry: () => ({
+			integrations: computed(() => mockRegistry.list),
+		}),
 	}
 })
 
@@ -34,7 +36,19 @@ jest.mock('./lazyObjectSidebar.js', () => {
 		__esModule: true,
 		default: {
 			name: 'CnObjectSidebar',
-			props: ['open', 'useRegistry', 'objectType', 'objectId', 'objectData', 'register', 'schema', 'title', 'subtitle', 'hiddenTabs', 'requestedTab'],
+			props: [
+				'open',
+				'useRegistry',
+				'objectType',
+				'objectId',
+				'objectData',
+				'register',
+				'schema',
+				'title',
+				'subtitle',
+				'hiddenTabs',
+				'requestedTab',
+			],
 			emits: ['update:open'],
 			render() {
 				return render('aside', {
@@ -115,7 +129,9 @@ describe('RecordLeafSidebar', () => {
 	})
 
 	it('passes the tabs a page hides on to the sidebar', () => {
-		const sidebar = mount(published({ hiddenTabs: ['deck'] })).querySelector('.sidebar')
+		const sidebar = mount(published({ hiddenTabs: ['deck'] })).querySelector(
+			'.sidebar',
+		)
 		expect(sidebar.dataset.hidden).toBe('deck')
 	})
 
@@ -124,9 +140,15 @@ describe('RecordLeafSidebar', () => {
 	})
 
 	it('renders nothing for a record that is not published, or published without an id', () => {
-		expect(mount(published({ active: false })).querySelector('.sidebar')).toBeNull()
-		expect(mount(published({ objectId: '' })).querySelector('.sidebar')).toBeNull()
-		expect(mount(published({ objectType: '' })).querySelector('.sidebar')).toBeNull()
+		expect(
+			mount(published({ active: false })).querySelector('.sidebar'),
+		).toBeNull()
+		expect(
+			mount(published({ objectId: '' })).querySelector('.sidebar'),
+		).toBeNull()
+		expect(
+			mount(published({ objectType: '' })).querySelector('.sidebar'),
+		).toBeNull()
 	})
 
 	it('writes the sidebar opening and closing back into the shared state', async () => {
@@ -159,7 +181,9 @@ describe('RecordLeafSidebar', () => {
 
 		it('hides Mail, Calendar, Contacts and Deck when none of them is enabled, and still renders', () => {
 			mockRegistry.list = leaves
-			window.OC = { appswebroots: { files: '/apps/files', filinq: '/apps/filinq' } }
+			window.OC = {
+				appswebroots: { files: '/apps/files', filinq: '/apps/filinq' },
+			}
 			const sidebar = mount(published()).querySelector('.sidebar')
 			expect(sidebar).not.toBeNull()
 			expect(sidebar.dataset.hidden).toBe('email,calendar,contacts,deck')
@@ -167,8 +191,12 @@ describe('RecordLeafSidebar', () => {
 
 		it('keeps the leaves whose apps are enabled, after the tabs the page hides', () => {
 			mockRegistry.list = leaves
-			window.OC = { appswebroots: { mail: '/apps/mail', calendar: '/apps/calendar' } }
-			const sidebar = mount(published({ hiddenTabs: ['notes'] })).querySelector('.sidebar')
+			window.OC = {
+				appswebroots: { mail: '/apps/mail', calendar: '/apps/calendar' },
+			}
+			const sidebar = mount(
+				published({ hiddenTabs: ['notes'] }),
+			).querySelector('.sidebar')
 			expect(sidebar.dataset.hidden).toBe('notes,contacts,deck')
 		})
 

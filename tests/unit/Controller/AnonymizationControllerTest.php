@@ -512,6 +512,9 @@ class AnonymizationControllerTest extends TestCase {
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(200, $response->getStatus());
+		$data = $response->getData();
+		$this->assertArrayNotHasKey('error', $data);
+		$this->assertSame(['bases'], $data['ignoredFields'], 'The stray field is reported as ignored, not applied.');
 
 	}//end testAnonymizeSucceedsWhenBasesIsValidStringArray()
 

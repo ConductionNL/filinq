@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundLabels
  * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 class BaseLabelResolverTest extends TestCase {
 
 	/**
@@ -82,8 +83,7 @@ class BaseLabelResolverTest extends TestCase {
 		$repository = new DossierObjectRepository(
 			$appManager,
 			$container,
-			$this->createMock(IRootFolder::class),
-			$this->createMock(IUserSession::class),
+			new \OCA\Filinq\Service\DossierFolderResolver($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 
@@ -349,8 +349,7 @@ class BaseLabelResolverTest extends TestCase {
 		$repository = new DossierObjectRepository(
 			$appManager,
 			$container,
-			$this->createMock(IRootFolder::class),
-			$this->createMock(IUserSession::class),
+			new \OCA\Filinq\Service\DossierFolderResolver($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 

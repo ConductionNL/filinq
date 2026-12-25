@@ -40,7 +40,9 @@ test.describe('documents work with no office suite installed', () => {
 	test.beforeEach(async ({ page, request }, testInfo) => {
 		token = await harvestToken(page)
 
-		const caps = await request.get(`${API}/office/capabilities`, { headers: jsonHeaders(token) })
+		const caps = await request.get(`${API}/office/capabilities`, {
+			headers: jsonHeaders(token),
+		})
 		expect(caps.status(), 'the capability endpoint answers').toBe(200)
 		const body = await caps.json()
 		if (body.available === true) {
@@ -50,7 +52,10 @@ test.describe('documents work with no office suite installed', () => {
 		}
 
 		const put = await request.put(`${DAV}/${DOC_NAME}`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/octet-stream' },
+			headers: {
+				requesttoken: token,
+				'Content-Type': 'application/octet-stream',
+			},
 			data: Buffer.from(FIXTURE_DOCX_B64, 'base64'),
 		})
 		expect([201, 204], 'the fixture document uploads').toContain(put.status())
@@ -66,28 +71,69 @@ test.describe('documents work with no office suite installed', () => {
 	})
 
 	test.afterEach(async ({ request }) => {
-		await request.delete(`${DAV}/${DOC_NAME}`, { headers: { requesttoken: token } })
+		await request.delete(`${DAV}/${DOC_NAME}`, {
+			headers: { requesttoken: token },
+		})
 	})
 
-	test('a document is read and edited, and the edit is in the file', async ({ request }) => {
+	test('a document is read and edited, and the edit is in the file', async ({
+		request,
+	}) => {
 		const sessionId = await openMcpSession(request, token)
 
-		const read = await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })
-		expect(read.isError, `readDocument refused without a suite: ${read.text}`).toBe(false)
-		expect(read.payload.editable, 'the document is editable without a suite').toBe(true)
+		const read = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.readDocument',
+			{ fileId },
+		)
+		expect(
+			read.isError,
+			`readDocument refused without a suite: ${read.text}`,
+		).toBe(false)
+		expect(
+			read.payload.editable,
+			'the document is editable without a suite',
+		).toBe(true)
 		const blocks = read.payload.blocks as Array<{ anchor: string; text: string }>
-		const target = blocks.find((block) => block.text === 'The assessment period is eight weeks.')
+		const target = blocks.find(
+			(block) => block.text === 'The assessment period is eight weeks.',
+		)
 		expect(target, 'the fixture holds the paragraph under test').toBeTruthy()
 
-		const edit = await callTool(request, token, sessionId, 'filinq.editDocument', {
-			fileId,
-			version: read.payload.version,
-			edits: [{ anchor: target!.anchor, action: 'replace', text: 'The assessment period is six weeks.' }],
-		})
-		expect(edit.isError, `editDocument refused without a suite: ${edit.text}`).toBe(false)
+		const edit = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.editDocument',
+			{
+				fileId,
+				version: read.payload.version,
+				edits: [
+					{
+						anchor: target!.anchor,
+						action: 'replace',
+						text: 'The assessment period is six weeks.',
+					},
+				],
+			},
+		)
+		expect(
+			edit.isError,
+			`editDocument refused without a suite: ${edit.text}`,
+		).toBe(false)
 
-		const again = await callTool(request, token, sessionId, 'filinq.readDocument', { fileId })
-		const texts = (again.payload.blocks as Array<{ text: string }>).map((block) => block.text)
+		const again = await callTool(
+			request,
+			token,
+			sessionId,
+			'filinq.readDocument',
+			{ fileId },
+		)
+		const texts = (again.payload.blocks as Array<{ text: string }>).map(
+			(block) => block.text,
+		)
 		expect(texts).toContain('The assessment period is six weeks.')
 		expect(texts).not.toContain('The assessment period is eight weeks.')
 	})

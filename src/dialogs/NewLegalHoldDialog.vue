@@ -58,12 +58,7 @@ SPDX-License-Identifier: EUPL-1.2
 <script>
 import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcNoteCard,
-	NcSelect,
-	NcTextArea,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcNoteCard, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import { createDialogSubmit } from '../mixins/createDialogSubmit.js'
 import { createCase, holdTypeOptions, parseRefs } from '../services/legalHolds.js'
 
@@ -130,15 +125,17 @@ export default {
 		 * @spec openspec/changes/archive/2026-09-29-e-discovery-legal-hold/tasks.md#task-3.1
 		 */
 		onCreate() {
-			return this.submitCreate(() => createCase({
-				name: this.name.trim(),
-				holdType: this.holdType?.id,
-				reason: this.reason.trim(),
-				caseReference: this.caseReference.trim(),
-				custodian: this.custodian.trim(),
-				scopeDocuments: parseRefs(this.documents),
-				scopeDossiers: parseRefs(this.dossiers),
-			}))
+			return this.submitCreate(() =>
+				createCase({
+					name: this.name.trim(),
+					holdType: this.holdType?.id,
+					reason: this.reason.trim(),
+					caseReference: this.caseReference.trim(),
+					custodian: this.custodian.trim(),
+					scopeDocuments: parseRefs(this.documents),
+					scopeDossiers: parseRefs(this.dossiers),
+				}),
+			)
 		},
 	},
 }

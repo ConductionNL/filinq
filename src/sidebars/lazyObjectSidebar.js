@@ -18,8 +18,9 @@ import { defineAsyncComponent } from 'vue'
  * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/document-register/spec.md
  */
 export function loadObjectSidebar() {
-	return import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
-		.then((m) => m.default)
+	return import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	)
 }
 
 /** CnObjectSidebar, fetched the first time a record page renders it. */

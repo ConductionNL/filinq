@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\IntakeDefaultRuleServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -44,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
  */
-class IntakeDefaultRuleService {
+class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 
 	/**
 	 * The schema holding the rules.

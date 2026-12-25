@@ -19,7 +19,11 @@ clerk's draft reads as not found: OpenRegister's private scope answers 404.
 				{{ t('filinq', 'Back to drafts') }}
 			</NcButton>
 			<h2 class="draft-editor__title">
-				{{ draft && draft.templateName ? draft.templateName : t('filinq', 'Draft') }}
+				{{
+					draft && draft.templateName
+						? draft.templateName
+						: t('filinq', 'Draft')
+				}}
 			</h2>
 		</div>
 
@@ -29,7 +33,12 @@ clerk's draft reads as not found: OpenRegister's private scope answers 404.
 			v-else-if="!draft"
 			data-testid="draft-not-found"
 			:name="t('filinq', 'This draft was not found')"
-			:description="t('filinq', 'It may have been finished, discarded or removed after 30 days, or it is not yours.')" />
+			:description="
+				t(
+					'filinq',
+					'It may have been finished, discarded or removed after 30 days, or it is not yours.',
+				)
+			" />
 
 		<template v-else>
 			<p class="draft-editor__meta" data-testid="draft-meta">
@@ -37,7 +46,12 @@ clerk's draft reads as not found: OpenRegister's private scope answers 404.
 			</p>
 
 			<NcNoteCard v-if="finished" type="success" data-testid="draft-finished">
-				{{ t('filinq', 'This draft is finished. The document is stored and logged; the text can no longer be changed.') }}
+				{{
+					t(
+						'filinq',
+						'This draft is finished. The document is stored and logged; the text can no longer be changed.',
+					)
+				}}
 			</NcNoteCard>
 			<NcNoteCard v-for="warning in warnings" :key="warning" type="warning">
 				{{ warning }}
@@ -63,7 +77,9 @@ clerk's draft reads as not found: OpenRegister's private scope answers 404.
 					:disabled="busy"
 					data-testid="draft-finish"
 					@click="finish">
-					{{ finishing ? t('filinq', 'Finishing…') : t('filinq', 'Finish') }}
+					{{
+						finishing ? t('filinq', 'Finishing…') : t('filinq', 'Finish')
+					}}
 				</NcButton>
 				<NcButton
 					variant="error"
@@ -78,7 +94,12 @@ clerk's draft reads as not found: OpenRegister's private scope answers 404.
 		<CnConfirmDialog
 			v-if="confirmDiscard"
 			:dialogTitle="t('filinq', 'Discard this draft?')"
-			:message="t('filinq', 'The edited text is removed. Nothing was stored from it.')"
+			:message="
+				t(
+					'filinq',
+					'The edited text is removed. Nothing was stored from it.',
+				)
+			"
 			:confirmLabel="t('filinq', 'Discard')"
 			variant="error"
 			@confirm="discard"
@@ -192,7 +213,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.2
 		 */
 		warnings() {
-			return Array.isArray(this.draft?.warnings) ? this.draft.warnings.map(String) : []
+			return Array.isArray(this.draft?.warnings)
+				? this.draft.warnings.map(String)
+				: []
 		},
 
 		/**
@@ -206,12 +229,20 @@ export default {
 			const expires = this.draft?.expiresAt || ''
 			const when = (value) => (value ? new Date(value).toLocaleString() : '')
 			if (this.finished) {
-				return t('filinq', 'Finished. Removed on {date}.', { date: when(expires) })
+				return t('filinq', 'Finished. Removed on {date}.', {
+					date: when(expires),
+				})
 			}
 			if (changed) {
-				return t('filinq', 'Last change {changed}. Removed on {date} unless saved again.', { changed: when(changed), date: when(expires) })
+				return t(
+					'filinq',
+					'Last change {changed}. Removed on {date} unless saved again.',
+					{ changed: when(changed), date: when(expires) },
+				)
 			}
-			return t('filinq', 'Removed on {date} unless saved again.', { date: when(expires) })
+			return t('filinq', 'Removed on {date} unless saved again.', {
+				date: when(expires),
+			})
 		},
 	},
 
@@ -287,9 +318,14 @@ export default {
 			const result = await finishDraft(this.id)
 			this.finishing = false
 			if (!result.ok) {
-				this.errorText = result.status === 422
-					? t('filinq', 'Some wizard answers were not accepted. Open the wizard again to correct them.')
-					: (result.error || t('filinq', 'The document could not be finished.'))
+				this.errorText =
+					result.status === 422
+						? t(
+								'filinq',
+								'Some wizard answers were not accepted. Open the wizard again to correct them.',
+							)
+						: result.error
+							|| t('filinq', 'The document could not be finished.')
 				return
 			}
 			if (result.data) {

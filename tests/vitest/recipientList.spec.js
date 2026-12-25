@@ -31,8 +31,22 @@ describe('the recipient list on the signing request detail page', () => {
 
 	it('lists the recipients in order, with a name for a nameless one', () => {
 		const rows = recipientRows([
-			{ id: 'officer', name: 'Officer', role: 'accept', status: 'PENDING', order: 1, at: '' },
-			{ id: 'tenant', name: '', role: 'sign', status: 'SIGNED', order: 0, at: '2026-11-01T10:00:00Z' },
+			{
+				id: 'officer',
+				name: 'Officer',
+				role: 'accept',
+				status: 'PENDING',
+				order: 1,
+				at: '',
+			},
+			{
+				id: 'tenant',
+				name: '',
+				role: 'sign',
+				status: 'SIGNED',
+				order: 0,
+				at: '2026-11-01T10:00:00Z',
+			},
 		])
 
 		expect(rows.map((row) => row.id)).toEqual(['tenant', 'officer'])
@@ -40,7 +54,13 @@ describe('the recipient list on the signing request detail page', () => {
 		expect(rows[0].role).toBe('Sign')
 		expect(rows[0].status).toBe('Signed')
 		expect(rows[0].at).toBe(new Date('2026-11-01T10:00:00Z').toLocaleString())
-		expect(rows[1]).toEqual({ id: 'officer', name: 'Officer', role: 'Accept only', status: 'Waiting', at: '-' })
+		expect(rows[1]).toEqual({
+			id: 'officer',
+			name: 'Officer',
+			role: 'Accept only',
+			status: 'Waiting',
+			at: '-',
+		})
 	})
 
 	it('lists nothing without recipients', () => {

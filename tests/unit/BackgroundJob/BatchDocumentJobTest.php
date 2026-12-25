@@ -23,9 +23,13 @@
 namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 
 use Exception;
+use OCA\Filinq\BackgroundJob\ActingUser;
 use OCA\Filinq\BackgroundJob\BatchDocumentJob;
 use OCA\Filinq\Service\DocumentService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IUser;
+use OCP\IUserManager;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -215,4 +219,44 @@ class BatchDocumentJobTest extends TestCase {
 		$this->assertEquals(1, $lastStatus['errors']);
 
 	}//end testRunDoesNotAbortOnPartialFailure()
+	/**
+	 * A queued batch renders every object as the user who queued it, so OpenRegister
+	 * applies that user's read rights, and the job leaves the session as it found it.
+	 *
+	 * @return void
+	 *
+	 * @uses \OCA\Filinq\BackgroundJob\ActingUser
+	 */
+	public function testRunRendersEveryObjectAsTheOwner(): void {
+		$owner = $this->createMock(IUser::class);
+		$owner->method('getUID')->willReturn('alice');
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->with('alice')->willReturn($owner);
+
+		$active = null;
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnCallback(static function () use (&$active): ?IUser {
+			return $active;
+		});
+		$session->method('setVolatileActiveUser')->willReturnCallback(static function (?IUser $user) use (&$active): void {
+			$active = $user;
+		});
+
+		$seen = [];
+		$this->documentSvc->method('generateDocument')->willReturnCallback(
+			static function () use (&$active, &$seen): array {
+				$seen[] = $active?->getUID();
+				return ['content' => '', 'format' => 'pdf', 'metadata' => [], 'warnings' => [], 'output' => []];
+			}
+		);
+
+		$timeFactory = $this->createMock(ITimeFactory::class);
+		$job = new BatchDocumentJob($timeFactory, $this->documentSvc, $this->logger, new ActingUser(users: $users, session: $session));
+		$reflect = new \ReflectionMethod(BatchDocumentJob::class, 'run');
+		$reflect->invoke($job, ['jobId' => 'job-1', 'templateId' => 'tpl', 'objectIds' => ['o1', 'o2'], 'options' => ['userId' => 'alice']]);
+
+		$this->assertSame(['alice', 'alice'], $seen);
+		$this->assertNull($active);
+
+	}//end testRunRendersEveryObjectAsTheOwner()
 }//end class

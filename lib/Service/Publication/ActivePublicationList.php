@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Publication;
 
 use OCA\Filinq\Kernel\AppIdentity;
+use OCA\Filinq\Kernel\Contracts\ActivePublicationListInterface;
 use OCP\IAppConfig;
 
 /**
@@ -37,7 +38,7 @@ use OCP\IAppConfig;
  *
  * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/woo-publicatie-pipeline/spec.md#requirement-documents-that-must-be-published-actively-are-listed-with-what-they-still-lack-req-scr-008
  */
-class ActivePublicationList {
+class ActivePublicationList implements ActivePublicationListInterface {
 
 	/**
 	 * The app config key holding the categories that must be published actively.

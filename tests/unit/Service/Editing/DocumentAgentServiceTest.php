@@ -20,7 +20,7 @@
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
-use OCA\Filinq\Mcp\FilinqScannableServices;
+use OCA\Filinq\Service\Mcp\FilinqScannableServices;
 use OCA\Filinq\Service\CorrespondenceService;
 use OCA\Filinq\Service\Editing\AgentArtefactMarker;
 use OCA\Filinq\Service\Editing\AgentFileRequest;
@@ -455,13 +455,20 @@ class DocumentAgentServiceTest extends TestCase {
 	/**
 	 * Conversion reports WHICH backend produced the PDF. An office-app
 	 * conversion and the built-in fallback differ visibly in fidelity and are
-	 * otherwise indistinguishable to anyone reading the log afterwards.
+	 * otherwise indistinguishable to anyone reading the log afterwards. The
+	 * source is never written, moved or deleted: the result is a new file.
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-a-conversion-is-invoked
 	 *
 	 * @return void
 	 */
 	public function testConversionReportsTheBackendThatClaimedIt(): void {
 		$source = $this->createMock(File::class);
 		$source->method('getName')->willReturn('letter.docx');
+		$source->method('getId')->willReturn(4711);
+		$source->expects($this->never())->method('putContent');
+		$source->expects($this->never())->method('delete');
+		$source->expects($this->never())->method('move');
 		$this->attach(node: $source);
 
 		$pdf = $this->createMock(File::class);
@@ -477,6 +484,7 @@ class DocumentAgentServiceTest extends TestCase {
 		$this->assertSame('OfficeApp', $result['backend']);
 		$this->assertSame(5150, $result['fileId']);
 		$this->assertSame(['type' => 'file', 'id' => '5150'], $result['artefact']);
+		$this->assertNotSame(4711, $result['fileId'], 'The PDF is a new file beside the source, not the source rewritten.');
 
 	}//end testConversionReportsTheBackendThatClaimedIt()
 

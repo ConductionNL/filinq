@@ -50,8 +50,7 @@ class VeraPdfSettingsStatusTest extends TestCase {
 		$controller = new ConformanceController(
 			$this->createMock(IRequest::class),
 			$conformance,
-			$this->createMock(IRootFolder::class),
-			$this->createMock(IUserSession::class),
+			new \OCA\Filinq\Service\OwnFileResolver($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
 			$this->createMock(IL10N::class),
 			new NullLogger()
 		);

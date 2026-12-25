@@ -166,4 +166,42 @@ class SigningEventsTest extends TestCase {
 		$this->assertSame('', $event->getSourceApp());
 
 	}//end testConcludedEventFromMinimalRequest()
+	/**
+	 * The request event has no setter for a request field: every request field
+	 * is a private readonly constructor property, and the only writers are the
+	 * result slot (signingRequestId, handled, and the refusal reason added later
+	 * for consent refusals).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-request-getters-are-immutable
+	 */
+	public function testTheRequestEventExposesOnlyTheResultSlotAsWritable(): void {
+		$class = new \ReflectionClass(DocumentSigningRequestedEvent::class);
+
+		$writers = [];
+		foreach ($class->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+			if ($method->getDeclaringClass()->getName() === DocumentSigningRequestedEvent::class
+				&& preg_match('/^(set|with|add|remove|update)[A-Z]/', $method->getName()) === 1
+			) {
+				$writers[] = $method->getName();
+			}
+		}
+
+		sort($writers);
+		$this->assertSame(expected: ['setHandled', 'setRefusal', 'setSigningRequestId'], actual: $writers);
+
+		$resultSlot = ['signingRequestId', 'handled', 'refusal'];
+		foreach ($class->getProperties() as $property) {
+			if ($property->getDeclaringClass()->getName() !== DocumentSigningRequestedEvent::class) {
+				continue;
+			}
+
+			$this->assertFalse($property->isPublic(), $property->getName() . ' must not be public');
+			if (in_array($property->getName(), $resultSlot, true) === false) {
+				$this->assertTrue($property->isReadOnly(), $property->getName() . ' is a request field and must be readonly');
+			}
+		}
+
+	}//end testTheRequestEventExposesOnlyTheResultSlotAsWritable()
 }//end class

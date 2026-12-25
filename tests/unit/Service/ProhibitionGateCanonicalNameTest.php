@@ -33,6 +33,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Filinq\Service\ProhibitionGateService
  * @uses   \OCA\Filinq\Service\OpenRegisterServiceLocator
+ * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
  */
 class ProhibitionGateCanonicalNameTest extends TestCase {
 

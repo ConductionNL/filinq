@@ -143,6 +143,10 @@ class SigningEnvelopeController extends Controller {
 	 *
 	 * @return JSONResponse `{envelope, results}`, or 404 when the caller is not a signer of it
 	 *
+	 * @no-admin-idor-exempt the envelope is loaded for the session user and refused as not
+	 *       found unless that user is one of its signers
+	 *       (SigningEnvelopeService::signAll(): EnvelopeCaller::isSignerOf()).
+	 *
 	 * @spec openspec/specs/bulk-signing-field-builder/spec.md#requirement-envelopes-group-documents-into-one-ceremony-with-per-document-records-req-ddbsf-004
 	 */
 	#[NoAdminRequired]

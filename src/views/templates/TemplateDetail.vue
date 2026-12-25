@@ -173,7 +173,9 @@
 					class="template-detail__field" />
 				<NcTextField
 					v-model="sampleListRefsJson"
-					:label="t('filinq', 'Related records for tables (listRefs, JSON)')"
+					:label="
+						t('filinq', 'Related records for tables (listRefs, JSON)')
+					"
 					placeholder='[{ "register": "zaken", "schema": "besluit", "as": "besluiten" }]'
 					class="template-detail__field" />
 			</div>
@@ -535,7 +537,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/template-management/spec.md
 		 */
 		async onOfficeUpdated() {
-			await this.templateStore.fetchTemplate(this.templateStore.templateItem.id)
+			await this.templateStore.fetchTemplate(
+				this.templateStore.templateItem.id,
+			)
 		},
 
 		/**
@@ -580,7 +584,10 @@ export default {
 				try {
 					listRefs = JSON.parse(this.sampleListRefsJson)
 				} catch {
-					this.previewError = t('filinq', 'The related records are not valid JSON.')
+					this.previewError = t(
+						'filinq',
+						'The related records are not valid JSON.',
+					)
 					this.previewLoading = false
 					return
 				}
@@ -693,9 +700,14 @@ export default {
 		async publishTemplate() {
 			this.saving = true
 			try {
-				const published = await this.templateStore.publishTemplate(this.templateStore.templateItem.id)
+				const published = await this.templateStore.publishTemplate(
+					this.templateStore.templateItem.id,
+				)
 				if (published) {
-					this.templateStore.templateItem = { ...this.templateStore.templateItem, ...published }
+					this.templateStore.templateItem = {
+						...this.templateStore.templateItem,
+						...published,
+					}
 				}
 			} finally {
 				this.saving = false

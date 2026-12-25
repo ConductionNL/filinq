@@ -14,4 +14,6 @@
 import { onDemandCatalogue } from './l10nOnDemand.js'
 import { installEditorRelay } from './services/editorRelay.js'
 
-installEditorRelay(window, { translations: onDemandCatalogue('filinq', document.currentScript) })
+installEditorRelay(window, {
+	translations: onDemandCatalogue('filinq', document.currentScript),
+})

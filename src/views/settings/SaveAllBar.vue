@@ -6,7 +6,10 @@
      Documents, Signing): one save for the whole page's settings, so a tab never loses another tab's edits. -->
 <template>
 	<div class="button-container">
-		<NcButton variant="primary" :disabled="saving || loading" @click="$emit('save')">
+		<NcButton
+			variant="primary"
+			:disabled="saving || loading"
+			@click="$emit('save')">
 			<template #icon>
 				<NcLoadingIcon v-if="saving" :size="20" />
 				<Plus v-else :size="20" />

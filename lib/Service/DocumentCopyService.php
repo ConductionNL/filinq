@@ -26,17 +26,14 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Kernel\Contracts\DocumentCopyServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FinalDocumentRepositoryInterface;
 use OCA\Filinq\Exception\DomainLinkRefusedException;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -54,7 +51,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-6.1
  */
-class DocumentCopyService {
+class DocumentCopyService implements DocumentCopyServiceInterface {
 	use ReadsCurrentUserId;
 
 	/**
@@ -80,8 +77,7 @@ class DocumentCopyService {
 	 * @param FinalDocumentRepositoryInterface       $documents      The document records.
 	 * @param IRootFolder                   $rootFolder     The file tree.
 	 * @param IUserSession                  $userSession    The current session.
-	 * @param AuditTrailMapper              $auditTrail     OpenRegister's audit trail.
-	 * @param LoggerInterface               $logger         Logger.
+	 * @param DocumentCopyAudit             $audits         Writes the audit entries of a copy.
 	 *
 	 * @return void
 	 */
@@ -92,8 +88,7 @@ class DocumentCopyService {
 		private readonly FinalDocumentRepositoryInterface $documents,
 		private readonly IRootFolder $rootFolder,
 		private readonly IUserSession $userSession,
-		private readonly AuditTrailMapper $auditTrail,
-		private readonly LoggerInterface $logger,
+		private readonly DocumentCopyAudit $audits,
 	) {
 
 	}//end __construct()
@@ -139,20 +134,32 @@ class DocumentCopyService {
 		);
 
 		$copyId = (int)$copy->getId();
-		$this->audit(
-			record: $source,
-			action: self::ACTION_COPIED_OUT,
-			context: ['fileId' => $fileId, 'copyFileId' => $copyId, 'name' => $copy->getName(), 'to' => $target, 'by' => $uid]
-		);
-		$this->audit(
-			record: $target,
-			action: self::ACTION_COPIED_IN,
-			context: ['fileId' => $copyId, 'sourceFileId' => $fileId, 'name' => $copy->getName(), 'from' => $source, 'by' => $uid]
-		);
+		$this->auditCopy(records: [$source, $target], copied: ['fileId' => $fileId, 'copyFileId' => $copyId, 'name' => $copy->getName(), 'by' => $uid]);
 
 		return ['fileId' => (int)$copy->getId(), 'name' => $copy->getName(), 'record' => $record];
 
 	}//end copy()
+
+	/**
+	 * Write the audit entry on both records of a copy.
+	 *
+	 * @param array{0: array<string, string>, 1: array<string, string>} $records The source and the target record.
+	 * @param array<string, mixed>                                       $copied  The source file id, the copy's file id, its name and who copied it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-6.1
+	 */
+	private function auditCopy(array $records, array $copied): void {
+		[$source, $target] = $records;
+		$this->audits->write(record: $source, entry: ['action' => self::ACTION_COPIED_OUT, 'context' => [
+			'fileId' => $copied['fileId'], 'copyFileId' => $copied['copyFileId'], 'name' => $copied['name'], 'to' => $target, 'by' => $copied['by'],
+		]]);
+		$this->audits->write(record: $target, entry: ['action' => self::ACTION_COPIED_IN, 'context' => [
+			'fileId' => $copied['copyFileId'], 'sourceFileId' => $copied['fileId'], 'name' => $copied['name'], 'from' => $source, 'by' => $copied['by'],
+		]]);
+
+	}//end auditCopy()
 
 	/**
 	 * The source file, when the caller can read both the record and the file.
@@ -213,37 +220,6 @@ class DocumentCopyService {
 		return $folder;
 
 	}//end targetFolder()
-
-	/**
-	 * Write one entry in a record's audit trail; a failure is logged, never thrown.
-	 *
-	 * @param array<string, string> $record  The record.
-	 * @param string                $action  The action.
-	 * @param array<string, mixed>  $context What happened, naming the other record.
-	 *
-	 * @return void
-	 */
-	private function audit(array $record, string $action, array $context): void {
-		try {
-			$object = $this->objectResolver->resolve()->find(
-				id: $record['id'],
-				options: new ObjectFindOptions(register: $record['register'], schema: $record['schema']),
-				_rbac: false
-			);
-			if (($object instanceof ObjectEntity) === false) {
-				$object = new ObjectEntity();
-				$object->setUuid($record['id']);
-			}
-
-			$this->auditTrail->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: $action, context: $context));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[DocumentCopyService] the copy is done but its audit entry could not be written',
-				context: ['record' => $record, 'action' => $action, 'error' => $e->getMessage()]
-			);
-		}
-
-	}//end audit()
 
 	/**
 	 * A record as three trimmed parts, refused when one is missing.

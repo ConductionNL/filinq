@@ -17,7 +17,11 @@
 // @e2e openspec/specs/template-management/spec.md#the-author-previews-with-sample-data
 
 import { expect, test } from '@playwright/test'
-import { appUrl, dismissOverlays, waitForAppReady } from '../spec-coverage/_helpers.ts'
+import {
+	appUrl,
+	dismissOverlays,
+	waitForAppReady,
+} from '../spec-coverage/_helpers.ts'
 import { API, createTemplate, harvestToken, TEST_FAMILY } from './_fixtures.ts'
 
 test.afterAll(async ({ request }) => {
@@ -30,41 +34,71 @@ test.afterAll(async ({ request }) => {
 	}
 })
 
-test('the author previews a draft template filled with the sample data typed in', async ({ page }) => {
+test('the author previews a draft template filled with the sample data typed in', async ({
+	page,
+}) => {
 	const token = await harvestToken(page)
 	const tmpl = await createTemplate(page.request, token, {
 		content: '<p>Beste {{naam}}, uw aanvraag {{zaaknummer}} is ontvangen.</p>',
 	})
 
-	await page.goto(await appUrl(page, `templates/${tmpl.id}`), { waitUntil: 'domcontentloaded' })
+	await page.goto(await appUrl(page, `templates/${tmpl.id}`), {
+		waitUntil: 'domcontentloaded',
+	})
 	await waitForAppReady(page)
 	await dismissOverlays(page)
 
 	// GIVEN the same draft: the page says so and offers Publish.
-	await expect(page.getByTestId('template-draft-badge')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('template-draft-badge')).toBeVisible({
+		timeout: 30_000,
+	})
 	await expect(page.getByTestId('template-publish')).toBeVisible()
 
 	// WHEN the author fills in sample data and chooses preview.
-	await page.locator('.template-detail__tab', { hasText: /^\s*(Preview|Voorbeeld)\s*$/ }).click()
-	const sample = page.getByRole('textbox', { name: /Sample data \(JSON\)|Voorbeeldgegevens/ })
+	await page
+		.locator('.template-detail__tab', { hasText: /^\s*(Preview|Voorbeeld)\s*$/ })
+		.click()
+	const sample = page.getByRole('textbox', {
+		name: /Sample data \(JSON\)|Voorbeeldgegevens/,
+	})
 	await expect(sample).toBeVisible()
 	const output = page.locator('.template-detail__preview-output')
 
-	await sample.fill(JSON.stringify({ naam: 'Petra de Vries', zaaknummer: 'Z-2026-0412' }))
-	let rendered = page.waitForResponse((r) => r.request().method() === 'POST' && /\/templates\/preview/.test(r.url()), { timeout: 60_000 })
-	await page.getByRole('button', { name: /Refresh preview|Voorbeeld vernieuwen/ }).click()
+	await sample.fill(
+		JSON.stringify({ naam: 'Petra de Vries', zaaknummer: 'Z-2026-0412' }),
+	)
+	let rendered = page.waitForResponse(
+		(r) =>
+			r.request().method() === 'POST' && /\/templates\/preview/.test(r.url()),
+		{ timeout: 60_000 },
+	)
+	await page
+		.getByRole('button', { name: /Refresh preview|Voorbeeld vernieuwen/ })
+		.click()
 	expect((await rendered).ok(), 'the preview request succeeded').toBe(true)
 
 	// THEN the preview shows the draft filled with that data.
-	await expect(output).toContainText('Beste Petra de Vries, uw aanvraag Z-2026-0412 is ontvangen.')
+	await expect(output).toContainText(
+		'Beste Petra de Vries, uw aanvraag Z-2026-0412 is ontvangen.',
+	)
 	await expect(output).not.toContainText('{{')
 
 	// Other sample data gives another preview: it is this data, not a cached render.
-	await sample.fill(JSON.stringify({ naam: 'Karim Bakker', zaaknummer: 'Z-2026-0999' }))
-	rendered = page.waitForResponse((r) => r.request().method() === 'POST' && /\/templates\/preview/.test(r.url()), { timeout: 60_000 })
-	await page.getByRole('button', { name: /Refresh preview|Voorbeeld vernieuwen/ }).click()
+	await sample.fill(
+		JSON.stringify({ naam: 'Karim Bakker', zaaknummer: 'Z-2026-0999' }),
+	)
+	rendered = page.waitForResponse(
+		(r) =>
+			r.request().method() === 'POST' && /\/templates\/preview/.test(r.url()),
+		{ timeout: 60_000 },
+	)
+	await page
+		.getByRole('button', { name: /Refresh preview|Voorbeeld vernieuwen/ })
+		.click()
 	await rendered
-	await expect(output).toContainText('Beste Karim Bakker, uw aanvraag Z-2026-0999 is ontvangen.')
+	await expect(output).toContainText(
+		'Beste Karim Bakker, uw aanvraag Z-2026-0999 is ontvangen.',
+	)
 	await expect(output).not.toContainText('Petra de Vries')
 
 	// The preview did not publish the draft.

@@ -80,7 +80,9 @@ const VERIFY_API = `${API}/waarmerk/verify`
 const WAARMERK_API = `${API}/waarmerk`
 
 /** The public verification page (the QR target). */
-const verifyPage = (code: string) => `/index.php/apps/filinq/verify/${encodeURIComponent(code)}`
+function verifyPage(code: string) {
+	return `/index.php/apps/filinq/verify/${encodeURIComponent(code)}`
+}
 
 /** OpenRegister, for the signer records. */
 const OR_API = '/index.php/apps/openregister/api'
@@ -198,8 +200,15 @@ function dav(path: string): string {
  * @param bytes The file content.
  * @return The file id.
  */
-async function upload(request: APIRequestContext, path: string, bytes: Buffer): Promise<number> {
-	const put = await request.put(dav(path), { data: bytes, headers: { 'Content-Type': 'application/pdf' } })
+async function upload(
+	request: APIRequestContext,
+	path: string,
+	bytes: Buffer,
+): Promise<number> {
+	const put = await request.put(dav(path), {
+		data: bytes,
+		headers: { 'Content-Type': 'application/pdf' },
+	})
 	expect([201, 204], `PUT ${path}`).toContain(put.status())
 	written.push(path)
 
@@ -235,12 +244,20 @@ async function download(request: APIRequestContext, path: string): Promise<Buffe
  * @param request The authenticated request context.
  * @return The settings summary.
  */
-async function requireCertificate(request: APIRequestContext): Promise<Record<string, any>> {
+async function requireCertificate(
+	request: APIRequestContext,
+): Promise<Record<string, any>> {
 	const res = await request.get(SETTINGS_API, { headers: OCS })
 	expect(res.ok(), `GET ${SETTINGS_API} -> ${res.status()}`).toBeTruthy()
 	const summary = await res.json()
-	test.skip(summary.configured !== true, 'No organisation certificate is configured for the waarmerk on this instance')
-	test.skip(summary.certificate?.expired === true, 'The organisation certificate on this instance has expired, so sealing is refused')
+	test.skip(
+		summary.configured !== true,
+		'No organisation certificate is configured for the waarmerk on this instance',
+	)
+	test.skip(
+		summary.certificate?.expired === true,
+		'The organisation certificate on this instance has expired, so sealing is refused',
+	)
 
 	return summary
 }
@@ -276,10 +293,20 @@ async function sealFresh(
  * @param hash The visitor's own sha256.
  * @return What the endpoint answers.
  */
-async function verifyAnonymously(baseURL: string, browser: Browser, code: string, hash: string): Promise<Verdict> {
-	const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+async function verifyAnonymously(
+	baseURL: string,
+	browser: Browser,
+	code: string,
+	hash: string,
+): Promise<Verdict> {
+	const context = await browser.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] },
+	})
 	try {
-		const res = await context.request.post(VERIFY_API, { data: { code, sha256: hash } })
+		const res = await context.request.post(VERIFY_API, {
+			data: { code, sha256: hash },
+		})
 		expect(res.status(), 'every verification outcome answers 200').toBe(200)
 
 		return (await res.json()) as Verdict
@@ -305,13 +332,24 @@ async function onVerifyPage(
 	copy: Buffer | null,
 	check: (page: Page) => Promise<void>,
 ): Promise<string[]> {
-	const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] },
+	})
 	const sent: string[] = []
 	try {
 		const page = await context.newPage()
 		await page.goto(verifyPage(code), { waitUntil: 'domcontentloaded' })
-		await expect(page, 'a visitor without an account is not sent to the login').not.toHaveURL(/\/login/)
-		await expect(page.getByRole('heading', { level: 1, name: /Check a waarmerk|Een waarmerk controleren/ })).toBeVisible({
+		await expect(
+			page,
+			'a visitor without an account is not sent to the login',
+		).not.toHaveURL(/\/login/)
+		await expect(
+			page.getByRole('heading', {
+				level: 1,
+				name: /Check a waarmerk|Een waarmerk controleren/,
+			}),
+		).toBeVisible({
 			timeout: 30_000,
 		})
 		if (copy !== null) {
@@ -320,7 +358,11 @@ async function onVerifyPage(
 					sent.push(r.postData() ?? '')
 				}
 			})
-			await page.locator('#waarmerk-file').setInputFiles({ name: 'copy.pdf', mimeType: 'application/pdf', buffer: copy })
+			await page.locator('#waarmerk-file').setInputFiles({
+				name: 'copy.pdf',
+				mimeType: 'application/pdf',
+				buffer: copy,
+			})
 		}
 		await check(page)
 
@@ -336,40 +378,76 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 
 	test.afterAll(async ({ request }) => {
 		for (const id of createdRequests) {
-			await request.delete(`${API}/signing/requests/${id}`, { headers: OCS }).catch(() => {})
+			await request
+				.delete(`${API}/signing/requests/${id}`, { headers: OCS })
+				.catch(() => {})
 		}
 		for (const path of written) {
 			await request.delete(dav(path)).catch(() => {})
 		}
 	})
 
-	test('the admin configures the certificate and the panel shows subject, fingerprint and expiry, never a key', async ({ page, request }) => {
-		test.skip(CERT_PEM === '' || CREDENTIAL_REF === '', 'FILINQ_E2E_WAARMERK_CERT_PEM and FILINQ_E2E_WAARMERK_CREDENTIAL_REF are not set')
-		const before = await (await request.get(SETTINGS_API, { headers: OCS })).json()
-		test.skip(before.custody === 'local', 'The instance holds its key in local custody; saving a broker reference would delete it')
+	test('the admin configures the certificate and the panel shows subject, fingerprint and expiry, never a key', async ({
+		page,
+		request,
+	}) => {
+		test.skip(
+			CERT_PEM === '' || CREDENTIAL_REF === '',
+			'FILINQ_E2E_WAARMERK_CERT_PEM and FILINQ_E2E_WAARMERK_CREDENTIAL_REF are not set',
+		)
+		const before = await (
+			await request.get(SETTINGS_API, { headers: OCS })
+		).json()
+		test.skip(
+			before.custody === 'local',
+			'The instance holds its key in local custody; saving a broker reference would delete it',
+		)
 
 		const expected = new X509Certificate(CERT_PEM)
 
-		await page.goto('/index.php/settings/admin/filinq#signing', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/filinq#signing', {
+			waitUntil: 'domcontentloaded',
+		})
 		await waitForNcContentReady(page)
-		const section = page.locator('.settings-section', { hasText: /Waarmerk \(organisation seal\)|Waarmerk \(organisatiezegel\)/ }).first()
+		const section = page
+			.locator('.settings-section', {
+				hasText:
+					/Waarmerk \(organisation seal\)|Waarmerk \(organisatiezegel\)/,
+			})
+			.first()
 		await expect(section).toBeVisible({ timeout: 30_000 })
 		await section.locator('#waarmerk-certificate').fill(CERT_PEM)
-		await section.getByLabel(/^(Credential reference|Verwijzing naar de sleutel)$/).fill(CREDENTIAL_REF)
-		const saved = page.waitForResponse((r) => r.url().includes('/api/waarmerk/settings') && r.request().method() === 'PUT')
-		await section.getByRole('button', { name: /Save waarmerk settings|Waarmerkinstellingen opslaan/ }).click()
+		await section
+			.getByLabel(/^(Credential reference|Verwijzing naar de sleutel)$/)
+			.fill(CREDENTIAL_REF)
+		const saved = page.waitForResponse(
+			(r) =>
+				r.url().includes('/api/waarmerk/settings')
+				&& r.request().method() === 'PUT',
+		)
+		await section
+			.getByRole('button', {
+				name: /Save waarmerk settings|Waarmerkinstellingen opslaan/,
+			})
+			.click()
 		expect((await saved).status()).toBe(200)
 
 		// The panel shows what the server derived from the PEM.
 		await expect(section).toContainText(expected.fingerprint256)
-		const summary = await (await request.get(SETTINGS_API, { headers: OCS })).json()
+		const summary = await (
+			await request.get(SETTINGS_API, { headers: OCS })
+		).json()
 		expect(summary.configured).toBe(true)
 		expect(summary.credentialRef).toBe(CREDENTIAL_REF)
 		expect(summary.certificate.fingerprint).toBe(expected.fingerprint256)
-		expect(new Date(summary.certificate.validTo).getTime()).toBe(new Date(expected.validTo).getTime())
+		expect(new Date(summary.certificate.validTo).getTime()).toBe(
+			new Date(expected.validTo).getTime(),
+		)
 		await expect(section).toContainText(summary.certificate.subject)
 		await expect(section).toContainText(summary.certificate.validTo)
-		expect(summary.qualified, 'the panel never claims a qualified seal').toBe(false)
+		expect(summary.qualified, 'the panel never claims a qualified seal').toBe(
+			false,
+		)
 
 		// No key material in the settings answer, the app settings or any stored seal.
 		for (const url of [SETTINGS_API, `${API}/settings`, WAARMERK_API]) {
@@ -378,7 +456,10 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 		}
 	})
 
-	test('"Add waarmerk" on My Documents writes a sealed copy with one extra page and an active record', async ({ page, request }) => {
+	test('"Add waarmerk" on My Documents writes a sealed copy with one extra page and an active record', async ({
+		page,
+		request,
+	}) => {
 		await requireCertificate(request)
 
 		const name = `${RUN}-ui.pdf`
@@ -387,14 +468,23 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 		const sourceId = await upload(request, `${DOCS_FOLDER}/${name}`, source)
 
 		await go(page, 'my-documents')
-		const row = page.locator('tr').filter({ hasText: name.replace(/\.pdf$/, '') }).first()
+		const row = page
+			.locator('tr')
+			.filter({ hasText: name.replace(/\.pdf$/, '') })
+			.first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.getByRole('button', { name: /actions/i }).click()
-		await page.getByRole('menuitem', { name: /^(Add waarmerk|Waarmerk toevoegen)$/ }).click()
+		await page
+			.getByRole('menuitem', { name: /^(Add waarmerk|Waarmerk toevoegen)$/ })
+			.click()
 
 		const dialog = page.getByTestId('waarmerk-seal')
-		await expect(dialog).toContainText(/not a qualified electronic seal|geen gekwalificeerd/)
-		const sealedResponse = page.waitForResponse((r) => r.url().includes('/api/waarmerk/seal'))
+		await expect(dialog).toContainText(
+			/not a qualified electronic seal|geen gekwalificeerd/,
+		)
+		const sealedResponse = page.waitForResponse((r) =>
+			r.url().includes('/api/waarmerk/seal'),
+		)
 		await dialog.getByTestId('waarmerk-seal-confirm').click()
 		const res = await sealedResponse
 		expect(res.status()).toBe(201)
@@ -410,7 +500,9 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 		expect(pageCount(bytes)).toBe(pageCount(source) + 1)
 
 		// The stored record: active, the hash of the sealed file, a CMS signature.
-		const shown = await request.get(`${WAARMERK_API}/${sealed.waarmerk.uuid}`, { headers: OCS })
+		const shown = await request.get(`${WAARMERK_API}/${sealed.waarmerk.uuid}`, {
+			headers: OCS,
+		})
 		expect(shown.ok()).toBeTruthy()
 		const record = await shown.json()
 		expect(record.status).toBe('active')
@@ -420,14 +512,24 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 		expect(record.verificationCode).toBe(sealed.waarmerk.verificationCode)
 
 		// The original is unchanged.
-		expect(sha256(await download(request, `${DOCS_FOLDER}/${name}`))).toBe(sha256(source))
+		expect(sha256(await download(request, `${DOCS_FOLDER}/${name}`))).toBe(
+			sha256(source),
+		)
 	})
 
-	test('a processing certificate is sealed for an anonymisation run with types and counts only', async ({ request }) => {
-		test.skip(LINK_ID === '', 'FILINQ_E2E_ANONYMIZATION_LINK_ID is not set: no recorded anonymisation run on this instance')
+	test('a processing certificate is sealed for an anonymisation run with types and counts only', async ({
+		request,
+	}) => {
+		test.skip(
+			LINK_ID === '',
+			'FILINQ_E2E_ANONYMIZATION_LINK_ID is not set: no recorded anonymisation run on this instance',
+		)
 		await requireCertificate(request)
 
-		const res = await request.post(`${API}/waarmerk/anonymization/${encodeURIComponent(LINK_ID)}`, { headers: OCS })
+		const res = await request.post(
+			`${API}/waarmerk/anonymization/${encodeURIComponent(LINK_ID)}`,
+			{ headers: OCS },
+		)
 		expect(res.status(), await res.text()).toBe(201)
 		const body = await res.json()
 		written.push(body.fileName)
@@ -438,15 +540,34 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 
 		// What the certificate states: recorded run fields, counts per type, the backend, the link.
 		const allowed = new Set([
-			'sourceFileName', 'sourceFilePath', 'anonymizedFileName', 'anonymizedFilePath', 'outputFormat',
-			'replacementCount', 'runCount', 'anonymizedAt', 'anonymizedBy', 'verificationVerdict',
-			'entityTypeCounts', 'entityTypeCountsRecorded', 'detectionBackend', 'anonymizationLinkId',
+			'sourceFileName',
+			'sourceFilePath',
+			'anonymizedFileName',
+			'anonymizedFilePath',
+			'outputFormat',
+			'replacementCount',
+			'runCount',
+			'anonymizedAt',
+			'anonymizedBy',
+			'verificationVerdict',
+			'entityTypeCounts',
+			'entityTypeCountsRecorded',
+			'detectionBackend',
+			'anonymizationLinkId',
 		])
 		for (const key of Object.keys(body.certificate)) {
-			expect(allowed.has(key), `the certificate carries no field "${key}" beyond the recorded run`).toBe(true)
+			expect(
+				allowed.has(key),
+				`the certificate carries no field "${key}" beyond the recorded run`,
+			).toBe(true)
 		}
-		for (const [type, count] of Object.entries(body.certificate.entityTypeCounts as Record<string, unknown>)) {
-			expect(type, 'a count is keyed by an entity type, never a value').toMatch(/^[A-Z][A-Z0-9_]*$/)
+		for (const [type, count] of Object.entries(
+			body.certificate.entityTypeCounts as Record<string, unknown>,
+		)) {
+			expect(
+				type,
+				'a count is keyed by an entity type, never a value',
+			).toMatch(/^[A-Z][A-Z0-9_]*$/)
 			expect(typeof count).toBe('number')
 		}
 		expect(typeof body.certificate.detectionBackend).toBe('string')
@@ -456,38 +577,73 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 		expect(body.waarmerk.documentHash).toBe(sha256(bytes))
 	})
 
-	test('a citizen opens the QR page, chooses the copy and reads valid, and the file is not uploaded', async ({ baseURL, browser, request }) => {
+	test('a citizen opens the QR page, chooses the copy and reads valid, and the file is not uploaded', async ({
+		baseURL,
+		browser,
+		request,
+	}) => {
 		const settings = await requireCertificate(request)
 		const { sealed, bytes } = await sealFresh(request, 'valid')
 		const code = String(sealed.waarmerk.verificationCode)
 
-		const sent = await onVerifyPage(baseURL!, browser, code, bytes, async (page) => {
-			await expect(page.getByRole('heading', { name: /This waarmerk exists|Dit waarmerk bestaat/ })).toBeVisible()
-			await expect(page.locator('.waarmerk-verify__facts')).toContainText(sealed.fileName)
-			if (settings.certificate?.organisation) {
-				await expect(page.locator('.waarmerk-verify__facts')).toContainText(settings.certificate.organisation)
-			}
-			await expect(page.locator('.waarmerk-verify__facts')).toContainText(String(sealed.waarmerk.sealedAt))
-			const result = page.getByRole('status')
-			await expect(result).toContainText(/^(Valid|Geldig)/, { timeout: 30_000 })
-			await expect(result).toContainText(/exactly the document that was sealed|precies het document dat is gewaarmerkt/)
-			// The page offers no download of the document.
-			await expect(page.locator('a[download], a[href$=".pdf"]')).toHaveCount(0)
-		})
+		const sent = await onVerifyPage(
+			baseURL!,
+			browser,
+			code,
+			bytes,
+			async (page) => {
+				await expect(
+					page.getByRole('heading', {
+						name: /This waarmerk exists|Dit waarmerk bestaat/,
+					}),
+				).toBeVisible()
+				await expect(page.locator('.waarmerk-verify__facts')).toContainText(
+					sealed.fileName,
+				)
+				if (settings.certificate?.organisation) {
+					await expect(
+						page.locator('.waarmerk-verify__facts'),
+					).toContainText(settings.certificate.organisation)
+				}
+				await expect(page.locator('.waarmerk-verify__facts')).toContainText(
+					String(sealed.waarmerk.sealedAt),
+				)
+				const result = page.getByRole('status')
+				await expect(result).toContainText(/^(Valid|Geldig)/, {
+					timeout: 30_000,
+				})
+				await expect(result).toContainText(
+					/exactly the document that was sealed|precies het document dat is gewaarmerkt/,
+				)
+				// The page offers no download of the document.
+				await expect(
+					page.locator('a[download], a[href$=".pdf"]'),
+				).toHaveCount(0)
+			},
+		)
 
 		// Only the code and the locally computed hash left the browser.
 		expect(sent).toHaveLength(1)
 		expect(JSON.parse(sent[0])).toEqual({ code, sha256: sha256(bytes) })
 		expect(sent[0]).not.toContain('%PDF')
 
-		const verdict = await verifyAnonymously(baseURL!, browser, code, sha256(bytes))
+		const verdict = await verifyAnonymously(
+			baseURL!,
+			browser,
+			code,
+			sha256(bytes),
+		)
 		expect(verdict.status).toBe('valid')
 		expect(verdict.documentName).toBe(sealed.fileName)
 		expect(verdict.sealedAt).toBe(sealed.waarmerk.sealedAt)
 		expect(verdict.certificateExpired).toBe(false)
 	})
 
-	test('a copy changed after sealing reads hash-mismatch, never valid', async ({ baseURL, browser, request }) => {
+	test('a copy changed after sealing reads hash-mismatch, never valid', async ({
+		baseURL,
+		browser,
+		request,
+	}) => {
 		await requireCertificate(request)
 		const { sealed, bytes } = await sealFresh(request, 'tampered')
 		const code = String(sealed.waarmerk.verificationCode)
@@ -499,37 +655,64 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 		tampered[index] = tampered[index] === 0x41 ? 0x42 : 0x41
 		expect(sha256(tampered)).not.toBe(sha256(bytes))
 
-		const verdict = await verifyAnonymously(baseURL!, browser, code, sha256(tampered))
+		const verdict = await verifyAnonymously(
+			baseURL!,
+			browser,
+			code,
+			sha256(tampered),
+		)
 		expect(verdict.status).toBe('hash-mismatch')
 		expect(verdict.organisation, 'a non-valid answer names nothing').toBeNull()
 
 		await onVerifyPage(baseURL!, browser, code, tampered, async (page) => {
 			const result = page.getByRole('status')
-			await expect(result).toContainText(/Not the sealed document|Niet het gewaarmerkte document/, { timeout: 30_000 })
+			await expect(result).toContainText(
+				/Not the sealed document|Niet het gewaarmerkte document/,
+				{ timeout: 30_000 },
+			)
 			await expect(result).not.toContainText(/^(Valid|Geldig)\b/)
 		})
 	})
 
-	test('a revoked seal reads revoked for the unmodified copy, and the page shows date and reason', async ({ baseURL, browser, request }) => {
+	test('a revoked seal reads revoked for the unmodified copy, and the page shows date and reason', async ({
+		baseURL,
+		browser,
+		request,
+	}) => {
 		await requireCertificate(request)
 		const { sealed, bytes } = await sealFresh(request, 'revoked')
 		const code = String(sealed.waarmerk.verificationCode)
 		const reason = 'document withdrawn after objection'
 
-		const revoked = await request.post(`${WAARMERK_API}/${sealed.waarmerk.uuid}/revoke`, { headers: OCS, data: { reason } })
+		const revoked = await request.post(
+			`${WAARMERK_API}/${sealed.waarmerk.uuid}/revoke`,
+			{ headers: OCS, data: { reason } },
+		)
 		expect(revoked.status(), await revoked.text()).toBe(200)
 		const record = await revoked.json()
 		expect(record.status).toBe('revoked')
 		expect(record.revocationReason).toBe(reason)
-		expect(record.documentHash, 'revocation leaves the evidence fields alone').toBe(sealed.waarmerk.documentHash)
+		expect(
+			record.documentHash,
+			'revocation leaves the evidence fields alone',
+		).toBe(sealed.waarmerk.documentHash)
 
-		const verdict = await verifyAnonymously(baseURL!, browser, code, sha256(bytes))
+		const verdict = await verifyAnonymously(
+			baseURL!,
+			browser,
+			code,
+			sha256(bytes),
+		)
 		expect(verdict.status).toBe('revoked')
 		expect(verdict.revocationReason).toBe(reason)
 		expect(verdict.revokedAt).toBe(record.revokedAt)
 
 		await onVerifyPage(baseURL!, browser, code, null, async (page) => {
-			await expect(page.getByRole('heading', { name: /This waarmerk has been revoked|Dit waarmerk is ingetrokken/ })).toBeVisible()
+			await expect(
+				page.getByRole('heading', {
+					name: /This waarmerk has been revoked|Dit waarmerk is ingetrokken/,
+				}),
+			).toBeVisible()
 			const facts = page.locator('.waarmerk-verify__facts')
 			await expect(facts).toContainText(/Revoked on|Ingetrokken op/)
 			await expect(facts).toContainText(String(record.revokedAt))
@@ -540,11 +723,19 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 		})
 
 		// Revocation is irreversible: a second revoke is refused.
-		const again = await request.post(`${WAARMERK_API}/${sealed.waarmerk.uuid}/revoke`, { headers: OCS, data: { reason: 'again' } })
+		const again = await request.post(
+			`${WAARMERK_API}/${sealed.waarmerk.uuid}/revoke`,
+			{ headers: OCS, data: { reason: 'again' } },
+		)
 		expect(again.status()).toBe(409)
 	})
 
-	test('the sender downloads one sealed evidence document for a request three signers signed', async ({ baseURL, browser, page, request }) => {
+	test('the sender downloads one sealed evidence document for a request three signers signed', async ({
+		baseURL,
+		browser,
+		page,
+		request,
+	}) => {
 		await requireCertificate(request)
 
 		const name = `${RUN}-evidence.pdf`
@@ -556,7 +747,11 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 				documentName: name,
 				signatureLevel: 'SES',
 				signingMode: 'sequential',
-				signers: [1, 2, 3].map((order) => ({ userId: USER, displayName: `${USER} ${order}`, order })),
+				signers: [1, 2, 3].map((order) => ({
+					userId: USER,
+					displayName: `${USER} ${order}`,
+					order,
+				})),
 			},
 		})
 		expect(created.status(), await created.text()).toBe(201)
@@ -567,15 +762,25 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 		expect(signerIds).toHaveLength(3)
 
 		for (const signerId of signerIds) {
-			const signed = await request.post(`${API}/signing/requests/${id}/sign`, { headers: OCS, data: { signerId } })
-			expect(signed.status(), `sign as ${signerId}: ${await signed.text()}`).toBeLessThan(300)
+			const signed = await request.post(`${API}/signing/requests/${id}/sign`, {
+				headers: OCS,
+				data: { signerId },
+			})
+			expect(
+				signed.status(),
+				`sign as ${signerId}: ${await signed.text()}`,
+			).toBeLessThan(300)
 		}
-		const after = await (await request.get(`${API}/signing/requests/${id}`, { headers: OCS })).json()
+		const after = await (
+			await request.get(`${API}/signing/requests/${id}`, { headers: OCS })
+		).json()
 		expect(after.status).toBe('COMPLETED')
 
 		// The signing request page offers the download on its evidence card.
 		await go(page, `signing/${id}`)
-		const link = page.getByRole('link', { name: /Download evidence document \(pdf\)|Bewijsdocument downloaden \(pdf\)/ })
+		const link = page.getByRole('link', {
+			name: /Download evidence document \(pdf\)|Bewijsdocument downloaden \(pdf\)/,
+		})
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		const href = String(await link.getAttribute('href'))
 		expect(href).toContain(`/api/signing/${id}/evidence`)
@@ -587,18 +792,31 @@ test.describe('document waarmerk: seal, verify, revoke', () => {
 		expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-')
 
 		// The evidence document carries a signing-evidence waarmerk that verifies as valid.
-		const seals = (await (await request.get(WAARMERK_API, { headers: OCS })).json()).results as Array<Record<string, any>>
+		const seals = (
+			await (await request.get(WAARMERK_API, { headers: OCS })).json()
+		).results as Array<Record<string, any>>
 		const seal = seals.find((s) => s.documentHash === sha256(pdf))
-		expect(seal, 'a waarmerk record holds the hash of the downloaded evidence document').toBeTruthy()
+		expect(
+			seal,
+			'a waarmerk record holds the hash of the downloaded evidence document',
+		).toBeTruthy()
 		expect(seal!.sealType).toBe('signing-evidence')
 
-		const verdict = await verifyAnonymously(baseURL!, browser, String(seal!.verificationCode), sha256(pdf))
+		const verdict = await verifyAnonymously(
+			baseURL!,
+			browser,
+			String(seal!.verificationCode),
+			sha256(pdf),
+		)
 		expect(verdict.status).toBe('valid')
 		expect(verdict.sealType).toBe('signing-evidence')
 
 		// Each of the three signer records is signed, so the evidence covers three signers.
 		for (const signerId of signerIds) {
-			const signer = await request.get(`${OR_API}/objects/filinq/signerRecord/${signerId}`, { headers: OCS })
+			const signer = await request.get(
+				`${OR_API}/objects/filinq/signerRecord/${signerId}`,
+				{ headers: OCS },
+			)
 			expect(signer.ok(), `signer record ${signerId}`).toBeTruthy()
 			expect((await signer.json()).status).toBe('SIGNED')
 		}

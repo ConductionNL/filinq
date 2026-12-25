@@ -271,15 +271,12 @@
 			"filePath": "/DocuDesk/Dos/f.pdf",
 			"entities": [
 				{
-					"type": "PERSON_NAME",
-					"value": "Jan",
-					"confidence": 0.9,
+					"type": "PERSON",
+					"value": null,
+					"confidence": null,
 					"entityId": 1,
 					"count": 2,
-					"bases": [
-						"a",
-						"b"
-					],
+					"bases": [],
 					"placeholder": "[PERSON: 1]",
 					"_resolveError": null
 				},
@@ -301,7 +298,7 @@
 					"count": 1,
 					"bases": [],
 					"placeholder": "[LOCATION: 3]",
-					"_resolveError": "Entity no longer exists"
+					"_resolveError": null
 				},
 				{
 					"type": "IBAN",
@@ -311,7 +308,7 @@
 					"count": 1,
 					"bases": [],
 					"placeholder": "[IBAN: 4]",
-					"_resolveError": "no access"
+					"_resolveError": null
 				},
 				{
 					"type": "PHONE",
@@ -321,12 +318,12 @@
 					"count": 1,
 					"bases": [],
 					"placeholder": "[PHONE: 5]",
-					"_resolveError": "network"
+					"_resolveError": null
 				},
 				{
 					"type": "PERSON",
-					"value": "Jan",
-					"confidence": 0,
+					"value": null,
+					"confidence": null,
 					"entityId": 6,
 					"count": 1,
 					"bases": [],
@@ -376,41 +373,6 @@
 					"mimeType": "application/pdf",
 					"fileName": "f.pdf"
 				}
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/1",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/2",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/3",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/4",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/5",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/6",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/7",
-				null
 			]
 		]
 	},
@@ -426,15 +388,12 @@
 			"filePath": "/DocuDesk/Dos/f.pdf",
 			"entities": [
 				{
-					"type": "PERSON_NAME",
-					"value": "Jan",
-					"confidence": 0.9,
+					"type": "PERSON",
+					"value": null,
+					"confidence": null,
 					"entityId": 1,
 					"count": 2,
-					"bases": [
-						"a",
-						"b"
-					],
+					"bases": [],
 					"placeholder": "[PERSON: 1]",
 					"_resolveError": null
 				},
@@ -456,7 +415,7 @@
 					"count": 1,
 					"bases": [],
 					"placeholder": "[LOCATION: 3]",
-					"_resolveError": "Entity no longer exists"
+					"_resolveError": null
 				},
 				{
 					"type": "IBAN",
@@ -466,7 +425,7 @@
 					"count": 1,
 					"bases": [],
 					"placeholder": "[IBAN: 4]",
-					"_resolveError": "no access"
+					"_resolveError": null
 				},
 				{
 					"type": "PHONE",
@@ -476,12 +435,12 @@
 					"count": 1,
 					"bases": [],
 					"placeholder": "[PHONE: 5]",
-					"_resolveError": "network"
+					"_resolveError": null
 				},
 				{
 					"type": "PERSON",
-					"value": "Jan",
-					"confidence": 0,
+					"value": null,
+					"confidence": null,
 					"entityId": 6,
 					"count": 1,
 					"bases": [],
@@ -534,38 +493,12 @@
 			],
 			[
 				"GET",
-				"/index.php/apps/openregister/api/entities/1",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/2",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/3",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/4",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/5",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/6",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/7",
-				null
+				"/index.php/apps/openregister/api/entity-relations",
+				{
+					"params": {
+						"fileId": 40
+					}
+				}
 			]
 		]
 	},
@@ -581,15 +514,12 @@
 			"filePath": "/DocuDesk/Dos/f.pdf",
 			"entities": [
 				{
-					"type": "PERSON_NAME",
-					"value": "Jan",
-					"confidence": 0.9,
+					"type": "PERSON",
+					"value": null,
+					"confidence": null,
 					"entityId": 1,
 					"count": 2,
-					"bases": [
-						"a",
-						"b"
-					],
+					"bases": [],
 					"placeholder": "[PERSON: 1]",
 					"_resolveError": null
 				},
@@ -611,7 +541,7 @@
 					"count": 1,
 					"bases": [],
 					"placeholder": "[LOCATION: 3]",
-					"_resolveError": "Entity no longer exists"
+					"_resolveError": null
 				},
 				{
 					"type": "IBAN",
@@ -621,7 +551,7 @@
 					"count": 1,
 					"bases": [],
 					"placeholder": "[IBAN: 4]",
-					"_resolveError": "no access"
+					"_resolveError": null
 				},
 				{
 					"type": "PHONE",
@@ -631,12 +561,12 @@
 					"count": 1,
 					"bases": [],
 					"placeholder": "[PHONE: 5]",
-					"_resolveError": "network"
+					"_resolveError": null
 				},
 				{
 					"type": "PERSON",
-					"value": "Jan",
-					"confidence": 0,
+					"value": null,
+					"confidence": null,
 					"entityId": 6,
 					"count": 1,
 					"bases": [],
@@ -686,41 +616,6 @@
 					"mimeType": "application/pdf",
 					"fileName": "f.pdf"
 				}
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/1",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/2",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/3",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/4",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/5",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/6",
-				null
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/7",
-				null
 			]
 		]
 	},
@@ -736,15 +631,12 @@
 			"filePath": "/DocuDesk/Dos/f.pdf",
 			"entities": [
 				{
-					"type": "PERSON_NAME",
-					"value": "Jan",
-					"confidence": 0.9,
+					"type": "PERSON",
+					"value": null,
+					"confidence": null,
 					"entityId": 1,
 					"count": 2,
-					"bases": [
-						"a",
-						"b"
-					],
+					"bases": [],
 					"placeholder": "[PERSON: 1]",
 					"_resolveError": null
 				}
@@ -781,11 +673,6 @@
 					"mimeType": "application/pdf",
 					"fileName": "f.pdf"
 				}
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/1",
-				null
 			]
 		]
 	},
@@ -802,8 +689,8 @@
 			"entities": [
 				{
 					"type": "PERSON",
-					"value": "",
-					"confidence": 0,
+					"value": null,
+					"confidence": null,
 					"entityId": 8,
 					"count": 2,
 					"bases": [],
@@ -843,11 +730,6 @@
 					"mimeType": "application/pdf",
 					"fileName": "f.pdf"
 				}
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/8",
-				null
 			]
 		]
 	},
@@ -910,15 +792,12 @@
 			"filePath": "/DocuDesk/Dos/f.pdf",
 			"entities": [
 				{
-					"type": "PERSON_NAME",
-					"value": "Jan",
-					"confidence": 0.9,
+					"type": "PERSON",
+					"value": null,
+					"confidence": null,
 					"entityId": 1,
 					"count": 1,
-					"bases": [
-						"a",
-						"b"
-					],
+					"bases": [],
 					"placeholder": "[PERSON: 1]",
 					"_resolveError": null
 				}
@@ -955,11 +834,6 @@
 					"mimeType": "application/pdf",
 					"fileName": "f.pdf"
 				}
-			],
-			[
-				"GET",
-				"/index.php/apps/openregister/api/entities/1",
-				null
 			]
 		]
 	},

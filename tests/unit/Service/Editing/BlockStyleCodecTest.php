@@ -299,7 +299,7 @@ class BlockStyleCodecTest extends TestCase {
 	 */
 	public function testOdfListIsRefusedByNameRatherThanSilentlyIgnored(): void {
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessageMatches('/list.*not supported on \.odt.*text:list/s');
+		$this->expectExceptionMessageMatches('/list.*not supported on \.odt.*text:list.*Every other style key works on \.odt/s');
 
 		$this->codec->applyStyle(
 			markup: '<text:p>Text</text:p>',

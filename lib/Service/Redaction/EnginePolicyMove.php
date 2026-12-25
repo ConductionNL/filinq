@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Redaction;
 
+use OCA\Filinq\Kernel\Contracts\EnginePolicyMoveInterface;
 use OCA\Filinq\Service\WooProfileService;
 
 /**
@@ -37,7 +38,7 @@ use OCA\Filinq\Service\WooProfileService;
  *
  * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
  */
-class EnginePolicyMove {
+class EnginePolicyMove implements EnginePolicyMoveInterface {
 
 	/**
 	 * The profile was created in OpenRegister by this call.

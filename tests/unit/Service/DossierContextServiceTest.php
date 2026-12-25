@@ -245,6 +245,28 @@ class DossierContextServiceTest extends TestCase {
 	}//end testMembershipIsAUnionAndNeverListsAFileTwice()
 
 	/**
+	 * A dossier without `documents` lists the files of its home folder alone.
+	 *
+	 * @return void
+	 */
+	public function testMembershipWithoutDocumentsIsTheHomeFolderAlone(): void {
+		$first  = $this->node(41, 'report.pdf');
+		$second = $this->node(43, 'minutes.pdf');
+		$this->serveById([41 => $first, 43 => $second]);
+
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getDirectoryListing')->willReturn([$first, $second]);
+		$this->repository->method('resolveDossierFolder')->willReturn($folder);
+
+		$members = $this->service->members((object)[], ['@self' => ['folder' => 1]]);
+
+		$this->assertSame([41, 43], array_column($members['documents'], 'id'));
+		$this->assertSame(0, $members['missing']);
+		$this->assertSame([false, false], array_column($members['documents'], 'referenced'));
+
+	}//end testMembershipWithoutDocumentsIsTheHomeFolderAlone()
+
+	/**
 	 * 🔴 A REFERENCE THE CALLER CANNOT RESOLVE IS SHOWN, NOT DROPPED, and it
 	 * is counted separately so the total cannot hide it.
 	 *

@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\Filinq\Service\ObjectBoundMailTarget
  * @uses \OCA\Filinq\Service\ObjectBoundMessage
  * @uses \OCA\Filinq\Service\Signing\RecipientRole
+ * @uses \OCA\Filinq\Service\Signing\PortalAddress
  *
  * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
  * @spec openspec/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign

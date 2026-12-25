@@ -34,6 +34,7 @@ use RuntimeException;
  * Tests for PseudonymRestoreService's failure branches.
  *
  * @covers \OCA\Filinq\Service\Pseudonymisation\PseudonymRestoreService
+ * @uses \OCA\Filinq\Exception\PseudonymRestoreRefusedException
  */
 class PseudonymRestoreServiceEdgesTest extends TestCase {
 

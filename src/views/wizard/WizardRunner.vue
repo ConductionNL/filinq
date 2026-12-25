@@ -218,7 +218,11 @@ draft to continue from Drafts (generate-draft-and-attended-edit). Started from a
 						:disabled="openingDraft || generating || missing.length > 0"
 						data-testid="wizard-open-for-editing"
 						@click="openForEditing">
-						{{ openingDraft ? t('filinq', 'Opening…') : t('filinq', 'Open for editing') }}
+						{{
+							openingDraft
+								? t('filinq', 'Opening…')
+								: t('filinq', 'Open for editing')
+						}}
 					</NcButton>
 					<NcButton
 						variant="tertiary"
@@ -469,13 +473,24 @@ export default {
 		async resumeDraft(id) {
 			const result = await loadDraft(id)
 			if (!result.ok || result.data?.stage !== 'answering') {
-				showError(t('filinq', 'The saved answers could not be found. The wizard starts again.'))
+				showError(
+					t(
+						'filinq',
+						'The saved answers could not be found. The wizard starts again.',
+					),
+				)
 				return
 			}
 			this.draft = result.data
 			const saved = result.data.wizardAnswers
-			this.answers = saved && typeof saved === 'object' && !Array.isArray(saved) ? { ...saved } : {}
-			this.step = Math.max(0, Math.min(Number(result.data.wizardStep) || 0, this.steps.length))
+			this.answers =
+				saved && typeof saved === 'object' && !Array.isArray(saved)
+					? { ...saved }
+					: {}
+			this.step = Math.max(
+				0,
+				Math.min(Number(result.data.wizardStep) || 0, this.steps.length),
+			)
 			if (result.data.format) {
 				this.format = String(result.data.format)
 			}
@@ -533,13 +548,22 @@ export default {
 			if (!result.ok) {
 				showError(
 					result.status === 409
-						? t('filinq', 'This template has a plain-language version. Generate it directly.')
-						: t('filinq', 'The document could not be opened for editing.'),
+						? t(
+								'filinq',
+								'This template has a plain-language version. Generate it directly.',
+							)
+						: t(
+								'filinq',
+								'The document could not be opened for editing.',
+							),
 				)
 				return
 			}
 			await this.dropSavedRun()
-			this.$router.push({ name: 'DraftEditor', params: { id: String(result.data?.id || '') } })
+			this.$router.push({
+				name: 'DraftEditor',
+				params: { id: String(result.data?.id || '') },
+			})
 		},
 
 		/**

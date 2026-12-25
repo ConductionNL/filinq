@@ -35,7 +35,7 @@
 
 import type { APIRequestContext } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { expect, request as pwRequest, test } from '@playwright/test'
 import {
 	appUrl,
 	dismissOverlays,
@@ -307,10 +307,15 @@ test('An editor makes a heading bold, saves, and the template keeps the change a
 		name: `${TEST_PREFIX}-bold-heading`,
 		content: ORIGINAL,
 	})
-	expect((await versions(req, token, tmpl.id)).results, 'a fresh template has no history').toHaveLength(0)
+	expect(
+		(await versions(req, token, tmpl.id)).results,
+		'a fresh template has no history',
+	).toHaveLength(0)
 
 	// The detail page hydrates from the route since the Templates index links to it.
-	await page.goto(await appUrl(page, `templates/${tmpl.id}`), { waitUntil: 'domcontentloaded' })
+	await page.goto(await appUrl(page, `templates/${tmpl.id}`), {
+		waitUntil: 'domcontentloaded',
+	})
 	await waitForAppReady(page)
 	await dismissOverlays(page)
 	const detail = page.locator('.template-detail')
@@ -319,11 +324,16 @@ test('An editor makes a heading bold, saves, and the template keeps the change a
 
 	// Select the heading's text and press Bold in the toolbar.
 	await surface.locator('h1').click({ clickCount: 3 })
-	await detail.getByRole('toolbar').getByRole('button', { name: 'Bold', exact: true }).click()
+	await detail
+		.getByRole('toolbar')
+		.getByRole('button', { name: 'Bold', exact: true })
+		.click()
 	await expect(surface.locator('h1').locator('b, strong')).toHaveText(HEADING)
 
 	const saved = page.waitForResponse(
-		(r) => r.request().method() === 'PUT' && r.url().includes(`/api/templates/${tmpl.id}`),
+		(r) =>
+			r.request().method() === 'PUT'
+			&& r.url().includes(`/api/templates/${tmpl.id}`),
 	)
 	await detail.getByRole('button', { name: 'Save', exact: true }).click()
 	expect((await saved).status()).toBe(200)
@@ -331,7 +341,9 @@ test('An editor makes a heading bold, saves, and the template keeps the change a
 	// The template's content holds the change …
 	const reread = await getTemplate(req, token, tmpl.id)
 	expect(reread.status).toBe(200)
-	expect(String(reread.body.content)).toMatch(new RegExp(`<h1>\\s*<(b|strong)>${HEADING}</(b|strong)>\\s*</h1>`))
+	expect(String(reread.body.content)).toMatch(
+		new RegExp(`<h1>\\s*<(b|strong)>${HEADING}</(b|strong)>\\s*</h1>`),
+	)
 	expect(String(reread.body.content)).toContain('Dear {{name}}.')
 
 	// … and a new version is kept: the state before the save.
@@ -340,10 +352,100 @@ test('An editor makes a heading bold, saves, and the template keeps the change a
 	expect(history.results[0].content).toBe(ORIGINAL)
 
 	// The editor shows that version on its Versions tab.
-	await page.goto(await appUrl(page, `templates/${tmpl.id}`), { waitUntil: 'domcontentloaded' })
+	await page.goto(await appUrl(page, `templates/${tmpl.id}`), {
+		waitUntil: 'domcontentloaded',
+	})
 	await waitForAppReady(page)
 	await detail.getByRole('button', { name: 'Versions', exact: true }).click()
-	await expect(detail.locator('.template-detail__versions-table tbody tr')).toHaveCount(1)
+	await expect(
+		detail.locator('.template-detail__versions-table tbody tr'),
+	).toHaveCount(1)
 
 	await deleteTemplate(req, token, tmpl.id)
+})
+
+// @e2e openspec/specs/template-management/spec.md#a-locked-template-cannot-be-saved
+//
+// GIVEN another user holds the template's edit lock: a second, run-stamped user
+// is created through the OCS provisioning API and takes the lock through
+// `POST api/templates/{id}/lock` with its own credentials.
+// WHEN the admin opens the template, THEN the header reads "Locked by <user>"
+// and the Save button is disabled; the editor is read-only, so nothing the
+// admin could type reaches the template.
+test('A template locked by another user opens with "Locked by" and a disabled Save button', async ({
+	page,
+	baseURL,
+}) => {
+	const token = await harvestToken(page)
+	const req = page.request
+	const OCS = { 'OCS-APIRequest': 'true' }
+	const other = {
+		userid: `${TEST_PREFIX}-lockholder`,
+		password: 'Pw-lock-2026!Strong#e2e',
+	}
+
+	const made = await req.post('/ocs/v1.php/cloud/users', {
+		headers: OCS,
+		form: { userid: other.userid, password: other.password },
+	})
+	expect(made.ok(), `create ${other.userid} -> ${made.status()}`).toBeTruthy()
+	// Taking the lock writes the template, which OpenRegister allows only to a
+	// user who may update the template schema: an administrator.
+	const grouped = await req.post(
+		`/ocs/v1.php/cloud/users/${other.userid}/groups`,
+		{
+			headers: OCS,
+			form: { groupid: 'admin' },
+		},
+	)
+	expect(
+		grouped.ok(),
+		`add ${other.userid} to admin -> ${grouped.status()}`,
+	).toBeTruthy()
+
+	const tmpl = await createTemplate(req, token, {
+		name: `${TEST_PREFIX}-locked`,
+		content: '<h1>Locked heading</h1><p>Body for {{name}}.</p>',
+	})
+
+	try {
+		const holder = await pwRequest.newContext({
+			baseURL: baseURL ?? undefined,
+			// Not the admin's saved session: the holder is a different user.
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: {
+				username: other.userid,
+				password: other.password,
+				send: 'always',
+			},
+			extraHTTPHeaders: { ...OCS, Accept: 'application/json' },
+		})
+		const locked = await holder.post(`${API}/templates/${tmpl.id}/lock`)
+		expect(
+			locked.status(),
+			`the other user takes the lock: ${await locked.text()}`,
+		).toBe(200)
+		expect((await locked.json()).lockedBy, await locked.text()).toBe(
+			other.userid,
+		)
+		await holder.dispose()
+
+		await page.goto(await appUrl(page, `templates/${tmpl.id}`), {
+			waitUntil: 'domcontentloaded',
+		})
+		await waitForAppReady(page)
+		await dismissOverlays(page)
+
+		const detail = page.locator('.template-detail')
+		await expect(detail.locator('.template-detail__lock-warning')).toHaveText(
+			`Locked by ${other.userid}`,
+			{ timeout: 30_000 },
+		)
+		await expect(
+			detail.getByRole('button', { name: 'Save', exact: true }),
+		).toBeDisabled()
+	} finally {
+		await deleteTemplate(req, token, tmpl.id)
+		await req.delete(`/ocs/v1.php/cloud/users/${other.userid}`, { headers: OCS })
+	}
 })

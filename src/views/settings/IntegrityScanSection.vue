@@ -18,15 +18,29 @@
 			</p>
 			<template v-else>
 				<p class="integrity-scan__time">
-					{{ t('filinq', 'Last check: {time}', { time: formatTime(run.startedAt) }) }}
+					{{
+						t('filinq', 'Last check: {time}', {
+							time: formatTime(run.startedAt),
+						})
+					}}
 					·
-					{{ n('filinq', '%n record checked', '%n records checked', run.checked || 0) }}
+					{{
+						n(
+							'filinq',
+							'%n record checked',
+							'%n records checked',
+							run.checked || 0,
+						)
+					}}
 				</p>
 				<ul class="integrity-scan__counts">
 					<li
 						v-for="count in counts"
 						:key="count.kind"
-						class="integrity-scan__count" :class="[{ 'integrity-scan__count--found': count.value > 0 }]">
+						class="integrity-scan__count"
+						:class="[
+							{ 'integrity-scan__count--found': count.value > 0 },
+						]">
 						{{ count.label }}
 					</li>
 				</ul>
@@ -35,9 +49,13 @@
 						v-for="(finding, index) in findings"
 						:key="index"
 						class="integrity-scan__finding">
-						<span class="integrity-scan__kind">{{ kindLabel(finding.kind) }}</span>
+						<span class="integrity-scan__kind">{{
+							kindLabel(finding.kind)
+						}}</span>
 						<a :href="recordLink(finding)">{{ findingName(finding) }}</a>
-						<span class="integrity-scan__file">{{ t('filinq', 'File {fileId}', { fileId: finding.fileId }) }}</span>
+						<span class="integrity-scan__file">{{
+							t('filinq', 'File {fileId}', { fileId: finding.fileId })
+						}}</span>
 					</li>
 				</ul>
 			</template>
@@ -95,9 +113,36 @@ export default {
 		counts() {
 			const run = this.run || {}
 			return [
-				{ kind: 'missing', value: run.missing || 0, label: n('filinq', '%n missing file', '%n missing files', run.missing || 0) },
-				{ kind: 'changed', value: run.changed || 0, label: n('filinq', '%n changed file', '%n changed files', run.changed || 0) },
-				{ kind: 'orphaned', value: run.orphaned || 0, label: n('filinq', '%n orphaned file', '%n orphaned files', run.orphaned || 0) },
+				{
+					kind: 'missing',
+					value: run.missing || 0,
+					label: n(
+						'filinq',
+						'%n missing file',
+						'%n missing files',
+						run.missing || 0,
+					),
+				},
+				{
+					kind: 'changed',
+					value: run.changed || 0,
+					label: n(
+						'filinq',
+						'%n changed file',
+						'%n changed files',
+						run.changed || 0,
+					),
+				},
+				{
+					kind: 'orphaned',
+					value: run.orphaned || 0,
+					label: n(
+						'filinq',
+						'%n orphaned file',
+						'%n orphaned files',
+						run.orphaned || 0,
+					),
+				},
 			]
 		},
 
@@ -169,11 +214,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-20-whole-collection-integrity-scan/tasks.md#task-3-the-admin-section-reads-and-starts-a-scan
 		 */
 		kindLabel(kind) {
-			return {
-				missing: t('filinq', 'Missing'),
-				changed: t('filinq', 'Changed'),
-				orphaned: t('filinq', 'Orphaned'),
-			}[kind] || kind
+			return (
+				{
+					missing: t('filinq', 'Missing'),
+					changed: t('filinq', 'Changed'),
+					orphaned: t('filinq', 'Orphaned'),
+				}[kind] || kind
+			)
 		},
 
 		/**
@@ -214,7 +261,9 @@ export default {
 		 */
 		formatTime(value) {
 			const date = new Date(value)
-			return Number.isNaN(date.getTime()) ? String(value || '') : date.toLocaleString()
+			return Number.isNaN(date.getTime())
+				? String(value || '')
+				: date.toLocaleString()
 		},
 	},
 }

@@ -91,12 +91,18 @@ export function isUncertain(entity, certainFrom) {
 export function decidedUncertainRelationIds(entities, certainFrom) {
 	const ids = []
 	for (const entity of Array.isArray(entities) ? entities : []) {
-		if (entity?._explicitDecision !== true || !isUncertain(entity, certainFrom)) {
+		if (
+			entity?._explicitDecision !== true
+			|| !isUncertain(entity, certainFrom)
+		) {
 			continue
 		}
-		const relationIds = Array.isArray(entity.relationIds) && entity.relationIds.length > 0
-			? entity.relationIds
-			: (entity.relationId !== null && entity.relationId !== undefined ? [entity.relationId] : [])
+		const relationIds =
+			Array.isArray(entity.relationIds) && entity.relationIds.length > 0
+				? entity.relationIds
+				: entity.relationId !== null && entity.relationId !== undefined
+					? [entity.relationId]
+					: []
 		ids.push(...relationIds.map(Number))
 	}
 	return ids
@@ -113,9 +119,14 @@ export function decidedUncertainRelationIds(entities, certainFrom) {
 export function findingValues(entities, findings) {
 	const values = []
 	for (const finding of Array.isArray(findings) ? findings : []) {
-		const entity = (Array.isArray(entities) ? entities : []).find((e) =>
-			(Array.isArray(e?.relationIds) && e.relationIds.map(Number).includes(Number(finding.relationId)))
-			|| Number(e?.relationId) === Number(finding.relationId))
+		const entity = (Array.isArray(entities) ? entities : []).find(
+			(e) =>
+				(Array.isArray(e?.relationIds)
+					&& e.relationIds
+						.map(Number)
+						.includes(Number(finding.relationId)))
+				|| Number(e?.relationId) === Number(finding.relationId),
+		)
 		const value = entity ? String(entity.value ?? '') : '#' + finding.relationId
 		if (!values.includes(value)) {
 			values.push(value)
@@ -134,7 +145,12 @@ export function findingValues(entities, findings) {
  * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.1
  */
 export function renditionPane(original, rendition) {
-	if (!rendition || rendition.kind !== 'converted' || !rendition.fileName || !original?.path) {
+	if (
+		!rendition
+		|| rendition.kind !== 'converted'
+		|| !rendition.fileName
+		|| !original?.path
+	) {
 		return original
 	}
 	const folder = original.path.slice(0, original.path.lastIndexOf('/'))
@@ -196,7 +212,10 @@ export function policyBadges(entity) {
 				kind: 'prohibition',
 				ruleId: String(prohibition.ruleId),
 				ruleName: prohibition.ruleName || '',
-				route: { name: 'Prohibitions', query: { rule: String(prohibition.ruleId) } },
+				route: {
+					name: 'Prohibitions',
+					query: { rule: String(prohibition.ruleId) },
+				},
 			},
 		]
 	}
@@ -207,7 +226,10 @@ export function policyBadges(entity) {
 				kind: 'standingConsent',
 				ruleId: String(consent.ruleId),
 				ruleName: consent.ruleName || '',
-				route: { name: 'StandingConsents', query: { rule: String(consent.ruleId) } },
+				route: {
+					name: 'StandingConsents',
+					query: { rule: String(consent.ruleId) },
+				},
 			},
 		]
 	}
@@ -240,7 +262,10 @@ export function basesAreProposed(entity, mapping = null) {
 		return true
 	}
 	const proposed = proposedBasesFor(mapping, entity.type)
-	return proposed.length === bases.length && proposed.every((slug) => bases.includes(slug))
+	return (
+		proposed.length === bases.length
+		&& proposed.every((slug) => bases.includes(slug))
+	)
 }
 
 /**
@@ -277,7 +302,8 @@ export function selectedTextIn(selection, pane) {
 	if (!selection || !pane) {
 		return ''
 	}
-	const inside = (node) => !!node && typeof pane.contains === 'function' && pane.contains(node)
+	const inside = (node) =>
+		!!node && typeof pane.contains === 'function' && pane.contains(node)
 	if (!inside(selection.anchorNode) || !inside(selection.focusNode)) {
 		return ''
 	}
@@ -313,7 +339,8 @@ export function anonymizedFileOf(link) {
 	if (!link || !link.anonymizedFileId) {
 		return null
 	}
-	const fileName = link.anonymizedFileName || link.anonymizedFilePath?.split('/').pop() || ''
+	const fileName =
+		link.anonymizedFileName || link.anonymizedFilePath?.split('/').pop() || ''
 	return {
 		fileName,
 		// The link stores no MIME type; the viewers are picked by file name.
@@ -336,7 +363,10 @@ export async function fetchAnonymizationLink(fileId) {
 			{ params: { sourceFileId: fileId } },
 		)
 		const results = response.data?.results || []
-		return results.find((row) => Number(row.sourceFileId) === Number(fileId)) || null
+		return (
+			results.find((row) => Number(row.sourceFileId) === Number(fileId))
+			|| null
+		)
 	} catch {
 		return null
 	}

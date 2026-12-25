@@ -107,7 +107,9 @@
 						:clearable="false"
 						label="label"
 						:reduce="(option) => option.id"
-						@update:modelValue="setting(index, { validation: $event })" />
+						@update:modelValue="
+							setting(index, { validation: $event })
+						" />
 				</div>
 				<NcButton
 					variant="tertiary"

@@ -20,11 +20,22 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), put: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-jest.mock('@nextcloud/vue', () => ({ NcButton: {}, NcSelect: {}, NcTextArea: {}, NcTextField: {} }))
-jest.mock('@conduction/nextcloud-vue', () => ({ CnPageHeader: {}, CnSettingsSection: {} }))
+jest.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcSelect: {},
+	NcTextArea: {},
+	NcTextField: {},
+}))
+jest.mock('@conduction/nextcloud-vue', () => ({
+	CnPageHeader: {},
+	CnSettingsSection: {},
+}))
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -38,7 +49,14 @@ const ORG = { uuid: '11111111-1111-4111-8111-111111111111', name: 'Demostad' }
 function answers(view) {
 	axios.get.mockImplementation((url) => {
 		if (url.includes('/openregister/')) {
-			return Promise.resolve({ data: { results: [{ '@self': { id: 'h-1' }, name: 'Demostad blauw' }, { id: 'h-2' }] } })
+			return Promise.resolve({
+				data: {
+					results: [
+						{ '@self': { id: 'h-1' }, name: 'Demostad blauw' },
+						{ id: 'h-2' },
+					],
+				},
+			})
 		}
 		return Promise.resolve({ data: view })
 	})
@@ -75,26 +93,56 @@ test('an editor sees the stored overrides and the organisation huisstijl options
 	answers({
 		organisation: ORG,
 		canEdit: true,
-		settings: { uuid: 's-1', name: 'Demostad', consentPeriodDays: 42, anonymizationProfile: { anonymize: ['PERSON'], keepVisible: ['DATE'] }, defaultHuisstijl: 'h-1', notes: null },
+		settings: {
+			uuid: 's-1',
+			name: 'Demostad',
+			consentPeriodDays: 42,
+			anonymizationProfile: { anonymize: ['PERSON'], keepVisible: ['DATE'] },
+			defaultHuisstijl: 'h-1',
+			notes: null,
+		},
 		instanceDefaults: { consentPeriodDays: 28 },
 	})
 
 	const page = await render()
 
-	expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/organisation-settings')
+	expect(axios.get).toHaveBeenCalledWith(
+		'/index.php/apps/filinq/api/organisation-settings',
+	)
 	expect(page.vm.organisationLabel).toBe('Demostad')
-	expect(page.vm.form).toEqual({ name: 'Demostad', consentPeriodDays: '42', anonymize: ['PERSON'], keepVisible: ['DATE'], defaultHuisstijl: 'h-1', notes: '' })
-	expect(page.vm.huisstijlOptions).toEqual([{ id: 'h-1', label: 'Demostad blauw' }, { id: 'h-2', label: 'h-2' }])
+	expect(page.vm.form).toEqual({
+		name: 'Demostad',
+		consentPeriodDays: '42',
+		anonymize: ['PERSON'],
+		keepVisible: ['DATE'],
+		defaultHuisstijl: 'h-1',
+		notes: '',
+	})
+	expect(page.vm.huisstijlOptions).toEqual([
+		{ id: 'h-1', label: 'Demostad blauw' },
+		{ id: 'h-2', label: 'h-2' },
+	])
 	expect(page.vm.anonymizeOptions).not.toContain('DATE')
 	expect(page.vm.keepVisibleOptions).not.toContain('PERSON')
 	expect(page.html()).not.toContain('organisation-settings-readonly')
 	expect(stubsOf(page, 'NcButton')).toHaveLength(1)
-	expect(stubsOf(page, 'NcSelect').every((stub) => typeof stub.attrs.inputLabel === 'string' && stub.attrs.inputLabel !== '')).toBe(true)
+	expect(
+		stubsOf(page, 'NcSelect').every(
+			(stub) =>
+				typeof stub.attrs.inputLabel === 'string'
+				&& stub.attrs.inputLabel !== '',
+		),
+	).toBe(true)
 	page.unmount()
 })
 
 test('a member sees the settings read-only, with no save button', async () => {
-	answers({ organisation: ORG, canEdit: false, settings: null, instanceDefaults: { consentPeriodDays: 35 } })
+	answers({
+		organisation: ORG,
+		canEdit: false,
+		settings: null,
+		instanceDefaults: { consentPeriodDays: 35 },
+	})
 
 	const page = await render()
 
@@ -106,7 +154,12 @@ test('a member sees the settings read-only, with no save button', async () => {
 })
 
 test('without an active organisation the section is empty and no huisstijl is read', async () => {
-	answers({ organisation: null, canEdit: false, settings: null, instanceDefaults: { consentPeriodDays: 28 } })
+	answers({
+		organisation: null,
+		canEdit: false,
+		settings: null,
+		instanceDefaults: { consentPeriodDays: 28 },
+	})
 
 	const page = await render()
 
@@ -126,27 +179,47 @@ test('a failed load shows the section error', async () => {
 })
 
 test('saving sends empty fields as inherit and takes the answer', async () => {
-	answers({ organisation: ORG, canEdit: true, settings: null, instanceDefaults: { consentPeriodDays: 28 } })
-	axios.put.mockResolvedValue({ data: { organisation: ORG, canEdit: true, settings: { consentPeriodDays: 30 }, instanceDefaults: { consentPeriodDays: 28 } } })
+	answers({
+		organisation: ORG,
+		canEdit: true,
+		settings: null,
+		instanceDefaults: { consentPeriodDays: 28 },
+	})
+	axios.put.mockResolvedValue({
+		data: {
+			organisation: ORG,
+			canEdit: true,
+			settings: { consentPeriodDays: 30 },
+			instanceDefaults: { consentPeriodDays: 28 },
+		},
+	})
 	const page = await render()
 	page.vm.form.consentPeriodDays = ' 30 '
 
 	await page.vm.save()
 
-	expect(axios.put).toHaveBeenCalledWith('/index.php/apps/filinq/api/organisation-settings', {
-		name: null,
-		consentPeriodDays: '30',
-		anonymizationProfile: null,
-		defaultHuisstijl: null,
-		notes: null,
-	})
+	expect(axios.put).toHaveBeenCalledWith(
+		'/index.php/apps/filinq/api/organisation-settings',
+		{
+			name: null,
+			consentPeriodDays: '30',
+			anonymizationProfile: null,
+			defaultHuisstijl: null,
+			notes: null,
+		},
+	)
 	expect(page.vm.form.consentPeriodDays).toBe('30')
 	expect(showSuccess).toHaveBeenCalledWith('Organisation settings saved')
 	page.unmount()
 })
 
 test('a refused save names who may save', async () => {
-	answers({ organisation: ORG, canEdit: true, settings: null, instanceDefaults: { consentPeriodDays: 28 } })
+	answers({
+		organisation: ORG,
+		canEdit: true,
+		settings: null,
+		instanceDefaults: { consentPeriodDays: 28 },
+	})
 	axios.put.mockRejectedValue({ response: { status: 403, data: { error: 'x' } } })
 	const page = await render()
 
@@ -154,29 +227,57 @@ test('a refused save names who may save', async () => {
 
 	expect(page.vm.saving).toBe(false)
 	expect(showSuccess).not.toHaveBeenCalled()
-	expect(showError).toHaveBeenCalledWith('Only an admin of this organisation can change these settings.')
+	expect(showError).toHaveBeenCalledWith(
+		'Only an admin of this organisation can change these settings.',
+	)
 	page.unmount()
 })
 
 test('an invalid value shows the server reason', async () => {
-	answers({ organisation: ORG, canEdit: true, settings: null, instanceDefaults: { consentPeriodDays: 28 } })
-	axios.put.mockRejectedValue({ response: { status: 400, data: { error: 'The objection period is between 1 and 365 days.' } } })
+	answers({
+		organisation: ORG,
+		canEdit: true,
+		settings: null,
+		instanceDefaults: { consentPeriodDays: 28 },
+	})
+	axios.put.mockRejectedValue({
+		response: {
+			status: 400,
+			data: { error: 'The objection period is between 1 and 365 days.' },
+		},
+	})
 	const page = await render()
 
 	await page.vm.save()
 
-	expect(showError).toHaveBeenCalledWith('The objection period is between 1 and 365 days.')
+	expect(showError).toHaveBeenCalledWith(
+		'The objection period is between 1 and 365 days.',
+	)
 	page.unmount()
 })
 
 test('the payload keeps a profile with one list and the form reads a stored keep list', () => {
-	expect(toPayload({ anonymize: [], keepVisible: ['DATE'], name: ' A ', notes: ' n ', consentPeriodDays: 7, defaultHuisstijl: 'h-1' })).toEqual({
+	expect(
+		toPayload({
+			anonymize: [],
+			keepVisible: ['DATE'],
+			name: ' A ',
+			notes: ' n ',
+			consentPeriodDays: 7,
+			defaultHuisstijl: 'h-1',
+		}),
+	).toEqual({
 		name: 'A',
 		consentPeriodDays: '7',
 		anonymizationProfile: { anonymize: [], keepVisible: ['DATE'] },
 		defaultHuisstijl: 'h-1',
 		notes: 'n',
 	})
-	expect(toForm({ anonymizationProfile: { anonymize: ['BSN'], keep: ['LOCATION'] }, consentPeriodDays: null }).keepVisible).toEqual(['LOCATION'])
+	expect(
+		toForm({
+			anonymizationProfile: { anonymize: ['BSN'], keep: ['LOCATION'] },
+			consentPeriodDays: null,
+		}).keepVisible,
+	).toEqual(['LOCATION'])
 	expect(toForm({ consentPeriodDays: null }).consentPeriodDays).toBe('')
 })

@@ -118,7 +118,6 @@ rewrite these settings silently (no repair step, no boot hook).
 - THEN the panel shows the register that currently owns the wiring
 - AND the settings change only when the admin runs the action to rewire
 - AND no server code writes OR's archival settings
-- @e2e exclude ownership-state derivation and absence of server-side writes; covered by vitest (tests/vitest/archivalWiring.spec.js) and PHPUnit (tests/unit/Architecture/RetentionArchitectureTest.php::testNoServerCodeWritesTheArchivalSettings)
 
 ### Requirement: Record schemas carry retention categories computed by OpenRegister (REQ-DDARE-003)
 
@@ -210,7 +209,6 @@ controllers or a parallel approval path.
 - THEN the index shows each list's status, object count and created date
 - AND the detail view lists each proposed object with title, schema, register, archiefactiedatum and selectielijst category
 - AND full approval is offered when no object is excluded
-- @e2e exclude column mapping and approval-mode selection; covered by vitest (tests/vitest/destructionLists.spec.js)
 
 #### Scenario: Access control is OpenRegister's 403, not UI hiding
 
@@ -218,7 +216,6 @@ controllers or a parallel approval path.
 - WHEN they call a destruction-list operation from the Archiefbeheer UI
 - THEN OpenRegister's 403 refusal is passed on to the user
 - AND the UI does not rely on hiding controls for access control
-- @e2e exclude refusal hand-on is a request-layer behaviour; covered by vitest (tests/vitest/destructionLists.spec.js)
 
 ### Requirement: Verklaring van vernietiging is listed and permanent (REQ-DDARE-005)
 

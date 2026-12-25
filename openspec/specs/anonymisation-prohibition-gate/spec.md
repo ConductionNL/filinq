@@ -15,6 +15,8 @@ When the anonymise endpoint is called, the controller / service MUST resolve eve
 
 #### Scenario: No prohibitions configured — gate is a no-op
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'nothing prohibited') (phpunit) — the gate is a service rule with no screen of its own; the golden trace asserts that with no matching prohibition the gate passes with no refusal, no log line and no audit entry (it holds no consent writer) -->
+
 - **GIVEN** an anonymise request with a payload of detected entities
 - **AND** zero active `publicationProhibition` records exist in the `filinq` register
 - **WHEN** the endpoint processes the request
@@ -23,6 +25,8 @@ When the anonymise endpoint is called, the controller / service MUST resolve eve
 - **AND** no `publicationConsent` records are created
 
 #### Scenario: Prohibitions exist but no detected entity matches
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'nothing prohibited') (phpunit) — the golden trace asserts a detected entity matching no rule passes the gate untouched, with no audit entry -->
 
 - **GIVEN** active `publicationProhibition` records exist
 - **AND** the file's detected entities match none of them
@@ -38,6 +42,8 @@ The threshold (0.85) MUST be configurable via app config key `filinq.prohibition
 
 #### Scenario: All high-confidence prohibitions are included — request proceeds
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data sets 'a high match in the request' and 'a high match named by text') (phpunit) — the golden traces assert a 0.95 match that is in the to-be-anonymised set, by value or by text, passes the gate -->
+
 - **GIVEN** a file with two detected entities matching prohibitions, both at confidence ≥ 0.85
 - **AND** the anonymise payload includes both
 - **WHEN** the endpoint processes the request
@@ -45,6 +51,8 @@ The threshold (0.85) MUST be configurable via app config key `filinq.prohibition
 - **AND** the request is forwarded to OpenRegister
 
 #### Scenario: A high-confidence prohibition is missing — 422
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a high match left out') and tests/unit/Service/AnonymizeRequestExecuteTest.php::testTheProhibitionGateAnswers (phpunit) — the gate is a service rule that answers an exception and a 422 body, with no screen of its own; the tests asserts the missing entity with id, canonical name, rule and confidence, no audit entry, and that the endpoint answers 422 without starting the run -->
 
 - **GIVEN** a file with a detected entity "Beschermde Getuige A" (confidence 0.97) matching prohibition rule `R-PROHIBIT-1`
 - **AND** the anonymise payload does NOT include this entity
@@ -56,6 +64,8 @@ The threshold (0.85) MUST be configurable via app config key `filinq.prohibition
 
 #### Scenario: Multiple high-confidence prohibitions missing
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRefusalBodyTest.php::testTheRefusalListsEveryMissingMatchAndWritesNothing (phpunit) — with three high-confidence matches and one sent, the gate refuses listing both missing entities, not just the first; the 422 status is the controller's translation of that exception -->
+
 - **GIVEN** a file with three detected entities matching prohibitions at high confidence
 - **AND** the anonymise payload includes only one of the three
 - **WHEN** the endpoint processes the request
@@ -63,6 +73,8 @@ The threshold (0.85) MUST be configurable via app config key `filinq.prohibition
 - **AND** the response body lists all two missing entities (not just the first)
 
 #### Scenario: Configurable threshold at 0.90
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testAHigherConfiguredThresholdMakesA087MatchLowConfidence (phpunit) — the gate is a service rule that answers an exception and a 422 body, with no screen of its own; the tests asserts a 0.87 match under a 0.90 threshold passes the gate with no audit, while the default 0.85 refuses it, and goes red when the threshold is fixed -->
 
 - **GIVEN** the app config sets `filinq.prohibition.high_confidence_threshold` to 0.90
 - **AND** a detected entity matches a prohibition at confidence 0.87
@@ -95,6 +107,8 @@ The `entityName` MUST be the canonical name from the OpenRegister `Entity` recor
 
 #### Scenario: 422 body uses canonical entity names
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRefusalBodyTest.php::testTheRefusalUsesTheCanonicalEntityName (phpunit) — the refusal carries the canonical entity name, the rule's primary name, the confidence and the rule id -->
+
 - **GIVEN** a file containing the literal text "P. Jansen" (detected at confidence 0.91), where the OpenRegister Entity record's canonical name is "Pieter Jansen", matching prohibition rule `R-PROHIBIT-1` whose `primaryName` is "Politiemedewerker undercover (Jansen)"
 - **AND** the anonymise payload does not include this entity
 - **WHEN** the endpoint processes the request
@@ -105,6 +119,8 @@ The `entityName` MUST be the canonical name from the OpenRegister `Entity` recor
   - `ruleId` matching `R-PROHIBIT-1`
 
 #### Scenario: Application logs use IDs, not literal text
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a high match left out') (phpunit) — the golden trace asserts the 422 warning carries fileId, ruleIds and entityIds and no detected text -->
 
 - **GIVEN** the gate fires a 422
 - **WHEN** the application log records the event
@@ -118,12 +134,16 @@ The anonymise request payload MUST accept an optional top-level `acknowledgedOve
 
 #### Scenario: Override array is optional
 
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizeOverrideListTest.php (phpunit) — a body without acknowledgedOverrides validates without error and carries an empty override list -->
+
 - **GIVEN** a request payload with no `acknowledgedOverrides` field
 - **WHEN** the endpoint processes the request
 - **THEN** the request is treated as having an empty override array
 - **AND** processing continues normally
 
 #### Scenario: Override array sent on first request
+
+<!-- @e2e exclude covered by tests/unit/Service/AnonymizeOverrideListTest.php (phpunit) — overrides on a first request are validated by the same rules: a well-formed one passes through, a malformed one is refused with 400 -->
 
 - **GIVEN** a request payload that includes `acknowledgedOverrides: [{ruleId: "R-X", entityId: 7, reason: "low confidence false positive"}]`
 - **AND** the operator has not previously hit a 422 for this file
@@ -155,6 +175,8 @@ When an override validates, the corresponding prohibition match is treated as "r
 
 #### Scenario: Override for high-confidence match is rejected with 422
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a high match with an override') and tests/unit/Service/AnonymizeRequestExecuteTest.php::testTheProhibitionGateAnswers (phpunit) — the gate is a service rule that answers an exception and a 422 body, with no screen of its own; the tests asserts the 'override not allowed for high-confidence matches' entry in rejectedOverrides beside the missing match, and the 422 body carrying both arrays -->
+
 - **GIVEN** a detected entity at confidence 0.94 matching prohibition rule `R-X`
 - **AND** the payload includes `acknowledgedOverrides: [{ruleId: "R-X", entityId: 7}]`
 - **WHEN** the endpoint processes the request
@@ -163,6 +185,8 @@ When an override validates, the corresponding prohibition match is treated as "r
 - **AND** the body lists `R-X` / entityId 7 in a separate `rejectedOverrides` array (alongside any `missingProhibitionMatches`)
 
 #### Scenario: Override for non-matching combination is silently ignored
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'an override for another entity') (phpunit) — the gate is a service rule that answers an exception and a 422 body, with no screen of its own; the tests asserts an override for another entity adds no rejectedOverrides entry, no audit entry and no warning about the override -->
 
 - **GIVEN** an `acknowledgedOverrides` entry where `(ruleId, entityId)` does NOT correspond to an active prohibition match
 - **WHEN** the endpoint processes the request
@@ -182,6 +206,8 @@ This change is read-only with respect to the `filinq` register. The gate consult
 - **AND** the `publicationProhibition` records are not modified
 
 #### Scenario: 422 creates no publicationConsent
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRefusalBodyTest.php::testTheRefusalListsEveryMissingMatchAndWritesNothing (phpunit) — a refused run performs no object write at all, so no publicationConsent is created or modified -->
 
 - **GIVEN** an anonymise request that fails the gate with 422
 - **WHEN** the response is returned
@@ -209,6 +235,8 @@ The two persistence side-effects (DD audit + OR PATCH) MUST happen for every val
 
 #### Scenario: OR PATCH fails during override processing
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterSequenceTest.php::testAFailingSecondPatchLeavesTheThirdUntouched and tests/unit/Service/ProhibitionOverrideCommitterTest.php::testAFailedPatchStopsTheRun (phpunit) — a failing patch on the second relation raises code 500, leaves the first committed, the second audited and the third neither audited nor patched; the 500 response and the unforwarded anonymise call follow from the exception propagating -->
+
 - **GIVEN** an anonymise request with three validated overrides for relations R7, R8, R9 (in that order)
 - **AND** OR's `updateDecisionMetadata` succeeds for R7
 - **AND** OR's `updateDecisionMetadata` raises an exception for R8 (e.g. relation no longer exists)
@@ -223,6 +251,8 @@ The two persistence side-effects (DD audit + OR PATCH) MUST happen for every val
 
 #### Scenario: Multiple overrides commit sequentially (happy path)
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterSequenceTest.php::testTwoOverridesCommitSequentiallyAuditFirst (phpunit) — the commit loop has no rendered surface; the two audit writes and the two skip-flag patches happen in submission order, each audit before its patch -->
+
 - **GIVEN** an anonymise request with two validated overrides
 - **AND** OR's `updateDecisionMetadata` succeeds for both
 - **WHEN** the request processes
@@ -231,6 +261,8 @@ The two persistence side-effects (DD audit + OR PATCH) MUST happen for every val
 - **AND** the anonymise call MUST be issued with both relations excluded from redaction
 
 #### Scenario: Retry after partial failure is idempotent
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterSequenceTest.php::testARetryAuditsAndPatchesEveryOverrideAgain (phpunit) — the retry writes a fresh audit entry and a patch for every override, the earlier ones included; the no-op of the repeat patch on OR is OR's own behaviour -->
 
 - **GIVEN** an earlier anonymise request committed the override for R7 (skip=true) and then failed at R8
 - **AND** the operator retries the same request with the same overrides for R7, R8, R9
@@ -247,6 +279,8 @@ This capability MUST NOT introduce a parallel matcher implementation. The matchi
 
 #### Scenario: Matcher implementation is shared
 
+<!-- @e2e exclude covered by tests/unit/Architecture/ProhibitionMatcherSharedTest.php::testOneMatcherIsConsultedByTheGateAndThePublicationFlow (phpunit) — the test asserts PolicyMatchService is the only class defining matchProhibition, the gate resolves and calls it and ConsentService takes it as its policy matcher -->
+
 - **GIVEN** both this change and `entity-publication-policies` are applied (in either order)
 - **WHEN** code is inspected
 - **THEN** there is exactly one `PolicyMatchService` (or equivalent) in the codebase
@@ -260,6 +294,9 @@ override role (admin or a member of `prohibition_override_groups`). Without it
 the override MUST be rejected and nothing MUST be recorded.
 
 #### Scenario: an editor without the role
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a low match, override without the role') (phpunit) — the golden trace asserts the override is refused as rejected ('only a policy admin may override a publication prohibition') and no audit entry is written -->
+
 - GIVEN a detected person who matches a publish-never rule with confidence 0.5
 - AND a user who can open the file but is not in an override group
 - WHEN the user anonymises the file with an override for that match
@@ -267,6 +304,9 @@ the override MUST be rejected and nothing MUST be recorded.
 - AND no prohibitionOverrideAudit entry is written
 
 #### Scenario: a policy admin
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a low match released') (phpunit) — the golden trace asserts the 0.5 match is released and one prohibitionOverrideAudit entry names user anna, rule R-X and the reason -->
+
 - GIVEN the same match
 - AND a user in an override group
 - WHEN the user anonymises the file with an override and a reason

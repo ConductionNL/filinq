@@ -33,6 +33,20 @@ use RuntimeException;
  * The application delegates registration and boot to the registration bootstrap.
  *
  * @covers \OCA\Filinq\AppInfo\Application
+ * @uses \OCA\Filinq\AppInfo\ObservabilityRegistrar
+ * @uses \OCA\Filinq\AppInfo\OpenRegisterAutoloader
+ * @uses \OCA\Filinq\AppInfo\RegistrationBootstrap
+ * @uses \OCA\Filinq\Dashboard\DashboardRegistrar
+ * @uses \OCA\Filinq\EventListener\DocumentGenerationRegistrar
+ * @uses \OCA\Filinq\EventListener\IntegrationLeafRegistrar
+ * @uses \OCA\Filinq\EventListener\ListenerRegistrar
+ * @uses \OCA\Filinq\EventListener\ObjectEventRegistrar
+ * @uses \OCA\Filinq\EventListener\PdfUaEventRegistrar
+ * @uses \OCA\Filinq\EventListener\SigningEventRegistrar
+ * @uses \OCA\Filinq\Middleware\MiddlewareRegistrar
+ * @uses \OCA\Filinq\Service\ContractBindings
+ * @uses \OCA\Filinq\Service\Conversion\PdfConversionRegistrar
+ * @uses \OCA\Filinq\Service\ServiceRegistrar
  */
 class ApplicationTest extends TestCase {
 

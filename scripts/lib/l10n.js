@@ -303,10 +303,14 @@ function localeNameOf(file) {
 function loadSourceCatalogue(l10nDir) {
 	const js = loadJsTranslations(path.join(l10nDir, 'en.js'))
 	// The complete English catalogue: l10n/source/en.json (l10n/en.json is the server slice).
-	const doc = JSON.parse(fs.readFileSync(path.join(l10nDir, 'source', 'en.json'), 'utf8'))
+	const doc = JSON.parse(
+		fs.readFileSync(path.join(l10nDir, 'source', 'en.json'), 'utf8'),
+	)
 	return {
 		app: js.app,
-		translations: { ...(doc.translations || {}), ...js.translations },
+		// Only the source's own keys: en.js also carries the library's strings
+		// (build-l10n-js.js merges them in), which are not this app's keys.
+		translations: { ...(doc.translations || {}) },
 		pluralForm: js.pluralForm,
 	}
 }

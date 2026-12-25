@@ -18,7 +18,11 @@ describe('disallowedSubfolderCharacters', () => {
 	})
 
 	it('reports each offending character once, in order', () => {
-		expect(disallowedSubfolderCharacters('Out put/ put')).toEqual(['O', ' ', '/'])
+		expect(disallowedSubfolderCharacters('Out put/ put')).toEqual([
+			'O',
+			' ',
+			'/',
+		])
 	})
 
 	it('treats a missing name as empty', () => {

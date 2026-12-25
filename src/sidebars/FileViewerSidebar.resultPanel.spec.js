@@ -70,12 +70,16 @@ const removedEntities = FileViewerSidebar.computed.removedEntities
 const source = readFileSync(join(__dirname, 'FileViewerSidebar.vue'), 'utf8')
 
 describe('FileViewerSidebar result panel', () => {
-	it('lists the run\'s detected entities, a signature region included, not the looked-up placeholders', () => {
+	it("lists the run's detected entities, a signature region included, not the looked-up placeholders", () => {
 		const rows = removedEntities.call({
 			isCompletedResult: true,
 			entry: {
 				entities: [
-					{ type: 'SIGNATURE', value: 'SIGNATURE region p1 0.1,0.2,0.3,0.1', included: true },
+					{
+						type: 'SIGNATURE',
+						value: 'SIGNATURE region p1 0.1,0.2,0.3,0.1',
+						included: true,
+					},
 					{ type: 'SSN', value: '111222333', included: true, count: 3 },
 					{ type: 'EMAIL', value: 'a@b.nl', included: true, count: 2 },
 					{ type: 'PERSON', value: 'kept', included: false },
@@ -95,7 +99,10 @@ describe('FileViewerSidebar result panel', () => {
 	})
 
 	it('shows the incomplete banner only for an incomplete run', () => {
-		const card = source.slice(0, source.indexOf("t('filinq', 'Anonymisation incomplete')"))
+		const card = source.slice(
+			0,
+			source.indexOf("t('filinq', 'Anonymisation incomplete')"),
+		)
 		const opening = card.slice(card.lastIndexOf('<NcNoteCard'))
 
 		expect(opening).toContain('v-if="entry.complete === false"')

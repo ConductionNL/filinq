@@ -35,6 +35,7 @@ use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCA\Filinq\Kernel\SigningAuditActor;
 use OCA\Filinq\Kernel\SigningAuditEvent;
 use OCA\Filinq\Kernel\SigningAuditSubject;
+use OCA\Filinq\Service\Signing\SigningRecordReader;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -216,12 +217,7 @@ class SigningExpirationJob extends TimedJob {
 			return false;
 		}
 
-		$request['status'] = 'EXPIRED';
-		$sweep['objectService']->saveObject(
-			object: $request,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $sweep['register'], schema: $sweep['schema'])),
-			_rbac: false
-		);
+		$request = $this->markExpired(request: $request, sweep: $sweep);
 
 		// Cross-app delegated-signing contract (filinq-signing-events): an
 		// expired request is terminal — emit SigningConcludedEvent
@@ -235,6 +231,55 @@ class SigningExpirationJob extends TimedJob {
 		return true;
 
 	}//end maybeExpire()
+
+	/**
+	 * Save the request as EXPIRED and take its still-PENDING signers with it.
+	 *
+	 * @param array<string, mixed> $request The overdue request.
+	 * @param array<string, mixed> $sweep   The sweep: objectService, register, schema.
+	 *
+	 * @return array<string, mixed> The request, now EXPIRED.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-signing-request-expires
+	 */
+	private function markExpired(array $request, array $sweep): array {
+		$request['status'] = 'EXPIRED';
+		$sweep['objectService']->saveObject(
+			object: $request,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $sweep['register'], schema: $sweep['schema'])),
+			_rbac: false
+		);
+		$this->expirePendingSigners(request: $request);
+
+		return $request;
+
+	}//end markExpired()
+
+	/**
+	 * Mark every still-PENDING signer record of an expired request EXPIRED.
+	 *
+	 * The signerRecord schema's daily signingDeadline rule reminds every PENDING
+	 * signer, so a signer left PENDING on an expired request would be reminded
+	 * of it forever. A record that cannot be read or saved is skipped: the
+	 * request has expired and that is not undone.
+	 *
+	 * @param array<string, mixed> $request The expired request, with its signerIds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-signing-request-expires
+	 */
+	private function expirePendingSigners(array $request): void {
+		$reader = new SigningRecordReader(settingsService: $this->settingsService);
+		foreach (($request['signerIds'] ?? []) as $signerId) {
+			try {
+				$reader->settleIfPending(signerId: (string)$signerId, status: 'EXPIRED');
+			} catch (\Throwable $e) {
+				$this->logger->warning('[SigningExpirationJob] Signer record ' . $signerId . ' not expired: ' . $e->getMessage());
+			}
+		}
+
+	}//end expirePendingSigners()
 
 	/**
 	 * Write the audit event of an expired request; a failed write is logged, not thrown.

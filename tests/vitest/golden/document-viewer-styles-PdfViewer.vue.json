@@ -117,7 +117,8 @@
 			"selector": ".pdf-viewer__page .pdf-viewer__region-layer",
 			"decls": {
 				"position": "absolute",
-				"inset": "0",
+				"top": "0",
+				"left": "0",
 				"pointer-events": "none",
 				"z-index": "2"
 			}

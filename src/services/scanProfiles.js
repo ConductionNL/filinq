@@ -52,7 +52,11 @@ export function profileFormErrors(form) {
 		errors.watchedFolder = 'required'
 	}
 	const resolution = Number(form?.resolution)
-	if (!Number.isInteger(resolution) || resolution < RESOLUTION_RANGE.min || resolution > RESOLUTION_RANGE.max) {
+	if (
+		!Number.isInteger(resolution)
+		|| resolution < RESOLUTION_RANGE.min
+		|| resolution > RESOLUTION_RANGE.max
+	) {
 		errors.resolution = 'range'
 	}
 	return errors
@@ -68,12 +72,13 @@ export function profileFormErrors(form) {
  * @spec openspec/changes/archive/2026-11-25-scan-intake-with-separator-sheets/tasks.md#task-4.2
  */
 export function profileId(label, existing) {
-	const base = String(label ?? '')
-		.normalize('NFKD')
-		.replace(/[̀-ͯ]/g, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-+|-+$/g, '') || 'scanner'
+	const base =
+		String(label ?? '')
+			.normalize('NFKD')
+			.replace(/[̀-ͯ]/g, '')
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '') || 'scanner'
 	const taken = new Set((existing ?? []).map((profile) => profile.id))
 	let id = base
 	for (let n = 2; taken.has(id); n++) {
@@ -99,8 +104,12 @@ export function withNewProfile(existing, form) {
 			label,
 			watchedFolder: String(form.watchedFolder).trim(),
 			resolution: Number(form.resolution),
-			colourMode: COLOUR_MODES.includes(form.colourMode) ? form.colourMode : COLOUR_MODES[0],
-			separatorMode: SEPARATOR_MODES.includes(form.separatorMode) ? form.separatorMode : SEPARATOR_MODES[0],
+			colourMode: COLOUR_MODES.includes(form.colourMode)
+				? form.colourMode
+				: COLOUR_MODES[0],
+			separatorMode: SEPARATOR_MODES.includes(form.separatorMode)
+				? form.separatorMode
+				: SEPARATOR_MODES[0],
 		},
 	]
 }
@@ -113,6 +122,9 @@ export function withNewProfile(existing, form) {
  * @spec openspec/changes/archive/2026-11-25-scan-intake-with-separator-sheets/tasks.md#task-4.2
  */
 export async function declareScanProfiles(profiles) {
-	const { data } = await axios.post(generateUrl('/apps/filinq/api/scan/profiles'), { profiles })
+	const { data } = await axios.post(
+		generateUrl('/apps/filinq/api/scan/profiles'),
+		{ profiles },
+	)
 	return Array.isArray(data?.results) ? data.results : []
 }

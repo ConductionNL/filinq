@@ -19,7 +19,9 @@ module.exports = {
 	// stays untransformed only for its .js/.cjs files outside pinia.
 	// @nextcloud/initial-state 3 is ESM in a .js file too; the settings
 	// store imports it to adopt the settings the page was rendered with.
-	transformIgnorePatterns: ['/node_modules/(?!pinia/|@nextcloud/initial-state/).+\\.c?js$'],
+	transformIgnorePatterns: [
+		'/node_modules/(?!pinia/|@nextcloud/initial-state/).+\\.c?js$',
+	],
 	moduleFileExtensions: ['js', 'json', 'vue', 'ts'],
 	testEnvironment: 'jest-environment-jsdom',
 	setupFiles: ['<rootDir>/tests/jest/setup.js'],

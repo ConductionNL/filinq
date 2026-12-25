@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Filinq\Controller\SigningFolderController
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\RedactionOutputController::class)]
 class SigningFolderControllerDelegationsTest extends TestCase {
 
 	/**
