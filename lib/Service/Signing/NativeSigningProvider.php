@@ -126,11 +126,7 @@ class NativeSigningProvider implements SigningProviderInterface {
 		// completing signature produces a verifiable artifact via
 		// produceSignedArtifact(). This session-oriented entry point creates the
 		// persisted session used by the async status/download flow.
-		if ($this->supportsLevel(level: $level) === false) {
-			throw new RuntimeException(
-				'Native provider only supports SES signature level, got: ' . $level
-			);
-		}
+		$this->assertSupportsLevel(level: $level);
 
 		$externalId = 'native-' . bin2hex(random_bytes(16));
 
@@ -153,6 +149,24 @@ class NativeSigningProvider implements SigningProviderInterface {
 		];
 
 	}//end initiateSigning()
+
+	/**
+	 * Refuse a signature level the native provider cannot produce.
+	 *
+	 * @param string $level Signature level
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException If the signature level is not supported
+	 */
+	private function assertSupportsLevel(string $level): void {
+		if ($this->supportsLevel(level: $level) === false) {
+			throw new RuntimeException(
+				'Native provider only supports SES signature level, got: ' . $level
+			);
+		}
+
+	}//end assertSupportsLevel()
 
 	/**
 	 * The record of a freshly created, still pending signing session.
