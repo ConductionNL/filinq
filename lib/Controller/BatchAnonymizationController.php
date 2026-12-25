@@ -437,7 +437,7 @@ class BatchAnonymizationController extends Controller {
 				return $checked['refusal'];
 			}
 
-			return $this->anonymizeChecked(batchId: $batchId, params: $params, checked: $checked);
+			return $this->anonymizeChecked(batchId: $batchId, checked: $checked);
 		} catch (\Throwable $e) {
 			return $this->err(msg: 'Anonymization failed', e: $e);
 		}//end try
@@ -448,21 +448,20 @@ class BatchAnonymizationController extends Controller {
 	 * Run a batch whose request passed every check and answer with its summary.
 	 *
 	 * @param string               $batchId The batch.
-	 * @param array<string, mixed> $params  The request parameters.
-	 * @param array<string, mixed> $checked The result of batchChecks(): validated, outputFormat and sanitize.
+	 * @param array<string, mixed> $checked The result of batchChecks(): validated, outputFormat, scope and sanitize.
 	 *
 	 * @return JSONResponse The summary with the status the result asks for.
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
-	private function anonymizeChecked(string $batchId, array $params, array $checked): JSONResponse {
+	private function anonymizeChecked(string $batchId, array $checked): JSONResponse {
 		$request = $checked['validated']['request'];
 		$batchResult = $this->runBatchAnonymize(
 			batchId: $batchId,
 			run: [
 				'request' => $request,
 				'outputFormat' => $checked['outputFormat'],
-				'scope' => $this->batchRequest->resolveScope(params: $params),
+				'scope' => $checked['scope'],
 				'sanitize' => $checked['sanitize'],
 			]
 		);
@@ -487,7 +486,7 @@ class BatchAnonymizationController extends Controller {
 	private function batchChecks(array $params): array {
 		$validated = $this->batchRequest->validateBody(params: $params);
 		if ($validated['error'] !== null) {
-			return ['refusal' => new JSONResponse($validated['error']['body'], $validated['error']['status'])];
+			return $this->refusalOf(error: $validated['error']);
 		}
 
 		$choices = (new BatchRunChoices(appConfig: $this->appConfig, l10n: $this->l10n))->resolve(params: $params);
@@ -499,7 +498,7 @@ class BatchAnonymizationController extends Controller {
 			entries: $validated['request']['unredactedEntities']
 		);
 		if ($unredactedError !== null) {
-			return ['refusal' => new JSONResponse($unredactedError['body'], $unredactedError['status'])];
+			return $this->refusalOf(error: $unredactedError);
 		}
 
 		// The engine gate (REQ-RWB-01): without OpenRegister's verdict no
@@ -509,12 +508,30 @@ class BatchAnonymizationController extends Controller {
 		// on with the next one.
 		$engineRefusal = $this->batchRequest->engineRefusal();
 		if (isset($engineRefusal['refusal']) === true) {
-			return ['refusal' => new JSONResponse($engineRefusal['refusal']['body'], $engineRefusal['refusal']['status'])];
+			return $this->refusalOf(error: $engineRefusal['refusal']);
 		}
 
-		return ['refusal' => null, 'validated' => $validated, 'outputFormat' => $choices['outputFormat'], 'sanitize' => $choices['sanitize']];
+		return [
+			'refusal' => null,
+			'validated' => $validated,
+			'outputFormat' => $choices['outputFormat'],
+			'scope' => $this->batchRequest->resolveScope(params: $params),
+			'sanitize' => $choices['sanitize'],
+		];
 
 	}//end batchChecks()
+
+	/**
+	 * Wrap a refusal (body and status) in the shape batchChecks() returns.
+	 *
+	 * @param array<string, mixed> $error The refusal with its body and status.
+	 *
+	 * @return array<string, JSONResponse> The refusal as a response.
+	 */
+	private function refusalOf(array $error): array {
+		return ['refusal' => new JSONResponse($error['body'], $error['status'])];
+
+	}//end refusalOf()
 
 	/**
 	 * Dispatch to the batch entry point this request asked for.
