@@ -139,6 +139,27 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 	 * a temp-file unlink is best-effort cleanup.
 	 */
 	private function verifiedSigner(string $hash, string $der): ?string {
+		[$valid, $signerPem] = $this->cmsVerify(hash: $hash, der: $der);
+		if ($valid !== true || $signerPem === '') {
+			return null;
+		}
+
+		return $signerPem;
+
+	}//end verifiedSigner()
+
+	/**
+	 * Run OpenSSL's detached CMS verification over the hash, through temporary files that are always removed.
+	 *
+	 * @param string $hash The signed hash.
+	 * @param string $der  The DER-encoded CMS signature.
+	 *
+	 * @return array{0: bool, 1: string} Whether the signature verified, and the signer certificate PEM it produced.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) OpenSSL reports failure through the return value;
+	 * a temp-file unlink is best-effort cleanup.
+	 */
+	private function cmsVerify(string $hash, string $der): array {
 		$content = $this->tempFile(content: $hash);
 		$signature = $this->tempFile(content: $der);
 		$signers = $this->tempFile(content: '');
@@ -152,13 +173,9 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 			@unlink($signers);
 		}
 
-		if ($valid !== true || $signerPem === '') {
-			return null;
-		}
+		return [($valid === true), $signerPem];
 
-		return $signerPem;
-
-	}//end verifiedSigner()
+	}//end cmsVerify()
 
 	/**
 	 * A temporary file holding some bytes.
