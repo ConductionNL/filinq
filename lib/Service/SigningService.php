@@ -231,7 +231,7 @@ class SigningService implements SigningServiceInterface {
 		RecipientRole::assertSomeoneSigns(entries: $signers);
 		$prepared = $this->guards->consentGuard->prepareSigners(signers: $signers, age: $request['guardianConsentAge'], now: new DateTimeImmutable());
 
-		$request = $this->drafts()->complete(request: $request, data: $data, signers: $signers, via: $via);
+		$request = $this->drafts()->complete(request: $request, context: ['data' => $data, 'signers' => $signers, 'via' => $via]);
 
 		$createdRequest = $this->persistRequest(
 			objectService: $objectService,
@@ -469,7 +469,7 @@ class SigningService implements SigningServiceInterface {
 
 		$request = $this->loadSignableRequest(requestId: $requestId);
 
-		$this->steps()->assertMayAct(request: $request, act: $act, users: [$actorUserId, $signerUserId]);
+		$this->steps()->assertMayAct(request: $request, act: ($act + ['users' => [$actorUserId, $signerUserId]]));
 
 		$signingAct = new SigningAct(
 			request: $request,
@@ -593,7 +593,7 @@ class SigningService implements SigningServiceInterface {
 	public function accept(string $requestId, string $signerId, ?array $verifiedActor = null): array {
 		[$actorUserId, $actorDisplayName] = $this->actorResolver->resolveActingIdentity(verifiedActor: $verifiedActor);
 
-		$signer = $this->steps()->loadAcceptingSigner(target: [$requestId, $signerId], verifiedActor: $verifiedActor, actorUserId: $actorUserId);
+		$signer = $this->steps()->loadAcceptingSigner(target: [$requestId, $signerId], actor: ['verifiedActor' => $verifiedActor, 'actorUserId' => $actorUserId]);
 
 		$request = $this->loadSignableRequest(requestId: $requestId);
 		if (($signer['status'] ?? '') !== 'PENDING') {
@@ -743,7 +743,7 @@ class SigningService implements SigningServiceInterface {
 			actor: ['userId' => $actorUserId, 'displayName' => $actorDisplayName, 'verified' => $verifiedActor],
 			signatureData: null
 		);
-		$signer = $this->declines()->declineSigner(act: $act, signer: $signer, reason: $reason);
+		$signer = $this->declines()->declineSigner(act: $act, decline: ['signer' => $signer, 'reason' => $reason]);
 		$this->steps()->persistSigner(signer: $signer);
 
 		$request = $this->steps()->persistDeclined(request: $request);
@@ -753,7 +753,7 @@ class SigningService implements SigningServiceInterface {
 		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
 		$this->completion()->mailDeclined(request: $request + ['id' => $requestId], decline: [$signer, $actorDisplayName, $reason]);
 
-		$this->declines()->logDeclined(act: $act, reason: $reason, identityEvidence: $signer['identityEvidence']);
+		$this->declines()->logDeclined(act: $act, declined: ['reason' => $reason, 'identityEvidence' => $signer['identityEvidence']]);
 
 		return $signer;
 	}//end decline()
