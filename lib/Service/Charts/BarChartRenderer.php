@@ -200,20 +200,32 @@ class BarChartRenderer extends CartesianChartRenderer {
 		$marginLeft = 130;
 		$plotHeight = (float)max(1, $chart->height - $marginTop - 12);
 
-		$numericValues = array_filter($chart->normalized['series'][0]['values'], static fn ($v) => $v !== null);
-		if ($numericValues === []) {
-			$numericValues = [0];
-		}
-
 		return [
 			'marginTop' => $marginTop,
 			'marginLeft' => $marginLeft,
 			'plotWidth' => (float)max(1, $chart->width - $marginLeft - 50),
 			'rowHeight' => ((float)$plotHeight / (float)max(1, count($chart->normalized['labels']))),
-			'niceMax' => $this->scale->axisCeiling(value: (float)max($numericValues)),
+			'niceMax' => $this->scale->axisCeiling(value: self::firstSeriesMax(chart: $chart)),
 		];
 
 	}//end horizontalGeometry()
+
+	/**
+	 * The largest value of the first series, or 0 when it has no numeric value.
+	 *
+	 * @param ChartRequest $chart The normalized data.
+	 *
+	 * @return float
+	 */
+	private static function firstSeriesMax(ChartRequest $chart): float {
+		$numericValues = array_filter($chart->normalized['series'][0]['values'], static fn ($v) => $v !== null);
+		if ($numericValues === []) {
+			return 0.0;
+		}
+
+		return (float)max($numericValues);
+
+	}//end firstSeriesMax()
 
 	/**
 	 * Draw one labelled horizontal bar row per category.
