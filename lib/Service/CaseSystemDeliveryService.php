@@ -174,36 +174,67 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		$outcome = ['document' => $document, 'delivery' => null, 'warnings' => []];
 		$options = (array) ($generation['options'] ?? []);
 
-		try {
-			$destination = $this->destinationFor(template: $template, override: self::overrideOf(options: $options));
-		} catch (Throwable $e) {
-			$outcome['warnings'][] = self::NOT_RECORDED . $e->getMessage();
-			return $outcome;
+		$found = $this->lookupDestination(template: $template, options: $options);
+		if ($found['warning'] !== null) {
+			$outcome['warnings'][] = $found['warning'];
 		}
 
+		$destination = $found['destination'];
 		if ($destination === null) {
 			return $outcome;
 		}
 
-		$document = $this->destinationMatch->rowOf(entry: $document) ?? [];
-		$refusal  = $this->refusalOf(stored: (array) ($generation['stored'] ?? []), document: $document);
+		return $this->recordDelivery(
+			outcome: $outcome,
+			generated: ['document' => $document, 'destination' => $destination, 'generation' => $generation]
+		);
+
+	}//end recordGeneration()
+
+	/**
+	 * Find the destination of a generation; a lookup that fails becomes a warning.
+	 *
+	 * @param array<string, mixed> $template The template (`id`, `namespace`).
+	 * @param array<string, mixed> $options  The generation's options.
+	 *
+	 * @return array{destination: array<string, mixed>|null, warning: string|null} The destination, or why none was found.
+	 */
+	private function lookupDestination(array $template, array $options): array {
+		try {
+			$destination = $this->destinationFor(template: $template, override: self::overrideOf(options: $options));
+		} catch (Throwable $e) {
+			return ['destination' => null, 'warning' => self::NOT_RECORDED . $e->getMessage()];
+		}
+
+		return ['destination' => $destination, 'warning' => null];
+
+	}//end lookupDestination()
+
+	/**
+	 * Deliver one generation to its destination, unless its stored file is refused; a failure becomes a warning.
+	 *
+	 * @param array<string, mixed> $outcome   The outcome so far.
+	 * @param array<string, mixed> $generated `document` (the generatedDocument entry), `destination` and `generation`.
+	 *
+	 * @return array<string, mixed> The outcome with the delivery, or with the warning that says why not.
+	 */
+	private function recordDelivery(array $outcome, array $generated): array {
+		$document = $this->destinationMatch->rowOf(entry: $generated['document']) ?? [];
+		$refusal  = $this->refusalOf(stored: (array) ($generated['generation']['stored'] ?? []), document: $document);
 		if ($refusal !== null) {
 			$outcome['warnings'][] = $refusal;
 			return $outcome;
 		}
 
 		try {
-			return $this->deliverGenerated(
-				outcome: $outcome,
-				generated: ['document' => $document, 'destination' => $destination, 'generation' => $generation]
-			);
+			return $this->deliverGenerated(outcome: $outcome, generated: ['document' => $document] + $generated);
 		} catch (Throwable $e) {
 			$outcome['warnings'][] = self::NOT_RECORDED . $e->getMessage();
 		}
 
 		return $outcome;
 
-	}//end recordGeneration()
+	}//end recordDelivery()
 
 	/**
 	 * Deliver a stored generated document and link the delivery on its entry.
