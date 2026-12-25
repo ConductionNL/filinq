@@ -89,7 +89,7 @@ class SearchablePdfWriter {
 			$words         = 0;
 			$pagesWithText = 0;
 			foreach ($images as $index => $image) {
-				$onPage         = $this->readPage(pdf: $pdf, number: $index + 1, image: $image, languages: $languages, dpi: $dpi);
+				$onPage         = $this->readPage(pdf: $pdf, page: [$index + 1, $image, $languages, $dpi]);
 				$words         += $onPage;
 				$pagesWithText += (int) ($onPage > 0);
 			}
@@ -108,17 +108,15 @@ class SearchablePdfWriter {
 	/**
 	 * Copy one source page into the PDF and lay its recognised words over it.
 	 *
-	 * @param InvisibleTextPdf $pdf       The PDF being built.
-	 * @param int              $number    The 1-based source page.
-	 * @param string           $image     The page's rendered image.
-	 * @param string           $languages The Tesseract languages.
-	 * @param int              $dpi       The image's resolution.
+	 * @param InvisibleTextPdf               $pdf  The PDF being built.
+	 * @param array{int, string, string, int} $page The 1-based source page, its rendered image, the Tesseract languages and the image's resolution.
 	 *
 	 * @return int The words placed on the page.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) OcrPage's named constructor builds a value object.
 	 */
-	private function readPage(InvisibleTextPdf $pdf, int $number, string $image, string $languages, int $dpi): int {
+	private function readPage(InvisibleTextPdf $pdf, array $page): int {
+		[$number, $image, $languages, $dpi] = $page;
 		$template = $pdf->importPage($number);
 		$size     = $pdf->getTemplateSize($template);
 		$pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);

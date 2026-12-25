@@ -409,20 +409,20 @@ class OfficeTemplateFiller {
 			return;
 		}
 
-		$replacements = $this->blockReplacements(run: $run, name: $name, items: $value);
+		$replacements = $this->blockReplacements(run: $run, block: [$name, $value]);
 		$run->processor->cloneBlock($name, count($replacements), true, false, $replacements);
 	}//end fillBlock()
 
 	/**
 	 * The values of every tag of a block, once per list item.
 	 *
-	 * @param OfficeFillRun    $run   The fill.
-	 * @param string           $name  The block's name.
-	 * @param array<int, mixed> $items The list items.
+	 * @param OfficeFillRun                     $run   The fill.
+	 * @param array{string, array<int, mixed>} $block The block's name and its list items.
 	 *
 	 * @return array<int, array<string, mixed>> One replacement set per item.
 	 */
-	private function blockReplacements(OfficeFillRun $run, string $name, array $items): array {
+	private function blockReplacements(OfficeFillRun $run, array $block): array {
+		[$name, $items] = $block;
 		$tags = $this->items->tags(tags: $run->documentTags, name: $name);
 		$replacements = [];
 		foreach ($items as $item) {

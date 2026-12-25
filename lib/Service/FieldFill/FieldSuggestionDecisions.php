@@ -108,7 +108,7 @@ class FieldSuggestionDecisions {
 				$updates[$field] = $value;
 			}
 
-			$taken[] = $this->takenDecision(parts: [$field, $decision['decision'], $entry['value'] ?? null, $value], by: $userId, at: $now);
+			$taken[] = $this->takenDecision(parts: [$field, $decision['decision'], $entry['value'] ?? null, $value, $userId, $now]);
 		}
 
 		if ($updates !== []) {
@@ -128,14 +128,12 @@ class FieldSuggestionDecisions {
 	/**
 	 * One decision as recorded on the suggestion.
 	 *
-	 * @param array  $parts The field, the decision, the suggested value and the written value.
-	 * @param string $by    The deciding user.
-	 * @param string $at    When it was decided.
+	 * @param array $parts The field, the decision, the suggested value, the written value, the deciding user and when it was decided.
 	 *
 	 * @return array<string, mixed> The decision record.
 	 */
-	private function takenDecision(array $parts, string $by, string $at): array {
-		[$field, $decision, $suggested, $written] = $parts;
+	private function takenDecision(array $parts): array {
+		[$field, $decision, $suggested, $written, $by, $at] = $parts;
 
 		return [
 			'field'     => $field,

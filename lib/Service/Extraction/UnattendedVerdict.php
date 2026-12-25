@@ -150,7 +150,7 @@ class UnattendedVerdict {
 		bool $duplicate,
 		float $threshold,
 	): UnattendedOutcome {
-		$reasons = self::confidenceReasons(fields: $fields, confidence: $confidence, threshold: $threshold);
+		$reasons = self::confidenceReasons(fields: $fields, scores: ['confidence' => $confidence, 'threshold' => $threshold]);
 
 		if ($reconciled === false) {
 			$reasons[] = self::REASON_NOT_RECONCILED;
@@ -175,14 +175,14 @@ class UnattendedVerdict {
 	/**
 	 * The missing-field and low-confidence reasons for the extracted fields.
 	 *
-	 * @param array<string, mixed> $fields     The extracted fields.
-	 * @param array<string, float> $confidence The confidence per field.
-	 * @param float                $threshold  The confidence a field needs.
+	 * @param array<string, mixed>                                      $fields The extracted fields.
+	 * @param array{confidence: array<string, float>, threshold: float} $scores The confidence per field and the confidence a field needs.
 	 *
 	 * @return list<string> The reason codes, in order.
 	 */
-	private static function confidenceReasons(array $fields, array $confidence, float $threshold): array {
-		$reasons = [];
+	private static function confidenceReasons(array $fields, array $scores): array {
+		$reasons    = [];
+		$confidence = $scores['confidence'];
 
 		$checked = self::checkedFields(fields: $fields, confidence: $confidence);
 		if ($checked === null) {
@@ -190,7 +190,7 @@ class UnattendedVerdict {
 		}
 
 		foreach (($checked ?? self::presentRequired(fields: $fields)) as $field) {
-			if ((float)($confidence[$field] ?? 0.0) < $threshold) {
+			if ((float)($confidence[$field] ?? 0.0) < $scores['threshold']) {
 				$reasons[] = self::REASON_LOW_CONFIDENCE;
 				break;
 			}
