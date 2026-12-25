@@ -172,7 +172,7 @@ class OfficeTemplateService implements OfficeTemplateServiceInterface {
 
 		$map = [];
 		foreach ($fieldMap as $tag => $path) {
-			$path = $this->checkedPath(tag: $tag, path: (string) $path, tags: $tags);
+			$path = $this->checkedPath(entry: [$tag, (string) $path], tags: $tags);
 			if ($path !== '') {
 				$map[$tag] = $path;
 			}
@@ -251,15 +251,15 @@ class OfficeTemplateService implements OfficeTemplateServiceInterface {
 	/**
 	 * Check one field-map entry: the tag must exist and the path must be a field path.
 	 *
-	 * @param mixed         $tag  The tag (array key).
-	 * @param string        $path The data path, '' to remove the mapping.
-	 * @param array<string> $tags The template's merge tags.
+	 * @param array{mixed, string} $entry The tag (array key) and the data path, '' to remove the mapping.
+	 * @param array<string>        $tags  The template's merge tags.
 	 *
 	 * @return string The trimmed path.
 	 *
 	 * @throws Exception With code 400 for an unknown tag or a malformed path.
 	 */
-	private function checkedPath(mixed $tag, string $path, array $tags): string {
+	private function checkedPath(array $entry, array $tags): string {
+		[$tag, $path] = $entry;
 		if (is_string($tag) === false || in_array($tag, $tags, true) === false) {
 			throw new Exception(message: 'The template has no merge tag "'.$tag.'"', code: 400);
 		}
