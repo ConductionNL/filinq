@@ -273,7 +273,9 @@ class GuardianConsentGuard {
 	/**
 	 * The id of the signer a guardian acts for, once the guardian may act.
 	 *
-	 * @param array{requestId: string, request: array<string, mixed>, age: int, now: DateTimeImmutable} $act The request record id, the signing request, the applied age and the moment of the act.
+	 * @param array{requestId: string, request: array<string, mixed>, age: int, now: DateTimeImmutable} $act The request record id, the signing
+	 *                                                                                                       request, the applied age and the moment
+	 *                                                                                                       of the act.
 	 * @param array<string, mixed>                                                                      $guardian The guardian signer record.
 	 *
 	 * @return string The signer record id the guardian acts for.
@@ -331,8 +333,12 @@ class GuardianConsentGuard {
 	/**
 	 * The signer record fields and audit metadata of an act under the consent rule.
 	 *
-	 * @param array{signer: array<string, mixed>, verifiedActor: array<string, mixed>|null, now: DateTimeImmutable} $who The acting signer record, the verified portal actor (or null) and the moment of the act.
-	 * @param array<string, mixed>                                                                                $consent The guardian consent audit entry.
+	 * @param array{signer: array<string, mixed>, verifiedActor: array<string, mixed>|null, now: DateTimeImmutable} $who The acting signer record,
+	 *                                                                                                                   the verified portal actor
+	 *                                                                                                                   (or null) and the moment of
+	 *                                                                                                                   the act.
+	 * @param array<string, mixed>                                                                                $consent The guardian consent
+	 *                                                                                                                     audit entry.
 	 *
 	 * @return array{record: array<string, mixed>, audit: array<string, mixed>}
 	 */

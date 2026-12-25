@@ -297,7 +297,8 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 	 * their Woo Art. 5 toelichting, are rendered as a legend under the table.
 	 *
 	 * @param array<string, mixed>                                                                        $dossier The dossier's context.
-	 * @param array{perFile: array<int, array<string, mixed>>, aggregated: array<string, mixed>} $report  The per-file rows (each with its entities) and the rows and totals across files.
+	 * @param array{perFile: array<int, array<string, mixed>>, aggregated: array<string, mixed>} $report  The per-file rows (each with its entities)
+	 *                                                                                                    and the rows and totals across files.
 	 *
 	 * @return array<string, mixed> The PDF data.
 	 *

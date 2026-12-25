@@ -165,7 +165,9 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 			return;
 		}
 
-		$output->info('RenameCollidingSchemaSlugs: schema ' . $slugs['id'] . ' renamed `' . $slugs['from'] . '` -> `' . $slugs['to'] . '`; its objects stay attached.');
+		$output->info(
+			'RenameCollidingSchemaSlugs: schema '.$slugs['id'].' renamed `'.$slugs['from'].'` -> `'.$slugs['to'].'`; its objects stay attached.'
+		);
 
 	}//end renameAndReport()
 

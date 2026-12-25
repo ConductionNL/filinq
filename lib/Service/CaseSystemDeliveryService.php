@@ -209,7 +209,8 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 * Deliver a stored generated document and link the delivery on its entry.
 	 *
 	 * @param array<string, mixed> $outcome   The outcome so far.
-	 * @param array<string, mixed> $generated `document` (the generatedDocument row), `destination` (the matching destination) and `generation` (`stored`, `options` and `format`).
+	 * @param array<string, mixed> $generated `document` (the generatedDocument row), `destination` (the matching destination) and `generation`
+	 *                                        (`stored`, `options` and `format`).
 	 *
 	 * @return array<string, mixed> The outcome with the delivery and the linked entry.
 	 */

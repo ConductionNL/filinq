@@ -173,7 +173,8 @@ class ConsentDecisionAgent {
 	 * Write the decision to the consent record.
 	 *
 	 * @param array{consentId: string, consentStatus: string, evidence: string}                          $decision The decision to record.
-	 * @param array{0: IUser, 1: array{register: string, schema: string}}                                 $reach    The principal and the consent register and schema.
+	 * @param array{0: IUser, 1: array{register: string, schema: string}}                                 $reach    The principal and the consent
+	 *                                                                                                              register and schema.
 	 *
 	 * @return array<string, mixed> The saved record.
 	 *

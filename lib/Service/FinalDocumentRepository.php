@@ -107,7 +107,10 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 			// instance that never imported `documentVersion` has no frozen
 			// documents, and refusing every write over it would take editing
 			// down for a feature nobody enabled.
-			$this->warn(about: ['message' => 'no documentVersion schema on this instance, so nothing is final', 'context' => ['fileId' => $fileId]], error: $e);
+			$this->warn(
+				about: ['message' => 'no documentVersion schema on this instance, so nothing is final', 'context' => ['fileId' => $fileId]],
+				error: $e
+			);
 
 			return [];
 		} catch (Throwable $e) {

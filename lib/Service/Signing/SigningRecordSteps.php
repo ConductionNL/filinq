@@ -200,7 +200,8 @@ class SigningRecordSteps {
 	 * signer's mandate applies.
 	 *
 	 * @param array<string, mixed> $request The request
-	 * @param array<string, mixed> $act     The sign act: verifiedActor, onBehalfOf and users (the acting user, then the signer's user, the delegator when delegated)
+	 * @param array<string, mixed> $act     The sign act: verifiedActor, onBehalfOf and users (the acting user, then the signer's user, the
+	 *                                      delegator when delegated)
 	 *
 	 * @return void
 	 *

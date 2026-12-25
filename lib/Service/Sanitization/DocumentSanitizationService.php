@@ -89,7 +89,10 @@ class DocumentSanitizationService implements DocumentSanitizationServiceInterfac
 
 		$report = $this->reportOf(result: $result, engineName: $engineName);
 		$record = $this->records->save(
-			record: $this->recordOf(subject: ['fileId' => $fileId, 'derivativeId' => $derivative->getId(), 'report' => $report], meta: [$trigger, $engineName, $userId])
+			record: $this->recordOf(
+				subject: ['fileId' => $fileId, 'derivativeId' => $derivative->getId(), 'report' => $report],
+				meta: [$trigger, $engineName, $userId]
+			)
 		);
 
 		return $this->outcome(

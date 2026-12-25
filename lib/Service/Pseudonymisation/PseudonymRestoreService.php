@@ -292,7 +292,10 @@ class PseudonymRestoreService implements PseudonymRestoreServiceInterface {
 		try {
 			[$restored, $reversed] = $this->writeReversed(copy: $copy, pairs: $pairs);
 		} catch (Throwable $e) {
-			throw new PseudonymRestoreRefusedException(reason: PseudonymRestoreRefusedException::REASON_WRITE_FAILED, message: 'The restored copy could not be written: ' . $e->getMessage());
+			throw new PseudonymRestoreRefusedException(
+				reason: PseudonymRestoreRefusedException::REASON_WRITE_FAILED,
+				message: 'The restored copy could not be written: ' . $e->getMessage()
+			);
 		}
 
 		return [

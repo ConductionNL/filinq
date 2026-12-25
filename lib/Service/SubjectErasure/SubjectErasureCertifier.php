@@ -82,7 +82,14 @@ class SubjectErasureCertifier {
 			schema: SubjectErasureStore::CERTIFICATE,
 			row: $this->certificateRow(
 				request: $request,
-				outcome: ['erased' => $erased, 'refused' => $refused, 'destroyed' => $destroyed, 'republish' => $republish, 'complete' => $verdict['complete'], 'userId' => $userId]
+				outcome: [
+					'erased' => $erased,
+					'refused' => $refused,
+					'destroyed' => $destroyed,
+					'republish' => $republish,
+					'complete' => $verdict['complete'],
+					'userId' => $userId
+				]
 			)
 		);
 

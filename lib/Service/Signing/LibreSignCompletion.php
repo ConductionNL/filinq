@@ -117,7 +117,8 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 	/**
 	 * The signing requests in one status.
 	 *
-	 * @param array{objects: object, binding: array<string, mixed>} $store  The OpenRegister object service and the register and schema of the signing requests.
+	 * @param array{objects: object, binding: array<string, mixed>} $store  The OpenRegister object service and the register and schema of the
+	 *                                                                      signing requests.
 	 * @param string                                                $status The status to read.
 	 *
 	 * @return iterable<mixed>
@@ -161,7 +162,8 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 	 * Conclude one request if LibreSign has.
 	 *
 	 * @param array<string, mixed> $request The open request
-	 * @param array<string, mixed> $run     provider (the LibreSign provider), objects (OpenRegister's object service) and binding (where requests are kept).
+	 * @param array<string, mixed> $run     provider (the LibreSign provider), objects (OpenRegister's object service) and binding (where requests
+	 *                                      are kept).
 	 *
 	 * @return int 1 when the request concluded, 0 when LibreSign is not done.
 	 */

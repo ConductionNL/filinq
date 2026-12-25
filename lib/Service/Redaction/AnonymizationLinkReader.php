@@ -175,7 +175,10 @@ class AnonymizationLinkReader {
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {
-			$this->logger->info(message: '[AnonymizationLinkReader] no stored link under this id', context: ['linkId' => $linkId, 'error' => $e->getMessage()]);
+			$this->logger->info(
+				message: '[AnonymizationLinkReader] no stored link under this id',
+				context: ['linkId' => $linkId, 'error' => $e->getMessage()]
+			);
 
 			return null;
 		}

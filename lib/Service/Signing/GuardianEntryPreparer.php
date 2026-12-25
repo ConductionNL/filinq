@@ -243,7 +243,8 @@ class GuardianEntryPreparer {
 	/**
 	 * The entry one guardian names in `guardianFor`.
 	 *
-	 * @param array{signers: array<int|string, mixed>, fields: array<int|string, array<string, mixed>>} $entries The signer entries and the prepared fields per entry.
+	 * @param array{signers: array<int|string, mixed>, fields: array<int|string, array<string, mixed>>} $entries The signer entries and the prepared
+	 *                                                                                                           fields per entry.
 	 * @param int|string                                                                                $index   The guardian's entry index.
 	 *
 	 * @return int|string The named signer's entry index.
