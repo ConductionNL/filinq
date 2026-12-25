@@ -380,7 +380,12 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// manually-added type is still anonymised even when its automatic
 		// detection is disabled here.
 		$entityTypes = $legalBasisProposal->getEntityTypeWhitelist();
-		$ocrFields = $this->extractWithOcrFallback(extraction: ['fileId' => $fileId, 'textExtractor' => $textExtractor, 'force' => $force, 'entityTypes' => $entityTypes]);
+		$ocrFields = $this->extractWithOcrFallback(extraction: [
+			'fileId' => $fileId,
+			'textExtractor' => $textExtractor,
+			'force' => $force,
+			'entityTypes' => $entityTypes
+		]);
 
 		// The review rendition (REQ-DDARW-012): the one PDF the reviewer sees.
 		// A converted rendition's text replaces the source's own for detection,
@@ -445,7 +450,9 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	/**
 	 * Run OpenRegister's extraction, then the OCR fallback for a scan without text.
 	 *
-	 * @param array{fileId: int, textExtractor: mixed, force: mixed, entityTypes: mixed} $extraction The file, OpenRegister's TextExtractionService, whether to bypass its up-to-date check, and the enabled entity types (null for all).
+	 * @param array{fileId: int, textExtractor: mixed, force: mixed, entityTypes: mixed} $extraction The file, OpenRegister's TextExtractionService,
+	 *                                                                                               whether to bypass its up-to-date check, and the
+	 *                                                                                               enabled entity types (null for all).
 	 *
 	 * @return array<string, mixed> The OCR fields for the result.
 	 *
@@ -475,7 +482,8 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	/**
 	 * Run OpenRegister's extraction and hand back its refusal instead of throwing it.
 	 *
-	 * @param array{fileId: int, textExtractor: mixed, force: mixed, entityTypes: mixed} $extraction The file, extractor, force flag and enabled entity types.
+	 * @param array{fileId: int, textExtractor: mixed, force: mixed, entityTypes: mixed} $extraction The file, extractor, force flag and enabled
+	 *                                                                                               entity types.
 	 *
 	 * @return Exception|null The refusal, or null when extraction went through.
 	 */

@@ -213,7 +213,12 @@ class Pdfa3MetadataAssembler {
 	private function attachmentTooLarge(array $attachment, array $bytes): Pdfa3ConversionException {
 		return new Pdfa3ConversionException(
 			reason: Pdfa3ConversionException::REASON_ATTACHMENT_TOO_LARGE,
-			message: sprintf('Attachment "%s" (%d bytes) exceeds the configured cap (%d bytes).', ($attachment['name'] ?? '(unnamed)'), $bytes['size'], $bytes['cap']),
+			message: sprintf(
+				'Attachment "%s" (%d bytes) exceeds the configured cap (%d bytes).',
+				($attachment['name'] ?? '(unnamed)'),
+				$bytes['size'],
+				$bytes['cap']
+			),
 			adminHint: sprintf('Increase %s in app config, or omit this attachment.', self::CFG_MAX_ATTACHMENT_BYTES),
 			code: 413
 		);

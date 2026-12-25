@@ -168,7 +168,10 @@ class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 			letter: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'subject' => $subject, 'options' => $options]
 		);
 
-		$sending = self::sendingOutcome(failure: $this->deliver(message: $message), sent: ['address' => $address, 'userId' => (string)($options['userId'] ?? '')]);
+		$sending = self::sendingOutcome(
+			failure: $this->deliver(message: $message),
+			sent: ['address' => $address, 'userId' => (string)($options['userId'] ?? '')]
+		);
 		$sentAt  = ($sending['extra']['sentAt'] ?? null);
 
 		$entry = $this->correspondence->logSent(
@@ -320,7 +323,9 @@ class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 	 * Attach the letter as a PDF when the options ask for it.
 	 *
 	 * @param IMessage                                                                          $message The message.
-	 * @param array{templateId: string, dataRefs: array, subject: string, options: array} $letter  The letter template, the data references it is composed from, the subject line (which names the attachment) and the send options.
+	 * @param array{templateId: string, dataRefs: array, subject: string, options: array} $letter  The letter template, the data references it is
+	 *                                                                                             composed from, the subject line (which names the
+	 *                                                                                             attachment) and the send options.
 	 *
 	 * @return void
 	 */

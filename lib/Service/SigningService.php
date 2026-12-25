@@ -593,7 +593,10 @@ class SigningService implements SigningServiceInterface {
 	public function accept(string $requestId, string $signerId, ?array $verifiedActor = null): array {
 		[$actorUserId, $actorDisplayName] = $this->actorResolver->resolveActingIdentity(verifiedActor: $verifiedActor);
 
-		$signer = $this->steps()->loadAcceptingSigner(target: [$requestId, $signerId], actor: ['verifiedActor' => $verifiedActor, 'actorUserId' => $actorUserId]);
+		$signer = $this->steps()->loadAcceptingSigner(
+			target: [$requestId, $signerId],
+			actor: ['verifiedActor' => $verifiedActor, 'actorUserId' => $actorUserId]
+		);
 
 		$request = $this->loadSignableRequest(requestId: $requestId);
 		if (($signer['status'] ?? '') !== 'PENDING') {

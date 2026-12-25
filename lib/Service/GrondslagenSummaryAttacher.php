@@ -132,7 +132,9 @@ class GrondslagenSummaryAttacher {
 	 * Append the summary to a PDF, or write it beside any other file.
 	 *
 	 * @param File                                                                 $anonymisedFile The anonymised file.
-	 * @param array{isPdf: bool, sourceFileId: int, placeholderMap: array<string, string>} $source  Whether the file is a PDF, the pre-anonymisation source file id and OpenRegister's per-entity placeholder map.
+	 * @param array{isPdf: bool, sourceFileId: int, placeholderMap: array<string, string>} $source  Whether the file is a PDF, the pre-anonymisation
+	 *                                                                                              source file id and OpenRegister's per-entity
+	 *                                                                                              placeholder map.
 	 *
 	 * @return array<string, mixed> The result-info fields the summary adds.
 	 *
