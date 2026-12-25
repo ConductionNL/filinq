@@ -96,21 +96,32 @@ class InvisibleTextPdf extends Fpdi {
 			return false;
 		}
 
-		$this->_out(
-			s: sprintf(
-				'BT /F%d %.2F Tf %.2F Tz %.2F %.2F Td (%s) Tj ET',
-				$frame['fontIndex'],
-				$size,
-				(100 * ($word['width'] * $frame['scaleX']) / $natural),
-				($word['left'] * $frame['scaleX']),
-				($this->h - (($word['top'] + $word['height']) * $frame['scaleY'])),
-				$this->_escape(s: $text)
-			)
-		);
+		$this->_out(s: $this->textOperator(placed: ['text' => $text, 'size' => $size, 'natural' => $natural] + $word, frame: $frame));
 
 		return true;
 
 	}//end writeWord()
+
+	/**
+	 * The PDF text operator that stretches a word over its box.
+	 *
+	 * @param array<string, mixed> $placed The word with its Windows-1252 text, font size and natural width.
+	 * @param array<string, mixed> $frame  scaleX, scaleY (pixels to page) and fontIndex.
+	 *
+	 * @return string
+	 */
+	private function textOperator(array $placed, array $frame): string {
+		return sprintf(
+			'BT /F%d %.2F Tf %.2F Tz %.2F %.2F Td (%s) Tj ET',
+			$frame['fontIndex'],
+			$placed['size'],
+			(100 * ($placed['width'] * $frame['scaleX']) / $placed['natural']),
+			($placed['left'] * $frame['scaleX']),
+			($this->h - (($placed['top'] + $placed['height']) * $frame['scaleY'])),
+			$this->_escape(s: $placed['text'])
+		);
+
+	}//end textOperator()
 
 	/**
 	 * A word in the Windows-1252 encoding of the core fonts; what has no equivalent is dropped.

@@ -73,12 +73,12 @@ class BarChartRenderer extends CartesianChartRenderer {
 	 * The bar geometry shared by every category.
 	 *
 	 * @param ChartRequest $chart The normalized data.
-	 * @param array $plot The plot geometry.
-	 * @param float $groupWidth The width of one category.
+	 * @param array $plot The plot geometry plus `groupWidth`, the width of one category.
 	 *
 	 * @return array The bar geometry: scale, baseline, gap, bar width, whether labelled.
 	 */
-	private function groupGeometry(ChartRequest $chart, array $plot, float $groupWidth): array {
+	private function groupGeometry(ChartRequest $chart, array $plot): array {
+		$groupWidth = (float) $plot['groupWidth'];
 		$barGap = $groupWidth * 0.18;
 
 		return [
@@ -104,7 +104,7 @@ class BarChartRenderer extends CartesianChartRenderer {
 		$labels = $chart->normalized['labels'];
 		$numLabels = count($labels);
 		$groupWidth = $plot['plotWidth'] / max(1, $numLabels);
-		$group = $this->groupGeometry(chart: $chart, plot: $plot, groupWidth: $groupWidth);
+		$group = $this->groupGeometry(chart: $chart, plot: ['groupWidth' => $groupWidth] + $plot);
 
 		$parts = [];
 		for ($i = 0; $i < $numLabels; $i++) {
@@ -200,20 +200,32 @@ class BarChartRenderer extends CartesianChartRenderer {
 		$marginLeft = 130;
 		$plotHeight = (float)max(1, $chart->height - $marginTop - 12);
 
-		$numericValues = array_filter($chart->normalized['series'][0]['values'], static fn ($v) => $v !== null);
-		if ($numericValues === []) {
-			$numericValues = [0];
-		}
-
 		return [
 			'marginTop' => $marginTop,
 			'marginLeft' => $marginLeft,
 			'plotWidth' => (float)max(1, $chart->width - $marginLeft - 50),
 			'rowHeight' => ((float)$plotHeight / (float)max(1, count($chart->normalized['labels']))),
-			'niceMax' => $this->scale->axisCeiling(value: (float)max($numericValues)),
+			'niceMax' => $this->scale->axisCeiling(value: self::firstSeriesMax(chart: $chart)),
 		];
 
 	}//end horizontalGeometry()
+
+	/**
+	 * The largest value of the first series, or 0 when it has no numeric value.
+	 *
+	 * @param ChartRequest $chart The normalized data.
+	 *
+	 * @return float
+	 */
+	private static function firstSeriesMax(ChartRequest $chart): float {
+		$numericValues = array_filter($chart->normalized['series'][0]['values'], static fn ($v) => $v !== null);
+		if ($numericValues === []) {
+			return 0.0;
+		}
+
+		return (float)max($numericValues);
+
+	}//end firstSeriesMax()
 
 	/**
 	 * Draw one labelled horizontal bar row per category.

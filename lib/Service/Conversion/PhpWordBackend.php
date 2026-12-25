@@ -359,44 +359,21 @@ class PhpWordBackend implements ConversionBackendInterface {
 				]
 			);
 		} catch (Throwable $e) {
-			throw $this->renderFailure(
+			throw (new BackendFailure(
 				message: 'PdfService failed to render PhpWord-HTML: ' . $e->getMessage(),
-				reason: 'PdfService::generatePdfFromHtml failed: ' . $e->getMessage(),
-				previous: $e
-			);
+				reason: 'PdfService::generatePdfFromHtml failed: ' . $e->getMessage()
+			))->exception(backendName: $this->name(), previous: $e);
 		}
 
 		if ($pdfBytes === '') {
-			throw $this->renderFailure(message: 'PdfService returned empty PDF bytes.', reason: 'generatePdfFromHtml returned empty string');
+			throw (new BackendFailure(
+				message: 'PdfService returned empty PDF bytes.',
+				reason: 'generatePdfFromHtml returned empty string'
+			))->exception(backendName: $this->name());
 		}
 
 		return $pdfBytes;
 	}//end renderPdf()
-
-	/**
-	 * The refusal for a PDF render that failed, with this backend's attempt record.
-	 *
-	 * @param string         $message  The exception message.
-	 * @param string         $reason   The attempt's reason.
-	 * @param Throwable|null $previous The renderer's own failure, if any.
-	 *
-	 * @return ConversionFailedException The refusal.
-	 */
-	private function renderFailure(string $message, string $reason, ?Throwable $previous = null): ConversionFailedException {
-		return new ConversionFailedException(
-			message: $message,
-			attempts: [
-				[
-					'name' => $this->name(),
-					'available' => true,
-					'supports' => true,
-					'reason' => $reason,
-				],
-			],
-			previous: $previous
-		);
-
-	}//end renderFailure()
 
 	/**
 	 * Strip CSS `@page` rules emitted by PhpWord's HTML writer.
