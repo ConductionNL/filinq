@@ -261,34 +261,48 @@ class ProhibitionPolicyService {
 	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
 	 */
 	private function violationOf(mixed $policyService, array $entry): ?array {
-		$entityText = (string)($entry['entityText'] ?? '');
-
-		// A matcher that throws leaves the entity unmatched: it is skipped, not a violation.
-		$match = null;
-		try {
-			$match = $policyService->matchProhibitionHint(
-				entityType: (string)($entry['entityType'] ?? ''),
-				entityValue: $entityText
-			);
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				'PolicyMatchService::matchProhibitionHint threw during unredacted check; skipping',
-				['exception' => $e->getMessage()]
-			);
-		}
-
+		$match = $this->prohibitionHint(policyService: $policyService, entry: $entry);
 		if ($match === null) {
 			return null;
 		}
 
 		return [
 			'entityId' => $entry['entityId'] ?? null,
-			'entityText' => $entityText,
+			'entityText' => (string)($entry['entityText'] ?? ''),
 			'ruleId' => $match['ruleId'] ?? null,
 			'ruleName' => $match['ruleName'] ?? null,
 		];
 
 	}//end violationOf()
+
+	/**
+	 * The prohibition hint OpenRegister's matcher gives for one entity, or null.
+	 *
+	 * A matcher that throws leaves the entity unmatched: it is skipped, not a violation.
+	 *
+	 * @param mixed                $policyService OpenRegister's PolicyMatchService.
+	 * @param array<string, mixed> $entry         The unredacted entity.
+	 *
+	 * @return array<string, mixed>|null The matched rule, or null.
+	 */
+	private function prohibitionHint(mixed $policyService, array $entry): ?array {
+		$hint = null;
+		try {
+			$hint = $policyService->matchProhibitionHint(
+				entityType: (string)($entry['entityType'] ?? ''),
+				entityValue: (string)($entry['entityText'] ?? '')
+			);
+		} catch (Throwable $e) {
+			$this->logger->debug('PolicyMatchService::matchProhibitionHint threw during unredacted check; skipping', ['exception' => $e->getMessage()]);
+		}
+
+		if (is_array($hint) === false) {
+			return null;
+		}
+
+		return $hint;
+
+	}//end prohibitionHint()
 
 	/**
 	 * Try to get PolicyMatchService from the container without throwing.
@@ -372,46 +386,68 @@ class ProhibitionPolicyService {
 			return $entity;
 		}
 
-		return $this->withMatch(entity: $entity, match: $match, policy: $policy);
+		return $this->withMatch(entity: $entity, policy: ['match' => $match] + $policy);
 	}//end applyPolicyToEntity()
 
 	/**
 	 * Apply what a policy match says: a prohibition includes the entity, a standing consent skips it.
 	 *
-	 * @param array<string, mixed>                                      $entity The normalized entity.
-	 * @param array<string, mixed>                                      $match  The matched rule (kind, uuid, primaryName).
-	 * @param array{matcher: mixed, threshold: float, relations: mixed} $policy The matcher, threshold and relation mapper.
+	 * @param array<string, mixed>                                                    $entity The normalized entity.
+	 * @param array{matcher: mixed, threshold: float, relations: mixed, match: array} $policy The matcher, threshold and relation mapper,
+	 *                                                                               with the matched rule (kind, uuid, primaryName) under `match`.
 	 *
 	 * @return array<string, mixed> The entity with the match applied.
 	 *
 	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
 	 */
-	private function withMatch(array $entity, array $match, array $policy): array {
-		if ($match['kind'] === PolicyMatchService::KIND_PROHIBITION) {
-			$entity['prohibitionMatch'] = [
-				'ruleId' => $match['uuid'],
-				'ruleName' => $match['primaryName'],
-				'highConfidence' => (((float)($entity['confidence'] ?? 0.0)) >= $policy['threshold']),
-			];
-			$entity['included'] = true;
-			return $this->withRuleBases(entity: $entity, match: $match);
-		}
-
-		if ($match['kind'] === PolicyMatchService::KIND_STANDING_CONSENT) {
-			$entity['standingConsentMatch'] = [
-				'ruleId' => $match['uuid'],
-				'ruleName' => $match['primaryName'],
-			];
-			$entity['included'] = false;
-			$entity = $this->withRuleBases(entity: $entity, match: $match);
-			return $this->autoSkipStandingConsent(
-				entity: $entity,
-				entityRelationMapper: $policy['relations']
-			);
-		}
-
-		return $entity;
+	private function withMatch(array $entity, array $policy): array {
+		return match ($policy['match']['kind']) {
+			PolicyMatchService::KIND_PROHIBITION => $this->withProhibitionMatch(entity: $entity, policy: $policy),
+			PolicyMatchService::KIND_STANDING_CONSENT => $this->withStandingConsentMatch(entity: $entity, policy: $policy),
+			default => $entity,
+		};
 	}//end withMatch()
+
+	/**
+	 * Include an entity a prohibition matched, high-confidence when its confidence reaches the threshold.
+	 *
+	 * @param array<string, mixed>                                    $entity The normalized entity.
+	 * @param array{threshold: float, match: array<string, mixed>} $policy The threshold and the matched rule.
+	 *
+	 * @return array<string, mixed> The entity with `prohibitionMatch` set.
+	 */
+	private function withProhibitionMatch(array $entity, array $policy): array {
+		$match = $policy['match'];
+		$entity['prohibitionMatch'] = [
+			'ruleId' => $match['uuid'],
+			'ruleName' => $match['primaryName'],
+			'highConfidence' => (((float)($entity['confidence'] ?? 0.0)) >= $policy['threshold']),
+		];
+		$entity['included'] = true;
+		return $this->withRuleBases(entity: $entity, match: $match);
+	}//end withProhibitionMatch()
+
+	/**
+	 * Skip an entity a standing consent matched.
+	 *
+	 * @param array<string, mixed>                                $entity The normalized entity.
+	 * @param array{relations: mixed, match: array<string, mixed>} $policy The relation mapper and the matched rule.
+	 *
+	 * @return array<string, mixed> The entity with `standingConsentMatch` set and the auto-skip applied.
+	 */
+	private function withStandingConsentMatch(array $entity, array $policy): array {
+		$match = $policy['match'];
+		$entity['standingConsentMatch'] = [
+			'ruleId' => $match['uuid'],
+			'ruleName' => $match['primaryName'],
+		];
+		$entity['included'] = false;
+		$entity = $this->withRuleBases(entity: $entity, match: $match);
+		return $this->autoSkipStandingConsent(
+			entity: $entity,
+			entityRelationMapper: $policy['relations']
+		);
+	}//end withStandingConsentMatch()
 
 	/**
 	 * Pre-fill the matched rule's grondslagen when the entity has none (fill-only-when-empty).

@@ -377,16 +377,7 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 			return [null, self::NOTE_KVK_UNAVAILABLE];
 		}
 
-		if (is_array($answer) === false) {
-			return [null, self::NOTE_KVK_UNAVAILABLE];
-		}
-
-		$unavailable = $this->unavailableNote(answer: $answer, notConfigured: self::NOTE_KVK_NOT_CONFIGURED, down: self::NOTE_KVK_UNAVAILABLE);
-		if ($unavailable !== '') {
-			return [null, $unavailable];
-		}
-
-		return [$answer, ''];
+		return $this->answered(answer: $answer, notes: [self::NOTE_KVK_NOT_CONFIGURED, self::NOTE_KVK_UNAVAILABLE]);
 
 	}//end queryKvk()
 
@@ -449,11 +440,9 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 			return [null, self::NOTE_BRP_NO_PURPOSE];
 		}
 
-		$format = $this->provider(className: self::BSN_FORMAT);
-		$provider = $this->provider(className: self::BRP_PROVIDER);
-		if ($format === null || method_exists($format, 'validate') === false
-			|| $provider === null || method_exists($provider, 'lookupByBsn') === false
-		) {
+		$format = $this->providerWith(className: self::BSN_FORMAT, method: 'validate');
+		$provider = $this->providerWith(className: self::BRP_PROVIDER, method: 'lookupByBsn');
+		if ($format === null || $provider === null) {
 			return [null, self::NOTE_BRP_NOT_CONFIGURED];
 		}
 
@@ -464,6 +453,24 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 		return [$provider, ''];
 
 	}//end brpProvider()
+
+	/**
+	 * An OpenRegister registry class that has the given method, or null.
+	 *
+	 * @param string $className The class to resolve.
+	 * @param string $method    The method it must have.
+	 *
+	 * @return object|null The instance, or null when it is missing or lacks the method.
+	 */
+	private function providerWith(string $className, string $method): ?object {
+		$instance = $this->provider(className: $className);
+		if ($instance === null || method_exists($instance, $method) === false) {
+			return null;
+		}
+
+		return $instance;
+
+	}//end providerWith()
 
 	/**
 	 * Ask the BRP for one BSN and read whether it answered.
@@ -486,18 +493,31 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 			return [null, self::NOTE_BRP_UNAVAILABLE];
 		}
 
+		return $this->answered(answer: $answer, notes: [self::NOTE_BRP_NOT_CONFIGURED, self::NOTE_BRP_UNAVAILABLE]);
+
+	}//end queryBrp()
+
+	/**
+	 * A provider's answer when it answered, or null and the note that says why it did not.
+	 *
+	 * @param mixed                     $answer What the provider returned.
+	 * @param array{0: string, 1: string} $notes  The note for a provider that is not configured, then for one that is down.
+	 *
+	 * @return array{0: array<mixed>|null, 1: string} The answer or null, and a note or ''.
+	 */
+	private function answered(mixed $answer, array $notes): array {
 		if (is_array($answer) === false) {
-			return [null, self::NOTE_BRP_UNAVAILABLE];
+			return [null, $notes[1]];
 		}
 
-		$unavailable = $this->unavailableNote(answer: $answer, notConfigured: self::NOTE_BRP_NOT_CONFIGURED, down: self::NOTE_BRP_UNAVAILABLE);
+		$unavailable = $this->unavailableNote(answer: $answer, notConfigured: $notes[0], down: $notes[1]);
 		if ($unavailable !== '') {
 			return [null, $unavailable];
 		}
 
 		return [$answer, ''];
 
-	}//end queryBrp()
+	}//end answered()
 
 	/**
 	 * The purpose the document's stamped rule declares for a BRP lookup.
