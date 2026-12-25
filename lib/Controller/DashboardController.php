@@ -46,7 +46,9 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -56,6 +58,9 @@ use Throwable;
  * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
  *
  * @psalm-suppress UnusedClass
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The page host reads the settings, setup status and preferences
+ * it hands the page from their own controllers, so the page needs no request for them.
  */
 class DashboardController extends Controller {
 	/**
@@ -127,6 +132,8 @@ class DashboardController extends Controller {
 	 */
 	protected function renderIndex(): TemplateResponse {
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsPayload());
+		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
+		$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatusPayload());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
 
@@ -151,17 +158,69 @@ class DashboardController extends Controller {
 			return null;
 		}
 
-		if ($response->getStatus() !== Http::STATUS_OK) {
+		return $this->okArrayData(response: $response);
+	}//end settingsPayload()
+
+	/**
+	 * The document `GET /api/setup/status` answers an administrator, or null for anyone else or on failure.
+	 *
+	 * The shell (nextcloud-vue useSetupStatus) reads `setup_status` before it asks the endpoint. Only a full
+	 * administrator gets it: anyone else, a delegated admin included, is left to ask the endpoint, which decides.
+	 * Resolved through the container at render time, like the settings payload. Null means the shell asks.
+	 *
+	 * @return array<string, mixed>|null The status document, or null.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function setupStatusPayload(): ?array {
+		try {
+			if ($this->currentUserIsAdmin() === false) {
+				return null;
+			}
+
+			$response = $this->container->get(SetupController::class)->status();
+		} catch (Throwable) {
 			return null;
 		}
 
+		return $this->okArrayData(response: $response);
+	}//end setupStatusPayload()
+
+	/**
+	 * Whether the signed-in user is a full administrator.
+	 *
+	 * Resolved through the container at render time. A delegated admin is not a full administrator.
+	 *
+	 * @return bool True for a signed-in member of the admin group.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function currentUserIsAdmin(): bool {
+		$user = $this->container->get(IUserSession::class)->getUser();
+		if ($user === null) {
+			return false;
+		}
+
+		return $this->container->get(IGroupManager::class)->isAdmin($user->getUID()) === true;
+	}//end currentUserIsAdmin()
+
+	/**
+	 * The data of a 200 response when it is an array, or null otherwise.
+	 *
+	 * @param JSONResponse $response The response an endpoint answered.
+	 *
+	 * @return array<string, mixed>|null The response data, or null.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function okArrayData(JSONResponse $response): ?array {
 		$data = $response->getData();
-		if (is_array($data) === false) {
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
 			return null;
 		}
 
 		return $data;
-	}//end settingsPayload()
+	}//end okArrayData()
 
 	/**
 	 * The two walkthrough preferences the shell reads on every page, or null when either read fails.
