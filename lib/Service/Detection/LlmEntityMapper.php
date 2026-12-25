@@ -167,28 +167,26 @@ class LlmEntityMapper {
 		$value = self::requiredText(value: ($item['value'] ?? null), refusal: sprintf('Entity %d has no value.', $index));
 		$type  = self::requiredText(value: ($item['type'] ?? null), refusal: sprintf('Entity %d has no type.', $index));
 
-		$mappedType = $this->mapType(type: $type);
+		$validated = ['value' => $value, 'type' => $this->mapType(type: $type)];
 
-		return $this->entityOf(value: $value, mappedType: $mappedType, item: $item, defaultConfidence: $defaultConfidence);
+		return $this->entityOf(item: ($validated + $item), defaultConfidence: $defaultConfidence);
 	}//end mapOne()
 
 	/**
-	 * The mapped entity for a validated value and type.
+	 * The mapped entity for an item whose `value` is validated and whose `type` is already mapped.
 	 *
-	 * @param string               $value             The entity text.
-	 * @param string               $mappedType        The mapped type.
-	 * @param array<string, mixed> $item              The raw item.
+	 * @param array<string, mixed> $item              The item, its `value` and mapped `type` set.
 	 * @param float                $defaultConfidence The confidence when it has no score.
 	 *
 	 * @return array<string, mixed> The mapped entity.
 	 */
-	private function entityOf(string $value, string $mappedType, array $item, float $defaultConfidence): array {
+	private function entityOf(array $item, float $defaultConfidence): array {
 		[$start, $end] = $this->positions(start: ($item['start'] ?? null), end: ($item['end'] ?? null));
 
 		return [
-			'value'           => $value,
-			'type'            => $mappedType,
-			'category'        => (self::CATEGORIES[$mappedType] ?? self::DEFAULT_CATEGORY),
+			'value'           => $item['value'],
+			'type'            => $item['type'],
+			'category'        => (self::CATEGORIES[$item['type']] ?? self::DEFAULT_CATEGORY),
 			'positionStart'   => $start,
 			'positionEnd'     => $end,
 			'confidence'      => $this->confidence(score: ($item['score'] ?? null), defaultConfidence: $defaultConfidence),
