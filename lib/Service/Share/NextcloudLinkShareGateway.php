@@ -81,7 +81,10 @@ class NextcloudLinkShareGateway implements LinkShareGateway {
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.1
 	 */
 	public function createLink(int $fileId, string $uid, DateTimeImmutable $expires, ?string $password, string $note): array {
-		$share = $this->linkShare(node: $this->fileOf(uid: $uid, fileId: $fileId), grant: new ShareGrant(uid: $uid, expires: $expires, password: $password, note: $note));
+		$share = $this->linkShare(
+			node: $this->fileOf(uid: $uid, fileId: $fileId),
+			grant: new ShareGrant(uid: $uid, expires: $expires, password: $password, note: $note)
+		);
 		if ($password !== null && $password !== '') {
 			$share->setPassword($password);
 		}

@@ -108,7 +108,10 @@ class RedactionReviewMarkRepository {
 				filters: ['document' => $document]
 			);
 		} catch (Throwable $e) {
-			(new ReadFailureLog(logger: $this->logger))->warn(message: '[RedactionReviewMarkRepository] could not read the review mark, so output is refused', failed: ['document' => $document, 'error' => $e]);
+			(new ReadFailureLog(logger: $this->logger))->warn(
+				message: '[RedactionReviewMarkRepository] could not read the review mark, so output is refused',
+				failed: ['document' => $document, 'error' => $e]
+			);
 
 			return null;
 		}

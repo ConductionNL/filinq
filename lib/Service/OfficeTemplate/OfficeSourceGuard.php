@@ -76,7 +76,7 @@ class OfficeSourceGuard {
 	 */
 	public function inspect(string $fileName, string $bytes, int $maxBytes): string {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-		$this->refuseUnlessAcceptable(extension: $extension, size: strlen($bytes), maxBytes: $maxBytes);
+		$this->refuseUnlessAcceptable(extension: $extension, sizes: [strlen($bytes), $maxBytes]);
 
 		$detected = $this->detectedKind(bytes: $bytes);
 		if ($detected !== $extension) {
@@ -92,16 +92,16 @@ class OfficeSourceGuard {
 	/**
 	 * Refuse a macro-enabled, oversized or non-DOCX/ODT file by name and size.
 	 *
-	 * @param string $extension The lower-cased file extension.
-	 * @param int    $size      The size in bytes.
-	 * @param int    $maxBytes  The largest size allowed.
+	 * @param string        $extension The lower-cased file extension.
+	 * @param array{int, int} $sizes     The size in bytes and the largest size allowed.
 	 *
 	 * @return void
 	 *
 	 * @throws OfficeSourceRefusedException When the file may not become a template.
 	 */
-	private function refuseUnlessAcceptable(string $extension, int $size, int $maxBytes): void {
-		$refusal = null;
+	private function refuseUnlessAcceptable(string $extension, array $sizes): void {
+		[$size, $maxBytes] = $sizes;
+		$refusal           = null;
 		if (in_array($extension, self::MACRO_EXTENSIONS, true) === true) {
 			$refusal = ['Macro-enabled files cannot be templates.', OfficeSourceRefusedException::REASON_MACRO];
 		} else if ($size > $maxBytes) {

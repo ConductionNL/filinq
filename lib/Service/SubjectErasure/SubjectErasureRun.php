@@ -168,7 +168,10 @@ class SubjectErasureRun implements SubjectErasureRunInterface {
 		try {
 			foreach ($this->job->resumeFrom(documents: $ids, progress: $progress) as $documentId) {
 				$results[$documentId] = $this->eraseDocument(scope: ['request' => $request] + $scope, documentId: $documentId);
-				$progress = $this->advanced(progress: $progress, done: ['documentId' => $documentId, 'position' => (int) array_search($documentId, $ids, true) + 1, 'results' => $results]);
+				$progress = $this->advanced(
+					progress: $progress,
+					done: ['documentId' => $documentId, 'position' => (int) array_search($documentId, $ids, true) + 1, 'results' => $results]
+				);
 				$request = $this->saveProgress(request: $request, progress: $progress, results: $results);
 			}
 		} catch (Throwable $e) {

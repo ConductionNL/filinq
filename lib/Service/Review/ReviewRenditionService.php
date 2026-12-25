@@ -442,7 +442,10 @@ class ReviewRenditionService {
 			return null;
 		}
 
-		return $this->reusable(file: $this->rootFolder->getFirstNodeById((int) ($previous['fileId'] ?? 0)), stored: ['source' => $source, 'previous' => $previous]);
+		return $this->reusable(
+			file: $this->rootFolder->getFirstNodeById((int) ($previous['fileId'] ?? 0)),
+			stored: ['source' => $source, 'previous' => $previous]
+		);
 
 	}//end stillCurrent()
 

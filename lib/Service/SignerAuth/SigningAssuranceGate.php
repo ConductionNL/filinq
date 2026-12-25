@@ -225,7 +225,9 @@ class SigningAssuranceGate {
 	 * Resolve the evidence for a request/signer pair.
 	 *
 	 * @param array<string, array<string, mixed>> $who The `request` and `signer` records.
-	 * @param array{verifiedActor: array<string, mixed>|null, actorUserId: string, now: DateTimeImmutable} $act The verified portal actor (or null), the resolved acting identity and the moment of the act.
+	 * @param array{verifiedActor: array<string, mixed>|null, actorUserId: string, now: DateTimeImmutable} $act The verified portal actor (or null),
+	 *                                                                                                          the resolved acting identity and the
+	 *                                                                                                          moment of the act.
 	 *
 	 * @return IdentityEvidence The resolved evidence.
 	 */

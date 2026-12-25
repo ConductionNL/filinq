@@ -147,7 +147,10 @@ class DocumentShareService implements DocumentShareServiceInterface {
 
 		$link = $this->links->createLink(fileId: $fileId, uid: $uid, expires: $expires, password: $password, note: trim($note));
 		$record = $this->recordDocument(
-			record: $this->documentRecord(document: ['file' => $file, 'fileId' => $fileId, 'label' => $label, 'link' => $link], grant: new ShareGrant(uid: $uid, expires: $expires, password: $password, note: $note)),
+			record: $this->documentRecord(
+				document: ['file' => $file, 'fileId' => $fileId, 'label' => $label, 'link' => $link],
+				grant: new ShareGrant(uid: $uid, expires: $expires, password: $password, note: $note)
+			),
 			shareId: (string) $link['id']
 		);
 
@@ -435,7 +438,13 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	 */
 	private function linkOrDiscard(int $archiveFileId, ShareGrant $grant): array {
 		try {
-			return $this->links->createLink(fileId: $archiveFileId, uid: $grant->uid, expires: $grant->expires, password: $grant->password, note: trim($grant->note));
+			return $this->links->createLink(
+				fileId: $archiveFileId,
+				uid: $grant->uid,
+				expires: $grant->expires,
+				password: $grant->password,
+				note: trim($grant->note)
+			);
 		} catch (Throwable $e) {
 			// No link, so no archive left lying in the sharer's Files.
 			$this->archiveFiles->discardById(userId: $grant->uid, fileId: $archiveFileId);

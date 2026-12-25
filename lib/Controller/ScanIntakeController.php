@@ -59,6 +59,8 @@ use Throwable;
 class ScanIntakeController extends Controller {
 	use AnswersNotAuthenticated;
 
+	private const NO_PROFILE = 'No scan profile watches this folder, so there is nothing that says how to cut this batch.';
+
 	/**
 	 * The sheets filinq prints and reads.
 	 *
@@ -227,8 +229,9 @@ class ScanIntakeController extends Controller {
 	/**
 	 * Cut a scanned batch by the profile that watches its folder.
 	 *
-	 * @param File                  $file   The batch file.
-	 * @param array<string, string> $caller The calling `userId` and the `profileId` the caller named, or '' to take the one that watches the folder.
+	 * @param File                                    $file   The batch file.
+	 * @param array{userId: string, profileId: string} $caller The calling user, and the profile they named
+	 *     ('' to take the one that watches the folder).
 	 *
 	 * @return JSONResponse The segments, or 400 when no profile says how to cut the batch.
 	 *
@@ -238,25 +241,12 @@ class ScanIntakeController extends Controller {
 		$path    = $this->userRelativePath(userId: $caller['userId'], path: $file->getPath());
 		$profile = $this->resolveProfile(profileId: $caller['profileId'], path: $path);
 		if ($profile === null) {
-			return $this->noProfile();
+			return $this->error(message: self::NO_PROFILE, status: Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(data: $this->batches->take(file: $file, profile: $profile), statusCode: Http::STATUS_OK);
 
 	}//end takeBatch()
-
-	/**
-	 * The 400 answer for a batch no profile says how to cut.
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private function noProfile(): JSONResponse {
-		return $this->error(
-			message: 'No scan profile watches this folder, so there is nothing that says how to cut this batch.',
-			status: Http::STATUS_BAD_REQUEST
-		);
-
-	}//end noProfile()
 
 	/**
 	 * An error response with a message and a status.

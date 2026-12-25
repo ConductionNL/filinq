@@ -149,7 +149,8 @@ class PseudonymMapRecorder {
 	/**
 	 * Store the run's key and point the file at it.
 	 *
-	 * @param array<string, mixed> $source What the key is for: linkId (the anonymisation link it opens), fileId (the source file) and pairs (the placeholder pairs).
+	 * @param array<string, mixed> $source What the key is for: linkId (the anonymisation link it opens), fileId (the source file) and pairs (the
+	 *                                     placeholder pairs).
 	 * @param array<string, mixed> $run    The run (scope, userId).
 	 *
 	 * @return array{uuid: string, entryCount: int}|null The stored key, or null when it was not kept.
@@ -158,7 +159,13 @@ class PseudonymMapRecorder {
 	 */
 	private function storeKey(array $source, array $run): ?array {
 		try {
-			$stored = $this->maps->store(linkId: $source['linkId'], sourceFileId: $source['fileId'], pairs: $source['pairs'], scope: (string) ($run['scope'] ?? 'document'), userId: (string) ($run['userId'] ?? ''));
+			$stored = $this->maps->store(
+				linkId: $source['linkId'],
+				sourceFileId: $source['fileId'],
+				pairs: $source['pairs'],
+				scope: (string) ($run['scope'] ?? 'document'),
+				userId: (string) ($run['userId'] ?? '')
+			);
 			$this->persistence->setMappingRef(fileId: $source['fileId'], mappingRef: $stored['uuid']);
 			return $stored;
 		} catch (Throwable $e) {

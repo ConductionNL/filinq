@@ -206,19 +206,8 @@ final class ApiPathAliases {
 	private static function aliasesOf(array $original, array $declared): array {
 		$aliases = [];
 		foreach ($original as $route) {
-			$url = '/'.ltrim((string) ($route['url'] ?? ''), '/');
-			if (self::isDeprecated(path: $url) === false || self::isApiFallback(route: $route) === true) {
-				continue;
-			}
-
-			$alias = array_merge(
-				$route,
-				[
-					'url'     => self::versioned(path: self::renamed(path: $url)),
-					'postfix' => ($route['postfix'] ?? '').'v1',
-				]
-			);
-			if (isset($declared[self::key(route: $alias)]) === false) {
+			$alias = self::aliasOf(route: $route);
+			if ($alias !== null && isset($declared[self::key(route: $alias)]) === false) {
 				$aliases[] = $alias;
 			}
 		}
@@ -226,6 +215,31 @@ final class ApiPathAliases {
 		return $aliases;
 
 	}//end aliasesOf()
+
+	/**
+	 * The `/api/v1/` alias of one route, or null when the route is not deprecated or is the API fallback.
+	 *
+	 * @param array<array-key, mixed> $route The declared route.
+	 *
+	 * @return array<array-key, mixed>|null The alias, or null.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	private static function aliasOf(array $route): ?array {
+		$url = '/'.ltrim((string) ($route['url'] ?? ''), '/');
+		if (self::isDeprecated(path: $url) === false || self::isApiFallback(route: $route) === true) {
+			return null;
+		}
+
+		return array_merge(
+			$route,
+			[
+				'url'     => self::versioned(path: self::renamed(path: $url)),
+				'postfix' => ($route['postfix'] ?? '').'v1',
+			]
+		);
+
+	}//end aliasOf()
 
 	/**
 	 * Whether a route is the API fallback, a single placeholder after `/api/` that spans segments.
