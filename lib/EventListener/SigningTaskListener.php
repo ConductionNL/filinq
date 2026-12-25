@@ -402,7 +402,10 @@ class SigningTaskListener implements IEventListener {
 		}
 
 		if ($this->isApprovedByEverySigner(sequenceUuid: $sequenceUuid, finalTask: $finalTask) === false) {
-			$this->warnUnsigned(message: self::NO_CHAIN_EVENT, context: compact('sequenceUuid', 'objectUuid') + ['finalTaskUuid' => $this->uuidOf(task: $finalTask)]);
+			$this->warnUnsigned(
+				message: self::NO_CHAIN_EVENT,
+				context: compact('sequenceUuid', 'objectUuid') + ['finalTaskUuid' => $this->uuidOf(task: $finalTask)]
+			);
 			return;
 		}
 

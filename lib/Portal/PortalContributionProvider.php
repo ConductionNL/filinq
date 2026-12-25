@@ -732,10 +732,18 @@ class PortalContributionProvider {
 	 */
 	private function signingActs(): array {
 		return [
-			$this->signingAct(act: ['id' => 'sign', 'label' => 'Sign', 'endpoint' => self::SIGN_ENDPOINT, 'method' => 'POST', 'fields' => ['consent']]),
-			$this->signingAct(act: ['id' => 'decline', 'label' => 'Decline to sign', 'endpoint' => self::DECLINE_ENDPOINT, 'method' => 'POST', 'fields' => ['reason']]),
-			$this->signingAct(act: ['id' => 'accept', 'label' => 'Accept', 'endpoint' => self::ACCEPT_ENDPOINT, 'method' => 'POST', 'fields' => []]),
-			$this->signingAct(act: ['id' => 'viewDocument', 'label' => 'View document', 'endpoint' => self::VIEW_DOCUMENT_ENDPOINT, 'method' => 'GET', 'fields' => []]),
+			$this->signingAct(
+				act: ['id' => 'sign', 'label' => 'Sign', 'endpoint' => self::SIGN_ENDPOINT, 'method' => 'POST', 'fields' => ['consent']]
+			),
+			$this->signingAct(
+				act: ['id' => 'decline', 'label' => 'Decline to sign', 'endpoint' => self::DECLINE_ENDPOINT, 'method' => 'POST', 'fields' => ['reason']]
+			),
+			$this->signingAct(
+				act: ['id' => 'accept', 'label' => 'Accept', 'endpoint' => self::ACCEPT_ENDPOINT, 'method' => 'POST', 'fields' => []]
+			),
+			$this->signingAct(
+				act: ['id' => 'viewDocument', 'label' => 'View document', 'endpoint' => self::VIEW_DOCUMENT_ENDPOINT, 'method' => 'GET', 'fields' => []]
+			),
 		];
 
 	}//end signingActs()

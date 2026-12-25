@@ -113,14 +113,17 @@ class ObjectEventRegistrar {
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
 	public function register(IRegistrationContext $context): void {
-		// Register event listeners for OpenRegister events.
-		// When documents are created/updated/deleted in OpenRegister,
-		// Filinq will enrich metadata and manage consent tracking.
-		$context->registerEventListener(ObjectCreatedEvent::class, FilinqEventListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, FilinqEventListener::class);
+		$this->registerWriteListeners(context: $context);
 
 		$this->registerPreWriteGuards(context: $context);
-		$this->registerIntakeListeners(context: $context);
+
+		// A saved intake document is acknowledged to its sender after the save,
+		// never inside receive() (intake-acknowledge-and-stamp D2). Named by
+		// string, like the listeners below, to keep this class's coupling.
+		$context->registerEventListener(
+			ObjectCreatedEvent::class,
+			'OCA\Filinq\EventListener\IntakeArrivalFollowUpListener'
+		);
 
 		$this->registerDeleteListeners(context: $context);
 
@@ -152,7 +155,7 @@ class ObjectEventRegistrar {
 	}//end register()
 
 	/**
-	 * The intake listeners: a received document becomes one waiting for a clerk, and a saved one is acknowledged.
+	 * The intake event listener, and the listeners that enrich and track consent on every created or updated object.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -160,22 +163,21 @@ class ObjectEventRegistrar {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
-	private function registerIntakeListeners(IRegistrationContext $context): void {
+	private function registerWriteListeners(IRegistrationContext $context): void {
 		// The intake inbox listens to its own event. A channel says a document
 		// arrived; only this app turns that into a document waiting for a clerk.
 		$context->registerEventListener(
 			'OCA\\Filinq\\Event\\IntakeDocumentReceivedEvent',
 			'OCA\\Filinq\\EventListener\\IntakeDocumentReceivedListener'
 		);
-		// A saved intake document is acknowledged to its sender after the save,
-		// never inside receive() (intake-acknowledge-and-stamp D2). Named by
-		// string, like the listeners below, to keep this class's coupling.
-		$context->registerEventListener(
-			ObjectCreatedEvent::class,
-			'OCA\Filinq\EventListener\IntakeArrivalFollowUpListener'
-		);
 
-	}//end registerIntakeListeners()
+		// Register event listeners for OpenRegister events.
+		// When documents are created/updated/deleted in OpenRegister,
+		// Filinq will enrich metadata and manage consent tracking.
+		$context->registerEventListener(ObjectCreatedEvent::class, FilinqEventListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, FilinqEventListener::class);
+
+	}//end registerWriteListeners()
 
 	/**
 	 * The listeners on OpenRegister's delete event: metadata cleanup, the pseudonym key and offline publications.
