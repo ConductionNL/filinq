@@ -104,9 +104,7 @@ class CaseDocumentsController extends Controller {
 
 		return $this->listing(
 			domain: ['register' => $register, 'schema' => $schema, 'id' => $id],
-			page: $page,
-			limit: $limit,
-			search: $search
+			query: ['page' => $page, 'limit' => $limit, 'search' => $search]
 		);
 
 	}//end files()
@@ -114,14 +112,13 @@ class CaseDocumentsController extends Controller {
 	/**
 	 * The page of files as a response; the `mode` query parameter `content` also finds the words in the files.
 	 *
-	 * @param array<string, string> $domain The register, schema and id.
-	 * @param int                   $page   The page.
-	 * @param int                   $limit  The page size.
-	 * @param string                $search The words to find.
+	 * @param array<string, string>                          $domain The register, schema and id.
+	 * @param array{page: int, limit: int, search: string} $query  The page, the page size and the words to find.
 	 *
 	 * @return JSONResponse
 	 */
-	private function listing(array $domain, int $page, int $limit, string $search): JSONResponse {
+	private function listing(array $domain, array $query): JSONResponse {
+		['page' => $page, 'limit' => $limit, 'search' => $search] = $query;
 		try {
 			$content = $this->request->getParam(key: 'mode', default: 'name') === 'content' && trim($search) !== '';
 			$data = match ($content) {

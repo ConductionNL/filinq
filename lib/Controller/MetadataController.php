@@ -136,35 +136,31 @@ class MetadataController extends Controller {
 			);
 		}
 
-		return $this->saveEnriched(data: $data, metadata: $metadata, classification: $classification);
+		return $this->saveEnriched(data: $data, enriched: ['metadata' => $metadata, 'classification' => $classification]);
 
 	}//end enrichValidated()
 
 	/**
 	 * Save the enriched metadata back to OpenRegister and answer with what changed.
 	 *
-	 * @param array<string, mixed> $data           The validated request data.
-	 * @param array<string, mixed> $metadata       The enriched metadata fields.
-	 * @param mixed                $classification The classification suggestions.
+	 * @param array<string, mixed>                                        $data     The validated request data.
+	 * @param array{metadata: array<string, mixed>, classification: mixed} $enriched The enriched metadata fields and the
+	 *                                                                               classification suggestions.
 	 *
 	 * @return JSONResponse The enrichment result.
 	 *
 	 * @spec openspec/specs/metadata-enrichment/spec.md
 	 */
-	private function saveEnriched(array $data, array $metadata, mixed $classification): JSONResponse {
-		$result = $this->services->metadata->saveEnrichedMetadata(
-			$data['objectId'],
-			$data['register'],
-			$data['schema'],
-			$metadata
-		);
+	private function saveEnriched(array $data, array $enriched): JSONResponse {
+		$metadata = $enriched['metadata'];
+		$result   = $this->services->metadata->saveEnrichedMetadata($data['objectId'], $data['register'], $data['schema'], $metadata);
 
 		return new JSONResponse(
 			[
 				'success' => true,
 				'enrichedFields' => array_keys($metadata),
 				'object' => $result,
-				'classification' => $classification,
+				'classification' => $enriched['classification'],
 			]
 		);
 
