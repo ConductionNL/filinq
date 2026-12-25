@@ -197,14 +197,12 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 	 * @return array{0: array<string, mixed>, 1: mixed} The generation result and its record.
 	 */
 	private function generateAndRecord(array $draft, array $request): array {
-		$templateId = (string) ($draft['templateId'] ?? '');
-		$dataRefs   = (array) ($draft['dataRefs'] ?? []);
-		$isLetter   = ($draft['origin'] ?? '') === 'correspondence';
+		$isLetter = ($draft['origin'] ?? '') === 'correspondence';
 
 		$result = $this->documents->generateFromHtml(
-			templateId: $templateId,
+			templateId: (string) ($draft['templateId'] ?? ''),
 			html: $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? '')),
-			dataRefs: $dataRefs,
+			dataRefs: (array) ($draft['dataRefs'] ?? []),
 			options: $request['options'],
 			recordFields: $this->unlessLetter(isLetter: $isLetter, fields: ['draftId' => $request['draftId'], 'editedBy' => $request['userId']])
 		);
@@ -213,18 +211,29 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 			return [$result, $result['metadata']];
 		}
 
-		$record = $this->correspondence->logFinishedDraft(
-			templateId: $templateId,
+		return [$result, $this->letterRecord(draft: $draft, request: $request)];
+
+	}//end generateAndRecord()
+
+	/**
+	 * Log a finished letter draft as a correspondence entry.
+	 *
+	 * @param array<string, mixed> $draft   The draft being finished.
+	 * @param array<string, mixed> $request The `draftId`, the `userId` and the generation `options`.
+	 *
+	 * @return array<string, mixed> The correspondence entry.
+	 */
+	private function letterRecord(array $draft, array $request): array {
+		return $this->correspondence->logFinishedDraft(
+			templateId: (string) ($draft['templateId'] ?? ''),
 			templateName: (string) ($draft['templateName'] ?? ''),
-			dataRefs: $dataRefs,
+			dataRefs: (array) ($draft['dataRefs'] ?? []),
 			options: $request['options'],
 			draftId: $request['draftId'],
 			editedBy: $request['userId']
 		);
 
-		return [$result, $record];
-
-	}//end generateAndRecord()
+	}//end letterRecord()
 
 	/**
 	 * Refuse to finish a draft that is not open for editing.
