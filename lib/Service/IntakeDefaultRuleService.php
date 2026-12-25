@@ -240,6 +240,29 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
 	 */
 	private function rules(): array {
+		$results = $this->readRuleRows();
+		if (is_array($results) === false) {
+			return [];
+		}
+
+		$rules = [];
+		foreach ($results as $result) {
+			$rule = $this->ruleOf(result: $result);
+			if ($rule !== null) {
+				$rules[] = $rule;
+			}
+		}
+
+		return $rules;
+
+	}//end rules()
+
+	/**
+	 * The raw search rows of the rule register; null when the register cannot be read.
+	 *
+	 * @return mixed The search rows, or null.
+	 */
+	private function readRuleRows(): mixed {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// `searchObjects` answers a slug with zero rows and no error, so
@@ -260,24 +283,12 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 
-			return [];
+			return null;
 		}
 
-		if (is_array($results) === false) {
-			return [];
-		}
+		return $results;
 
-		$rules = [];
-		foreach ($results as $result) {
-			$rule = $this->ruleOf(result: $result);
-			if ($rule !== null) {
-				$rules[] = $rule;
-			}
-		}
-
-		return $rules;
-
-	}//end rules()
+	}//end readRuleRows()
 
 	/**
 	 * One rule's fields from a search row, with its uuid; null when the row is no object.
