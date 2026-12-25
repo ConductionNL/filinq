@@ -26,7 +26,12 @@ const {
 } = await import('../../src/services/mdto.js')
 
 const subject = { objectRef: 'rec-1', objectType: 'document' }
-const avg = { type: 'avg-persoonsgegevens', grondslag: 'AVG art. 6', proposed: true, source: 'consent' }
+const avg = {
+	type: 'avg-persoonsgegevens',
+	grondslag: 'AVG art. 6',
+	proposed: true,
+	source: 'consent',
+}
 
 beforeEach(() => {
 	vi.resetAllMocks()
@@ -36,35 +41,64 @@ describe('fetchMdtoStatus', () => {
 	it('reads the record status from the filinq endpoint', async () => {
 		axios.get.mockResolvedValue({ data: { complete: true } })
 
-		expect(await fetchMdtoStatus('rec/1')).toEqual({ ok: true, data: { complete: true } })
+		expect(await fetchMdtoStatus('rec/1')).toEqual({
+			ok: true,
+			data: { complete: true },
+		})
 		expect(axios.get.mock.calls[0][0]).toContain('/apps/filinq/api/mdto/rec%2F1')
 	})
 
 	it('answers the server message on a failure', async () => {
-		axios.get.mockRejectedValue({ response: { status: 404, data: { error: 'The record cannot be read.' } } })
+		axios.get.mockRejectedValue({
+			response: { status: 404, data: { error: 'The record cannot be read.' } },
+		})
 
-		expect(await fetchMdtoStatus('x')).toMatchObject({ ok: false, status: 404, error: 'The record cannot be read.' })
+		expect(await fetchMdtoStatus('x')).toMatchObject({
+			ok: false,
+			status: 404,
+			error: 'The record cannot be read.',
+		})
 	})
 })
 
 describe('transferRecord', () => {
 	it('treats a blocked transfer as an outcome with the missing fields', async () => {
-		axios.post.mockRejectedValue({ response: { status: 422, data: { status: 'blocked', missing: ['aggregatieniveau'] } } })
+		axios.post.mockRejectedValue({
+			response: {
+				status: 422,
+				data: { status: 'blocked', missing: ['aggregatieniveau'] },
+			},
+		})
 
-		expect(await transferRecord('rec-1')).toEqual({ ok: true, data: { status: 'blocked', missing: ['aggregatieniveau'] } })
+		expect(await transferRecord('rec-1')).toEqual({
+			ok: true,
+			data: { status: 'blocked', missing: ['aggregatieniveau'] },
+		})
 		expect(axios.post.mock.calls[0][0]).toContain('/api/mdto/rec-1/transfer')
 	})
 
 	it('keeps a refusal an error', async () => {
-		axios.post.mockRejectedValue({ response: { status: 403, data: { error: 'Only archive staff may export or transfer a record.' } } })
+		axios.post.mockRejectedValue({
+			response: {
+				status: 403,
+				data: {
+					error: 'Only archive staff may export or transfer a record.',
+				},
+			},
+		})
 
-		expect(await transferRecord('rec-1')).toMatchObject({ ok: false, status: 403 })
+		expect(await transferRecord('rec-1')).toMatchObject({
+			ok: false,
+			status: 403,
+		})
 	})
 })
 
 describe('sidecarUrl', () => {
 	it('asks for xml unless json is named', () => {
-		expect(sidecarUrl('rec-1')).toMatch(/\/api\/mdto\/rec-1\/export\?format=xml$/)
+		expect(sidecarUrl('rec-1')).toMatch(
+			/\/api\/mdto\/rec-1\/export\?format=xml$/,
+		)
 		expect(sidecarUrl('rec-1', 'json')).toMatch(/format=json$/)
 		expect(sidecarUrl('rec-1', 'pdf')).toMatch(/format=xml$/)
 	})
@@ -76,7 +110,9 @@ describe('saveSupplement', () => {
 
 		await saveSupplement({}, { omschrijving: 'Besluit' }, subject)
 
-		expect(axios.post.mock.calls[0][0]).toContain('/apps/openregister/api/objects/filinq/mdtoSupplement')
+		expect(axios.post.mock.calls[0][0]).toContain(
+			'/apps/openregister/api/objects/filinq/mdtoSupplement',
+		)
 		expect(axios.post.mock.calls[0][1]).toEqual({
 			aggregatieniveau: 'archiefstuk',
 			taal: 'nl',
@@ -91,7 +127,14 @@ describe('saveSupplement', () => {
 
 	it('updates an existing one carrying every stored field forward, never repointing it', async () => {
 		axios.put.mockResolvedValue({ data: {} })
-		const stored = { id: 's-1', objectRef: 'rec-1', objectType: 'document', aggregatieniveau: 'archiefstuk', taal: 'en', betrokkene: [{ rol: 'aanvrager', naamRef: 'urn:x' }] }
+		const stored = {
+			id: 's-1',
+			objectRef: 'rec-1',
+			objectType: 'document',
+			aggregatieniveau: 'archiefstuk',
+			taal: 'en',
+			betrokkene: [{ rol: 'aanvrager', naamRef: 'urn:x' }],
+		}
 
 		await saveSupplement(stored, { taal: 'nl', objectRef: 'other' }, subject)
 
@@ -114,26 +157,44 @@ describe('saveSupplement', () => {
 
 describe('proposals', () => {
 	it('accepting a field writes it and drops it from the unconfirmed list', () => {
-		expect(acceptProposal({ proposals: ['aggregatieniveau', 'dekkingInTijdBegin'] }, 'aggregatieniveau', 'archiefstuk'))
-			.toEqual({ aggregatieniveau: 'archiefstuk', proposals: ['dekkingInTijdBegin'] })
+		expect(
+			acceptProposal(
+				{ proposals: ['aggregatieniveau', 'dekkingInTijdBegin'] },
+				'aggregatieniveau',
+				'archiefstuk',
+			),
+		).toEqual({
+			aggregatieniveau: 'archiefstuk',
+			proposals: ['dekkingInTijdBegin'],
+		})
 	})
 
 	it('an accepted restriction is stored confirmed', () => {
-		expect(decideRestriction({ beperkingGebruik: [] }, avg, true).beperkingGebruik)
-			.toEqual([{ ...avg, proposed: false, rejected: false }])
+		expect(
+			decideRestriction({ beperkingGebruik: [] }, avg, true).beperkingGebruik,
+		).toEqual([{ ...avg, proposed: false, rejected: false }])
 	})
 
 	it('a rejected restriction is stored unconfirmed and rejected, replacing an earlier decision', () => {
 		const earlier = { ...avg, proposed: false, rejected: false }
 
-		expect(decideRestriction({ beperkingGebruik: [earlier] }, avg, false).beperkingGebruik)
-			.toEqual([{ ...avg, proposed: true, rejected: true }])
+		expect(
+			decideRestriction({ beperkingGebruik: [earlier] }, avg, false)
+				.beperkingGebruik,
+		).toEqual([{ ...avg, proposed: true, rejected: true }])
 	})
 
 	it('only undecided restriction proposals stay open', () => {
-		const woo = { type: 'woo-uitzondering', grondslag: 'Woo', proposed: true, source: 'prohibition' }
+		const woo = {
+			type: 'woo-uitzondering',
+			grondslag: 'Woo',
+			proposed: true,
+			source: 'prohibition',
+		}
 		const status = {
-			supplement: { beperkingGebruik: [{ ...avg, proposed: true, rejected: true }] },
+			supplement: {
+				beperkingGebruik: [{ ...avg, proposed: true, rejected: true }],
+			},
 			proposals: { beperkingGebruik: { value: [avg, woo], proposed: true } },
 		}
 

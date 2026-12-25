@@ -9,11 +9,7 @@
 <script>
 import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcCheckboxRadioSwitch,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
 
 /**
  *

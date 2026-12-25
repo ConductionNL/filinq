@@ -27,7 +27,10 @@ import {
 	statusLabel,
 } from '../../src/services/mailArchiveImport.js'
 
-const http = vi.hoisted(() => ({ calls: [], answer: () => Promise.resolve({ data: {} }) }))
+const http = vi.hoisted(() => ({
+	calls: [],
+	answer: () => Promise.resolve({ data: {} }),
+}))
 vi.mock('@nextcloud/axios', () => {
 	const verb = (name) => (url, body) => {
 		http.calls.push([name, url, body])
@@ -37,7 +40,10 @@ vi.mock('@nextcloud/axios', () => {
 })
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
 }))
 
 describe('mail archive import service', () => {
@@ -55,8 +61,16 @@ describe('mail archive import service', () => {
 		expect(http.calls).toEqual([
 			['post', '/apps/filinq/api/mail-archive-imports', { fileId: 42 }],
 			['get', '/apps/filinq/api/mail-archive-imports', undefined],
-			['post', '/apps/filinq/api/mail-archive-imports/a%2Fb/start', { folderMap: [{ archiveFolder: 'Inbox', dossier: '' }] }],
-			['post', '/apps/filinq/api/mail-archive-imports/a%2Fb/cancel', undefined],
+			[
+				'post',
+				'/apps/filinq/api/mail-archive-imports/a%2Fb/start',
+				{ folderMap: [{ archiveFolder: 'Inbox', dossier: '' }] },
+			],
+			[
+				'post',
+				'/apps/filinq/api/mail-archive-imports/a%2Fb/cancel',
+				undefined,
+			],
 		])
 	})
 
@@ -66,20 +80,41 @@ describe('mail archive import service', () => {
 
 		expect(http.calls).toEqual([
 			['get', '/apps/filinq/api/mail-archive-imports/settings', undefined],
-			['put', '/apps/filinq/api/mail-archive-imports/settings', { messagesPerRun: 50 }],
+			[
+				'put',
+				'/apps/filinq/api/mail-archive-imports/settings',
+				{ messagesPerRun: 50 },
+			],
 		])
 	})
 
 	it('keeps a refused dossier as a 403 the page can name', async () => {
-		http.answer = () => Promise.reject({ response: { status: 403, data: { error: 'dossier_refused' } } })
+		http.answer = () =>
+			Promise.reject({
+				response: { status: 403, data: { error: 'dossier_refused' } },
+			})
 
-		expect(await mapFolders('x', [])).toEqual({ ok: false, status: 403, error: 'dossier_refused' })
+		expect(await mapFolders('x', [])).toEqual({
+			ok: false,
+			status: 403,
+			error: 'dossier_refused',
+		})
 	})
 
 	it('sends every folder, with the picked dossier or the inbox', () => {
-		const folders = [{ archiveFolder: 'Inbox' }, { archiveFolder: 'Projecten/Brug' }, { archiveFolder: 'Verzonden' }]
+		const folders = [
+			{ archiveFolder: 'Inbox' },
+			{ archiveFolder: 'Projecten/Brug' },
+			{ archiveFolder: 'Verzonden' },
+		]
 
-		expect(mappingPayload(folders, { 'Projecten/Brug': { id: 'd-1', label: 'Brug' }, Verzonden: ' d-2 ', Inbox: null })).toEqual([
+		expect(
+			mappingPayload(folders, {
+				'Projecten/Brug': { id: 'd-1', label: 'Brug' },
+				Verzonden: ' d-2 ',
+				Inbox: null,
+			}),
+		).toEqual([
 			{ archiveFolder: 'Inbox', dossier: '' },
 			{ archiveFolder: 'Projecten/Brug', dossier: 'd-1' },
 			{ archiveFolder: 'Verzonden', dossier: 'd-2' },
@@ -87,12 +122,22 @@ describe('mail archive import service', () => {
 	})
 
 	it('reads the dossiers as options, and none when they cannot be read', async () => {
-		http.answer = () => Promise.resolve({ data: { results: [{ '@self': { id: 'u-1' }, name: 'Vervanging brug Zuid' }, { uuid: 'u-2' }] } })
+		http.answer = () =>
+			Promise.resolve({
+				data: {
+					results: [
+						{ '@self': { id: 'u-1' }, name: 'Vervanging brug Zuid' },
+						{ uuid: 'u-2' },
+					],
+				},
+			})
 		expect(await loadDossierOptions()).toEqual([
 			{ id: 'u-1', label: 'Vervanging brug Zuid' },
 			{ id: 'u-2', label: 'Unnamed dossier' },
 		])
-		expect(http.calls[0][1]).toBe('/apps/openregister/api/objects/filinq/dossier')
+		expect(http.calls[0][1]).toBe(
+			'/apps/openregister/api/objects/filinq/dossier',
+		)
 
 		http.answer = () => Promise.reject({ response: { status: 403 } })
 		expect(await loadDossierOptions()).toEqual([])
@@ -101,14 +146,28 @@ describe('mail archive import service', () => {
 	it('measures progress over everything handled, capped at 100', () => {
 		expect(progressPercent({ found: 0 })).toBe(0)
 		expect(progressPercent()).toBe(0)
-		expect(progressPercent({ found: 8, filed: 1, toInbox: 1, skippedDuplicate: 1, failed: 0 })).toBe(37)
+		expect(
+			progressPercent({
+				found: 8,
+				filed: 1,
+				toInbox: 1,
+				skippedDuplicate: 1,
+				failed: 0,
+			}),
+		).toBe(37)
 		expect(progressPercent({ found: 2, filed: 3 })).toBe(100)
 	})
 
 	it('writes the counts as one line', () => {
-		expect(countsText({ found: 6, filed: 2, toInbox: 3, skippedDuplicate: 0, failed: 1 })).toBe(
-			'6 found: 2 filed, 3 to the intake inbox, 0 already there, 1 failed',
-		)
+		expect(
+			countsText({
+				found: 6,
+				filed: 2,
+				toInbox: 3,
+				skippedDuplicate: 0,
+				failed: 1,
+			}),
+		).toBe('6 found: 2 filed, 3 to the intake inbox, 0 already there, 1 failed')
 	})
 
 	it('labels every status with a colour, and cancels only what has not ended', () => {
@@ -117,7 +176,11 @@ describe('mail archive import service', () => {
 			expect(colours[statusLabel(status)]).toBeTruthy()
 		}
 		expect(colours[statusLabel('failed')]).toBe('error')
-		expect(STATUSES.filter((status) => canCancel({ status }))).toEqual(['received', 'mapping', 'importing'])
+		expect(STATUSES.filter((status) => canCancel({ status }))).toEqual([
+			'received',
+			'mapping',
+			'importing',
+		])
 		expect(statusLabel('odd')).toBe('odd')
 	})
 
@@ -125,7 +188,9 @@ describe('mail archive import service', () => {
 		expect(formatLabel('pst')).toBe('Outlook PST')
 		expect(formatLabel('rar')).toBe('')
 		expect(failureText('unsupported-format')).toContain('.msg')
-		expect(failureText('unparseable')).toBe('This message could not be read as an email.')
+		expect(failureText('unparseable')).toBe(
+			'This message could not be read as an email.',
+		)
 		expect(failureText('weird')).toBe('weird')
 		expect(failureText('')).toBe('Unknown reason')
 	})

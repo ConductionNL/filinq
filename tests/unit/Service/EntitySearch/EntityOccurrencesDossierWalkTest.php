@@ -34,6 +34,7 @@ use RuntimeException;
  * No dossiers, a parent that cannot be read, a dossier far up the tree and a walk that never ends.
  *
  * @covers \OCA\Filinq\Service\EntitySearch\EntityOccurrences
+ * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
 class EntityOccurrencesDossierWalkTest extends TestCase {
 

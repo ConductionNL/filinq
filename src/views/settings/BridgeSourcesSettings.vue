@@ -7,13 +7,26 @@
 <template>
 	<NcSettingsSection
 		:name="t('filinq', 'Case system sources')"
-		:description="t('filinq', 'The case systems Filinq takes documents from, and whether each one is still syncing.')">
+		:description="
+			t(
+				'filinq',
+				'The case systems Filinq takes documents from, and whether each one is still syncing.',
+			)
+		">
 		<NcLoadingIcon v-if="loading" :size="32" />
 		<NcNoteCard v-else-if="error" type="error">
 			{{ error }}
 		</NcNoteCard>
-		<p v-else-if="sources.length === 0" class="bridge-sources__empty" data-testid="bridge-sources-empty">
-			{{ t('filinq', 'No case system sources yet. Sources are set up in OpenConnector, which syncs the documents into Filinq.') }}
+		<p
+			v-else-if="sources.length === 0"
+			class="bridge-sources__empty"
+			data-testid="bridge-sources-empty">
+			{{
+				t(
+					'filinq',
+					'No case system sources yet. Sources are set up in OpenConnector, which syncs the documents into Filinq.',
+				)
+			}}
 		</p>
 		<table v-else class="bridge-sources__table" data-testid="bridge-sources">
 			<thead>
@@ -36,15 +49,22 @@
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="source in sources" :key="source.uuid || source.name" data-testid="bridge-source">
+				<tr
+					v-for="source in sources"
+					:key="source.uuid || source.name"
+					data-testid="bridge-source">
 					<td>{{ source.name }}</td>
 					<td>{{ source.vendor }}</td>
 					<td>{{ typeLabel(source.sourceType) }}</td>
 					<td>{{ formatDate(source.lastSyncAt) }}</td>
 					<td>
-						<CnStatusBadge :label="health(source.health)" :colorMap="colorMap" />
+						<CnStatusBadge
+							:label="health(source.health)"
+							:colorMap="colorMap" />
 						<p
-							v-if="source.health === 'failing' && source.lastSyncError"
+							v-if="
+								source.health === 'failing' && source.lastSyncError
+							"
 							class="bridge-sources__error"
 							data-testid="bridge-source-error">
 							{{ source.lastSyncError }}
@@ -60,7 +80,12 @@
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon, NcNoteCard, NcSettingsSection } from '@nextcloud/vue'
-import { fetchBridgeSources, healthColorMap, healthLabel, sourceTypeLabel } from '../../services/bridge.js'
+import {
+	fetchBridgeSources,
+	healthColorMap,
+	healthLabel,
+	sourceTypeLabel,
+} from '../../services/bridge.js'
 
 /**
  * The bridge status panel (zgw-document-bridge REQ-DDZGW-008): each case

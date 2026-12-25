@@ -53,6 +53,9 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryPartsFactory::class)]
 class LegalBasesSummaryActingUserTraceTest extends TestCase {
 	use RecordsCalls;
 
@@ -156,8 +159,7 @@ class LegalBasesSummaryActingUserTraceTest extends TestCase {
 			pdfWriter: $pdfWriter,
 			userSession: $session,
 			data: new DossierSummaryDataService(
-				rootFolder: $rootFolder,
-				userSession: $session,
+				folders: new \OCA\Filinq\Service\DossierFolderResolver($rootFolder, $session),
 				appManager: $apps,
 				container: $container,
 				logger: $logger

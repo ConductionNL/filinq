@@ -28,6 +28,15 @@ use RuntimeException;
  * Tests for PolicyMatchService's rule loading.
  *
  * @covers \OCA\Filinq\Service\PolicyMatchService
+ * @uses \OCA\Filinq\Service\ObjectResultExtractor
+ * @uses \OCA\Filinq\Service\PolicyEntity
+ * @uses \OCA\Filinq\Service\PolicyMatchRule
+ * @uses \OCA\Filinq\Service\PolicyRuleNormaliser
+ * @uses \OCA\Filinq\Service\Redaction\EngineTermRules
+ * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\Support\LanguageMapText
+ * @uses \OCA\Filinq\Service\SystemContextSeam
+ * @uses \OCA\Filinq\Service\TextNormaliser
  */
 class PolicyMatchServiceLoadTest extends TestCase {
 

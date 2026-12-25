@@ -64,6 +64,20 @@
             }
         },
         {
+            "SettingsService::getObjectService": []
+        },
+        {
+            "SettingsService::resolveSignerRecordBinding": []
+        },
+        {
+            "ObjectService::find": {
+                "id": "s-1",
+                "register": "filinq",
+                "schema": "signerRecord",
+                "_rbac": false
+            }
+        },
+        {
             "SigningConclusionEmitter::emitIfDelegated": {
                 "request": {
                     "id": "req-1",

@@ -69,25 +69,7 @@ class BridgeSourceBadges {
 	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
 	 */
 	public function forFiles(array $fileIds): array {
-		$readable = [];
-		foreach (array_slice(array_values(array_unique(array_map('intval', $fileIds))), 0, self::MAX_FILES) as $fileId) {
-			if ($fileId > 0 && $this->files->find(fileId: $fileId) !== null) {
-				$readable[] = $fileId;
-			}
-		}
-
-		if ($readable === []) {
-			return [];
-		}
-
-		$sourceByFile = [];
-		foreach ($this->bridge->rows(schema: BridgeService::SCHEMA_DOCUMENT, filters: ['stagedFileRef' => $readable]) as $document) {
-			$fileId = (int)($document['stagedFileRef'] ?? 0);
-			if (in_array($fileId, $readable, true) === true) {
-				$sourceByFile[$fileId] = (string)($document['sourceId'] ?? '');
-			}
-		}
-
+		$sourceByFile = $this->sourceByFile(readable: $this->readableFiles(fileIds: $fileIds));
 		if ($sourceByFile === []) {
 			return [];
 		}
@@ -107,4 +89,49 @@ class BridgeSourceBadges {
 
 		return $badges;
 	}//end forFiles()
+
+	/**
+	 * The listing's file ids the caller can open, at most MAX_FILES of them.
+	 *
+	 * @param array<int, mixed> $fileIds The listing's file ids.
+	 *
+	 * @return array<int, int> The readable file ids.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
+	 */
+	private function readableFiles(array $fileIds): array {
+		$readable = [];
+		foreach (array_slice(array_values(array_unique(array_map('intval', $fileIds))), 0, self::MAX_FILES) as $fileId) {
+			if ($fileId > 0 && $this->files->find(fileId: $fileId) !== null) {
+				$readable[] = $fileId;
+			}
+		}
+
+		return $readable;
+	}//end readableFiles()
+
+	/**
+	 * The bridge source id per readable file, for the files that have a bridge record.
+	 *
+	 * @param array<int, int> $readable The readable file ids.
+	 *
+	 * @return array<int, string> The source id, keyed by file id.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-document-bridge/specs/zgw-document-bridge/spec.md#requirement-source-badge-on-externally-sourced-documents-req-ddzgw-009
+	 */
+	private function sourceByFile(array $readable): array {
+		if ($readable === []) {
+			return [];
+		}
+
+		$sourceByFile = [];
+		foreach ($this->bridge->rows(schema: BridgeService::SCHEMA_DOCUMENT, filters: ['stagedFileRef' => $readable]) as $document) {
+			$fileId = (int)($document['stagedFileRef'] ?? 0);
+			if (in_array($fileId, $readable, true) === true) {
+				$sourceByFile[$fileId] = (string)($document['sourceId'] ?? '');
+			}
+		}
+
+		return $sourceByFile;
+	}//end sourceByFile()
 }//end class

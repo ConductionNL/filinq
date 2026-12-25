@@ -76,7 +76,11 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnIndexPage, CnStatusBadge } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	CnIndexPage,
+	CnStatusBadge,
+} from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
@@ -149,7 +153,11 @@ export default {
 		},
 
 		takeBackAllowed(row) {
-			return canTakeBack(row) && this.user !== null && (this.user.isAdmin || row.sharedBy === this.user.uid)
+			return (
+				canTakeBack(row)
+				&& this.user !== null
+				&& (this.user.isAdmin || row.sharedBy === this.user.uid)
+			)
 		},
 
 		formatDate(value) {
@@ -161,7 +169,12 @@ export default {
 			const outcome = await listShares(this.user)
 			this.loading = false
 			if (!outcome.ok) {
-				this.error = outcome.error || t('filinq', 'The shared links could not be read. Try again later.')
+				this.error =
+					outcome.error
+					|| t(
+						'filinq',
+						'The shared links could not be read. Try again later.',
+					)
 				return
 			}
 			this.error = ''
@@ -181,11 +194,20 @@ export default {
 			const outcome = await revokeShare(row.id)
 			this.busy = ''
 			if (!outcome.ok) {
-				this.error = outcome.error || t('filinq', 'The link could not be taken back. Try again later.')
+				this.error =
+					outcome.error
+					|| t(
+						'filinq',
+						'The link could not be taken back. Try again later.',
+					)
 				return
 			}
 			this.error = ''
-			this.rows = this.rows.map((existing) => (existing.id === row.id ? shareRow({ ...existing, ...outcome.data }) : existing))
+			this.rows = this.rows.map((existing) =>
+				existing.id === row.id
+					? shareRow({ ...existing, ...outcome.data })
+					: existing,
+			)
 		},
 	},
 }

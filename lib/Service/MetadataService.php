@@ -30,14 +30,8 @@ namespace OCA\Filinq\Service;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\MetadataServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Service for enhancing document metadata via text analysis
@@ -52,11 +46,17 @@ use RuntimeException;
  */
 class MetadataService implements MetadataServiceInterface {
 	/**
+	 * Reads, merges and saves the enriched metadata.
+	 *
+	 * @var EnrichedMetadataStore
+	 */
+	private readonly EnrichedMetadataStore $store;
+
+	/**
 	 * Constructor for MetadataService
 	 *
 	 * @param LoggerInterface $logger Logger for error reporting
-	 * @param ContainerInterface $container Container for dependency injection
-	 * @param IAppManager $appManager App manager interface
+	 * @param DocumentObjectServiceResolver $objects Resolves the OpenRegister object service and schema mapper
 	 * @param TextAnalysisService $textAnalysisService Text analysis service
 	 * @param DocumentTextExtractor $textExtractor Text extraction and date normalization
 	 *
@@ -64,11 +64,11 @@ class MetadataService implements MetadataServiceInterface {
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
-		private readonly ContainerInterface $container,
-		private readonly IAppManager $appManager,
+		private readonly DocumentObjectServiceResolver $objects,
 		private readonly TextAnalysisService $textAnalysisService,
 		private readonly DocumentTextExtractor $textExtractor,
 	) {
+		$this->store = new EnrichedMetadataStore($objects);
 
 	}//end __construct()
 
@@ -85,11 +85,7 @@ class MetadataService implements MetadataServiceInterface {
 	 * @throws \RuntimeException If OpenRegister is not available
 	 */
 	private function getObjectService(): ObjectServiceInterface {
-		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === true) {
-			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		}
-
-		throw new RuntimeException('OpenRegister service is not available.');
+		return $this->objects->contract();
 	}//end getObjectService()
 
 	/**
@@ -197,12 +193,9 @@ class MetadataService implements MetadataServiceInterface {
 		array $metadata,
 	): array {
 		$persist = function () use ($objectId, $register, $schema, $metadata) {
-			return $this->persistEnrichedMetadata(
+			return $this->store->persist(
 				objectService: $this->getObjectService(),
-				objectId: $objectId,
-				register: $register,
-				schema: $schema,
-				metadata: $metadata
+				target: ['objectId' => $objectId, 'register' => $register, 'schema' => $schema, 'metadata' => $metadata]
 			);
 		};
 
@@ -245,12 +238,9 @@ class MetadataService implements MetadataServiceInterface {
 		$persist = function () use ($objectId, $register, $schema, $metadata) {
 			$objectService = $this->getObjectService();
 
-			$direct = fn () => $this->persistEnrichedMetadata(
+			$direct = fn () => $this->store->persist(
 				objectService: $objectService,
-				objectId: $objectId,
-				register: $register,
-				schema: $schema,
-				metadata: $metadata
+				target: ['objectId' => $objectId, 'register' => $register, 'schema' => $schema, 'metadata' => $metadata]
 			);
 
 			// No method_exists() probe: getObjectService() returns
@@ -273,102 +263,6 @@ class MetadataService implements MetadataServiceInterface {
 		);
 
 	}//end saveEnrichedMetadataAsSystem()
-
-	/**
-	 * Read the object, merge the metadata into it and save it back.
-	 *
-	 * Security (C2): `_rbac:false` / `_multitenancy:false` are deliberately not
-	 * passed, and system-context callers elevate via `runAsSystem()` instead of
-	 * disabling the guards wholesale. That much is real and worth keeping.
-	 *
-	 * What each half buys:
-	 *
-	 *  - MULTITENANCY: organisation scoping applies.
-	 *  - RBAC: every schema in `lib/Settings/filinq_register.json` declares an
-	 *    `authorization` block, so OpenRegister checks the caller's read right
-	 *    on find() and update right on saveObject() against that schema.
-	 *
-	 * That boundary is per schema, not per object. Do not treat it as an
-	 * ownership check, and do not delete a caller-side ownership guard on the
-	 * strength of it.
-	 *
-	 * @param \OCA\OpenRegister\Contract\ObjectServiceInterface $objectService The resolved OpenRegister object service
-	 * @param string $objectId The object UUID in OpenRegister
-	 * @param string $register The register ID
-	 * @param string $schema The schema ID
-	 * @param array<string, mixed> $metadata The metadata to merge into the object
-	 *
-	 * @return mixed The saved ObjectEntity
-	 *
-	 * @throws DoesNotExistException If the object cannot be found.
-	 *
-	 * @spec openspec/specs/metadata-enrichment/spec.md
-	 */
-	private function persistEnrichedMetadata(
-		\OCA\OpenRegister\Contract\ObjectServiceInterface $objectService,
-		string $objectId,
-		string $register,
-		string $schema,
-		array $metadata,
-	): mixed {
-		$object = $objectService->find(
-			id: $objectId,
-			options: new ObjectFindOptions(register: $register, schema: $schema)
-		);
-
-		if ($object === null) {
-			throw new DoesNotExistException('Object not found: ' . $objectId);
-		}
-
-		$stored     = array_diff_key($object->getObject(), array_flip($this->readOnlyFields(schema: $schema)));
-		$objectData = array_merge($stored, $metadata);
-
-		return $objectService->saveObject(
-			object: $objectData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-		);
-
-	}//end persistEnrichedMetadata()
-
-	/**
-	 * The schema's read-only fields: those marked `readOnly` or `computed`.
-	 *
-	 * A read returns computed values (an intake document's `daysLeft`), and
-	 * OpenRegister refuses a save that carries a read-only field, so they are
-	 * left out of the stored data that is written back. When the schema cannot
-	 * be read, nothing is left out and the save behaves as before.
-	 *
-	 * @param string $schema The schema id or slug.
-	 *
-	 * @return array<int, string> The field names.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-4
-	 */
-	private function readOnlyFields(string $schema): array {
-		try {
-			$properties = $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->find($schema)->getProperties();
-		} catch (\Throwable) {
-			return [];
-		}
-
-		if (is_array($properties) === false) {
-			return [];
-		}
-
-		$fields = [];
-		foreach ($properties as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
-			}
-
-			if (($property['readOnly'] ?? false) === true || isset($property['computed']) === true) {
-				$fields[] = (string) $name;
-			}
-		}
-
-		return $fields;
-
-	}//end readOnlyFields()
 
 	/**
 	 * Execute a metadata persist closure with uniform logging and error wrapping.

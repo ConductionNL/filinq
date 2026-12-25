@@ -36,6 +36,7 @@ use RuntimeException;
  * A refusal keeps a known status, a missing record is 404, anything else is a generic 500.
  *
  * @covers \OCA\Filinq\Controller\EmailIngestionController
+ * @uses \OCA\Filinq\Controller\Support\MissingRecord
  */
 class EmailIngestionControllerFailureTest extends TestCase {
 

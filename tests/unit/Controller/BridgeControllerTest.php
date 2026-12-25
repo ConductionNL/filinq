@@ -39,6 +39,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Filinq\Controller\BridgeController
  * @covers \OCA\Filinq\Service\BridgeApi
+ * @uses \OCA\Filinq\Controller\Support\MissingRecord
  */
 final class BridgeControllerTest extends TestCase {
 

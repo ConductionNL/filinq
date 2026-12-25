@@ -34,6 +34,8 @@ It MUST accept any Nextcloud `File` and return a converted PDF `File`. The outpu
 
 #### Scenario: Service throws on unsupported input
 
+<!-- @e2e exclude covered by tests/unit/Service/PdfConversionServiceTest.php::testNoSuccessThrowsAggregateException (phpunit) — the cascade has no rendered surface; the test asserts ConversionFailedException carries one attempt per backend in cascade order with its available, supports and reason fields -->
+
 - **GIVEN** an input file whose MIME type no available backend can handle (e.g. an XLSX with no Office app and no LibreOffice installed)
 - **WHEN** `convertToPdf($file)` is called
 - **THEN** the service throws `ConversionFailedException`
@@ -46,12 +48,15 @@ It MUST accept any Nextcloud `File` and return a converted PDF `File`. The outpu
 - **WHEN** `convert()` throws (e.g. mPDF runs out of memory, soffice exits non-zero)
 - **THEN** the cascade tries the next backend
 - **AND** if all subsequent backends also fail or don't apply, `ConversionFailedException` is thrown with all attempted backends listed
+- @e2e exclude conversion cascade failure handling with no screen; asserted by PHPUnit tests/unit/Service/PdfConversionServiceTest.php (testConvertExceptionFallsThroughToNextBackend, testNoSuccessThrowsAggregateException)
 
 ### Requirement: The service MUST walk backends in cascade order
 
 The default cascade order MUST be: (1) Office app (Collabora / OnlyOffice), (2) LibreOffice headless, (3) PhpWord + mPDF, (4) mPDF directly, (5) OR-EML-extractor + mPDF. The first backend that `isAvailable()` AND `canHandle(mime, ext)` AND `convert()` succeeds wins. The service MUST short-circuit on first success.
 
 #### Scenario: Office app wins for DOCX when configured
+
+<!-- @e2e exclude covered by tests/unit/Service/PdfConversionServiceTest.php::testFirstSuccessShortCircuitsCascade (phpunit) — the cascade has no rendered surface; the test asserts the first available backend converts a DOCX and no later backend is asked whether it is available, can handle it or converts -->
 
 - **GIVEN** Collabora is installed and configured
 - **AND** a DOCX input
@@ -60,12 +65,16 @@ The default cascade order MUST be: (1) Office app (Collabora / OnlyOffice), (2) 
 
 #### Scenario: PhpWord wins for ODT on bare install
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/BareInstallCascadeOrderTest.php::testAnOdtOnABareInstallGoesToPhpWord (phpunit) — backend selection has no rendered surface; with the Office app and LibreOffice unavailable, the real PhpWord, TcLib and mPDF backends in registration order (asserted by PdfConversionRegistrarTest) leave PhpWord as the first backend that is available and handles an ODT -->
+
 - **GIVEN** no Office app and no LibreOffice are available
 - **AND** an ODT input
 - **WHEN** the cascade runs
 - **THEN** the PhpWord+mPDF backend handles the conversion
 
 #### Scenario: mPDF handles HTML directly
+
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/BareInstallCascadeOrderTest.php::testHtmlOnABareInstallIsTakenByTheEarliestCapableBackend (phpunit) — backend selection has no rendered surface; on a bare install an HTML input is taken by PhpWord, the earliest of the capable backends (PhpWord, TcLib, mPDF), which the scenario allows -->
 
 - **GIVEN** an HTML input on a bare install (no Office app, no LibreOffice)
 - **AND** PhpWord+mPDF is enabled (it can also handle HTML)
@@ -93,6 +102,7 @@ interface ConversionBackendInterface {
 - **GIVEN** `filinq.conversion.backends.libreoffice_enabled` is `false`
 - **WHEN** the LibreOffice backend's `isAvailable()` is called
 - **THEN** it returns false without attempting any runtime probe
+- @e2e exclude backend availability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/LibreOfficeHeadlessBackendTest.php (testIsUnavailableWhenFlagFalse)
 
 #### Scenario: Backend reports unavailable when binary missing
 
@@ -100,8 +110,11 @@ interface ConversionBackendInterface {
 - **WHEN** the LibreOffice backend's `isAvailable()` is called
 - **THEN** it returns false
 - **AND** the cascade proceeds to the next backend
+- @e2e exclude backend availability probe with no screen; asserted by PHPUnit tests/unit/Service/Conversion/LibreOfficeHeadlessBackendRuntimeTest.php (testAMissingOrNonExecutableBinaryOnThePathIsUnavailable) and tests/unit/Service/PdfConversionServiceTest.php (testUnavailableBackendFallsThroughToNext)
 
 #### Scenario: Backend cannot handle unsupported MIME
+
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/PhpWordBackendTest.php::testCannotHandleXlsxMime (phpunit) — a conversion backend rule below the API, with no screen of its own; the test asserts canHandle is false for the XLSX type and extension, and goes red when canHandle returns true -->
 
 - **GIVEN** the PhpWord backend
 - **AND** an XLSX input
@@ -115,6 +128,8 @@ A backend that can produce only plain PDF (not PDF/A-3b) MUST report `isAvailabl
 When the EML backend is the active path, mPDF MUST be configured with the appropriate PDF/A-3 mode (`SetPDFAVersion('3-B')` or equivalent) before any content is written. The resulting file MUST declare PDF/A-3b conformance in its metadata. (No original attachment bytes are embedded, so PDF/A-3 file-embedding conformance is not exercised by this change.)
 
 #### Scenario: EML assembly output declares PDF/A-3b
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testTheAssembledPdfDeclaresPdfA3bAndEmbedsNothing (phpunit) — a service rule with no rendered surface; the test reads the assembled PDF's XMP metadata for pdfaid part 3 and conformance B and asserts no embedded attachment file is present -->
 
 - **WHEN** the assembly produces an output file
 - **THEN** the file's PDF metadata indicates PDF/A-3b conformance (verified via `pdfinfo` or `verapdf`)
@@ -142,6 +157,7 @@ The service MUST honour these at request time (no restart needed for config chan
 - **WHEN** a conversion runs with a DOCX input
 - **THEN** the Office app backend is not consulted (no HTTP probe)
 - **AND** the cascade starts at LibreOffice
+- @e2e exclude conversion cascade order with no screen; asserted by PHPUnit tests/unit/Service/PdfConversionServiceTest.php (testUnavailableBackendFallsThroughToNext) and tests/unit/Service/Conversion/OfficeAppBackendTest.php (testIsUnavailableWhenFlagFalse)
 
 #### Scenario: Backend timeout is enforced
 
@@ -151,6 +167,7 @@ The service MUST honour these at request time (no restart needed for config chan
 - **THEN** the conversion attempt is terminated
 - **AND** the backend is treated as failed
 - **AND** the cascade proceeds to the next backend
+- @e2e exclude process timeout on the server with no screen; asserted by PHPUnit tests/unit/Service/Conversion/SofficeProcessRunnerTest.php (testTimeoutKillsAndThrows) and tests/unit/Service/PdfConversionServiceTest.php (testConvertExceptionFallsThroughToNextBackend)
 
 ### Requirement: LibreOffice headless invocations MUST be serialised
 
@@ -170,10 +187,14 @@ The PhpWord backend's `canHandle()` MUST return true for `application/vnd.openxm
 
 #### Scenario: PhpWord supports DOCX, ODT, RTF, HTML
 
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/PhpWordBackendTest.php::testCanHandleDocxMime, testCanHandleOdtMime, testCanHandleRtfMime, testCanHandleTextRtfMime and testCanHandleHtmlMime (phpunit) — a conversion backend rule below the API, with no screen of its own; the tests each assert canHandle is true for its type, and go red when canHandle returns false -->
+
 - **WHEN** `canHandle()` is called for each of those MIME types
 - **THEN** it returns true
 
 #### Scenario: PhpWord rejects legacy DOC
+
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/PhpWordBackendTest.php::testRejectsLegacyDoc (phpunit) — a conversion backend rule below the API, with no screen of its own; the test asserts canHandle is false for application/msword and for the .doc extension, and goes red when PhpWord claims legacy DOC again -->
 
 - **WHEN** `canHandle('application/msword', 'doc')` is called
 - **THEN** it returns false (cascade continues to next backend, or 422 if none)
@@ -187,6 +208,7 @@ The EML backend's `isAvailable()` MUST check whether OpenRegister exposes EML ex
 - **GIVEN** OpenRegister's TextExtractionService does not yet support EML
 - **WHEN** the EML backend's `isAvailable()` is called
 - **THEN** it returns false
+- @e2e exclude backend availability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testIsUnavailableWithoutAnOpenRegisterAnonymiseApi)
 
 #### Scenario: EML backend converts via extracted text once OR supports EML
 
@@ -203,6 +225,8 @@ The EML backend's `isAvailable()` MUST check whether OpenRegister exposes EML ex
 When the cascade fails, the thrown exception MUST expose a method (e.g. `getAttempts(): array`) returning a list of `{name, available, supports, reason}` per backend. Consumers (e.g. the anonymise endpoint) use this to construct structured 422 response bodies.
 
 #### Scenario: Exception payload lists every attempted backend
+
+<!-- @e2e exclude covered by tests/unit/Service/PdfConversionServiceTest.php::testNoSuccessThrowsAggregateException (phpunit) — a conversion backend rule below the API, with no screen of its own; the test asserts one entry per backend in cascade order with its name, availability, supports flag and the failure reason, and goes red when the supports flag is recorded wrongly -->
 
 - **GIVEN** a conversion that fails because no backend handles the input
 - **WHEN** `ConversionFailedException` is caught
@@ -231,6 +255,7 @@ When `convert()` runs, the backend MUST call OpenRegister's anonymise-EML API fo
 - **WHEN** `EmlBackend::isAvailable()` is called
 - **THEN** it returns false
 - **AND** the conversion cascade proceeds to the next backend (or 422s if no backend handles EML)
+- @e2e exclude backend availability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testIsUnavailableWhenOrApiAbsent) and tests/unit/Service/PdfConversionServiceTest.php (testUnavailableBackendFallsThroughToNext)
 
 #### Scenario: convert consumes the redacted result, not the raw parse
 
@@ -239,12 +264,15 @@ When `convert()` runs, the backend MUST call OpenRegister's anonymise-EML API fo
 - **THEN** it calls OpenRegister's anonymise-EML API (not `parseEmlStructured`)
 - **AND** passes the redacted result to `EmlPdfAssemblyService::assemble()`
 - **AND** performs no redaction of headers, body, or attachments itself
+- @e2e exclude cross-app service call with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testConvertCallsOrApiAndDelegatesToAssembly)
 
 ### Requirement: The assembled PDF MUST render the redacted header block (From / Reply-To / To / Cc / Subject / Date)
 
 The Twig envelope template (`lib/Resources/templates/eml/email_envelope.twig`) MUST render a header block at the top of the assembled PDF containing the **redacted** headers from OR's result in fixed order: From, Reply-To (only when non-empty), To (comma-joined), Cc (only when non-empty), Subject, Date (formatted `YYYY-MM-DD HH:MM` in the tenant timezone). Labels MUST be Dutch in v1 (`Van:`, `Antwoord aan:`, `Aan:`, `Cc:`, `Onderwerp:`, `Datum:`). The header values rendered are exactly what OR redacted — DocuDesk does not alter them.
 
 #### Scenario: Standard EML produces full redacted header block
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testTheHeaderBlockHasTheLabelsInOrderWithTheRedactedValues (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test renders the real envelope template and asserts the Dutch labels in the documented order, the redacted values unchanged and the date as YYYY-MM-DD HH:MM; the page layout itself is mPDF's -->
 
 - **GIVEN** OR's anonymise-EML result with redacted From/Reply-To/To/Subject/Date
 - **WHEN** the assembly runs
@@ -254,6 +282,8 @@ The Twig envelope template (`lib/Resources/templates/eml/email_envelope.twig`) M
 - **AND** the date is formatted as `YYYY-MM-DD HH:MM`
 
 #### Scenario: Reply-To and Cc omitted from rendering when empty
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testAnEmptyReplyToAndCcAreLeftOut (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts neither the Antwoord aan nor the Cc line is rendered, and goes red when either condition is dropped from the template -->
 
 - **GIVEN** OR's result has no Reply-To and no Cc recipients
 - **WHEN** the assembly runs
@@ -269,6 +299,8 @@ The body section MUST use OR's **redacted** body:
 
 #### Scenario: Redacted HTML body rendered when present
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testTheRedactedHtmlBodyIsPreferredAndKeepsItsMarkup (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts the redacted HTML and its markup are rendered and the plain part is not -->
+
 - **GIVEN** OR's result with both redacted `plain` and redacted `html`
 - **WHEN** the assembly runs
 - **THEN** the rendered body uses the redacted HTML
@@ -276,12 +308,16 @@ The body section MUST use OR's **redacted** body:
 
 #### Scenario: Redacted plain-text fallback when only plain exists
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testAPlainOnlyBodyIsAPreBlockThatKeepsItsLineBreaks (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts one pre block holding the redacted plain text with its line breaks -->
+
 - **GIVEN** OR's result with only redacted `plain` (html null)
 - **WHEN** the assembly runs
 - **THEN** the body section contains a `<pre>`-wrapped block with the redacted plain text
 - **AND** whitespace and linebreaks are preserved
 
 #### Scenario: Empty-body result shows a placeholder
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testAnEmptyBodyShowsTheNoBodyNotice (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts the no-body notice is rendered, and goes red when the notice text changes -->
 
 - **GIVEN** OR's result with both body parts null/empty
 - **WHEN** the assembly runs
@@ -293,6 +329,8 @@ When the redacted HTML body contains `<img src="cid:<contentId>">`, the assembly
 
 #### Scenario: Inline image resolved from the redacted map
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeTemplateContentTest.php::testAnInlineImageSrcBecomesADataUriFromTheRedactedMap (phpunit) — the envelope HTML is built server-side from OpenRegister's redacted result with no screen of its own; the test asserts the cid src becomes a data URI of the redacted bytes with the sniffed image/png type; that mPDF then draws the image is not asserted -->
+
 - **GIVEN** redacted HTML with `<img src="cid:logo@example">`
 - **AND** OR's inline-image map has `logo@example → <redacted png bytes>` with mimeType `image/png`
 - **WHEN** the assembly runs
@@ -300,6 +338,8 @@ When the redacted HTML body contains `<img src="cid:<contentId>">`, the assembly
 - **AND** the rendered PDF page shows the redacted image inline
 
 #### Scenario: Broken cid reference renders mPDF placeholder
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlEnvelopeRendererTest.php::testRenderResolvesInlineImagesInAnHtmlBody (phpunit) — a service rule with no rendered surface; the test asserts an unresolved cid reference is left in the HTML for mPDF to draw its missing-image placeholder and is logged once at debug level, while the resolvable ones become data URIs, and the EML assembly test asserts the assembled PDF still renders -->
 
 - **GIVEN** redacted HTML referencing `cid:missing@example` with no map entry
 - **WHEN** the assembly runs
@@ -316,6 +356,8 @@ A `redactedContent` attachment whose MIME is NOT renderable MUST get a placehold
 
 #### Scenario: Redacted PDF attachment renders as appended pages, no verbatim embedding
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testARedactedPdfAttachmentAddsADividerAndItsPagesWithoutEmbedding + tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider (phpunit) — a service rule with no rendered surface; the tests assert a divider with the 1-based index and file name is written, the assembled PDF grows by the divider and the attachment's page after the envelope, and carries no embedded file -->
+
 - **GIVEN** OR's result with a renderable PDF attachment `bijlage-1.pdf` carrying `redactedContent`
 - **AND** `append_attachment_pages: true`
 - **WHEN** the assembly runs
@@ -325,12 +367,16 @@ A `redactedContent` attachment whose MIME is NOT renderable MUST get a placehold
 
 #### Scenario: Redacted image attachment renders as a single page
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testARedactedImageAttachmentIsOneDividerAndOnePage (phpunit) — a service rule with no rendered surface; the test asserts a renderable image attachment adds a divider page and exactly one image page after the envelope -->
+
 - **GIVEN** OR's result with a renderable image attachment carrying `redactedContent`
 - **WHEN** the assembly runs (default config)
 - **THEN** a divider page identifies the image
 - **AND** a single page following the divider shows the redacted image (sized to fit)
 
 #### Scenario: Redacted but non-renderable attachment gets a placeholder
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and tests/unit/Service/EmlAttachmentRendererGoldenTest.php::testDivider (variant non_renderable) (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests assert an xlsx with redacted bytes gets the non_renderable divider with its size and is never rendered, and the recorded wording; each decision goes red when its variant or the setting is changed -->
 
 - **GIVEN** OR's result with a `.xlsx` attachment carrying `redactedContent` (non-renderable MIME)
 - **WHEN** the assembly runs
@@ -339,12 +385,16 @@ A `redactedContent` attachment whose MIME is NOT renderable MUST get a placehold
 
 #### Scenario: Oversized redacted attachment gets a placeholder
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and tests/unit/Service/EmlAttachmentRendererGoldenTest.php::testDivider (variant too_large) (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests assert an attachment over the configured limit gets the too_large divider with its size and is never rendered, and the recorded wording; each decision goes red when its variant or the setting is changed -->
+
 - **GIVEN** a redacted attachment larger than the configured size limit
 - **WHEN** the assembly runs
 - **THEN** the placeholder page shows "Bijlage <N>: <filename> — te groot om weer te geven"
 - **AND** no rendered pages and no embedded bytes exist for the attachment
 
 #### Scenario: append_attachment_pages false — only the redacted envelope renders
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testAppendOffAndRenderFailure (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests asserts that with the setting off a renderable attachment writes no divider and no rendered page, and goes red when the setting is ignored; each decision goes red when its variant or the setting is changed -->
 
 - **GIVEN** the tenant config sets `append_attachment_pages: false`
 - **WHEN** the assembly runs against a result with renderable attachments
@@ -358,6 +408,8 @@ For each `attachments[]` entry OR marks `unsupported: true` (no anonymiser avail
 
 #### Scenario: Unsupported attachment produces placeholder, no content
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and tests/unit/Service/EmlAttachmentRendererGoldenTest.php::testDivider (variant unsupported) (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests assert an unsupported attachment gets the unsupported divider with its 1-based index, that nothing is rendered for it, and the recorded divider wording; each decision goes red when its variant or the setting is changed -->
+
 - **GIVEN** OR's result with an attachment entry `{filename: "verslag.bin", mimeType: "application/octet-stream", unsupported: true}`
 - **WHEN** the assembly runs
 - **THEN** a placeholder page reads "Bijlage <N>: verslag.bin (application/octet-stream) weggelaten — geen anonimiseerder beschikbaar"
@@ -369,6 +421,8 @@ When an attachment is `message/rfc822` and OR's result carries a non-null **reda
 
 #### Scenario: Depth-1 nested EML is recursively assembled from redacted result
 
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and testANestedMessageStartsOnItsOwnPage (phpunit) — the assembly recurses server-side with no screen of its own; the tests assert the nested message gets its own divider, its attachments are numbered and rendered inside it, and it starts on a page of its own -->
+
 - **GIVEN** OR's result with a nested EML attachment carrying a redacted nested result
 - **WHEN** the assembly runs
 - **THEN** the outer redacted envelope renders normally
@@ -376,6 +430,8 @@ When an attachment is `message/rfc822` and OR's result carries a non-null **reda
 - **AND** the nested EML's redacted envelope + body + attachments render as appended pages
 
 #### Scenario: Beyond-depth nested EML gets a placeholder only
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyDividerTest.php::testEveryShapeWritesItsDivider and tests/unit/Service/EmlAttachmentRendererGoldenTest.php::testDivider (variant depth_limit) (phpunit) — the assembly decides placeholders server-side with no screen of its own; the tests assert a nested message without its redacted result gets the depth_limit divider and nothing is rendered, and the recorded wording; each decision goes red when its variant or the setting is changed -->
 
 - **GIVEN** OR returned the depth-3-level nested EML attachment as `unsupported` (depth cap reached)
 - **WHEN** the assembly runs at that level
@@ -388,6 +444,8 @@ Because OR redacts EML components rather than producing a reliably-redacted nati
 
 #### Scenario: preserve for an EML input is overridden to PDF
 
+<!-- @e2e exclude covered by tests/unit/Service/DocumentAnonymizeRunnerRunTest.php::testAnEmlInputNeverTakesTheNativeStandardPathWhateverTheOutputFormat (phpunit) — a server-side routing rule with no screen; the test asserts preserve, pdf-only and pdf all go to the EML service, answer without error and never reach the standard path that would write a native copy, and goes red when preserve is let through -->
+
 - **GIVEN** an anonymise request for an EML input with `outputFormat: "preserve"`
 - **WHEN** the request is processed
 - **THEN** the format is overridden to the PDF cascade and the assembled PDF/A-3b is returned
@@ -395,6 +453,8 @@ Because OR redacts EML components rather than producing a reliably-redacted nati
 - **AND** no native EML output is written
 
 #### Scenario: pdf-only and pdf both produce the assembled PDF for EML
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentAnonymizeRunnerRunTest.php::testAnEmlInputNeverTakesTheNativeStandardPathWhateverTheOutputFormat (phpunit) — a server-side routing rule with no screen; the test asserts pdf-only and pdf hand the EML to the assembling service and the PDF cleanup gate that deletes a native intermediate never runs, so there is none to keep or delete, and goes red when either path changes -->
 
 - **GIVEN** an EML input anonymised with `outputFormat: "pdf-only"` (or `"pdf"`)
 - **WHEN** the EML backend runs
@@ -416,8 +476,11 @@ The assembly MUST NOT abandon the entire conversion on partial failures, and MUS
 - **WHEN** the assembly runs
 - **THEN** a `ConversionFailedException` is raised and the cascade falls through (422 for EML)
 - **AND** no raw/unredacted email content is rendered or written
+- @e2e exclude server-side failure path with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testConvertOrFailureThrowsNoFallback, testConvertNonObjectResultThrows)
 
 #### Scenario: One redacted attachment fails to render — others still render
+
+<!-- @e2e exclude covered by tests/unit/Service/EmlPdfAssemblyServiceTest.php::testOneCorruptAttachmentAmongThreeLeavesTheOthersRendered + tests/unit/Service/EmlPdfAssemblyDividerTest.php::testAppendOffAndRenderFailure (phpunit) — a service rule with no rendered surface; the tests assert a corrupt attachment among three leaves the other two with their divider and page, adds its own divider and notice page, embeds nothing and still returns the assembled PDF -->
 
 - **GIVEN** OR's result with three renderable redacted attachments where one fails to render (e.g. corrupted redacted PDF)
 - **WHEN** the assembly runs

@@ -47,10 +47,17 @@ export function sortDocumentRows(rows, sort) {
 		if (typeof left === 'number') {
 			return left - right
 		}
-		return left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' })
+		return left.localeCompare(right, undefined, {
+			numeric: true,
+			sensitivity: 'base',
+		})
 	}
 
-	return [...(rows ?? [])].sort((a, b) => (sign * compare(a, b)) || valueOf(a, 'name').localeCompare(valueOf(b, 'name')))
+	return [...(rows ?? [])].sort(
+		(a, b) =>
+			sign * compare(a, b)
+			|| valueOf(a, 'name').localeCompare(valueOf(b, 'name')),
+	)
 }
 
 /**

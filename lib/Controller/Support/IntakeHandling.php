@@ -24,10 +24,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Controller\Support;
 
 use OCA\Filinq\Kernel\Contracts\IntakeDetachmentServiceInterface;
+use OCA\Filinq\Kernel\Contracts\IntakeOverdueListInterface;
 use OCA\Filinq\Kernel\Contracts\IntakeRoutingServiceInterface;
 use OCA\Filinq\Kernel\Contracts\IntakeServiceInterface;
-use OCA\Filinq\Service\Intake\RegistrySuggestionDecision;
-use OCA\Filinq\Service\Intake\IntakeOverdueList;
+use OCA\Filinq\Kernel\Contracts\RegistrySuggestionDecisionInterface;
 
 /**
  * Handling an intake document: the inbox, detaching documents and routing them.
@@ -48,8 +48,8 @@ final class IntakeHandling {
 	 * @param IntakeServiceInterface           $intake     The intake inbox
 	 * @param IntakeDetachmentServiceInterface $detachment Detaches documents from a message
 	 * @param IntakeRoutingServiceInterface    $routing    Routes a document
-	 * @param IntakeOverdueList                $overdue    The documents past their handling deadline
-	 * @param RegistrySuggestionDecision|null  $registry   Accepts or dismisses a registry suggestion
+	 * @param IntakeOverdueListInterface                $overdue    The documents past their handling deadline
+	 * @param RegistrySuggestionDecisionInterface|null  $registry   Accepts or dismisses a registry suggestion
 	 *
 	 * @return void
 	 *
@@ -59,8 +59,8 @@ final class IntakeHandling {
 		public readonly IntakeServiceInterface $intake,
 		public readonly IntakeDetachmentServiceInterface $detachment,
 		public readonly IntakeRoutingServiceInterface $routing,
-		public readonly IntakeOverdueList $overdue,
-		public readonly ?RegistrySuggestionDecision $registry = null,
+		public readonly IntakeOverdueListInterface $overdue,
+		public readonly ?RegistrySuggestionDecisionInterface $registry = null,
 	) {
 
 	}//end __construct()

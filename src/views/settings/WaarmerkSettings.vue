@@ -23,13 +23,22 @@
 				<dt>{{ t('filinq', 'Valid until') }}</dt>
 				<dd>{{ summary.certificate.validTo }}</dd>
 			</dl>
-			<NcNoteCard v-if="summary.certificate && summary.certificate.expired" type="error">
-				{{ t('filinq', 'The certificate has expired. Sealing is refused until a valid certificate is configured.') }}
+			<NcNoteCard
+				v-if="summary.certificate && summary.certificate.expired"
+				type="error">
+				{{
+					t(
+						'filinq',
+						'The certificate has expired. Sealing is refused until a valid certificate is configured.',
+					)
+				}}
 			</NcNoteCard>
 			<NcNoteCard v-if="summary.certificateError" type="error">
 				{{ summary.certificateError }}
 			</NcNoteCard>
-			<NcNoteCard v-if="!summary.configured && !summary.certificateError" type="info">
+			<NcNoteCard
+				v-if="!summary.configured && !summary.certificateError"
+				type="info">
 				{{ t('filinq', 'No organisation certificate is configured yet.') }}
 			</NcNoteCard>
 
@@ -43,7 +52,12 @@
 				rows="6"
 				:placeholder="pemPlaceholder" />
 			<p class="waarmerk-settings__hint">
-				{{ t('filinq', 'The public certificate only. Leave empty to keep the current one.') }}
+				{{
+					t(
+						'filinq',
+						'The public certificate only. Leave empty to keep the current one.',
+					)
+				}}
 			</p>
 
 			<div class="waarmerk-settings__field">
@@ -68,10 +82,20 @@
 				" />
 			<template v-else>
 				<NcNoteCard type="warning">
-					{{ t('filinq', 'Local custody (interim): the key is stored encrypted in this Nextcloud. Move it to the credential broker when you can.') }}
+					{{
+						t(
+							'filinq',
+							'Local custody (interim): the key is stored encrypted in this Nextcloud. Move it to the credential broker when you can.',
+						)
+					}}
 				</NcNoteCard>
 				<label class="waarmerk-settings__label" for="waarmerk-local-key">
-					{{ t('filinq', 'Private key (PEM), only to replace the stored key') }}
+					{{
+						t(
+							'filinq',
+							'Private key (PEM), only to replace the stored key',
+						)
+					}}
 				</label>
 				<textarea
 					id="waarmerk-local-key"
@@ -80,7 +104,14 @@
 					rows="4"
 					autocomplete="off" />
 				<p class="waarmerk-settings__hint">
-					{{ summary.localKeyStored ? t('filinq', 'A key is stored. It is never shown again.') : t('filinq', 'No key is stored yet.') }}
+					{{
+						summary.localKeyStored
+							? t(
+									'filinq',
+									'A key is stored. It is never shown again.',
+								)
+							: t('filinq', 'No key is stored yet.')
+					}}
 				</p>
 			</template>
 
@@ -88,7 +119,9 @@
 				<NcButton variant="primary" :disabled="saving" @click="save">
 					{{ t('filinq', 'Save waarmerk settings') }}
 				</NcButton>
-				<NcButton :disabled="testing || !summary.configured" @click="testSeal">
+				<NcButton
+					:disabled="testing || !summary.configured"
+					@click="testSeal">
 					{{ t('filinq', 'Test seal') }}
 				</NcButton>
 			</div>
@@ -104,7 +137,14 @@ import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect, NcSettingsSection, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcLoadingIcon,
+	NcNoteCard,
+	NcSelect,
+	NcSettingsSection,
+	NcTextField,
+} from '@nextcloud/vue'
 
 // The waarmerk certificate panel (document-waarmerk-certification
 // REQ-DDWMK-001). It talks to its own admin-only endpoint. The server never
@@ -112,7 +152,14 @@ import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect, NcSettingsSection, NcTex
 // cleared after saving.
 export default {
 	name: 'WaarmerkSettings',
-	components: { NcButton, NcLoadingIcon, NcNoteCard, NcSelect, NcSettingsSection, NcTextField },
+	components: {
+		NcButton,
+		NcLoadingIcon,
+		NcNoteCard,
+		NcSelect,
+		NcSettingsSection,
+		NcTextField,
+	},
 
 	data() {
 		return {
@@ -120,8 +167,19 @@ export default {
 			saving: false,
 			testing: false,
 			testResult: '',
-			summary: { configured: false, certificate: null, certificateError: null, localKeyStored: false },
-			form: { certificate: '', custody: 'broker', credentialRef: '', localKey: '' },
+			summary: {
+				configured: false,
+				certificate: null,
+				certificateError: null,
+				localKeyStored: false,
+			},
+
+			form: {
+				certificate: '',
+				custody: 'broker',
+				credentialRef: '',
+				localKey: '',
+			},
 		}
 	},
 
@@ -135,7 +193,10 @@ export default {
 		 */
 		custodyOptions() {
 			return [
-				{ id: 'broker', label: t('filinq', 'Credential broker (OpenRegister)') },
+				{
+					id: 'broker',
+					label: t('filinq', 'Credential broker (OpenRegister)'),
+				},
 				{ id: 'local', label: t('filinq', 'Local custody (interim)') },
 			]
 		},
@@ -214,7 +275,10 @@ export default {
 		 */
 		async save() {
 			this.saving = true
-			const payload = { custody: this.form.custody, credentialRef: this.form.credentialRef }
+			const payload = {
+				custody: this.form.custody,
+				credentialRef: this.form.credentialRef,
+			}
 			if (this.form.certificate.trim() !== '') {
 				payload.certificate = this.form.certificate
 			}
@@ -227,7 +291,10 @@ export default {
 				showSuccess(t('filinq', 'Waarmerk settings saved'))
 			} catch (error) {
 				this.form.localKey = ''
-				showError(error?.response?.data?.error || t('filinq', 'Could not save the waarmerk settings'))
+				showError(
+					error?.response?.data?.error
+						|| t('filinq', 'Could not save the waarmerk settings'),
+				)
 			} finally {
 				this.saving = false
 			}
@@ -248,7 +315,9 @@ export default {
 					? t('filinq', 'The test seal was made and verified.')
 					: t('filinq', 'The test seal could not be verified.')
 			} catch (error) {
-				this.testResult = error?.response?.data?.error || t('filinq', 'The test seal failed.')
+				this.testResult =
+					error?.response?.data?.error
+					|| t('filinq', 'The test seal failed.')
 			} finally {
 				this.testing = false
 			}

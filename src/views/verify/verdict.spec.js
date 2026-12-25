@@ -10,14 +10,17 @@
  */
 
 jest.mock('@nextcloud/l10n', () => {
-	const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+	const fill = (text, vars) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 	return {
 		translate: (app, text, vars) => fill(text, vars),
-		translatePlural: (app, one, many, count, vars) => fill((count === 1 ? one : many).replace('%n', count), vars),
+		translatePlural: (app, one, many, count, vars) =>
+			fill((count === 1 ? one : many).replace('%n', count), vars),
 	}
 })
 jest.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params) => url.replace('{token}', encodeURIComponent(params.token)),
+	generateUrl: (url, params) =>
+		url.replace('{token}', encodeURIComponent(params.token)),
 }))
 jest.mock('@nextcloud/axios', () => ({ get: jest.fn() }))
 
@@ -50,7 +53,11 @@ describe('tokenFromPath', () => {
 
 describe('fetchVerdict', () => {
 	it('asks the public endpoint for the token and passes its verdict on', async () => {
-		const verdict = { ...UNKNOWN_VERDICT, status: 'verified', signatures: [{ status: 'verified' }] }
+		const verdict = {
+			...UNKNOWN_VERDICT,
+			status: 'verified',
+			signatures: [{ status: 'verified' }],
+		}
 		const http = { get: jest.fn().mockResolvedValue({ data: verdict }) }
 
 		await expect(fetchVerdict('ab/12', http)).resolves.toBe(verdict)
@@ -72,11 +79,19 @@ describe('fetchVerdict', () => {
 
 describe('verdictHeadline', () => {
 	it('names each overall status, and anything else as no match', () => {
-		expect(verdictHeadline('verified')).toEqual({ type: 'success', text: 'The document content is unchanged since it was signed.' })
+		expect(verdictHeadline('verified')).toEqual({
+			type: 'success',
+			text: 'The document content is unchanged since it was signed.',
+		})
 		expect(verdictHeadline('tampered').type).toBe('error')
 		expect(verdictHeadline('mixed').type).toBe('warning')
-		expect(verdictHeadline('unverifiable').text).toBe('The signatures on this document cannot be checked here.')
-		expect(verdictHeadline('unknown')).toEqual({ type: 'info', text: 'No signed document matches this link.' })
+		expect(verdictHeadline('unverifiable').text).toBe(
+			'The signatures on this document cannot be checked here.',
+		)
+		expect(verdictHeadline('unknown')).toEqual({
+			type: 'info',
+			text: 'No signed document matches this link.',
+		})
 		expect(verdictHeadline('valid')).toEqual(verdictHeadline('unknown'))
 	})
 })
@@ -92,13 +107,32 @@ describe('signatureStatusLabel', () => {
 
 describe('signerLine', () => {
 	it('says signed by only when the signature is verified and bound to the signer', () => {
-		expect(signerLine({ signerAsserted: 'A. Jansen', integrityVerified: true, identityBound: true })).toBe('Signed by A. Jansen')
+		expect(
+			signerLine({
+				signerAsserted: 'A. Jansen',
+				integrityVerified: true,
+				identityBound: true,
+			}),
+		).toBe('Signed by A. Jansen')
 	})
 
 	it('shows the signer as stated while the signature does not bind them', () => {
-		const stated = 'Signer as stated: A. Jansen (not cryptographically bound to the signature)'
-		expect(signerLine({ signerAsserted: 'A. Jansen', integrityVerified: true, identityBound: false })).toBe(stated)
-		expect(signerLine({ signerAsserted: 'A. Jansen', integrityVerified: false, identityBound: true })).toBe(stated)
+		const stated =
+			'Signer as stated: A. Jansen (not cryptographically bound to the signature)'
+		expect(
+			signerLine({
+				signerAsserted: 'A. Jansen',
+				integrityVerified: true,
+				identityBound: false,
+			}),
+		).toBe(stated)
+		expect(
+			signerLine({
+				signerAsserted: 'A. Jansen',
+				integrityVerified: false,
+				identityBound: true,
+			}),
+		).toBe(stated)
 	})
 
 	it('says when no name was given', () => {
@@ -108,16 +142,26 @@ describe('signerLine', () => {
 
 describe('auditLine and sealLine', () => {
 	it('counts the verified signatures', () => {
-		expect(auditLine({ signatureCount: 2, verifiedCount: 1 })).toBe('1 of 2 signatures verified')
-		expect(auditLine({ signatureCount: 1, verifiedCount: 1 })).toBe('1 of 1 signature verified')
+		expect(auditLine({ signatureCount: 2, verifiedCount: 1 })).toBe(
+			'1 of 2 signatures verified',
+		)
+		expect(auditLine({ signatureCount: 1, verifiedCount: 1 })).toBe(
+			'1 of 1 signature verified',
+		)
 		expect(auditLine(undefined)).toBe('0 of 0 signatures verified')
 	})
 
 	it('names the seal status, nothing for no seal', () => {
 		expect(sealLine(null)).toBe('')
-		expect(sealLine({ status: 'valid' })).toBe('The organisation seal on this document is valid.')
-		expect(sealLine({ status: 'revoked' })).toBe('The organisation seal on this document was revoked.')
-		expect(sealLine({ status: 'unverifiable', reason: 'seal-check-unavailable' })).toBe('The organisation seal on this document cannot be checked right now.')
+		expect(sealLine({ status: 'valid' })).toBe(
+			'The organisation seal on this document is valid.',
+		)
+		expect(sealLine({ status: 'revoked' })).toBe(
+			'The organisation seal on this document was revoked.',
+		)
+		expect(
+			sealLine({ status: 'unverifiable', reason: 'seal-check-unavailable' }),
+		).toBe('The organisation seal on this document cannot be checked right now.')
 	})
 })
 
@@ -125,7 +169,14 @@ describe('the local copy check', () => {
 	it('hashes the picked copy with WebCrypto and compares it case-blind', async () => {
 		const bytes = Uint8Array.from(Buffer.from('signed bytes'))
 		const file = { arrayBuffer: async () => bytes.buffer }
-		const subtle = { digest: jest.fn(async (algorithm, data) => new Uint8Array(createHash('sha256').update(Buffer.from(data)).digest()).buffer) }
+		const subtle = {
+			digest: jest.fn(
+				async (algorithm, data) =>
+					new Uint8Array(
+						createHash('sha256').update(Buffer.from(data)).digest(),
+					).buffer,
+			),
+		}
 		const expected = createHash('sha256').update('signed bytes').digest('hex')
 
 		const hash = await sha256Hex(file, subtle)

@@ -10,15 +10,13 @@
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params) => (params ? `${url}|${JSON.stringify(params)}` : `/index.php${url}`),
+	generateUrl: (url, params) =>
+		params ? `${url}|${JSON.stringify(params)}` : `/index.php${url}`,
 	generateRemoteUrl: (service) => `http://localhost/remote.php/${service}`,
 }))
 
-const {
-	encodedWebdavDownloadUrl,
-	filesAppLink,
-	webdavDownloadUrl,
-} = await import('../../src/services/storagePathUrls.js')
+const { encodedWebdavDownloadUrl, filesAppLink, webdavDownloadUrl } =
+	await import('../../src/services/storagePathUrls.js')
 
 describe('filesAppLink', () => {
 	it('opens the folder and scrolls to the file', () => {
@@ -46,7 +44,9 @@ describe('webdavDownloadUrl', () => {
 	})
 
 	it('is the WebDAV root outside a files folder', () => {
-		expect(webdavDownloadUrl('appdata/x.pdf')).toBe('http://localhost/remote.php/webdav')
+		expect(webdavDownloadUrl('appdata/x.pdf')).toBe(
+			'http://localhost/remote.php/webdav',
+		)
 	})
 })
 
@@ -63,6 +63,8 @@ describe('encodedWebdavDownloadUrl', () => {
 	})
 
 	it('is the WebDAV root outside a files folder', () => {
-		expect(encodedWebdavDownloadUrl('/anna/versions/x.pdf')).toBe('http://localhost/remote.php/webdav')
+		expect(encodedWebdavDownloadUrl('/anna/versions/x.pdf')).toBe(
+			'http://localhost/remote.php/webdav',
+		)
 	})
 })

@@ -31,8 +31,6 @@ use OCA\Filinq\Kernel\Contracts\TemplateVersionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\App\IAppManager;
-use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
@@ -48,15 +46,13 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 	/**
 	 * Constructor for TemplateVersionService
 	 *
-	 * @param ContainerInterface $container Container for dependency injection
-	 * @param IAppManager $appManager App manager interface
+	 * @param DocumentObjectServiceResolver $objectResolver Resolver for OpenRegister's ObjectService
 	 * @param OpenRegisterResolver $registerResolver Resolver for register/schema config
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly IAppManager $appManager,
+		private readonly DocumentObjectServiceResolver $objectResolver,
 		private readonly OpenRegisterResolver $registerResolver,
 	) {
 
@@ -70,7 +66,7 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 	 * @throws \RuntimeException If OpenRegister is not available
 	 */
 	private function getObjectService(): \OCA\OpenRegister\Service\ObjectService {
-		return (new DocumentObjectServiceResolver(container: $this->container, appManager: $this->appManager))->resolve();
+		return $this->objectResolver->resolve();
 	}//end getObjectService()
 
 	/**

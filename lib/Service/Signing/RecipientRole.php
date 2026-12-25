@@ -132,15 +132,9 @@ final class RecipientRole {
 	 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#2-service-and-routes
 	 */
 	public static function split(array $request): array {
-		$accepted = array_values(array_map('strval', (array) ($request['accepterIds'] ?? [])));
-		$signers  = [];
-		foreach ((array) ($request['signerIds'] ?? []) as $id) {
-			if (in_array((string) $id, $accepted, true) === false) {
-				$signers[] = $id;
-			}
-		}
+		$split = new RecipientSplit(request: $request);
 
-		return ['signers' => $signers, 'accepted' => $accepted];
+		return ['signers' => $split->signers(), 'accepted' => $split->accepted()];
 
 	}//end split()
 }//end class

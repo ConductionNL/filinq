@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/filinq/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/filinq?label=release" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/filinq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/filinq/actions/workflows/code-quality.yml"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/filinq/code-quality.yml?branch=development&label=code%20quality" alt="Code quality"></a>
+  <a href="https://github.com/ConductionNL/filinq/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/filinq/ci.yml?branch=development&label=code%20quality" alt="CI"></a>
 </p>
 
 ---
@@ -103,7 +103,7 @@ filinq/
 | Dependency | Version |
 |-----------|---------|
 | Nextcloud | 30 – 34 |
-| PHP | 8.3+ |
+| PHP | 8.4+ |
 | [OpenRegister](https://github.com/ConductionNL/openregister) | v0.2.14+ |
 | Presidio / OpenAnonymiser | optional — for entity recognition |
 
@@ -201,7 +201,7 @@ npm run build
 |-------|-----------|
 | Frontend | Vue 2.7, Pinia, @nextcloud/vue |
 | Build | Webpack 5, @nextcloud/webpack-vue-config |
-| Backend | PHP 8.3+, Nextcloud App Framework |
+| Backend | PHP 8.4+, Nextcloud App Framework |
 | Data | OpenRegister (PostgreSQL JSON objects) |
 | PDF | mPDF 8 |
 | Templates | Twig 3 |

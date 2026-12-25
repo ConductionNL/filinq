@@ -256,7 +256,11 @@ webpackConfig.optimization = {
 		// `flowOperations`, `editorRelay` and `waarmerkVerify`: another app's page, or a guest
 		// page outside the app shell, loads those bundles and cannot know these
 		// chunk names.
-		chunks: (chunk) => chunk.name !== 'compare' && chunk.name !== 'flowOperations' && chunk.name !== 'editorRelay' && chunk.name !== 'waarmerkVerify',
+		chunks: (chunk) =>
+			chunk.name !== 'compare'
+			&& chunk.name !== 'flowOperations'
+			&& chunk.name !== 'editorRelay'
+			&& chunk.name !== 'waarmerkVerify',
 		cacheGroups: {
 			default: false,
 			defaultVendors: false,
@@ -286,7 +290,10 @@ webpackConfig.optimization = {
 // nextcloud-vue's stylesheet is linked by templates/index.php as css/nextcloud-vue.css
 // (LibraryStylesheetCopy) instead of inserted from the bundle as text, and
 // withLeanBundles keeps the library's async chunks out of the shared chunks.
-const { LibraryStylesheetCopy, withLeanBundles } = require('@conduction/nextcloud-vue/webpack')
+const {
+	LibraryStylesheetCopy,
+	withLeanBundles,
+} = require('@conduction/nextcloud-vue/webpack')
 webpackConfig.plugins.push(new LibraryStylesheetCopy())
 
 module.exports = withLeanBundles(webpackConfig)

@@ -19,12 +19,17 @@ publisher. Records already handed off are skipped by the server.
 					v-model="field"
 					data-testid="bulk-metadata-field"
 					@change="value = ''">
-					<option v-for="option in fields" :key="option.key" :value="option.key">
+					<option
+						v-for="option in fields"
+						:key="option.key"
+						:value="option.key">
 						{{ option.label }}
 					</option>
 				</select>
 				<template v-if="field === 'wooCategory'">
-					<label for="bulk-metadata-category">{{ t('filinq', 'Information category') }}</label>
+					<label for="bulk-metadata-category">{{
+						t('filinq', 'Information category')
+					}}</label>
 					<select
 						id="bulk-metadata-category"
 						v-model="value"
@@ -90,7 +95,10 @@ export default {
 			return [
 				{ key: 'wooCategory', label: t('filinq', 'Information category') },
 				{ key: 'documentsoort', label: t('filinq', 'Document type') },
-				{ key: 'publisher', label: t('filinq', 'Publisher (TOOI identifier)') },
+				{
+					key: 'publisher',
+					label: t('filinq', 'Publisher (TOOI identifier)'),
+				},
 			]
 		},
 
@@ -101,7 +109,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-a-coordinator-fills-one-value-on-a-selection-req-wmw-002
 		 */
 		fieldLabel() {
-			return (this.fields.find((f) => f.key === this.field) || {}).label || t('filinq', 'Value')
+			return (
+				(this.fields.find((f) => f.key === this.field) || {}).label
+				|| t('filinq', 'Value')
+			)
 		},
 	},
 

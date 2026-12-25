@@ -196,6 +196,7 @@ class TemplateServiceTest extends TestCase {
 	public function testCreateTemplateThrowsWhenNamespaceMissing(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Namespace is required');
+		$this->expectExceptionCode(400);
 
 		$this->templateService->createTemplate([
 			'name' => 'Test Template',
@@ -232,6 +233,7 @@ class TemplateServiceTest extends TestCase {
 	public function testCreateTemplateThrowsWhenNameMissing(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Name is required');
+		$this->expectExceptionCode(400);
 
 		$this->templateService->createTemplate([
 			'namespace' => 'testapp',
@@ -248,6 +250,7 @@ class TemplateServiceTest extends TestCase {
 	public function testCreateTemplateThrowsWhenContentMissing(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Content is required');
+		$this->expectExceptionCode(400);
 
 		$this->templateService->createTemplate([
 			'namespace' => 'testapp',
@@ -306,6 +309,7 @@ class TemplateServiceTest extends TestCase {
 	public function testGetTemplateThrowsWhenNotFound(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Template not found');
+		$this->expectExceptionCode(404);
 
 		$mockObjectService = $this->createMock(ObjectService::class);
 		$mockObjectService->expects($this->once())
@@ -427,6 +431,45 @@ class TemplateServiceTest extends TestCase {
 		$this->assertEquals('Updated', $result['name']);
 
 	}//end testUpdateTemplateSnapshotsExistingStateIntoVersionHistory()
+
+	/**
+	 * An update that names a new namespace and only a new name keeps the namespace and every field it did not send.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#namespace-immutable-on-update
+	 */
+	public function testAnUpdateKeepsTheNamespaceAndTheFieldsNotSent(): void {
+		$existing = [
+			'id' => 'abc-123',
+			'namespace' => 'larpingapp',
+			'name' => 'Original',
+			'content' => '<p>Original</p>',
+			'description' => 'A description',
+		];
+		$saved = null;
+		$savedEntity = $this->createMock(ObjectEntity::class);
+		$savedEntity->method('jsonSerialize')->willReturn(['id' => 'abc-123']);
+
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('find')->willReturn($existing);
+		$mockObjectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved, $savedEntity) {
+				$saved = $object;
+				return $savedEntity;
+			}
+		);
+		$this->setUpWithOpenRegisterAndVersionService($mockObjectService, $this->createMock(TemplateVersionService::class));
+		$this->mockRegisterResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$this->templateService->updateTemplate('abc-123', ['namespace' => 'other', 'name' => 'Updated']);
+
+		$this->assertSame('larpingapp', $saved['namespace']);
+		$this->assertSame('Updated', $saved['name']);
+		$this->assertSame('<p>Original</p>', $saved['content']);
+		$this->assertSame('A description', $saved['description']);
+
+	}//end testAnUpdateKeepsTheNamespaceAndTheFieldsNotSent()
 
 	/**
 	 * A save while another user holds a live lock is refused, and leaves no version.
@@ -568,6 +611,63 @@ class TemplateServiceTest extends TestCase {
 		$this->assertEquals('Template 1', $result[0]['name']);
 
 	}//end testGetTemplatesByNamespaceDelegatesToGetTemplates()
+
+	/**
+	 * A consumer app's lookup is scoped to its namespace and asks for up to 100 templates.
+	 *
+	 * @return void
+	 */
+	public function testGetTemplatesByNamespaceFiltersOnTheNamespaceAndAsksForAHundred(): void {
+		$asked = null;
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturnCallback(
+			function (mixed ...$args) use (&$asked): array {
+				$asked = $args[0];
+				return [];
+			}
+		);
+		$mockObjectService->method('searchObjectsPaginated')
+			->willReturn(['results' => [['id' => '1', 'namespace' => 'larpingapp']], 'total' => 1]);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockRegisterResolver->method('getRegisterAndSchema')
+			->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$result = $this->templateService->getTemplatesByNamespace('larpingapp');
+
+		$this->assertSame('larpingapp', $asked['namespace']);
+		$this->assertSame(100, $asked['_limit']);
+		$this->assertSame(0, $asked['_offset']);
+		$this->assertSame([['id' => '1', 'namespace' => 'larpingapp']], $result);
+
+	}//end testGetTemplatesByNamespaceFiltersOnTheNamespaceAndAsksForAHundred()
+
+	/**
+	 * The listing hands the namespace, the search text, the limit and the offset to the query builder and answers the page with its total.
+	 *
+	 * @return void
+	 */
+	public function testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal(): void {
+		$asked = null;
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturnCallback(
+			function (mixed ...$args) use (&$asked): array {
+				$asked = $args;
+				return ['built' => true];
+			}
+		);
+		$page = ['results' => [['id' => 'c-1', 'name' => 'Character Sheet', 'namespace' => 'larpingapp']], 'total' => 50];
+		$mockObjectService->expects($this->once())->method('searchObjectsPaginated')->with(['built' => true])->willReturn($page);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockRegisterResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$result = $this->templateService->getTemplates(filters: ['namespace' => 'larpingapp', '_search' => 'character'], limit: 10, offset: 20);
+
+		$this->assertSame($page, $result);
+		$this->assertSame(
+			['namespace' => 'larpingapp', '_search' => 'character', '_limit' => 10, '_offset' => 20],
+			$asked[0] ?? $asked['requestParams']
+		);
+	}//end testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal()
 
 	/**
 	 * Test getTemplatesByNamespace returns empty array when no results key

@@ -14,19 +14,35 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { loadSfcOptions } from './sfc/sfcOptions.js'
 
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one) => one }))
-vi.mock('@nextcloud/axios', () => ({ default: { get: async () => ({ data: {} }), post: async () => ({ data: {} }) } }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url, generateOcsUrl: (url) => url }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, one) => one,
+}))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: async () => ({ data: {} }), post: async () => ({ data: {} }) },
+}))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (url) => url,
+	generateOcsUrl: (url) => url,
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showError: () => {}, showSuccess: () => {} }))
 
 globalThis.t = (app, text) => text
 
-const page = readFileSync(new URL('../../src/views/settings/Settings.vue', import.meta.url), 'utf8')
-const nl = JSON.parse(readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8')).translations
+const page = readFileSync(
+	new URL('../../src/views/settings/Settings.vue', import.meta.url),
+	'utf8',
+)
+const nl = JSON.parse(
+	readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8'),
+).translations
 
 describe('Four eyes when anonymising', () => {
 	it('offers woo, always and off, the default first', async () => {
-		const options = await loadSfcOptions(new URL('../../src/views/settings/Settings.vue', import.meta.url).pathname)
+		const options = await loadSfcOptions(
+			new URL('../../src/views/settings/Settings.vue', import.meta.url)
+				.pathname,
+		)
 		expect(options.computed.fourEyesOptions.call({})).toEqual([
 			{ value: 'woo', label: 'Only for Woo cases' },
 			{ value: 'always', label: 'Always' },
@@ -35,16 +51,24 @@ describe('Four eyes when anonymising', () => {
 	})
 
 	it('is a radio group bound to redaction_four_eyes', () => {
-		expect(page).toMatch(/v-for="option in fourEyesOptions"[\s\S]*?:modelValue="settings\.redaction_four_eyes"[\s\S]*?type="radio"/)
-		expect(page).toContain('@update:modelValue="settings.redaction_four_eyes = $event"')
+		expect(page).toMatch(
+			/v-for="option in fourEyesOptions"[\s\S]*?:modelValue="settings\.redaction_four_eyes"[\s\S]*?type="radio"/,
+		)
+		expect(page).toContain(
+			'@update:modelValue="settings.redaction_four_eyes = $event"',
+		)
 	})
 
 	it('reads a fresh install, or a value it does not know, as Only for Woo cases', () => {
-		expect(page).toMatch(/this\.settings\.redaction_four_eyes = \['woo', 'always', 'off'\]\.includes\(\s*data\.redaction_four_eyes,\s*\)\s*\?\s*data\.redaction_four_eyes\s*:\s*'woo'/)
+		expect(page).toMatch(
+			/this\.settings\.redaction_four_eyes = \[\s*'woo',\s*'always',\s*'off',?\s*\]\.includes\(\s*data\.redaction_four_eyes,?\s*\)\s*\?\s*data\.redaction_four_eyes\s*:\s*'woo'/,
+		)
 	})
 
 	it('sends the choice on save, so picking Off saves off', () => {
-		expect(page).toContain("redaction_four_eyes: this.settings.redaction_four_eyes || 'woo',")
+		expect(page).toContain(
+			"redaction_four_eyes: this.settings.redaction_four_eyes || 'woo',",
+		)
 	})
 
 	it('reads in Dutch as the board names it', () => {

@@ -60,7 +60,9 @@ import { expect, test } from '@playwright/test'
 import { go } from '../spec-coverage/_helpers.ts'
 
 /** filinq's MDTO routes. */
-const mdtoApi = (id: string): string => `/index.php/apps/filinq/api/mdto/${encodeURIComponent(id)}`
+function mdtoApi(id: string): string {
+	return `/index.php/apps/filinq/api/mdto/${encodeURIComponent(id)}`
+}
 
 /** The dossier route the seed uses. */
 const DOSSIER_API = '/index.php/apps/filinq/api/dossiers'
@@ -80,8 +82,20 @@ const OBJECTION_FILE_NAME = process.env.FILINQ_E2E_MDTO_OBJECTION_FILE_NAME ?? '
 const COMPLETE_RECORD_ID = process.env.FILINQ_E2E_MDTO_COMPLETE_RECORD_ID ?? ''
 
 /** The core archival attributes that live in `retention` and nowhere else. */
-const CORE_FIELDS = ['archiefnominatie', 'bewaartermijn', 'archiefactiedatum', 'archiefstatus', 'classificatie']
-const RETENTION_OWNED = ['waardering', 'bewaartermijn', 'archiefactiedatum', 'archiefstatus', 'classificatie']
+const CORE_FIELDS = [
+	'archiefnominatie',
+	'bewaartermijn',
+	'archiefactiedatum',
+	'archiefstatus',
+	'classificatie',
+]
+const RETENTION_OWNED = [
+	'waardering',
+	'bewaartermijn',
+	'archiefactiedatum',
+	'archiefstatus',
+	'classificatie',
+]
 
 /** What `GET api/mdto/{id}` answers. */
 interface MdtoStatus {
@@ -101,7 +115,10 @@ interface MdtoStatus {
  * @param id The record uuid.
  * @return The status.
  */
-async function mdtoStatus(request: APIRequestContext, id: string): Promise<MdtoStatus> {
+async function mdtoStatus(
+	request: APIRequestContext,
+	id: string,
+): Promise<MdtoStatus> {
 	const res = await request.get(mdtoApi(id), { headers: OCS })
 	expect(res.ok(), `GET api/mdto/${id} -> ${res.status()}`).toBeTruthy()
 
@@ -116,10 +133,18 @@ async function mdtoStatus(request: APIRequestContext, id: string): Promise<MdtoS
  * @param format `xml` or `json`.
  * @return The sidecar bytes as text.
  */
-async function exportSidecar(request: APIRequestContext, id: string, format: 'xml' | 'json' = 'xml'): Promise<string> {
-	const res = await request.get(`${mdtoApi(id)}/export?format=${format}`, { headers: OCS })
+async function exportSidecar(
+	request: APIRequestContext,
+	id: string,
+	format: 'xml' | 'json' = 'xml',
+): Promise<string> {
+	const res = await request.get(`${mdtoApi(id)}/export?format=${format}`, {
+		headers: OCS,
+	})
 	expect(res.status(), `export ${format} -> ${res.status()}`).toBe(200)
-	expect(res.headers()['content-type']).toContain(format === 'json' ? 'application/json' : 'application/xml')
+	expect(res.headers()['content-type']).toContain(
+		format === 'json' ? 'application/json' : 'application/xml',
+	)
 
 	return await res.text()
 }
@@ -142,7 +167,9 @@ function elementCount(xml: string, name: string): number {
  * @return Its id, or an empty string when there is none.
  */
 function supplementId(supplement: Record<string, any> | null | undefined): string {
-	return String(supplement?.id ?? supplement?.uuid ?? supplement?.['@self']?.id ?? '')
+	return String(
+		supplement?.id ?? supplement?.uuid ?? supplement?.['@self']?.id ?? '',
+	)
 }
 
 /**
@@ -176,7 +203,9 @@ async function openDocumentPanel(page: Page, fileName: string): Promise<Locator>
 	// The list strips the extension for display.
 	const stem = fileName.replace(/\.[^.]+$/, '')
 	const row = page.locator('tr').filter({ hasText: stem }).first()
-	await expect(row, `${fileName} is listed in My Documents`).toBeVisible({ timeout: 30_000 })
+	await expect(row, `${fileName} is listed in My Documents`).toBeVisible({
+		timeout: 30_000,
+	})
 	await row.click()
 	const panel = page.getByTestId('mdto-panel')
 	await expect(panel).toBeVisible({ timeout: 30_000 })
@@ -188,12 +217,22 @@ async function openDocumentPanel(page: Page, fileName: string): Promise<Locator>
 test.describe('TMLO/MDTO metadata', () => {
 	test.setTimeout(180_000)
 
-	test('core fields render from retention, read-only, and no supplement property duplicates them', async ({ page, request }) => {
-		test.skip(RECORD_ID === '' || FILE_NAME === '', 'FILINQ_E2E_MDTO_RECORD_ID/FILE_NAME is not set: no document with a filled retention block')
+	test('core fields render from retention, read-only, and no supplement property duplicates them', async ({
+		page,
+		request,
+	}) => {
+		test.skip(
+			RECORD_ID === '' || FILE_NAME === '',
+			'FILINQ_E2E_MDTO_RECORD_ID/FILE_NAME is not set: no document with a filled retention block',
+		)
 
 		const status = await mdtoStatus(request, RECORD_ID)
-		const filled = CORE_FIELDS.filter((field) => String(status.retention?.[field] ?? '') !== '')
-		expect(filled, 'the fixture record carries a retention block').toEqual(expect.arrayContaining(['archiefnominatie', 'classificatie']))
+		const filled = CORE_FIELDS.filter(
+			(field) => String(status.retention?.[field] ?? '') !== '',
+		)
+		expect(filled, 'the fixture record carries a retention block').toEqual(
+			expect.arrayContaining(['archiefnominatie', 'classificatie']),
+		)
 
 		const panel = await openDocumentPanel(page, FILE_NAME)
 		const core = panel.getByTestId('mdto-core')
@@ -204,51 +243,74 @@ test.describe('TMLO/MDTO metadata', () => {
 		await expect(core.locator('input, textarea, select, button')).toHaveCount(0)
 
 		// The supplement schema holds none of the retention-owned attributes.
-		const res = await request.get(`${SCHEMAS_API}?slug=mdtoSupplement`, { headers: OCS })
+		const res = await request.get(`${SCHEMAS_API}?slug=mdtoSupplement`, {
+			headers: OCS,
+		})
 		expect(res.ok()).toBeTruthy()
 		const schema = ((await res.json())?.results ?? [])[0]
 		expect(schema, 'the mdtoSupplement schema is imported').toBeTruthy()
 		const properties = Object.keys(schema.properties ?? {})
 		expect(properties).toContain('aggregatieniveau')
 		for (const owned of RETENTION_OWNED) {
-			expect(properties, `${owned} belongs to retention, not the supplement`).not.toContain(owned)
+			expect(
+				properties,
+				`${owned} belongs to retention, not the supplement`,
+			).not.toContain(owned)
 		}
 	})
 
-	test('an objection proposes an AVG use restriction that the export leaves out until it is accepted', async ({ page, request }) => {
+	test('an objection proposes an AVG use restriction that the export leaves out until it is accepted', async ({
+		page,
+		request,
+	}) => {
 		test.skip(
 			OBJECTION_RECORD_ID === '' || OBJECTION_FILE_NAME === '',
 			'FILINQ_E2E_MDTO_OBJECTION_RECORD_ID/FILE_NAME is not set: no document with a consent in objection_received',
 		)
 
 		const before = await mdtoStatus(request, OBJECTION_RECORD_ID)
-		const proposed = (before.proposals?.beperkingGebruik?.value ?? []) as Array<Record<string, any>>
+		const proposed = (before.proposals?.beperkingGebruik?.value ?? []) as Array<
+			Record<string, any>
+		>
 		const avg = proposed.find((entry) => entry.type === 'avg-persoonsgegevens')
-		expect(avg, 'the objection proposes an avg-persoonsgegevens restriction').toBeTruthy()
+		expect(
+			avg,
+			'the objection proposes an avg-persoonsgegevens restriction',
+		).toBeTruthy()
 		expect(String(avg!.grondslag ?? '')).not.toBe('')
 
-		const confirmedBefore = ((before.supplement?.beperkingGebruik ?? []) as Array<Record<string, any>>)
-			.filter((entry) => entry.proposed !== true)
+		const confirmedBefore = (
+			(before.supplement?.beperkingGebruik ?? []) as Array<Record<string, any>>
+		).filter((entry) => entry.proposed !== true)
 		test.skip(
 			confirmedBefore.some((entry) => entry.type === 'avg-persoonsgegevens'),
 			'the fixture already holds a confirmed avg-persoonsgegevens restriction, so the export cannot show the difference',
 		)
 
 		// Not confirmed yet: not in the sidecar.
-		expect(await exportSidecar(request, OBJECTION_RECORD_ID)).not.toContain('avg-persoonsgegevens')
+		expect(await exportSidecar(request, OBJECTION_RECORD_ID)).not.toContain(
+			'avg-persoonsgegevens',
+		)
 
 		const originalId = supplementId(before.supplement)
 		try {
 			const panel = await openDocumentPanel(page, OBJECTION_FILE_NAME)
-			const chip = panel.getByTestId('mdto-restriction-proposal').filter({ hasText: 'avg-persoonsgegevens' }).first()
+			const chip = panel
+				.getByTestId('mdto-restriction-proposal')
+				.filter({ hasText: 'avg-persoonsgegevens' })
+				.first()
 			await expect(chip).toBeVisible()
 			await expect(chip).toContainText(String(avg!.grondslag))
 
 			await chip.getByTestId('mdto-restriction-accept').click()
 			await expect(
-				panel.getByTestId('mdto-restriction-proposal').filter({ hasText: 'avg-persoonsgegevens' }),
+				panel
+					.getByTestId('mdto-restriction-proposal')
+					.filter({ hasText: 'avg-persoonsgegevens' }),
 			).toHaveCount(0, { timeout: 15_000 })
-			await expect(panel.getByTestId('mdto-restrictions')).toContainText('avg-persoonsgegevens')
+			await expect(panel.getByTestId('mdto-restrictions')).toContainText(
+				'avg-persoonsgegevens',
+			)
 
 			// Confirmed: now in the sidecar, with its grondslag.
 			const xml = await exportSidecar(request, OBJECTION_RECORD_ID)
@@ -258,15 +320,28 @@ test.describe('TMLO/MDTO metadata', () => {
 			const after = await mdtoStatus(request, OBJECTION_RECORD_ID)
 			const afterId = supplementId(after.supplement)
 			if (originalId !== '') {
-				const { id: _id, uuid: _uuid, '@self': _self, ...body } = before.supplement
-				await request.put(`${OBJECTS}/mdtoSupplement/${originalId}`, { headers: OCS, data: body })
+				const {
+					id: _id,
+					uuid: _uuid,
+					'@self': _self,
+					...body
+				} = before.supplement
+				await request.put(`${OBJECTS}/mdtoSupplement/${originalId}`, {
+					headers: OCS,
+					data: body,
+				})
 			} else if (afterId !== '') {
-				await request.delete(`${OBJECTS}/mdtoSupplement/${afterId}`, { headers: OCS })
+				await request.delete(`${OBJECTS}/mdtoSupplement/${afterId}`, {
+					headers: OCS,
+				})
 			}
 		}
 	})
 
-	test('an incomplete record cannot be transferred and the banner lists aggregatieniveau', async ({ page, request }) => {
+	test('an incomplete record cannot be transferred and the banner lists aggregatieniveau', async ({
+		page,
+		request,
+	}) => {
 		const dossierId = await createDossier(request)
 		try {
 			const status = await mdtoStatus(request, dossierId)
@@ -274,7 +349,9 @@ test.describe('TMLO/MDTO metadata', () => {
 			expect(status.missing).toContain('aggregatieniveau')
 
 			// The transfer action stops with the same list, whatever transport exists.
-			const transfer = await request.post(`${mdtoApi(dossierId)}/transfer`, { headers: OCS })
+			const transfer = await request.post(`${mdtoApi(dossierId)}/transfer`, {
+				headers: OCS,
+			})
 			expect(transfer.status()).toBe(422)
 			const blocked = await transfer.json()
 			expect(blocked.status).toBe('blocked')
@@ -285,8 +362,12 @@ test.describe('TMLO/MDTO metadata', () => {
 			await expect(panel).toBeVisible({ timeout: 30_000 })
 			const banner = panel.getByTestId('mdto-incomplete')
 			await expect(banner).toBeVisible()
-			await expect(banner).toContainText(/This record cannot be transferred yet|kan nog niet worden overgebracht/)
-			await expect(banner.locator('code', { hasText: /^aggregatieniveau$/ })).toBeVisible()
+			await expect(banner).toContainText(
+				/This record cannot be transferred yet|kan nog niet worden overgebracht/,
+			)
+			await expect(
+				banner.locator('code', { hasText: /^aggregatieniveau$/ }),
+			).toBeVisible()
 			for (const field of status.missing) {
 				await expect(banner).toContainText(field)
 			}
@@ -302,8 +383,13 @@ test.describe('TMLO/MDTO metadata', () => {
 		}
 	})
 
-	test('a complete document exports one informatieobject with core, supplement and bestand, byte-identical twice', async ({ request }) => {
-		test.skip(COMPLETE_RECORD_ID === '', 'FILINQ_E2E_MDTO_COMPLETE_RECORD_ID is not set: no complete record with a confirmed supplement')
+	test('a complete document exports one informatieobject with core, supplement and bestand, byte-identical twice', async ({
+		request,
+	}) => {
+		test.skip(
+			COMPLETE_RECORD_ID === '',
+			'FILINQ_E2E_MDTO_COMPLETE_RECORD_ID is not set: no complete record with a confirmed supplement',
+		)
 
 		const status = await mdtoStatus(request, COMPLETE_RECORD_ID)
 		expect(status.complete, `missing: ${status.missing.join(', ')}`).toBe(true)
@@ -311,36 +397,73 @@ test.describe('TMLO/MDTO metadata', () => {
 		const xml = await exportSidecar(request, COMPLETE_RECORD_ID)
 		expect(xml).toContain('https://www.nationaalarchief.nl/mdto')
 		expect(elementCount(xml, 'informatieobject'), 'one informatieobject').toBe(1)
-		for (const element of ['identificatie', 'naam', 'waardering', 'classificatie', 'archiefvormer', 'aggregatieniveau', 'dekkingInTijd', 'beperkingGebruik', 'bestand', 'checksum']) {
-			expect(elementCount(xml, element), `<${element}> in the sidecar`).toBeGreaterThan(0)
+		for (const element of [
+			'identificatie',
+			'naam',
+			'waardering',
+			'classificatie',
+			'archiefvormer',
+			'aggregatieniveau',
+			'dekkingInTijd',
+			'beperkingGebruik',
+			'bestand',
+			'checksum',
+		]) {
+			expect(
+				elementCount(xml, element),
+				`<${element}> in the sidecar`,
+			).toBeGreaterThan(0)
 		}
 		const checksum = /<(?:[\w-]+:)?checksumWaarde>([^<]*)</.exec(xml)
-		expect(checksum?.[1] ?? '', 'the bestand carries the sha256 of the file').toMatch(/^[0-9a-f]{64}$/)
+		expect(
+			checksum?.[1] ?? '',
+			'the bestand carries the sha256 of the file',
+		).toMatch(/^[0-9a-f]{64}$/)
 
 		// Only confirmed restrictions are exported.
-		const restrictions = (status.supplement?.beperkingGebruik ?? []) as Array<Record<string, any>>
-		const confirmed = restrictions.filter((entry) => entry.proposed !== true).map((entry) => String(entry.type))
+		const restrictions = (status.supplement?.beperkingGebruik ?? []) as Array<
+			Record<string, any>
+		>
+		const confirmed = restrictions
+			.filter((entry) => entry.proposed !== true)
+			.map((entry) => String(entry.type))
 		for (const type of confirmed) {
 			expect(xml).toContain(type)
 		}
-		for (const entry of restrictions.filter((candidate) => candidate.proposed === true && !confirmed.includes(String(candidate.type)))) {
-			expect(xml, `unconfirmed ${entry.type} is not exported`).not.toContain(String(entry.type))
+		for (const entry of restrictions.filter(
+			(candidate) =>
+				candidate.proposed === true
+				&& !confirmed.includes(String(candidate.type)),
+		)) {
+			expect(xml, `unconfirmed ${entry.type} is not exported`).not.toContain(
+				String(entry.type),
+			)
 		}
 
 		// Deterministic: nothing changed, so nothing in the bytes changes.
 		expect(await exportSidecar(request, COMPLETE_RECORD_ID)).toBe(xml)
 
 		// The JSON projection is the same document.
-		const json = JSON.parse(await exportSidecar(request, COMPLETE_RECORD_ID, 'json'))
+		const json = JSON.parse(
+			await exportSidecar(request, COMPLETE_RECORD_ID, 'json'),
+		)
 		expect(json.MDTO, 'the JSON projection has the MDTO root').toBeTruthy()
 	})
 
-	test('without an e-depot transport the panel offers the sidecar for manual delivery and says why', async ({ page, request }) => {
+	test('without an e-depot transport the panel offers the sidecar for manual delivery and says why', async ({
+		page,
+		request,
+	}) => {
 		const dossierId = await createDossier(request)
 		try {
 			const status = await mdtoStatus(request, dossierId)
-			test.skip(status.transportConfigured, 'an e-depot transport is configured in OpenRegister on this instance')
-			expect(status.mayTransfer, 'the signed-in admin is archive staff').toBe(true)
+			test.skip(
+				status.transportConfigured,
+				'an e-depot transport is configured in OpenRegister on this instance',
+			)
+			expect(status.mayTransfer, 'the signed-in admin is archive staff').toBe(
+				true,
+			)
 
 			await go(page, `dossiers/${dossierId}`)
 			const panel = page.getByTestId('mdto-panel')
@@ -350,7 +473,10 @@ test.describe('TMLO/MDTO metadata', () => {
 			)
 			const xmlLink = panel.getByTestId('mdto-export-xml')
 			await expect(xmlLink).toBeVisible()
-			await expect(xmlLink).toHaveAttribute('href', new RegExp(`/api/mdto/${dossierId}/export\\?format=xml$`))
+			await expect(xmlLink).toHaveAttribute(
+				'href',
+				new RegExp(`/api/mdto/${dossierId}/export\\?format=xml$`),
+			)
 			await expect(panel.getByTestId('mdto-transfer')).toHaveCount(0)
 
 			// The link is a real download, not a silent no-op.

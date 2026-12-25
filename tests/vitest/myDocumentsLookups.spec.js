@@ -65,11 +65,35 @@ function seeded() {
 		{ sourceFileId: 2, anonymizedFileId: 20 },
 	]
 	store.documents = [
-		{ fileId: 1, fileName: 'a.pdf', modified: 100, entityCount: 4, riskLevel: 'high' },
-		{ fileId: 10, fileName: 'a_anonymized.pdf', modified: 200, entityCount: 1, riskLevel: 'low' },
-		{ fileId: 11, fileName: 'a_anonymized (2).pdf', modified: 300, entityCount: 2, riskLevel: 'very_high' },
+		{
+			fileId: 1,
+			fileName: 'a.pdf',
+			modified: 100,
+			entityCount: 4,
+			riskLevel: 'high',
+		},
+		{
+			fileId: 10,
+			fileName: 'a_anonymized.pdf',
+			modified: 200,
+			entityCount: 1,
+			riskLevel: 'low',
+		},
+		{
+			fileId: 11,
+			fileName: 'a_anonymized (2).pdf',
+			modified: 300,
+			entityCount: 2,
+			riskLevel: 'very_high',
+		},
 		{ fileId: 2, fileName: 'b.pdf', modified: 150, riskLevel: 'medium' },
-		{ fileId: 3, fileName: 'c.pdf', modified: 50, entityCount: 3, riskLevel: 'high' },
+		{
+			fileId: 3,
+			fileName: 'c.pdf',
+			modified: 50,
+			entityCount: 3,
+			riskLevel: 'high',
+		},
 		{ fileId: 40, fileName: 'Dossier', isFolder: true, modified: 10 },
 	]
 	return store
@@ -94,7 +118,11 @@ describe('counterpart lookups', () => {
 
 	it('anonymizedFor falls back to the link when no output is listed', () => {
 		const store = seeded()
-		store.documents.push({ fileId: 20, fileName: 'b_anonymized.pdf', isFolder: true })
+		store.documents.push({
+			fileId: 20,
+			fileName: 'b_anonymized.pdf',
+			isFolder: true,
+		})
 
 		// The only listing of 20 is a folder, which is never an output, so the link map answers.
 		expect(store.anonymizedFor({ fileId: 2 })?.fileId).toBe(20)
@@ -114,7 +142,11 @@ describe('documentStats', () => {
 
 		// Visible: 11 (newest output), 2 (output absent), 3 (unlinked) and the folder.
 		expect(store.visibleDocuments.map((d) => d.fileId)).toEqual([11, 2, 3, 40])
-		expect(store.documentStats).toEqual({ total: 4, entitiesDetected: 5, highRisk: 2 })
+		expect(store.documentStats).toEqual({
+			total: 4,
+			entitiesDetected: 5,
+			highRisk: 2,
+		})
 	})
 })
 
@@ -137,10 +169,12 @@ describe('navigation', () => {
 
 		await store.openFolder('Projects')
 
-		expect(axios).toHaveBeenCalledWith(expect.objectContaining({
-			method: 'PROPFIND',
-			url: 'http://localhost/remote.php/dav/files/alice/DocuDesk/Projects',
-		}))
+		expect(axios).toHaveBeenCalledWith(
+			expect.objectContaining({
+				method: 'PROPFIND',
+				url: 'http://localhost/remote.php/dav/files/alice/DocuDesk/Projects',
+			}),
+		)
 		expect(store.currentPath).toBe('/DocuDesk/Projects')
 		expect(store.error).toBeNull()
 	})
@@ -152,22 +186,30 @@ describe('deleteDocument', () => {
 
 		await store.deleteDocument('Report #1.pdf')
 
-		expect(deletes).toEqual(['http://localhost/remote.php/dav/files/alice/DocuDesk/Report%20%231.pdf'])
-		expect(axios).toHaveBeenLastCalledWith(expect.objectContaining({ method: 'PROPFIND' }))
+		expect(deletes).toEqual([
+			'http://localhost/remote.php/dav/files/alice/DocuDesk/Report%20%231.pdf',
+		])
+		expect(axios).toHaveBeenLastCalledWith(
+			expect.objectContaining({ method: 'PROPFIND' }),
+		)
 	})
 
 	it('refuses without a signed-in user', async () => {
 		__setCurrentUser(null)
 		const store = useMyDocumentsStore()
 
-		await expect(store.deleteDocument('a.pdf')).rejects.toThrow('User not authenticated')
+		await expect(store.deleteDocument('a.pdf')).rejects.toThrow(
+			'User not authenticated',
+		)
 		expect(deletes).toEqual([])
 	})
 })
 
 describe('deleteDocuments', () => {
 	it('deletes each name, relists once and returns the ones that failed', async () => {
-		failingDeletes.add('http://localhost/remote.php/dav/files/alice/DocuDesk/b.pdf')
+		failingDeletes.add(
+			'http://localhost/remote.php/dav/files/alice/DocuDesk/b.pdf',
+		)
 		const store = useMyDocumentsStore()
 
 		const failed = await store.deleteDocuments(['a.pdf', 'b.pdf', 'c d.pdf'])
@@ -178,7 +220,9 @@ describe('deleteDocuments', () => {
 			'http://localhost/remote.php/dav/files/alice/DocuDesk/b.pdf',
 			'http://localhost/remote.php/dav/files/alice/DocuDesk/c%20d.pdf',
 		])
-		const propfinds = vi.mocked(axios).mock.calls.filter(([config]) => config.method === 'PROPFIND')
+		const propfinds = vi
+			.mocked(axios)
+			.mock.calls.filter(([config]) => config.method === 'PROPFIND')
 		expect(propfinds).toHaveLength(1)
 	})
 
@@ -186,7 +230,9 @@ describe('deleteDocuments', () => {
 		__setCurrentUser(null)
 		const store = useMyDocumentsStore()
 
-		await expect(store.deleteDocuments(['a.pdf'])).rejects.toThrow('User not authenticated')
+		await expect(store.deleteDocuments(['a.pdf'])).rejects.toThrow(
+			'User not authenticated',
+		)
 		expect(deletes).toEqual([])
 	})
 })

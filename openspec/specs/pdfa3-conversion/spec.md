@@ -40,6 +40,8 @@ into a PDF/A-3-configured document, preserving page count.
 
 #### Scenario: An existing non-archival PDF is converted to PDF/A-3
 
+<!-- @e2e exclude covered by tests/unit/Service/Pdfa3ConversionServiceTest.php::testConvertExistingPdfImportsPagesAndProducesPdfa3 (phpunit) — the service has no rendered surface; the test converts a real generated PDF and asserts the %PDF header, pdfaid part 3, conformance B and the page count -->
+
 - **GIVEN** an existing PDF produced without PDF/A compliance
 - **WHEN** `convertExistingPdf()` is called with that source
 - **THEN** the returned content carries the same PDF/A-3b XMP identification
@@ -55,6 +57,8 @@ provide an XML attachment.
 
 #### Scenario: A caller-supplied attachment is embedded
 
+<!-- @e2e exclude covered by tests/unit/Service/Pdfa3ConversionServiceTest.php::testConvertHtmlEmbedsAttachment (phpunit) — the service has no rendered surface; the test asserts the Filespec and EmbeddedFile objects, the attachment name and /AFRelationship /Source in the output bytes -->
+
 - **GIVEN** an attachment `{name: "source-record.xml", mime: "text/xml",
   content: "...", AFRelationship: "Source"}`
 - **WHEN** conversion runs
@@ -64,6 +68,8 @@ provide an XML attachment.
   `/AFRelationship /Source` marker
 
 #### Scenario: MDTO metadata without an explicit attachment gets an auto-generated sidecar
+
+<!-- @e2e exclude covered by tests/unit/Service/Pdfa3ConversionServiceTest.php::testConvertHtmlMapsMdtoMetadataIntoXmpAndSidecar (phpunit) — the service has no rendered surface; the test asserts mdto-metadata.xml is embedded when only metadata is given -->
 
 - **GIVEN** metadata `{identifier: "ZAAK-2026-001"}` and no attachments
 - **WHEN** conversion runs
@@ -95,6 +101,8 @@ fallback to a plain, non-PDF/A file.
 
 #### Scenario: Output missing the PDF/A XMP markers is rejected, not returned
 
+<!-- @e2e exclude covered by tests/unit/Service/Pdfa3ConversionServiceTest.php::testValidateOutputRejectsPdfWithoutPdfaMarkers (phpunit) — the service has no rendered surface; the test asserts output_validation_failed is raised for %PDF bytes without XMP markers, so nothing is returned -->
+
 - **GIVEN** assembled bytes that carry a `%PDF-` header but no
   `pdfaid:part`/`pdfaid:conformance` markers
 - **WHEN** the output-validation guard runs
@@ -103,6 +111,8 @@ fallback to a plain, non-PDF/A file.
 - **AND** no bytes are returned to the caller
 
 #### Scenario: A disabled converter fails gracefully with an admin hint
+
+<!-- @e2e exclude covered by tests/unit/Service/Pdfa3ConversionServiceTest.php::testConvertHtmlFailsGracefullyWhenConverterDisabled (phpunit) — the service has no rendered surface; the test asserts reason converter_unavailable, code 503 and a non-empty admin hint -->
 
 - **GIVEN** `filinq.pdfa3.enabled` is set to `false`
 - **WHEN** any conversion is attempted
@@ -118,6 +128,8 @@ and MUST reject any single attachment larger than
 
 #### Scenario: An oversized source is rejected before its content is read
 
+<!-- @e2e exclude covered by tests/unit/Service/Pdfa3ConversionServiceTest.php::testConvertExistingPdfRejectsOversizedSource (phpunit) — the service has no rendered surface; the test asserts source_too_large with code 413 and that getContent is never called -->
+
 - **GIVEN** `filinq.pdfa3.max_input_bytes` set below the source file's size
 - **WHEN** `convertExistingPdf()` is called
 - **THEN** it raises `Pdfa3ConversionException` with reason
@@ -131,6 +143,8 @@ The service MUST check elapsed time against `filinq.pdfa3.max_seconds`
 `convertExistingPdf()` — between every imported page.
 
 #### Scenario: An exceeded time budget aborts the conversion
+
+<!-- @e2e exclude covered by tests/unit/Service/Pdfa3ConversionServiceTest.php::testConvertHtmlEnforcesTimeBudget (phpunit) — the service has no rendered surface; the test asserts time_limit_exceeded with code 504 once the clock is past the deadline -->
 
 - **GIVEN** the configured time budget has already elapsed by the first
   in-loop check

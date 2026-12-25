@@ -7,7 +7,7 @@
  * a failure, and with `hardValidation` on, a seed that does not fit its
  * schema is refused on import. This test reads the whole descriptor the way
  * the import does: every schema the register lists exists, every seed names a
- * declared register and schema, and the `document` and `documentType` seeds
+ * declared register and schema, and the `managedDocument` and `managedDocumentType` seeds
  * fit their schemas field by field (document-register REQ-DREG-D05).
  *
  * @category  Tests
@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The full register still holds together with `document` and `documentType`.
+ * The full register still holds together with `managedDocument` and `managedDocumentType`.
  *
  * @coversNothing
  */
@@ -41,7 +41,7 @@ class DocumentRegisterValidityTest extends TestCase {
 	/**
 	 * The two schemas this change added.
 	 */
-	private const SCHEMAS = ['document', 'documentType'];
+	private const SCHEMAS = ['managedDocument', 'managedDocumentType'];
 
 	/**
 	 * The parsed register descriptor.
@@ -123,7 +123,7 @@ class DocumentRegisterValidityTest extends TestCase {
 			}
 		}
 
-		$document  = $schemas['document'];
+		$document  = $schemas['managedDocument'];
 		$lifecycle = $document['x-openregister-lifecycle'];
 		$statuses  = $document['properties'][$lifecycle['field']]['enum'];
 		$this->assertContains(needle: $lifecycle['initial'], haystack: $statuses);
@@ -141,7 +141,7 @@ class DocumentRegisterValidityTest extends TestCase {
 	}//end testTheDocumentSchemasKeepWhatTheImportReads()
 
 	/**
-	 * Every `document` and `documentType` seed fits its schema, and both are seeded.
+	 * Every `managedDocument` and `managedDocumentType` seed fits its schema, and both are seeded.
 	 *
 	 * @return void
 	 */
@@ -161,8 +161,8 @@ class DocumentRegisterValidityTest extends TestCase {
 			$this->assertSame(expected: [], actual: $errors, message: 'Seed ' . $label . ' does not fit its schema.');
 		}
 
-		$this->assertGreaterThanOrEqual(expected: 7, actual: $counted['documentType'], message: 'The starter set of document types is seeded.');
-		$this->assertGreaterThanOrEqual(expected: 3, actual: $counted['document'], message: 'Example documents are seeded.');
+		$this->assertGreaterThanOrEqual(expected: 7, actual: $counted['managedDocumentType'], message: 'The starter set of document types is seeded.');
+		$this->assertGreaterThanOrEqual(expected: 3, actual: $counted['managedDocument'], message: 'Example documents are seeded.');
 
 	}//end testTheDocumentSeedsFitTheirSchemas()
 
@@ -172,7 +172,7 @@ class DocumentRegisterValidityTest extends TestCase {
 	 * @return void
 	 */
 	public function testABrokenSeedIsCaught(): void {
-		$schema = self::descriptor()['components']['schemas']['document'];
+		$schema = self::descriptor()['components']['schemas']['managedDocument'];
 
 		$errors = self::violations(
 			seed: [

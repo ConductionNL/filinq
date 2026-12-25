@@ -93,10 +93,16 @@ SPDX-License-Identifier: EUPL-1.2
 			</p>
 			<p v-if="selected.progress && selected.progress.documentsTotal > 0">
 				{{
-					n('filinq', '{done} of {total} document reached.', '{done} of {total} documents reached.', selected.progress.documentsTotal, {
-						done: selected.progress.documentsDone,
-						total: selected.progress.documentsTotal,
-					})
+					n(
+						'filinq',
+						'{done} of {total} document reached.',
+						'{done} of {total} documents reached.',
+						selected.progress.documentsTotal,
+						{
+							done: selected.progress.documentsDone,
+							total: selected.progress.documentsTotal,
+						},
+					)
 				}}
 			</p>
 			<div class="subject-erasures__actions">

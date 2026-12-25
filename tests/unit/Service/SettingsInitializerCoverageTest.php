@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * a failure there abort initialisation.
  *
  * @covers \OCA\Filinq\Service\SettingsInitializer
+ * @uses \OCA\Filinq\Service\OpenRegisterAppImport
  */
 class SettingsInitializerCoverageTest extends TestCase {
 

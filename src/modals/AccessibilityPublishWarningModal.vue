@@ -86,6 +86,4 @@ export default {
 	flex-direction: column;
 	gap: 12px;
 }
-
-
 </style>

@@ -125,7 +125,6 @@ export default {
 </script>
 
 <style scoped>
-
 .sanitization-report__table {
 	width: 100%;
 	border-collapse: collapse;

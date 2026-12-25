@@ -32,16 +32,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCA\Filinq\Exception\PolicyPermissionDeniedException;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\PolicyCrudServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -56,6 +52,7 @@ use RuntimeException;
  */
 class PolicyCrudService implements PolicyCrudServiceInterface {
 	use PolicyRuleText;
+	use PolicyRuleShape;
 
 
 
@@ -69,6 +66,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @param IUserSession $userSession Current-user lookup.
 	 * @param LoggerInterface $logger Structured logger.
 	 * @param PolicyMatchService|null $matcher The rule matcher whose cache a rule write drops.
+	 * @param ContainerInterface|null $container Resolves OpenRegister's SchemaMapper for the schema check.
 	 *
 	 * @return void
 	 */
@@ -79,6 +77,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly ?PolicyMatchService $matcher = null,
+		private readonly ?ContainerInterface $container = null,
 	) {
 
 	}//end __construct()
@@ -173,9 +172,11 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @return array<string, mixed> The created record.
 	 *
 	 * @throws Exception On write failure.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function createProhibition(array $data): array {
-		$this->assertProhibitionPermission(action: 'create');
+		$this->requirePolicyPermission(surface: self::SURFACE_PROHIBITION, action: 'create');
 
 		$payload = self::withBases(data: $this->stripFrameworkParams(data: $data));
 
@@ -198,9 +199,11 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @return array<string, mixed> The updated record.
 	 *
 	 * @throws Exception On write failure.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function updateProhibition(string $uuid, array $data): array {
-		$this->assertProhibitionPermission(action: 'update');
+		$this->requirePolicyPermission(surface: self::SURFACE_PROHIBITION, action: 'update');
 
 		$payload = self::withBases(data: $this->stripFrameworkParams(data: $data));
 		return $this->saveRule(
@@ -240,14 +243,11 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function deleteProhibition(string $uuid): void {
-		$this->assertProhibitionPermission(action: 'delete');
+		$this->requirePolicyPermission(surface: self::SURFACE_PROHIBITION, action: 'delete');
 
 		$objectService = $this->settingsService->getObjectService();
 		$objectService->deleteObject(
-			new ObjectDeletion(
-				uuid: $uuid,
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA_PROHIBITION)
-			)
+			(new RegisterOptions())->deletion(register: self::REGISTER, schema: self::SCHEMA_PROHIBITION, uuid: $uuid)
 		);
 		$this->matcher?->invalidateCache();
 
@@ -264,9 +264,11 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @return array<string, mixed> The created record.
 	 *
 	 * @throws Exception On write failure.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function createStandingConsent(array $data): array {
-		$this->assertStandingConsentPermission(action: 'create');
+		$this->requirePolicyPermission(surface: self::SURFACE_STANDING_CONSENT, action: 'create');
 
 		$payload = self::withBases(data: $this->stripFrameworkParams(data: $data));
 		$payload['scope'] = 'entity';
@@ -290,9 +292,11 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @return array<string, mixed> The updated record.
 	 *
 	 * @throws Exception On write failure.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function updateStandingConsent(string $uuid, array $data): array {
-		$this->assertStandingConsentPermission(action: 'update');
+		$this->requirePolicyPermission(surface: self::SURFACE_STANDING_CONSENT, action: 'update');
 
 		$existing = $this->getStandingConsent(uuid: $uuid);
 		if ($existing === null) {
@@ -329,7 +333,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function deleteStandingConsent(string $uuid): void {
-		$this->assertStandingConsentPermission(action: 'delete');
+		$this->requirePolicyPermission(surface: self::SURFACE_STANDING_CONSENT, action: 'delete');
 
 		$existing = $this->getStandingConsent(uuid: $uuid);
 		if ($existing === null) {
@@ -338,10 +342,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 
 		$objectService = $this->settingsService->getObjectService();
 		$objectService->deleteObject(
-			new ObjectDeletion(
-				uuid: $uuid,
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA_CONSENT)
-			)
+			(new RegisterOptions())->deletion(register: self::REGISTER, schema: self::SCHEMA_CONSENT, uuid: $uuid)
 		);
 		$this->matcher?->invalidateCache();
 
@@ -368,145 +369,10 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
 	 */
 	public function requirePolicyPermission(string $surface, string $action): void {
-		if ($surface === self::SURFACE_PROHIBITION) {
-			$this->assertProhibitionPermission(action: $action);
-			return;
-		}
-
-		if ($surface === self::SURFACE_STANDING_CONSENT) {
-			$this->assertStandingConsentPermission(action: $action);
-			return;
-		}
-
-		throw new InvalidArgumentException(
-			message: 'Unknown policy surface: ' . $surface
-		);
+		(new PolicyPermissionGate(userSession: $this->userSession, groupManager: $this->groupManager))
+			->assertSurface(surface: $surface, action: $action);
 
 	}//end requirePolicyPermission()
-
-	/**
-	 * Enforce service-level standing-consent group membership.
-	 *
-	 * Spec §RBAC, scenario "Standing-consent write requires standing-consent
-	 * permission". A consent-officer with normal `publicationConsent` write
-	 * permission may write `scope: "document"` records, but writes to
-	 * `scope: "entity"` require explicit membership in
-	 * `filinq-standing-consent-admins`.
-	 *
-	 * Admin users bypass this gate (NC convention — they implicitly belong to
-	 * every privileged group).
-	 *
-	 * @param string $action 'create', 'update', or 'delete' (used in error msg only).
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the current user is not authorised. Mapped to 403 by the controller.
-	 */
-	private function assertStandingConsentPermission(string $action): void {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			throw new PolicyPermissionDeniedException(
-				message: 'Standing-consent ' . $action . ' requires an authenticated user.'
-			);
-		}
-
-		if ($this->groupManager->isAdmin($user->getUID()) === true) {
-			return;
-		}
-
-		if ($this->groupManager->isInGroup($user->getUID(), self::STANDING_CONSENT_GROUP) === true) {
-			return;
-		}
-
-		throw new PolicyPermissionDeniedException(
-			message: sprintf(
-				'Standing-consent %s requires membership in the "%s" group.',
-				$action,
-				self::STANDING_CONSENT_GROUP
-			)
-		);
-
-	}//end assertStandingConsentPermission()
-
-	/**
-	 * Assert the current user can create/update/delete a prohibition record.
-	 *
-	 * Prohibitions are tenant-wide blocking rules; write authorisation requires
-	 * admin role or membership in `PROHIBITION_GROUP`. Throws otherwise.
-	 *
-	 * @param string $action The operator action being authorised (`create`, `update`, `delete`).
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the current user is not authorised. Mapped to 403 by the controller.
-	 */
-	private function assertProhibitionPermission(string $action): void {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			throw new PolicyPermissionDeniedException(
-				message: 'Prohibition ' . $action . ' requires an authenticated user.'
-			);
-		}
-
-		if ($this->groupManager->isAdmin($user->getUID()) === true) {
-			return;
-		}
-
-		if ($this->groupManager->isInGroup($user->getUID(), self::PROHIBITION_GROUP) === true) {
-			return;
-		}
-
-		throw new PolicyPermissionDeniedException(
-			message: sprintf(
-				'Prohibition %s requires membership in the "%s" group.',
-				$action,
-				self::PROHIBITION_GROUP
-			)
-		);
-
-	}//end assertProhibitionPermission()
-
-	/**
-	 * A rule payload with its `bases` as a list of grondslag slugs: trimmed,
-	 * without blanks or repeats. A payload without `bases` is left as it is.
-	 *
-	 * @param array<string, mixed> $data The rule payload.
-	 *
-	 * @return array<string, mixed> The payload.
-	 *
-	 * @throws InvalidArgumentException When `bases` is not a list of strings.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.2
-	 */
-	public static function withBases(array $data): array {
-		if (array_key_exists('bases', $data) === false) {
-			return $data;
-		}
-
-		$bases = $data['bases'];
-		if ($bases === null) {
-			$bases = [];
-		}
-
-		if (is_array($bases) === false || array_is_list($bases) === false) {
-			throw new InvalidArgumentException('bases must be a list of grondslag slugs');
-		}
-
-		$slugs = [];
-		foreach ($bases as $base) {
-			if (is_string($base) === false) {
-				throw new InvalidArgumentException('bases must be a list of grondslag slugs');
-			}
-
-			$slug = trim($base);
-			if ($slug !== '' && in_array($slug, $slugs, true) === false) {
-				$slugs[] = $slug;
-			}
-		}
-
-		$data['bases'] = $slugs;
-		return $data;
-	}//end withBases()
 
 	/**
 	 * Save a prohibition or standing consent and drop the matcher's cached
@@ -594,7 +460,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 		try {
 			$object = $objectService->find(
 				id: $uuid,
-				options: new ObjectFindOptions(register: $register, schema: $schema)
+				options: (new RegisterOptions())->find(register: $register, schema: $schema)
 			);
 		} catch (DoesNotExistException) {
 			// No record with this id: answer "not found", not a lookup failure.
@@ -611,40 +477,6 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 
 		return self::withText(row: (array)$object);
 	}//end findOne()
-
-	/**
-	 * Whether a found object belongs to the schema it was looked up under.
-	 *
-	 * OpenRegister finds an object by UUID in any schema, so without this
-	 * check GET /api/policy/prohibitions/{id} answered a standing consent's
-	 * id with that consent, and the consent page then showed a standing
-	 * consent as a locked prohibition.
-	 *
-	 * @param mixed  $object The found object.
-	 * @param string $schema The schema slug it must belong to.
-	 *
-	 * @return bool False only when both schemas are known and differ.
-	 *
-	 * @spec openspec/specs/entity-publication-policies/spec.md
-	 */
-	private function isOfSchema(mixed $object, string $schema): bool {
-		if (is_object($object) === false || method_exists($object, 'getSchema') === false) {
-			return true;
-		}
-
-		$found = (string) $object->getSchema();
-		if ($found === '' || $found === $schema) {
-			return true;
-		}
-
-		try {
-			$wanted = \OCP\Server::get('OCA\OpenRegister\Db\SchemaMapper')->find(id: $schema);
-		} catch (\Throwable) {
-			return true;
-		}
-
-		return in_array($found, [(string) $wanted->getId(), (string) $wanted->getUuid(), (string) $wanted->getSlug()], true);
-	}//end isOfSchema()
 
 	/**
 	 * Persist a record via ObjectService::saveObject.
@@ -668,10 +500,7 @@ class PolicyCrudService implements PolicyCrudServiceInterface {
 			$objectService = $this->settingsService->getObjectService();
 			$saved = $objectService->saveObject(
 				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $uuid
-				)
+				options: (new RegisterOptions())->save(register: $register, schema: $schema, uuid: $uuid)
 			);
 			return self::withText(row: $saved->getObject());
 		} catch (Exception $e) {

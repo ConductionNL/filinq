@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
+ * @uses \OCA\Filinq\Exception\VeraPdfException
  */
 class AccessibilityConformanceServiceTest extends TestCase {
 

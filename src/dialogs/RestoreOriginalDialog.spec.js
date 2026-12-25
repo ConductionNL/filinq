@@ -13,10 +13,12 @@ import { restoreOriginal } from '../services/pseudonymisation.js'
 
 jest.mock('../services/pseudonymisation.js', () => ({ restoreOriginal: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => {
-	const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	const fill = (text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 	return {
 		translate: (app, text, vars) => fill(text, vars),
-		translatePlural: (app, one, many, count) => fill(count === 1 ? one : many).replace('%n', String(count)),
+		translatePlural: (app, one, many, count) =>
+			fill(count === 1 ? one : many).replace('%n', String(count)),
 	}
 })
 jest.mock('@conduction/nextcloud-vue', () => {
@@ -26,11 +28,16 @@ jest.mock('@conduction/nextcloud-vue', () => {
 			name: 'CnDialog',
 			props: { name: String, noClose: Boolean },
 			setup(props, { slots }) {
-				return () => h('div', { class: 'dialog', 'data-no-close': String(props.noClose) }, [
-					h('h2', props.name),
-					slots.default?.(),
-					h('footer', slots.actions?.()),
-				])
+				return () =>
+					h(
+						'div',
+						{ class: 'dialog', 'data-no-close': String(props.noClose) },
+						[
+							h('h2', props.name),
+							slots.default?.(),
+							h('footer', slots.actions?.()),
+						],
+					)
 			},
 		},
 	}
@@ -42,7 +49,12 @@ jest.mock('@nextcloud/vue', () => {
 		inheritAttrs: false,
 		props: { type: String },
 		setup(props, { slots }) {
-			return () => h(tag, { class: name, 'data-type': props.type || '' }, slots.default?.())
+			return () =>
+				h(
+					tag,
+					{ class: name, 'data-type': props.type || '' },
+					slots.default?.(),
+				)
 		},
 	})
 	return {
@@ -51,7 +63,12 @@ jest.mock('@nextcloud/vue', () => {
 			inheritAttrs: false,
 			props: { variant: String, disabled: Boolean },
 			setup(props, { slots, attrs }) {
-				return () => h('button', { disabled: props.disabled, onClick: attrs.onClick }, [slots.icon?.(), slots.default?.()])
+				return () =>
+					h(
+						'button',
+						{ disabled: props.disabled, onClick: attrs.onClick },
+						[slots.icon?.(), slots.default?.()],
+					)
 			},
 		},
 		NcNoteCard: box('NcNoteCard', 'div'),
@@ -108,35 +125,47 @@ describe('RestoreOriginalDialog', () => {
 		const { el } = mountDialog(3)
 
 		expect(el.querySelector('h2').textContent).toBe('Restore original')
-		expect(el.querySelector('[data-type="warning"]').textContent).toContain('written to the audit trail before anything is restored')
-		expect(el.querySelector('.restore-original-dialog__count').textContent.trim()).toBe('This copy has a key for 3 placeholders.')
+		expect(el.querySelector('[data-type="warning"]').textContent).toContain(
+			'written to the audit trail before anything is restored',
+		)
+		expect(
+			el.querySelector('.restore-original-dialog__count').textContent.trim(),
+		).toBe('This copy has a key for 3 placeholders.')
 		expect(buttonLabels(el)).toEqual(['Cancel', 'Restore and log'])
 	})
 
 	it('counts a single placeholder in the singular', () => {
 		const { el } = mountDialog(1)
-		expect(el.querySelector('.restore-original-dialog__count').textContent.trim()).toBe('This copy has a key for 1 placeholder.')
+		expect(
+			el.querySelector('.restore-original-dialog__count').textContent.trim(),
+		).toBe('This copy has a key for 1 placeholder.')
 	})
 
 	it('is busy while the restore runs and then names the saved copy', async () => {
 		let finish
-		restoreOriginal.mockReturnValue(new Promise((resolve) => {
-			finish = resolve
-		}))
+		restoreOriginal.mockReturnValue(
+			new Promise((resolve) => {
+				finish = resolve
+			}),
+		)
 		const { el, emitted } = mountDialog()
 
 		el.querySelectorAll('footer button')[1].click()
 		await nextTick()
 		expect(restoreOriginal).toHaveBeenCalledWith('link 1')
 		expect(el.querySelector('.dialog').dataset.noClose).toBe('true')
-		expect([...el.querySelectorAll('footer button')].every((b) => b.disabled)).toBe(true)
+		expect(
+			[...el.querySelectorAll('footer button')].every((b) => b.disabled),
+		).toBe(true)
 		expect(el.querySelector('.NcLoadingIcon')).not.toBeNull()
 
 		const result = { mode: 'copy', fileName: 'contract (restored).docx' }
 		finish({ ok: true, result })
 		await settle()
 
-		expect(el.textContent).toContain('Saved as contract (restored).docx, next to the anonymised copy.')
+		expect(el.textContent).toContain(
+			'Saved as contract (restored).docx, next to the anonymised copy.',
+		)
 		expect(el.querySelector('[data-type="warning"]')).toBeNull()
 		expect(el.querySelector('.restore-original-dialog__count')).toBeNull()
 		expect(buttonLabels(el)).toEqual(['Close'])
@@ -158,20 +187,31 @@ describe('RestoreOriginalDialog', () => {
 		el.querySelectorAll('footer button')[1].click()
 		await settle()
 
-		expect(el.textContent).toContain('This format cannot be rewritten safely, so no file was made.')
-		const rows = [...el.querySelectorAll('.restore-original-dialog__report tbody tr')]
-			.map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent))
-		expect(rows).toEqual([['[PERSOON-1]', 'Jan Jansen'], ['[ADRES-1]', 'Dorpsstraat 1']])
+		expect(el.textContent).toContain(
+			'This format cannot be rewritten safely, so no file was made.',
+		)
+		const rows = [
+			...el.querySelectorAll('.restore-original-dialog__report tbody tr'),
+		].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent))
+		expect(rows).toEqual([
+			['[PERSOON-1]', 'Jan Jansen'],
+			['[ADRES-1]', 'Dorpsstraat 1'],
+		])
 	})
 
 	it('shows the refusal and keeps the restore available', async () => {
-		restoreOriginal.mockResolvedValue({ ok: false, error: 'You may not restore this document.' })
+		restoreOriginal.mockResolvedValue({
+			ok: false,
+			error: 'You may not restore this document.',
+		})
 		const { el, emitted } = mountDialog()
 
 		el.querySelectorAll('footer button')[1].click()
 		await settle()
 
-		expect(el.querySelector('[data-type="error"]').textContent.trim()).toBe('You may not restore this document.')
+		expect(el.querySelector('[data-type="error"]').textContent.trim()).toBe(
+			'You may not restore this document.',
+		)
 		expect(buttonLabels(el)).toEqual(['Cancel', 'Restore and log'])
 		expect(el.querySelectorAll('footer button')[1].disabled).toBe(false)
 		expect(emitted).toEqual([])

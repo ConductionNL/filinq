@@ -9,14 +9,23 @@
 
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { pointCompanionAt, releaseCompanion } from '../../src/utils/companionContext.js'
+import {
+	pointCompanionAt,
+	releaseCompanion,
+} from '../../src/utils/companionContext.js'
 import { loadSfcOptions } from './sfc/sfcOptions.js'
 
-const stores = vi.hoisted(() => ({ fileViewerStore: { currentFile: null }, dossierStore: {} }))
+const stores = vi.hoisted(() => ({
+	fileViewerStore: { currentFile: null },
+	dossierStore: {},
+}))
 
 vi.mock('../../src/store/store.js', () => stores)
 vi.mock('@nextcloud/dialogs', () => ({ showError: () => {} }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one) => one }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, one) => one,
+}))
 vi.mock('@nextcloud/axios', () => ({ default: {} }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 
@@ -63,7 +72,10 @@ describe('releaseCompanion', () => {
 describe('the file viewer', () => {
 	it('points the companion at the open file, and releases it on leaving', async () => {
 		const options = await optionsOf('fileViewer/FileViewerPage.vue')
-		expect(options.inject.cnAiContext).toEqual({ from: 'cnAiContext', default: null })
+		expect(options.inject.cnAiContext).toEqual({
+			from: 'cnAiContext',
+			default: null,
+		})
 
 		const vm = {
 			cnAiContext: { appId: 'filinq', pageKind: 'custom' },
@@ -84,9 +96,17 @@ describe('a dossier', () => {
 	it('points the companion at its home folder, and releases it on leaving', async () => {
 		const options = await optionsOf('dossier/DossierDetail.vue')
 		const { companionFolderId } = options.computed
-		expect(companionFolderId.call({ dossierStore: { dossier: { folderId: 88 } } })).toBe(88)
-		expect(companionFolderId.call({ dossierStore: { dossier: { folderId: null } } })).toBeNull()
-		expect(companionFolderId.call({ dossierStore: { dossier: null } })).toBeNull()
+		expect(
+			companionFolderId.call({ dossierStore: { dossier: { folderId: 88 } } }),
+		).toBe(88)
+		expect(
+			companionFolderId.call({
+				dossierStore: { dossier: { folderId: null } },
+			}),
+		).toBeNull()
+		expect(
+			companionFolderId.call({ dossierStore: { dossier: null } }),
+		).toBeNull()
 
 		const vm = { cnAiContext: { appId: 'filinq', pageKind: 'custom' } }
 		options.watch.companionFolderId.handler.call(vm, 88)

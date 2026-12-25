@@ -84,7 +84,9 @@ test.describe('template-management — templates list UI', () => {
 			'Description',
 		]) {
 			await expect(
-				page.getByRole('columnheader', { name: new RegExp(`^${name}(\\s|$)`) }),
+				page.getByRole('columnheader', {
+					name: new RegExp(`^${name}(\\s|$)`),
+				}),
 			).toBeVisible()
 		}
 		// Nothing claims a Status column; assert its absence so the manifest and

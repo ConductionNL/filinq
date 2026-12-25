@@ -62,14 +62,22 @@ export function pickFields(source, keys) {
  * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
  */
 export function openRegistrySuggestions(document) {
-	const suggestions = Array.isArray(document?.registrySuggestion) ? document.registrySuggestion : []
+	const suggestions = Array.isArray(document?.registrySuggestion)
+		? document.registrySuggestion
+		: []
 	return suggestions
 		.map((suggestion, index) => ({ suggestion: objectOf(suggestion), index }))
-		.filter(({ suggestion }) => suggestion.written !== true && suggestion.dismissed !== true)
+		.filter(
+			({ suggestion }) =>
+				suggestion.written !== true && suggestion.dismissed !== true,
+		)
 		.map(({ suggestion, index }) => ({
 			index,
 			source: typeof suggestion.source === 'string' ? suggestion.source : '',
-			identifier: typeof suggestion.identifier === 'string' ? suggestion.identifier : '',
+			identifier:
+				typeof suggestion.identifier === 'string'
+					? suggestion.identifier
+					: '',
 			fields: pickFields(suggestion.fields, REGISTRY_FIELDS),
 		}))
 }
@@ -82,14 +90,22 @@ export function openRegistrySuggestions(document) {
  * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
  */
 export function openPartySuggestions(document) {
-	const suggestions = Array.isArray(document?.partySuggestion) ? document.partySuggestion : []
+	const suggestions = Array.isArray(document?.partySuggestion)
+		? document.partySuggestion
+		: []
 	return suggestions
 		.map((suggestion, index) => ({ suggestion: objectOf(suggestion), index }))
-		.filter(({ suggestion }) => suggestion.written !== true && suggestion.dismissed !== true)
+		.filter(
+			({ suggestion }) =>
+				suggestion.written !== true && suggestion.dismissed !== true,
+		)
 		.map(({ suggestion, index }) => ({
 			index,
 			party: pickFields(suggestion.party, PARTY_FIELDS),
-			confidence: typeof suggestion.confidence === 'number' ? suggestion.confidence : null,
+			confidence:
+				typeof suggestion.confidence === 'number'
+					? suggestion.confidence
+					: null,
 		}))
 		.filter((suggestion) => Object.keys(suggestion.party).length > 0)
 }
@@ -106,7 +122,9 @@ export function openPartySuggestions(document) {
  * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.2
  */
 export async function decideRegistrySuggestion(uuid, index, decision, fields = {}) {
-	const url = generateUrl(`/apps/filinq/api/intake/documents/${encodeURIComponent(uuid)}/registry-decisions`)
+	const url = generateUrl(
+		`/apps/filinq/api/intake/documents/${encodeURIComponent(uuid)}/registry-decisions`,
+	)
 	const body = { index, decision }
 	if (decision === 'accepted') {
 		body.fields = pickFields(fields, REGISTRY_FIELDS)
@@ -126,12 +144,21 @@ export async function decideRegistrySuggestion(uuid, index, decision, fields = {
  * @return {Promise<object>} The stored correction.
  * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
  */
-export async function decidePartyChoice(document, suggestion, choice, corrected = null) {
+export async function decidePartyChoice(
+	document,
+	suggestion,
+	choice,
+	corrected = null,
+) {
 	const suggested = pickFields(suggestion.party, PARTY_FIELDS)
-	const accepted = choice === 'dismiss' ? {} : pickFields(corrected || suggested, PARTY_FIELDS)
+	const accepted =
+		choice === 'dismiss' ? {} : pickFields(corrected || suggested, PARTY_FIELDS)
 	let decision = 'rejected'
 	if (choice !== 'dismiss') {
-		decision = JSON.stringify(accepted) === JSON.stringify(suggested) ? 'accepted' : 'edited'
+		decision =
+			JSON.stringify(accepted) === JSON.stringify(suggested)
+				? 'accepted'
+				: 'edited'
 	}
 	return decidePartySuggestion({
 		sender: typeof document?.sender === 'string' ? document.sender : '',

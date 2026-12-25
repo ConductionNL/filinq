@@ -27,6 +27,8 @@ Filinq MUST expose `GET /api/anonymization/eml-preview/{fileId}` that returns a 
 
 #### Scenario: Preview returns the rendered original message
 
+<!-- @e2e exclude covered by tests/unit/Controller/EmlPreviewControllerTest.php::testPreviewRendersFileReachableByTheCaller (phpunit) and tests/unit/Service/EmlPreviewServiceTest.php::testRendersTheParsedOriginal (phpunit) — an API response with no rendered surface; the controller test asserts a 200 application/pdf download of the rendered bytes, the service test asserts the parsed structure reaches the assembler unredacted and the source file is never written or deleted, and each goes red when that is lost -->
+
 - **GIVEN** an uploaded `.eml` file with id `F`
 - **WHEN** an authenticated user requests `GET /api/anonymization/eml-preview/F`
 - **THEN** the response is a `application/pdf` download whose content renders the original headers, body and renderable attachments
@@ -35,12 +37,16 @@ Filinq MUST expose `GET /api/anonymization/eml-preview/{fileId}` that returns a 
 
 #### Scenario: Render failure surfaces as 422
 
+<!-- @e2e exclude covered by tests/unit/Controller/EmlPreviewControllerTest.php::testPreviewStillReturns422OnRenderFailure (phpunit) — no rendered surface here; the test asserts a failing render answers a 422 JSON response -->
+
 - **GIVEN** a file id for which the anonymise-EML API or assembly fails
 - **WHEN** the preview endpoint is called
 - **THEN** it returns a `422` response with a JSON error body
 - **AND** no partial file is written
 
 #### Scenario: OpenRegister unavailable
+
+<!-- @e2e exclude covered by tests/unit/Controller/EmlPreviewControllerTest.php::testPreviewStillReturns422OnRenderFailure (phpunit) — no rendered surface here; the test asserts the service's 'requires the OpenRegister anonymise-EML API' failure answers 422, not a server error -->
 
 - **GIVEN** an install where OpenRegister (or its anonymise-EML API) is not present
 - **WHEN** the preview endpoint is called

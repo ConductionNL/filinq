@@ -39,7 +39,7 @@ SPDX-License-Identifier: EUPL-1.2
 						v-model="onlyIncomplete"
 						type="checkbox"
 						data-testid="publications-incomplete"
-						@change="load">
+						@change="load" />
 					{{ t('filinq', 'Metadata incomplete') }}
 				</label>
 				<NcButton
@@ -55,7 +55,10 @@ SPDX-License-Identifier: EUPL-1.2
 				:busy="busy"
 				@cancel="bulkOpen = false"
 				@confirm="setMetadata" />
-			<NcNoteCard v-if="bulkResult" type="info" data-testid="publications-bulk-result">
+			<NcNoteCard
+				v-if="bulkResult"
+				type="info"
+				data-testid="publications-bulk-result">
 				<p>{{ t('filinq', 'Updated') }}: {{ bulkResult.updated.length }}</p>
 				<p v-if="bulkResult.skipped.length">
 					{{ t('filinq', 'Skipped') }}: {{ bulkResult.skipped.length }}
@@ -78,7 +81,7 @@ SPDX-License-Identifier: EUPL-1.2
 								type="checkbox"
 								:aria-label="t('filinq', 'Select all')"
 								:checked="allSelected"
-								@change="toggleAll($event.target.checked)">
+								@change="toggleAll($event.target.checked)" />
 						</th>
 						<th scope="col">
 							{{ t('filinq', 'Official title') }}
@@ -101,7 +104,7 @@ SPDX-License-Identifier: EUPL-1.2
 								v-model="selected"
 								type="checkbox"
 								:value="row.uuid"
-								:aria-label="t('filinq', 'Select')">
+								:aria-label="t('filinq', 'Select')" />
 						</td>
 						<td>
 							<router-link
@@ -282,9 +285,15 @@ SPDX-License-Identifier: EUPL-1.2
 				<template v-if="pendingAgreement">
 					<p>{{ pendingAgreement.message }}</p>
 					<blockquote class="publication-agreement">
-						{{ pendingAgreement.agreement && pendingAgreement.agreement.text }}
+						{{
+							pendingAgreement.agreement
+							&& pendingAgreement.agreement.text
+						}}
 					</blockquote>
-					<NcButton variant="primary" :disabled="busy" @click="acceptAndDownload">
+					<NcButton
+						variant="primary"
+						:disabled="busy"
+						@click="acceptAndDownload">
 						{{ t('filinq', 'Accept and download') }}
 					</NcButton>
 				</template>
@@ -395,7 +404,15 @@ const FIELDS = [
 
 export default {
 	name: 'PublicationsPage',
-	components: { CnStatusBadge, NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard, NcTextField, PublicationBulkMetadataDialog },
+	components: {
+		CnStatusBadge,
+		NcButton,
+		NcEmptyContent,
+		NcLoadingIcon,
+		NcNoteCard,
+		NcTextField,
+		PublicationBulkMetadataDialog,
+	},
 
 	data() {
 		return {
@@ -437,7 +454,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-a-coordinator-fills-one-value-on-a-selection-req-wmw-002
 		 */
 		allSelected() {
-			return this.records.length > 0 && this.selected.length === this.records.length
+			return (
+				this.records.length > 0
+				&& this.selected.length === this.records.length
+			)
 		},
 
 		/**
@@ -505,7 +525,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-3.3
 		 */
 		downloadAllowed() {
-			return ['handed_off', 'published'].includes(this.record?.status) && Boolean(this.record?.redactedFileRef)
+			return (
+				['handed_off', 'published'].includes(this.record?.status)
+				&& Boolean(this.record?.redactedFileRef)
+			)
 		},
 	},
 
@@ -570,7 +593,9 @@ export default {
 		missingOf(row) {
 			// The server's `diwooMissing` names every mandatory DiWoo field;
 			// the local check covers a record read without it.
-			return Array.isArray(row.diwooMissing) ? row.diwooMissing : missingMetadata(row)
+			return Array.isArray(row.diwooMissing)
+				? row.diwooMissing
+				: missingMetadata(row)
 		},
 
 		/**
@@ -608,12 +633,17 @@ export default {
 			this.error = ''
 			try {
 				const outcome = await setMetadataMany(this.selected, values)
-				this.bulkResult = { updated: outcome.updated || [], skipped: outcome.skipped || [] }
+				this.bulkResult = {
+					updated: outcome.updated || [],
+					skipped: outcome.skipped || [],
+				}
 				this.bulkOpen = false
 				this.selected = []
 				await this.load()
 			} catch (e) {
-				this.error = (e && e.response && e.response.data && e.response.data.error) || t('filinq', 'Could not load the publications.')
+				this.error =
+					(e && e.response && e.response.data && e.response.data.error)
+					|| t('filinq', 'Could not load the publications.')
 			} finally {
 				this.busy = false
 			}
@@ -645,10 +675,14 @@ export default {
 					this.show(await getPublication(this.id))
 					this.categories = await listCategories()
 				} else {
-					const data = await listPublications({ incomplete: this.onlyIncomplete })
+					const data = await listPublications({
+						incomplete: this.onlyIncomplete,
+					})
 					this.records = data.results || []
 					this.platformAvailable = data.platformAvailable !== false
-					this.selected = this.selected.filter((uuid) => this.records.some((row) => row.uuid === uuid))
+					this.selected = this.selected.filter((uuid) =>
+						this.records.some((row) => row.uuid === uuid),
+					)
 					if (this.categories.length === 0) {
 						this.categories = await listCategories().catch(() => [])
 					}
@@ -722,7 +756,9 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { blob, agreement } = await downloadPublication(this.record.uuid)
+				const { blob, agreement } = await downloadPublication(
+					this.record.uuid,
+				)
 				this.pendingAgreement = agreement
 				if (blob) {
 					const url = URL.createObjectURL(blob)
@@ -733,7 +769,10 @@ export default {
 					URL.revokeObjectURL(url)
 				}
 			} catch {
-				this.error = t('filinq', 'The published copy could not be downloaded')
+				this.error = t(
+					'filinq',
+					'The published copy could not be downloaded',
+				)
 			} finally {
 				this.busy = false
 			}
@@ -748,7 +787,10 @@ export default {
 			const pending = this.pendingAgreement
 			this.busy = true
 			try {
-				await acceptDownloadAgreement(pending.document, pending.agreement?.version ?? '')
+				await acceptDownloadAgreement(
+					pending.document,
+					pending.agreement?.version ?? '',
+				)
 			} catch {
 				this.error = t('filinq', 'The agreement could not be recorded')
 				this.busy = false

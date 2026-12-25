@@ -57,7 +57,7 @@ never a success claim.
 - WHEN the user sanitizes a PDF
 - THEN the response carries `sanitizationSkipped` with reason `pdf_sanitizer_unavailable`
 - AND no record or UI state claims the PDF was sanitized
-- @e2e exclude version-skew degradation branch — covered by PHPUnit (tests/unit/Service/DocumentSanitizationServiceTest.php)
+- @e2e exclude version-skew degradation branch — covered by PHPUnit (tests/unit/Service/Sanitization/DocumentSanitizationServiceTest.php)
 
 ### Requirement: PDF sanitization removes hidden payload through a full re-save (REQ-DDSAN-002)
 
@@ -87,7 +87,7 @@ accountable and never silent.
 - WHEN PDF sanitization runs
 - THEN the output contains none of: the author value, the annotation object, the embedded file, the OpenAction entry
 - AND the output is a single full save without incremental-update remnants
-- @e2e exclude byte-level output assertions — covered by PHPUnit against fixture PDFs (tests/unit/Service/DocumentSanitizationServiceTest.php)
+- @e2e exclude byte-level output assertions — covered by PHPUnit against fixture PDFs (tests/unit/Service/Sanitization/DocumentSanitizationServiceTest.php)
 
 #### Scenario: Declared PDF/A-3 archival attachment is preserved
 
@@ -131,7 +131,7 @@ show the report per document (what was removed, per category, with counts).
 - GIVEN OpenRegister's `SanitizationReport::jsonSerialize()` field set at HEAD
 - WHEN the unit suite runs
 - THEN a drift test fails if the persisted office `report` field set no longer matches OR's serialisation
-- @e2e exclude register/contract drift pin — covered by PHPUnit (tests/unit/Service/DocumentSanitizationServiceTest.php)
+- @e2e exclude register/contract drift pin — covered by PHPUnit (tests/unit/Service/Sanitization/DocumentSanitizationServiceTest.php)
 
 ### Requirement: Publication hand-off consults the sanitized signal (REQ-DDSAN-004)
 
@@ -157,7 +157,6 @@ publication endpoints).
 - GIVEN a document whose hand-off artifact matches a `sanitizationRecord.sanitizedFileId`
 - WHEN the operator opens the hand-off action
 - THEN no sanitization warning is shown
-- @e2e exclude signal-computation branch — covered by PHPUnit (tests/unit/Service/DocumentSanitizationServiceTest.php)
 
 ### Requirement: Sanitize-then-seal ordering is enforced on the action surface (REQ-DDSAN-005)
 
@@ -183,4 +182,3 @@ valid seal).
 - GIVEN an unsanitized PDF
 - WHEN the user opens the waarmerk seal action
 - THEN the dialog shows that the artifact is not sanitized, with a link to sanitize first
-- @e2e exclude dialog-state wiring — covered by Vitest component tests on the seal dialog state

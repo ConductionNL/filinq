@@ -15,7 +15,12 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createInstance, loadSfcOptions } from './sfc/sfcOptions.js'
 
-const world = vi.hoisted(() => ({ calls: [], created: null, editable: true, store: null }))
+const world = vi.hoisted(() => ({
+	calls: [],
+	created: null,
+	editable: true,
+	store: null,
+}))
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
@@ -38,7 +43,9 @@ vi.mock('../../src/services/formatMatrix.js', () => ({
 	usableFormat: (format) => format,
 }))
 vi.mock('../../src/services/printJobs.js', () => ({ buildPrintRequest: () => ({}) }))
-vi.mock('../../src/store/modules/correspondence.js', () => ({ useCorrespondenceStore: () => world.store }))
+vi.mock('../../src/store/modules/correspondence.js', () => ({
+	useCorrespondenceStore: () => world.store,
+}))
 
 /**
  * The page, mounted with a letter filled in.
@@ -46,7 +53,12 @@ vi.mock('../../src/store/modules/correspondence.js', () => ({ useCorrespondenceS
  * @return {Promise<object>} The instance.
  */
 async function page() {
-	const options = await loadSfcOptions(join(import.meta.dirname, '../../src/views/correspondence/CorrespondenceIndex.vue'))
+	const options = await loadSfcOptions(
+		join(
+			import.meta.dirname,
+			'../../src/views/correspondence/CorrespondenceIndex.vue',
+		),
+	)
 	const vm = createInstance(options)
 	await options.mounted.call(vm)
 	return vm
@@ -75,12 +87,19 @@ describe('Open for editing', () => {
 
 		expect(world.calls).toEqual([
 			['templateEditability', 'brief-algemeen'],
-			['createDraft', {
-				templateId: 'brief-algemeen',
-				dataRefs: [{ register: 'brp', schema: 'persoon', id: 'p1' }],
-				options: { format: 'pdf', huisstijlId: undefined, caseReference: 'Z-2026-001' },
-				origin: 'correspondence',
-			}],
+			[
+				'createDraft',
+				{
+					templateId: 'brief-algemeen',
+					dataRefs: [{ register: 'brp', schema: 'persoon', id: 'p1' }],
+					options: {
+						format: 'pdf',
+						huisstijlId: undefined,
+						caseReference: 'Z-2026-001',
+					},
+					origin: 'correspondence',
+				},
+			],
 		])
 		expect(vm.$pushed).toEqual([{ name: 'DraftEditor', params: { id: 'd1' } }])
 		expect(vm.opening).toBe(false)
@@ -103,7 +122,9 @@ describe('Open for editing', () => {
 
 		await vm.openForEditing()
 
-		expect(vm.openError).toBe('This template has a plain-language version. Generate it directly.')
+		expect(vm.openError).toBe(
+			'This template has a plain-language version. Generate it directly.',
+		)
 		expect(vm.templateEditable).toBe(false)
 		expect(vm.$pushed).toEqual([])
 	})

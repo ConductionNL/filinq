@@ -238,6 +238,8 @@ class SigningVerificationServiceTest extends TestCase {
 		$this->assertSame('verified', $result[0]['status']);
 		$this->assertTrue($result[0]['valid']);
 		$this->assertSame('Alice', $result[0]['signer']);
+		$this->assertSame('2026-07-23T12:00:00+00:00', $result[0]['timestamp'], 'each signature carries its timestamp');
+		$this->assertSame('SES', $result[0]['level'], 'each signature carries its level');
 
 	}//end testV2ArtifactVerifiesWhenGenuine()
 

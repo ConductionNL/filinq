@@ -10,7 +10,12 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const axios = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }))
+const axios = vi.hoisted(() => ({
+	get: vi.fn(),
+	post: vi.fn(),
+	put: vi.fn(),
+	delete: vi.fn(),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
 
 /**
@@ -36,7 +41,8 @@ beforeEach(() => {
 	vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
-const { useProhibitionStore } = await import('../../src/store/modules/prohibition.js')
+const { useProhibitionStore } =
+	await import('../../src/store/modules/prohibition.js')
 
 /**
  * A fresh list with each id form.
@@ -64,7 +70,9 @@ describe('prohibition store', () => {
 		const store = useProhibitionStore()
 		axios.get.mockResolvedValueOnce({ data: list() })
 		await store.fetchProhibitions()
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/policy/prohibitions')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/policy/prohibitions',
+		)
 		expect(store.prohibitions).toHaveLength(3)
 
 		axios.get.mockRejectedValueOnce(httpError('Request failed', 'Forbidden'))
@@ -77,7 +85,9 @@ describe('prohibition store', () => {
 		const store = useProhibitionStore()
 		axios.get.mockResolvedValueOnce({ data: { id: 'p2' } })
 		expect(await store.fetchProhibition('p2')).toEqual({ id: 'p2' })
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/filinq/api/policy/prohibitions/p2')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/policy/prohibitions/p2',
+		)
 		expect(store.prohibitionItem).toEqual({ id: 'p2' })
 
 		axios.get.mockRejectedValueOnce(httpError('404'))
@@ -90,18 +100,33 @@ describe('prohibition store', () => {
 
 		axios.post.mockResolvedValueOnce({ data: { id: 'p4' } })
 		await store.createProhibition({ term: 'x' })
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/filinq/api/policy/prohibitions', { term: 'x' })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/policy/prohibitions',
+			{ term: 'x' },
+		)
 		expect(store.prohibitions.at(-1)).toEqual({ id: 'p4' })
 
-		axios.put.mockResolvedValueOnce({ data: { '@self': { id: 'p1' }, active: false } })
+		axios.put.mockResolvedValueOnce({
+			data: { '@self': { id: 'p1' }, active: false },
+		})
 		await store.updateProhibition('p1', { active: false })
-		expect(store.prohibitions[0]).toEqual({ '@self': { id: 'p1' }, active: false })
-		expect(store.prohibitionItem).toEqual({ '@self': { id: 'p1' }, active: false })
+		expect(store.prohibitions[0]).toEqual({
+			'@self': { id: 'p1' },
+			active: false,
+		})
+		expect(store.prohibitionItem).toEqual({
+			'@self': { id: 'p1' },
+			active: false,
+		})
 
 		axios.delete.mockResolvedValueOnce({})
 		await store.deleteProhibition('p3')
-		expect(axios.delete).toHaveBeenCalledWith('/index.php/apps/filinq/api/policy/prohibitions/p3')
-		expect(store.prohibitions.map((p) => p['@self']?.id || p.id || p.uuid)).toEqual(['p1', 'p2', 'p4'])
+		expect(axios.delete).toHaveBeenCalledWith(
+			'/index.php/apps/filinq/api/policy/prohibitions/p3',
+		)
+		expect(
+			store.prohibitions.map((p) => p['@self']?.id || p.id || p.uuid),
+		).toEqual(['p1', 'p2', 'p4'])
 
 		const failure = httpError('Request failed', 'In use')
 		axios.delete.mockRejectedValueOnce(failure)

@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
+use OCA\Filinq\Event\GlAccountSuggestedEvent;
 use OCA\Filinq\Service\GlAccountSuggestionService;
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\SettingsService;
@@ -250,6 +251,7 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 */
 	public function testSuggestThrows404ForUnknownExtraction(): void {
 		$this->objectService->method('find')->willReturn(null);
+		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionCode(404);
@@ -656,4 +658,92 @@ class GlAccountSuggestionServiceTest extends TestCase {
 		$this->assertSame('4300', $result['suggestedAccounts'][0]['code']);
 
 	}//end testAFailingDispatchStillReturnsTheResult()
+	/**
+	 * The sibling gl-account.suggested event carries every response field plus
+	 * sourceApp and requestedBy, and is a GlAccountSuggestedEvent, never the
+	 * extraction.completed event.
+	 *
+	 * @return void
+	 */
+	public function testTheSuggestedEventCarriesTheWholeResponse(): void {
+		$this->objectService->method('find')->willReturn([
+			'fields' => ['supplierKvk' => '12345678'],
+		]);
+		$this->objectService->method('searchObjects')->willReturn([
+			['accountCode' => '4300', 'accountLabel' => 'Kantoorkosten', 'bookedAt' => '2024-01-01T00:00:00+00:00'],
+			['accountCode' => '4300', 'accountLabel' => 'Kantoorkosten', 'bookedAt' => '2024-02-01T00:00:00+00:00'],
+			['accountCode' => '4200', 'accountLabel' => null, 'bookedAt' => '2024-03-01T00:00:00+00:00'],
+		]);
+
+		$dispatched = [];
+		$this->eventDispatcher->expects($this->once())->method('dispatchTyped')
+			->willReturnCallback(static function (object $event) use (&$dispatched): void {
+				$dispatched[] = $event;
+			});
+
+		$result = $this->service->suggest(extractionId: 'extraction-9', candidateAccounts: [], sourceApp: 'shillinq', requestedBy: 'annemarie');
+
+		$this->assertInstanceOf(GlAccountSuggestedEvent::class, $dispatched[0]);
+		$this->assertSame(
+			expected: $result + ['sourceApp' => 'shillinq', 'requestedBy' => 'annemarie'],
+			actual: $dispatched[0]->toPayload()
+		);
+		$this->assertSame(expected: 'extraction-9', actual: $result['extractionId']);
+		$this->assertSame(expected: ['4300', '4200'], actual: array_column($result['suggestedAccounts'], 'code'));
+
+	}//end testTheSuggestedEventCarriesTheWholeResponse()
+
+	/**
+	 * An account code that matches no chart-of-accounts format is recorded
+	 * exactly as given: filinq does not validate codes against a built-in chart.
+	 *
+	 * @return void
+	 */
+	public function testAnOpaqueAccountCodeIsRecordedExactlyAsGiven(): void {
+		$this->objectService->method('find')->willReturn([
+			'fields' => ['supplierIban' => 'NL91ABNA0417164300'],
+		]);
+
+		$saved = [];
+		$this->objectService->expects($this->once())->method('saveObject')
+			->willReturnCallback(static function (...$args) use (&$saved): array {
+				$saved = $args;
+				return [];
+			});
+
+		$this->service->recordBooking(extractionId: 'extraction-1', accountCode: 'CUSTOM-XYZ-001', accountLabel: 'Eigen code', correctedBy: 'annemarie');
+
+		$object = ($saved['object'] ?? $saved[0]);
+		$this->assertSame(expected: 'CUSTOM-XYZ-001', actual: $object['accountCode']);
+		$this->assertSame(expected: 'Eigen code', actual: $object['accountLabel']);
+		$this->assertSame(expected: 'NL91ABNA0417164300', actual: $object['supplierIdentity']);
+		$this->assertSame(expected: 'iban', actual: $object['identityType']);
+
+	}//end testAnOpaqueAccountCodeIsRecordedExactlyAsGiven()
+
+	/**
+	 * With zero mapping rules and no history the cold-start step has nothing to
+	 * match and the answer is an honest empty list, without asking an AI.
+	 *
+	 * @return void
+	 */
+	public function testZeroMappingRulesFallThroughToAnEmptyResult(): void {
+		$this->objectService->method('find')->willReturn([
+			'fields' => ['supplierName' => 'Lunchroom De Hoek'],
+		]);
+		$queried = [];
+		$this->objectService->method('searchObjects')->willReturnCallback(
+			static function (array $query) use (&$queried): array {
+				$queried[] = ($query['@self']['schema'] ?? '');
+				return [];
+			}
+		);
+
+		$result = $this->service->suggest(extractionId: 'extraction-10', candidateAccounts: [], sourceApp: 'shillinq', requestedBy: 'annemarie');
+
+		$this->assertContains(needle: 'glAccountMappingRule', haystack: $queried);
+		$this->assertSame(expected: [], actual: $result['suggestedAccounts']);
+		$this->assertSame(expected: 'none', actual: $result['source']);
+
+	}//end testZeroMappingRulesFallThroughToAnEmptyResult()
 }//end class

@@ -30,9 +30,9 @@ SPDX-License-Identifier: EUPL-1.2
 					<span
 						v-if="sourceLabel(finding.source)"
 						class="validation-findings__source"
-						:data-testid="'finding-source-' + finding.source">{{
-							sourceLabel(finding.source)
-						}}</span>
+						:data-testid="'finding-source-' + finding.source"
+						>{{ sourceLabel(finding.source) }}</span
+					>
 					<span class="validation-findings__message">{{
 						findingMessage(finding)
 					}}</span>

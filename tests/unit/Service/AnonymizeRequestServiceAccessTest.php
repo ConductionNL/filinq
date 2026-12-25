@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * Without a session nothing is reachable; a folder is not a file.
  *
  * @covers \OCA\Filinq\Service\AnonymizeRequestService
+ * @uses \OCA\Filinq\Service\AnonymizeRequestValidator
+ * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
  */
 class AnonymizeRequestServiceAccessTest extends TestCase {
 

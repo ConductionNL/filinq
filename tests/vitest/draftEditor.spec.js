@@ -18,7 +18,8 @@ import { createInstance, loadSfcOptions } from './sfc/sfcOptions.js'
 const world = vi.hoisted(() => ({ calls: [], answers: {}, toasts: [] }))
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? '')),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? '')),
 }))
 vi.mock('@nextcloud/dialogs', () => ({
 	showError: (message) => world.toasts.push(['error', message]),
@@ -28,10 +29,12 @@ vi.mock('@nextcloud/dialogs', () => ({
 vi.mock('@nextcloud/axios', () => ({ default: {} }))
 vi.mock('../../src/services/drafts.js', async (original) => {
 	const real = await original()
-	const record = (name) => async (...args) => {
-		world.calls.push([name, ...args])
-		return world.answers[name] ?? { ok: true, data: {} }
-	}
+	const record =
+		(name) =>
+		async (...args) => {
+			world.calls.push([name, ...args])
+			return world.answers[name] ?? { ok: true, data: {} }
+		}
 	return {
 		...real,
 		loadDraft: record('loadDraft'),
@@ -61,7 +64,9 @@ const DRAFT = {
  */
 async function editor() {
 	const options = await loadSfcOptions(FILE)
-	const vm = createInstance(options, { route: { params: { id: 'd1' }, query: {} } })
+	const vm = createInstance(options, {
+		route: { params: { id: 'd1' }, query: {} },
+	})
 	vm.$replaced = []
 	vm.$router.replace = (to) => vm.$replaced.push(to)
 	await options.mounted.call(vm)
@@ -93,7 +98,7 @@ describe('the draft editor', () => {
 		expect(vm.metaLine).toContain('unless saved again')
 	})
 
-	it('says not found for a draft that is not the user\'s, without an error toast', async () => {
+	it("says not found for a draft that is not the user's, without an error toast", async () => {
 		world.answers.loadDraft = { ok: false, status: 404, error: 'Not found' }
 		const vm = await editor()
 
@@ -103,10 +108,15 @@ describe('the draft editor', () => {
 	})
 
 	it('sends a wizard run still being answered back into the wizard', async () => {
-		world.answers.loadDraft = { ok: true, data: { id: 'd2', stage: 'answering', templateId: 't1' } }
+		world.answers.loadDraft = {
+			ok: true,
+			data: { id: 'd2', stage: 'answering', templateId: 't1' },
+		}
 		const vm = await editor()
 
-		expect(vm.$replaced).toEqual([{ name: 'WizardRunner', params: { id: 't1' }, query: { draft: 'd2' } }])
+		expect(vm.$replaced).toEqual([
+			{ name: 'WizardRunner', params: { id: 't1' }, query: { draft: 'd2' } },
+		])
 		expect(vm.draft).toBeNull()
 	})
 
@@ -116,19 +126,32 @@ describe('the draft editor', () => {
 
 		expect(await vm.save()).toBe(true)
 
-		expect(world.calls[1]).toEqual(['saveDraft', DRAFT, { html: '<p>Geachte heer Jansen,</p><p>Met hartelijke groet</p>' }])
+		expect(world.calls[1]).toEqual([
+			'saveDraft',
+			DRAFT,
+			{ html: '<p>Geachte heer Jansen,</p><p>Met hartelijke groet</p>' },
+		])
 		expect(vm.dirty).toBe(false)
 		expect(world.toasts).toEqual([['success', 'Draft saved.']])
 	})
 
 	it('saves what changed before finishing, offers the document and closes the draft', async () => {
-		world.answers.finishDraft = { ok: true, data: { size: 4 }, json: null, filename: 'document.pdf' }
+		world.answers.finishDraft = {
+			ok: true,
+			data: { size: 4 },
+			json: null,
+			filename: 'document.pdf',
+		}
 		const vm = await editor()
 		vm.html = '<p>Gewijzigd</p>'
 
 		await vm.finish()
 
-		expect(world.calls.map(([name]) => name)).toEqual(['loadDraft', 'saveDraft', 'finishDraft'])
+		expect(world.calls.map(([name]) => name)).toEqual([
+			'loadDraft',
+			'saveDraft',
+			'finishDraft',
+		])
 		expect(world.calls[2]).toEqual(['finishDraft', 'd1'])
 		expect(URL.createObjectURL).toHaveBeenCalledWith({ size: 4 })
 		expect(vm.finished).toBe(true)
@@ -136,12 +159,20 @@ describe('the draft editor', () => {
 	})
 
 	it('finishes an unchanged draft without saving it, and an HTML answer offers no download', async () => {
-		world.answers.finishDraft = { ok: true, data: null, json: { content: '<p>x</p>' }, filename: '' }
+		world.answers.finishDraft = {
+			ok: true,
+			data: null,
+			json: { content: '<p>x</p>' },
+			filename: '',
+		}
 		const vm = await editor()
 
 		await vm.finish()
 
-		expect(world.calls.map(([name]) => name)).toEqual(['loadDraft', 'finishDraft'])
+		expect(world.calls.map(([name]) => name)).toEqual([
+			'loadDraft',
+			'finishDraft',
+		])
 		expect(URL.createObjectURL).not.toHaveBeenCalled()
 		expect(vm.finished).toBe(true)
 	})
@@ -155,9 +186,16 @@ describe('the draft editor', () => {
 		expect(vm.errorText).toBe('The draft could not be saved.')
 
 		world.answers.saveDraft = { ok: true, data: {} }
-		world.answers.finishDraft = { ok: false, status: 422, error: 'Answers missing', errors: {} }
+		world.answers.finishDraft = {
+			ok: false,
+			status: 422,
+			error: 'Answers missing',
+			errors: {},
+		}
 		await vm.finish()
-		expect(vm.errorText).toBe('Some wizard answers were not accepted. Open the wizard again to correct them.')
+		expect(vm.errorText).toBe(
+			'Some wizard answers were not accepted. Open the wizard again to correct them.',
+		)
 		expect(vm.finished).toBe(false)
 	})
 

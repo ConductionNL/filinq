@@ -15,7 +15,8 @@ import { golden } from './golden/golden.js'
 import { createInstance, loadSfcOptions } from './sfc/sfcOptions.js'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => '[t] ' + text.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')),
+	translate: (app, text, vars) =>
+		'[t] ' + text.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? '')),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 
@@ -28,11 +29,22 @@ const calls = []
  * @return {Promise<object>} The instance.
  */
 async function leaf(state = {}) {
-	const options = await loadSfcOptions(join(import.meta.dirname, '../../src/integrations/CnFilinqMergeToPdfWidget.vue'))
-	const vm = createInstance(options, { props: { register: 'zaken', schema: 'zaak', objectId: 'z-1' } })
+	const options = await loadSfcOptions(
+		join(
+			import.meta.dirname,
+			'../../src/integrations/CnFilinqMergeToPdfWidget.vue',
+		),
+	)
+	const vm = createInstance(options, {
+		props: { register: 'zaken', schema: 'zaak', objectId: 'z-1' },
+	})
 	vm.requestToken = () => 'token-1'
 	Object.assign(vm, {
-		rows: [{ id: 1, name: 'a.pdf' }, { id: 2, name: 'b.pdf' }, { id: 3, name: 'c.pdf' }],
+		rows: [
+			{ id: 1, name: 'a.pdf' },
+			{ id: 2, name: 'b.pdf' },
+			{ id: 3, name: 'c.pdf' },
+		],
 		selection: [2, 1],
 		coverTemplateRef: 'cover-1',
 		bookmarks: false,
@@ -43,10 +55,23 @@ async function leaf(state = {}) {
 }
 
 const ANSWERS = {
-	'accepted': async () => ({ status: 202, json: async () => ({ jobId: 'j1', status: 'queued' }) }),
-	'refused': async () => ({ status: 422, json: async () => ({ error: 'Too many pages' }) }),
-	'not json': async () => ({ status: 500, json: async () => { throw new Error('html') } }),
-	'unreachable': async () => { throw new Error('offline') },
+	accepted: async () => ({
+		status: 202,
+		json: async () => ({ jobId: 'j1', status: 'queued' }),
+	}),
+	refused: async () => ({
+		status: 422,
+		json: async () => ({ error: 'Too many pages' }),
+	}),
+	'not json': async () => ({
+		status: 500,
+		json: async () => {
+			throw new Error('html')
+		},
+	}),
+	unreachable: async () => {
+		throw new Error('offline')
+	},
 }
 
 afterEach(() => {
@@ -63,7 +88,11 @@ describe('merge leaf submit golden', () => {
 			}
 			const vm = await leaf()
 			await vm.submit()
-			golden('mergeWidgetSubmit-' + name.replace(/\W+/g, '-'), { calls, outcome: vm.outcome, busy: vm.busy })
+			golden('mergeWidgetSubmit-' + name.replace(/\W+/g, '-'), {
+				calls,
+				outcome: vm.outcome,
+				busy: vm.busy,
+			})
 		})
 	}
 
@@ -76,6 +105,10 @@ describe('merge leaf submit golden', () => {
 		await busy.submit()
 		const single = await leaf({ selection: [1] })
 		await single.submit()
-		golden('mergeWidgetSubmit-skipped', { calls, busy: [busy.busy, busy.outcome], single: [single.busy, single.outcome] })
+		golden('mergeWidgetSubmit-skipped', {
+			calls,
+			busy: [busy.busy, busy.outcome],
+			single: [single.busy, single.outcome],
+		})
 	})
 })

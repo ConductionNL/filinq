@@ -15,7 +15,7 @@
 				<input
 					v-model="searchWords"
 					type="search"
-					data-testid="documents-content-search-input">
+					data-testid="documents-content-search-input" />
 			</label>
 			<button type="submit" class="filinq-documents-leaf__sort-button">
 				{{ t('filinq', 'Search') }}
@@ -33,20 +33,36 @@
 			v-if="searchedWords !== '' && contentNotSearched"
 			class="filinq-documents-leaf__state"
 			role="status">
-			{{ t('filinq', 'The content of documents cannot be searched here; only names were matched.') }}
+			{{
+				t(
+					'filinq',
+					'The content of documents cannot be searched here; only names were matched.',
+				)
+			}}
 		</p>
 		<p
 			v-if="searchedWords !== '' && unread.length > 0"
 			class="filinq-documents-leaf__state"
 			data-testid="documents-unread">
-			{{ n('filinq', '%n document has not been read yet and cannot be found by content', '%n documents have not been read yet and cannot be found by content', unread.length) }}
+			{{
+				n(
+					'filinq',
+					'%n document has not been read yet and cannot be found by content',
+					'%n documents have not been read yet and cannot be found by content',
+					unread.length,
+				)
+			}}
 			<button
 				type="button"
 				class="filinq-documents-leaf__sort-button"
 				:disabled="reading"
 				data-testid="documents-read-now"
 				@click="readUnread">
-				{{ reading ? t('filinq', 'Reading documents') : t('filinq', 'Read them now') }}
+				{{
+					reading
+						? t('filinq', 'Reading documents')
+						: t('filinq', 'Read them now')
+				}}
 			</button>
 		</p>
 		<p v-if="readMessage" class="filinq-documents-leaf__state" role="status">
@@ -63,7 +79,9 @@
 		<p
 			v-else-if="rows.length === 0 && searchedWords !== ''"
 			class="filinq-documents-leaf__state">
-			{{ t('filinq', 'No document matches {words}', { words: searchedWords }) }}
+			{{
+				t('filinq', 'No document matches {words}', { words: searchedWords })
+			}}
 		</p>
 		<p
 			v-else-if="rows.length === 0 && !carded"
@@ -84,11 +102,19 @@
 				:data-testid="'documents-sort-' + column.key"
 				@click="sortOn(column.key)">
 				{{ column.label }}
-				<span v-if="sort.key === column.key" aria-hidden="true">{{ sort.direction === 'asc' ? '↑' : '↓' }}</span>
-				<span v-if="sort.key === column.key" class="hidden-visually">{{ sort.direction === 'asc' ? t('filinq', 'ascending') : t('filinq', 'descending') }}</span>
+				<span v-if="sort.key === column.key" aria-hidden="true">{{
+					sort.direction === 'asc' ? '↑' : '↓'
+				}}</span>
+				<span v-if="sort.key === column.key" class="hidden-visually">{{
+					sort.direction === 'asc'
+						? t('filinq', 'ascending')
+						: t('filinq', 'descending')
+				}}</span>
 			</button>
 		</div>
-		<ul v-if="!loading && !error && rows.length > 0" class="filinq-documents-leaf__list">
+		<ul
+			v-if="!loading && !error && rows.length > 0"
+			class="filinq-documents-leaf__list">
 			<li
 				v-for="row in sortedRows"
 				:key="row.fileId"
@@ -96,24 +122,36 @@
 				<a class="filinq-documents-leaf__link" :href="fileLink(row)">{{
 					row.name
 				}}</a>
-				<span v-if="row.mtime" class="filinq-documents-leaf__date">{{ asDate(row.mtime) }}</span>
+				<span v-if="row.mtime" class="filinq-documents-leaf__date">{{
+					asDate(row.mtime)
+				}}</span>
 				<span
 					v-if="row.match === 'content' && row.snippet"
 					class="filinq-documents-leaf__snippet"
-					:data-testid="'documents-snippet-' + row.fileId"><component
-					:is="part.marked ? 'mark' : 'span'"
-					v-for="(part, index) in snippetParts(row)"
-					:key="index">{{ part.text }}</component></span>
+					:data-testid="'documents-snippet-' + row.fileId"
+					><component
+						:is="part.marked ? 'mark' : 'span'"
+						v-for="(part, index) in snippetParts(row)"
+						:key="index"
+						>{{ part.text }}</component
+					></span
+				>
 				<span
 					v-if="row.record && row.record.status"
 					class="filinq-documents-leaf__status">
 					{{ row.record.status }}
 				</span>
-				<span v-if="row.record && row.record.uuid" class="filinq-documents-leaf__actions">
+				<span
+					v-if="row.record && row.record.uuid"
+					class="filinq-documents-leaf__actions">
 					<button
 						type="button"
 						class="filinq-documents-leaf__sort-button"
-						:aria-expanded="linking === row.record.uuid && linkMode === 'link' ? 'true' : 'false'"
+						:aria-expanded="
+							linking === row.record.uuid && linkMode === 'link'
+								? 'true'
+								: 'false'
+						"
 						:data-testid="'documents-link-' + row.fileId"
 						@click="toggleLinkForm(row)">
 						{{ t('filinq', 'Link to another record') }}
@@ -121,7 +159,11 @@
 					<button
 						type="button"
 						class="filinq-documents-leaf__sort-button"
-						:aria-expanded="linking === row.record.uuid && linkMode === 'copy' ? 'true' : 'false'"
+						:aria-expanded="
+							linking === row.record.uuid && linkMode === 'copy'
+								? 'true'
+								: 'false'
+						"
 						:data-testid="'documents-copy-' + row.fileId"
 						@click="toggleLinkForm(row, 'copy')">
 						{{ t('filinq', 'Copy to another record') }}
@@ -138,21 +180,32 @@
 				<form
 					v-if="row.record && linking === row.record.uuid"
 					class="filinq-documents-leaf__link-form"
-					@submit.prevent="linkMode === 'copy' ? copyToOtherRecord(row) : linkToRecord(row)">
+					@submit.prevent="
+						linkMode === 'copy'
+							? copyToOtherRecord(row)
+							: linkToRecord(row)
+					">
 					<label>
 						{{ t('filinq', 'Register') }}
-						<input v-model="linkForm.register" type="text" required>
+						<input v-model="linkForm.register" type="text" required />
 					</label>
 					<label>
 						{{ t('filinq', 'Record type') }}
-						<input v-model="linkForm.schema" type="text" required>
+						<input v-model="linkForm.schema" type="text" required />
 					</label>
 					<label>
 						{{ t('filinq', 'Record ID') }}
-						<input v-model="linkForm.id" type="text" required>
+						<input v-model="linkForm.id" type="text" required />
 					</label>
-					<button type="submit" class="filinq-documents-leaf__sort-button" :disabled="busy">
-						{{ linkMode === 'copy' ? t('filinq', 'Copy') : t('filinq', 'Link') }}
+					<button
+						type="submit"
+						class="filinq-documents-leaf__sort-button"
+						:disabled="busy">
+						{{
+							linkMode === 'copy'
+								? t('filinq', 'Copy')
+								: t('filinq', 'Link')
+						}}
 					</button>
 				</form>
 			</li>
@@ -166,7 +219,13 @@
 <script>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { contentSearchQuery, contentUnavailable, markedSnippet, readFiles, unreadFileIds } from './documentContentSearch.js'
+import {
+	contentSearchQuery,
+	contentUnavailable,
+	markedSnippet,
+	readFiles,
+	unreadFileIds,
+} from './documentContentSearch.js'
 import { changeDomainLink, copyToRecord, linkTarget } from './documentDomainLinks.js'
 import { documentLinkRows } from './documentLinkRows.js'
 import { nextSort, sortDocumentRows } from './documentRowSort.js'
@@ -318,7 +377,10 @@ export default {
 		async copyToOtherRecord(row) {
 			const target = linkTarget(this.linkForm)
 			if (target === null) {
-				this.linkMessage = t('filinq', 'Name the register, the record type and the ID of the record.')
+				this.linkMessage = t(
+					'filinq',
+					'Name the register, the record type and the ID of the record.',
+				)
 				return
 			}
 			this.busy = true
@@ -331,12 +393,17 @@ export default {
 			this.busy = false
 			if (answer.ok) {
 				this.linking = ''
-				this.linkMessage = t('filinq', 'A copy of {name} is now on the other record.', { name: row.name })
+				this.linkMessage = t(
+					'filinq',
+					'A copy of {name} is now on the other record.',
+					{ name: row.name },
+				)
 				return
 			}
-			this.linkMessage = answer.status === 403
-				? t('filinq', 'You may not copy this document to that record.')
-				: t('filinq', 'The document could not be copied.')
+			this.linkMessage =
+				answer.status === 403
+					? t('filinq', 'You may not copy this document to that record.')
+					: t('filinq', 'The document could not be copied.')
 		},
 
 		/**
@@ -350,15 +417,27 @@ export default {
 		async linkToRecord(row) {
 			const target = linkTarget(this.linkForm)
 			if (target === null) {
-				this.linkMessage = t('filinq', 'Name the register, the record type and the ID of the record.')
+				this.linkMessage = t(
+					'filinq',
+					'Name the register, the record type and the ID of the record.',
+				)
 				return
 			}
 			this.busy = true
-			const answer = await changeDomainLink('POST', row.record.uuid, target, this.requestToken())
+			const answer = await changeDomainLink(
+				'POST',
+				row.record.uuid,
+				target,
+				this.requestToken(),
+			)
 			this.busy = false
 			if (answer.ok) {
 				this.linking = ''
-				this.linkMessage = t('filinq', '{name} is now also on the other record.', { name: row.name })
+				this.linkMessage = t(
+					'filinq',
+					'{name} is now also on the other record.',
+					{ name: row.name },
+				)
 				return
 			}
 			this.linkMessage = this.refusal(answer)
@@ -383,7 +462,11 @@ export default {
 			this.busy = false
 			if (answer.ok) {
 				this.rows = this.rows.filter((one) => one.fileId !== row.fileId)
-				this.linkMessage = t('filinq', '{name} is no longer linked to this record.', { name: row.name })
+				this.linkMessage = t(
+					'filinq',
+					'{name} is no longer linked to this record.',
+					{ name: row.name },
+				)
 				return
 			}
 			this.linkMessage = this.refusal(answer)
@@ -398,7 +481,10 @@ export default {
 		 */
 		refusal(answer) {
 			if (answer.status === 403) {
-				return t('filinq', 'You may not change the documents of that record.')
+				return t(
+					'filinq',
+					'You may not change the documents of that record.',
+				)
 			}
 			return t('filinq', 'The link could not be changed.')
 		},
@@ -421,11 +507,15 @@ export default {
 			this.searchedWords = query.search
 			this.contentNotSearched = false
 			this.unread = []
-			return this.loadForHostObject('/apps/filinq/api/case-documents/files', (body) => {
-				this.rows = Array.isArray(body.results) ? body.results : []
-				this.contentNotSearched = contentUnavailable(body)
-				this.unread = unreadFileIds(body)
-			}, query)
+			return this.loadForHostObject(
+				'/apps/filinq/api/case-documents/files',
+				(body) => {
+					this.rows = Array.isArray(body.results) ? body.results : []
+					this.contentNotSearched = contentUnavailable(body)
+					this.unread = unreadFileIds(body)
+				},
+				query,
+			)
 		},
 
 		/**
@@ -440,9 +530,15 @@ export default {
 			this.readMessage = ''
 			const outcome = await readFiles(this.unread, this.requestToken())
 			this.reading = false
-			this.readMessage = outcome.failed > 0
-				? n('filinq', '%n document could not be read', '%n documents could not be read', outcome.failed)
-				: ''
+			this.readMessage =
+				outcome.failed > 0
+					? n(
+							'filinq',
+							'%n document could not be read',
+							'%n documents could not be read',
+							outcome.failed,
+						)
+					: ''
 			this.searchWords = this.searchedWords
 			await this.searchContent()
 		},

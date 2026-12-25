@@ -266,7 +266,11 @@ export const useCorrespondenceStore = defineStore('correspondence', {
 					generateUrl('/apps/filinq/api/correspondence/send'),
 					body,
 				)
-				this.lastSent = { to: data.to, subject: data.subject, sentAt: data.sentAt }
+				this.lastSent = {
+					to: data.to,
+					subject: data.subject,
+					sentAt: data.sentAt,
+				}
 				this.warnings = data.warnings || []
 				return data
 			} catch (err) {

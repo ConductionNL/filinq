@@ -26,6 +26,8 @@ export async function fetchCaseSystemFiles(fileIds = []) {
 		generateUrl('/apps/filinq/api/bridge/case-system/files'),
 		{ params: { fileIds: fileIds.join(',') } },
 	)
-	const delivered = Array.isArray(response.data?.delivered) ? response.data.delivered : []
+	const delivered = Array.isArray(response.data?.delivered)
+		? response.data.delivered
+		: []
 	return Object.fromEntries(delivered.map((id) => [String(id), true]))
 }

@@ -29,7 +29,9 @@ export const SCOPES = ['page', 'pageRange', 'document']
  * @return {string} The URL.
  */
 function base(fileId) {
-	return generateUrl(`/apps/filinq/api/anonymization/scope/${encodeURIComponent(fileId)}`)
+	return generateUrl(
+		`/apps/filinq/api/anonymization/scope/${encodeURIComponent(fileId)}`,
+	)
 }
 
 /**
@@ -153,7 +155,8 @@ export function isImageEntity(entity) {
  * internal value of the form `SIGNATURE region p1 0.1562,0.7004,0.3125,0.0801`:
  * the region has no text. This is that form.
  */
-const DETECTOR_REGION_VALUE = /^[A-Z][A-Z0-9_]* region p(\d+) -?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+$/
+const DETECTOR_REGION_VALUE =
+	/^[A-Z][A-Z0-9_]* region p(\d+) -?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+$/
 
 /**
  * The text to show for an entity row's value: a detector-only region reads as
@@ -169,7 +172,9 @@ export function entityDisplayValue(entity) {
 	if (match === null) {
 		return value
 	}
-	return t('filinq', 'Found in an image on page {page}', { page: Number(match[1]) })
+	return t('filinq', 'Found in an image on page {page}', {
+		page: Number(match[1]),
+	})
 }
 
 /**
@@ -189,7 +194,10 @@ export function scopeLabel(decision) {
 	if (decision.scope === 'page' || decision.fromPage === decision.toPage) {
 		return t('filinq', 'Page {page} redacted', { page: decision.fromPage })
 	}
-	return t('filinq', 'Pages {from} to {to} redacted', { from: decision.fromPage, to: decision.toPage })
+	return t('filinq', 'Pages {from} to {to} redacted', {
+		from: decision.fromPage,
+		to: decision.toPage,
+	})
 }
 
 /**
@@ -214,7 +222,10 @@ function body(decision) {
 	const payload = { scope: decision.scope, bases: decision.bases || [] }
 	if (decision.scope !== 'document') {
 		payload.fromPage = Number(decision.fromPage)
-		payload.toPage = decision.scope === 'page' ? Number(decision.fromPage) : Number(decision.toPage)
+		payload.toPage =
+			decision.scope === 'page'
+				? Number(decision.fromPage)
+				: Number(decision.toPage)
 	}
 	return payload
 }
@@ -239,7 +250,9 @@ export async function decideScope(fileId, decision, commit = false) {
 	} catch (error) {
 		return {
 			ok: false,
-			error: error.response?.data?.error || t('filinq', 'The redaction could not be saved.'),
+			error:
+				error.response?.data?.error
+				|| t('filinq', 'The redaction could not be saved.'),
 		}
 	}
 }
@@ -276,7 +289,11 @@ function placeBox(box) {
 	const y = unit(box.y)
 	const w = unit(box.w)
 	const h = unit(box.h)
-	if (Number.isInteger(page) === false || page < 1 || [x, y, w, h].includes(null)) {
+	if (
+		Number.isInteger(page) === false
+		|| page < 1
+		|| [x, y, w, h].includes(null)
+	) {
 		return null
 	}
 	const width = Math.min(w, 1 - x)
@@ -392,14 +409,28 @@ export function scopeOverlays(decisions, pageCount = 0) {
 	const last = lastPage(pageCount)
 	const marked = new Map()
 	for (const decision of decisions) {
-		const pages = decision && SCOPES.includes(decision.scope) ? coveredPages(decision, last) : null
+		const pages =
+			decision && SCOPES.includes(decision.scope)
+				? coveredPages(decision, last)
+				: null
 		if (pages === null) {
 			continue
 		}
 		const label = scopeLabel(decision)
 		for (let page = pages.from; page <= pages.to; page++) {
 			if (!marked.has(page)) {
-				marked.set(page, { index: null, page, x: 0, y: 0, w: 1, h: 1, type: decision.scope, state: 'redact', scope: true, label })
+				marked.set(page, {
+					index: null,
+					page,
+					x: 0,
+					y: 0,
+					w: 1,
+					h: 1,
+					type: decision.scope,
+					state: 'redact',
+					scope: true,
+					label,
+				})
 			}
 		}
 	}

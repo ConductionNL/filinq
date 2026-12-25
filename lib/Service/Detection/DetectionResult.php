@@ -28,7 +28,7 @@ namespace OCA\Filinq\Service\Detection;
  * provider that actually ran, and whether that is a fallback.
  *
  * `providerUsed` always names the engine whose results the operator sees. A
- * fallback carries `fellBack = true` and a warning, so a default-provider run
+ * fallback carries a warning, which sets `fellBack`, so a default-provider run
  * is never presented as an LLM run.
  *
  * @category Service
@@ -42,21 +42,27 @@ namespace OCA\Filinq\Service\Detection;
 final class DetectionResult {
 
 	/**
+	 * Whether the chosen provider failed and the default ran instead: true exactly when a warning is given.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $fellBack;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<int, array<string, mixed>> $entities     The entities the provider produced, in OpenRegister's shape.
 	 * @param string                           $providerUsed The id of the provider that produced them.
-	 * @param bool                             $fellBack     Whether the chosen provider failed and the default ran instead.
-	 * @param string|null                      $warning      The operator-facing warning for a fallback, or null.
+	 * @param string|null                      $warning      The operator-facing warning for a fallback, or null when the chosen provider ran.
 	 *
  * @spec openspec/changes/archive/2026-11-24-llm-entity-detection-provider/tasks.md#task-1.1
 	 */
 	public function __construct(
 		public readonly array $entities,
 		public readonly string $providerUsed,
-		public readonly bool $fellBack=false,
 		public readonly ?string $warning=null,
 	) {
+		$this->fellBack = ($warning !== null);
 	}//end __construct()
 
 	/**

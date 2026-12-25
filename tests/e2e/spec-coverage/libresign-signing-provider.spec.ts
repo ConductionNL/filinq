@@ -27,18 +27,21 @@ import { waitForNcContentReady } from './_helpers.ts'
 async function settingsWithLibreSign(page: Page, available: boolean): Promise<void> {
 	// A predicate on the path, not a glob: the admin page asks for
 	// `api/settings?include=registers`, and a glob does not match the query.
-	await page.route((url) => url.pathname.endsWith('/apps/filinq/api/settings'), async (route) => {
-		if (route.request().method() !== 'GET') {
-			await route.continue()
-			return
-		}
-		const response = await route.fetch()
-		const json = await response.json()
-		await route.fulfill({
-			response,
-			json: { ...json, libresignAvailable: available },
-		})
-	})
+	await page.route(
+		(url) => url.pathname.endsWith('/apps/filinq/api/settings'),
+		async (route) => {
+			if (route.request().method() !== 'GET') {
+				await route.continue()
+				return
+			}
+			const response = await route.fetch()
+			const json = await response.json()
+			await route.fulfill({
+				response,
+				json: { ...json, libresignAvailable: available },
+			})
+		},
+	)
 	await page.goto('/index.php/settings/admin/filinq#signing', {
 		waitUntil: 'domcontentloaded',
 	})

@@ -17,20 +17,20 @@
 			</NcButton>
 			<div class="detail-grid">
 				<div>
-					<strong>{{ t('filinq', 'Status') }}</strong
-					>: {{ signingStore.signingRequest.status }}
+					<strong>{{ t('filinq', 'Status') }}</strong>:
+					{{ signingStore.signingRequest.status }}
 				</div>
 				<div>
-					<strong>{{ t('filinq', 'Level') }}</strong
-					>: {{ signingStore.signingRequest.signatureLevel }}
+					<strong>{{ t('filinq', 'Level') }}</strong>:
+					{{ signingStore.signingRequest.signatureLevel }}
 				</div>
 				<div>
-					<strong>{{ t('filinq', 'Mode') }}</strong
-					>: {{ signingStore.signingRequest.signingMode }}
+					<strong>{{ t('filinq', 'Mode') }}</strong>:
+					{{ signingStore.signingRequest.signingMode }}
 				</div>
 				<div>
-					<strong>{{ t('filinq', 'Provider') }}</strong
-					>: {{ signingStore.signingRequest.provider }}
+					<strong>{{ t('filinq', 'Provider') }}</strong>:
+					{{ signingStore.signingRequest.provider }}
 				</div>
 			</div>
 			<h3>{{ t('filinq', 'Recipients') }}</h3>
@@ -40,7 +40,9 @@
 						<th scope="col">{{ t('filinq', 'Name') }}</th>
 						<th scope="col">{{ t('filinq', 'Role') }}</th>
 						<th scope="col">{{ t('filinq', 'State') }}</th>
-						<th scope="col">{{ t('filinq', 'Signed or accepted at') }}</th>
+						<th scope="col">
+							{{ t('filinq', 'Signed or accepted at') }}
+						</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -178,7 +180,13 @@ export default {
 	},
 
 	// leaf-integrations: the registry's leaves (Mail, Calendar) for this request.
-	mixins: [recordLeafSidebarMixin({ schema: 'signingRequest', record: (vm) => vm.signingStore.signingRequest, title: (request) => request.documentName })],
+	mixins: [
+		recordLeafSidebarMixin({
+			schema: 'signingRequest',
+			record: (vm) => vm.signingStore.signingRequest,
+			title: (request) => request.documentName,
+		}),
+	],
 
 	props: {
 		/**
@@ -213,7 +221,12 @@ export default {
 	},
 
 	data() {
-		return { signed: false, confirmingWithdraw: false, withdrawn: false, withdrawError: '' }
+		return {
+			signed: false,
+			confirmingWithdraw: false,
+			withdrawn: false,
+			withdrawError: '',
+		}
 	},
 
 	computed: {

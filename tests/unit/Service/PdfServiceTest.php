@@ -20,6 +20,7 @@
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\PdfHouseStyle;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\TemplateRenderer;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -223,7 +224,7 @@ class PdfServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyHouseStyleSetsTheFontFamilies(): void {
-		$html = $this->service->applyHouseStyle(
+		$html = (new PdfHouseStyle())->apply(
 			html: '<p>Brief</p>',
 			options: ['fonts' => ['heading' => ['family' => 'Fira Sans', 'url' => null], 'body' => ['family' => 'Rijksoverheid Serif', 'url' => '/x']]]
 		);
@@ -243,7 +244,7 @@ class PdfServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyHouseStyleStripsUnsafeFamilyCharacters(): void {
-		$html = $this->service->applyHouseStyle(
+		$html = (new PdfHouseStyle())->apply(
 			html: '<p>x</p>',
 			options: ['fonts' => ['body' => ['family' => 'Evil"; } body { color: red'], 'heading' => ['family' => '  ']]]
 		);
@@ -261,7 +262,7 @@ class PdfServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyHouseStylePutsTheCoverOnItsOwnPage(): void {
-		$html = $this->service->applyHouseStyle(
+		$html = (new PdfHouseStyle())->apply(
 			html: '<p>Brief</p>',
 			options: ['coverImage' => 'https://example.org/cover.png?a=1&b="2"']
 		);
@@ -280,10 +281,10 @@ class PdfServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyHouseStyleLeavesHtmlAloneWithoutAssets(): void {
-		$this->assertSame(expected: '<p>x</p>', actual: $this->service->applyHouseStyle(html: '<p>x</p>', options: []));
+		$this->assertSame(expected: '<p>x</p>', actual: (new PdfHouseStyle())->apply(html: '<p>x</p>', options: []));
 		$this->assertSame(
 			expected: '<p>x</p>',
-			actual: $this->service->applyHouseStyle(html: '<p>x</p>', options: ['fonts' => 'Arial', 'coverImage' => ' '])
+			actual: (new PdfHouseStyle())->apply(html: '<p>x</p>', options: ['fonts' => 'Arial', 'coverImage' => ' '])
 		);
 
 	}//end testApplyHouseStyleLeavesHtmlAloneWithoutAssets()
@@ -386,7 +387,7 @@ class PdfServiceTest extends TestCase {
 	public function testApplyHouseStyleIgnoresMalformedFontRoles(): void {
 		$this->assertSame(
 			'<p>x</p>',
-			$this->service->applyHouseStyle(html: '<p>x</p>', options: ['fonts' => ['body' => 'Arial', 'heading' => ['family' => 7]]])
+			(new PdfHouseStyle())->apply(html: '<p>x</p>', options: ['fonts' => ['body' => 'Arial', 'heading' => ['family' => 7]]])
 		);
 
 	}//end testApplyHouseStyleIgnoresMalformedFontRoles()
@@ -424,4 +425,27 @@ class PdfServiceTest extends TestCase {
 		$this->assertSame('Filinq PDF/A Generator', $mpdf->creator);
 
 	}//end testCreateMpdfInstanceSetsTitleAndPdfaAuthorship()
+
+	/**
+	 * Without margins in the options every page margin is 15 mm; a given margin replaces only its own side.
+	 *
+	 * @return void
+	 */
+	public function testPageMarginsDefaultToFifteenMillimetres(): void {
+		$dir = sys_get_temp_dir() . '/filinq-mpdf-' . bin2hex(random_bytes(4));
+		try {
+			$defaults = $this->service->mpdfConfig($dir, []);
+			$custom = $this->service->mpdfConfig($dir, ['margin' => ['top' => 30]]);
+		} finally {
+			@rmdir($dir . '/mpdf');
+			@rmdir($dir);
+		}
+
+		foreach (['margin_top', 'margin_right', 'margin_bottom', 'margin_left'] as $side) {
+			$this->assertSame(15, $defaults[$side], $side);
+		}
+
+		$this->assertSame([30, 15, 15, 15], [$custom['margin_top'], $custom['margin_right'], $custom['margin_bottom'], $custom['margin_left']]);
+
+	}//end testPageMarginsDefaultToFifteenMillimetres()
 }//end class

@@ -51,6 +51,7 @@ use RuntimeException;
 #[UsesClass(DomainLinkRefusedException::class)]
 #[UsesClass(\OCA\Filinq\Service\StoredRecordFields::class)]
 #[UsesClass(\OCA\Filinq\Service\Support\LanguageMapText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\FinalDocumentRows::class)]
 class DocumentReleaseServiceTest extends TestCase {
 
 	/**

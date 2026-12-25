@@ -13,6 +13,8 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 
 #### Scenario: Schema is registered on app install
 
+<!-- @e2e exclude covered by tests/unit/Settings/PublicationPolicySurfaceTest.php::testTheProhibitionSchemaIsDeclaredWithItsDocumentedProperties (phpunit) — the install register is a JSON file OpenRegister imports; the test asserts the filinq register lists publicationProhibition with all thirteen documented properties and the four supported match types -->
+
 - **GIVEN** a fresh Filinq install
 - **WHEN** the app's register configuration is imported
 - **THEN** the `filinq` register contains a `publicationProhibition` schema with the documented properties: `primaryName`, `entityType`, `matchRules`, `reason`, `legalAuthority`, `caseReference`, `severity`, `jurisdiction`, `addedBy`, `validFrom`, `validUntil`, `active`, `notes`
@@ -29,6 +31,8 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 
 #### Scenario: Exact match
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testExactRuleMatchesLiteralOnly (phpunit) — matching has no rendered surface; the test asserts the literal value matches and the lowercased, double-spaced, initialled and suffixed variants do not -->
+
 - **GIVEN** a `publicationProhibition` rule with `matchRules: [{ type: "exact", value: "Jan Janssen" }]`
 - **WHEN** a document is detected to contain the entity text "Jan Janssen"
 - **THEN** the rule matches
@@ -36,11 +40,15 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 
 #### Scenario: Normalized match strips case and accents
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testNormalizedRuleStripsCaseAndAccents + tests/unit/Service/PolicyMatchServiceTest.php::testNormalizedRuleCollapsesWhitespaceRuns (phpunit) — matching has no rendered surface; the tests assert the accented, upper-case and double-spaced spellings all match the normalized rule -->
+
 - **GIVEN** a rule with `matchRules: [{ type: "normalized", value: "andre dupont" }]`
 - **WHEN** a document detects "André Dupont", "ANDRE DUPONT", or "André  Dupont"
 - **THEN** the rule matches (case-insensitive and accent-stripped)
 
 #### Scenario: BSN match for PERSON entities
+
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testBsnRuleMatchesOnlyResolvedIdentifier (phpunit) — the test asserts a PERSON with the resolved BSN matches, and a different or absent BSN does not -->
 
 - **GIVEN** a rule with `entityType: "PERSON"` and `matchRules: [{ type: "bsn", value: "111222333" }]`
 - **WHEN** the detector resolves a detected PERSON entity to BSN `111222333`
@@ -49,11 +57,15 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 
 #### Scenario: KVK match for ORGANIZATION entities
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testKvkRuleMatchesOnlyResolvedIdentifier (phpunit) — the test asserts an ORGANIZATION with the resolved KvK matches and another KvK does not -->
+
 - **GIVEN** a rule with `entityType: "ORGANIZATION"` and `matchRules: [{ type: "kvk", value: "12345678" }]`
 - **WHEN** the detector resolves a detected ORGANIZATION entity to KvK `12345678`
 - **THEN** the rule matches
 
 #### Scenario: Unknown match types are rejected
+
+<!-- @e2e exclude covered by tests/unit/Settings/PolicyMatchTypeSchemaTest.php::testOnlyTheFourDocumentedMatchTypesAreAllowed (phpunit) — both policy schemas declare exactly exact, normalized, bsn and kvk as the match type enum, regex excluded; OpenRegister enforces the enum on write -->
 
 - **WHEN** a user attempts to create a rule with `matchRules: [{ type: "regex", value: "/janss?en/i" }]`
 - **THEN** the schema validation rejects the record with an error indicating that `regex` is not a supported match type at this version
@@ -63,6 +75,8 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 Inside a publication-clearance flow, for every detected PERSON or ORGANIZATION entity, the consent service MUST consult the `publicationProhibition` cache first. If a prohibition matches, the service MUST NOT consult the standing-consent cache and MUST NOT enter the WOO workflow. The order is: prohibition match → standing consent match → fall through to existing WOO workflow.
 
 #### Scenario: No policy match falls through to WOO workflow
+
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — the record is created with scope document, pending consent, notification and decision, a 28-day objection deadline and no policyMatch -->
 
 - **GIVEN** an entity that matches no `publicationProhibition` and no active `scope: "entity"` `publicationConsent`
 - **WHEN** the entity is detected during publication preparation
@@ -200,6 +214,8 @@ When a prohibition or standing consent is deleted, deactivated, or expires (`val
 
 #### Scenario: Prohibition deletion does not retroactively unmask past records
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyRetroactiveServiceTest.php::testRuleRemovalOnlyInvalidatesCache (phpunit) — rule removal has no rendered surface; the test asserts no consent record is saved, updated or deleted, and tests/unit/Service/PolicyMatchServiceTest.php::testADeletedProhibitionNoLongerMatchesAfterInvalidation asserts a later detection of the same entity no longer matches the deleted rule -->
+
 - **GIVEN** a `scope: "document"` `publicationConsent` record with `consentStatus: "anonymized"` and `policyMatch` referencing prohibition `R-PROHIBIT-X`
 - **WHEN** rule `R-PROHIBIT-X` is deleted
 - **THEN** the existing record remains `consentStatus: "anonymized"`
@@ -298,6 +314,8 @@ scope-write RBAC contract is enforced in exactly one place.
 
 #### Scenario: Standing-consent write requires standing-consent permission
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyCrudServiceCoverageTest.php::testAConsentOfficerCannotWriteAStandingConsent + tests/unit/Controller/StandingConsentControllerTest.php::testCreateRefusalIsForbidden + tests/unit/Service/ConsentUpdateGuardsTest.php::testAStatusMoveIsRecordedByTheActor (phpunit) — a permission rule below the policy screens; the tests assert a consent officer's entity-scope create is refused citing the standing-consent group with nothing validated or saved, the controller answers that refusal 403, and a document-scope consent write by an ordinary actor goes through a handler that carries no policy group gate -->
+
 - **GIVEN** a user with write permission on `publicationConsent` for
   `scope: "document"` only (i.e., the consent-officer role) and NOT for
   `scope: "entity"`
@@ -309,6 +327,8 @@ scope-write RBAC contract is enforced in exactly one place.
 - **AND** the same user CAN still write `scope: "document"` records normally
 
 #### Scenario: No orphaned duplicate create path exists
+
+<!-- @e2e exclude covered by tests/unit/Settings/PublicationPolicySurfaceTest.php::testStandingConsentHasExactlyOneCreatePath (phpunit) — the test scans lib/Service and asserts PolicyCrudService::createStandingConsent is the only entity-consent create method and ConsentService::createEntityConsent does not exist -->
 
 - **GIVEN** the filinq service layer
 - **WHEN** the codebase is scanned for scope=entity consent create methods
@@ -331,6 +351,8 @@ This change MUST NOT modify:
 
 #### Scenario: Existing WOO flow is unaffected for unmatched entities
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testNoPolicyMatchStillStartsTheWooWorkflowOnCreate (phpunit) — no rendered surface; the test asserts an unmatched entity gets scope document, pending consent, pending notification, a 28-day objection deadline, pending decision and a null policyMatch -->
+
 - **GIVEN** an entity that matches no policy
 - **WHEN** the entity is detected during publication preparation
 - **THEN** the existing `publicationConsent` creation, notification, objection-deadline-setting, and decision flow runs identically to its pre-change behavior
@@ -338,6 +360,8 @@ This change MUST NOT modify:
 - **AND** the resulting record has `scope: "document"` (the default)
 
 #### Scenario: Generic anonymisation is unaffected
+
+<!-- @e2e exclude covered by tests/unit/Architecture/GenericAnonymisationPolicyBoundaryTest.php::testSanitisationNeverDependsOnTheConsentOrPolicyServices and testSanitisationSourcesNameNoConsentOrPolicyRecord (phpunit) — a dependency boundary with no screen; the tests walk the constructor graph of the sanitisation services and assert no consent or policy service (or its interface) is in it, and that no sanitisation source names createConsentRequest or a policy record type -->
 
 - **GIVEN** a generic anonymisation flow (e.g. file sanitisation prior to email or storage) that does not call `ConsentService::createConsentRequest()`
 - **WHEN** entities are detected and anonymised in that flow

@@ -24,9 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 
+use OCA\Filinq\BackgroundJob\ActingUser;
 use OCA\Filinq\BackgroundJob\BatchCorrespondenceJob;
 use OCA\Filinq\Service\CorrespondenceService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IUser;
+use OCP\IUserManager;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -156,4 +160,54 @@ class BatchCorrespondenceJobTest extends TestCase {
 		);
 
 	}//end testRunInitializesJobStatusForValidArguments()
+	/**
+	 * A queued batch renders every recipient as the user who queued it, so OpenRegister
+	 * applies that user's read rights, and the job leaves the session as it found it.
+	 *
+	 * @return void
+	 *
+	 * @uses \OCA\Filinq\BackgroundJob\ActingUser
+	 */
+	public function testRunRendersEveryRecipientAsTheOwner(): void {
+		$owner = $this->createMock(IUser::class);
+		$owner->method('getUID')->willReturn('alice');
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->with('alice')->willReturn($owner);
+
+		$active = null;
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnCallback(static function () use (&$active): ?IUser {
+			return $active;
+		});
+		$session->method('setVolatileActiveUser')->willReturnCallback(static function (?IUser $user) use (&$active): void {
+			$active = $user;
+		});
+
+		$seen = [];
+		$this->mockCorrSvc->method('generate')->willReturnCallback(
+			static function () use (&$active, &$seen): array {
+				$seen[] = $active?->getUID();
+				return ['content' => '', 'warnings' => []];
+			}
+		);
+
+		$job = new class($this->mockTime, $this->mockCorrSvc, $this->mockLogger, new ActingUser(users: $users, session: $session)) extends BatchCorrespondenceJob {
+			public function runPublic(mixed $argument): void {
+				$this->run($argument);
+			}//end runPublic()
+		};
+
+		$job->runPublic(
+			[
+				'jobId' => 'job-uuid',
+				'templateId' => 'tmpl-uuid',
+				'recipientIds' => ['r1', 'r2'],
+				'options' => ['userId' => 'alice'],
+			]
+		);
+
+		$this->assertSame(['alice', 'alice'], $seen);
+		$this->assertNull($active);
+
+	}//end testRunRendersEveryRecipientAsTheOwner()
 }//end class

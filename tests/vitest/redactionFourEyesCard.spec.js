@@ -14,7 +14,13 @@
 import { readFileSync } from 'node:fs'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ANONYMISER_UNKNOWN, colleagueHint, colleagueReason, fourEyesApplies, SAME_PERSON } from '../../src/services/fourEyes.js'
+import {
+	ANONYMISER_UNKNOWN,
+	colleagueHint,
+	colleagueReason,
+	fourEyesApplies,
+	SAME_PERSON,
+} from '../../src/services/fourEyes.js'
 import { reviewSignature } from '../../src/services/reviewMark.js'
 import { useAnonymizationStore } from '../../src/store/modules/anonymization.js'
 
@@ -45,25 +51,46 @@ describe('who may anonymise', () => {
 
 	it('names the checker as the same person when the setting applies', () => {
 		const entry = { reviewMark: MARK }
-		expect(colleagueReason(entry, { mode: 'always', uid: 'fenna' })).toBe(SAME_PERSON)
+		expect(colleagueReason(entry, { mode: 'always', uid: 'fenna' })).toBe(
+			SAME_PERSON,
+		)
 		expect(colleagueReason(entry, { mode: 'always', uid: 'daan' })).toBe('')
-		expect(colleagueReason(entry, { mode: 'woo', wooRun: false, uid: 'fenna' })).toBe('')
-		expect(colleagueReason(entry, { mode: 'woo', wooRun: true, uid: 'fenna' })).toBe(SAME_PERSON)
+		expect(
+			colleagueReason(entry, { mode: 'woo', wooRun: false, uid: 'fenna' }),
+		).toBe('')
+		expect(
+			colleagueReason(entry, { mode: 'woo', wooRun: true, uid: 'fenna' }),
+		).toBe(SAME_PERSON)
 		expect(colleagueReason(entry, { mode: 'off', uid: 'fenna' })).toBe('')
-		expect(colleagueReason(entry, { mode: 'always', uid: '' })).toBe(ANONYMISER_UNKNOWN)
+		expect(colleagueReason(entry, { mode: 'always', uid: '' })).toBe(
+			ANONYMISER_UNKNOWN,
+		)
 		expect(colleagueReason({}, { mode: 'always', uid: 'fenna' })).toBe('')
 	})
 
 	it('keeps a refusal the server sent, whatever the setting reads here', () => {
-		expect(colleagueReason({ reviewMark: MARK, fourEyes: SAME_PERSON }, { mode: 'off', uid: 'daan' })).toBe(SAME_PERSON)
+		expect(
+			colleagueReason(
+				{ reviewMark: MARK, fourEyes: SAME_PERSON },
+				{ mode: 'off', uid: 'daan' },
+			),
+		).toBe(SAME_PERSON)
 	})
 
 	it('says a colleague must anonymise, or to sign in', () => {
-		expect(colleagueHint(SAME_PERSON, t)).toBe('A colleague must anonymise this document')
-		expect(colleagueHint(ANONYMISER_UNKNOWN, t)).toBe('Sign in to anonymise this document')
+		expect(colleagueHint(SAME_PERSON, t)).toBe(
+			'A colleague must anonymise this document',
+		)
+		expect(colleagueHint(ANONYMISER_UNKNOWN, t)).toBe(
+			'Sign in to anonymise this document',
+		)
 		expect(colleagueHint('', t)).toBe('')
-		const nl = JSON.parse(readFileSync('l10n/source/nl.json', 'utf8')).translations
-		expect(nl['A colleague must anonymise this document']).toBe('Een collega moet dit document anonimiseren')
+		const nl = JSON.parse(
+			readFileSync('l10n/source/nl.json', 'utf8'),
+		).translations
+		expect(nl['A colleague must anonymise this document']).toBe(
+			'Een collega moet dit document anonimiseren',
+		)
 	})
 })
 
@@ -76,9 +103,21 @@ describe('a same_person refusal', () => {
 
 	it('keeps the check mark and the document ready, with the server sentence', async () => {
 		const store = useAnonymizationStore()
-		const entry = { name: 'besluit.pdf', fileId: 7, status: 'extracted', entities: [], reviewMark: { ...MARK, signature: reviewSignature([]) } }
+		const entry = {
+			name: 'besluit.pdf',
+			fileId: 7,
+			status: 'extracted',
+			entities: [],
+			reviewMark: { ...MARK, signature: reviewSignature([]) },
+		}
 		const err = new Error('HTTP 409')
-		err.response = { status: 409, data: { error: 'You checked the findings of this document yourself. Four eyes are required: a colleague must anonymise it.', reviewRequired: SAME_PERSON } }
+		err.response = {
+			status: 409,
+			data: {
+				error: 'You checked the findings of this document yourself. Four eyes are required: a colleague must anonymise it.',
+				reviewRequired: SAME_PERSON,
+			},
+		}
 		refusal = err
 
 		await store.anonymiseEntry(entry)
@@ -92,9 +131,21 @@ describe('a same_person refusal', () => {
 
 	it('still sends a never_checked refusal back to review', async () => {
 		const store = useAnonymizationStore()
-		const entry = { name: 'besluit.pdf', fileId: 7, status: 'extracted', entities: [], reviewMark: { ...MARK, signature: reviewSignature([]) } }
+		const entry = {
+			name: 'besluit.pdf',
+			fileId: 7,
+			status: 'extracted',
+			entities: [],
+			reviewMark: { ...MARK, signature: reviewSignature([]) },
+		}
 		const err = new Error('HTTP 409')
-		err.response = { status: 409, data: { error: 'Check the detected data first', reviewRequired: 'never_checked' } }
+		err.response = {
+			status: 409,
+			data: {
+				error: 'Check the detected data first',
+				reviewRequired: 'never_checked',
+			},
+		}
 		refusal = err
 
 		await store.anonymiseEntry(entry)
@@ -110,11 +161,17 @@ describe('the review card and the sidebar', () => {
 	const sidebar = readFileSync('src/sidebars/FileViewerSidebar.vue', 'utf8')
 
 	it('shows the colleague sentence on a checked document', () => {
-		expect(card).toMatch(/v-if="checked && colleagueHint"[\s\S]*?data-testid="review-mark-colleague"[\s\S]*?\{\{ colleagueHint \}\}/)
+		expect(card).toMatch(
+			/v-if="checked && colleagueHint"[\s\S]*?data-testid="review-mark-colleague"[\s\S]*?\{\{ colleagueHint \}\}/,
+		)
 	})
 
 	it('disables both anonymise buttons while a colleague is required', () => {
-		expect(sidebar.match(/:disabled="includedCount === 0 \|\| isAnonymising \|\| !entryChecked \|\| colleagueRequired"/g)).toHaveLength(2)
+		expect(
+			sidebar.match(
+				/:disabled="\s*includedCount === 0\s+\|\| isAnonymising\s+\|\| !entryChecked\s+\|\| colleagueRequired\s*"/g,
+			),
+		).toHaveLength(2)
 		expect(sidebar.match(/:colleagueHint="colleagueHintText"/g)).toHaveLength(2)
 	})
 })

@@ -50,6 +50,7 @@ use RuntimeException;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\PolicyPermissionGate::class)]
 class PolicyCrudServiceTest extends TestCase {
 
 	/**

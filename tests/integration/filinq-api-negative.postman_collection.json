@@ -40,6 +40,16 @@
       "script": {
         "type": "text/javascript",
         "exec": [
+          "// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+          "(function () {",
+          "    const auth = pm.request.auth;",
+          "    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+          "    const admin = pm.variables.get('adminUser') || 'admin';",
+          "    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+          "    if ((!auth || auth.type === 'inherit') && !false) { return; }",
+          "    const url = pm.variables.replaceIn(pm.request.url.toString());",
+          "    pm.cookies.jar().clear(url, function () {});",
+          "})();",
           "// Nextcloud rejects state-changing requests without this header with 412,",
           "// before any controller runs. `upsert` is case-insensitive on the key, so",
           "// requests that already declare OCS-APIREQUEST are left alone.",
@@ -168,7 +178,18 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 400) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+                  "    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+                  "});"
                 ],
                 "type": "text/javascript"
               }

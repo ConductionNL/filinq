@@ -58,18 +58,31 @@ class DiwooMissingFields {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-every-publication-record-says-which-diwoo-fields-it-misses-req-wmw-001
 	 */
-	public function of(array $record): array {
+	public function missingIn(array $record): array {
 		$missing = [];
 		foreach (self::MANDATORY as $field) {
-			$value = ($record[$field] ?? null);
-			if ((is_string($value) === false && is_int($value) === false && is_float($value) === false) || trim((string) $value) === '') {
+			if ($this->isFilled(value: ($record[$field] ?? null)) === false) {
 				$missing[] = $field;
 			}
 		}
 
 		return $missing;
 
-	}//end of()
+	}//end missingIn()
+
+	/**
+	 * Whether a field value counts as filled: a string or number that is not only whitespace.
+	 *
+	 * @param mixed $value The field value.
+	 *
+	 * @return bool True when filled.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-every-publication-record-says-which-diwoo-fields-it-misses-req-wmw-001
+	 */
+	private function isFilled(mixed $value): bool {
+		return is_scalar($value) === true && is_bool($value) === false && trim((string) $value) !== '';
+
+	}//end isFilled()
 
 	/**
 	 * The record with its calculated missing list.
@@ -81,7 +94,7 @@ class DiwooMissingFields {
 	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-every-publication-record-says-which-diwoo-fields-it-misses-req-wmw-001
 	 */
 	public function annotate(array $record): array {
-		$record[self::FIELD] = $this->of(record: $record);
+		$record[self::FIELD] = $this->missingIn(record: $record);
 
 		return $record;
 

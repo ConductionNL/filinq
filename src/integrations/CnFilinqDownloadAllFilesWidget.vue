@@ -18,10 +18,16 @@
 		<div v-else class="filinq-archive-leaf__body">
 			<p>
 				{{
-					n('filinq', '{count} file, {size} MB', '{count} files, {size} MB', preflight.files, {
-						count: preflight.files,
-						size: size(preflight.bytes),
-					})
+					n(
+						'filinq',
+						'{count} file, {size} MB',
+						'{count} files, {size} MB',
+						preflight.files,
+						{
+							count: preflight.files,
+							size: size(preflight.bytes),
+						},
+					)
 				}}
 			</p>
 			<p

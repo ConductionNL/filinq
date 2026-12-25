@@ -26,8 +26,8 @@ namespace OCA\Filinq\BackgroundJob;
 
 use DateTime;
 use OCA\Filinq\Kernel\AppIdentity;
+use OCA\Filinq\Kernel\Contracts\IntegrityScanServiceInterface;
 use OCA\Filinq\Notification\IntegrityScanNotifier;
-use OCA\Filinq\Service\IntegrityScanService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IGroupManager;
@@ -56,7 +56,7 @@ class IntegrityScanJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory         $time          The clock the scheduler uses.
-	 * @param IntegrityScanService $scan          Runs and stores the scan.
+	 * @param IntegrityScanServiceInterface $scan          Runs and stores the scan.
 	 * @param IGroupManager        $groups        The administrators.
 	 * @param INotificationManager $notifications Tells them.
 	 * @param LoggerInterface      $logger        Records a failed run or notification.
@@ -65,7 +65,7 @@ class IntegrityScanJob extends TimedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly IntegrityScanService $scan,
+		private readonly IntegrityScanServiceInterface $scan,
 		private readonly IGroupManager $groups,
 		private readonly INotificationManager $notifications,
 		private readonly LoggerInterface $logger,
@@ -109,7 +109,7 @@ class IntegrityScanJob extends TimedJob {
 	 */
 	public function notifyAdministrators(array $run): int {
 		$counts = [];
-		foreach (IntegrityScanService::KINDS as $kind) {
+		foreach (IntegrityScanServiceInterface::KINDS as $kind) {
 			$counts[$kind] = (int) ($run[$kind] ?? 0);
 		}
 

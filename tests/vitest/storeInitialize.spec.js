@@ -16,10 +16,16 @@ const lib = vi.hoisted(() => ({
 	createObjectStore: null,
 	useObjectStore: null,
 }))
-const settings = vi.hoisted(() => ({ fetchSettings: null, adoptInitialSettings: null, useSettingsStore: null }))
+const settings = vi.hoisted(() => ({
+	fetchSettings: null,
+	adoptInitialSettings: null,
+	useSettingsStore: null,
+}))
 const made = vi.hoisted(() => [])
 
-vi.mock('@conduction/nextcloud-vue', () => ({ createObjectStore: (...args) => lib.createObjectStore(...args) }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	createObjectStore: (...args) => lib.createObjectStore(...args),
+}))
 vi.mock('../../src/pinia.js', () => ({ default: { id: 'filinq-pinia' } }))
 
 /**
@@ -28,20 +34,35 @@ vi.mock('../../src/pinia.js', () => ({ default: { id: 'filinq-pinia' } }))
  */
 function storeModule(name) {
 	const exportName = 'use' + name + 'Store'
-	return { [exportName]: (pinia) => { made.push([name, pinia]); return { name } } }
+	return {
+		[exportName]: (pinia) => {
+			made.push([name, pinia])
+			return { name }
+		},
+	}
 }
 
-vi.mock('../../src/store/modules/anonymization.js', () => storeModule('Anonymization'))
+vi.mock('../../src/store/modules/anonymization.js', () =>
+	storeModule('Anonymization'),
+)
 vi.mock('../../src/store/modules/consent.js', () => storeModule('Consent'))
-vi.mock('../../src/store/modules/customDictionary.js', () => storeModule('CustomDictionary'))
+vi.mock('../../src/store/modules/customDictionary.js', () =>
+	storeModule('CustomDictionary'),
+)
 vi.mock('../../src/store/modules/dossier.js', () => storeModule('Dossier'))
 vi.mock('../../src/store/modules/fileViewer.js', () => storeModule('FileViewer'))
-vi.mock('../../src/store/modules/folderAnonymization.js', () => storeModule('FolderAnonymization'))
+vi.mock('../../src/store/modules/folderAnonymization.js', () =>
+	storeModule('FolderAnonymization'),
+)
 vi.mock('../../src/store/modules/myDocuments.js', () => storeModule('MyDocuments'))
 vi.mock('../../src/store/modules/navigation.ts', () => storeModule('Navigation'))
 vi.mock('../../src/store/modules/prohibition.js', () => storeModule('Prohibition'))
-vi.mock('../../src/store/modules/standingConsent.js', () => storeModule('StandingConsent'))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: (...args) => settings.useSettingsStore(...args) }))
+vi.mock('../../src/store/modules/standingConsent.js', () =>
+	storeModule('StandingConsent'),
+)
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: (...args) => settings.useSettingsStore(...args),
+}))
 
 beforeEach(() => {
 	vi.resetModules()
@@ -81,22 +102,36 @@ describe('the store barrel', () => {
 			['CustomDictionary', { id: 'filinq-pinia' }],
 			['Dossier', { id: 'filinq-pinia' }],
 		])
-		expect([store.navigationStore, store.dossierStore, store.customDictionaryStore]).toEqual([{ name: 'Navigation' }, { name: 'Dossier' }, { name: 'CustomDictionary' }])
+		expect([
+			store.navigationStore,
+			store.dossierStore,
+			store.customDictionaryStore,
+		]).toEqual([
+			{ name: 'Navigation' },
+			{ name: 'Dossier' },
+			{ name: 'CustomDictionary' },
+		])
 		expect(typeof store.useSettingsStore).toBe('function')
 	})
 
 	it('fetches the settings, then configures OpenRegister and registers the seven object types', async () => {
 		const order = []
-		settings.fetchSettings = vi.fn(async () => { order.push('fetchSettings') })
+		settings.fetchSettings = vi.fn(async () => {
+			order.push('fetchSettings')
+		})
 		lib.objectStore.configure = vi.fn(() => order.push('configure'))
 		const { initializeStores } = await barrel()
 
 		await expect(initializeStores()).resolves.toBe(lib.objectStore)
 
 		expect(lib.useObjectStore).toHaveBeenCalledWith({ id: 'filinq-pinia' })
-		expect(settings.useSettingsStore).toHaveBeenCalledWith({ id: 'filinq-pinia' })
+		expect(settings.useSettingsStore).toHaveBeenCalledWith({
+			id: 'filinq-pinia',
+		})
 		expect(order).toEqual(['fetchSettings', 'configure'])
-		expect(lib.objectStore.configure).toHaveBeenCalledWith({ baseUrl: '/index.php/apps/openregister/api/objects' })
+		expect(lib.objectStore.configure).toHaveBeenCalledWith({
+			baseUrl: '/index.php/apps/openregister/api/objects',
+		})
 		expect(lib.objectStore.registerObjectType.mock.calls).toEqual([
 			['consent', 'publicationConsent', 'consent'],
 			['signing-request', 'signingRequest', 'signing'],
@@ -131,7 +166,10 @@ describe('the store barrel', () => {
 	})
 
 	it('stays uninitialised when the settings fetch fails, so the next call tries again', async () => {
-		settings.fetchSettings = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce()
+		settings.fetchSettings = vi
+			.fn()
+			.mockRejectedValueOnce(new Error('offline'))
+			.mockResolvedValueOnce()
 		const { initializeStores } = await barrel()
 		await expect(initializeStores()).rejects.toThrow('offline')
 		expect(lib.objectStore.configure).not.toHaveBeenCalled()

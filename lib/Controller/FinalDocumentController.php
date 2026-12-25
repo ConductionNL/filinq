@@ -96,6 +96,10 @@ class FinalDocumentController extends Controller {
 		}
 
 		try {
+			// A file the caller cannot read answers "Document not found", like every other
+			// route here: the final state carries the reason, the actor and the checksum.
+			$this->finalDocuments->resolveFile(fileId: $fileId);
+
 			$chain = $this->changes->corrections->chainFor(fileId: $fileId);
 			$version = $chain['version'];
 

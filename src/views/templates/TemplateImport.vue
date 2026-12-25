@@ -19,19 +19,36 @@ SPDX-License-Identifier: EUPL-1.2
 		<section class="template-import__section">
 			<h3>{{ t('filinq', 'A whole collection') }}</h3>
 			<p class="template-import__help">
-				{{ t('filinq', 'A ZIP file, or a folder in your files, of DOCX and ODT templates. Text files in a folder named fragments become text fragments. The first folder of a template becomes its category.') }}
+				{{
+					t(
+						'filinq',
+						'A ZIP file, or a folder in your files, of DOCX and ODT templates. Text files in a folder named fragments become text fragments. The first folder of a template becomes its category.',
+					)
+				}}
 			</p>
 			<form class="template-import__form" @submit.prevent="start">
-				<label for="template-import-zip">{{ t('filinq', 'ZIP file') }}</label>
+				<label for="template-import-zip">{{
+					t('filinq', 'ZIP file')
+				}}</label>
 				<input
 					id="template-import-zip"
 					type="file"
 					accept=".zip"
-					@change="pick">
-				<NcTextField v-model="fields.path" :label="t('filinq', 'Or a folder in your files')" placeholder="Sjablonen/Huisstijl" />
-				<NcTextField v-model="fields.namespace" :label="t('filinq', 'Namespace')" required />
-				<NcTextField v-model="fields.boundRegister" :label="t('filinq', 'Register to check the tags against')" />
-				<NcTextField v-model="fields.boundSchema" :label="t('filinq', 'Schema to check the tags against')" />
+					@change="pick" />
+				<NcTextField
+					v-model="fields.path"
+					:label="t('filinq', 'Or a folder in your files')"
+					placeholder="Sjablonen/Huisstijl" />
+				<NcTextField
+					v-model="fields.namespace"
+					:label="t('filinq', 'Namespace')"
+					required />
+				<NcTextField
+					v-model="fields.boundRegister"
+					:label="t('filinq', 'Register to check the tags against')" />
+				<NcTextField
+					v-model="fields.boundSchema"
+					:label="t('filinq', 'Schema to check the tags against')" />
 				<NcButton
 					type="submit"
 					variant="primary"
@@ -47,8 +64,24 @@ SPDX-License-Identifier: EUPL-1.2
 		<section v-if="job" class="template-import__section" aria-live="polite">
 			<h3>{{ t('filinq', 'Progress') }}</h3>
 			<p>
-				{{ n('filinq', '{imported} imported, {failed} failed, {skipped} skipped of {total} file', '{imported} imported, {failed} failed, {skipped} skipped of {total} files', job.totalFiles || 0, { imported: job.imported || 0, failed: job.failed || 0, skipped: job.skipped || 0, total: job.totalFiles || 0 }) }}
-				<NcLoadingIcon v-if="running" :size="20" class="template-import__spinner" />
+				{{
+					n(
+						'filinq',
+						'{imported} imported, {failed} failed, {skipped} skipped of {total} file',
+						'{imported} imported, {failed} failed, {skipped} skipped of {total} files',
+						job.totalFiles || 0,
+						{
+							imported: job.imported || 0,
+							failed: job.failed || 0,
+							skipped: job.skipped || 0,
+							total: job.totalFiles || 0,
+						},
+					)
+				}}
+				<NcLoadingIcon
+					v-if="running"
+					:size="20"
+					class="template-import__spinner" />
 			</p>
 			<table v-if="report.length > 0" class="template-import__report">
 				<thead>
@@ -75,7 +108,9 @@ SPDX-License-Identifier: EUPL-1.2
 						<td>
 							<template v-if="(row.unknown || []).length > 0">
 								{{ row.unknown.join(', ') }}
-								<NcButton variant="tertiary" @click="openMapping(row)">
+								<NcButton
+									variant="tertiary"
+									@click="openMapping(row)">
 									{{ t('filinq', 'Map tags') }}
 								</NcButton>
 							</template>
@@ -86,7 +121,13 @@ SPDX-License-Identifier: EUPL-1.2
 		</section>
 
 		<section v-if="mapping" class="template-import__section">
-			<h3>{{ t('filinq', 'Map the unknown tags of {file}', { file: mapping.file }) }}</h3>
+			<h3>
+				{{
+					t('filinq', 'Map the unknown tags of {file}', {
+						file: mapping.file,
+					})
+				}}
+			</h3>
 			<FieldMapEditor :template="mapping.template" @saved="mappingSaved" />
 		</section>
 
@@ -103,7 +144,11 @@ import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import FieldMapEditor from '../../components/templates/FieldMapEditor.vue'
 import OfficeTemplateUploadModal from '../../modals/OfficeTemplateUploadModal.vue'
-import { fetchImport, FINISHED_IMPORT, startImport } from '../../services/officeTemplates.js'
+import {
+	fetchImport,
+	FINISHED_IMPORT,
+	startImport,
+} from '../../services/officeTemplates.js'
 
 /**
  * How long to wait between two progress checks, in milliseconds.
@@ -112,11 +157,25 @@ const POLL_MS = 2000
 
 export default {
 	name: 'TemplateImport',
-	components: { FieldMapEditor, NcButton, NcLoadingIcon, NcNoteCard, NcTextField, OfficeTemplateUploadModal },
+	components: {
+		FieldMapEditor,
+		NcButton,
+		NcLoadingIcon,
+		NcNoteCard,
+		NcTextField,
+		OfficeTemplateUploadModal,
+	},
+
 	data() {
 		return {
 			file: null,
-			fields: { path: '', namespace: 'filinq', boundRegister: '', boundSchema: '' },
+			fields: {
+				path: '',
+				namespace: 'filinq',
+				boundRegister: '',
+				boundSchema: '',
+			},
+
 			job: null,
 			running: false,
 			error: '',
@@ -164,7 +223,9 @@ export default {
 			if (row.status === 'skipped') {
 				return t('filinq', 'Skipped')
 			}
-			return row.kind === 'fragment' ? t('filinq', 'Text fragment') : t('filinq', 'Template')
+			return row.kind === 'fragment'
+				? t('filinq', 'Text fragment')
+				: t('filinq', 'Template')
 		},
 
 		/**
@@ -181,7 +242,8 @@ export default {
 			}
 			const result = await startImport(this.file, fields)
 			if (!result.ok) {
-				this.error = result.error || t('filinq', 'The import could not be started.')
+				this.error =
+					result.error || t('filinq', 'The import could not be started.')
 				return
 			}
 			this.job = result.data
@@ -202,7 +264,12 @@ export default {
 			if (!result.ok || FINISHED_IMPORT.includes(this.job.status)) {
 				this.running = false
 				if (!result.ok) {
-					this.error = result.error || t('filinq', 'The progress of the import could not be read.')
+					this.error =
+						result.error
+						|| t(
+							'filinq',
+							'The progress of the import could not be read.',
+						)
 				}
 				return
 			}
@@ -217,7 +284,11 @@ export default {
 		openMapping(row) {
 			this.mapping = {
 				file: row.file,
-				template: { id: row.id, tagReport: { unknown: row.unknown || [] }, fieldMap: row.fieldMap || {} },
+				template: {
+					id: row.id,
+					tagReport: { unknown: row.unknown || [] },
+					fieldMap: row.fieldMap || {},
+				},
 			}
 		},
 

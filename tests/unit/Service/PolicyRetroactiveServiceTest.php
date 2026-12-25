@@ -179,6 +179,10 @@ class PolicyRetroactiveServiceTest extends TestCase {
 	public function testRuleRemovalOnlyInvalidatesCache(): void {
 		$this->mockPolicyMatcher->expects($this->once())->method('invalidateCache');
 		$this->mockObjectService->expects($this->never())->method('searchObjectsBySlug');
+		// Removing a prohibition must not rewrite or delete any consent record.
+		foreach (['saveObject', 'saveObjects', 'updateObject', 'deleteObject', 'deleteObjects'] as $write) {
+			$this->mockObjectService->expects($this->never())->method($write);
+		}
 
 		$this->makeService()->applyRuleRemoval();
 

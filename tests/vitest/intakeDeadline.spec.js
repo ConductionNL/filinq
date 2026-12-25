@@ -18,7 +18,8 @@ import {
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
-	translatePlural: (app, singular, plural, count) => (count === 1 ? singular : plural).replace('%n', String(count)),
+	translatePlural: (app, singular, plural, count) =>
+		(count === 1 ? singular : plural).replace('%n', String(count)),
 }))
 
 describe('workingDaysLeft', () => {

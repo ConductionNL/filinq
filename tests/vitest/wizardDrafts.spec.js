@@ -25,7 +25,13 @@ const WIZARD = vi.hoisted(() => ({
 		{ key: 'naam', label: 'Naam', type: 'text', required: true },
 		{ key: 'adres', label: 'Adres', type: 'text', required: true },
 		{ key: 'datum', label: 'Datum', type: 'date', required: true },
-		{ key: 'besluit', label: 'Besluit', type: 'choice', required: true, choices: [{ value: 'toe', label: 'Toegekend' }] },
+		{
+			key: 'besluit',
+			label: 'Besluit',
+			type: 'choice',
+			required: true,
+			choices: [{ value: 'toe', label: 'Toegekend' }],
+		},
 		{ key: 'toelichting', label: 'Toelichting', type: 'text', required: false },
 	],
 }))
@@ -40,10 +46,12 @@ vi.mock('../../src/pinia.js', () => ({ default: {} }))
 vi.mock('../../src/store/store.js', () => ({ useObjectStore: () => ({}) }))
 vi.mock('../../src/services/drafts.js', async (original) => {
 	const real = await original()
-	const record = (name) => async (...args) => {
-		world.calls.push([name, ...args])
-		return world.answers[name] ?? { ok: true, data: {} }
-	}
+	const record =
+		(name) =>
+		async (...args) => {
+			world.calls.push([name, ...args])
+			return world.answers[name] ?? { ok: true, data: {} }
+		}
 	return {
 		...real,
 		createDraft: record('createDraft'),
@@ -61,7 +69,11 @@ vi.mock('../../src/services/wizard.js', async (original) => {
 			world.calls.push(['prefillWizard'])
 			return { ok: false }
 		},
-		generateWithWizard: async () => ({ ok: true, data: { size: 1 }, filename: 'besluit.pdf' }),
+		generateWithWizard: async () => ({
+			ok: true,
+			data: { size: 1 },
+			filename: 'besluit.pdf',
+		}),
 	}
 })
 
@@ -91,45 +103,89 @@ beforeEach(() => {
 
 describe('the wizard and its drafts', () => {
 	it('saves the answers so far and the step, then goes to Drafts', async () => {
-		world.answers.saveWizardDraft = { ok: true, data: { id: 'd2', stage: 'answering' } }
+		world.answers.saveWizardDraft = {
+			ok: true,
+			data: { id: 'd2', stage: 'answering' },
+		}
 		const vm = await runner()
-		vm.answers = { naam: 'Jan Jansen', adres: 'Dorpsstraat 1', datum: '2026-11-01' }
+		vm.answers = {
+			naam: 'Jan Jansen',
+			adres: 'Dorpsstraat 1',
+			datum: '2026-11-01',
+		}
 		vm.step = 3
 
 		await vm.saveForLater()
 
-		expect(world.calls.at(-1)).toEqual(['saveWizardDraft', {
-			draft: null,
-			templateId: 't1',
-			templateName: 'Besluit op aanvraag',
-			wizard: WIZARD,
-			answers: { naam: 'Jan Jansen', adres: 'Dorpsstraat 1', datum: '2026-11-01' },
-			step: 3,
-			format: 'pdf',
-		}])
+		expect(world.calls.at(-1)).toEqual([
+			'saveWizardDraft',
+			{
+				draft: null,
+				templateId: 't1',
+				templateName: 'Besluit op aanvraag',
+				wizard: WIZARD,
+				answers: {
+					naam: 'Jan Jansen',
+					adres: 'Dorpsstraat 1',
+					datum: '2026-11-01',
+				},
+				step: 3,
+				format: 'pdf',
+			},
+		])
 		expect(vm.draft).toEqual({ id: 'd2', stage: 'answering' })
 		expect(vm.$pushed).toEqual([{ name: 'Drafts' }])
 	})
 
 	it('continues a saved run at question four with the first three answers, without prefilling', async () => {
-		world.answers.loadDraft = { ok: true, data: { id: 'd2', stage: 'answering', wizardAnswers: { naam: 'Jan Jansen', adres: 'Dorpsstraat 1', datum: '2026-11-01' }, wizardStep: 3, format: 'odf' } }
+		world.answers.loadDraft = {
+			ok: true,
+			data: {
+				id: 'd2',
+				stage: 'answering',
+				wizardAnswers: {
+					naam: 'Jan Jansen',
+					adres: 'Dorpsstraat 1',
+					datum: '2026-11-01',
+				},
+				wizardStep: 3,
+				format: 'odf',
+			},
+		}
 
-		const vm = await runner({ draft: 'd2', register: 'brp', schema: 'persoon', objectId: 'p1' })
+		const vm = await runner({
+			draft: 'd2',
+			register: 'brp',
+			schema: 'persoon',
+			objectId: 'p1',
+		})
 
 		expect(world.calls).toEqual([['loadDraft', 'd2']])
 		expect(vm.step).toBe(3)
 		expect(vm.current.key).toBe('besluit')
-		expect(vm.answers).toEqual({ naam: 'Jan Jansen', adres: 'Dorpsstraat 1', datum: '2026-11-01' })
+		expect(vm.answers).toEqual({
+			naam: 'Jan Jansen',
+			adres: 'Dorpsstraat 1',
+			datum: '2026-11-01',
+		})
 		expect(vm.format).toBe('odf')
 	})
 
 	it('saves a resumed run onto its own draft', async () => {
-		world.answers.loadDraft = { ok: true, data: { id: 'd2', stage: 'answering', wizardAnswers: {}, wizardStep: 0 } }
+		world.answers.loadDraft = {
+			ok: true,
+			data: { id: 'd2', stage: 'answering', wizardAnswers: {}, wizardStep: 0 },
+		}
 		const vm = await runner({ draft: 'd2' })
 
 		await vm.saveForLater()
 
-		expect(world.calls.at(-1)[1].draft).toEqual({ id: 'd2', stage: 'answering', wizardAnswers: {}, wizardStep: 0 })
+		expect(world.calls.at(-1)[1].draft).toEqual({
+			id: 'd2',
+			stage: 'answering',
+			wizardAnswers: {},
+			wizardStep: 0,
+		})
 	})
 
 	it('starts afresh when the saved run is gone or no longer being answered', async () => {
@@ -138,12 +194,33 @@ describe('the wizard and its drafts', () => {
 
 		expect(vm.draft).toBeNull()
 		expect(vm.step).toBe(0)
-		expect(world.toasts).toEqual([['error', 'The saved answers could not be found. The wizard starts again.']])
+		expect(world.toasts).toEqual([
+			[
+				'error',
+				'The saved answers could not be found. The wizard starts again.',
+			],
+		])
 	})
 
 	it('opens the answers for editing as a wizard draft and drops the saved run', async () => {
-		world.answers.loadDraft = { ok: true, data: { id: 'd2', stage: 'answering', wizardAnswers: { naam: 'Jan', adres: 'X', datum: '2026-11-01', besluit: 'toe' }, wizardStep: 4 } }
-		world.answers.createDraft = { ok: true, data: { id: 'd3', stage: 'editing' } }
+		world.answers.loadDraft = {
+			ok: true,
+			data: {
+				id: 'd2',
+				stage: 'answering',
+				wizardAnswers: {
+					naam: 'Jan',
+					adres: 'X',
+					datum: '2026-11-01',
+					besluit: 'toe',
+				},
+				wizardStep: 4,
+			},
+		}
+		world.answers.createDraft = {
+			ok: true,
+			data: { id: 'd3', stage: 'editing' },
+		}
 		const vm = await runner({ draft: 'd2' })
 
 		await vm.openForEditing()
@@ -152,25 +229,46 @@ describe('the wizard and its drafts', () => {
 		expect(request.templateId).toBe('t1')
 		expect(request.origin).toBe('wizard')
 		expect(request.options.format).toBe('pdf')
-		expect(request.options.wizardContext).toEqual({ wizardId: 'w1', wizardVersion: '2', answers: { naam: 'Jan', adres: 'X', datum: '2026-11-01', besluit: 'toe' }, step: 4 })
+		expect(request.options.wizardContext).toEqual({
+			wizardId: 'w1',
+			wizardVersion: '2',
+			answers: {
+				naam: 'Jan',
+				adres: 'X',
+				datum: '2026-11-01',
+				besluit: 'toe',
+			},
+			step: 4,
+		})
 		expect(world.calls.at(-1)).toEqual(['discardDraft', 'd2'])
 		expect(vm.$pushed).toEqual([{ name: 'DraftEditor', params: { id: 'd3' } }])
 	})
 
 	it('keeps the saved run when the draft could not be opened', async () => {
-		world.answers.loadDraft = { ok: true, data: { id: 'd2', stage: 'answering', wizardAnswers: {}, wizardStep: 0 } }
+		world.answers.loadDraft = {
+			ok: true,
+			data: { id: 'd2', stage: 'answering', wizardAnswers: {}, wizardStep: 0 },
+		}
 		world.answers.createDraft = { ok: false, status: 409 }
 		const vm = await runner({ draft: 'd2' })
 
 		await vm.openForEditing()
 
 		expect(world.calls.map(([name]) => name)).not.toContain('discardDraft')
-		expect(world.toasts).toEqual([['error', 'This template has a plain-language version. Generate it directly.']])
+		expect(world.toasts).toEqual([
+			[
+				'error',
+				'This template has a plain-language version. Generate it directly.',
+			],
+		])
 		expect(vm.$pushed).toEqual([])
 	})
 
 	it('drops the saved run once the document was generated directly', async () => {
-		world.answers.loadDraft = { ok: true, data: { id: 'd2', stage: 'answering', wizardAnswers: {}, wizardStep: 0 } }
+		world.answers.loadDraft = {
+			ok: true,
+			data: { id: 'd2', stage: 'answering', wizardAnswers: {}, wizardStep: 0 },
+		}
 		const vm = await runner({ draft: 'd2' })
 
 		await vm.generate()

@@ -337,7 +337,9 @@ export default {
 				:inputLabel="t('filinq', 'Legal bases (grondslagen)')"
 				:placeholder="t('filinq', 'Pick grondslagen…')"
 				data-testid="policy-rule-bases"
-				@update:modelValue="form.bases = Array.isArray($event) ? $event : []" />
+				@update:modelValue="
+					form.bases = Array.isArray($event) ? $event : []
+				" />
 			<NcCheckboxRadioSwitch v-model="form.active" type="switch">
 				{{ t('filinq', 'Active') }}
 			</NcCheckboxRadioSwitch>

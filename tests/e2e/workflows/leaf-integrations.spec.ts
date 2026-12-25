@@ -159,7 +159,11 @@ test.describe('Leaf integrations', () => {
 		// counts as rendered when it is attached and its main region shows.
 		const rendered = async () => {
 			await expect(page.locator('#filinq-app')).toBeAttached()
-			await expect(page.locator('main, #app-content, .app-content, #content-vue').first()).toBeVisible()
+			await expect(
+				page
+					.locator('main, #app-content, .app-content, #content-vue')
+					.first(),
+			).toBeVisible()
 		}
 
 		await page.goto('/index.php/apps/filinq/signing-requests')

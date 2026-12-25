@@ -10,7 +10,12 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const axios = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }))
+const axios = vi.hoisted(() => ({
+	get: vi.fn(),
+	post: vi.fn(),
+	put: vi.fn(),
+	delete: vi.fn(),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
 
 /**
@@ -43,7 +48,11 @@ const base = '/index.php/apps/filinq/api/signing'
 describe('signing store', () => {
 	it('splits the requests into pending and completed', () => {
 		const store = useSigningStore()
-		store.signingRequests = [{ id: 1, status: 'PENDING' }, { id: 2, status: 'COMPLETED' }, { id: 3, status: 'DECLINED' }]
+		store.signingRequests = [
+			{ id: 1, status: 'PENDING' },
+			{ id: 2, status: 'COMPLETED' },
+			{ id: 3, status: 'DECLINED' },
+		]
 
 		expect(store.pendingRequests.map((r) => r.id)).toEqual([1])
 		expect(store.completedRequests.map((r) => r.id)).toEqual([2])
@@ -51,15 +60,22 @@ describe('signing store', () => {
 
 	it('loads the requests and one request, keeping the transport message on failure', async () => {
 		const store = useSigningStore()
-		axios.get.mockResolvedValueOnce({ data: [{ id: 1 }] }).mockResolvedValueOnce({ data: { id: 1 } })
+		axios.get
+			.mockResolvedValueOnce({ data: [{ id: 1 }] })
+			.mockResolvedValueOnce({ data: { id: 1 } })
 
 		await store.fetchSigningRequests()
 		expect(store.signingRequests).toEqual([{ id: 1 }])
 		expect(await store.fetchSigningRequest(1)).toEqual({ id: 1 })
 		expect(store.signingRequest).toEqual({ id: 1 })
-		expect(axios.get.mock.calls.map((c) => c[0])).toEqual([`${base}/requests`, `${base}/requests/1`])
+		expect(axios.get.mock.calls.map((c) => c[0])).toEqual([
+			`${base}/requests`,
+			`${base}/requests/1`,
+		])
 
-		axios.get.mockRejectedValueOnce(httpError('Network Error')).mockRejectedValueOnce(httpError('404'))
+		axios.get
+			.mockRejectedValueOnce(httpError('Network Error'))
+			.mockRejectedValueOnce(httpError('404'))
 		await store.fetchSigningRequests()
 		expect(store.error).toBe('Network Error')
 		expect(await store.fetchSigningRequest(9)).toBeNull()
@@ -84,11 +100,15 @@ describe('signing store', () => {
 		const store = useSigningStore()
 		axios.post.mockResolvedValueOnce({ data: { signed: true } })
 		expect(await store.signDocument('r1', 's1')).toEqual({ signed: true })
-		expect(axios.post).toHaveBeenCalledWith(`${base}/requests/r1/sign`, { signerId: 's1' })
+		expect(axios.post).toHaveBeenCalledWith(`${base}/requests/r1/sign`, {
+			signerId: 's1',
+		})
 		expect(store.stepUp).toBeNull()
 
 		const refused = httpError('Request failed')
-		refused.response = { data: { stepUp: { required: true, requiredAssurance: 'high' } } }
+		refused.response = {
+			data: { stepUp: { required: true, requiredAssurance: 'high' } },
+		}
 		axios.post.mockRejectedValueOnce(refused)
 		expect(await store.signDocument('r1', 's1')).toBeNull()
 		expect(store.error).toBe('Request failed')
@@ -105,21 +125,32 @@ describe('signing store', () => {
 
 	it('declines with a reason, cancels, and bulk signs', async () => {
 		const store = useSigningStore()
-		axios.post.mockResolvedValueOnce({ data: { declined: true } }).mockResolvedValueOnce({ data: { signed: 2 } })
+		axios.post
+			.mockResolvedValueOnce({ data: { declined: true } })
+			.mockResolvedValueOnce({ data: { signed: 2 } })
 		axios.delete.mockResolvedValueOnce({})
 
-		expect(await store.declineRequest('r1', 's1', 'wrong file')).toEqual({ declined: true })
-		expect(axios.post).toHaveBeenCalledWith(`${base}/requests/r1/decline`, { signerId: 's1', reason: 'wrong file' })
+		expect(await store.declineRequest('r1', 's1', 'wrong file')).toEqual({
+			declined: true,
+		})
+		expect(axios.post).toHaveBeenCalledWith(`${base}/requests/r1/decline`, {
+			signerId: 's1',
+			reason: 'wrong file',
+		})
 		await store.cancelRequest('r1')
 		expect(axios.delete).toHaveBeenCalledWith(`${base}/requests/r1`)
 		expect(await store.bulkSign(['r1', 'r2'])).toEqual({ signed: 2 })
-		expect(axios.post).toHaveBeenLastCalledWith(`${base}/bulk`, { requestIds: ['r1', 'r2'] })
+		expect(axios.post).toHaveBeenLastCalledWith(`${base}/bulk`, {
+			requestIds: ['r1', 'r2'],
+		})
 		expect(store.error).toBeNull()
 	})
 
 	it('records failed declines, cancels and bulk signs', async () => {
 		const store = useSigningStore()
-		axios.post.mockRejectedValueOnce(httpError('decline failed')).mockRejectedValueOnce(httpError('bulk failed'))
+		axios.post
+			.mockRejectedValueOnce(httpError('decline failed'))
+			.mockRejectedValueOnce(httpError('bulk failed'))
 		axios.delete.mockRejectedValueOnce(httpError('cancel failed'))
 
 		expect(await store.declineRequest('r1', 's1', 'x')).toBeNull()
@@ -133,15 +164,22 @@ describe('signing store', () => {
 
 	it('verifies a document and reads the audit trail, answering null and none on failure', async () => {
 		const store = useSigningStore()
-		axios.get.mockResolvedValueOnce({ data: { valid: true } }).mockResolvedValueOnce({ data: [{ event: 'signed' }] })
+		axios.get
+			.mockResolvedValueOnce({ data: { valid: true } })
+			.mockResolvedValueOnce({ data: [{ event: 'signed' }] })
 
 		expect(await store.verifyDocument(42)).toEqual({ valid: true })
 		expect(store.verificationResult).toEqual({ valid: true })
 		expect(await store.fetchAuditTrail('r1')).toEqual([{ event: 'signed' }])
 		expect(store.auditTrail).toEqual([{ event: 'signed' }])
-		expect(axios.get.mock.calls.map((c) => c[0])).toEqual([`${base}/verify/42`, `${base}/requests/r1/audit`])
+		expect(axios.get.mock.calls.map((c) => c[0])).toEqual([
+			`${base}/verify/42`,
+			`${base}/requests/r1/audit`,
+		])
 
-		axios.get.mockRejectedValueOnce(httpError('verify failed')).mockRejectedValueOnce(httpError('audit failed'))
+		axios.get
+			.mockRejectedValueOnce(httpError('verify failed'))
+			.mockRejectedValueOnce(httpError('audit failed'))
 		expect(await store.verifyDocument(42)).toBeNull()
 		expect(store.error).toBe('verify failed')
 		expect(await store.fetchAuditTrail('r1')).toEqual([])

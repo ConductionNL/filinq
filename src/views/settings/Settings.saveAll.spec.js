@@ -46,7 +46,9 @@ jest.mock('../../services/conformance.js', () => ({
  * @return {object} The JSON body sent to api/settings.
  */
 function savedPayload(state) {
-	const fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }))
+	const fetch = jest.fn(() =>
+		Promise.resolve({ ok: true, json: () => Promise.resolve({}) }),
+	)
 	global.fetch = fetch
 	const context = {
 		outputSubfolderError: null,
@@ -74,7 +76,10 @@ beforeEach(() => {
 test('a save before the bindings were read leaves them out', () => {
 	const payload = savedPayload({
 		bindingsLoaded: false,
-		sections: { publicationConsent: { selectedRegister: '', selectedSchema: '' }, template: { selectedRegister: '', selectedSchema: '' } },
+		sections: {
+			publicationConsent: { selectedRegister: '', selectedSchema: '' },
+			template: { selectedRegister: '', selectedSchema: '' },
+		},
 	})
 
 	expect(payload).not.toHaveProperty('publicationConsent_register')
@@ -86,7 +91,10 @@ test('a save after the bindings were read sends them, an emptied one as empty', 
 	const payload = savedPayload({
 		bindingsLoaded: true,
 		sections: {
-			publicationConsent: { selectedRegister: { value: '27' }, selectedSchema: { value: '43' } },
+			publicationConsent: {
+				selectedRegister: { value: '27' },
+				selectedSchema: { value: '43' },
+			},
 			template: { selectedRegister: '', selectedSchema: '' },
 		},
 	})

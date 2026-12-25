@@ -27,14 +27,10 @@ const LINT_MESSAGES = new Map([
  * @return {string} The sentence.
  */
 function imageMissingAlt(item) {
-	return t(
-		'filinq',
-		'Image {position} ({name}) has no alternative text.',
-		{
-			position: item.position,
-			name: item.text || '?',
-		},
-	)
+	return t('filinq', 'Image {position} ({name}) has no alternative text.', {
+		position: item.position,
+		name: item.text || '?',
+	})
 }
 
 /**

@@ -68,7 +68,7 @@ class PortalAddressTest extends TestCase {
 	 */
 	#[DataProvider('values')]
 	public function testKeepsOnlyAnAbsoluteHttpAddress(mixed $value, string $expected): void {
-		$this->assertSame(expected: $expected, actual: PortalAddress::of(value: $value));
+		$this->assertSame(expected: $expected, actual: (new PortalAddress())->absoluteOrEmpty(value: $value));
 
 	}//end testKeepsOnlyAnAbsoluteHttpAddress()
 }//end class

@@ -28,7 +28,7 @@ namespace OCA\Filinq\Controller;
 use InvalidArgumentException;
 use OCA\Filinq\Exception\OrganisationSettingsDeniedException;
 use OCA\Filinq\Kernel\AppIdentity;
-use OCA\Filinq\Service\OrganisationSettingsService;
+use OCA\Filinq\Kernel\Contracts\OrganisationSettingsServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -54,14 +54,14 @@ class OrganisationSettingsController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request  The request.
-	 * @param OrganisationSettingsService $settings The organisation settings.
+	 * @param OrganisationSettingsServiceInterface $settings The organisation settings.
 	 * @param LoggerInterface             $logger   Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly OrganisationSettingsService $settings,
+		private readonly OrganisationSettingsServiceInterface $settings,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

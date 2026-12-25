@@ -99,6 +99,8 @@ The system SHALL allow users to toggle individual entities on/off via the fronte
 The system SHALL support a configurable confidence threshold. The `GET /api/anonymization/batch/{batchId}/entities` endpoint SHALL accept an optional `minConfidence` query parameter (float 0.0-1.0, default 0.0). Entities below the threshold SHALL have included=false and SHALL be visually flagged as "low confidence" in the frontend. This supports GDPR Article 5(1)(d) accuracy principle — avoiding false-positive anonymization.
 
 #### Scenario: Apply confidence threshold
+
+<!-- @e2e exclude covered by tests/unit/Service/EntityConsolidationServiceTest.php::testConsolidateEntitiesMergesAndSurvivesFailingHints (phpunit) — no rendered surface here; the test asserts an entity below the minimum confidence is not included even though the WOO profile says anonymise, and the one above it is -->
 - **WHEN** `GET /api/anonymization/batch/{batchId}/entities?minConfidence=0.7` is called
 - **THEN** entities with highestConfidence >= 0.7 have included=true (subject to WOO profile)
 - **AND** entities with highestConfidence < 0.7 have included=false regardless of WOO profile
@@ -116,11 +118,15 @@ The frontend entity review table SHALL support text search (filtering entities b
 - **AND** the filtered count is displayed (e.g., "3 of 45 entities")
 
 #### Scenario: Filter entities by type
+
+<!-- @e2e exclude covered by tests/vitest/EntityReviewTableFilters.spec.js::shows only the entities of the chosen type (vitest) — the table logic is asserted without a browser; the test asserts choosing PERSON leaves only PERSON entities in the visible list -->
 - **WHEN** a user selects "PERSON" from the type dropdown
 - **THEN** only entities with type "PERSON" are shown
 - **AND** the filtered count updates accordingly
 
 #### Scenario: Combined search and type filter
+
+<!-- @e2e exclude covered by tests/vitest/EntityReviewTableFilters.spec.js::combines the search text and the type, matching the value case-insensitively (vitest) — the table logic is asserted without a browser; the test asserts a search for Jan with the PERSON type leaves only PERSON values containing it -->
 - **WHEN** a user searches "Jan" AND selects type "PERSON"
 - **THEN** only PERSON entities whose value contains "Jan" are shown
 
@@ -146,6 +152,8 @@ The frontend SHALL display the entity review as a table with columns: checkbox (
 - **AND** a summary bar shows selected/total entity counts and file count
 
 #### Scenario: Sort entities by confidence
+
+<!-- @e2e exclude covered by tests/vitest/EntityReviewTableFilters.spec.js::sorts by confidence highest first, and the second click on the header reverses it (vitest) — the table logic is asserted without a browser; the test asserts the default order is highest confidence first and a click on the header reverses it -->
 - **WHEN** a user clicks the "Confidence" column header
 - **THEN** entities are sorted by confidence descending (highest first)
 - **AND** clicking again sorts ascending
@@ -173,6 +181,8 @@ The matcher consulted at this endpoint MUST be the same `PolicyMatchService` use
 
 #### Scenario: Highest-confidence reading is used across the batch
 
+<!-- @e2e exclude covered by tests/unit/Service/EntityConsolidationProhibitionTest.php::testTheHighestConfidenceAcrossTheFilesDecidesHighConfidence (phpunit) — no rendered surface; the test reads one entity at 0.78, 0.91 and 0.62 in three files against a 0.85 threshold and asserts highestConfidence 0.91, fileCount 3 and prohibitionMatch.highConfidence true -->
+
 - **GIVEN** an entity detected in three files within a batch at confidences 0.62, 0.78, 0.91
 - **AND** the entity matches a prohibition rule
 - **AND** the configured threshold is 0.85
@@ -187,6 +197,8 @@ The field is a hint for the review UI's grondslag picker. The actual `bases[]` c
 
 #### Scenario: Dossier-bound files inherit the dossier's bases
 
+<!-- @e2e exclude covered by tests/unit/Service/BasesResolverServiceTest.php::testDossierBoundBatchReturnsDossierBases and tests/unit/Service/EntityConsolidationProhibitionTest.php::testSuggestedBasesAttachedToEachEntity (phpunit) — no rendered surface here; the tests assert the resolver returns the dossier's two bases for a dossier-bound batch and every consolidated entity carries them -->
+
 - **GIVEN** a batch whose files all belong to a dossier with `bases: ["uuid-base-a", "uuid-base-b"]`
 - **WHEN** the consolidated-entities endpoint is called
 - **THEN** every entity entry has `suggestedBases: ["uuid-base-a", "uuid-base-b"]`
@@ -199,11 +211,15 @@ The field is a hint for the review UI's grondslag picker. The actual `bases[]` c
 
 #### Scenario: Dossier with empty bases yields empty suggestedBases
 
+<!-- @e2e exclude covered by tests/unit/Service/BasesResolverServiceTest.php::testEmptyDossierBasesReturnsEmptyArray (phpunit) — no rendered surface here; the test asserts a dossier with no bases resolves to an empty list -->
+
 - **GIVEN** a batch whose files belong to a dossier with `bases: []` (e.g. a draft dossier)
 - **WHEN** the endpoint is called
 - **THEN** every entity entry has `suggestedBases: []`
 
 #### Scenario: Files spread across dossiers — union of dossier bases
+
+<!-- @e2e exclude covered by tests/unit/Service/BasesResolverServiceTest.php::testMultiDossierUnionIsDeduplicatedAndComplete (phpunit) — no rendered surface here; the test asserts two dossiers with overlapping bases resolve to the deduplicated union A, B, C -->
 
 - **GIVEN** a batch whose files belong to two different dossiers, with bases `["A"]` and `["B", "C"]` respectively
 - **WHEN** the endpoint is called
@@ -231,6 +247,7 @@ entity with a `standingConsentMatch` MUST be pre-set `included: false`. The
 change MUST be additive.
 
 #### Scenario: A pre-change client keeps working
+
 
 - GIVEN a client that reads only the fields the endpoint returned before this change
 - WHEN the consolidated-entities endpoint is called

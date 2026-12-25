@@ -58,7 +58,9 @@ describe('wizard calls', () => {
 
 		const result = await wizard.loadTemplateWizard('tpl/1')
 
-		expect(calls).toEqual([['get', '/apps/filinq/api/templates/tpl%2F1/wizard', undefined]])
+		expect(calls).toEqual([
+			['get', '/apps/filinq/api/templates/tpl%2F1/wizard', undefined],
+		])
 		expect(result).toEqual({ ok: true, data: { wizard: { uuid: 'w1' } } })
 	})
 
@@ -75,7 +77,11 @@ describe('wizard calls', () => {
 		const result = await wizard.listWizardsFor('filinq', 'dossier')
 
 		expect(calls).toEqual([
-			['get', '/apps/filinq/api/wizards', { params: { register: 'filinq', schema: 'dossier' } }],
+			[
+				'get',
+				'/apps/filinq/api/wizards',
+				{ params: { register: 'filinq', schema: 'dossier' } },
+			],
 		])
 		expect(result.data.results).toEqual([{ uuid: 'w1' }])
 	})
@@ -94,13 +100,22 @@ describe('wizard calls', () => {
 	it('answers a refusal without a response as status 0 and no field errors', async () => {
 		reply = () => Promise.reject(new Error('offline'))
 
-		expect(await wizard.loadTemplateWizard('t')).toEqual({ ok: false, status: 0, error: '', errors: {} })
+		expect(await wizard.loadTemplateWizard('t')).toEqual({
+			ok: false,
+			status: 0,
+			error: '',
+			errors: {},
+		})
 	})
 
 	it('reads a generate refusal whose blob body is not JSON as empty', async () => {
 		reply = refuse(500, { text: () => Promise.resolve('<html>oops</html>') })
 
-		const result = await wizard.generateWithWizard('tpl-1', { questions: [] }, {})
+		const result = await wizard.generateWithWizard(
+			'tpl-1',
+			{ questions: [] },
+			{},
+		)
 
 		expect(result).toEqual({ ok: false, status: 500, error: '', errors: {} })
 	})
@@ -134,16 +149,39 @@ describe('formToQuestion optional fields', () => {
 
 	it('keeps register and schema for a register object, not mapsTo', () => {
 		expect(
-			wizard.formToQuestion({ ...base, type: 'registerObject', register: ' filinq ', schema: ' dossier ', mapsTo: 'a.b' }),
-		).toEqual({ key: 'k', label: 'L', type: 'registerObject', required: false, register: 'filinq', schema: 'dossier' })
+			wizard.formToQuestion({
+				...base,
+				type: 'registerObject',
+				register: ' filinq ',
+				schema: ' dossier ',
+				mapsTo: 'a.b',
+			}),
+		).toEqual({
+			key: 'k',
+			label: 'L',
+			type: 'registerObject',
+			required: false,
+			register: 'filinq',
+			schema: 'dossier',
+		})
 	})
 
 	it('keeps the value of a condition that compares, not of one that asks for an answer', () => {
 		expect(
-			wizard.formToQuestion({ ...base, conditionKey: 'q1', conditionOperator: 'notEquals', conditionValue: 'nee' }).condition,
+			wizard.formToQuestion({
+				...base,
+				conditionKey: 'q1',
+				conditionOperator: 'notEquals',
+				conditionValue: 'nee',
+			}).condition,
 		).toEqual({ questionKey: 'q1', operator: 'notEquals', value: 'nee' })
 		expect(
-			wizard.formToQuestion({ ...base, conditionKey: 'q1', conditionOperator: 'answered', conditionValue: 'x' }).condition,
+			wizard.formToQuestion({
+				...base,
+				conditionKey: 'q1',
+				conditionOperator: 'answered',
+				conditionValue: 'x',
+			}).condition,
 		).toEqual({ questionKey: 'q1', operator: 'answered' })
 	})
 })
@@ -152,19 +190,27 @@ describe('same-origin fetch helpers', () => {
 	it('fetches a URL as an array buffer', async () => {
 		reply = () => Promise.resolve({ data: 'buffer' })
 
-		expect(await files.fetchUrlAsArrayBuffer('/apps/filinq/eml/1')).toBe('buffer')
-		expect(calls).toEqual([['get', '/apps/filinq/eml/1', { responseType: 'arraybuffer' }]])
+		expect(await files.fetchUrlAsArrayBuffer('/apps/filinq/eml/1')).toBe(
+			'buffer',
+		)
+		expect(calls).toEqual([
+			['get', '/apps/filinq/eml/1', { responseType: 'arraybuffer' }],
+		])
 	})
 
 	it('fetches a URL as text', async () => {
 		reply = () => Promise.resolve({ data: 'hello' })
 
 		expect(await files.fetchUrlAsText('/apps/filinq/x.txt')).toBe('hello')
-		expect(calls).toEqual([['get', '/apps/filinq/x.txt', { responseType: 'text' }]])
+		expect(calls).toEqual([
+			['get', '/apps/filinq/x.txt', { responseType: 'text' }],
+		])
 	})
 
 	it('treats an empty path as the user root', () => {
-		expect(files.buildWebdavUrl('')).toBe('http://localhost/remote.php/dav/files/admin/')
+		expect(files.buildWebdavUrl('')).toBe(
+			'http://localhost/remote.php/dav/files/admin/',
+		)
 	})
 })
 
@@ -179,16 +225,25 @@ describe('todayIso', () => {
 
 describe('fetchValidatorStatus', () => {
 	it('answers booleans and the version', async () => {
-		reply = () => Promise.resolve({ data: { enabled: 1, available: 0, version: '1.24' } })
+		reply = () =>
+			Promise.resolve({ data: { enabled: 1, available: 0, version: '1.24' } })
 
-		expect(await fetchValidatorStatus()).toEqual({ enabled: true, available: false, version: '1.24' })
+		expect(await fetchValidatorStatus()).toEqual({
+			enabled: true,
+			available: false,
+			version: '1.24',
+		})
 		expect(calls[0][1]).toBe('/apps/filinq/api/validation/conformance-status')
 	})
 
 	it('answers an empty version when the server sends none', async () => {
 		reply = () => Promise.resolve({ data: {} })
 
-		expect(await fetchValidatorStatus()).toEqual({ enabled: false, available: false, version: '' })
+		expect(await fetchValidatorStatus()).toEqual({
+			enabled: false,
+			available: false,
+			version: '',
+		})
 	})
 })
 
@@ -207,6 +262,8 @@ describe('fetchEnvelope', () => {
 		reply = () => Promise.resolve({ data: { id: 'env-1', members: [] } })
 
 		expect(await fetchEnvelope('env-1')).toEqual({ id: 'env-1', members: [] })
-		expect(calls).toEqual([['get', '/apps/filinq/api/signing/envelopes/env-1', undefined]])
+		expect(calls).toEqual([
+			['get', '/apps/filinq/api/signing/envelopes/env-1', undefined],
+		])
 	})
 })

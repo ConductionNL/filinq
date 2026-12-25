@@ -59,7 +59,9 @@ const SETTINGS_API = '/index.php/apps/filinq/api/detection-provider/settings'
 const TEST_API = '/index.php/apps/filinq/api/detection-provider/test'
 
 /** Detection of one file; `force` re-runs it. */
-const extractApi = (fileId: number) => `/index.php/apps/filinq/api/anonymization/extract/${fileId}`
+function extractApi(fileId: number) {
+	return `/index.php/apps/filinq/api/anonymization/extract/${fileId}`
+}
 
 /** OpenRegister's organisations. */
 const ORGS_API = '/index.php/apps/openregister/api/organisations'
@@ -80,7 +82,8 @@ const UNREACHABLE = process.env.FILINQ_E2E_UNREACHABLE_HERMIQ ?? 'http://127.0.0
 const SECOND_ORG = process.env.FILINQ_E2E_SECOND_ORGANISATION ?? ''
 
 /** The server's fallback warning, English (DetectionProviderResolver). */
-const FALLBACK_WARNING = 'LLM detection unavailable. Fell back to the default detection'
+const FALLBACK_WARNING =
+	'LLM detection unavailable. Fell back to the default detection'
 
 /** What the settings endpoint answers. */
 interface DetectionSettings {
@@ -118,9 +121,15 @@ async function readSettings(request: APIRequestContext): Promise<DetectionSettin
  * @param data The fields to write.
  * @return The settings after the write.
  */
-async function writeSettings(request: APIRequestContext, data: Record<string, unknown>): Promise<DetectionSettings> {
+async function writeSettings(
+	request: APIRequestContext,
+	data: Record<string, unknown>,
+): Promise<DetectionSettings> {
 	const res = await request.put(SETTINGS_API, { headers: OCS, data })
-	expect(res.status(), `PUT ${SETTINGS_API} ${JSON.stringify(data)} -> ${await res.text().catch(() => '')}`).toBe(200)
+	expect(
+		res.status(),
+		`PUT ${SETTINGS_API} ${JSON.stringify(data)} -> ${await res.text().catch(() => '')}`,
+	).toBe(200)
 
 	return res.json()
 }
@@ -133,10 +142,21 @@ async function writeSettings(request: APIRequestContext, data: Record<string, un
  * @param organisations The organisations whose provider the test may have changed.
  * @return Resolves once restored.
  */
-async function restoreSettings(request: APIRequestContext, saved: DetectionSettings, organisations: string[]): Promise<void> {
-	await writeSettings(request, { endpoint: saved.endpoint, agentflow: saved.agentflow, requireLocal: saved.requireLocal })
+async function restoreSettings(
+	request: APIRequestContext,
+	saved: DetectionSettings,
+	organisations: string[],
+): Promise<void> {
+	await writeSettings(request, {
+		endpoint: saved.endpoint,
+		agentflow: saved.agentflow,
+		requireLocal: saved.requireLocal,
+	})
 	for (const organisation of organisations) {
-		await writeSettings(request, { organisation, provider: saved.providers[organisation] ?? 'default' })
+		await writeSettings(request, {
+			organisation,
+			provider: saved.providers[organisation] ?? 'default',
+		})
 	}
 }
 
@@ -146,7 +166,9 @@ async function restoreSettings(request: APIRequestContext, saved: DetectionSetti
  * @param request The authenticated request context.
  * @return The organisation uuids and the active uuid.
  */
-async function organisations(request: APIRequestContext): Promise<{ all: string[]; active: string }> {
+async function organisations(
+	request: APIRequestContext,
+): Promise<{ all: string[]; active: string }> {
 	const res = await request.get(ORGS_API, { headers: OCS })
 	expect(res.status(), `GET ${ORGS_API}`).toBe(200)
 	const body = await res.json()
@@ -167,7 +189,9 @@ async function organisations(request: APIRequestContext): Promise<{ all: string[
  * @return Resolves once switched.
  */
 async function setActive(request: APIRequestContext, uuid: string): Promise<void> {
-	const res = await request.post(`${ORGS_API}/${uuid}/set-active`, { headers: OCS })
+	const res = await request.post(`${ORGS_API}/${uuid}/set-active`, {
+		headers: OCS,
+	})
 	expect(res.ok(), `set-active ${uuid} -> ${res.status()}`).toBeTruthy()
 }
 
@@ -178,9 +202,17 @@ async function setActive(request: APIRequestContext, uuid: string): Promise<void
  * @param name The file name.
  * @return The file id.
  */
-async function seedDocument(request: APIRequestContext, name: string): Promise<number> {
+async function seedDocument(
+	request: APIRequestContext,
+	name: string,
+): Promise<number> {
 	const url = `/remote.php/dav/files/${USER}${DAV_DIR}/${encodeURIComponent(name)}`
-	await request.fetch(`/remote.php/dav/files/${USER}${DAV_DIR}`, { method: 'MKCOL', headers: OCS }).catch(() => null)
+	await request
+		.fetch(`/remote.php/dav/files/${USER}${DAV_DIR}`, {
+			method: 'MKCOL',
+			headers: OCS,
+		})
+		.catch(() => null)
 	const put = await request.put(url, {
 		headers: OCS,
 		data: `Notitie ${name}.\n\nNeem contact op met marieke.jansen@example.nl over het verzoek.\n`,
@@ -206,9 +238,18 @@ async function seedDocument(request: APIRequestContext, name: string): Promise<n
  * @param fileId The file.
  * @return The extract answer.
  */
-async function detect(request: APIRequestContext, fileId: number): Promise<Extraction> {
-	const res = await request.post(extractApi(fileId), { headers: OCS, data: { force: true } })
-	expect(res.status(), `extract ${fileId} -> ${await res.text().catch(() => '')}`).toBe(200)
+async function detect(
+	request: APIRequestContext,
+	fileId: number,
+): Promise<Extraction> {
+	const res = await request.post(extractApi(fileId), {
+		headers: OCS,
+		data: { force: true },
+	})
+	expect(
+		res.status(),
+		`extract ${fileId} -> ${await res.text().catch(() => '')}`,
+	).toBe(200)
 
 	return res.json()
 }
@@ -230,15 +271,22 @@ function entityKeys(extraction: Extraction): string[] {
  * @return Resolves once the section shows.
  */
 async function openDetectionSection(page: Page): Promise<void> {
-	await page.goto('/index.php/settings/admin/filinq#detection', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/settings/admin/filinq#detection', {
+		waitUntil: 'domcontentloaded',
+	})
 	await waitForNcContentReady(page)
-	await expect(page.getByRole('heading', { name: 'Entity detection provider' })).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByRole('heading', { name: 'Entity detection provider' }),
+	).toBeVisible({ timeout: 30_000 })
 }
 
 test.describe('the detection provider per organisation', () => {
 	test.setTimeout(240_000)
 
-	test('the admin sets the language model with a local endpoint, saves, and tests the connection', async ({ page, request }) => {
+	test('the admin sets the language model with a local endpoint, saves, and tests the connection', async ({
+		page,
+		request,
+	}) => {
 		const saved = await readSettings(request)
 		const { active } = await organisations(request)
 		const endpoint = LIVE_ENDPOINT !== '' ? LIVE_ENDPOINT : UNREACHABLE
@@ -247,30 +295,49 @@ test.describe('the detection provider per organisation', () => {
 			await openDetectionSection(page)
 
 			await page.getByTestId('detection-settings-provider').click()
-			await page.getByRole('option', { name: 'Local language model (Hermiq agentflow)' }).click()
+			await page
+				.getByRole('option', {
+					name: 'Local language model (Hermiq agentflow)',
+				})
+				.click()
 			await page.getByLabel('Hermiq endpoint').fill(endpoint)
 			await page.getByLabel('Agentflow').fill(LIVE_AGENTFLOW)
 
-			const savedAnswer = page.waitForResponse((r) => r.url().includes('/api/detection-provider/settings') && r.request().method() === 'PUT')
+			const savedAnswer = page.waitForResponse(
+				(r) =>
+					r.url().includes('/api/detection-provider/settings')
+					&& r.request().method() === 'PUT',
+			)
 			await page.getByTestId('detection-settings-save').click()
 			expect((await savedAnswer).status()).toBe(200)
-			await expect(page.getByText('Detection settings saved', { exact: true })).toBeVisible()
+			await expect(
+				page.getByText('Detection settings saved', { exact: true }),
+			).toBeVisible()
 
 			const stored = await readSettings(request)
-			expect(stored.providers[active], 'the active organisation now uses the language model').toBe('llm')
+			expect(
+				stored.providers[active],
+				'the active organisation now uses the language model',
+			).toBe('llm')
 			expect(stored.endpoint).toBe(endpoint)
 			expect(stored.agentflow).toBe(LIVE_AGENTFLOW)
 
-			const tested = page.waitForResponse((r) => r.url().includes('/api/detection-provider/test'))
+			const tested = page.waitForResponse((r) =>
+				r.url().includes('/api/detection-provider/test'),
+			)
 			await page.getByTestId('detection-settings-test').click()
 			const verdict = await (await tested).json()
 			const result = page.getByTestId('detection-settings-test-result')
 			if (LIVE_ENDPOINT !== '') {
 				expect(verdict.available, JSON.stringify(verdict)).toBe(true)
-				await expect(result).toContainText('The language model provider answers and can be used.')
+				await expect(result).toContainText(
+					'The language model provider answers and can be used.',
+				)
 			} else {
 				expect(verdict).toEqual({ available: false, reason: 'unreachable' })
-				await expect(result).toContainText('The endpoint did not answer. Check that Hermiq runs and the address is right.')
+				await expect(result).toContainText(
+					'The endpoint did not answer. Check that Hermiq runs and the address is right.',
+				)
 			}
 
 			// The API's own test answers the same as the button showed.
@@ -282,20 +349,33 @@ test.describe('the detection provider per organisation', () => {
 		}
 	})
 
-	test('with the endpoint unreachable, detection falls back to the default provider and the review warns', async ({ page, request }) => {
+	test('with the endpoint unreachable, detection falls back to the default provider and the review warns', async ({
+		page,
+		request,
+	}) => {
 		const saved = await readSettings(request)
 		const { active } = await organisations(request)
 		const base = `llm-fallback-e2e-${Date.now()}`
 		const fileId = await seedDocument(request, `${base}.txt`)
 
 		try {
-			await writeSettings(request, { endpoint: UNREACHABLE, agentflow: 'e2e-entities', requireLocal: true })
+			await writeSettings(request, {
+				endpoint: UNREACHABLE,
+				agentflow: 'e2e-entities',
+				requireLocal: true,
+			})
 			await writeSettings(request, { organisation: active, provider: 'llm' })
 
 			// Through the UI: opening the document runs its first detection, and the sidebar says what ran.
 			await go(page, 'my-documents')
-			const row = page.locator('#content tr, .app-content tr').filter({ hasText: base }).first()
-			await expect(row, 'the seeded document is listed in /DocuDesk').toBeVisible({ timeout: 30_000 })
+			const row = page
+				.locator('#content tr, .app-content tr')
+				.filter({ hasText: base })
+				.first()
+			await expect(
+				row,
+				'the seeded document is listed in /DocuDesk',
+			).toBeVisible({ timeout: 30_000 })
 			await row.click()
 			await waitForAppReady(page)
 			const warning = page.getByTestId('detection-fallback-warning')
@@ -307,11 +387,19 @@ test.describe('the detection provider per organisation', () => {
 			const fellBack = await detect(request, fileId)
 			expect(fellBack.detectionProvider).toBe('default')
 			expect(fellBack.detectionFellBack).toBe(true)
-			expect(String(fellBack.detectionWarning ?? '')).toContain(FALLBACK_WARNING)
-			expect(fellBack.entities.length, 'the default provider found the e-mail address').toBeGreaterThan(0)
+			expect(String(fellBack.detectionWarning ?? '')).toContain(
+				FALLBACK_WARNING,
+			)
+			expect(
+				fellBack.entities.length,
+				'the default provider found the e-mail address',
+			).toBeGreaterThan(0)
 
 			// They are the default provider's own entities: the same set a plain default run finds.
-			await writeSettings(request, { organisation: active, provider: 'default' })
+			await writeSettings(request, {
+				organisation: active,
+				provider: 'default',
+			})
 			const plain = await detect(request, fileId)
 			expect(plain.detectionProvider).toBe('default')
 			expect(plain.detectionFellBack).toBe(false)
@@ -321,12 +409,20 @@ test.describe('the detection provider per organisation', () => {
 		}
 	})
 
-	test('organisation A opts into the language model and organisation B stays on the default', async ({ request }) => {
+	test('organisation A opts into the language model and organisation B stays on the default', async ({
+		request,
+	}) => {
 		const saved = await readSettings(request)
 		const { all, active } = await organisations(request)
 		const orgA = active
-		const orgB = SECOND_ORG !== '' ? SECOND_ORG : (all.find((uuid) => uuid !== orgA) ?? '')
-		test.skip(orgB === '', 'FILINQ_E2E_SECOND_ORGANISATION is not set and the admin belongs to one organisation only')
+		const orgB =
+			SECOND_ORG !== ''
+				? SECOND_ORG
+				: (all.find((uuid) => uuid !== orgA) ?? '')
+		test.skip(
+			orgB === '',
+			'FILINQ_E2E_SECOND_ORGANISATION is not set and the admin belongs to one organisation only',
+		)
 
 		const base = `llm-two-orgs-e2e-${Date.now()}`
 		const fileA = await seedDocument(request, `${base}-a.txt`)
@@ -339,25 +435,42 @@ test.describe('the detection provider per organisation', () => {
 				requireLocal: true,
 			})
 			await writeSettings(request, { organisation: orgA, provider: 'llm' })
-			const stored = await writeSettings(request, { organisation: orgB, provider: 'default' })
+			const stored = await writeSettings(request, {
+				organisation: orgB,
+				provider: 'default',
+			})
 			expect(stored.providers[orgA]).toBe('llm')
-			expect(stored.providers[orgB] ?? 'default', 'choosing default leaves B out of the map').toBe('default')
+			expect(
+				stored.providers[orgB] ?? 'default',
+				'choosing default leaves B out of the map',
+			).toBe('default')
 
 			await setActive(request, orgA)
 			const runA = await detect(request, fileA)
 			if (LIVE_ENDPOINT !== '') {
-				expect(runA.detectionProvider, 'A ran on the language model').toBe('llm')
+				expect(runA.detectionProvider, 'A ran on the language model').toBe(
+					'llm',
+				)
 				expect(runA.detectionFellBack).toBe(false)
 			} else {
-				expect(runA.detectionProvider, 'A fell back honestly').toBe('default')
+				expect(runA.detectionProvider, 'A fell back honestly').toBe(
+					'default',
+				)
 				expect(runA.detectionFellBack).toBe(true)
-				expect(String(runA.detectionWarning ?? '')).toContain(FALLBACK_WARNING)
+				expect(String(runA.detectionWarning ?? '')).toContain(
+					FALLBACK_WARNING,
+				)
 			}
 
 			await setActive(request, orgB)
 			const runB = await detect(request, fileB)
-			expect(runB.detectionProvider, 'B uses the default provider').toBe('default')
-			expect(runB.detectionFellBack, 'B never asked for the language model, so nothing fell back').toBe(false)
+			expect(runB.detectionProvider, 'B uses the default provider').toBe(
+				'default',
+			)
+			expect(
+				runB.detectionFellBack,
+				'B never asked for the language model, so nothing fell back',
+			).toBe(false)
 
 			// A's choice did not move B, and B's did not move A.
 			const after = await readSettings(request)

@@ -88,7 +88,13 @@ const LISTS_API = `${OR_API}/archival/destruction-lists`
 const CERTIFICATES_API = `${OR_API}/archival/certificates`
 
 /** The five settings the wiring action writes. */
-const WIRED_KEYS = ['selectielijstRegister', 'selectielijstSchema', 'destructionListRegister', 'destructionListSchema', 'archivalRegister'] as const
+const WIRED_KEYS = [
+	'selectielijstRegister',
+	'selectielijstSchema',
+	'destructionListRegister',
+	'destructionListSchema',
+	'archivalRegister',
+] as const
 
 /** filinq's routes and copy for the surface this change builds (assumptions, see the header). */
 const ROUTE_LISTS = 'archiefbeheer/vernietigingslijsten'
@@ -99,7 +105,8 @@ const SECTION_HEADING = /^(Archiefbeheer|Archive management)$/
 const WIRE_BUTTON = /Koppel archiefregister|Link (the )?archi(ef|ve) register/i
 const CONFIRM_BUTTON = /^(Confirm|Bevestigen|Koppel archiefregister|Link)/i
 const EXCLUDE_BUTTON = /^(Exclude|Uitsluiten)/i
-const APPROVE_REST_BUTTON = /Approve the rest|Rest goedkeuren|Approve remaining|Gedeeltelijk goedkeuren/i
+const APPROVE_REST_BUTTON =
+	/Approve the rest|Rest goedkeuren|Approve remaining|Gedeeltelijk goedkeuren/i
 const REJECT_BUTTON = /^(Reject|Afwijzen)/i
 const REASON_FIELD = /^(Reason|Reden)/i
 
@@ -121,7 +128,9 @@ const RUN = `archief-e2e-${Date.now()}`
  * @param request The authenticated request context.
  * @return The settings.
  */
-async function archivalSettings(request: APIRequestContext): Promise<Record<string, any>> {
+async function archivalSettings(
+	request: APIRequestContext,
+): Promise<Record<string, any>> {
 	const res = await request.get(ARCHIVAL_SETTINGS, { headers: OCS })
 	expect(res.ok(), `GET ${ARCHIVAL_SETTINGS} -> ${res.status()}`).toBeTruthy()
 
@@ -135,8 +144,13 @@ async function archivalSettings(request: APIRequestContext): Promise<Record<stri
  * @param uuid The list's uuid.
  * @return The list data: status and objects at the top level.
  */
-async function destructionList(request: APIRequestContext, uuid: string): Promise<Record<string, any>> {
-	const res = await request.get(`${LISTS_API}/${encodeURIComponent(uuid)}`, { headers: OCS })
+async function destructionList(
+	request: APIRequestContext,
+	uuid: string,
+): Promise<Record<string, any>> {
+	const res = await request.get(`${LISTS_API}/${encodeURIComponent(uuid)}`, {
+		headers: OCS,
+	})
 	expect(res.ok(), `GET destruction list ${uuid} -> ${res.status()}`).toBeTruthy()
 	const body = await res.json()
 
@@ -151,8 +165,15 @@ async function destructionList(request: APIRequestContext, uuid: string): Promis
  * @param id The id the settings hold.
  * @return The slug.
  */
-async function slugOf(request: APIRequestContext, kind: 'registers' | 'schemas', id: unknown): Promise<string> {
-	const res = await request.get(`${OR_API}/${kind}/${encodeURIComponent(String(id))}`, { headers: OCS })
+async function slugOf(
+	request: APIRequestContext,
+	kind: 'registers' | 'schemas',
+	id: unknown,
+): Promise<string> {
+	const res = await request.get(
+		`${OR_API}/${kind}/${encodeURIComponent(String(id))}`,
+		{ headers: OCS },
+	)
 	expect(res.ok(), `GET ${kind}/${id} -> ${res.status()}`).toBeTruthy()
 
 	return String((await res.json()).slug ?? '')
@@ -167,30 +188,56 @@ async function slugOf(request: APIRequestContext, kind: 'registers' | 'schemas',
  */
 async function openList(page: Page, uuid: string): Promise<void> {
 	await go(page, routeList(uuid))
-	await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('table tbody tr').first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 test.describe('archiefwet retention: archivist workflow', () => {
 	test.setTimeout(180_000)
 
-	test('the admin wires the archief register with "Koppel archiefregister" and the panel shows it', async ({ page, request }) => {
+	test('the admin wires the archief register with "Koppel archiefregister" and the panel shows it', async ({
+		page,
+		request,
+	}) => {
 		const original = await archivalSettings(request)
-		const wired = WIRED_KEYS.filter((key) => original[key] !== null && original[key] !== undefined && original[key] !== '')
-		test.skip(wired.length > 0, `OR archival settings are already wired (${wired.join(', ')}); this test only runs where they are unset and never overwrites them`)
+		const wired = WIRED_KEYS.filter(
+			(key) =>
+				original[key] !== null
+				&& original[key] !== undefined
+				&& original[key] !== '',
+		)
+		test.skip(
+			wired.length > 0,
+			`OR archival settings are already wired (${wired.join(', ')}); this test only runs where they are unset and never overwrites them`,
+		)
 
 		try {
-			await page.goto('/index.php/settings/admin/filinq#archiving', { waitUntil: 'domcontentloaded' })
+			await page.goto('/index.php/settings/admin/filinq#archiving', {
+				waitUntil: 'domcontentloaded',
+			})
 			await waitForNcContentReady(page)
-			const section = page.locator('.settings-section', { has: page.getByRole('heading', { name: SECTION_HEADING }) }).first()
+			const section = page
+				.locator('.settings-section', {
+					has: page.getByRole('heading', { name: SECTION_HEADING }),
+				})
+				.first()
 			await expect(section).toBeVisible({ timeout: 30_000 })
 
 			// Opening the panel writes nothing.
 			expect(await archivalSettings(request)).toEqual(original)
 
-			const put = page.waitForResponse((r) => /\/api\/(v1\/)?settings\/archival/.test(r.url()) && ['PUT', 'PATCH'].includes(r.request().method()))
+			const put = page.waitForResponse(
+				(r) =>
+					/\/api\/(v1\/)?settings\/archival/.test(r.url())
+					&& ['PUT', 'PATCH'].includes(r.request().method()),
+			)
 			await section.getByRole('button', { name: WIRE_BUTTON }).click()
 			// The confirmation is asked in the section itself, not in a dialog.
-			expect(await archivalSettings(request), 'asking for the confirmation writes nothing').toEqual(original)
+			expect(
+				await archivalSettings(request),
+				'asking for the confirmation writes nothing',
+			).toEqual(original)
 			await section.getByRole('button', { name: CONFIRM_BUTTON }).click()
 			expect((await put).status()).toBe(200)
 
@@ -200,43 +247,93 @@ test.describe('archiefwet retention: archivist workflow', () => {
 			}
 			// The spec (REQ-DDARE-002): the `filinq` register, which holds the
 			// archival schemas since the registers were consolidated.
-			expect(await slugOf(request, 'registers', after.selectielijstRegister)).toBe('filinq')
-			expect(await slugOf(request, 'registers', after.destructionListRegister)).toBe('filinq')
-			expect(await slugOf(request, 'registers', after.archivalRegister)).toBe('filinq')
-			expect(await slugOf(request, 'schemas', after.selectielijstSchema)).toBe('selectielijstEntry')
-			expect(await slugOf(request, 'schemas', after.destructionListSchema)).toBe('destructionList')
+			expect(
+				await slugOf(request, 'registers', after.selectielijstRegister),
+			).toBe('filinq')
+			expect(
+				await slugOf(request, 'registers', after.destructionListRegister),
+			).toBe('filinq')
+			expect(await slugOf(request, 'registers', after.archivalRegister)).toBe(
+				'filinq',
+			)
+			expect(await slugOf(request, 'schemas', after.selectielijstSchema)).toBe(
+				'selectielijstEntry',
+			)
+			expect(
+				await slugOf(request, 'schemas', after.destructionListSchema),
+			).toBe('destructionList')
 
 			// The panel reflects the wired state.
-			await expect(section.getByTestId('archival-wiring-state')).toContainText(/filinq/i)
-			await expect(section.getByTestId('archival-wiring-state')).toContainText(/selectielijst/i)
+			await expect(section.getByTestId('archival-wiring-state')).toContainText(
+				/filinq/i,
+			)
+			await expect(section.getByTestId('archival-wiring-state')).toContainText(
+				/selectielijst/i,
+			)
 		} finally {
-			const restore = Object.fromEntries(WIRED_KEYS.map((key) => [key, original[key] ?? null]))
-			await request.put(ARCHIVAL_SETTINGS, { headers: OCS, data: restore }).catch(() => {})
+			const restore = Object.fromEntries(
+				WIRED_KEYS.map((key) => [key, original[key] ?? null]),
+			)
+			await request
+				.put(ARCHIVAL_SETTINGS, { headers: OCS, data: restore })
+				.catch(() => {})
 		}
 	})
 
-	test('the archivist excludes one object with a reason and approves the rest', async ({ page, request }) => {
-		test.skip(REVIEW_LIST_ID === '', 'FILINQ_E2E_ARCHIEF_REVIEW_LIST_ID is not set: no destruction list in review on this instance')
+	test('the archivist excludes one object with a reason and approves the rest', async ({
+		page,
+		request,
+	}) => {
+		test.skip(
+			REVIEW_LIST_ID === '',
+			'FILINQ_E2E_ARCHIEF_REVIEW_LIST_ID is not set: no destruction list in review on this instance',
+		)
 
 		const list = await destructionList(request, REVIEW_LIST_ID)
 		expect(list.status, 'the fixture list is in review').toBe('in_review')
 		const objects = (list.objects ?? []) as Array<Record<string, any>>
-		expect(objects.length, 'the fixture list holds at least two objects').toBeGreaterThanOrEqual(2)
+		expect(
+			objects.length,
+			'the fixture list holds at least two objects',
+		).toBeGreaterThanOrEqual(2)
 		const excluded = objects[0]
 		const reason = `Nog in gebruik voor een lopend bezwaar (${RUN})`
 
 		await go(page, ROUTE_LISTS)
-		await expect(page.locator('table tbody tr', { hasText: REVIEW_LIST_ID }).or(page.locator(`a[href*="${REVIEW_LIST_ID}"]`)).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.locator('table tbody tr', { hasText: REVIEW_LIST_ID })
+				.or(page.locator(`a[href*="${REVIEW_LIST_ID}"]`))
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 
 		await openList(page, REVIEW_LIST_ID)
 		await expect(page.locator('table tbody tr')).toHaveCount(objects.length)
-		const row = page.locator('table tbody tr', { hasText: String(excluded.title ?? excluded.uuid) }).first()
+		const row = page
+			.locator('table tbody tr', {
+				hasText: String(excluded.title ?? excluded.uuid),
+			})
+			.first()
 		await row.getByRole('button', { name: EXCLUDE_BUTTON }).click()
 		await page.getByRole('dialog').getByLabel(REASON_FIELD).fill(reason)
-		await page.getByRole('dialog').getByRole('button', { name: EXCLUDE_BUTTON }).click()
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: EXCLUDE_BUTTON })
+			.click()
 
-		const approve = page.waitForRequest((r) => r.url().includes(`/archival/destruction-lists/${REVIEW_LIST_ID}/approve`) && r.method() === 'POST')
-		const answer = page.waitForResponse((r) => r.url().includes(`/archival/destruction-lists/${REVIEW_LIST_ID}/approve`))
+		const approve = page.waitForRequest(
+			(r) =>
+				r
+					.url()
+					.includes(
+						`/archival/destruction-lists/${REVIEW_LIST_ID}/approve`,
+					) && r.method() === 'POST',
+		)
+		const answer = page.waitForResponse((r) =>
+			r
+				.url()
+				.includes(`/archival/destruction-lists/${REVIEW_LIST_ID}/approve`),
+		)
 		await page.getByRole('button', { name: APPROVE_REST_BUTTON }).click()
 		const dialog = page.getByRole('dialog')
 		if (await dialog.isVisible().catch(() => false)) {
@@ -253,19 +350,34 @@ test.describe('archiefwet retention: archivist workflow', () => {
 		const res = await answer
 		expect(res.status()).toBe(200)
 		const result = await res.json()
-		await expect(page.locator('main, #app-content').first()).toContainText(String(result.status))
-		expect((await destructionList(request, REVIEW_LIST_ID)).status).toBe(result.status)
+		await expect(page.locator('main, #app-content').first()).toContainText(
+			String(result.status),
+		)
+		expect((await destructionList(request, REVIEW_LIST_ID)).status).toBe(
+			result.status,
+		)
 	})
 
-	test('rejecting a vernietigingslijst is blocked until a reason is given, and OR receives the reason', async ({ page, request }) => {
-		test.skip(REJECT_LIST_ID === '', 'FILINQ_E2E_ARCHIEF_REJECT_LIST_ID is not set: no destruction list in review on this instance')
+	test('rejecting a vernietigingslijst is blocked until a reason is given, and OR receives the reason', async ({
+		page,
+		request,
+	}) => {
+		test.skip(
+			REJECT_LIST_ID === '',
+			'FILINQ_E2E_ARCHIEF_REJECT_LIST_ID is not set: no destruction list in review on this instance',
+		)
 
 		const list = await destructionList(request, REJECT_LIST_ID)
 		expect(list.status, 'the fixture list is in review').toBe('in_review')
 
 		let rejectCalls = 0
 		page.on('request', (r) => {
-			if (r.url().includes(`/archival/destruction-lists/${REJECT_LIST_ID}/reject`)) rejectCalls++
+			if (
+				r
+					.url()
+					.includes(`/archival/destruction-lists/${REJECT_LIST_ID}/reject`)
+			)
+				rejectCalls++
 		})
 
 		await openList(page, REJECT_LIST_ID)
@@ -285,7 +397,13 @@ test.describe('archiefwet retention: archivist workflow', () => {
 
 		const reason = `Selectielijstcategorie onjuist toegepast (${RUN})`
 		await dialog.getByLabel(REASON_FIELD).fill(reason)
-		const reject = page.waitForRequest((r) => r.url().includes(`/archival/destruction-lists/${REJECT_LIST_ID}/reject`) && r.method() === 'POST')
+		const reject = page.waitForRequest(
+			(r) =>
+				r
+					.url()
+					.includes(`/archival/destruction-lists/${REJECT_LIST_ID}/reject`)
+				&& r.method() === 'POST',
+		)
 		await submit.click()
 		expect((await reject).postDataJSON().reason).toBe(reason)
 
@@ -295,52 +413,102 @@ test.describe('archiefwet retention: archivist workflow', () => {
 		expect(rejections.some((r) => r.reason === reason)).toBe(true)
 	})
 
-	test('the verklaring van vernietiging of an executed list is listed with its date, approvers and count', async ({ page, request }) => {
-		test.skip(EXECUTED_LIST_ID === '', 'FILINQ_E2E_ARCHIEF_EXECUTED_LIST_ID is not set: no executed destruction list on this instance')
+	test('the verklaring van vernietiging of an executed list is listed with its date, approvers and count', async ({
+		page,
+		request,
+	}) => {
+		test.skip(
+			EXECUTED_LIST_ID === '',
+			'FILINQ_E2E_ARCHIEF_EXECUTED_LIST_ID is not set: no executed destruction list on this instance',
+		)
 
-		const res = await request.get(`${CERTIFICATES_API}?destructionList=${encodeURIComponent(EXECUTED_LIST_ID)}`, { headers: OCS })
+		const res = await request.get(
+			`${CERTIFICATES_API}?destructionList=${encodeURIComponent(EXECUTED_LIST_ID)}`,
+			{ headers: OCS },
+		)
 		expect(res.ok(), `GET certificates -> ${res.status()}`).toBeTruthy()
-		const results = ((await res.json()).results ?? []) as Array<Record<string, any>>
-		expect(results.length, 'OR holds a certificate for the executed list').toBeGreaterThanOrEqual(1)
+		const results = ((await res.json()).results ?? []) as Array<
+			Record<string, any>
+		>
+		expect(
+			results.length,
+			'OR holds a certificate for the executed list',
+		).toBeGreaterThanOrEqual(1)
 		const certificate = { ...results[0], ...(results[0].object ?? {}) }
 		expect(certificate.type).toBe('verklaring_van_vernietiging')
 		expect(certificate.immutable).toBe(true)
 
 		await go(page, ROUTE_CERTIFICATES)
-		const row = page.locator('table tbody tr', { hasText: EXECUTED_LIST_ID }).first()
+		const row = page
+			.locator('table tbody tr', { hasText: EXECUTED_LIST_ID })
+			.first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		const date = String(certificate.destructionDate ?? '').slice(0, 10)
-		const shown = [date, new Date(date).toLocaleDateString('nl-NL'), new Date(date).toLocaleDateString('en-GB')]
+		const shown = [
+			date,
+			new Date(date).toLocaleDateString('nl-NL'),
+			new Date(date).toLocaleDateString('en-GB'),
+		]
 		const text = await row.innerText()
-		expect(shown.some((form) => form !== '' && text.includes(form)), `the row shows the destruction date (${date})`).toBe(true)
+		expect(
+			shown.some((form) => form !== '' && text.includes(form)),
+			`the row shows the destruction date (${date})`,
+		).toBe(true)
 		for (const approver of (certificate.approvedBy ?? []) as string[]) {
 			await expect(row).toContainText(approver)
 		}
 		await expect(row).toContainText(String(certificate.totalDestroyed))
 	})
 
-	test('a bewaren record past its actiedatum is listed for overbrenging and on no vernietigingslijst', async ({ page, request }) => {
-		test.skip(BEWAREN_OBJECT.split('/').length !== 3, 'FILINQ_E2E_ARCHIEF_BEWAREN_OBJECT is not set as register/schema/uuid: no bewaren record past its actiedatum on this instance')
+	test('a bewaren record past its actiedatum is listed for overbrenging and on no vernietigingslijst', async ({
+		page,
+		request,
+	}) => {
+		test.skip(
+			BEWAREN_OBJECT.split('/').length !== 3,
+			'FILINQ_E2E_ARCHIEF_BEWAREN_OBJECT is not set as register/schema/uuid: no bewaren record past its actiedatum on this instance',
+		)
 		const [register, schema, uuid] = BEWAREN_OBJECT.split('/')
 
-		const res = await request.get(`${OR_API}/objects/${register}/${schema}/${uuid}`, { headers: OCS })
+		const res = await request.get(
+			`${OR_API}/objects/${register}/${schema}/${uuid}`,
+			{ headers: OCS },
+		)
 		expect(res.ok(), `GET the bewaren record -> ${res.status()}`).toBeTruthy()
 		const record = await res.json()
 		const retention = record.retention ?? record['@self']?.retention ?? {}
-		expect(retention.archiefnominatie, 'the fixture record is bewaren').toBe('bewaren')
-		expect(Date.parse(retention.archiefactiedatum), 'the fixture record is past its actiedatum').toBeLessThan(Date.now())
+		expect(retention.archiefnominatie, 'the fixture record is bewaren').toBe(
+			'bewaren',
+		)
+		expect(
+			Date.parse(retention.archiefactiedatum),
+			'the fixture record is past its actiedatum',
+		).toBeLessThan(Date.now())
 
 		await go(page, ROUTE_TRANSFER)
-		const row = page.locator('table tbody tr', { hasText: String(record.title ?? record.name ?? uuid) }).first()
+		const row = page
+			.locator('table tbody tr', {
+				hasText: String(record.title ?? record.name ?? uuid),
+			})
+			.first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
-		await expect(row).toContainText(/Awaiting transfer|Wacht op overbrenging|Te brengen|overbrenging/i)
+		await expect(row).toContainText(
+			/Awaiting transfer|Wacht op overbrenging|Te brengen|overbrenging/i,
+		)
 
 		// Never on a vernietigingslijst.
-		const lists = ((await (await request.get(LISTS_API, { headers: OCS })).json()).results ?? []) as Array<Record<string, any>>
+		const lists = ((
+			await (await request.get(LISTS_API, { headers: OCS })).json()
+		).results ?? []) as Array<Record<string, any>>
 		for (const summary of lists) {
 			const list = await destructionList(request, String(summary.uuid))
-			const uuids = ((list.objects ?? []) as Array<Record<string, any>>).map((o) => o.uuid)
-			expect(uuids, `destruction list ${summary.uuid} does not hold the bewaren record`).not.toContain(uuid)
+			const uuids = ((list.objects ?? []) as Array<Record<string, any>>).map(
+				(o) => o.uuid,
+			)
+			expect(
+				uuids,
+				`destruction list ${summary.uuid} does not hold the bewaren record`,
+			).not.toContain(uuid)
 		}
 	})
 })

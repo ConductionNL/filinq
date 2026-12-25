@@ -18,7 +18,9 @@ const world = vi.hoisted(() => ({ calls: [], store: {}, wizard: null, lock: null
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 vi.mock('../../src/utils/sanitizeHtml.js', () => ({ sanitizeHtml: (html) => html }))
-vi.mock('../../src/store/modules/template.js', () => ({ useTemplateStore: () => world.store }))
+vi.mock('../../src/store/modules/template.js', () => ({
+	useTemplateStore: () => world.store,
+}))
 vi.mock('../../src/services/wizard.js', () => ({
 	loadTemplateWizard: async (id) => {
 		world.calls.push(['loadTemplateWizard', id])
@@ -42,11 +44,38 @@ const FULL = {
 const CASES = {
 	'a new template': { routeId: undefined, held: null },
 	'the new route': { routeId: 'new', held: null },
-	'the held template': { routeId: 't1', held: FULL, lock: { lockedBy: 'anna' }, wizard: { ok: true, data: { wizard: { id: 'w' } } } },
-	'no route id, a held template': { routeId: undefined, held: FULL, lock: { lockedBy: 'anna' }, wizard: { ok: true, data: {} } },
-	'another template by URL': { routeId: 't2', held: FULL, fetched: { id: 't2', name: 'Factuur', tags: [] }, lock: null, wizard: { ok: false } },
-	'a bare template': { routeId: 't3', held: null, fetched: { id: 't3' }, lock: {}, wizard: { ok: true, data: { wizard: null } } },
-	'a lock answered with an owner of null': { routeId: 't1', held: { ...FULL, lockedBy: undefined }, lock: { lockedBy: null }, wizard: { ok: true, data: { wizard: {} } } },
+	'the held template': {
+		routeId: 't1',
+		held: FULL,
+		lock: { lockedBy: 'anna' },
+		wizard: { ok: true, data: { wizard: { id: 'w' } } },
+	},
+	'no route id, a held template': {
+		routeId: undefined,
+		held: FULL,
+		lock: { lockedBy: 'anna' },
+		wizard: { ok: true, data: {} },
+	},
+	'another template by URL': {
+		routeId: 't2',
+		held: FULL,
+		fetched: { id: 't2', name: 'Factuur', tags: [] },
+		lock: null,
+		wizard: { ok: false },
+	},
+	'a bare template': {
+		routeId: 't3',
+		held: null,
+		fetched: { id: 't3' },
+		lock: {},
+		wizard: { ok: true, data: { wizard: null } },
+	},
+	'a lock answered with an owner of null': {
+		routeId: 't1',
+		held: { ...FULL, lockedBy: undefined },
+		lock: { lockedBy: null },
+		wizard: { ok: true, data: { wizard: {} } },
+	},
 }
 
 describe('template editor mount golden', () => {
@@ -66,9 +95,14 @@ describe('template editor mount golden', () => {
 				},
 			}
 			const options = await loadSfcOptions(
-				join(import.meta.dirname, '../../src/views/templates/TemplateDetail.vue'),
+				join(
+					import.meta.dirname,
+					'../../src/views/templates/TemplateDetail.vue',
+				),
 			)
-			const vm = createInstance(options, { route: { params: { id: c.routeId }, query: {} } })
+			const vm = createInstance(options, {
+				route: { params: { id: c.routeId }, query: {} },
+			})
 			await options.mounted.call(vm)
 			golden('templateDetailMounted-' + name.replace(/\W+/g, '-'), {
 				calls: world.calls,

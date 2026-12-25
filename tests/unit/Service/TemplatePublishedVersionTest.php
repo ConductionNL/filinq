@@ -46,6 +46,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\Filinq\Service\OpenRegisterResolver
  * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class TemplatePublishedVersionTest extends TestCase {
 
 	/**

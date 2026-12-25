@@ -13,12 +13,19 @@ let mockCurrentUser = { uid: 'alice' }
 
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => mockCurrentUser }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-jest.mock('@nextcloud/vue', () => ({ NcButton: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcDialog: {} }))
+jest.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcDialog: {},
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnDialogActions: {} }))
 jest.mock('../../modals/SignerStepUpModal.vue', () => ({ default: {} }))
 jest.mock('./SigningEnvelopePanel.vue', () => ({ default: {} }))
 jest.mock('../../dialogs/CancelSigningRequestDialog.vue', () => ({ default: {} }))
-jest.mock('../../services/signerStepUp.js', () => ({ stepUpReturn: () => ({ status: '', signerId: '' }) }))
+jest.mock('../../services/signerStepUp.js', () => ({
+	stepUpReturn: () => ({ status: '', signerId: '' }),
+}))
 jest.mock('../../store/modules/signing.js', () => ({ useSigningStore: () => ({}) }))
 
 const SigningRequestDetail = require('./SigningRequestDetail.vue').default
@@ -34,7 +41,9 @@ function page(store) {
 	for (const [name, method] of Object.entries(SigningRequestDetail.methods)) {
 		self[name] = method.bind(self)
 	}
-	Object.defineProperty(self, 'canWithdraw', { get: () => SigningRequestDetail.computed.canWithdraw.call(self) })
+	Object.defineProperty(self, 'canWithdraw', {
+		get: () => SigningRequestDetail.computed.canWithdraw.call(self),
+	})
 	return self
 }
 
@@ -44,13 +53,34 @@ describe('withdrawing a signing request', () => {
 	})
 
 	it('offers the action only to the creator of an open request', () => {
-		expect(page({ signingRequest: { initiatorUserId: 'alice', status: 'PENDING' } }).canWithdraw).toBe(true)
-		expect(page({ signingRequest: { initiatorUserId: 'alice', status: 'in_progress' } }).canWithdraw).toBe(true)
-		expect(page({ signingRequest: { initiatorUserId: 'bob', status: 'PENDING' } }).canWithdraw).toBe(false)
-		expect(page({ signingRequest: { initiatorUserId: 'alice', status: 'COMPLETED' } }).canWithdraw).toBe(false)
-		expect(page({ signingRequest: { initiatorUserId: 'alice', status: 'CANCELLED' } }).canWithdraw).toBe(false)
+		expect(
+			page({ signingRequest: { initiatorUserId: 'alice', status: 'PENDING' } })
+				.canWithdraw,
+		).toBe(true)
+		expect(
+			page({
+				signingRequest: { initiatorUserId: 'alice', status: 'in_progress' },
+			}).canWithdraw,
+		).toBe(true)
+		expect(
+			page({ signingRequest: { initiatorUserId: 'bob', status: 'PENDING' } })
+				.canWithdraw,
+		).toBe(false)
+		expect(
+			page({
+				signingRequest: { initiatorUserId: 'alice', status: 'COMPLETED' },
+			}).canWithdraw,
+		).toBe(false)
+		expect(
+			page({
+				signingRequest: { initiatorUserId: 'alice', status: 'CANCELLED' },
+			}).canWithdraw,
+		).toBe(false)
 		mockCurrentUser = null
-		expect(page({ signingRequest: { initiatorUserId: '', status: 'PENDING' } }).canWithdraw).toBe(false)
+		expect(
+			page({ signingRequest: { initiatorUserId: '', status: 'PENDING' } })
+				.canWithdraw,
+		).toBe(false)
 	})
 
 	it('shows the server refusal, which names the creator, and does not reload', async () => {

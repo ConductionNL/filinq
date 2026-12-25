@@ -41,7 +41,9 @@ export async function removePassword(fileId, password) {
  */
 export async function removeIntakePassword(uuid, password) {
 	const response = await axios.post(
-		generateUrl('/apps/filinq/api/intake/documents/{uuid}/remove-password', { uuid }),
+		generateUrl('/apps/filinq/api/intake/documents/{uuid}/remove-password', {
+			uuid,
+		}),
 		{ password },
 	)
 	return response.data || {}
@@ -56,7 +58,10 @@ export async function removeIntakePassword(uuid, password) {
  * @spec openspec/changes/archive/2026-11-25-intake-pdf-password-removal/tasks.md#2-screens
  */
 export function mayRemovePassword(row) {
-	return /\.pdf$/i.test(String(row?.fileName || '')) && !(Number(row?.lockedOriginal) > 0)
+	return (
+		/\.pdf$/i.test(String(row?.fileName || ''))
+		&& !(Number(row?.lockedOriginal) > 0)
+	)
 }
 
 /**
@@ -76,5 +81,8 @@ export function removePasswordError(error) {
 		422: t('filinq', 'The password is not correct'),
 		503: t('filinq', 'qpdf is not installed on this server'),
 	}
-	return byStatus[error?.response?.status] || t('filinq', 'The password could not be removed from this PDF.')
+	return (
+		byStatus[error?.response?.status]
+		|| t('filinq', 'The password could not be removed from this PDF.')
+	)
 }

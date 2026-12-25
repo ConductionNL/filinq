@@ -35,7 +35,9 @@
 							{{ t('filinq', 'Status') }}
 						</th>
 						<th scope="col">
-							<span class="hidden-visually">{{ t('filinq', 'Actions') }}</span>
+							<span class="hidden-visually">{{
+								t('filinq', 'Actions')
+							}}</span>
 						</th>
 					</tr>
 				</thead>
@@ -46,7 +48,9 @@
 						<td>{{ destination.vertrouwelijkheidaanduiding }}</td>
 						<td>
 							{{
-								destination.active ? t('filinq', 'Active') : t('filinq', 'Inactive')
+								destination.active
+									? t('filinq', 'Active')
+									: t('filinq', 'Inactive')
 							}}
 						</td>
 						<td>
@@ -61,7 +65,9 @@
 			<fieldset class="case-system__form">
 				<legend>
 					{{
-						form.id ? t('filinq', 'Edit destination') : t('filinq', 'Add destination')
+						form.id
+							? t('filinq', 'Edit destination')
+							: t('filinq', 'Add destination')
 					}}
 				</legend>
 				<NcTextField
@@ -71,9 +77,14 @@
 					v-model="form.templateId"
 					:label="t('filinq', 'Template ID')"
 					:helperText="
-						t('filinq', 'A destination for one template wins over one for its namespace.')
+						t(
+							'filinq',
+							'A destination for one template wins over one for its namespace.',
+						)
 					" />
-				<NcTextField v-model="form.sourceId" :label="t('filinq', 'Bridge source')" />
+				<NcTextField
+					v-model="form.sourceId"
+					:label="t('filinq', 'Bridge source')" />
 				<NcTextField
 					v-model="form.informatieobjecttype"
 					:label="t('filinq', 'Document type in the case system')" />
@@ -111,7 +122,9 @@
 					class="case-system__delivery">
 					<div>
 						<strong>{{ documentName(delivery) }}</strong>
-						<span class="case-system__status">{{ statusLabel(delivery) }}</span>
+						<span class="case-system__status">{{
+							statusLabel(delivery)
+						}}</span>
 						<p v-if="delivery.errorMessage" class="case-system__error">
 							{{ delivery.errorMessage }}
 						</p>
@@ -230,9 +243,13 @@ export default {
 		 */
 		scopeOf(destination) {
 			if (destination.templateId) {
-				return t('filinq', 'Template {template}', { template: destination.templateId })
+				return t('filinq', 'Template {template}', {
+					template: destination.templateId,
+				})
 			}
-			return t('filinq', 'Namespace {namespace}', { namespace: destination.templateNamespace })
+			return t('filinq', 'Namespace {namespace}', {
+				namespace: destination.templateNamespace,
+			})
 		},
 
 		/**
@@ -244,7 +261,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-a-deliverys-outcome-is-visible-and-a-failure-can-be-retried-req-gsc-003
 		 */
 		documentName(delivery) {
-			return delivery.metadata?.bestandsnaam || delivery.generatedDocumentId || ''
+			return (
+				delivery.metadata?.bestandsnaam || delivery.generatedDocumentId || ''
+			)
 		},
 
 		/**
@@ -291,7 +310,10 @@ export default {
 		edit(destination) {
 			this.form = { ...EMPTY_FORM }
 			for (const field of Object.keys(EMPTY_FORM)) {
-				if (destination[field] !== undefined && destination[field] !== null) {
+				if (
+					destination[field] !== undefined
+					&& destination[field] !== null
+				) {
 					this.form[field] = destination[field]
 				}
 			}
@@ -344,9 +366,13 @@ export default {
 			this.retrying = delivery.id
 			try {
 				const { data } = await axios.post(
-					this.url('deliveries/' + encodeURIComponent(delivery.id) + '/retry'),
+					this.url(
+						'deliveries/' + encodeURIComponent(delivery.id) + '/retry',
+					),
 				)
-				this.deliveries = this.deliveries.map((row) => (row.id === delivery.id ? { ...row, ...data } : row))
+				this.deliveries = this.deliveries.map((row) =>
+					row.id === delivery.id ? { ...row, ...data } : row,
+				)
 				showSuccess(t('filinq', 'The delivery is waiting again'))
 			} catch {
 				showError(t('filinq', 'Could not retry the delivery'))

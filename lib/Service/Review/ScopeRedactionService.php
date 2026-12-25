@@ -22,6 +22,7 @@ namespace OCA\Filinq\Service\Review;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Filinq\Kernel\Contracts\ScopeRedactionServiceInterface;
 use OCP\Files\File;
 
 /**
@@ -44,7 +45,7 @@ use OCP\Files\File;
  *
  * @spec openspec/specs/image-redaction/spec.md#requirement-a-page-a-page-range-or-a-whole-document-is-redacted-in-one-action-req-ddimr-009
  */
-class ScopeRedactionService {
+class ScopeRedactionService implements ScopeRedactionServiceInterface {
 
 	/**
 	 * One page.

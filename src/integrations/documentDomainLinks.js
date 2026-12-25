@@ -37,8 +37,16 @@ export function linkTarget(form) {
  * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-2.5
  */
 export function domainLinkUrl(uuid, target) {
-	const query = new URLSearchParams({ register: target.register, schema: target.schema, id: target.id })
-	return generateUrl('/apps/filinq/api/case-documents/{uuid}/domains', { uuid }) + '?' + query.toString()
+	const query = new URLSearchParams({
+		register: target.register,
+		schema: target.schema,
+		id: target.id,
+	})
+	return (
+		generateUrl('/apps/filinq/api/case-documents/{uuid}/domains', { uuid })
+		+ '?'
+		+ query.toString()
+	)
 }
 
 /**
@@ -77,7 +85,11 @@ export async function copyToRecord(fileId, source, target, requestToken) {
 		schema: target.schema,
 		id: target.id,
 	})
-	return send(generateUrl('/apps/filinq/api/case-documents/copy') + '?' + query.toString(), 'POST', requestToken)
+	return send(
+		generateUrl('/apps/filinq/api/case-documents/copy') + '?' + query.toString(),
+		'POST',
+		requestToken,
+	)
 }
 
 /**

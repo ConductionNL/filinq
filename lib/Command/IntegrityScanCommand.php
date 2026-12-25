@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Command;
 
-use OCA\Filinq\Service\IntegrityScanService;
+use OCA\Filinq\Kernel\Contracts\IntegrityScanServiceInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -41,10 +41,10 @@ class IntegrityScanCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param IntegrityScanService $scan The scan.
+	 * @param IntegrityScanServiceInterface $scan The scan.
 	 */
 	public function __construct(
-		private readonly IntegrityScanService $scan,
+		private readonly IntegrityScanServiceInterface $scan,
 	) {
 		parent::__construct();
 	}//end __construct()

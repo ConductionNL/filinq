@@ -61,6 +61,9 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceHuisstijlLoader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceJobStatusStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceRegisterLog::class)]
 class CorrespondenceServiceRegisterTest extends TestCase {
 
 	/**

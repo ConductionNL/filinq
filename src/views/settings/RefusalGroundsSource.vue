@@ -9,13 +9,24 @@
 		</NcNoteCard>
 		<template v-else-if="summary !== null">
 			<NcNoteCard v-if="summary.source === 'dossiq'" type="info">
-				{{ t('filinq', 'The Woo refusal grounds are maintained in dossiq. Filinq reads them and does not edit them.') }}
+				{{
+					t(
+						'filinq',
+						'The Woo refusal grounds are maintained in dossiq. Filinq reads them and does not edit them.',
+					)
+				}}
 				<a :href="dossiqUrl" class="woo-grounds-source__link">
 					{{ t('filinq', 'Open the Woo refusal grounds in dossiq') }}
 				</a>
 			</NcNoteCard>
 			<NcNoteCard v-else type="info">
-				{{ t('filinq', 'Read-only list, version {version}. Install dossiq to maintain the Woo refusal grounds.', { version: summary.version }) }}
+				{{
+					t(
+						'filinq',
+						'Read-only list, version {version}. Install dossiq to maintain the Woo refusal grounds.',
+						{ version: summary.version },
+					)
+				}}
 			</NcNoteCard>
 			<ul class="woo-grounds-source__list">
 				<li v-for="ground in summary.grounds" :key="ground.code">
@@ -29,7 +40,10 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcNoteCard } from '@nextcloud/vue'
-import { dossiqGroundsUrl, fetchGroundsSource } from '../../services/groundsSource.js'
+import {
+	dossiqGroundsUrl,
+	fetchGroundsSource,
+} from '../../services/groundsSource.js'
 
 // Read-only: the Woo refusal grounds come from dossiq or its snapshot, so
 // this section shows where they come from and offers no editor

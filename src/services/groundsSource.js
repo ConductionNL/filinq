@@ -17,7 +17,9 @@ import { generateUrl } from '@nextcloud/router'
  * @return {boolean} True when it does.
  */
 function hasGrounds(answer) {
-	return Boolean(answer) && Array.isArray(answer.grounds) && answer.grounds.length > 0
+	return (
+		Boolean(answer) && Array.isArray(answer.grounds) && answer.grounds.length > 0
+	)
 }
 
 /**
@@ -27,7 +29,11 @@ function hasGrounds(answer) {
  * @return {boolean} True when it may be cited.
  */
 function isCitable(ground) {
-	return typeof ground?.code === 'string' && ground.code !== '' && ground.citable !== false
+	return (
+		typeof ground?.code === 'string'
+		&& ground.code !== ''
+		&& ground.citable !== false
+	)
 }
 
 /**
@@ -45,9 +51,10 @@ export function sourceSummary(answer) {
 	return {
 		source: answer.source === 'dossiq' ? 'dossiq' : 'snapshot',
 		version: typeof answer.version === 'string' ? answer.version : '',
-		grounds: answer.grounds
-			.filter(isCitable)
-			.map((ground) => ({ code: ground.code, label: typeof ground.label === 'string' ? ground.label : '' })),
+		grounds: answer.grounds.filter(isCitable).map((ground) => ({
+			code: ground.code,
+			label: typeof ground.label === 'string' ? ground.label : '',
+		})),
 	}
 }
 

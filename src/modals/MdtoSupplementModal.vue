@@ -54,7 +54,10 @@ export function supplementFormSchema() {
 			taal: {
 				type: 'string',
 				title: t('filinq', 'Language'),
-				description: t('filinq', 'Language of the record as an RFC 5646 code, e.g. nl or en-GB.'),
+				description: t(
+					'filinq',
+					'Language of the record as an RFC 5646 code, e.g. nl or en-GB.',
+				),
 				order: 3,
 			},
 			dekkingInTijdBegin: {
@@ -72,7 +75,10 @@ export function supplementFormSchema() {
 			archiefvormerOverride: {
 				type: 'string',
 				title: t('filinq', 'Archive creator override'),
-				description: t('filinq', 'The archive creator for this record when it is not the organisation configured in OpenRegister.'),
+				description: t(
+					'filinq',
+					'The archive creator for this record when it is not the organisation configured in OpenRegister.',
+				),
 				order: 6,
 			},
 		},
@@ -136,7 +142,11 @@ export default {
 			changes.proposals = (this.supplement.proposals || []).filter(
 				(name) => !edited.includes(name),
 			)
-			const result = await saveSupplement(this.supplement, changes, this.subject)
+			const result = await saveSupplement(
+				this.supplement,
+				changes,
+				this.subject,
+			)
 			if (result.ok) {
 				this.$refs.formDialog?.setResult({ success: true })
 				this.$emit('saved', result.data)

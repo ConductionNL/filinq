@@ -21,11 +21,17 @@ const labels = await import('../../src/services/contractLabels.js')
  * @return {void}
  */
 function preferLight(light) {
-	window.matchMedia = vi.fn((query) => ({ matches: query === '(prefers-color-scheme: light)' && light }))
+	window.matchMedia = vi.fn((query) => ({
+		matches: query === '(prefers-color-scheme: light)' && light,
+	}))
 }
 
 afterEach(() => {
-	for (const attribute of ['data-theme-light', 'data-theme-dark', 'data-theme-default']) {
+	for (const attribute of [
+		'data-theme-light',
+		'data-theme-dark',
+		'data-theme-default',
+	]) {
 		document.body.removeAttribute(attribute)
 	}
 	delete window.matchMedia
@@ -56,7 +62,9 @@ describe('getTheme', () => {
 
 		preferLight(false)
 		expect(getTheme()).toBe('dark')
-		expect(window.matchMedia).toHaveBeenCalledWith('(prefers-color-scheme: light)')
+		expect(window.matchMedia).toHaveBeenCalledWith(
+			'(prefers-color-scheme: light)',
+		)
 	})
 })
 
@@ -65,7 +73,9 @@ describe('contractLabels', () => {
 		expect(labels.statusLabel('terminated')).toBe('«Terminated»')
 		expect(labels.bucketLabel('noticeDue')).toBe('«Notice due within 30 days»')
 		expect(labels.bucketLabel('expiring')).toBe('«Ending within 90 days»')
-		expect(labels.suggestionFieldLabel('noticePeriodDays')).toBe('«Notice period in days»')
+		expect(labels.suggestionFieldLabel('noticePeriodDays')).toBe(
+			'«Notice period in days»',
+		)
 	})
 
 	it('shows an unknown value as it is', () => {
@@ -75,7 +85,10 @@ describe('contractLabels', () => {
 	})
 
 	it('formats money in the given currency, euro by default', () => {
-		const format = (value, currency) => new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(value)
+		const format = (value, currency) =>
+			new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(
+				value,
+			)
 
 		expect(labels.money(1234.5)).toBe(format(1234.5, 'EUR'))
 		expect(labels.money('99', 'USD')).toBe(format(99, 'USD'))

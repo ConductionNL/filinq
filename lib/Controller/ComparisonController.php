@@ -105,6 +105,10 @@ class ComparisonController extends Controller {
 			);
 		}
 
+		// A fileId sent as a digit string ("710") is the same file; the service takes an int.
+		$left['fileId'] = (int) $left['fileId'];
+		$right['fileId'] = (int) $right['fileId'];
+
 		return $this->runComparison(left: $left, right: $right);
 
 	}//end compare()
@@ -119,7 +123,12 @@ class ComparisonController extends Controller {
 	 * @psalm-assert-if-true array $subject
 	 */
 	private function isSubject(mixed $subject): bool {
-		return is_array($subject) === true && isset($subject['fileId']) === true;
+		if (is_array($subject) === false || isset($subject['fileId']) === false) {
+			return false;
+		}
+
+		$fileId = $subject['fileId'];
+		return is_int($fileId) === true || (is_string($fileId) === true && ctype_digit($fileId) === true);
 
 	}//end isSubject()
 

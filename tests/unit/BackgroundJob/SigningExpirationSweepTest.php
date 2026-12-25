@@ -42,6 +42,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Filinq\Kernel\SigningAuditActor
  * @uses   \OCA\Filinq\Kernel\SigningAuditEvent
  * @uses   \OCA\Filinq\Kernel\SigningAuditSubject
+ * @uses   \OCA\Filinq\Service\Signing\SigningRecordReader
  */
 class SigningExpirationSweepTest extends TestCase {
 

@@ -48,4 +48,21 @@ final class PublicationPipelineSources {
 		public readonly ?RetentionSurfaceService $retention = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The default publisher for a new record, when an admin set one.
+	 *
+	 * @return array<string, string> `['publisher' => uri]`, or [] when none is set.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-woo-metadata-worklist/specs/woo-metadata-worklist/spec.md#requirement-new-records-start-with-the-organisations-publisher-req-wmw-003
+	 */
+	public function defaultPublisher(): array {
+		$publisher = trim((string) $this->config?->getValueString('filinq', PublicationPipelineService::CFG_DEFAULT_PUBLISHER, ''));
+		if ($publisher === '') {
+			return [];
+		}
+
+		return ['publisher' => $publisher];
+
+	}//end defaultPublisher()
 }//end class

@@ -286,7 +286,11 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnNotesCard, CnStatusBadge } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	CnNotesCard,
+	CnStatusBadge,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -343,7 +347,13 @@ export default {
 	},
 
 	// leaf-integrations: the registry's leaves (Files, Deck) for this dossier.
-	mixins: [recordLeafSidebarMixin({ schema: 'dossier', record: (vm) => vm.dossierStore.dossier, title: (dossier) => dossier.name })],
+	mixins: [
+		recordLeafSidebarMixin({
+			schema: 'dossier',
+			record: (vm) => vm.dossierStore.dossier,
+			title: (dossier) => dossier.name,
+		}),
+	],
 
 	inject: {
 		cnAiContext: { from: 'cnAiContext', default: null },
@@ -542,7 +552,10 @@ export default {
 		 */
 		removeTitle() {
 			if (this.transferred) {
-				return t('filinq', 'This dossier was transferred to the e-depot and is read only.')
+				return t(
+					'filinq',
+					'This dossier was transferred to the e-depot and is read only.',
+				)
 			}
 			if (this.underLegalHold) {
 				return t('filinq', 'This dossier is under a legal hold.')

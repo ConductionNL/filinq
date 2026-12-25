@@ -5,6 +5,10 @@
 		"spdx-copyright": "2026 Conduction B.V."
 	},
 	"sites": {
+		"lib/Controller/AnswersSigningFolder.php::errorResponse::$message": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass"
+		},
 		"lib/Controller/ConsentController.php::errorResponse::$message": {
 			"source": "tree",
 			"from": "the literal sentences its callers pass"
@@ -26,14 +30,6 @@
 			"from": "the sentences of the refusal exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
 		},
 		"lib/Controller/PdfPasswordController.php::answer::$text": {
-			"source": "tree",
-			"from": "the literal sentences its callers pass"
-		},
-		"lib/Controller/SigningController.php::errorResponse::$message": {
-			"source": "tree",
-			"from": "the literal sentences its callers pass"
-		},
-		"lib/Controller/SigningFolderController.php::errorResponse::$message": {
 			"source": "tree",
 			"from": "the literal sentences its callers pass"
 		},
@@ -61,6 +57,10 @@
 				"Failed to update prohibition: %s",
 				"Failed to update standing consent: %s"
 			]
+		},
+		"lib/Controller/Support/SigningErrorAnswer.php::answer::$message": {
+			"source": "tree",
+			"from": "the literal sentences its callers pass"
 		},
 		"lib/Controller/Support/TranslatedErrorAnswer.php::answer::$message": {
 			"source": "tree",

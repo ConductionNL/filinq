@@ -78,7 +78,9 @@ export async function dismissOverlays(page: Page): Promise<void> {
 	// It mounts after the setup status loads, a moment after navigation.
 	await setup.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {})
 	for (let i = 0; i < 3 && (await setup.isVisible().catch(() => false)); i++) {
-		const cancel = setup.getByRole('button', { name: /^(cancel|annuleren)$/i }).first()
+		const cancel = setup
+			.getByRole('button', { name: /^(cancel|annuleren)$/i })
+			.first()
 		if (await cancel.isVisible().catch(() => false)) {
 			await cancel.click().catch(() => {})
 		} else {
@@ -93,7 +95,9 @@ export async function dismissOverlays(page: Page): Promise<void> {
 	// button ("Close tour"), falling back to Escape.
 	const tour = page.locator('.cn-walkthrough[role="dialog"]').first()
 	for (let i = 0; i < 3 && (await tour.isVisible().catch(() => false)); i++) {
-		const close = tour.getByRole('button', { name: /^(close tour|rondleiding sluiten)$/i }).first()
+		const close = tour
+			.getByRole('button', { name: /^(close tour|rondleiding sluiten)$/i })
+			.first()
 		if (await close.isVisible().catch(() => false)) {
 			await close.click().catch(() => {})
 		} else {

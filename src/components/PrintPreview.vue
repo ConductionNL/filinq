@@ -137,9 +137,16 @@ onMounted(() => {
 	fetchPreview()
 })
 
-watch(previewHtml, () => {
-	updateIframe()
-})
+// The iframe only exists once loading is over, and the html arrives while
+// loading is still true: write it after the DOM update that mounts the
+// iframe, and again whenever either changes.
+watch(
+	[previewHtml, loading],
+	() => {
+		updateIframe()
+	},
+	{ flush: 'post' },
+)
 </script>
 
 <template>

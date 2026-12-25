@@ -27,6 +27,8 @@ use RuntimeException;
  * A signing request names its document, by id and by name.
  *
  * @covers \OCA\Filinq\Service\SigningRequestValidator
+ * @uses \OCA\Filinq\Service\Signing\FieldPlacementCheck
+ * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
  */
 class SigningRequestValidatorTest extends TestCase {
 

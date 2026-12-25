@@ -6,10 +6,18 @@ SPDX-License-Identifier: EUPL-1.2
 -->
 
 <template>
-	<CnDialog :name="t('filinq', 'Upload a Word template')" size="normal" @closing="$emit('close')">
+	<CnDialog
+		:name="t('filinq', 'Upload a Word template')"
+		size="normal"
+		@closing="$emit('close')">
 		<form class="office-upload-modal" @submit.prevent="submit">
 			<p class="office-upload-modal__help">
-				{{ t('filinq', 'A DOCX or ODT file with merge tags such as ${applicant.name}. Files with macros are refused.') }}
+				{{
+					t(
+						'filinq',
+						'A DOCX or ODT file with merge tags such as ${applicant.name}. Files with macros are refused.',
+					)
+				}}
 			</p>
 			<label class="office-upload-modal__label" for="office-upload-file">
 				{{ t('filinq', 'File') }}
@@ -19,12 +27,24 @@ SPDX-License-Identifier: EUPL-1.2
 				type="file"
 				accept=".docx,.odt"
 				required
-				@change="pick">
-			<NcTextField v-model="fields.name" :label="t('filinq', 'Name')" required />
-			<NcTextField v-model="fields.namespace" :label="t('filinq', 'Namespace')" required />
-			<NcTextField v-model="fields.category" :label="t('filinq', 'Category')" />
-			<NcTextField v-model="fields.boundRegister" :label="t('filinq', 'Register to check the tags against')" />
-			<NcTextField v-model="fields.boundSchema" :label="t('filinq', 'Schema to check the tags against')" />
+				@change="pick" />
+			<NcTextField
+				v-model="fields.name"
+				:label="t('filinq', 'Name')"
+				required />
+			<NcTextField
+				v-model="fields.namespace"
+				:label="t('filinq', 'Namespace')"
+				required />
+			<NcTextField
+				v-model="fields.category"
+				:label="t('filinq', 'Category')" />
+			<NcTextField
+				v-model="fields.boundRegister"
+				:label="t('filinq', 'Register to check the tags against')" />
+			<NcTextField
+				v-model="fields.boundSchema"
+				:label="t('filinq', 'Schema to check the tags against')" />
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
 			</NcNoteCard>
@@ -57,7 +77,14 @@ export default {
 	data() {
 		return {
 			file: null,
-			fields: { name: '', namespace: this.namespace, category: '', boundRegister: '', boundSchema: '' },
+			fields: {
+				name: '',
+				namespace: this.namespace,
+				category: '',
+				boundRegister: '',
+				boundSchema: '',
+			},
+
 			saving: false,
 			error: '',
 		}
@@ -88,7 +115,8 @@ export default {
 			const result = await uploadOfficeTemplate(this.file, this.fields)
 			this.saving = false
 			if (!result.ok) {
-				this.error = result.error || t('filinq', 'The file could not be uploaded.')
+				this.error =
+					result.error || t('filinq', 'The file could not be uploaded.')
 				return
 			}
 			this.$emit('created', result.data)
@@ -107,5 +135,4 @@ export default {
 .office-upload-modal__help {
 	color: var(--color-text-maxcontrast);
 }
-
 </style>

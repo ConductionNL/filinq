@@ -27,7 +27,9 @@ vi.mock('@nextcloud/axios', () => {
 	axios.patch = vi.fn(async (url, body) => {
 		calls.push(['PATCH', url, body])
 		if (failing.has(url)) {
-			throw Object.assign(new Error('patch down'), { response: { data: { error: 'patch refused' } } })
+			throw Object.assign(new Error('patch down'), {
+				response: { data: { error: 'patch refused' } },
+			})
 		}
 		return { data: {} }
 	})
@@ -36,7 +38,13 @@ vi.mock('@nextcloud/axios', () => {
 		if (failing.has(url)) {
 			throw new Error('post down')
 		}
-		return { data: { anonymizedFileId: 'anon-' + url.split('/').pop(), replacementCount: 2, residualCount: 0 } }
+		return {
+			data: {
+				anonymizedFileId: 'anon-' + url.split('/').pop(),
+				replacementCount: 2,
+				residualCount: 0,
+			},
+		}
 	})
 	return { default: axios }
 })
@@ -52,13 +60,41 @@ function storeWith(overrides = {}) {
 	Object.assign(store, {
 		folderId: 42,
 		files: [
-			{ fileId: 1, fileName: 'a.pdf', status: 'extracted', reviewMark: 'checked' },
-			{ fileId: 2, fileName: 'b.pdf', status: 'extracted', reviewMark: 'stale' },
-			{ fileId: 3, fileName: 'c.pdf', status: 'extracted', reviewMark: 'checked' },
+			{
+				fileId: 1,
+				fileName: 'a.pdf',
+				status: 'extracted',
+				reviewMark: 'checked',
+			},
+			{
+				fileId: 2,
+				fileName: 'b.pdf',
+				status: 'extracted',
+				reviewMark: 'stale',
+			},
+			{
+				fileId: 3,
+				fileName: 'c.pdf',
+				status: 'extracted',
+				reviewMark: 'checked',
+			},
 		],
 		entities: [
-			{ type: 'PERSON', value: 'Jan', highestConfidence: 0.9, included: true, relationIds: ['r1', 'r2'], _decisionBases: ['5.1.2e'] },
-			{ type: 'CITY', value: 'Delft', highestConfidence: 0.8, included: false, relationIds: ['r3'] },
+			{
+				type: 'PERSON',
+				value: 'Jan',
+				highestConfidence: 0.9,
+				included: true,
+				relationIds: ['r1', 'r2'],
+				_decisionBases: ['5.1.2e'],
+			},
+			{
+				type: 'CITY',
+				value: 'Delft',
+				highestConfidence: 0.8,
+				included: false,
+				relationIds: ['r3'],
+			},
 		],
 		...overrides,
 	})
@@ -106,7 +142,9 @@ describe('folder anonymise run', () => {
 
 	it('asks for a review when nothing is checked', async () => {
 		const store = storeWith()
-		store.files.forEach((f) => { f.reviewMark = 'stale' })
+		store.files.forEach((f) => {
+			f.reviewMark = 'stale'
+		})
 		await store.anonymizeFolder()
 		golden('folderAnonymizeRun-review-required', trace(store))
 	})

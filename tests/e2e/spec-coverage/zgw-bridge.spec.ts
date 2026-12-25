@@ -60,8 +60,12 @@ import { go, waitForNcContentReady } from './_helpers.ts'
 
 /** filinq's bridge routes. */
 const SOURCES_API = '/index.php/apps/filinq/api/bridge/sources'
-const releaseApi = (id: string): string => `/index.php/apps/filinq/api/bridge/external-documents/${id}/release`
-const retryApi = (id: string): string => `/index.php/apps/filinq/api/bridge/external-documents/${id}/retry`
+function releaseApi(id: string): string {
+	return `/index.php/apps/filinq/api/bridge/external-documents/${id}/release`
+}
+function retryApi(id: string): string {
+	return `/index.php/apps/filinq/api/bridge/external-documents/${id}/retry`
+}
 
 /** OpenRegister's object API for filinq's register. */
 const OBJECTS = '/index.php/apps/openregister/api/objects/filinq'
@@ -90,9 +94,16 @@ const createdPaths: string[] = []
  * @param data The object.
  * @return The new object's id.
  */
-async function createObject(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<string> {
+async function createObject(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const res = await request.post(`${OBJECTS}/${schema}`, { headers: OCS, data })
-	expect(res.status(), `create ${schema} -> ${res.status()} ${await res.text()}`).toBeLessThan(300)
+	expect(
+		res.status(),
+		`create ${schema} -> ${res.status()} ${await res.text()}`,
+	).toBeLessThan(300)
 	const body = await res.json()
 	const id = String(body?.['@self']?.id ?? body?.id ?? body?.uuid ?? '')
 	expect(id, `create ${schema} answers an id`).not.toBe('')
@@ -109,7 +120,11 @@ async function createObject(request: APIRequestContext, schema: string, data: Re
  * @param id The object id.
  * @return The object's own fields, without OpenRegister's metadata.
  */
-async function readObject(request: APIRequestContext, schema: string, id: string): Promise<Record<string, any>> {
+async function readObject(
+	request: APIRequestContext,
+	schema: string,
+	id: string,
+): Promise<Record<string, any>> {
 	const res = await request.get(`${OBJECTS}/${schema}/${id}`, { headers: OCS })
 	expect(res.status(), `read ${schema}/${id}`).toBe(200)
 	const body = await res.json()
@@ -142,10 +157,18 @@ async function updateObject(
 	// Unset fields come back as null; a hard-validated string property would
 	// refuse a null, so they are left out rather than written back.
 	const current = Object.fromEntries(
-		Object.entries(await readObject(request, schema, id)).filter(([, value]) => value !== null),
+		Object.entries(await readObject(request, schema, id)).filter(
+			([, value]) => value !== null,
+		),
 	)
-	const res = await request.put(`${OBJECTS}/${schema}/${id}`, { headers: OCS, data: { ...current, ...changes } })
-	expect(res.ok(), `update ${schema}/${id} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	const res = await request.put(`${OBJECTS}/${schema}/${id}`, {
+		headers: OCS,
+		data: { ...current, ...changes },
+	})
+	expect(
+		res.ok(),
+		`update ${schema}/${id} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 
 	return await readObject(request, schema, id)
 }
@@ -159,7 +182,11 @@ async function updateObject(
  * @param contents The contents.
  * @return The file id.
  */
-async function uploadFile(request: APIRequestContext, path: string, contents: string): Promise<number> {
+async function uploadFile(
+	request: APIRequestContext,
+	path: string,
+	contents: string,
+): Promise<number> {
 	const url = `/remote.php/dav/files/${USER}/${path}`
 	const put = await request.put(url, { headers: OCS, data: contents })
 	expect([201, 204], `PUT ${path}`).toContain(put.status())
@@ -190,7 +217,11 @@ async function seedSource(
 	request: APIRequestContext,
 	name: string,
 	vendor: string,
-	telemetry: { lastSyncAt?: string; lastSyncStatus: 'success' | 'error'; lastSyncError?: string },
+	telemetry: {
+		lastSyncAt?: string
+		lastSyncStatus: 'success' | 'error'
+		lastSyncError?: string
+	},
 ): Promise<string> {
 	return await createObject(request, 'bridgeSource', {
 		name,
@@ -200,7 +231,9 @@ async function seedSource(
 		active: true,
 		lastSyncAt: telemetry.lastSyncAt ?? new Date().toISOString(),
 		lastSyncStatus: telemetry.lastSyncStatus,
-		...(telemetry.lastSyncError ? { lastSyncError: telemetry.lastSyncError } : {}),
+		...(telemetry.lastSyncError
+			? { lastSyncError: telemetry.lastSyncError }
+			: {}),
 	})
 }
 
@@ -213,7 +246,12 @@ async function seedSource(
  * @param filename The staged file's name.
  * @return The external document id.
  */
-async function seedStaged(request: APIRequestContext, sourceId: string, fileId: number, filename: string): Promise<string> {
+async function seedStaged(
+	request: APIRequestContext,
+	sourceId: string,
+	fileId: number,
+	filename: string,
+): Promise<string> {
 	return await createObject(request, 'externalDocument', {
 		sourceId,
 		externalId: `https://drc.example/documenten/api/v1/enkelvoudiginformatieobjecten/${STAMP}-${fileId}`,
@@ -236,9 +274,15 @@ async function seedStaged(request: APIRequestContext, sourceId: string, fileId: 
  * @param page The page.
  */
 async function openBridgePanel(page: Page): Promise<void> {
-	await page.goto('/index.php/settings/admin/filinq#archiving', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/settings/admin/filinq#archiving', {
+		waitUntil: 'domcontentloaded',
+	})
 	await waitForNcContentReady(page)
-	await expect(page.getByRole('heading', { name: /^(Case system sources|Zaaksysteembronnen)$/ })).toBeVisible({
+	await expect(
+		page.getByRole('heading', {
+			name: /^(Case system sources|Zaaksysteembronnen)$/,
+		}),
+	).toBeVisible({
 		timeout: 30_000,
 	})
 }
@@ -251,15 +295,23 @@ test.describe('zgw document bridge', () => {
 			await request.delete(`${OBJECTS}/${schema}/${id}`, { headers: OCS })
 		}
 		for (const path of createdPaths) {
-			await request.fetch(`/remote.php/dav/files/${USER}/${path}`, { method: 'DELETE', headers: OCS })
+			await request.fetch(`/remote.php/dav/files/${USER}/${path}`, {
+				method: 'DELETE',
+				headers: OCS,
+			})
 		}
 	})
 
-	test('the admin panel lists a fresh and a failing source with vendor, last sync and health', async ({ page, request }) => {
+	test('the admin panel lists a fresh and a failing source with vendor, last sync and health', async ({
+		page,
+		request,
+	}) => {
 		const fresh = `Demostad DRC ${STAMP}`
 		const failing = `Demostad StUF ${STAMP}`
 		const error = `401 Unauthorized from the DRC (${STAMP})`
-		await seedSource(request, fresh, 'Rx.Enterprise', { lastSyncStatus: 'success' })
+		await seedSource(request, fresh, 'Rx.Enterprise', {
+			lastSyncStatus: 'success',
+		})
 		await seedSource(request, failing, 'Djuma', {
 			lastSyncAt: new Date(Date.now() - 2 * 3600_000).toISOString(),
 			lastSyncStatus: 'error',
@@ -270,7 +322,9 @@ test.describe('zgw document bridge', () => {
 		expect(res.ok(), `GET ${SOURCES_API} -> ${res.status()}`).toBeTruthy()
 		const sources = (await res.json()).results as Array<Record<string, any>>
 		expect(sources.find((source) => source.name === fresh)?.health).toBe('fresh')
-		expect(sources.find((source) => source.name === failing)?.health).toBe('failing')
+		expect(sources.find((source) => source.name === failing)?.health).toBe(
+			'failing',
+		)
 
 		await openBridgePanel(page)
 		const freshRow = page.getByTestId('bridge-source').filter({ hasText: fresh })
@@ -280,23 +334,33 @@ test.describe('zgw document bridge', () => {
 		await expect(freshRow).toContainText(/Up to date|Bijgewerkt/)
 		await expect(freshRow.getByTestId('bridge-source-error')).toHaveCount(0)
 
-		const failingRow = page.getByTestId('bridge-source').filter({ hasText: failing })
+		const failingRow = page
+			.getByTestId('bridge-source')
+			.filter({ hasText: failing })
 		await expect(failingRow).toContainText('Djuma')
 		await expect(failingRow).toContainText(/Failing|Mislukt/)
 		await expect(failingRow.getByTestId('bridge-source-error')).toHaveText(error)
 	})
 
-	test('without sources the panel explains that sources come from OpenConnector', async ({ page, request }) => {
+	test('without sources the panel explains that sources come from OpenConnector', async ({
+		page,
+		request,
+	}) => {
 		const res = await request.get(SOURCES_API, { headers: OCS })
 		expect(res.ok()).toBeTruthy()
 		const real = ((await res.json()).results as unknown[]).length === 0
 		if (!real) {
 			test.info().annotations.push({
 				type: 'stubbed',
-				description: 'the instance has sources, so the browser call was answered with an empty list: this proves the rendering only',
+				description:
+					'the instance has sources, so the browser call was answered with an empty list: this proves the rendering only',
 			})
 			await page.route('**/api/bridge/sources', (route) =>
-				route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results: [] }) }),
+				route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify({ results: [] }),
+				}),
 			)
 		}
 
@@ -305,17 +369,40 @@ test.describe('zgw document bridge', () => {
 		await expect(empty).toBeVisible()
 		await expect(empty).toContainText('OpenConnector')
 		await expect(page.getByTestId('bridge-sources')).toHaveCount(0)
-		await expect(page.getByText(/Could not load the case system sources|De zaaksysteembronnen konden niet worden geladen/)).toHaveCount(0)
+		await expect(
+			page.getByText(
+				/Could not load the case system sources|De zaaksysteembronnen konden niet worden geladen/,
+			),
+		).toHaveCount(0)
 	})
 
-	test('a bridge document shows "Zaaksysteem: zaaksysteem.nl" in My Documents and a native file shows no badge', async ({ page, request }) => {
-		await request.fetch(`/remote.php/dav/files/${USER}/${DOCS_FOLDER}`, { method: 'MKCOL', headers: OCS })
+	test('a bridge document shows "Zaaksysteem: zaaksysteem.nl" in My Documents and a native file shows no badge', async ({
+		page,
+		request,
+	}) => {
+		await request.fetch(`/remote.php/dav/files/${USER}/${DOCS_FOLDER}`, {
+			method: 'MKCOL',
+			headers: OCS,
+		})
 		const bridged = `${STAMP}-bridged.txt`
 		const native = `${STAMP}-native.txt`
-		const bridgedId = await uploadFile(request, `${DOCS_FOLDER}/${bridged}`, 'Staged copy of a case-system document.\n')
-		const nativeId = await uploadFile(request, `${DOCS_FOLDER}/${native}`, 'A file made in Nextcloud.\n')
+		const bridgedId = await uploadFile(
+			request,
+			`${DOCS_FOLDER}/${bridged}`,
+			'Staged copy of a case-system document.\n',
+		)
+		const nativeId = await uploadFile(
+			request,
+			`${DOCS_FOLDER}/${native}`,
+			'A file made in Nextcloud.\n',
+		)
 
-		const sourceId = await seedSource(request, `zaaksysteem.nl ${STAMP}`, 'zaaksysteem.nl', { lastSyncStatus: 'success' })
+		const sourceId = await seedSource(
+			request,
+			`zaaksysteem.nl ${STAMP}`,
+			'zaaksysteem.nl',
+			{ lastSyncStatus: 'success' },
+		)
 		await seedStaged(request, sourceId, bridgedId, bridged)
 
 		const lookups: string[] = []
@@ -326,34 +413,73 @@ test.describe('zgw document bridge', () => {
 		})
 
 		await go(page, 'my-documents')
-		const bridgedRow = page.locator('tr').filter({ hasText: bridged.replace(/\.txt$/, '') }).first()
-		const nativeRow = page.locator('tr').filter({ hasText: native.replace(/\.txt$/, '') }).first()
+		const bridgedRow = page
+			.locator('tr')
+			.filter({ hasText: bridged.replace(/\.txt$/, '') })
+			.first()
+		const nativeRow = page
+			.locator('tr')
+			.filter({ hasText: native.replace(/\.txt$/, '') })
+			.first()
 		await expect(bridgedRow).toBeVisible({ timeout: 30_000 })
 		await expect(nativeRow).toBeVisible()
 
-		await expect(bridgedRow.getByTestId('my-documents-source-badge')).toHaveText('Zaaksysteem: zaaksysteem.nl', { timeout: 15_000 })
-		await expect(nativeRow.getByTestId('my-documents-source-badge')).toHaveCount(0)
+		await expect(bridgedRow.getByTestId('my-documents-source-badge')).toHaveText(
+			'Zaaksysteem: zaaksysteem.nl',
+			{ timeout: 15_000 },
+		)
+		await expect(nativeRow.getByTestId('my-documents-source-badge')).toHaveCount(
+			0,
+		)
 
 		// Batched: one lookup carried both rows' files, not one lookup per row.
 		const both = lookups.filter((ids) => {
 			const list = ids.split(',')
-			return list.includes(String(bridgedId)) && list.includes(String(nativeId))
+			return (
+				list.includes(String(bridgedId)) && list.includes(String(nativeId))
+			)
 		})
-		expect(both.length, `badge lookups: ${JSON.stringify(lookups)}`).toBeGreaterThan(0)
+		expect(
+			both.length,
+			`badge lookups: ${JSON.stringify(lookups)}`,
+		).toBeGreaterThan(0)
 	})
 
-	test('a failed write-back shows its error and the retry returns it to ready_for_writeback', async ({ request }) => {
+	test('a failed write-back shows its error and the retry returns it to ready_for_writeback', async ({
+		request,
+	}) => {
 		const folder = `${STAMP}-staging`
-		await request.fetch(`/remote.php/dav/files/${USER}/${folder}`, { method: 'MKCOL', headers: OCS })
+		await request.fetch(`/remote.php/dav/files/${USER}/${folder}`, {
+			method: 'MKCOL',
+			headers: OCS,
+		})
 		createdPaths.push(folder)
-		const stagedId = await uploadFile(request, `${folder}/besluit.txt`, 'Besluit op het Woo-verzoek.\n')
-		const resultId = await uploadFile(request, `${folder}/besluit (geanonimiseerd).txt`, 'Besluit op het Woo-verzoek. [geanonimiseerd]\n')
+		const stagedId = await uploadFile(
+			request,
+			`${folder}/besluit.txt`,
+			'Besluit op het Woo-verzoek.\n',
+		)
+		const resultId = await uploadFile(
+			request,
+			`${folder}/besluit (geanonimiseerd).txt`,
+			'Besluit op het Woo-verzoek. [geanonimiseerd]\n',
+		)
 
-		const sourceId = await seedSource(request, `Retry source ${STAMP}`, 'zaaksysteem.nl', { lastSyncStatus: 'success' })
+		const sourceId = await seedSource(
+			request,
+			`Retry source ${STAMP}`,
+			'zaaksysteem.nl',
+			{ lastSyncStatus: 'success' },
+		)
 		const id = await seedStaged(request, sourceId, stagedId, 'besluit.txt')
 
-		await updateObject(request, 'externalDocument', id, { processingStatus: 'in_processing' })
-		await updateObject(request, 'externalDocument', id, { processingStatus: 'processed', resultFileRef: resultId })
+		await updateObject(request, 'externalDocument', id, {
+			processingStatus: 'in_processing',
+		})
+		await updateObject(request, 'externalDocument', id, {
+			processingStatus: 'processed',
+			resultFileRef: resultId,
+		})
 
 		const released = await request.post(releaseApi(id), { headers: OCS })
 		expect(released.status(), await released.text()).toBe(200)
@@ -361,7 +487,10 @@ test.describe('zgw document bridge', () => {
 
 		// OpenConnector's push leg failed.
 		const message = `DRC answered 400: informatieobjecttype unknown (${STAMP})`
-		await updateObject(request, 'externalDocument', id, { processingStatus: 'writeback_failed', writeBackError: message })
+		await updateObject(request, 'externalDocument', id, {
+			processingStatus: 'writeback_failed',
+			writeBackError: message,
+		})
 
 		const failed = await readObject(request, 'externalDocument', id)
 		expect(failed.processingStatus).toBe('writeback_failed')

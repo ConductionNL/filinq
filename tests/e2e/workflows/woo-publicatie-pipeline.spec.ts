@@ -185,7 +185,9 @@ test.describe('woo hand-off files its category', () => {
 	const recordId = process.env.E2E_WOO_READY_RECORD ?? ''
 	const catalog = process.env.E2E_OPENCATALOGI_CATALOG ?? ''
 
-	test('a handed-off decision appears in its category sitemap', async ({ page }) => {
+	test('a handed-off decision appears in its category sitemap', async ({
+		page,
+	}) => {
 		// @e2e woo-publicatie-pipeline::a-handed-off-decision-appears-in-its-category-sitemap
 		test.skip(
 			recordId === '' || catalog === '',
@@ -196,13 +198,17 @@ test.describe('woo hand-off files its category', () => {
 		await expect(page.getByText('Ready to hand off')).toBeVisible()
 		const handedOff = page.waitForResponse(
 			(response) =>
-				response.url().includes(`/apps/filinq/api/publications/${recordId}/handoff`)
+				response
+					.url()
+					.includes(`/apps/filinq/api/publications/${recordId}/handoff`)
 				&& response.request().method() === 'POST',
 		)
 		await page.getByRole('button', { name: 'Hand off for publication' }).click()
 		const answer = await handedOff
 		expect(answer.status(), await answer.text()).toBeLessThan(300)
-		const publication = String((await answer.json()).endpointPublicationRef ?? '')
+		const publication = String(
+			(await answer.json()).endpointPublicationRef ?? '',
+		)
 		expect(publication).not.toBe('')
 
 		const platform = await page.request.get(
@@ -231,28 +237,42 @@ test.describe('woo hand-off files its category', () => {
 test.describe('woo hand-off writes the document type to its own field', () => {
 	const recordId = process.env.E2E_WOO_READY_RECORD_DOCTYPE ?? ''
 
-	test('the publication carries the document type and an empty summary', async ({ page }) => {
+	test('the publication carries the document type and an empty summary', async ({
+		page,
+	}) => {
 		// @e2e openspec/changes/archive/2026-11-24-diwoo-documentsoort-to-opencatalogi/specs/woo-publicatie-pipeline/spec.md#successful-handoff-creates-the-endpoint-publication
-		test.skip(recordId === '', 'needs E2E_WOO_READY_RECORD_DOCTYPE on a live instance with OpenCatalogi')
+		test.skip(
+			recordId === '',
+			'needs E2E_WOO_READY_RECORD_DOCTYPE on a live instance with OpenCatalogi',
+		)
 
-		const before = await page.request.get(`/index.php/apps/filinq/api/publications/${recordId}`, {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
+		const before = await page.request.get(
+			`/index.php/apps/filinq/api/publications/${recordId}`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 		expect(before.ok(), await before.text()).toBeTruthy()
 		const documentType = String((await before.json()).documentsoort ?? '')
-		expect(documentType, 'the prepared record needs a documentsoort').not.toBe('')
+		expect(documentType, 'the prepared record needs a documentsoort').not.toBe(
+			'',
+		)
 
 		await go(page, `publications/${recordId}`)
 		await expect(page.getByText('Ready to hand off')).toBeVisible()
 		const handedOff = page.waitForResponse(
 			(response) =>
-				response.url().includes(`/apps/filinq/api/publications/${recordId}/handoff`)
+				response
+					.url()
+					.includes(`/apps/filinq/api/publications/${recordId}/handoff`)
 				&& response.request().method() === 'POST',
 		)
 		await page.getByRole('button', { name: 'Hand off for publication' }).click()
 		const answer = await handedOff
 		expect(answer.status(), await answer.text()).toBeLessThan(300)
-		const publication = String((await answer.json()).endpointPublicationRef ?? '')
+		const publication = String(
+			(await answer.json()).endpointPublicationRef ?? '',
+		)
 		expect(publication).not.toBe('')
 
 		const platform = await page.request.get(

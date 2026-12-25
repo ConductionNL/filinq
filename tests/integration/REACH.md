@@ -72,3 +72,37 @@ the signing folder with `stepUp=failed`.
 `-write` got the same pass (253 requests). Its empty-body `POST /api/case-archive/manifest`
 calls (non-admin, admin) now assert the 400 that names the missing register, schema and
 id (the answer since #2791) instead of the old 200 with an empty bundle.
+
+## filinq-api-consent-flow
+
+Depth for `api/consents`, which the reach collections only call with made-up ids:
+create, show, list by document, the status-move table and the evidence rule, the
+status event log, field length limits, ownership (a non-owner gets 404 for show and
+update, the list is filtered, an owner who is no officer gets 403 on update) and
+the anonymous refusal. Consent records cannot be deleted through the API, so each
+run uses its own document id; the non-admin user is created and removed by the
+collection. The controller's own ownership check is backed by OpenRegister's RBAC, so
+the ownership requests stay green when only the controller check is removed; the
+evidence rule, the length limits and the officer rule turn red when removed.
+
+## filinq-api-document-tools
+
+Depth for `api/comparison/compare` and `api/validation/validate` on real uploaded
+text files: the hunks and summary of a changed pair, an identical pair, an unknown
+file or version (404 `not-found`), malformed subjects (400), another user's files
+(404 without any file text) and the anonymous refusal. It found that a `fileId` sent
+as a string (`"710"` or `"abc"`) answered 500 `Comparison failed` (a TypeError in
+`DocumentComparisonService::resolveFile`); `ComparisonController` now casts a digit
+string to int and answers 400 for anything else.
+
+## filinq-api-final-flow
+
+Depth for `api/documents/{fileId}/final`, `/final/correction` and `/audit` on a real
+uploaded file: a fresh document is not final, finalising needs a reason and records
+the actor and a SHA-256 checksum, the checksum matches, a second finalise answers 409
+and names the correction, a correction is a draft that supersedes the final version,
+unfreezing needs a reason and leaves its mark, other users and anonymous callers are
+refused. It found that `GET /final` answered a user who cannot read the file with the
+final reason, actor, document name and checksum once the version was unfrozen (a
+final version answered 404 through the register's rules). The controller now resolves
+the file for the caller first, so every state answers 404 `Document not found`.

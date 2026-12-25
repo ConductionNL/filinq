@@ -107,7 +107,6 @@ organisation cannot be resolved, Filinq MUST fail closed.
 - WHEN the user opens an organisation-scoped Filinq view
 - THEN the view shows an empty state: no organisation-scoped objects rather than all objects
 - AND no cross-organisation data is returned
-- @e2e exclude requires forcing an inconsistent OR membership state not reproducible in the e2e environment — covered by PHPUnit (tests/unit/Service/ActiveOrganisationFailClosedTest.php)
 
 ### Requirement: Per-organisation template library and branding (REQ-DDMTH-004)
 
@@ -154,11 +153,12 @@ labelled as covering all organisations.
 
 #### Scenario: Batch report is labelled with its organisation
 
+<!-- @e2e exclude covered by tests/unit/Service/BatchReportServiceTest.php::testEveryRowNamesTheBatchOrganisation and tests/unit/Service/ReportOrganisationLabelTest.php (phpunit) — a completed batch run needs the document store and the anonymiser; the report names the organisation's name and UUID on every row and holds only the one batch's documents -->
+
 - GIVEN a completed batch anonymisation run in organisation A
 - WHEN its report is generated
 - THEN the report states organisation A's name and UUID as its scope
 - AND contains no documents from any other organisation
-- @e2e tests/e2e/spec-coverage/multi-tenant.spec.ts
 
 ### Requirement: Legacy objects are backfilled to the default organisation (REQ-DDMTH-006)
 

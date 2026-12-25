@@ -141,7 +141,7 @@
 					]
 				]
 			],
-			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB {\"size\":\"0.0\"}</p><!--v-if--><button type=\"button\">Download all files</button><!--v-if--></div></div>"
+			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB #undefined</p><!--v-if--><button type=\"button\">Download all files</button><!--v-if--></div></div>"
 		},
 		"download": {
 			"calls": [
@@ -160,7 +160,7 @@
 					]
 				]
 			],
-			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB {\"size\":\"0.0\"}</p><!--v-if--><button type=\"button\">Download all files</button><div role=\"status\"><p>The archive holds {count} files and a manifest. {\"count\":2} <!--v-if--></p></div></div></div>"
+			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB #undefined</p><!--v-if--><button type=\"button\">Download all files</button><div role=\"status\"><p>The archive holds {count} files and a manifest. {\"count\":2} <!--v-if--></p></div></div></div>"
 		}
 	},
 	"downloadAll.refused": {
@@ -255,7 +255,7 @@
 					]
 				]
 			],
-			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB {\"size\":\"0.0\"}</p><!--v-if--><button type=\"button\">Download all files</button><!--v-if--></div></div>"
+			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB #undefined</p><!--v-if--><button type=\"button\">Download all files</button><!--v-if--></div></div>"
 		},
 		"download": {
 			"calls": [
@@ -274,7 +274,7 @@
 					]
 				]
 			],
-			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB {\"size\":\"0.0\"}</p><!--v-if--><button type=\"button\">Download all files</button><div role=\"status\"><p>The archive holds {count} files and a manifest. {\"count\":0} <!--v-if--></p></div></div></div>"
+			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB #undefined</p><!--v-if--><button type=\"button\">Download all files</button><div role=\"status\"><p>The archive holds {count} files and a manifest. {\"count\":0} <!--v-if--></p></div></div></div>"
 		}
 	},
 	"downloadAll.noToken": {
@@ -293,7 +293,7 @@
 					]
 				]
 			],
-			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB {\"size\":\"0.0\"}</p><!--v-if--><button type=\"button\">Download all files</button><!--v-if--></div></div>"
+			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB #undefined</p><!--v-if--><button type=\"button\">Download all files</button><!--v-if--></div></div>"
 		},
 		"download": {
 			"calls": [
@@ -312,7 +312,7 @@
 					]
 				]
 			],
-			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB {\"size\":\"0.0\"}</p><!--v-if--><button type=\"button\">Download all files</button><div role=\"status\"><p class=\"filinq-archive-leaf__state filinq-archive-leaf__state--error\">The archive could not be built: {reason} {\"reason\":\"the server could not be reached\"}</p></div></div></div>"
+			"html": "<div class=\"filinq-archive-leaf\"><div class=\"filinq-archive-leaf__body\"><p>{count} files, {size} MB #undefined</p><!--v-if--><button type=\"button\">Download all files</button><div role=\"status\"><p class=\"filinq-archive-leaf__state filinq-archive-leaf__state--error\">The archive could not be built: {reason} {\"reason\":\"the server could not be reached\"}</p></div></div></div>"
 		}
 	},
 	"mergeToPdf.absent": {

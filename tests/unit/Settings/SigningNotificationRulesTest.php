@@ -1,0 +1,92 @@
+<?php
+
+/**
+ * The signing notifications OpenRegister sends on filinq's behalf
+ *
+ * @category Tests
+ * @package  OCA\Filinq\Tests\Unit\Settings
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Filinq\Tests\Unit\Settings;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * filinq sends no signing notification itself: the signerRecord schema declares
+ * them in the x-openregister-notifications dialect (ADR-031) and OpenRegister
+ * sends them. These tests pin who each rule reaches and when.
+ *
+ * @spec openspec/specs/document-signing/spec.md#requirement-a-pending-signer-is-reminded-until-they-sign-req-scr-001
+ */
+class SigningNotificationRulesTest extends TestCase {
+
+	/**
+	 * The signerRecord notification rules as shipped.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function rules(): array {
+		$register = json_decode((string) file_get_contents(__DIR__.'/../../../lib/Settings/filinq_register.json'), true);
+
+		return $register['components']['schemas']['signerRecord']['x-openregister-notifications'];
+
+	}//end rules()
+
+	/**
+	 * The daily reminder reaches only signer records that are still PENDING, so a
+	 * request that was cancelled (its pending signers moved to CANCELLED by
+	 * RequestCancellation, see SigningServiceTest::testCancelRequestMarksPendingSignerRecordsCancelled)
+	 * reminds nobody any more, and a signer who signed is never reminded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-cancelled-request-stops-reminding
+	 */
+	public function testTheDailyReminderReachesOnlyPendingSigners(): void {
+		$reminder = self::rules()['signingDeadline'];
+
+		$this->assertTrue(condition: $reminder['enabled']);
+		$this->assertSame(
+			expected: ['type' => 'scheduled', 'intervalSec' => 86400, 'filter' => ['status' => 'PENDING']],
+			actual: $reminder['trigger']
+		);
+		$this->assertSame(expected: [['kind' => 'field', 'field' => 'userId']], actual: $reminder['recipients']);
+		$this->assertSame(expected: ['nc-notification'], actual: $reminder['channels']);
+
+	}//end testTheDailyReminderReachesOnlyPendingSigners()
+
+	/**
+	 * A signer record created for a standalone request (no envelope) tells its
+	 * signer, by Nextcloud notification, that a document waits for them. Every
+	 * signer of a parallel request gets a record at creation, so each is told.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-signer-hears-a-document-waits
+	 */
+	public function testANewSignerRecordTellsItsSignerADocumentWaits(): void {
+		$waiting = self::rules()['signingRequested'];
+
+		$this->assertTrue(condition: $waiting['enabled']);
+		$this->assertSame(expected: 'created', actual: $waiting['trigger']['type']);
+		$this->assertSame(
+			expected: ['field' => 'envelopeRef', 'operator' => 'equals', 'value' => ''],
+			actual: $waiting['trigger']['filter']
+		);
+		$this->assertSame(expected: [['kind' => 'field', 'field' => 'userId']], actual: $waiting['recipients']);
+		$this->assertSame(expected: ['nc-notification'], actual: $waiting['channels']);
+		$this->assertSame(expected: 'A document is waiting for you', actual: $waiting['subject']['en']);
+
+	}//end testANewSignerRecordTellsItsSignerADocumentWaits()
+}//end class

@@ -28,8 +28,8 @@ namespace OCA\Filinq\Controller;
 
 use Exception;
 use OCA\Filinq\Exception\CorrespondenceSendRefused;
+use OCA\Filinq\Kernel\Contracts\CorrespondenceSendServiceInterface;
 use OCA\Filinq\Kernel\Contracts\CorrespondenceServiceInterface;
-use OCA\Filinq\Service\CorrespondenceSendService;
 use OCA\Filinq\Service\ReadsCurrentUserId;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -66,7 +66,7 @@ class CorrespondenceController extends Controller {
 	 * @param IUserSession $userSession User session for auth info
 	 * @param LoggerInterface $logger Logger for error reporting
 	 * @param IL10N $l10n The localization service
-	 * @param CorrespondenceSendService $sender Sends a composed letter by email
+	 * @param CorrespondenceSendServiceInterface $sender Sends a composed letter by email
 	 *
 	 * @return void
 	 */
@@ -77,7 +77,7 @@ class CorrespondenceController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly IL10N $l10n,
-		private readonly CorrespondenceSendService $sender,
+		private readonly CorrespondenceSendServiceInterface $sender,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 
@@ -251,6 +251,11 @@ class CorrespondenceController extends Controller {
 	 * @return JSONResponse Batch results or job info
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt the template and every recipient are read through OpenRegister
+	 *       with RBAC and multitenancy on as the session user; a batch above
+	 *       the synchronous limit runs as the user who queued it
+	 *       (BatchCorrespondenceJob via ActingUser).
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-rest-endpoints
 	 */

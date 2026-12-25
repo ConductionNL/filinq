@@ -25,6 +25,24 @@ use PHPUnit\Framework\TestCase;
  * A line chart labels its categories up to the cap and none beyond it.
  *
  * @covers \OCA\Filinq\Service\Charts\LineChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\CartesianFrame
+ * @uses \OCA\Filinq\Service\Charts\ChartDataNormalizer
+ * @uses \OCA\Filinq\Service\Charts\ChartInput
+ * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
+ * @uses \OCA\Filinq\Service\Charts\ChartLegendRenderer
+ * @uses \OCA\Filinq\Service\Charts\ChartPalette
+ * @uses \OCA\Filinq\Service\Charts\ChartRequest
+ * @uses \OCA\Filinq\Service\Charts\ChartScale
+ * @uses \OCA\Filinq\Service\Charts\ChartSvgRenderer
+ * @uses \OCA\Filinq\Service\Charts\PieChartRenderer
+ * @uses \OCA\Filinq\Service\Charts\SvgCircle
+ * @uses \OCA\Filinq\Service\Charts\SvgPoint
+ * @uses \OCA\Filinq\Service\Charts\SvgPrimitives
+ * @uses \OCA\Filinq\Service\Charts\SvgSegment
+ * @uses \OCA\Filinq\Service\Charts\SvgText
+ * @uses \OCA\Filinq\Service\Charts\SvgTextStyle
+ * @uses \OCA\Filinq\Service\Charts\ThousandsFormatter
  */
 class LineChartRendererCoverageTest extends TestCase {
 

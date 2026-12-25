@@ -108,8 +108,7 @@
 				<h2 class="dd-section__title">DdViewToggle</h2>
 				<p class="dd-section__desc">
 					Segmented tiles/list switch (v-model). Current value:
-					<strong>{{ viewToggle }}</strong
-					>.
+					<strong>{{ viewToggle }}</strong>.
 				</p>
 			</div>
 			<div class="dd-demo">
@@ -123,8 +122,7 @@
 				<h2 class="dd-section__title">DdSearchBar</h2>
 				<p class="dd-section__desc">
 					Debounced search input with clear button. Emitted value:
-					<strong>{{ searchValue || '—' }}</strong
-					>.
+					<strong>{{ searchValue || '—' }}</strong>.
 				</p>
 			</div>
 			<div class="dd-demo">

@@ -111,14 +111,20 @@ describe('DossierFormModal', () => {
 		])
 		expect(child(wrapper, 'NcSelect').options).toEqual(['woo-5-1', 'avg-6'])
 		expect(child(wrapper, 'NcSelect').loading).toBe(false)
-		expect(wrapper.vm.form).toEqual({ name: 'Verzoek 14', description: '', bases: [] })
+		expect(wrapper.vm.form).toEqual({
+			name: 'Verzoek 14',
+			description: '',
+			bases: [],
+		})
 	})
 
 	it('accepts a bare array of bases', async () => {
 		axios.get.mockResolvedValue({ data: [{ slug: 'woo-5-2' }] })
 		const wrapper = await openModal()
 
-		expect(wrapper.vm.baseOptions).toEqual([{ slug: 'woo-5-2', label: 'woo-5-2' }])
+		expect(wrapper.vm.baseOptions).toEqual([
+			{ slug: 'woo-5-2', label: 'woo-5-2' },
+		])
 	})
 
 	it('leaves the bases empty when the vocabulary cannot be read', async () => {

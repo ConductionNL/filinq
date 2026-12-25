@@ -17,7 +17,10 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 jest.mock('@nextcloud/vue', () => ({
@@ -41,7 +44,12 @@ const RECEIVER = {
 	lastSuccessAt: null,
 	lastFailureAt: null,
 }
-const OTHER = { id: 4, name: 'Objects', url: 'https://x.example', events: ['OCA\\OpenRegister\\Event\\ObjectCreatedEvent'] }
+const OTHER = {
+	id: 4,
+	name: 'Objects',
+	url: 'https://x.example',
+	events: ['OCA\\OpenRegister\\Event\\ObjectCreatedEvent'],
+}
 
 /**
  * Mock the two load calls.
@@ -53,12 +61,16 @@ const OTHER = { id: 4, name: 'Objects', url: 'https://x.example', events: ['OCA\
 function mockLoad(webhooks, catalogue) {
 	axios.get.mockImplementation((url) => {
 		if (url === BASE) {
-			return Promise.resolve({ data: { results: webhooks, total: webhooks.length } })
+			return Promise.resolve({
+				data: { results: webhooks, total: webhooks.length },
+			})
 		}
 		if (url === BASE + '/events') {
 			return Promise.resolve({ data: { events: catalogue } })
 		}
-		return Promise.resolve({ data: { ...RECEIVER, lastSuccessAt: '2026-11-13T10:00:00+00:00' } })
+		return Promise.resolve({
+			data: { ...RECEIVER, lastSuccessAt: '2026-11-13T10:00:00+00:00' },
+		})
 	})
 }
 
@@ -106,24 +118,38 @@ test('an OpenRegister without filinq events says delivery is not available and s
 test('saving without a secret is refused and nothing is sent', async () => {
 	mockLoad([], [])
 	const page = await render()
-	page.vm.form = { name: 'Records system', url: 'https://records.example/hook', events: [EVENTS.signed], secret: '  ' }
+	page.vm.form = {
+		name: 'Records system',
+		url: 'https://records.example/hook',
+		events: [EVENTS.signed],
+		secret: '  ',
+	}
 
 	await page.vm.save()
 
 	expect(axios.post).not.toHaveBeenCalled()
-	expect(page.vm.secretError).toBe('Type a secret so the receiver can check each delivery')
+	expect(page.vm.secretError).toBe(
+		'Type a secret so the receiver can check each delivery',
+	)
 	page.unmount()
 })
 
 test('saving without an event is refused', async () => {
 	mockLoad([], [])
 	const page = await render()
-	page.vm.form = { name: 'Records system', url: 'https://records.example/hook', events: [], secret: 's3cret' }
+	page.vm.form = {
+		name: 'Records system',
+		url: 'https://records.example/hook',
+		events: [],
+		secret: 's3cret',
+	}
 
 	await page.vm.save()
 
 	expect(axios.post).not.toHaveBeenCalled()
-	expect(page.vm.formError).toBe('Type a name and a URL and pick at least one event')
+	expect(page.vm.formError).toBe(
+		'Type a name and a URL and pick at least one event',
+	)
 	page.unmount()
 })
 
@@ -131,7 +157,12 @@ test('a complete form creates an OpenRegister webhook and lists it', async () =>
 	mockLoad([], [])
 	axios.post.mockResolvedValue({ data: { ...RECEIVER, id: 9 } })
 	const page = await render()
-	page.vm.form = { name: ' Records system ', url: 'https://records.example/hook', events: [EVENTS.signed, EVENTS.registered], secret: 's3cret' }
+	page.vm.form = {
+		name: ' Records system ',
+		url: 'https://records.example/hook',
+		events: [EVENTS.signed, EVENTS.registered],
+		secret: 's3cret',
+	}
 
 	await page.vm.save()
 
@@ -170,7 +201,12 @@ test('a failed test is reported', async () => {
 	await page.vm.sendTest(RECEIVER)
 
 	expect(showError).toHaveBeenCalledWith('The test did not arrive')
-	expect(page.vm.lastDelivery({ lastSuccessAt: '2026-11-12T10:00:00+00:00', lastFailureAt: '2026-11-13T10:00:00+00:00' })).toBe('Last delivery failed')
+	expect(
+		page.vm.lastDelivery({
+			lastSuccessAt: '2026-11-12T10:00:00+00:00',
+			lastFailureAt: '2026-11-13T10:00:00+00:00',
+		}),
+	).toBe('Last delivery failed')
 	page.unmount()
 })
 

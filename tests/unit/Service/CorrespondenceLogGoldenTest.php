@@ -52,6 +52,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Filinq\Service\CorrespondenceRequest
  * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceRegisterLog::class)]
 class CorrespondenceLogGoldenTest extends TestCase {
 
 	/**

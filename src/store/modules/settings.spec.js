@@ -15,10 +15,15 @@ import { useSettingsStore } from './settings.js'
 function deferredSettingsFetch() {
 	let release
 	const answered = new Promise((resolve) => {
-		release = () => resolve({
-			ok: true,
-			json: async () => ({ isAdmin: true, openRegisters: true, anonymiserBackend: { activeMethod: 'regex' } }),
-		})
+		release = () =>
+			resolve({
+				ok: true,
+				json: async () => ({
+					isAdmin: true,
+					openRegisters: true,
+					anonymiserBackend: { activeMethod: 'regex' },
+				}),
+			})
 	})
 	return { fetch: jest.fn(() => answered), release }
 }
@@ -56,7 +61,8 @@ test('once loaded, the settings are answered without a request', async () => {
 })
 
 test('a failed read is tried again by the next caller', async () => {
-	global.fetch = jest.fn()
+	global.fetch = jest
+		.fn()
 		.mockResolvedValueOnce({ ok: false, statusText: 'Bad Gateway' })
 		.mockResolvedValueOnce({ ok: true, json: async () => ({ isAdmin: false }) })
 	jest.spyOn(console, 'error').mockImplementation(() => {})

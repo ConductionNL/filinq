@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Detection;
 use OCA\Filinq\Service\Detection\DefaultDetectionProvider;
 use OCA\Filinq\Service\Detection\DetectionCatalogue;
+use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionProviderConfig;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
@@ -87,7 +88,7 @@ class DetectionProviderResolverTest extends TestCase {
 			static fn (?string $organisationUuid): string => ($organisationUuid === 'org-a' ? 'llm' : 'default')
 		);
 		$this->llm = $this->createMock(LlmDetectionProvider::class);
-		$this->llm->method('id')->willReturn('llm');
+		$this->llm->method('providerId')->willReturn('llm');
 		$this->catalogue = $this->createMock(DetectionCatalogue::class);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
@@ -123,8 +124,8 @@ class DetectionProviderResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachOrganisationGetsItsOwnProvider(): void {
-		$this->assertSame('llm', $this->resolver->forOrganisation(organisationUuid: 'org-a')->id());
-		$this->assertSame('default', $this->resolver->forOrganisation(organisationUuid: 'org-b')->id());
+		$this->assertSame('llm', $this->resolver->forOrganisation(organisationUuid: 'org-a')->providerId());
+		$this->assertSame('default', $this->resolver->forOrganisation(organisationUuid: 'org-b')->providerId());
 
 		$this->llm->expects($this->never())->method('detect');
 		$this->catalogue->expects($this->never())->method('replace');
@@ -205,7 +206,7 @@ class DetectionProviderResolverTest extends TestCase {
 			}
 		);
 
-		$result = $this->resolver->run(organisationUuid: 'org-a', request: new DetectionRequest(fileId: 7, entityTypes: ['PERSON'], force: true));
+		$result = $this->resolver->run(organisationUuid: 'org-a', request: new DetectionRequest(fileId: 7, entityTypes: ['PERSON'], mode: DetectionMode::Reanalyse));
 
 		$this->assertSame(7, $written[0]);
 		$this->assertSame(

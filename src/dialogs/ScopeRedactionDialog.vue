@@ -37,13 +37,19 @@
 					</NcCheckboxRadioSwitch>
 				</fieldset>
 
-				<div v-if="scope !== 'document'" class="scope-redaction-dialog__pages">
+				<div
+					v-if="scope !== 'document'"
+					class="scope-redaction-dialog__pages">
 					<NcTextField
 						v-model="fromPage"
 						type="number"
 						min="1"
 						:max="pageCount || undefined"
-						:label="scope === 'page' ? t('filinq', 'Page') : t('filinq', 'From page')"
+						:label="
+							scope === 'page'
+								? t('filinq', 'Page')
+								: t('filinq', 'From page')
+						"
 						data-testid="scope-from-page" />
 					<NcTextField
 						v-if="scope === 'pageRange'"
@@ -54,8 +60,17 @@
 						:label="t('filinq', 'To page')"
 						data-testid="scope-to-page" />
 				</div>
-				<p v-if="scope !== 'document' && pageCount > 0" class="scope-redaction-dialog__hint">
-					{{ n('filinq', 'This document has %n page.', 'This document has %n pages.', pageCount) }}
+				<p
+					v-if="scope !== 'document' && pageCount > 0"
+					class="scope-redaction-dialog__hint">
+					{{
+						n(
+							'filinq',
+							'This document has %n page.',
+							'This document has %n pages.',
+							pageCount,
+						)
+					}}
 				</p>
 
 				<NcSelect
@@ -100,7 +115,11 @@
 				<template v-if="busy" #icon>
 					<NcLoadingIcon :size="20" />
 				</template>
-				{{ scope === 'document' ? t('filinq', 'Withhold document') : t('filinq', 'Redact pages') }}
+				{{
+					scope === 'document'
+						? t('filinq', 'Withhold document')
+						: t('filinq', 'Redact pages')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -109,7 +128,14 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcLoadingIcon,
+	NcNoteCard,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import { decideScope } from '../services/imageRedaction.js'
 
 /**
@@ -124,7 +150,15 @@ import { decideScope } from '../services/imageRedaction.js'
  */
 export default {
 	name: 'ScopeRedactionDialog',
-	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField },
+	components: {
+		NcButton,
+		NcCheckboxRadioSwitch,
+		CnDialog,
+		NcLoadingIcon,
+		NcNoteCard,
+		NcSelect,
+		NcTextField,
+	},
 
 	props: {
 		/** The document. */
@@ -154,7 +188,14 @@ export default {
 
 	emits: ['close', 'decided'],
 	data() {
-		return { scope: 'pageRange', fromPage: '1', toPage: '1', bases: [], error: '', busy: false }
+		return {
+			scope: 'pageRange',
+			fromPage: '1',
+			toPage: '1',
+			bases: [],
+			error: '',
+			busy: false,
+		}
 	},
 
 	computed: {
@@ -184,7 +225,12 @@ export default {
 		async onSave() {
 			this.error = ''
 			this.busy = true
-			const decision = { scope: this.scope, fromPage: this.fromPage, toPage: this.toPage, bases: this.bases }
+			const decision = {
+				scope: this.scope,
+				fromPage: this.fromPage,
+				toPage: this.toPage,
+				bases: this.bases,
+			}
 			const answer = await decideScope(this.fileId, decision, true)
 			this.busy = false
 			if (answer.ok) {

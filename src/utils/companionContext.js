@@ -21,7 +21,8 @@
  * @return {number|null} The id.
  */
 function idOf(value) {
-	const number = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value
+	const number =
+		typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value
 	return Number.isInteger(number) && number > 0 ? number : null
 }
 

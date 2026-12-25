@@ -37,7 +37,8 @@ const UPLOAD_PATH = '/apps/filinq/api/anonymization/upload'
 const RUN = `e2eupw-${Date.now()}`
 
 /** Short body with a name and a place, enough for a text document. */
-const TEXT = 'Geachte heer Jansen, uw brief van 3 maart over de Dorpsstraat 12 in Zuiddrecht is ontvangen.\n'
+const TEXT =
+	'Geachte heer Jansen, uw brief van 3 maart over de Dorpsstraat 12 in Zuiddrecht is ontvangen.\n'
 
 /**
  * Minimal one-page PDF, valid enough for Nextcloud and the viewer.
@@ -60,7 +61,9 @@ function tinyPdf(): Buffer {
  * @return The input.
  */
 function fileInput(page: Page) {
-	return page.locator('.anonymization-widget .drop-zone input[type="file"]').first()
+	return page
+		.locator('.anonymization-widget .drop-zone input[type="file"]')
+		.first()
 }
 
 /**
@@ -70,7 +73,9 @@ function fileInput(page: Page) {
  * @return The dialog.
  */
 function uploadDialog(page: Page) {
-	return page.getByRole('dialog').filter({ hasText: /Continue to anonymization|Doorgaan naar anonimisering/ })
+	return page
+		.getByRole('dialog')
+		.filter({ hasText: /Continue to anonymization|Doorgaan naar anonimisering/ })
 }
 
 /**
@@ -80,7 +85,9 @@ function uploadDialog(page: Page) {
  * @return The button.
  */
 function confirmButton(page: Page) {
-	return uploadDialog(page).getByRole('button', { name: /Continue to anonymization|Doorgaan naar anonimisering/ })
+	return uploadDialog(page).getByRole('button', {
+		name: /Continue to anonymization|Doorgaan naar anonimisering/,
+	})
 }
 
 /**
@@ -92,7 +99,10 @@ function confirmButton(page: Page) {
 function recordUploads(page: Page): Request[] {
 	const uploads: Request[] = []
 	page.on('request', (req) => {
-		if (req.method() === 'POST' && new URL(req.url()).pathname.endsWith(UPLOAD_PATH)) {
+		if (
+			req.method() === 'POST'
+			&& new URL(req.url()).pathname.endsWith(UPLOAD_PATH)
+		) {
 			uploads.push(req)
 		}
 	})
@@ -105,14 +115,26 @@ function recordUploads(page: Page): Request[] {
  * @param page  The page.
  * @param files Name, MIME type and text of each file.
  */
-async function dropFiles(page: Page, files: Array<{ name: string, type: string, body: string }>): Promise<void> {
-	await page.locator('.anonymization-widget .drop-zone').first().evaluate((zone, list) => {
-		const transfer = new DataTransfer()
-		for (const f of list) {
-			transfer.items.add(new File([f.body], f.name, { type: f.type }))
-		}
-		zone.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }))
-	}, files)
+async function dropFiles(
+	page: Page,
+	files: Array<{ name: string; type: string; body: string }>,
+): Promise<void> {
+	await page
+		.locator('.anonymization-widget .drop-zone')
+		.first()
+		.evaluate((zone, list) => {
+			const transfer = new DataTransfer()
+			for (const f of list) {
+				transfer.items.add(new File([f.body], f.name, { type: f.type }))
+			}
+			zone.dispatchEvent(
+				new DragEvent('drop', {
+					dataTransfer: transfer,
+					bubbles: true,
+					cancelable: true,
+				}),
+			)
+		}, files)
 }
 
 /**
@@ -132,12 +154,16 @@ async function openNcDashboardWithWidget(page: Page): Promise<void> {
 		},
 		data: { layout: [NC_WIDGET_ID] },
 	})
-	expect(res.status(), `set dashboard layout (body: ${await res.text()})`).toBe(200)
+	expect(res.status(), `set dashboard layout (body: ${await res.text()})`).toBe(
+		200,
+	)
 
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
 	await waitForNcContentReady(page)
 	await dismissOverlays(page)
-	await expect(page.locator('.anonymization-widget')).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('.anonymization-widget')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -147,7 +173,12 @@ async function openNcDashboardWithWidget(page: Page): Promise<void> {
  * @return The headers.
  */
 async function davHeaders(page: Page): Promise<Record<string, string>> {
-	const token = await page.evaluate(() => (window as any).OC?.requestToken || document.head.dataset.requesttoken || '')
+	const token = await page.evaluate(
+		() =>
+			(window as any).OC?.requestToken
+			|| document.head.dataset.requesttoken
+			|| '',
+	)
 	return { requesttoken: token }
 }
 
@@ -160,10 +191,15 @@ async function davHeaders(page: Page): Promise<Record<string, string>> {
  */
 async function removeDocuDesk(page: Page, ...paths: string[]): Promise<void> {
 	const headers = await davHeaders(page).catch(() => ({}))
-	const all = paths.flatMap((p) => (/\.txt$/.test(p) ? [p, p.replace(/\.txt$/, '.pdf')] : [p]))
+	const all = paths.flatMap((p) =>
+		/\.txt$/.test(p) ? [p, p.replace(/\.txt$/, '.pdf')] : [p],
+	)
 	for (const path of all) {
 		await page.request
-			.delete(`/remote.php/dav/files/admin/DocuDesk/${path.split('/').map(encodeURIComponent).join('/')}`, { headers })
+			.delete(
+				`/remote.php/dav/files/admin/DocuDesk/${path.split('/').map(encodeURIComponent).join('/')}`,
+				{ headers },
+			)
 			.catch(() => {})
 	}
 }
@@ -176,10 +212,13 @@ async function removeDocuDesk(page: Page, ...paths: string[]): Promise<void> {
  * @return The file names.
  */
 async function listDocuDeskFolder(page: Page, folder: string): Promise<string[]> {
-	const res = await page.request.fetch(`/remote.php/dav/files/admin/DocuDesk/${folder ? `${encodeURIComponent(folder)}/` : ''}`, {
-		method: 'PROPFIND',
-		headers: { ...(await davHeaders(page)), Depth: '1' },
-	})
+	const res = await page.request.fetch(
+		`/remote.php/dav/files/admin/DocuDesk/${folder ? `${encodeURIComponent(folder)}/` : ''}`,
+		{
+			method: 'PROPFIND',
+			headers: { ...(await davHeaders(page)), Depth: '1' },
+		},
+	)
 	expect(res.status(), `PROPFIND /DocuDesk/${folder}`).toBe(207)
 	const body = await res.text()
 	return [...body.matchAll(/<d:href>([^<]+)<\/d:href>/g)]
@@ -194,35 +233,62 @@ test.describe('anonymization: the upload widget on the Filinq dashboard', () => 
 		await expect(page.locator('.anonymization-widget .drop-zone')).toBeVisible()
 	})
 
-	test('an xlsx dropped together with a PDF is skipped with a message and the PDF goes to the dialog', async ({ page }) => {
+	test('an xlsx dropped together with a PDF is skipped with a message and the PDF goes to the dialog', async ({
+		page,
+	}) => {
 		const uploads = recordUploads(page)
 
 		await dropFiles(page, [
-			{ name: 'begroting.xlsx', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', body: 'x' },
+			{
+				name: 'begroting.xlsx',
+				type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+				body: 'x',
+			},
 			{ name: 'brief.pdf', type: 'application/pdf', body: '%PDF-1.4' },
 		])
 
-		const skipped = page.locator('span').filter({ hasText: /Skipped:|Overgeslagen:/ })
+		const skipped = page
+			.locator('span')
+			.filter({ hasText: /Skipped:|Overgeslagen:/ })
 		await expect(skipped).toBeVisible()
 		await expect(skipped).toContainText('begroting.xlsx')
 		await expect(skipped).not.toContainText('brief.pdf')
 
 		await expect(uploadDialog(page)).toBeVisible()
-		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText('brief.pdf')
-		expect(uploads, 'nothing is uploaded before the dialog is confirmed').toHaveLength(0)
+		await expect(uploadDialog(page).locator('.single-file__name')).toHaveText(
+			'brief.pdf',
+		)
+		expect(
+			uploads,
+			'nothing is uploaded before the dialog is confirmed',
+		).toHaveLength(0)
 	})
 
-	test('one PDF opens the single-file dialog and uploads nothing until confirmed', async ({ page }) => {
+	test('one PDF opens the single-file dialog and uploads nothing until confirmed', async ({
+		page,
+	}) => {
 		const uploads = recordUploads(page)
 
-		await fileInput(page).setInputFiles({ name: `${RUN}-besluit.pdf`, mimeType: 'application/pdf', buffer: tinyPdf() })
+		await fileInput(page).setInputFiles({
+			name: `${RUN}-besluit.pdf`,
+			mimeType: 'application/pdf',
+			buffer: tinyPdf(),
+		})
 
 		const dialog = uploadDialog(page)
 		await expect(dialog).toBeVisible()
 		// The single-file form: the read-only name, no dossier field.
-		await expect(dialog.locator('.single-file__name')).toHaveText(`${RUN}-besluit.pdf`)
-		await expect(dialog.getByRole('textbox', { name: /Dossier name|Dossiernaam/ })).toHaveCount(0)
-		await expect(dialog.getByRole('switch', { name: /Establish legal grounds|grondslagen/i })).toBeChecked()
+		await expect(dialog.locator('.single-file__name')).toHaveText(
+			`${RUN}-besluit.pdf`,
+		)
+		await expect(
+			dialog.getByRole('textbox', { name: /Dossier name|Dossiernaam/ }),
+		).toHaveCount(0)
+		await expect(
+			dialog.getByRole('switch', {
+				name: /Establish legal grounds|grondslagen/i,
+			}),
+		).toBeChecked()
 
 		// Give a premature upload every chance to happen, then cancel.
 		await page.waitForTimeout(1500)
@@ -233,14 +299,23 @@ test.describe('anonymization: the upload widget on the Filinq dashboard', () => 
 		expect(uploads, 'cancel uploads nothing').toHaveLength(0)
 	})
 
-	test('confirming one file opens it in the file viewer on My documents', async ({ page }) => {
+	test('confirming one file opens it in the file viewer on My documents', async ({
+		page,
+	}) => {
 		const name = `${RUN}-brief.txt`
 		const uploads = recordUploads(page)
 		try {
-			await fileInput(page).setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(TEXT) })
+			await fileInput(page).setInputFiles({
+				name,
+				mimeType: 'text/plain',
+				buffer: Buffer.from(TEXT),
+			})
 			await expect(uploadDialog(page)).toBeVisible()
 
-			const uploaded = page.waitForResponse((r) => new URL(r.url()).pathname.endsWith(UPLOAD_PATH), { timeout: 60_000 })
+			const uploaded = page.waitForResponse(
+				(r) => new URL(r.url()).pathname.endsWith(UPLOAD_PATH),
+				{ timeout: 60_000 },
+			)
 			await confirmButton(page).click()
 			expect((await uploaded).ok(), 'the upload succeeded').toBe(true)
 
@@ -255,22 +330,35 @@ test.describe('anonymization: the upload widget on the Filinq dashboard', () => 
 		}
 	})
 
-	test('three files confirmed with a dossier name land in that dossier, which is bound', async ({ page }) => {
+	test('three files confirmed with a dossier name land in that dossier, which is bound', async ({
+		page,
+	}) => {
 		const dossier = `Bezwaar 12 ${RUN}`
-		const names = ['bezwaar.txt', 'bijlage-1.txt', 'bijlage-2.txt'].map((n) => `${RUN}-${n}`)
+		const names = ['bezwaar.txt', 'bijlage-1.txt', 'bijlage-2.txt'].map(
+			(n) => `${RUN}-${n}`,
+		)
 		const uploads = recordUploads(page)
 		let dossierUuid = ''
 		try {
-			await dropFiles(page, names.map((name) => ({ name, type: 'text/plain', body: TEXT })))
+			await dropFiles(
+				page,
+				names.map((name) => ({ name, type: 'text/plain', body: TEXT })),
+			)
 
 			const dialog = uploadDialog(page)
 			await expect(dialog).toBeVisible()
-			const title = dialog.getByRole('textbox', { name: /Dossier name|Dossiernaam/ })
+			const title = dialog.getByRole('textbox', {
+				name: /Dossier name|Dossiernaam/,
+			})
 			await expect(title).toBeVisible()
 			await title.fill(dossier)
 
 			const bound = page.waitForResponse(
-				(r) => r.request().method() === 'POST' && /\/apps\/openregister\/api\/(v1\/)?objects\/filinq\/dossier$/.test(new URL(r.url()).pathname),
+				(r) =>
+					r.request().method() === 'POST'
+					&& /\/apps\/openregister\/api\/(v1\/)?objects\/filinq\/dossier$/.test(
+						new URL(r.url()).pathname,
+					),
 				{ timeout: 120_000 },
 			)
 			await confirmButton(page).click()
@@ -278,25 +366,37 @@ test.describe('anonymization: the upload widget on the Filinq dashboard', () => 
 			// The dossier is bound: an OpenRegister dossier object with that name
 			// and the folder's node id.
 			const binding = await bound
-			expect(binding.ok(), `dossier binding (body: ${await binding.text()})`).toBe(true)
+			expect(
+				binding.ok(),
+				`dossier binding (body: ${await binding.text()})`,
+			).toBe(true)
 			const sent = binding.request().postDataJSON()
 			expect(sent.name).toBe(dossier)
 			expect(String(sent['@self']?.folder ?? '')).toMatch(/^\d+$/)
 			const created = await binding.json()
-			dossierUuid = created?.id || created?.['@self']?.id || created?.uuid || ''
+			dossierUuid =
+				created?.id || created?.['@self']?.id || created?.uuid || ''
 			expect(dossierUuid, 'the dossier object has an id').not.toBe('')
 
 			await expect(dialog).toHaveCount(0, { timeout: 120_000 })
 			expect(uploads).toHaveLength(3)
 
 			// The three files sit in /DocuDesk/<dossier>/ (each with its PDF rendition).
-			expect(await listDocuDeskFolder(page, dossier)).toEqual(expect.arrayContaining(names))
-			expect(await listDocuDeskFolder(page, ''), 'nothing is left loose in /DocuDesk/').not.toEqual(expect.arrayContaining([names[0]]))
+			expect(await listDocuDeskFolder(page, dossier)).toEqual(
+				expect.arrayContaining(names),
+			)
+			expect(
+				await listDocuDeskFolder(page, ''),
+				'nothing is left loose in /DocuDesk/',
+			).not.toEqual(expect.arrayContaining([names[0]]))
 		} finally {
 			await removeDocuDesk(page, dossier, ...names)
 			if (dossierUuid) {
 				await page.request
-					.delete(`/index.php/apps/openregister/api/objects/filinq/dossier/${dossierUuid}`, { headers: await davHeaders(page) })
+					.delete(
+						`/index.php/apps/openregister/api/objects/filinq/dossier/${dossierUuid}`,
+						{ headers: await davHeaders(page) },
+					)
 					.catch(() => {})
 			}
 		}
@@ -304,7 +404,11 @@ test.describe('anonymization: the upload widget on the Filinq dashboard', () => 
 
 	test('inside the app the widget shows no Open Filinq link', async ({ page }) => {
 		await expect(page.locator('.anonymization-widget')).toBeVisible()
-		await expect(page.locator('.anonymization-widget').getByRole('link', { name: /Open Filinq|Filinq openen/ })).toHaveCount(0)
+		await expect(
+			page
+				.locator('.anonymization-widget')
+				.getByRole('link', { name: /Open Filinq|Filinq openen/ }),
+		).toHaveCount(0)
 	})
 })
 
@@ -313,7 +417,9 @@ test.describe('anonymization: the upload widget on the Nextcloud Dashboard', () 
 
 	test('the tile links to Filinq', async ({ page }) => {
 		await openNcDashboardWithWidget(page)
-		const link = page.locator('.anonymization-widget').getByRole('link', { name: /Open Filinq|Filinq openen/ })
+		const link = page
+			.locator('.anonymization-widget')
+			.getByRole('link', { name: /Open Filinq|Filinq openen/ })
 		await expect(link).toBeVisible()
 		await expect(link).toHaveAttribute('href', /\/apps\/filinq\/?$/)
 		await link.click()
@@ -321,16 +427,26 @@ test.describe('anonymization: the upload widget on the Nextcloud Dashboard', () 
 		await expect(page.locator('#filinq-app')).toBeAttached()
 	})
 
-	test('confirming one file sends the browser to Filinq My documents', async ({ page }) => {
+	test('confirming one file sends the browser to Filinq My documents', async ({
+		page,
+	}) => {
 		const name = `${RUN}-dashboard.txt`
 		try {
 			await openNcDashboardWithWidget(page)
-			await fileInput(page).setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(TEXT) })
+			await fileInput(page).setInputFiles({
+				name,
+				mimeType: 'text/plain',
+				buffer: Buffer.from(TEXT),
+			})
 			await expect(uploadDialog(page)).toBeVisible()
-			await expect(uploadDialog(page).locator('.single-file__name')).toHaveText(name)
+			await expect(
+				uploadDialog(page).locator('.single-file__name'),
+			).toHaveText(name)
 
 			await confirmButton(page).click()
-			await page.waitForURL(/\/apps\/filinq\/my-documents/, { timeout: 120_000 })
+			await page.waitForURL(/\/apps\/filinq\/my-documents/, {
+				timeout: 120_000,
+			})
 			await expect(page.locator('#filinq-app')).toBeAttached()
 		} finally {
 			await removeDocuDesk(page, name)

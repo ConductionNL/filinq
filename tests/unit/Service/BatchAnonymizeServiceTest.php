@@ -132,7 +132,7 @@ class BatchAnonymizeServiceTest extends TestCase {
 
 		$this->assertSame('completed', $result['batchStatus']);
 		$this->assertSame(0, $result['processedFiles']);
-		$this->assertCount(1, $result['skippedFiles']);
+		$this->assertSame([['fileId' => 10, 'reason' => 'Upload failed']], $result['skippedFiles']);
 
 	}//end testAnonymizeBatchSkipsErrorFiles()
 

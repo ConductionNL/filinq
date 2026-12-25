@@ -4,7 +4,8 @@
  * Templates Controller
  *
  * Controller for managing reusable document templates.
- * Provides CRUD endpoints plus duplication and edit locking. Version history
+ * Provides CRUD endpoints plus duplication and publishing. Edit locking
+ * lives in {@see TemplateLockController}. Version history
  * lives in {@see TemplateVersionsController}, preview rendering in
  * {@see TemplatePreviewController}.
  *
@@ -38,13 +39,15 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
- * Controller for template CRUD, duplication and locking
+ * Controller for template CRUD, duplication and publishing
  *
  * @category Controller
  * @package  OCA\Filinq\Controller
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
+ *
+ * @spec openspec/specs/template-management/spec.md
  */
 class TemplatesController extends Controller {
 	use AnswersNotAuthenticated;
@@ -72,20 +75,6 @@ class TemplatesController extends Controller {
 		parent::__construct(appName: $appName, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * Get the current user ID
-	 *
-	 * @return string The current user ID or 'anonymous'
-	 */
-	private function getCurrentUserId(): string {
-		$user = $this->userSession->getUser();
-		if ($user !== null) {
-			return $user->getUID();
-		}
-
-		return 'anonymous';
-	}//end getCurrentUserId()
 
 	/**
 	 * List templates with optional namespace filter and pagination
@@ -167,7 +156,7 @@ class TemplatesController extends Controller {
 
 		try {
 			$rows = array_map(
-				static fn (array|object $template): array => TemplateLeafRow::fromTemplate(template: $template),
+				[new TemplateLeafRow(), 'fromTemplate'],
 				$this->templateService->listForObject(register: $register, schema: $schema)
 			);
 
@@ -323,69 +312,6 @@ class TemplatesController extends Controller {
 		}
 
 	}//end duplicate()
-
-	/**
-	 * Acquire an edit lock on a template
-	 *
-	 * @param string $id The template UUID
-	 *
-	 * @return JSONResponse JSON response with the locked template
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @spec openspec/specs/template-management/spec.md
-	 */
-	public function lock(string $id): JSONResponse {
-		try {
-			$user = $this->userSession->getUser();
-			if ($user === null) {
-				return $this->notAuthenticated(message: 'Not authenticated');
-			}
-
-			$userId = $this->getCurrentUserId();
-			$result = $this->templateService->acquireLock(id: $id, userId: $userId);
-			return new JSONResponse(data: $result);
-		} catch (Exception $e) {
-			$code = $e->getCode();
-			if ($code === 409) {
-				$decoded = json_decode($e->getMessage(), true);
-				return new JSONResponse(
-					data: $decoded ?? ['error' => $e->getMessage()],
-					statusCode: 409
-				);
-			}
-
-			return $this->requestHandler->buildErrorResponse($e, 'Failed to lock template: ');
-		}//end try
-
-	}//end lock()
-
-	/**
-	 * Release an edit lock on a template
-	 *
-	 * @param string $id The template UUID
-	 *
-	 * @return JSONResponse JSON response with the unlocked template
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @spec openspec/specs/template-management/spec.md
-	 */
-	public function unlock(string $id): JSONResponse {
-		try {
-			$user = $this->userSession->getUser();
-			if ($user === null) {
-				return $this->notAuthenticated(message: 'Not authenticated');
-			}
-
-			$userId = $this->getCurrentUserId();
-			$result = $this->templateService->releaseLock(id: $id, userId: $userId);
-			return new JSONResponse(data: $result);
-		} catch (Exception $e) {
-			return $this->requestHandler->buildErrorResponse($e, 'Failed to unlock template: ');
-		}
-
-	}//end unlock()
 
 	/**
 	 * Publish the version a template is on, so users may generate from it

@@ -41,7 +41,9 @@ function t(app, text, vars = {}) {
 		return globalThis.t(app, text, vars, undefined, { escape: false })
 	}
 
-	return text.replace(/{(\w+)}/g, (match, key) => (Object.hasOwn(vars, key) ? String(vars[key]) : match))
+	return text.replace(/{(\w+)}/g, (match, key) =>
+		Object.hasOwn(vars, key) ? String(vars[key]) : match,
+	)
 }
 
 /**
@@ -84,7 +86,8 @@ const FRAME_DEPTH = 3
  *
  * @type {string}
  */
-const POSTMESSAGE_FRAME = 'iframe#coolframe, iframe#loleafletframe, iframe[name="coolframe"], iframe[name="loleafletframe"], iframe[data-cy="coolframe"], iframe[id^="collaboraframe"]'
+const POSTMESSAGE_FRAME =
+	'iframe#coolframe, iframe#loleafletframe, iframe[name="coolframe"], iframe[name="loleafletframe"], iframe[data-cy="coolframe"], iframe[id^="collaboraframe"]'
 
 /**
  * Whether a tool id names this filinq tool, however the agent host prefixes it.
@@ -95,7 +98,9 @@ const POSTMESSAGE_FRAME = 'iframe#coolframe, iframe#loleafletframe, iframe[name=
  * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export function isFilinqTool(toolId, name) {
-	return new RegExp(`(^|[^A-Za-z0-9])filinq[^A-Za-z0-9]+${name}$`).test(String(toolId ?? ''))
+	return new RegExp(`(^|[^A-Za-z0-9])filinq[^A-Za-z0-9]+${name}$`).test(
+		String(toolId ?? ''),
+	)
 }
 
 /**
@@ -121,7 +126,10 @@ export function resultOf(result, depth = 0) {
 		return value
 	}
 
-	return innerAnswersOf(value).reduce((found, inner) => found ?? resultOf(inner, depth + 1), null)
+	return innerAnswersOf(value).reduce(
+		(found, inner) => found ?? resultOf(inner, depth + 1),
+		null,
+	)
 }
 
 /**
@@ -150,7 +158,9 @@ function innerAnswersOf(envelope) {
 		return [envelope.structuredContent]
 	}
 	if (Array.isArray(envelope.content)) {
-		return envelope.content.filter((item) => item?.type === 'text').map((item) => item.text)
+		return envelope.content
+			.filter((item) => item?.type === 'text')
+			.map((item) => item.text)
 	}
 
 	return envelope.result !== undefined ? [envelope.result] : []
@@ -171,7 +181,9 @@ export function windowsOf(root, depth = FRAME_DEPTH) {
 	if (depth <= 0) {
 		return found
 	}
-	const frames = root?.document?.querySelectorAll ? root.document.querySelectorAll('iframe') : []
+	const frames = root?.document?.querySelectorAll
+		? root.document.querySelectorAll('iframe')
+		: []
 	for (const frame of frames) {
 		const child = sameOriginWindowOf(frame)
 		if (child !== null) {
@@ -239,7 +251,9 @@ function connectorIn(win, root) {
 				 */
 				callCommand(command, callback) {
 					win.Asc = win.Asc ?? {}
-					win.Asc.scope = { ...(root?.Asc?.scope ?? globalThis.Asc?.scope ?? {}) }
+					win.Asc.scope = {
+						...(root?.Asc?.scope ?? globalThis.Asc?.scope ?? {}),
+					}
 					return connector.callCommand(command, callback)
 				},
 			})
@@ -257,13 +271,19 @@ function connectorIn(win, root) {
  * @return {{window: Window, origin: string, events: Window}|null}
  */
 function postMessageFrameIn(win) {
-	const frame = win?.document?.querySelector ? win.document.querySelector(POSTMESSAGE_FRAME) : null
+	const frame = win?.document?.querySelector
+		? win.document.querySelector(POSTMESSAGE_FRAME)
+		: null
 	const address = frame?.contentWindow ? frameAddressOf(win, frame) : ''
 	if (address === '') {
 		return null
 	}
 	try {
-		return { window: frame.contentWindow, origin: new URL(address, win.location.href).origin, events: win }
+		return {
+			window: frame.contentWindow,
+			origin: new URL(address, win.location.href).origin,
+			events: win,
+		}
 	} catch {
 		return null
 	}
@@ -287,7 +307,9 @@ function frameAddressOf(win, frame) {
 	if (name === '') {
 		return ''
 	}
-	const form = [...win.document.querySelectorAll('form[target]')].find((candidate) => candidate.getAttribute('target') === name)
+	const form = [...win.document.querySelectorAll('form[target]')].find(
+		(candidate) => candidate.getAttribute('target') === name,
+	)
 
 	return form?.getAttribute('action') ?? ''
 }
@@ -302,9 +324,12 @@ function frameAddressOf(win, frame) {
  */
 export function findEditorHandle(adapter, root) {
 	for (const win of windowsOf(root)) {
-		const handle = adapter === 'connector'
-			? connectorIn(win, root)
-			: (adapter === 'postMessage' ? postMessageFrameIn(win) : null)
+		const handle =
+			adapter === 'connector'
+				? connectorIn(win, root)
+				: adapter === 'postMessage'
+					? postMessageFrameIn(win)
+					: null
 		if (handle !== null) {
 			return handle
 		}
@@ -321,14 +346,26 @@ export function findEditorHandle(adapter, root) {
  * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export async function readStoredDocument(fileId) {
-	const path = '/apps/filinq/api/documents/' + encodeURIComponent(String(fileId)) + '/text'
-	const url = typeof globalThis.OC?.generateUrl === 'function' ? globalThis.OC.generateUrl(path) : '/index.php' + path
+	const path =
+		'/apps/filinq/api/documents/' + encodeURIComponent(String(fileId)) + '/text'
+	const url =
+		typeof globalThis.OC?.generateUrl === 'function'
+			? globalThis.OC.generateUrl(path)
+			: '/index.php' + path
 	const response = await fetch(url, {
 		credentials: 'same-origin',
-		headers: { Accept: 'application/json', requesttoken: String(globalThis.OC?.requestToken ?? '') },
+		headers: {
+			Accept: 'application/json',
+			requesttoken: String(globalThis.OC?.requestToken ?? ''),
+		},
 	})
 	if (response.ok === false) {
-		throw new Error(t('filinq', 'The document could not be read back after the edit, so it is not known whether the change was made. Check the open document.'))
+		throw new Error(
+			t(
+				'filinq',
+				'The document could not be read back after the edit, so it is not known whether the change was made. Check the open document.',
+			),
+		)
 	}
 
 	return response.json()
@@ -369,7 +406,14 @@ function toast(kind, message) {
  * @return {EditorRelay}
  * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
-export function createEditorRelay({ root, deliver = deliverEdit, flush = flushOpenEditor, readText = readStoredDocument, notify = toast, translations = () => Promise.resolve() }) {
+export function createEditorRelay({
+	root,
+	deliver = deliverEdit,
+	flush = flushOpenEditor,
+	readText = readStoredDocument,
+	notify = toast,
+	translations = () => Promise.resolve(),
+}) {
 	/**
 	 * Report an outcome to the page and the user.
 	 *
@@ -378,7 +422,9 @@ export function createEditorRelay({ root, deliver = deliverEdit, flush = flushOp
 	 */
 	function report(outcome) {
 		try {
-			root.dispatchEvent(new root.CustomEvent(DELIVERY_EVENT, { detail: outcome }))
+			root.dispatchEvent(
+				new root.CustomEvent(DELIVERY_EVENT, { detail: outcome }),
+			)
 		} catch {
 			// Nothing listens, or the page has no events: the toast still tells the user.
 		}
@@ -424,7 +470,10 @@ export function createEditorRelay({ root, deliver = deliverEdit, flush = flushOp
 		 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 		 */
 		async onToolResult(detail) {
-			if (isFilinqTool(detail?.toolId, 'editDocument') === false || detail?.isError === true) {
+			if (
+				isFilinqTool(detail?.toolId, 'editDocument') === false
+				|| detail?.isError === true
+			) {
 				return null
 			}
 			const delivery = resultOf(detail.result)
@@ -439,14 +488,27 @@ export function createEditorRelay({ root, deliver = deliverEdit, flush = flushOp
 			const suite = String(delivery.suite ?? '')
 			const handle = findEditorHandle(delivery.adapter, root)
 			if (handle === null) {
-				const message = t('filinq', '"{name}" is open in {suite}, but not on this page, so the change was not made. Ask again from the page with the open document.', { name, suite })
+				const message = t(
+					'filinq',
+					'"{name}" is open in {suite}, but not on this page, so the change was not made. Ask again from the page with the open document.',
+					{ name, suite },
+				)
 				notify('error', message)
 				return report({ fileId, status: 'no-editor', message })
 			}
 
 			try {
-				const { applied } = await deliver(delivery, handle, { read: () => readText(fileId) })
-				notify('success', t('filinq', 'The change was made in "{name}". You can undo it in the editor.', { name }))
+				const { applied } = await deliver(delivery, handle, {
+					read: () => readText(fileId),
+				})
+				notify(
+					'success',
+					t(
+						'filinq',
+						'The change was made in "{name}". You can undo it in the editor.',
+						{ name },
+					),
+				)
 				return report({ fileId, status: 'applied', applied })
 			} catch (error) {
 				const message = String(error?.message ?? error)

@@ -101,4 +101,15 @@ interface BatchStateServiceInterface {
 	 * batch ever leaves the store.
 	 */
 	public function deleteBatch(string $batchId): void;
+
+	/**
+	 * The background batches with work left, oldest first, for the cron coordinator.
+	 *
+	 * Not scoped to a user: it runs without a session.
+	 *
+	 * @return array<int, array<string, mixed>> Batches in `extracting`, `anonymizing` or `cancelling`.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 */
+	public function listActiveBackground(): array;
 }//end interface
