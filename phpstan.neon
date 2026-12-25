@@ -17,7 +17,6 @@ parameters:
         # that are absent during static analysis (OR is co-installed at runtime only).
         # PHPStan disallows ignoreErrors for "extends unknown class" — excludePaths is the
         # mandated approach. No logic lives in these files; the only risk is the parent call.
-        - lib/Controller/DashboardController.php
         - lib/Controller/HealthController.php
         - lib/Controller/MetricsController.php
 
