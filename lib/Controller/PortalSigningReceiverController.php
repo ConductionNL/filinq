@@ -667,17 +667,27 @@ class PortalSigningReceiverController extends Controller {
 		}
 
 		try {
-			return $objectService->findAll(
-				['filters' => $this->signerFilters(email: $email, signingRequestId: $signingRequestId)],
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->findSignerRows(objectService: $objectService, filters: $this->signerFilters(email: $email, signingRequestId: $signingRequestId));
 		} catch (Throwable $e) {
 			$this->logger->debug('Filinq: portal signer lookup failed', ['reason' => $e->getMessage()]);
 			return null;
 		}
 
 	}//end signerRows()
+
+	/**
+	 * Query the signer rows for a filter set, without RBAC or multitenancy scoping.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string,string> $filters       The lookup filters.
+	 *
+	 * @return mixed The rows.
+	 *
+	 * @spec exclude Helper of signerRows(); the behaviour is specified there.
+	 */
+	private function findSignerRows(object $objectService, array $filters): mixed {
+		return $objectService->findAll(['filters' => $filters], _rbac: false, _multitenancy: false);
+	}//end findSignerRows()
 
 	/**
 	 * The four filters that scope the signer lookup; throws when the register or schema is not configured.
