@@ -277,9 +277,7 @@ class ObjectEventRegistrar {
 			dispatcher: $dispatcher,
 			event: ObjectUpdatedEvent::class,
 			listener: DossierCheckedOnListener::class,
-			registers: ['filinq'],
-			schemas: ['dossier'],
-			appName: $appName
+			scope: ['registers' => ['filinq'], 'schemas' => ['dossier'], 'appName' => $appName]
 		);
 
 		$this->registerDocumentEventTranslator(dispatcher: $dispatcher, appName: $appName);
@@ -303,9 +301,7 @@ class ObjectEventRegistrar {
 				dispatcher: $dispatcher,
 				event: $event,
 				listener: self::DOCUMENT_EVENT_TRANSLATOR,
-				registers: ['filinq'],
-				schemas: $schemas,
-				appName: $appName
+				scope: ['registers' => ['filinq'], 'schemas' => $schemas, 'appName' => $appName]
 			);
 		}
 	}//end registerDocumentEventTranslator()
@@ -367,9 +363,8 @@ class ObjectEventRegistrar {
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
 	 * @param string $event OpenRegister event class name.
 	 * @param string $listener Listener class name.
-	 * @param array<int,string> $registers Register slugs the listener reacts to.
-	 * @param array<int,string> $schemas Schema slugs the listener reacts to.
-	 * @param string $appName The filinq app id, for log context.
+	 * @param array<string, mixed> $scope The `registers` and `schemas` slugs the listener reacts to, and the filinq
+	 *                                    `appName` for log context.
 	 *
 	 * @return void
 	 *
@@ -379,9 +374,7 @@ class ObjectEventRegistrar {
 		IEventDispatcher $dispatcher,
 		string $event,
 		string $listener,
-		array $registers,
-		array $schemas,
-		string $appName,
+		array $scope,
 	): void {
 		$subscription = '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
 		if (class_exists($subscription) === true) {
@@ -389,13 +382,13 @@ class ObjectEventRegistrar {
 				dispatcher: $dispatcher,
 				event: $event,
 				listener: $listener,
-				registers: $registers,
-				schemas: $schemas
+				registers: $scope['registers'],
+				schemas: $scope['schemas']
 			);
 			return;
 		}
 
-		$this->registerUnfiltered(dispatcher: $dispatcher, event: $event, listener: $listener, appName: $appName);
+		$this->registerUnfiltered(dispatcher: $dispatcher, event: $event, listener: $listener, appName: $scope['appName']);
 
 	}//end registerFilteredObjectListener()
 

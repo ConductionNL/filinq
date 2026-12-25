@@ -211,7 +211,8 @@ class SigningFolderService implements SigningFolderServiceInterface {
 
 			$signer = $this->signingService->sign(requestId: $requestId, signerId: $signerId);
 
-			return $this->signedResult(requestId: $requestId, documentName: (string)($request['documentName'] ?? ''), signerId: $signerId, signer: $signer);
+			$ids = ['requestId' => $requestId, 'signerId' => $signerId, 'documentName' => (string)($request['documentName'] ?? '')];
+			return $this->signedResult(ids: $ids, signer: $signer);
 		} catch (StepUpRequiredException $e) {
 			return $this->stepUpRefusal(requestId: $requestId, stepUp: ['signerId' => (string)$signerId, 'stepUp' => $e->stepUp()]);
 		} catch (Exception $e) {
@@ -223,21 +224,19 @@ class SigningFolderService implements SigningFolderServiceInterface {
 	/**
 	 * The per-document result of a document that was signed.
 	 *
-	 * @param string               $requestId    The signing request.
-	 * @param string               $documentName The document's name.
-	 * @param string               $signerId     The signer record that signed.
-	 * @param array<string, mixed> $signer       The signer after signing.
+	 * @param array<string, string> $ids    The `requestId`, the `documentName` and the `signerId` of the signer record that signed.
+	 * @param array<string, mixed>  $signer The signer after signing.
 	 *
 	 * @return array<string, mixed> The per-document result.
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-signing-folder-across-cases/specs/document-signing/spec.md
 	 */
-	private function signedResult(string $requestId, string $documentName, string $signerId, array $signer): array {
+	private function signedResult(array $ids, array $signer): array {
 		return [
-			'requestId' => $requestId,
-			'documentName' => $documentName,
+			'requestId' => $ids['requestId'],
+			'documentName' => $ids['documentName'],
 			'signed' => true,
-			'signerId' => $signerId,
+			'signerId' => $ids['signerId'],
 			'signedAt' => (string)($signer['signedAt'] ?? ''),
 		];
 
@@ -343,7 +342,8 @@ class SigningFolderService implements SigningFolderServiceInterface {
 
 		$signer = $this->signingService->signOnBehalfOf(requestId: $requestId, signerId: $signerId, delegator: $delegator);
 
-		return $this->signedResult(requestId: $requestId, documentName: (string) ($request['documentName'] ?? ''), signerId: $signerId, signer: $signer)
+		$ids = ['requestId' => $requestId, 'signerId' => $signerId, 'documentName' => (string)($request['documentName'] ?? '')];
+		return $this->signedResult(ids: $ids, signer: $signer)
 			+ ['onBehalfOf' => $delegator];
 
 	}//end signForDelegator()

@@ -147,15 +147,18 @@ class UploadFragmentReaperJob extends TimedJob {
 	 */
 	protected function run(mixed $argument): void {
 		$maxAge = $this->maxAgeSeconds();
-		$now = time();
-		$total = ['removed' => 0, 'bytes' => 0, 'refused' => 0];
+		$sweep  = [
+			'maxAge' => $maxAge,
+			'now'    => time(),
+			'total'  => ['removed' => 0, 'bytes' => 0, 'refused' => 0],
+		];
 
 		$this->userManager->callForSeenUsers(
 			// The closure answers `true` rather than nothing: callForSeenUsers()
 			// reads a falsy answer as "stop walking", so a void closure would end
 			// the sweep after the first user on a strict reading of the contract.
-			function (IUser $user) use ($maxAge, $now, &$total): bool {
-				$total = $this->reapUser(user: $user, maxAge: $maxAge, now: $now, total: $total);
+			function (IUser $user) use (&$sweep): bool {
+				$sweep['total'] = $this->reapUser(user: $user, sweep: $sweep);
 
 				return true;
 			}
@@ -163,29 +166,29 @@ class UploadFragmentReaperJob extends TimedJob {
 
 		$this->logger->info(
 			'filinq.upload-fragments.swept',
-			$total + ['maxAgeSeconds' => $maxAge]
+			$sweep['total'] + ['maxAgeSeconds' => $maxAge]
 		);
 	}//end run()
 
 	/**
 	 * Reap one user's documents folder and add the outcome to the running total.
 	 *
-	 * @param IUser $user   The user.
-	 * @param int   $maxAge Age in seconds past which a fragment goes.
-	 * @param int   $now    The sweep's clock.
-	 * @param array $total  Running `removed`, `bytes` and `refused` counts.
+	 * @param IUser $user  The user.
+	 * @param array $sweep `maxAge` (seconds past which a fragment goes), `now` (the sweep's clock)
+	 *                     and `total` (running `removed`, `bytes` and `refused` counts).
 	 *
 	 * @return array The updated totals.
 	 *
 	 * @spec exclude Helper of run(); the sweep's behaviour is in the reaper.
 	 */
-	private function reapUser(IUser $user, int $maxAge, int $now, array $total): array {
+	private function reapUser(IUser $user, array $sweep): array {
+		$total  = $sweep['total'];
 		$folder = $this->documentsFolder(userId: $user->getUID());
 		if ($folder === null) {
 			return $total;
 		}
 
-		$outcome = $this->reaper->reap(folder: $folder, maxAgeSeconds: $maxAge, now: $now);
+		$outcome = $this->reaper->reap(folder: $folder, maxAgeSeconds: (int) $sweep['maxAge'], now: (int) $sweep['now']);
 		$total['removed'] += (int) $outcome['removed'];
 		$total['bytes'] += (int) $outcome['bytes'];
 		$total['refused'] += count($outcome['refused']);

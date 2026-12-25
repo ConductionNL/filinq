@@ -209,8 +209,7 @@ class VerificationQrStampTest extends TestCase {
 		$method->invoke(
 			$this->stamp(),
 			$mpdf,
-			[[true, false], [false, true]],
-			['left' => 100.0, 'top' => 200.0, 'origin' => 1.0]
+			['matrix' => [[true, false], [false, true]], 'left' => 100.0, 'top' => 200.0, 'origin' => 1.0]
 		);
 
 		$this->assertSame(

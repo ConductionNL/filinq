@@ -324,7 +324,7 @@ class SigningExpirationJob extends TimedJob {
 	private function auditExpiry(array $request, array $sweep): void {
 		$requestId = (string)($request['id'] ?? $request['uuid'] ?? '');
 		try {
-			$this->auditService->logEvent(event: $this->expiredEvent(request: $request, requestId: $requestId, now: $sweep['now']));
+			$this->auditService->logEvent(event: $this->expiredEvent(request: $request, sweep: $sweep));
 		} catch (Exception $e) {
 			$this->logger->error(
 				'[SigningExpirationJob] Failed to log audit event for ' . $requestId . ': ' . $e->getMessage()
@@ -336,15 +336,15 @@ class SigningExpirationJob extends TimedJob {
 	/**
 	 * The audit event of an expired request.
 	 *
-	 * @param array<string, mixed> $request   The expired request.
-	 * @param string               $requestId Its id.
-	 * @param DateTimeImmutable    $now       The moment of the sweep.
+	 * @param array<string, mixed> $request The expired request.
+	 * @param array<string, mixed> $sweep   The sweep, for its moment (`now`).
 	 *
 	 * @return SigningAuditEvent The event.
 	 */
-	private function expiredEvent(array $request, string $requestId, DateTimeImmutable $now): SigningAuditEvent {
+	private function expiredEvent(array $request, array $sweep): SigningAuditEvent {
+		$now     = $sweep['now'];
 		$subject = new SigningAuditSubject(
-			id: $requestId,
+			id: (string)($request['id'] ?? $request['uuid'] ?? ''),
 			signatureLevel: (string)($request['signatureLevel'] ?? ''),
 			provider: (string)($request['provider'] ?? '')
 		);

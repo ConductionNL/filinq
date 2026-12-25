@@ -137,14 +137,14 @@ class FlowOperationTrigger {
 		$run = null;
 		if ($file !== null && $flows !== []) {
 			// Folders and non-file entities are not Filinq's business.
-			$run = $this->runOf(operation: $operation, eventName: $eventName, file: $file);
+			$run = $this->runOf(operation: $operation, event: ['name' => $eventName, 'file' => $file]);
 		}
 
 		if ($run === null || $this->isDuplicate(operation: $operation, run: $run) === true) {
 			return null;
 		}
 
-		return $this->enqueue(operation: $operation, run: $run, flows: $flows);
+		return $this->enqueue(operation: $operation, queued: ['run' => $run, 'flows' => $flows]);
 
 	}//end queue()
 
@@ -165,13 +165,14 @@ class FlowOperationTrigger {
 	/**
 	 * The run as it would be stored for the file, or null when the file has no owner.
 	 *
-	 * @param AbstractFileOperation $operation The operation.
-	 * @param string                $eventName The event name.
-	 * @param File                  $file      The file the event is about.
+	 * @param AbstractFileOperation              $operation The operation.
+	 * @param array{name: string, file: File} $event     The event name and the file it is about.
 	 *
 	 * @return array<string, mixed>|null The run, or null.
 	 */
-	private function runOf(AbstractFileOperation $operation, string $eventName, File $file): ?array {
+	private function runOf(AbstractFileOperation $operation, array $event): ?array {
+		$eventName = $event['name'];
+		$file      = $event['file'];
 		$owner = (string) ($file->getOwner()?->getUID() ?? '');
 		if ($owner === '') {
 			return null;
@@ -217,15 +218,15 @@ class FlowOperationTrigger {
 	 *
 	 * One run per {operation, file}: the first matching rule's options win.
 	 *
-	 * @param AbstractFileOperation $operation The operation.
-	 * @param array<string, mixed>  $run       The run as it would be stored.
-	 * @param array<mixed>          $flows     The matching flows.
+	 * @param AbstractFileOperation                                      $operation The operation.
+	 * @param array{run: array<string, mixed>, flows: array<mixed>} $queued    The run as it would be stored, and the matching flows.
 	 *
 	 * @return string The stored run's uuid.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
 	 */
-	private function enqueue(AbstractFileOperation $operation, array $run, array $flows): string {
+	private function enqueue(AbstractFileOperation $operation, array $queued): string {
+		['run' => $run, 'flows' => $flows] = $queued;
 		$stored = $this->runs->save(run: $run + ['status' => FlowRunStatus::QUEUED]);
 		$this->jobList->add(
 			FlowOperationJob::class,

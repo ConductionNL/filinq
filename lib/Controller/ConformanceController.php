@@ -171,7 +171,7 @@ class ConformanceController extends Controller {
 		try {
 			$report = $this->conformance->checkFile(file: $file, trigger: ConformanceServiceInterface::TRIGGER_MANUAL);
 		} catch (VeraPdfException $e) {
-			return $this->noVerdict(fileId: $fileId, reason: $e->getReason(), error: $e->getMessage());
+			return $this->noVerdict(fileId: $fileId, e: $e);
 		} catch (Throwable $e) {
 			return $this->reportNotStored(fileId: $fileId, e: $e);
 		}
@@ -182,18 +182,18 @@ class ConformanceController extends Controller {
 	/**
 	 * Log and answer a run that gave no verdict.
 	 *
-	 * @param int    $fileId The file id.
-	 * @param string $reason The VeraPdfException reason.
-	 * @param string $error  The exception message.
+	 * @param int              $fileId The file id.
+	 * @param VeraPdfException $e      The validator failure, with its reason and message.
 	 *
 	 * @return JSONResponse The 503 answer.
 	 *
 	 * @spec exclude Helper of check(); the behaviour is specified there.
 	 */
-	private function noVerdict(int $fileId, string $reason, string $error): JSONResponse {
+	private function noVerdict(int $fileId, VeraPdfException $e): JSONResponse {
+		$reason = $e->getReason();
 		$this->logger->warning(
 			message: '[ConformanceController] no verdict',
-			context: ['fileId' => $fileId, 'reason' => $reason, 'error' => $error]
+			context: ['fileId' => $fileId, 'reason' => $reason, 'error' => $e->getMessage()]
 		);
 
 		return $this->answerUnavailable(body: ['reason' => $reason, 'error' => $this->unavailableMessage(reason: $reason)]);
