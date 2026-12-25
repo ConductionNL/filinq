@@ -90,32 +90,57 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 	/**
 	 * The draft record to store.
 	 *
-	 * @param array{origin: string, templateId: string} $identity Where the draft came from and its template.
-	 * @param array<string, mixed> $template The template.
-	 * @param array{dataRefs: array<int, mixed>, options: array<string, mixed>} $input The data references and generation options.
-	 * @param array<string, mixed> $preview The generated preview: html and warnings.
+	 * @param array<string, mixed> $identity  Where the draft came from (`origin`), its `templateId` and the `template`.
+	 * @param array<string, mixed> $rendering The `dataRefs`, the generation `options` and the preview's `html` and `warnings`.
 	 *
 	 * @return array<string, mixed> The draft, in stage `editing`.
 	 */
-	private function draftRecord(array $identity, array $template, array $input, array $preview): array {
-		$options = $input['options'];
+	private function draftRecord(array $identity, array $rendering): array {
+		return $this->templateFields(identity: $identity)
+			+ self::renderingFields(rendering: $rendering)
+			+ ['expiresAt' => $this->expiresAt()]
+			+ $this->wizardFields(context: ($rendering['options']['wizardContext'] ?? null));
 
+	}//end draftRecord()
+
+	/**
+	 * The draft's origin, stage and template fields.
+	 *
+	 * @param array<string, mixed> $identity Where the draft came from (`origin`), its `templateId` and the `template`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function templateFields(array $identity): array {
 		return [
 			'origin' => $identity['origin'],
 			'stage' => 'editing',
 			'templateId' => $identity['templateId'],
-			'templateName' => (string) ($template['name'] ?? ''),
-			'templateVersion' => $this->intOrNull(value: ($template['version'] ?? null)),
-			'dataRefs' => array_values($input['dataRefs']),
+			'templateName' => (string) ($identity['template']['name'] ?? ''),
+			'templateVersion' => $this->intOrNull(value: ($identity['template']['version'] ?? null)),
+		];
+
+	}//end templateFields()
+
+	/**
+	 * The draft's data references, generation options and preview.
+	 *
+	 * @param array<string, mixed> $rendering The `dataRefs`, the generation `options` and the preview's `html` and `warnings`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function renderingFields(array $rendering): array {
+		$options = $rendering['options'];
+
+		return [
+			'dataRefs' => array_values($rendering['dataRefs']),
 			'adHocData' => (array) ($options['adHocData'] ?? []),
 			'format' => (string) ($options['format'] ?? 'pdf'),
 			'outputOptions' => array_intersect_key($options, array_flip(self::KEPT_OPTIONS)),
-			'html' => $preview['html'],
-			'warnings' => $preview['warnings'],
-			'expiresAt' => $this->expiresAt(),
-		] + $this->wizardFields(context: ($options['wizardContext'] ?? null));
+			'html' => $rendering['html'],
+			'warnings' => $rendering['warnings'],
+		];
 
-	}//end draftRecord()
+	}//end renderingFields()
 
 	/**
 	 * Render a generation and save it as a draft in stage `editing`.
@@ -144,8 +169,8 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 		}
 
 		$preview = $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options);
-		$identity = ['origin' => $origin, 'templateId' => $templateId];
-		$draft = $this->draftRecord(identity: $identity, template: $template, input: ['dataRefs' => $dataRefs, 'options' => $options], preview: $preview);
+		$identity = ['origin' => $origin, 'templateId' => $templateId, 'template' => $template];
+		$draft = $this->draftRecord(identity: $identity, rendering: ['dataRefs' => $dataRefs, 'options' => $options] + $preview);
 
 		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
 		$saved  = $this->toArray(result: $this->objectService()->saveObject(object: $draft, options: new ObjectSaveOptions(target: $target)));
