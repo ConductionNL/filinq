@@ -121,41 +121,27 @@ class OcrTextLayerService {
 	 */
 	public function write(File $file, string $languages, int $dpi): array {
 		$mimeType = $file->getMimeType();
-		$isPdf    = ($mimeType === 'application/pdf');
-		$refusal  = $this->refusal(file: $file, mimeType: $mimeType, isPdf: $isPdf);
+		$refusal  = $this->refusal(file: $file, mimeType: $mimeType);
 		if ($refusal !== null) {
 			return $this->skipped(status: $refusal);
 		}
 
-		return $this->layer(file: $file, mimeType: $mimeType, languages: $languages, dpi: $dpi);
+		return $this->layer(file: $file, options: ['mimeType' => $mimeType, 'languages' => $languages, 'dpi' => $dpi]);
 
 	}//end write()
 
 	/**
 	 * Build the text layer from a temporary copy and store it; a failure becomes SKIP_FAILED.
 	 *
-	 * @param File   $file      The file.
-	 * @param string $mimeType  Its mime type.
-	 * @param string $languages The Tesseract languages.
-	 * @param int    $dpi       The resolution to read at.
+	 * @param File                                              $file    The file.
+	 * @param array{mimeType: string, languages: string, dpi: int} $options Its mime type, the Tesseract languages and the resolution.
 	 *
 	 * @return array{status: string, pages: int, pagesWithText: int} The outcome.
 	 */
-	private function layer(File $file, string $mimeType, string $languages, int $dpi): array {
-		$isPdf = ($mimeType === 'application/pdf');
+	private function layer(File $file, array $options): array {
 		$temp = sys_get_temp_dir() . '/filinq_textlayer_' . bin2hex(random_bytes(6));
 		try {
-			file_put_contents($temp, $file->getContent());
-			$built = $this->build(path: $temp, mimeType: $mimeType, languages: $languages, dpi: $dpi);
-			if ($built['words'] === 0) {
-				return $this->skipped(status: self::SKIP_NO_WORDS);
-			}
-
-			return [
-				'status' => $this->store(file: $file, isPdf: $isPdf, bytes: $built['bytes']),
-				'pages' => $built['pages'],
-				'pagesWithText' => $built['pagesWithText'],
-			];
+			return $this->storedLayer(file: $file, options: ['path' => $temp] + $options);
 		} catch (Throwable $e) {
 			$this->logger->warning('The OCR text layer could not be written', ['fileId' => $file->getId(), 'exception' => $e->getMessage()]);
 			return $this->skipped(status: self::SKIP_FAILED);
@@ -168,19 +154,54 @@ class OcrTextLayerService {
 	}//end layer()
 
 	/**
+	 * Copy the file to the temporary path, build the text layer there and store it.
+	 *
+	 * @param File                                                            $file    The file.
+	 * @param array{path: string, mimeType: string, languages: string, dpi: int} $options The temporary path and the layer() options.
+	 *
+	 * @return array{status: string, pages: int, pagesWithText: int} The outcome.
+	 */
+	private function storedLayer(File $file, array $options): array {
+		file_put_contents($options['path'], $file->getContent());
+		$built = $this->build(path: $options['path'], mimeType: $options['mimeType'], languages: $options['languages'], dpi: $options['dpi']);
+		if ($built['words'] === 0) {
+			return $this->skipped(status: self::SKIP_NO_WORDS);
+		}
+
+		return [
+			'status' => $this->store(file: $file, isPdf: ($options['mimeType'] === 'application/pdf'), bytes: $built['bytes']),
+			'pages' => $built['pages'],
+			'pagesWithText' => $built['pagesWithText'],
+		];
+
+	}//end storedLayer()
+
+	/**
 	 * The SKIP_* reason a file cannot get a text layer, or null when it can.
 	 *
 	 * @param File   $file     The file.
 	 * @param string $mimeType Its mime type.
-	 * @param bool   $isPdf    Whether it is a PDF.
 	 *
 	 * @return string|null The SKIP_* reason, or null.
 	 */
-	private function refusal(File $file, string $mimeType, bool $isPdf): ?string {
-		if ($isPdf === false && isset(SearchablePdfWriter::IMAGE_TYPES[$mimeType]) === false) {
+	private function refusal(File $file, string $mimeType): ?string {
+		if (self::isSupported(mimeType: $mimeType) === false) {
 			return self::SKIP_UNSUPPORTED_TYPE;
 		}
 
+		return $this->storeRefusal(file: $file, isPdf: ($mimeType === 'application/pdf'));
+
+	}//end refusal()
+
+	/**
+	 * The SKIP_* reason a supported file's layer cannot be stored, or null when it can.
+	 *
+	 * @param File $file  The file.
+	 * @param bool $isPdf Whether it is a PDF.
+	 *
+	 * @return string|null SKIP_NOT_WRITABLE, SKIP_PROTECTED or null.
+	 */
+	private function storeRefusal(File $file, bool $isPdf): ?string {
 		if ($this->mayStore(file: $file, isPdf: $isPdf) === false) {
 			return self::SKIP_NOT_WRITABLE;
 		}
@@ -191,7 +212,19 @@ class OcrTextLayerService {
 
 		return null;
 
-	}//end refusal()
+	}//end storeRefusal()
+
+	/**
+	 * Whether a text layer can be built for this mime type: a PDF or a supported image.
+	 *
+	 * @param string $mimeType The mime type.
+	 *
+	 * @return bool
+	 */
+	private static function isSupported(string $mimeType): bool {
+		return $mimeType === 'application/pdf' || isset(SearchablePdfWriter::IMAGE_TYPES[$mimeType]) === true;
+
+	}//end isSupported()
 
 	/**
 	 * The answer of a text layer that was not written.

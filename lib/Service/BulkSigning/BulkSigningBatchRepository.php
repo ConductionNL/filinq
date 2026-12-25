@@ -99,12 +99,7 @@ class BulkSigningBatchRepository {
 			throw new RuntimeException(message: 'Could not store the bulk send: ' . $e->getMessage(), code: 0, previous: $e);
 		}
 
-		$normalised = $this->storedFields(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
+		return $this->savedFields(row: $stored, uuid: $uuid);
 
 	}//end save()
 
