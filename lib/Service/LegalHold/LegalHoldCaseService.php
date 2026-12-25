@@ -163,16 +163,30 @@ class LegalHoldCaseService implements LegalHoldCaseServiceInterface {
 			'fanOut' => [],
 			'notifiedOwners' => [],
 		];
+
+		return array_merge($case, $this->optionalFields(input: $input));
+
+	}//end newCase()
+
+	/**
+	 * The optional text fields of a placement that the input fills, trimmed and capped.
+	 *
+	 * @param array<string, mixed> $input The placement input.
+	 *
+	 * @return array<string, string> The filled optional fields.
+	 */
+	private function optionalFields(array $input): array {
+		$fields = [];
 		foreach (['caseReference' => 255, 'custodian' => 64] as $field => $max) {
 			$value = trim((string) ($input[$field] ?? ''));
 			if ($value !== '') {
-				$case[$field] = mb_substr($value, 0, $max);
+				$fields[$field] = mb_substr($value, 0, $max);
 			}
 		}
 
-		return $case;
+		return $fields;
 
-	}//end newCase()
+	}//end optionalFields()
 
 	/**
 	 * Add references to an active case and freeze only those.
