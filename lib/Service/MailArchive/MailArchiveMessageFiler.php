@@ -155,8 +155,8 @@ class MailArchiveMessageFiler {
 	/**
 	 * Convert a filed message to PDF and store its ingest record as filed.
 	 *
-	 * @param File                                                                   $filed  The message in the dossier.
-	 * @param array{dossier: string, contentHash: string, fields: array<string, mixed>} $filing The dossier, the message's content hash and what was read from the message.
+	 * @param File                 $filed  The message in the dossier.
+	 * @param array<string, mixed> $filing The `dossier`, the message's `contentHash` and the `fields` read from it.
 	 *
 	 * @return void
 	 */
