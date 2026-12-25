@@ -127,7 +127,13 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 			throw new Exception(message: 'options.formats cannot be used for a template with a plain-language counterpart yet; use options.format', code: 400);
 		}
 
-		$job       = new MultiFormatJob(template: $template + ['id' => $templateId], dataRefs: $dataRefs, formats: $formats, options: $options);
+		$job       = new MultiFormatJob(
+			template: $template + ['id' => $templateId],
+			dataRefs: $dataRefs,
+			formats: $formats,
+			options: $options,
+			requestedTemplateId: $templateId
+		);
 		$rendering = $this->renderingFor(job: $job, template: $template);
 		$produced  = $this->produce(job: $job, rendering: $rendering);
 		$warnings = array_values(array_unique(array_merge($rendering['warnings'], $produced['warnings'])));
@@ -198,7 +204,7 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 	 */
 	private function targetPathFor(MultiFormatJob $job, array $template): string {
 		return $this->documents->buildOutputTargetPath(
-			templateId: (string) $job->template['id'],
+			templateId: $job->templateId(),
 			explicitTargetPath: ($job->options['output']['targetPath'] ?? null),
 			template: $template
 		);
@@ -220,7 +226,7 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		// Every format of an office template starts from the one filled DOCX.
 		return match ($office) {
 			true => $this->documents->fillOfficeTemplate(template: $template, dataRefs: $job->dataRefs, options: $job->options),
-			false => $this->documents->generatePreview(templateId: (string) $job->template['id'], dataRefs: $job->dataRefs, options: $job->options),
+			false => $this->documents->generatePreview(templateId: $job->templateId(), dataRefs: $job->dataRefs, options: $job->options),
 		};
 
 	}//end renderOnce()
