@@ -272,7 +272,7 @@ class PostRegisterReader implements PostRegisterReaderInterface {
 			// so this method gave every auditor an empty series with a clean
 			// HTTP 200, which is exactly the answer the comment below says
 			// must never be given by accident.
-			$results = $this->objectResolver->slugSearch()->search(
+			return $this->objectResolver->slugSearch()->search(
 				register: self::REGISTER,
 				schema: self::SCHEMA,
 				filters: ['unit' => $unitId]
@@ -288,9 +288,7 @@ class PostRegisterReader implements PostRegisterReaderInterface {
 			);
 
 			throw $e;
-		}
-
-		return $results;
+		}//end try
 
 	}//end readSeries()
 

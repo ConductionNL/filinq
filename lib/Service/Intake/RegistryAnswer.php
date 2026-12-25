@@ -106,10 +106,7 @@ final class RegistryAnswer {
 	 * @return string The line, or ''.
 	 */
 	private static function residenceLine(array $place): string {
-		$address = $place;
-		if (is_array($place['verblijfadres'] ?? null) === true) {
-			$address = $place['verblijfadres'];
-		}
+		$address = self::residenceAddress(place: $place);
 
 		$line = self::addressLine(
 			street: self::text(value: ($address['officieleStraatnaam'] ?? ($address['korteStraatnaam'] ?? ''))),
@@ -118,17 +115,43 @@ final class RegistryAnswer {
 			place: self::text(value: ($address['woonplaats'] ?? ''))
 		);
 		if ($line === '' && is_array($place['adressering'] ?? null) === true) {
-			$line = self::joined(
-				parts: [
-					self::text(value: ($place['adressering']['adresregel1'] ?? '')),
-					self::text(value: ($place['adressering']['adresregel2'] ?? '')),
-				],
-				glue: ', '
-			);
+			$line = self::addressingLine(addressing: $place['adressering']);
 		}
 
 		return $line;
 	}//end residenceLine()
+
+	/**
+	 * The address block of a BRP residence record: its `verblijfadres`, else the record itself.
+	 *
+	 * @param array<string, mixed> $place The verblijfplaats of a person.
+	 *
+	 * @return array<string, mixed> The address fields.
+	 */
+	private static function residenceAddress(array $place): array {
+		if (is_array($place['verblijfadres'] ?? null) === true) {
+			return $place['verblijfadres'];
+		}
+
+		return $place;
+	}//end residenceAddress()
+
+	/**
+	 * The address line put together from a BRP `adressering` block.
+	 *
+	 * @param array<string, mixed> $addressing The adressering of a residence record.
+	 *
+	 * @return string The two address lines joined, or ''.
+	 */
+	private static function addressingLine(array $addressing): string {
+		return self::joined(
+			parts: [
+				self::text(value: ($addressing['adresregel1'] ?? '')),
+				self::text(value: ($addressing['adresregel2'] ?? '')),
+			],
+			glue: ', '
+		);
+	}//end addressingLine()
 
 	/**
 	 * A BRP person's full name, else the name put together from its parts.

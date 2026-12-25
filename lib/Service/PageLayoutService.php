@@ -355,11 +355,7 @@ class PageLayoutService implements PageLayoutServiceInterface {
 			// `searchObjects` answers a slug with zero rows and no error, so
 			// resolve() found no version, stamp() stamped no layout, and the
 			// layout list rendered empty.
-			$results = $this->objectResolver->slugSearch()->search(
-				register: IntakeRepository::REGISTER,
-				schema: self::SCHEMA,
-				filters: $filters
-			);
+			$results = $this->searchRows(filters: $filters);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[PageLayoutService] could not read the page layouts',
@@ -376,6 +372,22 @@ class PageLayoutService implements PageLayoutServiceInterface {
 		return $results;
 
 	}//end readRows()
+
+	/**
+	 * Search the page layout rows that match the filters, by slug.
+	 *
+	 * @param array<string, mixed> $filters The search filters.
+	 *
+	 * @return mixed The raw search result.
+	 */
+	private function searchRows(array $filters): mixed {
+		return $this->objectResolver->slugSearch()->search(
+			register: IntakeRepository::REGISTER,
+			schema: self::SCHEMA,
+			filters: $filters
+		);
+
+	}//end searchRows()
 
 	/**
 	 * A search row as its serialized form when it can serialize itself.
@@ -462,18 +474,7 @@ class PageLayoutService implements PageLayoutServiceInterface {
 	 */
 	private function write(array $layout, string $uuid): mixed {
 		try {
-			$target = null;
-			if ($uuid !== '') {
-				$target = $uuid;
-			}
-
-			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $layout,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
-					uuid: $target
-				)
-			);
+			return $this->storeObject(layout: $layout, uuid: $uuid);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'Could not store the page layout: ' . $e->getMessage(),
@@ -482,7 +483,29 @@ class PageLayoutService implements PageLayoutServiceInterface {
 			);
 		}
 
-		return $stored;
-
 	}//end write()
+
+	/**
+	 * Save a layout in OpenRegister.
+	 *
+	 * @param array<string, mixed> $layout The layout fields without their identity.
+	 * @param string               $uuid   The uuid to update, or an empty string to create.
+	 *
+	 * @return mixed The stored object as OpenRegister returns it.
+	 */
+	private function storeObject(array $layout, string $uuid): mixed {
+		$target = null;
+		if ($uuid !== '') {
+			$target = $uuid;
+		}
+
+		return $this->objectResolver->resolve()->saveObject(
+			object: $layout,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+				uuid: $target
+			)
+		);
+
+	}//end storeObject()
 }//end class

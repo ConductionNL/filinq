@@ -231,16 +231,15 @@ class SigningService implements SigningServiceInterface {
 		RecipientRole::assertSomeoneSigns(entries: $signers);
 		$prepared = $this->guards->consentGuard->prepareSigners(signers: $signers, age: $request['guardianConsentAge'], now: new DateTimeImmutable());
 
-		$request = $this->drafts()->complete(request: $request, data: $data, signers: $signers, via: $via);
+		$request = $this->drafts()->complete(request: $request, context: ['data' => $data, 'signers' => $signers, 'via' => $via]);
 
 		$createdRequest = $this->persistRequest(
 			objectService: $objectService,
-			request: $request,
-			entries: new SignerEntries(entries: $signers, prepared: $prepared)
+			toStore: ['request' => $request, 'entries' => new SignerEntries(entries: $signers, prepared: $prepared)]
 		);
 		$createdRequest['assuranceFloor'] = $this->guards->assuranceGate->floorFor(request: $request);
 
-		$this->announceCreated(request: $request, created: $createdRequest, by: [$initiatorUserId, $initiatorDisplayName, $via]);
+		$this->announceCreated(drafted: ['request' => $request, 'created' => $createdRequest], by: [$initiatorUserId, $initiatorDisplayName, $via]);
 
 		return $createdRequest;
 	}//end createRequest()
@@ -248,15 +247,15 @@ class SigningService implements SigningServiceInterface {
 	/**
 	 * Write the CREATED audit entry and mail the first turn.
 	 *
-	 * @param array<string, mixed> $request The request as drafted
-	 * @param array<string, mixed> $created The stored request
-	 * @param array<int, string>   $by      The initiator user id, display name and start path
+	 * @param array<string, array<string, mixed>> $drafted The request as drafted (`request`) and as stored (`created`)
+	 * @param array<int, string>                  $by      The initiator user id, display name and start path
 	 *
 	 * @return void
 	 */
-	private function announceCreated(array $request, array $created, array $by): void {
+	private function announceCreated(array $drafted, array $by): void {
+		$created = $drafted['created'];
 		$this->newParts()->logCreated(
-			request: $request,
+			request: $drafted['request'],
 			by: [
 				'requestId' => (string)($created['id'] ?? $created['uuid'] ?? ''),
 				'initiator' => [$by[0], $by[1]],
@@ -270,27 +269,24 @@ class SigningService implements SigningServiceInterface {
 	 * Store the request, then its signers, then the request again with their IDs.
 	 *
 	 * @param object               $objectService OpenRegister's object service
-	 * @param array<string, mixed> $request       The request ready to store
-	 * @param SignerEntries        $entries       The signer entries and their prepared consent
+	 * @param array<string, mixed> $toStore       The `request` ready to store and its `entries` (a SignerEntries)
 	 *
 	 * @return array<string, mixed> The stored request, with its id and signerIds
 	 *
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#3-2
 	 */
-	private function persistRequest(object $objectService, array $request, SignerEntries $entries): array {
-		['register' => $register, 'schema' => $schema] = $this->records()->requestBinding();
-		$savedRequest = $objectService->saveObject(
-			object: $request,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), actor: new SaveActor(unowned: true)),
-			_rbac: false
-		);
+	private function persistRequest(object $objectService, array $toStore): array {
+		$binding = $this->records()->requestBinding();
+		$target = new ObjectFindTarget(register: $binding['register'], schema: $binding['schema']);
+		$options = new ObjectSaveOptions(target: $target, actor: new SaveActor(unowned: true));
+		$savedRequest = $objectService->saveObject(object: $toStore['request'], options: $options, _rbac: false);
 		$createdRequest = $this->records()->toArray(object: $savedRequest);
 
 		$requestId = (string)($createdRequest['id'] ?? $createdRequest['uuid'] ?? '');
-		$createdRequest['signerIds'] = $this->signerWriter()->persistSigners(requestId: $requestId, entries: $entries);
+		$createdRequest['signerIds'] = $this->signerWriter()->persistSigners(requestId: $requestId, entries: $toStore['entries']);
 		$objectService->saveObject(
 			object: $createdRequest,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
+			options: new ObjectSaveOptions(target: $target),
 			_rbac: false
 		);
 		return $createdRequest;
@@ -473,9 +469,9 @@ class SigningService implements SigningServiceInterface {
 
 		$request = $this->loadSignableRequest(requestId: $requestId);
 
-		$this->steps()->assertMayAct(request: $request, act: $act, users: [$actorUserId, $signerUserId]);
+		$this->steps()->assertMayAct(request: $request, act: ($act + ['users' => [$actorUserId, $signerUserId]]));
 
-		$signingAct = $this->actFor(
+		$signingAct = new SigningAct(
 			request: $request,
 			target: ['requestId' => $requestId, 'signerId' => $signerId],
 			actor: ['userId' => $actorUserId, 'displayName' => $actorDisplayName, 'verified' => $verifiedActor],
@@ -488,46 +484,52 @@ class SigningService implements SigningServiceInterface {
 
 		return $this->recordSignature(
 			act: $signingAct,
-			signer: $signer,
-			given: ['fields' => ($act['fields'] ?? null), 'onBehalfOf' => $onBehalfOf]
+			given: ['signer' => $signer, 'fields' => ($act['fields'] ?? null), 'onBehalfOf' => $onBehalfOf]
 		);
 	}//end signAct()
 
 	/**
 	 * Take the evidence and consent for a signature, save the signed signer and complete the request.
 	 *
-	 * @param SigningAct           $act        The act being signed.
-	 * @param array<string, mixed> $signer     The authorised, still pending signer.
-	 * @param array<string, mixed> $given      The typed `fields` and the `onBehalfOf` signer a delegate acts for.
+	 * @param SigningAct           $act   The act being signed.
+	 * @param array<string, mixed> $given The authorised, still pending `signer`, the typed `fields` and the `onBehalfOf` signer a delegate acts for.
 	 *
 	 * @return array<string, mixed> The updated signer record
 	 */
-	private function recordSignature(SigningAct $act, array $signer, array $given): array {
-		$requestId     = $act->requestId;
-		$signerId      = $act->signerId;
-		$request       = $act->request;
-		$verifiedActor = $act->verifiedActor;
-		$actorUserId   = $act->actor['userId'];
-		$onBehalfOf    = $given['onBehalfOf'];
-
-		$typed = $this->checkBeforeWrite(request: $request, signer: $signer + ['id' => $signerId], fields: $given['fields']);
-
-		['signer' => $signer, 'consent' => $consent] = $this->steps()->takeEvidence(act: $act, signer: $signer);
-
-		$signer = $act->stampSigned(signer: array_merge($signer, $consent['record']), ipAddress: $this->actorResolver->getClientIp());
-		$signer = (new PortalSignatureAssurance())->recordOn(signer: $signer, request: $request, verifiedActor: $verifiedActor);
-		$signer = array_merge($signer, $typed);
-		$signer    = $this->delegation()->stamp(signer: $signer, acting: ['onBehalfOf' => $onBehalfOf, 'actorUserId' => $actorUserId]);
-		$delegated = array_filter(['signedOnBehalfOf' => $onBehalfOf], static fn ($value): bool => $value !== null);
+	private function recordSignature(SigningAct $act, array $given): array {
+		['signer' => $signer, 'audit' => $audit] = $this->signedSigner(act: $act, given: $given);
+		$delegated = array_filter(['signedOnBehalfOf' => $given['onBehalfOf']], static fn ($value): bool => $value !== null);
 
 		$this->steps()->persistSigner(signer: $signer);
 
-		$this->logSigned(act: $act, metadata: array_merge($consent['audit'], ['identityEvidence' => $signer['identityEvidence']], $delegated));
-		$this->guards->assuranceGate->consume(requestId: $requestId, signerId: $signerId);
+		$this->logSigned(act: $act, metadata: array_merge($audit, ['identityEvidence' => $signer['identityEvidence']], $delegated));
+		$this->guards->assuranceGate->consume(requestId: $act->requestId, signerId: $act->signerId);
 		$this->completion()->updateRequestStatus(act: $act);
 
 		return $signer;
 	}//end recordSignature()
+
+	/**
+	 * The signer as the signature leaves it: evidence and consent taken, signed, assured and delegated.
+	 *
+	 * @param SigningAct           $act   The act being signed.
+	 * @param array<string, mixed> $given The pending `signer`, the typed `fields` and the `onBehalfOf` signer.
+	 *
+	 * @return array<string, mixed> The `signer` to store and the consent `audit` metadata.
+	 */
+	private function signedSigner(SigningAct $act, array $given): array {
+		$signer = $given['signer'];
+		$typed = $this->checkBeforeWrite(request: $act->request, signer: $signer + ['id' => $act->signerId], fields: $given['fields']);
+
+		['signer' => $signer, 'consent' => $consent] = $this->steps()->takeEvidence(act: $act, signer: $signer);
+
+		$signer = $act->stampSigned(signer: array_merge($signer, $consent['record']), ipAddress: $this->actorResolver->getClientIp());
+		$signer = (new PortalSignatureAssurance())->recordOn(signer: $signer, request: $act->request, verifiedActor: $act->verifiedActor);
+		$signer = array_merge($signer, $typed);
+		$acting = ['onBehalfOf' => $given['onBehalfOf'], 'actorUserId' => $act->actor['userId']];
+
+		return ['signer' => $this->delegation()->stamp(signer: $signer, acting: $acting), 'audit' => $consent['audit']];
+	}//end signedSigner()
 
 	/**
 	 * What a signature checks before any evidence is taken or anything is
@@ -591,7 +593,7 @@ class SigningService implements SigningServiceInterface {
 	public function accept(string $requestId, string $signerId, ?array $verifiedActor = null): array {
 		[$actorUserId, $actorDisplayName] = $this->actorResolver->resolveActingIdentity(verifiedActor: $verifiedActor);
 
-		$signer = $this->steps()->loadAcceptingSigner(target: [$requestId, $signerId], verifiedActor: $verifiedActor, actorUserId: $actorUserId);
+		$signer = $this->steps()->loadAcceptingSigner(target: [$requestId, $signerId], actor: ['verifiedActor' => $verifiedActor, 'actorUserId' => $actorUserId]);
 
 		$request = $this->loadSignableRequest(requestId: $requestId);
 		if (($signer['status'] ?? '') !== 'PENDING') {
@@ -600,7 +602,7 @@ class SigningService implements SigningServiceInterface {
 
 		$this->records()->assertEarlierRecipientsDone(request: $request, signer: $signer + ['id' => $signerId]);
 
-		$act = $this->actFor(
+		$act = new SigningAct(
 			request: $request,
 			target: ['requestId' => $requestId, 'signerId' => $signerId],
 			actor: ['userId' => $actorUserId, 'displayName' => $actorDisplayName, 'verified' => $verifiedActor],
@@ -613,20 +615,6 @@ class SigningService implements SigningServiceInterface {
 
 		return $signer;
 	}//end accept()
-
-	/**
-	 * Build the act a signer is performing on a request.
-	 *
-	 * @param array<string, mixed>      $request       The request
-	 * @param array<string, string>     $target        The requestId and signerId
-	 * @param array<string, mixed>      $actor         The userId, displayName and verified assertion
-	 * @param array<string, mixed>|null $signatureData The drawn or typed signature, if any
-	 *
-	 * @return SigningAct
-	 */
-	private function actFor(array $request, array $target, array $actor, ?array $signatureData): SigningAct {
-		return new SigningAct(request: $request, target: $target, actor: $actor, signatureData: $signatureData);
-	}//end actFor()
 
 	/**
 	 * Write the ACCEPTED audit entry.
@@ -749,13 +737,13 @@ class SigningService implements SigningServiceInterface {
 
 		$request = $this->loadDeclinableRequest(requestId: $requestId);
 
-		$act = $this->actFor(
+		$act = new SigningAct(
 			request: $request,
 			target: ['requestId' => $requestId, 'signerId' => $signerId],
 			actor: ['userId' => $actorUserId, 'displayName' => $actorDisplayName, 'verified' => $verifiedActor],
 			signatureData: null
 		);
-		$signer = $this->declines()->declineSigner(act: $act, signer: $signer, reason: $reason);
+		$signer = $this->declines()->declineSigner(act: $act, decline: ['signer' => $signer, 'reason' => $reason]);
 		$this->steps()->persistSigner(signer: $signer);
 
 		$request = $this->steps()->persistDeclined(request: $request);
@@ -765,7 +753,7 @@ class SigningService implements SigningServiceInterface {
 		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
 		$this->completion()->mailDeclined(request: $request + ['id' => $requestId], decline: [$signer, $actorDisplayName, $reason]);
 
-		$this->declines()->logDeclined(act: $act, reason: $reason, identityEvidence: $signer['identityEvidence']);
+		$this->declines()->logDeclined(act: $act, declined: ['reason' => $reason, 'identityEvidence' => $signer['identityEvidence']]);
 
 		return $signer;
 	}//end decline()

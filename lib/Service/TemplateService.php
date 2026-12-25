@@ -415,9 +415,7 @@ class TemplateService implements TemplateServiceInterface {
 		// a refused save leaves no version row behind.
 		$this->versionService->createVersion(templateId: $id, templateState: $existing, editor: $editor, changelog: $changelog);
 
-		if (is_object($result) === true
-			&& method_exists(object_or_class: $result, method: 'jsonSerialize') === true
-		) {
+		if (is_object($result) === true && method_exists(object_or_class: $result, method: 'jsonSerialize') === true) {
 			return $result->jsonSerialize();
 		}
 

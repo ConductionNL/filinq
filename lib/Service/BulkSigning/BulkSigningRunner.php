@@ -178,14 +178,24 @@ class BulkSigningRunner implements BulkSigningRunnerInterface {
 			'signatureLevel' => $batch['signatureLevel'],
 			'signingMode' => $batch['signingMode'],
 			'provider' => $batch['provider'],
-			'signers' => [
-				[
-					'userId' => (string) ($recipient['userId'] ?? ''),
-					'email' => (string) ($recipient['email'] ?? ''),
-					'displayName' => (string) ($recipient['displayName'] ?? ''),
-				],
-			],
+			'signers' => [$this->signerOf(recipient: $recipient)],
 		];
 
 	}//end requestData()
+
+	/**
+	 * The signer entry of a signing request for one recipient.
+	 *
+	 * @param array<string, mixed> $recipient The recipient row.
+	 *
+	 * @return array{userId: string, email: string, displayName: string} The signer.
+	 */
+	private function signerOf(array $recipient): array {
+		return [
+			'userId' => (string) ($recipient['userId'] ?? ''),
+			'email' => (string) ($recipient['email'] ?? ''),
+			'displayName' => (string) ($recipient['displayName'] ?? ''),
+		];
+
+	}//end signerOf()
 }//end class

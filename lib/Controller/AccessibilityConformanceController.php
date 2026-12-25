@@ -103,7 +103,7 @@ class AccessibilityConformanceController extends Controller {
 		try {
 			$report = $this->accessibility->checkFile(file: $file, trigger: AccessibilityConformanceService::TRIGGER_MANUAL);
 		} catch (VeraPdfException $e) {
-			return $this->noVerdictFor(fileId: $fileId, reason: $e->getReason(), error: $e->getMessage());
+			return $this->noVerdictFor(fileId: $fileId, e: $e);
 		} catch (Throwable $e) {
 			return $this->reportNotStored(fileId: $fileId, e: $e);
 		}
@@ -158,36 +158,44 @@ class AccessibilityConformanceController extends Controller {
 			);
 		}
 
-		return $this->stateResponse(report: $report, file: $file, fileId: $fileId);
+		return $this->stateResponse(state: ['report' => $report, 'file' => $file, 'fileId' => $fileId]);
 	}//end stateOf()
 
 	/**
 	 * The state answer: report, resolved conformance and heuristic findings.
 	 *
-	 * @param array|null $report The stored report.
-	 * @param \OCP\Files\File $file   The PDF file.
-	 * @param int   $fileId The file id.
+	 * @param array{report: array|null, file: \OCP\Files\File, fileId: int} $state The stored report, the PDF file and its id.
 	 *
 	 * @return JSONResponse The state.
 	 *
 	 * @spec exclude Helper of show(); the behaviour is specified there.
 	 */
-	private function stateResponse($report, $file, int $fileId): JSONResponse {
-		$heuristic = $this->heuristicFindings(file: $file);
+	private function stateResponse(array $state): JSONResponse {
+		$report    = $state['report'];
+		$heuristic = $this->heuristicFindings(file: $state['file']);
+
+		$available = $this->accessibility->isAvailable();
 
 		return new JSONResponse(
 			[
 				'report' => $report,
-				'conformance' => $this->states->resolve(
-					report: $report,
-					heuristicFindings: $heuristic,
-					validatorAvailable: $this->accessibility->isAvailable()
-				),
+				'conformance' => $this->states->resolve(report: $report, heuristicFindings: $heuristic, validatorAvailable: $available),
 				'heuristicFindings' => $heuristic,
-				'regenerable' => ($this->regeneration !== null && $this->regeneration->provenanceOf(fileId: $fileId) !== null),
+				'regenerable' => $this->isRegenerable(fileId: $state['fileId']),
 			]
 		);
 	}//end stateResponse()
+
+	/**
+	 * Whether Filinq generated the file, so it can be regenerated as PDF/UA.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return bool True when regeneration is available and the file has a provenance.
+	 */
+	private function isRegenerable(int $fileId): bool {
+		return ($this->regeneration !== null && $this->regeneration->provenanceOf(fileId: $fileId) !== null);
+	}//end isRegenerable()
 
 	/**
 	 * Regenerate a PDF Filinq generated as PDF/UA: a new version is stored
@@ -261,18 +269,18 @@ class AccessibilityConformanceController extends Controller {
 	/**
 	 * Log and answer a run that gave no verdict.
 	 *
-	 * @param int    $fileId The file id.
-	 * @param string $reason The validator failure reason.
-	 * @param string $error  The validator failure message.
+	 * @param int              $fileId The file id.
+	 * @param VeraPdfException $e      The validator failure, with its reason and message.
 	 *
 	 * @return JSONResponse The 503 answer.
 	 *
 	 * @spec exclude Helper of check(); the behaviour is specified there.
 	 */
-	private function noVerdictFor(int $fileId, string $reason, string $error): JSONResponse {
+	private function noVerdictFor(int $fileId, VeraPdfException $e): JSONResponse {
+		$reason = $e->getReason();
 		$this->logger->warning(
 			message: '[AccessibilityConformanceController] no verdict',
-			context: ['fileId' => $fileId, 'reason' => $reason, 'error' => $error]
+			context: ['fileId' => $fileId, 'reason' => $reason, 'error' => $e->getMessage()]
 		);
 
 		return $this->noVerdict(reason: $reason, message: $this->unavailableMessage(reason: $reason));

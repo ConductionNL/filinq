@@ -245,13 +245,7 @@ class PartySuggestionService implements PartySuggestionServiceInterface {
 	 */
 	private function storeCorrection(array $correction): void {
 		try {
-			$this->objectResolver->resolve()->saveObject(
-				object: $correction,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: IntakeRepository::REGISTER,
-						schema: self::CORRECTION_SCHEMA
-					))
-			);
+			$this->saveCorrection(correction: $correction);
 		} catch (Throwable $e) {
 			// Fails LOUD on the write. This is the corpus the next suggestion
 			// is ranked against; losing a correction silently makes the next
@@ -265,4 +259,22 @@ class PartySuggestionService implements PartySuggestionServiceInterface {
 		}
 
 	}//end storeCorrection()
+
+	/**
+	 * Save one party correction in OpenRegister.
+	 *
+	 * @param array<string, mixed> $correction The correction.
+	 *
+	 * @return void
+	 */
+	private function saveCorrection(array $correction): void {
+		$this->objectResolver->resolve()->saveObject(
+			object: $correction,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(
+					register: IntakeRepository::REGISTER,
+					schema: self::CORRECTION_SCHEMA
+				))
+		);
+
+	}//end saveCorrection()
 }//end class

@@ -607,17 +607,7 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 * @return ConversionFailedException The failure, with this backend's attempt record.
 	 */
 	private function outputFailure(string $message, string $reason): ConversionFailedException {
-		return new ConversionFailedException(
-			message: $message,
-			attempts: [
-				[
-					'name' => $this->name(),
-					'available' => true,
-					'supports' => true,
-					'reason' => $reason,
-				],
-			]
-		);
+		return (new BackendFailure(message: $message, reason: $reason))->exception(backendName: $this->name());
 	}//end outputFailure()
 
 

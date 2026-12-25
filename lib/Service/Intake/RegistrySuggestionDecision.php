@@ -137,6 +137,29 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 	 * @throws IntakeRefusedException When the decision, caller, document or write right is wrong.
 	 */
 	private function authorise(string $uuid, string $decision): array {
+		$userId = $this->decider(decision: $decision);
+
+		$document = $this->repository->findByUuid(uuid: $uuid);
+		if ($document === null) {
+			throw new IntakeRefusedException(message: 'This document is not in the intake inbox.', status: 404);
+		}
+
+		$this->assertMayWrite();
+
+		return [$userId, $document];
+
+	}//end authorise()
+
+	/**
+	 * Check the decision and return the signed-in user who makes it.
+	 *
+	 * @param string $decision accepted or dismissed.
+	 *
+	 * @return string The deciding user id.
+	 *
+	 * @throws IntakeRefusedException 400 for another decision, 401 when nobody is signed in.
+	 */
+	private function decider(string $decision): string {
 		if (in_array($decision, self::DECISIONS, true) === false) {
 			throw new IntakeRefusedException(message: 'A registry suggestion is accepted or dismissed.', status: 400);
 		}
@@ -146,11 +169,18 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 			throw new IntakeRefusedException(message: 'Only a signed-in person decides on a registry suggestion.', status: 401);
 		}
 
-		$document = $this->repository->findByUuid(uuid: $uuid);
-		if ($document === null) {
-			throw new IntakeRefusedException(message: 'This document is not in the intake inbox.', status: 404);
-		}
+		return $userId;
 
+	}//end decider()
+
+	/**
+	 * Refuse a caller who may not write intake documents.
+	 *
+	 * @return void
+	 *
+	 * @throws IntakeRefusedException 403 without the write right.
+	 */
+	private function assertMayWrite(): void {
 		if ($this->gate->mayWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA) === false) {
 			throw new IntakeRefusedException(
 				message: 'You may not write ' . IntakeRepository::SCHEMA . ' in ' . IntakeRepository::REGISTER . '.',
@@ -158,9 +188,7 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 			);
 		}
 
-		return [$userId, $document];
-
-	}//end authorise()
+	}//end assertMayWrite()
 
 	/**
 	 * The document's registry suggestion at $index, while nobody has decided it.

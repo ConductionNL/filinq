@@ -189,12 +189,10 @@ class SigningAssuranceGate {
 		$required = $this->requiredFor(request: $request, signer: $signer);
 		$evidence = $this->evidenceFor(
 			who: ['request' => $request, 'signer' => $signer],
-			verifiedActor: $verifiedActor,
-			actorUserId: $actorUserId,
-			now: $now
+			act: ['verifiedActor' => $verifiedActor, 'actorUserId' => $actorUserId, 'now' => $now]
 		);
 
-		$this->assertCarriesAct(evidence: $evidence, required: $required, check: ['portal' => $verifiedActor !== null, 'now' => $now]);
+		$this->assertCarriesAct(evidence: $evidence, check: ['portal' => $verifiedActor !== null, 'now' => $now, 'required' => $required]);
 
 		return $evidence;
 
@@ -204,19 +202,18 @@ class SigningAssuranceGate {
 	 * Refuse the act when the evidence does not carry it.
 	 *
 	 * @param IdentityEvidence     $evidence The evidence the act would rest on.
-	 * @param string               $required The assurance the act requires.
-	 * @param array<string, mixed> $check    portal (a verified portal actor acts) and now.
+	 * @param array<string, mixed> $check    portal (a verified portal actor acts), now and the assurance the act requires.
 	 *
 	 * @return void
 	 *
 	 * @throws StepUpRequiredException With code 403 when the evidence does not carry the act.
 	 */
-	private function assertCarriesAct(IdentityEvidence $evidence, string $required, array $check): void {
-		$reason = $this->refusalReason(evidence: $evidence, check: $check + ['required' => $required]);
+	private function assertCarriesAct(IdentityEvidence $evidence, array $check): void {
+		$reason = $this->refusalReason(evidence: $evidence, check: $check);
 		if ($reason !== '') {
 			throw new StepUpRequiredException(
 				reason: $reason,
-				requiredAssurance: $required,
+				requiredAssurance: (string)$check['required'],
 				heldAssurance: $evidence->assurance,
 				provider: $this->settings->providerId()
 			);
@@ -227,20 +224,18 @@ class SigningAssuranceGate {
 	/**
 	 * Resolve the evidence for a request/signer pair.
 	 *
-	 * @param array<string, array<string, mixed>> $who           The `request` and `signer` records.
-	 * @param array<string, mixed>|null           $verifiedActor The verified portal actor, or null.
-	 * @param string                              $actorUserId   The resolved acting identity.
-	 * @param DateTimeImmutable                   $now           The moment of the act.
+	 * @param array<string, array<string, mixed>> $who The `request` and `signer` records.
+	 * @param array{verifiedActor: array<string, mixed>|null, actorUserId: string, now: DateTimeImmutable} $act The verified portal actor (or null), the resolved acting identity and the moment of the act.
 	 *
 	 * @return IdentityEvidence The resolved evidence.
 	 */
-	private function evidenceFor(array $who, ?array $verifiedActor, string $actorUserId, DateTimeImmutable $now): IdentityEvidence {
+	private function evidenceFor(array $who, array $act): IdentityEvidence {
 		return $this->resolveEvidence(
 			requestId: (string)($who['request']['id'] ?? $who['request']['uuid'] ?? $who['signer']['signingRequestId'] ?? ''),
 			signerId: (string)($who['signer']['id'] ?? ''),
-			verifiedActor: $verifiedActor,
-			actorUserId: $actorUserId,
-			now: $now
+			verifiedActor: $act['verifiedActor'],
+			actorUserId: $act['actorUserId'],
+			now: $act['now']
 		);
 
 	}//end evidenceFor()

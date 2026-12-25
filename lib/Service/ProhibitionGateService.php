@@ -167,7 +167,7 @@ class ProhibitionGateService {
 		);
 
 		if ($missing !== [] || $split['rejected'] !== []) {
-			$this->refuse(fileId: $fileId, missing: $missing, rejected: $split['rejected']);
+			$this->refuse(fileId: $fileId, refusal: new ProhibitionGateException(missingMatches: $missing, rejectedOverrides: $split['rejected']));
 		}
 
 		// Gate passes — commit validated overrides.
@@ -184,30 +184,28 @@ class ProhibitionGateService {
 	/**
 	 * Log the fired gate and refuse the anonymisation with a 422.
 	 *
-	 * @param int                              $fileId   Nextcloud file ID.
-	 * @param array<int, array<string, mixed>> $missing  The prohibition matches the request leaves unredacted.
-	 * @param array<int, array<string, mixed>> $rejected The overrides the user may not release.
+	 * @param int                      $fileId  Nextcloud file ID.
+	 * @param ProhibitionGateException $refusal The prohibition matches the request leaves unredacted and
+	 *                                          the overrides the user may not release.
 	 *
 	 * @return never
 	 *
 	 * @throws ProhibitionGateException Always.
 	 */
-	private function refuse(int $fileId, array $missing, array $rejected): never {
+	private function refuse(int $fileId, ProhibitionGateException $refusal): never {
+		$missing = $refusal->getMissingProhibitionMatches();
 		$this->logger->warning(
 			'ProhibitionGate: 422 — prohibition gate fired',
 			[
 				'fileId' => $fileId,
 				'missingCount' => count($missing),
-				'rejectedOverrideCount' => count($rejected),
+				'rejectedOverrideCount' => count($refusal->getRejectedOverrides()),
 				'ruleIds' => array_column($missing, 'ruleId'),
 				'entityIds' => array_column($missing, 'entityId'),
 			]
 		);
 
-		throw new ProhibitionGateException(
-			missingMatches: $missing,
-			rejectedOverrides: $rejected
-		);
+		throw $refusal;
 	}//end refuse()
 
 	/**
@@ -529,7 +527,7 @@ class ProhibitionGateService {
 		try {
 			return $policyService->matchProhibitionHint(entityType: $entityType, entityValue: $entityValue);
 		} catch (Throwable $e) {
-			return $this->skipFailedMatch(e: $e, entity: ['id' => $entityId, 'type' => $entityType], failClosed: $failClosed);
+			return $this->skipFailedMatch(e: $e, entity: ['id' => $entityId, 'type' => $entityType, 'failClosed' => $failClosed]);
 		}
 
 	}//end matchOrEscalate()
@@ -538,8 +536,8 @@ class ProhibitionGateService {
 	 * Answer a failed per-entity match: escalate under fail-closed, else skip the entity.
 	 *
 	 * @param Throwable $e          What the match threw.
-	 * @param array{id: int, type: string} $entity The entity id and type (for the log context).
-	 * @param bool      $failClosed Whether a backend error must reject the call.
+	 * @param array{id: int, type: string, failClosed: bool} $entity The entity id and type (for the log context), and
+	 *                                                              whether a backend error must reject the call.
 	 *
 	 * @return null Always null when the entity is skipped (legacy fail-open).
 	 *
@@ -547,8 +545,8 @@ class ProhibitionGateService {
 	 *
 	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
 	 */
-	private function skipFailedMatch(Throwable $e, array $entity, bool $failClosed): null {
-		if ($failClosed === true) {
+	private function skipFailedMatch(Throwable $e, array $entity): null {
+		if ($entity['failClosed'] === true) {
 			$this->logger->warning(
 				'ProhibitionGate: matchProhibitionHint threw — failing closed',
 				['entityId' => $entity['id'], 'entityType' => $entity['type'], 'exception' => $e->getMessage()]

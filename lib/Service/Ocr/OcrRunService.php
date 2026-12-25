@@ -119,7 +119,7 @@ class OcrRunService implements OcrRunServiceInterface {
 			return $this->skipped(reason: self::SKIP_NO_TEXT);
 		}
 
-		return $this->record(file: $file, recognised: $recognised, trigger: $trigger);
+		return $this->record(file: $file, recognised: array_merge($recognised, ['triggeredBy' => $trigger]));
 
 	}//end run()
 
@@ -127,15 +127,13 @@ class OcrRunService implements OcrRunServiceInterface {
 	 * Save a recognition and put its text back into the file.
 	 *
 	 * @param File                 $file       The file.
-	 * @param array<string, mixed> $recognised The recognition (text, confidence, languages, dpi).
-	 * @param string               $trigger    `manual`, `fallback` or `flow`.
+	 * @param array<string, mixed> $recognised The recognition (text, confidence, languages, dpi) and `triggeredBy`: `manual`, `fallback` or `flow`.
 	 *
 	 * @return array<string, mixed> The processed answer of run().
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-ocr-trigger-surface/tasks.md#task-2.1
 	 */
-	private function record(File $file, array $recognised, string $trigger): array {
-		$recognised['triggeredBy'] = $trigger;
+	private function record(File $file, array $recognised): array {
 		$result = $this->results->saveForFile(result: $this->resultFields(file: $file, recognised: $recognised));
 
 		// The recognised text goes back into the file, so the file itself is searchable (REQ-FHB-01).

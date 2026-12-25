@@ -363,24 +363,22 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 	private function signatureRecord(array $decoded, string $pdfContent): array {
 		$verification = $this->verifyAssertion(assertion: $decoded, pdfContent: $pdfContent);
 
-		return [
-			'signer' => $decoded['signer'] ?? 'Unknown',
-			'timestamp' => $decoded['timestamp'] ?? '',
-			'level' => $decoded['level'] ?? 'SES',
-			'method' => $decoded['method'] ?? 'unknown',
-			'ip' => $decoded['ip'] ?? '',
-			'status' => $verification['status'],
-			'reason' => $verification['reason'],
-			// What was checked, against which key, and what the
-			// verdict proves, so a result on a screen is readable
-			// by the person it is shown to.
-			'checked' => $verification['checked'],
-			'keyId' => $verification['keyId'],
-			'means' => $verification['means'],
+		return array_merge(
+			[
+				'signer' => $decoded['signer'] ?? 'Unknown',
+				'timestamp' => $decoded['timestamp'] ?? '',
+				'level' => $decoded['level'] ?? 'SES',
+				'method' => $decoded['method'] ?? 'unknown',
+				'ip' => $decoded['ip'] ?? '',
+			],
+			// Status, reason, and what was checked, against which key and
+			// what the verdict proves (account()), so a result on a screen
+			// is readable by the person it is shown to.
+			$verification,
 			// Derived boolean kept for response-shape
 			// compatibility (REQ-DDSTR-005).
-			'valid' => ($verification['status'] === 'verified'),
-		];
+			['valid' => ($verification['status'] === 'verified')]
+		);
 
 	}//end signatureRecord()
 

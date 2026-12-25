@@ -393,7 +393,7 @@ class PrintJobService implements PrintJobServiceInterface {
 				$manifest[] = ['filename' => $itemFilename, 'status' => 'success'];
 			} catch (Exception $e) {
 				$errors++;
-				$manifest[] = $this->failedEntry(jobId: $jobId, index: $index, filename: $itemFilename, error: $e);
+				$manifest[] = $this->failedEntry(letter: ['jobId' => $jobId, 'index' => $index, 'filename' => $itemFilename], error: $e);
 			}
 		}//end foreach
 
@@ -404,20 +404,18 @@ class PrintJobService implements PrintJobServiceInterface {
 	/**
 	 * The manifest entry of a letter that failed to render; logs the failure.
 	 *
-	 * @param string    $jobId    The job uuid
-	 * @param mixed     $index    The letter's index
-	 * @param string    $filename The letter's file name
-	 * @param Exception $error    The render failure
+	 * @param array{jobId: string, index: mixed, filename: string} $letter The job uuid, the letter's index and its file name
+	 * @param Exception                                             $error  The render failure
 	 *
 	 * @return array<string, string> The manifest entry.
 	 */
-	private function failedEntry(string $jobId, mixed $index, string $filename, Exception $error): array {
+	private function failedEntry(array $letter, Exception $error): array {
 		$this->logger->warning(
 			message: 'Print job letter failed: ' . $error->getMessage(),
-			context: ['jobId' => $jobId, 'index' => $index]
+			context: ['jobId' => $letter['jobId'], 'index' => $letter['index']]
 		);
 
-		return ['filename' => $filename, 'status' => 'error', 'error' => $error->getMessage()];
+		return ['filename' => $letter['filename'], 'status' => 'error', 'error' => $error->getMessage()];
 
 	}//end failedEntry()
 

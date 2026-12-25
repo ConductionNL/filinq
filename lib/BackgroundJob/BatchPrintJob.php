@@ -92,25 +92,24 @@ class BatchPrintJob extends QueuedJob {
 			return;
 		}
 
-		$this->renderAsRequester(jobId: $jobId, templateId: $templateId, argument: $argument);
+		$this->renderAsRequester(argument: $argument);
 
 	}//end run()
 
 	/**
 	 * Render the job's letters as the user who asked for them, then restore the session.
 	 *
-	 * @param string $jobId      The job uuid.
-	 * @param string $templateId The template.
-	 * @param mixed  $argument   {items, options}.
+	 * @param mixed $argument {jobId, templateId, items, options}, jobId and templateId checked by run().
 	 *
 	 * @return void
 	 *
 	 * @spec exclude Helper of run(); the behaviour is specified there.
 	 */
-	private function renderAsRequester(string $jobId, string $templateId, mixed $argument): void {
+	private function renderAsRequester(mixed $argument): void {
+		$jobId    = (string) $argument['jobId'];
 		$previous = $this->userSession->getUser();
 		try {
-			$this->renderFor(jobId: $jobId, templateId: $templateId, argument: $argument);
+			$this->renderFor(argument: $argument);
 		} catch (Exception $e) {
 			$this->logger->error(message: 'BatchPrintJob failed: ' . $e->getMessage(), context: ['jobId' => $jobId, 'exception' => $e]);
 		} finally {
@@ -121,9 +120,7 @@ class BatchPrintJob extends QueuedJob {
 	/**
 	 * Make the requester the active user and render, or log that they are unknown.
 	 *
-	 * @param string $jobId      The job uuid.
-	 * @param string $templateId The template.
-	 * @param mixed  $argument   {items, options}.
+	 * @param mixed $argument {jobId, templateId, items, options}.
 	 *
 	 * @return void
 	 *
@@ -131,7 +128,8 @@ class BatchPrintJob extends QueuedJob {
 	 *
 	 * @spec exclude Helper of run(); the behaviour is specified there.
 	 */
-	private function renderFor(string $jobId, string $templateId, mixed $argument): void {
+	private function renderFor(mixed $argument): void {
+		$jobId     = (string) $argument['jobId'];
 		$requester = $this->requester(jobId: $jobId);
 		if ($requester === null) {
 			$this->logger->error(message: 'BatchPrintJob: the user who asked for the job is not known', context: ['jobId' => $jobId]);
@@ -139,24 +137,23 @@ class BatchPrintJob extends QueuedJob {
 		}
 
 		$this->userSession->setVolatileActiveUser($requester);
-		$this->render(jobId: $jobId, templateId: $templateId, argument: $argument);
+		$this->render(argument: $argument);
 	}//end renderFor()
 
 	/**
 	 * Render the job's letters in the current session and log how many rendered.
 	 *
-	 * @param string $jobId      The job uuid
-	 * @param string $templateId The template
-	 * @param mixed  $argument   {items, options}
+	 * @param mixed $argument {jobId, templateId, items, options}
 	 *
 	 * @return void
 	 *
 	 * @throws Exception When rendering fails.
 	 */
-	private function render(string $jobId, string $templateId, mixed $argument): void {
-		$job = $this->printJobSvc->renderJob(
+	private function render(mixed $argument): void {
+		$jobId = (string) $argument['jobId'];
+		$job   = $this->printJobSvc->renderJob(
 			jobId: $jobId,
-			templateId: $templateId,
+			templateId: (string) $argument['templateId'],
 			items: (array) ($argument['items'] ?? []),
 			options: (array) ($argument['options'] ?? [])
 		);

@@ -115,7 +115,7 @@ class ProhibitionOverrideCommitter {
 
 			$this->writeAudit(
 				objectService: $objectService,
-				auditEntry: $this->auditEntry(override: $override, fileId: $fileId, acknowledged: ['by' => $userId, 'at' => $now])
+				auditEntry: $this->auditEntry(override: $override, acknowledged: ['fileId' => $fileId, 'by' => $userId, 'at' => $now])
 			);
 
 			$this->patchSkipFlag(
@@ -132,17 +132,16 @@ class ProhibitionOverrideCommitter {
 	 * The audit entry that records one acknowledged override.
 	 *
 	 * @param array{match: array<string, mixed>, reason: mixed} $override     The released override.
-	 * @param int                                               $fileId       The file the override applies to.
-	 * @param array{by: string, at: string}                     $acknowledged Who acknowledged it and when.
+	 * @param array{fileId: int, by: string, at: string}        $acknowledged The file the override applies to, who acknowledged it and when.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function auditEntry(array $override, int $fileId, array $acknowledged): array {
+	private function auditEntry(array $override, array $acknowledged): array {
 		$match = $override['match'];
 		return [
 			'ruleId' => $match['ruleId'],
 			'entityRelationId' => (int)($match['entityRelationId'] ?? 0),
-			'fileId' => $fileId,
+			'fileId' => $acknowledged['fileId'],
 			'reason' => $override['reason'],
 			'acknowledgedBy' => $acknowledged['by'],
 			'acknowledgedAt' => $acknowledged['at'],

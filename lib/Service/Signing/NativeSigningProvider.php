@@ -134,7 +134,9 @@ class NativeSigningProvider implements SigningProviderInterface {
 
 		$externalId = 'native-' . bin2hex(random_bytes(16));
 
-		$session = $this->newSession(externalId: $externalId, documentPath: $documentPath, documentName: $documentName, signers: $signers, level: $level);
+		$session = $this->newSession(
+			initiation: ['externalId' => $externalId, 'documentPath' => $documentPath, 'documentName' => $documentName, 'signers' => $signers, 'level' => $level]
+		);
 
 		$this->persistSession(session: $session);
 
@@ -149,21 +151,17 @@ class NativeSigningProvider implements SigningProviderInterface {
 	/**
 	 * The record of a freshly created, still pending signing session.
 	 *
-	 * @param string $externalId The session identifier
-	 * @param string $documentPath Path to the document
-	 * @param string $documentName Display name of the document
-	 * @param array<string, mixed> $signers Signer data array
-	 * @param string $level Signature level
+	 * @param array{externalId: string, documentPath: string, documentName: string, signers: array<string, mixed>, level: string} $initiation The session identifier, the path and display name of the document, the signer data array and the signature level.
 	 *
 	 * @return array<string, mixed> The session record
 	 */
-	private function newSession(string $externalId, string $documentPath, string $documentName, array $signers, string $level): array {
+	private function newSession(array $initiation): array {
 		return [
-			'externalId' => $externalId,
-			'documentPath' => $documentPath,
-			'documentName' => $documentName,
-			'signers' => $signers,
-			'level' => $level,
+			'externalId' => $initiation['externalId'],
+			'documentPath' => $initiation['documentPath'],
+			'documentName' => $initiation['documentName'],
+			'signers' => $initiation['signers'],
+			'level' => $initiation['level'],
 			'status' => 'pending',
 			'signatures' => [],
 			'createdAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),

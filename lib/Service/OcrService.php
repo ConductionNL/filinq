@@ -243,7 +243,7 @@ class OcrService implements OcrServiceInterface {
 		}
 
 		try {
-			$text       = $this->runImageOcr(filePath: $filePath, languages: $languages, dpi: $dpi);
+			$text       = $this->runImageOcr(filePath: $filePath, settings: ['languages' => $languages, 'dpi' => $dpi]);
 			$confidence = $this->tesseract->confidence(filePath: $filePath, languages: $languages, dpi: $dpi);
 		} catch (Exception $e) {
 			throw $this->imageOcrFailure(filePath: $filePath, error: $e);
@@ -282,9 +282,8 @@ class OcrService implements OcrServiceInterface {
 	/**
 	 * Run Tesseract on one image and return its text
 	 *
-	 * @param string $filePath Path to the image file
-	 * @param string $languages Tesseract language string
-	 * @param int $dpi DPI setting
+	 * @param string                              $filePath Path to the image file
+	 * @param array{languages: string, dpi: int} $settings Tesseract language string and DPI setting
 	 *
 	 * @return string The recognised text
 	 *
@@ -292,11 +291,11 @@ class OcrService implements OcrServiceInterface {
 	 *
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 */
-	private function runImageOcr(string $filePath, string $languages, int $dpi): string
+	private function runImageOcr(string $filePath, array $settings): string
 	{
 		$ocr = new TesseractOCR($filePath);
-		$ocr->lang(...explode('+', $languages));
-		$ocr->dpi($dpi);
+		$ocr->lang(...explode('+', $settings['languages']));
+		$ocr->dpi($settings['dpi']);
 
 		return $ocr->run();
 
