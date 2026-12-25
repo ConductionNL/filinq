@@ -115,15 +115,14 @@ class CartesianFrame {
 	 * Draw one horizontal gridline with its value label.
 	 *
 	 * @param ChartRequest $chart The chart: value format.
-	 * @param array $plot The plot geometry.
-	 * @param int $tick The tick index, 0 at the baseline.
+	 * @param array $plot The plot geometry plus `tick`, the tick index, 0 at the baseline.
 	 *
 	 * @return string SVG markup fragment.
 	 */
-	private function gridTick(ChartRequest $chart, array $plot, int $tick): string {
+	private function gridTick(ChartRequest $chart, array $plot): string {
 		$niceMax = $plot['niceMax'];
 		$marginLeft = $plot['marginLeft'];
-		$value = ($niceMax / self::TICK_COUNT) * $tick;
+		$value = ($niceMax / self::TICK_COUNT) * $plot['tick'];
 		$y = $plot['marginTop'] + $plot['plotHeight'] - (($value / $niceMax) * $plot['plotHeight']);
 		$tickText = new SvgText(content: $this->labels->formatValue(value: $value, format: $chart->valueFormat()), style: SvgTextStyle::Axis);
 		$gridLine = new SvgSegment(from: new SvgPoint(x: $marginLeft, y: $y), to: new SvgPoint(x: $marginLeft + $plot['plotWidth'], y: $y));
@@ -154,7 +153,7 @@ class CartesianFrame {
 		}
 
 		for ($t = 0; $t <= self::TICK_COUNT; $t++) {
-			$parts[] = $this->gridTick(chart: $chart, plot: $plot, tick: $t);
+			$parts[] = $this->gridTick(chart: $chart, plot: ['tick' => $t] + $plot);
 		}
 
 		$baselineY = $plot['baselineY'];
