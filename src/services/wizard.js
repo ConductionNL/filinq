@@ -152,7 +152,7 @@ export function translateAnswers(wizard, answers) {
 		const answer = answers[question.key]
 		if (visible.has(question.key) && isAnswered(answer)) {
 			kept[question.key] = answer
-			placeAnswer(question, answer, { dataRefs, adHocData })
+			placeAnswer({ question, answer }, { dataRefs, adHocData })
 		}
 	}
 	return { dataRefs, adHocData, wizardContext: wizardContextOf(wizard, kept) }
@@ -162,12 +162,11 @@ export function translateAnswers(wizard, answers) {
  * Put one kept answer where the generate request reads it: a picked object as
  * a dataRef, a mapped answer at its path in the ad-hoc data.
  *
- * @param {object} question The question.
- * @param {unknown} answer Its answer.
+ * @param {{question: object, answer: unknown}} kept The question and its answer.
  * @param {{dataRefs: Array<object>, adHocData: object}} parts The payload parts, filled in place.
  * @return {void}
  */
-function placeAnswer(question, answer, parts) {
+function placeAnswer({ question, answer }, parts) {
 	if (question.type === 'registerObject') {
 		parts.dataRefs.push({
 			register: question.register,

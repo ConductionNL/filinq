@@ -732,13 +732,18 @@ class PortalContributionProvider {
 	 */
 	private function signingActs(): array {
 		return [
-			$this->signingAct(id: 'sign', label: 'Sign',
-				call: ['endpoint' => self::SIGN_ENDPOINT, 'method' => 'POST', 'fields' => ['consent']]),
-			$this->signingAct(id: 'decline', label: 'Decline to sign',
-				call: ['endpoint' => self::DECLINE_ENDPOINT, 'method' => 'POST', 'fields' => ['reason']]),
-			$this->signingAct(id: 'accept', label: 'Accept', call: ['endpoint' => self::ACCEPT_ENDPOINT, 'method' => 'POST', 'fields' => []]),
-			$this->signingAct(id: 'viewDocument', label: 'View document',
-				call: ['endpoint' => self::VIEW_DOCUMENT_ENDPOINT, 'method' => 'GET', 'fields' => []]),
+			$this->signingAct(
+				act: ['id' => 'sign', 'label' => 'Sign', 'endpoint' => self::SIGN_ENDPOINT, 'method' => 'POST', 'fields' => ['consent']]
+			),
+			$this->signingAct(
+				act: ['id' => 'decline', 'label' => 'Decline to sign', 'endpoint' => self::DECLINE_ENDPOINT, 'method' => 'POST', 'fields' => ['reason']]
+			),
+			$this->signingAct(
+				act: ['id' => 'accept', 'label' => 'Accept', 'endpoint' => self::ACCEPT_ENDPOINT, 'method' => 'POST', 'fields' => []]
+			),
+			$this->signingAct(
+				act: ['id' => 'viewDocument', 'label' => 'View document', 'endpoint' => self::VIEW_DOCUMENT_ENDPOINT, 'method' => 'GET', 'fields' => []]
+			),
 		];
 
 	}//end signingActs()
@@ -746,21 +751,19 @@ class PortalContributionProvider {
 	/**
 	 * One endpoint-forward signing action, gated at the signing trust floor.
 	 *
-	 * @param string $id    The action id.
-	 * @param string $label The English label, translated here.
-	 * @param array{endpoint: string, method: string, fields: list<string>} $call The relative endpoint, the HTTP
-	 *        method and the fields the action posts.
+	 * @param array{id: string, label: string, endpoint: string, method: string, fields: list<string>} $act The action
+	 *        id, its English label (translated here), the relative endpoint, the HTTP method and the fields it posts.
 	 *
 	 * @return array<string, mixed> The action.
 	 */
-	private function signingAct(string $id, string $label, array $call): array {
+	private function signingAct(array $act): array {
 		return [
-			'id' => $id,
-			'label' => $this->translate(text: $label),
-			'endpoint' => $call['endpoint'],
-			'method' => $call['method'],
+			'id' => $act['id'],
+			'label' => $this->translate(text: $act['label']),
+			'endpoint' => $act['endpoint'],
+			'method' => $act['method'],
 			'minTrust' => self::SIGNING_MIN_TRUST,
-			'fields' => $call['fields'],
+			'fields' => $act['fields'],
 		];
 
 	}//end signingAct()

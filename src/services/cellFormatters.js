@@ -78,11 +78,10 @@ function isPlainObject(value) {
  * The name of one group: its key values, joined.
  *
  * @param {object} group The group.
- * @param {Array<string>} keys The keys that name it.
- * @param {object} titled The keys whose value is an id to write as a title.
+ * @param {{keys: Array<string>, titled: object}} naming The keys that name it, and the keys whose value is an id to write as a title.
  * @return {string} The name, empty when no key has a value.
  */
-function groupName(group, keys, titled) {
+function groupName(group, { keys, titled }) {
 	return keys
 		.map((key) =>
 			titled[key] ? titleOf(titled[key], group[key]) : textOf(group[key]),
@@ -100,7 +99,7 @@ function groupName(group, keys, titled) {
  */
 function groupLabel(group, { declared, countKey, titled }) {
 	const keys = declared ?? Object.keys(group).filter((key) => key !== countKey)
-	const name = groupName(group, keys, titled)
+	const name = groupName(group, { keys, titled })
 	const count = textOf(group[countKey]) || '0'
 	return name === '' ? count : name + ': ' + count
 }

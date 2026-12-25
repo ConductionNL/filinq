@@ -112,13 +112,10 @@ class DocumentDraftExpiryJob extends TimedJob {
 		$now     = $this->clock->now();
 		$deleted = 0;
 		foreach ($drafts as $draft) {
-			$fields = $this->toArray(result: $draft);
-			$uuid   = (string) ($fields['@self']['id'] ?? ($fields['id'] ?? ''));
-			if ($uuid === '' || $this->isExpired(draft: $fields, now: $now) === false) {
-				continue;
+			$uuid = $this->expiredUuid(fields: $this->toArray(result: $draft), now: $now);
+			if ($uuid !== '') {
+				$deleted += (int) $this->deleteDraft(objectService: $objectService, uuid: $uuid);
 			}
-
-			$deleted += (int) $this->deleteDraft(objectService: $objectService, uuid: $uuid);
 		}
 
 		if ($deleted > 0) {
@@ -127,6 +124,26 @@ class DocumentDraftExpiryJob extends TimedJob {
 
 		return $deleted;
 	}//end deleteExpired()
+
+	/**
+	 * The id of a stored draft that is past its expiry; empty for a live draft or one without an id.
+	 *
+	 * @param array             $fields The stored draft as an array.
+	 * @param DateTimeInterface $now    The moment of the sweep.
+	 *
+	 * @return string The draft's id, or '' when it is not to be deleted.
+	 *
+	 * @spec exclude Helper of sweep(); the behaviour is specified there.
+	 */
+	private function expiredUuid(array $fields, DateTimeInterface $now): string {
+		$uuid = (string) ($fields['@self']['id'] ?? ($fields['id'] ?? ''));
+		if ($uuid === '' || $this->isExpired(draft: $fields, now: $now) === false) {
+			return '';
+		}
+
+		return $uuid;
+
+	}//end expiredUuid()
 
 	/**
 	 * Every stored draft, across users: the sweep runs as the system.
