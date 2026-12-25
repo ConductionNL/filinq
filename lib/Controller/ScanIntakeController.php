@@ -59,6 +59,8 @@ use Throwable;
 class ScanIntakeController extends Controller {
 	use AnswersNotAuthenticated;
 
+	private const NO_PROFILE = 'No scan profile watches this folder, so there is nothing that says how to cut this batch.';
+
 	/**
 	 * The sheets filinq prints and reads.
 	 *
@@ -217,7 +219,7 @@ class ScanIntakeController extends Controller {
 				return $file;
 			}
 
-			return $this->takeBatch(file: $file, userId: $user->getUID(), profileId: $profileId);
+			return $this->takeBatch(file: $file, caller: ['userId' => $user->getUID(), 'profileId' => $profileId]);
 		} catch (Throwable $e) {
 			return $this->error(message: $e->getMessage(), status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
@@ -227,30 +229,22 @@ class ScanIntakeController extends Controller {
 	/**
 	 * Cut a scanned batch by the profile that watches its folder.
 	 *
-	 * @param File   $file      The batch file.
-	 * @param string $userId    The calling user.
-	 * @param string $profileId The profile the caller named, or '' to take the one that watches the folder.
+	 * @param File                                    $file   The batch file.
+	 * @param array{userId: string, profileId: string} $caller The calling user, and the profile they named
+	 *     ('' to take the one that watches the folder).
 	 *
 	 * @return JSONResponse The segments, or 400 when no profile says how to cut the batch.
 	 *
 	 * @spec openspec/specs/scan-intake/spec.md
 	 */
-	private function takeBatch(File $file, string $userId, string $profileId): JSONResponse {
-		$profile = $this->resolveProfile(
-			profileId: $profileId,
-			path: $this->userRelativePath(userId: $userId, path: $file->getPath())
-		);
+	private function takeBatch(File $file, array $caller): JSONResponse {
+		$path    = $this->userRelativePath(userId: $caller['userId'], path: $file->getPath());
+		$profile = $this->resolveProfile(profileId: $caller['profileId'], path: $path);
 		if ($profile === null) {
-			return $this->error(
-				message: 'No scan profile watches this folder, so there is nothing that says how to cut this batch.',
-				status: Http::STATUS_BAD_REQUEST
-			);
+			return $this->error(message: self::NO_PROFILE, status: Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse(
-			data: $this->batches->take(file: $file, profile: $profile),
-			statusCode: Http::STATUS_OK
-		);
+		return new JSONResponse(data: $this->batches->take(file: $file, profile: $profile), statusCode: Http::STATUS_OK);
 
 	}//end takeBatch()
 
