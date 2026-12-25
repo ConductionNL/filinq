@@ -93,16 +93,41 @@ class SubjectErasureCertifier {
 			)
 		);
 
-		$this->audit->record(
-			requestUuid: (string) $request['uuid'],
-			action: SubjectErasureAudit::ACTION_CERTIFIED,
-			userId: $userId,
-			details: ['certificate' => $certificate['uuid'], 'erased' => count($erased), 'refused' => count($refused), 'complete' => $verdict['complete']]
+		$this->recordCertified(
+			request: $request,
+			certificate: $certificate,
+			outcome: ['erased' => $erased, 'refused' => $refused, 'complete' => $verdict['complete'], 'userId' => $userId]
 		);
 
 		return $certificate;
 
 	}//end issue()
+
+	/**
+	 * Note in the audit trail that a certificate was issued.
+	 *
+	 * @param array<string, mixed> $request     The erasure request.
+	 * @param array<string, mixed> $certificate The certificate row just saved.
+	 * @param array<string, mixed> $outcome     The erased and refused rows, completeness and the acting user (userId).
+	 *
+	 * @return void
+	 *
+	 * @throws SubjectErasureRefusedException When the audit trail refuses the entry.
+	 */
+	private function recordCertified(array $request, array $certificate, array $outcome): void {
+		$this->audit->record(
+			requestUuid: (string) $request['uuid'],
+			action: SubjectErasureAudit::ACTION_CERTIFIED,
+			userId: $outcome['userId'],
+			details: [
+				'certificate' => $certificate['uuid'],
+				'erased' => count($outcome['erased']),
+				'refused' => count($outcome['refused']),
+				'complete' => $outcome['complete'],
+			]
+		);
+
+	}//end recordCertified()
 
 	/**
 	 * The certificate row for one request and its outcome.

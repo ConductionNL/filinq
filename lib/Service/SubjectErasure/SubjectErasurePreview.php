@@ -79,29 +79,18 @@ class SubjectErasurePreview {
 		$tally = ['occurrences' => 0, 'erasable' => 0, 'refused' => 0];
 
 		foreach ($documents as $document) {
-			$id = (string)($document['id'] ?? '');
-			$count = (int)($document['occurrences'] ?? 0);
-			$tally['occurrences'] += $count;
+			$assessed = $this->assess(document: $document);
+			$tally['occurrences'] += $assessed['occurrences'];
 
-			$reason = trim((string)($document['unreadable'] ?? ''));
-			if ($reason !== '') {
-				// Counted and named. A file nobody can read is a place the
-				// person may still be, and dropping it makes the erasure look
-				// complete.
-				$unprocessable[] = ['document' => $id, 'reason' => $reason];
+			if ($assessed['unprocessable'] !== null) {
+				$unprocessable[] = $assessed['unprocessable'];
 				continue;
 			}
 
-			$obligations = $this->rules->refusals(document: $document);
-			$verdict = 'refused';
-			if ($obligations === []) {
-				$verdict = 'erasable';
-			}
-
-			$tally[$verdict]++;
+			$tally[$assessed['verdict']]++;
 
 			if (count($listed) < $cap) {
-				$listed[] = $this->listing(document: $document, obligations: $obligations);
+				$listed[] = $this->listing(document: $document, obligations: $assessed['obligations']);
 			}
 		}//end foreach
 
@@ -110,6 +99,40 @@ class SubjectErasurePreview {
 			counts: $tally + ['total' => count($documents), 'cap' => $cap]
 		);
 	}//end build()
+
+	/**
+	 * What the preview learns about one document: its occurrences and its verdict.
+	 *
+	 * @param array<string, mixed> $document The candidate document.
+	 *
+	 * @return array{occurrences: int, unprocessable: array{document: string, reason: string}|null,
+	 *               verdict: string, obligations: array<int, mixed>} The assessment.
+	 */
+	private function assess(array $document): array {
+		$assessed = [
+			'occurrences' => (int)($document['occurrences'] ?? 0),
+			'unprocessable' => null,
+			'verdict' => 'refused',
+			'obligations' => [],
+		];
+
+		$reason = trim((string)($document['unreadable'] ?? ''));
+		if ($reason !== '') {
+			// Counted and named. A file nobody can read is a place the
+			// person may still be, and dropping it makes the erasure look
+			// complete.
+			$assessed['unprocessable'] = ['document' => (string)($document['id'] ?? ''), 'reason' => $reason];
+			return $assessed;
+		}
+
+		$assessed['obligations'] = $this->rules->refusals(document: $document);
+		if ($assessed['obligations'] === []) {
+			$assessed['verdict'] = 'erasable';
+		}
+
+		return $assessed;
+
+	}//end assess()
 
 	/**
 	 * One document as the preview lists it.

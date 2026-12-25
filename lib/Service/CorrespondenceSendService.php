@@ -172,26 +172,43 @@ class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 			failure: $this->deliver(message: $message),
 			sent: ['address' => $address, 'userId' => (string)($options['userId'] ?? '')]
 		);
-		$sentAt  = ($sending['extra']['sentAt'] ?? null);
 
+		return $this->report(
+			sent: ['to' => $address, 'subject' => $subject, 'sending' => $sending],
+			letter: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options, 'composed' => $letter]
+		);
+
+	}//end send()
+
+	/**
+	 * Log the delivery attempt in the register and build the send's answer.
+	 *
+	 * @param array{to: string, subject: string, sending: array} $sent   The recipient, subject and delivery outcome.
+	 * @param array{templateId: string, dataRefs: array, options: array, composed: array} $letter The letter that was composed.
+	 *
+	 * @return array{status: string, to: string, subject: string, sentAt: string|null, warnings: array, registerEntry: array}
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-letter-email-sending/specs/letter-correspondence-generation/spec.md#requirement-a-composed-letter-can-be-sent-by-email-req-lcs-01
+	 */
+	private function report(array $sent, array $letter): array {
 		$entry = $this->correspondence->logSent(
-			templateId: $templateId,
-			templateName: (string)($letter['template']['name'] ?? ''),
-			dataRefs: $dataRefs,
-			options: $options,
-			sending: $sending
+			templateId: $letter['templateId'],
+			templateName: (string)($letter['composed']['template']['name'] ?? ''),
+			dataRefs: $letter['dataRefs'],
+			options: $letter['options'],
+			sending: $sent['sending']
 		);
 
 		return [
-			'status' => $sending['status'],
-			'to' => $address,
-			'subject' => $subject,
-			'sentAt' => $sentAt,
-			'warnings' => $letter['warnings'],
+			'status' => $sent['sending']['status'],
+			'to' => $sent['to'],
+			'subject' => $sent['subject'],
+			'sentAt' => ($sent['sending']['extra']['sentAt'] ?? null),
+			'warnings' => $letter['composed']['warnings'],
 			'registerEntry' => $entry,
 		];
 
-	}//end send()
+	}//end report()
 
 	/**
 	 * The sending fields the register entry records for one delivery attempt.
