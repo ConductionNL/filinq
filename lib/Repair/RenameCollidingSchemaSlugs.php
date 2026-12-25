@@ -97,7 +97,7 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	 * @return void
 	 */
 	public function run(IOutput $output): void {
-		foreach (self::RENAMES as $from => $to) {
+		foreach (array_keys(self::RENAMES) as $from) {
 			$this->renameOne(output: $output, from: $from);
 		}
 	}//end run()
