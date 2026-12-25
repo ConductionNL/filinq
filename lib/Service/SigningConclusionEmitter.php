@@ -105,7 +105,7 @@ class SigningConclusionEmitter {
 		} catch (Throwable $e) {
 			// The terminal transition has already persisted; a dispatch failure
 			// must not roll it back.
-			$this->logDispatchFailure(failure: $e, sourceApp: $sourceApp, status: $status);
+			$this->logDispatchFailure(failure: $e, context: compact('sourceApp', 'status'));
 		}//end try
 
 	}//end emitIfDelegated()
@@ -113,16 +113,16 @@ class SigningConclusionEmitter {
 	/**
 	 * Log that the event could not be dispatched, without touching the persisted transition.
 	 *
-	 * @param Throwable $failure   The dispatch failure.
-	 * @param string    $sourceApp The app that delegated the request.
-	 * @param string    $status    The normalised status.
+	 * @param Throwable                                 $failure The dispatch failure.
+	 * @param array{sourceApp: string, status: string} $context The app that delegated the request, and the
+	 *                                                          normalised status.
 	 *
 	 * @return void
 	 */
-	private function logDispatchFailure(Throwable $failure, string $sourceApp, string $status): void {
+	private function logDispatchFailure(Throwable $failure, array $context): void {
 		$this->logger->error(
 			'Filinq: signing request concluded but SigningConcludedEvent dispatch failed',
-			['sourceApp' => $sourceApp, 'status' => $status, 'exception' => $failure->getMessage()]
+			$context + ['exception' => $failure->getMessage()]
 		);
 
 	}//end logDispatchFailure()

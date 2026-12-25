@@ -52,6 +52,8 @@ use Throwable;
  * @spec openspec/specs/document-versions/spec.md
  */
 class DocumentVersionService implements DocumentVersionServiceInterface {
+	use ReadsVersionContent;
+
 	/**
 	 * Fully-qualified IVersionManager class (resolved lazily so the app
 	 * degrades gracefully when files_versions is disabled).
@@ -197,24 +199,6 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 
 		throw new ComparisonException(statusCode: 404, reason: 'not-found', message: 'version');
 	}//end readVersion()
-
-	/**
-	 * The bytes of one stored version, whether the manager hands back a string or a stream.
-	 *
-	 * @param mixed  $versionManager The version manager.
-	 * @param mixed  $version        The stored version.
-	 *
-	 * @return string The content.
-	 */
-	private function contentOf(mixed $versionManager, mixed $version): string {
-		$content = $versionManager->read($version);
-		if (is_resource($content) === true) {
-			$content = (string)stream_get_contents($content);
-		}
-
-		return (string)$content;
-
-	}//end contentOf()
 
 	/**
 	 * Restore a prior version. Requires write access; Nextcloud preserves the

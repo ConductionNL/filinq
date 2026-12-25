@@ -158,7 +158,7 @@ class HistoryRanker {
 				continue;
 			}
 
-			$results[] = $this->resultOf(code: $code, count: (int) $count, label: ($labels[$code] ?? null), windowSize: $windowSize);
+			$results[] = $this->resultOf(booked: ['code' => $code, 'count' => (int) $count, 'label' => ($labels[$code] ?? null)], windowSize: $windowSize);
 		}//end foreach
 
 		return $results;
@@ -167,19 +167,17 @@ class HistoryRanker {
 	/**
 	 * One ranked suggestion.
 	 *
-	 * @param string      $code       The account code.
-	 * @param int         $count      How often it was booked within the window.
-	 * @param string|null $label      The first-seen label.
-	 * @param int         $windowSize Total bookings considered.
+	 * @param array{code: string, count: int, label: string|null} $booked     The account code, how often it was booked within the window, and its first-seen label.
+	 * @param int                                                 $windowSize Total bookings considered.
 	 *
 	 * @return array{code: string, label: string|null, confidence: float, rationale: string}
 	 */
-	private function resultOf(string $code, int $count, ?string $label, int $windowSize): array {
+	private function resultOf(array $booked, int $windowSize): array {
 		return [
-			'code' => $code,
-			'label' => $label,
-			'confidence' => round($count / $windowSize, 2),
-			'rationale' => sprintf('Booked to %s in %d of the last %d invoices from this supplier', $code, $count, $windowSize),
+			'code' => $booked['code'],
+			'label' => $booked['label'],
+			'confidence' => round($booked['count'] / $windowSize, 2),
+			'rationale' => sprintf('Booked to %s in %d of the last %d invoices from this supplier', $booked['code'], $booked['count'], $windowSize),
 		];
 
 	}//end resultOf()

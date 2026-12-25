@@ -796,13 +796,26 @@ class SigningService implements SigningServiceInterface {
 		}
 
 		$request = $this->records()->toArray(object: $requestObject);
+		$this->assertDeclinable(request: $request);
 
+		return $request;
+	}//end loadDeclinableRequest()
+
+	/**
+	 * Refuse a signing request whose status allows no decline.
+	 *
+	 * @param array<string, mixed> $request The signing request.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the request cannot be declined.
+	 */
+	private function assertDeclinable(array $request): void {
 		if ($this->isValidTransition(currentStatus: $request['status'] ?? '', newStatus: 'DECLINED') === false) {
 			throw new RuntimeException('Cannot decline request in status: ' . ($request['status'] ?? 'unknown'));
 		}
 
-		return $request;
-	}//end loadDeclinableRequest()
+	}//end assertDeclinable()
 
 	/**
 	 * Cancel a signing request

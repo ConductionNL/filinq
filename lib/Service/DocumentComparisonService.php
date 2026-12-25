@@ -58,6 +58,8 @@ use Throwable;
  * @spec openspec/specs/document-comparison/spec.md
  */
 class DocumentComparisonService implements DocumentComparisonServiceInterface {
+	use ReadsVersionContent;
+
 	/**
 	 * App config key for the maximum extracted text size (bytes).
 	 *
@@ -349,23 +351,6 @@ class DocumentComparisonService implements DocumentComparisonServiceInterface {
 			throw new ComparisonException(statusCode: 422, reason: 'versions-unavailable', message: 'version manager unavailable');
 		}
 	}//end versionManager()
-
-	/**
-	 * Read one version as a string, whether the manager hands back a string or a stream.
-	 *
-	 * @param object $versionManager The IVersionManager.
-	 * @param object $version        The version.
-	 *
-	 * @return string The version content.
-	 */
-	private function contentOf(object $versionManager, object $version): string {
-		$content = $versionManager->read($version);
-		if (is_resource($content) === true) {
-			$content = (string)stream_get_contents($content);
-		}
-
-		return (string)$content;
-	}//end contentOf()
 
 	/**
 	 * Determine whether the extractor can read a mime type as text.

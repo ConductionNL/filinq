@@ -103,7 +103,7 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 		$candidates = array_values(
 			array_filter(
 				$this->rules(),
-				fn (array $rule): bool => $this->appliesTo(rule: $rule, channel: $channel, sender: $sender)
+				fn (array $rule): bool => $this->appliesTo(rule: $rule, arrival: ['channel' => $channel, 'sender' => $sender])
 			)
 		);
 
@@ -123,19 +123,19 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 	/**
 	 * Whether a rule is active and its channel and sender pattern accept this document.
 	 *
-	 * @param array<string, mixed> $rule The rule under test.
-	 * @param string $channel The channel the document came through.
-	 * @param string $sender The sender, as the channel reported it.
+	 * @param array<string, mixed>                   $rule    The rule under test.
+	 * @param array{channel: string, sender: string} $arrival The channel the document came through and the sender, as the
+	 *                                                        channel reported it.
 	 *
 	 * @return bool True when the rule is a candidate for the document.
 	 */
-	private function appliesTo(array $rule, string $channel, string $sender): bool {
+	private function appliesTo(array $rule, array $arrival): bool {
 		$ruleChannel = trim((string)($rule['channel'] ?? ''));
 		$pattern = trim((string)($rule['senderPattern'] ?? ''));
 
 		return ($rule['active'] ?? true) !== false
-			&& ($ruleChannel === '' || $ruleChannel === $channel)
-			&& ($pattern === '' || stripos($sender, $pattern) !== false);
+			&& ($ruleChannel === '' || $ruleChannel === $arrival['channel'])
+			&& ($pattern === '' || stripos($arrival['sender'], $pattern) !== false);
 	}//end appliesTo()
 
 	/**

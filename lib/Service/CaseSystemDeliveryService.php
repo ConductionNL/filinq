@@ -193,7 +193,10 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		}
 
 		try {
-			return $this->deliverGenerated(outcome: $outcome, document: $document, destination: $destination, generation: $generation);
+			return $this->deliverGenerated(
+				outcome: $outcome,
+				generated: ['document' => $document, 'destination' => $destination, 'generation' => $generation]
+			);
 		} catch (Throwable $e) {
 			$outcome['warnings'][] = self::NOT_RECORDED . $e->getMessage();
 		}
@@ -205,14 +208,13 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	/**
 	 * Deliver a stored generated document and link the delivery on its entry.
 	 *
-	 * @param array<string, mixed> $outcome     The outcome so far.
-	 * @param array<string, mixed> $document    The generatedDocument row.
-	 * @param array<string, mixed> $destination The matching destination.
-	 * @param array<string, mixed> $generation  `stored`, `options` and `format` of the generation.
+	 * @param array<string, mixed> $outcome   The outcome so far.
+	 * @param array<string, mixed> $generated `document` (the generatedDocument row), `destination` (the matching destination) and `generation` (`stored`, `options` and `format`).
 	 *
 	 * @return array<string, mixed> The outcome with the delivery and the linked entry.
 	 */
-	private function deliverGenerated(array $outcome, array $document, array $destination, array $generation): array {
+	private function deliverGenerated(array $outcome, array $generated): array {
+		['document' => $document, 'destination' => $destination, 'generation' => $generation] = $generated;
 		$stored   = (array) ($generation['stored'] ?? []);
 		$options  = (array) ($generation['options'] ?? []);
 		$delivery = $this->deliver(
@@ -372,17 +374,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 * @throws RuntimeException 404 when there is no such delivery, 409 when it is not failed.
 	 */
 	private function failedDelivery(string $id): array {
-		$row = null;
-		if ($id !== '') {
-			$row = $this->destinationMatch->rowOf(
-				entry: $this->objects->resolve()->find(
-					id: $id,
-					options: new ObjectFindOptions(register: self::REGISTER, schema: self::DELIVERY_SCHEMA),
-					_rbac: false
-				)
-			);
-		}
-
+		$row = $this->deliveryRow(id: $id);
 		if ($row === null) {
 			throw new RuntimeException(self::NOT_FOUND, 404);
 		}
@@ -394,6 +386,28 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		return $row;
 
 	}//end failedDelivery()
+
+	/**
+	 * The stored delivery record with this id, or null when the id is empty or unknown.
+	 *
+	 * @param string $id The delivery record's id.
+	 *
+	 * @return array<string, mixed>|null The delivery record.
+	 */
+	private function deliveryRow(string $id): ?array {
+		if ($id === '') {
+			return null;
+		}
+
+		return $this->destinationMatch->rowOf(
+			entry: $this->objects->resolve()->find(
+				id: $id,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: self::DELIVERY_SCHEMA),
+				_rbac: false
+			)
+		);
+
+	}//end deliveryRow()
 
 	/**
 	 * Who generated the document, when, and in which mime type (design D6).

@@ -107,11 +107,11 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 			// instance that never imported `documentVersion` has no frozen
 			// documents, and refusing every write over it would take editing
 			// down for a feature nobody enabled.
-			$this->warn(message: 'no documentVersion schema on this instance, so nothing is final', context: ['fileId' => $fileId], error: $e);
+			$this->warn(about: ['message' => 'no documentVersion schema on this instance, so nothing is final', 'context' => ['fileId' => $fileId]], error: $e);
 
 			return [];
 		} catch (Throwable $e) {
-			$this->warn(message: 'could not read the finalisation records', context: ['fileId' => $fileId], error: $e);
+			$this->warn(about: ['message' => 'could not read the finalisation records', 'context' => ['fileId' => $fileId]], error: $e);
 
 			return null;
 		}
@@ -166,16 +166,15 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 	/**
 	 * Log a read of the register that failed.
 	 *
-	 * @param string               $message What could not be read.
-	 * @param array<string, mixed> $context What it was read for.
-	 * @param Throwable            $error   The failure.
+	 * @param array{message: string, context: array<string, mixed>} $about What could not be read, and what it was read for.
+	 * @param Throwable                                             $error The failure.
 	 *
 	 * @return void
 	 */
-	private function warn(string $message, array $context, Throwable $error): void {
+	private function warn(array $about, Throwable $error): void {
 		$this->logger->warning(
-			message: '[FinalDocumentRepository] ' . $message,
-			context: (['file' => __FILE__, 'line' => __LINE__] + $context + ['error' => $error->getMessage()])
+			message: '[FinalDocumentRepository] ' . $about['message'],
+			context: (['file' => __FILE__, 'line' => __LINE__] + $about['context'] + ['error' => $error->getMessage()])
 		);
 
 	}//end warn()
@@ -230,7 +229,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 		try {
 			$results = $this->search(filters: ['createdByUser' => $userId]);
 		} catch (Throwable $e) {
-			$this->warn(message: 'could not read one person\'s document records', context: ['userId' => $userId], error: $e);
+			$this->warn(about: ['message' => 'could not read one person\'s document records', 'context' => ['userId' => $userId]], error: $e);
 
 			return [];
 		}
@@ -267,7 +266,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 		try {
 			$results = $this->objectResolver->slugSearch()->search(register: self::REGISTER, schema: self::DOSSIER_SCHEMA, filters: []);
 		} catch (Throwable $e) {
-			$this->warn(message: 'could not read the dossiers', context: [], error: $e);
+			$this->warn(about: ['message' => 'could not read the dossiers', 'context' => []], error: $e);
 
 			return new DossierFileIndex();
 		}
@@ -368,7 +367,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 			// No filter: the domain match is done in PHP below, deliberately.
 			$results = $this->search(filters: []);
 		} catch (Throwable $e) {
-			$this->warn(message: 'could not read the document records of a domain', context: [], error: $e);
+			$this->warn(about: ['message' => 'could not read the document records of a domain', 'context' => []], error: $e);
 
 			return [];
 		}
@@ -400,7 +399,7 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 			// would have answered null for every record that exists.
 			$object = $this->objectResolver->resolve()->find(id: $uuid, options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA));
 		} catch (Throwable $e) {
-			$this->warn(message: 'could not read one finalisation record', context: ['uuid' => $uuid], error: $e);
+			$this->warn(about: ['message' => 'could not read one finalisation record', 'context' => ['uuid' => $uuid]], error: $e);
 
 			return null;
 		}

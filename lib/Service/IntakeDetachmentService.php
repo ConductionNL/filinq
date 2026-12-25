@@ -130,18 +130,23 @@ class IntakeDetachmentService implements IntakeDetachmentServiceInterface {
 			);
 		}
 
-		if ($this->gate->mayWrite(
-			register: IntakeRepository::REGISTER,
-			schema: IntakeRepository::SCHEMA
-		) === false
-		) {
-			throw new IntakeRefusedException(
-				message: 'You may not write the intake register.',
-				status: 403
-			);
-		}
+		$this->refuseUnlessWriter();
 
 	}//end refuseUnlessAllowed()
+
+	/**
+	 * Refuse a user who may not write the intake register.
+	 *
+	 * @return void
+	 *
+	 * @throws IntakeRefusedException When the user may not write the intake register.
+	 */
+	private function refuseUnlessWriter(): void {
+		if ($this->gate->mayWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA) === false) {
+			throw new IntakeRefusedException(message: 'You may not write the intake register.', status: 403);
+		}
+
+	}//end refuseUnlessWriter()
 
 	/**
 	 * Store a new intake record the way the lifecycle lets it reach `detached`.

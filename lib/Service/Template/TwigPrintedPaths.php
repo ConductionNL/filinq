@@ -105,7 +105,7 @@ final class TwigPrintedPaths {
 		$flags = $this->printFlags(tokens: $tokens);
 		$count = count($tokens);
 		for ($i = 0; $i < $count; $i++) {
-			[$path, $next] = $this->printedPathAt(tokens: $tokens, index: $i, inPrint: $flags[$i]);
+			[$path, $next] = $this->printedPathAt(tokens: $tokens, at: ['index' => $i, 'inPrint' => $flags[$i]]);
 			$i = ($next - 1);
 			if ($path !== null) {
 				$paths[] = $path;
@@ -140,14 +140,14 @@ final class TwigPrintedPaths {
 	/**
 	 * The variable path that starts at a token, and where reading went on.
 	 *
-	 * @param array<int, Token> $tokens The template's tokens.
-	 * @param int               $index   The token to read from.
-	 * @param bool              $inPrint Whether the token sits inside a print tag.
+	 * @param array<int, Token>    $tokens The template's tokens.
+	 * @param array<string, mixed> $at     The token to read from (index) and whether it sits inside a print tag (inPrint).
 	 *
 	 * @return array{0: string|null, 1: int} The path (null when none starts here or it is a call) and the next index.
 	 */
-	private function printedPathAt(array $tokens, int $index, bool $inPrint): array {
-		if ($inPrint === false || $this->startsPath(tokens: $tokens, index: $index) === false) {
+	private function printedPathAt(array $tokens, array $at): array {
+		$index = $at['index'];
+		if ($at['inPrint'] === false || $this->startsPath(tokens: $tokens, index: $index) === false) {
 			return [null, ($index + 1)];
 		}
 

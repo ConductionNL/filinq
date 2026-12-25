@@ -186,15 +186,7 @@ class DossierFileService {
 	 */
 	private function moveFolder(Folder $folder, string $safe): string {
 		try {
-			$parent = $folder->getParent();
-			if ($parent->nodeExists($safe) === true) {
-				// Never merge or overwrite. The object rename still stands.
-				return sprintf('The folder was not renamed: "%s" already exists here.', $safe);
-			}
-
-			$folder->move($parent->getPath() . '/' . $safe);
-
-			return '';
+			return $this->renameBeside(folder: $folder, safe: $safe);
 		} catch (NotPermittedException $e) {
 			return 'The folder was not renamed: you do not have permission to rename it.';
 		} catch (Throwable $e) {
@@ -207,6 +199,29 @@ class DossierFileService {
 		}
 
 	}//end moveFolder()
+
+	/**
+	 * Rename a folder beside itself unless the name is taken.
+	 *
+	 * @param Folder $folder The bound folder.
+	 * @param string $safe   The new, safe name.
+	 *
+	 * @return string A readable warning, or '' when the folder was renamed.
+	 *
+	 * @throws NotPermittedException When the user may not rename it.
+	 */
+	private function renameBeside(Folder $folder, string $safe): string {
+		$parent = $folder->getParent();
+		if ($parent->nodeExists($safe) === true) {
+			// Never merge or overwrite. The object rename still stands.
+			return sprintf('The folder was not renamed: "%s" already exists here.', $safe);
+		}
+
+		$folder->move($parent->getPath() . '/' . $safe);
+
+		return '';
+
+	}//end renameBeside()
 
 	/**
 	 * Rename the bound home folder to match the dossier, best-effort.

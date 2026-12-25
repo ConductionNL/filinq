@@ -383,10 +383,7 @@ class DossierEntityCollector {
 	 */
 	private static function shapeGroup(array $group, array $labelMap): array {
 		$basesRefs = array_keys($group['basesSet']);
-		$labels    = [];
-		foreach ($basesRefs as $ref) {
-			$labels[] = ($labelMap[$ref]['name'] ?? $ref);
-		}
+		$labels    = array_map(static fn ($ref) => ($labelMap[$ref]['name'] ?? $ref), $basesRefs);
 
 		return [
 			'placeholder' => $group['placeholder'],

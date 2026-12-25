@@ -122,7 +122,7 @@ class PresentationCodec {
 		$applied = [];
 
 		foreach ($edits as $position => $edit) {
-			$result = $this->applyShapeEdit(codec: $codec, packageBytes: $bytes, edit: $edit, number: ((int)$position + 1));
+			$result = $this->applyShapeEdit(codec: $codec, call: ['packageBytes' => $bytes, 'edit' => $edit, 'number' => ((int)$position + 1)]);
 			$bytes = $result['bytes'];
 			$applied[] = $result['label'];
 		}
@@ -159,19 +159,19 @@ class PresentationCodec {
 	/**
 	 * Write one addressed shape.
 	 *
-	 * @param PresentationFamilyCodec $codec        The format's codec.
-	 * @param string                  $packageBytes The package bytes so far.
-	 * @param array<string, mixed>    $edit         The edit.
-	 * @param int                     $number       The edit's place in the call, from 1.
+	 * @param PresentationFamilyCodec                                           $codec The format's codec.
+	 * @param array{packageBytes: string, edit: array<string, mixed>, number: int} $call  The package bytes so far, the edit and its place in the call
+	 *                                                                                    (from 1).
 	 *
 	 * @return array{bytes: string, label: string} The new bytes and the applied label.
 	 *
 	 * @throws RuntimeException When the edit is refused.
 	 */
-	private function applyShapeEdit(PresentationFamilyCodec $codec, string $packageBytes, array $edit, int $number): array {
-		$address = $this->shapeAddress(edit: $edit, number: $number);
+	private function applyShapeEdit(PresentationFamilyCodec $codec, array $call): array {
+		$edit    = $call['edit'];
+		$address = $this->shapeAddress(edit: $edit, number: $call['number']);
 		$bytes = $codec->writeShape(
-			packageBytes: $packageBytes,
+			packageBytes: $call['packageBytes'],
 			slide: $address['slide'],
 			shape: $address['shape'],
 			region: $address['region'],

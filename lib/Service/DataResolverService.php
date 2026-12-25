@@ -190,28 +190,35 @@ class DataResolverService implements DataResolverServiceInterface {
 		foreach ($dataRefs as $index => $ref) {
 			try {
 				$this->validateReference(ref: $ref, index: $index);
-				$data = $this->resolveReference(ref: $ref, depth: 0);
-
 				$schemaKey = $ref['schema'];
-				if (isset($resolved[$schemaKey]) === false) {
-					$resolved[$schemaKey] = [];
-				}
-
-				$resolved[$schemaKey] = array_merge($resolved[$schemaKey], $data);
+				$data = $this->resolveReference(ref: $ref, depth: 0);
+				$resolved[$schemaKey] = array_merge($resolved[$schemaKey] ?? [], $data);
 			} catch (Exception $e) {
-				$errors[] = [
-					'index' => $index,
-					'register' => $ref['register'] ?? 'unknown',
-					'schema' => $ref['schema'] ?? 'unknown',
-					'id' => $ref['id'] ?? 'unknown',
-					'message' => $e->getMessage(),
-				];
-			}//end try
-		}//end foreach
+				$errors[] = ['index' => $index] + $this->referenceError(ref: $ref, error: $e);
+			}
+		}
 
 		return ['data' => $resolved, 'errors' => $errors];
 
 	}//end resolveDataRefs()
+
+	/**
+	 * The soft error entry for a reference that failed to resolve, without its index.
+	 *
+	 * @param array     $ref   The reference that failed
+	 * @param Exception $error The failure
+	 *
+	 * @return array{register: mixed, schema: mixed, id: mixed, message: string} The error entry
+	 */
+	private function referenceError(array $ref, Exception $error): array {
+		return [
+			'register' => $ref['register'] ?? 'unknown',
+			'schema' => $ref['schema'] ?? 'unknown',
+			'id' => $ref['id'] ?? 'unknown',
+			'message' => $error->getMessage(),
+		];
+
+	}//end referenceError()
 
 	/**
 	 * Validate that a data reference has the required fields
@@ -322,7 +329,10 @@ class DataResolverService implements DataResolverServiceInterface {
 				continue;
 			}
 
-			$nestedData = $this->resolveNested(data: $data, key: $key, depth: $depth);
+			$nestedData = $this->resolveNested(
+				ref: ['register' => ($data['_register'] ?? ''), 'schema' => $key, 'id' => $value],
+				depth: $depth
+			);
 			if ($nestedData !== null) {
 				$data[$key] = $nestedData;
 			}
@@ -334,28 +344,26 @@ class DataResolverService implements DataResolverServiceInterface {
 	/**
 	 * Resolve one UUID-valued field as a reference into the object's own register.
 	 *
-	 * @param array      $data  The object data holding the field.
-	 * @param string|int $key   The field name, used as the schema slug.
-	 * @param int        $depth Current recursion depth.
+	 * @param array{register: mixed, schema: string|int, id: string} $ref   The field as a reference: the object's
+	 *                                                                      register, the field name as schema slug
+	 *                                                                      and the field value as id.
+	 * @param int                                                    $depth Current recursion depth.
 	 *
 	 * @return array|null The resolved object, or null when the field stays as it was.
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-generation-api
 	 */
-	private function resolveNested(array $data, string|int $key, int $depth): ?array {
-		if (empty($data['_register'] ?? '') === true) {
+	private function resolveNested(array $ref, int $depth): ?array {
+		if (empty($ref['register']) === true) {
 			return null;
 		}
 
 		try {
-			return $this->resolveReference(
-				ref: ['register' => $data['_register'], 'schema' => $key, 'id' => $data[$key]],
-				depth: ($depth + 1)
-			);
+			return $this->resolveReference(ref: $ref, depth: ($depth + 1));
 		} catch (Exception $e) {
 			// Not a valid reference; keep original value.
 			$this->logger->debug(
-				message: "Nested reference resolution skipped for {$key}: {$e->getMessage()}"
+				message: "Nested reference resolution skipped for {$ref['schema']}: {$e->getMessage()}"
 			);
 
 			return null;
