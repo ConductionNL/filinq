@@ -389,17 +389,12 @@ class SigningTaskListener implements IEventListener {
 	 * @return void
 	 */
 	private function handleSequenceCompleted(Event $event): void {
-		$sequence = $this->read(subject: $event, getter: 'getSequence');
-		$finalTask = $this->read(subject: $event, getter: 'getFinalTask');
-		if (is_object($sequence) === false || is_object($finalTask) === false) {
+		$completed = $this->completedSequence(event: $event);
+		if ($completed === null) {
 			return;
 		}
 
-		$sequenceUuid = (string) ($this->read(subject: $sequence, getter: 'getUuid') ?? '');
-		$objectUuid = (string) ($this->read(subject: $sequence, getter: 'getAnchorObjectUuid') ?? '');
-		if ($this->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
-			return;
-		}
+		['sequenceUuid' => $sequenceUuid, 'objectUuid' => $objectUuid, 'finalTask' => $finalTask] = $completed;
 
 		if ($this->isApprovedByEverySigner(sequenceUuid: $sequenceUuid, finalTask: $finalTask) === false) {
 			$this->warnUnsigned(
@@ -418,6 +413,30 @@ class SigningTaskListener implements IEventListener {
 		);
 
 	}//end handleSequenceCompleted()
+
+	/**
+	 * The sequence a completion event names, when it is one of Filinq's own.
+	 *
+	 * @param Event $event OR's TaskSequenceCompletedEvent.
+	 *
+	 * @return array{sequenceUuid: string, objectUuid: string, finalTask: object}|null Null for an event that is not a Filinq signing sequence.
+	 */
+	private function completedSequence(Event $event): ?array {
+		$sequence = $this->read(subject: $event, getter: 'getSequence');
+		$finalTask = $this->read(subject: $event, getter: 'getFinalTask');
+		if (is_object($sequence) === false || is_object($finalTask) === false) {
+			return null;
+		}
+
+		$sequenceUuid = (string) ($this->read(subject: $sequence, getter: 'getUuid') ?? '');
+		$objectUuid = (string) ($this->read(subject: $sequence, getter: 'getAnchorObjectUuid') ?? '');
+		if ($this->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
+			return null;
+		}
+
+		return ['sequenceUuid' => $sequenceUuid, 'objectUuid' => $objectUuid, 'finalTask' => $finalTask];
+
+	}//end completedSequence()
 
 	/**
 	 * Log that a position or sequence lacks an approving outcome and signer, so nothing is dispatched.
