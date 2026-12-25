@@ -158,16 +158,7 @@ class DashboardController extends Controller {
 			return null;
 		}
 
-		if ($response->getStatus() !== Http::STATUS_OK) {
-			return null;
-		}
-
-		$data = $response->getData();
-		if (is_array($data) === false) {
-			return null;
-		}
-
-		return $data;
+		return $this->okArrayData(response: $response);
 	}//end settingsPayload()
 
 	/**
@@ -183,8 +174,7 @@ class DashboardController extends Controller {
 	 */
 	private function setupStatusPayload(): ?array {
 		try {
-			$user = $this->container->get(IUserSession::class)->getUser();
-			if ($user === null || $this->container->get(IGroupManager::class)->isAdmin($user->getUID()) !== true) {
+			if ($this->currentUserIsAdmin() === false) {
 				return null;
 			}
 
@@ -193,13 +183,44 @@ class DashboardController extends Controller {
 			return null;
 		}
 
+		return $this->okArrayData(response: $response);
+	}//end setupStatusPayload()
+
+	/**
+	 * Whether the signed-in user is a full administrator.
+	 *
+	 * Resolved through the container at render time. A delegated admin is not a full administrator.
+	 *
+	 * @return bool True for a signed-in member of the admin group.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function currentUserIsAdmin(): bool {
+		$user = $this->container->get(IUserSession::class)->getUser();
+		if ($user === null) {
+			return false;
+		}
+
+		return $this->container->get(IGroupManager::class)->isAdmin($user->getUID()) === true;
+	}//end currentUserIsAdmin()
+
+	/**
+	 * The data of a 200 response when it is an array, or null otherwise.
+	 *
+	 * @param JSONResponse $response The response an endpoint answered.
+	 *
+	 * @return array<string, mixed>|null The response data, or null.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function okArrayData(JSONResponse $response): ?array {
 		$data = $response->getData();
 		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
 			return null;
 		}
 
 		return $data;
-	}//end setupStatusPayload()
+	}//end okArrayData()
 
 	/**
 	 * The two walkthrough preferences the shell reads on every page, or null when either read fails.
