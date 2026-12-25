@@ -419,25 +419,50 @@ class PolicyMatchService {
 	 */
 	private function loadRulesAsSystem(?string $organisation, bool $withConsents): array {
 		try {
-			$loaded = $this->seam->run(
-				objectService: $this->objectService,
-				reason: 'anonymisation applies every prohibition and standing consent, whatever the user may read',
-				operation: fn (): array => $this->foldRules(organisation: $organisation, withConsents: $withConsents)
-			);
+			$loaded = $this->foldRulesAsSystem(organisation: $organisation, withConsents: $withConsents);
 		} catch (Exception $e) {
-			$this->logger->warning(
-				'PolicyMatchService: failed to load rules — falling through to no-match',
-				['error' => $e->getMessage()]
-			);
+			$this->logRuleLoadFailure(exception: $e);
 			return [];
 		}
 
-		if (is_array($loaded) === true) {
-			return $loaded;
+		if (is_array($loaded) === false) {
+			return [];
 		}
 
-		return [];
+		return $loaded;
 	}//end loadRulesAsSystem()
+
+	/**
+	 * Fold both rule sources through the logged system seam.
+	 *
+	 * @param string|null $organisation The organisation the rules are kept to, null for every one.
+	 * @param bool        $withConsents Whether standing consents are loaded.
+	 *
+	 * @return mixed The folded rules, as the seam returns them.
+	 *
+	 * @throws Exception When the load fails.
+	 */
+	private function foldRulesAsSystem(?string $organisation, bool $withConsents) {
+		return $this->seam->run(
+			objectService: $this->objectService,
+			reason: 'anonymisation applies every prohibition and standing consent, whatever the user may read',
+			operation: fn (): array => $this->foldRules(organisation: $organisation, withConsents: $withConsents)
+		);
+	}//end foldRulesAsSystem()
+
+	/**
+	 * Log that the rules could not be loaded, so the match falls through to none.
+	 *
+	 * @param Exception $exception Why the load failed.
+	 *
+	 * @return void
+	 */
+	private function logRuleLoadFailure(Exception $exception): void {
+		$this->logger->warning(
+			'PolicyMatchService: failed to load rules — falling through to no-match',
+			['error' => $exception->getMessage()]
+		);
+	}//end logRuleLoadFailure()
 
 	/**
 	 * Fold filinq's own rules and OpenRegister's term rules into one list.
