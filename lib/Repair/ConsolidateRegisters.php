@@ -332,7 +332,7 @@ class ConsolidateRegisters implements IRepairStep {
 				// import may simply not have reached it. Either way this step
 				// does not create tables, so the pair waits.
 				$tally['skipped']++;
-				$this->warnNoTargetTable(sourceTable: $sourceTable, schemaId: $schemaId, targetId: $targetId);
+				$this->warnNoTargetTable(sourceTable: $sourceTable, ids: ['schemaId' => $schemaId, 'targetRegister' => $targetId]);
 				continue;
 			}
 
@@ -355,17 +355,16 @@ class ConsolidateRegisters implements IRepairStep {
 	/**
 	 * Warn that a source shard has no counterpart in the target register.
 	 *
-	 * @param string $sourceTable The source shard table.
-	 * @param int    $schemaId    The schema id.
-	 * @param int    $targetId    The target register id.
+	 * @param string             $sourceTable The source shard table.
+	 * @param array<string, int> $ids         The `schemaId` and the `targetRegister` id.
 	 *
 	 * @return void
 	 */
-	private function warnNoTargetTable(string $sourceTable, int $schemaId, int $targetId): void {
+	private function warnNoTargetTable(string $sourceTable, array $ids): void {
 		$this->logger->warning(
 			'ConsolidateRegisters: no target shard table for this schema; skipping the pair. '
 			. 'No table is created here — DDL a repair step does not own makes a rollback impossible.',
-			['sourceTable' => $sourceTable, 'schemaId' => $schemaId, 'targetRegister' => $targetId]
+			['sourceTable' => $sourceTable] + $ids
 		);
 
 	}//end warnNoTargetTable()

@@ -97,8 +97,8 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	 * @return void
 	 */
 	public function run(IOutput $output): void {
-		foreach (self::RENAMES as $from => $to) {
-			$this->renameOne(output: $output, from: $from, to: $to);
+		foreach (array_keys(self::RENAMES) as $from) {
+			$this->renameOne(output: $output, from: $from);
 		}
 	}//end run()
 
@@ -106,12 +106,12 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	 * Rename one colliding slug, or say why it was left alone.
 	 *
 	 * @param IOutput $output The repair-step output
-	 * @param string  $from   The old slug
-	 * @param string  $to     The namespaced slug
+	 * @param string  $from   The old slug, a key of RENAMES
 	 *
 	 * @return void
 	 */
-	private function renameOne(IOutput $output, string $from, string $to): void {
+	private function renameOne(IOutput $output, string $from): void {
+		$to  = self::RENAMES[$from];
 		$old = $this->schemaIds(slug: $from);
 		$new = $this->schemaIds(slug: $to);
 		if ($old === null || $new === null || $old === []) {
@@ -120,43 +120,52 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 		}
 
 		if ($new !== [] || count($old) > 1) {
-			// Both slugs present (an install that already ran the import) or a
-			// duplicated old slug: each side may hold objects, so merging them
-			// is not a call this step makes on its own.
-			$this->logger->warning(
-				'RenameCollidingSchemaSlugs: refusing to rename.',
-				['from' => $from, 'to' => $to, 'old' => $old, 'new' => $new]
-			);
-			$output->warning('RenameCollidingSchemaSlugs: `' . $from . '` and `' . $to . '` both exist; resolve by hand.');
+			$this->refuse(output: $output, slugs: ['from' => $from, 'to' => $to, 'old' => $old, 'new' => $new]);
 			return;
 		}
 
-		$this->renameAndReport(output: $output, id: $old[0], from: $from, to: $to);
+		$this->renameAndReport(output: $output, slugs: ['from' => $from, 'to' => $to, 'id' => $old[0]]);
 
 	}//end renameOne()
 
 	/**
-	 * Rename the schema row and report the outcome.
+	 * Log and report that a rename is left to a person.
 	 *
-	 * @param IOutput $output The repair-step output
-	 * @param mixed   $id     The schema row id
-	 * @param string  $from   The old slug
-	 * @param string  $to     The namespaced slug
+	 * Both slugs present (an install that already ran the import) or a
+	 * duplicated old slug: each side may hold objects, so merging them is not
+	 * a call this step makes on its own.
+	 *
+	 * @param IOutput              $output The repair-step output
+	 * @param array<string, mixed> $slugs  from, to, old ids and new ids
 	 *
 	 * @return void
 	 */
-	private function renameAndReport(IOutput $output, mixed $id, string $from, string $to): void {
-		$error = $this->renameSchema(id: $id, slug: $to);
+	private function refuse(IOutput $output, array $slugs): void {
+		$this->logger->warning('RenameCollidingSchemaSlugs: refusing to rename.', $slugs);
+		$output->warning('RenameCollidingSchemaSlugs: `' . $slugs['from'] . '` and `' . $slugs['to'] . '` both exist; resolve by hand.');
+
+	}//end refuse()
+
+	/**
+	 * Rename the schema row and report the outcome.
+	 *
+	 * @param IOutput              $output The repair-step output
+	 * @param array<string, mixed> $slugs  from, to and the schema row id
+	 *
+	 * @return void
+	 */
+	private function renameAndReport(IOutput $output, array $slugs): void {
+		$error = $this->renameSchema(id: $slugs['id'], slug: $slugs['to']);
 		if ($error !== null) {
 			$this->logger->error(
 				'RenameCollidingSchemaSlugs: rename failed; the import will create a second schema.',
-				['from' => $from, 'id' => $id, 'exception' => $error]
+				['from' => $slugs['from'], 'id' => $slugs['id'], 'exception' => $error]
 			);
-			$output->warning('RenameCollidingSchemaSlugs: renaming `' . $from . '` failed; see the log.');
+			$output->warning('RenameCollidingSchemaSlugs: renaming `' . $slugs['from'] . '` failed; see the log.');
 			return;
 		}
 
-		$output->info('RenameCollidingSchemaSlugs: schema ' . $id . ' renamed `' . $from . '` -> `' . $to . '`; its objects stay attached.');
+		$output->info('RenameCollidingSchemaSlugs: schema ' . $slugs['id'] . ' renamed `' . $slugs['from'] . '` -> `' . $slugs['to'] . '`; its objects stay attached.');
 
 	}//end renameAndReport()
 

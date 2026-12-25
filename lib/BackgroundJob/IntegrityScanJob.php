@@ -119,9 +119,10 @@ class IntegrityScanJob extends TimedJob {
 			return 0;
 		}
 
-		$sent = 0;
+		$subject = ['object' => (string) ($run['startedAt'] ?? 'run'), 'counts' => $counts];
+		$sent    = 0;
 		foreach ($admins->getUsers() as $admin) {
-			$sent += (int) $this->notifyOne(userId: $admin->getUID(), run: $run, counts: $counts);
+			$sent += (int) $this->notifyOne(userId: $admin->getUID(), subject: $subject);
 		}
 
 		return $sent;
@@ -131,22 +132,21 @@ class IntegrityScanJob extends TimedJob {
 	/**
 	 * Notify one administrator; a failure is logged and does not stop the others.
 	 *
-	 * @param string               $userId The administrator.
-	 * @param array<string, mixed> $run    The stored run.
-	 * @param array<string, int>   $counts The finding counts per kind.
+	 * @param string               $userId  The administrator.
+	 * @param array<string, mixed> $subject `object`: the run's start, `counts`: the finding counts per kind.
 	 *
 	 * @return bool Whether the notification went out.
 	 *
 	 * @spec exclude Helper of notifyAdministrators(); the behaviour is specified there.
 	 */
-	private function notifyOne(string $userId, array $run, array $counts): bool {
+	private function notifyOne(string $userId, array $subject): bool {
 		try {
 			$notification = $this->notifications->createNotification();
 			$notification->setApp(AppIdentity::APP_ID)
 				->setUser($userId)
 				->setDateTime(new DateTime())
-				->setObject('integrityScan', (string) ($run['startedAt'] ?? 'run'))
-				->setSubject(IntegrityScanNotifier::SUBJECT, $counts);
+				->setObject('integrityScan', $subject['object'])
+				->setSubject(IntegrityScanNotifier::SUBJECT, $subject['counts']);
 			$this->notifications->notify($notification);
 
 			return true;
