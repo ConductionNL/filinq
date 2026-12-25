@@ -160,15 +160,29 @@ class CertaintyThresholds {
 			throw new RuntimeException('Certain-from must be a number between 0 and 1.', 400);
 		}
 
+		$this->assertNotBelowFloor(value: (float) $value);
+
+	}//end assertValid()
+
+	/**
+	 * Refuse a certain-from below OpenRegister's detection floor.
+	 *
+	 * @param float $value The submitted certain-from.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException 400 when it is below the floor.
+	 */
+	private function assertNotBelowFloor(float $value): void {
 		$floor = $this->read()['floor'];
-		if ((float) $value < $floor) {
+		if ($value < $floor) {
 			throw new RuntimeException(
 				sprintf('Certain-from cannot be below the detection floor of %s set in OpenRegister.', (string) $floor),
 				400
 			);
 		}
 
-	}//end assertValid()
+	}//end assertNotBelowFloor()
 
 	/**
 	 * Whether a finding is uncertain: detected, not manual, with a confidence below certain-from.

@@ -66,6 +66,8 @@ class ProhibitionGateRunTraceTest extends TestCase {
 			'no entities, fail closed' => [['entities' => 'throw'], [], []],
 			'no entities, fail open' => [['entities' => 'throw', 'failClosed' => false], [], []],
 			'nothing prohibited' => [['hint' => null], [], []],
+			'the match throws, fail closed' => [['match' => 'throw'], [], []],
+			'the match throws, fail open' => [['match' => 'throw', 'failClosed' => false], [], []],
 			'a high match left out' => [['confidence' => 0.95], [], []],
 			'a high match in the request' => [['confidence' => 0.95], [['value' => 'JANSEN']], []],
 			'a high match named by text' => [['confidence' => 0.95], [['text' => 'jansen']], []],
@@ -185,9 +187,13 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	 */
 	private function gate(array $world, LoggerInterface $logger): ProhibitionGateService {
 		$matcher = $this->createMock(originalClassName: PolicyMatchService::class);
-		$matcher->method('matchProhibitionHint')->willReturn(
-			array_key_exists('hint', $world) === true ? $world['hint'] : ['ruleId' => 'R-X', 'ruleName' => 'Undercover']
-		);
+		if (($world['match'] ?? '') === 'throw') {
+			$matcher->method('matchProhibitionHint')->willThrowException(new RuntimeException('policy offline'));
+		} else {
+			$matcher->method('matchProhibitionHint')->willReturn(
+				array_key_exists('hint', $world) === true ? $world['hint'] : ['ruleId' => 'R-X', 'ruleName' => 'Undercover']
+			);
+		}
 
 		$mapper = $this->createMock(originalClassName: EntityRelationMapper::class);
 		if (($world['entities'] ?? '') === 'throw') {

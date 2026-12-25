@@ -321,13 +321,28 @@ class FolderFileEnumerator {
 			return $nodes;
 		}
 
-		$pdfs = [];
-		$sources = [];
-		foreach ($nodes as $node) {
-			if ($node instanceof File === false) {
-				continue;
-			}
+		[$pdfs, $sources] = self::pdfsAndSources(nodes: $nodes);
+		$renditionIds     = $this->renditionIdsAmong(sources: $sources, pdfs: $pdfs);
+		if ($renditionIds === []) {
+			return $nodes;
+		}
 
+		return array_values(
+			array_filter($nodes, static fn (Node $node): bool => isset($renditionIds[(int) $node->getId()]) === false)
+		);
+	}//end withoutRenditions()
+
+	/**
+	 * The listing's files split into PDFs and the other files, by name without extension.
+	 *
+	 * @param array<int, Node> $nodes The folder's listing.
+	 *
+	 * @return array{0: array<string, int>, 1: array<string, array<int, int>>} PDF id per name, source ids per name.
+	 */
+	private static function pdfsAndSources(array $nodes): array {
+		$pdfs    = [];
+		$sources = [];
+		foreach (array_filter($nodes, static fn (Node $node): bool => $node instanceof File) as $node) {
 			$name = pathinfo($node->getName(), PATHINFO_FILENAME);
 			if (strtolower(pathinfo($node->getName(), PATHINFO_EXTENSION)) === 'pdf') {
 				$pdfs[$name] = (int) $node->getId();
@@ -337,27 +352,34 @@ class FolderFileEnumerator {
 			$sources[$name][] = (int) $node->getId();
 		}
 
+		return [$pdfs, $sources];
+
+	}//end pdfsAndSources()
+
+	/**
+	 * The PDFs that are the recorded review rendition of a same-named sibling.
+	 *
+	 * @param array<string, array<int, int>> $sources Source file ids per name without extension.
+	 * @param array<string, int>             $pdfs    PDF file id per name without extension.
+	 *
+	 * @return array<int, true> The rendition file ids, as keys.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 */
+	private function renditionIdsAmong(array $sources, array $pdfs): array {
 		$renditionIds = [];
 		foreach (array_intersect_key($sources, $pdfs) as $name => $sourceIds) {
 			foreach ($sourceIds as $sourceId) {
-				$rendition = $this->renditions->findFor(sourceFileId: $sourceId);
+				$rendition = $this->renditions?->findFor(sourceFileId: $sourceId);
 				if ((int) ($rendition['fileId'] ?? 0) === $pdfs[$name]) {
 					$renditionIds[$pdfs[$name]] = true;
 				}
 			}
 		}
 
-		if ($renditionIds === []) {
-			return $nodes;
-		}
+		return $renditionIds;
 
-		return array_values(
-			array_filter(
-				$nodes,
-				static fn (Node $node): bool => isset($renditionIds[(int) $node->getId()]) === false
-			)
-		);
-	}//end withoutRenditions()
+	}//end renditionIdsAmong()
 
 	/**
 	 * Optionally reorder enumerated files by confidentiality level.
@@ -384,30 +406,32 @@ class FolderFileEnumerator {
 
 		$decorated = [];
 		foreach (array_values($files) as $index => $file) {
-			$level = 0;
-			$label = $this->confidentialityLabel->getLabelForFile($file->getId());
-			if ($label !== null) {
-				$level = $label->getLevel();
-			}
-
 			$decorated[] = [
-				'level' => $level,
+				'level' => $this->confidentialityLevelOf(file: $file),
 				'index' => $index,
 				'file' => $file,
 			];
 		}
 
-		usort(
-			$decorated,
-			static function (array $a, array $b): int {
-				if ($a['level'] !== $b['level']) {
-					return $b['level'] <=> $a['level'];
-				}
-
-				return $a['index'] <=> $b['index'];
-			}
-		);
+		usort($decorated, static fn (array $a, array $b): int => [$b['level'], $a['index']] <=> [$a['level'], $b['index']]);
 
 		return array_map(static fn (array $entry) => $entry['file'], $decorated);
 	}//end applyConfidentialityPriorityOrdering()
+
+	/**
+	 * The confidentiality level of a file, 0 when it carries no label.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return int The level.
+	 */
+	private function confidentialityLevelOf(File $file): int {
+		$label = $this->confidentialityLabel->getLabelForFile($file->getId());
+		if ($label === null) {
+			return 0;
+		}
+
+		return $label->getLevel();
+
+	}//end confidentialityLevelOf()
 }//end class

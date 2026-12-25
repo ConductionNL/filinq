@@ -96,20 +96,31 @@ class RegisterFlowOperationsListener implements IEventListener {
 		}
 
 		foreach (FlowOperationJob::OPERATIONS as $class) {
-			try {
-				$operation = $this->container->get($class);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Filinq Flow: an operation could not be registered',
-					['operation' => $class, 'exception' => $e->getMessage()]
-				);
-				continue;
-			}
-
+			$operation = $this->resolve(class: $class);
 			if ($operation instanceof IOperation) {
 				$event->registerOperation($operation);
 			}
 		}
 
 	}//end handle()
+
+	/**
+	 * Resolve an operation, logging and returning null when it cannot be built.
+	 *
+	 * @param string $class The operation class.
+	 *
+	 * @return object|null The operation.
+	 */
+	private function resolve(string $class): ?object {
+		try {
+			return $this->container->get($class);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Filinq Flow: an operation could not be registered',
+				['operation' => $class, 'exception' => $e->getMessage()]
+			);
+
+			return null;
+		}
+	}//end resolve()
 }//end class

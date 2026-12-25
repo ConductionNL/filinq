@@ -131,6 +131,78 @@ class SpreadsheetCodec {
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function applyCellEdits(string $packageBytes, string $extension, array $edits): array {
+		self::assertEditCount(edits: $edits);
+
+		$codec = $this->requireCodec(extension: $extension);
+		$xml = $this->io->readPart(packageBytes: $packageBytes, part: $codec->valuePart());
+		$existing = $this->indexByCell(cells: $this->readCells(packageBytes: $packageBytes, extension: $extension));
+
+		$written = $this->writeEdits(codec: $codec, sheet: ['xml' => $xml, 'edits' => $edits, 'existing' => $existing]);
+		$applied = $written['applied'];
+
+		$stale = $this->staleDependents(existing: $existing, written: $applied);
+
+		return [
+			'bytes' => $this->io->writePart(packageBytes: $packageBytes, part: $codec->valuePart(), xml: $written['xml']),
+			'applied' => $applied,
+			'staleDependents' => $stale,
+			'erroredDependents' => $this->erroredDependents(existing: $existing, stale: $stale),
+		];
+	}//end applyCellEdits()
+
+	/**
+	 * Write every edit into the value part, in order.
+	 *
+	 * @param SpreadsheetFamilyCodec                              $codec The format's codec.
+	 * @param array{xml: string, edits: array, existing: array} $sheet The value part XML, the edits and the cells indexed by address.
+	 *
+	 * @return array{xml: string, applied: array<int, string>} The new XML and the written addresses.
+	 *
+	 * @throws RuntimeException When an edit is refused.
+	 */
+	private function writeEdits(SpreadsheetFamilyCodec $codec, array $sheet): array {
+		$xml     = $sheet['xml'];
+		$applied = [];
+		foreach ($sheet['edits'] as $position => $edit) {
+			$cell = $this->editedCell(edit: $edit, at: ['position' => (int)$position, 'existing' => $sheet['existing']]);
+			$xml = $codec->writeCell(xml: $xml, cell: $cell, value: (string)($edit['value'] ?? ''));
+			$applied[] = $cell;
+		}
+
+		return ['xml' => $xml, 'applied' => $applied];
+	}//end writeEdits()
+
+	/**
+	 * The normalised address an edit writes, once its formula intent is checked.
+	 *
+	 * @param array                                   $edit The edit.
+	 * @param array{position: int, existing: array} $at   The edit's position (for the message) and the cells indexed by address.
+	 *
+	 * @return string The cell address.
+	 *
+	 * @throws RuntimeException When the address is missing or the cell holds a formula without intent.
+	 */
+	private function editedCell(array $edit, array $at): string {
+		$cell = $this->normaliseAddress(address: (string)($edit['cell'] ?? ''));
+		if ($cell === '') {
+			throw new RuntimeException(sprintf('Edit %d: a cell address is required.', ($at['position'] + 1)));
+		}
+
+		$this->assertFormulaIntent(cell: $cell, edit: $edit, existing: $at['existing'], position: $at['position']);
+
+		return $cell;
+	}//end editedCell()
+
+	/**
+	 * Refuse an empty call, and a call over the per-call cell limit rather than truncating it.
+	 *
+	 * @param array $edits The edits of one call.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When there are none or too many.
+	 */
+	private static function assertEditCount(array $edits): void {
 		if ($edits === []) {
 			throw new RuntimeException('At least one cell edit is required.');
 		}
@@ -146,32 +218,7 @@ class SpreadsheetCodec {
 			);
 		}
 
-		$codec = $this->requireCodec(extension: $extension);
-		$xml = $this->io->readPart(packageBytes: $packageBytes, part: $codec->valuePart());
-		$existing = $this->indexByCell(cells: $this->readCells(packageBytes: $packageBytes, extension: $extension));
-
-		$applied = [];
-		foreach ($edits as $position => $edit) {
-			$cell = $this->normaliseAddress(address: (string)($edit['cell'] ?? ''));
-			if ($cell === '') {
-				throw new RuntimeException(sprintf('Edit %d: a cell address is required.', ((int)$position + 1)));
-			}
-
-			$this->assertFormulaIntent(cell: $cell, edit: $edit, existing: $existing, position: (int)$position);
-
-			$xml = $codec->writeCell(xml: $xml, cell: $cell, value: (string)($edit['value'] ?? ''));
-			$applied[] = $cell;
-		}//end foreach
-
-		$stale = $this->staleDependents(existing: $existing, written: $applied);
-
-		return [
-			'bytes' => $this->io->writePart(packageBytes: $packageBytes, part: $codec->valuePart(), xml: $xml),
-			'applied' => $applied,
-			'staleDependents' => $stale,
-			'erroredDependents' => $this->erroredDependents(existing: $existing, stale: $stale),
-		];
-	}//end applyCellEdits()
+	}//end assertEditCount()
 
 	/**
 	 * The codec for an extension, or null.
@@ -231,25 +278,33 @@ class SpreadsheetCodec {
 	 */
 	private function assertFormulaIntent(string $cell, array $edit, array $existing, int $position): void {
 		$formula = ($existing[$cell]['formula'] ?? null);
-		if ($formula === null) {
+		if ($formula === null || ($edit['replaceFormula'] ?? false) === true) {
 			return;
 		}
 
-		if (($edit['replaceFormula'] ?? false) === true) {
-			return;
-		}
+		throw $this->formulaRefusal(position: $position, held: ['cell' => $cell, 'formula' => (string)$formula]);
+	}//end assertFormulaIntent()
 
-		throw new RuntimeException(
+	/**
+	 * The refusal for writing a literal over a formula without saying so.
+	 *
+	 * @param int                                 $position The edit's position.
+	 * @param array{cell: string, formula: string} $held     The cell address and the formula the cell holds.
+	 *
+	 * @return RuntimeException The refusal.
+	 */
+	private function formulaRefusal(int $position, array $held): RuntimeException {
+		return new RuntimeException(
 			sprintf(
 				'Edit %d: %s holds the formula `%s`. Writing a literal would destroy it. '
 				. 'Set `replaceFormula: true` ON THIS EDIT if that is what you mean — the flag is '
 				. 'per cell, so it cannot be granted once and carried across a bulk write.',
 				($position + 1),
-				$cell,
-				$formula
+				$held['cell'],
+				$held['formula']
 			)
 		);
-	}//end assertFormulaIntent()
+	}//end formulaRefusal()
 
 	/**
 	 * Cells whose cached value is now stale because a cell they reference changed.
@@ -275,17 +330,33 @@ class SpreadsheetCodec {
 				continue;
 			}
 
-			foreach ($written as $target) {
-				$bare = $this->bareRef(cell: $target);
-				if (preg_match('/(?<![A-Z0-9$])' . preg_quote($bare, '/') . '(?![0-9])/i', $cell['formula']) === 1) {
-					$stale[] = $address;
-					break;
-				}
+			if ($this->mentionsAny(formula: $cell['formula'], targets: $written) === true) {
+				$stale[] = $address;
 			}
 		}
 
 		return $stale;
 	}//end staleDependents()
+
+	/**
+	 * Whether a formula refers to any of the written cells.
+	 *
+	 * @param string        $formula The formula text.
+	 * @param array<string> $targets The written cell addresses.
+	 *
+	 * @return bool True when one of them appears in the formula.
+	 */
+	private function mentionsAny(string $formula, array $targets): bool {
+		foreach ($targets as $target) {
+			$bare = $this->bareRef(cell: $target);
+			if (preg_match('/(?<![A-Z0-9$])' . preg_quote($bare, '/') . '(?![0-9])/i', $formula) === 1) {
+				return true;
+			}
+		}
+
+		return false;
+
+	}//end mentionsAny()
 
 	/**
 	 * Dependents whose cached value is a spreadsheet ERROR.

@@ -52,6 +52,7 @@ namespace OCA\Filinq\Service\Editing;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use OCP\Files\Node;
 use OCP\IAppConfig;
 use RuntimeException;
 use Throwable;
@@ -217,12 +218,7 @@ class EditSessionService {
 		$packageBytes = $this->writer->readBytes(file: $file);
 		$read = ($listing->read)($packageBytes, $file->getExtension());
 
-		$items = $read['items'];
-		$total = count($items);
-		$truncated = ($total > self::MAX_BLOCKS);
-		if ($truncated === true) {
-			$items = array_slice($items, 0, self::MAX_BLOCKS);
-		}
+		[$items, $total, $truncated] = $this->bounded(items: $read['items']);
 
 		return ([
 			'fileId' => $file->getId(),
@@ -239,6 +235,23 @@ class EditSessionService {
 			'editable' => ($file->isUpdateable() === true),
 		] + $read['extra']);
 	}//end openListing()
+
+	/**
+	 * Cap a listing at the block limit.
+	 *
+	 * @param array $items The full item list.
+	 *
+	 * @return array{0: array, 1: int, 2: bool} The kept items, the full count and whether it was cut.
+	 */
+	private function bounded(array $items): array {
+		$total = count($items);
+		$truncated = ($total > self::MAX_BLOCKS);
+		if ($truncated === true) {
+			$items = array_slice($items, 0, self::MAX_BLOCKS);
+		}
+
+		return [$items, $total, $truncated];
+	}//end bounded()
 
 	/**
 	 * The spreadsheet codec's kind: ods and xlsx.
@@ -339,22 +352,8 @@ class EditSessionService {
 	public function editSpreadsheetForAgent(AgentFileRequest $request, array $edits): array {
 		$stale = ['staleDependents' => [], 'erroredDependents' => []];
 		$result = $this->runWrite(
-			request: new AgentFileRequest(
-				uid: $request->uid,
-				fileId: $request->fileId,
-				version: $request->version,
-				kind: $this->spreadsheetKind()
-			),
-			transform: function (string $bytes, string $extension) use ($edits, &$stale): array {
-				$applied = $this->codecs->spreadsheet->applyCellEdits(
-					packageBytes: $bytes,
-					extension: $extension,
-					edits: $edits
-				);
-				$stale = ['staleDependents' => $applied['staleDependents'], 'erroredDependents' => $applied['erroredDependents']];
-
-				return $applied;
-			}
+			request: $this->spreadsheetRequest(request: $request),
+			transform: $this->spreadsheetTransform(edits: $edits, stale: $stale)
 		);
 
 		// ⚠️ Surfaced on the RESULT, not merely logged. A dependent cell whose
@@ -366,6 +365,43 @@ class EditSessionService {
 
 		return $result;
 	}//end editSpreadsheetForAgent()
+
+	/**
+	 * The same request, retargeted at the configured spreadsheet kind.
+	 *
+	 * @param AgentFileRequest $request The caller's request.
+	 *
+	 * @return AgentFileRequest The request for a spreadsheet write.
+	 */
+	private function spreadsheetRequest(AgentFileRequest $request): AgentFileRequest {
+		return new AgentFileRequest(
+			uid: $request->uid,
+			fileId: $request->fileId,
+			version: $request->version,
+			kind: $this->spreadsheetKind()
+		);
+	}//end spreadsheetRequest()
+
+	/**
+	 * The write transform that applies the cell edits and records stale dependents.
+	 *
+	 * @param array $edits Each `{cell, value, replaceFormula?}`.
+	 * @param array $stale Receives the stale and errored dependents, by reference.
+	 *
+	 * @return callable The transform handed to runWrite().
+	 */
+	private function spreadsheetTransform(array $edits, array &$stale): callable {
+		return function (string $bytes, string $extension) use ($edits, &$stale): array {
+			$applied = $this->codecs->spreadsheet->applyCellEdits(
+				packageBytes: $bytes,
+				extension: $extension,
+				edits: $edits
+			);
+			$stale = ['staleDependents' => $applied['staleDependents'], 'erroredDependents' => $applied['erroredDependents']];
+
+			return $applied;
+		};
+	}//end spreadsheetTransform()
 
 	/**
 	 * Read a presentation's shapes for an agent.
@@ -584,15 +620,7 @@ class EditSessionService {
 	 * @throws RuntimeException When the requested mode is not a mode.
 	 */
 	private function resolveMode(?string $requested): string {
-		$ceiling = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			self::CONFIG_OUTPUT_MODE,
-			self::MODE_IN_PLACE
-		);
-
-		if ($ceiling !== self::MODE_IN_PLACE) {
-			$ceiling = self::MODE_SIBLING;
-		}
+		$ceiling = $this->modeCeiling();
 
 		if ($requested === null || $requested === '') {
 			return $ceiling;
@@ -612,6 +640,25 @@ class EditSessionService {
 
 		return $requested;
 	}//end resolveMode()
+
+	/**
+	 * The configured output mode ceiling: in place, or sibling for anything else.
+	 *
+	 * @return string The ceiling.
+	 */
+	private function modeCeiling(): string {
+		$ceiling = $this->appConfig->getValueString(
+			AppIdentity::APP_ID,
+			self::CONFIG_OUTPUT_MODE,
+			self::MODE_IN_PLACE
+		);
+
+		if ($ceiling !== self::MODE_IN_PLACE) {
+			return self::MODE_SIBLING;
+		}
+
+		return $ceiling;
+	}//end modeCeiling()
 
 	/**
 	 * Apply the standing refusals.
@@ -663,12 +710,7 @@ class EditSessionService {
 			throw new RuntimeException('No acting user; document tools require a signed-in user.');
 		}
 
-		try {
-			$node = $this->rootFolder->getUserFolder($request->uid)->getFirstNodeById($fileId);
-		} catch (Throwable $e) {
-			throw new RuntimeException('Could not open file ' . $fileId . ': ' . $e->getMessage(), 0, $e);
-		}
-
+		$node = $this->nodeOf(uid: $request->uid, fileId: $fileId);
 		if (($node instanceof File) === false) {
 			throw new RuntimeException('File ' . $fileId . ' was not found in your files.');
 		}
@@ -677,6 +719,24 @@ class EditSessionService {
 
 		return $node;
 	}//end resolveFile()
+
+	/**
+	 * The node a user's file id names, or null when it names nothing in their files.
+	 *
+	 * @param string $uid    The acting user.
+	 * @param int    $fileId The file id.
+	 *
+	 * @return Node|null The node.
+	 *
+	 * @throws RuntimeException When the user's files cannot be opened.
+	 */
+	private function nodeOf(string $uid, int $fileId): ?Node {
+		try {
+			return $this->rootFolder->getUserFolder($uid)->getFirstNodeById($fileId);
+		} catch (Throwable $e) {
+			throw new RuntimeException('Could not open file ' . $fileId . ': ' . $e->getMessage(), 0, $e);
+		}
+	}//end nodeOf()
 
 	/**
 	 * Refuse a file the calling codec does not edit, naming the formats it does.
@@ -695,12 +755,9 @@ class EditSessionService {
 		// format" and told to convert itself — advice that would have destroyed
 		// the very cells the caller asked to edit.
 		$accepts = ($kind->supports ?? fn (string $extension): bool => $this->codecs->text->supports(extension: $extension));
-		$supported = ($kind->formats ?? '');
-		if ($supported === '') {
-			$supported = implode(', ', $this->codecs->text->supportedExtensions());
-		}
-
 		if ($accepts($file->getExtension()) === false) {
+			$supported = $this->supportedFormats(kind: $kind);
+
 			throw new RuntimeException(
 				sprintf(
 					'"%s" is not an editable document format. Editable formats are: %s. '
@@ -712,4 +769,20 @@ class EditSessionService {
 		}
 
 	}//end refuseUneditableFormat()
+
+	/**
+	 * The formats a codec edits, as a list for a refusal.
+	 *
+	 * @param DocumentKind|null $kind The codec kind, null for the text codec.
+	 *
+	 * @return string The comma-separated extensions.
+	 */
+	private function supportedFormats(?DocumentKind $kind): string {
+		$supported = ($kind->formats ?? '');
+		if ($supported === '') {
+			$supported = implode(', ', $this->codecs->text->supportedExtensions());
+		}
+
+		return $supported;
+	}//end supportedFormats()
 }//end class

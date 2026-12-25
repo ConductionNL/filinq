@@ -91,20 +91,40 @@ class CaseSystemFileStatusController extends Controller {
 
 		$ids = array_values(array_unique(array_filter(array_map('intval', explode(',', $fileIds)))));
 		if (count($ids) > self::MAX_FILE_IDS) {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Ask about at most %s documents at a time.', [self::MAX_FILE_IDS])],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->tooManyIds();
 		}
 
-		$readable = array_values(
+		return new JSONResponse(data: ['delivered' => $this->deliveries->deliveredFileIds(fileIds: $this->readableIds(ids: $ids))]);
+
+	}//end index()
+
+	/**
+	 * The 400 answer for a request that names too many documents.
+	 *
+	 * @return JSONResponse
+	 */
+	private function tooManyIds(): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => $this->l10n->t('Ask about at most %s documents at a time.', [self::MAX_FILE_IDS])],
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+
+	}//end tooManyIds()
+
+	/**
+	 * Keep the file ids the caller can read.
+	 *
+	 * @param int[] $ids Requested file ids.
+	 *
+	 * @return int[]
+	 */
+	private function readableIds(array $ids): array {
+		return array_values(
 			array_filter(
 				$ids,
 				fn (int $id): bool => $this->access->verifyFileAccess(fileId: $id) === null
 			)
 		);
 
-		return new JSONResponse(data: ['delivered' => $this->deliveries->deliveredFileIds(fileIds: $readable)]);
-
-	}//end index()
+	}//end readableIds()
 }//end class

@@ -99,12 +99,7 @@ class ConformanceService implements ConformanceServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-2.3
 	 */
 	public function checkFile(File $file, string $trigger): array {
-		try {
-			$bytes = (string) $file->getContent();
-		} catch (Throwable $e) {
-			throw new VeraPdfException(reason: VeraPdfException::REASON_FAILED, message: 'The document could not be read.', previous: $e);
-		}
-
+		$bytes   = $this->contentOf(file: $file);
 		$verdict = $this->veraPdf->validateBytes(bytes: $bytes);
 
 		return $this->reports->save(
@@ -121,6 +116,23 @@ class ConformanceService implements ConformanceServiceInterface {
 		);
 
 	}//end checkFile()
+
+	/**
+	 * The bytes of a file.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return string The content.
+	 *
+	 * @throws VeraPdfException When the file cannot be read.
+	 */
+	private function contentOf(File $file): string {
+		try {
+			return (string) $file->getContent();
+		} catch (Throwable $e) {
+			throw new VeraPdfException(reason: VeraPdfException::REASON_FAILED, message: 'The document could not be read.', previous: $e);
+		}
+	}//end contentOf()
 
 	/**
 	 * Check the PDF/A-3 bytes a conversion made, before they are returned.
@@ -147,6 +159,20 @@ class ConformanceService implements ConformanceServiceInterface {
 			],
 			verdict: $verdict
 		);
+
+		return $this->keep(report: $report, sourceFileId: $sourceFileId);
+
+	}//end checkConversion()
+
+	/**
+	 * Store a conversion report on its source file, when there is one.
+	 *
+	 * @param array<string, mixed> $report       The report.
+	 * @param int|null             $sourceFileId The file converted, when there is one.
+	 *
+	 * @return array<string, mixed> The report, with `stored` saying whether it was kept.
+	 */
+	private function keep(array $report, ?int $sourceFileId): array {
 		if ($sourceFileId === null || $sourceFileId <= 0) {
 			return $report + ['stored' => false];
 		}
@@ -158,7 +184,7 @@ class ConformanceService implements ConformanceServiceInterface {
 			return $report + ['stored' => false];
 		}
 
-	}//end checkConversion()
+	}//end keep()
 
 	/**
 	 * The reports stored for a file, keyed by subject.
@@ -187,13 +213,7 @@ class ConformanceService implements ConformanceServiceInterface {
 	 */
 	private function report(array $check, array $verdict): array {
 		return [
-			'fileId' => $check['fileId'],
-			'subject' => $check['subject'],
-			'flavour' => (string) $verdict['flavour'],
-			'compliant' => (bool) $verdict['compliant'],
-			'failedRuleCount' => (int) $verdict['failedRuleCount'],
-			'failedRules' => array_values((array) $verdict['failedRules']),
-			'fontsNotEmbedded' => array_values((array) $verdict['fontsNotEmbedded']),
+			...self::checkedAndVerdict(check: $check, verdict: $verdict),
 			'guidance' => $check['guidance'],
 			'validatorVersion' => (string) $verdict['validatorVersion'],
 			'validatedAt' => $this->time->getDateTime()->format(DateTimeInterface::ATOM),
@@ -203,4 +223,25 @@ class ConformanceService implements ConformanceServiceInterface {
 		];
 
 	}//end report()
+
+	/**
+	 * The report's leading fields: the file and subject checked, then the verdict's findings, typed.
+	 *
+	 * @param array{fileId: int, subject: string, trigger: string, guidance: string, bytes: string} $check   The check.
+	 * @param array<string, mixed>                                                               $verdict The verdict.
+	 *
+	 * @return array<string, mixed> The leading report fields, in report order.
+	 */
+	private static function checkedAndVerdict(array $check, array $verdict): array {
+		return [
+			'fileId' => $check['fileId'],
+			'subject' => $check['subject'],
+			'flavour' => (string) $verdict['flavour'],
+			'compliant' => (bool) $verdict['compliant'],
+			'failedRuleCount' => (int) $verdict['failedRuleCount'],
+			'failedRules' => array_values((array) $verdict['failedRules']),
+			'fontsNotEmbedded' => array_values((array) $verdict['fontsNotEmbedded']),
+		];
+
+	}//end checkedAndVerdict()
 }//end class

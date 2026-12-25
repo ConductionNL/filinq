@@ -99,4 +99,19 @@ final class ActingUserTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $acting->run(userId: '', operation: static fn (): int => 2));
 		$this->assertSame(expected: [], actual: $active);
 	}//end testWithoutAKnownUserTheSessionIsLeftAlone()
+
+	/**
+	 * Work for nobody never asks the user manager for a user.
+	 *
+	 * @return void
+	 */
+	public function testNobodyIsNeverLookedUp(): void {
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->expects($this->never())->method('get');
+		$active = [];
+		$acting = new ActingUser(users: $users, session: $this->session(active: $active, before: null));
+
+		$this->assertSame(expected: 3, actual: $acting->run(userId: '', operation: static fn (): int => 3));
+		$this->assertSame(expected: [], actual: $active);
+	}//end testNobodyIsNeverLookedUp()
 }//end class

@@ -38,6 +38,18 @@ use RuntimeException;
 class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param OdsCellRunSplitter $splitter Cuts a repeated cell element around the written column.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly OdsCellRunSplitter $splitter = new OdsCellRunSplitter(),
+	) {
+	}//end __construct()
+
+	/**
 	 * A named sheet: [whole, attributes, name, body]. The name must be followed by
 	 * whitespace, so `table:table-row` and its kin never match.
 	 */
@@ -85,6 +97,8 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface hands every codec the package; ODF keeps its text inline.
+	 *
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function readCells(string $xml, string $packageBytes): array {
@@ -92,27 +106,59 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 
 		preg_match_all(self::SHEET_PATTERN, $xml, $tables, PREG_SET_ORDER);
 		foreach ($tables as $table) {
-			$sheet = $table[2];
-			preg_match_all(self::ROW_PATTERN, $table[3], $rows, PREG_SET_ORDER);
-
-			$rowNumber = 0;
-			foreach ($rows as $row) {
-				$repeat = $this->repeatCount(attributes: $row[1], axis: 'rows');
-				for ($i = 0; $i < $repeat; $i++) {
-					$rowNumber++;
-					$found = $this->rowCells(sheet: $sheet, rowNumber: $rowNumber, row: $row[2]);
-					if ($found === []) {
-						$rowNumber += ($repeat - $i - 1);
-						break;
-					}
-
-					array_push($cells, ...$found);
-				}
-			}
-		}//end foreach
+			array_push($cells, ...$this->sheetCells(sheet: $table[2], body: $table[3]));
+		}
 
 		return $cells;
 	}//end readCells()
+
+	/**
+	 * The populated cells of one sheet.
+	 *
+	 * @param string $sheet The sheet name.
+	 * @param string $body  The sheet's inner markup.
+	 *
+	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
+	 */
+	private function sheetCells(string $sheet, string $body): array {
+		preg_match_all(self::ROW_PATTERN, $body, $rows, PREG_SET_ORDER);
+
+		$cells = [];
+		$rowNumber = 0;
+		foreach ($rows as $row) {
+			array_push($cells, ...$this->repeatedRowCells(at: ['sheet' => $sheet, 'row' => $row], rowNumber: $rowNumber));
+		}
+
+		return $cells;
+	}//end sheetCells()
+
+	/**
+	 * The populated cells of one row element, once for every row it stands for.
+	 *
+	 * An empty repeated row ends the run: its remaining repeats are skipped in one step.
+	 *
+	 * @param array{sheet: string, row: array<int, string>} $at        The sheet name and the row match: [whole, attributes, cells].
+	 * @param int                                          $rowNumber The running row number, advanced by this call.
+	 *
+	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
+	 */
+	private function repeatedRowCells(array $at, int &$rowNumber): array {
+		$row = $at['row'];
+		$cells = [];
+		$repeat = $this->repeatCount(attributes: $row[1], axis: 'rows');
+		for ($i = 0; $i < $repeat; $i++) {
+			$rowNumber++;
+			$found = $this->rowCells(sheet: $at['sheet'], rowNumber: $rowNumber, row: $row[2]);
+			if ($found === []) {
+				$rowNumber += ($repeat - $i - 1);
+				break;
+			}
+
+			array_push($cells, ...$found);
+		}
+
+		return $cells;
+	}//end repeatedRowCells()
 
 	/**
 	 * The populated cells of one row.
@@ -129,32 +175,48 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
 	 */
 	private function rowCells(string $sheet, int $rowNumber, string $row): array {
-		$cells = [];
-		$column = 0;
 		preg_match_all('/<table:table-cell\\b([^>]*?)(?:\\/>|>(.*?)<\\/table:table-cell>)/s', $row, $found, PREG_SET_ORDER);
 
+		$cells = [];
+		$column = 0;
 		foreach ($found as $match) {
-			$attributes = $match[1];
-			$repeat = $this->repeatCount(attributes: $attributes);
-			$text = $this->cellText(body: ($match[2] ?? ''));
-			$formula = $this->cellFormula(attributes: $attributes);
-
-			for ($i = 0; $i < $repeat; $i++) {
-				$column++;
-				if ($text === '' && $formula === null) {
-					continue;
-				}
-
-				$cells[] = [
-					'cell' => $sheet . '!' . $this->columnName(index: $column) . $rowNumber,
-					'value' => html_entity_decode($text, ENT_QUOTES | ENT_HTML5),
-					'formula' => $formula,
-				];
-			}
-		}//end foreach
+			$run = [
+				'repeat' => $this->repeatCount(attributes: $match[1]),
+				'text' => $this->cellText(body: ($match[2] ?? '')),
+				'formula' => $this->cellFormula(attributes: $match[1]),
+			];
+			array_push($cells, ...$this->runCells(at: ['sheet' => $sheet, 'rowNumber' => $rowNumber, 'firstColumn' => ($column + 1)], run: $run));
+			$column += $run['repeat'];
+		}
 
 		return $cells;
 	}//end rowCells()
+
+	/**
+	 * The populated cells one cell element stands for; an empty run yields none.
+	 *
+	 * @param array{sheet: string, rowNumber: int, firstColumn: int} $at  The sheet name, the 1-based row number and the 1-based column the run starts
+	 *                                                                    at.
+	 * @param array{repeat: int, text: string, formula: string|null} $run The cell element: repeat count, text, formula.
+	 *
+	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
+	 */
+	private function runCells(array $at, array $run): array {
+		if ($run['text'] === '' && $run['formula'] === null) {
+			return [];
+		}
+
+		$cells = [];
+		for ($i = 0; $i < $run['repeat']; $i++) {
+			$cells[] = [
+				'cell' => $at['sheet'] . '!' . $this->columnName(index: ($at['firstColumn'] + $i)) . $at['rowNumber'],
+				'value' => html_entity_decode($run['text'], ENT_QUOTES | ENT_HTML5),
+				'formula' => $run['formula'],
+			];
+		}
+
+		return $cells;
+	}//end runCells()
 
 	/**
 	 * How many columns one cell element, or how many rows one row element, stands for.
@@ -216,13 +278,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function writeCell(string $xml, string $cell, string $value): string {
-		$write = [
-			'target' => $this->normaliseAddress(address: $cell),
-			'value' => htmlspecialchars($value, ENT_QUOTES | ENT_XML1),
-			'rewritten' => false,
-		];
-		$write['targetRow'] = (int)preg_replace('/^.*?(\d*)$/', '$1', $write['target']);
-		$write['targetSheet'] = (string)substr($write['target'], 0, (int)strrpos($write['target'], '!'));
+		$write = $this->newWrite(cell: $cell, value: $value);
 
 		$xml = preg_replace_callback(
 			self::SHEET_PATTERN,
@@ -240,6 +296,28 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 
 		return (string)$xml;
 	}//end writeCell()
+
+	/**
+	 * The write in progress for one cell: target, value, and the cursor.
+	 *
+	 * @param string $cell The address.
+	 * @param string $value The literal.
+	 *
+	 * @return array<string, mixed> The write.
+	 *
+	 * @spec exclude Helper behind writeCell.
+	 */
+	private function newWrite(string $cell, string $value): array {
+		$target = $this->normaliseAddress(address: $cell);
+
+		return [
+			'target' => $target,
+			'value' => htmlspecialchars($value, ENT_QUOTES | ENT_XML1),
+			'rewritten' => false,
+			'targetRow' => (int)preg_replace('/^.*?(\\d*)$/', '$1', $target),
+			'targetSheet' => (string)substr($target, 0, (int)strrpos($target, '!')),
+		];
+	}//end newWrite()
 
 	/**
 	 * Rewrite one sheet, numbering its rows from 1.
@@ -282,9 +360,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 		$write['row'] = $first;
 
 		if ($repeat === 1 || $write['sheet'] !== $write['targetSheet'] || $offset < 0 || $offset >= $repeat) {
-			$rewritten = $this->writeIntoRowCells(row: $row, write: $write);
-			$write['row'] = ($first + $repeat - 1);
-			return $rewritten;
+			return $this->writeWholeRow(row: $row, write: $write);
 		}
 
 		$write['row'] = $write['targetRow'];
@@ -294,6 +370,22 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 
 		return $this->rowRun(row: $row, count: $offset) . $rewritten . $this->rowRun(row: $row, count: ($repeat - $offset - 1));
 	}//end writeIntoRow()
+
+	/**
+	 * Rewrite a row element that does not hold the target row, then move the counter past it.
+	 *
+	 * @param array<int, string>   $row   The row match: [whole, attributes, cells].
+	 * @param array<string, mixed> $write The write in progress, with `row` at the first row the element stands for.
+	 *
+	 * @return string The rewritten row.
+	 */
+	private function writeWholeRow(array $row, array &$write): string {
+		$last = ($write['row'] + $this->repeatCount(attributes: $row[1], axis: 'rows') - 1);
+		$rewritten = $this->writeIntoRowCells(row: $row, write: $write);
+		$write['row'] = $last;
+
+		return $rewritten;
+	}//end writeWholeRow()
 
 	/**
 	 * Rewrite the cells of one row, counting its columns from 1.
@@ -360,11 +452,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 */
 	private function writeIntoCell(array $match, array &$write): string {
 		$attributes = $match[1];
-		$repeat = 1;
-		if (preg_match('/table:number-columns-repeated="(\d+)"/', $attributes, $r) === 1) {
-			$repeat = max(1, (int)$r[1]);
-		}
-
+		$repeat = $this->repeatCount(attributes: $attributes, axis: 'columns');
 		$start = ($write['column'] + 1);
 		$write['column'] += $repeat;
 
@@ -378,60 +466,11 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 			// column silently rewrites every column it stood for.
 			$write['rewritten'] = true;
 
-			return $this->splitOdsRepeat(attributes: $attributes, repeat: $repeat, offset: $i, value: $write['value']);
+			return $this->splitter->split(attributes: $attributes, run: ['repeat' => $repeat, 'offset' => $i, 'value' => $write['value']]);
 		}
 
 		return $match[0];
 	}//end writeIntoCell()
-
-	/**
-	 * Replace one column of a repeated ODS cell, preserving the others.
-	 *
-	 * @param string $attributes The original cell attributes.
-	 * @param int $repeat How many columns the element stood for.
-	 * @param int $offset Which of them is being written.
-	 * @param string $value The escaped literal.
-	 *
-	 * @return string The replacement markup.
-	 */
-	private function splitOdsRepeat(string $attributes, int $repeat, int $offset, string $value): string {
-		$blank = preg_replace('/\s*table:formula="[^"]*"/', '', $attributes);
-		$blank = preg_replace('/\s*table:number-columns-repeated="\d+"/', '', $blank);
-
-		$written = sprintf(
-			'<table:table-cell office:value-type="string"><text:p>%s</text:p></table:table-cell>',
-			$value
-		);
-
-		$before = '';
-		if ($offset > 0) {
-			$before = $this->repeatedBlank(attributes: $blank, count: $offset);
-		}
-
-		$after = '';
-		if (($repeat - $offset - 1) > 0) {
-			$after = $this->repeatedBlank(attributes: $blank, count: ($repeat - $offset - 1));
-		}
-
-		return $before . $written . $after;
-	}//end splitOdsRepeat()
-
-	/**
-	 * A run of untouched cells preserving the original attributes.
-	 *
-	 * @param string $attributes The cell attributes.
-	 * @param int $count How many columns.
-	 *
-	 * @return string The markup.
-	 */
-	private function repeatedBlank(string $attributes, int $count): string {
-		$repeat = '';
-		if ($count > 1) {
-			$repeat = sprintf(' table:number-columns-repeated="%d"', $count);
-		}
-
-		return sprintf('<table:table-cell%s%s/>', rtrim($attributes), $repeat);
-	}//end repeatedBlank()
 
 	/**
 	 * The spreadsheet column name for a 1-based index.

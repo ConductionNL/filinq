@@ -111,29 +111,8 @@ class DisclosureDecisionContextBuilder {
 			$documents = [];
 		}
 
-		$seen = [];
-		$built = [];
-		foreach ($documents as $position => $document) {
-			$label = 'Document ' . ($position + 1);
-			if (is_array($document) === false) {
-				$problems[] = $label . ' is not an object.';
-				continue;
-			}
-
-			$number = trim((string)($document['inventoryNumber'] ?? ''));
-			if ($number !== '') {
-				$label = 'Document ' . $number;
-				if (isset($seen[$number]) === true) {
-					$problems[] = 'Inventory number ' . $number . ' is used by more than one document.';
-				}
-
-				$seen[$number] = true;
-			}
-
-			[$document, $documentProblems] = $this->document(label: $label, document: $document, allowRetiredGrounds: $allowRetiredGrounds);
-			$problems = array_merge($problems, $documentProblems);
-			$built[] = $document;
-		}//end foreach
+		[$built, $documentProblems] = $this->documents(documents: $documents, allowRetiredGrounds: $allowRetiredGrounds);
+		$problems = array_merge($problems, $documentProblems);
 
 		if ($problems !== []) {
 			throw new DisclosureDecisionContractException(problems: array_values(array_unique($problems)));
@@ -145,6 +124,85 @@ class DisclosureDecisionContextBuilder {
 	}//end build()
 
 	/**
+	 * Every document checked, its grounds resolved, and inventory numbers checked for reuse.
+	 *
+	 * @param array<int, mixed> $documents           The decision's documents.
+	 * @param bool              $allowRetiredGrounds Whether a retired ground may be cited.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, string>} The documents and their problems.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Passed through to document(); see build().
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-woo-request-workflow/specs/woo-request-workflow/spec.md#requirement-the-woo-decision-data-contract-is-checked-before-anything-is-rendered-req-ddwrw-010
+	 */
+	private function documents(array $documents, bool $allowRetiredGrounds): array {
+		$built = [];
+		$problems = [];
+		foreach ($documents as $position => $document) {
+			if (is_array($document) === false) {
+				$problems[] = 'Document ' . ($position + 1) . ' is not an object.';
+				continue;
+			}
+
+			$label = self::labelOf(position: $position, document: $document);
+			[$document, $documentProblems] = $this->document(label: $label, document: $document, allowRetiredGrounds: $allowRetiredGrounds);
+			$problems = array_merge($problems, self::reuseProblems(document: $document, earlier: $built), $documentProblems);
+			$built[] = $document;
+		}
+
+		return [$built, $problems];
+	}//end documents()
+
+	/**
+	 * How the problems name a document: by its inventory number, else by its position.
+	 *
+	 * @param int                  $position The document's position, from 0.
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return string
+	 */
+	private static function labelOf(int $position, array $document): string {
+		$number = self::inventoryNumber(document: $document);
+		if ($number === '') {
+			return 'Document ' . ($position + 1);
+		}
+
+		return 'Document ' . $number;
+
+	}//end labelOf()
+
+	/**
+	 * The problem when an earlier document already carries this document's inventory number.
+	 *
+	 * @param array<string, mixed>             $document The document.
+	 * @param array<int, array<string, mixed>> $earlier  The documents checked before it.
+	 *
+	 * @return array<int, string> No problem, or the one.
+	 */
+	private static function reuseProblems(array $document, array $earlier): array {
+		$number = self::inventoryNumber(document: $document);
+		$used = array_map(static fn (array $other): string => self::inventoryNumber(document: $other), $earlier);
+		if ($number === '' || in_array($number, $used, true) === false) {
+			return [];
+		}
+
+		return ['Inventory number ' . $number . ' is used by more than one document.'];
+
+	}//end reuseProblems()
+
+	/**
+	 * A document's inventory number, trimmed; empty when it has none.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return string
+	 */
+	private static function inventoryNumber(array $document): string {
+		return trim((string)($document['inventoryNumber'] ?? ''));
+
+	}//end inventoryNumber()
+
+	/**
 	 * The problems with the decision's own keys.
 	 *
 	 * @param array<string, mixed> $decision The decision.
@@ -152,13 +210,7 @@ class DisclosureDecisionContextBuilder {
 	 * @return array<int, string> The problems.
 	 */
 	private static function topLevelProblems(array $decision): array {
-		$problems = [];
-		foreach (self::TEXT_KEYS as $key) {
-			if (is_string($decision[$key] ?? null) === false || trim($decision[$key]) === '') {
-				$problems[] = $key . ' is missing.';
-			}
-		}
-
+		$problems = self::textProblems(decision: $decision);
 		foreach (self::DATE_KEYS as $key) {
 			if (self::isDate(value: ($decision[$key] ?? null)) === false) {
 				$problems[] = $key . ' is missing or is not a date.';
@@ -171,6 +223,25 @@ class DisclosureDecisionContextBuilder {
 
 		return $problems;
 	}//end topLevelProblems()
+
+	/**
+	 * The text keys of the decision that are missing or blank.
+	 *
+	 * @param array<string, mixed> $decision The decision.
+	 *
+	 * @return array<int, string> The problems.
+	 */
+	private static function textProblems(array $decision): array {
+		$problems = [];
+		foreach (self::TEXT_KEYS as $key) {
+			if (is_string($decision[$key] ?? null) === false || trim($decision[$key]) === '') {
+				$problems[] = $key . ' is missing.';
+			}
+		}
+
+		return $problems;
+
+	}//end textProblems()
 
 	/**
 	 * One document checked, its grounds resolved.
@@ -204,28 +275,82 @@ class DisclosureDecisionContextBuilder {
 			$problems[] = $label . ' is assessed ' . $assessment . ' but cites no ground.';
 		}
 
-		$document['grounds'] = [];
-		foreach ($codes as $code) {
-			$ground = $this->grounds->byCode(code: $code);
-			if ($ground === null) {
-				$problems[] = $label . ' cites ground ' . $code . ', which is not in the list of refusal grounds.';
-				continue;
-			}
-
-			if (($ground['status'] ?? 'active') !== 'active' && $allowRetiredGrounds === false) {
-				$problems[] = $label . ' cites ground ' . $code . ', which is retired; set allowRetiredGrounds to redraft an old decision.';
-				continue;
-			}
-
-			$document['grounds'][] = [
-				'code' => $code,
-				'article' => (string)($ground['article'] ?? ''),
-				'label' => (string)($ground['label'] ?? ''),
-			];
-		}
+		[$document['grounds'], $groundProblems] = $this->resolvedGrounds(codes: $codes, allowRetiredGrounds: $allowRetiredGrounds);
+		$problems = array_merge($problems, self::labelled(label: $label, problems: $groundProblems));
 
 		return [$document, $problems];
 	}//end document()
+
+	/**
+	 * Problems prefixed with the document's label.
+	 *
+	 * @param string             $label    How the problems name the document.
+	 * @param array<int, string> $problems The problems without the label.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function labelled(string $label, array $problems): array {
+		return array_map(static fn (string $problem): string => $label . ' ' . $problem, $problems);
+
+	}//end labelled()
+
+	/**
+	 * The cited grounds resolved to code, article and label; an unknown or retired one is a problem.
+	 *
+	 * @param array<int, string> $codes               The cited ground codes.
+	 * @param bool               $allowRetiredGrounds Whether a retired ground may be cited.
+	 *
+	 * @return array{0: array<int, array{code: string, article: string, label: string}>, 1: array<int, string>} Grounds, unlabelled problems.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Passed through from build(); see there.
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-woo-request-workflow/specs/woo-request-workflow/spec.md#requirement-grounds-are-printed-by-label-and-article-never-as-a-bare-code-req-ddwrw-011
+	 */
+	private function resolvedGrounds(array $codes, bool $allowRetiredGrounds): array {
+		$grounds  = [];
+		$problems = [];
+		foreach ($codes as $code) {
+			$ground = $this->resolvedGround(code: $code, allowRetiredGrounds: $allowRetiredGrounds);
+			if (is_string($ground) === true) {
+				$problems[] = $ground;
+				continue;
+			}
+
+			$grounds[] = $ground;
+		}
+
+		return [$grounds, $problems];
+	}//end resolvedGrounds()
+
+	/**
+	 * One cited ground resolved to code, article and label, or the problem with it.
+	 *
+	 * @param string $code                The cited ground code.
+	 * @param bool   $allowRetiredGrounds Whether a retired ground may be cited.
+	 *
+	 * @return array{code: string, article: string, label: string}|string The ground, or the problem without the document's label.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Passed through from build(); see there.
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-woo-request-workflow/specs/woo-request-workflow/spec.md#requirement-grounds-are-printed-by-label-and-article-never-as-a-bare-code-req-ddwrw-011
+	 */
+	private function resolvedGround(string $code, bool $allowRetiredGrounds): array|string {
+		$ground = $this->grounds->byCode(code: $code);
+		if ($ground === null) {
+			return 'cites ground ' . $code . ', which is not in the list of refusal grounds.';
+		}
+
+		if (($ground['status'] ?? 'active') !== 'active' && $allowRetiredGrounds === false) {
+			return 'cites ground ' . $code . ', which is retired; set allowRetiredGrounds to redraft an old decision.';
+		}
+
+		return [
+			'code' => $code,
+			'article' => (string)($ground['article'] ?? ''),
+			'label' => (string)($ground['label'] ?? ''),
+		];
+
+	}//end resolvedGround()
 
 	/**
 	 * Whether a value is a date (`Y-m-d`, optionally with a time).

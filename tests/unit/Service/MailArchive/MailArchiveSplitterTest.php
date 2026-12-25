@@ -154,6 +154,8 @@ class MailArchiveSplitterTest extends TestCase {
 		$this->assertTrue($unit['done']);
 		$this->assertCount(5, $unit['messages']);
 		$this->assertSame('mailbox-jansen', $unit['messages'][0]['folder']);
+		$this->assertSame(5, $unit['cursor']['ordinal']);
+		$this->assertSame(filesize($this->mbox()), $unit['cursor']['offset']);
 		$this->assertSame('mailbox-jansen-000003.eml', $unit['messages'][2]['name']);
 		$this->assertSame("Message-ID: <m1@example.org>\nSubject: Bericht 1\n\nTekst 1\n", $unit['messages'][0]['raw']);
 		$this->assertSame(
@@ -329,6 +331,19 @@ class MailArchiveSplitterTest extends TestCase {
 		$this->splitter()->next(['format' => 'zip', 'path' => $this->dir . '/missing.zip'], new MailArchiveRead('x', 5));
 
 	}//end testAnUnreadableArchiveIsRefused()
+
+	/**
+	 * A ZIP with no entries starts with the end-of-archive signature and is still a ZIP.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyZipIsRecognisedByItsEndSignature(): void {
+		$path = $this->dir . '/empty.dat';
+		file_put_contents($path, "PK\x05\x06" . str_repeat("\x00", 18));
+
+		$this->assertSame('zip', $this->splitter()->detectFormat($path, 'leeg.dat'));
+
+	}//end testAnEmptyZipIsRecognisedByItsEndSignature()
 
 	/**
 	 * An empty file named .mbox is an (empty) MBOX.

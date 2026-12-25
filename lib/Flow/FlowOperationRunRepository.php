@@ -88,30 +88,8 @@ class FlowOperationRunRepository {
 	public function save(array $run): array {
 		$uuid = (string) ($run['uuid'] ?? '');
 		unset($run['uuid']);
-		$targetUuid = null;
-		if ($uuid !== '') {
-			$targetUuid = $uuid;
-		}
 
-		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $run,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepositoryInterface::REGISTER, schema: self::SCHEMA),
-					uuid: $targetUuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'Could not store the Flow operation run: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
-		}
-
-		$fields = $this->storedFields(row: $stored);
+		$fields = $this->storedFields(row: $this->storeRun(run: $run, uuid: $uuid));
 		if ($fields === []) {
 			// A store that answers nothing usable still stored what we sent.
 			$fields = $run;
@@ -124,6 +102,55 @@ class FlowOperationRunRepository {
 		return $fields;
 
 	}//end save()
+
+	/**
+	 * Hand one run to OpenRegister, as an update when it has a uuid.
+	 *
+	 * @param array<string, mixed> $run  The run fields, without uuid.
+	 * @param string               $uuid The run uuid, or '' for a new run.
+	 *
+	 * @return mixed What OpenRegister answered.
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the write.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function storeRun(array $run, string $uuid): mixed {
+		try {
+			return $this->objectResolver->resolve()->saveObject(
+				object: $run,
+				options: $this->saveOptions(uuid: $uuid),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$message = 'Could not store the Flow operation run: ' . $e->getMessage();
+			throw new RuntimeException(message: $message, code: 0, previous: $e);
+		}
+
+	}//end storeRun()
+
+	/**
+	 * The save options for one run: the runs schema, and the uuid to update when there is one.
+	 *
+	 * @param string $uuid The run uuid, or '' for a new run.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function saveOptions(string $uuid): ObjectSaveOptions {
+		$targetUuid = null;
+		if ($uuid !== '') {
+			$targetUuid = $uuid;
+		}
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: IntakeRepositoryInterface::REGISTER, schema: self::SCHEMA),
+			uuid: $targetUuid
+		);
+
+	}//end saveOptions()
 
 	/**
 	 * Whether a run of this operation on this file is already queued or running.
@@ -184,12 +211,27 @@ class FlowOperationRunRepository {
 	 * @throws RuntimeException When the store cannot be read.
 	 */
 	private function search(array $filters): array {
+		$runs = [];
+		foreach ($this->fetchRows(filters: $filters) as $result) {
+			$runs[] = $this->storedFields(row: $result);
+		}
+
+		return $runs;
+
+	}//end search()
+
+	/**
+	 * The raw rows the store holds for the filters.
+	 *
+	 * @param array<string, mixed> $filters The filters.
+	 *
+	 * @return array<int|string, mixed> The rows.
+	 *
+	 * @throws RuntimeException When the store cannot be read.
+	 */
+	private function fetchRows(array $filters): array {
 		try {
-			$results = $this->objectResolver->slugSearch(_rbac: false, _multitenancy: false)->search(
-				register: IntakeRepositoryInterface::REGISTER,
-				schema: self::SCHEMA,
-				filters: $filters
-			);
+			$results = $this->searchRuns(filters: $filters);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'The Flow operation runs could not be read: ' . $e->getMessage(),
@@ -198,12 +240,23 @@ class FlowOperationRunRepository {
 			);
 		}
 
-		$runs = [];
-		foreach ((array) $results as $result) {
-			$runs[] = $this->storedFields(row: $result);
-		}
+		return (array) $results;
 
-		return $runs;
+	}//end fetchRows()
 
-	}//end search()
+	/**
+	 * Search the run schema with the given filters, unscoped.
+	 *
+	 * @param array<string, mixed> $filters The filters.
+	 *
+	 * @return mixed The raw search result.
+	 */
+	private function searchRuns(array $filters): mixed {
+		return $this->objectResolver->slugSearch(_rbac: false, _multitenancy: false)->search(
+			register: IntakeRepositoryInterface::REGISTER,
+			schema: self::SCHEMA,
+			filters: $filters
+		);
+
+	}//end searchRuns()
 }//end class

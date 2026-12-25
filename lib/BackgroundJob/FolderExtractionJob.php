@@ -90,26 +90,25 @@ class FolderExtractionJob extends QueuedJob {
 			return;
 		}
 
-		$batch = $this->stateService->getBatch($batchId);
-		if ($batch === null) {
-			$this->logger->error('FolderExtractionJob: batch not found', ['batchId' => $batchId]);
+		if ($this->startExtracting(batchId: $batchId) === false) {
 			return;
 		}
 
-		if (($batch['background'] ?? false) === true) {
-			return;
-		}
+		$outcome = $this->drainUnits(batchId: $batchId);
+		$this->logger->info('FolderExtractionJob completed', ['batchId' => $batchId, 'batchStatus' => $outcome['batchStatus']]);
 
-		$status = (string)($batch['status'] ?? '');
-		if (in_array($status, ['uploading', 'uploaded', 'extracting'], true) === false) {
-			return;
-		}
+	}//end run()
 
-		if ($status !== 'extracting') {
-			$batch['status'] = 'extracting';
-			$this->stateService->updateBatch($batchId, $batch);
-		}
-
+	/**
+	 * Run work units until the batch stops extracting or nothing is left to process.
+	 *
+	 * @param string $batchId The batch id.
+	 *
+	 * @return array The last unit's outcome.
+	 *
+	 * @spec exclude Helper of run(); the behaviour is specified there.
+	 */
+	private function drainUnits(string $batchId): array {
 		// Unit after unit, so the per-file writes and the cancel check of the
 		// work unit apply; each unit processes at least one file, so the loop
 		// ends once nothing is queued.
@@ -117,10 +116,54 @@ class FolderExtractionJob extends QueuedJob {
 			$outcome = $this->workUnit->run(batchId: $batchId, maxFiles: self::FILES_PER_UNIT, maxSeconds: 0);
 		} while ($outcome['batchStatus'] === 'extracting' && $outcome['processed'] > 0);
 
-		$this->logger->info(
-			'FolderExtractionJob completed',
-			['batchId' => $batchId, 'batchStatus' => $outcome['batchStatus']]
-		);
+		return $outcome;
+	}//end drainUnits()
 
-	}//end run()
+	/**
+	 * Move the batch into extraction, or say it is not one this job extracts.
+	 *
+	 * @param string $batchId The batch id, not empty.
+	 *
+	 * @return bool True when the batch is now extracting and the units may run.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+	 */
+	private function startExtracting(string $batchId): bool {
+		$batch = $this->stateService->getBatch($batchId);
+		if ($batch === null) {
+			$this->logger->error('FolderExtractionJob: batch not found', ['batchId' => $batchId]);
+			return false;
+		}
+
+		if ($this->isExtractable(batch: $batch) === false) {
+			return false;
+		}
+
+		if (($batch['status'] ?? '') !== 'extracting') {
+			$batch['status'] = 'extracting';
+			$this->stateService->updateBatch($batchId, $batch);
+		}
+
+		return true;
+
+	}//end startExtracting()
+
+	/**
+	 * Whether this job extracts the batch: a foreground batch still uploading or extracting.
+	 *
+	 * @param array<string, mixed> $batch The batch.
+	 *
+	 * @return bool True when the job extracts it.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+	 */
+	private function isExtractable(array $batch): bool {
+		if (($batch['background'] ?? false) === true) {
+			return false;
+		}
+
+		$status = (string)($batch['status'] ?? '');
+		return in_array($status, ['uploading', 'uploaded', 'extracting'], true);
+
+	}//end isExtractable()
 }//end class

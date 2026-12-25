@@ -102,36 +102,62 @@ class ArchivalChecks {
 	private function reportFindings(array $report, string $conformance, string $fonts): array {
 		$findings = [];
 		if ($report['compliant'] === false && $conformance !== DocumentValidationService::SEVERITY_OFF) {
-			$findings[] = $this->finding(
-				checkId: DocumentValidationService::CHECK_PDFA_CONFORMANCE,
-				detail: [
-					'severity' => $conformance,
-					'message' => 'The PDF does not meet PDF/A-{flavour}: {failedRuleCount} rules fail, such as {rules}.',
-					'params' => [
-						'flavour' => (string) $report['flavour'],
-						'failedRuleCount' => (int) $report['failedRuleCount'],
-						'rules' => implode(', ', array_column(array_slice((array) $report['failedRules'], 0, self::RULES_NAMED), 'ruleId')),
-					],
-					'guidance' => (string) $report['guidance'],
-				]
-			);
+			$findings[] = $this->conformanceFinding(report: $report, severity: $conformance);
 		}
 
 		if ($report['fontsNotEmbedded'] !== [] && $fonts !== DocumentValidationService::SEVERITY_OFF) {
-			$findings[] = $this->finding(
-				checkId: DocumentValidationService::CHECK_PDFA_FONTS,
-				detail: [
-					'severity' => $fonts,
-					'message' => 'Fonts used but not embedded: {fonts}. An e-depot rejects this PDF.',
-					'params' => ['fonts' => implode(', ', (array) $report['fontsNotEmbedded'])],
-					'guidance' => (string) $report['guidance'],
-				]
-			);
+			$findings[] = $this->fontFinding(report: $report, severity: $fonts);
 		}
 
 		return $findings;
 
 	}//end reportFindings()
+
+	/**
+	 * The finding for a PDF that does not meet its PDF/A level.
+	 *
+	 * @param array<string, mixed> $report   The conformance report.
+	 * @param string               $severity The severity of the conformance check.
+	 *
+	 * @return array<string, mixed> The finding.
+	 */
+	private function conformanceFinding(array $report, string $severity): array {
+		return $this->finding(
+			checkId: DocumentValidationService::CHECK_PDFA_CONFORMANCE,
+			detail: [
+				'severity' => $severity,
+				'message' => 'The PDF does not meet PDF/A-{flavour}: {failedRuleCount} rules fail, such as {rules}.',
+				'params' => [
+					'flavour' => (string) $report['flavour'],
+					'failedRuleCount' => (int) $report['failedRuleCount'],
+					'rules' => implode(', ', array_column(array_slice((array) $report['failedRules'], 0, self::RULES_NAMED), 'ruleId')),
+				],
+				'guidance' => (string) $report['guidance'],
+			]
+		);
+
+	}//end conformanceFinding()
+
+	/**
+	 * The finding for fonts that are used but not embedded.
+	 *
+	 * @param array<string, mixed> $report   The conformance report.
+	 * @param string               $severity The severity of the font check.
+	 *
+	 * @return array<string, mixed> The finding.
+	 */
+	private function fontFinding(array $report, string $severity): array {
+		return $this->finding(
+			checkId: DocumentValidationService::CHECK_PDFA_FONTS,
+			detail: [
+				'severity' => $severity,
+				'message' => 'Fonts used but not embedded: {fonts}. An e-depot rejects this PDF.',
+				'params' => ['fonts' => implode(', ', (array) $report['fontsNotEmbedded'])],
+				'guidance' => (string) $report['guidance'],
+			]
+		);
+
+	}//end fontFinding()
 
 	/**
 	 * The "not checked" finding.

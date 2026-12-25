@@ -65,6 +65,20 @@ class OfficeSourceGuardTest extends TestCase {
 	}//end assertRefused()
 
 	/**
+	 * Inspecting a package leaves no temporary file behind, whether it is accepted or refused.
+	 *
+	 * @return void
+	 */
+	public function testInspectingLeavesNoTemporaryFileBehind(): void {
+		$before = glob(sys_get_temp_dir().'/filinq-office-*') ?: [];
+
+		$this->guard->inspect(fileName: 'brief.docx', bytes: OfficeFixtures::bareDocx(), maxBytes: OfficeSourceGuard::DEFAULT_MAX_BYTES);
+		$this->assertRefused(OfficeSourceRefusedException::REASON_MACRO, 'brief.docx', OfficeFixtures::bareDocx(extra: ['word/vbaProject.bin' => 'x']));
+
+		$this->assertSame($before, glob(sys_get_temp_dir().'/filinq-office-*') ?: []);
+	}//end testInspectingLeavesNoTemporaryFileBehind()
+
+	/**
 	 * A DOCX and an ODT are accepted and named by kind, whatever the extension's case.
 	 *
 	 * @return void

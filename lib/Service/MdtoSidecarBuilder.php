@@ -168,9 +168,39 @@ final class MdtoSidecarBuilder {
 		$this->writer->optionalText(parent: $object, name: 'taal', content: (self::textOf(value: ($supplement['taal'] ?? null)) ?? 'nl'));
 		$this->addAppraisal(parent: $object, retention: $retention);
 
+		$this->addReferences(parent: $object, input: $input);
+		$this->addArchiefvormer(parent: $object, input: $input);
+		$this->addParties(parent: $object, supplement: $supplement);
+		$this->addRestrictions(parent: $object, supplement: $supplement);
+
+	}//end addInformatieobject()
+
+	/**
+	 * The references to the object's parts and to its file representations.
+	 *
+	 * @param DOMElement       $parent The informatieobject.
+	 * @param MdtoSidecarInput $input  The input.
+	 *
+	 * @return void
+	 */
+	private function addReferences(DOMElement $parent, MdtoSidecarInput $input): void {
+		$this->addMemberReferences(parent: $parent, input: $input);
+		$this->addFileReferences(parent: $parent, input: $input);
+
+	}//end addReferences()
+
+	/**
+	 * The references to the object's parts.
+	 *
+	 * @param DOMElement       $parent The informatieobject.
+	 * @param MdtoSidecarInput $input  The input.
+	 *
+	 * @return void
+	 */
+	private function addMemberReferences(DOMElement $parent, MdtoSidecarInput $input): void {
 		foreach ($input->members as $member) {
 			$this->writer->verwijzing(
-				parent: $object,
+				parent: $parent,
 				name: 'bevatOnderdeel',
 				naam: (string) (self::textOf(value: ($member['title'] ?? ($member['naam'] ?? null))) ?? ''),
 				kenmerk: (string) ($member['uuid'] ?? ''),
@@ -178,9 +208,20 @@ final class MdtoSidecarBuilder {
 			);
 		}
 
+	}//end addMemberReferences()
+
+	/**
+	 * The references to the object's file representations.
+	 *
+	 * @param DOMElement       $parent The informatieobject.
+	 * @param MdtoSidecarInput $input  The input.
+	 *
+	 * @return void
+	 */
+	private function addFileReferences(DOMElement $parent, MdtoSidecarInput $input): void {
 		foreach ($input->files as $file) {
 			$this->writer->verwijzing(
-				parent: $object,
+				parent: $parent,
 				name: 'heeftRepresentatie',
 				naam: (string) $file['name'],
 				kenmerk: strtolower((string) $file['checksum']),
@@ -188,11 +229,7 @@ final class MdtoSidecarBuilder {
 			);
 		}
 
-		$this->addArchiefvormer(parent: $object, input: $input);
-		$this->addParties(parent: $object, supplement: $supplement);
-		$this->addRestrictions(parent: $object, supplement: $supplement);
-
-	}//end addInformatieobject()
+	}//end addFileReferences()
 
 	/**
 	 * The coverage in time, when the supplement holds a start date.
@@ -304,14 +341,7 @@ final class MdtoSidecarBuilder {
 	 * @return void
 	 */
 	private function addRestrictions(DOMElement $parent, array $supplement): void {
-		$confirmed = array_values(
-			array_filter(
-				(array) ($supplement['beperkingGebruik'] ?? []),
-				static fn (mixed $entry): bool => is_array($entry) === true
-					&& ($entry['proposed'] ?? false) !== true
-					&& self::textOf(value: ($entry['type'] ?? null)) !== null
-			)
-		);
+		$confirmed = self::confirmedRestrictions(supplement: $supplement);
 		if ($confirmed === []) {
 			$element = $this->writer->element(parent: $parent, name: 'beperkingGebruik');
 			$this->writer->begrip(parent: $element, name: 'beperkingGebruikType', label: self::RESTRICTION_UNRECORDED, list: 'BeperkingGebruikTypeLijst');
@@ -319,21 +349,53 @@ final class MdtoSidecarBuilder {
 		}
 
 		foreach ($confirmed as $entry) {
-			$element = $this->writer->element(parent: $parent, name: 'beperkingGebruik');
-			$this->writer->begrip(parent: $element, name: 'beperkingGebruikType', label: (string) $entry['type'], list: 'BeperkingGebruikTypeLijst');
-			$described = array_filter([self::textOf(value: ($entry['grondslag'] ?? null)), self::textOf(value: ($entry['omschrijving'] ?? null))]);
-			if ($described !== []) {
-				$this->writer->text(parent: $element, name: 'beperkingGebruikNadereBeschrijving', content: implode(' — ', $described));
-			}
-
-			$until = self::textOf(value: ($entry['einddatum'] ?? null));
-			if ($until !== null) {
-				$term = $this->writer->element(parent: $element, name: 'beperkingGebruikTermijn');
-				$this->writer->text(parent: $term, name: 'termijnEinddatum', content: $until);
-			}
+			$this->addRestriction(parent: $parent, entry: $entry);
 		}
 
 	}//end addRestrictions()
+
+	/**
+	 * The supplement's restrictions that are confirmed (not proposed) and carry a type.
+	 *
+	 * @param array<string, mixed> $supplement The supplement.
+	 *
+	 * @return list<array<string, mixed>> The confirmed restrictions.
+	 */
+	private static function confirmedRestrictions(array $supplement): array {
+		return array_values(
+			array_filter(
+				(array) ($supplement['beperkingGebruik'] ?? []),
+				static fn (mixed $entry): bool => is_array($entry) === true
+					&& ($entry['proposed'] ?? false) !== true
+					&& self::textOf(value: ($entry['type'] ?? null)) !== null
+			)
+		);
+
+	}//end confirmedRestrictions()
+
+	/**
+	 * One beperkingGebruik: its type, the grounds and description, and its end date.
+	 *
+	 * @param DOMElement           $parent The informatieobject.
+	 * @param array<string, mixed> $entry  One confirmed restriction.
+	 *
+	 * @return void
+	 */
+	private function addRestriction(DOMElement $parent, array $entry): void {
+		$element = $this->writer->element(parent: $parent, name: 'beperkingGebruik');
+		$this->writer->begrip(parent: $element, name: 'beperkingGebruikType', label: (string) $entry['type'], list: 'BeperkingGebruikTypeLijst');
+		$described = array_filter([self::textOf(value: ($entry['grondslag'] ?? null)), self::textOf(value: ($entry['omschrijving'] ?? null))]);
+		if ($described !== []) {
+			$this->writer->text(parent: $element, name: 'beperkingGebruikNadereBeschrijving', content: implode(' — ', $described));
+		}
+
+		$until = self::textOf(value: ($entry['einddatum'] ?? null));
+		if ($until !== null) {
+			$term = $this->writer->element(parent: $element, name: 'beperkingGebruikTermijn');
+			$this->writer->text(parent: $term, name: 'termijnEinddatum', content: $until);
+		}
+
+	}//end addRestriction()
 
 	/**
 	 * One bestand: identificatie by checksum, name, size, format, checksum and what it represents.

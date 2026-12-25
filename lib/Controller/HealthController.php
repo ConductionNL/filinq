@@ -121,16 +121,7 @@ class HealthController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(): JSONResponse {
-		$body = $this->engineBody();
-		if ($body === null) {
-			$body = [
-				'status' => 'degraded',
-				'version' => $this->config->getAppValue(AppIdentity::APP_ID, 'installed_version', ''),
-				'checks' => ['openregister' => 'unavailable'],
-				'cors' => false,
-				'httpStatus' => Http::STATUS_OK,
-			];
-		}
+		$body = ($this->engineBody() ?? $this->degradedBody());
 
 		$response = new JSONResponse(
 			[
@@ -149,6 +140,22 @@ class HealthController extends Controller {
 
 		return $response;
 	}//end index()
+
+	/**
+	 * The body answered while the AppHost engine is unavailable (openregister absent or disabled).
+	 *
+	 * @return array{status: string, version: string, checks: array<string, mixed>, cors: bool, httpStatus: int} The degraded body.
+	 */
+	private function degradedBody(): array {
+		return [
+			'status' => 'degraded',
+			'version' => $this->config->getAppValue(AppIdentity::APP_ID, 'installed_version', ''),
+			'checks' => ['openregister' => 'unavailable'],
+			'cors' => false,
+			'httpStatus' => Http::STATUS_OK,
+		];
+
+	}//end degradedBody()
 
 	/**
 	 * Run the AppHost observability engine and collect its result.

@@ -143,13 +143,6 @@ class GuardedWriter {
 	public function runSession(string $uid, File $file, callable $transform, string $version, string $mode): array {
 		$lock = new LockContext($file, ILock::TYPE_APP, AppIdentity::APP_ID);
 		$held = $this->acquire(lock: $lock, file: $file);
-		$warnings = [];
-
-		if ($held === false) {
-			$warnings[] = 'No file-lock provider is available on this instance, so a concurrent '
-				. 'editing session could not be excluded. The version check still applies.';
-		}
-
 		try {
 			// The transform is a parameter rather than a fixed call so that a
 			// metadata write gets the IDENTICAL lock, version-recheck, tag-then-write
@@ -169,27 +162,11 @@ class GuardedWriter {
 			// this check compare equal on a document that changed underneath
 			// the caller, and CI caught it doing exactly that. See
 			// versionOf() above for the measurement.
-			$current = $this->versionOf(packageBytes: $bytes);
-			if ($current !== $version) {
-				throw new RuntimeException(
-					'This document changed since you read it, so it was not edited. '
-					. 'Read it again and re-apply your changes to the current text.'
-				);
-			}
+			$this->assertUnchanged(bytes: $bytes, version: $version);
 
 			$written = $this->write(uid: $uid, target: $this->targetFor(file: $file, mode: $mode), bytes: $edited['bytes'], lock: $lock);
 
-			return ([
-				'fileId' => $written['fileId'],
-				'name' => $written['name'],
-				'path' => $written['path'],
-				'outputMode' => $mode,
-				'appliedAnchors' => ($edited['applied'] ?? []),
-				'metadataWritten' => ($edited['written'] ?? []),
-				'version' => $written['version'],
-				'agentAuthoredTag' => AgentArtefactMarker::TAG_NAME,
-				'warnings' => $warnings,
-			]);
+			return $this->outcome(done: compact('written', 'edited'), session: ['mode' => $mode, 'warnings' => $this->lockWarnings(held: $held)]);
 		} finally {
 			if ($held === true) {
 				$this->release(lock: $lock);
@@ -197,6 +174,69 @@ class GuardedWriter {
 		}//end try
 
 	}//end runSession()
+
+	/**
+	 * The warnings for a session, given whether a lock could be taken.
+	 *
+	 * @param bool $held Whether the lock is held.
+	 *
+	 * @return array<int, string> The warnings.
+	 */
+	private function lockWarnings(bool $held): array {
+		if ($held === true) {
+			return [];
+		}
+
+		return [
+			'No file-lock provider is available on this instance, so a concurrent '
+			. 'editing session could not be excluded. The version check still applies.',
+		];
+	}//end lockWarnings()
+
+	/**
+	 * The outcome handed back to the caller.
+	 *
+	 * @param array{written: array<string, mixed>, edited: array<string, mixed>} $done    What write() and the transform returned.
+	 * @param array{mode: string, warnings: array<int, string>}                   $session The resolved output mode and the session warnings.
+	 *
+	 * @return array<string, mixed> The outcome.
+	 */
+	private function outcome(array $done, array $session): array {
+		$written = $done['written'];
+		$edited  = $done['edited'];
+
+		return [
+			'fileId' => $written['fileId'],
+			'name' => $written['name'],
+			'path' => $written['path'],
+			'outputMode' => $session['mode'],
+			'appliedAnchors' => ($edited['applied'] ?? []),
+			'metadataWritten' => ($edited['written'] ?? []),
+			'version' => $written['version'],
+			'agentAuthoredTag' => AgentArtefactMarker::TAG_NAME,
+			'warnings' => $session['warnings'],
+		];
+	}//end outcome()
+
+	/**
+	 * Refuse the write when the bytes just read are not the version the caller read.
+	 *
+	 * @param string $bytes   The package bytes this session just read.
+	 * @param string $version The version the caller read.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the document changed since the caller read it.
+	 */
+	private function assertUnchanged(string $bytes, string $version): void {
+		if ($this->versionOf(packageBytes: $bytes) !== $version) {
+			throw new RuntimeException(
+				'This document changed since you read it, so it was not edited. '
+				. 'Read it again and re-apply your changes to the current text.'
+			);
+		}
+
+	}//end assertUnchanged()
 
 	/**
 	 * Write the edited bytes, marking the artefact before it becomes visible.
@@ -215,19 +255,7 @@ class GuardedWriter {
 	 * @throws RuntimeException When marking or writing fails.
 	 */
 	private function write(string $uid, File $target, string $bytes, LockContext $lock): array {
-		$added = $this->marker->mark(fileId: $target->getId());
-
-		try {
-			$this->lockManager->runInScope($lock, static function () use ($target, $bytes): void {
-				$target->putContent($bytes);
-			});
-		} catch (Throwable $e) {
-			if ($added === true) {
-				$this->marker->unmark(fileId: $target->getId());
-			}
-
-			throw new RuntimeException('Could not save the edited document: ' . $e->getMessage(), 0, $e);
-		}
+		$this->putMarked(target: $target, put: ['bytes' => $bytes, 'lock' => $lock]);
 
 		return [
 			'fileId' => $target->getId(),
@@ -242,6 +270,33 @@ class GuardedWriter {
 		];
 
 	}//end write()
+
+	/**
+	 * Mark the target, then put the bytes under the held lock; roll the mark back when that fails.
+	 *
+	 * @param File                                 $target The file to write.
+	 * @param array{bytes: string, lock: LockContext} $put    The edited package bytes and the held lock, so our own write is not refused by it.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function putMarked(File $target, array $put): void {
+		$added = $this->marker->mark(fileId: $target->getId());
+		$bytes = $put['bytes'];
+
+		try {
+			$this->lockManager->runInScope($put['lock'], static function () use ($target, $bytes): void {
+				$target->putContent($bytes);
+			});
+		} catch (Throwable $e) {
+			if ($added === true) {
+				$this->marker->unmark(fileId: $target->getId());
+			}
+
+			throw new RuntimeException('Could not save the edited document: ' . $e->getMessage(), 0, $e);
+		}
+	}//end putMarked()
 
 	/**
 	 * The file an edit is written into: the source itself, or a new sibling.
@@ -308,20 +363,7 @@ class GuardedWriter {
 		} catch (OwnerLockedException $e) {
 			// Deliberately no polling, queueing, retry or lock stealing. Taking a
 			// lock we did not create is a data-loss primitive.
-			$holder = $e->getLock()->getOwner();
-			if ($holder === '') {
-				$holder = 'someone else';
-			}
-
-			throw new RuntimeException(
-				sprintf(
-					'"%s" is currently open for editing by %s, so it was not changed. Try again once it is closed.',
-					$file->getName(),
-					$holder
-				),
-				0,
-				$e
-			);
+			throw $this->heldBySomeoneElse(held: $e, file: $file);
 		} catch (NoLockProviderException) {
 			return false;
 		} catch (Throwable $e) {
@@ -331,6 +373,31 @@ class GuardedWriter {
 		}//end try
 
 	}//end acquire()
+
+	/**
+	 * The refusal for a file another owner has locked.
+	 *
+	 * @param OwnerLockedException $held The lock exception.
+	 * @param File                 $file The file being locked, for the message.
+	 *
+	 * @return RuntimeException The refusal, wrapping the lock exception.
+	 */
+	private function heldBySomeoneElse(OwnerLockedException $held, File $file): RuntimeException {
+		$holder = $held->getLock()->getOwner();
+		if ($holder === '') {
+			$holder = 'someone else';
+		}
+
+		return new RuntimeException(
+			sprintf(
+				'"%s" is currently open for editing by %s, so it was not changed. Try again once it is closed.',
+				$file->getName(),
+				$holder
+			),
+			0,
+			$held
+		);
+	}//end heldBySomeoneElse()
 
 	/**
 	 * Release the lock, never masking the outcome the caller is already reporting.

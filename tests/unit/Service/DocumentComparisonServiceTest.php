@@ -760,12 +760,14 @@ class DocumentComparisonServiceTest extends TestCase {
 	 */
 	public function testVersionsDisabledYields422(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(false);
+		$this->container->expects($this->never())->method('get');
 		$this->wireFiles([1 => $this->file(1, 'a'), 2 => $this->file(2, 'b')]);
 
 		$e = $this->refusal($this->service(), ['fileId' => 1, 'versionTimestamp' => 5], ['fileId' => 2]);
 
 		$this->assertSame(422, $e->getStatusCode());
 		$this->assertSame('versions-unavailable', $e->getReason());
+		$this->assertSame('files_versions disabled', $e->getMessage());
 
 	}//end testVersionsDisabledYields422()
 

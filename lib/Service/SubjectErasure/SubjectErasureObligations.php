@@ -85,45 +85,89 @@ class SubjectErasureObligations {
 		$held = $this->heldFiles();
 		$documents = [];
 		foreach ($located as $file) {
-			$fileId = (int) $file['fileId'];
-			$node = $this->file(fileId: $fileId);
-			$document = [
-				'id' => (string) $fileId,
-				'name' => '',
-				'occurrences' => (int) $file['occurrences'],
-				'values' => $file['values'],
-				'finalVersion' => false,
-				'unreadable' => '',
-			];
-
-			$document['legal_hold'] = $this->holdOn(held: $held, fileId: $fileId);
-			$record = $this->records->forFile(node: $node);
-			$document['legal_hold'] = $this->joined(first: $document['legal_hold'], second: $record['legal_hold']);
-			$document['retention'] = $record['retention'];
-
-			if ($node === null) {
-				$document['unreadable'] = 'The file no longer exists.';
-				$documents[] = $document;
-				continue;
-			}
-
-			$document['name'] = $node->getName();
-			$document['unreadable'] = $this->unreadableReason(node: $node);
-			if ($document['unreadable'] === '') {
-				$final = $this->isFinal(fileId: $fileId);
-				if ($final === null) {
-					$document['unreadable'] = 'The finalisation record of this document could not be read.';
-				}
-
-				$document['finalVersion'] = ($final === true);
-			}
-
-			$documents[] = $document;
-		}//end foreach
+			$documents[] = $this->assessFile(file: $file, held: $held);
+		}
 
 		return $documents;
 
 	}//end assess()
+
+	/**
+	 * The assessment of a located file before the file itself is read.
+	 *
+	 * @param array<string, mixed> $file The located file: fileId, occurrences, values.
+	 *
+	 * @return array<string, mixed> The document with no name, not final and readable.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.1
+	 */
+	private function blankDocument(array $file): array {
+		return [
+			'id' => (string) (int) $file['fileId'],
+			'name' => '',
+			'occurrences' => (int) $file['occurrences'],
+			'values' => $file['values'],
+			'finalVersion' => false,
+			'unreadable' => '',
+		];
+
+	}//end blankDocument()
+
+	/**
+	 * The document shape for one located file.
+	 *
+	 * @param array{fileId: int, occurrences: int, values: array<int, string>} $file The located file.
+	 * @param array<int, array<int, string>>|null                                $held The held files (null: hold register unreadable).
+	 *
+	 * @return array<string, mixed> The file's id, name, occurrences, values, finalVersion, unreadable, legal_hold and retention.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.1
+	 */
+	private function assessFile(array $file, ?array $held): array {
+		$fileId = (int) $file['fileId'];
+		$node = $this->file(fileId: $fileId);
+		$document = $this->blankDocument(file: $file);
+
+		$document['legal_hold'] = $this->holdOn(held: $held, fileId: $fileId);
+		$record = $this->records->forFile(node: $node);
+		$document['legal_hold'] = $this->joined(first: $document['legal_hold'], second: $record['legal_hold']);
+		$document['retention'] = $record['retention'];
+
+		if ($node === null) {
+			$document['unreadable'] = 'The file no longer exists.';
+			return $document;
+		}
+
+		$document['name'] = $node->getName();
+
+		return array_merge($document, $this->readability(node: $node, fileId: $fileId));
+
+	}//end assessFile()
+
+	/**
+	 * Whether a found file can be read and whether its final version is registered.
+	 *
+	 * @param File $node   The file.
+	 * @param int  $fileId The file's id.
+	 *
+	 * @return array{unreadable: string, finalVersion: bool} The reason it is unreadable ('' when readable) and the final flag.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.1
+	 */
+	private function readability(File $node, int $fileId): array {
+		$unreadable = $this->unreadableReason(node: $node);
+		if ($unreadable !== '') {
+			return ['unreadable' => $unreadable, 'finalVersion' => false];
+		}
+
+		$final = $this->isFinal(fileId: $fileId);
+		$unreadable = '';
+		if ($final === null) {
+			$unreadable = 'The finalisation record of this document could not be read.';
+		}
+
+		return ['unreadable' => $unreadable, 'finalVersion' => ($final === true)];
+	}//end readability()
 
 	/**
 	 * Two standings as one, false when neither stands.
@@ -213,30 +257,57 @@ class SubjectErasureObligations {
 	 * @return array<int, array<int, string>>|null The held files.
 	 */
 	private function heldFiles(): ?array {
-		try {
-			$cases = $this->holdCases->search(filters: ['status' => 'active']);
-		} catch (Throwable) {
+		$cases = $this->activeCases();
+		if ($cases === null) {
 			return null;
 		}
 
 		$held = [];
 		foreach ($cases as $case) {
-			$name = (string) ($case['name'] ?? $case['uuid']);
-			foreach ((array) ($case['fanOut'] ?? []) as $entry) {
-				$fileIds = $this->entryFileIds(entry: (array) $entry);
-				if ($fileIds === null) {
-					return null;
-				}
-
-				foreach ($fileIds as $fileId) {
-					$held[$fileId][] = $name;
-				}
+			if ($this->addHeld(held: $held, case: $case) === false) {
+				return null;
 			}
 		}
 
 		return $held;
 
 	}//end heldFiles()
+
+	/**
+	 * The active hold cases; null when the hold register cannot be read.
+	 *
+	 * @return array<int, array<string, mixed>>|null The cases.
+	 */
+	private function activeCases(): ?array {
+		try {
+			return $this->holdCases->search(filters: ['status' => 'active']);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end activeCases()
+
+	/**
+	 * Record the files one hold case placed or listed, against the case's name.
+	 *
+	 * @param array<int, array<int, string>> $held The held files so far, by reference.
+	 * @param array<string, mixed> $case The hold case.
+	 *
+	 * @return bool False when a fan-out entry cannot be read.
+	 */
+	private function addHeld(array &$held, array $case): bool {
+		foreach ((array) ($case['fanOut'] ?? []) as $entry) {
+			$fileIds = $this->entryFileIds(entry: (array) $entry);
+			if ($fileIds === null) {
+				return false;
+			}
+
+			foreach ($fileIds as $fileId) {
+				$held[$fileId][] = (string) ($case['name'] ?? $case['uuid']);
+			}
+		}
+
+		return true;
+	}//end addHeld()
 
 	/**
 	 * The hold standing over one file, false when none.

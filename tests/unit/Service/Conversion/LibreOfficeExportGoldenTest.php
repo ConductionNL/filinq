@@ -48,6 +48,7 @@ use Throwable;
  * @uses   \OCA\Filinq\Exception\ConversionFailedException
  * @uses   \OCA\Filinq\Service\Conversion\SofficeCommand
  * @uses   \OCA\Filinq\Service\Conversion\SofficeExport
+ * @uses \OCA\Filinq\Service\Conversion\BackendFailure
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

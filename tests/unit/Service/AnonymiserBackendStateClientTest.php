@@ -165,4 +165,27 @@ class AnonymiserBackendStateClientTest extends TestCase {
 		$this->assertNull($state['effectiveMethod']);
 
 	}//end testAnUnknownShapeIsUnknown()
+
+	/**
+	 * A state that names no active method reads the effective one as active.
+	 *
+	 * @return void
+	 */
+	public function testAStateWithoutAnActiveMethodReadsTheEffectiveOne(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(
+			new class {
+				public function getState(): array {
+					return ['effectiveMethod' => 'presidio', 'backends' => ['presidio' => ['available' => true]]];
+				}
+			}
+		);
+
+		$state = (new AnonymiserBackendStateClient(container: $container, logger: new NullLogger()))->getState();
+
+		$this->assertTrue($state['known']);
+		$this->assertSame('presidio', $state['activeMethod']);
+		$this->assertFalse($state['entityRecognitionEnabled']);
+
+	}//end testAStateWithoutAnActiveMethodReadsTheEffectiveOne()
 }//end class

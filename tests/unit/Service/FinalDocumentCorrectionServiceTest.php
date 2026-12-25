@@ -247,6 +247,28 @@ class FinalDocumentCorrectionServiceTest extends TestCase {
 		$this->service(rows: [])->correct(fileId: 4711, reason: 'nothing to supersede');
 
 	}//end testANonFinalDocumentIsNotCorrectedBySuperseding()
+
+	/**
+	 * A document with a record that is no longer final (unfrozen) is not superseded either.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 */
+	public function testARecordedButUnfrozenDocumentIsNotCorrectedBySuperseding(): void {
+		$service = $this->service(rows: [(['status' => 'unfrozen'] + $this->finalRecord())]);
+
+		try {
+			$service->correct(fileId: 4711, reason: 'nothing to supersede');
+			self::fail('A document that is not final must not be superseded.');
+		} catch (RuntimeException $e) {
+			self::assertMatchesRegularExpression('/not final/', $e->getMessage());
+		}
+
+		self::assertSame([], $this->written);
+		self::assertFalse($this->frozenFileWasWritten);
+
+	}//end testARecordedButUnfrozenDocumentIsNotCorrectedBySuperseding()
 	/**
 	 * A service over a mocked repository and a final document file.
 	 *

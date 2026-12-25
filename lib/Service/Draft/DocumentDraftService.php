@@ -88,6 +88,61 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 	}//end __construct()
 
 	/**
+	 * The draft record to store.
+	 *
+	 * @param array<string, mixed> $identity  Where the draft came from (`origin`), its `templateId` and the `template`.
+	 * @param array<string, mixed> $rendering The `dataRefs`, the generation `options` and the preview's `html` and `warnings`.
+	 *
+	 * @return array<string, mixed> The draft, in stage `editing`.
+	 */
+	private function draftRecord(array $identity, array $rendering): array {
+		return $this->templateFields(identity: $identity)
+			+ self::renderingFields(rendering: $rendering)
+			+ ['expiresAt' => $this->expiresAt()]
+			+ $this->wizardFields(context: ($rendering['options']['wizardContext'] ?? null));
+
+	}//end draftRecord()
+
+	/**
+	 * The draft's origin, stage and template fields.
+	 *
+	 * @param array<string, mixed> $identity Where the draft came from (`origin`), its `templateId` and the `template`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function templateFields(array $identity): array {
+		return [
+			'origin' => $identity['origin'],
+			'stage' => 'editing',
+			'templateId' => $identity['templateId'],
+			'templateName' => (string) ($identity['template']['name'] ?? ''),
+			'templateVersion' => $this->intOrNull(value: ($identity['template']['version'] ?? null)),
+		];
+
+	}//end templateFields()
+
+	/**
+	 * The draft's data references, generation options and preview.
+	 *
+	 * @param array<string, mixed> $rendering The `dataRefs`, the generation `options` and the preview's `html` and `warnings`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function renderingFields(array $rendering): array {
+		$options = $rendering['options'];
+
+		return [
+			'dataRefs' => array_values($rendering['dataRefs']),
+			'adHocData' => (array) ($options['adHocData'] ?? []),
+			'format' => (string) ($options['format'] ?? 'pdf'),
+			'outputOptions' => array_intersect_key($options, array_flip(self::KEPT_OPTIONS)),
+			'html' => $rendering['html'],
+			'warnings' => $rendering['warnings'],
+		];
+
+	}//end renderingFields()
+
+	/**
 	 * Render a generation and save it as a draft in stage `editing`.
 	 *
 	 * @param string $templateId The template.
@@ -114,20 +169,8 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 		}
 
 		$preview = $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options);
-		$draft   = [
-			'origin' => $origin,
-			'stage' => 'editing',
-			'templateId' => $templateId,
-			'templateName' => (string) ($template['name'] ?? ''),
-			'templateVersion' => $this->intOrNull(value: ($template['version'] ?? null)),
-			'dataRefs' => array_values($dataRefs),
-			'adHocData' => (array) ($options['adHocData'] ?? []),
-			'format' => (string) ($options['format'] ?? 'pdf'),
-			'outputOptions' => array_intersect_key($options, array_flip(self::KEPT_OPTIONS)),
-			'html' => $preview['html'],
-			'warnings' => $preview['warnings'],
-			'expiresAt' => $this->expiresAt(),
-		] + $this->wizardFields(context: ($options['wizardContext'] ?? null));
+		$identity = ['origin' => $origin, 'templateId' => $templateId, 'template' => $template];
+		$draft = $this->draftRecord(identity: $identity, rendering: ['dataRefs' => $dataRefs, 'options' => $options] + $preview);
 
 		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
 		$saved  = $this->toArray(result: $this->objectService()->saveObject(object: $draft, options: new ObjectSaveOptions(target: $target)));
@@ -157,6 +200,78 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 	 */
 	public function finish(string $draftId, string $userId): array {
 		$draft = $this->ownDraft(draftId: $draftId, userId: $userId);
+		$this->requireEditing(draft: $draft);
+
+		$request = ['draftId' => $draftId, 'userId' => $userId, 'options' => $this->finishOptions(draft: $draft, userId: $userId)];
+
+		[$result, $record] = $this->generateAndRecord(draft: $draft, request: $request);
+
+		$recordId = $this->idOf(object: (array) $record);
+		$this->markFinished(draftId: $draftId, draft: array_merge($draft, ['finishedDocumentId' => $recordId]));
+
+		return $result + ['draftId' => $draftId, 'recordId' => $recordId];
+	}//end finish()
+
+	/**
+	 * Generates the document from the edited HTML and returns it with its record:
+	 * the generated document's metadata, or the correspondence entry for a letter.
+	 *
+	 * @param array<string, mixed> $draft   The draft being finished.
+	 * @param array<string, mixed> $request The `draftId`, the `userId` and the generation `options`.
+	 *
+	 * @return array{0: array<string, mixed>, 1: mixed} The generation result and its record.
+	 */
+	private function generateAndRecord(array $draft, array $request): array {
+		$isLetter = ($draft['origin'] ?? '') === 'correspondence';
+
+		$result = $this->documents->generateFromHtml(
+			templateId: (string) ($draft['templateId'] ?? ''),
+			html: $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? '')),
+			dataRefs: (array) ($draft['dataRefs'] ?? []),
+			options: $request['options'],
+			recordFields: $this->unlessLetter(isLetter: $isLetter, fields: ['draftId' => $request['draftId'], 'editedBy' => $request['userId']])
+		);
+
+		if ($isLetter === false) {
+			return [$result, $result['metadata']];
+		}
+
+		return [$result, $this->letterRecord(draft: $draft, request: $request)];
+
+	}//end generateAndRecord()
+
+	/**
+	 * Log a finished letter draft as a correspondence entry.
+	 *
+	 * @param array<string, mixed> $draft   The draft being finished.
+	 * @param array<string, mixed> $request The `draftId`, the `userId` and the generation `options`.
+	 *
+	 * @return array<string, mixed> The correspondence entry.
+	 */
+	private function letterRecord(array $draft, array $request): array {
+		return $this->correspondence->logFinishedDraft(
+			templateId: (string) ($draft['templateId'] ?? ''),
+			templateName: (string) ($draft['templateName'] ?? ''),
+			dataRefs: (array) ($draft['dataRefs'] ?? []),
+			options: $request['options'],
+			draftId: $request['draftId'],
+			editedBy: $request['userId']
+		);
+
+	}//end letterRecord()
+
+	/**
+	 * Refuse to finish a draft that is not open for editing.
+	 *
+	 * @param array<string, mixed> $draft The draft.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception 409 when the draft is finished already or not being edited.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.3
+	 */
+	private function requireEditing(array $draft): void {
 		$stage = (string) ($draft['stage'] ?? '');
 		if ($stage === 'finished') {
 			throw new Exception(message: 'This draft is already finished.', code: 409);
@@ -166,36 +281,23 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 			throw new Exception(message: 'Open the draft for editing before finishing it.', code: 409);
 		}
 
-		$templateId = (string) ($draft['templateId'] ?? '');
-		$dataRefs   = (array) ($draft['dataRefs'] ?? []);
-		$options    = $this->finishOptions(draft: $draft, userId: $userId);
-		$isLetter   = ($draft['origin'] ?? '') === 'correspondence';
+	}//end requireEditing()
 
-		$result = $this->documents->generateFromHtml(
-			templateId: $templateId,
-			html: $this->sanitizer->sanitize(html: (string) ($draft['html'] ?? '')),
-			dataRefs: $dataRefs,
-			options: $options,
-			recordFields: $this->unlessLetter(isLetter: $isLetter, fields: ['draftId' => $draftId, 'editedBy' => $userId])
-		);
-
-		$record = $result['metadata'];
-		if ($isLetter === true) {
-			$record = $this->correspondence->logFinishedDraft(
-				templateId: $templateId,
-				templateName: (string) ($draft['templateName'] ?? ''),
-				dataRefs: $dataRefs,
-				options: $options,
-				draftId: $draftId,
-				editedBy: $userId
-			);
-		}
-
-		$recordId = $this->idOf(object: (array) $record);
+	/**
+	 * Mark a draft finished, pointing at the document it became; it expires as finished drafts do.
+	 *
+	 * @param string               $draftId The draft's id.
+	 * @param array<string, mixed> $draft   The draft, carrying the finished document's record id as `finishedDocumentId`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.3
+	 */
+	private function markFinished(string $draftId, array $draft): void {
 		$this->objectService()->saveObject(
 			object: array_merge(
 				$this->withoutMetadata(draft: $draft),
-				['stage' => 'finished', 'finishedDocumentId' => $recordId, 'expiresAt' => $this->expiresAt()]
+				['stage' => 'finished', 'expiresAt' => $this->expiresAt()]
 			),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
@@ -203,8 +305,7 @@ class DocumentDraftService implements DocumentDraftServiceInterface {
 			)
 		);
 
-		return $result + ['draftId' => $draftId, 'recordId' => $recordId];
-	}//end finish()
+	}//end markFinished()
 
 	/**
 	 * The generatedDocument fields, or none for a letter: a letter is recorded as correspondence instead.

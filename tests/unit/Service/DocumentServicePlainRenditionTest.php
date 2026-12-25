@@ -104,6 +104,20 @@ class DocumentServicePlainRenditionTest extends TestCase {
 	];
 
 	/**
+	 * The template content the renderer saw last.
+	 *
+	 * @var string
+	 */
+	private string $lastRendered = '';
+
+	/**
+	 * What the renderer warns about after rendering the plain template.
+	 *
+	 * @var list<string>
+	 */
+	private array $plainRenderWarnings = [];
+
+	/**
 	 * Build a service whose collaborators answer as told.
 	 *
 	 * @param array<string, mixed> $data The resolved generation data.
@@ -129,9 +143,14 @@ class DocumentServicePlainRenditionTest extends TestCase {
 
 		$renderer = $this->createMock(TemplateRenderer::class);
 		$renderer->method('renderTemplate')->willReturnCallback(
-			static fn (string $content): string => '<p>' . $content . '</p>'
+			function (string $content): string {
+				$this->lastRendered = $content;
+				return '<p>' . $content . '</p>';
+			}
 		);
-		$renderer->method('getLastRenderWarnings')->willReturn([]);
+		$renderer->method('getLastRenderWarnings')->willReturnCallback(
+			fn (): array => ($this->lastRendered === 'Wij hebben nee gezegd.' ? $this->plainRenderWarnings : [])
+		);
 
 		$this->storage = $this->getMockBuilder(DocumentStorageService::class)
 			->disableOriginalConstructor()
@@ -197,6 +216,30 @@ class DocumentServicePlainRenditionTest extends TestCase {
 		self::assertSame($result['output']['path'], $result['plainRendition']['explains']);
 		self::assertStringContainsString('gewone-taal', (string)$result['plainRendition']['path']);
 	}//end testBothRenditionsComeFromOneGeneration()
+
+	/**
+	 * What went wrong rendering the plain letter is reported with the generation's warnings.
+	 *
+	 * @return void
+	 */
+	public function testThePlainRenditionsRenderWarningsAreReported(): void {
+		$this->plainRenderWarnings = ['Unknown placeholder in the plain letter: {{ termijn }}'];
+		$service = $this->service(['besluit' => 'afgewezen', 'bezwaartermijn' => '6 weken']);
+
+		$result = $service->generateDocument(
+			templateId: 'formal-besluit',
+			dataRefs: [],
+			options: [
+				'format' => 'html',
+				'userId' => 'anne',
+				'filename' => 'besluit',
+				'output' => ['mode' => 'files', 'targetPath' => 'DocuDesk/besluiten'],
+			]
+		);
+
+		self::assertNotNull($result['plainRendition']);
+		self::assertContains('Unknown placeholder in the plain letter: {{ termijn }}', $result['warnings']);
+	}//end testThePlainRenditionsRenderWarningsAreReported()
 
 	/**
 	 * A template with no counterpart generates the formal rendition only.

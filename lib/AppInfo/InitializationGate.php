@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\AppInfo;
 
 use OCP\IAppConfig;
+use OCP\ICache;
 use OCP\ICacheFactory;
 use Throwable;
 
@@ -92,14 +93,23 @@ final class InitializationGate {
 			return false;
 		}
 
-		if ($this->config->getValueString(self::APP, 'templateVersion_register', '') === ''
-			|| $this->config->getValueString(self::APP, 'templateVersion_schema', '') === ''
-		) {
+		if ($this->templateVersionSet() === false) {
 			return false;
 		}
 
 		return $this->config->getValueString(self::APP, 'object_type_bindings_version', '') === $shipped;
 	}//end upToDate()
+
+	/**
+	 * Whether the templateVersion register and schema are both set.
+	 *
+	 * @return bool True when both are set.
+	 */
+	private function templateVersionSet(): bool {
+		return $this->config->getValueString(self::APP, 'templateVersion_register', '') !== ''
+			&& $this->config->getValueString(self::APP, 'templateVersion_schema', '') !== '';
+
+	}//end templateVersionSet()
 
 	/**
 	 * The info.version of the shipped register file, decoded once per file
@@ -110,6 +120,39 @@ final class InitializationGate {
 	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	public function shippedVersion(): ?string {
+		$key = $this->versionCacheKey();
+		if ($key === null) {
+			return null;
+		}
+
+		return $this->cachedVersion(cache: $this->localCache(), key: $key) ?? $this->decodeAndCache(key: $key);
+
+	}//end shippedVersion()
+
+	/**
+	 * Decode the shipped version and remember it under the given key.
+	 *
+	 * @param string $key The cache key of the current file state.
+	 *
+	 * @return string|null The version, or null when the file cannot be read.
+	 */
+	private function decodeAndCache(string $key): ?string {
+		$version = $this->decodeShippedVersion();
+		if ($version === null) {
+			return null;
+		}
+
+		$this->localCache()?->set($key, $version, 86400);
+		return $version;
+
+	}//end decodeAndCache()
+
+	/**
+	 * The cache key of the register file in its current state; null when it cannot be read.
+	 *
+	 * @return string|null The key (path, mtime and size).
+	 */
+	private function versionCacheKey(): ?string {
 		if (is_file($this->settingsFile) === false || is_readable($this->settingsFile) === false) {
 			return null;
 		}
@@ -119,26 +162,45 @@ final class InitializationGate {
 			return null;
 		}
 
-		$key   = 'shipped-version-'.md5($this->settingsFile.'|'.$stat['mtime'].'|'.$stat['size']);
-		$cache = null;
-		try {
-			$cache = $this->cacheFactory->createLocal('filinq-settings');
-			$known = $cache->get($key);
-			if (is_string($known) === true && $known !== '') {
-				return $known;
-			}
-		} catch (Throwable) {
-			$cache = null;
-		}
+		return 'shipped-version-'.md5($this->settingsFile.'|'.$stat['mtime'].'|'.$stat['size']);
+	}//end versionCacheKey()
 
-		$version = $this->decodeShippedVersion();
-		if ($version === null) {
+	/**
+	 * The local settings cache, or null when the cache factory cannot make one.
+	 *
+	 * @return ICache|null The cache.
+	 */
+	private function localCache(): ?ICache {
+		try {
+			return $this->cacheFactory->createLocal('filinq-settings');
+		} catch (Throwable) {
 			return null;
 		}
 
-		$cache?->set($key, $version, 86400);
-		return $version;
-	}//end shippedVersion()
+	}//end localCache()
+
+	/**
+	 * The version cached under a key, or null when none is held or the cache fails.
+	 *
+	 * @param ICache|null $cache The cache.
+	 * @param string            $key   The cache key.
+	 *
+	 * @return string|null The cached version.
+	 */
+	private function cachedVersion(?ICache $cache, string $key): ?string {
+		try {
+			$known = $cache?->get($key);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if (is_string($known) === true && $known !== '') {
+			return $known;
+		}
+
+		return null;
+
+	}//end cachedVersion()
 
 	/**
 	 * Read and decode the shipped register file for its info.version.

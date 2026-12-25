@@ -102,41 +102,61 @@ class DemoDataService implements DemoDataServiceInterface {
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
 	public function listChoices(): array {
-		$choices = [
-			[
-				'id'          => self::NONE_DATASET,
-				'label'       => 'None, I will set this up myself',
-				'description' => 'Nothing is imported. You start with an empty app and add your own data.',
-				'objectCount' => 0,
-				'icon'        => 'CloseCircleOutline',
-			],
-		];
+		$choices = [$this->noneChoice()];
 
 		$objects = $this->shippedObjectCount();
 		if ($objects !== null) {
-			$choices[] = [
-				'id'    => self::DEMO_DATASET,
-				'label' => 'Example data',
-				// 🔴 NO NUMBER IN THIS SENTENCE. The wizard runs a card's
-				// description through the app's translation function, which is a
-				// literal lookup, so an interpolated count would make the string
-				// untranslatable and leave a Dutch operator reading English. The
-				// count travels as `objectCount` and the card renders it as a
-				// stat, with a label the library translates.
-				'description' => (
-					'Sample values for every schema this app supplies, generated from the schemas '
-					. 'themselves. It shows the lists, detail pages and dashboards working rather '
-					. 'than telling a story. Safe to run more than once, and you can delete it '
-					. 'afterwards.'
-				),
-				'objectCount' => $objects,
-				'icon'        => 'DatabaseOutline',
-			];
+			$choices[] = $this->exampleDataChoice(objects: $objects);
 		}
 
 		return $choices;
 
 	}//end listChoices()
+
+	/**
+	 * The "set it up myself" choice card.
+	 *
+	 * @return array{id: string, label: string, description: string, objectCount: integer, icon: string} The card.
+	 */
+	private function noneChoice(): array {
+		return [
+			'id'          => self::NONE_DATASET,
+			'label'       => 'None, I will set this up myself',
+			'description' => 'Nothing is imported. You start with an empty app and add your own data.',
+			'objectCount' => 0,
+			'icon'        => 'CloseCircleOutline',
+		];
+
+	}//end noneChoice()
+
+	/**
+	 * The example-data choice card for a descriptor that carries objects.
+	 *
+	 * @param int $objects The object count the descriptor ships.
+	 *
+	 * @return array{id: string, label: string, description: string, objectCount: integer, icon: string} The card.
+	 */
+	private function exampleDataChoice(int $objects): array {
+		return [
+			'id'    => self::DEMO_DATASET,
+			'label' => 'Example data',
+			// 🔴 NO NUMBER IN THIS SENTENCE. The wizard runs a card's
+			// description through the app's translation function, which is a
+			// literal lookup, so an interpolated count would make the string
+			// untranslatable and leave a Dutch operator reading English. The
+			// count travels as `objectCount` and the card renders it as a
+			// stat, with a label the library translates.
+			'description' => (
+				'Sample values for every schema this app supplies, generated from the schemas '
+				. 'themselves. It shows the lists, detail pages and dashboards working rather '
+				. 'than telling a story. Safe to run more than once, and you can delete it '
+				. 'afterwards.'
+			),
+			'objectCount' => $objects,
+			'icon'        => 'DatabaseOutline',
+		];
+
+	}//end exampleDataChoice()
 
 	/**
 	 * How many objects the shipped descriptor carries, or null when it ships none.
@@ -163,6 +183,18 @@ class DemoDataService implements DemoDataServiceInterface {
 			return null;
 		}
 
+		return $this->objectCountIn(data: $data);
+
+	}//end shippedObjectCount()
+
+	/**
+	 * How many objects a decoded descriptor carries; 0 when it has no object list.
+	 *
+	 * @param array<mixed> $data The decoded descriptor.
+	 *
+	 * @return int The object count.
+	 */
+	private function objectCountIn(array $data): int {
 		$components = ($data['components'] ?? []);
 		if (is_array($components) === false || is_array(($components['objects'] ?? null)) === false) {
 			return 0;
@@ -170,7 +202,7 @@ class DemoDataService implements DemoDataServiceInterface {
 
 		return count($components['objects']);
 
-	}//end shippedObjectCount()
+	}//end objectCountIn()
 
 	/**
 	 * Import the demo dataset.
@@ -188,30 +220,13 @@ class DemoDataService implements DemoDataServiceInterface {
 	 * @spec exclude Demo-data import; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
 	public function install(): array {
-		$path = $this->descriptorPath();
-		if (is_file($path) === false) {
-			throw new RuntimeException('No demo dataset ships with this app (' . self::DESCRIPTOR . ' not found).');
-		}
-
-		$raw = file_get_contents($path);
-		if ($raw === false) {
-			throw new RuntimeException('The demo dataset could not be read: ' . $path);
-		}
-
-		$data = json_decode($raw, true);
-		if (is_array($data) === false) {
-			throw new RuntimeException('The demo dataset is not valid JSON: ' . $path);
-		}
+		$data = $this->readDescriptor();
 
 		// Counted from the FILE, not the importer's reply, so the number reported
 		// is the number ASKED FOR. An object whose schema does not resolve is
 		// SKIPPED rather than errored, so a discrepancy here is a real condition
 		// an operator should be able to see.
-		$objects = 0;
-		$components = ($data['components'] ?? []);
-		if (is_array($components) === true && is_array(($components['objects'] ?? null)) === true) {
-			$objects = count($components['objects']);
-		}
+		$objects = $this->objectCountIn(data: $data);
 
 		$importVersion = $this->appManager->getAppVersion(AppIdentity::APP_ID);
 		$result = (new OpenRegisterAppImport())->run(
@@ -235,6 +250,33 @@ class DemoDataService implements DemoDataServiceInterface {
 
 		return $imported;
 	}//end install()
+
+	/**
+	 * The demo dataset's descriptor, decoded.
+	 *
+	 * @return array<mixed> The descriptor.
+	 *
+	 * @throws RuntimeException When it is missing, unreadable or not JSON.
+	 */
+	private function readDescriptor(): array {
+		$path = $this->descriptorPath();
+		if (is_file($path) === false) {
+			throw new RuntimeException('No demo dataset ships with this app (' . self::DESCRIPTOR . ' not found).');
+		}
+
+		$raw = file_get_contents($path);
+		if ($raw === false) {
+			throw new RuntimeException('The demo dataset could not be read: ' . $path);
+		}
+
+		$data = json_decode($raw, true);
+		if (is_array($data) === false) {
+			throw new RuntimeException('The demo dataset is not valid JSON: ' . $path);
+		}
+
+		return $data;
+
+	}//end readDescriptor()
 
 	/**
 	 * Absolute path to the shipped descriptor.

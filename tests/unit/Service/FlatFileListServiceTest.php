@@ -243,6 +243,29 @@ class FlatFileListServiceTest extends TestCase {
 	}//end testEveryFileOnTheCaseIsListedWithItsRecord()
 
 	/**
+	 * The list is ordered by file name, ignoring case, whatever order the records are stored in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	public function testTheListIsOrderedByFileNameIgnoringCase(): void {
+		$names = [4701 => 'zebra.pdf', 4702 => 'Beta.pdf', 4703 => 'alfa.pdf', 4704 => 'Charlie.pdf'];
+		$records = [];
+		foreach (array_keys($names) as $fileId) {
+			$records[] = $this->record(uuid: 'record-' . $fileId, fileId: $fileId);
+		}
+
+		$page = $this->service(records: $records, files: $names)->listFor(
+			domain: ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'zaak-1'],
+			limit: 50
+		);
+
+		$this->assertSame(['alfa.pdf', 'Beta.pdf', 'Charlie.pdf', 'zebra.pdf'], array_column($page['results'], 'name'));
+
+	}//end testTheListIsOrderedByFileNameIgnoringCase()
+
+	/**
 	 * A record on another case is not on this list.
 	 *
 	 * @return void

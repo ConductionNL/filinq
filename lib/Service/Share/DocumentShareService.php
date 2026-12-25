@@ -79,6 +79,13 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	public const REMOVED_IN_FILES = 'removed in Files';
 
 	/**
+	 * Reads the asked files, expiry and label confirmation.
+	 *
+	 * @var ShareTerms
+	 */
+	private readonly ShareTerms $terms;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LinkShareGateway            $links  Nextcloud's link shares.
@@ -104,6 +111,7 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		private readonly CaseArchiveService $archives,
 		private readonly CaseArchiveWriter $archiveFiles,
 	) {
+		$this->terms = new ShareTerms();
 
 	}//end __construct()
 
@@ -135,33 +143,83 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		}
 
 		$label = $this->labelOf(fileId: $fileId);
-		$this->requireConfirmation(labels: [$label], confirmed: $labelConfirmed, what: 'This document is');
+		$this->terms->requireConfirmation(labels: [$label], confirmed: $labelConfirmed, what: 'This document is');
 
 		$link = $this->links->createLink(fileId: $fileId, uid: $uid, expires: $expires, password: $password, note: trim($note));
-
-		$record = [
-			'kind' => 'document',
-			'files' => [['fileId' => $fileId, 'name' => $file->getName(), 'version' => (string) $file->getEtag(), 'label' => $label]],
-			'shareId' => $link['id'],
-			'sharedBy' => $uid,
-			'sharedAt' => $this->now()->format(DateTimeInterface::ATOM),
-			'expiresAt' => $expires->format('Y-m-d'),
-			'note' => trim($note),
-			'labelConfirmed' => $label !== '',
-			'status' => 'active',
-		];
-
-		try {
-			$record = $this->store->save(record: $record);
-		} catch (Throwable $e) {
-			// A link nobody can see in the history must not stay open.
-			$this->links->delete(shareId: $link['id']);
-			throw new RuntimeException('The share could not be recorded, so the link was taken back again', 500, $e);
-		}
+		$record = $this->recordDocument(
+			record: $this->documentRecord(
+				document: ['file' => $file, 'fileId' => $fileId, 'label' => $label, 'link' => $link],
+				grant: new ShareGrant(uid: $uid, expires: $expires, password: $password, note: $note)
+			),
+			shareId: (string) $link['id']
+		);
 
 		return ['share' => $record, 'url' => $link['url'], 'expiresAt' => $expires->format('Y-m-d'), 'expiryShortened' => $shortened];
 
 	}//end shareDocument()
+
+	/**
+	 * The fields every share record carries, whatever was shared.
+	 *
+	 * @param ShareGrant $grant The terms the link was made under.
+	 *
+	 * @return array<string, mixed> The shared fields.
+	 */
+	private function grantRecord(ShareGrant $grant): array {
+		return [
+			'sharedBy' => $grant->uid,
+			'sharedAt' => $this->now()->format(DateTimeInterface::ATOM),
+			'expiresAt' => $grant->expires->format('Y-m-d'),
+			'note' => trim($grant->note),
+			'status' => 'active',
+		];
+
+	}//end grantRecord()
+
+	/**
+	 * The history record of a document share, before it is written.
+	 *
+	 * @param array<string, mixed> $document What was shared: file (File), fileId, label (empty when none) and link (id, url).
+	 * @param ShareGrant           $grant    The terms the link was made under.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.2
+	 */
+	private function documentRecord(array $document, ShareGrant $grant): array {
+		$file  = $document['file'];
+		$label = (string) $document['label'];
+		return [
+			'kind' => 'document',
+			'files' => [['fileId' => $document['fileId'], 'name' => $file->getName(), 'version' => (string) $file->getEtag(), 'label' => $label]],
+			'shareId' => $document['link']['id'],
+			'labelConfirmed' => $label !== '',
+		] + $this->grantRecord(grant: $grant);
+
+	}//end documentRecord()
+
+	/**
+	 * Write a document share's record, taking the link back when it cannot be written.
+	 *
+	 * @param array<string, mixed> $record  The record to save.
+	 * @param string               $shareId The link's id.
+	 *
+	 * @return array<string, mixed> The saved record.
+	 *
+	 * @throws RuntimeException When the record cannot be written (500).
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.2
+	 */
+	private function recordDocument(array $record, string $shareId): array {
+		try {
+			return $this->store->save(record: $record);
+		} catch (Throwable $e) {
+			// A link nobody can see in the history must not stay open.
+			$this->links->delete(shareId: $shareId);
+			throw new RuntimeException('The share could not be recorded, so the link was taken back again', 500, $e);
+		}
+
+	}//end recordDocument()
 
 	/**
 	 * Take a link back: delete the share in Nextcloud and mark the record revoked.
@@ -222,7 +280,7 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.3
 	 */
 	public function share(array $fileIds, string $name, string $expiresOn, ?string $password, string $note, bool $labelConfirmed): array {
-		$ids = $this->fileIds(fileIds: $fileIds);
+		$ids = $this->terms->fileIds(fileIds: $fileIds);
 		if ($ids === []) {
 			throw new InvalidArgumentException('Choose at least one document to share', 400);
 		}
@@ -267,7 +325,7 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	 */
 	public function preflight(array $fileIds): array {
 		$this->uid();
-		$ids = $this->fileIds(fileIds: $fileIds);
+		$ids = $this->terms->fileIds(fileIds: $fileIds);
 		if ($ids === []) {
 			throw new InvalidArgumentException('Choose at least one document to share', 400);
 		}
@@ -275,14 +333,7 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		$policy = $this->links->linkPolicy();
 		[$expires] = $this->expiry(expiresOn: '', maxDays: $policy['maxDays']);
 
-		$labels = [];
-		foreach ($this->readableIds(fileIds: $ids) as $fileId) {
-			$label = $this->labelOf(fileId: $fileId);
-			if ($label !== '') {
-				$labels[] = ['fileId' => $fileId, 'label' => $label];
-			}
-		}
-
+		$labels = $this->labelsFor(ids: $ids);
 		$bundle = null;
 		if (count($ids) > 1) {
 			$bundle = $this->archives->preflightFiles(fileIds: $ids, ceiling: $this->archives->ceiling());
@@ -297,6 +348,26 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		];
 
 	}//end preflight()
+
+	/**
+	 * The file id and display label of every readable file that has a label.
+	 *
+	 * @param array<int, int> $ids The chosen file ids.
+	 *
+	 * @return array<int, array{fileId: int, label: string}> The labelled files.
+	 */
+	private function labelsFor(array $ids): array {
+		$labels = [];
+		foreach ($this->readableIds(fileIds: $ids) as $fileId) {
+			$label = $this->labelOf(fileId: $fileId);
+			if ($label !== '') {
+				$labels[] = ['fileId' => $fileId, 'label' => $label];
+			}
+		}
+
+		return $labels;
+
+	}//end labelsFor()
 
 	/**
 	 * Share several documents as one archive with a manifest, through one link (D4).
@@ -331,41 +402,17 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		[$expires, $shortened] = $this->linkTerms(expiresOn: $expiresOn, password: $password);
 
 		$labels = $this->bundleLabels(fileIds: $fileIds, uid: $uid);
-		$this->requireConfirmation(labels: $labels, confirmed: $labelConfirmed, what: 'This bundle holds documents');
+		$this->terms->requireConfirmation(labels: $labels, confirmed: $labelConfirmed, what: 'This bundle holds documents');
 
 		$built = $this->archives->buildFromFiles(fileIds: $fileIds, folderPath: self::BUNDLE_FOLDER, name: $name);
 		$archiveFileId = (int) $built['archive']['fileId'];
 
-		try {
-			$link = $this->links->createLink(fileId: $archiveFileId, uid: $uid, expires: $expires, password: $password, note: trim($note));
-		} catch (Throwable $e) {
-			// No link, so no archive left lying in the sharer's Files.
-			$this->archiveFiles->discardById(userId: $uid, fileId: $archiveFileId);
-			throw $e;
-		}
-
-		$record = [
-			'kind' => 'bundle',
-			'files' => $this->bundleFiles(included: $built['included'], labels: $labels),
-			'shareId' => $link['id'],
-			'archiveJob' => (string) ($built['job']['uuid'] ?? ''),
-			'archiveFileId' => $archiveFileId,
-			'sharedBy' => $uid,
-			'sharedAt' => $this->now()->format(DateTimeInterface::ATOM),
-			'expiresAt' => $expires->format('Y-m-d'),
-			'note' => trim($note),
-			'labelConfirmed' => $this->labelled(labels: $labels) !== [],
-			'status' => 'active',
-		];
-
-		try {
-			$record = $this->store->save(record: $record);
-		} catch (Throwable $e) {
-			// A link nobody can see in the history must not stay open.
-			$this->links->delete(shareId: $link['id']);
-			$this->archiveFiles->discardById(userId: $uid, fileId: $archiveFileId);
-			throw new RuntimeException('The share could not be recorded, so the link was taken back again', 500, $e);
-		}
+		$grant = new ShareGrant(uid: $uid, expires: $expires, password: $password, note: $note);
+		$link = $this->linkOrDiscard(archiveFileId: $archiveFileId, grant: $grant);
+		$record = $this->recordBundle(
+			record: $this->bundleRecord(bundle: ['built' => $built, 'labels' => $labels, 'link' => $link], grant: $grant),
+			shareId: (string) $link['id']
+		);
 
 		return [
 			'share' => $record,
@@ -376,6 +423,84 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		];
 
 	}//end shareBundle()
+
+	/**
+	 * Make the link of a bundle's archive, taking the archive back when Nextcloud refuses.
+	 *
+	 * @param int        $archiveFileId The archive's file id.
+	 * @param ShareGrant $grant         The terms the link is made under.
+	 *
+	 * @return array<string, mixed> The link Nextcloud made (id, url).
+	 *
+	 * @throws Throwable When Nextcloud refuses the link.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
+	 */
+	private function linkOrDiscard(int $archiveFileId, ShareGrant $grant): array {
+		try {
+			return $this->links->createLink(
+				fileId: $archiveFileId,
+				uid: $grant->uid,
+				expires: $grant->expires,
+				password: $grant->password,
+				note: trim($grant->note)
+			);
+		} catch (Throwable $e) {
+			// No link, so no archive left lying in the sharer's Files.
+			$this->archiveFiles->discardById(userId: $grant->uid, fileId: $archiveFileId);
+			throw $e;
+		}
+
+	}//end linkOrDiscard()
+
+	/**
+	 * The history record of a bundle share, before it is written.
+	 *
+	 * @param array<string, mixed> $bundle What was shared: built (what CaseArchiveService built: archive, job, included),
+	 *                                     labels (per file id) and link (id, url).
+	 * @param ShareGrant           $grant  The terms the link was made under.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
+	 */
+	private function bundleRecord(array $bundle, ShareGrant $grant): array {
+		$built  = $bundle['built'];
+		$labels = $bundle['labels'];
+		return [
+			'kind' => 'bundle',
+			'files' => $this->bundleFiles(included: $built['included'], labels: $labels),
+			'shareId' => $bundle['link']['id'],
+			'archiveJob' => (string) ($built['job']['uuid'] ?? ''),
+			'archiveFileId' => (int) $built['archive']['fileId'],
+			'labelConfirmed' => $this->terms->labelled(labels: $labels) !== [],
+		] + $this->grantRecord(grant: $grant);
+
+	}//end bundleRecord()
+
+	/**
+	 * Write a bundle share's record; when that fails, take the link and the archive back.
+	 *
+	 * @param array<string, mixed> $record  The record to save (carries archiveFileId).
+	 * @param string			   $shareId The Nextcloud share id of the link.
+	 *
+	 * @return array<string, mixed> The saved record.
+	 *
+	 * @throws RuntimeException When the record cannot be written (500); the link and archive are gone then.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
+	 */
+	private function recordBundle(array $record, string $shareId): array {
+		try {
+			return $this->store->save(record: $record);
+		} catch (Throwable $e) {
+			// A link nobody can see in the history must not stay open.
+			$this->links->delete(shareId: $shareId);
+			$this->archiveFiles->discardById(userId: (string) $record['sharedBy'], fileId: (int) $record['archiveFileId']);
+			throw new RuntimeException('The share could not be recorded, so the link was taken back again', 500, $e);
+		}
+
+	}//end recordBundle()
 
 	/**
 	 * The expiry a new link gets under Nextcloud's rules, after checking its password rule.
@@ -422,10 +547,7 @@ class DocumentShareService implements DocumentShareServiceInterface {
 			fn (int $fileId): bool => $this->links->mayShare(fileId: $fileId, uid: $uid) === false
 		);
 		if ($refused !== []) {
-			throw new RuntimeException(
-				'Nextcloud does not let you share '.count($refused).' of the chosen documents by link',
-				403
-			);
+			throw new RuntimeException('Nextcloud does not let you share '.count($refused).' of the chosen documents by link', 403);
 		}
 
 		$labels = [];
@@ -552,81 +674,6 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	}//end discardArchive()
 
 	/**
-	 * The chosen file ids: positive, each once, in the order given.
-	 *
-	 * @param array<int, mixed> $fileIds The ids as sent.
-	 *
-	 * @return array<int, int> The ids.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.3
-	 */
-	private function fileIds(array $fileIds): array {
-		$ids = [];
-		foreach ($fileIds as $raw) {
-			$id = $this->idOf(raw: $raw);
-			if ($id > 0) {
-				$ids[$id] = $id;
-			}
-		}
-
-		return array_values($ids);
-
-	}//end fileIds()
-
-	/**
-	 * One sent file id as a number: an int, or a string of digits; 0 for anything else.
-	 *
-	 * @param mixed $raw The id as sent.
-	 *
-	 * @return int The id, or 0.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
-	 */
-	private function idOf(mixed $raw): int {
-		if (is_int($raw) === true || (is_string($raw) === true && ctype_digit($raw) === true)) {
-			return (int) $raw;
-		}
-
-		return 0;
-
-	}//end idOf()
-
-	/**
-	 * Refuse until the sharer confirmed, when any of the files carries a label.
-	 *
-	 * @param array<int, string> $labels    The files' labels, empty when none.
-	 * @param bool               $confirmed Whether the sharer confirmed.
-	 * @param string             $what      How the refusal starts: what holds the labels.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When a label needs a confirmation (409).
-	 *
-	 * @spec openspec/specs/document-share-links/spec.md#requirement-a-labelled-document-is-shared-only-after-a-confirmation-req-sdl-006
-	 */
-	private function requireConfirmation(array $labels, bool $confirmed, string $what): void {
-		$labelled = $this->labelled(labels: $labels);
-		if ($labelled !== [] && $confirmed === false) {
-			throw new InvalidArgumentException($what . ' labelled "' . implode('", "', $labelled) . '". Confirm before sharing it by link.', 409);
-		}
-
-	}//end requireConfirmation()
-
-	/**
-	 * The distinct labels the files carry.
-	 *
-	 * @param array<int, string> $labels The files' labels, empty when none.
-	 *
-	 * @return array<int, string> The distinct non-empty labels.
-	 *
-	 * @spec openspec/specs/document-share-links/spec.md#requirement-a-labelled-document-is-shared-only-after-a-confirmation-req-sdl-006
-	 */
-	private function labelled(array $labels): array {
-		return array_values(array_unique(array_filter($labels, static fn (string $label): bool => $label !== '')));
-
-	}//end labelled()
-
-	/**
 	 * The expiry to use and whether Nextcloud's maximum shortened it.
 	 *
 	 * @param string   $expiresOn The requested last day, or empty for the default.
@@ -640,12 +687,12 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	 */
 	private function expiry(string $expiresOn, ?int $maxDays): array {
 		$today   = $this->now()->setTime(0, 0);
-		$expires = $this->askedExpiry(expiresOn: trim($expiresOn), today: $today);
+		$expires = $this->terms->askedExpiry(expiresOn: trim($expiresOn), today: $today);
 		if ($expires <= $today) {
 			throw new InvalidArgumentException('The expiry date must lie after today', 400);
 		}
 
-		$latest = $this->latestExpiry(today: $today, maxDays: $maxDays);
+		$latest = $this->terms->latestExpiry(today: $today, maxDays: $maxDays);
 		if ($latest !== null && $expires > $latest) {
 			return [$latest, true];
 		}
@@ -653,54 +700,6 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		return [$expires, false];
 
 	}//end expiry()
-
-	/**
-	 * The expiry asked for, or 14 days ahead when none was asked.
-	 *
-	 * @param string            $expiresOn The last day asked for (YYYY-MM-DD), or empty.
-	 * @param DateTimeImmutable $today     Today, at midnight.
-	 *
-	 * @return DateTimeImmutable The day the link stops working.
-	 *
-	 * @throws InvalidArgumentException When the date is not a YYYY-MM-DD date (400).
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) createFromFormat()/createFromImmutable() are PHP's named
-	 * constructors for a date; there is no instance form.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.2
-	 */
-	private function askedExpiry(string $expiresOn, DateTimeImmutable $today): DateTimeImmutable {
-		if ($expiresOn === '') {
-			return $today->modify('+' . self::DEFAULT_DAYS . ' days');
-		}
-
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $expiresOn, $today->getTimezone());
-		if ($parsed === false || $parsed->format('Y-m-d') !== $expiresOn) {
-			throw new InvalidArgumentException('A link needs an expiry date (YYYY-MM-DD)', 400);
-		}
-
-		return $parsed;
-
-	}//end askedExpiry()
-
-	/**
-	 * The latest expiry Nextcloud allows, or null when it enforces no maximum.
-	 *
-	 * @param DateTimeImmutable $today   Today, at midnight.
-	 * @param int|null          $maxDays Nextcloud's enforced maximum in days.
-	 *
-	 * @return DateTimeImmutable|null The latest day, or null.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.2
-	 */
-	private function latestExpiry(DateTimeImmutable $today, ?int $maxDays): ?DateTimeImmutable {
-		if ($maxDays === null || $maxDays <= 0) {
-			return null;
-		}
-
-		return $today->modify('+' . $maxDays . ' days');
-
-	}//end latestExpiry()
 
 	/**
 	 * The ids of the chosen files the signed-in user may read, in order.

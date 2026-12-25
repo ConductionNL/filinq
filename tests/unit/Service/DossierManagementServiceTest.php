@@ -545,6 +545,57 @@ final class DossierManagementServiceTest extends TestCase {
 	}//end testIndexReportsMissingSeparately()
 
 	/**
+	 * The index row and the detail both carry the dossier's own name, description and check date.
+	 *
+	 * @return void
+	 */
+	public function testTheIndexAndTheDetailCarryTheDossiersOwnFields(): void {
+		$this->seedDossier([
+			'@self' => ['id' => 'd1', 'folder' => null],
+			'name' => 'Woo 2026-007',
+			'description' => 'Verzoek van de krant',
+			'checkedOn' => '2026-11-30',
+		]);
+
+		$row    = $this->service->index()[0];
+		$detail = $this->service->detail('d1');
+
+		foreach ([$row, $detail] as $shape) {
+			self::assertSame('Woo 2026-007', $shape['name']);
+			self::assertSame('Verzoek van de krant', $shape['description']);
+			self::assertSame('2026-11-30', $shape['checkedOn']);
+		}
+
+		self::assertFalse($detail['capabilities']['reviewWorkbench']);
+
+	}//end testTheIndexAndTheDetailCarryTheDossiersOwnFields()
+
+	/**
+	 * A new dossier is saved with its description and its bases as a plain list.
+	 *
+	 * @return void
+	 */
+	public function testCreateStoresTheDescriptionAndTheBasesAsAList(): void {
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getId')->willReturn(4243);
+
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('nodeExists')->willReturn(true);
+		$userFolder->method('get')->willReturn($folder);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		try {
+			$this->service->create('Woo 2026-003', 'Een omschrijving', ['x' => 'Wet open overheid', 'y' => 'AVG']);
+		} catch (RuntimeException $e) {
+			// The re-read in detail() does not serve the new object; the save is what counts.
+		}
+
+		self::assertSame('Een omschrijving', $this->saved[0]['description']);
+		self::assertSame(['Wet open overheid', 'AVG'], $this->saved[0]['bases']);
+
+	}//end testCreateStoresTheDescriptionAndTheBasesAsAList()
+
+	/**
 	 * Linking a document appends a reference and moves nothing.
 	 *
 	 * @return void

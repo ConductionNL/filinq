@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service\Detection;
 
+use Closure;
 use DateTime;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
@@ -168,34 +169,76 @@ class DetectionCatalogue {
 
 		self::deleteLlmRelations(relationMapper: $relationMapper, fileId: $fileId);
 
-		$rows = [];
-		$ids  = [];
-		foreach ($entities as $entity) {
-			$key = $entity['type']."\0".$entity['value'];
-			if (isset($ids[$key]) === false) {
-				$ids[$key] = $this->entityId(entity: $entity, entityMapper: $entityMapper);
-			}
-
-			$rows[] = [
-				'entityId'          => $ids[$key],
-				'fileId'            => $fileId,
-				'chunkId'           => $entity['chunkId'],
-				'positionStart'     => $entity['positionStart'],
-				'positionEnd'       => $entity['positionEnd'],
-				'confidence'        => $entity['confidence'],
-				'detectionMethod'   => LlmEntityMapper::DETECTION_METHOD,
-				'anonymized'        => false,
-				'skipAnonymization' => false,
-				'createdAt'         => new DateTime(),
-			];
-		}
-
+		$rows = self::relationRows(
+			entities: $entities,
+			linkOf: $this->linker(fileId: $fileId, entityMapper: $entityMapper)
+		);
 		if ($rows !== []) {
 			$relationMapper->insertBatch(rows: $rows);
 		}
 
 		return count($rows);
 	}//end replace()
+
+	/**
+	 * The link part of an entity's `llm` relation row: its OpenRegister entity and the file.
+	 *
+	 * The returned closure looks up or creates one OpenRegister entity per distinct type and value,
+	 * and remembers it for the entities that follow.
+	 *
+	 * @param int   $fileId       The file.
+	 * @param mixed $entityMapper OpenRegister's GdprEntityMapper.
+	 *
+	 * @return Closure(array<string, mixed>): array<string, mixed> The entity's `entityId` and `fileId`.
+	 */
+	private function linker(int $fileId, mixed $entityMapper): Closure {
+		$ids = [];
+		return function (array $entity) use ($fileId, $entityMapper, &$ids): array {
+			$key         = $entity['type']."\0".$entity['value'];
+			$ids[$key] ??= $this->entityId(entity: $entity, entityMapper: $entityMapper);
+
+			return ['entityId' => $ids[$key], 'fileId' => $fileId];
+		};
+	}//end linker()
+
+	/**
+	 * The `llm` relation rows of these entities, in their order.
+	 *
+	 * @param array<int, array<string, mixed>> $entities Mapped entities.
+	 * @param Closure                          $linkOf   The linker() of the file.
+	 *
+	 * @return list<array<string, mixed>> The rows.
+	 */
+	private static function relationRows(array $entities, Closure $linkOf): array {
+		return array_values(
+			array_map(
+				static fn (array $entity): array => self::relationRow(link: $linkOf($entity), entity: $entity),
+				$entities
+			)
+		);
+	}//end relationRows()
+
+	/**
+	 * One `llm` relation row.
+	 *
+	 * @param array<string, mixed> $link   The row's `entityId` and `fileId`, from linker().
+	 * @param array<string, mixed> $entity The mapped entity.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function relationRow(array $link, array $entity): array {
+		return [
+			...$link,
+			'chunkId'           => $entity['chunkId'],
+			'positionStart'     => $entity['positionStart'],
+			'positionEnd'       => $entity['positionEnd'],
+			'confidence'        => $entity['confidence'],
+			'detectionMethod'   => LlmEntityMapper::DETECTION_METHOD,
+			'anonymized'        => false,
+			'skipAnonymization' => false,
+			'createdAt'         => new DateTime(),
+		];
+	}//end relationRow()
 
 	/**
 	 * Delete the file's relations the LLM provider wrote; every other relation stays.
@@ -227,6 +270,17 @@ class DetectionCatalogue {
 			return (int) $existing->getId();
 		}
 
+		return (int) $entityMapper->insert(self::newEntity(entity: $entity))->getId();
+	}//end entityId()
+
+	/**
+	 * A new OpenRegister GdprEntity for an entity's value, type and category, detected now.
+	 *
+	 * @param array<string, mixed> $entity The mapped entity.
+	 *
+	 * @return object The unsaved GdprEntity.
+	 */
+	private static function newEntity(array $entity): object {
 		// By FQCN string, so this class loads without OpenRegister installed.
 		$entityClass = 'OCA\OpenRegister\Db\GdprEntity';
 		$now         = new DateTime();
@@ -238,8 +292,9 @@ class DetectionCatalogue {
 		$record->setDetectedAt($now);
 		$record->setUpdatedAt($now);
 
-		return (int) $entityMapper->insert($record)->getId();
-	}//end entityId()
+		return $record;
+
+	}//end newEntity()
 
 	/**
 	 * An OpenRegister service or mapper.

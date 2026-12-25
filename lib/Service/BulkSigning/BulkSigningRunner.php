@@ -149,22 +149,7 @@ class BulkSigningRunner implements BulkSigningRunnerInterface {
 	 */
 	private function createOne(array $batch, array $recipient): array {
 		try {
-			$request = $this->signing->createRequest(
-				data: [
-					'documentFileId' => $batch['documentFileId'],
-					'documentName' => $batch['documentName'],
-					'signatureLevel' => $batch['signatureLevel'],
-					'signingMode' => $batch['signingMode'],
-					'provider' => $batch['provider'],
-					'signers' => [
-						[
-							'userId' => (string) ($recipient['userId'] ?? ''),
-							'email' => (string) ($recipient['email'] ?? ''),
-							'displayName' => (string) ($recipient['displayName'] ?? ''),
-						],
-					],
-				]
-			);
+			$request = $this->signing->createRequest(data: $this->requestData(batch: $batch, recipient: $recipient));
 			$batch['requestRefs'][] = (string) ($request['id'] ?? $request['uuid'] ?? '');
 		} catch (Throwable $e) {
 			$batch['rejectedRows'][] = [
@@ -177,4 +162,40 @@ class BulkSigningRunner implements BulkSigningRunnerInterface {
 		return $batch;
 
 	}//end createOne()
+
+	/**
+	 * The signing request data for one recipient of a batch.
+	 *
+	 * @param array<string, mixed> $batch The batch record.
+	 * @param array<string, mixed> $recipient The recipient row.
+	 *
+	 * @return array<string, mixed> The request data.
+	 */
+	private function requestData(array $batch, array $recipient): array {
+		return [
+			'documentFileId' => $batch['documentFileId'],
+			'documentName' => $batch['documentName'],
+			'signatureLevel' => $batch['signatureLevel'],
+			'signingMode' => $batch['signingMode'],
+			'provider' => $batch['provider'],
+			'signers' => [$this->signerOf(recipient: $recipient)],
+		];
+
+	}//end requestData()
+
+	/**
+	 * The signer entry of a signing request for one recipient.
+	 *
+	 * @param array<string, mixed> $recipient The recipient row.
+	 *
+	 * @return array{userId: string, email: string, displayName: string} The signer.
+	 */
+	private function signerOf(array $recipient): array {
+		return [
+			'userId' => (string) ($recipient['userId'] ?? ''),
+			'email' => (string) ($recipient['email'] ?? ''),
+			'displayName' => (string) ($recipient['displayName'] ?? ''),
+		];
+
+	}//end signerOf()
 }//end class

@@ -87,31 +87,26 @@ final class RegistryAnswer {
 	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
 	 */
 	public static function person(array $person): array {
-		$naam = [];
-		if (is_array($person['naam'] ?? null) === true) {
-			$naam = $person['naam'];
-		}
-
-		$name = self::text(value: ($naam['volledigeNaam'] ?? ''));
-		if ($name === '') {
-			$name = self::joined(
-				parts: [
-					self::text(value: ($naam['voornamen'] ?? '')),
-					self::text(value: ($naam['voorvoegsel'] ?? '')),
-					self::text(value: ($naam['geslachtsnaam'] ?? '')),
-				]
-			);
-		}
-
 		$place = [];
 		if (is_array($person['verblijfplaats'] ?? null) === true) {
 			$place = $person['verblijfplaats'];
 		}
 
-		$address = $place;
-		if (is_array($place['verblijfadres'] ?? null) === true) {
-			$address = $place['verblijfadres'];
-		}
+		$line = self::residenceLine(place: $place);
+
+		return ['name' => self::personName(person: $person), 'address' => $line];
+
+	}//end person()
+
+	/**
+	 * The residential address line of a BRP residence record.
+	 *
+	 * @param array<string, mixed> $place The verblijfplaats of a person.
+	 *
+	 * @return string The line, or ''.
+	 */
+	private static function residenceLine(array $place): string {
+		$address = self::residenceAddress(place: $place);
 
 		$line = self::addressLine(
 			street: self::text(value: ($address['officieleStraatnaam'] ?? ($address['korteStraatnaam'] ?? ''))),
@@ -120,18 +115,83 @@ final class RegistryAnswer {
 			place: self::text(value: ($address['woonplaats'] ?? ''))
 		);
 		if ($line === '' && is_array($place['adressering'] ?? null) === true) {
-			$line = self::joined(
-				parts: [
-					self::text(value: ($place['adressering']['adresregel1'] ?? '')),
-					self::text(value: ($place['adressering']['adresregel2'] ?? '')),
-				],
-				glue: ', '
-			);
+			$line = self::addressingLine(addressing: $place['adressering']);
 		}
 
-		return ['name' => $name, 'address' => $line];
+		return $line;
+	}//end residenceLine()
 
-	}//end person()
+	/**
+	 * The address block of a BRP residence record: its `verblijfadres`, else the record itself.
+	 *
+	 * @param array<string, mixed> $place The verblijfplaats of a person.
+	 *
+	 * @return array<string, mixed> The address fields.
+	 */
+	private static function residenceAddress(array $place): array {
+		if (is_array($place['verblijfadres'] ?? null) === true) {
+			return $place['verblijfadres'];
+		}
+
+		return $place;
+	}//end residenceAddress()
+
+	/**
+	 * The address line put together from a BRP `adressering` block.
+	 *
+	 * @param array<string, mixed> $addressing The adressering of a residence record.
+	 *
+	 * @return string The two address lines joined, or ''.
+	 */
+	private static function addressingLine(array $addressing): string {
+		return self::joined(
+			parts: [
+				self::text(value: ($addressing['adresregel1'] ?? '')),
+				self::text(value: ($addressing['adresregel2'] ?? '')),
+			],
+			glue: ', '
+		);
+	}//end addressingLine()
+
+	/**
+	 * A BRP person's full name, else the name put together from its parts.
+	 *
+	 * @param array<string, mixed> $person One person of the HaalCentraal answer.
+	 *
+	 * @return string The name, or ''.
+	 */
+	private static function personName(array $person): string {
+		$naam = self::naamOf(person: $person);
+		$name = self::text(value: ($naam['volledigeNaam'] ?? ''));
+		if ($name !== '') {
+			return $name;
+		}
+
+		return self::joined(
+			parts: [
+				self::text(value: ($naam['voornamen'] ?? '')),
+				self::text(value: ($naam['voorvoegsel'] ?? '')),
+				self::text(value: ($naam['geslachtsnaam'] ?? '')),
+			]
+		);
+
+	}//end personName()
+
+	/**
+	 * The person's `naam` block, or [] when the registry sent none.
+	 *
+	 * @param array<string, mixed> $person The registry's person.
+	 *
+	 * @return array<string, mixed> The naam block.
+	 */
+	private static function naamOf(array $person): array {
+		if (is_array($person['naam'] ?? null) === true) {
+			return $person['naam'];
+		}
+
+		return [];
+
+	}//end naamOf()
 
 	/**
 	 * One address line: street and number, then postcode and place.

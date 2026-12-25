@@ -167,21 +167,7 @@ class ProhibitionGateService {
 		);
 
 		if ($missing !== [] || $split['rejected'] !== []) {
-			$this->logger->warning(
-				'ProhibitionGate: 422 — prohibition gate fired',
-				[
-					'fileId' => $fileId,
-					'missingCount' => count($missing),
-					'rejectedOverrideCount' => count($split['rejected']),
-					'ruleIds' => array_column($missing, 'ruleId'),
-					'entityIds' => array_column($missing, 'entityId'),
-				]
-			);
-
-			throw new ProhibitionGateException(
-				missingMatches: $missing,
-				rejectedOverrides: $split['rejected']
-			);
+			$this->refuse(fileId: $fileId, refusal: new ProhibitionGateException(missingMatches: $missing, rejectedOverrides: $split['rejected']));
 		}
 
 		// Gate passes — commit validated overrides.
@@ -194,6 +180,33 @@ class ProhibitionGateService {
 		}
 
 	}//end run()
+
+	/**
+	 * Log the fired gate and refuse the anonymisation with a 422.
+	 *
+	 * @param int                      $fileId  Nextcloud file ID.
+	 * @param ProhibitionGateException $refusal The prohibition matches the request leaves unredacted and
+	 *                                          the overrides the user may not release.
+	 *
+	 * @return never
+	 *
+	 * @throws ProhibitionGateException Always.
+	 */
+	private function refuse(int $fileId, ProhibitionGateException $refusal): never {
+		$missing = $refusal->getMissingProhibitionMatches();
+		$this->logger->warning(
+			'ProhibitionGate: 422 — prohibition gate fired',
+			[
+				'fileId' => $fileId,
+				'missingCount' => count($missing),
+				'rejectedOverrideCount' => count($refusal->getRejectedOverrides()),
+				'ruleIds' => array_column($missing, 'ruleId'),
+				'entityIds' => array_column($missing, 'entityId'),
+			]
+		);
+
+		throw $refusal;
+	}//end refuse()
 
 	/**
 	 * The file's prohibition matches, or none when the gate fails open.
@@ -512,36 +525,59 @@ class ProhibitionGateService {
 		bool $failClosed,
 	): ?array {
 		try {
-			return $policyService->matchProhibitionHint(
-				entityType: $entityType,
-				entityValue: $entityValue
-			);
+			return $policyService->matchProhibitionHint(entityType: $entityType, entityValue: $entityValue);
 		} catch (Throwable $e) {
-			if ($failClosed === true) {
-				$this->logger->warning(
-					'ProhibitionGate: matchProhibitionHint threw — failing closed',
-					[
-						'entityId' => $entityId,
-						'entityType' => $entityType,
-						'exception' => $e->getMessage(),
-					]
-				);
-				throw new ProhibitionGateException(
-					missingMatches: [],
-					rejectedOverrides: [],
-					backendUnavailable: 'PolicyMatchService::matchProhibitionHint threw: ' . $e->getMessage()
-				);
-			}
-
-			$this->logger->debug(
-				'ProhibitionGate: matchProhibitionHint threw; skipping entity (legacy fail-open)',
-				['exception' => $e->getMessage()]
-			);
-
-			return null;
-		}//end try
+			return $this->skipFailedMatch(e: $e, entity: ['id' => $entityId, 'type' => $entityType, 'failClosed' => $failClosed]);
+		}
 
 	}//end matchOrEscalate()
+
+	/**
+	 * Answer a failed per-entity match: escalate under fail-closed, else skip the entity.
+	 *
+	 * @param Throwable $e          What the match threw.
+	 * @param array{id: int, type: string, failClosed: bool} $entity The entity id and type (for the log context), and
+	 *                                                              whether a backend error must reject the call.
+	 *
+	 * @return null Always null when the entity is skipped (legacy fail-open).
+	 *
+	 * @throws ProhibitionGateException When fail-closed.
+	 *
+	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+	 */
+	private function skipFailedMatch(Throwable $e, array $entity): null {
+		if ($entity['failClosed'] === true) {
+			$this->logger->warning(
+				'ProhibitionGate: matchProhibitionHint threw — failing closed',
+				['entityId' => $entity['id'], 'entityType' => $entity['type'], 'exception' => $e->getMessage()]
+			);
+			throw self::backendUnavailable(e: $e);
+		}
+
+		$this->logger->debug(
+			'ProhibitionGate: matchProhibitionHint threw; skipping entity (legacy fail-open)',
+			['exception' => $e->getMessage()]
+		);
+
+		return null;
+
+	}//end skipFailedMatch()
+
+	/**
+	 * The exception for a policy backend that threw under fail-closed.
+	 *
+	 * @param Throwable $e What the match threw.
+	 *
+	 * @return ProhibitionGateException The exception to throw.
+	 */
+	private static function backendUnavailable(Throwable $e): ProhibitionGateException {
+		return new ProhibitionGateException(
+			missingMatches: [],
+			rejectedOverrides: [],
+			backendUnavailable: 'PolicyMatchService::matchProhibitionHint threw: ' . $e->getMessage()
+		);
+
+	}//end backendUnavailable()
 
 	/**
 	 * Split acknowledged overrides into released and rejected sets.
@@ -568,11 +604,7 @@ class ProhibitionGateService {
 			$overrideRuleId = (string)($override['ruleId'] ?? '');
 			$overrideEntityId = (int)($override['entityId'] ?? 0);
 
-			$foundMatch = $this->findMatch(
-				matches: $matches,
-				ruleId: $overrideRuleId,
-				entityId: $overrideEntityId
-			);
+			$foundMatch = $this->findMatch(matches: $matches, ruleId: $overrideRuleId, entityId: $overrideEntityId);
 
 			// Non-matching combination: silently ignore.
 			if ($foundMatch === null) {
@@ -581,11 +613,7 @@ class ProhibitionGateService {
 
 			// High-confidence match: override is rejected.
 			if ((float)$foundMatch['confidence'] >= $threshold) {
-				$rejected[] = [
-					'ruleId' => $overrideRuleId,
-					'entityId' => $overrideEntityId,
-					'reason' => 'override not allowed for high-confidence matches',
-				];
+				$rejected[] = ['ruleId' => $overrideRuleId, 'entityId' => $overrideEntityId, 'reason' => 'override not allowed for high-confidence matches'];
 				continue;
 			}
 
@@ -636,14 +664,7 @@ class ProhibitionGateService {
 	private function collectMissingMatches(array $matches, array $request): array {
 		$threshold = $this->getHighConfidenceThreshold();
 
-		// Build the request entity value set for fast lookup.
-		$requestValues = [];
-		foreach ($request['entities'] as $ent) {
-			$val = (string)($ent['value'] ?? $ent['text'] ?? '');
-			if ($val !== '') {
-				$requestValues[mb_strtolower($val)] = true;
-			}
-		}
+		$requestValues = $this->requestValueSet(entities: $request['entities']);
 
 		$missing = [];
 		foreach ($matches as $match) {
@@ -661,22 +682,53 @@ class ProhibitionGateService {
 				continue;
 			}
 
-			$resolvedEntityName = $this->tryGetEntityCanonicalName(entityId: (int)$match['entityId']);
-			if ($resolvedEntityName === '') {
-				$resolvedEntityName = $entityValue;
-			}
-
-			$missing[] = [
-				'entityId' => (int)$match['entityId'],
-				'entityName' => $resolvedEntityName,
-				'ruleId' => $match['ruleId'],
-				'ruleName' => $match['ruleName'],
-				'confidence' => (float)$match['confidence'],
-			];
-		}//end foreach
+			$missing[] = $this->missingEntry(match: $match);
+		}
 
 		return $missing;
 	}//end collectMissingMatches()
+
+	/**
+	 * The 422 body entry for a high-confidence match missing from entities[].
+	 *
+	 * @param array<string, mixed> $match The prohibition match.
+	 *
+	 * @return array<string, mixed> The entity, its name, the rule and the confidence.
+	 */
+	private function missingEntry(array $match): array {
+		$resolvedEntityName = $this->tryGetEntityCanonicalName(entityId: (int)$match['entityId']);
+		if ($resolvedEntityName === '') {
+			$resolvedEntityName = (string)($match['entityValue'] ?? '');
+		}
+
+		return [
+			'entityId' => (int)$match['entityId'],
+			'entityName' => $resolvedEntityName,
+			'ruleId' => $match['ruleId'],
+			'ruleName' => $match['ruleName'],
+			'confidence' => (float)$match['confidence'],
+		];
+	}//end missingEntry()
+
+	/**
+	 * The lower-cased entity values of a request, as a set for fast lookup.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The request's entities[].
+	 *
+	 * @return array<string, bool> Lower-cased value => true.
+	 */
+	private function requestValueSet(array $entities): array {
+		$values = [];
+		foreach ($entities as $ent) {
+			$val = (string)($ent['value'] ?? $ent['text'] ?? '');
+			if ($val !== '') {
+				$values[mb_strtolower($val)] = true;
+			}
+		}
+
+		return $values;
+
+	}//end requestValueSet()
 
 	/**
 	 * Try to get the canonical name of an OR Entity record.

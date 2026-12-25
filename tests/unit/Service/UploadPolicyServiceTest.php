@@ -298,6 +298,49 @@ class UploadPolicyServiceTest extends TestCase {
 	}//end testTheActivePolicyIsReadFromEntitiesAndWrappedRows()
 
 	/**
+	 * Only the active policy is asked for, and an empty answer is no policy.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheActivePolicyIsAskedForAndAnEmptyAnswerIsNone(): void {
+		$asked = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsBySlug')->willReturnCallback(
+			function (...$arguments) use (&$asked): array {
+				$asked[] = $arguments;
+				return [];
+			}
+		);
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willReturn($objectService);
+
+		$policy = (new UploadPolicyService($resolver, $this->createMock(LoggerInterface::class)))->activePolicy();
+
+		$this->assertNull($policy);
+		$this->assertCount(1, $asked);
+		$this->assertContains(['active' => true], $asked[0]);
+
+	}//end testOnlyTheActivePolicyIsAskedForAndAnEmptyAnswerIsNone()
+
+	/**
+	 * A register that cannot be read is no policy, and the reason is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterIsNoPolicyAndIsLogged(): void {
+		$resolver = $this->createMock(DocumentObjectServiceResolver::class);
+		$resolver->method('resolve')->willThrowException(new \RuntimeException('register down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[UploadPolicyService] could not read the upload policy',
+			$this->callback(static fn (array $context): bool => $context['error'] === 'register down')
+		);
+
+		$this->assertNull((new UploadPolicyService($resolver, $logger))->activePolicy());
+
+	}//end testAnUnreadableRegisterIsNoPolicyAndIsLogged()
+
+	/**
 	 * A file without an extension is named as such in the refusal.
 	 *
 	 * @return void

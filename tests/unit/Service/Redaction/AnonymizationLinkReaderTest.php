@@ -158,6 +158,26 @@ class AnonymizationLinkReaderTest extends TestCase {
 	}//end testALookupWithoutALinkIsEmptyAndQuiet()
 
 	/**
+	 * Only the row whose redacted copy is the asked file counts as its link.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md
+	 */
+	public function testARedactedCopyLookupSkipsRowsOfOtherCopies(): void {
+		$this->objects->method('searchObjectsBySlug')->willReturn([
+			['uuid' => 'other', 'anonymizedFileId' => 5],
+			['uuid' => 'wanted', 'anonymizedFileId' => 9],
+		]);
+
+		$link = $this->reader()->forAnonymized(anonymizedFileId: 9);
+
+		$this->assertSame('wanted', $link['uuid'] ?? null);
+		$this->assertNull($this->reader()->forAnonymized(anonymizedFileId: 4));
+
+	}//end testARedactedCopyLookupSkipsRowsOfOtherCopies()
+
+	/**
 	 * An id the register cannot find yields null from both id lookups, with
 	 * an informational log line each.
 	 *
@@ -196,6 +216,23 @@ class AnonymizationLinkReaderTest extends TestCase {
 		$this->assertNull($this->reader()->storedObject(linkId: 'link-1'));
 
 	}//end testANonEntityIsNotAStoredObject()
+
+	/**
+	 * The stored-object read goes past RBAC and multitenancy on purpose.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredObjectIsReadPastRbacAndMultitenancy(): void {
+		$this->objects->expects($this->once())->method('find')->with(
+			$this->anything(),
+			$this->anything(),
+			false,
+			false
+		)->willReturn(['uuid' => 'link-1']);
+
+		$this->assertNull($this->reader()->storedObject(linkId: 'link-1'));
+
+	}//end testTheStoredObjectIsReadPastRbacAndMultitenancy()
 
 	/**
 	 * A link read by id carries that id when the row has no uuid of its own.

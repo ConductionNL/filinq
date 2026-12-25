@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Filinq\Kernel\Contracts\PeriodicDocumentServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -100,7 +99,7 @@ class PeriodicDocumentService implements PeriodicDocumentServiceInterface {
 			'records' => $this->requireRecords(viewSlug: $viewSlug),
 			'owner' => $this->requireOwner(schedule: $schedule, userId: $userId),
 		];
-		$run['ranAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$run['ranAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 
 		$result = $this->generate(schedule: $schedule, run: $run);
 
@@ -320,22 +319,40 @@ class PeriodicDocumentService implements PeriodicDocumentServiceInterface {
 
 		$schedules = [];
 		foreach ((array)$results as $result) {
-			$data = $result;
-			if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-				$data = $result->jsonSerialize();
-			}
-
-			if (is_array($data) === false || ($data['active'] ?? true) === false) {
+			$data = $this->scheduleOf(result: $result);
+			if ($data === null) {
 				continue;
 			}
 
-			$data['uuid'] = (string)($data['uuid'] ?? ($data['@self']['id'] ?? ($data['id'] ?? '')));
 			$schedules[] = $data;
 		}
 
 		return $schedules;
 
 	}//end activeSchedules()
+
+	/**
+	 * One search result as an active schedule with its uuid, null when it is not one.
+	 *
+	 * @param mixed $result An entity or an array.
+	 *
+	 * @return array<string, mixed>|null The schedule, or null.
+	 */
+	private function scheduleOf(mixed $result): ?array {
+		$data = $result;
+		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
+			$data = $result->jsonSerialize();
+		}
+
+		if (is_array($data) === false || ($data['active'] ?? true) === false) {
+			return null;
+		}
+
+		$data['uuid'] = (string)($data['uuid'] ?? ($data['@self']['id'] ?? ($data['id'] ?? '')));
+
+		return $data;
+
+	}//end scheduleOf()
 
 	/**
 	 * Who owns a schedule, as OpenRegister recorded it.
@@ -410,7 +427,7 @@ class PeriodicDocumentService implements PeriodicDocumentServiceInterface {
 			schedule: $schedule,
 			changes: [
 				'lastRunError' => mb_substr($message, 0, 1000),
-				'lastRunErrorAt' => $failedAt->format(DateTimeInterface::ATOM),
+				'lastRunErrorAt' => $failedAt->format(DATE_ATOM),
 			]
 		);
 

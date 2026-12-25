@@ -74,12 +74,7 @@ class AccessibilityConformanceState {
 				$state = self::STATE_CONFORMANT;
 			}
 
-			return [
-				'source' => self::SOURCE_VALIDATOR,
-				'state' => $state,
-				'validated' => true,
-				'validatorAvailable' => $validatorAvailable,
-			];
+			return $this->answer(source: self::SOURCE_VALIDATOR, facts: ['state' => $state, 'validatorAvailable' => $validatorAvailable]);
 		}
 
 		$state = self::STATE_LOOKS_TAGGED;
@@ -87,12 +82,25 @@ class AccessibilityConformanceState {
 			$state = self::STATE_HEURISTIC_ISSUES;
 		}
 
-		return [
-			'source' => self::SOURCE_HEURISTIC,
-			'state' => $state,
-			'validated' => false,
-			'validatorAvailable' => $validatorAvailable,
-		];
+		return $this->answer(source: self::SOURCE_HEURISTIC, facts: ['state' => $state, 'validatorAvailable' => $validatorAvailable]);
 
 	}//end resolve()
+
+	/**
+	 * Shape one surfaced state.
+	 *
+	 * @param string               $source SOURCE_VALIDATOR (a validator verdict backs the state) or SOURCE_HEURISTIC.
+	 * @param array<string, mixed> $facts  One of the STATE_ constants (state) and whether veraPDF can answer now (validatorAvailable).
+	 *
+	 * @return array{source: string, state: string, validated: bool, validatorAvailable: bool} The state.
+	 */
+	private function answer(string $source, array $facts): array {
+		return [
+			'source' => $source,
+			'state' => $facts['state'],
+			'validated' => $source === self::SOURCE_VALIDATOR,
+			'validatorAvailable' => $facts['validatorAvailable'],
+		];
+
+	}//end answer()
 }//end class

@@ -205,47 +205,109 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 			throw new FieldFillRefused(message: 'The file was not found or you may not read it.', code: 404);
 		}
 
-		$profile = $this->profiles->activeFor(register: $register, schema: $schema);
-		if ($profile === null) {
-			throw new FieldFillRefused(message: self::NO_PROFILE, code: 409);
-		}
-
-		$properties = $this->declaredProperties(profile: $profile, schema: $schema);
-		$content    = (string)$text->resolveText(fileId: $fileId)['text'];
-		if (trim($content) === '') {
-			throw new FieldFillRefused(message: 'No text could be read from the document.', code: 422);
-		}
+		$properties = $this->declaredProperties(profile: $this->activeProfile(register: $register, schema: $schema), schema: $schema);
+		$content    = $this->documentContent(fileId: $fileId);
 
 		$answer = $this->ask(manager: $manager, text: $content, properties: $properties, userId: $userId);
 		$result = $this->checked(answer: $answer, properties: $properties, text: $content);
 
-		$suggestion = [
-			'fileId' => $fileId,
-			'register' => $register,
-			'schema' => $schema,
-			'objectId' => $objectId,
-			'requestedBy' => $userId,
+		$result['truncated'] = (mb_strlen($content) > self::PROMPT_LIMIT);
+
+		$suggestion = $this->suggestionRow(ref: (compact('fileId', 'register', 'schema', 'objectId') + ['requestedBy' => $userId]), result: $result);
+
+		return $this->storeSuggestion(suggestion: $suggestion, currentValues: $this->currentValues(record: $record, fields: array_keys($properties)));
+
+	}//end suggest()
+
+	/**
+	 * The suggestion row for a checked model answer.
+	 *
+	 * @param array<string, mixed> $ref    `fileId`, `register`, `schema` and `objectId` of the request, and
+	 *                                     `requestedBy`, the session user who asked.
+	 * @param array<string, mixed> $result The checked answer: `suggestions` and `dropped`, and `truncated`,
+	 *                                     whether the document text was longer than the model read.
+	 *
+	 * @return array<string, mixed> The row to store.
+	 *
+	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 */
+	private function suggestionRow(array $ref, array $result): array {
+		return $ref + [
 			'suggestions' => $result['suggestions'],
 			'droppedFields' => $result['dropped'],
-			'truncated' => (mb_strlen($content) > self::PROMPT_LIMIT),
+			'truncated' => $result['truncated'],
 			'provider' => (string)$this->textModel->textProviderName(),
 			'decisions' => [],
 			'status' => 'suggested',
 		];
 
+	}//end suggestionRow()
+
+	/**
+	 * Save a suggestion and add the record's current values to it.
+	 *
+	 * @param array<string, mixed> $suggestion    The row to store.
+	 * @param array<string, mixed> $currentValues The record's current values of the fields the suggestion covers.
+	 *
+	 * @return array<string, mixed> The stored suggestion, with the record's current values.
+	 *
+	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 */
+	private function storeSuggestion(array $suggestion, array $currentValues): array {
 		$saved = $this->decisions->row(object: $this->objectResolver->resolve()->saveObject(
 			object: $suggestion,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
-			)
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA))
 		));
 
 		$stored = array_merge($suggestion, $saved);
-		$stored['currentValues'] = $this->currentValues(record: $record, fields: array_keys($properties));
+		$stored['currentValues'] = $currentValues;
 
 		return $stored;
 
-	}//end suggest()
+	}//end storeSuggestion()
+
+	/**
+	 * The extraction profile in force for a schema.
+	 *
+	 * @param string $register The register.
+	 * @param string $schema   The schema.
+	 *
+	 * @return array<string, mixed> The profile.
+	 *
+	 * @throws FieldFillRefused 409 when the schema has no active profile.
+	 *
+	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 */
+	private function activeProfile(string $register, string $schema): array {
+		$profile = $this->profiles->activeFor(register: $register, schema: $schema);
+		if ($profile === null) {
+			throw new FieldFillRefused(message: self::NO_PROFILE, code: 409);
+		}
+
+		return $profile;
+
+	}//end activeProfile()
+
+	/**
+	 * The document's text.
+	 *
+	 * @param int $fileId The file.
+	 *
+	 * @return string The text.
+	 *
+	 * @throws FieldFillRefused 422 when no text could be read.
+	 *
+	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 */
+	private function documentContent(int $fileId): string {
+		$content = (string)$this->documentText->resolveText(fileId: $fileId)['text'];
+		if (trim($content) === '') {
+			throw new FieldFillRefused(message: 'No text could be read from the document.', code: 422);
+		}
+
+		return $content;
+
+	}//end documentContent()
 
 	/**
 	 * The text model, when model filling is on and one is there.

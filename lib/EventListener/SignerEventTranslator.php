@@ -136,34 +136,35 @@ class SignerEventTranslator {
 	 * @spec openspec/specs/signing-via-or-approval-with-provider-plugins/spec.md
 	 */
 	public function onTaskDecided(SignerStepTask $task, SignerStepDecision $decision): void {
+		$step = ['task' => $task, 'decision' => $decision];
 		if ($decision->isRejecting === true) {
-			$this->dispatcher->dispatchTyped(
-				new SignerStepRejectedEvent(
-					sequenceUuid: $task->sequenceUuid,
-					taskUuid: $task->taskUuid,
-					position: $task->position,
-					userId: $decision->userId,
-					comment: $decision->comment,
-					objectUuid: $task->objectUuid
-				)
-			);
+			$this->dispatchStep(event: SignerStepRejectedEvent::class, step: $step);
 			return;
 		}
 
 		if ($decision->isApproving === false || trim((string) $decision->userId) === '') {
-			$this->logger->warning(
-				'SigningTaskListener: completed task without an approving outcome and signer; no signer event dispatched',
-				[
-					'sequenceUuid' => $task->sequenceUuid,
-					'taskUuid' => $task->taskUuid,
-					'objectUuid' => $task->objectUuid,
-				]
-			);
+			$this->warnNoSigner(task: $task);
 			return;
 		}
 
+		$this->dispatchStep(event: SignerStepApprovedEvent::class, step: $step);
+
+	}//end onTaskDecided()
+
+	/**
+	 * Dispatches the typed event of a decided step.
+	 *
+	 * @param class-string                                                    $event The event to dispatch.
+	 * @param array{task: SignerStepTask, decision: SignerStepDecision}       $step  The task and the decision on it.
+	 *
+	 * @return void
+	 */
+	private function dispatchStep(string $event, array $step): void {
+		$task     = $step['task'];
+		$decision = $step['decision'];
+
 		$this->dispatcher->dispatchTyped(
-			new SignerStepApprovedEvent(
+			new $event(
 				sequenceUuid: $task->sequenceUuid,
 				taskUuid: $task->taskUuid,
 				position: $task->position,
@@ -173,7 +174,26 @@ class SignerEventTranslator {
 			)
 		);
 
-	}//end onTaskDecided()
+	}//end dispatchStep()
+
+	/**
+	 * Log a completed task that names no approving signer: no signer event is dispatched for it.
+	 *
+	 * @param SignerStepTask $task The completed task.
+	 *
+	 * @return void
+	 */
+	private function warnNoSigner(SignerStepTask $task): void {
+		$this->logger->warning(
+			'SigningTaskListener: completed task without an approving outcome and signer; no signer event dispatched',
+			[
+				'sequenceUuid' => $task->sequenceUuid,
+				'taskUuid' => $task->taskUuid,
+				'objectUuid' => $task->objectUuid,
+			]
+		);
+
+	}//end warnNoSigner()
 
 	/**
 	 * Handle a sequence completing (final position approved).

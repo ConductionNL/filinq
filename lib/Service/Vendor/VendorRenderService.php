@@ -117,6 +117,30 @@ class VendorRenderService {
 	 */
 	public function render(string $slug, array $run, array $data): array {
 		$source           = $this->source(slug: $slug);
+		$jobId  = $this->dispatch(
+			source: $source,
+			vendorTemplateId: $this->vendorTemplateId(slug: $slug, run: $run),
+			data: $data,
+			userId: (string) ($run['options']['userId'] ?? '')
+		);
+
+		$entry = $this->settle(entry: $this->recordPending(slug: $slug, run: $run, jobId: $jobId), jobId: $jobId, slug: $slug);
+
+		return $this->pendingResult(slug: $slug, run: $run, jobId: $jobId, entry: $entry);
+
+	}//end render()
+
+	/**
+	 * The vendor's id of the template, refusing a template that has none.
+	 *
+	 * @param string               $slug The source slug.
+	 * @param array<string, mixed> $run  The generation run.
+	 *
+	 * @return string The vendor template id.
+	 *
+	 * @throws Exception 400 when the template has no vendorTemplateId.
+	 */
+	private function vendorTemplateId(string $slug, array $run): string {
 		$vendorTemplateId = trim((string) ($run['template']['vendorTemplateId'] ?? ''));
 		if ($vendorTemplateId === '') {
 			throw new Exception(
@@ -125,28 +149,22 @@ class VendorRenderService {
 			);
 		}
 
-		$jobId = $this->dispatch(
-			source: $source,
-			vendorTemplateId: $vendorTemplateId,
-			data: $data,
-			userId: (string) ($run['options']['userId'] ?? '')
-		);
+		return $vendorTemplateId;
 
-		$entry = $this->log->log(
-			generation: new DocumentGenerationRecord(
-				template: [
-					'id' => (string) $run['templateId'],
-					'version' => ($run['template']['version'] ?? null),
-					'name' => (string) ($run['template']['name'] ?? ''),
-				],
-				dataRefs: (array) $run['dataRefs'],
-				format: (string) $run['format'],
-				userId: (string) ($run['options']['userId'] ?? ''),
-				extra: array_merge(
-					(array) ($run['recordFields'] ?? []),
-					['vendorJobId' => $jobId, 'engine' => $this->engine->forVendor(slug: $slug)]
-				)
-			),
+	}//end vendorTemplateId()
+
+	/**
+	 * Record the handed-over render as a pending log entry.
+	 *
+	 * @param string               $slug  The source slug.
+	 * @param array<string, mixed> $run   The generation run.
+	 * @param string               $jobId The vendor job id.
+	 *
+	 * @return array<string, mixed> The log entry.
+	 */
+	private function recordPending(string $slug, array $run, string $jobId): array {
+		return $this->log->log(
+			generation: $this->pendingGeneration(slug: $slug, run: $run, jobId: $jobId),
 			outcome: [
 				'status' => self::STATUS_PENDING,
 				'warnings' => [],
@@ -157,12 +175,46 @@ class VendorRenderService {
 			]
 		);
 
+	}//end recordPending()
+
+	/**
+	 * The generation record of a render handed to a vendor.
+	 *
+	 * @param string               $slug  The source slug.
+	 * @param array<string, mixed> $run   The generation run.
+	 * @param string               $jobId The vendor job id.
+	 *
+	 * @return DocumentGenerationRecord The record.
+	 */
+	private function pendingGeneration(string $slug, array $run, string $jobId): DocumentGenerationRecord {
+		$template = ['id' => (string) $run['templateId'], 'version' => ($run['template']['version'] ?? null), 'name' => (string) ($run['template']['name'] ?? '')];
+		$extra    = ['vendorJobId' => $jobId, 'engine' => $this->engine->forVendor(slug: $slug)];
+
+		return new DocumentGenerationRecord(
+			template: $template,
+			dataRefs: (array) $run['dataRefs'],
+			format: (string) $run['format'],
+			userId: (string) ($run['options']['userId'] ?? ''),
+			extra: array_merge((array) ($run['recordFields'] ?? []), $extra)
+		);
+
+	}//end pendingGeneration()
+
+	/**
+	 * Settle a vendor that finished inside the request, refusing a failed one.
+	 *
+	 * @param array<string, mixed> $entry The pending entry.
+	 * @param string               $jobId The vendor job id.
+	 * @param string               $slug  The source slug.
+	 *
+	 * @return array<string, mixed> The entry, settled when the vendor already answered.
+	 *
+	 * @throws Exception 502 when the vendor failed the render.
+	 */
+	private function settle(array $entry, string $jobId, string $slug): array {
 		// A vendor that settled inside the request announced its outcome
-		// before the entry above existed; settle it now.
-		$settled = $this->outcome?->settleEarly(jobId: $jobId);
-		if ($settled !== null) {
-			$entry = $settled;
-		}
+		// before the entry existed; settle it now.
+		$entry = ($this->outcome?->settleEarly(jobId: $jobId) ?? $entry);
 
 		if (($entry['status'] ?? null) === VendorRenderOutcome::STATUS_FAILED) {
 			throw new Exception(
@@ -171,6 +223,21 @@ class VendorRenderService {
 			);
 		}
 
+		return $entry;
+
+	}//end settle()
+
+	/**
+	 * The generation result of a render that is handed to a vendor.
+	 *
+	 * @param string               $slug  The source slug.
+	 * @param array<string, mixed> $run   The generation run.
+	 * @param string               $jobId The vendor job id.
+	 * @param array<string, mixed> $entry The log entry.
+	 *
+	 * @return array<string, mixed> The generation result.
+	 */
+	private function pendingResult(string $slug, array $run, string $jobId, array $entry): array {
 		return [
 			'status' => (string) ($entry['status'] ?? self::STATUS_PENDING),
 			'engine' => $this->engine->forVendor(slug: $slug),
@@ -181,16 +248,28 @@ class VendorRenderService {
 			'metadata' => $entry,
 			'templateVersion' => ($run['template']['version'] ?? null),
 			'warnings' => [],
-			'output' => [
-				'mode' => 'files',
-				'fileId' => ($entry['fileId'] ?? null),
-				'path' => ($entry['filePath'] ?? null),
-				'name' => null,
-				'size' => null,
-			],
+			'output' => $this->pendingOutput(entry: $entry),
 		];
 
-	}//end render()
+	}//end pendingResult()
+
+	/**
+	 * The output of a render handed to a vendor: the file, once it is there.
+	 *
+	 * @param array<string, mixed> $entry The log entry.
+	 *
+	 * @return array<string, mixed> The output.
+	 */
+	private function pendingOutput(array $entry): array {
+		return [
+			'mode' => 'files',
+			'fileId' => ($entry['fileId'] ?? null),
+			'path' => ($entry['filePath'] ?? null),
+			'name' => null,
+			'size' => null,
+		];
+
+	}//end pendingOutput()
 
 	/**
 	 * The active source of a slug, refusing when integriq or the source is not there.
@@ -202,13 +281,7 @@ class VendorRenderService {
 	 * @throws Exception 503 without integriq, 400 when no active source carries the slug.
 	 */
 	private function source(string $slug): array {
-		if ($this->sources->isAvailable() === false || class_exists($this->requestEvent) === false) {
-			throw new Exception(
-				message: 'Source "' . $slug . '" renders through integriq, which is not enabled on this instance.',
-				code: 503
-			);
-		}
-
+		$this->assertIntegriqEnabled(slug: $slug);
 		$source = $this->sources->bySlug(slug: $slug);
 		if ($source === null) {
 			throw new Exception(
@@ -220,6 +293,25 @@ class VendorRenderService {
 		return $source;
 
 	}//end source()
+
+	/**
+	 * Refuse when integriq, which renders every vendor source, is not enabled here.
+	 *
+	 * @param string $slug The source slug, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception 503 when integriq is not enabled.
+	 */
+	private function assertIntegriqEnabled(string $slug): void {
+		if ($this->sources->isAvailable() === false || class_exists($this->requestEvent) === false) {
+			throw new Exception(
+				message: 'Source "' . $slug . '" renders through integriq, which is not enabled on this instance.',
+				code: 503
+			);
+		}
+
+	}//end assertIntegriqEnabled()
 
 	/**
 	 * Dispatch the render command and read integriq's answer.
@@ -234,43 +326,72 @@ class VendorRenderService {
 	 * @throws Exception 502 when integriq refuses the render or answers nothing.
 	 */
 	private function dispatch(array $source, string $vendorTemplateId, array $data, string $userId): string {
+		return $this->jobIdOf(source: $source, event: $this->fire(source: $source, vendorTemplateId: $vendorTemplateId, data: $data, userId: $userId));
+
+	}//end dispatch()
+
+	/**
+	 * Fire the render command on the event dispatcher.
+	 *
+	 * @param array{id: string, slug: string, name: string} $source           The source.
+	 * @param string                                        $vendorTemplateId The vendor's template id.
+	 * @param array<string, mixed>                          $data             The merge data.
+	 * @param string                                        $userId           The user the render is made for.
+	 *
+	 * @return Event The dispatched command.
+	 *
+	 * @throws Exception 502 when the command cannot be dispatched.
+	 */
+	private function fire(array $source, string $vendorTemplateId, array $data, string $userId): Event {
 		$class = $this->requestEvent;
 		try {
 			/** @var Event $event */
-			$event = new $class(
-				sourceId: $source['id'],
-				templateId: $vendorTemplateId,
-				data: $data,
-				requestedBy: $userId,
-				requestedByApp: self::REQUESTED_BY_APP
-			);
+			$event = new $class(sourceId: $source['id'], templateId: $vendorTemplateId, data: $data, requestedBy: $userId, requestedByApp: self::REQUESTED_BY_APP);
 			$this->dispatcher->dispatchTyped($event);
 		} catch (Throwable $e) {
-			throw new Exception(
-				message: 'Source "' . $source['slug'] . '" could not take the render: ' . $e->getMessage(),
-				code: 502
-			);
+			throw $this->badGateway(message: 'Source "' . $source['slug'] . '" could not take the render: ' . $e->getMessage());
 		}
 
+		return $event;
+
+	}//end fire()
+
+	/**
+	 * The job id integriq answered on a command, refusing a refusal or no answer.
+	 *
+	 * @param array{id: string, slug: string, name: string} $source The source.
+	 * @param Event                                         $event  The dispatched command.
+	 *
+	 * @return string The job id.
+	 *
+	 * @throws Exception 502 when integriq refuses the render or answers nothing.
+	 */
+	private function jobIdOf(array $source, Event $event): string {
 		$refusal = $this->answer(event: $event, method: 'getRefusal');
 		if (is_array($refusal) === true) {
-			throw new Exception(
-				message: 'Source "' . $source['slug'] . '" refused the render: ' . (string) ($refusal['reason'] ?? 'no reason given'),
-				code: 502
-			);
+			throw $this->badGateway(message: 'Source "' . $source['slug'] . '" refused the render: ' . (string) ($refusal['reason'] ?? 'no reason given'));
 		}
 
 		$jobId = trim((string) $this->answer(event: $event, method: 'getJobId'));
 		if ($jobId === '') {
-			throw new Exception(
-				message: 'Source "' . $source['slug'] . '" did not answer the render request.',
-				code: 502
-			);
+			throw $this->badGateway(message: 'Source "' . $source['slug'] . '" did not answer the render request.');
 		}
 
 		return $jobId;
 
-	}//end dispatch()
+	}//end jobIdOf()
+
+	/**
+	 * A 502 for a vendor that cannot or will not render.
+	 *
+	 * @param string $message What went wrong.
+	 *
+	 * @return Exception The exception to throw.
+	 */
+	private function badGateway(string $message): Exception {
+		return new Exception(message: $message, code: 502);
+
+	}//end badGateway()
 
 	/**
 	 * What integriq wrote on the command, read by name; null when the command has no such reader.

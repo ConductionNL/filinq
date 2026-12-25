@@ -109,27 +109,12 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 		string $reasonTemplate = '',
 		?string $declaredBy = null,
 	): array {
-		if (trim($declaringApp) === '' || trim($typeReference) === '') {
-			throw new RuntimeException(
-				message: 'A finality declaration names the app that made it and the record type it is about.'
-			);
-		}
-
-		$states = $this->nonEmptyStates(finalStates: $finalStates);
-		if ($states === []) {
-			throw new RuntimeException(
-				message: 'A finality declaration names at least one state that makes a document final.'
-			);
-		}
+		$states = $this->declaredStates(declaration: compact('declaringApp', 'typeReference', 'finalStates'));
 
 		$existing = $this->find(declaringApp: $declaringApp, typeReference: $typeReference, documentRole: $documentRole);
 
-		$record = [
-			'declaringApp' => $declaringApp,
-			'typeReference' => $typeReference,
+		$record = compact('declaringApp', 'typeReference', 'documentRole', 'reasonTemplate') + [
 			'finalStates' => $states,
-			'documentRole' => $documentRole,
-			'reasonTemplate' => $reasonTemplate,
 			'declaredBy' => (string)$declaredBy,
 			'declaredAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
@@ -137,6 +122,34 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 		return $this->store(record: $record, existing: $existing);
 
 	}//end declareRule()
+
+	/**
+	 * The states of a declaration, after checking it names an app, a type and a final state.
+	 *
+	 * @param array{declaringApp: string, typeReference: string, finalStates: array<int, mixed>} $declaration The
+	 *        app that declares the rule, the record type it is about and the declared states.
+	 *
+	 * @return array<int, string> The trimmed, non-empty states.
+	 *
+	 * @throws RuntimeException When the declaration is incomplete.
+	 */
+	private function declaredStates(array $declaration): array {
+		if (trim($declaration['declaringApp']) === '' || trim($declaration['typeReference']) === '') {
+			throw new RuntimeException(
+				message: 'A finality declaration names the app that made it and the record type it is about.'
+			);
+		}
+
+		$states = $this->nonEmptyStates(finalStates: $declaration['finalStates']);
+		if ($states === []) {
+			throw new RuntimeException(
+				message: 'A finality declaration names at least one state that makes a document final.'
+			);
+		}
+
+		return $states;
+
+	}//end declaredStates()
 
 	/**
 	 * The trimmed, non-empty states of a declaration.
@@ -172,20 +185,16 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 		try {
 			$objectService = $this->objectResolver->resolve();
 			$uuid = (string)($existing['uuid'] ?? '');
-			$arguments = [
-				'object'   => $record,
-				'register' => self::REGISTER,
-				'schema'   => self::SCHEMA,
-			];
+			$target = null;
 			if ($uuid !== '') {
-				$arguments['uuid'] = $uuid;
+				$target = $uuid;
 			}
 
 			$stored = $objectService->saveObject(
-				object: $arguments['object'],
+				object: $record,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {
@@ -212,36 +221,7 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function find(string $declaringApp, string $typeReference, string $documentRole = ''): ?array {
-		try {
-			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
-			// `searchObjects` answers a slug with zero rows and no error, so
-			// no declaration ever matched, applyStateChange() returned an
-			// empty list, and no document was ever finalised by a consuming
-			// app's state change. `$documentRole` is matched below rather
-			// than here, so it stays out of the filters.
-			$results = $this->objectResolver->slugSearch()->search(
-				register: self::REGISTER,
-				schema: self::SCHEMA,
-				filters: [
-					'declaringApp' => $declaringApp,
-					'typeReference' => $typeReference,
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[DocumentFinalityRuleService] could not read the finality declarations',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'declaringApp' => $declaringApp,
-					'typeReference' => $typeReference,
-					'error' => $e->getMessage(),
-				]
-			);
-
-			return null;
-		}//end try
-
+		$results = $this->declarationRows(declaringApp: $declaringApp, typeReference: $typeReference);
 		if (is_array($results) === false) {
 			return null;
 		}
@@ -256,6 +236,53 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 		return null;
 
 	}//end find()
+
+	/**
+	 * The declaration rows a consuming app made for one record type.
+	 *
+	 * @param string $declaringApp   App id of the consuming app.
+	 * @param string $typeReference  That app's reference for the record type.
+	 *
+	 * @return mixed The rows, or null when they could not be read.
+	 *
+	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 */
+	private function declarationRows(string $declaringApp, string $typeReference): mixed {
+		try {
+			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
+			// `searchObjects` answers a slug with zero rows and no error, so
+			// no declaration ever matched, applyStateChange() returned an
+			// empty list, and no document was ever finalised by a consuming
+			// app's state change. `$documentRole` is matched by find() rather
+			// than here, so it stays out of the filters.
+			return $this->objectResolver->slugSearch()->search(
+				register: self::REGISTER,
+				schema: self::SCHEMA,
+				filters: ['declaringApp' => $declaringApp, 'typeReference' => $typeReference]
+			);
+		} catch (Throwable $e) {
+			$this->warnUnreadable(declaration: compact('declaringApp', 'typeReference'), e: $e);
+			return null;
+		}
+
+	}//end declarationRows()
+
+	/**
+	 * Log that the finality declarations could not be read.
+	 *
+	 * @param array{declaringApp: string, typeReference: string} $declaration The consuming app's id and its
+	 *                                                                        reference for the record type.
+	 * @param Throwable                                          $e           What went wrong.
+	 *
+	 * @return void
+	 */
+	private function warnUnreadable(array $declaration, Throwable $e): void {
+		$this->logger->warning(
+			message: '[DocumentFinalityRuleService] could not read the finality declarations',
+			context: ['file' => __FILE__, 'line' => __LINE__] + $declaration + ['error' => $e->getMessage()]
+		);
+
+	}//end warnUnreadable()
 
 	/**
 	 * Apply the declaration when a consuming app reports a state change.

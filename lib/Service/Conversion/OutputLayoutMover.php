@@ -95,21 +95,7 @@ class OutputLayoutMover implements OutputLayoutMoverInterface {
 				);
 			}
 
-			$sourceFolder = $anonFile->getParent();
-			$sourceName   = $anonFile->getName();
-			$subfolderName = $this->layoutResolver->readSubfolderName();
-			$targetPath    = $this->layoutResolver->resolveBatchDestination(
-				$sourceFolder->getPath(),
-				pathinfo($sourceName, PATHINFO_FILENAME),
-				pathinfo($sourceName, PATHINFO_EXTENSION)
-			);
-
-			$subfolder = $this->ensureSubfolder(sourceFolder: $sourceFolder, name: $subfolderName);
-			$this->replacePrevious(subfolder: $subfolder, targetName: basename($targetPath));
-
-			$anonFile->move($targetPath);
-
-			return ['path' => $targetPath, 'warning' => null];
+			return ['path' => $this->moveIntoSubfolder(file: $anonFile), 'warning' => null];
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'Filinq: moving the anonymised output into its subfolder failed; it stays at the legacy path',
@@ -118,6 +104,31 @@ class OutputLayoutMover implements OutputLayoutMoverInterface {
 			return $this->stayed(legacyPath: $legacyPath, message: $e->getMessage());
 		}//end try
 	}//end relocate()
+
+	/**
+	 * Move a file into the configured output subfolder, replacing a previous output of the same name.
+	 *
+	 * @param File $file The redacted output.
+	 *
+	 * @return string The path it now has.
+	 */
+	private function moveIntoSubfolder(File $file): string {
+		$sourceFolder = $file->getParent();
+		$sourceName   = $file->getName();
+		$targetPath   = $this->layoutResolver->resolveBatchDestination(
+			$sourceFolder->getPath(),
+			pathinfo($sourceName, PATHINFO_FILENAME),
+			pathinfo($sourceName, PATHINFO_EXTENSION)
+		);
+
+		$subfolder = $this->ensureSubfolder(sourceFolder: $sourceFolder, name: $this->layoutResolver->readSubfolderName());
+		$this->replacePrevious(subfolder: $subfolder, targetName: basename($targetPath));
+
+		$file->move($targetPath);
+
+		return $targetPath;
+
+	}//end moveIntoSubfolder()
 
 	/**
 	 * Look the redacted output up in the user's folder.

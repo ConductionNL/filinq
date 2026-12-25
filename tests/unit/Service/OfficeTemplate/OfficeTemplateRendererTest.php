@@ -41,6 +41,7 @@ require_once __DIR__.'/OfficeFixtures.php';
  * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller
  * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeFillRun
  * @uses   \OCA\Filinq\Service\OfficeTemplate\MergeTagReader
+ * @uses \OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems
  */
 class OfficeTemplateRendererTest extends TestCase {
 
@@ -240,6 +241,24 @@ class OfficeTemplateRendererTest extends TestCase {
 			$result['warnings']
 		);
 	}//end testTwigFragmentsResolveBeforeRendering()
+
+	/**
+	 * A fragment or a missing marker used twice is reported once.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedFragmentIsReportedOnce(): void {
+		$this->fragments->method('texts')->willReturn(['groet' => 'Dag']);
+
+		$result = $this->renderer()->resolveTwigFragments(
+			content: '${fragment:groet}${fragment:groet}${fragment:weg}${fragment:weg}',
+			namespace: 'filinq'
+		);
+
+		$this->assertSame(['groet'], $result['fragments']);
+		$this->assertSame(['Text fragment "weg" does not exist; a marker is shown in its place.'], $result['warnings']);
+
+	}//end testARepeatedFragmentIsReportedOnce()
 
 	/**
 	 * A Twig template without fragment references is left alone.

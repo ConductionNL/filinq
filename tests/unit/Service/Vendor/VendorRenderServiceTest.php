@@ -248,6 +248,7 @@ class VendorRenderServiceTest extends TestCase {
 		$this->assertSame(expected: 'vendor:smartdocuments', actual: $entry['engine']);
 		$this->assertSame(expected: 'tpl-1', actual: $entry['templateId']);
 		$this->assertSame(expected: 3, actual: $entry['templateVersion']);
+		$this->assertSame(expected: 'Besluit', actual: $entry['templateName']);
 		$this->assertSame(expected: 'zaak-9', actual: $entry['caseId']);
 		$this->assertSame(expected: 'dossier/d-1', actual: $entry['sourceObject']);
 		$this->assertNull(actual: $entry['fileId']);
@@ -257,6 +258,7 @@ class VendorRenderServiceTest extends TestCase {
 		$this->assertSame(expected: 'vendor:smartdocuments', actual: $result['engine']);
 		$this->assertSame(expected: '', actual: $result['content']);
 		$this->assertSame(expected: $entry, actual: $result['metadata']);
+		$this->assertSame(expected: 'files', actual: $result['output']['mode']);
 
 	}//end testARenderReachesTheSourceAndIsRecordedPending()
 
@@ -384,6 +386,7 @@ class VendorRenderServiceTest extends TestCase {
 			['id' => 'src-4', 'slug' => 'down', 'type' => 'documentGeneration', 'status' => 'disabled'],
 			['id' => 'src-5', 'slug' => 'zgw', 'type' => 'api'],
 			['id' => 'src-6', 'slug' => '', 'type' => 'documentGeneration'],
+			['uuid' => 'src-7', 'slug' => 'byuuid', 'name' => 'ByUuid', 'type' => 'documentGeneration'],
 			['slug' => 'no-id', 'type' => 'documentGeneration'],
 			'not a row',
 		];
@@ -393,6 +396,7 @@ class VendorRenderServiceTest extends TestCase {
 			expected: [
 				['id' => 'src-1', 'slug' => 'smartdocuments', 'name' => 'SmartDocuments'],
 				['id' => 'src-2', 'slug' => 'xential', 'name' => 'xential'],
+				['id' => 'src-7', 'slug' => 'byuuid', 'name' => 'ByUuid'],
 			],
 			actual: $sources->active()
 		);

@@ -61,12 +61,7 @@ class FilinqEventListener implements IEventListener {
 	public function handle(Event $event): void {
 		try {
 			$logger = $this->container->get(LoggerInterface::class);
-			$services = new ObjectEventServices(
-				metadataService: $this->container->get(MetadataServiceInterface::class),
-				settingsService: $this->container->get(SettingsServiceInterface::class),
-				logger: $logger,
-				retroactive: $this->container->get(PolicyRetroactiveServiceInterface::class)
-			);
+			$services = $this->services(logger: $logger);
 			$eventHandler = new FilinqEventHandler(container: $this->container);
 
 			$logger->info(
@@ -103,6 +98,25 @@ class FilinqEventListener implements IEventListener {
 		}//end try
 
 	}//end handle()
+
+	/**
+	 * The services an object event is handled with.
+	 *
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return ObjectEventServices The services.
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md
+	 */
+	private function services(LoggerInterface $logger): ObjectEventServices {
+		return new ObjectEventServices(
+			metadataService: $this->container->get(MetadataServiceInterface::class),
+			settingsService: $this->container->get(SettingsServiceInterface::class),
+			logger: $logger,
+			retroactive: $this->container->get(PolicyRetroactiveServiceInterface::class)
+		);
+
+	}//end services()
 
 	/**
 	 * Log an error from the event handler

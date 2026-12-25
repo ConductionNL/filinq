@@ -202,6 +202,22 @@ class ConformanceControllerTest extends TestCase {
 	}//end testStatusIsTheServiceStatus()
 
 	/**
+	 * No reports yet is an empty JSON object, not an empty list.
+	 *
+	 * @return void
+	 */
+	public function testNoReportsAreAnEmptyJsonObject(): void {
+		$conformance = $this->createMock(originalClassName: ConformanceServiceInterface::class);
+		$conformance->method('reportsFor')->willReturn(value: []);
+		$conformance->method('isAvailable')->willReturn(value: true);
+
+		$response = $this->controller(conformance: $conformance)->show(fileId: 42);
+
+		$this->assertSame(expected: '{"available":true,"reports":{}}', actual: json_encode($response->getData()));
+
+	}//end testNoReportsAreAnEmptyJsonObject()
+
+	/**
 	 * Reports that cannot be read are a 500 with a message, not a crash.
 	 *
 	 * @return void

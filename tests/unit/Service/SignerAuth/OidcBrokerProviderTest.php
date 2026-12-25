@@ -198,6 +198,10 @@ class OidcBrokerProviderTest extends TestCase {
 		$this->assertContains('urn:etoegang:core:assurance-class:loa4', $acrValues);
 		$this->assertNotContains('urn:oasis:names:tc:SAML:2.0:ac:classes:Smartcard', $acrValues);
 		$this->assertStringNotContainsString($this->brokerSecret, $challenge->url);
+		$this->assertSame('https://cloud.example.nl/apps/filinq/api/signing/identity/callback', $this->queryParam(url: $challenge->url, name: 'redirect_uri'));
+		$this->assertSame('login', $this->queryParam(url: $challenge->url, name: 'prompt'), 'an earlier SSO session never stands in for this signature');
+		$this->assertMatchesRegularExpression('/acr_values=[^&]*%20/', $challenge->url, 'spaces are percent-encoded, not plus signs');
+		$this->assertStringNotContainsString('+', $challenge->url);
 
 	}//end testTheAuthorizeUrlIsACodeFlowAskingOnlyForSufficientAcrValues()
 

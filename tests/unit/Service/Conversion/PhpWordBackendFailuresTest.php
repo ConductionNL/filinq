@@ -37,6 +37,7 @@ use RuntimeException;
  * @covers \OCA\Filinq\Service\Conversion\PhpWordBackend
  *
  * @uses \OCA\Filinq\Exception\ConversionFailedException
+ * @uses \OCA\Filinq\Service\Conversion\BackendFailure
  */
 class PhpWordBackendFailuresTest extends TestCase {
 

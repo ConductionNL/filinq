@@ -136,11 +136,7 @@ class IntakeReadingProgress implements IntakeReadingProgressInterface {
 		$failures = [];
 
 		foreach ($documents as $document) {
-			$state = (string)($document['readingState'] ?? self::QUEUED);
-			if (isset($counts[$state]) === false) {
-				$state = self::FAILED;
-			}
-
+			$state = $this->stateOf(document: $document, counts: $counts);
 			$counts[$state]++;
 
 			if ($state !== self::FAILED) {
@@ -164,4 +160,22 @@ class IntakeReadingProgress implements IntakeReadingProgressInterface {
 			'accountedFor' => array_sum($counts),
 		];
 	}//end summarise()
+
+	/**
+	 * The counted state of a document; an unknown state counts as failed.
+	 *
+	 * @param array<string, mixed> $document The intake document.
+	 * @param array<string, int> $counts The count per known state.
+	 *
+	 * @return string The state to count the document under.
+	 */
+	private function stateOf(array $document, array $counts): string {
+		$state = (string)($document['readingState'] ?? self::QUEUED);
+		if (isset($counts[$state]) === false) {
+			return self::FAILED;
+		}
+
+		return $state;
+
+	}//end stateOf()
 }//end class

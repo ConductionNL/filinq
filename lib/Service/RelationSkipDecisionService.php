@@ -131,17 +131,9 @@ class RelationSkipDecisionService {
 			return ['status' => 404, 'body' => ['error' => 'Entity relation not found']];
 		}
 
-		if ($skip === true) {
-			$decision = ['relationId' => $relationId, 'fileId' => (int)$relation->getFileId(), 'force' => $force, 'userId' => $user->getUID()];
-			$match    = $this->findProhibitionMatch(mapper: $mapper, decision: $decision);
-			$block    = null;
-			if ($match !== null) {
-				$block = $this->evaluateProhibitionSkip(match: $match, decision: $decision);
-			}
-
-			if ($block !== null) {
-				return ['status' => 422, 'body' => $block];
-			}
+		$block = $this->skipBlock(mapper: $mapper, request: compact('skip', 'relationId', 'force', 'relation') + ['userId' => $user->getUID()]);
+		if ($block !== null) {
+			return ['status' => 422, 'body' => $block];
 		}
 
 		// The include or skip is the engine's decision too (REQ-RWB-02): its
@@ -152,6 +144,46 @@ class RelationSkipDecisionService {
 
 		return ['status' => 200, 'body' => ['status' => 'ok', 'skipAnonymization' => $skip]];
 	}//end apply()
+
+	/**
+	 * The refusal that stops a relation being skipped, or null when nothing blocks it.
+	 *
+	 * @param object               $mapper  The entity relation mapper.
+	 * @param array<string, mixed> $request `skip`, `relationId` and `force` of the request, the `relation` and the acting `userId`.
+	 *
+	 * @return array<string, mixed>|null The refusal body, or null.
+	 */
+	private function skipBlock(object $mapper, array $request): ?array {
+		if ($request['skip'] !== true) {
+			return null;
+		}
+
+		$decision = $this->decisionOf(request: $request);
+		$match    = $this->findProhibitionMatch(mapper: $mapper, decision: $decision);
+		if ($match === null) {
+			return null;
+		}
+
+		return $this->evaluateProhibitionSkip(match: $match, decision: $decision);
+
+	}//end skipBlock()
+
+	/**
+	 * The skip decision the prohibition check reads.
+	 *
+	 * @param array<string, mixed> $request `relationId`, `force`, the `relation` and the acting `userId`.
+	 *
+	 * @return array{relationId: mixed, fileId: int, force: mixed, userId: mixed} The decision.
+	 */
+	private function decisionOf(array $request): array {
+		return [
+			'relationId' => $request['relationId'],
+			'fileId' => (int) $request['relation']->getFileId(),
+			'force' => $request['force'],
+			'userId' => $request['userId'],
+		];
+
+	}//end decisionOf()
 
 	/**
 	 * The fields of one include or skip, with the engine's `decision`.
@@ -202,18 +234,32 @@ class RelationSkipDecisionService {
 			return false;
 		}
 
+		$nodes = $this->userNodes(fileId: $fileId, userId: $userId);
+
+		return $nodes !== null && empty($nodes) === false;
+	}//end requireRelationAccess()
+
+	/**
+	 * The nodes the acting user has for a file id; null when their file tree cannot be resolved.
+	 *
+	 * @param int    $fileId The file id.
+	 * @param string $userId The acting user.
+	 *
+	 * @return array<int, mixed>|null The nodes, or null after a logged failure.
+	 */
+	private function userNodes(int $fileId, string $userId): ?array {
 		try {
-			$nodes = $this->rootFolder->getUserFolder($userId)->getById($fileId);
+			return $this->rootFolder->getUserFolder($userId)->getById($fileId);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'Relation decision denied: could not resolve the acting user file tree',
 				['relationFileId' => $fileId, 'exception' => $e->getMessage()]
 			);
-			return false;
+
+			return null;
 		}
 
-		return empty($nodes) === false;
-	}//end requireRelationAccess()
+	}//end userNodes()
 
 	/**
 	 * Find the prohibition rule the occurrence behind one relation matches.
@@ -272,13 +318,7 @@ class RelationSkipDecisionService {
 		$confidence = (float)($match['row']['confidence'] ?? 0.0);
 		$tier       = $this->tier->classify(confidence: $confidence, threshold: $match['threshold'], force: $decision['force']);
 		if ($tier === 'allow' && $this->authority->mayOverride(userId: $decision['userId']) === true) {
-			$this->committer->recordRelease(
-				ruleId: (string)$match['rule']['uuid'],
-				relationId: $decision['relationId'],
-				fileId: $decision['fileId'],
-				reason: 'Released below the high-confidence threshold in the review',
-				userId: $decision['userId']
-			);
+			$this->recordRelease(match: $match, decision: $decision);
 			return null;
 		}
 
@@ -288,19 +328,55 @@ class RelationSkipDecisionService {
 			['ruleId' => $match['rule']['uuid'], 'entityId' => $entityId, 'relationId' => $decision['relationId']]
 		);
 
+		return $this->blockedBody(match: $match, tier: $tier);
+	}//end evaluateProhibitionSkip()
+
+	/**
+	 * Record a released match as a release of its rule for this relation.
+	 *
+	 * @param array{row: array<string, mixed>, rule: array<string, mixed>, threshold: float} $match    The released match.
+	 * @param array{relationId: int, fileId: int, force: bool, userId: string}              $decision The skip decision.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 */
+	private function recordRelease(array $match, array $decision): void {
+		$this->committer->recordRelease(
+			ruleId: (string)$match['rule']['uuid'],
+			relationId: $decision['relationId'],
+			fileId: $decision['fileId'],
+			reason: 'Released below the high-confidence threshold in the review',
+			userId: $decision['userId']
+		);
+
+	}//end recordRelease()
+
+	/**
+	 * The 422 body of a blocked skip, naming the prohibition it matched.
+	 *
+	 * @param array{row: array<string, mixed>, rule: array<string, mixed>, threshold: float} $match The match.
+	 * @param string                                                                         $tier  The tier the skip classified as.
+	 *
+	 * @return array<string, mixed> The 422 body.
+	 *
+	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 */
+	private function blockedBody(array $match, string $tier): array {
 		return [
 			'error' => 'Entity is on the publication prohibition list; skipping is not allowed.',
 			'threshold' => $match['threshold'],
 			'prohibitionMatch' => [
-				'entityId' => $entityId,
+				'entityId' => (int)($match['row']['entity_id'] ?? 0),
 				'entityName' => (string)$match['row']['entity_value'],
 				'ruleId' => $match['rule']['uuid'],
 				'ruleName' => $match['rule']['primaryName'],
-				'confidence' => $confidence,
+				'confidence' => (float)($match['row']['confidence'] ?? 0.0),
 				'absolute' => ($tier === 'block_absolute'),
 			],
 		];
-	}//end evaluateProhibitionSkip()
+
+	}//end blockedBody()
 
 	/**
 	 * Find the file-join row that belongs to one relation id.

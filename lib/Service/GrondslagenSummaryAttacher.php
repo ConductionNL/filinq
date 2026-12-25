@@ -97,38 +97,86 @@ class GrondslagenSummaryAttacher {
 		$isPdf = ($mime === 'application/pdf');
 
 		try {
-			if ($isPdf === true) {
-				$this->grondslagenSummary->appendSummaryToPdf(
+			return array_merge(
+				$resultInfo,
+				$this->attach(
 					anonymisedFile: $anonymisedNode,
-					sourceFileId: $sourceFileId,
-					placeholderMap: $placeholderMap
-				);
-				$resultInfo['summaryAppended'] = true;
-
-				return $resultInfo;
-			}
-
-			$summaryFile = $this->grondslagenSummary->renderSummaryBesideFile(
-				anonymisedFile: $anonymisedNode,
-				sourceFileId: $sourceFileId,
-				placeholderMap: $placeholderMap
+					source: ['isPdf' => $isPdf, 'sourceFileId' => $sourceFileId, 'placeholderMap' => $placeholderMap]
+				)
 			);
-			$resultInfo['summaryAppended'] = false;
-			$resultInfo['summaryFileId'] = $summaryFile->getId();
-			$resultInfo['summaryFilePath'] = $summaryFile->getPath();
 		} catch (Exception $e) {
-			$this->logger->warning(
-				'Grondslagen summary attach failed',
-				[
-					'fileId' => $anonymisedNode->getId(),
-					'sourceFileId' => $sourceFileId,
-					'isPdf' => $isPdf,
-					'error' => $e->getMessage(),
-				]
+			$this->logAttachFailure(
+				context: ['fileId' => $anonymisedNode->getId(), 'sourceFileId' => $sourceFileId, 'isPdf' => $isPdf],
+				exception: $e
 			);
 			$resultInfo['warning'] = 'grondslagen_summary_failed: ' . $e->getMessage();
 		}//end try
 
 		return $resultInfo;
 	}//end attachGrondslagenSummary()
+
+	/**
+	 * Log a summary that could not be attached to an anonymised file.
+	 *
+	 * @param array<string, mixed> $context   The anonymised file's id, the source file id and whether it is a PDF.
+	 * @param Exception            $exception What failed.
+	 *
+	 * @return void
+	 */
+	private function logAttachFailure(array $context, Exception $exception): void {
+		$this->logger->warning('Grondslagen summary attach failed', ($context + ['error' => $exception->getMessage()]));
+
+	}//end logAttachFailure()
+
+	/**
+	 * Append the summary to a PDF, or write it beside any other file.
+	 *
+	 * @param File                                                                 $anonymisedFile The anonymised file.
+	 * @param array{isPdf: bool, sourceFileId: int, placeholderMap: array<string, string>} $source  Whether the file is a PDF, the pre-anonymisation
+	 *                                                                                              source file id and OpenRegister's per-entity
+	 *                                                                                              placeholder map.
+	 *
+	 * @return array<string, mixed> The result-info fields the summary adds.
+	 *
+	 * @throws Exception When the summary cannot be written.
+	 */
+	private function attach(File $anonymisedFile, array $source): array {
+		if ($source['isPdf'] === true) {
+			$this->grondslagenSummary->appendSummaryToPdf(
+				anonymisedFile: $anonymisedFile,
+				sourceFileId: $source['sourceFileId'],
+				placeholderMap: $source['placeholderMap']
+			);
+
+			return ['summaryAppended' => true];
+		}
+
+		return $this->besideFileFields(anonymisedFile: $anonymisedFile, source: $source);
+
+	}//end attach()
+
+	/**
+	 * Write the summary beside a file that is not a PDF.
+	 *
+	 * @param File                                                                 $anonymisedFile The anonymised file.
+	 * @param array{isPdf: bool, sourceFileId: int, placeholderMap: array<string, string>} $source  The source file id and the placeholder map.
+	 *
+	 * @return array<string, mixed> The result-info fields the summary adds.
+	 *
+	 * @throws Exception When the summary cannot be written.
+	 */
+	private function besideFileFields(File $anonymisedFile, array $source): array {
+		$summaryFile = $this->grondslagenSummary->renderSummaryBesideFile(
+			anonymisedFile: $anonymisedFile,
+			sourceFileId: $source['sourceFileId'],
+			placeholderMap: $source['placeholderMap']
+		);
+
+		return [
+			'summaryAppended' => false,
+			'summaryFileId' => $summaryFile->getId(),
+			'summaryFilePath' => $summaryFile->getPath(),
+		];
+
+	}//end besideFileFields()
 }//end class

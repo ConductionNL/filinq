@@ -281,27 +281,43 @@ function unit(value) {
  * @return {{page: number, x: number, y: number, w: number, h: number}|null} The rectangle.
  */
 function placeBox(box) {
+	const page = pageOf(box)
+	const x = unit(box?.x)
+	const y = unit(box?.y)
+	const w = unit(box?.w)
+	const h = unit(box?.h)
+	if (page === null || [x, y, w, h].includes(null)) {
+		return null
+	}
+	return clippedBox(page, { x, y, w: Math.min(w, 1 - x), h: Math.min(h, 1 - y) })
+}
+
+/**
+ * The page a box sits on (a whole number from 1), or null.
+ *
+ * @param {unknown} box The box.
+ * @return {number|null} The page.
+ */
+function pageOf(box) {
 	if (!box || typeof box !== 'object') {
 		return null
 	}
 	const page = Number(box.page)
-	const x = unit(box.x)
-	const y = unit(box.y)
-	const w = unit(box.w)
-	const h = unit(box.h)
-	if (
-		Number.isInteger(page) === false
-		|| page < 1
-		|| [x, y, w, h].includes(null)
-	) {
+	return Number.isInteger(page) && page >= 1 ? page : null
+}
+
+/**
+ * A rectangle clipped to the page, or null when nothing of it is left.
+ *
+ * @param {number} page The page.
+ * @param {{x: number, y: number, w: number, h: number}} rect The clipped rectangle.
+ * @return {{page: number, x: number, y: number, w: number, h: number}|null} The rectangle.
+ */
+function clippedBox(page, rect) {
+	if (rect.w <= 0 || rect.h <= 0) {
 		return null
 	}
-	const width = Math.min(w, 1 - x)
-	const height = Math.min(h, 1 - y)
-	if (width <= 0 || height <= 0) {
-		return null
-	}
-	return { page, x, y, w: width, h: height }
+	return { page, ...rect }
 }
 
 /**
@@ -320,21 +336,27 @@ export function regionOverlays(entities) {
 	if (!Array.isArray(entities)) {
 		return []
 	}
-	const overlays = []
-	entities.forEach((entity, index) => {
-		if (!isImageEntity(entity) || !Array.isArray(entity.boxes)) {
-			return
-		}
-		const state = entity._decisionSkip === true ? 'keep' : 'redact'
-		const type = String(entity.type || '')
-		for (const box of entity.boxes) {
-			const placed = placeBox(box)
-			if (placed !== null) {
-				overlays.push({ index, ...placed, type, state })
-			}
-		}
-	})
-	return overlays
+	return entities.flatMap(entityOverlays)
+}
+
+/**
+ * The overlays of one entity row: one per box that can be placed, none for a
+ * row that did not come from an image.
+ *
+ * @param {object} entity The entity row.
+ * @param {number} index The row's index in the entity list.
+ * @return {Array<object>} The overlays.
+ */
+function entityOverlays(entity, index) {
+	if (!isImageEntity(entity) || !Array.isArray(entity.boxes)) {
+		return []
+	}
+	const state = entity._decisionSkip === true ? 'keep' : 'redact'
+	const type = String(entity.type || '')
+	return entity.boxes
+		.map(placeBox)
+		.filter((placed) => placed !== null)
+		.map((placed) => ({ index, ...placed, type, state }))
 }
 
 /**
@@ -380,12 +402,36 @@ function coveredPages(decision, last) {
 	if (decision.scope === 'document') {
 		return last === null ? null : { from: 1, to: last }
 	}
-	const from = Number(decision.fromPage)
-	const to = decision.scope === 'page' ? from : Number(decision.toPage)
-	if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < from) {
+	const range = statedPages(decision)
+	if (range === null) {
 		return null
 	}
-	return { from, to: last === null ? to : Math.min(to, last) }
+	return {
+		from: range.from,
+		to: last === null ? range.to : Math.min(range.to, last),
+	}
+}
+
+/**
+ * The pages a page or page-range decision names, or null when they are not a valid range.
+ *
+ * @param {object} decision The decision.
+ * @return {{from: number, to: number}|null} The named pages.
+ */
+function statedPages(decision) {
+	const from = Number(decision.fromPage)
+	const to = decision.scope === 'page' ? from : Number(decision.toPage)
+	return isPageNumber(from) && isPageNumber(to) && to >= from ? { from, to } : null
+}
+
+/**
+ * Whether a value is a page number: a whole number from 1.
+ *
+ * @param {number} value The value.
+ * @return {boolean}
+ */
+function isPageNumber(value) {
+	return Number.isInteger(value) && value >= 1
 }
 
 /**
@@ -409,30 +455,61 @@ export function scopeOverlays(decisions, pageCount = 0) {
 	const last = lastPage(pageCount)
 	const marked = new Map()
 	for (const decision of decisions) {
-		const pages =
-			decision && SCOPES.includes(decision.scope)
-				? coveredPages(decision, last)
-				: null
-		if (pages === null) {
-			continue
-		}
-		const label = scopeLabel(decision)
-		for (let page = pages.from; page <= pages.to; page++) {
-			if (!marked.has(page)) {
-				marked.set(page, {
-					index: null,
-					page,
-					x: 0,
-					y: 0,
-					w: 1,
-					h: 1,
-					type: decision.scope,
-					state: 'redact',
-					scope: true,
-					label,
-				})
-			}
+		const pages = decisionPages(decision, last)
+		if (pages !== null) {
+			markPages(marked, { decision, pages })
 		}
 	}
 	return [...marked.values()].sort((a, b) => a.page - b.page)
+}
+
+/**
+ * The pages a stored scope decision covers, or null for anything that is no valid scope decision.
+ *
+ * @param {object} decision The stored decision.
+ * @param {number|null} last The last page, null when unknown.
+ * @return {{from: number, to: number}|null} The covered pages.
+ */
+function decisionPages(decision, last) {
+	return decision && SCOPES.includes(decision.scope)
+		? coveredPages(decision, last)
+		: null
+}
+
+/**
+ * Give each page a decision covers its full-page overlay, unless an earlier decision already marked it.
+ *
+ * @param {Map<number, object>} marked The overlays by page, filled in place.
+ * @param {{decision: object, pages: {from: number, to: number}}} cover The scope decision and the pages it covers.
+ * @return {void}
+ */
+function markPages(marked, { decision, pages }) {
+	const label = scopeLabel(decision)
+	for (let page = pages.from; page <= pages.to; page++) {
+		if (!marked.has(page)) {
+			marked.set(page, pageOverlay(page, { scope: decision.scope, label }))
+		}
+	}
+}
+
+/**
+ * The full-page overlay a scope decision puts on one page.
+ *
+ * @param {number} page The page.
+ * @param {{scope: string, label: string}} decision The decision's scope and label.
+ * @return {object} The overlay.
+ */
+function pageOverlay(page, { scope, label }) {
+	return {
+		index: null,
+		page,
+		x: 0,
+		y: 0,
+		w: 1,
+		h: 1,
+		type: scope,
+		state: 'redact',
+		scope: true,
+		label,
+	}
 }

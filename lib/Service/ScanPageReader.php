@@ -103,21 +103,7 @@ class ScanPageReader {
 
 		try {
 			file_put_contents($temp, $batch);
-			$probe = $this->documents->create();
-			$count = $probe->setSourceFile($temp);
-
-			$pages = [];
-			for ($page = 1; $page <= $count; $page++) {
-				$single = $this->documents->create();
-				$single->setSourceFile($temp);
-				$template = $single->importPage($page);
-				$size = $single->getTemplateSize($template);
-				$single->AddPage($size['orientation'], [$size['width'], $size['height']]);
-				$single->useTemplate($template);
-				$pages[] = $this->documents->output(document: $single);
-			}
-
-			return $pages;
+			return $this->splitPages(source: $temp);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'Could not read the batch as a PDF: ' . $e->getMessage(),
@@ -131,6 +117,43 @@ class ScanPageReader {
 		}//end try
 
 	}//end pages()
+
+	/**
+	 * Split a PDF file into one single-page PDF per page.
+	 *
+	 * @param string $source The temp file holding the batch.
+	 *
+	 * @return array The single pages in order.
+	 */
+	private function splitPages(string $source): array {
+		$count = $this->documents->create()->setSourceFile($source);
+		$pages = [];
+		for ($page = 1; $page <= $count; $page++) {
+			$pages[] = $this->singlePage(source: $source, page: $page);
+		}
+
+		return $pages;
+
+	}//end splitPages()
+
+	/**
+	 * One page of the batch as a PDF of its own, at the page's own size and orientation.
+	 *
+	 * @param string $source The path of the batch PDF.
+	 * @param int    $page   The 1-based page number.
+	 *
+	 * @return string The page as PDF bytes.
+	 */
+	private function singlePage(string $source, int $page): string {
+		$single = $this->documents->create();
+		$single->setSourceFile($source);
+		$template = $single->importPage($page);
+		$size     = $single->getTemplateSize($template);
+		$single->AddPage($size['orientation'], [$size['width'], $size['height']]);
+		$single->useTemplate($template);
+		return $this->documents->output(document: $single);
+
+	}//end singlePage()
 
 	/**
 	 * The text on one page.

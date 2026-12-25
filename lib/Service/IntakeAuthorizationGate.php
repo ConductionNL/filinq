@@ -93,28 +93,7 @@ class IntakeAuthorizationGate {
 			return false;
 		}
 
-		$userId = $user->getUID();
-
-		try {
-			$objectService = $this->objectResolver->resolve();
-			$objectService->setRegister($register);
-			$objectService->setSchema($schema);
-			$entity = $objectService->getCurrentSchemaEntity();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[IntakeAuthorizationGate] could not read the schema rights, refusing the write',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'register' => $register,
-					'schema' => $schema,
-					'error' => $e->getMessage(),
-				]
-			);
-
-			return false;
-		}//end try
-
+		$entity = $this->schemaEntity(register: $register, schema: $schema);
 		if ($entity === null) {
 			return false;
 		}
@@ -125,9 +104,48 @@ class IntakeAuthorizationGate {
 			$groups = $declared['authorization']['update'];
 		}
 
-		return $this->allows(groups: $groups, userId: $userId);
+		return $this->allows(groups: $groups, userId: $user->getUID());
 
 	}//end mayWrite()
+
+	/**
+	 * The schema entity whose rights apply, or null when it cannot be read (the write is then refused).
+	 *
+	 * @param string $register The register slug.
+	 * @param string $schema The schema slug.
+	 *
+	 * @return mixed The schema entity, or null.
+	 */
+	private function schemaEntity(string $register, string $schema): mixed {
+		try {
+			$objectService = $this->objectResolver->resolve();
+			$objectService->setRegister($register);
+			$objectService->setSchema($schema);
+
+			return $objectService->getCurrentSchemaEntity();
+		} catch (Throwable $e) {
+			$this->logSchemaFailure(where: ['register' => $register, 'schema' => $schema], error: $e);
+
+			return null;
+		}//end try
+
+	}//end schemaEntity()
+
+	/**
+	 * Log a schema whose rights could not be read.
+	 *
+	 * @param array{register: string, schema: string} $where The register and schema slugs.
+	 * @param Throwable                               $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logSchemaFailure(array $where, Throwable $error): void {
+		$this->logger->warning(
+			message: '[IntakeAuthorizationGate] could not read the schema rights, refusing the write',
+			context: ['file' => __FILE__, 'line' => __LINE__] + $where + ['error' => $error->getMessage()]
+		);
+
+	}//end logSchemaFailure()
 
 	/**
 	 * May the current user file a document onto this record?

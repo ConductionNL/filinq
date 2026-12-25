@@ -100,7 +100,7 @@ class LegalHoldCaseRepositoryTest extends TestCase {
 			$this->fail('The failure must be raised.');
 		} catch (RuntimeException $e) {
 			$this->assertSame('The hold register could not be read: db gone', $e->getMessage());
-			$this->assertSame($cause, $e->getPrevious());
+			$this->assertSame(expected: $cause, actual: $e->getPrevious());
 		}
 
 	}//end testAnUnreadableRegisterIsRaised()
@@ -121,4 +121,23 @@ class LegalHoldCaseRepositoryTest extends TestCase {
 		$this->repository()->save(['name' => 'Bezwaar']);
 
 	}//end testASaveWithoutAUuidIsRefused()
+
+	/**
+	 * A save OpenRegister fails on is raised with the cause attached.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSaveIsRaisedWithItsCause(): void {
+		$cause = new RuntimeException('db gone');
+		$this->objects->method('saveObject')->willThrowException($cause);
+
+		try {
+			$this->repository()->save(['name' => 'Bezwaar']);
+			$this->fail(message: 'The failed save should have been raised.');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'The hold case could not be saved: db gone', actual: $e->getMessage());
+			$this->assertSame(expected: $cause, actual: $e->getPrevious());
+		}
+
+	}//end testAFailedSaveIsRaisedWithItsCause()
 }//end class

@@ -132,21 +132,7 @@ class FileEntityStatsService {
 		}
 
 		try {
-			$relations = $entityRelationMapper->findByFileId($fileId);
-			$stats['entityCount'] = count($relations);
-			$anonymized = 0;
-
-			foreach ($relations as $relation) {
-				if ($relation->getAnonymized() === true) {
-					$anonymized++;
-				}
-			}
-
-			$stats['anonymizedCount'] = $anonymized;
-			$stats['status'] = $this->determineFileStatus(
-				entityCount: $stats['entityCount'],
-				anonymizedCount: $anonymized
-			);
+			$stats = $this->statsOf(relations: $entityRelationMapper->findByFileId($fileId));
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				'Could not fetch entities for file ' . $fileId . ': ' . $e->getMessage()
@@ -155,6 +141,43 @@ class FileEntityStatsService {
 
 		return $stats;
 	}//end getEntityStats()
+
+	/**
+	 * The entity counts and the status a file's entity relations add up to.
+	 *
+	 * @param array<int, mixed> $relations The file's entity relations.
+	 *
+	 * @return array{entityCount: int, anonymizedCount: int, status: string} The stats.
+	 */
+	private function statsOf(array $relations): array {
+		$anonymized = self::anonymizedIn(relations: $relations);
+
+		return [
+			'entityCount' => count($relations),
+			'anonymizedCount' => $anonymized,
+			'status' => $this->determineFileStatus(entityCount: count($relations), anonymizedCount: $anonymized),
+		];
+
+	}//end statsOf()
+
+	/**
+	 * How many of a file's entity relations are anonymised.
+	 *
+	 * @param array<int, mixed> $relations The file's entity relations.
+	 *
+	 * @return int The anonymised count.
+	 */
+	private static function anonymizedIn(array $relations): int {
+		$anonymized = 0;
+		foreach ($relations as $relation) {
+			if ($relation->getAnonymized() === true) {
+				$anonymized++;
+			}
+		}
+
+		return $anonymized;
+
+	}//end anonymizedIn()
 
 	/**
 	 * How many detected entities a file holds, per entity type. Counts only:

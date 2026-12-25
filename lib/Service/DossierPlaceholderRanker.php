@@ -116,13 +116,8 @@ class DossierPlaceholderRanker {
 			return $empty;
 		}
 
-		try {
-			$rows = $mapper->findEntityIdsByValueForFiles(fileIds: $fileIds);
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'LegalBasesSummaryService: dossier placeholder recompute failed; falling back to global ids',
-				['error' => $e->getMessage()]
-			);
+		$rows = $this->entityRows(mapper: $mapper, fileIds: $fileIds);
+		if ($rows === null) {
 			return $empty;
 		}
 
@@ -139,6 +134,29 @@ class DossierPlaceholderRanker {
 		];
 
 	}//end rank()
+
+	/**
+	 * The entity rows of the files, or null (logged) when they cannot be read.
+	 *
+	 * @param mixed           $mapper  OpenRegister's EntityRelationMapper.
+	 * @param array<int, int> $fileIds The dossier's file ids.
+	 *
+	 * @return array<int, mixed>|null The rows.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#requirement-the-per-dossier-summary-must-aggregate-per-document-and-per-grondslag
+	 */
+	private function entityRows(mixed $mapper, array $fileIds): ?array {
+		try {
+			return $mapper->findEntityIdsByValueForFiles(fileIds: $fileIds);
+		} catch (Exception $e) {
+			$this->logger->warning(
+				'LegalBasesSummaryService: dossier placeholder recompute failed; falling back to global ids',
+				['error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+	}//end entityRows()
 
 	/**
 	 * Sort key for a `[<TYPE>: <number>]` placeholder: [type, number] so a

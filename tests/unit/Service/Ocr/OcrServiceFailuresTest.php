@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Service\OcrService
  * @uses \OCA\Filinq\Service\SessionUserFile
  * @uses \OCA\Filinq\Service\TesseractCommand
+ * @uses \OCA\Filinq\Service\OcrSettings
  */
 class OcrServiceFailuresTest extends TestCase {
 

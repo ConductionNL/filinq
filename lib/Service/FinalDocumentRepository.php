@@ -100,39 +100,59 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 	 */
 	public function findForFile(int $fileId): ?array {
 		try {
-			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
-			// `searchObjects` has a numeric-id contract on `@self.register`
-			// and `@self.schema`; handed `filinq` and `documentVersion` it
-			// returns ZERO ROWS AND NO ERROR. Zero rows arrive here as `[]`
-			// rather than `null`, so FinalDocumentService::refusalFor() walks
-			// an empty list, returns no refusal, and assertWritable() lets the
-			// write through. Every final document was writable.
-			$results = $this->objectResolver->slugSearch()->search(
-				register: self::REGISTER,
-				schema: self::SCHEMA,
-				filters: ['fileId' => $fileId]
-			);
+			$results = $this->search(filters: ['fileId' => $fileId]);
 		} catch (DoesNotExistException $e) {
 			// The register or the schema is not on this instance, so nothing
 			// was ever finalised. That is an answer, not a failed read: an
 			// instance that never imported `documentVersion` has no frozen
 			// documents, and refusing every write over it would take editing
 			// down for a feature nobody enabled.
-			$this->logger->warning(
-				message: '[FinalDocumentRepository] no documentVersion schema on this instance, so nothing is final',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $e->getMessage()]
+			$this->warn(
+				about: ['message' => 'no documentVersion schema on this instance, so nothing is final', 'context' => ['fileId' => $fileId]],
+				error: $e
 			);
 
 			return [];
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FinalDocumentRepository] could not read the finalisation records',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $e->getMessage()]
-			);
+			$this->warn(about: ['message' => 'could not read the finalisation records', 'context' => ['fileId' => $fileId]], error: $e);
 
 			return null;
 		}
 
+		return $this->rowsOf(results: $results);
+
+	}//end findForFile()
+
+	/**
+	 * Search the document version records by slug.
+	 *
+	 * 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
+	 * `searchObjects` has a numeric-id contract on `@self.register` and
+	 * `@self.schema`; handed `filinq` and `documentVersion` it returns ZERO
+	 * ROWS AND NO ERROR. Zero rows arrive as `[]` rather than `null`, so
+	 * FinalDocumentService::refusalFor() walks an empty list, returns no
+	 * refusal, and assertWritable() lets the write through. Every final
+	 * document was writable.
+	 *
+	 * @param array<string, mixed> $filters The scalar equality filters.
+	 *
+	 * @return mixed The rows the register answered.
+	 *
+	 * @throws Throwable When the register cannot be searched.
+	 */
+	private function search(array $filters): mixed {
+		return $this->objectResolver->slugSearch()->search(register: self::REGISTER, schema: self::SCHEMA, filters: $filters);
+
+	}//end search()
+
+	/**
+	 * The normalised records of a search answer; no records when it is not a list.
+	 *
+	 * @param mixed $results The rows the register answered.
+	 *
+	 * @return array<int, array<string, mixed>> The records.
+	 */
+	private function rowsOf(mixed $results): array {
 		if (is_array($results) === false) {
 			return [];
 		}
@@ -144,7 +164,23 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 
 		return $records;
 
-	}//end findForFile()
+	}//end rowsOf()
+
+	/**
+	 * Log a read of the register that failed.
+	 *
+	 * @param array{message: string, context: array<string, mixed>} $about What could not be read, and what it was read for.
+	 * @param Throwable                                             $error The failure.
+	 *
+	 * @return void
+	 */
+	private function warn(array $about, Throwable $error): void {
+		$this->logger->warning(
+			message: '[FinalDocumentRepository] ' . $about['message'],
+			context: (['file' => __FILE__, 'line' => __LINE__] + $about['context'] + ['error' => $error->getMessage()])
+		);
+
+	}//end warn()
 
 	/**
 	 * Find the record describing a document's current content.
@@ -194,31 +230,14 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 		}
 
 		try {
-			// Slugs, so `searchObjectsBySlug`. See findForFile() above.
-			$results = $this->objectResolver->slugSearch()->search(
-				register: self::REGISTER,
-				schema: self::SCHEMA,
-				filters: ['createdByUser' => $userId]
-			);
+			$results = $this->search(filters: ['createdByUser' => $userId]);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FinalDocumentRepository] could not read one person\'s document records',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId, 'error' => $e->getMessage()]
-			);
+			$this->warn(about: ['message' => 'could not read one person\'s document records', 'context' => ['userId' => $userId]], error: $e);
 
 			return [];
 		}
 
-		if (is_array($results) === false) {
-			return [];
-		}
-
-		$records = [];
-		foreach ($results as $result) {
-			$records[] = $this->rows->normalise(row: $result);
-		}
-
-		return $records;
+		return $this->rowsOf(results: $results);
 
 	}//end findByCreator()
 
@@ -248,45 +267,60 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 	 */
 	public function dossierIndex(): DossierFileIndex {
 		try {
-			$results = $this->objectResolver->slugSearch()->search(
-				register: self::REGISTER,
-				schema: self::DOSSIER_SCHEMA,
-				filters: []
-			);
+			$results = $this->objectResolver->slugSearch()->search(register: self::REGISTER, schema: self::DOSSIER_SCHEMA, filters: []);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FinalDocumentRepository] could not read the dossiers',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+			$this->warn(about: ['message' => 'could not read the dossiers', 'context' => []], error: $e);
 
 			return new DossierFileIndex();
 		}
 
 		$index = new DossierFileIndex();
 		foreach ((array) $results as $result) {
-			$data = $result;
-			if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-				$data = $result->jsonSerialize();
-			}
-
-			$fields = $this->rows->normalise(row: $result);
-			$name   = $this->dossierName(name: $fields['name'] ?? null);
-
-			if (is_array($data) === false || $name === '') {
-				continue;
-			}
-
-			$self = (array) ($data['@self'] ?? []);
-			$index->add(
-				dossier: ['id' => (string) $fields['uuid'], 'name' => $name],
-				members: array_merge((array) ($self['files'] ?? []), (array) ($fields['documents'] ?? [])),
-				folder: (int) ($self['folder'] ?? 0)
-			);
+			$this->addDossier(index: $index, result: $result);
 		}
 
 		return $index;
 
 	}//end dossierIndex()
+
+	/**
+	 * Add one dossier search row to the index, by its member files and its folder; skip a row with no name.
+	 *
+	 * @param DossierFileIndex $index  The index being built.
+	 * @param mixed            $result The search row.
+	 *
+	 * @return void
+	 */
+	private function addDossier(DossierFileIndex $index, mixed $result): void {
+		$data   = $this->serialised(result: $result);
+		$fields = $this->rows->normalise(row: $result);
+		$name   = $this->dossierName(name: $fields['name'] ?? null);
+
+		if (is_array($data) === false || $name === '') {
+			return;
+		}
+
+		$self = (array) ($data['@self'] ?? []);
+		$members = array_merge((array) ($self['files'] ?? []), (array) ($fields['documents'] ?? []));
+		$index->add(dossier: ['id' => (string) $fields['uuid'], 'name' => $name], members: $members, folder: (int) ($self['folder'] ?? 0));
+
+	}//end addDossier()
+
+	/**
+	 * A register row as the data it serialises to.
+	 *
+	 * @param mixed $result The row as the register answered it.
+	 *
+	 * @return mixed The serialised data, or the row itself when it does not serialise.
+	 */
+	private function serialised(mixed $result): mixed {
+		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
+			return $result->jsonSerialize();
+		}
+
+		return $result;
+
+	}//end serialised()
 
 	/**
 	 * A dossier's display name: a plain name, or a translatable name resolved
@@ -333,35 +367,17 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 		}
 
 		try {
-			// Slugs, so `searchObjectsBySlug`. See findForFile() above. No
-			// filter: the domain match is done in PHP below, deliberately.
-			$results = $this->objectResolver->slugSearch()->search(
-				register: self::REGISTER,
-				schema: self::SCHEMA,
-				filters: []
-			);
+			// No filter: the domain match is done in PHP below, deliberately.
+			$results = $this->search(filters: []);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FinalDocumentRepository] could not read the document records of a domain',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+			$this->warn(about: ['message' => 'could not read the document records of a domain', 'context' => []], error: $e);
 
 			return [];
 		}
 
-		if (is_array($results) === false) {
-			return [];
-		}
+		$named = static fn (array $record): bool => $reference->isNamedBy(record: $record) === true;
 
-		$records = [];
-		foreach ($results as $result) {
-			$record = $this->rows->normalise(row: $result);
-			if ($reference->isNamedBy(record: $record) === true) {
-				$records[] = $record;
-			}
-		}
-
-		return $records;
+		return array_values(array_filter($this->rowsOf(results: $results), $named));
 
 	}//end findByDomain()
 
@@ -384,15 +400,9 @@ class FinalDocumentRepository implements FinalDocumentRepositoryInterface {
 			// arguments and answers with the service's current object context,
 			// so the named arguments below would have thrown and this method
 			// would have answered null for every record that exists.
-			$object = $this->objectResolver->resolve()->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA)
-			);
+			$object = $this->objectResolver->resolve()->find(id: $uuid, options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FinalDocumentRepository] could not read one finalisation record',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $e->getMessage()]
-			);
+			$this->warn(about: ['message' => 'could not read one finalisation record', 'context' => ['uuid' => $uuid]], error: $e);
 
 			return null;
 		}

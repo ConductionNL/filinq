@@ -333,6 +333,22 @@ class PrintJobServiceTest extends TestCase {
 	}//end testABatchAtTheLimitIsRenderedNowWithItsOptions()
 
 	/**
+	 * A template without print settings renders with every default, and the
+	 * request's options win over the template's own settings.
+	 *
+	 * @return void
+	 */
+	public function testThePrintSettingsDefaultAndTheRequestOverrides(): void {
+		$this->service->createBatchJob(request: new PrintJobRequest(templateId: 'tmpl-1', options: ['color' => false]), items: ['a' => ['data' => ['naam' => 'An']], 'b' => ['data' => ['naam' => 'Bo']]], userId: 'u');
+
+		$this->assertSame(
+			['format' => 'A4', 'orientation' => 'P', 'duplex' => false, 'color' => false, 'paperTray' => 'default', 'stapling' => false, 'title' => 'Brief', 'pdfa' => false],
+			$this->pdfOptions[0]
+		);
+
+	}//end testThePrintSettingsDefaultAndTheRequestOverrides()
+
+	/**
 	 * Without a download name a single letter is document.pdf, both as the
 	 * job's name and as the letter's, and a batch is print-job.pdf.
 	 *

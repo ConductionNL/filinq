@@ -74,33 +74,11 @@ class AnonymizationLinkReader {
 			return null;
 		}
 
-		try {
-			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
-			// `searchObjects` answers a slug with zero rows and no error, so
-			// every source file read as having no redacted copy and
-			// PublicationListComposer refused the whole list with
-			// "N of N records have no redacted copy yet" even when every one
-			// had been redacted.
-			$results = $this->objectResolver->slugSearch()->search(
-				register: IntakeRepository::REGISTER,
-				schema: self::SCHEMA,
-				filters: ['sourceFileId' => $sourceFileId]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[AnonymizationLinkReader] could not read the link, so the record counts as not ready',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'sourceFileId' => $sourceFileId,
-					'error' => $e->getMessage(),
-				]
-			);
-
-			return null;
-		}
-
-		if (is_array($results) === false || $results === []) {
+		$results = $this->linkRows(
+			filters: ['sourceFileId' => $sourceFileId],
+			failure: '[AnonymizationLinkReader] could not read the link, so the record counts as not ready'
+		);
+		if ($results === null || $results === []) {
 			return null;
 		}
 
@@ -122,22 +100,27 @@ class AnonymizationLinkReader {
 			return null;
 		}
 
-		try {
-			$results = $this->objectResolver->slugSearch()->search(
-				register: IntakeRepository::REGISTER,
-				schema: self::SCHEMA,
-				filters: ['anonymizedFileId' => $anonymizedFileId]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[AnonymizationLinkReader] could not read the link of a redacted copy',
-				context: ['anonymizedFileId' => $anonymizedFileId, 'error' => $e->getMessage()]
-			);
+		$results = $this->linkRows(
+			filters: ['anonymizedFileId' => $anonymizedFileId],
+			failure: '[AnonymizationLinkReader] could not read the link of a redacted copy'
+		);
 
-			return null;
-		}
+		return $this->linkOf(rows: $results, anonymizedFileId: $anonymizedFileId);
 
-		foreach ((array) $results as $row) {
+	}//end forAnonymized()
+
+	/**
+	 * The link in a row set whose redacted copy is this file, or null.
+	 *
+	 * @param array<int, mixed>|null $rows The candidate rows.
+	 * @param int $anonymizedFileId The redacted copy's file id.
+	 *
+	 * @return array<string, mixed>|null The link, with its `uuid`.
+	 *
+	 * @spec exclude Shape adapter over an OpenRegister response.
+	 */
+	private function linkOf(?array $rows, int $anonymizedFileId): ?array {
+		foreach ((array) $rows as $row) {
 			$link = $this->withUuid(row: $row);
 			if ((int) ($link['anonymizedFileId'] ?? 0) === $anonymizedFileId) {
 				return $link;
@@ -145,8 +128,7 @@ class AnonymizationLinkReader {
 		}
 
 		return null;
-
-	}//end forAnonymized()
+	}//end linkOf()
 
 	/**
 	 * The stored link object, for its OpenRegister ids only, or null.
@@ -166,8 +148,27 @@ class AnonymizationLinkReader {
 			return null;
 		}
 
+		$entity = $this->findStored(linkId: $linkId);
+		if ($entity instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		return $entity;
+
+	}//end storedObject()
+
+	/**
+	 * Look one link up past RBAC, answering null when the read throws.
+	 *
+	 * @param string $linkId The link uuid.
+	 *
+	 * @return mixed The found entity, or null when the read failed.
+	 *
+	 * @spec exclude Read helper behind storedObject.
+	 */
+	private function findStored(string $linkId): mixed {
 		try {
-			$entity = $this->objectResolver->resolve()->find(
+			return $this->objectResolver->resolve()->find(
 				id: $linkId,
 				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
 				_rbac: false,
@@ -182,13 +183,7 @@ class AnonymizationLinkReader {
 			return null;
 		}
 
-		if ($entity instanceof ObjectEntity === false) {
-			return null;
-		}
-
-		return $entity;
-
-	}//end storedObject()
+	}//end findStored()
 
 	/**
 	 * One link by its uuid, read as the caller, or null.
@@ -204,20 +199,7 @@ class AnonymizationLinkReader {
 			return null;
 		}
 
-		try {
-			$entity = $this->objectResolver->resolve()->find(
-				id: $linkId,
-				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
-			);
-		} catch (Throwable $e) {
-			$this->logger->info(
-				message: '[AnonymizationLinkReader] no readable link under this id',
-				context: ['linkId' => $linkId, 'error' => $e->getMessage()]
-			);
-
-			return null;
-		}
-
+		$entity = $this->readable(linkId: $linkId);
 		if ($entity === null) {
 			return null;
 		}
@@ -230,6 +212,63 @@ class AnonymizationLinkReader {
 		return $link;
 
 	}//end byId()
+
+	/**
+	 * Read one link as the caller; null when it is missing or unreadable (logged).
+	 *
+	 * @param string $linkId The link uuid.
+	 *
+	 * @return mixed The stored row, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.1
+	 */
+	private function readable(string $linkId): mixed {
+		try {
+			$options = new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA);
+			return $this->objectResolver->resolve()->find(id: $linkId, options: $options);
+		} catch (Throwable $e) {
+			$this->logger->info(
+				message: '[AnonymizationLinkReader] no readable link under this id',
+				context: ['linkId' => $linkId, 'error' => $e->getMessage()]
+			);
+
+			return null;
+		}
+
+	}//end readable()
+
+	/**
+	 * The link rows matching a filter; null when the read fails (logged).
+	 *
+	 * 🔴 A READ THAT FAILS RETURNS NULL, WHICH READS AS "NOT REDACTED YET".
+	 * 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
+	 * `searchObjects` answers a slug with zero rows and no error, so every
+	 * source file read as having no redacted copy and PublicationListComposer
+	 * refused the whole list with "N of N records have no redacted copy yet"
+	 * even when every one had been redacted.
+	 *
+	 * @param array<string, mixed> $filters The property filters.
+	 * @param string $failure The log line when the read fails.
+	 *
+	 * @return array<int, mixed>|null The rows, or null when the read failed.
+	 *
+	 * @spec exclude Shape adapter over an OpenRegister response.
+	 */
+	private function linkRows(array $filters, string $failure): ?array {
+		try {
+			$results = $this->objectResolver->slugSearch()->search(register: IntakeRepository::REGISTER, schema: self::SCHEMA, filters: $filters);
+		} catch (Throwable $e) {
+			$this->logger->warning(message: $failure, context: $filters + ['error' => $e->getMessage()]);
+
+			return null;
+		}
+
+		if (is_array($results) === false) {
+			return [];
+		}
+
+		return $results;
+	}//end linkRows()
 
 	/**
 	 * A normalised link that also carries its uuid.

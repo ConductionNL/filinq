@@ -78,15 +78,7 @@ class ReplacementVerificationService {
 		}
 
 		try {
-			// We need both a content reader AND a MIME-type oracle to
-			// know whether the bytes will be findable as literal text.
-			if (method_exists($node, 'getMimeType') === false
-				|| method_exists($node, 'getContent') === false
-			) {
-				return null;
-			}
-
-			if ($this->isTextLikeMime(mimeType: (string)$node->getMimeType()) === false) {
+			if ($this->isTextNode(node: $node) === false) {
 				return null;
 			}
 
@@ -106,6 +98,26 @@ class ReplacementVerificationService {
 		}//end try
 
 	}//end readNodeText()
+
+	/**
+	 * Whether the node has a content reader and a text-like MIME type.
+	 *
+	 * @param object $node The node.
+	 *
+	 * @return bool
+	 */
+	private function isTextNode(object $node): bool {
+		// We need both a content reader AND a MIME-type oracle to
+		// know whether the bytes will be findable as literal text.
+		if (method_exists($node, 'getMimeType') === false
+			|| method_exists($node, 'getContent') === false
+		) {
+			return false;
+		}
+
+		return $this->isTextLikeMime(mimeType: (string)$node->getMimeType());
+
+	}//end isTextNode()
 
 	/**
 	 * Whether a MIME type carries entity values as literal, findable text.
@@ -163,40 +175,65 @@ class ReplacementVerificationService {
 			];
 		}
 
-		$applied = 0;
+		$search = $this->search(mappedEntities: $mappedEntities, originalText: $originalText);
+
+		return [
+			'replacementsAttempted' => $attempted,
+			'replacementsApplied' => $search['applied'],
+			'replacementsVerified' => true,
+			'unmatchedEntities' => $search['unmatched'],
+		];
+
+	}//end verify()
+
+	/**
+	 * Look each entity's text up in the original: count the ones found, list the ones not.
+	 *
+	 * @param array<int, array<string, mixed>> $mappedEntities The entities sent for replacement.
+	 * @param string                           $originalText   The text before anonymisation.
+	 *
+	 * @return array{applied: int, unmatched: array<int, array{text: string, entityType: string}>} The tally.
+	 */
+	private function search(array $mappedEntities, string $originalText): array {
+		$applied   = 0;
 		$unmatched = [];
 
-		foreach ($mappedEntities as $entity) {
-			$text = (string)($entity['text'] ?? '');
-			if ($text === '') {
-				continue;
-			}
-
+		foreach ($this->namedEntities(entities: $mappedEntities) as $entity) {
 			// Case-insensitive search via mb_stripos with explicit UTF-8
 			// encoding mirrors the str_ireplace semantics used in OR's
 			// DocumentProcessingHandler::replaceWordsInTextDocument while
 			// being safe for multibyte content.
-			$found = mb_stripos($originalText, $text, 0, 'UTF-8');
-
-			if ($found !== false) {
+			if (mb_stripos($originalText, $entity['text'], 0, 'UTF-8') !== false) {
 				$applied++;
 				continue;
 			}
 
-			$unmatched[] = [
-				'text' => $text,
-				'entityType' => (string)($entity['entityType'] ?? 'UNKNOWN'),
-			];
-		}//end foreach
+			$unmatched[] = $entity;
+		}
 
-		return [
-			'replacementsAttempted' => $attempted,
-			'replacementsApplied' => $applied,
-			'replacementsVerified' => true,
-			'unmatchedEntities' => $unmatched,
-		];
+		return ['applied' => $applied, 'unmatched' => $unmatched];
 
-	}//end verify()
+	}//end search()
+
+	/**
+	 * The entities that carry text, each as its text and entity type.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The entities sent for replacement.
+	 *
+	 * @return array<int, array{text: string, entityType: string}> The entities with a non-empty text.
+	 */
+	private function namedEntities(array $entities): array {
+		$named = [];
+		foreach ($entities as $entity) {
+			$text = (string) ($entity['text'] ?? '');
+			if ($text !== '') {
+				$named[] = ['text' => $text, 'entityType' => (string) ($entity['entityType'] ?? 'UNKNOWN')];
+			}
+		}
+
+		return $named;
+
+	}//end namedEntities()
 
 	/**
 	 * Log the run's replacement statistics, warning on a discrepancy.
@@ -223,20 +260,33 @@ class ReplacementVerificationService {
 			]
 		);
 
-		if ($verification['replacementsVerified'] === true
-			&& $verification['replacementsAttempted'] !== $verification['replacementsApplied']
-		) {
-			$this->logger->warning(
-				'Anonymization replacement-count discrepancy: not all sent entities were '
-				. 'found literally in the source text',
-				[
-					'fileId' => $fileId,
-					'replacementsAttempted' => $verification['replacementsAttempted'],
-					'replacementsApplied' => $verification['replacementsApplied'],
-					'unmatchedEntities' => $verification['unmatchedEntities'],
-				]
-			);
-		}
+		$this->warnOnDiscrepancy(fileId: $fileId, verification: $verification);
 
 	}//end logStats()
+
+	/**
+	 * Warn when a verified run applied fewer replacements than it attempted.
+	 *
+	 * @param int                  $fileId       The Nextcloud file id.
+	 * @param array<string, mixed> $verification The verify() outcome.
+	 *
+	 * @return void
+	 */
+	private function warnOnDiscrepancy(int $fileId, array $verification): void {
+		$counted = ($verification['replacementsAttempted'] === $verification['replacementsApplied']);
+		if ($verification['replacementsVerified'] !== true || $counted === true) {
+			return;
+		}
+
+		$this->logger->warning(
+			'Anonymization replacement-count discrepancy: not all sent entities were found literally in the source text',
+			[
+				'fileId' => $fileId,
+				'replacementsAttempted' => $verification['replacementsAttempted'],
+				'replacementsApplied' => $verification['replacementsApplied'],
+				'unmatchedEntities' => $verification['unmatchedEntities'],
+			]
+		);
+
+	}//end warnOnDiscrepancy()
 }//end class

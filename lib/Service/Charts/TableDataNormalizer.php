@@ -135,18 +135,30 @@ class TableDataNormalizer {
 				continue;
 			}
 
-			$format = $this->resolveFormat(raw: ($column['format'] ?? 'text'));
-
-			$normalized[] = [
-				'key' => $column['key'],
-				'label' => (string)($column['label'] ?? $column['key']),
-				'align' => $this->resolveAlign(raw: ($column['align'] ?? null), format: $format),
-				'format' => $format,
-			];
+			$normalized[] = $this->normalizeColumn(column: $column);
 		}
 
 		return $normalized;
 	}//end normalizeColumns()
+
+	/**
+	 * One keyed column with its label, alignment and format resolved.
+	 *
+	 * @param array<string, mixed> $column The column; its `key` is a string.
+	 *
+	 * @return array{key: string, label: string, align: string, format: string} The column.
+	 */
+	private function normalizeColumn(array $column): array {
+		$format = $this->resolveFormat(raw: ($column['format'] ?? 'text'));
+
+		return [
+			'key' => $column['key'],
+			'label' => (string)($column['label'] ?? $column['key']),
+			'align' => $this->resolveAlign(raw: ($column['align'] ?? null), format: $format),
+			'format' => $format,
+		];
+
+	}//end normalizeColumn()
 
 	/**
 	 * Resolve a column's declared format, falling back to 'text'.

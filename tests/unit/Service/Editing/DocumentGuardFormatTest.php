@@ -112,6 +112,23 @@ class DocumentGuardFormatTest extends TestCase {
 	}//end testAMacroPackageRenamedToDocxIsStillRefused()
 
 	/**
+	 * Inspecting a package leaves no temporary copy of its bytes behind.
+	 *
+	 * @return void
+	 */
+	public function testTheInspectedPackageCopyIsRemoved(): void {
+		$before = glob(sys_get_temp_dir() . '/ddmacro*');
+		$file = $this->file(
+			'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+			['word/document.xml', 'word/vbaProject.bin']
+		);
+
+		$this->guard->formatRefusal(file: $file);
+
+		$this->assertSame($before, glob(sys_get_temp_dir() . '/ddmacro*'));
+	}//end testTheInspectedPackageCopyIsRemoved()
+
+	/**
 	 * A PDF is refused for CONTENT editing; annotation and form-fill are a
 	 * different capability.
 	 *
@@ -153,4 +170,27 @@ class DocumentGuardFormatTest extends TestCase {
 
 		$this->assertNotNull($this->guard->formatRefusal(file: $file));
 	}//end testAnUnreadablePackageIsTreatedAsMacroBearing()
+
+	/**
+	 * The refusal for an unreadable package is logged with the reason the read failed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadablePackageIsLoggedWithItsReason(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('treating it as macro-bearing'),
+			$this->callback(static fn (array $context): bool => $context['error'] === 'storage gone')
+		);
+		$guard = new DocumentGuard(
+			$this->createMock(DocumentObjectServiceResolver::class),
+			$logger,
+			$this->createMock(FinalDocumentService::class)
+		);
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+		$file->method('getContent')->willThrowException(new \RuntimeException('storage gone'));
+
+		$this->assertNotNull($guard->formatRefusal(file: $file));
+	}//end testAnUnreadablePackageIsLoggedWithItsReason()
 }//end class

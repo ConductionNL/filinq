@@ -75,57 +75,32 @@ class DocumentGenerationRegistrar {
 	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerEventListener(
-			event: self::FLOW_NODES_EVENT,
-			listener: FilinqFlowNodeListener::class
-		);
-
-		$context->registerEventListener(
-			event: DocumentGenerationRequestedEvent::class,
-			listener: DocumentGenerationRequestedListener::class
-		);
-
-		// Cross-app stamping (work-stamp-text-on-every-page): a sibling app
-		// dispatches DocumentStampRequestedEvent with a PDF and a text and
-		// reads the PDF with the text on every page back from the event.
-		$context->registerEventListener(
-			event: DocumentStampRequestedEvent::class,
-			listener: DocumentStampRequestedListener::class
-		);
-
-		// Nextcloud Flow (flow-operations): the four file operations, and the
-		// script that renders their options in the Flow rule builder.
-		$context->registerEventListener(
-			event: RegisterOperationsEvent::class,
-			listener: RegisterFlowOperationsListener::class
-		);
-		$context->registerEventListener(
-			event: LoadSettingsScriptsEvent::class,
-			listener: RegisterFlowOperationsListener::class
-		);
-
-		// Agent edits to an open document (edit-through-the-open-editor): the
-		// relay that applies them through the editor, on the editor's pages.
-		$context->registerEventListener(
-			event: BeforeTemplateRenderedEvent::class,
-			listener: EditorRelayScriptListener::class
-		);
-
-		// Vendor renders (template-engine-renders-through-a-vendor): integriq
-		// reports how a render it handed to a vendor ended; keyed by name so
-		// filinq boots without integriq.
-		$context->registerEventListener(
-			event: VendorRenderedListener::RENDERED_EVENT,
-			listener: VendorRenderedListener::class
-		);
-
-		// Watched-folder scan intake (scan-intake-from-a-watched-folder):
-		// integriq hands a scanned batch over; keyed by name so filinq boots
-		// without integriq, and the listener checks the class before reading it.
-		$context->registerEventListener(
-			event: WatchedFileArrivedListener::ARRIVED_EVENT,
-			listener: WatchedFileArrivedListener::class
-		);
+		foreach ($this->listeners() as [$event, $listener]) {
+			$context->registerEventListener(event: $event, listener: $listener);
+		}
 
 	}//end register()
+
+	/**
+	 * The event and listener pairs, in registration order.
+	 *
+	 * Events keyed by name (the flow nodes, the vendor render, the watched-folder
+	 * arrival) let filinq boot without OpenRegister or integriq. The cross-app
+	 * stamping event is dispatched by a sibling app with a PDF and a text.
+	 *
+	 * @return array<int, array{0: string, 1: string}> Event and listener class names.
+	 */
+	private function listeners(): array {
+		return [
+			[self::FLOW_NODES_EVENT, FilinqFlowNodeListener::class],
+			[DocumentGenerationRequestedEvent::class, DocumentGenerationRequestedListener::class],
+			[DocumentStampRequestedEvent::class, DocumentStampRequestedListener::class],
+			[RegisterOperationsEvent::class, RegisterFlowOperationsListener::class],
+			[LoadSettingsScriptsEvent::class, RegisterFlowOperationsListener::class],
+			[BeforeTemplateRenderedEvent::class, EditorRelayScriptListener::class],
+			[VendorRenderedListener::RENDERED_EVENT, VendorRenderedListener::class],
+			[WatchedFileArrivedListener::ARRIVED_EVENT, WatchedFileArrivedListener::class],
+		];
+
+	}//end listeners()
 }//end class

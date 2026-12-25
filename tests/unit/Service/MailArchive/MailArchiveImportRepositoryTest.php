@@ -130,6 +130,7 @@ class MailArchiveImportRepositoryTest extends TestCase {
 
 		$this->assertSame('import-7', $repository->save(record: ['status' => 'mapping'], uuid: 'import-7')['uuid']);
 		$this->assertSame('import-8', $repository->find(uuid: 'import-8')['uuid']);
+		$this->assertSame('', $repository->save(record: ['status' => 'mapping'])['uuid'], 'a create without a uuid back keeps it empty');
 		$this->assertSame([], $repository->search(filters: []));
 		$this->assertSame([['uuid' => '']], $repository->search(filters: []));
 

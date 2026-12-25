@@ -92,12 +92,7 @@ class OfficeImageFiller {
 			$key   = substr($variable, strlen(self::PREFIX));
 			$entry = $images[$key] ?? null;
 
-			$fileId = $entry;
-			if (is_array($entry) === true) {
-				$fileId = ($entry['fileId'] ?? null);
-			}
-
-			$result = $this->resolver->resolve(fileId: $fileId);
+			$result = $this->resolver->resolve(fileId: self::fileIdOf(entry: $entry));
 			$path   = null;
 			if ($result['src'] !== null) {
 				$path = $this->writeTemp(dataUri: $result['src']);
@@ -111,11 +106,7 @@ class OfficeImageFiller {
 				continue;
 			}
 
-			$reason  = $result['reason'] ?? 'the image could not be placed';
-			$message = $this->translate(
-				text: 'image unavailable: %s',
-				parameters: [$this->translate(text: (string)$reason, parameters: $result['parameters'] ?? [])]
-			);
+			$message = $this->unavailableMessage(result: $result);
 			$processor->setValue($variable, '[' . $message . ']');
 			$warnings[] = $message;
 		}
@@ -123,6 +114,39 @@ class OfficeImageFiller {
 		return $warnings;
 
 	}//end fill()
+
+	/**
+	 * The file id an image entry names: the entry itself, or its `fileId` when it is an array.
+	 *
+	 * @param mixed $entry The value the data gives for the variable.
+	 *
+	 * @return mixed The file id, as given.
+	 */
+	private static function fileIdOf(mixed $entry): mixed {
+		if (is_array($entry) === true) {
+			return ($entry['fileId'] ?? null);
+		}
+
+		return $entry;
+
+	}//end fileIdOf()
+
+	/**
+	 * The translated warning for an image that could not be placed.
+	 *
+	 * @param array<string, mixed> $result The resolver's answer, with its reason and parameters.
+	 *
+	 * @return string The message, also written in the image's place.
+	 */
+	private function unavailableMessage(array $result): string {
+		$reason = $result['reason'] ?? 'the image could not be placed';
+
+		return $this->translate(
+			text: 'image unavailable: %s',
+			parameters: [$this->translate(text: (string)$reason, parameters: $result['parameters'] ?? [])]
+		);
+
+	}//end unavailableMessage()
 
 	/**
 	 * The `${image:…}` variables of the template, in document order.

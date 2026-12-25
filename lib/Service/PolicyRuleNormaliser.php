@@ -62,24 +62,12 @@ class PolicyRuleNormaliser {
 	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	public function normaliseRule(string $kind, array $object): ?array {
-		if (($object['active'] ?? true) !== true) {
+		$admitted = $this->admission(object: $object);
+		if ($admitted === null) {
 			return null;
 		}
 
-		$matchRules = ($object['matchRules'] ?? null);
-		if (is_array($matchRules) === false || count($matchRules) === 0) {
-			return null;
-		}
-
-		$window = $this->validityWindow(object: $object);
-		if ($window === null) {
-			return null;
-		}
-
-		$uuid = $this->readUuid(object: $object);
-		if ($uuid === '') {
-			return null;
-		}
+		['uuid' => $uuid, 'matchRules' => $matchRules, 'window' => $window] = $admitted;
 
 		return [
 			'uuid' => $uuid,
@@ -95,6 +83,57 @@ class PolicyRuleNormaliser {
 		];
 
 	}//end normaliseRule()
+
+	/**
+	 * The parts of a raw row that admit it to matching, or null when it must not be matched.
+	 *
+	 * @param array<string, mixed> $object Raw object data.
+	 *
+	 * @return array{uuid: string, matchRules: array<int, mixed>, window: array{from: DateTimeImmutable|null, until: DateTimeImmutable|null}}|null
+	 *                                                                      The admitted parts, or null.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 */
+	private function admission(array $object): ?array {
+		$window = $this->validityWindow(object: $object);
+		$uuid   = $this->readUuid(object: $object);
+		if ($this->isActive(object: $object) === false
+			|| $this->hasMatchRules(object: $object) === false
+			|| $window === null
+			|| $uuid === ''
+		) {
+			return null;
+		}
+
+		return ['uuid' => $uuid, 'matchRules' => $object['matchRules'], 'window' => $window];
+	}//end admission()
+
+	/**
+	 * Whether a row carries at least one match rule.
+	 *
+	 * @param array<string, mixed> $object Raw object data.
+	 *
+	 * @return bool True when `matchRules` is a non-empty array.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 */
+	private function hasMatchRules(array $object): bool {
+		$matchRules = ($object['matchRules'] ?? null);
+		return is_array($matchRules) === true && count($matchRules) > 0;
+	}//end hasMatchRules()
+
+	/**
+	 * Whether a row is active; a row without `active` counts as active.
+	 *
+	 * @param array<string, mixed> $object Raw object data.
+	 *
+	 * @return bool True unless `active` is set to anything but true.
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 */
+	private function isActive(array $object): bool {
+		return ($object['active'] ?? true) === true;
+	}//end isActive()
 
 	/**
 	 * The rule's grondslag slugs: the string entries of an optional `bases` array.

@@ -70,6 +70,29 @@ class BarChartRenderer extends CartesianChartRenderer {
 	}//end render()
 
 	/**
+	 * The bar geometry shared by every category.
+	 *
+	 * @param ChartRequest $chart The normalized data.
+	 * @param array $plot The plot geometry plus `groupWidth`, the width of one category.
+	 *
+	 * @return array The bar geometry: scale, baseline, gap, bar width, whether labelled.
+	 */
+	private function groupGeometry(ChartRequest $chart, array $plot): array {
+		$groupWidth = (float) $plot['groupWidth'];
+		$barGap = $groupWidth * 0.18;
+
+		return [
+			'niceMax' => $plot['niceMax'],
+			'plotHeight' => $plot['plotHeight'],
+			'baselineY' => $plot['baselineY'],
+			'barGap' => $barGap,
+			'barWidth' => ($groupWidth - (2.0 * $barGap)) / (float) max(1, count($chart->normalized['series'])),
+			'labelled' => (count($chart->normalized['labels']) <= ChartLabelFormatter::MAX_LABELLED_ENTRIES),
+		];
+
+	}//end groupGeometry()
+
+	/**
 	 * Draw the grouped bars plus their value and category labels.
 	 *
 	 * @param ChartRequest $chart The normalized data, palette and value format.
@@ -81,25 +104,17 @@ class BarChartRenderer extends CartesianChartRenderer {
 		$labels = $chart->normalized['labels'];
 		$numLabels = count($labels);
 		$groupWidth = $plot['plotWidth'] / max(1, $numLabels);
-		$barGap = $groupWidth * 0.18;
-		$group = [
-			'niceMax' => $plot['niceMax'],
-			'plotHeight' => $plot['plotHeight'],
-			'baselineY' => $plot['baselineY'],
-			'barGap' => $barGap,
-			'barWidth' => ($groupWidth - (2 * $barGap)) / max(1, count($chart->normalized['series'])),
-			'labelled' => ($numLabels <= ChartLabelFormatter::MAX_LABELLED_ENTRIES),
-		];
+		$group = $this->groupGeometry(chart: $chart, plot: ['groupWidth' => $groupWidth] + $plot);
 
 		$parts = [];
 		for ($i = 0; $i < $numLabels; $i++) {
 			$group['index'] = $i;
-			$group['groupX'] = $plot['marginLeft'] + ($i * $groupWidth);
+			$group['groupX'] = (float) $plot['marginLeft'] + ((float) $i * $groupWidth);
 			$parts[] = $this->drawGroup(chart: $chart, group: $group);
 
 			if ($group['labelled'] === true) {
 				$parts[] = $this->svg->textEl(
-					position: new SvgPoint(x: $group['groupX'] + ($groupWidth / 2), y: $group['baselineY'] + 16),
+					position: new SvgPoint(x: (float) $group['groupX'] + ($groupWidth / 2.0), y: (float) $group['baselineY'] + 16.0),
 					text: new SvgText(content: $this->labels->truncate(text: $labels[$i], max: 14), style: SvgTextStyle::LabelMiddle)
 				);
 			}
@@ -153,24 +168,7 @@ class BarChartRenderer extends CartesianChartRenderer {
 	 */
 	private function renderHorizontal(ChartRequest $chart): string {
 		$width = $chart->width;
-		$values = $chart->normalized['series'][0]['values'];
 		$title = $chart->title();
-
-		$marginTop = 14;
-		if ($title !== '') {
-			$marginTop = 34;
-		}
-
-		$marginLeft = 130;
-		$plotWidth = (float)max(1, $width - $marginLeft - 50);
-		$plotHeight = (float)max(1, $chart->height - $marginTop - 12);
-
-		$numericValues = array_filter($values, static fn ($v) => $v !== null);
-		if ($numericValues === []) {
-			$numericValues = [0];
-		}
-
-		$niceMax = $this->scale->axisCeiling(value: (float)max($numericValues));
 
 		$parts = [];
 		$parts[] = $this->svg->svgOpenTag(width: $width, height: $chart->height);
@@ -179,21 +177,55 @@ class BarChartRenderer extends CartesianChartRenderer {
 			$parts[] = $this->svg->textEl(position: new SvgPoint(x: $width / 2, y: 18), text: new SvgText(content: $title, style: SvgTextStyle::Title));
 		}
 
-		$parts[] = $this->drawRows(
-			chart: $chart,
-			geometry: [
-				'marginTop' => $marginTop,
-				'marginLeft' => $marginLeft,
-				'plotWidth' => $plotWidth,
-				'rowHeight' => ((float)$plotHeight / (float)max(1, count($chart->normalized['labels']))),
-				'niceMax' => $niceMax,
-			]
-		);
+		$parts[] = $this->drawRows(chart: $chart, geometry: $this->horizontalGeometry(chart: $chart));
 
 		$parts[] = '</svg>';
 
 		return implode('', $parts);
 	}//end renderHorizontal()
+
+	/**
+	 * The geometry of a horizontal bar chart: margins, plot width, row height and the axis ceiling.
+	 *
+	 * @param ChartRequest $chart The normalized data and canvas size.
+	 *
+	 * @return array<string, float|int> marginTop, marginLeft, plotWidth, rowHeight, niceMax.
+	 */
+	private function horizontalGeometry(ChartRequest $chart): array {
+		$marginTop = 14;
+		if ($chart->title() !== '') {
+			$marginTop = 34;
+		}
+
+		$marginLeft = 130;
+		$plotHeight = (float)max(1, $chart->height - $marginTop - 12);
+
+		return [
+			'marginTop' => $marginTop,
+			'marginLeft' => $marginLeft,
+			'plotWidth' => (float)max(1, $chart->width - $marginLeft - 50),
+			'rowHeight' => ((float)$plotHeight / (float)max(1, count($chart->normalized['labels']))),
+			'niceMax' => $this->scale->axisCeiling(value: self::firstSeriesMax(chart: $chart)),
+		];
+
+	}//end horizontalGeometry()
+
+	/**
+	 * The largest value of the first series, or 0 when it has no numeric value.
+	 *
+	 * @param ChartRequest $chart The normalized data.
+	 *
+	 * @return float
+	 */
+	private static function firstSeriesMax(ChartRequest $chart): float {
+		$numericValues = array_filter($chart->normalized['series'][0]['values'], static fn ($v) => $v !== null);
+		if ($numericValues === []) {
+			return 0.0;
+		}
+
+		return (float)max($numericValues);
+
+	}//end firstSeriesMax()
 
 	/**
 	 * Draw one labelled horizontal bar row per category.
@@ -206,41 +238,57 @@ class BarChartRenderer extends CartesianChartRenderer {
 	 * @return string SVG markup fragment.
 	 */
 	private function drawRows(ChartRequest $chart, array $geometry): string {
-		$labels = $chart->normalized['labels'];
-		$values = $chart->normalized['series'][0]['values'];
-		$color = $chart->palette[0];
-		$valueFmt = $chart->valueFormat();
-		$niceMax = $geometry['niceMax'];
-		$marginLeft = $geometry['marginLeft'];
-		$rowHeight = $geometry['rowHeight'];
-		$barHeight = $rowHeight * 0.6;
-		$numLabels = count($labels);
-
+		$numLabels = count($chart->normalized['labels']);
 		$parts = [];
 		for ($i = 0; $i < $numLabels; $i++) {
-			$value = $values[$i] ?? null;
-			$rowY = $geometry['marginTop'] + ($i * $rowHeight);
-
-			$parts[] = $this->svg->textEl(
-				position: new SvgPoint(x: (float)$marginLeft - 8.0, y: (float)$rowY + ((float)$rowHeight / 2.0) + 3.0),
-				text: new SvgText(content: $this->labels->truncate(text: $labels[$i], max: 22), style: SvgTextStyle::LabelEnd)
-			);
-
-			if ($value === null) {
-				continue;
-			}
-
-			$barWidth = max(0.0, (($value / $niceMax) * $geometry['plotWidth']));
-			$barY = $rowY + (($rowHeight - $barHeight) / 2);
-
-			$bar = new SvgBox(origin: new SvgPoint(x: $marginLeft, y: $barY), size: new SvgSize(width: $barWidth, height: $barHeight));
-			$parts[] = $this->svg->rectEl(box: $bar, color: $color);
-			$parts[] = $this->svg->textEl(
-				position: new SvgPoint(x: (float)$marginLeft + (float)$barWidth + 6.0, y: (float)$barY + ((float)$barHeight / 2.0) + 3.0),
-				text: new SvgText(content: $this->labels->formatValue(value: $value, format: $valueFmt), style: SvgTextStyle::LabelStart)
-			);
-		}//end for
+			$row = ($geometry + ['row' => $i]);
+			$parts[] = $this->rowLabel(chart: $chart, row: $row);
+			$parts[] = $this->rowBar(chart: $chart, row: $row);
+		}
 
 		return implode('', $parts);
 	}//end drawRows()
+
+	/**
+	 * Draw the category label of one horizontal bar row.
+	 *
+	 * @param ChartRequest $chart The labels.
+	 * @param array $row The geometry plus the `row` index.
+	 *
+	 * @return string SVG markup fragment.
+	 */
+	private function rowLabel(ChartRequest $chart, array $row): string {
+		$rowY = $row['marginTop'] + ($row['row'] * $row['rowHeight']);
+
+		return $this->svg->textEl(
+			position: new SvgPoint(x: (float)$row['marginLeft'] - 8.0, y: (float)$rowY + ((float)$row['rowHeight'] / 2.0) + 3.0),
+			text: new SvgText(content: $this->labels->truncate(text: $chart->normalized['labels'][$row['row']], max: 22), style: SvgTextStyle::LabelEnd)
+		);
+	}//end rowLabel()
+
+	/**
+	 * Draw the bar and value label of one row; nothing for a gap.
+	 *
+	 * @param ChartRequest $chart The first-series values, palette and value format.
+	 * @param array $row The geometry plus the `row` index.
+	 *
+	 * @return string SVG markup fragment, empty when the row has no value.
+	 */
+	private function rowBar(ChartRequest $chart, array $row): string {
+		$value = ($chart->normalized['series'][0]['values'][$row['row']] ?? null);
+		if ($value === null) {
+			return '';
+		}
+
+		$marginLeft = $row['marginLeft'];
+		$barHeight = $row['rowHeight'] * 0.6;
+		$barWidth = max(0.0, (($value / $row['niceMax']) * $row['plotWidth']));
+		$barY = ($row['marginTop'] + ($row['row'] * $row['rowHeight'])) + (($row['rowHeight'] - $barHeight) / 2);
+		$bar = new SvgBox(origin: new SvgPoint(x: $marginLeft, y: $barY), size: new SvgSize(width: $barWidth, height: $barHeight));
+
+		return $this->svg->rectEl(box: $bar, color: $chart->palette[0]) . $this->svg->textEl(
+			position: new SvgPoint(x: (float)$marginLeft + (float)$barWidth + 6.0, y: (float)$barY + ((float)$barHeight / 2.0) + 3.0),
+			text: new SvgText(content: $this->labels->formatValue(value: $value, format: $chart->valueFormat()), style: SvgTextStyle::LabelStart)
+		);
+	}//end rowBar()
 }//end class

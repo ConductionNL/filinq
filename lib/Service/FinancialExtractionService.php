@@ -248,21 +248,10 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 		$heuristic = $this->runExtraction(text: $textResult['text'], docType: $request['docType']);
 		$pipeline  = $this->applyAiEnhancement(text: $textResult['text'], result: $heuristic, requestedBy: $requestedBy);
 
-		$payload = [
-			'documentUri' => $request['effectiveDocumentUri'],
-			'docType' => $request['docType'],
-			'requestedBy' => $requestedBy,
-			'sourceApp' => $request['sourceApp'],
-			'fields' => $pipeline['fields'],
-			'fieldConfidence' => $this->storableConfidence(confidence: $pipeline['fieldConfidence']),
-			'overallConfidence' => $pipeline['overallConfidence'],
-			'corrections' => [],
-		];
-
-		// The photo a captured receipt was read from (REQ-ERP-001).
-		if (is_numeric($data['capturedFileId'] ?? null) === true && (int)$data['capturedFileId'] > 0) {
-			$payload['capturedFileId'] = (int)$data['capturedFileId'];
-		}
+		$payload = $this->extractionPayload(
+			request: ($request + ['requestedBy' => $requestedBy, 'capturedFileId' => ($data['capturedFileId'] ?? null)]),
+			pipeline: $pipeline
+		);
 
 		// The unattended verdict, judged once and stored with the threshold it
 		// used, so it says what held when a consumer acted (REQ-ERP-003).
@@ -271,6 +260,69 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 			$payload = $payload + $outcome->toStored();
 		}
 
+		$savedArray = $this->persistExtraction(payload: $payload);
+
+		if ($request['callbackEvent'] === true) {
+			$this->dispatchCompletionEvent(payload: $payload);
+			if ($outcome !== null) {
+				$this->dispatchVerdictEvent(saved: $savedArray, payload: $payload, outcome: $outcome);
+			}
+		}
+
+		return $savedArray;
+	}//end extractFinancial()
+
+	/**
+	 * The extraction object a run stores, before its unattended verdict.
+	 *
+	 * @param array<string, mixed> $request  The resolved request parameters, with the requesting user as `requestedBy` and the request's
+	 *                                       `capturedFileId`.
+	 * @param array<string, mixed> $pipeline The extraction result after any AI enhancement.
+	 *
+	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
+	 */
+	private function extractionPayload(array $request, array $pipeline): array {
+		return [
+			'documentUri' => $request['effectiveDocumentUri'],
+			'docType' => $request['docType'],
+			'requestedBy' => $request['requestedBy'],
+			'sourceApp' => $request['sourceApp'],
+			'fields' => $pipeline['fields'],
+			'fieldConfidence' => $this->storableConfidence(confidence: $pipeline['fieldConfidence']),
+			'overallConfidence' => $pipeline['overallConfidence'],
+			'corrections' => [],
+		] + $this->capturedFileField(captured: $request['capturedFileId']);
+
+	}//end extractionPayload()
+
+	/**
+	 * The photo a captured receipt was read from (REQ-ERP-001), when the request names one.
+	 *
+	 * @param mixed $captured The request's `capturedFileId`.
+	 *
+	 * @return array<string, int> `capturedFileId`, or nothing.
+	 */
+	private function capturedFileField(mixed $captured): array {
+		if (is_numeric($captured) === true && (int)$captured > 0) {
+			return ['capturedFileId' => (int)$captured];
+		}
+
+		return [];
+
+	}//end capturedFileField()
+
+	/**
+	 * Store a financial extraction in the configured register and schema.
+	 *
+	 * @param array<string, mixed> $payload The extraction object.
+	 *
+	 * @return array<string, mixed> The stored object.
+	 *
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
+	 */
+	private function persistExtraction(array $payload): array {
 		$objectService = $this->settingsService->getObjectService();
 		// Fails closed when unbound. An administrator sets these in the admin
 		// settings UI and nothing auto-provisions them; unbound, the write
@@ -284,17 +336,10 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 			object: $payload,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 		);
-		$savedArray = $this->toArray(object: $saved);
 
-		if ($request['callbackEvent'] === true) {
-			$this->dispatchCompletionEvent(payload: $payload);
-			if ($outcome !== null) {
-				$this->dispatchVerdictEvent(saved: $savedArray, payload: $payload, outcome: $outcome);
-			}
-		}
+		return $this->toArray(object: $saved);
 
-		return $savedArray;
-	}//end extractFinancial()
+	}//end persistExtraction()
 
 	/**
 	 * The unattended verdict of a pipeline result, or null when no verdict service is wired.
@@ -485,19 +530,7 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 		}
 
 		$data = $this->toArray(object: $object);
-		$originalFields = (array)($data['fields'] ?? []);
-		$corrections = (array)($data['corrections'] ?? []);
-		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-
-		foreach ($correctedFields as $fieldName => $correctedValue) {
-			$corrections[] = [
-				'field' => (string)$fieldName,
-				'original' => ($originalFields[$fieldName] ?? null),
-				'corrected' => $correctedValue,
-				'correctedBy' => $correctedBy,
-				'correctedAt' => $now,
-			];
-		}
+		$corrections = $this->withCorrections(data: $data, correction: ['fields' => $correctedFields, 'by' => $correctedBy]);
 
 		// Additive only — the original extraction result (`fields`,
 		// `fieldConfidence`, `overallConfidence`) is left untouched.
@@ -510,6 +543,35 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 
 		return $this->toArray(object: $saved);
 	}//end addCorrection()
+
+	/**
+	 * The stored corrections of an extraction with the new ones appended.
+	 *
+	 * @param array<string, mixed> $data            The stored extraction.
+	 * @param array{fields: array<string, mixed>, by: string} $correction The corrected values by field name, and the correcting user.
+	 *
+	 * @return array<int, array<string, mixed>> The corrections.
+	 *
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
+	 */
+	private function withCorrections(array $data, array $correction): array {
+		$originalFields = (array)($data['fields'] ?? []);
+		$corrections    = (array)($data['corrections'] ?? []);
+		$now            = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+
+		foreach ($correction['fields'] as $fieldName => $correctedValue) {
+			$corrections[] = [
+				'field' => (string)$fieldName,
+				'original' => ($originalFields[$fieldName] ?? null),
+				'corrected' => $correctedValue,
+				'correctedBy' => $correction['by'],
+				'correctedAt' => $now,
+			];
+		}
+
+		return $corrections;
+
+	}//end withCorrections()
 
 	/**
 	 * Run the deterministic heuristic pipeline against extracted text.
@@ -800,23 +862,29 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 				continue;
 			}
 
-			$offset = $rateMatch[1];
-			$lineText = $this->lineContaining(lines: $lines, offset: $offset);
-			$amounts = $this->amountExtractor->extractAll($lineText);
-			$values = array_column($amounts, 'value');
-
-			[$base, $amount] = $this->splitBaseAndAmount(values: $values);
-
 			$seenRates[$rate] = true;
-			$breakdown[] = [
-				'rate' => $rate,
-				'base' => $base,
-				'amount' => $amount,
-			];
+			$breakdown[]      = $this->vatEntry(rate: $rate, lineText: $this->lineContaining(lines: $lines, offset: $rateMatch[1]));
 		}//end foreach
 
 		return $breakdown;
 	}//end extractVatBreakdown()
+
+	/**
+	 * One VAT rate with the base and amount read from its line.
+	 *
+	 * @param int    $rate     The VAT rate in percent.
+	 * @param string $lineText The line the rate is on.
+	 *
+	 * @return array{rate: int, base: float|null, amount: float|null}
+	 */
+	private function vatEntry(int $rate, string $lineText): array {
+		$values = array_column($this->amountExtractor->extractAll($lineText), 'value');
+
+		[$base, $amount] = $this->splitBaseAndAmount(values: $values);
+
+		return ['rate' => $rate, 'base' => $base, 'amount' => $amount];
+
+	}//end vatEntry()
 
 	/**
 	 * Split VAT-line amount tokens into a (base, amount) pair: with two or

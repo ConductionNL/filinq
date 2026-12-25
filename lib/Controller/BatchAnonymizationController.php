@@ -34,8 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\OutputFormatChoice;
-use OCA\Filinq\Controller\Support\SanitizeChoice;
+use OCA\Filinq\Controller\Support\BatchRunChoices;
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchAnonymizeServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchExtractionServiceInterface;
@@ -137,12 +136,6 @@ class BatchAnonymizationController extends Controller {
 	}//end __construct()
 
 	/**
-	 * Supported values for the `outputFormat` request param + tenant
-	 * config, as OutputFormatChoice resolves them.
-	 */
-	private const VALID_OUTPUT_FORMATS = OutputFormatChoice::VALID_OUTPUT_FORMATS;
-
-	/**
 	 * Accept a multipart upload and create a new anonymization batch.
 	 *
 	 * @return JSONResponse Batch metadata (id, file count, per-file entries) or an error payload.
@@ -216,22 +209,34 @@ class BatchAnonymizationController extends Controller {
 				recursive: filter_var($this->request->getParam('recursive', false), FILTER_VALIDATE_BOOLEAN)
 			);
 
-			return new JSONResponse(
-				[
-					'batchId' => $batch['batchId'],
-					'folderId' => $batch['folderId'],
-					'folderPath' => $batch['folderPath'],
-					'fileCount' => count($batch['files']),
-					'files' => $batch['files'],
-					'background' => ($batch['background'] ?? false),
-					'batchStatus' => ($batch['status'] ?? null),
-				]
-			);
+			return $this->folderBatchResponse(batch: $batch);
 		} catch (\Throwable $e) {
 			return $this->err(msg: 'Folder batch failed', e: $e);
 		}//end try
 
 	}//end folderBatch()
+
+	/**
+	 * The response that describes a created folder batch.
+	 *
+	 * @param array<string, mixed> $batch The created batch.
+	 *
+	 * @return JSONResponse The batch, its files and its status.
+	 */
+	private function folderBatchResponse(array $batch): JSONResponse {
+		return new JSONResponse(
+			[
+				'batchId' => $batch['batchId'],
+				'folderId' => $batch['folderId'],
+				'folderPath' => $batch['folderPath'],
+				'fileCount' => count($batch['files']),
+				'files' => $batch['files'],
+				'background' => ($batch['background'] ?? false),
+				'batchStatus' => ($batch['status'] ?? null),
+			]
+		);
+
+	}//end folderBatchResponse()
 
 	/**
 	 * Create the folder batch, flat or with every subfolder.
@@ -365,22 +370,31 @@ class BatchAnonymizationController extends Controller {
 				return new JSONResponse(['error' => $this->l10n->t('Extraction has not started')], 409);
 			}
 
-			$minConfidence = (float)($this->request->getParam('minConfidence', '0.0'));
-			$entities = $this->entityService->consolidateEntities($batch, $minConfidence);
-
-			return new JSONResponse(
-				[
-					'entities' => $entities,
-					'entityCount' => count($entities),
-					'complete' => $batch['status'] === 'review',
-					'filesProcessed' => $this->batchRequest->countProcessedFiles(batch: $batch),
-				]
-			);
+			return new JSONResponse($this->entityListPayload(batch: $batch));
 		} catch (\Throwable $e) {
 			return $this->err(msg: 'Failed to get entities', e: $e);
 		}//end try
 
 	}//end batchEntities()
+
+	/**
+	 * Build the consolidated entity list and progress metadata of a batch.
+	 *
+	 * @param array<string,mixed> $batch The batch whose entities are consolidated.
+	 *
+	 * @return array<string,mixed> Entities, their count, completion flag and processed-file count.
+	 */
+	private function entityListPayload(array $batch): array {
+		$minConfidence = (float)($this->request->getParam('minConfidence', '0.0'));
+		$entities = $this->entityService->consolidateEntities($batch, $minConfidence);
+
+		return [
+			'entities' => $entities,
+			'entityCount' => count($entities),
+			'complete' => $batch['status'] === 'review',
+			'filesProcessed' => $this->batchRequest->countProcessedFiles(batch: $batch),
+		];
+	}//end entityListPayload()
 
 	/**
 	 * Apply the user-approved entity list to every extracted file in a batch.
@@ -418,62 +432,121 @@ class BatchAnonymizationController extends Controller {
 			}
 
 			$params = $this->request->getParams();
-			$validated = $this->batchRequest->validateBody(params: $params);
-			if ($validated['error'] !== null) {
-				return new JSONResponse($validated['error']['body'], $validated['error']['status']);
+			$checked = $this->batchChecks(params: $params);
+			if ($checked['refusal'] !== null) {
+				return $checked['refusal'];
 			}
 
-			// Anonymise-output-as-pdf-by-default: per-batch outputFormat.
-			// Per-call value overrides tenant default; missing/invalid
-			// values mirror AnonymizationController semantics.
-			$outputFormat = $this->resolveOutputFormat(params: $params);
-			if ($outputFormat === null) {
-				return $this->invalidOutputFormatResponse();
-			}
-
-			// Optional `sanitize`: per-batch value overrides the tenant default (false).
-			$sanitize = (new SanitizeChoice(appConfig: $this->appConfig))->resolve(params: $params);
-			if ($sanitize === null) {
-				return new JSONResponse(['error' => $this->l10n->t('Invalid sanitize: must be a boolean')], 400);
-			}
-
-			$unredactedError = $this->batchRequest->validateUnredactedEntries(
-				entries: $validated['request']['unredactedEntities']
-			);
-			if ($unredactedError !== null) {
-				return new JSONResponse($unredactedError['body'], $unredactedError['status']);
-			}
-
-			// The engine gate (REQ-RWB-01): without OpenRegister's verdict no
-			// copy is written, so the whole batch is refused before it starts.
-			// Whether each document was checked is the engine's question too
-			// (REQ-RWB-02): its refusal is shown per document and the batch goes
-			// on with the next one.
-			$engineRefusal = $this->batchRequest->engineRefusal();
-			if (isset($engineRefusal['refusal']) === true) {
-				return new JSONResponse($engineRefusal['refusal']['body'], $engineRefusal['refusal']['status']);
-			}
-
-			$batchResult = $this->runBatchAnonymize(
-				batchId: $batchId,
-				run: [
-					'request' => $validated['request'],
-					'outputFormat' => $outputFormat,
-					'scope' => $this->batchRequest->resolveScope(params: $params),
-					'sanitize' => $sanitize,
-				]
-			);
-
-			if ($validated['request']['hasStrayBases'] === true) {
-				$batchResult['ignoredFields'] = ['bases'];
-			}
-
-			return new JSONResponse($batchResult, $this->batchRequest->resolveHttpStatus(result: $batchResult));
+			return $this->anonymizeChecked(batchId: $batchId, checked: $checked);
 		} catch (\Throwable $e) {
 			return $this->err(msg: 'Anonymization failed', e: $e);
 		}//end try
 
 	}//end batchAnonymize()
+
+	/**
+	 * Run a batch whose request passed every check and answer with its summary.
+	 *
+	 * @param string               $batchId The batch.
+	 * @param array<string, mixed> $checked The result of batchChecks(): validated, outputFormat, scope and sanitize.
+	 *
+	 * @return JSONResponse The summary with the status the result asks for.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 */
+	private function anonymizeChecked(string $batchId, array $checked): JSONResponse {
+		$request = $checked['validated']['request'];
+		$batchResult = $this->runBatchAnonymize(batchId: $batchId, run: $this->runOf(checked: $checked));
+
+		if ($request['hasStrayBases'] === true) {
+			$batchResult['ignoredFields'] = ['bases'];
+		}
+
+		return new JSONResponse($batchResult, $this->batchRequest->resolveHttpStatus(result: $batchResult));
+
+	}//end anonymizeChecked()
+
+	/**
+	 * The run options of a checked batch, in the shape runBatchAnonymize() takes.
+	 *
+	 * @param array<string, mixed> $checked The result of batchChecks().
+	 *
+	 * @return array<string, mixed> The request, output format, scope and sanitize choice.
+	 */
+	private function runOf(array $checked): array {
+		return [
+			'request' => $checked['validated']['request'],
+			'outputFormat' => $checked['outputFormat'],
+			'scope' => $checked['scope'],
+			'sanitize' => $checked['sanitize'],
+		];
+
+	}//end runOf()
+
+	/**
+	 * Check the batch request in order and return the first refusal, or the validated request with its choices.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<string, mixed> refusal (JSONResponse or null), validated, outputFormat and sanitize.
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 */
+	private function batchChecks(array $params): array {
+		$validated = $this->batchRequest->validateBody(params: $params);
+		if ($validated['error'] !== null) {
+			return $this->refusalOf(error: $validated['error']);
+		}
+
+		$choices = (new BatchRunChoices(appConfig: $this->appConfig, l10n: $this->l10n))->resolve(params: $params);
+		if ($choices['refusal'] !== null) {
+			return $choices;
+		}
+
+		$later = $this->laterRefusal(validated: $validated);
+		if ($later !== null) {
+			return $later;
+		}
+
+		return ['refusal' => null, 'validated' => $validated, 'scope' => $this->batchRequest->resolveScope(params: $params)] + $choices;
+
+	}//end batchChecks()
+
+	/**
+	 * The refusal of the unredacted entries or of the engine gate, or null when both pass.
+	 *
+	 * The engine gate (REQ-RWB-01): without OpenRegister's verdict no copy is
+	 * written, so the whole batch is refused before it starts. Whether each
+	 * document was checked is the engine's question too (REQ-RWB-02): its
+	 * refusal is shown per document and the batch goes on with the next one.
+	 *
+	 * @param array<string, mixed> $validated The validated request.
+	 *
+	 * @return array<string, JSONResponse>|null The refusal, or null.
+	 */
+	private function laterRefusal(array $validated): ?array {
+		$error = $this->batchRequest->validateUnredactedEntries(entries: $validated['request']['unredactedEntities']);
+		$error ??= ($this->batchRequest->engineRefusal()['refusal'] ?? null);
+
+		if ($error === null) {
+			return null;
+		}
+
+		return $this->refusalOf(error: $error);
+
+	}//end laterRefusal()
+
+	/**
+	 * Wrap a refusal (body and status) in the shape batchChecks() returns.
+	 *
+	 * @param array<string, mixed> $error The refusal with its body and status.
+	 *
+	 * @return array<string, JSONResponse> The refusal as a response.
+	 */
+	private function refusalOf(array $error): array {
+		return ['refusal' => new JSONResponse($error['body'], $error['status'])];
+
+	}//end refusalOf()
 
 	/**
 	 * Dispatch to the batch entry point this request asked for.
@@ -512,44 +585,6 @@ class BatchAnonymizationController extends Controller {
 		);
 
 	}//end runBatchAnonymize()
-
-	/**
-	 * The 400 answer for an output format outside the valid set.
-	 *
-	 * @return JSONResponse The refusal naming the valid formats.
-	 *
-	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 */
-	private function invalidOutputFormatResponse(): JSONResponse {
-		return new JSONResponse(
-			[
-				'error' => sprintf(
-					'Invalid outputFormat: must be one of %s',
-					implode(', ', self::VALID_OUTPUT_FORMATS)
-				),
-			],
-			400
-		);
-
-	}//end invalidOutputFormatResponse()
-
-	/**
-	 * Resolve the effective `outputFormat` for this batch call.
-	 *
-	 * Per-batch value overrides tenant default; tenant default defaults
-	 * to `"pdf-only"`. Returns null when an invalid per-call value was
-	 * supplied; the caller maps that to HTTP 400.
-	 *
-	 * @param array<string,mixed> $params Request params.
-	 *
-	 * @return string|null Resolved outputFormat or null on invalid input.
-	 *
-	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 */
-	private function resolveOutputFormat(array $params): ?string {
-		return (new OutputFormatChoice(appConfig: $this->appConfig))->resolve(params: $params);
-
-	}//end resolveOutputFormat()
 
 	/**
 	 * Produce the CSV anonymization report for a batch as a file download.

@@ -151,6 +151,26 @@ class EntityDetectionServiceTest extends TestCase {
 	}//end testMapEntitiesForAnonymizationKeepsNumericValues()
 
 	/**
+	 * The length floor spares typed PII (whatever the case of its type) and drops only
+	 * one-character values of other types.
+	 *
+	 * @return void
+	 */
+	public function testTheLengthFloorSparesTypedPiiOfAnyCase(): void {
+		$entities = [
+			['value' => '7', 'type' => 'bsn'],
+			['value' => '8', 'type' => 'CARDINAL'],
+			['value' => '42', 'type' => 'CARDINAL'],
+		];
+
+		$result = $this->service->mapEntitiesForAnonymization($entities);
+
+		$this->assertSame(['7', '42'], array_column($result, 'text'));
+		$this->assertSame(['BSN', 'CARDINAL'], array_column($result, 'entityType'));
+
+	}//end testTheLengthFloorSparesTypedPiiOfAnyCase()
+
+	/**
 	 * Test #285: a fully numeric BSN MUST be forwarded for redaction.
 	 *
 	 * Previously, `is_numeric($text) === true` silently dropped numeric

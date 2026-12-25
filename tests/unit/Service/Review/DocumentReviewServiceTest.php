@@ -120,6 +120,13 @@ class DocumentReviewServiceTest extends TestCase {
 	private bool $mapperFails = false;
 
 	/**
+	 * The logger the service gets; a fresh mock when unset.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $logger = null;
+
+	/**
 	 * The review marks written into OpenRegister, as [fileId, userId, note].
 	 *
 	 * @var list<array{0: int, 1: string, 2: string}>
@@ -230,7 +237,7 @@ class DocumentReviewServiceTest extends TestCase {
 			repository: $repository,
 			locator: $locator,
 			engine: ($engine ?? $this->engineWith(required: null)),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: ($this->logger ?? $this->createMock(LoggerInterface::class)),
 			l10n: $this->l10n(),
 			renditions: $renditions,
 			thresholds: $this->thresholds()
@@ -425,6 +432,41 @@ class DocumentReviewServiceTest extends TestCase {
 		$this->expectException(DocumentReviewRefusedException::class);
 		$service->check(fileId: 10, userId: 'u');
 	}//end testUnreadableRelationsFailClosed()
+
+	/**
+	 * Unreadable relations are logged with the file and the reason.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableRelationsAreLoggedWithTheFileAndTheReason(): void {
+		$this->mapperFails = true;
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger->expects($this->once())->method('warning')->with(
+			'[DocumentReviewService] could not read the entity decisions; the document counts as unchecked',
+			['fileId' => 10, 'error' => 'OpenRegister is not available.']
+		);
+
+		$this->service()->status(fileId: 10);
+	}//end testUnreadableRelationsAreLoggedWithTheFileAndTheReason()
+
+	/**
+	 * The undecided uncertain findings come in relation order, whatever order they were stored in.
+	 *
+	 * @return void
+	 */
+	public function testUndecidedUncertainFindingsComeInRelationOrder(): void {
+		$this->floor = 0.6;
+		$this->certainFrom = '0.9';
+		$this->relations[40] = [
+			['id' => 9, 'entityId' => 72, 'confidence' => 0.7, 'detectionMethod' => 'presidio'],
+			['id' => 6, 'entityId' => 69, 'confidence' => 0.75, 'detectionMethod' => 'presidio'],
+			['id' => 8, 'entityId' => 71, 'confidence' => 0.8, 'detectionMethod' => 'presidio'],
+		];
+
+		$status = $this->service()->status(fileId: 40);
+
+		$this->assertSame([6, 8, 9], array_column($status['undecidedUncertain'], 'relationId'));
+	}//end testUndecidedUncertainFindingsComeInRelationOrder()
 
 	/**
 	 * A re-check creates the new mark, then removes the earlier one.

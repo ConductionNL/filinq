@@ -211,24 +211,54 @@ class SigningFolderService implements SigningFolderServiceInterface {
 
 			$signer = $this->signingService->sign(requestId: $requestId, signerId: $signerId);
 
-			return [
-				'requestId' => $requestId,
-				'documentName' => (string)($request['documentName'] ?? ''),
-				'signed' => true,
-				'signerId' => $signerId,
-				'signedAt' => (string)($signer['signedAt'] ?? ''),
-			];
+			$ids = ['requestId' => $requestId, 'signerId' => $signerId, 'documentName' => (string)($request['documentName'] ?? '')];
+			return $this->signedResult(ids: $ids, signer: $signer);
 		} catch (StepUpRequiredException $e) {
-			// Identity rails (signer-identity-rails REQ-DDSIR-003): the folder
-			// offers the step-up for this document, so it needs the hint and
-			// the signer record the step-up is started for.
-			return $this->refusal(requestId: $requestId, reason: 'This document asks for a stronger identity check')
-				+ ['signerId' => (string)$signerId, 'stepUp' => $e->stepUp()];
+			return $this->stepUpRefusal(requestId: $requestId, stepUp: ['signerId' => (string)$signerId, 'stepUp' => $e->stepUp()]);
 		} catch (Exception $e) {
 			return $this->refusal(requestId: $requestId, reason: $e->getMessage());
 		}//end try
 
 	}//end signOne()
+
+	/**
+	 * The per-document result of a document that was signed.
+	 *
+	 * @param array<string, string> $ids    The `requestId`, the `documentName` and the `signerId` of the signer record that signed.
+	 * @param array<string, mixed>  $signer The signer after signing.
+	 *
+	 * @return array<string, mixed> The per-document result.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-signing-folder-across-cases/specs/document-signing/spec.md
+	 */
+	private function signedResult(array $ids, array $signer): array {
+		return [
+			'requestId' => $ids['requestId'],
+			'documentName' => $ids['documentName'],
+			'signed' => true,
+			'signerId' => $ids['signerId'],
+			'signedAt' => (string)($signer['signedAt'] ?? ''),
+		];
+
+	}//end signedResult()
+
+	/**
+	 * The refusal of a document that asks for a stronger identity check.
+	 *
+	 * Identity rails (signer-identity-rails REQ-DDSIR-003): the folder offers
+	 * the step-up for this document, so it needs the hint and the signer
+	 * record the step-up is started for.
+	 *
+	 * @param string                                $requestId The signing request.
+	 * @param array{signerId: string, stepUp: mixed} $stepUp    The signer record the step-up is started for, and
+	 *                                                          the step-up the document asks for.
+	 *
+	 * @return array<string, mixed> The per-document result.
+	 */
+	private function stepUpRefusal(string $requestId, array $stepUp): array {
+		return $this->refusal(requestId: $requestId, reason: 'This document asks for a stronger identity check') + $stepUp;
+
+	}//end stepUpRefusal()
 
 	/**
 	 * Sign for a signer who delegated to this user, or refuse the document with this reason.
@@ -312,14 +342,9 @@ class SigningFolderService implements SigningFolderServiceInterface {
 
 		$signer = $this->signingService->signOnBehalfOf(requestId: $requestId, signerId: $signerId, delegator: $delegator);
 
-		return [
-			'requestId' => $requestId,
-			'documentName' => (string) ($request['documentName'] ?? ''),
-			'signed' => true,
-			'signerId' => $signerId,
-			'signedAt' => (string) ($signer['signedAt'] ?? ''),
-			'onBehalfOf' => $delegator,
-		];
+		$ids = ['requestId' => $requestId, 'signerId' => $signerId, 'documentName' => (string)($request['documentName'] ?? '')];
+		return $this->signedResult(ids: $ids, signer: $signer)
+			+ ['onBehalfOf' => $delegator];
 
 	}//end signForDelegator()
 
@@ -513,27 +538,47 @@ class SigningFolderService implements SigningFolderServiceInterface {
 				continue;
 			}
 
-			$label = ($placement['label'] ?? '');
-			if (is_string($label) === false) {
-				$label = '';
-			}
-
-			$validation = ($placement['validation'] ?? null);
-			if (is_string($validation) === false) {
-				$validation = null;
-			}
-
-			$fields[] = [
-				'placement' => (int)$index,
-				'label' => $label,
-				'required' => ($placement['required'] ?? false) === true,
-				'validation' => $validation,
-			];
+			$fields[] = self::fieldOf(placement: $placement, index: (int)$index);
 		}
 
 		return $fields;
 
 	}//end fieldsOf()
+
+	/**
+	 * One text field a signer fills in, as the signing page shows it.
+	 *
+	 * @param array<string, mixed> $placement The field placement.
+	 * @param int                  $index     Its position among the request's placements.
+	 *
+	 * @return array{placement: int, label: string, required: bool, validation: string|null} The field.
+	 */
+	private static function fieldOf(array $placement, int $index): array {
+		return [
+			'placement' => $index,
+			'label' => self::stringOr(value: ($placement['label'] ?? ''), default: ''),
+			'required' => ($placement['required'] ?? false) === true,
+			'validation' => self::stringOr(value: ($placement['validation'] ?? null), default: null),
+		];
+
+	}//end fieldOf()
+
+	/**
+	 * The value when it is a string, else the default.
+	 *
+	 * @param mixed       $value   The value.
+	 * @param string|null $default What a non-string becomes.
+	 *
+	 * @return string|null The string or the default.
+	 */
+	private static function stringOr(mixed $value, ?string $default): ?string {
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		return $default;
+
+	}//end stringOr()
 
 	/**
 	 * When the signature was asked for.

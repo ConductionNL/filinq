@@ -90,13 +90,6 @@ class OcrService implements OcrServiceInterface {
 	private const DEFAULT_DPI = 300;
 
 	/**
-	 * Application name for config lookups
-	 *
-	 * @var string
-	 */
-	private const APP_NAME = 'filinq';
-
-	/**
 	 * The answer when no OCR ran.
 	 *
 	 * @var array{text: string, confidence: float, ocrProcessed: bool}
@@ -115,6 +108,13 @@ class OcrService implements OcrServiceInterface {
 	private readonly TesseractCommand $tesseract;
 
 	/**
+	 * The admin's OCR settings.
+	 *
+	 * @var OcrSettings
+	 */
+	private readonly OcrSettings $settings;
+
+	/**
 	 * Constructor for OcrService
 	 *
 	 * @param LoggerInterface $logger Logger for error reporting
@@ -126,11 +126,12 @@ class OcrService implements OcrServiceInterface {
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
-		private readonly IAppConfig $config,
+		IAppConfig $config,
 		private readonly SessionUserFile $userFiles,
 		private readonly OcrScanPositions $positions,
 	) {
 		$this->tesseract = new TesseractCommand(logger: $logger);
+		$this->settings  = new OcrSettings(config: $config);
 
 	}//end __construct()
 
@@ -191,11 +192,7 @@ class OcrService implements OcrServiceInterface {
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 */
 	public function isOcrEnabled(): bool {
-		return $this->config->getValueString(
-			self::APP_NAME,
-			'ocr_enabled',
-			'1'
-		) === '1';
+		return $this->settings->isOcrEnabled();
 
 	}//end isOcrEnabled()
 
@@ -207,23 +204,7 @@ class OcrService implements OcrServiceInterface {
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 */
 	public function getOcrLanguages(): string {
-		// Canonical manifest-declared key (docudesk-adopt-or-abstractions task 10);
-		// legacy 'ocr_languages' read kept as a one-release migration fallback so
-		// existing admin overrides do not regress.
-		$value = $this->config->getValueString(
-			self::APP_NAME,
-			'ocr.default_languages',
-			''
-		);
-		if ($value !== '') {
-			return $value;
-		}
-
-		return $this->config->getValueString(
-			self::APP_NAME,
-			'ocr_languages',
-			self::DEFAULT_LANGUAGES
-		);
+		return $this->settings->languages(default: self::DEFAULT_LANGUAGES);
 
 	}//end getOcrLanguages()
 
@@ -235,23 +216,7 @@ class OcrService implements OcrServiceInterface {
 	 * @spec openspec/specs/ocr-document-scanning/spec.md
 	 */
 	public function getOcrDpi(): int {
-		// Canonical manifest-declared key (docudesk-adopt-or-abstractions task 10);
-		// legacy 'ocr_dpi' read kept as a one-release migration fallback so existing
-		// admin overrides do not regress.
-		$value = $this->config->getValueString(
-			self::APP_NAME,
-			'ocr.default_dpi',
-			''
-		);
-		if ($value !== '') {
-			return (int)$value;
-		}
-
-		return (int)$this->config->getValueString(
-			self::APP_NAME,
-			'ocr_dpi',
-			(string)self::DEFAULT_DPI
-		);
+		return $this->settings->dpi(default: self::DEFAULT_DPI);
 
 	}//end getOcrDpi()
 
@@ -278,40 +243,63 @@ class OcrService implements OcrServiceInterface {
 		}
 
 		try {
-			$ocr = new TesseractOCR($filePath);
-			$ocr->lang(...explode('+', $languages));
-			$ocr->dpi($dpi);
-
-			$text = $ocr->run();
-
-			// Get confidence by running with configfile to get detailed output.
+			$text       = $this->runImageOcr(filePath: $filePath, settings: ['languages' => $languages, 'dpi' => $dpi]);
 			$confidence = $this->tesseract->confidence(filePath: $filePath, languages: $languages, dpi: $dpi);
-
-			$this->logger->debug(
-				'OCR text extracted from image',
-				[
-					'filePath' => $filePath,
-					'textLength' => strlen($text),
-					'confidence' => $confidence,
-				]
-			);
-
-			return [
-				'text' => $text,
-				'confidence' => $confidence,
-			];
 		} catch (Exception $e) {
-			$this->logger->error(
-				'OCR extraction failed for image',
-				[
-					'filePath' => $filePath,
-					'exception' => $e->getMessage(),
-				]
-			);
-			throw new Exception('OCR extraction failed: ' . $e->getMessage(), 0, $e);
-		}//end try
+			throw $this->imageOcrFailure(filePath: $filePath, error: $e);
+		}
+
+		$this->logger->debug(
+			'OCR text extracted from image',
+			['filePath' => $filePath, 'textLength' => strlen($text), 'confidence' => $confidence]
+		);
+
+		return [
+			'text' => $text,
+			'confidence' => $confidence,
+		];
 
 	}//end extractTextFromImage()
+
+	/**
+	 * Log an image OCR failure and wrap it for the caller.
+	 *
+	 * @param string    $filePath The image that failed.
+	 * @param Exception $error    The failure.
+	 *
+	 * @return Exception The exception to throw.
+	 */
+	private function imageOcrFailure(string $filePath, Exception $error): Exception {
+		$this->logger->error(
+			'OCR extraction failed for image',
+			['filePath' => $filePath, 'exception' => $error->getMessage()]
+		);
+
+		return new Exception('OCR extraction failed: ' . $error->getMessage(), 0, $error);
+
+	}//end imageOcrFailure()
+
+	/**
+	 * Run Tesseract on one image and return its text
+	 *
+	 * @param string                              $filePath Path to the image file
+	 * @param array{languages: string, dpi: int} $settings Tesseract language string and DPI setting
+	 *
+	 * @return string The recognised text
+	 *
+	 * @throws Exception If Tesseract fails
+	 *
+	 * @spec openspec/specs/ocr-document-scanning/spec.md
+	 */
+	private function runImageOcr(string $filePath, array $settings): string
+	{
+		$ocr = new TesseractOCR($filePath);
+		$ocr->lang(...explode('+', $settings['languages']));
+		$ocr->dpi($settings['dpi']);
+
+		return $ocr->run();
+
+	}//end runImageOcr()
 
 	/**
 	 * Extract text from a PDF by converting pages to images and running OCR
@@ -480,24 +468,35 @@ class OcrService implements OcrServiceInterface {
 	 * @return array{text: string, confidence: float} The trimmed text and the confidence rounded to one decimal.
 	 */
 	private function pdfOcrResult(string $filePath, PdfOcrRun $run): array {
-		$avgConfidence = $run->averageConfidence();
+		$this->logPdfExtraction(filePath: $filePath, run: $run);
 
+		return [
+			'text' => trim($run->text),
+			'confidence' => round($run->averageConfidence(), 1),
+		];
+
+	}//end pdfOcrResult()
+
+	/**
+	 * Log what a PDF pass extracted.
+	 *
+	 * @param string    $filePath Path to the PDF file.
+	 * @param PdfOcrRun $run      The finished pass.
+	 *
+	 * @return void
+	 */
+	private function logPdfExtraction(string $filePath, PdfOcrRun $run): void {
 		$this->logger->debug(
 			'OCR text extracted from PDF',
 			[
 				'filePath' => $filePath,
 				'pages' => $run->pageCount,
 				'textLength' => strlen($run->text),
-				'confidence' => $avgConfidence,
+				'confidence' => $run->averageConfidence(),
 			]
 		);
 
-		return [
-			'text' => trim($run->text),
-			'confidence' => round($avgConfidence, 1),
-		];
-
-	}//end pdfOcrResult()
+	}//end logPdfExtraction()
 
 	/**
 	 * Process a file for OCR text extraction
@@ -575,10 +574,7 @@ class OcrService implements OcrServiceInterface {
 	private function ocrOfFile(int $fileId): array {
 		$file = $this->getFileById(fileId: $fileId);
 		if ($file === null) {
-			$this->logger->warning(
-				'File not found for OCR processing',
-				['fileId' => $fileId]
-			);
+			$this->logger->warning('File not found for OCR processing', ['fileId' => $fileId]);
 			return self::NO_OCR_RESULT;
 		}
 
@@ -596,13 +592,25 @@ class OcrService implements OcrServiceInterface {
 			return $answer;
 		}
 
+		return $this->withWordPositions(answer: $answer, file: $file);
+	}//end ocrOfFile()
+
+	/**
+	 * Add the word positions to an OCR answer when the file yields any.
+	 *
+	 * @param array<string, mixed> $answer The OCR answer so far.
+	 * @param File                 $file   The file that was read.
+	 *
+	 * @return array<string, mixed> The answer, with its words when there are some.
+	 */
+	private function withWordPositions(array $answer, File $file): array {
 		$words = $this->positions->words(file: $file, languages: $this->getOcrLanguages(), dpi: $this->getOcrDpi());
 		if ($words !== []) {
 			$answer['words'] = $words;
 		}
 
 		return $answer;
-	}//end ocrOfFile()
+	}//end withWordPositions()
 
 	/**
 	 * Write an invisible OCR text layer onto one of the acting user's PDFs, in place.

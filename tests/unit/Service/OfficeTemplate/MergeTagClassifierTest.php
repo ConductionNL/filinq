@@ -50,7 +50,7 @@ class MergeTagClassifierTest extends TestCase {
 	 */
 	public function testEachTagIsClassifiedAgainstTheSchema(): void {
 		$report = (new MergeTagClassifier())->report(
-			tags: ['zaaknummer', 'aanvrager.naam', 'aanvraagr.naam', 'aanvrager.telefoon', 'regels.omschrijving', 'besluit.datum', 'fragment:ondertekening'],
+			tags: ['zaaknummer', 'aanvrager.naam', 'aanvraagr.naam', 'aanvrager.telefoon', 'regels.omschrijving', 'regels.onbekend', 'besluit.datum', 'fragment:ondertekening'],
 			properties: self::properties(),
 			severity: 'warning'
 		);
@@ -65,10 +65,11 @@ class MergeTagClassifierTest extends TestCase {
 					['tag' => 'aanvraagr.naam', 'status' => 'unknown'],
 					['tag' => 'aanvrager.telefoon', 'status' => 'unknown'],
 					['tag' => 'regels.omschrijving', 'status' => 'known'],
+					['tag' => 'regels.onbekend', 'status' => 'unknown'],
 					['tag' => 'besluit.datum', 'status' => 'known'],
 					['tag' => 'fragment:ondertekening', 'status' => 'fragment'],
 				],
-				'unknown' => ['aanvraagr.naam', 'aanvrager.telefoon'],
+				'unknown' => ['aanvraagr.naam', 'aanvrager.telefoon', 'regels.onbekend'],
 			],
 			$report
 		);
@@ -108,4 +109,16 @@ class MergeTagClassifierTest extends TestCase {
 			$this->assertFalse($classifier->blocks(report: $report));
 		}
 	}//end testOnlyBlockingSeverityBlocksUnknownTags()
+
+	/**
+	 * A property declared as a bare value nests nothing, so a deeper path below it is not judged.
+	 *
+	 * @return void
+	 */
+	public function testAPathBelowABareDeclaredPropertyIsKnown(): void {
+		$report = (new MergeTagClassifier())->report(tags: ['vrij.veld'], properties: ['vrij' => 'string'], severity: 'warning');
+
+		$this->assertSame([['tag' => 'vrij.veld', 'status' => 'known']], $report['tags']);
+		$this->assertSame([], $report['unknown']);
+	}//end testAPathBelowABareDeclaredPropertyIsKnown()
 }//end class

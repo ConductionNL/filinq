@@ -39,6 +39,7 @@ use OCA\Filinq\Service\Conversion\HtmlToOfficeConverter;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
 use OCA\Filinq\Service\Support\CorrespondenceHuisstijlLoader;
 use OCA\Filinq\Service\Support\CorrespondenceJobStatusStore;
+use OCA\Filinq\Service\Support\CorrespondenceLetterHtml;
 use OCA\Filinq\Service\Support\CorrespondenceRegisterLog;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
 use OCA\Filinq\Service\Support\PdfRendering;
@@ -442,54 +443,22 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		// Fetch template.
 		$template = $this->templateService->getTemplate(id: $templateId);
 
-		// Resolve data from OpenRegister.
-		// listRefs fill a template's tables from related records, as on the
-		// document generation path (REQ-DDLR-001).
-		$resolution = $this->dataResolver->resolve(
-			dataRefs: $dataRefs,
-			listRefs: ($options['listRefs'] ?? []),
-			adHocData: ($options['adHocData'] ?? [])
-		);
-		$data = $resolution['data'];
-		$warnings = $resolution['warnings'];
+		[$data, $warnings] = $this->resolveData(dataRefs: $dataRefs, options: $options);
 
-		// Check for resolution errors (add as warnings, don't abort).
-		foreach ($resolution['errors'] as $error) {
-			$ref = $error['register'] . '/' . $error['schema'] . '/' . $error['id'];
-			$warnings[] = "Data resolution failed for {$ref}: {$error['message']}";
-		}
-
-		// Apply huisstijl if configured.
-		$requester = null;
-		if (is_string($options['userId'] ?? null) === true) {
-			$requester = $options['userId'];
-		}
-
-		$huisstijl = $this->huisstijlLoader()->load(huisstijlId: ($options['huisstijlId'] ?? null), uid: $requester);
-		$pdfOptions = $this->buildPdfOptions(
-			template: $template,
-			huisstijl: $huisstijl,
-			options: $options
-		);
-		$htmlContent = $this->renderWithHuisstijl(
-			templateContent: $template['content'],
-			data: $data,
-			huisstijl: $huisstijl
-		);
+		$huisstijl   = $this->huisstijlLoader()->loadFor(options: $options);
+		$pdfOptions  = $this->buildPdfOptions(template: $template, huisstijl: $huisstijl, options: $options);
+		$letterHtml  = new CorrespondenceLetterHtml(renderer: $this->templateRenderer, huisstijl: $huisstijl);
+		$htmlContent = $letterHtml->render(templateContent: $template['content'], data: $data);
 
 		// LibreOffice drops inline SVG on its way to DOCX, so charts go in as PNG.
 		if ($format === 'docx') {
-			$rasterized = $this->container->get(SvgRasterizer::class)->rasterizeInlineSvg(html: $htmlContent, format: 'docx');
+			$rasterized  = $this->container->get(SvgRasterizer::class)->rasterizeInlineSvg(html: $htmlContent, format: 'docx');
 			$htmlContent = $rasterized['html'];
-			$warnings = array_merge($warnings, $rasterized['warnings']);
+			$warnings    = array_merge($warnings, $rasterized['warnings']);
 		}
 
 		// Produce output in requested format.
-		$content = $this->produceOutput(
-			htmlContent: $htmlContent,
-			format: $format,
-			pdfOptions: $pdfOptions
-		);
+		$content = $this->produceOutput(htmlContent: $htmlContent, format: $format, pdfOptions: $pdfOptions);
 
 		return [
 			'content' => $content,
@@ -499,6 +468,36 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		];
 
 	}//end compose()
+
+	/**
+	 * Resolve the template's data from OpenRegister; a failed reference becomes a warning, not an abort.
+	 *
+	 * The listRefs fill a template's tables from related records, as on the
+	 * document generation path (REQ-DDLR-001).
+	 *
+	 * @param array<int, array<string, mixed>> $dataRefs The data references.
+	 * @param array<string, mixed>             $options  The compose options (listRefs, adHocData).
+	 *
+	 * @return array{0: array<string, mixed>, 1: list<string>} The data and the warnings.
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-generation-api
+	 */
+	private function resolveData(array $dataRefs, array $options): array {
+		$resolution = $this->dataResolver->resolve(
+			dataRefs: $dataRefs,
+			listRefs: ($options['listRefs'] ?? []),
+			adHocData: ($options['adHocData'] ?? [])
+		);
+		$warnings = $resolution['warnings'];
+
+		foreach ($resolution['errors'] as $error) {
+			$ref = $error['register'] . '/' . $error['schema'] . '/' . $error['id'];
+			$warnings[] = "Data resolution failed for {$ref}: {$error['message']}";
+		}
+
+		return [$resolution['data'], $warnings];
+
+	}//end resolveData()
 
 	/**
 	 * Log a letter sent by email, or a send that failed.
@@ -650,13 +649,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
 	 */
 	private function generateForRecipient(CorrespondenceRequest $request, string $recipientId): array {
-		$dataRefs = [
-			[
-				'register' => ($request->options['register'] ?? ''),
-				'schema' => ($request->options['schema'] ?? ''),
-				'id' => $recipientId,
-			],
-		];
+		$dataRefs = $request->recipientRefs(recipientId: $recipientId);
 
 		try {
 			$result = $this->generate(
@@ -664,27 +657,13 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 				dataRefs: $dataRefs,
 				options: $request->options
 			);
-			return [
-				'recipientId' => $recipientId,
-				'status' => 'success',
-				'content' => $result['content'],
-				'warnings' => $result['warnings'],
-			];
+			return $request->batchSuccess(recipientId: $recipientId, result: $result);
 		} catch (Exception $e) {
 			$this->logCorrespondence(
 				request: $request,
-				outcome: [
-					'templateName' => '',
-					'dataRefs'     => $dataRefs,
-					'status'       => 'failed',
-					'errorMessage' => $e->getMessage(),
-				]
+				outcome: $request->failedOutcome(dataRefs: $dataRefs, message: $e->getMessage())
 			);
-			return [
-				'recipientId' => $recipientId,
-				'status' => 'error',
-				'error' => $e->getMessage(),
-			];
+			return $request->batchError(recipientId: $recipientId, message: $e->getMessage());
 		}//end try
 
 	}//end generateForRecipient()
@@ -716,17 +695,7 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		// SB1 fix: persist ownerUserId at the top level so the controller's
 		// ownership check can actually read it (options.userId is never stored
 		// in mid-job progress updates, so the old check always read null).
-		$this->storeJobStatus(
-			jobId: $jobId,
-			data: [
-				'status' => 'queued',
-				'total' => count($recipientIds),
-				'completed' => 0,
-				'errors' => 0,
-				'results' => [],
-				'ownerUserId' => (string)($request->options['userId'] ?? ''),
-			]
-		);
+		$this->storeJobStatus(jobId: $jobId, data: self::queuedStatus(request: $request, total: count($recipientIds)));
 
 		return [
 			'jobId' => $jobId,
@@ -735,6 +704,28 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 		];
 
 	}//end dispatchBatchJob()
+
+	/**
+	 * The status a batch job starts with: queued, nothing done yet, owned by the requesting user.
+	 *
+	 * @param CorrespondenceRequest $request The template and generation options
+	 * @param int                   $total   The number of recipients
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-batch-correspondence-generation
+	 */
+	private static function queuedStatus(CorrespondenceRequest $request, int $total): array {
+		return [
+			'status' => 'queued',
+			'total' => $total,
+			'completed' => 0,
+			'errors' => 0,
+			'results' => [],
+			'ownerUserId' => (string)($request->options['userId'] ?? ''),
+		];
+
+	}//end queuedStatus()
 
 	/**
 	 * Get the status of a batch job
@@ -839,55 +830,6 @@ class CorrespondenceService implements CorrespondenceServiceInterface {
 
 		return $pdfOptions;
 	}//end buildPdfOptions()
-
-	/**
-	 * Render template content with huisstijl header and footer
-	 *
-	 * @param string $templateContent The Twig template content
-	 * @param array $data The data context
-	 * @param array|null $huisstijl The huisstijl configuration
-	 *
-	 * @return string The rendered HTML
-	 *
-	 * @throws Exception If rendering fails
-	 *
-	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-huisstijl-default-configuration
-	 */
-	private function renderWithHuisstijl(
-		string $templateContent,
-		array $data,
-		?array $huisstijl,
-	): string {
-		$fullContent = '';
-
-		// Add huisstijl header if configured.
-		if ($huisstijl !== null && empty($huisstijl['headerHtml']) === false) {
-			$headerData = array_merge($data, ['huisstijl' => $huisstijl]);
-			$header = $this->templateRenderer->renderTemplate(
-				templateContent: $huisstijl['headerHtml'],
-				data: $headerData
-			);
-			$fullContent .= $header;
-		}
-
-		// Render main content.
-		$fullContent .= $this->templateRenderer->renderTemplate(
-			templateContent: $templateContent,
-			data: $data
-		);
-
-		// Add huisstijl footer if configured.
-		if ($huisstijl !== null && empty($huisstijl['footerHtml']) === false) {
-			$footerData = array_merge($data, ['huisstijl' => $huisstijl]);
-			$footer = $this->templateRenderer->renderTemplate(
-				templateContent: $huisstijl['footerHtml'],
-				data: $footerData
-			);
-			$fullContent .= $footer;
-		}
-
-		return $fullContent;
-	}//end renderWithHuisstijl()
 
 	/**
 	 * Produce output in the requested format

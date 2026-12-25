@@ -131,7 +131,7 @@ class ContractSigningLinkTest extends TestCase {
 
 		$this->assertSame('req-1', $result['contract']['signingRequestRef']);
 		$this->assertArrayNotHasKey('signedDocumentRef', $result['contract']);
-		$this->assertSame('DRAFT', $result['signingRequest']['status']);
+		$this->assertSame(['id' => 'req-1', 'status' => 'DRAFT', 'documentName' => 'Contract.pdf', 'signed' => false], $result['signingRequest']);
 		$this->assertSame(240000, $this->store->rows[$uuid]['value'], 'a field the link does not touch survives');
 		$this->assertSame(['alice'], $this->callers, 'the request is read as the caller');
 		$this->assertValidContract(end($this->store->writes));

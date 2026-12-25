@@ -110,14 +110,8 @@ class ProcessingCertificateService implements ProcessingCertificateServiceInterf
 
 		$certificate = $this->certificateData(link: $link);
 		$name = SealedArtifact::siblingName(sourceName: (string) ($link['anonymizedFileName'] ?? $node->getName()), suffix: 'anonimisatiecertificaat');
-		$pdf = $this->pdfService->renderPdf(
-			templateContent: (string) file_get_contents(self::TEMPLATE),
-			data: ['certificate' => $certificate],
-			options: ['pdfa' => true, 'title' => 'Anonimisatiecertificaat']
-		);
-
 		$artifact = $this->waarmerk->prepare(
-			pdf: $pdf,
+			pdf: $this->renderCertificatePdf(certificate: $certificate),
 			documentName: $name,
 			userId: $userId,
 			sealType: 'processing-certificate',
@@ -132,6 +126,22 @@ class ProcessingCertificateService implements ProcessingCertificateServiceInterf
 		return array_merge($this->writer->write(folder: $folder, name: $name, artifact: $artifact), ['certificate' => $certificate]);
 
 	}//end certify()
+
+	/**
+	 * Render the certificate data to a PDF/A document.
+	 *
+	 * @param array<string, mixed> $certificate The certificate data.
+	 *
+	 * @return string The rendered PDF.
+	 */
+	private function renderCertificatePdf(array $certificate): string {
+		return $this->pdfService->renderPdf(
+			templateContent: (string) file_get_contents(self::TEMPLATE),
+			data: ['certificate' => $certificate],
+			options: ['pdfa' => true, 'title' => 'Anonimisatiecertificaat']
+		);
+
+	}//end renderCertificatePdf()
 
 	/**
 	 * What the certificate states: recorded fields, type counts, backend. No values.

@@ -199,16 +199,28 @@ class SignerAuthSettings implements SignerAuthSettingsInterface {
 		$mapping = [];
 		foreach ($decoded as $acr => $entry) {
 			if (is_array($entry) === true) {
-				$mapping[(string)$acr] = [
-					'means' => (string)($entry['means'] ?? 'oidc'),
-					'assurance' => $this->levels->normalise(value: ($entry['assurance'] ?? '')),
-				];
+				$mapping[(string)$acr] = $this->mappedEntry(entry: $entry);
 			}
 		}
 
 		return $mapping;
 
 	}//end acrMapping()
+
+	/**
+	 * One ACR mapping entry with its means defaulted and its assurance normalised.
+	 *
+	 * @param array $entry The stored entry.
+	 *
+	 * @return array{means: string, assurance: string}
+	 */
+	private function mappedEntry(array $entry): array {
+		return [
+			'means' => (string)($entry['means'] ?? 'oidc'),
+			'assurance' => $this->levels->normalise(value: ($entry['assurance'] ?? '')),
+		];
+
+	}//end mappedEntry()
 
 	/**
 	 * Is every broker parameter present, over https.

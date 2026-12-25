@@ -134,29 +134,55 @@ class DocumentGuard {
 				. '(the document register is unreachable), so it is not edited.';
 		}
 
+		return $this->signedMessage(reported: $this->liveStatus(matches: $matches));
+	}//end signatureRefusal()
+
+	/**
+	 * The refusal for a live signing request status.
+	 *
+	 * @param string|null $reported The live status, or null when none is live.
+	 *
+	 * @return string|null The refusal, or null when no signing request is live.
+	 */
+	private function signedMessage(?string $reported): ?string {
+		if ($reported === null) {
+			return null;
+		}
+
+		return sprintf(
+			'This document is part of a signing request (status "%s") and cannot be edited. '
+			. 'Editing a document under signature invalidates the signature.',
+			$reported
+		);
+	}//end signedMessage()
+
+	/**
+	 * The status of the first signing request that is not cancelled.
+	 *
+	 * An unreadable status is still a signing request: "I could not tell" is
+	 * not "it is fine" when the question is whether a signature depends on
+	 * this document.
+	 *
+	 * @param array<int, mixed> $matches The signing requests found.
+	 *
+	 * @return string|null The status ("unknown" when unreadable), or null when none is live.
+	 */
+	private function liveStatus(array $matches): ?string {
 		foreach ($matches as $match) {
 			$status = strtolower((string)($this->field(row: $match, key: 'status') ?? ''));
 			if ($status === self::CANCELLED) {
 				continue;
 			}
 
-			// An unreadable status is still a signing request. "I could not tell"
-			// is not "it is fine" when the question is whether a signature
-			// depends on this document.
-			$reported = $status;
-			if ($reported === '') {
-				$reported = 'unknown';
+			if ($status === '') {
+				return 'unknown';
 			}
 
-			return sprintf(
-				'This document is part of a signing request (status "%s") and cannot be edited. '
-				. 'Editing a document under signature invalidates the signature.',
-				$reported
-			);
+			return $status;
 		}
 
 		return null;
-	}//end signatureRefusal()
+	}//end liveStatus()
 
 	/**
 	 * Refuse to edit anonymisation output.
@@ -200,48 +226,83 @@ class DocumentGuard {
 	 */
 	private function query(string $schema, array $filter): ?array {
 		try {
-			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
-			// `self::REGISTER` is `filinq` and `$schema` is a slug too, and
-			// `searchObjects` reads both as numeric ids: it answered every
-			// call here with zero rows and no error. Because zero rows arrive
-			// as `[]` and not as `null`, signatureRefusal() walked an empty
-			// list and returned no refusal, so a document under a live signing
-			// request was editable. The docblock above it says FAILS CLOSED;
-			// with the slug call it failed open.
-			$results = $this->objectResolver->slugSearch(_rbac: false)->search(
-				register: self::REGISTER,
-				schema: $schema,
-				filters: $filter
-			);
-
-			if (is_array($results) === false) {
-				return [];
-			}
-
-			return $results;
+			return $this->fetchRows(schema: $schema, filter: $filter);
 		} catch (DoesNotExistException $e) {
-			// 🔴 AN ABSENT SCHEMA IS `[]`, NOT `null`. `null` means "could not
-			// read" and makes signatureRefusal() refuse every edit. A schema
-			// this instance never imported holds no rows, which is a real
-			// answer: there is no signing request and no anonymisation output,
-			// so the edit is free to proceed. Returning `null` here would take
-			// editing down on every instance that never enabled signing.
-			$this->logger->warning(
-				'Filinq document guard found no ' . $schema . ' schema on this instance, so nothing is guarded by it',
-				['schema' => $schema, 'error' => $e->getMessage()]
-			);
-
-			return [];
+			return $this->absentSchema(schema: $schema, error: $e);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Filinq document guard could not query ' . $schema . ': ' . $e->getMessage(),
-				['schema' => $schema]
-			);
-
-			return null;
+			return $this->unreadable(schema: $schema, error: $e);
 		}
 
 	}//end query()
+
+	/**
+	 * The answer for a schema this instance never imported: no rows.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param Throwable $error The lookup failure.
+	 *
+	 * @return array<int, mixed> Always empty.
+	 */
+	private function absentSchema(string $schema, Throwable $error): array {
+		// 🔴 AN ABSENT SCHEMA IS `[]`, NOT `null`. `null` means "could not
+		// read" and makes signatureRefusal() refuse every edit. A schema
+		// this instance never imported holds no rows, which is a real
+		// answer: there is no signing request and no anonymisation output,
+		// so the edit is free to proceed. Returning `null` here would take
+		// editing down on every instance that never enabled signing.
+		$this->logger->warning(
+			'Filinq document guard found no ' . $schema . ' schema on this instance, so nothing is guarded by it',
+			['schema' => $schema, 'error' => $error->getMessage()]
+		);
+
+		return [];
+	}//end absentSchema()
+
+	/**
+	 * The answer for a register that could not be read: no answer.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param Throwable $error The query failure.
+	 *
+	 * @return null Always null.
+	 */
+	private function unreadable(string $schema, Throwable $error): null {
+		$this->logger->warning(
+			'Filinq document guard could not query ' . $schema . ': ' . $error->getMessage(),
+			['schema' => $schema]
+		);
+
+		return null;
+	}//end unreadable()
+
+	/**
+	 * Search the register by slug.
+	 *
+	 * 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
+	 * `self::REGISTER` is `filinq` and `$schema` is a slug too, and
+	 * `searchObjects` reads both as numeric ids: it answered every call here
+	 * with zero rows and no error. Because zero rows arrive as `[]` and not as
+	 * `null`, signatureRefusal() walked an empty list and returned no refusal,
+	 * so a document under a live signing request was editable.
+	 *
+	 * @param string               $schema The schema slug.
+	 * @param array<string, mixed> $filter The property filter.
+	 *
+	 * @return array<int, mixed> The rows; empty when the result is not a list.
+	 */
+	private function fetchRows(string $schema, array $filter): array {
+		$results = $this->objectResolver->slugSearch(_rbac: false)->search(
+			register: self::REGISTER,
+			schema: $schema,
+			filters: $filter
+		);
+
+		if (is_array($results) === false) {
+			return [];
+		}
+
+		return $results;
+	}//end fetchRows()
 
 	/**
 	 * Read one property off an OpenRegister row, whatever shape it came back in.
@@ -290,16 +351,9 @@ class DocumentGuard {
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#3-refusals
 	 */
 	public function formatRefusal(File $file): ?string {
-		$mime = strtolower((string)$file->getMimeType());
-
-		if (str_contains($mime, 'pdf') === true) {
-			return 'A PDF is a final-form artefact. Filinq annotates and fills PDF forms but never '
-				. 'rewrites PDF content — a silently rewritten PDF is forgery-shaped.';
-		}
-
-		if (str_contains($mime, 'oasis.opendocument.database') === true) {
-			return 'An .odb is a database, not a document. It has no "edit a block" semantics and its '
-				. 'backing store is not a package.';
+		$byMime = $this->mimeRefusal(mime: strtolower((string)$file->getMimeType()));
+		if ($byMime !== null) {
+			return $byMime;
 		}
 
 		if ($this->carriesMacros(file: $file) === true) {
@@ -310,6 +364,27 @@ class DocumentGuard {
 
 		return null;
 	}//end formatRefusal()
+
+	/**
+	 * The refusal a MIME type alone earns, or null.
+	 *
+	 * @param string $mime The lower-cased MIME type.
+	 *
+	 * @return string|null A refusal message.
+	 */
+	private function mimeRefusal(string $mime): ?string {
+		if (str_contains($mime, 'pdf') === true) {
+			return 'A PDF is a final-form artefact. Filinq annotates and fills PDF forms but never '
+				. 'rewrites PDF content — a silently rewritten PDF is forgery-shaped.';
+		}
+
+		if (str_contains($mime, 'oasis.opendocument.database') === true) {
+			return 'An .odb is a database, not a document. It has no "edit a block" semantics and its '
+				. 'backing store is not a package.';
+		}
+
+		return null;
+	}//end mimeRefusal()
 
 	/**
 	 * Whether a package carries a VBA macro project.
@@ -331,42 +406,87 @@ class DocumentGuard {
 
 		try {
 			file_put_contents($path, $file->getContent());
-
-			$zip = new ZipArchive();
-			if ($zip->open($path) !== true) {
-				// Not a zip at all: no OOXML package, so no vbaProject to find.
-				return false;
-			}
-
-			$found = false;
-			for ($i = 0; $i < $zip->numFiles; $i++) {
-				$name = strtolower((string)$zip->getNameIndex($i));
-				if (str_contains($name, 'vbaproject.bin') === true) {
-					$found = true;
-					break;
-				}
-			}
-
-			$zip->close();
-
-			return $found;
+			return $this->packageHasVbaProject(path: $path);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[DocumentGuard] could not inspect a package for macros; treating it as macro-bearing',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-
-			return true;
+			return $this->uninspectable(error: $e);
 		} finally {
-			// The temp file is ours and may already be gone if the write never
-			// happened; a failure to remove it is not a reason to fail the
-			// guard, but suppressing the diagnostic entirely hides a full disk.
-			if (file_exists($path) === true && unlink($path) === false) {
-				$this->logger->warning(
-					message: '[DocumentGuard] could not remove a temporary package copy',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'path' => $path]
-				);
-			}
+			$this->removeTemp(path: $path);
 		}
 	}//end carriesMacros()
+
+	/**
+	 * Log a package that could not be inspected; it is treated as macro-bearing.
+	 *
+	 * @param Throwable $error Why the inspection failed.
+	 *
+	 * @return bool Always true: "I could not tell" must not resolve to "safe".
+	 */
+	private function uninspectable(Throwable $error): bool {
+		$this->logger->warning(
+			message: '[DocumentGuard] could not inspect a package for macros; treating it as macro-bearing',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+
+		return true;
+	}//end uninspectable()
+
+	/**
+	 * Whether the package at a path holds a vbaProject; a file that is not a zip holds none.
+	 *
+	 * @param string $path The package copy.
+	 *
+	 * @return bool True when a vbaProject is present.
+	 */
+	private function packageHasVbaProject(string $path): bool {
+		$zip = new ZipArchive();
+		if ($zip->open($path) !== true) {
+			// Not a zip at all: no OOXML package, so no vbaProject to find.
+			return false;
+		}
+
+		$found = $this->hasVbaProject(zip: $zip);
+		$zip->close();
+
+		return $found;
+
+	}//end packageHasVbaProject()
+
+	/**
+	 * Remove a temporary package copy, logging (not failing) when it cannot be removed.
+	 *
+	 * @param string $path The temp file.
+	 *
+	 * @return void
+	 */
+	private function removeTemp(string $path): void {
+		// The temp file is ours and may already be gone if the write never
+		// happened; a failure to remove it is not a reason to fail the
+		// guard, but suppressing the diagnostic entirely hides a full disk.
+		if (file_exists($path) === true && unlink($path) === false) {
+			$this->logger->warning(
+				message: '[DocumentGuard] could not remove a temporary package copy',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'path' => $path]
+			);
+		}
+
+	}//end removeTemp()
+
+	/**
+	 * Whether an open package lists a `vbaProject.bin` part, in any folder or casing.
+	 *
+	 * @param ZipArchive $zip The open package.
+	 *
+	 * @return bool True when a VBA project part is present.
+	 */
+	private function hasVbaProject(ZipArchive $zip): bool {
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$name = strtolower((string)$zip->getNameIndex($i));
+			if (str_contains($name, 'vbaproject.bin') === true) {
+				return true;
+			}
+		}
+
+		return false;
+
+	}//end hasVbaProject()
 }//end class

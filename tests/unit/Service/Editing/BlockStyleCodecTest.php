@@ -344,6 +344,21 @@ class BlockStyleCodecTest extends TestCase {
 	}//end testInvalidValuesAreRefused()
 
 	/**
+	 * The heading range is closed: 9 is the last level accepted, 10 is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md
+	 */
+	public function testHeadingLevelNineIsTheLastAcceptedLevel(): void {
+		$this->assertStringContainsString('<w:pStyle w:val="Heading9"/>', $this->apply(['heading' => 9]));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessageMatches('/Heading level must be between 0.*and 9/');
+		$this->apply(['heading' => 10]);
+	}//end testHeadingLevelNineIsTheLastAcceptedLevel()
+
+	/**
 	 * REQ: an empty style object is refused rather than reported as applied.
 	 *
 	 * @return void

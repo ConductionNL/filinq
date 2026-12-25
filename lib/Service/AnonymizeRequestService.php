@@ -45,6 +45,7 @@ use OCA\Filinq\Kernel\AnonymizeCall;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
 use OCA\Filinq\Kernel\Contracts\OutputLayoutMoverInterface;
 use OCA\Filinq\Service\Conversion\SubfolderPlacement;
+use OCA\Filinq\Service\Support\AnonymizeRefusals;
 use OCP\AppFramework\Http;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -244,27 +245,19 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 		// bypassing the guarded skip endpoint and PATCHing OpenRegister
 		// directly). Complements the request-payload prohibition gate that
 		// runProhibitionGate() enforces inside anonymizeDocument().
-		$violations = $this->anonymizationService->absoluteProhibitionViolations($call->fileId);
-		if (empty($violations) === false) {
-			return [
-				'status' => 422,
-				'body' => [
-					'error' => $this->l10n->t(
-						'Anonymisation blocked: prohibition-listed entities would be left un-redacted.'
-					),
-					'missingProhibitionMatches' => $violations,
-				],
-			];
+		$blocked = $this->refusals()->absoluteProhibition(violations: $this->anonymizationService->absoluteProhibitionViolations($call->fileId));
+		if ($blocked !== null) {
+			return $blocked;
 		}
 
 		try {
 			$result = $this->callAnonymizeDocument(call: $call, userId: $userId);
 		} catch (ProhibitionGateException $e) {
-			return $this->prohibitionGateResponse(gateError: $e, fileId: $call->fileId);
+			return $this->refusals()->prohibitionGate(gateError: $e, fileId: $call->fileId);
 		} catch (DetectionUnavailableException $e) {
-			return $this->detectionUnavailableResponse(refusal: $e, fileId: $call->fileId);
+			return $this->refusals()->detectionUnavailable(refusal: $e, fileId: $call->fileId);
 		} catch (EngineVerificationMissingException $e) {
-			return $this->engineMissingResponse(refusal: $e, fileId: $call->fileId);
+			return $this->refusals()->engineMissing(refusal: $e, fileId: $call->fileId);
 		}
 
 		if ($call->request['hasStrayBases'] === true) {
@@ -334,18 +327,9 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 */
 	public function applyRelationDecision(int $relationId, array $params): array {
 		try {
-			$skip = false;
-			if (array_key_exists('skipAnonymization', $params) === true) {
-				if (is_bool($params['skipAnonymization']) === false) {
-					return [
-						'status' => 400,
-						'body' => [
-							'error' => $this->l10n->t('Invalid skipAnonymization: must be a boolean'),
-						],
-					];
-				}
-
-				$skip = $params['skipAnonymization'];
+			$skip = $this->skipFlag(params: $params);
+			if ($skip === null) {
+				return $this->errorResponse(status: 400, message: $this->l10n->t('Invalid skipAnonymization: must be a boolean'));
 			}
 
 			$bases = null;
@@ -365,134 +349,61 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 				['exception' => $e]
 			);
 
-			return [
-				'status' => 500,
-				'body' => [
-					'error' => $this->l10n->t('Failed to update entity relation decision'),
-				],
-			];
+			return $this->errorResponse(status: 500, message: $this->l10n->t('Failed to update entity relation decision'));
 		}//end try
 
 	}//end applyRelationDecision()
 
 	/**
-	 * Map a refused run with no live detector onto its response payload.
+	 * The requested skipAnonymization value: false when absent, null when it is not a boolean.
 	 *
-	 * 503: the instance cannot anonymise until an admin turns a detector on or
-	 * brings it back. No file was written.
+	 * @param array<string, mixed> $params Request parameters.
 	 *
-	 * @param DetectionUnavailableException $refusal The refusal.
-	 * @param int $fileId The Nextcloud file ID (for the log context).
-	 *
-	 * @return array{status: int, body: array<string, mixed>} The response payload.
-	 *
-	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
+	 * @return bool|null The flag, or null when invalid.
 	 */
-	private function detectionUnavailableResponse(DetectionUnavailableException $refusal, int $fileId): array {
-		$this->logger->warning(
-			$refusal->getMessage(),
-			['fileId' => $fileId, 'reason' => $refusal->getReason()]
-		);
-
-		$messages = [
-			DetectionUnavailableException::REASON_DISABLED => $this->l10n->t(
-				'Anonymisation refused: entity detection is disabled on this instance, so nothing would be found. No file was written.'
-			),
-			DetectionUnavailableException::REASON_UNAVAILABLE => $this->l10n->t(
-				'Anonymisation refused: the entity detector %s is unavailable. No file was written.',
-				[$refusal->getBackend()]
-			),
-		];
-
-		return [
-			'status' => Http::STATUS_SERVICE_UNAVAILABLE,
-			'body' => [
-				'error' => ($messages[$refusal->getReason()] ?? $this->l10n->t(
-					'Anonymisation refused: filinq could not read which entity detector is live. No file was written.'
-				)),
-				'detectionUnavailable' => $refusal->getReason(),
-				'detectionBackend' => $refusal->getBackend(),
-			],
-		];
-
-	}//end detectionUnavailableResponse()
-
-	/**
-	 * Map the engine gate's refusal onto its response payload.
-	 *
-	 * 503: the instance cannot anonymise until an admin installs the
-	 * OpenRegister release that verifies redacted copies. No file was written.
-	 *
-	 * @param EngineVerificationMissingException $refusal The refusal.
-	 * @param int                                $fileId  The Nextcloud file ID (for the log context).
-	 *
-	 * @return array{status: int, body: array<string, mixed>} The response payload.
-	 *
-	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
-	 */
-	private function engineMissingResponse(EngineVerificationMissingException $refusal, int $fileId): array {
-		$this->logger->warning($refusal->getMessage(), ['fileId' => $fileId, 'release' => $refusal->getRelease()]);
-
-		return [
-			'status' => Http::STATUS_SERVICE_UNAVAILABLE,
-			'body' => [
-				'error' => $this->l10n->t(
-					'Anonymisation refused: filinq needs OpenRegister %s or later, which verifies every redacted copy. No file was written.',
-					[$refusal->getRelease()]
-				),
-				'engineRelease' => $refusal->getRelease(),
-			],
-		];
-
-	}//end engineMissingResponse()
-
-	/**
-	 * Map a ProhibitionGateException onto its response payload.
-	 *
-	 * Fail-closed (backend outage) → 503 so clients can retry; rule-match block
-	 * → 422 with a structured missing/rejected body so the UI can prompt for
-	 * overrides.
-	 *
-	 * @param ProhibitionGateException $gateError The exception raised by the gate.
-	 * @param int $fileId The Nextcloud file ID (for the log context).
-	 *
-	 * @return array{status: int, body: array<string, mixed>} The response payload.
-	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-11
-	 */
-	private function prohibitionGateResponse(ProhibitionGateException $gateError, int $fileId): array {
-		$backendReason = $gateError->getBackendUnavailable();
-		if ($backendReason !== null) {
-			$this->logger->warning(
-				'ProhibitionGate failed closed: ' . $backendReason,
-				['fileId' => $fileId]
-			);
-
-			return [
-				'status' => 503,
-				'body' => [
-					'error' => $this->l10n->t(
-						'Anonymisation temporarily unavailable: the prohibition gate could not '
-						. 'verify the document. Please retry shortly.'
-					),
-					'backendUnavailable' => $backendReason,
-				],
-			];
+	private function skipFlag(array $params): ?bool {
+		if (array_key_exists('skipAnonymization', $params) === false) {
+			return false;
 		}
 
+		if (is_bool($params['skipAnonymization']) === false) {
+			return null;
+		}
+
+		return $params['skipAnonymization'];
+
+	}//end skipFlag()
+
+	/**
+	 * An error response payload.
+	 *
+	 * @param int    $status  The HTTP status.
+	 * @param string $message The translated error message.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The response payload.
+	 *
+	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 */
+	private function errorResponse(int $status, string $message): array {
 		return [
-			'status' => 422,
-			'body' => [
-				'error' => $this->l10n->t(
-					'Anonymisation blocked: one or more prohibition-listed entities are missing '
-					. 'from the to-be-anonymised set or an override was rejected.'
-				),
-				'missingProhibitionMatches' => $gateError->getMissingProhibitionMatches(),
-				'rejectedOverrides' => $gateError->getRejectedOverrides(),
-			],
+			'status' => $status,
+			'body' => ['error' => $message],
 		];
 
-	}//end prohibitionGateResponse()
+	}//end errorResponse()
+
+
+
+
+	/**
+	 * The mapper from refused runs to response payloads.
+	 *
+	 * @return AnonymizeRefusals The refusal responses.
+	 */
+	private function refusals(): AnonymizeRefusals {
+		return new AnonymizeRefusals(logger: $this->logger, l10n: $this->l10n);
+
+	}//end refusals()
 
 	/**
 	 * Build the HTTP 404 payload used for both "no node" and "not a file".

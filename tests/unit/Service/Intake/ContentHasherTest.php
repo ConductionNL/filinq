@@ -91,11 +91,17 @@ class ContentHasherTest extends TestCase {
 	 */
 	public function testWhatCannotBeReadHasNoHash(): void {
 		self::assertNull($this->hasher(node: null)->hashOf(fileId: 12));
-		self::assertNull($this->hasher(node: $this->createMock(Folder::class))->hashOf(fileId: 12));
+		// A folder is no file: no hash, and no failed read is logged either.
+		$silent = $this->createMock(LoggerInterface::class);
+		$silent->expects($this->never())->method('warning');
+		self::assertNull($this->hasher(node: $this->createMock(Folder::class), logger: $silent)->hashOf(fileId: 12));
 
 		$closed = $this->createMock(File::class);
 		$closed->method('fopen')->willReturn(false);
-		self::assertNull($this->hasher(node: $closed)->hashOf(fileId: 12));
+		// A file that does not open is no failed read: nothing is logged.
+		$quiet = $this->createMock(LoggerInterface::class);
+		$quiet->expects($this->never())->method('warning');
+		self::assertNull($this->hasher(node: $closed, logger: $quiet)->hashOf(fileId: 12));
 
 		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->never())->method('getFirstNodeById');

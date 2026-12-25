@@ -77,16 +77,7 @@ class OidcTokenExchange {
 		try {
 			$response = $this->clientService->newClient()->post(
 				$this->settings->broker(field: 'tokenEndpoint'),
-				[
-					'form_params' => [
-						'grant_type' => 'authorization_code',
-						'code' => $code,
-						'redirect_uri' => $this->settings->broker(field: 'redirectUri'),
-						'client_id' => $this->settings->broker(field: 'clientId'),
-						'client_secret' => $secret,
-					],
-					'timeout' => 15,
-				]
+				['form_params' => $this->formParams(code: $code, secret: $secret), 'timeout' => 15]
 			);
 			$status = $response->getStatusCode();
 			$body = json_decode((string)$response->getBody(), true);
@@ -101,4 +92,23 @@ class OidcTokenExchange {
 		return $body['id_token'];
 
 	}//end idTokenFor()
+
+	/**
+	 * The authorization-code grant form.
+	 *
+	 * @param string $code   The authorization code.
+	 * @param string $secret The resolved client secret.
+	 *
+	 * @return array<string, string> The form parameters.
+	 */
+	private function formParams(string $code, string $secret): array {
+		return [
+			'grant_type' => 'authorization_code',
+			'code' => $code,
+			'redirect_uri' => $this->settings->broker(field: 'redirectUri'),
+			'client_id' => $this->settings->broker(field: 'clientId'),
+			'client_secret' => $secret,
+		];
+
+	}//end formParams()
 }//end class

@@ -94,6 +94,19 @@ class AnonymizeOptionsTest extends TestCase {
 	}//end testEachCopyChangesOnlyItself()
 
 	/**
+	 * A Woo case run says so in its options, and the plain run still does not.
+	 *
+	 * @return void
+	 */
+	public function testAWooCaseRunCarriesTheFlag(): void {
+		$base = new AnonymizeOptions();
+
+		$this->assertTrue($base->withWooCase(wooCase: true)->runFor(fileId: 8, entities: [])->options['wooCase']);
+		$this->assertFalse($base->runFor(fileId: 8, entities: [])->options['wooCase']);
+
+	}//end testAWooCaseRunCarriesTheFlag()
+
+	/**
 	 * Each `with` method, called on its own, returns a copy and leaves its source at the defaults.
 	 *
 	 * @return void

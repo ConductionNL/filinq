@@ -154,6 +154,24 @@ class CvProfileParser {
 			return null;
 		}
 
+		$periods = $this->periods(matches: $matches, now: $now);
+		if ($periods === []) {
+			return null;
+		}
+
+		return round(($this->monthsCovered(periods: $periods) / 12), 1);
+	}//end experienceYears()
+
+	/**
+	 * The usable [start, end] month pairs of the matched periods, an open end
+	 * running to now and a future start dropped.
+	 *
+	 * @param array<int, array<int, string>> $matches The period matches.
+	 * @param int                            $now     The current month number.
+	 *
+	 * @return list<array{int, int}>
+	 */
+	private function periods(array $matches, int $now): array {
 		$periods = [];
 		foreach ($matches as $match) {
 			$start = $this->month(number: $match[1], name: $match[2], year: $match[3]);
@@ -167,12 +185,8 @@ class CvProfileParser {
 			}
 		}
 
-		if ($periods === []) {
-			return null;
-		}
-
-		return round(($this->monthsCovered(periods: $periods) / 12), 1);
-	}//end experienceYears()
+		return $periods;
+	}//end periods()
 
 	/**
 	 * The caller's competence codes that occur in the text as words, in the
@@ -194,16 +208,30 @@ class CvProfileParser {
 				continue;
 			}
 
-			$words = preg_split('/[-_\s]+/u', $code);
-			$quoted = array_map(static fn (string $word): string => preg_quote(str: $word, delimiter: '/'), $words);
-			$pattern = '/(?<![\p{L}\p{N}])'.implode('[-_\s]+', $quoted).'(?![\p{L}\p{N}])/iu';
-			if (preg_match($pattern, $text) === 1) {
+			if ($this->mentions(text: $text, code: $code) === true) {
 				$found[] = $code;
 			}
 		}
 
 		return $found;
 	}//end competences()
+
+	/**
+	 * Whether a competence code stands in the text as a whole word, its separators interchangeable.
+	 *
+	 * @param string $text The CV text.
+	 * @param string $code The competence code.
+	 *
+	 * @return bool True when the text mentions it.
+	 */
+	private function mentions(string $text, string $code): bool {
+		$words = preg_split('/[-_\s]+/u', $code);
+		$quoted = array_map(static fn (string $word): string => preg_quote(str: $word, delimiter: '/'), $words);
+		$pattern = '/(?<![\p{L}\p{N}])'.implode('[-_\s]+', $quoted).'(?![\p{L}\p{N}])/iu';
+
+		return preg_match($pattern, $text) === 1;
+
+	}//end mentions()
 
 	/**
 	 * The lines under the work-experience heading, up to the next heading.

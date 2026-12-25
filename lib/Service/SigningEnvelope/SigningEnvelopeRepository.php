@@ -176,8 +176,21 @@ class SigningEnvelopeRepository {
 			throw new RuntimeException(message: 'The envelopes could not be read: ' . $e->getMessage(), code: 0, previous: $e);
 		}
 
+		return $this->newestFirst(results: (array) $results, initiator: $initiator);
+
+	}//end list()
+
+	/**
+	 * Normalise search rows, keep the initiator's own, and sort newest first.
+	 *
+	 * @param array       $results   The search rows.
+	 * @param string|null $initiator Only this initiator's envelopes, or null for all.
+	 *
+	 * @return list<array> The envelopes, newest first.
+	 */
+	private function newestFirst(array $results, ?string $initiator): array {
 		$envelopes = [];
-		foreach ((array) $results as $result) {
+		foreach ($results as $result) {
 			$envelope = $this->storedFields(row: $result);
 			// The filter is the search's; the owner check is ours.
 			if ($initiator === null || ($envelope['initiatorUserId'] ?? '') === $initiator) {
@@ -192,5 +205,5 @@ class SigningEnvelopeRepository {
 
 		return $envelopes;
 
-	}//end list()
+	}//end newestFirst()
 }//end class

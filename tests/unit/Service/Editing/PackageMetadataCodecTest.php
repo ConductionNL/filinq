@@ -174,6 +174,24 @@ class PackageMetadataCodecTest extends TestCase {
 	}//end testWritingMetadataLeavesOtherPartsUntouched()
 
 	/**
+	 * REQ: a self-closing metadata root is expanded, so the new element is its only content.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md
+	 */
+	public function testASelfClosingRootExpandsAroundTheWrittenElement(): void {
+		$bytes = $this->package(['word/document.xml' => '<w:document/>', 'docProps/core.xml' => '<cp:coreProperties/>']);
+
+		$written = $this->codec->writeMetadata($bytes, 'docx', ['title' => 'New title']);
+
+		$this->assertSame(
+			'<cp:coreProperties><dc:title>New title</dc:title></cp:coreProperties>',
+			$this->entry($written['bytes'], 'docProps/core.xml')
+		);
+	}//end testASelfClosingRootExpandsAroundTheWrittenElement()
+
+	/**
 	 * REQ: a document with no metadata part gets a well-formed one.
 	 *
 	 * Ordinary rather than exceptional — PhpWord-generated ODF often has none.

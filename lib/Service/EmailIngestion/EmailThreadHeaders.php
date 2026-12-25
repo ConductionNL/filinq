@@ -91,12 +91,8 @@ class EmailThreadHeaders {
 	 * @return array<string, string> The headers.
 	 */
 	private function headerLines(string $raw): array {
-		$raw = substr($raw, 0, self::HEADER_BYTES);
-		$parts = preg_split('/\r?\n\r?\n/', $raw, 2);
-		$block = preg_replace('/\r?\n[ \t]+/', ' ', ($parts[0] ?? ''));
-
 		$headers = [];
-		foreach (preg_split('/\r?\n/', (string) $block) as $line) {
+		foreach (preg_split('/\r?\n/', self::headerBlock(raw: $raw)) as $line) {
 			$colon = strpos($line, ':');
 			if ($colon === false || $colon === 0) {
 				continue;
@@ -111,6 +107,20 @@ class EmailThreadHeaders {
 		return $headers;
 
 	}//end headerLines()
+
+	/**
+	 * The message's header block, cut at HEADER_BYTES, with folded lines unfolded.
+	 *
+	 * @param string $raw The raw message.
+	 *
+	 * @return string The header block.
+	 */
+	private static function headerBlock(string $raw): string {
+		$parts = preg_split('/\r?\n\r?\n/', substr($raw, 0, self::HEADER_BYTES), 2);
+
+		return (string) preg_replace('/\r?\n[ \t]+/', ' ', ($parts[0] ?? ''));
+
+	}//end headerBlock()
 
 	/**
 	 * The message ids in a header value.

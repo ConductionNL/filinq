@@ -90,36 +90,31 @@ class DocumentDraftExpiryJob extends TimedJob {
 			return 0;
 		}
 
-		$now     = $this->clock->now();
-		$deleted = 0;
-		try {
-			$drafts = $objectService->findAll(
-				['filters' => ['register' => DocumentDraftServiceInterface::REGISTER, 'schema' => DocumentDraftServiceInterface::SCHEMA]],
-				_rbac: false
-			);
-		} catch (Exception $e) {
-			$this->logger->error('[DocumentDraftExpiryJob] Could not list drafts: ' . $e->getMessage(), ['exception' => $e]);
+		$drafts = $this->listDrafts(objectService: $objectService);
+		if ($drafts === null) {
 			return 0;
 		}
 
-		foreach ($drafts as $draft) {
-			$fields = $this->toArray(result: $draft);
-			$uuid   = (string) ($fields['@self']['id'] ?? ($fields['id'] ?? ''));
-			if ($uuid === '' || $this->isExpired(draft: $fields, now: $now) === false) {
-				continue;
-			}
+		return $this->deleteExpired(objectService: $objectService, drafts: $drafts);
+	}//end sweep()
 
-			try {
-				$objectService->deleteObject(
-					new ObjectDeletion(
-						uuid: $uuid,
-						target: new ObjectFindTarget(register: DocumentDraftServiceInterface::REGISTER, schema: DocumentDraftServiceInterface::SCHEMA)
-					),
-					_rbac: false
-				);
-				$deleted++;
-			} catch (Exception $e) {
-				$this->logger->error('[DocumentDraftExpiryJob] Could not delete draft ' . $uuid . ': ' . $e->getMessage(), ['exception' => $e]);
+	/**
+	 * Delete every listed draft that is past its expiry and log the count.
+	 *
+	 * @param mixed $objectService OpenRegister's object service.
+	 * @param array $drafts        The stored drafts.
+	 *
+	 * @return int The number deleted.
+	 *
+	 * @spec exclude Helper of sweep(); the behaviour is specified there.
+	 */
+	private function deleteExpired(mixed $objectService, array $drafts): int {
+		$now     = $this->clock->now();
+		$deleted = 0;
+		foreach ($drafts as $draft) {
+			$uuid = $this->expiredUuid(fields: $this->toArray(result: $draft), now: $now);
+			if ($uuid !== '') {
+				$deleted += (int) $this->deleteDraft(objectService: $objectService, uuid: $uuid);
 			}
 		}
 
@@ -128,7 +123,74 @@ class DocumentDraftExpiryJob extends TimedJob {
 		}
 
 		return $deleted;
-	}//end sweep()
+	}//end deleteExpired()
+
+	/**
+	 * The id of a stored draft that is past its expiry; empty for a live draft or one without an id.
+	 *
+	 * @param array             $fields The stored draft as an array.
+	 * @param DateTimeInterface $now    The moment of the sweep.
+	 *
+	 * @return string The draft's id, or '' when it is not to be deleted.
+	 *
+	 * @spec exclude Helper of sweep(); the behaviour is specified there.
+	 */
+	private function expiredUuid(array $fields, DateTimeInterface $now): string {
+		$uuid = (string) ($fields['@self']['id'] ?? ($fields['id'] ?? ''));
+		if ($uuid === '' || $this->isExpired(draft: $fields, now: $now) === false) {
+			return '';
+		}
+
+		return $uuid;
+
+	}//end expiredUuid()
+
+	/**
+	 * Every stored draft, across users: the sweep runs as the system.
+	 *
+	 * @param mixed $objectService OpenRegister's object service.
+	 *
+	 * @return array|null The drafts, or null when they cannot be listed.
+	 */
+	private function listDrafts(mixed $objectService): ?array {
+		try {
+			return $objectService->findAll(
+				['filters' => ['register' => DocumentDraftServiceInterface::REGISTER, 'schema' => DocumentDraftServiceInterface::SCHEMA]],
+				_rbac: false
+			);
+		} catch (Exception $e) {
+			$this->logger->error('[DocumentDraftExpiryJob] Could not list drafts: ' . $e->getMessage(), ['exception' => $e]);
+			return null;
+		}
+
+	}//end listDrafts()
+
+	/**
+	 * Delete one expired draft; a failure is logged and the sweep goes on.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param string $uuid          The draft.
+	 *
+	 * @return bool Whether it was deleted.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-2.5
+	 */
+	private function deleteDraft(object $objectService, string $uuid): bool {
+		try {
+			$objectService->deleteObject(
+				new ObjectDeletion(
+					uuid: $uuid,
+					target: new ObjectFindTarget(register: DocumentDraftServiceInterface::REGISTER, schema: DocumentDraftServiceInterface::SCHEMA)
+				),
+				_rbac: false
+			);
+			return true;
+		} catch (Exception $e) {
+			$this->logger->error('[DocumentDraftExpiryJob] Could not delete draft ' . $uuid . ': ' . $e->getMessage(), ['exception' => $e]);
+			return false;
+		}
+
+	}//end deleteDraft()
 
 	/**
 	 * Whether a draft is past its expiry at a moment.
