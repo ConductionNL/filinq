@@ -126,12 +126,7 @@ class IntakeController extends Controller {
 	 */
 	private function listing(string $mode, TranslatableDisplay $display): JSONResponse {
 		if ($mode === 'overdue') {
-			$overdue = $display->rows(rows: $this->handling->overdue->list(), fields: self::TRANSLATABLE);
-
-			return new JSONResponse(
-				data: ['results' => $overdue, 'total' => count($overdue), 'mode' => 'overdue'],
-				statusCode: Http::STATUS_OK
-			);
+			return $this->overdueListing(display: $display);
 		}
 
 		$waiting = $display->rows(rows: $this->handling->intake->listWaiting(), fields: self::TRANSLATABLE);
@@ -146,6 +141,25 @@ class IntakeController extends Controller {
 		);
 
 	}//end listing()
+
+	/**
+	 * The overdue documents.
+	 *
+	 * @param TranslatableDisplay $display Shows translatable subjects and reasons as text.
+	 *
+	 * @return JSONResponse The list.
+	 *
+	 * @spec openspec/specs/document-intake-inbox/spec.md
+	 */
+	private function overdueListing(TranslatableDisplay $display): JSONResponse {
+		$overdue = $display->rows(rows: $this->handling->overdue->list(), fields: self::TRANSLATABLE);
+
+		return new JSONResponse(
+			data: ['results' => $overdue, 'total' => count($overdue), 'mode' => 'overdue'],
+			statusCode: Http::STATUS_OK
+		);
+
+	}//end overdueListing()
 
 	/**
 	 * Whether the readingFailed notification reaches anybody, said on the inbox.
@@ -213,12 +227,9 @@ class IntakeController extends Controller {
 			return $unauthenticated;
 		}
 
-		$withAttachments = $body['withAttachments'];
-		unset($body['withAttachments']);
-
 		try {
 			return new JSONResponse(
-				data: $this->assignTo(uuid: $uuid, target: $body, withAttachments: $withAttachments),
+				data: $this->assignTo(uuid: $uuid, body: $body),
 				statusCode: Http::STATUS_OK
 			);
 		} catch (Throwable $e) {
@@ -251,17 +262,18 @@ class IntakeController extends Controller {
 	/**
 	 * Assign one document, with its attachments when asked.
 	 *
-	 * @param string               $uuid            The intake document.
-	 * @param array<string, mixed> $target          register, schema, id, declaringApp, typeReference.
-	 * @param bool                 $withAttachments Whether the attachments go along.
+	 * @param string               $uuid The intake document.
+	 * @param array<string, mixed> $body The target (register, schema, id, declaringApp, typeReference) and
+	 *                                   withAttachments, whether the attachments go along.
 	 *
 	 * @return array<string, mixed> The assigned document.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The request's withAttachments flag picks the service call.
-	 *
 	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
 	 */
-	private function assignTo(string $uuid, array $target, bool $withAttachments): array {
+	private function assignTo(string $uuid, array $body): array {
+		$withAttachments = $body['withAttachments'];
+		$target          = $body;
+		unset($target['withAttachments']);
 		if ($withAttachments === true) {
 			return $this->handling->intake->assignWithAttachments(uuid: $uuid, target: $target);
 		}
